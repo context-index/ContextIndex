@@ -43,7 +43,7 @@ description: "الأمر contextindex: مصدره، وكيفية عثوره عل
 | طريقة التثبيت | CLI | طريقة تشغيله |
 |---|---|---|
 | أرشيف الإصدار (Windows وLinux وmacOS) | المجلد `cli/` داخل الأرشيف، بجوار `web/`. مستقل بذاته: لا يحتاج إلى تثبيت .NET. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
-| أداة .NET (`win-x64` و`linux-x64` و`linux-arm64` و`osx-arm64`) | حزم `ContextIndex.Cli*.nupkg` الخاصة بالإصدار، وتُثبَّت باستخدام `dotnet tool install` ([أدناه](#net-tool)). تعتمد على إطار العمل: تحتاج إلى .NET 11 SDK. | `contextindex` (على `PATH` بعد التثبيت العام) |
+| أداة .NET (`win-x64` و`win-arm64` و`linux-x64` و`linux-arm64` و`osx-arm64`) | حزم `ContextIndex.Cli*.nupkg` الخاصة بالإصدار، وتُثبَّت باستخدام `dotnet tool install` ([أدناه](#net-tool)). تعتمد على إطار العمل: تحتاج إلى .NET 11 SDK. | `contextindex` (على `PATH` بعد التثبيت العام) |
 | صورة Docker | مضمَّن في `/app/cli`، مع برنامج تغليف باسم `contextindex` على `PATH` في الحاوية | `docker compose exec contextindex contextindex <command>` |
 | من الكود المصدري | المشروع `src/ContextIndex.Cli` (اسم التجميع `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
 | بناء ذاتي | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (يعتمد على إطار العمل: يحتاج إلى بيئة تشغيل ASP.NET Core 11) | `<dir>/contextindex` |
@@ -52,7 +52,7 @@ description: "الأمر contextindex: مصدره، وكيفية عثوره عل
 
 حيثما كان .NET 11 SDK مثبَّتًا (على أجهزة المطورين)، يمكنك تثبيت CLI بوصفه أداة .NET باسم الأمر `contextindex`. وهو البرنامج نفسه الموجود في `cli/` داخل الأرشيفات، لكنه يعتمد على إطار العمل: يعمل على بيئتي تشغيل .NET 11 وASP.NET Core 11 المضمَّنتين في SDK، ويستبدله `dotnet tool update`.
 
-يتضمن كل إصدار خمس حزم: `ContextIndex.Cli.<version>.nupkg` (الحزمة التي تحدد اسمها عند التثبيت)، وحزمة لكل منصة باسم `ContextIndex.Cli.<rid>.<version>.nupkg` لكل من `win-x64` و`linux-x64` و`linux-arm64` و`osx-arm64`، ولا تحتوي إلا على المكتبات الأصلية لتلك المنصة (ONNX Runtime وSQLite). يختار `dotnet tool install` الحزمة المناسبة، لذا نزّل الحزم الخمس كلها (أو الحزمة الأولى وحزمة منصتك على الأقل) في مجلد واحد، وتحقّق منها (`sha256sum -c SHA256SUMS.txt --ignore-missing` وتوقيع `SHA256SUMS.txt`،
+يتضمن كل إصدار ست حزم: `ContextIndex.Cli.<version>.nupkg` (الحزمة التي تحدد اسمها عند التثبيت)، وحزمة لكل منصة باسم `ContextIndex.Cli.<rid>.<version>.nupkg` لكل من `win-x64` و`win-arm64` و`linux-x64` و`linux-arm64` و`osx-arm64`، ولا تحتوي إلا على المكتبات الأصلية لتلك المنصة (ONNX Runtime وSQLite). يختار `dotnet tool install` الحزمة المناسبة، لذا نزّل الحزم الست كلها (أو الحزمة الأولى وحزمة منصتك على الأقل) في مجلد واحد، وتحقّق منها (`sha256sum -c SHA256SUMS.txt --ignore-missing` وتوقيع `SHA256SUMS.txt`،
 [التحقق من تنزيل](../installation/verify-download.md#net-tool)).
 
 | المهمة | الأمر |
@@ -64,7 +64,7 @@ description: "الأمر contextindex: مصدره، وكيفية عثوره عل
 
 استخدم **`--source <folder>`**: فهو يثبّت من الحزم المنزَّلة فقط، ويعمل دون اتصال، ولا يمكنه جلب حزمة بالاسم نفسه من مصدر حزم آخر. يعمل `--add-source <folder>` أيضًا، لكنه يستعلم كذلك من مصادر الحزم المضبوطة، مثل nuget.org؛ وهذه الحزم غير منشورة هناك. يؤدي استخدام `--tool-path <dir>` بدلًا من `-g` إلى التثبيت في مجلد تختاره.
 
-تستخدم الأداة دليل البيانات نفسه الذي يستخدمه مضيف الويب وCLI الموجود في الأرشيف (`--data` أو `ContextIndex__DataDirectory` أو الدليل الافتراضي للمنصة). احرص على أن تكون الأداة ومضيف الويب **بالإصدار نفسه**: فالأوامر العادية وخادم MCP الذي يعمل عبر stdio لا يرقّيان مخطط قاعدة بيانات موجودة مطلقًا، ويرفضان المخطط الأحدث ([قواعد المخطط](#schema-rules)، [الترقية](../installation/upgrading.md)). لا تتوفر حزمة أداة للمنصات الأخرى (مثل `win-arm64` أو Alpine/musl)؛ استخدم الأرشيفات أو ابنِ البرنامج من الكود المصدري.
+تستخدم الأداة دليل البيانات نفسه الذي يستخدمه مضيف الويب وCLI الموجود في الأرشيف (`--data` أو `ContextIndex__DataDirectory` أو الدليل الافتراضي للمنصة). احرص على أن تكون الأداة ومضيف الويب **بالإصدار نفسه**: فالأوامر العادية وخادم MCP الذي يعمل عبر stdio لا يرقّيان مخطط قاعدة بيانات موجودة مطلقًا، ويرفضان المخطط الأحدث ([قواعد المخطط](#schema-rules)، [الترقية](../installation/upgrading.md)). لا تتوفر حزمة أداة للمنصات الأخرى (مثل `osx-x64` أو Alpine/musl)؛ استخدم الأرشيفات أو ابنِ البرنامج من الكود المصدري.
 
 :::tip[إضافته إلى PATH]
 

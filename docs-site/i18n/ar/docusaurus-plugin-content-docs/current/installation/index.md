@@ -20,7 +20,8 @@ description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار
 | تجربة سريعة، أو إذا كنت تستخدم الحاويات عادةً | [Docker](./installation/docker) | SQLite | محلي |
 | خادم لفريق | [Linux](./installation/linux) مع خدمة systemd، أو [Docker](./installation/docker) مع طبقة PostgreSQL الإضافية | [PostgreSQL مع pgvector](./installation/postgresql) | [مركزي](./administration/deployment-modes) |
 
-توفّر جميع طرق التثبيت الميزات نفسها. يتوفّر تسريع GPU لمحادثة الذكاء الاصطناعي المحلية فقط في أرشيفات الإصدار لنظامَي Windows x64 وLinux x64 (راجع [متطلبات النظام](./getting-started/system-requirements#gpu-optional)).
+توفّر جميع طرق التثبيت الميزات نفسها. يتوفّر تسريع GPU لمحادثة الذكاء الاصطناعي المحلية فقط في أرشيفات الإصدار لنظامَي Windows x64 وLinux x64 (راجع [متطلبات النظام](./getting-started/system-requirements#gpu-optional))؛ أما على Windows ARM64 فتعمل المحادثة على CPU. ولا يتوفر لأجهزة Mac بمعالجات Intel إلا [وكيل العميل](./installation/client-agent) دون الخادم
+([Windows ARM64 وأجهزة Mac بمعالجات Intel](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## ما الذي يُثبَّت وأين {#what-is-installed-where}
 
@@ -51,7 +52,7 @@ description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار
 
 | الملف | مخصّص لـ | موضع التثبيت |
 |---|---|---|
-| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-win-x64.msi`، `contextindex-<version>-win-arm64.msi` | Windows x64، وWindows ARM64 | `C:\Program Files\ContextIndex` |
 | `contextindex-<version>-osx-arm64.pkg` | macOS على Apple Silicon | `/usr/local/contextindex` |
 | `contextindex-<version>-linux-x64.deb`، `contextindex-<version>-linux-arm64.deb` | Debian وUbuntu | `/opt/contextindex` |
 | `contextindex-<version>-linux-x64.rpm`، `contextindex-<version>-linux-arm64.rpm` | Fedora وRHEL والتوزيعات المتوافقة | `/opt/contextindex` |
@@ -70,13 +71,14 @@ Windows)، يبقى الأرشيف هو الخيار الأفضل. تُرقّى 
 | الملف | المحتوى |
 |---|---|
 | `contextindex-<version>-win-x64.zip` | Windows x64 |
+| `contextindex-<version>-win-arm64.zip` | Windows ARM64 |
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS على Apple Silicon |
 | `SHA256SUMS.txt` | المجموع الاختباري SHA-256 لكل ملف في الإصدار |
 | `SHA256SUMS.txt.sigstore.json` | توقيع Sigstore دون مفتاح لملف `SHA256SUMS.txt` |
 | `*.spdx.json` | قوائم مكوّنات البرمجيات (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | أداة CLI بصفتها أداة .NET: حزمة إحالة بالإضافة إلى حزمة لكل منصة (`win-x64`، `linux-x64`، `linux-arm64`، `osx-arm64`). اختياري، للأجهزة التي تتضمّن .NET 11 SDK؛ راجع [مرجع CLI](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | أداة CLI بصفتها أداة .NET: حزمة إحالة بالإضافة إلى حزمة لكل منصة (`win-x64`، `win-arm64`، `linux-x64`، `linux-arm64`، `osx-arm64`). اختياري، للأجهزة التي تتضمّن .NET 11 SDK؛ راجع [مرجع CLI](../cli/index.md#net-tool) |
 
 يحتوي الأرشيف على مجلد واحد:
 

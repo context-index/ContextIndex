@@ -1,0 +1,88 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+# RPM packages of the client agent (Fedora, RHEL and rebuilds) for x86_64 and aarch64: builds the agent's release archive
+# (scripts/release/build-agent-artifact.sh), packages it (scripts/release/package-agent-rpm.sh, packaging/rpm-agent), lints it (rpmlint on
+# Fedora) and tests install, user unit, upgrade, removal and reinstall in Fedora and AlmaLinux 9 containers with systemd and a signed-in
+# user (scripts/release/test-agent-linux.sh). Nothing is signed or published; the packages are kept as workflow artifacts.
+name: Installer · client agent RPM package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version the archive and the package are built with (X.Y.Z[-pre])"
+        required: false
+        type: string
+        default: "0.9.0-beta.1"
+  push:
+    branches: [maintainer/agent-p2-packages]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-agent-rpm-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rpm:
+    name: "agent RPM ${{ matrix.rid }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version || '0.9.0-beta.1' }}
+      RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Build the agent's release archive
+        run: scripts/release/build-agent-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+      - name: Build the package, and a newer one for the upgrade test
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q rpm
+          # The upgrade goes from the pre-release to its release (checks that X.Y.Z~pre sorts first), or from X.Y.Z to X.Y.(Z+1).
+          if [[ "$VERSION" == *-* ]]; then NEWER=${VERSION%%-*}; else IFS=. read -r major minor patch <<<"$VERSION"; NEWER=$major.$minor.$((patch + 1)); fi
+          scripts/release/package-agent-rpm.sh "$VERSION" "$RID" "dist/contextindex-agent-$VERSION-$RID.tar.gz" rpm
+          mkdir newer && tar -xzf "dist/contextindex-agent-$VERSION-$RID.tar.gz" -C newer
+          echo "$NEWER" > "newer/contextindex-agent-$VERSION-$RID/VERSION"
+          tar -czf newer.tar.gz -C newer "contextindex-agent-$VERSION-$RID"
+          scripts/release/package-agent-rpm.sh "$NEWER" "$RID" newer.tar.gz rpm-newer
+          rm -rf newer newer.tar.gz
+          rpm -qip rpm/*.rpm
+          rpm -qlp rpm/*.rpm
+          rpm -qp --requires rpm/*.rpm
+          rpm -qp --scripts rpm/*.rpm
+      - name: rpmlint (Fedora; fails on errors, deliberate findings are filtered in packaging/rpm-agent/rpmlint.toml)
+        run: >-
+          docker run --rm -v "$PWD/rpm:/pkgs:ro" -v "$PWD/packaging/rpm-agent:/config:ro" fedora:latest
+          sh -c 'dnf install -y -q rpmlint >/dev/null && rpmlint -c /config/rpmlint.toml /pkgs/*.rpm'
+      - name: Fedora container (install, user unit, upgrade, removal, reinstall)
+        run: scripts/release/test-agent-linux.sh rpm/*.rpm rpm-newer/*.rpm fedora:latest
+      - name: AlmaLinux 9 container (RHEL 9 family)
+        run: scripts/release/test-agent-linux.sh rpm/*.rpm rpm-newer/*.rpm almalinux:9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-rpm-${{ matrix.rid }}
+          path: rpm/*.rpm
+          if-no-files-found: error
+          retention-days: 14

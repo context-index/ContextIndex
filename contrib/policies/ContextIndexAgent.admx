@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
+<!--
+  Group Policy template of the ContextIndex client agent (contextindex-agent). The values go to HKLM\SOFTWARE\Policies\ContextIndex\Agent
+  with the setting names of agent.json; the agent reads them first and nobody on the computer can override them
+  (src/ContextIndex.Agent.Core/AgentRegistrySettings.cs). Copy this file to PolicyDefinitions and the language folders next to it to
+  PolicyDefinitions\<language>, or import it into Intune (ADMX ingestion). Docs: installation/client-agent-rollout.
+-->
+<policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces>
+    <target prefix="contextindexagent" namespace="ContextIndex.Policies.Agent" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <supportedOn>
+    <definitions>
+      <definition name="SUPPORTED_Agent" displayName="$(string.SUPPORTED_Agent)" />
+    </definitions>
+  </supportedOn>
+  <categories>
+    <category name="ContextIndex" displayName="$(string.ContextIndex)" />
+    <category name="Agent" displayName="$(string.Agent)">
+      <parentCategory ref="ContextIndex" />
+    </category>
+  </categories>
+  <policies>
+    <policy name="Server" class="Machine" displayName="$(string.Server)" explainText="$(string.Server_Help)" presentation="$(presentation.Server)" key="Software\Policies\ContextIndex\Agent">
+      <parentCategory ref="Agent" />
+      <supportedOn ref="SUPPORTED_Agent" />
+      <elements>
+        <text id="Server" valueName="server" required="true" maxLength="2048" />
+      </elements>
+    </policy>
+    <policy name="Proxy" class="Machine" displayName="$(string.Proxy)" explainText="$(string.Proxy_Help)" presentation="$(presentation.Proxy)" key="Software\Policies\ContextIndex\Agent">
+      <parentCategory ref="Agent" />
+      <supportedOn ref="SUPPORTED_Agent" />
+      <elements>
+        <text id="Proxy" valueName="proxy" required="true" maxLength="2048" />
+      </elements>
+    </policy>
+    <policy name="ExtraRootCertificate" class="Machine" displayName="$(string.ExtraRootCertificate)" explainText="$(string.ExtraRootCertificate_Help)" presentation="$(presentation.ExtraRootCertificate)" key="Software\Policies\ContextIndex\Agent">
+      <parentCategory ref="Agent" />
+      <supportedOn ref="SUPPORTED_Agent" />
+      <elements>
+        <text id="ExtraRootCertificate" valueName="tls.extraRootCertificate" required="true" expandable="true" maxLength="1024" />
+      </elements>
+    </policy>
+    <policy name="ExtraExcludePatterns" class="Machine" displayName="$(string.ExtraExcludePatterns)" explainText="$(string.ExtraExcludePatterns_Help)" presentation="$(presentation.ExtraExcludePatterns)" key="Software\Policies\ContextIndex\Agent">
+      <parentCategory ref="Agent" />
+      <supportedOn ref="SUPPORTED_Agent" />
+      <elements>
+        <list id="ExtraExcludePatterns" key="Software\Policies\ContextIndex\Agent\extraExcludePatterns" valuePrefix="" />
+      </elements>
+    </policy>
+    <policy name="DebounceSeconds" class="Machine" displayName="$(string.DebounceSeconds)" explainText="$(string.DebounceSeconds_Help)" presentation="$(presentation.DebounceSeconds)" key="Software\Policies\ContextIndex\Agent">
+      <parentCategory ref="Agent" />
+      <supportedOn ref="SUPPORTED_Agent" />
+      <elements>
+        <decimal id="DebounceSeconds" valueName="debounceSeconds" required="true" minValue="1" maxValue="3600" />
+      </elements>
+    </policy>
+    <policy name="RescanMinutes" class="Machine" displayName="$(string.RescanMinutes)" explainText="$(string.RescanMinutes_Help)" presentation="$(presentation.RescanMinutes)" key="Software\Policies\ContextIndex\Agent">
+      <parentCategory ref="Agent" />
+      <supportedOn ref="SUPPORTED_Agent" />
+      <elements>
+        <decimal id="RescanMinutes" valueName="rescanMinutes" required="true" minValue="5" maxValue="10080" />
+      </elements>
+    </policy>
+    <policy name="HeartbeatMinutes" class="Machine" displayName="$(string.HeartbeatMinutes)" explainText="$(string.HeartbeatMinutes_Help)" presentation="$(presentation.HeartbeatMinutes)" key="Software\Policies\ContextIndex\Agent">
+      <parentCategory ref="Agent" />
+      <supportedOn ref="SUPPORTED_Agent" />
+      <elements>
+        <decimal id="HeartbeatMinutes" valueName="heartbeatMinutes" required="true" minValue="1" maxValue="1440" />
+      </elements>
+    </policy>
+  </policies>
+</policyDefinitions>

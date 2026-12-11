@@ -7,12 +7,13 @@ description: "ContextIndex aus dem Release-Archiv unter Windows x64 installieren
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Diese Seite beschreibt die Installation des Release-Archivs unter **Windows 10 oder 11 (x64)** für deinen eigenen Gebrauch. Für einen Teamserver lies zusätzlich
+Diese Seite beschreibt die Installation des Release-Archivs unter **Windows 10 oder 11 (x64 oder ARM64)** für deinen eigenen Gebrauch. Für einen Teamserver lies zusätzlich
 [Betriebsmodi](../administration/deployment-modes).
 
 ## Voraussetzungen {#requirements}
 
-- Windows x64. Für Windows auf ARM gibt es kein Release-Archiv.
+- Windows x64 oder Windows auf ARM (ARM64). Unter Windows auf ARM nimmst du die `win-arm64`-Dateien statt `win-x64` (Archiv und MSI); alle
+  Schritte sind gleich. Der lokale KI-Chat läuft dort auf der CPU ([Windows ARM64 und Intel-Macs](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - Keine .NET-Installation nötig: Das Archiv enthält die Laufzeitumgebung.
 - Optional: [Git for Windows](https://git-scm.com/download/win) im `PATH` für die Indizierung mit Git-Unterstützung (Branches, Commits, nicht committete
   Änderungen, Git-Refs, Remote-Mirrors).

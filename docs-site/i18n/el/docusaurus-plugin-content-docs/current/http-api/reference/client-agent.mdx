@@ -17,10 +17,27 @@ toc_max_heading_level: 2
 | [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | Οι συσκευές σας του πράκτορα πελάτη: όνομα, πλατφόρμα, έκδοση πράκτορα, τελευταία εμφάνιση, τρόπος εγγραφής (οι ανακληθείσες με includeRevoked=true). | Συνεδρία |
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | Μετονομασία μιας από τις συσκευές σας του πράκτορα πελάτη (καταγράφεται παλιό → νέο). | Συνεδρία |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Ανάκληση μιας από τις συσκευές σας του πράκτορα πελάτη: το διακριτικό της συσκευής παύει να λειτουργεί από το επόμενο αίτημά της. | Συνεδρία |
+| [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | Το εκκρεμές αίτημα σύνδεσης ενός πράκτορα πελάτη με αυτόν τον κωδικό χρήστη: όνομα συσκευής, πλατφόρμα, έκδοση πράκτορα και διεύθυνση (μόνο συνεδρίες προγράμματος περιήγησης). | Συνεδρία |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Έγκριση του αιτήματος σύνδεσης ενός πράκτορα πελάτη: ο πράκτορας γίνεται συσκευή σας και λαμβάνει το διακριτικό συσκευής του μία φορά (μόνο συνεδρίες προγράμματος περιήγησης). | Συνεδρία |
+| [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Απόρριψη του αιτήματος σύνδεσης ενός πράκτορα πελάτη: ο πράκτορας σταματά να περιμένει και δεν λαμβάνει διακριτικό συσκευής (μόνο συνεδρίες προγράμματος περιήγησης). | Συνεδρία |
+| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | Οι λήψεις του πράκτορα πελάτη για τον υπολογιστή σας: τα πακέτα σε αυτόν τον διακομιστή (με το SHA-256 τους), αλλιώς οι σύνδεσμοι προς τη δημοσίευση. | Συνεδρία |
+| [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Λήψη ενός πακέτου του πράκτορα πελάτη (ή του SHA256SUMS.txt) από το είδωλο αυτού του διακομιστή· το πακέτο είναι το αρχείο της έκδοσης, χωρίς καμία αλλαγή. | Συνεδρία |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Οι συσκευές του πράκτορα πελάτη όλων των χρηστών (μόνο μεταδεδομένα: κάτοχος, όνομα, πλατφόρμα, έκδοση πράκτορα, εγγραφή, τελευταία εμφάνιση, ανάκληση). | Διαχειριστής |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Ανάκληση της συσκευής του πράκτορα πελάτη οποιουδήποτε χρήστη: το διακριτικό της συσκευής παύει να λειτουργεί από το επόμενο αίτημά της. | Διαχειριστής |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | Η πολιτική του πράκτορα πελάτη: ενεργή ή ανενεργή, ποιοι μπορούν να τον χρησιμοποιούν, όρια χώρου και άλλα όρια, εξαιρέσεις, έλεγχος μυστικών, διάρκεια ισχύος κωδικών και διακριτικών, προσωπική ευρετηρίαση, ενημερώσεις. | Διαχειριστής |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Αντικαθιστά την πολιτική του πράκτορα πελάτη (με επικύρωση· τα σφάλματα πεδίων ονομάζουν την ιδιότητα που πρέπει να αλλάξει· καταγράφεται παλιό → νέο). | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | Τα πακέτα του πράκτορα πελάτη σε αυτόν τον διακομιστή: έκδοση, προέλευση (λήψη ή εισαγωγή), επαληθευμένη υπογραφή του κατόχου, αρχεία με SHA-256, πρόοδος λήψης. | Διαχειριστής |
+| [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | Αφαίρεση των πακέτων του πράκτορα πελάτη από αυτόν τον διακομιστή: οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς τη δημοσίευση. | Διαχειριστής |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Λήψη στο παρασκήνιο των πακέτων του πράκτορα πελάτη για την έκδοση αυτού του διακομιστή από τη δημοσίευσή της (ελέγχονται με το SHA256SUMS.txt και, όταν δημοσιεύεται, με την υπογραφή του κατόχου· παρακολουθήστε την πρόοδο με GET .../packages). | Διαχειριστής |
+| [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | Εισαγωγή πακέτων του πράκτορα πελάτη (εγκαταστάσεις χωρίς σύνδεση): multipart/form-data με το SHA256SUMS.txt της δημοσίευσης, προαιρετικά το SHA256SUMS.txt.sig, και τα αρχεία contextindex-agent-&lt;version>-&lt;platform>.&lt;type> της έκδοσης αυτού του διακομιστή. Όλα τα αρχεία ελέγχονται πριν προσφερθεί οποιοδήποτε. | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | Ο προσωπικός χώρος κάθε χρήστη: έργα, συγχρονισμένοι φάκελοι, συσκευές, αρχεία, byte, όριο, τελευταίος συγχρονισμός, αναστολή και αποχώρηση χρήστη (μόνο μεταδεδομένα). | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | Ο προσωπικός χώρος ενός χρήστη (μόνο μεταδεδομένα). | Διαχειριστής |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](#delete-admin-client-agents-areas-user) | Άμεση διαγραφή του προσωπικού χώρου ενός χρήστη: κάθε προσωπικό έργο με το ευρετήριό του, οι συγχρονισμένοι φάκελοι και το περιεχόμενο που έχει αποσταλεί (οι συσκευές παραμένουν εγγεγραμμένες). | Διαχειριστής |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](#post-admin-client-agents-areas-user-suspend) | Αναστολή του προσωπικού χώρου ενός χρήστη: κανένας συγχρονισμός και κανένας νέος συγχρονισμένος φάκελος μέχρι να συνεχιστεί (ο κάτοχός του μπορεί ακόμη να κάνει αναζήτηση στο περιεχόμενό του). | Διαχειριστής |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](#post-admin-client-agents-areas-user-resume) | Συνέχιση ενός προσωπικού χώρου σε αναστολή (απορρίπτεται όσο ο χώρος ενός διαγραμμένου χρήστη αναμένει τη διαγραφή του). | Διαχειριστής |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](#put-admin-client-agents-areas-user-quota) | Ορισμός δικού του ορίου αποθηκευτικού χώρου για έναν χρήστη αντί για εκείνο της πολιτικής (quotaBytes null: ξανά το όριο της πολιτικής). | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](#get-admin-client-agents-diagnostics-devices-id) | Διαγνωστικά μιας συσκευής: τελευταία επικοινωνία, εναλλαγή διακριτικού, έκδοση πράκτορα, καταστάσεις και εκτελέσεις των φακέλων της, συνεδρίες συγχρονισμού των τελευταίων 7 ημερών, προβλήματα. | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](#get-admin-client-agents-diagnostics-users-user) | Διαγνωστικά ενός χρήστη: λογαριασμός και πολιτική, χώρος, χρήση ορίου, αναστολή και αποχώρηση χρήστη, συσκευές, συνεδρίες συγχρονισμού των τελευταίων 7 ημερών, προβλήματα. | Διαχειριστής |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -239,6 +256,180 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
+## `GET /api/v1/account/agent/connect/{userCode}` {#get-account-agent-connect-usercode}
+
+Το εκκρεμές αίτημα σύνδεσης ενός πράκτορα πελάτη με αυτόν τον κωδικό χρήστη: όνομα συσκευής, πλατφόρμα, έκδοση πράκτορα και διεύθυνση (μόνο συνεδρίες προγράμματος περιήγησης).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `userCode` | διαδρομή | συμβολοσειρά | ναι |  | Ο κωδικός που εμφανίζει ο πράκτορας πελάτη ενώ περιμένει την έγκριση στο πρόγραμμα περιήγησης (XXXX-XXXX· γίνονται δεκτά πεζά γράμματα και η απουσία της παύλας). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
+
+Έγκριση του αιτήματος σύνδεσης ενός πράκτορα πελάτη: ο πράκτορας γίνεται συσκευή σας και λαμβάνει το διακριτικό συσκευής του μία φορά (μόνο συνεδρίες προγράμματος περιήγησης).
+
+Απορρίπτεται όταν ο πράκτορας πελάτη είναι απενεργοποιημένος ή δεν σας επιτρέπεται, όταν έχετε τον μέγιστο αριθμό συσκευών, ή όταν ο κωδικός είναι άγνωστος, έχει λήξει ή έχει ήδη αποφασιστεί.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `userCode` | διαδρομή | συμβολοσειρά | ναι |  | Ο κωδικός που εμφανίζει ο πράκτορας πελάτη ενώ περιμένει την έγκριση στο πρόγραμμα περιήγησης (XXXX-XXXX· γίνονται δεκτά πεζά γράμματα και η απουσία της παύλας). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
+
+Απόρριψη του αιτήματος σύνδεσης ενός πράκτορα πελάτη: ο πράκτορας σταματά να περιμένει και δεν λαμβάνει διακριτικό συσκευής (μόνο συνεδρίες προγράμματος περιήγησης).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `userCode` | διαδρομή | συμβολοσειρά | ναι |  | Ο κωδικός που εμφανίζει ο πράκτορας πελάτη ενώ περιμένει την έγκριση στο πρόγραμμα περιήγησης (XXXX-XXXX· γίνονται δεκτά πεζά γράμματα και η απουσία της παύλας). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
+```
+
+## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
+
+Οι λήψεις του πράκτορα πελάτη για τον υπολογιστή σας: τα πακέτα σε αυτόν τον διακομιστή (με το SHA-256 τους), αλλιώς οι σύνδεσμοι προς τη δημοσίευση.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentDownloadsResponse`](#schema-agentdownloadsresponse) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads"
+```
+
+## `GET /api/v1/account/agent/downloads/{fileName}` {#get-account-agent-downloads-filename}
+
+Λήψη ενός πακέτου του πράκτορα πελάτη (ή του SHA256SUMS.txt) από το είδωλο αυτού του διακομιστή· το πακέτο είναι το αρχείο της έκδοσης, χωρίς καμία αλλαγή.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `fileName` | διαδρομή | συμβολοσειρά | ναι |  | Αρχικό όνομα αρχείου του πακέτου ή της άδειας που μεταφορτώθηκε (για μηνύματα και το αρχείο ελέγχου). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads/acme.search-boost-1.2.0.cipkg"
+```
+
 ## `GET /api/v1/admin/client-agents/devices` {#get-admin-client-agents-devices}
 
 Οι συσκευές του πράκτορα πελάτη όλων των χρηστών (μόνο μεταδεδομένα: κάτοχος, όνομα, πλατφόρμα, έκδοση πράκτορα, εγγραφή, τελευταία εμφάνιση, ανάκληση).
@@ -385,6 +576,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "tokenRotationDays": 7,
   "deviceInactiveDays": 90,
   "offboardingRetentionDays": 30,
+  "staleDeviceDays": 14,
+  "quotaWarningPercent": 90,
   "adminContentAccess": false,
   "personalIndexing": {
     "maxConcurrentRuns": 1,
@@ -414,13 +607,472 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
+
+Τα πακέτα του πράκτορα πελάτη σε αυτόν τον διακομιστή: έκδοση, προέλευση (λήψη ή εισαγωγή), επαληθευμένη υπογραφή του κατόχου, αρχεία με SHA-256, πρόοδος λήψης.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
+
+Αφαίρεση των πακέτων του πράκτορα πελάτη από αυτόν τον διακομιστή: οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς τη δημοσίευση.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
+
+Λήψη στο παρασκήνιο των πακέτων του πράκτορα πελάτη για την έκδοση αυτού του διακομιστή από τη δημοσίευσή της (ελέγχονται με το SHA256SUMS.txt και, όταν δημοσιεύεται, με την υπογραφή του κατόχου· παρακολουθήστε την πρόοδο με GET .../packages).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
+```
+
+## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
+
+Εισαγωγή πακέτων του πράκτορα πελάτη (εγκαταστάσεις χωρίς σύνδεση): multipart/form-data με το SHA256SUMS.txt της δημοσίευσης, προαιρετικά το SHA256SUMS.txt.sig, και τα αρχεία contextindex-agent-&lt;version>-&lt;platform>.&lt;type> της έκδοσης αυτού του διακομιστή. Όλα τα αρχεία ελέγχονται πριν προσφερθεί οποιοδήποτε.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+```
+
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+Ο προσωπικός χώρος κάθε χρήστη: έργα, συγχρονισμένοι φάκελοι, συσκευές, αρχεία, byte, όριο, τελευταίος συγχρονισμός, αναστολή και αποχώρηση χρήστη (μόνο μεταδεδομένα).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: πίνακας από [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
+```
+
+## `GET /api/v1/admin/client-agents/areas/{user}` {#get-admin-client-agents-areas-user}
+
+Ο προσωπικός χώρος ενός χρήστη (μόνο μεταδεδομένα).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο κάτοχος του προσωπικού χώρου: id ή όνομα χρήστη (το id ενός διαγραμμένου χρήστη του οποίου ο χώρος αναμένει τη διαγραφή του). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `DELETE /api/v1/admin/client-agents/areas/{user}` {#delete-admin-client-agents-areas-user}
+
+Άμεση διαγραφή του προσωπικού χώρου ενός χρήστη: κάθε προσωπικό έργο με το ευρετήριό του, οι συγχρονισμένοι φάκελοι και το περιεχόμενο που έχει αποσταλεί (οι συσκευές παραμένουν εγγεγραμμένες).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο κάτοχος του προσωπικού χώρου: id ή όνομα χρήστη (το id ενός διαγραμμένου χρήστη του οποίου ο χώρος αναμένει τη διαγραφή του). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/suspend` {#post-admin-client-agents-areas-user-suspend}
+
+Αναστολή του προσωπικού χώρου ενός χρήστη: κανένας συγχρονισμός και κανένας νέος συγχρονισμένος φάκελος μέχρι να συνεχιστεί (ο κάτοχός του μπορεί ακόμη να κάνει αναζήτηση στο περιεχόμενό του).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο κάτοχος του προσωπικού χώρου: id ή όνομα χρήστη (το id ενός διαγραμμένου χρήστη του οποίου ο χώρος αναμένει τη διαγραφή του). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/resume` {#post-admin-client-agents-areas-user-resume}
+
+Συνέχιση ενός προσωπικού χώρου σε αναστολή (απορρίπτεται όσο ο χώρος ενός διαγραμμένου χρήστη αναμένει τη διαγραφή του).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο κάτοχος του προσωπικού χώρου: id ή όνομα χρήστη (το id ενός διαγραμμένου χρήστη του οποίου ο χώρος αναμένει τη διαγραφή του). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/resume"
+```
+
+## `PUT /api/v1/admin/client-agents/areas/{user}/quota` {#put-admin-client-agents-areas-user-quota}
+
+Ορισμός δικού του ορίου αποθηκευτικού χώρου για έναν χρήστη αντί για εκείνο της πολιτικής (quotaBytes null: ξανά το όριο της πολιτικής).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο κάτοχος του προσωπικού χώρου: id ή όνομα χρήστη (το id ενός διαγραμμένου χρήστη του οποίου ο χώρος αναμένει τη διαγραφή του). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
+
+Παράδειγμα (Δικό του όριο 20 GB):
+
+```json
+{
+  "quotaBytes": 21474836480
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quotaBytes":21474836480}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/quota"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` {#get-admin-client-agents-diagnostics-devices-id}
+
+Διαγνωστικά μιας συσκευής: τελευταία επικοινωνία, εναλλαγή διακριτικού, έκδοση πράκτορα, καταστάσεις και εκτελέσεις των φακέλων της, συνεδρίες συγχρονισμού των τελευταίων 7 ημερών, προβλήματα.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συσκευής του πράκτορα πελάτη (id στη λίστα συσκευών). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/users/{user}` {#get-admin-client-agents-diagnostics-users-user}
+
+Διαγνωστικά ενός χρήστη: λογαριασμός και πολιτική, χώρος, χρήση ορίου, αναστολή και αποχώρηση χρήστη, συσκευές, συνεδρίες συγχρονισμού των τελευταίων 7 ημερών, προβλήματα.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `user` | διαδρομή | συμβολοσειρά | ναι |  | Ο κάτοχος του προσωπικού χώρου: id ή όνομα χρήστη (το id ενός διαγραμμένου χρήστη του οποίου ο χώρος αναμένει τη διαγραφή του). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentUserDiagnostics`](#schema-clientagentuserdiagnostics) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/users/alice"
 ```
 
 ## Σχήματα {#schemas}
 
 Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `AgentConnectRequestInfo` {#schema-agentconnectrequestinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `userCode` | συμβολοσειρά | ναι |  |
+| `deviceName` | συμβολοσειρά | ναι |  |
+| `platform` | συμβολοσειρά | ναι |  |
+| `osDescription` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `agentVersion` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `requestIp` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `createdAt` | συμβολοσειρά (date-time) | ναι |  |
+| `expiresAt` | συμβολοσειρά (date-time) | ναι |  |
 
 ### `AgentDeviceInfo` {#schema-agentdeviceinfo}
 
@@ -439,6 +1091,112 @@ curl -X PUT \
 | `tokenIssuedAt` | συμβολοσειρά (date-time) | ναι |  |
 | `revokedAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
 | `revokedReason` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `AgentDownloadInfo` {#schema-agentdownloadinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `fileName` | συμβολοσειρά | ναι |  |
+| `os` | συμβολοσειρά | ναι |  |
+| `runtimeIdentifier` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `sha256` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `url` | συμβολοσειρά | ναι |  |
+
+### `AgentDownloadsResponse` {#schema-agentdownloadsresponse}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `version` | συμβολοσειρά | ναι |  |
+| `source` | συμβολοσειρά | ναι |  |
+| `signatureVerified` | λογική τιμή | ναι |  |
+| `files` | πίνακας από [`AgentDownloadInfo`](#schema-agentdownloadinfo) | ναι |  |
+| `checksumsUrl` | συμβολοσειρά | ναι |  |
+| `server` | συμβολοσειρά | ναι |  |
+
+### `AgentPackageFetchProgress` {#schema-agentpackagefetchprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `state` | [`AgentPackageFetchState`](#schema-agentpackagefetchstate) | ναι |  |
+| `version` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `filesDone` | ακέραιος (int32) | ναι |  |
+| `filesTotal` | ακέραιος (int32) | ναι |  |
+| `bytesReceived` | ακέραιος (int64) | ναι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `updatedAt` | συμβολοσειρά (date-time) | ναι |  |
+
+### `AgentPackageFetchState` {#schema-agentpackagefetchstate}
+
+Τύπος: μία από τις τιμές `Idle`, `Running`, `Completed`, `Failed`.
+
+### `AgentPackageFile` {#schema-agentpackagefile}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `fileName` | συμβολοσειρά | ναι |  |
+| `os` | συμβολοσειρά | ναι |  |
+| `runtimeIdentifier` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | ναι |  |
+| `sha256` | συμβολοσειρά | ναι |  |
+
+### `AgentPackageMirror` {#schema-agentpackagemirror}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `version` | συμβολοσειρά | ναι |  |
+| `source` | συμβολοσειρά | ναι |  |
+| `storedAt` | συμβολοσειρά (date-time) | ναι |  |
+| `storedBy` | συμβολοσειρά | ναι |  |
+| `signatureVerified` | λογική τιμή | ναι |  |
+| `files` | πίνακας από [`AgentPackageFile`](#schema-agentpackagefile) | ναι |  |
+
+### `AgentPackagesStatus` {#schema-agentpackagesstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `serverVersion` | συμβολοσειρά | ναι |  |
+| `fetchAllowed` | λογική τιμή | ναι |  |
+| `repository` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), με δυνατότητα null | ναι |  |
+| `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | ναι |  |
+
+### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `device` | [`AgentDeviceInfo`](#schema-agentdeviceinfo) | ναι |  |
+| `daysSinceSeen` | ακέραιος (int32) | ναι |  |
+| `tokenAgeDays` | ακέραιος (int32) | ναι |  |
+| `rotationPending` | λογική τιμή | ναι |  |
+| `agentOutdated` | λογική τιμή | ναι |  |
+| `minimumAgentVersion` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `folders` | πίνακας από [`ClientAgentFolderDiagnostics`](#schema-clientagentfolderdiagnostics) | ναι |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | ναι |  |
+| `problems` | πίνακας από [`ClientAgentProblem`](#schema-clientagentproblem) | ναι |  |
+
+### `ClientAgentErrorCount` {#schema-clientagenterrorcount}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `code` | συμβολοσειρά | ναι |  |
+| `count` | ακέραιος (int32) | ναι |  |
+
+### `ClientAgentFolderDiagnostics` {#schema-clientagentfolderdiagnostics}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `folderId` | συμβολοσειρά (uuid) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `generation` | ακέραιος (int64) | ναι |  |
+| `fileCount` | ακέραιος (int64) | ναι |  |
+| `totalBytes` | ακέραιος (int64) | ναι |  |
+| `lastCommitAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), με δυνατότητα null | ναι |  |
+| `lastRunFilesFailed` | ακέραιος (int32) | ναι |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -469,12 +1227,52 @@ curl -X PUT \
 | `tokenRotationDays` | ακέραιος (int32) | όχι |  |
 | `deviceInactiveDays` | ακέραιος (int32) | όχι |  |
 | `offboardingRetentionDays` | ακέραιος (int32) | όχι |  |
+| `staleDeviceDays` | ακέραιος (int32) | όχι |  |
+| `quotaWarningPercent` | ακέραιος (int32) | όχι |  |
 | `adminContentAccess` | λογική τιμή | όχι |  |
 | `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | όχι |  |
 | `autoUpdate` | συμβολοσειρά | όχι |  |
 | `minimumAgentVersion` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `changedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `changedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `ClientAgentProblem` {#schema-clientagentproblem}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `code` | συμβολοσειρά | ναι |  |
+| `severity` | συμβολοσειρά | ναι |  |
+| `deviceId` | συμβολοσειρά (uuid), με δυνατότητα null | όχι |  |
+| `projectId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `count` | ακέραιος (int32) | όχι | Προεπιλογή: `1`. |
+
+### `ClientAgentSessionStats` {#schema-clientagentsessionstats}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `committed` | ακέραιος (int32) | ναι |  |
+| `aborted` | ακέραιος (int32) | ναι |  |
+| `expired` | ακέραιος (int32) | ναι |  |
+| `open` | ακέραιος (int32) | ναι |  |
+| `uploadedBytes` | ακέραιος (int64) | ναι |  |
+| `lastCommittedAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `errors` | πίνακας από [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | ναι |  |
+
+### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `ownerUserId` | συμβολοσειρά | ναι |  |
+| `ownerName` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `ownerExists` | λογική τιμή | ναι |  |
+| `ownerActive` | λογική τιμή | ναι |  |
+| `allowedByPolicy` | λογική τιμή, με δυνατότητα null | ναι |  |
+| `groupsUpdatedAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `area` | [`PersonalAreaMetadata`](#schema-personalareametadata) | ναι |  |
+| `quotaPercent` | ακέραιος (int32) | ναι |  |
+| `devices` | πίνακας από [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | ναι |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | ναι |  |
+| `problems` | πίνακας από [`ClientAgentProblem`](#schema-clientagentproblem) | ναι |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -492,10 +1290,61 @@ curl -X PUT \
 | `expiresAt` | συμβολοσειρά (date-time) | ναι |  |
 | `enrollCommand` | συμβολοσειρά | ναι |  |
 
+### `IFormFile` {#schema-iformfile}
+
+Τύπος: συμβολοσειρά (binary).
+
+### `IndexRunStatus` {#schema-indexrunstatus}
+
+Τύπος: μία από τις τιμές `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, με δυνατότητα null.
+
+### `PersonalAreaMetadata` {#schema-personalareametadata}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `ownerUserId` | συμβολοσειρά | ναι |  |
+| `projectCount` | ακέραιος (int32) | ναι |  |
+| `sourceCount` | ακέραιος (int32) | ναι |  |
+| `activeDeviceCount` | ακέραιος (int32) | ναι |  |
+| `fileCount` | ακέραιος (int64) | ναι |  |
+| `totalBytes` | ακέραιος (int64) | ναι |  |
+| `storedBytes` | ακέραιος (int64) | ναι |  |
+| `quotaOverrideBytes` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `lastCommitAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `projects` | πίνακας από [`PersonalProjectMetadata`](#schema-personalprojectmetadata) | ναι |  |
+| `quotaBytes` | ακέραιος (int64) | όχι | Προεπιλογή: `0`. |
+| `suspendedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `suspensionReason` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `deletionDueAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `rawBytes` | ακέραιος (int64) | όχι | Προεπιλογή: `0`. |
+| `ownerName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `createdAt` | συμβολοσειρά (date-time) | ναι |  |
+| `suspended` | λογική τιμή | ναι |  |
+| `sourceCount` | ακέραιος (int32) | ναι |  |
+| `fileCount` | ακέραιος (int64) | ναι |  |
+| `totalBytes` | ακέραιος (int64) | ναι |  |
+| `lastCommitAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `sourceStates` | πίνακας συμβολοσειρών | ναι |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), με δυνατότητα null | ναι |  |
+| `lastRunFinishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `lastRunFilesFailed` | ακέραιος (int32) | ναι |  |
+
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `name` | συμβολοσειρά | ναι |  |
+
+### `SetAreaQuotaRequest` {#schema-setareaquotarequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `quotaBytes` | ακέραιος (int64), με δυνατότητα null | ναι |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -5,8 +5,9 @@
 # SPDX-License-Identifier: LicenseRef-CISAL-1.1
 <#
 .SYNOPSIS
-  Builds the Windows Installer package contextindex-<version>-win-x64.msi from the self-contained win-x64 release archive
-  (scripts/release/build-artifact.sh). Sources: packaging/msi/ContextIndex.wxs. PowerShell 7, Windows.
+  Builds the Windows Installer package contextindex-<version>-<rid>.msi from the self-contained win-x64 or win-arm64 release archive
+  (scripts/release/build-artifact.sh; -Rid, default win-x64). Sources: packaging/msi/ContextIndex.wxs. PowerShell 7, Windows. WiX 3.14
+  builds arm64 packages (-arch arm64) on any Windows machine.
 
 .DESCRIPTION
   The archive's contents are installed unchanged into C:\Program Files\ContextIndex, plus the marker file install-source ("msi") next
@@ -29,18 +30,24 @@
 .EXAMPLE
   pwsh scripts/release/package-msi.ps1 -Version 0.9.0-beta.1 -Archive dist/contextindex-0.9.0-beta.1-win-x64.zip -OutputDir dist
 .EXAMPLE
+  pwsh scripts/release/package-msi.ps1 -Version 0.9.0-beta.1 -Rid win-arm64 -Archive dist/contextindex-0.9.0-beta.1-win-arm64.zip -OutputDir dist
+.EXAMPLE
   pwsh scripts/release/package-msi.ps1 -Version 0.9.0-beta.1 -MapVersionOnly    # prints 0.9.201
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Version,
     [string]$Archive,
+    # The platform of the archive and the package: win-x64 (Platform x64) or win-arm64 (Platform arm64).
+    [ValidateSet('win-x64', 'win-arm64')][string]$Rid = 'win-x64',
     [string]$OutputDir = 'dist',
     # A folder with candle.exe, light.exe and heat.exe (WiX 3.14); default: downloaded into the user's cache.
     [string]$WixDir,
     # Only for installer tests: package an archive whose VERSION file differs from -Version (an upgrade test without a second build).
     [switch]$SkipVersionCheck,
-    [switch]$MapVersionOnly
+    [switch]$MapVersionOnly,
+    # Only download (or find) WiX and print its folder (scripts/release/package-agent-msi.ps1 uses the same pinned toolset).
+    [switch]$WixPathOnly
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -64,7 +71,8 @@ function ConvertTo-MsiVersion([string]$SemVer) {
 $productVersion = ConvertTo-MsiVersion $Version
 if ($MapVersionOnly) { return $productVersion }
 if (-not $IsWindows) { throw 'The MSI is built on Windows (WiX 3 runs on the .NET Framework).' }
-if (-not $Archive) { throw '-Archive <contextindex-<version>-win-x64.zip> is required.' }
+if (-not $Archive -and -not $WixPathOnly) { throw "-Archive <contextindex-<version>-$Rid.zip> is required." }
+$platform = $Rid.Split('-')[1]
 
 function Get-Wix {
     if ($WixDir) { return (Resolve-Path $WixDir).Path }
@@ -80,6 +88,8 @@ function Get-Wix {
     $cache
 }
 
+if ($WixPathOnly) { return Get-Wix }
+
 function Invoke-Tool([string]$Exe, [string[]]$Arguments) {
     Write-Host "+ $(Split-Path -Leaf $Exe) $($Arguments -join ' ')"
     & $Exe @Arguments
@@ -90,19 +100,20 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $Archive = (Resolve-Path $Archive).Path
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 $OutputDir = (Resolve-Path $OutputDir).Path
-$msi = Join-Path $OutputDir "contextindex-$Version-win-x64.msi"
+$msi = Join-Path $OutputDir "contextindex-$Version-$Rid.msi"
 $wix = Get-Wix
 $work = Join-Path ([IO.Path]::GetTempPath()) "contextindex-msi-$PID"
 if (Test-Path $work) { Remove-Item -Recurse -Force $work }
 New-Item -ItemType Directory $work | Out-Null
 try {
-    # The archive holds one folder, contextindex-<version>-win-x64/, whose contents become C:\Program Files\ContextIndex.
+    # The archive holds one folder, contextindex-<version>-<rid>/, whose contents become C:\Program Files\ContextIndex.
     Expand-Archive -Path $Archive -DestinationPath (Join-Path $work 'archive')
     $top = @(Get-ChildItem -Directory (Join-Path $work 'archive'))
     if ($top.Count -ne 1) { throw "$Archive should contain exactly one top-level folder, found $($top.Count)." }
+    if ($top[0].Name -notlike "*-$Rid") { throw "$Archive is not a $Rid release archive (folder $($top[0].Name))." }
     $stage = $top[0].FullName
     foreach ($required in 'web/ContextIndex.Web.exe', 'cli/contextindex.exe', 'VERSION') {
-        if (-not (Test-Path (Join-Path $stage $required))) { throw "$Archive misses $required (not a win-x64 release archive?)." }
+        if (-not (Test-Path (Join-Path $stage $required))) { throw "$Archive misses $required (not a $Rid release archive?)." }
     }
     if (Test-Path (Join-Path $stage 'install-source')) { throw "$Archive already contains install-source." }
     $archiveVersion = (Get-Content -Raw (Join-Path $stage 'VERSION')).Trim()
@@ -117,7 +128,7 @@ try {
     $files = Join-Path $work 'ArchiveFiles.wxs'
     Invoke-Tool (Join-Path $wix 'heat.exe') @('dir', $stage, '-nologo', '-cg', 'ArchiveFiles', '-dr', 'INSTALLFOLDER', '-srd', '-sreg',
         '-ag', '-var', 'var.SourceDir', '-out', $files)
-    Invoke-Tool (Join-Path $wix 'candle.exe') @('-nologo', '-arch', 'x64', '-out', "$work\", "-dSourceDir=$stage",
+    Invoke-Tool (Join-Path $wix 'candle.exe') @('-nologo', '-arch', $platform, '-out', "$work\", "-dSourceDir=$stage", "-dPlatform=$platform", "-dRid=$Rid",
         "-dProductVersion=$productVersion", "-dDisplayVersion=$Version", "-dInstallSourceFile=$marker",
         (Join-Path $root 'packaging/msi/ContextIndex.wxs'), $files)
     Invoke-Tool (Join-Path $wix 'light.exe') @('-nologo', '-spdb', '-out', $msi, (Join-Path $work 'ContextIndex.wixobj'),

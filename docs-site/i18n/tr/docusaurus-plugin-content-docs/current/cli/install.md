@@ -125,8 +125,9 @@ Notlar:
 ## macOS {#macos}
 
 macOS arşivi **Apple Silicon** içindir (`osx-arm64`, M1 ve sonrası; `uname -m` komutu `arm64` yazdırır). Intel Mac'ler için ne arşiv ne
-de .NET aracı paketi vardır; bu bilgisayarlarda kaynaktan derleme yapılabilir (`dotnet publish src/ContextIndex.Cli -c Release -r osx-x64`,
-test edilmemiştir).
+de .NET aracı paketi vardır: ONNX Runtime'ın 1.23.2 sürümünden sonra Intel Mac derlemesi bulunmadığından sunucu ve CLI'si bu
+bilgisayarlar için derlenmez. Bir Intel Mac, başka bir bilgisayardaki sunucuyla [istemci aracını](../installation/client-agent.md)
+kullanabilir ([Sistem gereksinimleri](../getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
 1. **Karantinayı kaldırın.** Tarayıcı, indirilen dosyaları işaretler; Gatekeeper ardından CLI'yi ve yerel kitaplıklarını çalıştırmayı
    reddeder (ikili dosyalar ad-hoc olarak imzalanmıştır, noter onayından geçirilmemiştir). [İndirilen dosyayı doğruladıktan](../installation/verify-download.md)
@@ -211,9 +212,9 @@ contextindex --help
 ```
 
 Windows'ta derleme, ONNX Runtime'ın yalnızca Windows için bulunan DirectML derlemesini (GPU ile embedding) kullanır. Bu nedenle
-`dotnet pack` yalnızca `ContextIndex.Cli.win-x64.<version>.nupkg` paketini yazar ve diğer platformlar (`linux-x64`, `linux-arm64`,
-`osx-arm64`) için hata bildirir; paket yine de kullanılabilir. Paketi kendi adıyla, `ContextIndex.Cli.win-x64` olarak kurun.
-`-p:ContextIndexDirectML=false` ile paketleme beş paketin tamamını (ONNX Runtime'ın CPU derlemesiyle) yazar ve
+`dotnet pack` yalnızca `ContextIndex.Cli.win-x64.<version>.nupkg` paketini yazar ve diğer platformlar (`win-arm64`, `linux-x64`,
+`linux-arm64`, `osx-arm64`) için hata bildirir; paket yine de kullanılabilir. Paketi kendi adıyla, `ContextIndex.Cli.win-x64` olarak kurun.
+`-p:ContextIndexDirectML=false` ile paketleme altı paketin tamamını (ONNX Runtime'ın CPU derlemesiyle) yazar ve
 `dotnet tool install -g ContextIndex.Cli …` komutu bir sürümdeki gibi çalışır.
 
 **Linux ve macOS:**

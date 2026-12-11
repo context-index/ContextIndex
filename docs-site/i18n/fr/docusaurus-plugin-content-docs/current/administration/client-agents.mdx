@@ -1,6 +1,6 @@
 ---
 title: "Agents client"
-description: "Les agents client en mode Central : codes d'inscription à usage unique, appareils, jetons d'appareil avec renouvellement et révocation, les limites, et ce qui est journalisé et compté."
+description: "Les agents client en mode Central : codes d'inscription à usage unique, appareils, jetons d'appareil avec renouvellement et révocation, les limites, les espaces personnels avec quotas, le départ des utilisateurs, les notifications, les diagnostics, et ce qui est journalisé et compté."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -18,8 +18,8 @@ Les utilisateurs connectent leurs ordinateurs depuis leur propre page ([Agent cl
 
 ## La page d'administration {#the-administration-page}
 
-Ouvrez <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Elle comporte trois onglets : la
-vue d'ensemble avec les espaces personnels, tous les appareils et la stratégie.
+Ouvrez <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Elle comporte quatre onglets : la
+vue d'ensemble, tous les appareils, les espaces personnels et la stratégie.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,10 +35,10 @@ vue d'ensemble avec les espaces personnels, tous les appareils et la stratégie.
    stratégie et vers cette documentation. Chaque administrateur le masque pour lui-même avec <span class="ci-ui" data-key="AgentNoticeDismiss">Masquer</span> (journalisé comme
    `agent.notice-dismissed`) ; il n'est plus affiché une fois la fonctionnalité activée. Tous les administrateurs reçoivent aussi une
    notification unique lorsque la fonctionnalité devient disponible.
-2. **Les onglets** : vue d'ensemble, appareils et stratégie.
+2. **Les onglets** : vue d'ensemble, appareils, espaces personnels et stratégie.
 3. **La vue d'ensemble** : appareils actifs, appareils actifs au cours des dernières 24 heures, utilisateurs, dossiers synchronisés,
-   stockage et dossiers présentant des problèmes (quota dépassé, synchronisation complète nécessaire, suspendu), ainsi que, par
-   utilisateur, les nombres et le stockage de l'espace personnel, jamais de noms, de chemins ni de contenu.
+   stockage et dossiers présentant des problèmes (quota dépassé, synchronisation complète nécessaire, suspendu), jamais de noms, de
+   chemins ni de contenu.
 
 <Screenshot
   name="client-agents/admin-devices"
@@ -50,7 +50,8 @@ vue d'ensemble avec les espaces personnels, tous les appareils et la stratégie.
 />
 
 L'onglet **Appareils** liste les appareils de tous les utilisateurs (métadonnées uniquement) avec un filtre par utilisateur ou par
-appareil. **Révoquer** arrête immédiatement la synchronisation d'un appareil ; le propriétaire en est informé par une notification.
+appareil. **Révoquer** arrête immédiatement la synchronisation d'un appareil ; le propriétaire en est informé par une notification. **Diagnostics** ouvre
+les [diagnostics](#diagnostics) de l'appareil.
 
 ## La stratégie {#the-policy}
 
@@ -81,6 +82,8 @@ fonctionnalité avec <span class="ci-ui" data-key="AgentPolicyEnabled">Agent cli
 | Renouveler les jetons d'appareil, révoquer les appareils inactifs, conserver l'espace d'un utilisateur supprimé | 7, 90, 30 jours | Durées de vie des jetons, des appareils et des espaces. |
 | Indexation personnelle | 1 exécution, 50 % CPU, 60 s, SQLite | Les projets personnels sont indexés dans leur propre file, afin que les projets de l'entreprise ne soient jamais privés de ressources. |
 | Mises à jour de l'agent, version minimale de l'agent | notifier, aucune | Les agents plus anciens que la version minimale sont refusés. |
+| Appareil non vu après | 14 jours | Le propriétaire et les administrateurs sont informés une fois lorsqu'un appareil n'a pas contacté le serveur depuis ce nombre de jours (0 : jamais ; moins de jours que pour la révocation des appareils inactifs). |
+| Avertissement de quota à | 90 % | Le propriétaire et les administrateurs sont informés lorsqu'un espace personnel atteint cette part de son quota (50–99 % ; 0 : jamais). |
 
 Chaque modification est journalisée comme `agent.policy-changed` avec les anciennes et les nouvelles valeurs. En ligne de commande :
 
@@ -89,7 +92,8 @@ contextindex agents policy show
 contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
 ```
 
-`agents policy set` ne modifie que les options indiquées ; `--file policy.json` remplace l'ensemble de la stratégie par le JSON affiché par
+`agents policy set` ne modifie que les options indiquées (aussi `--stale-device-days`, `--quota-warning-percent`,
+`--offboarding-days` et `--exclusions`) ; `--file policy.json` remplace l'ensemble de la stratégie par le JSON affiché par
 `agents policy show --json`. Via HTTP : `GET` et `PUT /api/v1/admin/client-agents/policy`.
 
 ## Déployer l'agent client {#roll-out}
@@ -98,7 +102,7 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
    ou utilisateurs) ainsi que les quotas. Commencez par un petit groupe : chaque première synchronisation téléverse un dossier entier.
 2. **Indiquez aux utilisateurs par où commencer.** <span class="ci-ui" data-key="NavClientAgent">Agent client</span> apparaît dans leur barre latérale (`/account/agent`). La page renvoie
    vers les archives de l'agent correspondant à la version du serveur dans la version publiée sur GitHub (`contextindex-agent-<version>-<rid>`
-   pour `win-x64`, `osx-arm64`, `linux-x64` et `linux-arm64`) et vers son `SHA256SUMS.txt`. L'installation, la connexion et l'ajout de
+   pour `win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64` et `linux-arm64`) et vers son `SHA256SUMS.txt`. L'installation, la connexion et l'ajout de
    dossiers sont décrits dans [Installer l'agent client](../installation/client-agent).
 3. **Distribuez-le vous-même** si les utilisateurs n'ont pas le droit de télécharger des programmes : prenez les archives de la version
    publiée, vérifiez-les ([Vérifier un téléchargement](../installation/verify-download)) et distribuez l'exécutable avec votre outil de
@@ -153,6 +157,56 @@ activité et révocation, jamais un jeton ni un fichier. Le propriétaire reçoi
 appareil est connecté ([Mes notifications](../user-guide/my-notifications)). Détails des points de terminaison : [API HTTP : agent
 client](../http-api/reference/client-agent).
 
+## Approbation dans le navigateur {#browser-approval}
+
+Les utilisateurs peuvent connecter un ordinateur sans code : `contextindex-agent enroll <server>` lance une demande et affiche un code court ;
+l'utilisateur l'approuve sur `/account/agent/connect` dans une session de navigateur connectée (l'authentification unique, les clés d'accès
+et la vérification en deux étapes s'appliquent comme pour toute connexion). L'agent interroge le serveur jusqu'à ce que la demande soit
+approuvée, refusée ou expirée ; le jeton d'appareil est remis une seule fois, à la première interrogation qui suit l'approbation, et seul
+son hachage est enregistré. Les demandes expirent après les minutes du code d'inscription de la stratégie, leur lancement est limité en
+débit par adresse comme l'inscription, et un agent qui interroge trop souvent est invité à ralentir. L'appareil appartient à l'utilisateur
+qui l'approuve ; la stratégie, l'autorisation de l'utilisateur et la limite d'appareils sont vérifiées lors de l'approbation, puis de
+nouveau lors de la remise. Journalisé comme `agent.connect-approved` et `agent.connect-denied` ; la remise comme
+`agent.device-enrolled` (via `browser`).
+
+## Téléchargements de l'agent sur ce serveur {#agent-downloads}
+
+L'onglet <span class="ci-ui" data-key="AgentTabDownloads">Téléchargements</span> stocke sur le serveur les paquets de l'agent correspondant à la version du serveur, afin que
+les utilisateurs les téléchargent depuis le tableau de bord au lieu de GitHub (utile lorsque GitHub est bloqué, et pour les sites hors ligne).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="L'onglet des téléchargements : version, source et signature du propriétaire des paquets stockés, les fichiers avec leur SHA-256, la récupération et l'importation"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Les paquets** : version, source (récupérés ou importés), qui les a stockés, si la signature du propriétaire a été vérifiée, et chaque
+   fichier avec sa taille et son SHA-256.
+2. **Récupérer depuis la release** télécharge en arrière-plan les programmes d'installation et les archives de la version du serveur depuis
+   sa version publiée sur GitHub (les vérifications des mises à jour doivent être autorisées et l'accès HTTPS à GitHub possible ; les mêmes
+   règles sortantes que pour la vérification des mises à jour s'appliquent).
+3. **Importer** prend les fichiers depuis votre ordinateur (sites hors ligne) : le `SHA256SUMS.txt` de la version publiée,
+   `SHA256SUMS.txt.sig` lorsqu'il est publié, et les paquets `contextindex-agent-<version>-<rid>`.
+
+Chaque fichier est vérifié par rapport à `SHA256SUMS.txt` avant qu'aucun ne soit proposé ; lorsque la version publiée contient
+`SHA256SUMS.txt.sig`, le serveur vérifie la signature du propriétaire avec la clé publique de publication intégrée au serveur et refuse une
+liste qu'il ne peut pas vérifier. Les paquets d'une autre version sont refusés. Une fois les paquets supprimés, la page renvoie de nouveau
+vers la version publiée.
+
+| Tâche | API HTTP | CLI |
+|---|---|---|
+| Afficher les paquets | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Récupérer depuis la release | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importer | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Supprimer | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Journalisé comme `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` et, pour
+chaque téléchargement d'un utilisateur, `agent.package-downloaded`.
+
 ## Dossiers synchronisés et projets personnels {#synced-folders}
 
 Chaque dossier qu'un utilisateur ajoute dans l'agent devient un dossier d'un [projet personnel](./users-and-access#personal-projects) : un nouveau
@@ -168,15 +222,110 @@ l'utilisateur demande aussi sa suppression ; son index et le contenu qu'il étai
 s'agissait de son dernier dossier). Le protocole est décrit dans [Protocole de synchronisation de l'agent
 client](../developer-guide/client-agent-protocol#folders).
 
+## Espaces personnels {#personal-areas}
+
+<Screenshot
+  name="client-agents/admin-areas"
+  alt="L'onglet des espaces personnels : une ligne par utilisateur avec projets, dossiers, appareils, stockage, quota et statut, et les actions"
+  marks={[
+    {n: 1, region: 'areas'},
+    {n: 2, region: 'quota'},
+    {n: 3, region: 'suspend'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+L'onglet **Espaces personnels** liste une ligne par utilisateur qui synchronise avec l'agent client : projets personnels, dossiers
+synchronisés, appareils actifs, fichiers, stockage par rapport au quota, dernière synchronisation et statut (actif, suspendu, ou la date
+à laquelle l'espace d'un utilisateur supprimé sera supprimé). Les administrateurs ne voient **que des métadonnées** : jamais un nom de
+projet, un chemin ni du contenu (le contenu d'un projet personnel reste lisible par son seul propriétaire).
+
+1. **Les espaces.**
+2. **Quota** : attribuez à l'utilisateur son propre quota de stockage au lieu de celui de la stratégie, ou revenez au quota de la
+   stratégie.
+3. **Suspendre** arrête immédiatement la synchronisation de l'espace : les appareils ne téléversent rien et n'ajoutent aucun dossier
+   jusqu'à sa reprise ; le propriétaire retrouve toujours le contenu synchronisé dans la recherche et voit pourquoi sur la page de
+   l'agent client. **Reprendre** permet aux appareils de synchroniser à nouveau.
+4. **Supprimer** supprime l'espace immédiatement : chaque projet personnel avec son index, les dossiers synchronisés et le contenu
+   téléversé. Les appareils restent connectés et peuvent de nouveau synchroniser dans de nouveaux projets personnels ; révoquez-les
+   dans l'onglet des appareils pour les arrêter.
+
+En ligne de commande (administrateurs) : `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
+`agents areas resume <user>`, `agents areas delete <user>` et `agents areas quota <user> --mb 20480` (ou `--policy`). `<user>` est un
+identifiant ou un nom d'utilisateur. Via HTTP : `/api/v1/admin/client-agents/areas` ([API HTTP : agent
+client](../http-api/reference/client-agent)).
+
+## Départ des utilisateurs {#offboarding}
+
+L'espace personnel suit le compte de l'utilisateur ([Utilisateurs et accès](./users-and-access)) :
+
+| L'utilisateur est | L'espace |
+|---|---|
+| **Désactivé** | Suspendu immédiatement (statut : suspendu, propriétaire désactivé) ; les appareils échouent dès leur requête suivante. |
+| **Réactivé** | Repris, sauf si un administrateur l'a suspendu. |
+| **Supprimé** | Ses appareils sont révoqués et l'espace est suspendu puis **supprimé après 30 jours** (stratégie : conserver l'espace d'un utilisateur supprimé). La maintenance quotidienne le supprime à cette date ; d'ici là, il ne peut pas être repris. Avec 0 jour, il est supprimé immédiatement. |
+
+Conserver l'espace d'un utilisateur supprimé en tant que projet de l'entreprise n'est pas encore disponible. Chaque étape est
+journalisée (`agent.area-suspended`, `agent.area-resumed`, `agent.area-deletion-scheduled`, `agent.area-deleted`) et consignée dans
+l'entrée `user.updated` ou `user.deleted` de la modification du compte.
+
+**Rôles et groupes.** Une stratégie qui nomme des groupes autorise un utilisateur d'après les groupes du fournisseur d'identité de sa
+session de navigateur : ils sont enregistrés lorsque l'utilisateur crée un code d'inscription et actualisés à chaque connexion dans le
+navigateur, et les appareils de l'utilisateur sont vérifiés par rapport à eux à chaque requête (un appareil n'a pas de connexion
+propre). Un utilisateur qui perd le groupe est refusé à la première requête qui suit sa connexion suivante ; les rôles et la liste des
+utilisateurs prennent effet immédiatement.
+
+## Notifications {#notifications}
+
+L'agent client déclenche ces types de notifications via le [système de notifications](./notifications) ; les utilisateurs choisissent
+les canaux dans [Mes notifications](../user-guide/my-notifications). Les textes contiennent des noms d'appareils, le nom du
+propriétaire et des nombres, jamais un chemin ni du contenu.
+
+| Type | Quand | Qui |
+|---|---|---|
+| Appareil de l'agent client non vu | Un appareil n'a pas contacté le serveur depuis le nombre de jours de la stratégie (une fois par absence). | Le propriétaire et les administrateurs |
+| Espace personnel presque plein | L'espace a atteint l'avertissement de quota de la stratégie (au plus une fois par semaine). | Le propriétaire et les administrateurs |
+| Espace personnel plein | Une synchronisation a été refusée parce que le quota est épuisé (au plus une fois par jour). | Le propriétaire et les administrateurs |
+| Échec de synchronisation de l'agent client | L'exécution d'indexation d'un dossier synchronisé a échoué, ou le contenu d'un dossier a été perdu sur le serveur et est téléversé à nouveau. | Le propriétaire uniquement (elle nomme un projet personnel) |
+| Appareil révoqué toujours actif | Un appareil révoqué continue de contacter le serveur (au plus une fois par jour et par appareil). | Le propriétaire et les administrateurs |
+| Jeton de l'agent client réutilisé | Un jeton d'appareil remplacé a été utilisé à nouveau : l'appareil a été révoqué (critique). | Les administrateurs |
+
+## Diagnostics {#diagnostics}
+
+<Screenshot
+  name="client-agents/admin-diagnostics"
+  alt="Les diagnostics d'un appareil de l'agent client : problèmes, l'appareil et les sessions de synchronisation des 7 derniers jours"
+  marks={[
+    {n: 1, region: 'problems'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'sessions'},
+  ]}
+/>
+
+**Diagnostics** sur un appareil ou sur un espace personnel affiche, pour les administrateurs et sous forme de métadonnées uniquement :
+
+1. **Les problèmes**, du plus grave au moins grave : espace suspendu ou en attente de suppression, propriétaire désactivé ou supprimé,
+   non autorisé par la stratégie, quota presque atteint ou dépassé, appareil non vu, révoqué, plus ancien que la version minimale,
+   renouvellement du jeton non confirmé, dossiers qui nécessitent une synchronisation complète ou dont la dernière exécution
+   d'indexation a échoué, synchronisations refusées ou abandonnées, jamais synchronisé.
+2. **L'appareil** : propriétaire, plateforme, version de l'agent par rapport à la version minimale, dernier contact, âge et
+   renouvellement du jeton. Pour un utilisateur : l'état du compte, si la stratégie autorise l'utilisateur, la date d'enregistrement
+   des groupes, l'utilisation du quota et les nombres de l'espace.
+3. **Les sessions de synchronisation** des 7 derniers jours : validées, abandonnées, ouvertes, octets téléversés et les raisons de refus
+   avec leur nombre, puis les dossiers avec leur état, leur génération, leurs fichiers et leur dernière exécution d'indexation.
+
+En ligne de commande : `contextindex agents diagnostics device <id>` et `agents diagnostics user <user>`.
+
 ## Audit et statistiques d'utilisation
 
 Chaque étape est journalisée : `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` et
-`agent.source-removed` ([Sécurité et
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added`,
+`agent.source-removed`, `agent.area-suspended`, `agent.area-resumed`, `agent.area-quota-changed`, `agent.area-deletion-scheduled` et
+`agent.area-deleted` ([Sécurité et
 audit](./security-and-audit)). Les requêtes d'un agent sont enregistrées avec le canal `agent` et l'identifiant `device:<id>` ; les
 jetons et les codes ne sont jamais journalisés.
 
 L'inscription est limitée par adresse cliente (dimensionnée pour de nombreux employés derrière une même adresse d'entreprise) et par
 code ; les requêtes d'un appareil sont limitées par appareil. Les [statistiques d'utilisation](./usage-statistics) anonymes comptent
-les codes, inscriptions, refus et révocations par type ainsi que la famille de système d'exploitation des appareils inscrits, jamais
-un utilisateur, un appareil ou un chemin.
+les codes, inscriptions, refus et révocations par type ainsi que la famille de système d'exploitation des appareils inscrits, les actions sur
+les espaces, les diagnostics ouverts et les notifications déclenchées par type, jamais un utilisateur, un appareil ou un chemin.

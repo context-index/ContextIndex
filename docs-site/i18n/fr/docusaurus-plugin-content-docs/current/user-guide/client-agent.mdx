@@ -46,6 +46,18 @@ Apple Silicon, Linux x64 et ARM64) se trouvent sous **Autres plateformes**. Les 
 publiée sur GitHub, accompagnées d'un fichier de sommes de contrôle (`SHA256SUMS.txt`). Décompressez l'archive et exécutez
 `contextindex-agent` dans un terminal ; la procédure détaillée se trouve dans [Installer l'agent client](../installation/client-agent).
 
+### Depuis ce serveur {#download-from-server}
+
+Lorsque votre administrateur a stocké les paquets de l'agent sur le serveur, la page les propose **depuis le serveur** au lieu de GitHub : le
+programme d'installation pour votre système (`.msi` sous Windows, `.pkg` sous macOS) ou l'archive, avec son SHA-256 et un bouton de copie,
+les autres plateformes (y compris `.deb` et `.rpm` pour Linux) et le `SHA256SUMS.txt` du serveur. Un badge indique si le serveur a vérifié
+la signature du propriétaire du fichier de sommes de contrôle. Les téléchargements depuis le serveur sont journalisés (`agent.package-downloaded`).
+
+**Fichier de paramètres pour le programme d'installation.** <span class="ci-ui" data-key="AgentSettingsFileDownload">Télécharger contextindex-agent.json</span> enregistre un
+petit fichier contenant l'adresse du serveur. Placez-le à côté du programme d'installation : celui-ci le lit, de sorte que l'agent est
+préconfiguré. Cochez l'option d'inclusion d'un code d'inscription à usage unique uniquement si l'ordinateur doit se connecter sans vous (le
+code est valable quelques jours et ne fonctionne qu'une seule fois).
+
 ## Connecter un ordinateur {#connect-a-computer}
 
 <Screenshot
@@ -68,12 +80,40 @@ Sélectionnez <span class="ci-ui" data-key="AgentCodeDone">Termin&#233;</span> l
 serveur n'enregistre qu'un hachage du code ; il ne peut donc pas l'afficher de nouveau. Vous pouvez connecter autant d'appareils que la
 stratégie le permet (5 par défaut) ; la page vous indique lorsque vous avez atteint cette limite.
 
+## Connecter dans le navigateur {#connect-in-the-browser}
+
+Vous n'avez pas besoin de code : exécutez `contextindex-agent enroll https://contextindex.example.org` sur l'ordinateur. L'agent affiche un
+code court (`XXXX-XXXX`) et ouvre la page **Approuver un ordinateur** (`/account/agent/connect`) dans votre navigateur ; s'il n'y parvient
+pas, ouvrez l'adresse qu'il affiche, ou sélectionnez <span class="ci-ui" data-key="AgentConnectEnterCode">Saisir un code de l'agent client</span> sur la page de l'agent client.
+
+<Screenshot
+  name="client-agents/account-approve"
+  alt="La page d'approbation : le code, l'ordinateur qui demande à se connecter et les boutons d'approbation et de refus"
+  marks={[
+    {n: 1, region: 'code'},
+    {n: 2, region: 'request'},
+    {n: 3, region: 'approve'},
+  ]}
+/>
+
+1. Connectez-vous comme d'habitude (authentification unique, clé d'accès ou vérification en deux étapes) et vérifiez que le code correspond à celui affiché sur votre ordinateur.
+2. La page indique ce que l'ordinateur a transmis : son nom, sa plateforme, la version de l'agent et son adresse.
+3. <span class="ci-ui" data-key="AgentApproveApprove">Approuver</span> le connecte à votre compte après une confirmation ; l'agent
+   reçoit son jeton d'appareil en quelques secondes. <span class="ci-ui" data-key="AgentApproveDeny">Refuser</span> l'arrête sans jeton.
+
+N'approuvez qu'un code affiché par votre propre ordinateur. Une demande expire après les minutes d'un code d'inscription (15 par défaut) et
+ne peut faire l'objet que d'une seule décision ; la décision est journalisée (`agent.connect-approved`, `agent.connect-denied`).
+
 ## Mes appareils {#my-devices}
 
 Chaque ordinateur connecté est listé avec son nom, sa plateforme, la version de l'agent et sa dernière activité. **Renommer** lui donne un
 nom plus parlant ; **Révoquer** le déconnecte immédiatement : son agent client cesse de synchroniser dès sa requête suivante, et le
 reconnecter nécessite un nouveau code d'inscription. <span class="ci-ui" data-key="AgentShowRevoked">Afficher les r&#233;voqu&#233;s</span> liste aussi les appareils révoqués. Vous recevez une
 notification chaque fois qu'un nouvel appareil est connecté à votre compte ([Mes notifications](./my-notifications)).
+
+Lorsqu'un administrateur suspend votre espace personnel, ou tant que votre compte est désactivé, la page indique
+<span class="ci-ui" data-key="AgentAreaSuspendedTitle">La synchronisation est suspendue</span> : vos appareils ne téléversent aucune
+modification jusqu'à sa reprise, et vos projets personnels restent consultables dans la recherche.
 
 ## Dossiers synchronisés {#synced-folders}
 

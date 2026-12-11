@@ -88,6 +88,18 @@ personali](../administration/users-and-access#personal-projects)).
 
 Ogni rifiuto è una risposta problem details con un `code` (`ClientAgentErrorCodes`) e, dove è utile, `missing` e `Retry-After`.
 
+## Registrazione nel browser {#browser-connect}
+
+Oltre a `POST /enroll` con un codice monouso, un agente può registrarsi tramite il browser (sul modello dell'OAuth device authorization grant):
+
+| Passo | Richiesta | Cosa fa il server |
+|---|---|---|
+| 1. Avvio | `POST /connect` (anonima, limitata per indirizzo) con il nome del dispositivo, la piattaforma e la versione dell'agente | Memorizza la richiesta con gli hash di un segreto di interrogazione (`deviceCode`) e di un codice utente breve (`XXXX-XXXX`), e risponde con entrambi, la pagina di approvazione (`/account/agent/connect?code=…`), la scadenza e l'intervallo di interrogazione. |
+| 2. Approvazione | L'utente apre la pagina in una sessione del browser autenticata e approva o rifiuta | Verifica il criterio, l'autorizzazione dell'utente e il limite di dispositivi; una decisione per richiesta. |
+| 3. Interrogazione | `POST /connect/poll` con il `deviceCode` | `pending`, `slow-down` (interrogazione troppo anticipata: l'intervallo aumenta di 5 secondi), `denied` o `expired`; dopo l'approvazione la prima interrogazione riceve `approved` con il token di dispositivo, una sola volta, e ogni interrogazione successiva `expired`. |
+
+La richiesta dura quanto un codice di registrazione (minuti del criterio). Il token viene creato alla consegna, mai memorizzato nella richiesta.
+
 ## Audit e utilizzo {#audit-and-usage}
 
 Ogni sessione viene registrata nell'audit con i totali, mai con i percorsi: `agent.sync-started`, `agent.sync-committed` (generazione, file, byte, file aggiunti,

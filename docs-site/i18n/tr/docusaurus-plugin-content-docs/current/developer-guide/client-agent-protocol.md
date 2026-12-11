@@ -91,6 +91,19 @@ döndürür ([Kişisel projeler](../administration/users-and-access#personal-pro
 
 Her ret, bir `code` (`ClientAgentErrorCodes`) ve yararlı olduğu durumlarda `missing` ile `Retry-After` içeren bir sorun ayrıntıları yanıtıdır.
 
+## Tarayıcıda kayıt {#browser-connect}
+
+Tek kullanımlık bir kodla yapılan `POST /enroll` dışında bir araç, tarayıcı üzerinden de kaydolabilir (OAuth cihaz yetkilendirme
+iznini örnek alır):
+
+| Adım | İstek | Sunucunun yaptığı |
+|---|---|---|
+| 1. Başlatma | Cihaz adı, platform ve araç sürümüyle `POST /connect` (anonim, adres başına hız sınırlamalı) | İsteği bir yoklama sırrının (`deviceCode`) ve kısa bir kullanıcı kodunun (`XXXX-XXXX`) karmalarıyla saklar ve ikisini, onay sayfası (`/account/agent/connect?code=…`), geçerlilik sonu ve yoklama aralığıyla birlikte yanıt olarak verir. |
+| 2. Onay | Kullanıcı sayfayı oturum açılmış bir tarayıcı oturumunda açar ve onaylar veya reddeder | İlkeyi, kullanıcının iznini ve cihaz sınırını kontrol eder; istek başına bir karar. |
+| 3. Yoklama | `deviceCode` ile `POST /connect/poll` | `pending`, `slow-down` (çok erken yoklandı: aralık 5 saniye uzar), `denied` veya `expired`; onaydan sonra ilk yoklama cihaz belirteciyle birlikte bir kez `approved` alır, sonraki her yoklama `expired` alır. |
+
+İstek, bir kayıt kodu kadar (ilkedeki dakikalar) geçerli kalır. Belirteç teslim sırasında oluşturulur, asla istekte saklanmaz.
+
 ## Denetim ve kullanım {#audit-and-usage}
 
 Her oturum, asla yollarla değil, toplamlarla denetlenir: `agent.sync-started`, `agent.sync-committed` (nesil, dosyalar, baytlar; eklenen,

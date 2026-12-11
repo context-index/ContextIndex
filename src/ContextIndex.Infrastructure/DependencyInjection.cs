@@ -290,6 +290,8 @@ public static class DependencyInjection
         services.AddSingleton<Updates.GitHubReleaseClient>();
         services.AddSingleton<Updates.UpdateService>();
         services.AddSingleton<Updates.UpdateDownloadService>();
+        // The server's mirror of the client agent packages (fetched from the release or imported by an administrator).
+        services.AddSingleton<ClientAgents.ClientAgentPackageService>();
         // In-app installation of a verified release (Updates/Install): the web host registers IInAppUpdateHost (stop and restart).
         services.AddSingleton<Updates.Install.IUpdateProcessRunner, Updates.Install.UpdateProcessRunner>();
         services.AddSingleton<Updates.Install.IInstallEnvironmentProbe>(sp => new Updates.Install.InstallEnvironmentProbe(sp.GetRequiredService<Updates.UpdateOptions>(),

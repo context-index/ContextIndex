@@ -28,6 +28,12 @@ public static class ClientSyncStoreModule
         services.TryAddScoped<ClientSyncService>();
         services.TryAddScoped<ClientSyncMaintenance>();
         services.AddScoped<IProjectDeletionParticipant, ClientSyncProjectCleanup>();
+        // Personal areas: administration (suspend, resume, delete, quota), offboarding with the user lifecycle and the groups of browser sign-ins.
+        services.TryAddScoped<PersonalAreaAdministration>();
+        services.AddScoped<Core.Security.IUserDeletionParticipant>(sp => sp.GetRequiredService<PersonalAreaAdministration>());
+        services.AddScoped<Core.Security.IUserStatusParticipant>(sp => sp.GetRequiredService<PersonalAreaAdministration>());
+        services.AddScoped<Core.Security.IUserSignInParticipant>(sp => sp.GetRequiredService<PersonalAreaAdministration>());
+        services.TryAddScoped<ClientAgentDiagnosticsService>();
         // Personal projects in the indexing pipeline: the synced folders, the connector that reads them from the store (with the generations
         // runs pin), the debounced runs after a commit and the lane of personal runs in the indexing coordinator.
         services.TryAddScoped<ClientSourceService>();

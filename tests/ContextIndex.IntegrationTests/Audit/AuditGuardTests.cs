@@ -43,6 +43,12 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["POST /api/agent/v1/hello"] =
             "The client agent's handshake (heartbeat): records the last-seen time and agent version; a token rotation it starts is audited as agent.token-rotated " +
             "when the agent confirms it, a reused superseded token as agent.token-reuse-detected.",
+        ["POST /api/agent/v1/connect"] =
+            "Starts a browser connect request of a client agent: nothing is granted until a signed-in user approves it (audited as agent.connect-approved " +
+            "or agent.connect-denied); limited per address like enrollment.",
+        ["POST /api/agent/v1/connect/poll"] =
+            "The client agent polls its browser connect request: the delivery of the device token is audited as agent.device-enrolled (via browser), a refusal " +
+            "as agent.enrollment-failed; the waiting answers change nothing but the poll interval.",
         ["DELETE /mcp/"] = "Closes an ephemeral SDK transport session. No application data changes.",
         ["POST /account/passkeys/sign-in/options"] =
             "Starts a passkey ceremony: a challenge in memory for 5 minutes, nothing stored; the response endpoint audits login.succeeded or login.failed.",
@@ -73,6 +79,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
     public static readonly IReadOnlyList<string> AuditedReads =
     [
         "GET /api/v1/admin/audit/export",
+        "GET /api/v1/account/agent/downloads/{fileName}",
         "GET /api/v1/admin/monitoring/diagnostics-package",
         "GET /api/v1/admin/monitoring/requests/export",
         "GET /api/v1/admin/logs/export",

@@ -22,7 +22,9 @@ description: "Επιλέξτε πώς θα εγκαταστήσετε το Conte
 | Ένας διακομιστής για μια ομάδα | [Linux](./installation/linux) με υπηρεσία systemd ή [Docker](./installation/docker) με το αρχείο επικάλυψης PostgreSQL | [PostgreSQL με pgvector](./installation/postgresql) | [Κεντρική](./administration/deployment-modes) |
 
 Όλες οι εγκαταστάσεις έχουν τις ίδιες δυνατότητες. Η επιτάχυνση GPU της τοπικής Συνομιλίας AI είναι διαθέσιμη μόνο στα συμπιεσμένα αρχεία έκδοσης για
-Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματος](./getting-started/system-requirements#gpu-optional)).
+Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματος](./getting-started/system-requirements#gpu-optional))· στα Windows ARM64 εκτελείται
+στη CPU. Τα Mac με Intel λαμβάνουν μόνο τον [πράκτορα πελάτη](./installation/client-agent), όχι τον διακομιστή
+([Windows ARM64 και Mac με Intel](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## Τι εγκαθίσταται και πού {#what-is-installed-where}
 
@@ -53,7 +55,7 @@ Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματ�
 
 | Αρχείο | Για | Εγκαθίσταται στο |
 |---|---|---|
-| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-win-x64.msi`, `contextindex-<version>-win-arm64.msi` | Windows x64, Windows ARM64 | `C:\Program Files\ContextIndex` |
 | `contextindex-<version>-osx-arm64.pkg` | macOS σε Apple Silicon | `/usr/local/contextindex` |
 | `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian και Ubuntu | `/opt/contextindex` |
 | `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL και συμβατές διανομές | `/opt/contextindex` |
@@ -72,13 +74,14 @@ Windows, την GPU), το συμπιεσμένο αρχείο παραμένε�
 | Αρχείο | Περιεχόμενο |
 |---|---|
 | `contextindex-<version>-win-x64.zip` | Windows x64 |
+| `contextindex-<version>-win-arm64.zip` | Windows ARM64 |
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS σε Apple Silicon |
 | `SHA256SUMS.txt` | Το άθροισμα ελέγχου SHA-256 κάθε αρχείου της έκδοσης |
 | `SHA256SUMS.txt.sigstore.json` | Η υπογραφή Sigstore χωρίς κλειδί του `SHA256SUMS.txt` |
 | `*.spdx.json` | Κατάλογοι συστατικών λογισμικού (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | Το CLI ως εργαλείο .NET: ένα πακέτο παραπομπής και ένα πακέτο ανά πλατφόρμα (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Προαιρετικό, για συστήματα με το .NET 11 SDK· δείτε [Αναφορά CLI](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | Το CLI ως εργαλείο .NET: ένα πακέτο παραπομπής και ένα πακέτο ανά πλατφόρμα (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Προαιρετικό, για συστήματα με το .NET 11 SDK· δείτε [Αναφορά CLI](../cli/index.md#net-tool) |
 
 Ένα συμπιεσμένο αρχείο περιέχει έναν φάκελο:
 

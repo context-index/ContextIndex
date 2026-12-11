@@ -87,6 +87,10 @@ public sealed record ClientAgentPolicy
     public int DeviceInactiveDays { get; init; } = 90;
     /// <summary>The area of a deleted user is kept this long (0: deleted at once).</summary>
     public int OffboardingRetentionDays { get; init; } = 30;
+    /// <summary>The owner and the administrators are told when a device was not seen for this long (0: never).</summary>
+    public int StaleDeviceDays { get; init; } = 14;
+    /// <summary>The owner is told when the area uses this share of its quota (0: never).</summary>
+    public int QuotaWarningPercent { get; init; } = 90;
     /// <summary>Break-glass content access for administrators (off: administrators see metadata only).</summary>
     public bool AdminContentAccess { get; init; }
     public ClientAgentPersonalIndexing PersonalIndexing { get; init; } = new();
@@ -120,6 +124,8 @@ public static class ClientAgentPolicyLimits
     public const int MaxConcurrentRuns = 16;
     public const int MinCpuPercent = 10;
     public const int MaxDebounceSeconds = 3600;
+    public const int MinQuotaWarningPercent = 50;
+    public const int MaxQuotaWarningPercent = 99;
 }
 
 /// <summary>Validation of <see cref="ClientAgentPolicy"/>: the problems keyed by the property that has to change.</summary>
@@ -164,6 +170,13 @@ public static class ClientAgentPolicyValidation
         Range(policy.TokenRotationDays, 1, ClientAgentPolicyLimits.MaxTokenRotationDays, nameof(policy.TokenRotationDays));
         Range(policy.DeviceInactiveDays, ClientAgentPolicyLimits.MinDeviceInactiveDays, ClientAgentPolicyLimits.MaxDays, nameof(policy.DeviceInactiveDays));
         Range(policy.OffboardingRetentionDays, 0, ClientAgentPolicyLimits.MaxDays, nameof(policy.OffboardingRetentionDays));
+        Range(policy.StaleDeviceDays, 0, ClientAgentPolicyLimits.MaxDays, nameof(policy.StaleDeviceDays));
+        // A device is revoked after DeviceInactiveDays: the warning must come before that.
+        Check(policy.StaleDeviceDays == 0 || policy.StaleDeviceDays < policy.DeviceInactiveDays, nameof(policy.StaleDeviceDays),
+            ServiceMessages.AgentPolicyStaleAfterInactive);
+        Check(policy.QuotaWarningPercent == 0 || policy.QuotaWarningPercent is >= ClientAgentPolicyLimits.MinQuotaWarningPercent and <= ClientAgentPolicyLimits.MaxQuotaWarningPercent,
+            nameof(policy.QuotaWarningPercent), ServiceMessages.Format(ServiceMessages.AgentPolicyQuotaWarningRange, ClientAgentPolicyLimits.MinQuotaWarningPercent,
+                ClientAgentPolicyLimits.MaxQuotaWarningPercent));
         var indexing = policy.PersonalIndexing ?? new ClientAgentPersonalIndexing();
         const string prefix = nameof(ClientAgentPolicy.PersonalIndexing) + ".";
         Range(indexing.MaxConcurrentRuns, 1, ClientAgentPolicyLimits.MaxConcurrentRuns, prefix + nameof(indexing.MaxConcurrentRuns));

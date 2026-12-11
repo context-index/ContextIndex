@@ -20,6 +20,8 @@ public static class ClientAgentUsage
     public const string EnrollCode = "agent.enroll.code";
     /// <summary>A device was enrolled with an installer code.</summary>
     public const string EnrollInstaller = "agent.enroll.installer";
+    /// <summary>A device was enrolled through the browser approval (<c>contextindex-agent enroll</c> without a code).</summary>
+    public const string EnrollBrowser = "agent.enroll.browser";
     /// <summary>An enrollment was refused (invalid, expired or used code, owner not allowed, device limit).</summary>
     public const string EnrollFailed = "agent.enroll.failed";
     /// <summary>A device was revoked by its owner (also with the agent's own logout).</summary>
@@ -36,14 +38,66 @@ public static class ClientAgentUsage
     public const string PlatformLinux = "agent.platform.linux";
     /// <summary>The enroll command of a new code was copied on /account/agent.</summary>
     public const string CodeCopiedCommand = "agent.code.copied-command";
-    /// <summary>An agent archive was opened from /account/agent (the GitHub release asset in phase 1).</summary>
+    /// <summary>An agent archive was downloaded from /account/agent (from the server's mirror, or the GitHub release asset without one).</summary>
     public const string DownloadArchive = "agent.download.archive";
+    /// <summary>A device's agent ran from its background start (Scheduled Task, LaunchAgent, systemd user unit) for the first time.</summary>
+    public const string AutostartInstalled = "agent.autostart.installed";
+    /// <summary>The agent's Windows Installer package was downloaded from the server's mirror.</summary>
+    public const string DownloadWindowsMsi = "agent.download.windows-msi";
+    /// <summary>The agent's macOS installer package was downloaded from the server's mirror.</summary>
+    public const string DownloadMacOsPkg = "agent.download.macos-pkg";
+    /// <summary>The agent's Debian package was downloaded from the server's mirror.</summary>
+    public const string DownloadLinuxDeb = "agent.download.linux-deb";
+    /// <summary>The agent's RPM package was downloaded from the server's mirror.</summary>
+    public const string DownloadLinuxRpm = "agent.download.linux-rpm";
+    /// <summary>The settings file for the agent's installer (contextindex-agent.json) was downloaded from /account/agent.</summary>
+    public const string DownloadSettingsFile = "agent.download.settings-file";
+    /// <summary>An administrator fetched the agent packages of this server's version from the release.</summary>
+    public const string PackagesFetched = "agent.packages.fetched";
+    /// <summary>An administrator imported agent packages (offline sites).</summary>
+    public const string PackagesImported = "agent.packages.imported";
+    /// <summary>A browser connect request was approved on /account/agent/connect.</summary>
+    public const string ConnectApproved = "agent.connect.approved";
+    /// <summary>A browser connect request was denied on /account/agent/connect.</summary>
+    public const string ConnectDenied = "agent.connect.denied";
+    /// <summary>A personal area was suspended (by an administrator, or because its owner was disabled).</summary>
+    public const string AreaSuspended = "agent.area.suspended";
+    /// <summary>A suspended personal area was resumed.</summary>
+    public const string AreaResumed = "agent.area.resumed";
+    /// <summary>A personal area was deleted (by an administrator, or when the offboarding retention ended).</summary>
+    public const string AreaDeleted = "agent.area.deleted";
+    /// <summary>An administrator set or removed a user's own storage quota.</summary>
+    public const string AreaQuotaChanged = "agent.area.quota-changed";
+    /// <summary>A user with a personal area was deleted: the area's deletion was scheduled after the retention period.</summary>
+    public const string AreaDeletionScheduled = "agent.area.deletion-scheduled";
+    /// <summary>An administrator opened the diagnostics of a device or a user.</summary>
+    public const string DiagnosticsViewed = "agent.diagnostics.viewed";
+    /// <summary>Notifications raised (one meter per kind).</summary>
+    public const string NotifiedDeviceStale = "agent.notification.device-stale";
+    public const string NotifiedQuotaWarning = "agent.notification.quota-warning";
+    public const string NotifiedQuotaExceeded = "agent.notification.quota-exceeded";
+    public const string NotifiedSyncFailed = "agent.notification.sync-failed";
+    public const string NotifiedRevokedDeviceCalling = "agent.notification.revoked-device-calling";
+    public const string NotifiedTokenReuse = "agent.notification.token-reuse";
 
     public static readonly IReadOnlyList<string> All =
     [
-        PolicyEnabled, PolicyDisabled, CodeCreated, EnrollCode, EnrollInstaller, EnrollFailed, RevokedSelf, RevokedAdmin, RevokedOffboarding,
-        RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive,
+        PolicyEnabled, PolicyDisabled, CodeCreated, EnrollCode, EnrollInstaller, EnrollBrowser, EnrollFailed, RevokedSelf, RevokedAdmin, RevokedOffboarding,
+        RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive, DownloadWindowsMsi, DownloadMacOsPkg, DownloadLinuxDeb,
+        DownloadLinuxRpm, DownloadSettingsFile, PackagesFetched, PackagesImported, ConnectApproved, ConnectDenied, AutostartInstalled, AreaSuspended, AreaResumed,
+        AreaDeleted, AreaQuotaChanged, AreaDeletionScheduled, DiagnosticsViewed, NotifiedDeviceStale, NotifiedQuotaWarning, NotifiedQuotaExceeded, NotifiedSyncFailed,
+        NotifiedRevokedDeviceCalling, NotifiedTokenReuse,
     ];
+
+    /// <summary>The download meter of an agent package file name (by its extension).</summary>
+    public static string Download(string fileName) => fileName switch
+    {
+        _ when fileName.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) => DownloadWindowsMsi,
+        _ when fileName.EndsWith(".pkg", StringComparison.OrdinalIgnoreCase) => DownloadMacOsPkg,
+        _ when fileName.EndsWith(".deb", StringComparison.OrdinalIgnoreCase) => DownloadLinuxDeb,
+        _ when fileName.EndsWith(".rpm", StringComparison.OrdinalIgnoreCase) => DownloadLinuxRpm,
+        _ => DownloadArchive,
+    };
 
     /// <summary>The platform meter of a .NET runtime identifier (win-x64 → windows, osx-arm64 → macos, linux-x64 → linux), or null.</summary>
     public static string? Platform(string? runtimeIdentifier)

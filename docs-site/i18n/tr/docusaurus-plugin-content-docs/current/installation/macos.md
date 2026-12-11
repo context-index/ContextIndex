@@ -7,8 +7,10 @@ description: "Apple Silicon işlemcili bir Mac'te ContextIndex'i sürüm arşivi
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Bu sayfada, sürüm arşivinin **Apple Silicon işlemcili bir Mac'e** (M1 veya sonrası) kurulumu anlatılır. Intel Mac'ler için arşiv yoktur; bu bilgisayarlarda
-kaynak koddan derleme yapılabilir (`dotnet publish -r osx-x64`, test edilmemiştir).
+Bu sayfada, sürüm arşivinin **Apple Silicon işlemcili bir Mac'e** (M1 veya sonrası; `uname -m` komutu `arm64` yazdırır) kurulumu anlatılır.
+**Intel Mac'ler** (`uname -m` komutu `x86_64` yazdırır) için sunucu yoktur: ONNX Runtime'ın 1.23.2 sürümünden sonra Intel Mac derlemesi
+bulunmamaktadır. Bir Intel Mac, başka bir bilgisayardaki sunucuyla [istemci aracını](./client-agent) kullanabilir
+([Sistem gereksinimleri](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## Gereksinimler {#requirements}
 

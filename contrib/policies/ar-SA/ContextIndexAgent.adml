@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
+<!--
+  ar-SA texts of ContextIndexAgent.admx (contrib/policies; copy to PolicyDefinitions\ar-SA).
+-->
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>وكيل عميل ContextIndex</displayName>
+  <description>إعدادات وكيل عميل ContextIndex (contextindex-agent) لجميع مستخدمي الكمبيوتر.</description>
+  <resources>
+    <stringTable>
+      <string id="ContextIndex">ContextIndex</string>
+      <string id="Agent">وكيل العميل</string>
+      <string id="SUPPORTED_Agent">وكيل عميل ContextIndex (contextindex-agent) على Windows 10 أو أحدث</string>
+      <string id="Server">عنوان الخادم</string>
+      <string id="Server_Help">عنوان خادم ContextIndex الذي يسجّل الوكيل لديه ويزامن معه، مثل https://contextindex.example.org.
+
+إعداد هذا القالب له الأولوية على كل مصدر آخر: خاصية المثبّت SERVER_URL وagent.json ومتغيرات البيئة وسطر الأوامر. لا يستطيع المستخدمون تغييره. إذا لم يُكوَّن: تسري إعدادات الوكيل الخاصة.</string>
+      <string id="Proxy">خادم الوكيل (Proxy)</string>
+      <string id="Proxy_Help">وكيل HTTP الذي يستخدمه الوكيل للوصول إلى خادم ContextIndex، مثل http://proxy.example.org:8080.
+
+إذا لم يُكوَّن: إعدادات الوكيل في النظام.</string>
+      <string id="ExtraRootCertificate">شهادة جذر إضافية</string>
+      <string id="ExtraRootCertificate_Help">مسار ملف شهادة (PEM) يحتوي على شهادة جذر يثق بها الوكيل إضافةً إلى مخزن شهادات Windows، لخادم صادرة شهادته عن جهة إصدار شهادات داخلية. تُوسَّع متغيرات البيئة مثل %ProgramData%.</string>
+      <string id="ExtraExcludePatterns">أنماط استبعاد إضافية</string>
+      <string id="ExtraExcludePatterns_Help">أنماط الملفات والمجلدات التي لا يرفعها الوكيل أبدًا، نمط في كل سطر، مثل *.pfx أو **/secrets/**. تُضاف إلى الاستبعادات المدمجة في الوكيل وسياسة الخادم وأنماط المستخدمين، ولا يستطيع المستخدمون إزالتها.</string>
+      <string id="DebounceSeconds">الانتظار بعد التغيير</string>
+      <string id="DebounceSeconds_Help">عدد الثواني التي ينتظرها الوكيل بعد آخر تغيير في مجلد قبل المزامنة: من 1 إلى 3600، والافتراضي 10.</string>
+      <string id="RescanMinutes">فاصل المقارنة الكاملة</string>
+      <string id="RescanMinutes_Help">كل كم دقيقة يقارن الوكيل كل مجلد مُزامَن مقارنة كاملة، تحسّبًا لفوات إشعار تغيير: من 5 إلى 10080، والافتراضي 360.</string>
+      <string id="HeartbeatMinutes">فاصل الاتصال</string>
+      <string id="HeartbeatMinutes_Help">كل كم دقيقة يتصل الوكيل بالخادم ما دام لا شيء يتغير، لتلقي تغييرات السياسة وحالات الإلغاء: من 1 إلى 1440، والافتراضي 15.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="Server">
+        <textBox refId="Server">
+          <label>عنوان الخادم:</label>
+        </textBox>
+      </presentation>
+      <presentation id="Proxy">
+        <textBox refId="Proxy">
+          <label>عنوان الوكيل:</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraRootCertificate">
+        <textBox refId="ExtraRootCertificate">
+          <label>ملف الشهادة:</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraExcludePatterns">
+        <listBox refId="ExtraExcludePatterns">الأنماط</listBox>
+      </presentation>
+      <presentation id="DebounceSeconds">
+        <decimalTextBox refId="DebounceSeconds" defaultValue="10">الثواني:</decimalTextBox>
+      </presentation>
+      <presentation id="RescanMinutes">
+        <decimalTextBox refId="RescanMinutes" defaultValue="360">الدقائق:</decimalTextBox>
+      </presentation>
+      <presentation id="HeartbeatMinutes">
+        <decimalTextBox refId="HeartbeatMinutes" defaultValue="15">الدقائق:</decimalTextBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

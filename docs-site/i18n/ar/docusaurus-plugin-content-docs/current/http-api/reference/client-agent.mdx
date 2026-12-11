@@ -17,10 +17,27 @@ toc_max_heading_level: 2
 | [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | أجهزتك لوكيل العميل: الاسم والمنصة ورقم إصدار الوكيل وآخر ظهور وطريقة تسجيلها (والمُبطلة منها مع includeRevoked=true). | جلسة |
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | إعادة تسمية أحد أجهزتك لوكيل العميل (يُسجَّل في التدقيق القديم → الجديد). | جلسة |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | إبطال أحد أجهزتك لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | جلسة |
+| [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | طلب الاتصال المنتظر لوكيل العميل الذي يحمل رمز المستخدم هذا: اسم الجهاز، والمنصة، وإصدار الوكيل، والعنوان (جلسات المتصفح فقط). | جلسة |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | الموافقة على طلب اتصال وكيل العميل: يصبح الوكيل جهازك ويتلقى رمز جهازه مرة واحدة (جلسات المتصفح فقط). | جلسة |
+| [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | رفض طلب اتصال وكيل العميل: يتوقف الوكيل عن الانتظار ولا يتلقى أي رمز جهاز (جلسات المتصفح فقط). | جلسة |
+| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | تنزيلات وكيل العميل لحاسوبك: الحزم الموجودة على هذا الخادم (مع قيم SHA-256 الخاصة بها)، وإلا فالروابط إلى صفحة الإصدار. | جلسة |
+| [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | تنزيل حزمة من حزم وكيل العميل (أو SHA256SUMS.txt) من النسخة المحفوظة على هذا الخادم؛ الحزمة هي ملف الإصدار دون أي تعديل. | جلسة |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط: المالك والاسم والمنصة ورقم إصدار الوكيل وتاريخ التسجيل وآخر ظهور والإبطال). | مسؤول |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | إبطال جهاز وكيل العميل لأي مستخدم: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | مسؤول |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات. | مسؤول |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة). | مسؤول |
+| [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | حزم وكيل العميل على هذا الخادم: الإصدار، والمصدر (مجلوبة أو مستوردة)، وتوقيع المالك المُتحقق منه، والملفات مع SHA-256، وتقدم الجلب. | مسؤول |
+| [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | إزالة حزم وكيل العميل من هذا الخادم: يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار. | مسؤول |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | جلب حزم وكيل العميل الخاصة بإصدار هذا الخادم من صفحة إصداره في الخلفية (يُتحقق منها مقابل SHA256SUMS.txt، ومقابل توقيع المالك عند نشره؛ تابع التقدم عبر GET .../packages). | مسؤول |
+| [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | استيراد حزم وكيل العميل (للمواقع غير المتصلة): multipart/form-data مع ملف SHA256SUMS.txt الخاص بالإصدار، واختياريًا SHA256SUMS.txt.sig، وملفات contextindex-agent-&lt;version>-&lt;platform>.&lt;type> الخاصة بإصدار هذا الخادم. يُتحقق من جميع الملفات قبل إتاحة أي منها. | مسؤول |
+| [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | المساحة الشخصية لكل مستخدم: المشاريع والمجلدات المتزامنة والأجهزة والملفات والبايتات والحصة وآخر مزامنة والتعليق ومغادرة المستخدم (البيانات الوصفية فقط). | مسؤول |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | المساحة الشخصية لمستخدم واحد (البيانات الوصفية فقط). | مسؤول |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](#delete-admin-client-agents-areas-user) | حذف المساحة الشخصية لمستخدم الآن: كل مشروع شخصي مع فهرسه، والمجلدات المتزامنة، والمحتوى المرفوع (تبقى الأجهزة مسجَّلة). | مسؤول |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](#post-admin-client-agents-areas-user-suspend) | تعليق المساحة الشخصية لمستخدم: لا مزامنة ولا مجلدات متزامنة جديدة حتى تُستأنف (يبقى محتواها قابلًا للبحث من قِبل مالكها). | مسؤول |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](#post-admin-client-agents-areas-user-resume) | استئناف مساحة شخصية معلّقة (يُرفض ما دامت مساحة مستخدم محذوف تنتظر حذفها). | مسؤول |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](#put-admin-client-agents-areas-user-quota) | تعيين حصة تخزين خاصة بمستخدم بدلًا من حصة السياسة (quotaBytes null: حصة السياسة مجددًا). | مسؤول |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](#get-admin-client-agents-diagnostics-devices-id) | تشخيص جهاز واحد: آخر اتصال وتدوير الرمز المميز وإصدار الوكيل وحالات مجلداته وعمليات تشغيلها وجلسات المزامنة خلال آخر 7 أيام والمشكلات. | مسؤول |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](#get-admin-client-agents-diagnostics-users-user) | تشخيص مستخدم واحد: الحساب والسياسة والمساحة واستخدام الحصة والتعليق ومغادرة المستخدم والأجهزة وجلسات المزامنة خلال آخر 7 أيام والمشكلات. | مسؤول |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -239,6 +256,180 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
+## `GET /api/v1/account/agent/connect/{userCode}` {#get-account-agent-connect-usercode}
+
+طلب الاتصال المنتظر لوكيل العميل الذي يحمل رمز المستخدم هذا: اسم الجهاز، والمنصة، وإصدار الوكيل، والعنوان (جلسات المتصفح فقط).
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `userCode` | المسار | سلسلة نصية | نعم |  | الرمز الذي يعرضه وكيل العميل أثناء انتظاره الموافقة في المتصفح (XXXX-XXXX؛ تُقبل الأحرف الصغيرة وغياب الشرطة). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
+
+الموافقة على طلب اتصال وكيل العميل: يصبح الوكيل جهازك ويتلقى رمز جهازه مرة واحدة (جلسات المتصفح فقط).
+
+يُرفض الطلب عندما يكون وكيل العميل متوقفًا أو غير مسموح لك به، أو عندما تبلغ الحد الأقصى لعدد الأجهزة، أو عندما يكون الرمز غير معروف أو منتهي الصلاحية أو سبق البت فيه.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `userCode` | المسار | سلسلة نصية | نعم |  | الرمز الذي يعرضه وكيل العميل أثناء انتظاره الموافقة في المتصفح (XXXX-XXXX؛ تُقبل الأحرف الصغيرة وغياب الشرطة). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
+
+رفض طلب اتصال وكيل العميل: يتوقف الوكيل عن الانتظار ولا يتلقى أي رمز جهاز (جلسات المتصفح فقط).
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `userCode` | المسار | سلسلة نصية | نعم |  | الرمز الذي يعرضه وكيل العميل أثناء انتظاره الموافقة في المتصفح (XXXX-XXXX؛ تُقبل الأحرف الصغيرة وغياب الشرطة). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
+```
+
+## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
+
+تنزيلات وكيل العميل لحاسوبك: الحزم الموجودة على هذا الخادم (مع قيم SHA-256 الخاصة بها)، وإلا فالروابط إلى صفحة الإصدار.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AgentDownloadsResponse`](#schema-agentdownloadsresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads"
+```
+
+## `GET /api/v1/account/agent/downloads/{fileName}` {#get-account-agent-downloads-filename}
+
+تنزيل حزمة من حزم وكيل العميل (أو SHA256SUMS.txt) من النسخة المحفوظة على هذا الخادم؛ الحزمة هي ملف الإصدار دون أي تعديل.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `fileName` | المسار | سلسلة نصية | نعم |  | اسم الملف الأصلي للحزمة أو الترخيص المرفوع (للرسائل وسجل التدقيق). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads/acme.search-boost-1.2.0.cipkg"
+```
+
 ## `GET /api/v1/admin/client-agents/devices` {#get-admin-client-agents-devices}
 
 أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط: المالك والاسم والمنصة ورقم إصدار الوكيل وتاريخ التسجيل وآخر ظهور والإبطال).
@@ -385,6 +576,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "tokenRotationDays": 7,
   "deviceInactiveDays": 90,
   "offboardingRetentionDays": 30,
+  "staleDeviceDays": 14,
+  "quotaWarningPercent": 90,
   "adminContentAccess": false,
   "personalIndexing": {
     "maxConcurrentRuns": 1,
@@ -414,13 +607,472 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
+
+حزم وكيل العميل على هذا الخادم: الإصدار، والمصدر (مجلوبة أو مستوردة)، وتوقيع المالك المُتحقق منه، والملفات مع SHA-256، وتقدم الجلب.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
+
+إزالة حزم وكيل العميل من هذا الخادم: يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
+
+جلب حزم وكيل العميل الخاصة بإصدار هذا الخادم من صفحة إصداره في الخلفية (يُتحقق منها مقابل SHA256SUMS.txt، ومقابل توقيع المالك عند نشره؛ تابع التقدم عبر GET .../packages).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `202` | مقبول | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
+```
+
+## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
+
+استيراد حزم وكيل العميل (للمواقع غير المتصلة): multipart/form-data مع ملف SHA256SUMS.txt الخاص بالإصدار، واختياريًا SHA256SUMS.txt.sig، وملفات contextindex-agent-&lt;version>-&lt;platform>.&lt;type> الخاصة بإصدار هذا الخادم. يُتحقق من جميع الملفات قبل إتاحة أي منها.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+```
+
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+المساحة الشخصية لكل مستخدم: المشاريع والمجلدات المتزامنة والأجهزة والملفات والبايتات والحصة وآخر مزامنة والتعليق ومغادرة المستخدم (البيانات الوصفية فقط).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
+```
+
+## `GET /api/v1/admin/client-agents/areas/{user}` {#get-admin-client-agents-areas-user}
+
+المساحة الشخصية لمستخدم واحد (البيانات الوصفية فقط).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `user` | المسار | سلسلة نصية | نعم |  | مالك المساحة الشخصية: المعرّف أو اسم المستخدم (معرّف مستخدم محذوف تنتظر مساحته حذفها). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `DELETE /api/v1/admin/client-agents/areas/{user}` {#delete-admin-client-agents-areas-user}
+
+حذف المساحة الشخصية لمستخدم الآن: كل مشروع شخصي مع فهرسه، والمجلدات المتزامنة، والمحتوى المرفوع (تبقى الأجهزة مسجَّلة).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `user` | المسار | سلسلة نصية | نعم |  | مالك المساحة الشخصية: المعرّف أو اسم المستخدم (معرّف مستخدم محذوف تنتظر مساحته حذفها). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/suspend` {#post-admin-client-agents-areas-user-suspend}
+
+تعليق المساحة الشخصية لمستخدم: لا مزامنة ولا مجلدات متزامنة جديدة حتى تُستأنف (يبقى محتواها قابلًا للبحث من قِبل مالكها).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `user` | المسار | سلسلة نصية | نعم |  | مالك المساحة الشخصية: المعرّف أو اسم المستخدم (معرّف مستخدم محذوف تنتظر مساحته حذفها). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/resume` {#post-admin-client-agents-areas-user-resume}
+
+استئناف مساحة شخصية معلّقة (يُرفض ما دامت مساحة مستخدم محذوف تنتظر حذفها).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `user` | المسار | سلسلة نصية | نعم |  | مالك المساحة الشخصية: المعرّف أو اسم المستخدم (معرّف مستخدم محذوف تنتظر مساحته حذفها). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/resume"
+```
+
+## `PUT /api/v1/admin/client-agents/areas/{user}/quota` {#put-admin-client-agents-areas-user-quota}
+
+تعيين حصة تخزين خاصة بمستخدم بدلًا من حصة السياسة (quotaBytes null: حصة السياسة مجددًا).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `user` | المسار | سلسلة نصية | نعم |  | مالك المساحة الشخصية: المعرّف أو اسم المستخدم (معرّف مستخدم محذوف تنتظر مساحته حذفها). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
+
+مثال (حصة خاصة قدرها 20 GB):
+
+```json
+{
+  "quotaBytes": 21474836480
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quotaBytes":21474836480}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/quota"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` {#get-admin-client-agents-diagnostics-devices-id}
+
+تشخيص جهاز واحد: آخر اتصال وتدوير الرمز المميز وإصدار الوكيل وحالات مجلداته وعمليات تشغيلها وجلسات المزامنة خلال آخر 7 أيام والمشكلات.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف جهاز وكيل العميل (قيمة id في قائمة الأجهزة). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/users/{user}` {#get-admin-client-agents-diagnostics-users-user}
+
+تشخيص مستخدم واحد: الحساب والسياسة والمساحة واستخدام الحصة والتعليق ومغادرة المستخدم والأجهزة وجلسات المزامنة خلال آخر 7 أيام والمشكلات.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `user` | المسار | سلسلة نصية | نعم |  | مالك المساحة الشخصية: المعرّف أو اسم المستخدم (معرّف مستخدم محذوف تنتظر مساحته حذفها). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ClientAgentUserDiagnostics`](#schema-clientagentuserdiagnostics) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/users/alice"
 ```
 
 ## المخططات {#schemas}
 
 كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `AgentConnectRequestInfo` {#schema-agentconnectrequestinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `userCode` | سلسلة نصية | نعم |  |
+| `deviceName` | سلسلة نصية | نعم |  |
+| `platform` | سلسلة نصية | نعم |  |
+| `osDescription` | سلسلة نصية، يقبل null | نعم |  |
+| `agentVersion` | سلسلة نصية، يقبل null | نعم |  |
+| `requestIp` | سلسلة نصية، يقبل null | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | نعم |  |
+| `expiresAt` | سلسلة نصية (date-time) | نعم |  |
 
 ### `AgentDeviceInfo` {#schema-agentdeviceinfo}
 
@@ -439,6 +1091,112 @@ curl -X PUT \
 | `tokenIssuedAt` | سلسلة نصية (date-time) | نعم |  |
 | `revokedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 | `revokedReason` | سلسلة نصية، يقبل null | نعم |  |
+
+### `AgentDownloadInfo` {#schema-agentdownloadinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `fileName` | سلسلة نصية | نعم |  |
+| `os` | سلسلة نصية | نعم |  |
+| `runtimeIdentifier` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `sha256` | سلسلة نصية، يقبل null | نعم |  |
+| `url` | سلسلة نصية | نعم |  |
+
+### `AgentDownloadsResponse` {#schema-agentdownloadsresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `version` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `signatureVerified` | قيمة منطقية | نعم |  |
+| `files` | مصفوفة من [`AgentDownloadInfo`](#schema-agentdownloadinfo) | نعم |  |
+| `checksumsUrl` | سلسلة نصية | نعم |  |
+| `server` | سلسلة نصية | نعم |  |
+
+### `AgentPackageFetchProgress` {#schema-agentpackagefetchprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `state` | [`AgentPackageFetchState`](#schema-agentpackagefetchstate) | نعم |  |
+| `version` | سلسلة نصية، يقبل null | نعم |  |
+| `filesDone` | عدد صحيح (int32) | نعم |  |
+| `filesTotal` | عدد صحيح (int32) | نعم |  |
+| `bytesReceived` | عدد صحيح (int64) | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
+| `updatedAt` | سلسلة نصية (date-time) | نعم |  |
+
+### `AgentPackageFetchState` {#schema-agentpackagefetchstate}
+
+النوع: إحدى القيم `Idle`، `Running`، `Completed`، `Failed`.
+
+### `AgentPackageFile` {#schema-agentpackagefile}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `fileName` | سلسلة نصية | نعم |  |
+| `os` | سلسلة نصية | نعم |  |
+| `runtimeIdentifier` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
+| `sha256` | سلسلة نصية | نعم |  |
+
+### `AgentPackageMirror` {#schema-agentpackagemirror}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `version` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `storedAt` | سلسلة نصية (date-time) | نعم |  |
+| `storedBy` | سلسلة نصية | نعم |  |
+| `signatureVerified` | قيمة منطقية | نعم |  |
+| `files` | مصفوفة من [`AgentPackageFile`](#schema-agentpackagefile) | نعم |  |
+
+### `AgentPackagesStatus` {#schema-agentpackagesstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `serverVersion` | سلسلة نصية | نعم |  |
+| `fetchAllowed` | قيمة منطقية | نعم |  |
+| `repository` | سلسلة نصية، يقبل null | نعم |  |
+| `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror)، يقبل null | نعم |  |
+| `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | نعم |  |
+
+### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `device` | [`AgentDeviceInfo`](#schema-agentdeviceinfo) | نعم |  |
+| `daysSinceSeen` | عدد صحيح (int32) | نعم |  |
+| `tokenAgeDays` | عدد صحيح (int32) | نعم |  |
+| `rotationPending` | قيمة منطقية | نعم |  |
+| `agentOutdated` | قيمة منطقية | نعم |  |
+| `minimumAgentVersion` | سلسلة نصية، يقبل null | نعم |  |
+| `folders` | مصفوفة من [`ClientAgentFolderDiagnostics`](#schema-clientagentfolderdiagnostics) | نعم |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | نعم |  |
+| `problems` | مصفوفة من [`ClientAgentProblem`](#schema-clientagentproblem) | نعم |  |
+
+### `ClientAgentErrorCount` {#schema-clientagenterrorcount}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `code` | سلسلة نصية | نعم |  |
+| `count` | عدد صحيح (int32) | نعم |  |
+
+### `ClientAgentFolderDiagnostics` {#schema-clientagentfolderdiagnostics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `folderId` | سلسلة نصية (uuid) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `generation` | عدد صحيح (int64) | نعم |  |
+| `fileCount` | عدد صحيح (int64) | نعم |  |
+| `totalBytes` | عدد صحيح (int64) | نعم |  |
+| `lastCommitAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus)، يقبل null | نعم |  |
+| `lastRunFilesFailed` | عدد صحيح (int32) | نعم |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -469,12 +1227,52 @@ curl -X PUT \
 | `tokenRotationDays` | عدد صحيح (int32) | لا |  |
 | `deviceInactiveDays` | عدد صحيح (int32) | لا |  |
 | `offboardingRetentionDays` | عدد صحيح (int32) | لا |  |
+| `staleDeviceDays` | عدد صحيح (int32) | لا |  |
+| `quotaWarningPercent` | عدد صحيح (int32) | لا |  |
 | `adminContentAccess` | قيمة منطقية | لا |  |
 | `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | لا |  |
 | `autoUpdate` | سلسلة نصية | لا |  |
 | `minimumAgentVersion` | سلسلة نصية، يقبل null | لا |  |
 | `changedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `changedBy` | سلسلة نصية، يقبل null | لا |  |
+
+### `ClientAgentProblem` {#schema-clientagentproblem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `code` | سلسلة نصية | نعم |  |
+| `severity` | سلسلة نصية | نعم |  |
+| `deviceId` | سلسلة نصية (uuid)، يقبل null | لا |  |
+| `projectId` | سلسلة نصية، يقبل null | لا |  |
+| `count` | عدد صحيح (int32) | لا | القيمة الافتراضية: `1`. |
+
+### `ClientAgentSessionStats` {#schema-clientagentsessionstats}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `committed` | عدد صحيح (int32) | نعم |  |
+| `aborted` | عدد صحيح (int32) | نعم |  |
+| `expired` | عدد صحيح (int32) | نعم |  |
+| `open` | عدد صحيح (int32) | نعم |  |
+| `uploadedBytes` | عدد صحيح (int64) | نعم |  |
+| `lastCommittedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `errors` | مصفوفة من [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | نعم |  |
+
+### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `ownerUserId` | سلسلة نصية | نعم |  |
+| `ownerName` | سلسلة نصية، يقبل null | نعم |  |
+| `ownerExists` | قيمة منطقية | نعم |  |
+| `ownerActive` | قيمة منطقية | نعم |  |
+| `allowedByPolicy` | قيمة منطقية، يقبل null | نعم |  |
+| `groupsUpdatedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `area` | [`PersonalAreaMetadata`](#schema-personalareametadata) | نعم |  |
+| `quotaPercent` | عدد صحيح (int32) | نعم |  |
+| `devices` | مصفوفة من [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | نعم |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | نعم |  |
+| `problems` | مصفوفة من [`ClientAgentProblem`](#schema-clientagentproblem) | نعم |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -492,10 +1290,61 @@ curl -X PUT \
 | `expiresAt` | سلسلة نصية (date-time) | نعم |  |
 | `enrollCommand` | سلسلة نصية | نعم |  |
 
+### `IFormFile` {#schema-iformfile}
+
+النوع: سلسلة نصية (binary).
+
+### `IndexRunStatus` {#schema-indexrunstatus}
+
+النوع: إحدى القيم `Queued`، `Running`، `Succeeded`، `CompletedWithErrors`، `Failed`، `Cancelled`، `Interrupted`، `Paused`، يقبل null.
+
+### `PersonalAreaMetadata` {#schema-personalareametadata}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `ownerUserId` | سلسلة نصية | نعم |  |
+| `projectCount` | عدد صحيح (int32) | نعم |  |
+| `sourceCount` | عدد صحيح (int32) | نعم |  |
+| `activeDeviceCount` | عدد صحيح (int32) | نعم |  |
+| `fileCount` | عدد صحيح (int64) | نعم |  |
+| `totalBytes` | عدد صحيح (int64) | نعم |  |
+| `storedBytes` | عدد صحيح (int64) | نعم |  |
+| `quotaOverrideBytes` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `lastCommitAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `projects` | مصفوفة من [`PersonalProjectMetadata`](#schema-personalprojectmetadata) | نعم |  |
+| `quotaBytes` | عدد صحيح (int64) | لا | القيمة الافتراضية: `0`. |
+| `suspendedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `suspensionReason` | سلسلة نصية، يقبل null | لا |  |
+| `deletionDueAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `rawBytes` | عدد صحيح (int64) | لا | القيمة الافتراضية: `0`. |
+| `ownerName` | سلسلة نصية، يقبل null | لا |  |
+
+### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | سلسلة نصية | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | نعم |  |
+| `suspended` | قيمة منطقية | نعم |  |
+| `sourceCount` | عدد صحيح (int32) | نعم |  |
+| `fileCount` | عدد صحيح (int64) | نعم |  |
+| `totalBytes` | عدد صحيح (int64) | نعم |  |
+| `lastCommitAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `sourceStates` | مصفوفة من السلاسل النصية | نعم |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus)، يقبل null | نعم |  |
+| `lastRunFinishedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `lastRunFilesFailed` | عدد صحيح (int32) | نعم |  |
+
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `name` | سلسلة نصية | نعم |  |
+
+### `SetAreaQuotaRequest` {#schema-setareaquotarequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `quotaBytes` | عدد صحيح (int64)، يقبل null | نعم |  |
 
 {/* END GENERATED API REFERENCE */}

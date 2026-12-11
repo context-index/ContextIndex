@@ -7,8 +7,10 @@ description: "Instale ContextIndex desde el archivo de versión en un Mac con Ap
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Esta página explica cómo instalar el archivo de versión en un **Mac con Apple Silicon** (M1 o posterior). No hay ningún archivo para los Mac con Intel; en ellos se puede
-compilar a partir del código fuente (`dotnet publish -r osx-x64`, sin probar).
+Esta página explica cómo instalar el archivo de versión en un **Mac con Apple Silicon** (M1 o posterior; `uname -m` muestra `arm64`). No hay servidor
+para los **Mac con Intel** (`uname -m` muestra `x86_64`): ONNX Runtime no tiene compilación para Mac con Intel posterior a la 1.23.2. Un Mac con Intel puede utilizar el
+[agente cliente](./client-agent) con un servidor en otro equipo
+([Requisitos del sistema](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## Requisitos {#requirements}
 

@@ -91,6 +91,19 @@ seu proprietário ([Projetos pessoais](../administration/users-and-access#person
 
 Cada recusa é uma resposta no formato de detalhes de problemas com um `code` (`ClientAgentErrorCodes`) e, quando útil, `missing` e `Retry-After`.
 
+## Registo no navegador {#browser-connect}
+
+Além de `POST /enroll` com um código de utilização única, um agente pode registar-se através do navegador (segundo o modelo da concessão de
+autorização de dispositivo do OAuth):
+
+| Passo | Pedido | O que o servidor faz |
+|---|---|---|
+| 1. Iniciar | `POST /connect` (anónimo, limitado por endereço) com o nome do dispositivo, a plataforma e a versão do agente | Guarda o pedido com hashes de um segredo de consulta (`deviceCode`) e de um código de utilizador curto (`XXXX-XXXX`), e devolve ambos com a página de aprovação (`/account/agent/connect?code=…`), a expiração e o intervalo de consulta. |
+| 2. Aprovar | O utilizador abre a página numa sessão do navegador com sessão iniciada e aprova ou recusa | Verifica a política, a autorização do utilizador e o limite de dispositivos; uma decisão por pedido. |
+| 3. Consultar | `POST /connect/poll` com o `deviceCode` | `pending`, `slow-down` (consulta demasiado cedo: o intervalo aumenta 5 segundos), `denied` ou `expired`; após a aprovação, a primeira consulta recebe `approved` com o token de dispositivo, uma única vez, e cada consulta posterior `expired`. |
+
+O pedido dura tanto quanto um código de registo (os minutos da política). O token é criado na entrega e nunca é guardado no pedido.
+
 ## Auditoria e utilização {#audit-and-usage}
 
 Cada sessão é auditada com totais, nunca com caminhos: `agent.sync-started`, `agent.sync-committed` (geração, ficheiros, bytes, ficheiros

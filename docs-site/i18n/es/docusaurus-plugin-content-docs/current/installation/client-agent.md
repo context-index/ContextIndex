@@ -23,15 +23,25 @@ Antes de empezar:
 ## Descarga {#download}
 
 Cada versión de ContextIndex publicada en [GitHub](https://github.com/context-index/ContextIndex/releases) incluye un archivo comprimido
-del agente por plataforma. La página del panel enlaza a los archivos comprimidos de la versión de su servidor y ofrece primero el de su
-sistema operativo.
+del agente por plataforma. La página del panel enlaza a los archivos comprimidos de la versión de su servidor y ofrece primero el habitual
+para su sistema operativo (`win-x64`, `osx-arm64`, `linux-x64`); en Windows en ARM o en un Mac con Intel, elija el suyo de la lista. El agente
+dispone de todas las funciones en las seis plataformas. En un Mac con Intel, el agente es el único componente de ContextIndex: el servidor se
+ejecuta en otro equipo ([Requisitos del sistema](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 | Plataforma | Archivo comprimido |
 |---|---|
-| Windows (x64; también se ejecuta en Windows sobre ARM mediante emulación) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows (x64) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows en ARM (ARM64) | `contextindex-agent-<version>-win-arm64.zip` |
 | macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| macOS (Intel) | `contextindex-agent-<version>-osx-x64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+| Instalador de Windows (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| Instalador de Windows (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
+
+Para macOS y Linux también hay paquetes de instalación (`.pkg`, `.deb`, `.rpm`) que configuran el agente para todos los usuarios del
+ordenador, lo ejecutan en segundo plano y reciben una configuración del equipo del departamento de TI o de un MDM:
+[Paquetes del agente cliente para macOS y Linux](./client-agent-macos-linux).
 
 Cada archivo comprimido contiene un único ejecutable autocontenido (`contextindex-agent`, en Windows `contextindex-agent.exe`; no requiere
 instalar .NET), un breve `README.md`, los archivos de licencia y `VERSION`. El `SHA256SUMS.txt` de la versión enumera la suma de
@@ -45,11 +55,24 @@ sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 25
 Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # compárela con su línea en SHA256SUMS.txt
 ```
 
+### Desde su servidor {#download-from-server}
+
+Cuando su administrador ha guardado el agente en el servidor, la página del panel ofrece sus instaladores (`.msi`, `.pkg`, `.deb`, `.rpm`)
+y archivos comprimidos desde el servidor, con el mismo `SHA256SUMS.txt`. Junto a ellos, **Archivo de configuración para el instalador** descarga
+`contextindex-agent.json` con la dirección del servidor (y, si lo solicita, un código de registro de un solo uso); colóquelo junto al instalador
+antes de ejecutarlo.
+
 ## Instalación {#install}
 
 El agente se ejecuta para el usuario del sistema operativo que ha iniciado sesión; no necesita derechos de administrador.
 
-**Windows** (PowerShell):
+**Windows, con el instalador**: ejecute `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). Instala el agente para su usuario (sin derechos
+de administrador) en `%LOCALAPPDATA%\Programs\ContextIndex Agent`, lo añade a su `PATH` y lo inicia en segundo plano en cada inicio
+de sesión ([Ejecutar en segundo plano](#background)). El paquete no tiene firma de código: si SmartScreen pregunta, compruebe la suma
+de comprobación y, después, elija **Más información → Ejecutar de todas formas**. Administradores que lo instalan en muchos
+ordenadores: [Implantar el agente cliente](./client-agent-rollout).
+
+**Windows, desde el archivo comprimido** (PowerShell):
 
 ```powershell
 Unblock-File .\contextindex-agent-<version>-win-x64.zip
@@ -61,7 +84,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 Después, abra un terminal nuevo. `Unblock-File` quita la marca de «descargado de Internet», de modo que
 [SmartScreen](./verify-download#windows-smartscreen) no pregunta en el primer inicio.
 
-**macOS**:
+**macOS** (en un Mac con Intel, `osx-x64` en lugar de `osx-arm64`):
 
 ```bash
 tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
@@ -82,6 +105,22 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 
 Compruebe la instalación con `contextindex-agent --version`.
 
+### Como herramienta de .NET {#net-tool}
+
+Donde esté instalado el SDK de .NET 11 (equipos de desarrollo), el agente también se puede instalar como herramienta de .NET, igual que la
+[CLI](../cli/index.md#net-tool). Cada versión incluye `ContextIndex.Agent.<version>.nupkg` (el paquete que debe indicar) y un paquete por
+plataforma, `ContextIndex.Agent.<rid>.<version>.nupkg`, para `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` y `osx-arm64`.
+Descargue el primero y el de su plataforma en una misma carpeta, compruébelos con `SHA256SUMS.txt` y, a continuación, ejecute:
+
+```bash
+dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
+contextindex-agent --version
+```
+
+Es el mismo programa que el de los archivos comprimidos, pero dependiente del framework: se ejecuta con el entorno de ejecución de .NET 11 del SDK, y
+`dotnet tool update -g ContextIndex.Agent --source ./downloads --version <newer version>` lo actualiza. El registro, las carpetas y la
+configuración son los mismos que con el archivo comprimido.
+
 ## Conectar el ordenador {#enroll}
 
 1. En el panel, abra <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> y seleccione <span class="ci-ui" data-key="AgentCreateCode">Crear código de registro</span>. El código se muestra
@@ -98,6 +137,18 @@ Compruebe la instalación con `contextindex-agent --version`.
 El agente guarda su **token de dispositivo** en el almacén protegido de su usuario del sistema operativo (DPAPI en Windows; en macOS y
 Linux, un archivo que solo usted puede leer) y nunca guarda el código. Recibe una notificación en el panel cuando se conecta un
 dispositivo a su cuenta; sus dispositivos aparecen en <span class="ci-ui" data-key="AgentDevicesTitle">Mis dispositivos</span>, donde puede cambiarles el nombre o revocarlos.
+
+### Conectar en el navegador {#enroll-browser}
+
+Sin código, el agente se conecta a través de su navegador:
+
+```bash
+contextindex-agent enroll https://contextindex.example.org
+```
+
+Muestra un código corto y abre la página del panel **Aprobar un ordenador**; inicie sesión, compruebe el código y apruébelo. Después, el agente
+recibe su token de dispositivo y continúa. `--browser` lo solicita de forma explícita (por ejemplo, en un script con la entrada redirigida),
+`--no-open` solo imprime la dirección y el código (para un shell remoto).
 
 ## Añadir carpetas {#add-folders}
 
@@ -137,6 +188,34 @@ Lo que el agente nunca sube y, en su lugar, notifica:
 - **Archivos que superan el límite de tamaño** y archivos con nombres que el servidor no puede almacenar (por ejemplo, dos nombres que
   solo difieren en su normalización Unicode).
 
+## Ejecutar en segundo plano {#background}
+
+`run` solo sigue funcionando mientras su terminal está abierto. Para sincronizar sin un terminal, deje que el agente se inicie en
+segundo plano en cada inicio de sesión de su usuario del sistema operativo:
+
+```bash
+contextindex-agent autostart install --start   # registra el inicio en segundo plano e inicia el agente ahora
+contextindex-agent autostart status            # ¿instalado? ¿en ejecución? ¿qué ejecutable?
+contextindex-agent autostart uninstall         # detiene el agente y quita el inicio en segundo plano
+```
+
+| | Inicio en segundo plano |
+|---|---|
+| Windows | una tarea programada `ContextIndex Agent (<your user SID>)` al iniciar sesión, sin ventana (la registra el instalador de Windows) |
+| macOS | un LaunchAgent `~/Library/LaunchAgents/local.contextindex.agent.plist` |
+| Linux | una unidad de usuario de systemd `~/.config/systemd/user/contextindex-agent.service` |
+
+El agente en segundo plano ejecuta `contextindex-agent run --background`: solo escribe en su archivo de registro, se ejecuta con
+prioridad baja y nunca termina por sí solo. Mientras el ordenador no está registrado, espera el registro; si el servidor ha rechazado el
+dispositivo, espera un registro nuevo. Por cada usuario del sistema operativo solo se ejecuta un agente, de modo que un `run` en un
+terminal termina de inmediato mientras se ejecuta el agente en segundo plano. Instale el inicio en segundo plano desde la ubicación
+definitiva del ejecutable: es ese archivo el que se inicia. En Linux, la unidad de usuario se ejecuta mientras usted tiene la sesión
+iniciada; `loginctl enable-linger` la mantiene en ejecución sin una sesión.
+
+Los administradores pueden configurarlo para todos los usuarios del ordenador con `--all-users` (símbolo del sistema con privilegios
+elevados o `sudo`): una tarea programada para el grupo Usuarios, un LaunchAgent en `/Library/LaunchAgents`, una unidad en
+`/etc/systemd/user`. Se inicia en el siguiente inicio de sesión de cada usuario, como ese usuario.
+
 ## Quitar una carpeta o el ordenador {#remove}
 
 ```bash
@@ -144,6 +223,8 @@ contextindex-agent remove ~/src/my-app                        # deja de sincroni
 contextindex-agent remove ~/src/my-app --delete-server-copy   # elimina también la copia del servidor y su proyecto personal
 contextindex-agent logout                                     # revoca este dispositivo y elimina el token y el estado local
 ```
+
+`logout` detiene primero un agente en ejecución; el inicio en segundo plano se conserva y espera un nuevo registro.
 
 Revocar el dispositivo en el panel tiene el mismo efecto que `logout` en el servidor: el agente se detiene en su siguiente solicitud.
 
@@ -159,8 +240,9 @@ contextindex-agent configure --proxy http://proxy.example.org:8080
 contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
 ```
 
-La configuración procede, de mayor a menor prioridad, de: una configuración del equipo bloqueada, las opciones de la línea de comandos,
-las variables de entorno `CONTEXTINDEX_AGENT_*`, su configuración de usuario y la configuración del equipo. Dónde están los archivos:
+La configuración procede, de mayor a menor prioridad, de: la directiva de Windows de su organización (directiva de grupo o Intune) y
+una configuración del equipo bloqueada, las opciones de la línea de comandos, las variables de entorno `CONTEXTINDEX_AGENT_*`, su
+configuración de usuario, la configuración del equipo y los valores del instalador de Windows. Dónde están los archivos:
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
@@ -173,9 +255,15 @@ El estado contiene rutas, tamaños, fechas y hashes de los archivos sincronizado
 
 ## Actualizar y desinstalar {#update}
 
-Para actualizar, sustituya el ejecutable por el de un archivo comprimido más reciente; el registro y las carpetas se conservan. Cuando
-el servidor necesita un agente más reciente, el agente lo indica y deja de sincronizar hasta que se actualice. Para desinstalar, ejecute
-`contextindex-agent logout` y, después, elimine el ejecutable y las carpetas de la tabla anterior.
+Para actualizar, instale el paquete más reciente del instalador de Windows, o sustituya el ejecutable por el de un archivo comprimido
+más reciente (si el agente en segundo plano está en ejecución, ejecute antes `contextindex-agent autostart uninstall` y, después,
+`autostart install --start`); el registro y las carpetas se conservan. Cuando el servidor necesita un agente más reciente, el agente lo
+indica y deja de sincronizar hasta que se actualice.
+
+Para desinstalar el paquete del instalador de Windows, desinstale **ContextIndex Agent** en **Configuración → Aplicaciones**: quita el
+inicio en segundo plano, cierra la sesión de este dispositivo y quita el programa. En los demás casos, ejecute
+`contextindex-agent autostart uninstall` y `contextindex-agent logout` y, después, elimine el ejecutable y las carpetas de la tabla
+anterior.
 
 ## Solución de problemas {#troubleshooting}
 
@@ -195,6 +283,9 @@ dispositivo.
 | *cuota superada* en `status` | Su almacenamiento en el servidor está lleno. Quite las carpetas que ya no necesite con `--delete-server-copy` o solicite una cuota mayor. |
 | Un archivo no aparece en la búsqueda | Ejecute `contextindex-agent status`: enumera los archivos omitidos con el motivo (secreto, marcador de posición, bloqueado, demasiado grande, excluido) y el estado de la última ejecución de indexación. |
 | macOS: *Apple no ha podido verificar «contextindex-agent»* | Quite la marca de cuarentena (consulte [Instalación](#install)). Las carpetas de Documentos, Escritorio o Descargas pueden requerir su permiso para el terminal en **Ajustes del Sistema → Privacidad y seguridad**. |
+| *El agente ya se está ejecutando para este usuario del sistema operativo* | El agente en segundo plano (o un `run` en otro terminal) está en ejecución; `contextindex-agent autostart status` lo muestra. Deténgalo con `autostart uninstall` antes de ejecutar `run` en un terminal. |
+| El agente en segundo plano no sincroniza | `contextindex-agent autostart status` muestra si está instalado y en ejecución; su archivo de registro (más abajo) indica por qué espera (ordenador no registrado, dispositivo rechazado, servidor inaccesible). |
+| Linux: `autostart install` falla con *Failed to connect to bus* | No hay una sesión de usuario de systemd (por ejemplo, por SSH sin una sesión de inicio): inicie sesión en el escritorio, o ejecute `loginctl enable-linger` y vuelva a intentarlo. |
 | Linux: `run` solo detecta cambios cada pocos minutos | Se ha alcanzado el límite de vigilancia de archivos (`fs.inotify.max_user_watches`) y el agente recurre a nuevos exámenes completos; aumente el límite o ejecute `sync` después de los cambios. |
 
 El agente escribe un archivo de registro por día (`agent-YYYYMMDD.log`, que se conserva durante 7 días; carpeta en la tabla anterior).

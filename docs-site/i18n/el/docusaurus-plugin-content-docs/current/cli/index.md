@@ -51,7 +51,7 @@ description: "Η εντολή contextindex: από πού προέρχεται, 
 | Εγκατάσταση | Το CLI | Εκτέλεση ως |
 |---|---|---|
 | Αρχειοθήκη έκδοσης (Windows, Linux, macOS) | Ο φάκελος `cli/` της αρχειοθήκης, δίπλα στο `web/`. Αυτοτελές: δεν απαιτείται εγκατάσταση του .NET. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
-| Εργαλείο .NET (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Τα πακέτα `ContextIndex.Cli*.nupkg` της έκδοσης, τα οποία εγκαθίστανται με το `dotnet tool install` ([παρακάτω](#net-tool)). Εξαρτάται από το framework: απαιτεί το .NET 11 SDK. | `contextindex` (στο `PATH` μετά από καθολική εγκατάσταση) |
+| Εργαλείο .NET (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Τα πακέτα `ContextIndex.Cli*.nupkg` της έκδοσης, τα οποία εγκαθίστανται με το `dotnet tool install` ([παρακάτω](#net-tool)). Εξαρτάται από το framework: απαιτεί το .NET 11 SDK. | `contextindex` (στο `PATH` μετά από καθολική εγκατάσταση) |
 | Εικόνα Docker | Περιλαμβάνεται στο `/app/cli`, με ένα πρόγραμμα περιτύλιξης `contextindex` στο `PATH` του κοντέινερ | `docker compose exec contextindex contextindex <command>` |
 | Από τον πηγαίο κώδικα | Το έργο `src/ContextIndex.Cli` (όνομα assembly `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
 | Δική σας δόμηση | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (εξαρτάται από το framework: απαιτεί το περιβάλλον εκτέλεσης ASP.NET Core 11) | `<dir>/contextindex` |
@@ -62,9 +62,9 @@ description: "Η εντολή contextindex: από πού προέρχεται, 
 ίδιο πρόγραμμα με εκείνο του `cli/` των αρχειοθηκών, αλλά εξαρτάται από το framework: εκτελείται στα περιβάλλοντα εκτέλεσης .NET 11 και ASP.NET Core 11 του SDK, και
 το `dotnet tool update` το αντικαθιστά.
 
-Κάθε έκδοση περιλαμβάνει πέντε πακέτα: το `ContextIndex.Cli.<version>.nupkg` (το πακέτο που καθορίζετε κατά την εγκατάσταση) και ένα πακέτο ανά
-πλατφόρμα, το `ContextIndex.Cli.<rid>.<version>.nupkg` για `win-x64`, `linux-x64`, `linux-arm64` και `osx-arm64`, μόνο με τις
-εγγενείς βιβλιοθήκες της συγκεκριμένης πλατφόρμας (ONNX Runtime, SQLite). Το `dotnet tool install` επιλέγει το κατάλληλο, επομένως κατεβάστε και τα πέντε (ή τουλάχιστον το
+Κάθε έκδοση περιλαμβάνει έξι πακέτα: το `ContextIndex.Cli.<version>.nupkg` (το πακέτο που καθορίζετε κατά την εγκατάσταση) και ένα πακέτο ανά
+πλατφόρμα, το `ContextIndex.Cli.<rid>.<version>.nupkg` για `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` και `osx-arm64`, μόνο με τις
+εγγενείς βιβλιοθήκες της συγκεκριμένης πλατφόρμας (ONNX Runtime, SQLite). Το `dotnet tool install` επιλέγει το κατάλληλο, επομένως κατεβάστε και τα έξι (ή τουλάχιστον το
 πρώτο και εκείνο της πλατφόρμας σας) σε έναν φάκελο και επαληθεύστε τα (`sha256sum -c SHA256SUMS.txt --ignore-missing` και την υπογραφή του `SHA256SUMS.txt`,
 [Επαλήθευση λήψης](../installation/verify-download.md#net-tool)).
 
@@ -82,7 +82,7 @@ description: "Η εντολή contextindex: από πού προέρχεται, 
 Το εργαλείο χρησιμοποιεί τον ίδιο κατάλογο δεδομένων με τον web host και το CLI της αρχειοθήκης (`--data`, `ContextIndex__DataDirectory` ή την προεπιλογή
 της πλατφόρμας). Διατηρείτε το εργαλείο και τον web host στην **ίδια έκδοση**: οι συνήθεις εντολές και ο διακομιστής MCP μέσω stdio δεν αναβαθμίζουν ποτέ ένα
 υπάρχον σχήμα βάσης δεδομένων και απορρίπτουν ένα νεότερο ([Κανόνες σχήματος](#schema-rules), [Αναβάθμιση](../installation/upgrading.md)). Για άλλες
-πλατφόρμες (για παράδειγμα `win-arm64` ή Alpine/musl) δεν υπάρχει πακέτο εργαλείου· χρησιμοποιήστε τις αρχειοθήκες ή εκτελέστε δόμηση από τον πηγαίο κώδικα.
+πλατφόρμες (για παράδειγμα `osx-x64` ή Alpine/musl) δεν υπάρχει πακέτο εργαλείου· χρησιμοποιήστε τις αρχειοθήκες ή εκτελέστε δόμηση από τον πηγαίο κώδικα.
 
 :::tip[Προσθέστε το στο PATH]
 

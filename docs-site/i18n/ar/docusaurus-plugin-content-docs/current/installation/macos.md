@@ -7,8 +7,10 @@ description: "ثبّت ContextIndex من أرشيف الإصدار على جها
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-توضّح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **جهاز Mac مزوّد بـ Apple Silicon** (M1 أو أحدث). لا يتوفر أرشيف لأجهزة Mac المزودة بمعالجات Intel؛ ويمكنك
-البناء من المصدر عليها (`dotnet publish -r osx-x64`، لم يُختبر).
+توضّح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **جهاز Mac مزوّد بـ Apple Silicon** (M1 أو أحدث؛ ويطبع `uname -m` القيمة `arm64`). لا يتوفر خادم
+لـ**أجهزة Mac المزودة بمعالجات Intel** (يطبع `uname -m` القيمة `x86_64`)، إذ لا تتوفر نسخة من ONNX Runtime لأجهزة Mac بمعالجات Intel بعد 1.23.2. ويمكن لجهاز Mac بمعالج Intel استخدام
+[وكيل العميل](./client-agent) مع خادم يعمل على حاسوب آخر
+([متطلبات النظام](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## المتطلبات {#requirements}
 

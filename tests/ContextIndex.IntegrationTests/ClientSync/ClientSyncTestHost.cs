@@ -40,6 +40,12 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
 
     public TestPins Pins { get; } = new();
 
+    /// <summary>The server's clock (null: the system clock).</summary>
+    public TimeProvider? Clock { get; init; }
+
+    /// <summary>Receives the notifications instead of the notification system (null: the real one).</summary>
+    public Core.Notifications.INotificationPublisher? Publisher { get; init; }
+
     protected override IReadOnlyDictionary<string, string?> Settings
     {
         get
@@ -63,6 +69,8 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
     protected override void ConfigureTestServices(IServiceCollection services)
     {
         services.AddSingleton<IClientSyncPins>(Pins);
+        if (Clock is not null) services.AddSingleton(Clock);
+        if (Publisher is not null) services.AddSingleton(Publisher);
 
     }
 
@@ -85,9 +93,9 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
     /// A device of <paramref name="ownerUserId"/> enrolled the real way (an enrollment code of the user, exchanged for a device token), so every
     /// request below goes through the device token handler.
     /// </summary>
-    public async Task<Guid> AddDeviceAsync(string ownerUserId, string name = "Laptop")
+    public async Task<Guid> AddDeviceAsync(string ownerUserId, string name = "Laptop", IReadOnlyCollection<string>? groups = null)
     {
-        var code = await CodeAsync(ownerUserId);
+        var code = await CodeAsync(ownerUserId, groups);
         using var scope = Services.CreateScope();
         var enrolled = await scope.ServiceProvider.GetRequiredService<AgentDeviceService>()
             .EnrollAsync(new AgentEnrollRequest(code, name, "win-x64", "1.0.0"), null, CancellationToken.None);
@@ -96,11 +104,11 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
     }
 
     /// <summary>A one-time enrollment code of <paramref name="ownerUserId"/> (as created in a browser session).</summary>
-    public async Task<string> CodeAsync(string ownerUserId)
+    public async Task<string> CodeAsync(string ownerUserId, IReadOnlyCollection<string>? groups = null)
     {
         using var scope = Services.CreateScope();
         var caller = new AccessScope { IsAuthenticated = true, UserId = ownerUserId, DisplayName = ownerUserId };
-        return (await scope.ServiceProvider.GetRequiredService<AgentDeviceService>().CreateCodeAsync(caller, null, null, null, CancellationToken.None)).Code;
+        return (await scope.ServiceProvider.GetRequiredService<AgentDeviceService>().CreateCodeAsync(caller, null, null, groups, CancellationToken.None)).Code;
     }
     /// <summary>
     /// A synced folder that <paramref name="deviceId"/> registers the way the agent does (<c>POST /sources</c>): a new personal project of the
