@@ -70,13 +70,13 @@ public sealed class LicenceHeaderTests
     public async Task Fix_replaces_an_earlier_CISAL_1_0_notice_with_the_current_one_and_keeps_the_rest_of_the_file()
     {
         var root = TestHost.RepositoryRoot();
-        var temp = Path.Combine(Path.GetTempPath(), "ci-header-fix-" + Guid.NewGuid().ToString("N"));
+        var temp = Path.Join(Path.GetTempPath(), "ci-header-fix-" + Guid.NewGuid().ToString("N"));
         try
         {
-            Directory.CreateDirectory(Path.Combine(temp, "tools", "release"));
+            Directory.CreateDirectory(Path.Join(temp, "tools", "release"));
             foreach (var file in new[] { "tools/release/licence_headers.py", "REUSE.toml" })
             {
-                File.Copy(Path.Combine(root, file), Path.Combine(temp, file));
+                File.Copy(Path.Join(root, file), Path.Join(temp, file));
             }
 
             await Git(temp, "init", "-q");
@@ -86,7 +86,7 @@ public sealed class LicenceHeaderTests
                 + "// SPDX-FileCopyrightText: 2026 Husam Ebish\n"
                 + "// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0\n";
             // REUSE-IgnoreEnd
-            var sample = Path.Combine(temp, "Sample.cs");
+            var sample = Path.Join(temp, "Sample.cs");
             await File.WriteAllTextAsync(sample, earlier + "namespace Sample;\n", Xunit.TestContext.Current.CancellationToken);
             var start = new ProcessStartInfo(OperatingSystem.IsWindows() ? "python" : "python3")
             {
