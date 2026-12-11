@@ -62,7 +62,14 @@ public static class ClientAgentProtocol
         public const string Upload = "/blobs/uploads/{uploadId}";
         public const string UploadPart = "/blobs/uploads/{uploadId}/parts/{partNumber}";
         public const string UploadComplete = "/blobs/uploads/{uploadId}/complete";
+        /// <summary>Browser connect: the agent asks to be connected and gets a user code to approve in the browser.</summary>
+        public const string Connect = "/connect";
+        /// <summary>Browser connect: the agent asks whether its request was approved (and receives its device token once).</summary>
+        public const string ConnectPoll = "/connect/poll";
     }
+
+    /// <summary>The dashboard page where a signed-in user approves a browser connect request (<c>?code=</c> carries the user code).</summary>
+    public const string ConnectPagePath = "/account/agent/connect";
 
     /// <summary>True when the text has the shape of a device token (prefix and plausible length); says nothing about its validity.</summary>
     public static bool LooksLikeDeviceToken(string? token) =>
@@ -169,6 +176,51 @@ public enum ClientChangeOperation
 }
 
 // ---- Enrollment and handshake -------------------------------------------------------------------------------------------------------
+
+/// <summary>
+/// <c>POST /connect</c> (browser connect, no code needed): the agent describes itself; the server answers with a user code that the person at
+/// the computer approves in the browser, signed in to their account (with single sign-on, passkeys or two-step verification as usual).
+/// </summary>
+public sealed record AgentConnectStartRequest(string DeviceName, string Platform, string AgentVersion)
+{
+    /// <summary>The operating system description (<c>RuntimeInformation.OSDescription</c>), at most 128 characters.</summary>
+    public string? OsDescription { get; init; }
+}
+
+/// <summary>The answer to <see cref="AgentConnectStartRequest"/>.</summary>
+/// <param name="DeviceCode">The agent's secret for polling (only its hash is stored); never shown to the user.</param>
+/// <param name="UserCode">The short code the user compares and approves (<c>XXXX-XXXX</c>).</param>
+/// <param name="VerificationUri">The page that approves requests (<see cref="ClientAgentProtocol.ConnectPagePath"/>).</param>
+/// <param name="VerificationUriComplete">The same page with the user code filled in.</param>
+/// <param name="ExpiresAt">When the request expires unless it was approved.</param>
+/// <param name="IntervalSeconds">How long the agent waits between two polls.</param>
+public sealed record AgentConnectStartResponse(string DeviceCode, string UserCode, string VerificationUri, string VerificationUriComplete, DateTimeOffset ExpiresAt,
+    int IntervalSeconds);
+
+/// <summary><c>POST /connect/poll</c>: the agent asks whether its request was approved.</summary>
+public sealed record AgentConnectPollRequest(string DeviceCode);
+
+/// <summary>The answer to <see cref="AgentConnectPollRequest"/>: the <see cref="AgentConnectStatuses">status</see> and, once approved, the enrollment.</summary>
+/// <param name="IntervalSeconds">The interval to wait before the next poll (grows after a poll that came too early).</param>
+/// <param name="Enrollment">Set once, with <see cref="AgentConnectStatuses.Approved"/>: the device token (shown only this once).</param>
+public sealed record AgentConnectPollResponse(string Status, int IntervalSeconds, AgentEnrollResponse? Enrollment = null);
+
+/// <summary>The states a browser connect request reports to its agent.</summary>
+public static class AgentConnectStatuses
+{
+    /// <summary>Not approved or denied yet: poll again after the interval.</summary>
+    public const string Pending = "pending";
+    /// <summary>The poll came before the interval had passed: wait longer (the interval grew).</summary>
+    public const string SlowDown = "slow-down";
+    /// <summary>Approved: the answer carries the device token (only this once).</summary>
+    public const string Approved = "approved";
+    /// <summary>The user denied the request.</summary>
+    public const string Denied = "denied";
+    /// <summary>The request expired, or its device token was already delivered.</summary>
+    public const string Expired = "expired";
+
+    public static readonly IReadOnlyList<string> All = [Pending, SlowDown, Approved, Denied, Expired];
+}
 
 /// <summary><c>POST /enroll</c>: exchanges a one-time enrollment code for a device token.</summary>
 public sealed record AgentEnrollRequest(string Code, string DeviceName, string Platform, string AgentVersion)

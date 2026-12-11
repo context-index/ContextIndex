@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.ClientAgents;
 using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.ClientAgents;
 using ContextIndex.Modules.ClientSync;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Tests.Shared;
@@ -16,7 +17,8 @@ namespace ContextIndex.Showcase.Docs;
 /// The client agent pages on a host of their own (fresh data directory <c>data-client-agent</c>, Central mode, the only mode that offers the
 /// client agent): /admin/client-agents while the feature is off (the notice, the policy form), then switched on with two enrolled devices of
 /// the administrator and one of another user: /account/agent (download, connect, devices, folders), a new enrollment code and the device list
-/// of the administration page. <c>CONTEXTINDEX_DOCS_AREAS=client-agent</c> runs only this host.
+/// of the administration page, the browser approval of a connecting agent (/account/agent/connect) and the agent packages stored on the server
+/// (/admin/client-agents?tab=downloads). <c>CONTEXTINDEX_DOCS_AREAS=client-agent</c> runs only this host.
 /// </summary>
 public sealed partial class DocsPartC
 {
@@ -93,6 +95,22 @@ public sealed partial class DocsPartC
             });
         }
 
+        // The packages on this server (P2-05): imported like an offline site does (small stand-in files; the hashes match SHA256SUMS.txt).
+        var packages = target.Services.GetRequiredService<ClientAgentPackageService>();
+        await using (var import = packages.BeginImport())
+        {
+            var sums = new System.Text.StringBuilder();
+            foreach (var file in new[] { "win-x64.msi", "win-x64.zip", "osx-arm64.pkg", "osx-arm64.tar.gz", "linux-x64.deb", "linux-x64.rpm", "linux-x64.tar.gz", "linux-arm64.tar.gz" })
+            {
+                var name = $"contextindex-agent-{packages.Version}-{file}";
+                var bytes = System.Text.Encoding.UTF8.GetBytes("ContextIndex client agent " + name + new string('.', 4096));
+                sums.Append(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes))).Append("  ").Append(name).Append('\n');
+                await import.AddAsync(name, new MemoryStream(bytes), CancellationToken.None);
+            }
+            await import.AddAsync(ClientAgentPackageService.ChecksumsFileName, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(sums.ToString())), CancellationToken.None);
+            await import.CompleteAsync(admin.UserName!, admin.Id, CancellationToken.None);
+        }
+
         foreach (var variant in DocsVariant.All)
         {
             await SignInTryAsync("Client agent (on)", variant, async () =>
@@ -121,6 +139,30 @@ public sealed partial class DocsPartC
                 // Withdraw it again: every variant creates its own.
                 await page.Locator("[data-testid=agent-withdraw-code]").ClickAsync();
                 await page.Locator("[data-testid=agent-code-value]").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+
+                // The browser approval (P2-04): an agent asked to connect; the page shows what it reported.
+                var started = await target.WithScopeAsync(sp => sp.GetRequiredService<AgentConnectService>().StartAsync(
+                    new AgentConnectStartRequest("Build server", "linux-x64", "1.0.0") { OsDescription = "Ubuntu 24.04" }, "10.0.0.17",
+                    "https://contextindex.example.org" + ClientAgentProtocol.ConnectPagePath, CancellationToken.None));
+                await GotoAsync(page, ClientAgentProtocol.ConnectPagePath + "?code=" + started.UserCode);
+                await page.Locator("[data-testid=agent-approve-request]").WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/account-approve", ClientAgentProtocol.ConnectPagePath, new Regions
+                {
+                    { "code", "[data-ui-id='account.agent.approve.code']" },
+                    { "request", "[data-ui-id='account.agent.approve.request']" },
+                    { "approve", "[data-ui-id='account.agent.approve.approve']" },
+                });
+
+                await GotoAsync(page, "/admin/client-agents?tab=downloads");
+                await page.Locator("[data-testid=agent-packages-summary]").WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/admin-downloads", "/admin/client-agents?tab=downloads", new Regions
+                {
+                    { "packages", "[data-ui-id='admin.client-agents.downloads']" },
+                    { "fetch", "[data-ui-id='admin.client-agents.downloads.fetch']" },
+                    { "import", "[data-ui-id='admin.client-agents.downloads.import']" },
+                });
 
                 await GotoAsync(page, "/admin/client-agents?tab=devices");
                 await page.Locator("[data-testid=agent-admin-revoke]").First.WaitForAsync();

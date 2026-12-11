@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Agents generiert und stimmt dah
 
 | Befehl | Zusammenfassung |
 |---|---|
-| [`enroll`](#enroll) | Diesen Computer mit einem einmaligen Registrierungscode aus dem Dashboard mit einem ContextIndex-Server verbinden. |
+| [`enroll`](#enroll) | Diesen Computer mit einem ContextIndex-Server verbinden: im Browser bestätigen oder einen einmaligen Registrierungscode aus dem Dashboard verwenden. |
 | [`status`](#status) | Server, Konto, Gerät, synchronisierte Ordner, ausstehende Änderungen, übersprungene Dateien, Speicherplatz und Indexzustand anzeigen. |
 | [`list`](#list) | Die synchronisierten Ordner dieses Computers auflisten, ohne den Server zu kontaktieren. |
 | [`add`](#add) | Einen lokalen Ordner synchronisieren: der Server legt dafür ein persönliches Projekt an, das nur du lesen kannst. |
@@ -56,22 +56,24 @@ Exitcodes: 0 Erfolg; 1 das Ergebnis ist negativ (ein Ordner konnte nicht vollst�
 
 ## `contextindex-agent enroll` {#enroll}
 
-Diesen Computer mit einem einmaligen Registrierungscode aus dem Dashboard mit einem ContextIndex-Server verbinden.
+Diesen Computer mit einem ContextIndex-Server verbinden: im Browser bestätigen oder einen einmaligen Registrierungscode aus dem Dashboard verwenden.
 
-Die Serveradresse braucht HTTPS (unverschlüsseltes HTTP nur auf der Loopback-Adresse dieses Computers); ohne Adresse wird der konfigurierte Server verwendet. Das Gerätetoken kommt in den geschützten Speicher dieses Betriebssystembenutzers (DPAPI unter Windows, sonst eine Datei, die nur der Besitzer lesen kann).
+Ohne Code (oder mit --browser) zeigt der Agent einen kurzen Code und öffnet die Verbindungsseite des Dashboards: Melde dich wie gewohnt an (Single Sign-on, Passkey, Zwei-Schritt-Verifizierung), vergleiche den Code und bestätige; danach erhält der Agent sein Gerätetoken. Bei umgeleiteter Eingabe und ohne --browser wird der Code von der Standardeingabe gelesen. Die Serveradresse braucht HTTPS (unverschlüsseltes HTTP nur auf der Loopback-Adresse dieses Computers); ohne Adresse wird der konfigurierte Server verwendet. Das Gerätetoken kommt in den geschützten Speicher dieses Betriebssystembenutzers (DPAPI unter Windows, sonst eine Datei, die nur der Besitzer lesen kann).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--browser] [--no-open] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
 |---|---|
-| Server-API | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/hello` |
+| Server-API | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/connect`<br/>`POST /api/agent/v1/connect/poll`<br/>`POST /api/agent/v1/hello` |
 | Auf dem Server auditiert | `agent.device-enrolled`<br/>`agent.enrollment-failed` |
 
 | Option | Beschreibung |
 |---|---|
 | `--code <code>` | Der Registrierungscode (wird auch von der Standardeingabe oder aus CONTEXTINDEX_AGENT_ENROLL_CODE gelesen); er wird nie gespeichert. |
+| `--browser` | Durch Bestätigen dieses Computers im Browser verbinden (Standard in einem Terminal, wenn kein Code angegeben ist). |
+| `--no-open` | Mit der Bestätigung im Browser: nur die Adresse und den Code ausgeben, den Browser nicht öffnen. |
 | `--name <name>` | Der im Dashboard angezeigte Gerätename (Standard: der Computername). |
 | `--force` | Eine bestehende Registrierung ersetzen: das alte Gerät wird abgemeldet und die Liste der synchronisierten Ordner geleert. |
 | `--installer` | Für Installer: Eine bestehende Registrierung bleibt erhalten, und ist der Server nicht erreichbar, registriert sich der Agent später, wenn er startet. |

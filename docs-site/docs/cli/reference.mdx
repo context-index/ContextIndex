@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-414 commands in 52 groups.
+418 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -139,6 +139,10 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`agents devices revoke`](#agents-devices-revoke) | Remote | Revoke a client agent device: its token stops working at once (administrators: any user's device). |
 | [`agents policy show`](#agents-policy-show) | Remote | Show the client agent policy (administrators). |
 | [`agents policy set`](#agents-policy-set) | Remote | Change the client agent policy (administrators; options left out keep their value). |
+| [`agents packages list`](#agents-packages-list) | Remote | Show the client agent packages this server offers its users (administrators). |
+| [`agents packages fetch`](#agents-packages-fetch) | Remote | Fetch the client agent packages of the server's version from its release (administrators). |
+| [`agents packages import`](#agents-packages-import) | Remote | Import client agent packages into this server (offline sites; administrators). |
+| [`agents packages remove`](#agents-packages-remove) | Remote | Remove the client agent packages from this server (users get the links to the release again). |
 | [`models list`](#models-list) | Local or remote | Embedding models (built-in catalog and Hugging Face) and whether they are installed. |
 | [`models download`](#models-download) | Local or remote | Download a built-in embedding model (default: multilingual-e5-small); license terms need --accept-license. |
 | [`models verify`](#models-verify) | Local or remote | Verify the files of an installed embedding model against their hashes (exit 1 when they do not match). |
@@ -2778,6 +2782,70 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--code-minutes <number>` | How long an enrollment code is valid, in minutes. |
 | `--secret-scan <skip\|warn\|off>` | What the agent does with a file that looks like it contains a secret. |
 | `--file <path>` | A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further. |
+
+### `contextindex agents packages list` {#agents-packages-list}
+
+Show the client agent packages this server offers its users (administrators).
+
+```text
+contextindex agents packages list
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/client-agents/packages` |
+| Audited | None |
+
+### `contextindex agents packages fetch` {#agents-packages-fetch}
+
+Fetch the client agent packages of the server's version from its release (administrators).
+
+Every package is checked against the release's SHA256SUMS.txt and, when the release publishes it, the owner's signature SHA256SUMS.txt.sig. The server needs HTTPS access to the release host; without it use agents packages import.
+
+```text
+contextindex agents packages fetch [--no-wait]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/fetch`<br/>`GET /api/v1/admin/client-agents/packages` |
+| Audited | `agent.packages-fetch-started`<br/>`agent.packages-fetched` |
+
+| Option | Description |
+|---|---|
+| `--no-wait` | Start the fetch and return; follow it with agents packages list. |
+
+### `contextindex agents packages import` {#agents-packages-import}
+
+Import client agent packages into this server (offline sites; administrators).
+
+Pass the release's SHA256SUMS.txt, SHA256SUMS.txt.sig when it is published, and the contextindex-agent packages of the server's version (or a folder that holds them). All files are verified before any is offered.
+
+```text
+contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
+| Audited | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+Remove the client agent packages from this server (users get the links to the release again).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
+| Audited | `agent.packages-removed` |
 
 ## `models` {#models}
 

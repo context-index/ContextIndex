@@ -102,6 +102,26 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
             Admin = Admin with { ShowNotice = false };
             return Task.CompletedTask;
         }
+
+        public AgentConnectRequestInfo? ConnectRequest { get; set; }
+
+        public Task<AgentConnectRequestInfo?> FindConnectRequestAsync(AccessScope caller, string userCode, CancellationToken cancellationToken)
+        {
+            Calls.Add($"find-connect:{userCode}");
+            return Task.FromResult(ConnectRequest);
+        }
+
+        public Task<AgentConnectRequestInfo> ApproveConnectAsync(AccessScope caller, string userCode, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken)
+        {
+            Calls.Add($"approve-connect:{userCode}");
+            return Task.FromResult(ConnectRequest!);
+        }
+
+        public Task<AgentConnectRequestInfo> DenyConnectAsync(AccessScope caller, string userCode, CancellationToken cancellationToken)
+        {
+            Calls.Add($"deny-connect:{userCode}");
+            return Task.FromResult(ConnectRequest!);
+        }
     }
 
     public ClientAgentPagesUiTests()
@@ -377,5 +397,75 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
             StringComparison.Ordinal));
         Assert.Equal("99", cut.Find("#agent-policy-max-devices").GetAttribute("value"));
         Assert.Null(dashboard.Saved);
+    }
+
+    // ------------------------------------------------------------------------------------------------ /account/agent/connect
+
+    private static AgentConnectRequestInfo ConnectRequest() =>
+        new(Guid.NewGuid(), "ABCD-EFGH", "build-laptop", "linux-x64", "Ubuntu 24.04", "1.0.0", "198.51.100.9", Now.AddMinutes(-1), Now.AddMinutes(14));
+
+    private IRenderedComponent<ClientAgentConnectPage> RenderConnect(string? code)
+    {
+        var navigation = context.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        navigation.NavigateTo("/account/agent/connect" + (code is null ? "" : "?code=" + code));
+        return context.Render<ClientAgentConnectPage>();
+    }
+
+    [Fact]
+    public void The_approval_page_shows_the_request_of_the_code_and_approves_it_after_confirmation()
+    {
+        dashboard.ConnectRequest = ConnectRequest();
+        var cut = RenderConnect("ABCD-EFGH");
+        cut.WaitForAssertion(() => Assert.Equal("build-laptop", cut.Find("[data-testid='agent-approve-device']").TextContent.Trim()));
+        Assert.Equal("ABCD-EFGH", cut.Find("[data-testid='agent-approve-user-code']").TextContent.Trim());
+        Assert.Contains("198.51.100.9", cut.Find("[data-testid='agent-approve-request']").TextContent, StringComparison.Ordinal);
+        HasUiIds(cut, "account.agent.approve", "account.agent.approve.code", "account.agent.approve.request", "account.agent.approve.approve",
+            "account.agent.approve.deny", "account.agent.approve.back");
+
+        // Approving asks first.
+        cut.Find("[data-testid='agent-approve-approve']").Click();
+        Assert.DoesNotContain(dashboard.Calls, c => c.StartsWith("approve-connect", StringComparison.Ordinal));
+        cut.WaitForElement("[data-testid='agent-approve-confirm']").Click();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-approve-outcome']")));
+        Assert.Equal(["find-connect:ABCD-EFGH", "approve-connect:ABCD-EFGH"], dashboard.Calls);
+        Assert.Contains("build-laptop", cut.Find("[data-testid='agent-approve-outcome']").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_approval_page_denies_a_request_and_says_when_a_code_is_unknown()
+    {
+        var cut = RenderConnect(null);
+        Assert.Empty(cut.FindAll("[data-testid='agent-approve-request']"));
+        cut.Find("#agent-approve-code").Input("WXYZ-2345");
+        cut.Find("[data-testid='agent-approve-find']").Click();
+        cut.WaitForAssertion(() => Assert.Contains("find-connect:WXYZ-2345", dashboard.Calls));
+        Assert.Empty(cut.FindAll("[data-testid='agent-approve-request']"));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".ci-field-error")));
+
+        dashboard.ConnectRequest = ConnectRequest();
+        cut.Find("#agent-approve-code").Input("abcd efgh");
+        cut.Find("[data-testid='agent-approve-find']").Click();
+        cut.WaitForElement("[data-testid='agent-approve-deny']").Click();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-approve-outcome']")));
+        Assert.Contains("deny-connect:ABCD-EFGH", dashboard.Calls);
+    }
+
+    [Fact]
+    public void The_settings_file_names_the_server_and_only_a_requested_code()
+    {
+        var plain = System.Text.Json.JsonDocument.Parse(ClientAgentPage.SettingsFile("https://ci.example.org", null)).RootElement;
+        Assert.Equal("https://ci.example.org", plain.GetProperty("server").GetString());
+        Assert.False(plain.TryGetProperty("enrollmentCode", out _));
+        var withCode = System.Text.Json.JsonDocument.Parse(ClientAgentPage.SettingsFile("https://ci.example.org", "ABCD-EFGH-JKMN")).RootElement;
+        Assert.Equal("ABCD-EFGH-JKMN", withCode.GetProperty("enrollmentCode").GetString());
+    }
+
+    [Fact]
+    public void The_downloads_tab_of_the_administration_explains_a_server_without_the_package_service()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true);
+        var cut = RenderAdmin("downloads");
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-admin-packages']")));
+        HasUiIds(cut, "admin.client-agents.downloads", "admin.client-agents.downloads.fetch", "admin.client-agents.downloads.import");
     }
 }

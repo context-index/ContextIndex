@@ -11,7 +11,7 @@ This page is generated from the command definitions of the agent, so it always m
 
 | Command | Summary |
 |---|---|
-| [`enroll`](#enroll) | Connect this computer to a ContextIndex server with a one-time enrollment code from the dashboard. |
+| [`enroll`](#enroll) | Connect this computer to a ContextIndex server: approve it in the browser, or use a one-time enrollment code from the dashboard. |
 | [`status`](#status) | Show the server, account, device, synced folders, pending changes, skipped files, storage and index state. |
 | [`list`](#list) | List the synced folders of this computer without contacting the server. |
 | [`add`](#add) | Sync a local folder: the server creates a personal project for it that only you can read. |
@@ -56,22 +56,24 @@ Exit codes: 0 success; 1 the outcome is negative (a folder could not be synced c
 
 ## `contextindex-agent enroll` {#enroll}
 
-Connect this computer to a ContextIndex server with a one-time enrollment code from the dashboard.
+Connect this computer to a ContextIndex server: approve it in the browser, or use a one-time enrollment code from the dashboard.
 
-The server address needs HTTPS (plain HTTP only on this computer's loopback address); without it the configured server is used. The device token goes to the protected store of this OS user (DPAPI on Windows, a file only the owner can read elsewhere).
+Without a code (or with --browser) the agent shows a short code and opens the connect page of the dashboard: sign in as usual (single sign-on, passkey, two-step verification), compare the code and approve; the agent then receives its device token. With input redirected and no --browser, the code is read from standard input. The server address needs HTTPS (plain HTTP only on this computer's loopback address); without it the configured server is used. The device token goes to the protected store of this OS user (DPAPI on Windows, a file only the owner can read elsewhere).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--browser] [--no-open] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
 |---|---|
-| Server API | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/hello` |
+| Server API | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/connect`<br/>`POST /api/agent/v1/connect/poll`<br/>`POST /api/agent/v1/hello` |
 | Audited on the server | `agent.device-enrolled`<br/>`agent.enrollment-failed` |
 
 | Option | Description |
 |---|---|
 | `--code <code>` | The enrollment code (also read from standard input or CONTEXTINDEX_AGENT_ENROLL_CODE); it is never stored. |
+| `--browser` | Connect by approving this computer in the browser (the default at a terminal when no code is given). |
+| `--no-open` | With the browser approval: only print the address and the code, do not open the browser. |
 | `--name <name>` | The device name shown in the dashboard (default: the computer name). |
 | `--force` | Replace an existing enrollment: the old device is logged out and the list of synced folders is cleared. |
 | `--installer` | Used by installers: keep an existing enrollment, and when the server cannot be reached, enroll later when the agent starts. |

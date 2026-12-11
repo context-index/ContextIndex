@@ -45,6 +45,18 @@ Linux x64 e ARM64) encontram-se em **Outras plataformas**. Os arquivos são os f
 acompanhados de um ficheiro de somas de verificação (`SHA256SUMS.txt`). Descompacte o arquivo e execute `contextindex-agent` num terminal;
 o passo a passo encontra-se em [Instalar o agente cliente](../installation/client-agent).
 
+### Deste servidor {#download-from-server}
+
+Quando o seu administrador guardou os pacotes do agente no servidor, a página oferece-os **a partir do servidor** em vez do GitHub: o
+instalador para o seu sistema (`.msi` no Windows, `.pkg` no macOS) ou o arquivo, com o respetivo SHA-256 e um botão de cópia, as outras
+plataformas (incluindo `.deb` e `.rpm` para Linux) e o `SHA256SUMS.txt` do servidor. Um distintivo indica se o servidor verificou a
+assinatura do proprietário no ficheiro de somas de verificação. As transferências a partir do servidor são auditadas (`agent.package-downloaded`).
+
+**Ficheiro de definições para o instalador.** <span class="ci-ui" data-key="AgentSettingsFileDownload">Transferir contextindex-agent.json</span> guarda um pequeno
+ficheiro com o endereço do servidor. Coloque-o junto ao instalador: o instalador lê-o, pelo que o agente fica pré-configurado. Assinale a
+opção de incluir um código de registo de utilização única apenas se o computador se dever ligar sem si (o código é válido durante alguns
+dias e funciona uma única vez).
+
 ## Ligar um computador {#connect-a-computer}
 
 <Screenshot
@@ -66,6 +78,31 @@ o passo a passo encontra-se em [Instalar o agente cliente](../installation/clien
 Selecione <span class="ci-ui" data-key="AgentCodeDone">Conclu&#237;do</span> quando o computador estiver ligado, ou <span class="ci-ui" data-key="AgentWithdrawCode">Retirar c&#243;digo</span> se já não precisar do código. O servidor
 guarda apenas um hash do código, pelo que não o pode voltar a apresentar. Pode ligar até ao número de dispositivos que a política
 permite (5 por predefinição); a página indica quando atingiu esse limite.
+
+## Ligar no navegador {#connect-in-the-browser}
+
+Não precisa de um código: execute `contextindex-agent enroll https://contextindex.example.org` no computador. O agente apresenta um código
+curto (`XXXX-XXXX`) e abre a página **Aprovar um computador** (`/account/agent/connect`) no seu navegador; se não o conseguir fazer, abra o
+endereço que apresenta, ou selecione <span class="ci-ui" data-key="AgentConnectEnterCode">Introduzir um código do agente cliente</span> na página do agente cliente.
+
+<Screenshot
+  name="client-agents/account-approve"
+  alt="A página de aprovação: o código, o computador que pede para se ligar e os botões de aprovar e recusar"
+  marks={[
+    {n: 1, region: 'code'},
+    {n: 2, region: 'request'},
+    {n: 3, region: 'approve'},
+  ]}
+/>
+
+1. Inicie sessão como habitualmente (início de sessão único, chave de acesso ou verificação em dois passos) e verifique se o código
+   corresponde ao apresentado no seu computador.
+2. A página mostra o que o computador comunicou: o nome, a plataforma, a versão do agente e o endereço.
+3. <span class="ci-ui" data-key="AgentApproveApprove">Aprovar</span> liga-o à sua conta após uma confirmação; o agente
+   recebe o seu token de dispositivo em poucos segundos. <span class="ci-ui" data-key="AgentApproveDeny">Recusar</span> interrompe-o sem token.
+
+Aprove apenas um código que o seu próprio computador apresente. Um pedido expira após os minutos de um código de registo (15 por
+predefinição) e só pode ser decidido uma vez; a decisão é auditada (`agent.connect-approved`, `agent.connect-denied`).
 
 ## Os meus dispositivos {#my-devices}
 

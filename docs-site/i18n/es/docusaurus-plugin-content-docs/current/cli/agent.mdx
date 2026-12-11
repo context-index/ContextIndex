@@ -11,7 +11,7 @@ Esta página se genera a partir de las definiciones de comandos del agente, por 
 
 | Comando | Resumen |
 |---|---|
-| [`enroll`](#enroll) | Conecta este equipo a un servidor ContextIndex con un código de inscripción de un solo uso del panel. |
+| [`enroll`](#enroll) | Conecta este equipo a un servidor de ContextIndex: apruébelo en el navegador o use un código de registro de un solo uso del panel. |
 | [`status`](#status) | Muestra el servidor, la cuenta, el dispositivo, las carpetas sincronizadas, los cambios pendientes, los archivos omitidos, el almacenamiento y el estado del índice. |
 | [`list`](#list) | Enumera las carpetas sincronizadas de este equipo sin contactar con el servidor. |
 | [`add`](#add) | Sincroniza una carpeta local: el servidor crea para ella un proyecto personal que solo usted puede leer. |
@@ -56,22 +56,24 @@ Códigos de salida: 0 éxito; 1 el resultado es negativo (una carpeta no se pudo
 
 ## `contextindex-agent enroll` {#enroll}
 
-Conecta este equipo a un servidor ContextIndex con un código de inscripción de un solo uso del panel.
+Conecta este equipo a un servidor de ContextIndex: apruébelo en el navegador o use un código de registro de un solo uso del panel.
 
-La dirección del servidor requiere HTTPS (HTTP sin cifrar solo en la dirección de loopback de este equipo); sin ella se usa el servidor configurado. El token de dispositivo se guarda en el almacén protegido de este usuario del sistema operativo (DPAPI en Windows; en otros sistemas, un archivo que solo puede leer el propietario).
+Sin código (o con --browser), el agente muestra un código corto y abre la página de conexión del panel: inicie sesión como siempre (inicio de sesión único, llave de acceso, verificación en dos pasos), compare el código y apruébelo; después, el agente recibe su token de dispositivo. Con la entrada redirigida y sin --browser, el código se lee de la entrada estándar. La dirección del servidor necesita HTTPS (HTTP sin cifrar solo en la dirección de bucle invertido de este equipo); sin ella se usa el servidor configurado. El token de dispositivo se guarda en el almacén protegido de este usuario del sistema operativo (DPAPI en Windows; en otros sistemas, un archivo que solo puede leer su propietario).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--browser] [--no-open] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
 |---|---|
-| API del servidor | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/hello` |
+| API del servidor | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/connect`<br/>`POST /api/agent/v1/connect/poll`<br/>`POST /api/agent/v1/hello` |
 | Auditado en el servidor | `agent.device-enrolled`<br/>`agent.enrollment-failed` |
 
 | Opción | Descripción |
 |---|---|
 | `--code <code>` | El código de inscripción (también se lee de la entrada estándar o de CONTEXTINDEX_AGENT_ENROLL_CODE); nunca se almacena. |
+| `--browser` | Conecta aprobando este equipo en el navegador (opción predeterminada en un terminal cuando no se indica ningún código). |
+| `--no-open` | Con la aprobación en el navegador: solo muestra la dirección y el código, sin abrir el navegador. |
 | `--name <name>` | El nombre del dispositivo que se muestra en el panel (predeterminado: el nombre del equipo). |
 | `--force` | Sustituye una inscripción existente: se cierra la sesión del dispositivo anterior y se vacía la lista de carpetas sincronizadas. |
 | `--installer` | Para instaladores: conserva un registro existente y, si no se puede contactar con el servidor, registra el equipo más tarde, cuando el agente se inicie. |

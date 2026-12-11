@@ -17,10 +17,19 @@ eigene Protokoll des Agents unter `/api/agent/v1` (Registrierung, Handshake, Tok
 | [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | Deine Geräte des Client-Agents: Name, Plattform, Agent-Version, zuletzt gesehen, wie sie registriert wurden (widerrufene mit includeRevoked=true). | Sitzung |
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | Eines deiner Geräte des Client-Agents umbenennen (protokolliert alt → neu). | Sitzung |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Eines deiner Geräte des Client-Agents widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Sitzung |
+| [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | Die wartende Verbindungsanfrage eines Client-Agents mit diesem Benutzercode: Gerätename, Plattform, Agent-Version und Adresse (nur Browser-Sitzungen). | Sitzung |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Die Verbindungsanfrage eines Client-Agents bestätigen: Der Agent wird dein Gerät und erhält sein Geräte-Token einmal (nur Browser-Sitzungen). | Sitzung |
+| [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Die Verbindungsanfrage eines Client-Agents ablehnen: Der Agent hört auf zu warten und erhält kein Geräte-Token (nur Browser-Sitzungen). | Sitzung |
+| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | Die Downloads des Client-Agents für deinen Computer: die Pakete auf diesem Server (mit SHA-256), sonst die Links zum Release. | Sitzung |
+| [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Ein Paket des Client-Agents (oder SHA256SUMS.txt) aus dem Spiegel dieses Servers herunterladen; das Paket ist die unveränderte Datei des Releases. | Sitzung |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Die Geräte des Client-Agents aller Benutzer (nur Metadaten: Besitzer, Name, Plattform, Agent-Version, registriert, zuletzt gesehen, widerrufen). | Administrator |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Das Gerät des Client-Agents eines beliebigen Benutzers widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Administrator |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | Die Richtlinie des Client-Agents: ein oder aus, wer ihn nutzen darf, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indexierung, Updates. | Administrator |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Ersetzt die Richtlinie des Client-Agents (geprüft; Feldfehler nennen die zu ändernde Eigenschaft; protokolliert alt → neu). | Administrator |
+| [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | Die Pakete des Client-Agents auf diesem Server: Version, Quelle (geholt oder importiert), Signatur des Inhabers geprüft, Dateien mit SHA-256, Fortschritt des Holens. | Administrator |
+| [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | Die Pakete des Client-Agents von diesem Server entfernen: Benutzer erhalten wieder die Links zum Release. | Administrator |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Die Pakete des Client-Agents für die Version dieses Servers im Hintergrund aus ihrem Release holen (geprüft gegen SHA256SUMS.txt und, falls veröffentlicht, gegen die Signatur des Inhabers; den Fortschritt zeigt GET .../packages). | Administrator |
+| [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | Pakete des Client-Agents importieren (Standorte ohne Internet): multipart/form-data mit SHA256SUMS.txt des Releases, optional SHA256SUMS.txt.sig, und den Dateien contextindex-agent-&lt;version>-&lt;platform>.&lt;type> der Version dieses Servers. Alle Dateien werden geprüft, bevor eine angeboten wird. | Administrator |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -239,6 +248,180 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
+## `GET /api/v1/account/agent/connect/{userCode}` {#get-account-agent-connect-usercode}
+
+Die wartende Verbindungsanfrage eines Client-Agents mit diesem Benutzercode: Gerätename, Plattform, Agent-Version und Adresse (nur Browser-Sitzungen).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `userCode` | Pfad | Zeichenfolge | ja |  | Der Code, den der Client-Agent anzeigt, während er auf die Freigabe im Browser wartet (XXXX-XXXX; Kleinbuchstaben und ein fehlender Bindestrich werden akzeptiert). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
+
+Die Verbindungsanfrage eines Client-Agents bestätigen: Der Agent wird dein Gerät und erhält sein Geräte-Token einmal (nur Browser-Sitzungen).
+
+Abgelehnt, wenn der Client-Agent ausgeschaltet ist oder dich nicht zulässt, wenn du die Höchstzahl an Geräten hast oder wenn der Code unbekannt, abgelaufen oder bereits entschieden ist.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `userCode` | Pfad | Zeichenfolge | ja |  | Der Code, den der Client-Agent anzeigt, während er auf die Freigabe im Browser wartet (XXXX-XXXX; Kleinbuchstaben und ein fehlender Bindestrich werden akzeptiert). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
+
+Die Verbindungsanfrage eines Client-Agents ablehnen: Der Agent hört auf zu warten und erhält kein Geräte-Token (nur Browser-Sitzungen).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `userCode` | Pfad | Zeichenfolge | ja |  | Der Code, den der Client-Agent anzeigt, während er auf die Freigabe im Browser wartet (XXXX-XXXX; Kleinbuchstaben und ein fehlender Bindestrich werden akzeptiert). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
+```
+
+## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
+
+Die Downloads des Client-Agents für deinen Computer: die Pakete auf diesem Server (mit SHA-256), sonst die Links zum Release.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentDownloadsResponse`](#schema-agentdownloadsresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads"
+```
+
+## `GET /api/v1/account/agent/downloads/{fileName}` {#get-account-agent-downloads-filename}
+
+Ein Paket des Client-Agents (oder SHA256SUMS.txt) aus dem Spiegel dieses Servers herunterladen; das Paket ist die unveränderte Datei des Releases.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `fileName` | Pfad | Zeichenfolge | ja |  | Ursprünglicher Dateiname des hochgeladenen Pakets oder der Lizenz (für Meldungen und das Audit-Protokoll). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads/acme.search-boost-1.2.0.cipkg"
+```
+
 ## `GET /api/v1/admin/client-agents/devices` {#get-admin-client-agents-devices}
 
 Die Geräte des Client-Agents aller Benutzer (nur Metadaten: Besitzer, Name, Plattform, Agent-Version, registriert, zuletzt gesehen, widerrufen).
@@ -418,9 +601,170 @@ curl -X PUT \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
+## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
+
+Die Pakete des Client-Agents auf diesem Server: Version, Quelle (geholt oder importiert), Signatur des Inhabers geprüft, Dateien mit SHA-256, Fortschritt des Holens.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
+
+Die Pakete des Client-Agents von diesem Server entfernen: Benutzer erhalten wieder die Links zum Release.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
+
+Die Pakete des Client-Agents für die Version dieses Servers im Hintergrund aus ihrem Release holen (geprüft gegen SHA256SUMS.txt und, falls veröffentlicht, gegen die Signatur des Inhabers; den Fortschritt zeigt GET .../packages).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `202` | Akzeptiert | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
+```
+
+## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
+
+Pakete des Client-Agents importieren (Standorte ohne Internet): multipart/form-data mit SHA256SUMS.txt des Releases, optional SHA256SUMS.txt.sig, und den Dateien contextindex-agent-&lt;version>-&lt;platform>.&lt;type> der Version dieses Servers. Alle Dateien werden geprüft, bevor eine angeboten wird.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+```
+
 ## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `AgentConnectRequestInfo` {#schema-agentconnectrequestinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `userCode` | Zeichenfolge | ja |  |
+| `deviceName` | Zeichenfolge | ja |  |
+| `platform` | Zeichenfolge | ja |  |
+| `osDescription` | Zeichenfolge, null zulässig | ja |  |
+| `agentVersion` | Zeichenfolge, null zulässig | ja |  |
+| `requestIp` | Zeichenfolge, null zulässig | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+| `expiresAt` | Zeichenfolge (date-time) | ja |  |
 
 ### `AgentDeviceInfo` {#schema-agentdeviceinfo}
 
@@ -439,6 +783,77 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `tokenIssuedAt` | Zeichenfolge (date-time) | ja |  |
 | `revokedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
 | `revokedReason` | Zeichenfolge, null zulässig | ja |  |
+
+### `AgentDownloadInfo` {#schema-agentdownloadinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `fileName` | Zeichenfolge | ja |  |
+| `os` | Zeichenfolge | ja |  |
+| `runtimeIdentifier` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `sizeBytes` | Ganzzahl (int64), null zulässig | ja |  |
+| `sha256` | Zeichenfolge, null zulässig | ja |  |
+| `url` | Zeichenfolge | ja |  |
+
+### `AgentDownloadsResponse` {#schema-agentdownloadsresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `version` | Zeichenfolge | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `signatureVerified` | boolesch | ja |  |
+| `files` | Array von [`AgentDownloadInfo`](#schema-agentdownloadinfo) | ja |  |
+| `checksumsUrl` | Zeichenfolge | ja |  |
+| `server` | Zeichenfolge | ja |  |
+
+### `AgentPackageFetchProgress` {#schema-agentpackagefetchprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `state` | [`AgentPackageFetchState`](#schema-agentpackagefetchstate) | ja |  |
+| `version` | Zeichenfolge, null zulässig | ja |  |
+| `filesDone` | Ganzzahl (int32) | ja |  |
+| `filesTotal` | Ganzzahl (int32) | ja |  |
+| `bytesReceived` | Ganzzahl (int64) | ja |  |
+| `error` | Zeichenfolge, null zulässig | ja |  |
+| `updatedAt` | Zeichenfolge (date-time) | ja |  |
+
+### `AgentPackageFetchState` {#schema-agentpackagefetchstate}
+
+Typ: einer der Werte `Idle`, `Running`, `Completed`, `Failed`.
+
+### `AgentPackageFile` {#schema-agentpackagefile}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `fileName` | Zeichenfolge | ja |  |
+| `os` | Zeichenfolge | ja |  |
+| `runtimeIdentifier` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `sizeBytes` | Ganzzahl (int64) | ja |  |
+| `sha256` | Zeichenfolge | ja |  |
+
+### `AgentPackageMirror` {#schema-agentpackagemirror}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `version` | Zeichenfolge | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `storedAt` | Zeichenfolge (date-time) | ja |  |
+| `storedBy` | Zeichenfolge | ja |  |
+| `signatureVerified` | boolesch | ja |  |
+| `files` | Array von [`AgentPackageFile`](#schema-agentpackagefile) | ja |  |
+
+### `AgentPackagesStatus` {#schema-agentpackagesstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `serverVersion` | Zeichenfolge | ja |  |
+| `fetchAllowed` | boolesch | ja |  |
+| `repository` | Zeichenfolge, null zulässig | ja |  |
+| `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), null zulässig | ja |  |
+| `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | ja |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -491,6 +906,10 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `purpose` | Zeichenfolge | ja |  |
 | `expiresAt` | Zeichenfolge (date-time) | ja |  |
 | `enrollCommand` | Zeichenfolge | ja |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Typ: Zeichenfolge (binary).
 
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 

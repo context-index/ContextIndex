@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -35,6 +36,24 @@ public sealed record EnrollmentCodeResponse(Guid Id, string Code, string Purpose
 /// <summary>A new name of a client agent device.</summary>
 /// <param name="Name">1-64 characters.</param>
 public sealed record RenameAgentDeviceRequest(string Name);
+
+/// <summary>One download of the client agent for the signed-in user.</summary>
+/// <param name="FileName">The package file (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</param>
+/// <param name="Os">windows, macos or linux.</param>
+/// <param name="RuntimeIdentifier">win-x64, osx-arm64, linux-x64 or linux-arm64.</param>
+/// <param name="Kind">archive, msi, pkg, deb or rpm.</param>
+/// <param name="SizeBytes">The size (null for a link to the release).</param>
+/// <param name="Sha256">The SHA-256 from the release's SHA256SUMS.txt (null for a link to the release).</param>
+/// <param name="Url">Where to download it: this server (/api/v1/account/agent/downloads/{fileName}) or the release.</param>
+public sealed record AgentDownloadInfo(string FileName, string Os, string RuntimeIdentifier, string Kind, long? SizeBytes, string? Sha256, string Url);
+
+/// <summary>The client agent downloads of the signed-in user.</summary>
+/// <param name="Version">The agent version (the server's).</param>
+/// <param name="Source">server (the server's mirror) or release (links to the GitHub release: no mirror yet).</param>
+/// <param name="SignatureVerified">The mirror's SHA256SUMS.txt carries the owner's verified signature.</param>
+/// <param name="ChecksumsUrl">SHA256SUMS.txt of the packages.</param>
+/// <param name="Server">The server address the agent connects to (for the settings file and the commands).</param>
+public sealed record AgentDownloadsResponse(string Version, string Source, bool SignatureVerified, IReadOnlyList<AgentDownloadInfo> Files, string ChecksumsUrl, string Server);
 
 /// <summary>The device token authentication of the client agent (<c>Authorization: Bearer cid_...</c>, accepted only on <c>/api/agent/v1</c>).</summary>
 public static class DeviceTokenAuthentication
@@ -209,6 +228,17 @@ public static class ClientAgentEndpoints
             })
             .AllowAnonymous().RequireRateLimiting(EnrollRateLimitPolicy).Audited("agent.device-enrolled");
 
+        // Browser connect (no code): the agent starts a request and polls; a signed-in user approves it on /account/agent/connect. Starting is
+        // limited per address like enrollment; polling is limited by the request's interval (slow-down) and the per-address agent bucket.
+        agent.MapPost(ClientAgentProtocol.Routes.Connect, async (HttpContext http, AgentConnectService connect, Infrastructure.Configuration.ContextIndexOptions options,
+                AgentConnectStartRequest request) =>
+                Results.Ok(await connect.StartAsync(request, http.Connection.RemoteIpAddress?.ToString(), ServerAddress(http, options) + ClientAgentProtocol.ConnectPagePath,
+                    http.RequestAborted)))
+            .AllowAnonymous().RequireRateLimiting(EnrollRateLimitPolicy);
+        agent.MapPost(ClientAgentProtocol.Routes.ConnectPoll, async (HttpContext http, AgentConnectService connect, AgentConnectPollRequest request) =>
+                Results.Ok(await connect.PollAsync(request, http.Connection.RemoteIpAddress?.ToString(), http.RequestAborted)))
+            .AllowAnonymous().RequireRateLimiting(RateLimitPolicy);
+
         var device = agent.MapGroup("").RequireAuthorization(Policies.AgentDevice).AddEndpointFilter<AgentDeviceFilter>().RequireRateLimiting(RateLimitPolicy);
         device.MapPost(ClientAgentProtocol.Routes.Hello, async (HttpContext http, AgentDeviceService devices, AgentHelloRequest request) =>
             Results.Ok(await devices.HelloAsync(DeviceTokenAuthentication.Device(http)!, request, http.Connection.RemoteIpAddress?.ToString(), http.RequestAborted)));
@@ -265,6 +295,83 @@ public static class ClientAgentEndpoints
             })
             .RequireAuthorization(Policies.Write).Audited("agent.device-revoked")
             .WithSummary("Revoke one of your client agent devices: its device token stops working with its next request.").Produces(StatusCodes.Status204NoContent);
+
+        // Browser connect: the page /account/agent/connect shows the request of a user code and approves or denies it (browser sessions only).
+        account.MapGet("/connect/{userCode}", async (HttpContext http, AgentConnectService connect, string userCode) =>
+                await connect.FindPendingAsync(await http.GetAccessScopeAsync(), userCode, http.RequestAborted) is { } request
+                    ? Results.Ok(request)
+                    : Results.Problem(Core.Text.ServiceMessages.AgentConnectUnknown, statusCode: StatusCodes.Status404NotFound, title: "Not found"))
+            .RequireAuthorization(Policies.Interactive)
+            .WithSummary("The waiting connect request of a client agent with this user code: device name, platform, agent version and address (browser sessions only).")
+            .Produces<AgentConnectRequestInfo>();
+        account.MapPost("/connect/{userCode}/approve", async (HttpContext http, AgentConnectService connect, string userCode) =>
+                Results.Ok(await connect.ApproveAsync(await http.GetAccessScopeAsync(), userCode, Groups(http), http.RequestAborted)))
+            .RequireAuthorization(Policies.Interactive).Audited("agent.connect-approved")
+            .WithSummary("Approve a client agent's connect request: the agent becomes your device and receives its device token once (browser sessions only).")
+            .WithDescription("Refused when the client agent is off or does not allow you, when you have the maximum number of devices, or when the code is unknown, " +
+                             "expired or already decided.")
+            .Produces<AgentConnectRequestInfo>();
+        account.MapPost("/connect/{userCode}/deny", async (HttpContext http, AgentConnectService connect, string userCode) =>
+                Results.Ok(await connect.DenyAsync(await http.GetAccessScopeAsync(), userCode, http.RequestAborted)))
+            .RequireAuthorization(Policies.Interactive).Audited("agent.connect-denied")
+            .WithSummary("Deny a client agent's connect request: the agent stops waiting and gets no device token (browser sessions only).")
+            .Produces<AgentConnectRequestInfo>();
+
+        // Downloads for the signed-in user: the packages of the server's mirror, else the links to the release.
+        account.MapGet("/downloads", async (HttpContext http, IClientAgentDashboard dashboard, Infrastructure.ClientAgents.ClientAgentPackageService packages,
+                Infrastructure.Configuration.ContextIndexOptions options) =>
+            {
+                await EnsureAvailableAsync(http, dashboard);
+                return Results.Ok(Downloads(packages, ServerAddress(http, options)));
+            })
+            .RequireAuthorization(Policies.Write)
+            .WithSummary("The client agent downloads for your computer: the packages on this server (with their SHA-256), else the links to the release.")
+            .Produces<AgentDownloadsResponse>();
+        account.MapGet("/downloads/{fileName}", async (HttpContext http, IClientAgentDashboard dashboard, Infrastructure.ClientAgents.ClientAgentPackageService packages,
+                Core.Usage.FeatureUsageCounters? usage, string fileName) =>
+            {
+                await EnsureAvailableAsync(http, dashboard);
+                if (fileName is Infrastructure.ClientAgents.ClientAgentPackageService.ChecksumsFileName && packages.Checksums() is { } sums)
+                    return Results.File(sums, "text/plain; charset=utf-8", fileName);
+                if (packages.Open(fileName) is not { } package)
+                    return Results.Problem(Core.Text.ServiceMessages.AgentPackageNotFound, statusCode: StatusCodes.Status404NotFound, title: "Not found");
+                usage?.Count(Core.Usage.FeatureUsageKeys.Feature, ClientAgentUsage.Download(package.File.FileName));
+                return Results.File(package.Content, "application/octet-stream", package.File.FileName, enableRangeProcessing: true);
+            })
+            .RequireAuthorization(Policies.Write).Audited("agent.package-downloaded")
+            .WithSummary("Download a client agent package (or SHA256SUMS.txt) from this server's mirror; the package is the release's file, never modified.")
+            .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream");
+    }
+
+    private static IReadOnlyList<string> Groups(HttpContext http) =>
+        http.User.FindAll("groups").Concat(http.User.FindAll("group")).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
+
+    private static async Task EnsureAvailableAsync(HttpContext http, IClientAgentDashboard dashboard)
+    {
+        var availability = await dashboard.AvailabilityAsync(await http.GetAccessScopeAsync(), Groups(http), http.RequestAborted);
+        if (availability == ClientAgentAvailability.Available) return;
+        throw new ClientAgentException(403, availability == ClientAgentAvailability.NotAllowed ? Core.ClientAgents.ClientAgentErrorCodes.NotAllowed
+            : Core.ClientAgents.ClientAgentErrorCodes.PolicyDisabled, availability switch
+        {
+            ClientAgentAvailability.NotOffered => Core.Text.ServiceMessages.AgentNotAvailable,
+            ClientAgentAvailability.Disabled => Core.Text.ServiceMessages.AgentPolicyDisabled,
+            _ => Core.Text.ServiceMessages.AgentUserNotAllowed,
+        });
+    }
+
+    /// <summary>The downloads of the server's mirror (download links on this server), else the links to the release of the server's version.</summary>
+    public static AgentDownloadsResponse Downloads(Infrastructure.ClientAgents.ClientAgentPackageService packages, string server)
+    {
+        const string route = "/api/v1/account/agent/downloads/";
+        if (packages.Mirror() is { Files.Count: > 0 } mirror)
+            return new AgentDownloadsResponse(mirror.Version, "server", mirror.SignatureVerified,
+                mirror.Files.Select(f => new AgentDownloadInfo(f.FileName, f.Os, f.RuntimeIdentifier, f.Kind, f.SizeBytes, f.Sha256, route + Uri.EscapeDataString(f.FileName)))
+                    .ToList(), route + Infrastructure.ClientAgents.ClientAgentPackageService.ChecksumsFileName, server);
+        var build = Core.Versioning.ProductInfo.Current;
+        return new AgentDownloadsResponse(build.Version, "release", false,
+            ClientAgentDownloads.For(build.Version, build.Repository, build.IsDevelopmentBuild)
+                .Select(a => new AgentDownloadInfo(a.FileName, a.Os, a.RuntimeIdentifier, "archive", null, null, a.Url)).ToList(),
+            ClientAgentDownloads.Checksums(build.Version, build.Repository, build.IsDevelopmentBuild), server);
     }
 
     private static void MapAdministration(IEndpointRouteBuilder app)
@@ -295,6 +402,73 @@ public static class ClientAgentEndpoints
             .Audited("agent.policy-changed")
             .WithSummary("Replace the client agent policy (validated; field errors name the property to change; audited old → new).")
             .Produces<ClientAgentPolicy>();
+
+        // The server's mirror of the agent packages (plan ticket P2-05): fetched from the release of the server's version, or imported.
+        admin.MapGet("/packages", (Infrastructure.ClientAgents.ClientAgentPackageService packages) => Results.Ok(packages.Status()))
+            .WithSummary("The client agent packages on this server: version, source (fetched or imported), owner signature verified, files with SHA-256, fetch progress.")
+            .Produces<Infrastructure.ClientAgents.AgentPackagesStatus>();
+        admin.MapPost("/packages/fetch", async (HttpContext http, Infrastructure.ClientAgents.ClientAgentPackageService packages) =>
+            {
+                var caller = await http.GetAccessScopeAsync();
+                return await PackageResultAsync(async () => Results.Accepted("/api/v1/admin/client-agents/packages",
+                    await packages.StartFetchAsync(caller.DisplayName, caller.UserId)));
+            })
+            .Audited("agent.packages-fetch-started")
+            .WithSummary("Fetch the client agent packages of this server's version from its release in the background (checked against SHA256SUMS.txt and, " +
+                         "when published, the owner's signature; follow the progress with GET .../packages).")
+            .Produces<Infrastructure.ClientAgents.AgentPackageFetchProgress>(StatusCodes.Status202Accepted);
+        admin.MapPost("/packages/import", async (HttpContext http, Infrastructure.ClientAgents.ClientAgentPackageService packages) =>
+            {
+                var caller = await http.GetAccessScopeAsync();
+                return await PackageResultAsync(async () => Results.Ok(await ImportAsync(http, packages, caller)));
+            })
+            .Audited("agent.packages-imported").WithMetadata(new RequestSizeLimitAttribute(MaxImportRequestBytes)).DisableAntiforgery()
+            .WithSummary("Import client agent packages (offline sites): multipart/form-data with the release's SHA256SUMS.txt, optionally SHA256SUMS.txt.sig, and " +
+                         "the contextindex-agent-<version>-<platform>.<type> files of this server's version. All files are verified before any is offered.")
+            .Accepts<IFormFile>("multipart/form-data").Produces<Infrastructure.ClientAgents.AgentPackageMirror>();
+        admin.MapDelete("/packages", async (HttpContext http, Infrastructure.ClientAgents.ClientAgentPackageService packages) =>
+            {
+                var caller = await http.GetAccessScopeAsync();
+                await packages.RemoveAsync(caller.DisplayName, caller.UserId);
+                return Results.NoContent();
+            })
+            .Audited("agent.packages-removed")
+            .WithSummary("Remove the client agent packages from this server: users get the links to the release again.").Produces(StatusCodes.Status204NoContent);
+    }
+
+    /// <summary>The largest import request (several packages of up to the update download limit each).</summary>
+    public const long MaxImportRequestBytes = 8L * 1024 * 1024 * 1024;
+
+    private static async Task<IResult> PackageResultAsync(Func<Task<IResult>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch (Infrastructure.ClientAgents.AgentPackageException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: ex.Status, title: ex.Status == StatusCodes.Status409Conflict ? "Conflict" : "Invalid request");
+        }
+    }
+
+    /// <summary>Streams the parts of a multipart import into the staging folder (never buffered in memory), then verifies them together.</summary>
+    private static async Task<Infrastructure.ClientAgents.AgentPackageMirror> ImportAsync(HttpContext http, Infrastructure.ClientAgents.ClientAgentPackageService packages,
+        AccessScope caller)
+    {
+        if (!Microsoft.Net.Http.Headers.MediaTypeHeaderValue.TryParse(http.Request.ContentType, out var type) || !type.MediaType.Equals("multipart/form-data", StringComparison.OrdinalIgnoreCase)
+            || Microsoft.Net.Http.Headers.HeaderUtilities.RemoveQuotes(type.Boundary).Value is not { Length: > 0 and <= 200 } boundary)
+            throw new Infrastructure.ClientAgents.AgentPackageException(400, Core.Text.ServiceMessages.AgentPackagesImportNeedsChecksums);
+        await using var import = packages.BeginImport();
+        var reader = new Microsoft.AspNetCore.WebUtilities.MultipartReader(boundary, http.Request.Body);
+        while (await reader.ReadNextSectionAsync(http.RequestAborted) is { } section)
+        {
+            if (!Microsoft.Net.Http.Headers.ContentDispositionHeaderValue.TryParse(section.ContentDisposition, out var disposition) || disposition is null
+                || !(disposition.FileName.HasValue || disposition.FileNameStar.HasValue))
+                continue;
+            var name = Microsoft.Net.Http.Headers.HeaderUtilities.RemoveQuotes(disposition.FileNameStar.HasValue ? disposition.FileNameStar : disposition.FileName).Value;
+            await import.AddAsync(name, section.Body, http.RequestAborted);
+        }
+        return await import.CompleteAsync(caller.DisplayName, caller.UserId, http.RequestAborted);
     }
 
     /// <summary>The server address an agent enrolls against: the public base URL, else the address of the request.</summary>

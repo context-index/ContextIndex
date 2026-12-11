@@ -37,10 +37,12 @@ public sealed record ClientAgentProjectInfo(string ProjectId, string Name, DateT
 
 /// <summary>Everything <c>/account/agent</c> shows the signed-in user.</summary>
 /// <param name="CodeMinutes">How long an interactive enrollment code is valid.</param>
+/// <param name="InstallerCodeDays">How long an installer code (settings file) is valid.</param>
 /// <param name="QuotaBytes">The user's storage quota (the policy's or the user's override).</param>
 public sealed record ClientAgentAccountView(
     ClientAgentAvailability Availability, int CodeMinutes, int MaxDevices, long QuotaBytes, long StoredBytes, long FileCount,
-    IReadOnlyList<AgentDeviceInfo> Devices, IReadOnlyList<ClientAgentFolderInfo> Folders, IReadOnlyList<ClientAgentProjectInfo> ProjectsWithoutFolders);
+    IReadOnlyList<AgentDeviceInfo> Devices, IReadOnlyList<ClientAgentFolderInfo> Folders, IReadOnlyList<ClientAgentProjectInfo> ProjectsWithoutFolders,
+    int InstallerCodeDays = 7);
 
 /// <summary>The numbers of the administration overview (metadata only).</summary>
 public sealed record ClientAgentOverview(int Devices, int ActiveLast24Hours, int Users, int Folders, long StoredBytes, int FoldersWithProblems);
@@ -81,6 +83,15 @@ public interface IClientAgentDashboard
 
     /// <summary>Hides the notice callout for the calling administrator (<c>agent.notice-dismissed</c>).</summary>
     Task DismissNoticeAsync(AccessScope caller, CancellationToken cancellationToken);
+
+    /// <summary>The waiting browser connect request with this user code, or null (<c>/account/agent/connect</c>).</summary>
+    Task<AgentConnectRequestInfo?> FindConnectRequestAsync(AccessScope caller, string userCode, CancellationToken cancellationToken);
+
+    /// <summary>Approves a browser connect request for the caller (<c>agent.connect-approved</c>).</summary>
+    Task<AgentConnectRequestInfo> ApproveConnectAsync(AccessScope caller, string userCode, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken);
+
+    /// <summary>Denies a browser connect request (<c>agent.connect-denied</c>).</summary>
+    Task<AgentConnectRequestInfo> DenyConnectAsync(AccessScope caller, string userCode, CancellationToken cancellationToken);
 }
 
 /// <summary>The administrators who dismissed the notice callout (settings key <see cref="ClientAgentNoticeCallout.StateKey"/>).</summary>
@@ -155,8 +166,20 @@ public sealed class ClientAgentDashboardService(
     IAgentUserDirectory users,
     PersonalAreaService areas,
     IAuditLog audit,
-    TimeProvider time) : IClientAgentDashboard
+    TimeProvider time,
+    AgentConnectService? connect = null) : IClientAgentDashboard
 {
+    private AgentConnectService Connect => connect ?? throw new InvalidOperationException("The browser connect is not registered.");
+
+    public Task<AgentConnectRequestInfo?> FindConnectRequestAsync(AccessScope caller, string userCode, CancellationToken cancellationToken) =>
+        Connect.FindPendingAsync(caller, userCode, cancellationToken);
+
+    public Task<AgentConnectRequestInfo> ApproveConnectAsync(AccessScope caller, string userCode, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken) =>
+        Connect.ApproveAsync(caller, userCode, groups, cancellationToken);
+
+    public Task<AgentConnectRequestInfo> DenyConnectAsync(AccessScope caller, string userCode, CancellationToken cancellationToken) =>
+        Connect.DenyAsync(caller, userCode, cancellationToken);
+
     public async Task<ClientAgentAvailability> AvailabilityAsync(AccessScope caller, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken)
     {
         if (!deployment.Central) return ClientAgentAvailability.NotOffered;
@@ -196,7 +219,7 @@ public sealed class ClientAgentDashboardService(
             .Select(p => new ClientAgentProjectInfo(p.ProjectId, names.GetValueOrDefault(p.ProjectId) ?? p.ProjectId, p.CreatedAt, p.SuspendedAt is not null)).ToList();
         var storage = await db.ClientStorage.AsNoTracking().FirstOrDefaultAsync(s => s.OwnerUserId == owner, cancellationToken);
         return new ClientAgentAccountView(availability, policy.EnrollmentCodeMinutes, policy.MaxDevicesPerUser, storage?.QuotaOverrideBytes ?? policy.QuotaBytesPerUser,
-            storage?.StoredBytes ?? 0, sources.Sum(s => s.FileCount), ownDevices, folders, bare);
+            storage?.StoredBytes ?? 0, sources.Sum(s => s.FileCount), ownDevices, folders, bare, policy.InstallerCodeDays);
     }
 
     public Task<CreatedEnrollmentCode> CreateCodeAsync(AccessScope caller, string? purpose, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken) =>

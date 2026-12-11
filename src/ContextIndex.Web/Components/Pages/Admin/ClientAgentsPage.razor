@@ -244,6 +244,10 @@
                                          ErrorCount="@Issues.Count" SaveId="admin.client-agents.policy.save" DiscardId="admin.client-agents.policy.discard" SaveTestId="agent-policy-save" />
                     </form>
                 }
+                else if (panel == "downloads")
+                {
+                    <ClientAgentPackagesPanel />
+                }
             </PageTabs>
         </div>
     }

@@ -76,6 +76,7 @@ public partial class ClientAgentsPage
         new("overview", "AgentTabOverview", "areas") { Icon = Icons.Overview },
         new("devices", "AgentTabDevices") { Icon = Icons.Server },
         new("policy", "AgentTabPolicy") { Icon = Icons.Sliders },
+        new("downloads", "AgentTabDownloads") { Icon = Icons.Download },
     ];
 
     private ClientAgentAdminView? view;
