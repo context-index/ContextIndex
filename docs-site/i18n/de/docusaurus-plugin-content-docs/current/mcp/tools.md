@@ -658,7 +658,7 @@ Siehe [Plugin-Daten](../administration/plugin-data.mdx).
 
 ## Plugin-Tools {#plugin-tools}
 
-Plugins des Erweiterungspunkts `mcp-tools` können eigene Tools hinzufügen. Sie erscheinen in `tools/list` nur, solange ein Administrator den
+Plugins des Erweiterungspunkts `mcp-tools` können eigene Tools hinzufügen. Diese erscheinen in `tools/list` nur, solange ein Administrator den
 Anbieter unter [Erweiterungspunkte](../administration/plugins.mdx#extension-points) ausgewählt hat und dessen Lizenz es erlaubt; ein Plugin kann
 kein eingebautes Tool ersetzen. Plugin-Tools, die nur lesen, stehen jedem Aufrufer zur Verfügung. Plugin-Tools, die Daten ändern, werden nur auf
 `/mcp` aufgeführt und lassen sich nur dort aufrufen, mit einem API-Schlüssel oder OAuth-Token mit dem Scope `mcp:write`, und handeln in den
