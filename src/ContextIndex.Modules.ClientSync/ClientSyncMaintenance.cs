@@ -47,7 +47,7 @@ public sealed record ClientSyncCleanup(
 /// Audited as <c>agent.blobs-collected</c> (system) with counts.
 /// </summary>
 public sealed class ClientSyncMaintenance(IClientSyncDb db, ClientBlobStore store, TimeProvider time, IAuditLog? audit = null,
-    IEnumerable<IClientSyncPins>? pins = null)
+    IEnumerable<IClientSyncPins>? pins = null, ClientAgentAlerts? alerts = null)
 {
     /// <summary>Unreferenced blobs and old manifest generations are kept this long (an agent may still commit a session that uploaded them).</summary>
     public static readonly TimeSpan BlobGrace = TimeSpan.FromHours(48);
@@ -143,6 +143,7 @@ public sealed class ClientSyncMaintenance(IClientSyncDb db, ClientBlobStore stor
                     await db.ClientSources.Where(s => s.FolderId == source.FolderId && s.Generation == source.Generation)
                         .ExecuteUpdateAsync(u => u.SetProperty(s => s.State, SourceStates.ResyncRequired).SetProperty(s => s.UpdatedAt, now), cancellationToken);
                     resync++;
+                    if (alerts is not null) await ClientSyncService.NotifySyncFailedAsync(db, alerts, source.FolderId, cancellationToken);
                 }
             }
             foreach (var entry in current ?? []) marked.Add(entry.Hash);

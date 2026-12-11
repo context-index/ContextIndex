@@ -52,7 +52,7 @@ Komutların biçimi `contextindex <noun> <verb> [arguments] [options]` şeklinde
 | Kurulum | CLI | Çalıştırma komutu |
 |---|---|---|
 | Sürüm arşivi (Windows, Linux, macOS) | Arşivdeki `web/` klasörünün yanında bulunan `cli/` klasörü. Kendi kendine yeterlidir: .NET kurulumu gerekmez. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
-| .NET aracı (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Sürümün `dotnet tool install` ile yüklenen `ContextIndex.Cli*.nupkg` paketleri ([aşağıda](#net-tool)). Çerçeveye bağımlıdır: .NET 11 SDK gerektirir. | `contextindex` (genel kurulumdan sonra `PATH` üzerinde bulunur) |
+| .NET aracı (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Sürümün `dotnet tool install` ile yüklenen `ContextIndex.Cli*.nupkg` paketleri ([aşağıda](#net-tool)). Çerçeveye bağımlıdır: .NET 11 SDK gerektirir. | `contextindex` (genel kurulumdan sonra `PATH` üzerinde bulunur) |
 | Docker görüntüsü | `/app/cli` içinde bulunur; kapsayıcının `PATH` ortam değişkeninde bir `contextindex` sarmalayıcısı vardır | `docker compose exec contextindex contextindex <command>` |
 | Kaynaktan | `src/ContextIndex.Cli` projesi (derleme adı `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
 | Kendi derlemeniz | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (çerçeveye bağımlıdır: ASP.NET Core 11 çalışma zamanı gerektirir) | `<dir>/contextindex` |
@@ -63,9 +63,9 @@ Komutların biçimi `contextindex <noun> <verb> [arguments] [options]` şeklinde
 yüklenebilir. Arşivlerdeki `cli/` ile aynı programdır, ancak çerçeveye bağımlıdır: SDK'nın .NET 11 ve ASP.NET Core 11 çalışma
 zamanlarında çalışır ve `dotnet tool update` komutu programı yenisiyle değiştirir.
 
-Her sürüm beş paket içerir: `ContextIndex.Cli.<version>.nupkg` (yüklerken adını belirttiğiniz paket) ve `win-x64`, `linux-x64`,
-`linux-arm64` ve `osx-arm64` için yalnızca ilgili platformun yerel kitaplıklarını (ONNX Runtime, SQLite) içeren birer
-`ContextIndex.Cli.<rid>.<version>.nupkg` paketi. `dotnet tool install` komutu doğru paketi seçer; bu nedenle beşinin tamamını (veya en azından
+Her sürüm altı paket içerir: `ContextIndex.Cli.<version>.nupkg` (yüklerken adını belirttiğiniz paket) ve `win-x64`, `win-arm64`,
+`linux-x64`, `linux-arm64` ve `osx-arm64` için yalnızca ilgili platformun yerel kitaplıklarını (ONNX Runtime, SQLite) içeren birer
+`ContextIndex.Cli.<rid>.<version>.nupkg` paketi. `dotnet tool install` komutu doğru paketi seçer; bu nedenle altısının tamamını (veya en azından
 ilk paketi ve platformunuza ait paketi) tek bir klasöre indirin ve doğrulayın (`sha256sum -c SHA256SUMS.txt --ignore-missing` ve `SHA256SUMS.txt` dosyasının imzası,
 [İndirilen bir dosyayı doğrulama](../installation/verify-download.md#net-tool)).
 
@@ -83,7 +83,7 @@ kaynaklarını da sorgular; paketler bu kaynaklarda yayımlanmaz. `-g` yerine `-
 Araç, web barındırıcısı ve arşiv CLI'sı ile aynı veri dizinini kullanır (`--data`, `ContextIndex__DataDirectory` veya platformun
 varsayılanı). Aracı ve web barındırıcısını **aynı sürümde** tutun: olağan komutlar ve stdio MCP sunucusu mevcut bir veritabanı şemasını
 hiçbir zaman yükseltmez ve daha yeni bir şemayı reddeder ([Şema kuralları](#schema-rules), [Yükseltme](../installation/upgrading.md)). Diğer
-platformlar (örneğin `win-arm64` veya Alpine/musl) için araç paketi yoktur; arşivleri kullanın veya kaynaktan derleyin.
+platformlar (örneğin `osx-x64` veya Alpine/musl) için araç paketi yoktur; arşivleri kullanın veya kaynaktan derleyin.
 
 :::tip[PATH ortam değişkenine ekleyin]
 

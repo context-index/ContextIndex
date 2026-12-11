@@ -22,7 +22,9 @@ tutto ciò che salva si trova nella sua **directory dei dati**.
 | Un server per un team | [Linux](./installation/linux) con un servizio systemd, oppure [Docker](./installation/docker) con l'overlay PostgreSQL | [PostgreSQL con pgvector](./installation/postgresql) | [Centrale](./administration/deployment-modes) |
 
 Tutte le installazioni offrono le stesse funzionalità. L'accelerazione GPU della chat IA locale è disponibile solo negli archivi di rilascio per
-Windows x64 e Linux x64 (vedi [Requisiti di sistema](./getting-started/system-requirements#gpu-optional)).
+Windows x64 e Linux x64 (vedi [Requisiti di sistema](./getting-started/system-requirements#gpu-optional)); su Windows ARM64 viene eseguita
+sulla CPU. I Mac Intel ricevono solo l'[agente client](./installation/client-agent), non il server
+([Windows ARM64 e Mac Intel](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## Cosa viene installato e dove {#what-is-installed-where}
 
@@ -53,7 +55,7 @@ pacchetti accanto agli archivi:
 
 | File | Per | Si installa in |
 |---|---|---|
-| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-win-x64.msi`, `contextindex-<version>-win-arm64.msi` | Windows x64, Windows ARM64 | `C:\Program Files\ContextIndex` |
 | `contextindex-<version>-osx-arm64.pkg` | macOS su Apple Silicon | `/usr/local/contextindex` |
 | `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian e Ubuntu | `/opt/contextindex` |
 | `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL e distribuzioni compatibili | `/opt/contextindex` |
@@ -72,13 +74,14 @@ Ogni rilascio include questi file:
 | File | Contenuto |
 |---|---|
 | `contextindex-<version>-win-x64.zip` | Windows x64 |
+| `contextindex-<version>-win-arm64.zip` | Windows ARM64 |
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS su Apple Silicon |
 | `SHA256SUMS.txt` | Il checksum SHA-256 di ogni file del rilascio |
 | `SHA256SUMS.txt.sigstore.json` | La firma Sigstore senza chiave di `SHA256SUMS.txt` |
 | `*.spdx.json` | Distinte dei componenti software (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI come strumento .NET: un pacchetto di riferimento più un pacchetto per ogni piattaforma (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Facoltativo, per le macchine con l'SDK .NET 11; vedi [Riferimento della CLI](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI come strumento .NET: un pacchetto di riferimento più un pacchetto per ogni piattaforma (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Facoltativo, per le macchine con l'SDK .NET 11; vedi [Riferimento della CLI](../cli/index.md#net-tool) |
 
 Un archivio contiene una cartella:
 

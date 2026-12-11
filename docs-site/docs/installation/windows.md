@@ -7,12 +7,13 @@ description: "Install ContextIndex from the release archive on Windows x64: down
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-This page installs the release archive on **Windows 10 or 11 (x64)** for your own use. For a team server, read it together with
+This page installs the release archive on **Windows 10 or 11 (x64 or ARM64)** for your own use. For a team server, read it together with
 [Deployment modes](../administration/deployment-modes).
 
 ## Requirements {#requirements}
 
-- Windows x64. Windows on ARM has no release archive.
+- Windows x64, or Windows on ARM (ARM64). On Windows on ARM, take the `win-arm64` files instead of `win-x64` (archive and MSI); every
+  step is the same. The local AI chat runs on the CPU there ([Windows ARM64 and Intel Macs](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - No .NET installation: the archive contains the runtime.
 - Optional: [Git for Windows](https://git-scm.com/download/win) on the `PATH`, for Git-aware indexing (branches, commits, uncommitted
   changes, Git refs, remote mirrors).

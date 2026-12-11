@@ -11,7 +11,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 
 **Τοπική**: σε αυτή τη διεργασία, στον κατάλογο δεδομένων (χωρίς διακομιστή, χωρίς κλειδί API). **Απομακρυσμένη**: το HTTP API ενός διακομιστή που εκτελείται (`--server` ή `CONTEXTINDEX_SERVER` και ένα κλειδί API). Κάθε εντολή δέχεται επίσης `--json` (έξοδος JSON), `--help` και, στην τοπική λειτουργία, `--data`· οι απομακρυσμένες εντολές δέχονται `--server` και `--api-key-file`· οι εντολές που αλλάζουν κάτι δέχονται `--yes` (επιβεβαίωση χωρίς ερώτηση).
 
-414 εντολές σε 52 ομάδες.
+426 εντολές σε 52 ομάδες.
 
 | Εντολή | Λειτουργία | Σύνοψη |
 |---|---|---|
@@ -139,6 +139,18 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`agents devices revoke`](#agents-devices-revoke) | Απομακρυσμένη | Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη). |
 | [`agents policy show`](#agents-policy-show) | Απομακρυσμένη | Εμφάνιση της πολιτικής του πράκτορα πελάτη (διαχειριστές). |
 | [`agents policy set`](#agents-policy-set) | Απομακρυσμένη | Αλλαγή της πολιτικής του πράκτορα πελάτη (διαχειριστές· οι επιλογές που παραλείπονται διατηρούν την τιμή τους). |
+| [`agents packages list`](#agents-packages-list) | Απομακρυσμένη | Εμφάνιση των πακέτων του πράκτορα πελάτη που προσφέρει αυτός ο διακομιστής στους χρήστες του (διαχειριστές). |
+| [`agents packages fetch`](#agents-packages-fetch) | Απομακρυσμένη | Λήψη των πακέτων του πράκτορα πελάτη για την έκδοση του διακομιστή από τη δημοσίευσή της (διαχειριστές). |
+| [`agents packages import`](#agents-packages-import) | Απομακρυσμένη | Εισαγωγή πακέτων του πράκτορα πελάτη σε αυτόν τον διακομιστή (εγκαταστάσεις χωρίς σύνδεση· διαχειριστές). |
+| [`agents packages remove`](#agents-packages-remove) | Απομακρυσμένη | Αφαίρεση των πακέτων του πράκτορα πελάτη από αυτόν τον διακομιστή (οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς τη δημοσίευση). |
+| [`agents areas list`](#agents-areas-list) | Απομακρυσμένη | Εμφάνιση του προσωπικού χώρου κάθε χρήστη (διαχειριστές· μόνο μεταδεδομένα: πλήθη, byte, όριο, αναστολή, αποχώρηση χρήστη). |
+| [`agents areas show`](#agents-areas-show) | Απομακρυσμένη | Εμφάνιση του προσωπικού χώρου ενός χρήστη (διαχειριστές· μόνο μεταδεδομένα). |
+| [`agents areas suspend`](#agents-areas-suspend) | Απομακρυσμένη | Αναστολή του προσωπικού χώρου ενός χρήστη: κανένας συγχρονισμός και κανένας νέος συγχρονισμένος φάκελος μέχρι να συνεχιστεί (διαχειριστές). |
+| [`agents areas resume`](#agents-areas-resume) | Απομακρυσμένη | Συνέχιση ενός προσωπικού χώρου σε αναστολή (διαχειριστές). |
+| [`agents areas delete`](#agents-areas-delete) | Απομακρυσμένη | Άμεση διαγραφή του προσωπικού χώρου ενός χρήστη: τα προσωπικά του έργα, οι συγχρονισμένοι φάκελοι και το περιεχόμενο που έχει αποσταλεί (διαχειριστές). |
+| [`agents areas quota`](#agents-areas-quota) | Απομακρυσμένη | Ορισμός δικού του ορίου αποθηκευτικού χώρου για έναν χρήστη αντί για εκείνο της πολιτικής (διαχειριστές). |
+| [`agents diagnostics device`](#agents-diagnostics-device) | Απομακρυσμένη | Διαγνωστικά μιας συσκευής του πράκτορα πελάτη (διαχειριστές): τελευταία επικοινωνία, διακριτικό, έκδοση, φάκελοι, συνεδρίες, προβλήματα. |
+| [`agents diagnostics user`](#agents-diagnostics-user) | Απομακρυσμένη | Διαγνωστικά του προσωπικού χώρου και των συσκευών ενός χρήστη (διαχειριστές): πολιτική, όριο, αποχώρηση χρήστη, συνεδρίες, προβλήματα. |
 | [`models list`](#models-list) | Τοπική ή απομακρυσμένη | Μοντέλα ενσωματώσεων (ενσωματωμένος κατάλογος και Hugging Face) και αν είναι εγκατεστημένα. |
 | [`models download`](#models-download) | Τοπική ή απομακρυσμένη | Λήψη ενός ενσωματωμένου μοντέλου ενσωματώσεων (προεπιλογή: multilingual-e5-small)· οι όροι άδειας απαιτούν --accept-license. |
 | [`models verify`](#models-verify) | Τοπική ή απομακρυσμένη | Επαλήθευση των αρχείων ενός εγκατεστημένου μοντέλου ενσωματώσεων έναντι των hashes τους (έξοδος 1 όταν δεν ταιριάζουν). |
@@ -2756,7 +2768,7 @@ contextindex agents policy show
 Αλλαγή της πολιτικής του πράκτορα πελάτη (διαχειριστές· οι επιλογές που παραλείπονται διατηρούν την τιμή τους).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2777,7 +2789,192 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | Συγχρονισμένοι φάκελοι ανά χρήστη. |
 | `--code-minutes <number>` | Πόσο διαρκεί η ισχύς ενός κωδικού εγγραφής, σε λεπτά. |
 | `--secret-scan <skip\|warn\|off>` | Τι κάνει ο πράκτορας με ένα αρχείο που φαίνεται να περιέχει μυστικό. |
+| `--exclusions <list>` | Πρόσθετα μοτίβα εξαίρεσης (σύνταξη .gitignore), χωρισμένα με κόμμα (κενό: κανένα). |
+| `--offboarding-days <number>` | Ημέρες που διατηρείται ο προσωπικός χώρος ενός διαγραμμένου χρήστη πριν διαγραφεί (0: αμέσως). |
+| `--stale-device-days <number>` | Ημέρες χωρίς επικοινωνία μετά από τις οποίες ο κάτοχος και οι διαχειριστές ενημερώνονται για μια συσκευή (0: ποτέ). |
+| `--quota-warning-percent <number>` | Ποσοστό του ορίου στο οποίο ενημερώνεται ο κάτοχος (50-99· 0: ποτέ). |
 | `--file <path>` | Ένα αρχείο JSON με ολόκληρη την πολιτική (όπως την εμφανίζει το agents policy show --json)· οι άλλες επιλογές την αλλάζουν επιπλέον. |
+
+### `contextindex agents packages list` {#agents-packages-list}
+
+Εμφάνιση των πακέτων του πράκτορα πελάτη που προσφέρει αυτός ο διακομιστής στους χρήστες του (διαχειριστές).
+
+```text
+contextindex agents packages list
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/admin/client-agents/packages` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex agents packages fetch` {#agents-packages-fetch}
+
+Λήψη των πακέτων του πράκτορα πελάτη για την έκδοση του διακομιστή από τη δημοσίευσή της (διαχειριστές).
+
+Κάθε πακέτο ελέγχεται με το SHA256SUMS.txt της δημοσίευσης και, όταν η δημοσίευση τη δημοσιεύει, με την υπογραφή του κατόχου SHA256SUMS.txt.sig. Ο διακομιστής χρειάζεται πρόσβαση HTTPS στον κεντρικό υπολογιστή της δημοσίευσης· χωρίς αυτήν χρησιμοποιήστε agents packages import.
+
+```text
+contextindex agents packages fetch [--no-wait]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/fetch`<br/>`GET /api/v1/admin/client-agents/packages` |
+| Καταγραφή ελέγχου | `agent.packages-fetch-started`<br/>`agent.packages-fetched` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--no-wait` | Έναρξη της λήψης και επιστροφή· παρακολουθήστε την με agents packages list. |
+
+### `contextindex agents packages import` {#agents-packages-import}
+
+Εισαγωγή πακέτων του πράκτορα πελάτη σε αυτόν τον διακομιστή (εγκαταστάσεις χωρίς σύνδεση· διαχειριστές).
+
+Δώστε το SHA256SUMS.txt της δημοσίευσης, το SHA256SUMS.txt.sig όταν δημοσιεύεται, και τα πακέτα contextindex-agent της έκδοσης του διακομιστή (ή έναν φάκελο που τα περιέχει). Όλα τα αρχεία ελέγχονται πριν προσφερθεί οποιοδήποτε.
+
+```text
+contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
+| Καταγραφή ελέγχου | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+Αφαίρεση των πακέτων του πράκτορα πελάτη από αυτόν τον διακομιστή (οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς τη δημοσίευση).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
+| Καταγραφή ελέγχου | `agent.packages-removed` |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+Εμφάνιση του προσωπικού χώρου κάθε χρήστη (διαχειριστές· μόνο μεταδεδομένα: πλήθη, byte, όριο, αναστολή, αποχώρηση χρήστη).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Εμφάνιση του προσωπικού χώρου ενός χρήστη (διαχειριστές· μόνο μεταδεδομένα).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex agents areas suspend` {#agents-areas-suspend}
+
+Αναστολή του προσωπικού χώρου ενός χρήστη: κανένας συγχρονισμός και κανένας νέος συγχρονισμένος φάκελος μέχρι να συνεχιστεί (διαχειριστές).
+
+```text
+contextindex agents areas suspend <user>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/suspend` |
+| Καταγραφή ελέγχου | `agent.area-suspended` |
+
+### `contextindex agents areas resume` {#agents-areas-resume}
+
+Συνέχιση ενός προσωπικού χώρου σε αναστολή (διαχειριστές).
+
+```text
+contextindex agents areas resume <user>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/resume` |
+| Καταγραφή ελέγχου | `agent.area-resumed` |
+
+### `contextindex agents areas delete` {#agents-areas-delete}
+
+Άμεση διαγραφή του προσωπικού χώρου ενός χρήστη: τα προσωπικά του έργα, οι συγχρονισμένοι φάκελοι και το περιεχόμενο που έχει αποσταλεί (διαχειριστές).
+
+```text
+contextindex agents areas delete <user>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/admin/client-agents/areas/{user}` |
+| Καταγραφή ελέγχου | `agent.area-deleted` |
+
+### `contextindex agents areas quota` {#agents-areas-quota}
+
+Ορισμός δικού του ορίου αποθηκευτικού χώρου για έναν χρήστη αντί για εκείνο της πολιτικής (διαχειριστές).
+
+```text
+contextindex agents areas quota <user> [--mb <number>] [--policy]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `PUT /api/v1/admin/client-agents/areas/{user}/quota` |
+| Καταγραφή ελέγχου | `agent.area-quota-changed` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--mb <number>` | Το όριο σε MB. |
+| `--policy` | Χρήση ξανά του ορίου ανά χρήστη της πολιτικής. |
+
+### `contextindex agents diagnostics device` {#agents-diagnostics-device}
+
+Διαγνωστικά μιας συσκευής του πράκτορα πελάτη (διαχειριστές): τελευταία επικοινωνία, διακριτικό, έκδοση, φάκελοι, συνεδρίες, προβλήματα.
+
+```text
+contextindex agents diagnostics device <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex agents diagnostics user` {#agents-diagnostics-user}
+
+Διαγνωστικά του προσωπικού χώρου και των συσκευών ενός χρήστη (διαχειριστές): πολιτική, όριο, αποχώρηση χρήστη, συνεδρίες, προβλήματα.
+
+```text
+contextindex agents diagnostics user <user>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
+| Καταγραφή ελέγχου | Κανένα |
 
 ## `models` {#models}
 

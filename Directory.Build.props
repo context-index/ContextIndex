@@ -68,7 +68,12 @@
   -->
   <PropertyGroup>
     <ContextIndexVersionPrefix>0.9.0</ContextIndexVersionPrefix>
-    <ContextIndexToolRuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-arm64</ContextIndexToolRuntimeIdentifiers>
+    <!-- The platforms of the server's release archives and of the CLI's .NET tool packages (ContextIndex.Cli). -->
+    <ContextIndexToolRuntimeIdentifiers>win-x64;win-arm64;linux-x64;linux-arm64;osx-arm64</ContextIndexToolRuntimeIdentifiers>
+    <!-- The client agent's platforms (archives and its .NET tool packages, ContextIndex.Agent): the server's plus Intel Macs (osx-x64). The
+         server is not built for osx-x64 (ONNX Runtime has no osx-x64 build after 1.23.2); the agent only uploads files and needs no ONNX
+         Runtime. -->
+    <ContextIndexAgentRuntimeIdentifiers>$(ContextIndexToolRuntimeIdentifiers);osx-x64</ContextIndexAgentRuntimeIdentifiers>
     <!-- Major version of the plugin API; also the binding identity (AssemblyVersion) of the contract assemblies. -->
     <ContextIndexPluginApiVersion>1</ContextIndexPluginApiVersion>
     <ContextIndexChannel Condition="'$(ContextIndexReleaseVersion)' == ''">dev</ContextIndexChannel>

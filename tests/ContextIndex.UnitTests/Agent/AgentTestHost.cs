@@ -57,6 +57,16 @@ internal sealed class AgentTestHost : IDisposable
         return (exit, output.ToString(), error.ToString());
     }
 
+    /// <summary>Runs a command as if typed in a terminal, with <paramref name="input"/> as what the user types.</summary>
+    public async Task<(int Exit, string Output, string Error)> RunInTerminalAsync(string input, params string[] args)
+    {
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var exit = await AgentApplication.RunAsync(args, output, error, new StringReader(input), inputRedirected: false, environment: Environment,
+            cancellationToken: TestContext.Current.CancellationToken);
+        return (exit, output.ToString(), error.ToString());
+    }
+
     /// <summary>Enrolls and adds <see cref="Folder"/>; fails the test when either does not succeed.</summary>
     public async Task EnrollAndAddAsync()
     {

@@ -7899,6 +7899,11 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' is not a valid entry (1-256 characters without control characters or surrounding spaces), or it is listed twice.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' is not one of the allowed values: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>The storage quota per user must be at least the maximum file size.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>A device must count as not seen before it is revoked for inactivity: enter fewer days than for revoking inactive devices, or 0.</value></data>
+  <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>The quota warning must be 0 (off) or between {0} and {1} percent.</value></data>
+  <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>This user has no personal area.</value></data>
+  <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>The quota must be between {0} MB and {1} MB.</value></data>
+  <data name="Svc_AgentAreaOwnerDeleted" xml:space="preserve"><value>The owner of this area was deleted: the area stays suspended and is deleted on {0}.</value></data>
   <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' is not a role (Administrator, Maintainer or Reader), or it is listed twice.</value></data>
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>At most {0} entries are allowed.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' is not a version number (for example 1.2.0).</value></data>
@@ -7937,6 +7942,24 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>New client agent device</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>New device {0} connected</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>A client agent was connected to your account. If this was not you, revoke the device.</value></data>
+  <data name="NtfType_agent_device_stale" xml:space="preserve"><value>Client agent device not seen</value></data>
+  <data name="NtfTitle_agent_device_stale" xml:space="preserve"><value>Device {0} not seen for {1} days</value></data>
+  <data name="NtfBody_agent_device_stale" xml:space="preserve"><value>The client agent {0} of {2} has not called the server since {3}. Changes on that computer are not synced.</value></data>
+  <data name="NtfType_agent_quota_warning" xml:space="preserve"><value>Personal area almost full</value></data>
+  <data name="NtfTitle_agent_quota_warning" xml:space="preserve"><value>Personal area of {0} at {1} %</value></data>
+  <data name="NtfBody_agent_quota_warning" xml:space="preserve"><value>{2} MB of {3} MB are used. When the quota is reached, new changes are refused.</value></data>
+  <data name="NtfType_agent_quota_exceeded" xml:space="preserve"><value>Personal area full</value></data>
+  <data name="NtfTitle_agent_quota_exceeded" xml:space="preserve"><value>Personal area of {0} is full</value></data>
+  <data name="NtfBody_agent_quota_exceeded" xml:space="preserve"><value>The quota of {1} MB is reached: the client agent cannot upload new changes. Remove folders or ask an administrator for more space.</value></data>
+  <data name="NtfType_agent_sync_failed" xml:space="preserve"><value>Client agent sync failed</value></data>
+  <data name="NtfTitle_agent_sync_failed" xml:space="preserve"><value>Sync of {0} failed</value></data>
+  <data name="NtfBody_agent_sync_failed" xml:space="preserve"><value>The folder {0} could not be synced or indexed. Open the client agent page for details.</value></data>
+  <data name="NtfType_agent_revoked_device_calling" xml:space="preserve"><value>Revoked device still calling</value></data>
+  <data name="NtfTitle_agent_revoked_device_calling" xml:space="preserve"><value>Revoked device {0} is still calling</value></data>
+  <data name="NtfBody_agent_revoked_device_calling" xml:space="preserve"><value>The revoked client agent {0} of {1} still tries to reach the server. It is refused; uninstall the agent on that computer.</value></data>
+  <data name="NtfType_agent_token_reuse" xml:space="preserve"><value>Client agent token reused</value></data>
+  <data name="NtfTitle_agent_token_reuse" xml:space="preserve"><value>Old token of device {0} was reused</value></data>
+  <data name="NtfBody_agent_token_reuse" xml:space="preserve"><value>A replaced token of the client agent {0} of {1} was used again. The device was revoked to be safe; the owner can connect it again.</value></data>
   <data name="NavClientAgent" xml:space="preserve"><value>Client agent</value></data>
   <data name="NavClientAgents" xml:space="preserve"><value>Client agents</value></data>
   <data name="GsActionConnectComputer" xml:space="preserve"><value>Connect a computer</value></data>
@@ -7947,7 +7970,7 @@
   <data name="AgentDisabledForUser" xml:space="preserve"><value>An administrator has not switched the client agent on yet. Your devices and folders stay listed below.</value></data>
   <data name="AgentNotAllowed" xml:space="preserve"><value>The client agent policy does not include your account. Ask an administrator for access.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>Download</value></data>
-  <data name="AgentDownloadHint" xml:space="preserve"><value>The client agent for this server's version. Unpack the archive and run contextindex-agent from a terminal.</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>The client agent for this server's version: an installer or an archive for each operating system.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>Download for {0} ({1})</value></data>
   <data name="AgentDownloadOther" xml:space="preserve"><value>Other platforms</value></data>
   <data name="AgentDownloadVerify" xml:space="preserve"><value>Check the download against the release's checksum file:</value></data>
@@ -8072,4 +8095,146 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Minimum agent version</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Older agents are refused. Empty: any version.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>The client agent policy was saved.</value></data>
+  <data name="AgentApproveTitle" xml:space="preserve"><value>Approve a computer</value></data>
+  <data name="AgentApproveSubtitle" xml:space="preserve"><value>Connect a computer whose client agent shows a code, without an enrollment code.</value></data>
+  <data name="AgentApproveCodeTitle" xml:space="preserve"><value>Code from the client agent</value></data>
+  <data name="AgentApproveCodeHint" xml:space="preserve"><value>Run contextindex-agent enroll on the computer. It shows a code and opens this page; enter the code here if it is not filled in.</value></data>
+  <data name="AgentApproveCodeLabel" xml:space="preserve"><value>Code</value></data>
+  <data name="AgentApproveFind" xml:space="preserve"><value>Look up</value></data>
+  <data name="AgentApproveNotFound" xml:space="preserve"><value>No waiting request has this code. Check the code, or run contextindex-agent enroll again: the request may have expired.</value></data>
+  <data name="AgentApproveRequestTitle" xml:space="preserve"><value>Connect request</value></data>
+  <data name="AgentApproveWarning" xml:space="preserve"><value>Approve only a request you started yourself on your computer, and only when the code matches the one the client agent shows.</value></data>
+  <data name="AgentApproveFrom" xml:space="preserve"><value>Requested from</value></data>
+  <data name="AgentApproveRequested" xml:space="preserve"><value>Requested</value></data>
+  <data name="AgentApproveApprove" xml:space="preserve"><value>Approve</value></data>
+  <data name="AgentApproveDeny" xml:space="preserve"><value>Deny</value></data>
+  <data name="AgentApproveDialogTitle" xml:space="preserve"><value>Connect this computer?</value></data>
+  <data name="AgentApproveDialogBody" xml:space="preserve"><value>{0} becomes a device of your account and can upload the folders you add with the client agent. Code: {1}.</value></data>
+  <data name="AgentApproveDoneTitle" xml:space="preserve"><value>{0} is being connected</value></data>
+  <data name="AgentApproveDoneBody" xml:space="preserve"><value>Go back to the terminal: the client agent finishes the connection within a few seconds. You can close this page.</value></data>
+  <data name="AgentDenyDoneTitle" xml:space="preserve"><value>{0} was denied</value></data>
+  <data name="AgentDenyDoneBody" xml:space="preserve"><value>The client agent stops waiting and is not connected.</value></data>
+  <data name="AgentConnectBrowserHint" xml:space="preserve"><value>Or connect without a code: run this command on the computer and approve the code it shows in your browser.</value></data>
+  <data name="AgentConnectBrowserCommand" xml:space="preserve"><value>Connect in the browser</value></data>
+  <data name="AgentConnectEnterCode" xml:space="preserve"><value>Enter a code from the client agent</value></data>
+  <data name="AgentCopySha256" xml:space="preserve"><value>Copy SHA-256</value></data>
+  <data name="AgentDownloadFromServer" xml:space="preserve"><value>Downloaded from this server (version {0}). Verify it with</value></data>
+  <data name="AgentSignatureVerified" xml:space="preserve"><value>Owner signature verified</value></data>
+  <data name="AgentSignatureMissing" xml:space="preserve"><value>No owner signature</value></data>
+  <data name="AgentKindArchive" xml:space="preserve"><value>archive, {0}</value></data>
+  <data name="AgentKindInstaller" xml:space="preserve"><value>{0} installer, {1}</value></data>
+  <data name="AgentSettingsFileTitle" xml:space="preserve"><value>Settings file for the installer</value></data>
+  <data name="AgentSettingsFileHint" xml:space="preserve"><value>Place contextindex-agent.json next to the installer: the installer takes the server address from it and, with a code, connects the computer to your account.</value></data>
+  <data name="AgentSettingsFileIncludeCode" xml:space="preserve"><value>Include a one-time enrollment code (valid for {0} days, works once)</value></data>
+  <data name="AgentSettingsFileDownload" xml:space="preserve"><value>Download contextindex-agent.json</value></data>
+  <data name="AgentInstallCommand" xml:space="preserve"><value>Install and connect</value></data>
+  <data name="AgentTabDownloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="AgentPackagesTitle" xml:space="preserve"><value>Agent packages on this server</value></data>
+  <data name="AgentPackagesHint" xml:space="preserve"><value>Users download the client agent from this server. Fetch the packages of the server's version from its release, or import them on sites without internet access.</value></data>
+  <data name="AgentPackagesFetch" xml:space="preserve"><value>Fetch version {0} from the release</value></data>
+  <data name="AgentPackagesImport" xml:space="preserve"><value>Import</value></data>
+  <data name="AgentPackagesRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>Remove the agent packages from this server? Users get the links to the release again.</value></data>
+  <data name="AgentPackagesUnavailable" xml:space="preserve"><value>This server cannot store agent packages.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Fetching from the release is switched off on this server (update checks disabled or no release repository). Import the packages instead.</value></data>
+  <data name="AgentPackagesFetching" xml:space="preserve"><value>Fetching the agent packages</value></data>
+  <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{0} of {1} packages, {2}</value></data>
+  <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>Fetching failed: {0}</value></data>
+  <data name="AgentPackagesFetchedBy" xml:space="preserve"><value>Version {0}, fetched from the release by {1} on {2}.</value></data>
+  <data name="AgentPackagesImportedBy" xml:space="preserve"><value>Version {0}, imported by {1} on {2}.</value></data>
+  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>The stored packages are version {0}, but this server is version {1}. Fetch or import the packages of version {1}.</value></data>
+  <data name="AgentPackageFile" xml:space="preserve"><value>File</value></data>
+  <data name="AgentPackagesNone" xml:space="preserve"><value>No agent packages on this server</value></data>
+  <data name="AgentPackagesNoneHint" xml:space="preserve"><value>Until you fetch or import them, users get the links to the release.</value></data>
+  <data name="AgentPackagesImportTitle" xml:space="preserve"><value>Import agent packages</value></data>
+  <data name="AgentPackagesImportHint" xml:space="preserve"><value>Choose the release's SHA256SUMS.txt, SHA256SUMS.txt.sig if it is published, and the contextindex-agent packages of version {0}. Every file is checked before any is offered.</value></data>
+  <data name="AgentPackagesImporting" xml:space="preserve"><value>Checking and storing the packages</value></data>
+  <data name="AgentPackagesImported" xml:space="preserve"><value>{0} agent packages were imported.</value></data>
+  <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>No waiting connect request has this code. Check the code shown by the agent, or start again: the request may have expired or been decided.</value></data>
+  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>No release repository is configured, so the agent packages cannot be fetched. Import them instead.</value></data>
+  <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>The agent packages are being fetched already.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>The release {0} was not found. Import the agent packages instead.</value></data>
+  <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>The release {0} has no client agent packages.</value></data>
+  <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>{0} is not listed in SHA256SUMS.txt.</value></data>
+  <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>The checksum of {0} does not match SHA256SUMS.txt. Nothing was stored.</value></data>
+  <data name="Svc_AgentPackagesTooLarge" xml:space="preserve"><value>{0} is larger than {1} bytes.</value></data>
+  <data name="Svc_AgentPackagesBadSignature" xml:space="preserve"><value>SHA256SUMS.txt.sig is not the owner's signature of SHA256SUMS.txt. Nothing was stored.</value></data>
+  <data name="Svc_AgentPackagesChecksumsEmpty" xml:space="preserve"><value>SHA256SUMS.txt lists no files.</value></data>
+  <data name="Svc_AgentPackagesImportNeedsChecksums" xml:space="preserve"><value>Add the release's SHA256SUMS.txt to the imported files.</value></data>
+  <data name="Svc_AgentPackagesImportEmpty" xml:space="preserve"><value>Add at least one client agent package (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</value></data>
+  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>The packages belong to different versions. Import the packages of one release.</value></data>
+  <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>The packages are version {0}, but this server offers the agent of version {1}.</value></data>
+  <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>'{0}' is not a client agent package, SHA256SUMS.txt or SHA256SUMS.txt.sig, or it was added twice.</value></data>
+  <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>This agent package is not on the server.</value></data>
+  <data name="AgentTabAreas" xml:space="preserve"><value>Personal areas</value></data>
+  <data name="AgentAreaQuota" xml:space="preserve"><value>Quota</value></data>
+  <data name="AgentAreaQuotaFromPolicy" xml:space="preserve"><value>Quota of the policy</value></data>
+  <data name="AgentAreaQuotaOwn" xml:space="preserve"><value>Own quota of this user</value></data>
+  <data name="AgentAreaQuotaNamed" xml:space="preserve"><value>Change the quota of {0}</value></data>
+  <data name="AgentAreaQuotaTitle" xml:space="preserve"><value>Quota of {0}</value></data>
+  <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Use the quota of the policy ({0})</value></data>
+  <data name="AgentAreaQuotaField" xml:space="preserve"><value>Quota</value></data>
+  <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>The quota of {0} was saved.</value></data>
+  <data name="AgentAreaSuspend" xml:space="preserve"><value>Suspend</value></data>
+  <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Suspend the personal area of {0}</value></data>
+  <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>Suspend the personal area of {0}? Its devices stop syncing at once; the projects stay searchable for their owner. You can resume the area later.</value></data>
+  <data name="AgentAreaSuspendedToast" xml:space="preserve"><value>The personal area of {0} was suspended.</value></data>
+  <data name="AgentAreaResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="AgentAreaResumeNamed" xml:space="preserve"><value>Resume the personal area of {0}</value></data>
+  <data name="AgentAreaResumedToast" xml:space="preserve"><value>The personal area of {0} syncs again.</value></data>
+  <data name="AgentAreaDeleteNamed" xml:space="preserve"><value>Delete the personal area of {0}</value></data>
+  <data name="AgentAreaDeleteConfirm" xml:space="preserve"><value>Delete the personal area of {0} with its {1} personal projects, their index and the stored files? This cannot be undone. The devices stay connected and can sync again.</value></data>
+  <data name="AgentAreaDeletedToast" xml:space="preserve"><value>The personal area of {0} was deleted.</value></data>
+  <data name="AgentAreaDeletionDue" xml:space="preserve"><value>Deleted on {0}</value></data>
+  <data name="AgentAreaOwnerDeletedHint" xml:space="preserve"><value>The owner was deleted. The area stays suspended and is deleted on this date.</value></data>
+  <data name="AgentAreaSuspended" xml:space="preserve"><value>Suspended</value></data>
+  <data name="AgentAreaSuspendedOffboarding" xml:space="preserve"><value>Suspended (owner disabled)</value></data>
+  <data name="AgentAreaSuspendedTitle" xml:space="preserve"><value>Sync is suspended</value></data>
+  <data name="AgentAreaSuspendedBody" xml:space="preserve"><value>An administrator suspended the sync of your personal area. Your devices do not upload changes until it is resumed; your personal projects stay searchable.</value></data>
+  <data name="AgentDiagnosticsTitle" xml:space="preserve"><value>Diagnostics: {0}</value></data>
+  <data name="AgentDiagnosticsNamed" xml:space="preserve"><value>Show the diagnostics of {0}</value></data>
+  <data name="AgentDiagProblems" xml:space="preserve"><value>Problems</value></data>
+  <data name="AgentDiagNoProblems" xml:space="preserve"><value>No problems found.</value></data>
+  <data name="AgentDiagAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="AgentDiagOwnerDeleted" xml:space="preserve"><value>Deleted</value></data>
+  <data name="AgentDiagPolicy" xml:space="preserve"><value>Policy</value></data>
+  <data name="AgentDiagAllowed" xml:space="preserve"><value>Allowed by the policy</value></data>
+  <data name="AgentDiagNotAllowed" xml:space="preserve"><value>Not allowed by the policy</value></data>
+  <data name="AgentDiagGroups" xml:space="preserve"><value>Groups</value></data>
+  <data name="AgentDiagGroupsRecorded" xml:space="preserve"><value>Recorded {0}</value></data>
+  <data name="AgentDiagGroupsNever" xml:space="preserve"><value>No groups recorded yet</value></data>
+  <data name="AgentDiagQuota" xml:space="preserve"><value>Storage</value></data>
+  <data name="AgentDiagDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="AgentDiagMinimum" xml:space="preserve"><value>minimum {0}</value></data>
+  <data name="AgentDiagToken" xml:space="preserve"><value>Token</value></data>
+  <data name="AgentDiagTokenIssued" xml:space="preserve"><value>Issued {0}</value></data>
+  <data name="AgentDiagRotationPending" xml:space="preserve"><value>rotation pending</value></data>
+  <data name="AgentDiagSessions" xml:space="preserve"><value>Sync sessions (last 7 days)</value></data>
+  <data name="AgentDiagCommitted" xml:space="preserve"><value>Committed</value></data>
+  <data name="AgentDiagAborted" xml:space="preserve"><value>Aborted</value></data>
+  <data name="AgentDiagOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="AgentDiagUploaded" xml:space="preserve"><value>Uploaded</value></data>
+  <data name="AgentDiagProject" xml:space="preserve"><value>Project</value></data>
+  <data name="AgentDiagGeneration" xml:space="preserve"><value>Generation</value></data>
+  <data name="AgentPolicyNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="AgentPolicyNotificationsHint" xml:space="preserve"><value>When the owner and the administrators are told about devices that stopped syncing and about full areas.</value></data>
+  <data name="AgentPolicyStaleDays" xml:space="preserve"><value>Device not seen after (days)</value></data>
+  <data name="AgentPolicyStaleDaysHint" xml:space="preserve"><value>Tells the owner and the administrators once when a device has not called the server for this many days. 0: off.</value></data>
+  <data name="AgentPolicyQuotaWarning" xml:space="preserve"><value>Quota warning at</value></data>
+  <data name="AgentPolicyQuotaWarningHint" xml:space="preserve"><value>Tells the owner and the administrators when a personal area reaches this share of its quota. 0: off.</value></data>
+  <data name="AgentProblem_area_suspended" xml:space="preserve"><value>An administrator suspended the personal area: the devices do not sync.</value></data>
+  <data name="AgentProblem_deletion_scheduled" xml:space="preserve"><value>The owner was deleted: the area is deleted when the retention ends.</value></data>
+  <data name="AgentProblem_owner_disabled" xml:space="preserve"><value>The owner's account is disabled: sync is stopped.</value></data>
+  <data name="AgentProblem_owner_deleted" xml:space="preserve"><value>The owner's account no longer exists.</value></data>
+  <data name="AgentProblem_not_allowed" xml:space="preserve"><value>The policy does not allow this user the client agent (role or group).</value></data>
+  <data name="AgentProblem_quota_near" xml:space="preserve"><value>The personal area is close to its quota.</value></data>
+  <data name="AgentProblem_quota_exceeded" xml:space="preserve"><value>The personal area is over its quota: new changes are refused.</value></data>
+  <data name="AgentProblem_device_stale" xml:space="preserve"><value>The device has not called the server for a long time.</value></data>
+  <data name="AgentProblem_device_revoked" xml:space="preserve"><value>The device was revoked.</value></data>
+  <data name="AgentProblem_agent_outdated" xml:space="preserve"><value>The agent is older than the minimum version of the policy and is refused.</value></data>
+  <data name="AgentProblem_rotation_pending" xml:space="preserve"><value>A token rotation was not confirmed by the device yet.</value></data>
+  <data name="AgentProblem_resync_required" xml:space="preserve"><value>{0} folder(s) must be synced again from the start.</value></data>
+  <data name="AgentProblem_index_failed" xml:space="preserve"><value>The last index run of {0} folder(s) failed.</value></data>
+  <data name="AgentProblem_sync_errors" xml:space="preserve"><value>{0} sync session(s) were refused or aborted in the last 7 days.</value></data>
+  <data name="AgentProblem_never_synced" xml:space="preserve"><value>The device has never completed a sync.</value></data>
 </root>

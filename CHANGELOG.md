@@ -27,6 +27,95 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   apart or high; for 2.5.7 Dragging Movements: the zoom buttons of the graph explorer bring the selected node to the middle, so moving
   the view needs no dragging.
 
+## [0.9.0-beta.5] - 2026-12-12
+
+### Highlights
+
+- **Install the client agent like any other app:** installers for Windows (`.msi`), macOS (`.pkg`) and Linux (`.deb`, `.rpm`) set up
+  the client agent and start it in the background at every sign-in, so synced folders stay current without a terminal window.
+- **Central rollout:** IT installs the agent on many computers with the Windows Installer package through Intune, Group Policy or
+  Configuration Manager, or on Macs with an MDM profile, and presets the server address and the settings (locked, if wanted).
+- **Connect a computer in the browser:** employees approve a new computer on the team server's web page with their usual sign-in
+  (single sign-on, passkey, two-step verification) instead of typing a code. Administrators can also offer the agent downloads from the
+  team server itself, checked against the release's signed checksums.
+- **Personal areas under control:** administrators see each employee's personal area (sizes and counts only, never names or content),
+  set a quota, suspend, resume or delete it, and are notified about computers that stopped syncing or areas that are almost full.
+  Disabling a user account suspends the area; deleting the account deletes it after a retention period.
+- **Windows on ARM and Intel Macs:** the client agent runs natively on Windows on ARM (archive and installer) and on Intel Macs
+  (archive and `.pkg`). The server also runs on Windows on ARM (archive and installer); its local AI chat uses the CPU there.
+
+### Added
+
+- **Client agent packages for macOS and Linux:** release assets `contextindex-agent-<version>-osx-arm64.pkg`,
+  `contextindex-agent-<version>-linux-x64.deb`/`-linux-arm64.deb` and `.rpm` install the agent for every user and start it in the
+  background in each user's session: on macOS a LaunchAgent in `/Library/LaunchAgents` (loaded at once for the signed-in users), an
+  uninstall script and a settings file `contextindex-agent.json` next to the package that becomes the machine configuration (an
+  `enrollmentCode` in it connects the computer for the user at the screen and is never stored); on Linux the systemd user unit
+  `contextindex-agent.service`, enabled for every user (`systemctl --global`; an administrator's disable survives upgrades), and the
+  conffile `/etc/contextindex-agent/agent.json`. No package step touches a user's data. The macOS agent enforces MDM managed preferences of
+  the domain `com.contextindex.agent` (sample profile `contrib/mdm/com.contextindex.agent.mobileconfig`). The packages are not signed with
+  a paid certificate (the macOS executable is signed ad hoc). New workflows install, upgrade, enroll against a real server and uninstall
+  them on macOS, in Debian 12 and Ubuntu 24.04 containers and in Fedora and AlmaLinux 9 containers. Documentation:
+  [Client agent packages for macOS and Linux](docs-site/docs/installation/client-agent-macos-linux.md).
+- **Windows on ARM and Intel Macs:** release assets for Windows ARM64 (`win-arm64`: server and CLI archive, MSI, client agent
+  archive and client agent MSI) and for the client agent on Intel Macs (`osx-x64`: archive and `.pkg`; no server or CLI, because ONNX Runtime no longer
+  ships for Intel Macs). On Windows ARM64, indexing, search, MCP and embeddings (DirectML or CPU) work; the local AI chat runs on the
+  CPU only. The client agent also ships as the .NET tool package `ContextIndex.Agent` (a release asset, like `ContextIndex.Cli`).
+  The *Client agent* page offers the new downloads. Documentation:
+  [System requirements](docs-site/docs/getting-started/system-requirements.md#windows-arm64-and-intel-macs).
+- **Client agent in the background:** `contextindex-agent autostart install|uninstall|status [--all-users] [--start]` starts the agent
+  at every sign-in of the OS user (or of every user): a scheduled task without a window on Windows, a LaunchAgent on macOS, a systemd
+  user unit on Linux (templates in `contrib/windows-agent`, `contrib/launchd-agent`, `contrib/systemd-agent`). The background agent
+  (`run --background`) logs only, waits for an enrollment, survives a refused device, and runs once per OS user; `logout` stops it
+  first. The handshake reports the background start once (usage key `agent.autostart.installed`).
+- **Windows installer for the client agent:** release assets `contextindex-agent-<version>-win-x64.msi` and `-win-arm64.msi` (unsigned,
+  listed in `SHA256SUMS.txt`; both share one upgrade code, so only one agent is installed), per user by default without administrator rights, per machine with `ALLUSERS=1`. Properties `SERVER_URL`,
+  `ENROLL_CODE` (never written to the installer log; enrolls on the next start when the server is not reachable yet), `DEVICE_NAME` and
+  `AUTOSTART`; a `contextindex-agent.json` next to the package is imported (`"locked": true` locks the machine configuration). The
+  uninstall removes the background start and signs the device out. The package registers the link type `contextindex-agent:`
+  (`enroll --link contextindex-agent://connect?server=…&code=…`, which shows the server and asks before it connects). The agent reads Group Policy and Intune settings from
+  `HKLM\SOFTWARE\Policies\ContextIndex\Agent` (administrative template in `contrib/policies`, nine languages) before every other source.
+  Documentation: [Roll out the client agent](docs-site/docs/installation/client-agent-rollout.mdx); a new workflow
+  (`installer-agent-msi.yml`) installs, enrolls against a real server, upgrades and uninstalls the package on Windows x64 and on
+  Windows 11 on ARM.
+- **Connect the client agent in the browser:** `contextindex-agent enroll <server>` without a code (the default at a terminal; `--browser`
+  explicitly, `--no-open` only prints the address) shows a short code and opens the new page *Approve a computer*
+  (`/account/agent/connect`): the user signs in as usual (single sign-on, passkeys, two-step verification), compares the code and
+  approves or denies; the agent's next poll receives its device token once. Modelled on the OAuth device authorization grant: codes are
+  stored as hashes, expire with the policy's code lifetime, can be decided once, polling too early answers `slow-down`, starting is rate
+  limited per address, and the policy, the user's permission and the device limit are checked at the approval and the delivery
+  (`POST /api/agent/v1/connect`, `/connect/poll`; `GET`/`POST /api/v1/account/agent/connect/{userCode}[/approve|/deny]`). Audited as
+  `agent.connect-approved` and `agent.connect-denied`; counted as `agent.enroll.browser`, `agent.connect.approved`, `agent.connect.denied`.
+- **Client agent downloads from the server:** administrators fetch the agent installers and archives of the server's version from the
+  release or import them (offline sites) in the new tab *Administration → Client agents → Downloads* or with
+  `contextindex agents packages list|fetch|import|remove`. Every file is checked against `SHA256SUMS.txt` and, when the release publishes
+  `SHA256SUMS.txt.sig`, against the owner's signature with the release public key built into the server (pinned fingerprint); a list
+  that does not verify, a mismatching file or another version is refused. *Client agent* then offers the packages from the server
+  (installer first, SHA-256 with copy button, signature state) and a settings file `contextindex-agent.json` with the server address
+  and, only on request, an installer code. Audited as `agent.packages-fetch-started`, `agent.packages-fetched`,
+  `agent.packages-imported`, `agent.packages-removed` and `agent.package-downloaded` (read); counted per package type, settings file,
+  fetch and import.
+- **Personal area administration, offboarding, notifications and diagnostics (client agent):** a *Personal areas* tab
+  (`/admin/client-agents?tab=areas`) lists every user's area with metadata only (projects, folders, devices, storage, quota, status)
+  and lets administrators set an own quota, suspend, resume and delete an area; `contextindex agents areas list|show|suspend|resume|delete|quota`
+  and `/api/v1/admin/client-agents/areas` do the same. Offboarding follows the account: disabling a user suspends the area at once,
+  enabling resumes it, deleting schedules its deletion after the policy's retention (30 days; the daily maintenance deletes it, 0: at
+  once). Groups of the policy are evaluated against the groups of the user's browser session, recorded at enrollment and refreshed at
+  every sign-in. New notification types: device not seen (policy: 14 days), personal area almost full (policy: 90 %) and full, sync
+  failed (owner only), revoked device still calling and token reused. Per device and per user diagnostics list the problems, the
+  device, the sync sessions of 7 days and the folders (`contextindex agents diagnostics device|user`). Audited as `agent.area-*`,
+  counted as `agent.area.*`, `agent.diagnostics.viewed` and `agent.notification.*`. The maintenance now also revokes devices inactive
+  for the policy's days. Documentation: [Client agents](docs-site/docs/administration/client-agents.mdx#personal-areas).
+
+### Changed
+
+- **Client agent enrollment:** `contextindex-agent enroll <server>` without a code now starts the browser approval at an interactive
+  terminal; with redirected input (scripts) and no `--browser`, the code is still read from standard input, and `--code`,
+  `CONTEXTINDEX_AGENT_ENROLL_CODE`, `--installer` and `--link` work as before.
+- **Client agent maintenance:** the daily maintenance also revokes client agent devices not seen for the policy's inactivity period,
+  tells the owners of devices not seen for the policy's warning period, and deletes the personal areas of deleted users once the
+  offboarding retention has ended (each audited).
+
 ## [0.9.0-beta.4] - 2026-12-10
 
 ### Highlights

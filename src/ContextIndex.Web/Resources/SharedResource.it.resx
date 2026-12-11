@@ -7886,6 +7886,11 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' non è una voce valida (da 1 a 256 caratteri, senza caratteri di controllo né spazi iniziali o finali) oppure è elencata due volte.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' non è uno dei valori consentiti: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>La quota di archiviazione per utente deve essere almeno pari alla dimensione massima dei file.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Un dispositivo deve risultare non visto prima di essere revocato per inattività: inserisci meno giorni che per la revoca dei dispositivi inattivi, oppure 0.</value></data>
+  <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>L'avviso di quota deve essere 0 (disattivato) o compreso tra {0} e {1} percento.</value></data>
+  <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>Questo utente non ha un'area personale.</value></data>
+  <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>La quota deve essere compresa tra {0} MB e {1} MB.</value></data>
+  <data name="Svc_AgentAreaOwnerDeleted" xml:space="preserve"><value>Il proprietario di quest'area è stato eliminato: l'area resta sospesa e verrà eliminata il {0}.</value></data>
   <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' non è un ruolo (Administrator, Maintainer o Reader) oppure è elencato due volte.</value></data>
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Sono consentite al massimo {0} voci.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' non è un numero di versione (ad esempio 1.2.0).</value></data>
@@ -7924,6 +7929,24 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Nuovo dispositivo dell'agente client</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Nuovo dispositivo {0} connesso</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Un agente client è stato connesso al tuo account. Se non sei stato tu, revoca il dispositivo.</value></data>
+  <data name="NtfType_agent_device_stale" xml:space="preserve"><value>Dispositivo dell'agente client non visto</value></data>
+  <data name="NtfTitle_agent_device_stale" xml:space="preserve"><value>Dispositivo {0} non visto da {1} giorni</value></data>
+  <data name="NtfBody_agent_device_stale" xml:space="preserve"><value>L'agente client {0} di {2} non contatta il server dal {3}. Le modifiche su quel computer non vengono sincronizzate.</value></data>
+  <data name="NtfType_agent_quota_warning" xml:space="preserve"><value>Area personale quasi piena</value></data>
+  <data name="NtfTitle_agent_quota_warning" xml:space="preserve"><value>Area personale di {0} al {1} %</value></data>
+  <data name="NtfBody_agent_quota_warning" xml:space="preserve"><value>Sono in uso {2} MB su {3} MB. Una volta raggiunta la quota, le nuove modifiche vengono rifiutate.</value></data>
+  <data name="NtfType_agent_quota_exceeded" xml:space="preserve"><value>Area personale piena</value></data>
+  <data name="NtfTitle_agent_quota_exceeded" xml:space="preserve"><value>L'area personale di {0} è piena</value></data>
+  <data name="NtfBody_agent_quota_exceeded" xml:space="preserve"><value>La quota di {1} MB è stata raggiunta: l'agente client non può caricare nuove modifiche. Rimuovi delle cartelle o chiedi più spazio a un amministratore.</value></data>
+  <data name="NtfType_agent_sync_failed" xml:space="preserve"><value>Sincronizzazione dell'agente client non riuscita</value></data>
+  <data name="NtfTitle_agent_sync_failed" xml:space="preserve"><value>Sincronizzazione di {0} non riuscita</value></data>
+  <data name="NtfBody_agent_sync_failed" xml:space="preserve"><value>Non è stato possibile sincronizzare o indicizzare la cartella {0}. Apri la pagina dell'agente client per i dettagli.</value></data>
+  <data name="NtfType_agent_revoked_device_calling" xml:space="preserve"><value>Dispositivo revocato ancora attivo</value></data>
+  <data name="NtfTitle_agent_revoked_device_calling" xml:space="preserve"><value>Il dispositivo revocato {0} contatta ancora il server</value></data>
+  <data name="NtfBody_agent_revoked_device_calling" xml:space="preserve"><value>L'agente client revocato {0} di {1} cerca ancora di raggiungere il server. Viene rifiutato; disinstalla l'agente su quel computer.</value></data>
+  <data name="NtfType_agent_token_reuse" xml:space="preserve"><value>Token dell'agente client riutilizzato</value></data>
+  <data name="NtfTitle_agent_token_reuse" xml:space="preserve"><value>Un vecchio token del dispositivo {0} è stato riutilizzato</value></data>
+  <data name="NtfBody_agent_token_reuse" xml:space="preserve"><value>Un token sostituito dell'agente client {0} di {1} è stato usato di nuovo. Per sicurezza il dispositivo è stato revocato; il proprietario può connetterlo di nuovo.</value></data>
   <data name="NavClientAgent" xml:space="preserve"><value>Agente client</value></data>
   <data name="NavClientAgents" xml:space="preserve"><value>Agenti client</value></data>
   <data name="GsActionConnectComputer" xml:space="preserve"><value>Connetti un computer</value></data>
@@ -7934,7 +7957,7 @@
   <data name="AgentDisabledForUser" xml:space="preserve"><value>Nessun amministratore ha ancora attivato l'agente client. I tuoi dispositivi e le tue cartelle restano elencati qui sotto.</value></data>
   <data name="AgentNotAllowed" xml:space="preserve"><value>Il criterio dell'agente client non include il tuo account. Chiedi l'accesso a un amministratore.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>Download</value></data>
-  <data name="AgentDownloadHint" xml:space="preserve"><value>L'agente client per la versione di questo server. Estrai l'archivio ed esegui contextindex-agent da un terminale.</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>L'agente client per la versione di questo server: un programma di installazione o un archivio per ogni sistema operativo.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>Scarica per {0} ({1})</value></data>
   <data name="AgentDownloadOther" xml:space="preserve"><value>Altre piattaforme</value></data>
   <data name="AgentDownloadVerify" xml:space="preserve"><value>Verifica il download con il file dei checksum della release:</value></data>
@@ -8059,4 +8082,146 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Versione minima dell'agente</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Gli agenti più vecchi vengono rifiutati. Vuoto: qualsiasi versione.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>Il criterio dell'agente client è stato salvato.</value></data>
+  <data name="AgentApproveTitle" xml:space="preserve"><value>Approva un computer</value></data>
+  <data name="AgentApproveSubtitle" xml:space="preserve"><value>Connetti un computer il cui agente client mostra un codice, senza codice di registrazione.</value></data>
+  <data name="AgentApproveCodeTitle" xml:space="preserve"><value>Codice dell'agente client</value></data>
+  <data name="AgentApproveCodeHint" xml:space="preserve"><value>Esegui contextindex-agent enroll sul computer. Mostra un codice e apre questa pagina; inserisci qui il codice se non è già compilato.</value></data>
+  <data name="AgentApproveCodeLabel" xml:space="preserve"><value>Codice</value></data>
+  <data name="AgentApproveFind" xml:space="preserve"><value>Cerca</value></data>
+  <data name="AgentApproveNotFound" xml:space="preserve"><value>Nessuna richiesta in attesa ha questo codice. Controlla il codice o esegui di nuovo contextindex-agent enroll: la richiesta potrebbe essere scaduta.</value></data>
+  <data name="AgentApproveRequestTitle" xml:space="preserve"><value>Richiesta di connessione</value></data>
+  <data name="AgentApproveWarning" xml:space="preserve"><value>Approva solo una richiesta che hai avviato tu stesso sul tuo computer, e solo se il codice corrisponde a quello mostrato dall'agente client.</value></data>
+  <data name="AgentApproveFrom" xml:space="preserve"><value>Richiesto da</value></data>
+  <data name="AgentApproveRequested" xml:space="preserve"><value>Richiesto</value></data>
+  <data name="AgentApproveApprove" xml:space="preserve"><value>Approva</value></data>
+  <data name="AgentApproveDeny" xml:space="preserve"><value>Rifiuta</value></data>
+  <data name="AgentApproveDialogTitle" xml:space="preserve"><value>Connettere questo computer?</value></data>
+  <data name="AgentApproveDialogBody" xml:space="preserve"><value>{0} diventa un dispositivo del tuo account e può caricare le cartelle che aggiungi con l'agente client. Codice: {1}.</value></data>
+  <data name="AgentApproveDoneTitle" xml:space="preserve"><value>Connessione di {0} in corso</value></data>
+  <data name="AgentApproveDoneBody" xml:space="preserve"><value>Torna al terminale: l'agente client completa la connessione in pochi secondi. Puoi chiudere questa pagina.</value></data>
+  <data name="AgentDenyDoneTitle" xml:space="preserve"><value>{0} è stato rifiutato</value></data>
+  <data name="AgentDenyDoneBody" xml:space="preserve"><value>L'agente client smette di attendere e non viene connesso.</value></data>
+  <data name="AgentConnectBrowserHint" xml:space="preserve"><value>Oppure connetti senza codice: esegui questo comando sul computer e approva nel browser il codice che mostra.</value></data>
+  <data name="AgentConnectBrowserCommand" xml:space="preserve"><value>Connetti nel browser</value></data>
+  <data name="AgentConnectEnterCode" xml:space="preserve"><value>Inserisci un codice dell'agente client</value></data>
+  <data name="AgentCopySha256" xml:space="preserve"><value>Copia SHA-256</value></data>
+  <data name="AgentDownloadFromServer" xml:space="preserve"><value>Scaricato da questo server (versione {0}). Verificalo con</value></data>
+  <data name="AgentSignatureVerified" xml:space="preserve"><value>Firma del proprietario verificata</value></data>
+  <data name="AgentSignatureMissing" xml:space="preserve"><value>Nessuna firma del proprietario</value></data>
+  <data name="AgentKindArchive" xml:space="preserve"><value>archivio, {0}</value></data>
+  <data name="AgentKindInstaller" xml:space="preserve"><value>programma di installazione {0}, {1}</value></data>
+  <data name="AgentSettingsFileTitle" xml:space="preserve"><value>File di impostazioni per il programma di installazione</value></data>
+  <data name="AgentSettingsFileHint" xml:space="preserve"><value>Metti contextindex-agent.json accanto al programma di installazione: ne riprende l'indirizzo del server e, con un codice, connette il computer al tuo account.</value></data>
+  <data name="AgentSettingsFileIncludeCode" xml:space="preserve"><value>Includi un codice di registrazione monouso (valido {0} giorni, funziona una volta)</value></data>
+  <data name="AgentSettingsFileDownload" xml:space="preserve"><value>Scarica contextindex-agent.json</value></data>
+  <data name="AgentInstallCommand" xml:space="preserve"><value>Installa e connetti</value></data>
+  <data name="AgentTabDownloads" xml:space="preserve"><value>Download</value></data>
+  <data name="AgentPackagesTitle" xml:space="preserve"><value>Pacchetti dell'agente su questo server</value></data>
+  <data name="AgentPackagesHint" xml:space="preserve"><value>Gli utenti scaricano l'agente client da questo server. Recupera i pacchetti della versione del server dalla sua release, oppure importali nelle sedi senza accesso a internet.</value></data>
+  <data name="AgentPackagesFetch" xml:space="preserve"><value>Recupera la versione {0} dalla release</value></data>
+  <data name="AgentPackagesImport" xml:space="preserve"><value>Importa</value></data>
+  <data name="AgentPackagesRemove" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>Rimuovere i pacchetti dell'agente da questo server? Gli utenti ricevono di nuovo i link alla release.</value></data>
+  <data name="AgentPackagesUnavailable" xml:space="preserve"><value>Questo server non può memorizzare pacchetti dell'agente.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Il recupero dalla release è disattivato su questo server (controllo degli aggiornamenti disattivato o nessun repository delle release). Importa invece i pacchetti.</value></data>
+  <data name="AgentPackagesFetching" xml:space="preserve"><value>Recupero dei pacchetti dell'agente</value></data>
+  <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{0} di {1} pacchetti, {2}</value></data>
+  <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>Recupero non riuscito: {0}</value></data>
+  <data name="AgentPackagesFetchedBy" xml:space="preserve"><value>Versione {0}, recuperata dalla release da {1} il {2}.</value></data>
+  <data name="AgentPackagesImportedBy" xml:space="preserve"><value>Versione {0}, importata da {1} il {2}.</value></data>
+  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>I pacchetti memorizzati sono della versione {0}, ma questo server è della versione {1}. Recupera o importa i pacchetti della versione {1}.</value></data>
+  <data name="AgentPackageFile" xml:space="preserve"><value>File</value></data>
+  <data name="AgentPackagesNone" xml:space="preserve"><value>Nessun pacchetto dell'agente su questo server</value></data>
+  <data name="AgentPackagesNoneHint" xml:space="preserve"><value>Finché non li recuperi o importi, gli utenti ricevono i link alla release.</value></data>
+  <data name="AgentPackagesImportTitle" xml:space="preserve"><value>Importa pacchetti dell'agente</value></data>
+  <data name="AgentPackagesImportHint" xml:space="preserve"><value>Scegli il file SHA256SUMS.txt della release, SHA256SUMS.txt.sig se pubblicato e i pacchetti contextindex-agent della versione {0}. Ogni file viene verificato prima che ne venga offerto uno.</value></data>
+  <data name="AgentPackagesImporting" xml:space="preserve"><value>Verifica e memorizzazione dei pacchetti</value></data>
+  <data name="AgentPackagesImported" xml:space="preserve"><value>Sono stati importati {0} pacchetti dell'agente.</value></data>
+  <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>Nessuna richiesta di connessione in attesa ha questo codice. Controlla il codice mostrato dall'agente o ricomincia: la richiesta potrebbe essere scaduta o già decisa.</value></data>
+  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>Non è configurato alcun repository delle release, quindi i pacchetti dell'agente non possono essere recuperati. Importali invece.</value></data>
+  <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>I pacchetti dell'agente sono già in fase di recupero.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>La release {0} non è stata trovata. Importa invece i pacchetti dell'agente.</value></data>
+  <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>La release {0} non contiene pacchetti dell'agente client.</value></data>
+  <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>{0} non è elencato in SHA256SUMS.txt.</value></data>
+  <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>Il checksum di {0} non corrisponde a SHA256SUMS.txt. Non è stato memorizzato nulla.</value></data>
+  <data name="Svc_AgentPackagesTooLarge" xml:space="preserve"><value>{0} supera {1} byte.</value></data>
+  <data name="Svc_AgentPackagesBadSignature" xml:space="preserve"><value>SHA256SUMS.txt.sig non è la firma del proprietario di SHA256SUMS.txt. Non è stato memorizzato nulla.</value></data>
+  <data name="Svc_AgentPackagesChecksumsEmpty" xml:space="preserve"><value>SHA256SUMS.txt non elenca alcun file.</value></data>
+  <data name="Svc_AgentPackagesImportNeedsChecksums" xml:space="preserve"><value>Aggiungi ai file importati il SHA256SUMS.txt della release.</value></data>
+  <data name="Svc_AgentPackagesImportEmpty" xml:space="preserve"><value>Aggiungi almeno un pacchetto dell'agente client (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</value></data>
+  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>I pacchetti appartengono a versioni diverse. Importa i pacchetti di una sola release.</value></data>
+  <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>I pacchetti sono della versione {0}, ma questo server offre l'agente della versione {1}.</value></data>
+  <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>'{0}' non è un pacchetto dell'agente client, né SHA256SUMS.txt né SHA256SUMS.txt.sig, oppure è stato aggiunto due volte.</value></data>
+  <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>Questo pacchetto dell'agente non è sul server.</value></data>
+  <data name="AgentTabAreas" xml:space="preserve"><value>Aree personali</value></data>
+  <data name="AgentAreaQuota" xml:space="preserve"><value>Quota</value></data>
+  <data name="AgentAreaQuotaFromPolicy" xml:space="preserve"><value>Quota del criterio</value></data>
+  <data name="AgentAreaQuotaOwn" xml:space="preserve"><value>Quota specifica per questo utente</value></data>
+  <data name="AgentAreaQuotaNamed" xml:space="preserve"><value>Modifica la quota di {0}</value></data>
+  <data name="AgentAreaQuotaTitle" xml:space="preserve"><value>Quota di {0}</value></data>
+  <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Usa la quota del criterio ({0})</value></data>
+  <data name="AgentAreaQuotaField" xml:space="preserve"><value>Quota</value></data>
+  <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>La quota di {0} è stata salvata.</value></data>
+  <data name="AgentAreaSuspend" xml:space="preserve"><value>Sospendi</value></data>
+  <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Sospendi l'area personale di {0}</value></data>
+  <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>Sospendere l'area personale di {0}? I suoi dispositivi smettono subito di sincronizzare; il proprietario può ancora cercare nei progetti. Puoi riattivare l'area in seguito.</value></data>
+  <data name="AgentAreaSuspendedToast" xml:space="preserve"><value>L'area personale di {0} è stata sospesa.</value></data>
+  <data name="AgentAreaResume" xml:space="preserve"><value>Riattiva</value></data>
+  <data name="AgentAreaResumeNamed" xml:space="preserve"><value>Riattiva l'area personale di {0}</value></data>
+  <data name="AgentAreaResumedToast" xml:space="preserve"><value>L'area personale di {0} sincronizza di nuovo.</value></data>
+  <data name="AgentAreaDeleteNamed" xml:space="preserve"><value>Elimina l'area personale di {0}</value></data>
+  <data name="AgentAreaDeleteConfirm" xml:space="preserve"><value>Eliminare l'area personale di {0} con i suoi {1} progetti personali, il loro indice e i file archiviati? L'operazione non può essere annullata. I dispositivi restano connessi e possono sincronizzare di nuovo.</value></data>
+  <data name="AgentAreaDeletedToast" xml:space="preserve"><value>L'area personale di {0} è stata eliminata.</value></data>
+  <data name="AgentAreaDeletionDue" xml:space="preserve"><value>Eliminata il {0}</value></data>
+  <data name="AgentAreaOwnerDeletedHint" xml:space="preserve"><value>Il proprietario è stato eliminato. L'area resta sospesa e viene eliminata in questa data.</value></data>
+  <data name="AgentAreaSuspended" xml:space="preserve"><value>Sospesa</value></data>
+  <data name="AgentAreaSuspendedOffboarding" xml:space="preserve"><value>Sospesa (proprietario disattivato)</value></data>
+  <data name="AgentAreaSuspendedTitle" xml:space="preserve"><value>La sincronizzazione è sospesa</value></data>
+  <data name="AgentAreaSuspendedBody" xml:space="preserve"><value>Un amministratore ha sospeso la sincronizzazione della tua area personale. I tuoi dispositivi non caricano modifiche finché non viene riattivata; puoi ancora cercare nei tuoi progetti personali.</value></data>
+  <data name="AgentDiagnosticsTitle" xml:space="preserve"><value>Diagnostica: {0}</value></data>
+  <data name="AgentDiagnosticsNamed" xml:space="preserve"><value>Mostra la diagnostica di {0}</value></data>
+  <data name="AgentDiagProblems" xml:space="preserve"><value>Problemi</value></data>
+  <data name="AgentDiagNoProblems" xml:space="preserve"><value>Nessun problema trovato.</value></data>
+  <data name="AgentDiagAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="AgentDiagOwnerDeleted" xml:space="preserve"><value>Eliminato</value></data>
+  <data name="AgentDiagPolicy" xml:space="preserve"><value>Criterio</value></data>
+  <data name="AgentDiagAllowed" xml:space="preserve"><value>Consentito dal criterio</value></data>
+  <data name="AgentDiagNotAllowed" xml:space="preserve"><value>Non consentito dal criterio</value></data>
+  <data name="AgentDiagGroups" xml:space="preserve"><value>Gruppi</value></data>
+  <data name="AgentDiagGroupsRecorded" xml:space="preserve"><value>Registrati il {0}</value></data>
+  <data name="AgentDiagGroupsNever" xml:space="preserve"><value>Ancora nessun gruppo registrato</value></data>
+  <data name="AgentDiagQuota" xml:space="preserve"><value>Spazio di archiviazione</value></data>
+  <data name="AgentDiagDevice" xml:space="preserve"><value>Dispositivo</value></data>
+  <data name="AgentDiagMinimum" xml:space="preserve"><value>minimo {0}</value></data>
+  <data name="AgentDiagToken" xml:space="preserve"><value>Token</value></data>
+  <data name="AgentDiagTokenIssued" xml:space="preserve"><value>Emesso il {0}</value></data>
+  <data name="AgentDiagRotationPending" xml:space="preserve"><value>rotazione in sospeso</value></data>
+  <data name="AgentDiagSessions" xml:space="preserve"><value>Sessioni di sincronizzazione (ultimi 7 giorni)</value></data>
+  <data name="AgentDiagCommitted" xml:space="preserve"><value>Completate</value></data>
+  <data name="AgentDiagAborted" xml:space="preserve"><value>Interrotte</value></data>
+  <data name="AgentDiagOpen" xml:space="preserve"><value>Aperte</value></data>
+  <data name="AgentDiagUploaded" xml:space="preserve"><value>Caricato</value></data>
+  <data name="AgentDiagProject" xml:space="preserve"><value>Progetto</value></data>
+  <data name="AgentDiagGeneration" xml:space="preserve"><value>Generazione</value></data>
+  <data name="AgentPolicyNotifications" xml:space="preserve"><value>Notifiche</value></data>
+  <data name="AgentPolicyNotificationsHint" xml:space="preserve"><value>Quando il proprietario e gli amministratori vengono avvisati dei dispositivi che hanno smesso di sincronizzare e delle aree piene.</value></data>
+  <data name="AgentPolicyStaleDays" xml:space="preserve"><value>Dispositivo non visto dopo (giorni)</value></data>
+  <data name="AgentPolicyStaleDaysHint" xml:space="preserve"><value>Avvisa una volta il proprietario e gli amministratori quando un dispositivo non contatta il server da questo numero di giorni. 0: disattivato.</value></data>
+  <data name="AgentPolicyQuotaWarning" xml:space="preserve"><value>Avviso di quota al</value></data>
+  <data name="AgentPolicyQuotaWarningHint" xml:space="preserve"><value>Avvisa il proprietario e gli amministratori quando un'area personale raggiunge questa parte della sua quota. 0: disattivato.</value></data>
+  <data name="AgentProblem_area_suspended" xml:space="preserve"><value>Un amministratore ha sospeso l'area personale: i dispositivi non sincronizzano.</value></data>
+  <data name="AgentProblem_deletion_scheduled" xml:space="preserve"><value>Il proprietario è stato eliminato: l'area verrà eliminata al termine del periodo di conservazione.</value></data>
+  <data name="AgentProblem_owner_disabled" xml:space="preserve"><value>L'account del proprietario è disattivato: la sincronizzazione è ferma.</value></data>
+  <data name="AgentProblem_owner_deleted" xml:space="preserve"><value>L'account del proprietario non esiste più.</value></data>
+  <data name="AgentProblem_not_allowed" xml:space="preserve"><value>Il criterio non consente a questo utente l'agente client (ruolo o gruppo).</value></data>
+  <data name="AgentProblem_quota_near" xml:space="preserve"><value>L'area personale è vicina alla sua quota.</value></data>
+  <data name="AgentProblem_quota_exceeded" xml:space="preserve"><value>L'area personale ha superato la sua quota: le nuove modifiche vengono rifiutate.</value></data>
+  <data name="AgentProblem_device_stale" xml:space="preserve"><value>Il dispositivo non contatta il server da molto tempo.</value></data>
+  <data name="AgentProblem_device_revoked" xml:space="preserve"><value>Il dispositivo è stato revocato.</value></data>
+  <data name="AgentProblem_agent_outdated" xml:space="preserve"><value>L'agente è precedente alla versione minima del criterio e viene rifiutato.</value></data>
+  <data name="AgentProblem_rotation_pending" xml:space="preserve"><value>Il dispositivo non ha ancora confermato una rotazione del token.</value></data>
+  <data name="AgentProblem_resync_required" xml:space="preserve"><value>Cartelle da sincronizzare di nuovo dall'inizio: {0}.</value></data>
+  <data name="AgentProblem_index_failed" xml:space="preserve"><value>Cartelle la cui ultima indicizzazione non è riuscita: {0}.</value></data>
+  <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Sessioni di sincronizzazione rifiutate o interrotte negli ultimi 7 giorni: {0}.</value></data>
+  <data name="AgentProblem_never_synced" xml:space="preserve"><value>Il dispositivo non ha mai completato una sincronizzazione.</value></data>
 </root>

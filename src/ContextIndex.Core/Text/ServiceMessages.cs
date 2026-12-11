@@ -702,6 +702,13 @@ public static class ServiceMessages
     public const string AgentPolicyOptionInvalid = "'{0}' is not one of the allowed values: {1}.";
     public const string AgentPolicyQuotaBelowFileSize = "The storage quota per user must be at least the maximum file size.";
     public const string AgentPolicyVersionInvalid = "'{0}' is not a version number (for example 1.2.0).";
+    public const string AgentPolicyStaleAfterInactive = "A device must count as not seen before it is revoked for inactivity: enter fewer days than for revoking inactive devices, or 0.";
+    public const string AgentPolicyQuotaWarningRange = "The quota warning must be 0 (off) or between {0} and {1} percent.";
+
+    // ------------------------------------------------------------------ personal areas (client agent administration)
+    public const string AgentAreaNotFound = "This user has no personal area.";
+    public const string AgentAreaQuotaRange = "The quota must be between {0} MB and {1} MB.";
+    public const string AgentAreaOwnerDeleted = "The owner of this area was deleted: the area stays suspended and is deleted on {0}.";
 
     // ------------------------------------------------------------------ client agent devices and enrollment
     public const string AgentNotAvailable = "The client agent is available only on a server in Central mode.";
@@ -716,6 +723,22 @@ public static class ServiceMessages
     public const string AgentFieldInvalid = "{0} is required and may have at most {1} characters.";
     public const string AgentTokenNotCurrent = "Confirm the rotation with the new device token.";
     public const string AgentTooOld ="This agent ({0}) is older than the oldest version the server accepts ({1}). Update the agent.";
+    public const string AgentConnectUnknown = "No waiting connect request has this code. Check the code shown by the agent, or start again: the request may have expired or been decided.";
+    public const string AgentPackagesNoRepository = "No release repository is configured, so the agent packages cannot be fetched. Import them instead.";
+    public const string AgentPackagesFetchRunning = "The agent packages are being fetched already.";
+    public const string AgentPackagesNoRelease = "The release {0} was not found. Import the agent packages instead.";
+    public const string AgentPackagesNoneInRelease = "The release {0} has no client agent packages.";
+    public const string AgentPackagesNotListed = "{0} is not listed in SHA256SUMS.txt.";
+    public const string AgentPackagesChecksumMismatch = "The checksum of {0} does not match SHA256SUMS.txt. Nothing was stored.";
+    public const string AgentPackagesTooLarge = "{0} is larger than {1} bytes.";
+    public const string AgentPackagesBadSignature = "SHA256SUMS.txt.sig is not the owner's signature of SHA256SUMS.txt. Nothing was stored.";
+    public const string AgentPackagesChecksumsEmpty = "SHA256SUMS.txt lists no files.";
+    public const string AgentPackagesImportNeedsChecksums = "Add the release's SHA256SUMS.txt to the imported files.";
+    public const string AgentPackagesImportEmpty = "Add at least one client agent package (contextindex-agent-<version>-<platform>.<type>).";
+    public const string AgentPackagesImportMixedVersions = "The packages belong to different versions. Import the packages of one release.";
+    public const string AgentPackagesImportWrongVersion = "The packages are version {0}, but this server offers the agent of version {1}.";
+    public const string AgentPackagesImportUnknownFile = "'{0}' is not a client agent package, SHA256SUMS.txt or SHA256SUMS.txt.sig, or it was added twice.";
+    public const string AgentPackageNotFound = "This agent package is not on the server.";
 
     // ------------------------------------------------------------------ personal projects (client agent)
     public const string PersonalProjectIdReserved = "Project ids that start with 'u-' are reserved for personal projects.";

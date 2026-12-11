@@ -88,6 +88,18 @@ personnels](../administration/users-and-access#personal-projects)).
 
 Chaque refus est une réponse de détails du problème avec un `code` (`ClientAgentErrorCodes`) et, lorsque c'est utile, `missing` et `Retry-After`.
 
+## Inscription dans le navigateur {#browser-connect}
+
+Outre `POST /enroll` avec un code à usage unique, un agent peut s'inscrire par l'intermédiaire du navigateur (sur le modèle de l'OAuth device authorization grant) :
+
+| Étape | Requête | Ce que fait le serveur |
+|---|---|---|
+| 1. Démarrer | `POST /connect` (anonyme, limité en débit par adresse) avec le nom de l'appareil, la plateforme et la version de l'agent | Enregistre la demande avec les hachages d'un secret d'interrogation (`deviceCode`) et d'un code utilisateur court (`XXXX-XXXX`), et renvoie les deux avec la page d'approbation (`/account/agent/connect?code=…`), l'expiration et l'intervalle d'interrogation. |
+| 2. Approuver | L'utilisateur ouvre la page dans une session de navigateur connectée et approuve ou refuse | Vérifie la stratégie, l'autorisation de l'utilisateur et la limite d'appareils ; une seule décision par demande. |
+| 3. Interroger | `POST /connect/poll` avec le `deviceCode` | `pending`, `slow-down` (interrogation trop précoce : l'intervalle augmente de 5 secondes), `denied` ou `expired` ; après l'approbation, la première interrogation reçoit `approved` avec le jeton d'appareil, une seule fois, et chaque interrogation suivante `expired`. |
+
+La demande vit aussi longtemps qu'un code d'inscription (minutes de la stratégie). Le jeton est créé lors de la remise, jamais enregistré dans la demande.
+
 ## Audit et utilisation {#audit-and-usage}
 
 Chaque session est consignée dans le journal d'audit avec des totaux, jamais avec des chemins : `agent.sync-started`, `agent.sync-committed` (génération, fichiers, octets, fichiers ajoutés,

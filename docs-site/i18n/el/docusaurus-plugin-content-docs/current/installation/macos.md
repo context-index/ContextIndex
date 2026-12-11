@@ -7,8 +7,10 @@ description: "Εγκατάσταση του ContextIndex από το συμπι�
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-Αυτή η σελίδα περιγράφει την εγκατάσταση από το συμπιεσμένο αρχείο έκδοσης σε **Mac με Apple Silicon** (M1 ή νεότερο). Δεν υπάρχει συμπιεσμένο αρχείο για Mac με Intel· σε αυτά μπορείτε
-να κάνετε build από τον πηγαίο κώδικα (`dotnet publish -r osx-x64`, δεν έχει δοκιμαστεί).
+Αυτή η σελίδα περιγράφει την εγκατάσταση από το συμπιεσμένο αρχείο έκδοσης σε **Mac με Apple Silicon** (M1 ή νεότερο· το `uname -m` εκτυπώνει `arm64`). Δεν υπάρχει διακομιστής
+για **Mac με Intel** (το `uname -m` εκτυπώνει `x86_64`): το ONNX Runtime δεν διαθέτει έκδοση για Mac με Intel μετά την 1.23.2. Ένα Mac με Intel μπορεί να
+χρησιμοποιήσει τον [πράκτορα πελάτη](./client-agent) με έναν διακομιστή σε άλλον υπολογιστή
+([Απαιτήσεις συστήματος](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## Απαιτήσεις {#requirements}
 

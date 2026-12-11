@@ -1573,4 +1573,26 @@ string? PluginNetworkPermission.Endpoint.</value></data>
   <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>معرّف رمز التسجيل (قيمة id في الاستجابة التي أنشأت الرمز؛ وليس الرمز نفسه).</value></data>
   <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>مفعّل لأعضاء مجموعة واحدة</value></data>
   <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>أجهزة هذا المستخدم فقط: المعرّف أو اسم المستخدم.</value></data>
+  <data name="Approve_a_client_agent_4f47c487" xml:space="preserve"><value>الموافقة على طلب اتصال وكيل العميل: يصبح الوكيل جهازك ويتلقى رمز جهازه مرة واحدة (جلسات المتصفح فقط).</value></data>
+  <data name="Deny_a_client_agent_57671f9f" xml:space="preserve"><value>رفض طلب اتصال وكيل العميل: يتوقف الوكيل عن الانتظار ولا يتلقى أي رمز جهاز (جلسات المتصفح فقط).</value></data>
+  <data name="Download_a_client_agent_b981f0b8" xml:space="preserve"><value>تنزيل حزمة من حزم وكيل العميل (أو SHA256SUMS.txt) من النسخة المحفوظة على هذا الخادم؛ الحزمة هي ملف الإصدار دون أي تعديل.</value></data>
+  <data name="Fetch_the_client_agent_74b30246" xml:space="preserve"><value>جلب حزم وكيل العميل الخاصة بإصدار هذا الخادم من صفحة إصداره في الخلفية (يُتحقق منها مقابل SHA256SUMS.txt، ومقابل توقيع المالك عند نشره؛ تابع التقدم عبر GET .../packages).</value></data>
+  <data name="Import_client_agent_packages_94ce30f3" xml:space="preserve"><value>استيراد حزم وكيل العميل (للمواقع غير المتصلة): multipart/form-data مع ملف SHA256SUMS.txt الخاص بالإصدار، واختياريًا SHA256SUMS.txt.sig، وملفات contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt; الخاصة بإصدار هذا الخادم. يُتحقق من جميع الملفات قبل إتاحة أي منها.</value></data>
+  <data name="Refused_when_the_client_cb9526e3" xml:space="preserve"><value>يُرفض الطلب عندما يكون وكيل العميل متوقفًا أو غير مسموح لك به، أو عندما تبلغ الحد الأقصى لعدد الأجهزة، أو عندما يكون الرمز غير معروف أو منتهي الصلاحية أو سبق البت فيه.</value></data>
+  <data name="Remove_the_client_agent_d2d96673" xml:space="preserve"><value>إزالة حزم وكيل العميل من هذا الخادم: يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار.</value></data>
+  <data name="The_client_agent_downloads_1e061694" xml:space="preserve"><value>تنزيلات وكيل العميل لحاسوبك: الحزم الموجودة على هذا الخادم (مع قيم SHA-256 الخاصة بها)، وإلا فالروابط إلى صفحة الإصدار.</value></data>
+  <data name="The_client_agent_packages_d91b9e77" xml:space="preserve"><value>حزم وكيل العميل على هذا الخادم: الإصدار، والمصدر (مجلوبة أو مستوردة)، وتوقيع المالك المُتحقق منه، والملفات مع SHA-256، وتقدم الجلب.</value></data>
+  <data name="The_waiting_connect_request_dbde88b4" xml:space="preserve"><value>طلب الاتصال المنتظر لوكيل العميل الذي يحمل رمز المستخدم هذا: اسم الجهاز، والمنصة، وإصدار الوكيل، والعنوان (جلسات المتصفح فقط).</value></data>
+  <data name="The_code_the_client_212fdef1" xml:space="preserve"><value>الرمز الذي يعرضه وكيل العميل أثناء انتظاره الموافقة في المتصفح (XXXX-XXXX؛ تُقبل الأحرف الصغيرة وغياب الشرطة).</value></data>
+  <data name="An_own_quota_of_78d10e2e" xml:space="preserve"><value>حصة خاصة قدرها 20 GB</value></data>
+  <data name="Delete_a_user_s_6b38fbcd" xml:space="preserve"><value>حذف المساحة الشخصية لمستخدم الآن: كل مشروع شخصي مع فهرسه، والمجلدات المتزامنة، والمحتوى المرفوع (تبقى الأجهزة مسجَّلة).</value></data>
+  <data name="Diagnostics_of_one_device_01945a16" xml:space="preserve"><value>تشخيص جهاز واحد: آخر اتصال وتدوير الرمز المميز وإصدار الوكيل وحالات مجلداته وعمليات تشغيلها وجلسات المزامنة خلال آخر 7 أيام والمشكلات.</value></data>
+  <data name="Diagnostics_of_one_user_bccb295f" xml:space="preserve"><value>تشخيص مستخدم واحد: الحساب والسياسة والمساحة واستخدام الحصة والتعليق ومغادرة المستخدم والأجهزة وجلسات المزامنة خلال آخر 7 أيام والمشكلات.</value></data>
+  <data name="Every_user_s_personal_7c70fdd3" xml:space="preserve"><value>المساحة الشخصية لكل مستخدم: المشاريع والمجلدات المتزامنة والأجهزة والملفات والبايتات والحصة وآخر مزامنة والتعليق ومغادرة المستخدم (البيانات الوصفية فقط).</value></data>
+  <data name="One_user_s_personal_3f30ffce" xml:space="preserve"><value>المساحة الشخصية لمستخدم واحد (البيانات الوصفية فقط).</value></data>
+  <data name="Resume_a_suspended_personal_247ba5f3" xml:space="preserve"><value>استئناف مساحة شخصية معلّقة (يُرفض ما دامت مساحة مستخدم محذوف تنتظر حذفها).</value></data>
+  <data name="Set_a_user_s_7c7d6e7b" xml:space="preserve"><value>تعيين حصة تخزين خاصة بمستخدم بدلًا من حصة السياسة (quotaBytes null: حصة السياسة مجددًا).</value></data>
+  <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>تعليق المساحة الشخصية لمستخدم: لا مزامنة ولا مجلدات متزامنة جديدة حتى تُستأنف (يبقى محتواها قابلًا للبحث من قِبل مالكها).</value></data>
+  <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>مالك المساحة الشخصية: المعرّف أو اسم المستخدم (معرّف مستخدم محذوف تنتظر مساحته حذفها).</value></data>
+  <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>حصة السياسة مجددًا</value></data>
 </root>
