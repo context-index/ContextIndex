@@ -86,7 +86,7 @@ the tag `wcag22aa` (rule `target-size`) on every view of the audit; the others w
 | ID | Page(s) | WCAG criterion | Severity | State | File |
 |---|---|---|---|---|---|
 | F-22 | every signed-in page (sidebar): "License" below the version link, 17.6 px high, 22.8 px apart | 2.5.8 Target Size | serious (axe) | fixed: 8 px between the lines of the instance card | `Components/Layout/InstanceCard.razor.css` |
-| F-23 | `/explore/table` (Relationships tab, narrow table): evidence location links merged under the cell content, 18.8 px high | 2.5.8 Target Size | serious (axe) | fixed: merged location links are at least 24 px high | `wwwroot/css/tables.css` |
+| F-23 | `/explore/table` (Relationships tab, narrow table): evidence location links merged under the cell content (18.8 px high) and the entity links above them (20.3 px) | 2.5.8 Target Size | serious (axe) | fixed: merged location links and the entity link at the start of a cell are at least 24 px high | `wwwroot/css/tables.css` |
 | F-24 | every page with an explanation (i): a 22 x 22 px button | 2.5.8 Target Size | moderate (axe passes it by spacing) | fixed: 24 x 24 px | `Components/UI/InfoHint.razor.css` |
 | F-25 | graph explorer (`/graph/...`): moving the canvas needed dragging (zoom buttons zoomed on the middle) | 2.5.7 Dragging Movements | serious | fixed: with a selected node the zoom buttons bring it to the middle (click a node, then zoom) | `wwwroot/js/graph-explorer.js` |
 

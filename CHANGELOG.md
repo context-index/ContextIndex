@@ -23,7 +23,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   read-only: the `mcp:write` scope lets plugin MCP tools change data.
 - **Accessibility, WCAG 2.2 AA:** the accessibility statement now targets WCAG 2.2 level AA (it includes the WCAG 2.1 AA of eCH-0059);
   the automated audit also runs the WCAG 2.2 rules (axe tag `wcag22aa`) and the six new criteria were checked. Fixed for 2.5.8 Target
-  Size: the version and license links in the sidebar, location links in narrow tables and the explanation button (i) are 24 pixels
+  Size: the version and license links in the sidebar, location and entity links in narrow tables and the explanation button (i) are 24 pixels
   apart or high; for 2.5.7 Dragging Movements: the zoom buttons of the graph explorer bring the selected node to the middle, so moving
   the view needs no dragging.
 

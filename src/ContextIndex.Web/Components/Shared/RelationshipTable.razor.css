@@ -1,0 +1,7 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* The link to the related entity at the start of its cell: in a narrow table the merged location link follows it closely, so it is at
+   least 24 px high (WCAG 2.5.8 Target Size). */
+.ci-cluster > a { display: inline-flex; align-items: center; min-block-size: 24px; }
