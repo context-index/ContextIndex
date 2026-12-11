@@ -34,8 +34,8 @@ sudo apt install libgomp1 git
 
 | Πακέτο | Διανομές | Αρχιτεκτονικές |
 |---|---|---|
-| `contextindex-0.9.0-beta.3-linux-x64.deb`, `contextindex-0.9.0-beta.3-linux-arm64.deb` | Debian 12 και Ubuntu (δοκιμασμένες) και συμβατές | x86-64, ARM64 |
-| `contextindex-0.9.0-beta.3-linux-x64.rpm`, `contextindex-0.9.0-beta.3-linux-arm64.rpm` | Fedora και AlmaLinux 9 (δοκιμασμένες), RHEL 9 και συμβατές | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.4-linux-x64.deb`, `contextindex-0.9.0-beta.4-linux-arm64.deb` | Debian 12 και Ubuntu (δοκιμασμένες) και συμβατές | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.4-linux-x64.rpm`, `contextindex-0.9.0-beta.4-linux-arm64.rpm` | Fedora και AlmaLinux 9 (δοκιμασμένες), RHEL 9 και συμβατές | x86-64, ARM64 |
 
 Τα πακέτα απαιτούν systemd και δηλώνουν τις βιβλιοθήκες τους ως εξαρτήσεις (τις εγκαθιστά ο διαχειριστής πακέτων)· οι βιβλιοθήκες GPU απλώς
 συνιστώνται. **Περιορισμός:** στο `linux-arm64`, η τοπική συνομιλία AI απαιτεί glibc 2.38 (οι βιβλιοθήκες llama.cpp)· με παλαιότερη glibc, όπως στο
@@ -51,13 +51,13 @@ Debian 12 ή στο RHEL 9 και τα παράγωγά του, μόνο τα τ
 2. Εγκαταστήστε το με τον διαχειριστή πακέτων. Debian και Ubuntu:
 
    ```bash
-   sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb      # linux-arm64.deb on ARM64
+   sudo apt install ./contextindex-0.9.0-beta.4-linux-x64.deb      # linux-arm64.deb on ARM64
    ```
 
    Fedora, RHEL και συμβατές διανομές:
 
    ```bash
-   sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   sudo dnf install ./contextindex-0.9.0-beta.4-linux-x64.rpm      # linux-arm64.rpm on ARM64
    ```
 
 3. Ελέγξτε την υπηρεσία και διαβάστε από το journal το εφάπαξ διακριτικό ρύθμισης μιας νέας εγκατάστασης:

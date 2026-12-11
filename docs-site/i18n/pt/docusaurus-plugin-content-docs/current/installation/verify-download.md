@@ -14,6 +14,7 @@ ficheiro é exatamente aquele que o pipeline de publicação do projeto criou:
 |---|---|
 | `SHA256SUMS.txt` | A soma de verificação SHA-256 de cada ficheiro da versão (arquivos, pacotes de instalação `.msi`, `.pkg`, `.deb` e `.rpm`, pacotes `.nupkg`, SBOMs). |
 | `SHA256SUMS.txt.sigstore.json` | Uma assinatura sem chave do [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, criada pelo pipeline de publicação de `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sig` | A assinatura própria do proprietário sobre `SHA256SUMS.txt` com a chave de assinatura de versões do projeto, adicionada offline depois de a versão ser publicada. O pipeline de lançamento nunca tem esta chave. |
 | Proveniência da compilação (`gh attestation verify`) | Que repositório, workflow e commit criaram cada ficheiro. |
 | Assinatura da imagem de contentor (`cosign verify`) | A imagem `ghcr.io/context-index/contextindex` foi enviada e assinada pelo mesmo pipeline, por digest. |
 
@@ -105,6 +106,53 @@ Opcionalmente, com a [CLI do GitHub](https://cli.github.com/): a proveniência d
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. Verificar a assinatura do proprietário {#owner-signature}
+
+O passo 3 prova qual pipeline criou a versão. Além disso, o proprietário do projeto assina offline o `SHA256SUMS.txt` de cada versão
+oficial com a chave de assinatura de versões do próprio projeto, depois de a versão ser publicada. O pipeline de lançamento nunca tem
+esta chave, por isso esta assinatura continua válida mesmo que o pipeline ou uma conta do GitHub fossem usados indevidamente. Transfira
+`SHA256SUMS.txt.sig` da página da versão para a mesma pasta. Se uma versão ainda não tiver `SHA256SUMS.txt.sig`, o proprietário ainda
+não a assinou: volte a verificar mais tarde e, entretanto, confie nos passos 2 e 3.
+
+A chave pública (ECDSA P-256) também está no repositório como [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Guarde-a como
+`release-signing.pem`:
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+A sua impressão digital (SHA-256 da chave) tem de ser `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. Compare-a com uma segunda fonte (esta página e o repositório) antes de confiar na chave.
+
+**Linux e macOS** (OpenSSL ou LibreSSL), na pasta de transferência:
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (PowerShell 7), na pasta de transferência:
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+Num clone do repositório, `scripts/release/verify-owner-signature.sh` (Linux, macOS) e `scripts/release/verify-owner-signature.ps1`
+(Windows PowerShell 5.1 e 7) fazem as duas verificações com a chave do repositório, por exemplo `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+`Verification failure` (ou `False`) significa: não use os ficheiros listados em `SHA256SUMS.txt` e
+[comunique-o](../developer-guide/contributing#reporting-vulnerabilities). O formato, para outras ferramentas: ECDSA P-256 sobre o SHA-256
+de `SHA256SUMS.txt`, codificada em DER.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 Quando inicia `web\ContextIndex.Web.exe` ou `cli\contextindex.exe` a partir do arquivo para Windows pela primeira vez, o Windows pode mostrar:
@@ -177,6 +225,27 @@ Após `docker compose … pull`, confirme que a tag que executa corresponde ao d
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## Implementação em organizações {#enterprise}
+
+Sem certificado de assinatura de código não há editor a permitir, por isso os dispositivos geridos permitem o ContextIndex por hash ou
+por origem:
+
+- **Verificar uma vez, de forma centralizada.** Um administrador executa os passos 2 a 4 numa máquina de testes e coloca os ficheiros
+  verificados numa partilha interna ou num repositório de artefactos. Os dispositivos instalam apenas a partir daí; a maioria das
+  ferramentas de distribuição de software pode exigir o SHA-256 de `SHA256SUMS.txt`.
+- **Windows.** Permita os ficheiros verificados por hash, não por editor: um indicador de hash de ficheiro (Permitir) no Microsoft
+  Defender for Endpoint, ou uma regra de hash no App Control for Business (WDAC) ou no AppLocker. Cada versão tem hashes novos, por isso
+  atualize as regras em cada versão. Os ficheiros copiados de uma partilha interna ou instalados a partir do `.msi` pelo Intune ou pelo
+  Configuration Manager não têm a marca «transferido da Internet», pelo que o SmartScreen não pergunta. O Smart App Control não tem
+  exceções por programa; os dispositivos geridos costumam usar o App Control for Business em vez dele.
+- **macOS.** Os ficheiros que a sua ferramenta de gestão de dispositivos copia ou instala não ficam em quarentena, pelo que o Gatekeeper
+  não pergunta. Quando os utilizadores transferem o arquivo eles próprios, removem a marca de quarentena depois das verificações
+  ([acima](#macos-gatekeeper)).
+- **Docker e Kubernetes.** Execute a imagem pelo seu digest verificado (`image@sha256:…`), não pela etiqueta. Uma política de admissão
+  (por exemplo o Sigstore policy-controller ou o Kyverno) pode exigir a assinatura sem chave com a identidade do [passo 3](#signature).
+- **Redes sem acesso à Internet.** Copie `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` e a chave pública juntamente com os ficheiros: os passos
+  2 e 4 funcionam offline.
 
 ## O que as verificações não lhe dizem {#limits}
 

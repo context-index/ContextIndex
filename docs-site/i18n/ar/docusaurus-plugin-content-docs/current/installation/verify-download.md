@@ -14,6 +14,7 @@ description: "تحقّق من أن ملف ContextIndex المنزَّل هو ب�
 |---|---|
 | `SHA256SUMS.txt` | المجموع الاختباري SHA-256 لكل ملف في الإصدار (الأرشيفات، وحزم التثبيت `.msi` و`.pkg` و`.deb` و`.rpm`، وحزم `.nupkg`، وقوائم مكونات البرمجيات SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | توقيع [Sigstore](https://www.sigstore.dev/) بلا مفتاح لملف `SHA256SUMS.txt`، أنشأه مسار إصدار `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sig` | توقيع المالك نفسه على `SHA256SUMS.txt` بمفتاح توقيع الإصدارات الخاص بالمشروع، ويُضاف دون اتصال بعد نشر الإصدار. لا يملك مسار الإصدار هذا المفتاح أبدًا. |
 | بيانات منشأ البناء (`gh attestation verify`) | المستودع وسير العمل والإيداع التي أُنشئ منها كل ملف. |
 | توقيع صورة الحاوية (`cosign verify`) | أن مسار الإصدار نفسه دفع الصورة `ghcr.io/context-index/contextindex` ووقّعها، بحسب بصمتها. |
 
@@ -105,6 +106,52 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. التحقق من توقيع المالك {#owner-signature}
+
+تثبت الخطوة 3 أيّ مسار إصدار أنشأ الإصدار. وفوق ذلك، يوقّع مالك المشروع دون اتصال ملف `SHA256SUMS.txt` لكل إصدار رسمي بمفتاح
+توقيع الإصدارات الخاص بالمشروع، بعد نشر الإصدار. لا يملك مسار الإصدار هذا المفتاح أبدًا، ولذلك يظل هذا التوقيع صالحًا حتى لو أُسيء
+استخدام المسار أو حساب على GitHub. نزّل `SHA256SUMS.txt.sig` من صفحة الإصدار إلى المجلد نفسه. إذا لم يكن للإصدار ملف
+`SHA256SUMS.txt.sig` بعد، فهذا يعني أن المالك لم يوقّعه بعد: تحقّق مرة أخرى لاحقًا، واعتمد على الخطوتين 2 و3 إلى ذلك الحين.
+
+المفتاح العام (ECDSA P-256) موجود أيضًا في المستودع باسم [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). احفظه باسم
+`release-signing.pem`:
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+يجب أن تكون بصمته (قيمة SHA-256 للمفتاح) `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. قارنها بمصدر ثانٍ (هذه الصفحة والمستودع) قبل أن تثق بالمفتاح.
+
+**Linux وmacOS** (باستخدام OpenSSL أو LibreSSL)، في مجلد التنزيل:
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (باستخدام PowerShell 7)، في مجلد التنزيل:
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+في نسخة مستنسخة من المستودع، يُجري `scripts/release/verify-owner-signature.sh` (على Linux وmacOS) و
+`scripts/release/verify-owner-signature.ps1` (على Windows PowerShell 5.1 و7) كلا الفحصين بمفتاح المستودع، مثلًا `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+تعني النتيجة `Verification failure` (أو `False`) ما يلي: لا تستخدم الملفات المدرجة في `SHA256SUMS.txt`، و
+[أبلغ عن ذلك](../developer-guide/contributing#reporting-vulnerabilities). أما الصيغة، لمن يستخدم أدوات أخرى: توقيع ECDSA P-256 على
+قيمة SHA-256 للملف `SHA256SUMS.txt`، بترميز DER.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 عند تشغيل `web\ContextIndex.Web.exe` أو `cli\contextindex.exe` من أرشيف Windows لأول مرة، قد يعرض Windows ما يلي:
@@ -177,6 +224,26 @@ gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo cont
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## النشر في المؤسسات {#enterprise}
+
+في غياب شهادة توقيع الكود البرمجي لا يوجد ناشر يمكن السماح به، ولذلك تسمح الأجهزة المُدارة بـ ContextIndex استنادًا إلى قيمة التجزئة أو
+إلى المصدر:
+
+- **تحقّق مرة واحدة وبشكل مركزي.** ينفّذ أحد المسؤولين الخطوات من 2 إلى 4 على جهاز تجهيز، ثم يضع الملفات التي تم التحقق منها في مجلد
+  مشترك داخلي أو في مستودع للحزم. ولا تُثبِّت الأجهزة إلا من هناك؛ ويمكن لمعظم أدوات توزيع البرامج أن تشترط قيمة SHA-256 الواردة في
+  `SHA256SUMS.txt`.
+- **Windows.** اسمح بالملفات التي تم التحقق منها استنادًا إلى قيمة التجزئة لا إلى الناشر: عبر مؤشر تجزئة ملف (Allow) في
+  Microsoft Defender for Endpoint، أو قاعدة تجزئة في App Control for Business (WDAC) أو AppLocker. لكل إصدار قيم تجزئة جديدة، لذا
+  حدّث القواعد مع كل إصدار. الملفات المنسوخة من مجلد مشترك داخلي أو المثبتة من ملف `.msi` عبر Intune أو Configuration Manager لا تحمل
+  علامة "تم التنزيل من الإنترنت"، ولذلك لا يعرض SmartScreen أي سؤال. لا يتيح Smart App Control استثناءات لكل برنامج على حدة؛ وعادةً ما
+  تستخدم الأجهزة المُدارة App Control for Business بدلًا منه.
+- **macOS.** الملفات التي تنسخها أداة إدارة الأجهزة أو تثبّتها لا توضع في الحجر، ولذلك لا يعرض Gatekeeper أي سؤال. وعندما ينزّل
+  المستخدمون الأرشيف بأنفسهم، فإنهم يزيلون علامة الحجر بعد إجراء الفحوص ([أعلاه](#macos-gatekeeper)).
+- **Docker وKubernetes.** شغّل الصورة باستخدام الملخص (digest) الذي تم التحقق منه (`image@sha256:…`) لا باستخدام الوسم. ويمكن لسياسة
+  قبول (مثل Sigstore policy-controller أو Kyverno) أن تشترط التوقيع بلا مفتاح بالهوية الواردة في [الخطوة 3](#signature).
+- **الشبكات التي لا تتصل بالإنترنت.** انسخ `SHA256SUMS.txt` و`SHA256SUMS.txt.sig` والمفتاح العام مع الملفات: تعمل الخطوتان 2 و4 دون
+  اتصال.
 
 ## ما لا تخبرك به عمليات التحقق {#limits}
 
