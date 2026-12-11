@@ -356,7 +356,9 @@ public static class ClientAgentEndpoints
         var trimmed = (user ?? "").Trim();
         if (trimmed.Length == 0) throw new NotFoundException(Core.Text.ServiceMessages.AgentAreaNotFound);
         var found = await users.FindByIdAsync(trimmed) ?? await users.FindByNameAsync(trimmed);
-        return found?.Id ?? trimmed;
+        // An unknown user may still own an area (a deleted user whose area waits for its deletion): the id goes on to the service and the
+        // audit target without line breaks, so a crafted value cannot forge log lines.
+        return found?.Id ?? trimmed.Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal);
     }
 
     /// <summary>The server address an agent enrolls against: the public base URL, else the address of the request.</summary>

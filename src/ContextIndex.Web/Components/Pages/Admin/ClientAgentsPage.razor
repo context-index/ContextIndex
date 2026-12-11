@@ -362,7 +362,7 @@
                 {
                     <Section Title="@L["AgentDiagAccount"]" Flush="true" data-ui-id="admin.client-agents.diagnostics.account">
                         <dl class="ci-facts">
-                            <div><dt>@L["Owner"]</dt><dd>@(user.OwnerName ?? user.OwnerUserId) · @(user.OwnerExists ? (user.OwnerActive ? L["Active"] : L["Disabled"]) : L["AgentDiagOwnerDeleted"])</dd></div>
+                            <div><dt>@L["Owner"]</dt><dd>@OwnerLabel(user) · @(user.OwnerExists ? (user.OwnerActive ? L["Active"] : L["Disabled"]) : L["AgentDiagOwnerDeleted"])</dd></div>
                             <div><dt>@L["AgentDiagPolicy"]</dt><dd>@(user.AllowedByPolicy is { } allowed ? (allowed ? L["AgentDiagAllowed"].Value : L["AgentDiagNotAllowed"].Value) : "–")</dd></div>
                             <div><dt>@L["AgentDiagGroups"]</dt><dd>@(user.GroupsUpdatedAt is { } groups ? L["AgentDiagGroupsRecorded", Ui.Relative(L, groups)] : L["AgentDiagGroupsNever"])</dd></div>
                             <div><dt>@L["AgentDiagQuota"]</dt><dd><ProgressBar Value="user.QuotaPercent" Label="@L["AgentDiagQuota"]" ValueText="@L["AgentStorageOf", Ui.Bytes(user.Area.RawBytes), Ui.Bytes(user.Area.QuotaBytes)]"
@@ -375,7 +375,7 @@
                 {
                     <Section Title="@L["AgentDiagDevice"]" Flush="true" data-ui-id="admin.client-agents.diagnostics.device">
                         <dl class="ci-facts">
-                            <div><dt>@L["Owner"]</dt><dd>@(device.Device.OwnerName ?? device.Device.OwnerUserId)</dd></div>
+                            <div><dt>@L["Owner"]</dt><dd>@OwnerLabel(device.Device)</dd></div>
                             <div><dt>@L["AgentPlatform"]</dt><dd>@ClientAgentPage.PlatformLabel(device.Device)@(device.Device.OsDescription is { } os ? " · " + os : "")</dd></div>
                             <div><dt>@L["AgentVersion"]</dt><dd class="ci-mono">@(device.Device.AgentVersion ?? "–")@(device.MinimumAgentVersion is { } min ? " · " + L["AgentDiagMinimum", min] : "")</dd></div>
                             <div><dt>@L["AgentLastSeen"]</dt><dd>@Ui.Relative(L, device.Device.LastSeenAt) <span class="ci-muted">(@Ui.Date(device.Device.LastSeenAt))</span></dd></div>
