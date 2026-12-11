@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 7524 |
-| outdated | 972 |
+| valid | 7506 |
+| outdated | 990 |
 | missing | 198 |
 | failed | 0 |
 
@@ -307,7 +307,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `license/page` | page | `/license` | LicensePage | 68 | 165 | admin | 18/18 | user-guide/interface.mdx |
+| `license/page` | page | `/license` | LicensePage | 68 | 165 | admin | 0/18 | user-guide/interface.mdx |
 
 ### logs
 
@@ -1245,7 +1245,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `api-docs/page` | all | outdated | changed: code |
+| `api-docs/page` | all | outdated | changed: code, data, capture, compose |
 | `client-agents/account-approve` | all | missing | not generated yet |
 | `client-agents/account-code` | all | missing | not generated yet |
 | `client-agents/account-page` | all | missing | not generated yet |
@@ -1256,57 +1256,58 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `client-agents/admin-notice` | all | missing | not generated yet |
 | `client-agents/admin-policy` | all | missing | not generated yet |
 | `client-agents/admin-policy-notifications` | all | missing | not generated yet |
-| `embeddings/accelerators` | all | outdated | changed: code, text |
-| `embeddings/calibration` | all | outdated | changed: code, text |
-| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text |
-| `embeddings/vulkan-driver` | all | outdated | changed: code, text |
-| `my-notifications/matrix` | all | outdated | changed: code |
-| `my-notifications/page` | all | outdated | changed: code, style |
-| `notifications/page` | all | outdated | changed: code, style |
-| `notifications/tab-templates` | all | outdated | changed: code, style, text |
-| `notifications/tab-types` | all | outdated | changed: code, style |
-| `plugin-ui/settings` | all | outdated | changed: code |
-| `profile/account` | all | outdated | changed: code |
-| `profile/password-fields` | all | outdated | changed: code |
-| `profile/recovery-codes` | all | outdated | changed: code |
-| `profile/rename-method` | all | outdated | changed: code |
-| `profile/security` | all | outdated | changed: code |
-| `release-notes/new-for-you` | all | outdated | changed: code, capture |
-| `release-notes/page` | all | outdated | changed: code, capture |
-| `search/reranked` | all | outdated | changed: code, text |
-| `setup/administrator` | all | outdated | changed: code |
-| `setup/administrator-error` | all | outdated | changed: code |
-| `setup/central-database` | all | outdated | changed: code |
-| `setup/database-sqlite` | all | outdated | changed: code |
-| `setup/email` | all | outdated | changed: code |
-| `setup/page` | all | outdated | changed: code |
-| `setup/postgres-docker-hint` | all | outdated | changed: code |
-| `setup/postgres-form` | all | outdated | changed: code |
-| `setup/postgres-invalid-name` | all | outdated | changed: code |
-| `setup/postgres-refused` | all | outdated | changed: code |
-| `setup/postgres-test-failed` | all | outdated | changed: code |
-| `setup/recovery-codes` | all | outdated | changed: code |
-| `setup/token` | all | outdated | changed: code |
-| `setup/token-error` | all | outdated | changed: code |
-| `setup/usage` | all | outdated | changed: code |
-| `sign-in/forgot-password` | all | outdated | changed: code |
-| `sign-in/page` | all | outdated | changed: code |
-| `sign-in/recover` | all | outdated | changed: code |
-| `sign-in/recovery-codes` | all | outdated | changed: code |
-| `sign-in/reset-password` | all | outdated | changed: code |
-| `sign-in/sign-in-link` | all | outdated | changed: code |
-| `sign-in/two-factor` | all | outdated | changed: code |
-| `sign-in/two-factor-setup` | all | outdated | changed: code |
-| `sso/login` | all | outdated | changed: code |
-| `troubleshooting/sign-in-locked` | all | outdated | changed: code |
-| `updates/container` | all | outdated | changed: code, capture |
-| `updates/install` | all | outdated | changed: code, capture |
+| `embeddings/accelerators` | all | outdated | changed: code, text, data, capture, compose |
+| `embeddings/calibration` | all | outdated | changed: code, text, data, capture, compose |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text, data, capture, compose |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, text, data, capture, compose |
+| `license/page` | all | outdated | changed: code, text, data, capture, compose |
+| `my-notifications/matrix` | all | outdated | changed: code, data, capture, compose |
+| `my-notifications/page` | all | outdated | changed: code, style, data, capture, compose |
+| `notifications/page` | all | outdated | changed: code, style, data, capture, compose |
+| `notifications/tab-templates` | all | outdated | changed: code, style, text, data, capture, compose |
+| `notifications/tab-types` | all | outdated | changed: code, style, data, capture, compose |
+| `plugin-ui/settings` | all | outdated | changed: code, data, capture, compose |
+| `profile/account` | all | outdated | changed: code, data, capture, compose |
+| `profile/password-fields` | all | outdated | changed: code, data, capture, compose |
+| `profile/recovery-codes` | all | outdated | changed: code, data, capture, compose |
+| `profile/rename-method` | all | outdated | changed: code, data, capture, compose |
+| `profile/security` | all | outdated | changed: code, data, capture, compose |
+| `release-notes/new-for-you` | all | outdated | changed: code, data, capture, compose |
+| `release-notes/page` | all | outdated | changed: code, data, capture, compose |
+| `search/reranked` | all | outdated | changed: code, text, data, capture, compose |
+| `setup/administrator` | all | outdated | changed: code, data, capture, compose |
+| `setup/administrator-error` | all | outdated | changed: code, data, capture, compose |
+| `setup/central-database` | all | outdated | changed: code, data, capture, compose |
+| `setup/database-sqlite` | all | outdated | changed: code, data, capture, compose |
+| `setup/email` | all | outdated | changed: code, data, capture, compose |
+| `setup/page` | all | outdated | changed: code, data, capture, compose |
+| `setup/postgres-docker-hint` | all | outdated | changed: code, data, capture, compose |
+| `setup/postgres-form` | all | outdated | changed: code, data, capture, compose |
+| `setup/postgres-invalid-name` | all | outdated | changed: code, data, capture, compose |
+| `setup/postgres-refused` | all | outdated | changed: code, data, capture, compose |
+| `setup/postgres-test-failed` | all | outdated | changed: code, data, capture, compose |
+| `setup/recovery-codes` | all | outdated | changed: code, data, capture, compose |
+| `setup/token` | all | outdated | changed: code, data, capture, compose |
+| `setup/token-error` | all | outdated | changed: code, data, capture, compose |
+| `setup/usage` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/forgot-password` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/page` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/recover` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/recovery-codes` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/reset-password` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/sign-in-link` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/two-factor` | all | outdated | changed: code, data, capture, compose |
+| `sign-in/two-factor-setup` | all | outdated | changed: code, data, capture, compose |
+| `sso/login` | all | outdated | changed: code, data, capture, compose |
+| `troubleshooting/sign-in-locked` | all | outdated | changed: code, data, capture, compose |
+| `updates/container` | all | outdated | changed: code, data, capture, compose |
+| `updates/install` | all | outdated | changed: code, data, capture, compose |
 | `updates/notification-turn-off` | all | missing | not generated yet |
-| `updates/package` | all | outdated | changed: code, text, capture |
-| `updates/page` | all | outdated | changed: code, style, text |
-| `updates/save-bar` | all | outdated | changed: code |
-| `updates/security-release` | all | outdated | changed: code, style, capture |
-| `updates/settings` | all | outdated | changed: code, text |
-| `updates/tab-available` | all | outdated | changed: code, style |
-| `updates/tab-current` | all | outdated | changed: code, style, text |
-| `updates/tab-history` | all | outdated | changed: code, style |
+| `updates/package` | all | outdated | changed: code, text, data, capture, compose |
+| `updates/page` | all | outdated | changed: code, style, text, data, capture, compose |
+| `updates/save-bar` | all | outdated | changed: code, data, capture, compose |
+| `updates/security-release` | all | outdated | changed: code, style, data, capture, compose |
+| `updates/settings` | all | outdated | changed: code, text, data, capture, compose |
+| `updates/tab-available` | all | outdated | changed: code, style, data, capture, compose |
+| `updates/tab-current` | all | outdated | changed: code, style, text, data, capture, compose |
+| `updates/tab-history` | all | outdated | changed: code, style, data, capture, compose |
