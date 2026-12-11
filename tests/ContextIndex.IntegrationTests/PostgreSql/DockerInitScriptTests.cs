@@ -10,6 +10,7 @@ using ContextIndex.Infrastructure.PostgreSql;
 using ContextIndex.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using ContextIndex.TestSupport;
 using Npgsql;
 
 namespace ContextIndex.IntegrationTests.PostgreSql;
@@ -159,8 +160,8 @@ public sealed partial class DockerInitScriptTests
         var suffix = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4));
         var appUser = "ci_t_dkapp_" + suffix;
         var runtimeUser = "ci_t_dkrt_" + suffix;
-        var management = "ci_t_dkmgmt_" + suffix;
-        var projectDatabase = "ci_t_dkproj_" + suffix;
+        var management = TestPostgresDatabases.NewName("dkmgmt");
+        var projectDatabase = TestPostgresDatabases.NewName("dkproj");
         // Quotes and a dollar sign: the password is passed as a psql literal, never spliced into SQL text.
         var appPassword = "Dk-'\"$" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
         var runtimePassword = "Rt-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
@@ -273,8 +274,8 @@ public sealed partial class DockerInitScriptTests
         var oldOwner = "ci_t_dkold_" + suffix;
         var appUser = "ci_t_dknew_" + suffix;
         var runtimeUser = "ci_t_dknrt_" + suffix;
-        var management = "ci_t_dkomgmt_" + suffix;
-        var project = "ci_t_dkoproj_" + suffix;
+        var management = TestPostgresDatabases.NewName("dkomgmt");
+        var project = TestPostgresDatabases.NewName("dkoproj");
         var password = "Tr-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
         try
         {

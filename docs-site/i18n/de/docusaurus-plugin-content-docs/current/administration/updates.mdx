@@ -1,6 +1,6 @@
 ---
 title: "Updates"
-description: "Die installierte Version, die optionale Update-Prüfung über GitHub Releases (standardmässig aus und welche Daten sie sendet), ihre Einstellungen, die Installation eines Updates aus der Anwendung (mit Neustart und automatischem Zurücksetzen), das Container-Upgrade, die Versionshinweise und alle Meldungen."
+description: "Die installierte Version, die Update-Prüfung über GitHub Releases (bei neuen Installationen standardmässig an, welche Daten sie sendet, wie du sie und ihre Benachrichtigungen ausschaltest), ihre Einstellungen, die Installation eines Updates aus der Anwendung (mit Neustart und automatischem Zurücksetzen), das Container-Upgrade, die Versionshinweise und alle Meldungen."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -11,10 +11,17 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Unter **Aktuelle Version** findest du den installierten Build und deine Update-Einstellungen. Unter **Verfügbar** siehst du die letzte Prüfung sowie die Download- und Installationsmöglichkeiten für eine neuere Version. Im Verlauf findest du die Versionshinweise.
 
-**Updates** zeigt, welche Version von ContextIndex installiert ist und, nur wenn du es möchtest, ob ein neueres Release verfügbar ist, was es bietet
-und wie du ein Upgrade durchführst. ContextIndex **aktualisiert sich nie von selbst**: Jede Installation startet ein Administrator
-([Ein Update installieren](#installing-an-update)), und ContextIndex stellt **keine Internetverbindung für Updates** her, bis ein
-Administrator die Prüfung aktiviert oder <span class="ci-ui" data-key="UpdCheckNow">Jetzt prüfen</span> wählt.
+**Updates** zeigt, welche Version von ContextIndex installiert ist, ob ein neueres Release verfügbar ist, was es bietet und wie du ein Upgrade durchführst.
+ContextIndex **aktualisiert sich nie von selbst**: Jede Installation startet ein Administrator ([Ein Update installieren](#installing-an-update)).
+
+Bei einer neuen Installation ist die **Update-Prüfung standardmässig an**: Einmal pro Prüfintervall (24 Stunden) fragt der Server bei GitHub nach,
+welche Releases es gibt, mit einer Anfrage, die keine Projekt-, Benutzer- oder Installationsdaten enthält ([was sie sendet](#update-check)). Administratoren
+werden benachrichtigt, wenn ein neueres Release verfügbar ist, und die Benachrichtigung selbst bietet an, diese Benachrichtigungen auszuschalten
+([Update-Benachrichtigungen ausschalten](#turning-off-update-notifications)). Damit ContextIndex **keine Internetverbindung für Updates** herstellt, schalte
+<span class="ci-ui" data-key="UpdEnable">Regelmässig prüfen</span> unter [Einstellungen](#settings) aus, oder verbiete die Prüfung für die ganze
+Bereitstellung mit `ContextIndex:Updates:Allowed=false` ([Konfiguration](#configuration)). Eine Installation, die von einer Version aktualisiert wurde, in der
+die Prüfung standardmässig aus war, behält sie ausgeschaltet, bis ein Administrator sie einschaltet; eine von einem Administrator gespeicherte Einstellung
+ändert ein Upgrade nie.
 
 Öffne die Seite in der Seitenleiste unter **Administration → Updates** (Adresse `/admin/updates`). Nur Administratoren sehen sie. Wenn die Prüfung eine
 neuere Version kennt und Benachrichtigungen aktiviert sind, trägt der Eintrag die Markierung <span class="ci-ui" data-key="RnBadgeNew">Neu</span>.
@@ -45,8 +52,8 @@ Der Untertitel lautet <span class="ci-ui" data-key="UpdSubtitle">Installierte Ve
 
 | Meldung | Wann |
 |---|---|
-| <span class="ci-ui" data-key="UpdOffByDefault">Die Update-Prüfung ist aus: ContextIndex baut für Updates keine ausgehende Verbindung auf, bis du sie unten aktivierst oder „Jetzt prüfen“ wählst.</span> | Der Standard: noch nie geprüft, regelmässige Prüfung aus. |
-| <span class="ci-ui" data-key="UpdNeverChecked">Es wurde noch nicht geprüft. Die regelmässige Prüfung ist aktiv; mit „Jetzt prüfen“ sofort prüfen.</span> | Aktiviert, aber die erste Prüfung wurde noch nicht ausgeführt. |
+| <span class="ci-ui" data-key="UpdOffByDefault">Die Update-Prüfung ist aus: ContextIndex baut für Updates keine ausgehende Verbindung auf, bis du sie unten aktivierst oder „Jetzt prüfen“ wählst.</span> | Die regelmässige Prüfung ist aus und es wurde noch nicht geprüft: Ein Administrator hat sie ausgeschaltet, oder die Installation wurde von einer Version aktualisiert, in der die Prüfung standardmässig aus war. |
+| <span class="ci-ui" data-key="UpdNeverChecked">Es wurde noch nicht geprüft. Die regelmässige Prüfung ist aktiv; mit „Jetzt prüfen“ sofort prüfen.</span> | Aktiviert (der Standard einer neuen Installation), aber die erste Prüfung wurde noch nicht ausgeführt; sie läuft kurz nach dem Start. |
 | <span class="ci-ui">ContextIndex … ist aktuell.</span> | Die letzte Prüfung hat keine neuere Version gefunden. |
 | <span class="ci-ui">ContextIndex … ist verfügbar. Installiert: ….</span> | Ein neueres Release ist verfügbar; der [Upgrade-Abschnitt](#upgrading) erscheint. |
 | <span class="ci-ui">ContextIndex … ist verfügbar und die Versionshinweise nennen Sicherheitskorrekturen. Installiert: …. Plane die Aktualisierung bald.</span> | Ein neueres Release (das neueste oder eines dazwischen) ist ein [Sicherheitsrelease](#security-releases); wird als Warnung angezeigt. |
@@ -76,6 +83,41 @@ deutlicher hervorgehoben:
 
 Dafür wird nichts zusätzlich gesendet oder abgerufen: Die Kennzeichnung wird aus den Hinweisen gelesen, die der Prüfung bereits vorliegen. Maintainer verwenden den Abschnitt `### Security`
 nur für tatsächliche Sicherheitskorrekturen, damit die Warnung ihre Bedeutung behält.
+
+## Update-Benachrichtigungen ausschalten {#turning-off-update-notifications}
+
+Die Update-Benachrichtigung in der Benachrichtigungsglocke bietet direkt <span class="ci-ui" data-key="UpdTurnOffNotifications">Update-Benachrichtigungen ausschalten</span> an,
+mit dem Hinweis <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Du kannst sie unter Administration → Updates wieder einschalten.</span>
+Nur Administratoren sehen die Schaltfläche.
+
+<Screenshot
+  name="updates/notification-turn-off"
+  alt="Die Update-Benachrichtigung in der Benachrichtigungsglocke mit der Schaltfläche Update-Benachrichtigungen ausschalten und dem Hinweis, wie du sie wieder einschaltest"
+  marks={[
+    {n: 1, region: 'turn-off'},
+    {n: 2, region: 'hint'},
+  ]}
+  pending
+/>
+
+1. <span class="ci-ui" data-key="UpdTurnOffNotifications">Update-Benachrichtigungen ausschalten</span>: schaltet die Update-Benachrichtigungen sofort aus,
+   ohne Bestätigung.
+2. <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Du kannst sie unter Administration → Updates wieder einschalten.</span>
+
+Ein Klick darauf schaltet <span class="ci-ui" data-key="UpdNotify">Administratoren benachrichtigen</span> aus (siehe [Einstellungen](#settings)) und zeigt
+<span class="ci-ui" data-key="UpdNotificationsTurnedOff">Update-Benachrichtigungen sind aus. Schalte sie unter Administration → Updates wieder ein.</span> Von da an:
+
+- verschwindet die Update-Benachrichtigung aus der Glocke (für alle Administratoren), und die E-Mail-, Telegram- und Webhook-Nachrichten zu neuen
+  Versionen bleiben aus;
+- läuft die Update-Prüfung selbst weiter: Diese Seite zeigt weiterhin neue Releases und ihre Versionshinweise. Um auch die Prüfung zu beenden, schalte
+  <span class="ci-ui" data-key="UpdEnable">Regelmässig prüfen</span> aus.
+
+Die Änderung wird im [Audit-Protokoll](./security-and-audit) als `updates.settings-changed` mit `Notify: true → false` und dem
+Administrator erfasst, der sie ausgelöst hat. Um die Benachrichtigungen zurückzubekommen, schalte <span class="ci-ui" data-key="UpdNotify">Administratoren benachrichtigen</span>
+unter **Administration → Updates** wieder ein und speichere. Die E-Mail-, Telegram- und Webhook-Nachrichten enden mit derselben Erklärung:
+<span class="ci-msg" data-key="NtfBody_update_available" data-quote="partial">Um diese Nachrichten zu beenden, schalte die Update-Benachrichtigungen in der Benachrichtigungsglocke oder unter Administration → Updates aus; dort kannst du sie wieder einschalten.</span>
+Über die HTTP-API und die CLI entspricht dies `PUT /api/v1/admin/updates/settings` mit `"notify": false` oder
+`contextindex updates settings --set notify=false`.
 
 <Screenshot
   name="updates/security-release"
@@ -122,8 +164,13 @@ installierten Build enthaltenen Hinweise, ganz ohne Netzwerkverbindung.
 
 <span class="ci-ui" data-key="UpdPrivacyHint">Die Prüfung sendet eine HTTPS-Anfrage an die GitHub-Releases-API dieses Repositorys. Die Anfrage enthält keine Projekt-, Benutzer- oder
 Installationsdaten.</span> Genauer: eine Anfrage mit `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30`, einem generischen User-Agent
-(`ContextIndex-UpdateCheck/1`) und einem bedingten `If-None-Match`-Header, ohne Anmeldedaten. Das Ergebnis wird in der Verwaltungsdatenbank
-gespeichert, damit die Seite und die Markierung *Neu* nach einem Neustart ohne neue Anfrage funktionieren.
+(`ContextIndex-UpdateCheck/1`) und einem bedingten `If-None-Match`-Header, ohne Anmeldedaten. Die Anfrage enthält weder die installierte
+Version noch eine Kennung dieser Installation; GitHub sieht die öffentliche IP-Adresse des Servers, wie bei jeder HTTPS-Anfrage. Das Ergebnis wird in der
+Verwaltungsdatenbank gespeichert, damit die Seite und die Markierung *Neu* nach einem Neustart ohne neue Anfrage funktionieren.
+
+**Wann sie gesendet wird:** Mit eingeschaltetem <span class="ci-ui" data-key="UpdEnable">Regelmässig prüfen</span> (der Standard einer neuen Installation) kurz
+nach dem Start und danach einmal pro Prüfintervall sowie immer dann, wenn ein Administrator <span class="ci-ui" data-key="UpdCheckNow">Jetzt prüfen</span> wählt.
+Mit ausgeschaltetem Schalter sendet sie nur *Jetzt prüfen*; mit `ContextIndex:Updates:Allowed=false` nie.
 
 ## Einstellungen {#settings}
 
@@ -143,9 +190,9 @@ gespeichert, damit die Seite und die Markierung *Neu* nach einem Neustart ohne n
 
 | # | Einstellung | Standard | Bereich | Wirkung |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="UpdEnable">Regelmässig prüfen</span> | aus | | <span class="ci-ui" data-key="UpdEnableHint">Standardmässig aus. Wenn aktiv, prüft der Server GitHub Releases im gewählten Intervall.</span> Deaktiviert, wenn die Konfiguration Prüfungen verbietet. |
-| 2 | <span class="ci-ui" data-key="UpdNotify">Administratoren benachrichtigen</span> | ein | | <span class="ci-ui" data-key="UpdNotifyHint">Zeigt eine Benachrichtigung in der App und eine Markierung in der Navigation, wenn eine neuere Version verfügbar ist.</span> Nur für Administratoren, anhand des gespeicherten Ergebnisses (ohne Netzwerkverbindung). |
-| 3 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="RnKindStable">Stabil</span> | <span class="ci-ui" data-key="RnKindStable">Stabil</span>, <span class="ci-ui" data-key="RnKindPrerelease">Vorabversion</span> | <span class="ci-ui" data-key="UpdChannelHint">Vorabversion bietet auch Release Candidates und Betas an.</span> |
+| 1 | <span class="ci-ui" data-key="UpdEnable">Regelmässig prüfen</span> | ein (neue Installationen) | | <span class="ci-ui" data-key="UpdEnableHint">Standardmässig an. Der Server prüft GitHub Releases im gewählten Intervall; schaltest du es aus, baut ContextIndex keine Verbindung für Updates auf.</span> Eine Installation, die von einer Version aktualisiert wurde, in der die Prüfung standardmässig aus war, behält sie ausgeschaltet. Deaktiviert, wenn die Konfiguration Prüfungen verbietet. |
+| 2 | <span class="ci-ui" data-key="UpdNotify">Administratoren benachrichtigen</span> | ein | | <span class="ci-ui" data-key="UpdNotifyHint">Wenn eine neuere Version verfügbar ist: eine Benachrichtigung in der App und eine Markierung in der Navigation sowie die E-Mail-, Telegram- und Webhook-Nachrichten der Benachrichtigungseinstellungen. Die Benachrichtigung bietet an, dies auszuschalten.</span> Nur für Administratoren, anhand des gespeicherten Ergebnisses (ohne Netzwerkverbindung). Siehe [Update-Benachrichtigungen ausschalten](#turning-off-update-notifications). |
+| 3 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="RnKindStable">Stabil</span> | <span class="ci-ui" data-key="RnKindStable">Stabil</span>, <span class="ci-ui" data-key="RnKindPrerelease">Vorabversion</span> | <span class="ci-ui" data-key="UpdChannelHint">Stabil (Standard) bietet nur finale Versionen an. Vorabversion bietet auch Release Candidates und Betas an: zum frühen Testen neuer Versionen, zum Beispiel auf einem Testserver.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Prüfintervall</span> | 24 h | 6–168 h | Wie oft die regelmässige Prüfung ausgeführt wird. |
 | 5 | <span class="ci-ui" data-key="Save">Speichern</span> | | | In der Speicherleiste, die nach einer Änderung erscheint, neben <span class="ci-ui" data-key="DiscardChanges">Änderungen verwerfen</span>. Speichert alle vier Einstellungen: <span class="ci-ui" data-key="UpdSettingsSaved">Update-Einstellungen gespeichert.</span> |
 
@@ -371,8 +418,11 @@ Die Bereitstellung bestimmt, ob Prüfungen überhaupt möglich sind (`ContextInd
 
 ## Anwendungsfälle {#use-cases}
 
-- **Eine Offline-Installation.** Lass die Prüfung ausgeschaltet; setze zur Sicherheit `ContextIndex:Updates:Allowed` auf `false`.
-- **Erfahren, wenn ein Release verfügbar ist.** Aktiviere *Regelmässig prüfen* und *Administratoren benachrichtigen*; die Markierung *Neu* und eine Benachrichtigung erscheinen.
+- **Eine Offline-Installation.** Schalte *Regelmässig prüfen* aus; setze zur Sicherheit `ContextIndex:Updates:Allowed` auf `false`.
+- **Erfahren, wenn ein Release verfügbar ist.** Behalte die Standardwerte (*Regelmässig prüfen* und *Administratoren benachrichtigen* an); die Markierung *Neu* und eine
+  Benachrichtigung erscheinen.
+- **Über Releases Bescheid wissen, ohne benachrichtigt zu werden.** Wähle in der Benachrichtigung *Update-Benachrichtigungen ausschalten* (oder schalte *Administratoren
+  benachrichtigen* aus); die Prüfung läuft weiter, und diese Seite zeigt neue Releases.
 - **Release Candidates auf einem Staging-Server testen.** Wähle dort den Kanal *Vorabversion*, in der Produktion *Stabil*.
 - **Einen Windows- oder Linux-Dienst ohne Terminal aktualisieren.** Gib dem Dienstkonto einmal seinen Programmordner (siehe
   [oben](#when-a-server-cannot-install-by-itself)), dann *Update installieren* und *Neu starten und installieren*.

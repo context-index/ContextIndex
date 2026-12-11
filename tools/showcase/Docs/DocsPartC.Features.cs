@@ -371,6 +371,36 @@ public sealed partial class DocsPartC
 
     // ------------------------------------------------------------------ Updates: a security release
 
+    /// <summary>
+    /// The update notification in the bell with "Turn off update notifications" and the line on how to turn them on again
+    /// (docs-site/docs/administration/updates.mdx, "Turning off update notifications"). Only looked at: the button is not pressed.
+    /// </summary>
+    private async Task CaptureUpdateNotificationTurnOffAsync(IPage page, DocsVariant variant)
+    {
+        await page.Locator("[data-testid=notification-bell]").ClickAsync();
+        var drawer = page.Locator("[data-testid=notification-drawer]");
+        var item = drawer.Locator("[data-testid=notification-item]:has([data-ui-id='layout.top-bar.notifications.panel.update-turn-off'])").First;
+        try
+        {
+            await item.WaitForAsync(new() { Timeout = 10_000 });
+        }
+        catch (TimeoutException)
+        {
+            log($"    updates/notification-turn-off [{variant}]: no update notification in the bell; the previous capture is kept");
+            await page.Keyboard.PressAsync("Escape");
+            return;
+        }
+        await page.WaitForTimeoutAsync(500);
+        await DetailAsync(page, variant, "updates/notification-turn-off",
+            "[data-testid=notification-item]:has([data-ui-id='layout.top-bar.notifications.panel.update-turn-off'])", new Regions
+            {
+                { "turn-off", "[data-ui-id='layout.top-bar.notifications.panel.update-turn-off']" },
+                { "hint", "[data-testid=notification-update-turn-off-hint]" },
+            });
+        await page.Keyboard.PressAsync("Escape");
+        await page.WaitForTimeoutAsync(300);
+    }
+
     private async Task CaptureSecurityReleaseAsync(IPage page, DocsVariant variant)
     {
         await GotoAsync(page, "/admin/updates?tab=available");
@@ -387,6 +417,7 @@ public sealed partial class DocsPartC
             { "latest", "[data-testid=update-latest]" },
             { "installed", "[data-ui-id='admin.updates.tab.current']" },
         }, until: "section:has([data-testid=update-check])", below: 40, fade: true);
+        await CaptureUpdateNotificationTurnOffAsync(page, variant);
         // "Install from the application" (docs-site/docs/administration/updates.mdx, "When a server cannot install by itself"): the showcase runs
         // from a build output, so the panel shows why this server cannot install the release itself and the manual commands.
         if (await page.Locator("[data-ui-id='admin.updates.upgrade.install']").CountAsync() > 0)

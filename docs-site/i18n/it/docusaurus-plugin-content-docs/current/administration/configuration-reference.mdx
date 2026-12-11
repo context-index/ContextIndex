@@ -389,7 +389,7 @@ Il controllo facoltativo degli aggiornamenti su GitHub Releases ([Aggiornamenti]
 
 | Chiave | Tipo | Valore predefinito | Effetto |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: il controllo degli aggiornamenti e i download non sono disponibili (installazioni isolate dalla rete o gestite centralmente). Il controllo resta disattivato finché un amministratore non lo attiva in [Aggiornamenti](./updates). |
+| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: il controllo degli aggiornamenti e i download non sono disponibili (installazioni isolate dalla rete o gestite centralmente). Il controllo in sé è attivato per impostazione predefinita nelle nuove installazioni; gli amministratori lo disattivano in [Aggiornamenti](./updates). |
 | `ContextIndex:Updates:Repository` | testo | (nessuno) | Repository GitHub (`owner/name`) di cui vengono controllate le release. Se non impostato: il repository da cui è stata compilata la release. |
 | `ContextIndex:Updates:ApiBaseUrl` | testo | `https://api.github.com` | URL di base dell'API REST di GitHub (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | elenco di testi | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Host da cui è consentito scaricare i file delle release (dopo i reindirizzamenti). Solo HTTPS. |
