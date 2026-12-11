@@ -75,7 +75,7 @@
 {"page": "http-api/errors", "stale": ["config.plugins: sources, settings","config.plugins.package-install-available: sources, settings"], "sources_changed": ["admin.monitoring.maintenance.evaluate-alerts","admin.usage-statistics.schedule","config.plugins.max-package-size","config.usage-statistics","config.usage-statistics.endpoint","documents.id.not-found","indexing.indexing-now.pause","indexing.runs.run-id.header.pause","layout.top-bar.search.groups.actions.index-project","projects.id.indexing-now.pause","projects.list.table.index-now"]}
 {"page": "http-api/index", "sources_changed": ["layout.sidebar.developers","layout.sidebar.developers.api-access","layout.sidebar.developers.api-docs","layout.sidebar.new-tab"]}
 {"page": "http-api/reference/account"}
-{"page": "http-api/reference/administration", "sources_changed": ["config.embeddings","config.embeddings.directml-feed","config.embeddings.idle-unload-minutes","config.plugins","config.plugins.approved-sha256","config.plugins.licensing.allow-offline-activation","config.plugins.package-install-available"]}
+{"page": "http-api/reference/administration"}
 {"page": "http-api/reference/api-keys"}
 {"page": "http-api/reference/chat"}
 {"page": "http-api/reference/chat-administration"}
