@@ -262,7 +262,7 @@ The waiting connect request of a client agent with this user code: device name, 
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `userCode` | path | string | yes |  |  |
+| `userCode` | path | string | yes |  | The code the client agent shows when it waits for the approval in the browser (XXXX-XXXX; lower case and a missing dash are accepted). |
 
 **Responses**
 
@@ -279,7 +279,7 @@ The waiting connect request of a client agent with this user code: device name, 
 
 ```bash
 curl -b "$CONTEXTINDEX_COOKIE" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
@@ -299,7 +299,7 @@ Refused when the client agent is off or does not allow you, when you have the ma
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `userCode` | path | string | yes |  |  |
+| `userCode` | path | string | yes |  | The code the client agent shows when it waits for the approval in the browser (XXXX-XXXX; lower case and a missing dash are accepted). |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Responses**
@@ -319,7 +319,7 @@ Refused when the client agent is off or does not allow you, when you have the ma
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/approve"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
@@ -337,7 +337,7 @@ Deny a client agent's connect request: the agent stops waiting and gets no devic
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `userCode` | path | string | yes |  |  |
+| `userCode` | path | string | yes |  | The code the client agent shows when it waits for the approval in the browser (XXXX-XXXX; lower case and a missing dash are accepted). |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Responses**
@@ -357,7 +357,7 @@ Deny a client agent's connect request: the agent stops waiting and gets no devic
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/deny"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
 ```
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}

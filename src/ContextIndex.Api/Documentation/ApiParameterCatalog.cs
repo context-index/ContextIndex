@@ -520,6 +520,12 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "userCode", In = "path", Routes = ["api/v1/account/agent/connect/{userCode}*"],
+            Description = "The code the client agent shows when it waits for the approval in the browser (XXXX-XXXX; lower case and a missing dash are accepted).",
+            Examples = [new("code", "A code shown by the agent", "7KQM-3XWD")],
+        },
+        new()
+        {
             Name = "id", In = "path", Routes = ["api/v1/account/agent/devices/{id}", "api/v1/admin/client-agents/devices/{id}"],
             Description = "Client agent device id (id in the device list).", Examples = [new("device", "A device id", GuidExample2)],
         },

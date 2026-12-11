@@ -262,7 +262,7 @@ Die wartende Verbindungsanfrage eines Client-Agents mit diesem Benutzercode: Ger
 
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `userCode` | Pfad | Zeichenfolge | ja |  |  |
+| `userCode` | Pfad | Zeichenfolge | ja |  | Der Code, den der Client-Agent anzeigt, während er auf die Freigabe im Browser wartet (XXXX-XXXX; Kleinbuchstaben und ein fehlender Bindestrich werden akzeptiert). |
 
 **Antworten**
 
@@ -279,7 +279,7 @@ Die wartende Verbindungsanfrage eines Client-Agents mit diesem Benutzercode: Ger
 
 ```bash
 curl -b "$CONTEXTINDEX_COOKIE" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
@@ -299,7 +299,7 @@ Abgelehnt, wenn der Client-Agent ausgeschaltet ist oder dich nicht zulässt, wen
 
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `userCode` | Pfad | Zeichenfolge | ja |  |  |
+| `userCode` | Pfad | Zeichenfolge | ja |  | Der Code, den der Client-Agent anzeigt, während er auf die Freigabe im Browser wartet (XXXX-XXXX; Kleinbuchstaben und ein fehlender Bindestrich werden akzeptiert). |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
@@ -319,7 +319,7 @@ Abgelehnt, wenn der Client-Agent ausgeschaltet ist oder dich nicht zulässt, wen
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/approve"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
@@ -337,7 +337,7 @@ Die Verbindungsanfrage eines Client-Agents ablehnen: Der Agent hört auf zu wart
 
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `userCode` | Pfad | Zeichenfolge | ja |  |  |
+| `userCode` | Pfad | Zeichenfolge | ja |  | Der Code, den der Client-Agent anzeigt, während er auf die Freigabe im Browser wartet (XXXX-XXXX; Kleinbuchstaben und ein fehlender Bindestrich werden akzeptiert). |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
@@ -357,7 +357,7 @@ Die Verbindungsanfrage eines Client-Agents ablehnen: Der Agent hört auf zu wart
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/deny"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
 ```
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}

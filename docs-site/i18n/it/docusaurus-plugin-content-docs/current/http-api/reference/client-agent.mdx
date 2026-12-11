@@ -262,7 +262,7 @@ La richiesta di connessione in attesa di un agente client con questo codice uten
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `userCode` | percorso | stringa | sì |  |  |
+| `userCode` | percorso | stringa | sì |  | Il codice che l'agente client mostra mentre attende l'approvazione nel browser (XXXX-XXXX; sono accettati le minuscole e il trattino mancante). |
 
 **Risposte**
 
@@ -279,7 +279,7 @@ La richiesta di connessione in attesa di un agente client con questo codice uten
 
 ```bash
 curl -b "$CONTEXTINDEX_COOKIE" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
@@ -299,7 +299,7 @@ Rifiutato quando l'agente client è disattivato o non ti è consentito, quando h
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `userCode` | percorso | stringa | sì |  |  |
+| `userCode` | percorso | stringa | sì |  | Il codice che l'agente client mostra mentre attende l'approvazione nel browser (XXXX-XXXX; sono accettati le minuscole e il trattino mancante). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
@@ -319,7 +319,7 @@ Rifiutato quando l'agente client è disattivato o non ti è consentito, quando h
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/approve"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
@@ -337,7 +337,7 @@ Rifiuta la richiesta di connessione di un agente client: l'agente smette di atte
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `userCode` | percorso | stringa | sì |  |  |
+| `userCode` | percorso | stringa | sì |  | Il codice che l'agente client mostra mentre attende l'approvazione nel browser (XXXX-XXXX; sono accettati le minuscole e il trattino mancante). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
@@ -357,7 +357,7 @@ Rifiuta la richiesta di connessione di un agente client: l'agente smette di atte
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/deny"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
 ```
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
