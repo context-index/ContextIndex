@@ -23,17 +23,17 @@ description: "تثبيت ContextIndex من أرشيف الإصدار على Wind
 تثبّت حزمة **MSI** برنامج ContextIndex للحاسوب كله وتشغّله بوصفه خدمة Windows. وهي الخيار المناسب لحاسوب يقدّم
 ContextIndex بصورة دائمة. تصف الخطوات من 1 إلى 5 أدناه الأرشيف، وهو يبقى الخيار للاستخدام بحسابك الخاص.
 
-1. نزّل `contextindex-0.9.0-beta.3-win-x64.msi` و`SHA256SUMS.txt` من صفحة GitHub Releases الخاصة بالمشروع، وقارن
+1. نزّل `contextindex-0.9.0-beta.4-win-x64.msi` و`SHA256SUMS.txt` من صفحة GitHub Releases الخاصة بالمشروع، وقارن
    المجموع الاختباري بسطره في `SHA256SUMS.txt` ([التحقق من التنزيل](./verify-download)):
 
    ```powershell
-   (Get-FileHash .\contextindex-0.9.0-beta.3-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\contextindex-0.9.0-beta.4-win-x64.msi -Algorithm SHA256).Hash.ToLower()
    ```
 
 2. ثبّتها في PowerShell **بصلاحيات المسؤول** (أو انقر على الملف نقرًا مزدوجًا ووافق على طلب المسؤول):
 
    ```powershell
-   msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
+   msiexec /i contextindex-0.9.0-beta.4-win-x64.msi
    ```
 
    الحزمة غير موقّعة بتوقيع Authenticode، لذا قد يعرض SmartScreen تحذيرًا عند فتحها ([SmartScreen](#smartscreen)).
@@ -66,7 +66,7 @@ ContextIndex بصورة دائمة. تصف الخطوات من 1 إلى 5 أدن
 **الإزالة:** *الإعدادات ← التطبيقات ← التطبيقات المثبّتة ← ContextIndex ← إلغاء التثبيت*، أو في طرفية بصلاحيات المسؤول:
 
 ```powershell
-msiexec /x contextindex-0.9.0-beta.3-win-x64.msi
+msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 ```
 
 يزيل هذا البرنامج والخدمة وإدخال `PATH`. يبقى دليل البيانات `C:\ProgramData\ContextIndex` محفوظًا؛ احذفه
