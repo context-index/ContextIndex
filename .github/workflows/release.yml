@@ -308,7 +308,8 @@ jobs:
 
   installers:
     # The installer packages, built from this run's archive of their platform (install, upgrade and removal are tested by
-    # .github/workflows/installer-<kind>.yml). Uploaded as archive-<rid>-<kind>, so every later archive-* download takes them along.
+    # .github/workflows/installer-<kind>.yml), and the client agent's packages from its archive (pkg, deb, rpm;
+    # .github/workflows/installer-agent-<kind>.yml). Uploaded as archive-<rid>-<kind>, so every later archive-* download takes them along.
     name: "Test · installer ${{ matrix.kind }} ${{ matrix.rid }}"
     needs: [plan, archives]
     strategy:
@@ -346,8 +347,16 @@ jobs:
             deb) scripts/release/package-deb.sh "$VERSION" "$RID" "$archive" packages ;;
             rpm) sudo apt-get update -q && sudo apt-get install -y -q rpm && scripts/release/package-rpm.sh "$VERSION" "$RID" "$archive" packages ;;
           esac
+          # The client agent's package of the same kind (the agent's MSI is not built here).
+          agent="dist/contextindex-agent-$VERSION-$RID.tar.gz"
+          case "$KIND" in
+            pkg) scripts/release/package-agent-pkg.sh "$VERSION" "$agent" packages ;;
+            deb) scripts/release/package-agent-deb.sh "$VERSION" "$RID" "$agent" packages ;;
+            rpm) scripts/release/package-agent-rpm.sh "$VERSION" "$RID" "$agent" packages ;;
+          esac
           ls -la packages
           test -f "packages/contextindex-$VERSION-$RID.$KIND"
+          [ "$KIND" = msi ] || test -f "packages/contextindex-agent-$VERSION-$RID.$KIND"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-${{ matrix.rid }}-${{ matrix.kind }}

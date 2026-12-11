@@ -32,6 +32,9 @@ ContextIndex. لا يبحث في المشروع الشخصي أحد سوى ما�
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
+ولنظامَي macOS وLinux تتوفر أيضًا حزم تثبيت (`.pkg` و`.deb` و`.rpm`) تُعِدّ الوكيل لجميع مستخدمي الحاسوب، وتشغّله في الخلفية،
+وتأخذ إعدادات الحاسوب من فريق تقنية المعلومات أو من نظام MDM: [حزم وكيل العميل لنظامَي macOS وLinux](./client-agent-macos-linux).
+
 يحتوي كل أرشيف على ملف تنفيذي واحد مستقل (`contextindex-agent`، وعلى Windows `contextindex-agent.exe`؛ دون الحاجة إلى تثبيت
 .NET)، وملف `README.md` قصير، وملفات الترخيص، و`VERSION`. ويسرد ملف `SHA256SUMS.txt` في الإصدار المجموع الاختباري لكل أرشيف؛
 فتحقّق منه قبل تشغيل الوكيل ([التحقق من التنزيل](./verify-download)):

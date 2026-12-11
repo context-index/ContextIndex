@@ -55,7 +55,7 @@ public sealed record AgentSettingKey(string Name, string Variable, string? Optio
 /// <summary>Where the effective value of a setting came from, highest precedence first.</summary>
 public static class AgentSettingSources
 {
-    /// <summary>A locked machine configuration (<c>"locked": true</c>); later phases add the Windows policy registry and MDM preferences.</summary>
+    /// <summary>A locked machine configuration (<c>"locked": true</c>) or the macOS managed preferences of an MDM profile; later phases add the Windows policy registry.</summary>
     public const string Policy = "policy";
     public const string Option = "option";
     public const string Environment = "environment";
@@ -68,7 +68,8 @@ public static class AgentSettingSources
 public sealed record EffectiveAgentSettings(AgentSettings Settings, IReadOnlyDictionary<string, string> Sources, IReadOnlyList<string> Problems);
 
 /// <summary>
-/// Reads the agent's settings. Precedence, highest first: (1) a locked machine configuration (<c>"locked": true</c>), (2) command-line
+/// Reads the agent's settings. Precedence, highest first: (1) policy: the macOS managed preferences of an MDM profile
+/// (<see cref="AgentManagedPreferences"/>) and a locked machine configuration (<c>"locked": true</c>), (2) command-line
 /// options, (3) environment variables <c>CONTEXTINDEX_AGENT_*</c>, (4) the user configuration, (5) the machine configuration (written by
 /// installers and MDM), (6) the defaults. List settings (<c>extraExcludePatterns</c>) combine every source. The server's policy always wins
 /// for limits, exclusions and secret scanning; agent settings can only make the selection stricter.
@@ -78,11 +79,16 @@ public static class AgentConfiguration
     /// <param name="paths">The configuration files.</param>
     /// <param name="options">Values from the command line, by setting name (<see cref="AgentSettingKey.Name"/>); lists separated by ';'.</param>
     /// <param name="environment">Reads environment variables (default: the process environment).</param>
-    public static EffectiveAgentSettings Load(AgentPaths paths, IReadOnlyDictionary<string, string>? options = null, Func<string, string?>? environment = null)
+    /// <param name="managedPreferences">The macOS managed preferences (default: read when <see cref="AgentManagedPreferences.AppliesTo"/>).</param>
+    public static EffectiveAgentSettings Load(AgentPaths paths, IReadOnlyDictionary<string, string>? options = null, Func<string, string?>? environment = null,
+        IReadOnlyDictionary<string, string>? managedPreferences = null)
     {
         ArgumentNullException.ThrowIfNull(paths);
         environment ??= System.Environment.GetEnvironmentVariable;
         var problems = new List<string>();
+        managedPreferences ??= AgentManagedPreferences.AppliesTo(paths)
+            ? AgentManagedPreferences.Read(System.Environment.UserName, problems)
+            : new Dictionary<string, string>();
         var machine = ReadFile(paths.MachineConfigFile, problems, out var locked);
         var user = ReadFile(paths.UserConfigFile, problems, out _);
         var variables = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -97,6 +103,7 @@ public static class AgentConfiguration
             (AgentSettingSources.Option, options ?? new Dictionary<string, string>()),
         };
         if (locked) layers.Add((AgentSettingSources.Policy, machine));
+        layers.Add((AgentSettingSources.Policy, managedPreferences));
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         var sources = AgentSettingKey.All.ToDictionary(k => k.Name, _ => AgentSettingSources.Default, StringComparer.Ordinal);
         var lists = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -181,6 +188,15 @@ public static class AgentConfiguration
             problems.Add($"{path}: is not a JSON object; it is ignored.");
             return values;
         }
+        return ReadObject(root, path, problems, out locked);
+    }
+
+    /// <summary>The settings of a configuration object (<see cref="ReadFile"/>, <see cref="AgentManagedPreferences"/>); <paramref name="path"/> names it in problems.</summary>
+    public static IReadOnlyDictionary<string, string> ReadObject(JsonObject root, string path, List<string> problems, out bool locked)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        locked = false;
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (name, node) in Flatten(root, ""))
         {
             if (name == "locked")
