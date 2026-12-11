@@ -89,7 +89,7 @@ public sealed class CloudLicensingModelTests
             levels = new { basic = new[] { "basic-search" }, advanced = new[] { "advanced-search", "reports", "" } },
         });
         var model = (await ItemAsync(setup)).LicensingModel!;
-        Assert.Equal(("G", "none", "user", (int?)null, (DateTimeOffset?)date), (model.Scenario, model.Personal, model.SeatModel, model.FreeLicenseDays, model.BecomesPaidAt));
+        Assert.Equal(("G", "none", "user", (int?)null, (DateTimeOffset?)date), (model.Scenario, model.Personal, model.SeatModel, model.FreeLicenseDays, model.LicensingChangesAt));
         Assert.True(model.HasLevels);
         Assert.Equal(["advanced-search", "reports"], model.AdvancedFeatures);
         Assert.Equal(CloudLicenseLevels.Basic, CloudLicenseLevels.Of(["basic-search"], model));

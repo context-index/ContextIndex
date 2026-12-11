@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Plugin licensing settings from the signed catalog:** the plugin store reads each plugin's licensing settings from the signed
+  catalog (`licensingModel`) instead of assuming one model for every plugin. A plugin without a free Personal licence no longer shows
+  the free-licence offer, the free licence's renewal period can differ per plugin, and a plugin with a basic and an advanced level
+  shows which level the installed licence grants. Catalogs without these settings keep the previous behaviour.
+
 ### Fixed
 
 - **MCP documentation follows the server:** the tool reference lists all 21 built-in tools (also `get_build_state`,
