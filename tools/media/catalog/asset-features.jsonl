@@ -2135,6 +2135,8 @@
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.availability", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.connect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.connect.approve-link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.connect.browser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.connect.code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.connect.command", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.connect.create-code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2150,6 +2152,10 @@
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.download.checksums", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.download.other", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.download.primary", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.download.settings-file", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.download.settings-file.download", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.download.settings-file.include-code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.download.signature", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.storage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "account.agent.suspended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2175,6 +2181,11 @@
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.diagnostics.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.diagnostics.problems", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.diagnostics.sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.downloads.fetch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.downloads.import", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.downloads.import-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.downloads.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.not-offered", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.notice", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.notice.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2220,6 +2231,7 @@
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.token-rotation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.updates", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.tab.devices", "relation": "shows", "origin": "auto", "rule": "string AgentTabDevices"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.tab.downloads", "relation": "shows", "origin": "auto", "rule": "string AgentTabDownloads"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.tab.overview", "relation": "shows", "origin": "auto", "rule": "string AgentTabOverview"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.tab.policy", "relation": "shows", "origin": "auto", "rule": "string AgentTabPolicy"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2421,6 +2433,8 @@
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.availability", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.connect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.connect.approve-link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.connect.browser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.connect.code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.connect.command", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.connect.create-code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2436,6 +2450,10 @@
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.download.checksums", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.download.other", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.download.primary", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.download.settings-file", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.download.settings-file.download", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.download.settings-file.include-code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.download.signature", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.storage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "account.agent.suspended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2461,6 +2479,11 @@
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.diagnostics.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.diagnostics.problems", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.diagnostics.sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.downloads.fetch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.downloads.import", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.downloads.import-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.downloads.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.not-offered", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.notice", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.notice.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2506,6 +2529,7 @@
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.token-rotation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.updates", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.tab.devices", "relation": "shows", "origin": "auto", "rule": "string AgentTabDevices"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.tab.downloads", "relation": "shows", "origin": "auto", "rule": "string AgentTabDownloads"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.tab.overview", "relation": "shows", "origin": "auto", "rule": "string AgentTabOverview"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.tab.policy", "relation": "shows", "origin": "auto", "rule": "string AgentTabPolicy"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2540,12 +2564,29 @@
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "account.agent.download.signature", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "account.agent.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "account.agent.storage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "account.agent.suspended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.quota", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.quota-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.quota-dialog.quota", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.quota-dialog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.quota-dialog.use-policy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.resume", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.areas.suspend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.devices.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.devices.filter", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.devices.revoke", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.devices.show-revoked", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.diagnostics.account", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.diagnostics.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.diagnostics.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.diagnostics.problems", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.diagnostics.sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.downloads.fetch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.downloads.import", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2578,6 +2619,7 @@
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.max-files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.max-sources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.minimum-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.offboarding-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.personal-indexing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.personal-indexing.cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2585,11 +2627,13 @@
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.personal-indexing.runs", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.personal-indexing.storage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.quota", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.quota-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.save-bar", "relation": "shows", "origin": "auto", "rule": "string SaveChanges"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.save-bar.changed", "relation": "shows", "origin": "auto", "rule": "string UnsavedChanges"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.save-bar.errors", "relation": "shows", "origin": "auto", "rule": "string ValidationProblemsOne"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.secret-scan", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.stale-device-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.token-rotation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.updates", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.tab.devices", "relation": "shows", "origin": "auto", "rule": "string AgentTabDevices"}
@@ -2944,6 +2988,8 @@
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.availability", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.connect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.connect.approve-link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.connect.browser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.connect.code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.connect.command", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.connect.create-code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2959,6 +3005,10 @@
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.download.checksums", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.download.other", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.download.primary", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.download.settings-file", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.download.settings-file.download", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.download.settings-file.include-code", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.download.signature", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.storage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "account.agent.suspended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2984,6 +3034,11 @@
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.diagnostics.folders", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.diagnostics.problems", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.diagnostics.sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.downloads.fetch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.downloads.import", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.downloads.import-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.downloads.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.not-offered", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.notice", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.notice.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3029,6 +3084,7 @@
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.token-rotation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.updates", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.tab.devices", "relation": "shows", "origin": "auto", "rule": "string AgentTabDevices"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.tab.downloads", "relation": "shows", "origin": "auto", "rule": "string AgentTabDownloads"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.tab.overview", "relation": "shows", "origin": "auto", "rule": "string AgentTabOverview"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.tab.policy", "relation": "shows", "origin": "auto", "rule": "string AgentTabPolicy"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
