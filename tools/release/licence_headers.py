@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """Apply or check the four-line project notice. Run from the repository root (Python 3.11+)."""
 
 import argparse
@@ -16,6 +16,13 @@ import tomllib
 
 # The licence version of new and refreshed headers. Earlier notices (CISAL 1.0, proprietary) are recognized and replaced.
 LICENCE_VERSION = "1.1"
+LICENCE_IDENTIFIER = f"LicenseRef-CISAL-{LICENCE_VERSION}"
+# Earlier identifiers of this project's notice. --fix and the repository-wide rewrite replace them (files from older branches).
+EARLIER_IDENTIFIERS = ("LicenseRef-ContextIndex-SAL-1.0", "LicenseRef-ContextIndex-SAL-1.1")
+# REUSE-IgnoreStart
+IDENTIFIER_LINE = re.compile(rb"SPDX-License-Identifier: (?:LicenseRef-CISAL-\d+\.\d+|"
+                             + b"|".join(re.escape(name.encode("ascii")) for name in EARLIER_IDENTIFIERS) + rb")(?![\w.-])")
+# REUSE-IgnoreEnd
 
 
 def git(*args):
@@ -88,7 +95,7 @@ def notice(style, years, newline):
         f"Copyright (c) {span} Husam Ebish. Part of ContextIndex.",
         f"Licensed under the ContextIndex Source Available License (CISAL) {LICENCE_VERSION}. See LICENSE.md.",
         f"SPDX-FileCopyrightText: {span} Husam Ebish",
-        f"SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-{LICENCE_VERSION}",
+        f"SPDX-License-Identifier: {LICENCE_IDENTIFIER}",
     ]
     # REUSE-IgnoreEnd
     start, end = style
@@ -131,10 +138,12 @@ def preamble(path, content):
 
 
 def recognized_notice(lines):
-    """True when the first four lines are this project's notice (any year range, current or earlier licence line)."""
-    return (len(lines) == 4 and b"Husam Ebish. Part of ContextIndex." in lines[0]
-            and (b"Proprietary and confidential" in lines[1] or b"ContextIndex Source Available License" in lines[1])
-            and b"SPDX-FileCopyrightText:" in lines[2] and b"SPDX-License-Identifier:" in lines[3])
+    """True when the first four lines are this project's notice (any year range, current or earlier licence line and identifier)."""
+    if not (len(lines) == 4 and b"Husam Ebish. Part of ContextIndex." in lines[0] and b"SPDX-FileCopyrightText:" in lines[2]):
+        return False
+    if b"Proprietary and confidential" in lines[1]:
+        return b"SPDX-License-Identifier:" in lines[3]
+    return b"ContextIndex Source Available License" in lines[1] and IDENTIFIER_LINE.search(lines[3]) is not None
 
 
 def fix(given, args, excluded):
@@ -227,9 +236,7 @@ def main():
             continue
         # Replace only this project's recognizable four-line notice. Preserve every following byte.
         lines = existing.splitlines(keepends=True)[:4]
-        if (len(lines) == 4 and b"Husam Ebish. Part of ContextIndex." in lines[0]
-                and b"ContextIndex Source Available License" in lines[1]
-                and b"SPDX-FileCopyrightText:" in lines[2] and b"SPDX-License-Identifier:" in lines[3]):
+        if recognized_notice(lines):
             existing = existing[sum(map(len, lines)):]
         path.write_bytes(body[:offset] + notice(style, (first, max(last, today)), newline) + existing)
     print("Header files:", sum(counts.values()), dict(sorted(counts.items())))

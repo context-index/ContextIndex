@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Diagnostics;
 
 namespace ContextIndex.Web.Tests;
@@ -48,7 +48,7 @@ public sealed class LicenceHeaderTests
             Assert.StartsWith("// Copyright (c) ", committed);
             // REUSE-IgnoreStart
             Assert.Contains("// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.", committed);
-            Assert.Contains("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1", committed);
+            Assert.Contains("// SPDX-License-Identifier: LicenseRef-CISAL-1.1", committed);
             // REUSE-IgnoreEnd
             Assert.EndsWith("public sealed class Sample;\n", committed.Replace("\r\n", "\n"));
         }
@@ -66,8 +66,10 @@ public sealed class LicenceHeaderTests
         }
     }
 
-    [Fact]
-    public async Task Fix_replaces_an_earlier_CISAL_1_0_notice_with_the_current_one_and_keeps_the_rest_of_the_file()
+    [Theory]
+    [InlineData("1.0", "LicenseRef-ContextIndex-SAL-1.0")]
+    [InlineData("1.1", "LicenseRef-ContextIndex-SAL-1.1")]
+    public async Task Fix_replaces_an_earlier_ContextIndex_SAL_notice_with_the_current_one_and_keeps_the_rest_of_the_file(string version, string identifier)
     {
         var root = TestHost.RepositoryRoot();
         var temp = Path.Join(Path.GetTempPath(), "ci-header-fix-" + Guid.NewGuid().ToString("N"));
@@ -81,10 +83,10 @@ public sealed class LicenceHeaderTests
 
             await Git(temp, "init", "-q");
             // REUSE-IgnoreStart
-            const string earlier = "// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.\n"
-                + "// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.\n"
+            var earlier = "// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.\n"
+                + $"// Licensed under the ContextIndex Source Available License (CISAL) {version}. See LICENSE.md.\n"
                 + "// SPDX-FileCopyrightText: 2026 Husam Ebish\n"
-                + "// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0\n";
+                + $"// SPDX-License-Identifier: {identifier}\n";
             // REUSE-IgnoreEnd
             var sample = Path.Join(temp, "Sample.cs");
             await File.WriteAllTextAsync(sample, earlier + "namespace Sample;\n", Xunit.TestContext.Current.CancellationToken);
@@ -108,8 +110,9 @@ public sealed class LicenceHeaderTests
             var lines = fixedText.Split('\n');
             Assert.Equal("// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.", lines[1]);
             // REUSE-IgnoreStart
-            Assert.Equal("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1", lines[3]);
+            Assert.Equal("// SPDX-License-Identifier: LicenseRef-CISAL-1.1", lines[3]);
             // REUSE-IgnoreEnd
+            Assert.DoesNotContain("ContextIndex-SAL", fixedText, StringComparison.Ordinal);
             Assert.DoesNotContain("1.0", fixedText, StringComparison.Ordinal);
             Assert.EndsWith("\nnamespace Sample;\n", fixedText);
         }
