@@ -138,9 +138,10 @@ public static class AgentCommands
         {
             await Task.Delay(TimeSpan.FromSeconds(2));
             var status = await c.Remote.GetAsync("api/v1/admin/client-agents/packages");
-            var state = status?["fetch"]?["state"]?.ToString();
+            var fetch = status?["fetch"];
+            var state = fetch?["state"]?.ToString();
             if (state is "Running" or "running") continue;
-            if (state is "Failed" or "failed") throw new CliException("Fetching the client agent packages failed: " + status?["fetch"]?["error"]);
+            if (fetch is not null && state is "Failed" or "failed") throw new CliException("Fetching the client agent packages failed: " + fetch["error"]);
             if (c.Json) c.PrintNode(status?["mirror"]);
             else c.Line($"Fetched {(status?["mirror"]?["files"] as JsonArray)?.Count ?? 0} client agent packages of version {status?["mirror"]?["version"]}.");
             return 0;

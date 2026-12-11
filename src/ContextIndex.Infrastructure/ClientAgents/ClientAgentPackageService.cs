@@ -18,7 +18,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.ClientAgents;
 
-/// <summary>One package of the client agent on the server's mirror (metadata only; the file is served by <see cref="ClientAgentPackageService.Open"/>).</summary>
+/// <summary>One package of the client agent on the server's mirror (metadata only; the file is served by <see cref="ClientAgentPackageService.Find"/>).</summary>
 /// <param name="Os">windows, macos or linux.</param>
 /// <param name="RuntimeIdentifier">The .NET runtime identifier (win-x64, osx-arm64, linux-x64, linux-arm64).</param>
 /// <param name="Kind">archive, msi, pkg, deb or rpm.</param>
@@ -191,7 +191,8 @@ public sealed partial class ClientAgentPackageService(
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException
                                        or OperationCanceledException)
         {
-            logger.LogWarning("Fetching the client agent packages {Version} failed: {Error}", Version, ex.Message);
+            // The message can carry text of the release server: no line breaks in the log.
+            logger.LogWarning("Fetching the client agent packages {Version} failed: {Error}", OneLine(Version), OneLine(ex.Message));
             await AuditAsync(actor, actorId, "agent.packages-fetched", $"{Version}: {ex.Message}", false);
             Set(Progress with { State = AgentPackageFetchState.Failed, Error = ex.Message, UpdatedAt = time.GetUtcNow() });
             return null;
@@ -259,13 +260,13 @@ public sealed partial class ClientAgentPackageService(
 
     // ---------------------------------------------------------------------------------------------------------------------- serve, remove
 
-    /// <summary>Opens a stored package for download, or null when the mirror has no such file.</summary>
-    public (AgentPackageFile File, Stream Content)? Open(string? fileName)
+    /// <summary>A stored package and the full path of its file (the endpoint serves it), or null when the mirror has no such file.</summary>
+    public (AgentPackageFile File, string Path)? Find(string? fileName)
     {
         if (Mirror() is not { } mirror || mirror.Files.FirstOrDefault(f => string.Equals(f.FileName, fileName, StringComparison.Ordinal)) is not { } file) return null;
-        var path = Path.Combine(CurrentDirectory, file.FileName);
+        var path = Path.GetFullPath(Path.Combine(CurrentDirectory, file.FileName));
         if (!File.Exists(path)) return null;
-        return (file, new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan));
+        return (file, path);
     }
 
     /// <summary>The stored checksum list (users verify their download with it), or null.</summary>
@@ -302,6 +303,8 @@ public sealed partial class ClientAgentPackageService(
         var parsed = Parse(name)!.Value;
         return new AgentPackageFile(name, parsed.Os, parsed.RuntimeIdentifier, parsed.Kind, size, hash);
     }
+
+    private static string OneLine(string text) => text.Replace("\r", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
 
     private static string Describe(AgentPackageMirror mirror) =>
         $"{mirror.Version}: {mirror.Files.Count} packages, {mirror.Files.Sum(f => f.SizeBytes)} bytes; owner signature: {(mirror.SignatureVerified ? "verified" : "not published")}";

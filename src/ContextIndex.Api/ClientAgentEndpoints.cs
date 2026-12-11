@@ -337,10 +337,10 @@ public static class ClientAgentEndpoints
                 await EnsureAvailableAsync(http, dashboard);
                 if (fileName is Infrastructure.ClientAgents.ClientAgentPackageService.ChecksumsFileName && packages.Checksums() is { } sums)
                     return Results.File(sums, "text/plain; charset=utf-8", fileName);
-                if (packages.Open(fileName) is not { } package)
+                if (packages.Find(fileName) is not { } package)
                     return Results.Problem(Core.Text.ServiceMessages.AgentPackageNotFound, statusCode: StatusCodes.Status404NotFound, title: "Not found");
                 usage?.Count(Core.Usage.FeatureUsageKeys.Feature, ClientAgentUsage.Download(package.File.FileName));
-                return Results.File(package.Content, "application/octet-stream", package.File.FileName, enableRangeProcessing: true);
+                return Results.File(package.Path, "application/octet-stream", package.File.FileName, enableRangeProcessing: true);
             })
             .RequireAuthorization(Policies.Write).Audited("agent.package-downloaded")
             .WithSummary("Download a client agent package (or SHA256SUMS.txt) from this server's mirror; the package is the release's file, never modified.")
