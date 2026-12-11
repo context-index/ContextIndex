@@ -81,18 +81,13 @@ public sealed class LicenceHeaderTests
 
             await Git(temp, "init", "-q");
             // REUSE-IgnoreStart
-            const string earlier = "// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-"
-                + "// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
-"
-                + "// SPDX-FileCopyrightText: 2026 Husam Ebish
-"
-                + "// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-";
+            const string earlier = "// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.\n"
+                + "// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.\n"
+                + "// SPDX-FileCopyrightText: 2026 Husam Ebish\n"
+                + "// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0\n";
             // REUSE-IgnoreEnd
             var sample = Path.Combine(temp, "Sample.cs");
-            await File.WriteAllTextAsync(sample, earlier + "namespace Sample;
-", Xunit.TestContext.Current.CancellationToken);
+            await File.WriteAllTextAsync(sample, earlier + "namespace Sample;\n", Xunit.TestContext.Current.CancellationToken);
             var start = new ProcessStartInfo(OperatingSystem.IsWindows() ? "python" : "python3")
             {
                 WorkingDirectory = temp,
@@ -109,19 +104,14 @@ public sealed class LicenceHeaderTests
                 Assert.True(process.ExitCode == 0, await output + await error);
             }
 
-            var fixedText = (await File.ReadAllTextAsync(sample, Xunit.TestContext.Current.CancellationToken)).Replace("
-", "
-");
-            var lines = fixedText.Split('
-');
+            var fixedText = (await File.ReadAllTextAsync(sample, Xunit.TestContext.Current.CancellationToken)).Replace("\r\n", "\n");
+            var lines = fixedText.Split('\n');
             Assert.Equal("// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.", lines[1]);
             // REUSE-IgnoreStart
             Assert.Equal("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1", lines[3]);
             // REUSE-IgnoreEnd
             Assert.DoesNotContain("1.0", fixedText, StringComparison.Ordinal);
-            Assert.EndsWith("
-namespace Sample;
-", fixedText);
+            Assert.EndsWith("\nnamespace Sample;\n", fixedText);
         }
         finally
         {
