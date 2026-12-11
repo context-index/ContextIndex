@@ -180,20 +180,20 @@ replace them: **Administration → Updates** shows the command instead ([Updates
 
 ```powershell
 # Windows (elevated PowerShell)
-msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi
 ```
 
 ```bash
 # macOS
-sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
+sudo installer -pkg contextindex-0.9.0-beta.4-osx-arm64.pkg -target /
 # Debian, Ubuntu
-sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb
+sudo apt install ./contextindex-0.9.0-beta.4-linux-x64.deb
 # Fedora, RHEL and compatible
-sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm
+sudo dnf install ./contextindex-0.9.0-beta.4-linux-x64.rpm
 ```
 
 The installer replaces the program and starts the service again (a service that you stopped stays stopped on Debian, Ubuntu and RPM
-systems). In the package version of Debian and RPM systems a pre-release such as `0.9.0-beta.3` is written `0.9.0~beta.1`; the
+systems). In the package version of Debian and RPM systems a pre-release such as `0.9.0-beta.4` is written `0.9.0~beta.4`; the
 Windows package maps it to `0.9.201`.
 
 **4. Check.** The new web host upgrades the databases when it starts ([the migration policy](#the-migration-policy)); `contextindex migrate status`

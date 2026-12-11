@@ -34652,7 +34652,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/support` (4): config.support: sources, settings; config.support.enabled: sources, settings; support: settings; support.disabled: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (112)
+### Pages with changed source files only (107)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/client-agents`: 3 feature(s)
@@ -34698,6 +34698,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/service`: 2 feature(s)
 - `cli/users`: 7 feature(s)
 - `developer-guide/architecture`: 5 feature(s)
+- `developer-guide/contributing`: 2 feature(s)
 - `developer-guide/database-migrations`: 3 feature(s)
 - `developer-guide/testing`: 2 feature(s)
 - `developer-guide/visual-studio`: 4 feature(s)
@@ -34705,7 +34706,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `getting-started/first-run-setup`: 11 feature(s)
 - `getting-started/how-indexing-works`: 11 feature(s)
 - `getting-started/quick-start`: 12 feature(s)
-- `getting-started/system-requirements`: 4 feature(s)
 - `http-api/authentication`: 8 feature(s)
 - `http-api/errors`: 6 feature(s)
 - `http-api/index`: 4 feature(s)
@@ -34713,15 +34713,10 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/reference/index`: 2 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
-- `installation/docker`: 5 feature(s)
 - `installation/index`: 2 feature(s)
-- `installation/linux`: 8 feature(s)
-- `installation/macos`: 3 feature(s)
 - `installation/postgresql`: 19 feature(s)
 - `installation/sqlite`: 16 feature(s)
 - `installation/uninstall`: 14 feature(s)
-- `installation/upgrading`: 6 feature(s)
-- `installation/windows`: 4 feature(s)
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 25 feature(s)
 - `mcp/remote-mcp`: 14 feature(s)
@@ -34879,7 +34874,6 @@ None: every English page has a page in every language.
 | `http-api/versioning` | 7 | 0 |
 | `installation/backup-and-restore` | 6 | 0 |
 | `installation/client-agent` | 3 | 0 |
-| `installation/client-agent-macos-linux` | 1 | 0 |
 | `installation/docker` | 25 | 0 |
 | `installation/index` | 2 | 0 |
 | `installation/linux` | 9 | 0 |
