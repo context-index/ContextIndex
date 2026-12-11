@@ -14,6 +14,7 @@ fichier correspond exactement à celui produit par le pipeline de publication du
 |---|---|
 | `SHA256SUMS.txt` | La somme de contrôle SHA-256 de chaque fichier de la version (archives, paquets d'installation `.msi`, `.pkg`, `.deb` et `.rpm`, paquets `.nupkg`, SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | Une signature sans clé [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, créée par le pipeline de publication de `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sig` | La signature personnelle de `SHA256SUMS.txt` par le propriétaire, avec la clé de signature des versions du projet, ajoutée hors ligne après la publication de la version. Le pipeline de publication n'a jamais cette clé. |
 | Provenance de compilation (`gh attestation verify`) | Le dépôt, le workflow et le commit qui ont produit chaque fichier. |
 | Signature de l'image de conteneur (`cosign verify`) | L'image `ghcr.io/context-index/contextindex` a été publiée et signée par le même pipeline, par empreinte. |
 
@@ -105,6 +106,53 @@ Facultatif, avec la [CLI GitHub](https://cli.github.com/) : la provenance de co
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. Vérifier la signature du propriétaire {#owner-signature}
+
+L'étape 3 prouve quel pipeline a construit la version. En plus, le propriétaire du projet signe hors ligne le fichier `SHA256SUMS.txt`
+de chaque version officielle avec la clé de signature des versions propre au projet, après la publication de la version. Le pipeline de
+publication n'a jamais cette clé : cette signature reste donc valable même si le pipeline ou un compte GitHub était détourné.
+Téléchargez `SHA256SUMS.txt.sig` depuis la page de la version dans le même dossier. Si une version n'a pas encore de
+`SHA256SUMS.txt.sig`, le propriétaire ne l'a pas encore signée : vérifiez plus tard et fiez-vous aux étapes 2 et 3 en attendant.
+
+La clé publique (ECDSA P-256) se trouve aussi dans le dépôt sous [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Enregistrez-la
+sous le nom `release-signing.pem` :
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+Son empreinte (SHA-256 de la clé) doit être `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. Comparez-la avec une deuxième source (cette page et le dépôt) avant de faire confiance à la clé.
+
+**Linux et macOS** (OpenSSL ou LibreSSL), dans le dossier de téléchargement :
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (PowerShell 7), dans le dossier de téléchargement :
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+Dans un clone du dépôt, `scripts/release/verify-owner-signature.sh` (Linux, macOS) et `scripts/release/verify-owner-signature.ps1`
+(Windows PowerShell 5.1 et 7) effectuent les deux vérifications avec la clé du dépôt, par exemple `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+`Verification failure` (ou `False`) signifie : n'utilisez pas les fichiers listés dans `SHA256SUMS.txt` et
+[signalez-le](../developer-guide/contributing#reporting-vulnerabilities). Le format, pour d'autres outils : ECDSA P-256 sur le SHA-256 de
+`SHA256SUMS.txt`, encodé en DER.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 Lorsque vous lancez `web\ContextIndex.Web.exe` ou `cli\contextindex.exe` depuis l'archive Windows pour la première fois, Windows peut afficher :
@@ -177,6 +225,27 @@ Après `docker compose … pull`, vérifiez que le tag que vous exécutez corres
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## Déploiement en entreprise {#enterprise}
+
+Sans certificat de signature de code, il n'y a pas d'éditeur à autoriser : les appareils gérés autorisent donc ContextIndex par hachage
+ou par source :
+
+- **Vérifier une seule fois, de manière centrale.** Un administrateur exécute les étapes 2 à 4 sur une machine de préproduction et place
+  les fichiers vérifiés sur un partage interne ou dans un dépôt d'artefacts. Les appareils installent uniquement depuis cet emplacement ;
+  la plupart des outils de distribution de logiciels peuvent exiger le SHA-256 de `SHA256SUMS.txt`.
+- **Windows.** Autorisez les fichiers vérifiés par hachage, pas par éditeur : un indicateur de hachage de fichier (Autoriser) dans
+  Microsoft Defender for Endpoint, ou une règle de hachage dans App Control for Business (WDAC) ou AppLocker. Chaque version a de
+  nouveaux hachages : mettez les règles à jour à chaque version. Les fichiers copiés depuis un partage interne ou installés à partir du
+  `.msi` par Intune ou Configuration Manager ne portent pas la marque « téléchargé depuis Internet », donc SmartScreen ne demande rien.
+  Smart App Control n'a pas d'exceptions par programme ; les appareils gérés utilisent généralement App Control for Business à la place.
+- **macOS.** Les fichiers copiés ou installés par votre outil de gestion des appareils ne sont pas mis en quarantaine, donc Gatekeeper ne
+  demande rien. Lorsque les utilisateurs téléchargent eux-mêmes l'archive, ils retirent la marque de quarantaine après les vérifications
+  ([ci-dessus](#macos-gatekeeper)).
+- **Docker et Kubernetes.** Exécutez l'image par son condensé vérifié (`image@sha256:…`), pas par son tag. Une politique d'admission
+  (par exemple le Sigstore policy-controller ou Kyverno) peut exiger la signature sans clé avec l'identité de l'[étape 3](#signature).
+- **Réseaux sans accès à Internet.** Copiez `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` et la clé publique avec les fichiers : les étapes 2
+  et 4 fonctionnent hors ligne.
 
 ## Ce que les vérifications ne vous disent pas {#limits}
 
