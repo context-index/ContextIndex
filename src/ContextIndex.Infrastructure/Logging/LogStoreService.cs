@@ -98,8 +98,21 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
     public LogPage Query(AccessScope scope, LogQuery query, string? cursor, int pageSize)
     {
         RequireAdministrator(scope);
-        return reader.Query(query, cursor, pageSize);
+        var page = reader.Query(query, cursor, pageSize);
+        return scope.HiddenProjects.Count == 0 ? page : page with { Entries = page.Entries.Select(e => ForViewer(scope, e)).ToList() };
     }
+
+    /// <summary>The text that replaces the message of an entry about another user's personal project.</summary>
+    public const string PersonalProjectMessage = "(personal project: the message is visible in the owner's own pages only)";
+
+    /// <summary>
+    /// An entry as the viewer may see it: an entry about another user's personal project (client agent) keeps its metadata (time, level,
+    /// category, ids) but not its message, exception, scope values or target, which can name files of that project.
+    /// </summary>
+    public static LogEntry ForViewer(AccessScope scope, LogEntry entry) =>
+        entry.ProjectId is { } project && scope.IsHidden(project)
+            ? entry with { Message = PersonalProjectMessage, Exception = null, Scope = new Dictionary<string, string?>(), Target = project }
+            : entry;
 
     /// <summary>Writes the filtered entries (newest first) as JSON Lines or CSV; audited as <c>logs.exported</c>.</summary>
     public async Task<long> ExportAsync(AccessScope scope, LogQuery query, string format, Stream output, CancellationToken cancellationToken)
@@ -110,9 +123,10 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
         await using (var writer = new StreamWriter(output, new UTF8Encoding(format == LogExportFormats.Csv), 65536, leaveOpen: true))
         {
             if (format == LogExportFormats.Csv) await writer.WriteLineAsync(CsvHeader);
-            foreach (var entry in reader.Export(query, MaxExportEntries))
+            foreach (var raw in reader.Export(query, MaxExportEntries))
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                var entry = ForViewer(scope, raw);
                 await writer.WriteLineAsync(format == LogExportFormats.Csv ? CsvLine(entry) : JsonLine(entry));
                 count++;
             }
@@ -155,7 +169,7 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
                 await using (var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false)))
                     foreach (var item in reader.Export(query, MaxExportEntries))
                     {
-                        await writer.WriteLineAsync(JsonLine(item));
+                        await writer.WriteLineAsync(JsonLine(ForViewer(scope, item)));
                         if (++count % 1000 == 0 && attachment.Length > MaxAttachmentBytes) break;
                     }
                 description = $"entries={count}; {Describe(query)}";

@@ -108,11 +108,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Διαχείριση ειδοποιήσεων](./reference/notification-administration) | 14 | Διαχειριστής |
 | [Σύνδεσμοι βάσεων δεδομένων](./reference/database-connectors) | 7 | Διαχειριστής |
 | [Βάση δεδομένων διαχείρισης](./reference/management-database) | 3 | Διαχειριστής |
+| [Πράκτορας πελάτη](./reference/client-agent) | 9 | Συνεδρία, Διαχειριστής |
 | [Αρχεία καταγραφής](./reference/logs) | 9 | Διαχειριστής |
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-396 τελικά σημεία σε 23 ομάδες.
+405 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -362,7 +363,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](./reference/administration#get-admin-plugins-data-pluginid-export) | Εξαγωγή των δεδομένων ενός πρόσθετου (όλων, ή ενός έργου με projectId) ως JSON Lines, και μετά τη λήξη της άδειάς του (με καταγραφή ελέγχου). | Διαχείριση | Διαχειριστής |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](./reference/administration#put-admin-plugins-data-pluginid-quota) | Ορισμός του ορίου του χώρου αποθήκευσης δεδομένων ενός πρόσθετου (maxMegabytes 1-1048576, maxEntries 1-100000000)· και τα δύο null: επιστροφή στις προεπιλογές. | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/updates`](./reference/administration#get-admin-updates) | Εγκατεστημένη έκδοση, ρυθμίσεις ενημερώσεων και το αποτέλεσμα του τελευταίου ελέγχου (χωρίς εξερχόμενο αίτημα). | Διαχείριση | Διαχειριστής |
-| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Ενεργοποίηση ή απενεργοποίηση του περιοδικού ελέγχου (απενεργοποιημένος από προεπιλογή), επιλογή καναλιού (stable/prerelease), διαστήματος και ειδοποιήσεων (με καταγραφή ελέγχου). | Διαχείριση | Διαχειριστής |
+| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Ενεργοποίηση ή απενεργοποίηση του περιοδικού ελέγχου (ενεργοποιημένος από προεπιλογή στις νέες εγκαταστάσεις), επιλογή καναλιού (stable/prerelease), διαστήματος και ειδοποιήσεων (με καταγραφή ελέγχου). | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/updates/check`](./reference/administration#post-admin-updates-check) | Έλεγχος του διαμορφωμένου αποθετηρίου GitHub για νέες εκδόσεις τώρα (ένα εξερχόμενο αίτημα HTTPS, χωρίς δεδομένα εγκατάστασης· με καταγραφή ελέγχου). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/updates/download`](./reference/administration#get-admin-updates-download) | Κατάσταση της λήψης του αρχείου. | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/updates/download`](./reference/administration#post-admin-updates-download) | Λήψη και επαλήθευση (SHA256SUMS, μέγεθος, επιτρεπόμενοι hosts HTTPS) του αρχείου αυτής της πλατφόρμας από μια ελεγμένη έκδοση. Δεν το εγκαθιστά ποτέ. | Διαχείριση | Διαχειριστής |
@@ -495,6 +496,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | Η βάση δεδομένων διαχείρισης που χρησιμοποιείται και μια αποθηκευμένη επιλογή που περιμένει επανεκκίνηση (ποτέ συμβολοσειρά σύνδεσης). | Βάση δεδομένων διαχείρισης | Διαχειριστής |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | Έλεγχος μιας βάσης δεδομένων διαχείρισης: προσβασιμότητα, υποστήριξη, pgvector και, για PostgreSQL, αν ο ρόλος μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB). | Βάση δεδομένων διαχείρισης | Διαχειριστής |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | Επιλογή της βάσης δεδομένων διαχείρισης (ισχύει μετά από επανεκκίνηση· η νέα βάση δεδομένων ξεκινά κενή και δεν μεταφέρεται τίποτα). | Βάση δεδομένων διαχείρισης | Διαχειριστής |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | Δημιουργία κωδικού εγγραφής μίας χρήσης για τον πράκτορα πελάτη (μόνο σε συνεδρίες προγράμματος περιήγησης· ο κωδικός επιστρέφεται μόνο μία φορά). | Πράκτορας πελάτη | Συνεδρία |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | Ανάκληση ενός αχρησιμοποίητου κωδικού εγγραφής πριν λήξει. | Πράκτορας πελάτη | Συνεδρία |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Οι συσκευές σας του πράκτορα πελάτη: όνομα, πλατφόρμα, έκδοση πράκτορα, τελευταία εμφάνιση, τρόπος εγγραφής (οι ανακληθείσες με includeRevoked=true). | Πράκτορας πελάτη | Συνεδρία |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Μετονομασία μιας από τις συσκευές σας του πράκτορα πελάτη (καταγράφεται παλιό → νέο). | Πράκτορας πελάτη | Συνεδρία |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Ανάκληση μιας από τις συσκευές σας του πράκτορα πελάτη: το διακριτικό της συσκευής παύει να λειτουργεί από το επόμενο αίτημά της. | Πράκτορας πελάτη | Συνεδρία |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Οι συσκευές του πράκτορα πελάτη όλων των χρηστών (μόνο μεταδεδομένα: κάτοχος, όνομα, πλατφόρμα, έκδοση πράκτορα, εγγραφή, τελευταία εμφάνιση, ανάκληση). | Πράκτορας πελάτη | Διαχειριστής |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Ανάκληση της συσκευής του πράκτορα πελάτη οποιουδήποτε χρήστη: το διακριτικό της συσκευής παύει να λειτουργεί από το επόμενο αίτημά της. | Πράκτορας πελάτη | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | Η πολιτική του πράκτορα πελάτη: ενεργή ή ανενεργή, ποιοι μπορούν να τον χρησιμοποιούν, όρια χώρου και άλλα όρια, εξαιρέσεις, έλεγχος μυστικών, διάρκεια ισχύος κωδικών και διακριτικών, προσωπική ευρετηρίαση, ενημερώσεις. | Πράκτορας πελάτη | Διαχειριστής |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Αντικαθιστά την πολιτική του πράκτορα πελάτη (με επικύρωση· τα σφάλματα πεδίων ονομάζουν την ιδιότητα που πρέπει να αλλάξει· καταγράφεται παλιό → νέο). | Πράκτορας πελάτη | Διαχειριστής |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Αναζήτηση στις αποθηκευμένες καταχωρίσεις αρχείων καταγραφής, οι νεότερες πρώτα (next: ο δρομέας της επόμενης σελίδας). | Αρχεία καταγραφής | Διαχειριστής |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Ζωντανή παρακολούθηση: καταχωρίσεις μετά τον δρομέα 'after' (οι νεότερες πρώτα) και ο δρομέας της νεότερης καταχώρισης. | Αρχεία καταγραφής | Διαχειριστής |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Φάκελος, μεγέθη, αρχεία, παλαιότερη ημέρα, ελεύθερος χώρος και προειδοποιήσεις της αποθήκης αρχείων καταγραφής. | Αρχεία καταγραφής | Διαχειριστής |

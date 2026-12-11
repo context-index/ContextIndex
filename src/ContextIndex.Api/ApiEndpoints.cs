@@ -100,9 +100,11 @@ public static class ApiEndpoints
         app.MapTokenAnalyticsApi();
         app.MapNotificationApi();
         app.MapIdentityAdministration();
+        app.MapClientAgentApi();
         app.MapParityApi();
         app.MapDiagnosticsApi();
         app.MapTopBarIndicators();
+        app.MapClientSyncApi();
         app.MapUiContributions();
         return app;
     }

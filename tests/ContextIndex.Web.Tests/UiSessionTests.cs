@@ -84,7 +84,7 @@ public sealed class UiSessionTests
         db.SaveChanges();
         using var cache = new MemoryCache(new MemoryCacheOptions());
         var auth = new Admin { User = Principal(reader.Id) };
-        using var session = new UiSession(auth, new AccessScopeResolver(db, cache));
+        using var session = new UiSession(auth, new AccessScopeResolver(db, cache, new ContextIndex.Core.Security.StaticPersonalProjectDirectory()));
 
         var section = session.GetScopeAsync(ct);
         await pause.Started.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);

@@ -34,6 +34,7 @@ still compile.
 | `ContextIndex.Modules.Monitoring` | Module | Resource monitor, request and MCP analytics, indexing logs, search quality, alerts, rollups. |
 | `ContextIndex.Modules.Chat` | Module | AI chat: conversations, the RAG pipeline, project tools, web search, the shared model runtime, the model catalog. |
 | `ContextIndex.Modules.Notifications` | Module | Event catalog, subscriptions and permissions, the outbox dispatcher, e-mail, Telegram, webhook and in-app channels. |
+| `ContextIndex.Modules.ClientSync` | Module | Client agent: devices, enrollment codes, personal projects, client sources and sync sessions (schema), the client agent policy and the administrator notice. |
 | `ContextIndex.Infrastructure` | Infrastructure | The EF Core context and the management database, settings, the event publisher, Git, connectors, embedding providers, the plugin runtime, storage routing, the chat endpoint backends, updates, usage statistics. |
 | `ContextIndex.Infrastructure.Sqlite` | Infrastructure | SQLite: the knowledge store (FTS5, in-process SIMD vector search) and the EF Core migrations of the SQLite provider. |
 | `ContextIndex.Infrastructure.PostgreSql` | Infrastructure | PostgreSQL: the knowledge store (`tsvector`, pgvector HNSW), the server connector and the EF Core migrations of the PostgreSQL provider. |
@@ -74,6 +75,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -83,6 +85,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]

@@ -5,7 +5,7 @@
 name: Release pipeline
 
 # Staged release pipeline (docs/RELEASING.md). Three stages, each a GitHub environment:
-#   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID, installer packages (MSI, pkg, deb, RPM),
+#   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID (server and client agent), installer packages (MSI, pkg, deb, RPM),
 #               CLI .NET tool packages, SBOMs, SHA256SUMS.txt with its keyless Sigstore signature (verified), multi-arch
 #               image (built, version and non-root checks, Trivy scan; not pushed). A promotion runs the same builds again on the beta's
 #               commit with the stable version, and first verifies the published beta (checksums, signatures, attestations).
@@ -290,6 +290,15 @@ jobs:
           COMMIT: ${{ needs.plan.outputs.commit }}
           TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
         run: scripts/release/build-artifact.sh "$VERSION" "$RID" dist "$COMMIT" "$TIMESTAMP" "$GITHUB_REPOSITORY"
+      # The client agent: contextindex-agent-<version>-<rid>.(zip|tar.gz), one trimmed single-file executable (the names /account/agent links
+      # to). Built on the platform's runner, so the executable is checked (version, help) and the macOS one is signed ad hoc.
+      - name: Build the client agent archive (checks that the executable reports the release version)
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          RID: ${{ matrix.rid }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
+        run: scripts/release/build-agent-artifact.sh "$VERSION" "$RID" dist "$COMMIT" "$TIMESTAMP" "$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-${{ matrix.rid }}

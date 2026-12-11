@@ -166,7 +166,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
         query = query.Where(n => n.UserId == null || n.UserId == userId);
         var rows = await query.OrderByDescending(n => n.UpdatedAt).Take(2000).ToListAsync(cancellationToken);
         var visible = rows.Where(n => Visible(scope, n)).Select(ToItem).ToList();
-        if (scope.IsAdministrator && projectId is null) visible.InsertRange(0, center.Transient);
+        if (scope.IsAdministrator && projectId is null) visible.InsertRange(0, center.Transient.Where(n => n.ProjectId is null || !scope.IsHidden(n.ProjectId)));
         var open = visible.Where(n => n.ResolvedAt is null).ToList();
         return new NotificationList(open.Count, open.Count(n => n.Severity == "critical"), open.Count(n => n.Severity == "warning"),
             visible.Take(Math.Clamp(limit, 1, 500)).ToList());
@@ -195,6 +195,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
 
     private static bool Visible(AccessScope scope, MonitoringNotification n) =>
         n.UserId is not null ? scope.IsAuthenticated && string.Equals(n.UserId, scope.UserId, StringComparison.Ordinal)
+        : n.ProjectId is not null && scope.IsHidden(n.ProjectId) ? false
         : n.ProjectId is null || NotificationKinds.AdministratorOnly.Contains(n.Kind) ? scope.IsAdministrator : scope.CanRead(n.ProjectId);
 
     private static NotificationItem ToItem(MonitoringNotification n) => new()

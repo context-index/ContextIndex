@@ -85,7 +85,8 @@ public sealed class TopBarUiTests : IAsyncDisposable
         var top = Source("Components", "Layout", "ShellTopBar.razor");
         var sidebar = Source("Components", "Layout", "ShellSidebar.razor");
         Assert.Contains("ShowSupport=\"@Options.Support.Enabled\"", top, StringComparison.Ordinal);
-        Assert.Contains("Hidden=\"@(Options.Support.Enabled ? null : SupportHidden)\"", sidebar, StringComparison.Ordinal);
+        // The client agent gates (NavGates) add to the hidden entries; the support entry still follows the option.
+        Assert.Contains("(Options.Support.Enabled ? null : SupportHidden)", sidebar, StringComparison.Ordinal);
     }
 
     /// <summary>

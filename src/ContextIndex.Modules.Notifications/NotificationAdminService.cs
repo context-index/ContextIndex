@@ -255,7 +255,9 @@ public sealed class NotificationAdminService(
         var items = page.Take(limit).Select(d => new DeliveryView
         {
             Id = d.Id, EventId = d.EventId, EventType = d.EventType, Severity = d.Severity, Channel = d.Channel, UserId = d.UserId,
-            UserName = d.UserId is null ? null : names.GetValueOrDefault(d.UserId), Target = d.Target, Title = d.Title, Status = d.Status, Attempts = d.Attempts,
+            // The title of a delivery about another user's personal project can name it: metadata only (privacy boundary).
+            UserName = d.UserId is null ? null : names.GetValueOrDefault(d.UserId), Target = d.Target,
+            Title = d.ProjectId is { } project && scope.IsHidden(project) ? project : d.Title, Status = d.Status, Attempts = d.Attempts,
             LastError = d.LastError, CreatedAt = d.CreatedAt, UpdatedAt = d.UpdatedAt, SentAt = d.SentAt, NextAttemptAt = d.NextAttemptAt, Culture = d.Culture,
         }).ToList();
         return new DeliveryPage(items, page.Count > limit ? items[^1].Id : null, counts);

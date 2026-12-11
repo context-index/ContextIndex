@@ -25,7 +25,8 @@ public sealed class SourcePolicyService(IProjectsDb projects, IIndexingDb indexi
     {
         RequireAdministrator(scope);
         var all = await projects.Projects.AsNoTracking().Include(p => p.Folders).OrderBy(p => p.Id).ToListAsync(cancellationToken);
-        var folders = all.SelectMany(p => p.Folders.Select(f => (Project: p, Folder: f))).ToList();
+        // Personal projects of other users (client agent) are not listed: their folders are synced, not server locations, and their names are private.
+        var folders = all.Where(p => !scope.IsHidden(p.Id)).SelectMany(p => p.Folders.Where(f => f.GitMode != GitMode.ClientSync).Select(f => (Project: p, Folder: f))).ToList();
         var rejected = folders.Where(f => policy.CheckFolder(f.Folder) is not null).Select(f => (Guid?)f.Folder.Id).ToList();
         var lastReported = new Dictionary<Guid, DateTimeOffset>();
         if (rejected.Count > 0)

@@ -72,6 +72,8 @@ public static class NavCatalog
             new("NavIntegrations", "/developers", Icons.Link),
             new("NavApiDocs", "/api/docs", Icons.Book, NewTab: true),
             new("NavApiAccess", "/account/api-keys", Icons.Code),
+            // Shown only while the client agent policy is on and allows the user (Components/Layout/NavGates).
+            new("NavClientAgent", "/account/agent", Icons.Upload),
             new("OAuthClients", "/admin/oauth-clients", Icons.Key, AdminOnly: true),
         ]),
         new("Administration",
@@ -79,6 +81,8 @@ public static class NavCatalog
             new("Plugins", "/admin/plugins", Icons.Plug, AdminOnly: true),
             new("NavUsersAccess", "/admin/users", Icons.Users, AdminOnly: true),
             new("NavSignInMethods", "/admin/sign-in", Icons.Fingerprint, AdminOnly: true),
+            // Central mode only (Components/Layout/NavGates).
+            new("NavClientAgents", "/admin/client-agents", Icons.Server, AdminOnly: true),
             new("NavSecurityAudit", "/admin/audit", Icons.Shield, AdminOnly: true),
             new("Diagnostics", "/admin/diagnostics", Icons.Pulse, AdminOnly: true),
             new("NavMonitoringSettings", "/admin/monitoring", Icons.Bell, AdminOnly: true),

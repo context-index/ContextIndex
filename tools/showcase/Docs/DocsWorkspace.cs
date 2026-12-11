@@ -1680,6 +1680,7 @@ public sealed partial class DocsScenario
         {
             { "installed", "[data-testid=rn-installed]" },
             { "github", "[data-ui-id='release-notes.installed.github']" },
+            { "all-release-notes", "[data-ui-id='release-notes.installed.all-release-notes']" },
             { "search", "[data-testid=rn-search]" },
             { "filters", "[data-testid=rn-filters]" },
             { "release", "[data-testid=rn-release]" },

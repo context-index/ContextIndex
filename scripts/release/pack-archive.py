@@ -17,7 +17,7 @@ def unix_metadata(info):
     if info.isdir() or info.isfile():
         info.mode &= ~0o022
     relative = info.name.partition("/")[2]
-    if info.isfile() and relative in {"web/ContextIndex.Web", "cli/contextindex", "web/createdump", "cli/createdump"}:
+    if info.isfile() and relative in {"web/ContextIndex.Web", "cli/contextindex", "web/createdump", "cli/createdump", "contextindex-agent"}:
         info.mode |= 0o111
     return info
 
