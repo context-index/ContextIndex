@@ -1,0 +1,162 @@
+---
+title: "Distribuire l'agente client (Windows)"
+description: "Distribuisci il pacchetto Windows Installer dell'agente client con Intune o Criteri di gruppo: proprietà MSI, installazione per utente o per macchina, codici di registrazione, impostazioni bloccate e il modello amministrativo."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Questa pagina è rivolta agli amministratori che installano l'[agente client](./client-agent) su molti computer Windows. Ogni release
+contiene, accanto agli archivi, un pacchetto Windows Installer dell'agente: `contextindex-agent-<version>-win-x64.msi`. Il pacchetto
+installa l'agente, lo aggiunge al `PATH`, imposta l'indirizzo del server, facoltativamente registra il computer e avvia l'agente in
+background a ogni accesso. Prima il server deve consentire l'agente client ([Agenti client](../administration/client-agents)); per
+impostazione predefinita è disattivato.
+
+Come l'agente stesso, il pacchetto **non ha una firma del codice**. Verificalo con il `SHA256SUMS.txt` firmato della release
+([Verificare un download](./verify-download)) prima di caricarlo in Intune o in una condivisione software. Le distribuzioni tramite
+Intune o Criteri di gruppo non mostrano SmartScreen; se usi AppLocker o Controllo applicazioni di Windows Defender, consenti l'agente in
+base al percorso o all'hash.
+
+## Cosa fa il pacchetto {#what-it-does}
+
+| | Per utente (predefinito) | Per macchina (`ALLUSERS=1`) |
+|---|---|---|
+| Richiede diritti di amministratore | No | Sì (Intune: contesto di sistema) |
+| Cartella del programma | `%LOCALAPPDATA%\Programs\ContextIndex Agent` | `%ProgramFiles%\ContextIndex Agent` |
+| `PATH` | quello dell'utente | quello del computer |
+| Avvio in background | attività pianificata `ContextIndex Agent (<user SID>)`, avviata subito | attività pianificata `ContextIndex Agent` per il gruppo Utenti, si avvia al successivo accesso |
+| Indirizzo del server e nome del dispositivo | `HKCU\SOFTWARE\ContextIndex\Agent` | `HKLM\SOFTWARE\ContextIndex\Agent` |
+| `contextindex-agent.json` accanto al pacchetto | importato nella configurazione utente | importato nella configurazione della macchina; `"locked": true` la blocca |
+| Registrazione con `ENROLL_CODE` | per l'utente che esegue l'installazione | per l'utente che esegue l'installazione; mai quando installa Windows stesso (SYSTEM) |
+
+L'agente viene sempre eseguito come l'utente che ha effettuato l'accesso, mai come servizio di Windows, e ogni utente registra il proprio
+dispositivo: il token del dispositivo è protetto per quell'utente (DPAPI) e le cartelle sincronizzate sono progetti personali di
+quell'utente.
+
+Un **aggiornamento** (un pacchetto più recente, o di nuovo lo stesso pacchetto) mantiene la registrazione, le cartelle, le impostazioni e
+l'avvio in background; arresta gli agenti in esecuzione mentre i file vengono sostituiti. Una **disinstallazione** rimuove l'avvio in
+background, disconnette il dispositivo dell'utente che ha eseguito l'installazione (viene revocato sul server e il suo token viene
+eliminato) e rimuove i file del programma e i valori scritti dal programma di installazione nel Registro di sistema. La configurazione, lo
+stato e i log degli utenti restano, così come le copie delle loro cartelle sul server.
+
+Il pacchetto registra anche il tipo di link `contextindex-agent:`. Un link come
+`contextindex-agent://connect?server=https://ci.example.org&code=ABCD-EFGH-JKMN` apre `contextindex-agent enroll --link` in una
+finestra: l'agent mostra l'indirizzo del server e si connette solo dopo la conferma dell'utente. Un link non sostituisce mai una
+registrazione esistente.
+
+## Proprietà {#properties}
+
+| Proprietà | Predefinito | Significato |
+|---|---|---|
+| `SERVER_URL` | (nessuno) | L'indirizzo del server, ad esempio `https://contextindex.example.org`. Viene mantenuto negli aggiornamenti. |
+| `ENROLL_CODE` | (nessuno) | Un codice di registrazione dell'utente che esegue l'installazione. Se il server non è ancora raggiungibile (nessuna VPN), l'agente si registra al suo avvio successivo. Il codice è nascosto: non viene mai scritto nel log del programma di installazione. |
+| `DEVICE_NAME` | il nome del computer | Il nome del dispositivo mostrato nella dashboard. |
+| `AUTOSTART` | `1` | `0` installa senza l'avvio in background (gli utenti eseguono `contextindex-agent run` da soli). |
+| `ALLUSERS` | `2` con `MSIINSTALLPERUSER=1` (per utente) | `1` installa per tutti gli utenti del computer. |
+
+```powershell
+# Per utente, in modalità silenziosa, con un codice di registrazione (lo esegue l'utente, senza diritti di amministratore):
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn SERVER_URL=https://contextindex.example.org ENROLL_CODE=XXXX-XXXX-XXXX
+
+# Per macchina, in modalità silenziosa, con un log:
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org /l*v agent-install.log
+
+# Disinstallazione:
+msiexec /x contextindex-agent-<version>-win-x64.msi /qn
+```
+
+Il codice di uscita `0` indica un esito positivo, `3010` un esito positivo con un riavvio in sospeso, qualsiasi altro valore un errore
+(vedi il log).
+
+## Codici di registrazione per i programmi di installazione {#codes}
+
+Un codice appartiene sempre a **un solo utente** e funziona **una sola volta**. Un codice di installazione è valido per giorni anziché
+per minuti (7 per impostazione predefinita, criterio *validità del codice di installazione*), così copre il tempo che intercorre tra
+l'assegnazione dell'app e il successivo accesso dell'utente. Crealo sul server per un utente specifico:
+
+```bash
+contextindex agents codes create --user jane --purpose installer
+```
+
+Un codice quindi non può registrare molti computer. Per una distribuzione su larga scala, distribuisci il pacchetto solo con `SERVER_URL`
+(oppure blocca l'indirizzo, vedi sotto): ogni utente si registra poi una volta con un codice dalla dashboard (<span class="ci-ui" data-key="NavClientAgent">Agente client</span>, poi
+`contextindex-agent enroll --code …`), e l'avvio in background già in esecuzione rileva la registrazione entro un minuto. Usa
+`ENROLL_CODE` per installazioni mirate, ad esempio quando l'help desk prepara il computer di un utente.
+
+## Bloccare le impostazioni {#locked-settings}
+
+Ci sono due modi per definire le impostazioni dell'agente per l'intero computer in modo che gli utenti non possano modificarle:
+
+- **Modello amministrativo** (consigliato con Intune e Criteri di gruppo): i criteri di `contrib/policies/ContextIndexAgent.admx`
+  scrivono in `HKLM\SOFTWARE\Policies\ContextIndex\Agent`, che l'agente legge prima di ogni altra fonte: indirizzo del server, proxy,
+  certificato radice aggiuntivo, pattern di esclusione aggiuntivi e gli intervalli di sincronizzazione. Il modello si trova nel
+  repository dei sorgenti, con i testi nelle nove lingue di ContextIndex (`contrib/policies/<language>/ContextIndexAgent.adml`).
+- **`contextindex-agent.json` accanto al pacchetto** (installazioni per macchina): metti accanto al `.msi` un file di impostazioni con gli
+  stessi nomi di `agent.json`; il programma di installazione lo importa in `%ProgramData%\ContextIndex Agent\agent.json`. Con
+  `"locked": true` questa configurazione della macchina prevale su tutto ciò che impostano gli utenti:
+
+  ```json
+  {
+    "server": "https://contextindex.example.org",
+    "proxy": "http://proxy.example.org:8080",
+    "extraExcludePatterns": ["*.pfx", "**/secrets/**"],
+    "locked": true
+  }
+  ```
+
+Gli elenchi come `extraExcludePatterns` uniscono sempre tutte le fonti: gli utenti possono aggiungere pattern, mai rimuovere quelli
+bloccati. Per limiti, esclusioni e scansione dei segreti prevale comunque il criterio del server. `contextindex-agent configure` mostra
+ogni impostazione effettiva e la sua origine (`policy`, `option`, `environment`, `user`, `machine`, `installer`, `default`).
+
+## Intune {#intune}
+
+**App line-of-business** (il `.msi` caricato direttamente): Intune riconosce il pacchetto a doppio scopo e chiede il *Contesto di
+installazione dell'app*: *Dispositivo* installa per macchina nel contesto di sistema, *Utente* per utente per ogni utente assegnato.
+Inserisci le proprietà in *Argomenti della riga di comando*, ad esempio `SERVER_URL=https://contextindex.example.org`. `ENROLL_CODE` non
+ha effetto nel contesto del dispositivo; gli utenti si registrano da soli.
+
+**App Win32** (il `.msi` impacchettato con Microsoft Win32 Content Prep Tool), per un maggiore controllo:
+
+| Campo | Valore |
+|---|---|
+| Comando di installazione | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Comando di disinstallazione | `msiexec /x {product code} /qn` (Intune lo compila a partire dal pacchetto) |
+| Comportamento di installazione | *Sistema* per `ALLUSERS=1`; *Utente* per un'installazione per utente (in tal caso senza `ALLUSERS`) |
+| Regola di rilevamento | Codice prodotto MSI, oppure il file `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
+
+Se blocchi le impostazioni in questo modo, metti `contextindex-agent.json` nella stessa cartella del `.msi` prima di impacchettarlo. Per
+usare il modello amministrativo, importa `ContextIndexAgent.admx` con il suo `.adml` `en-US` in *Dispositivi → Configurazione → Importa
+ADMX*, poi crea un profilo dal modello importato.
+
+## Criteri di gruppo {#group-policy}
+
+- **Installazione software** (Configurazione computer → Criteri → Impostazioni del software): assegna il pacchetto ai computer; viene
+  installato per macchina al successivo avvio. Con Criteri di gruppo non è possibile passare proprietà sulla riga di comando: inserisci le
+  impostazioni in un `contextindex-agent.json` accanto al pacchetto nella condivisione, oppure crea una trasformazione (`.mst`, ad
+  esempio con Orca) che imposti `SERVER_URL` e aggiungila nella scheda *Modifiche*.
+- **Modello amministrativo**: copia `ContextIndexAgent.admx` in `PolicyDefinitions` dell'archivio centrale (o in
+  `%SystemRoot%\PolicyDefinitions`) e ogni cartella della lingua con il suo `.adml` in `PolicyDefinitions\<language>`. I criteri
+  compaiono in Configurazione computer → Modelli amministrativi → ContextIndex → Agente client.
+
+## Verificare un computer {#check}
+
+```powershell
+contextindex-agent autostart status --all-users   # l'attività per macchina (contextindex-agent autostart status: quella dell'utente)
+contextindex-agent configure                      # le impostazioni effettive e la loro origine
+contextindex-agent status                         # registrazione, cartelle, ultime sincronizzazioni
+```
+
+Il log dell'agente si trova in `%LOCALAPPDATA%\ContextIndex Agent\logs` di ciascun utente. Il server elenca ogni dispositivo nella pagina
+di amministrazione dell'agente client, compresi i dispositivi registrati da un programma di installazione (*via: installer* nella voce
+di audit `agent.device-enrolled`).
+
+## Limitazioni {#limits}
+
+- Una disinstallazione eseguita da Windows stesso (Intune o Criteri di gruppo che rimuovono un'installazione per macchina) non ha un
+  utente: rimuove il programma e l'avvio in background per tutti, ma non può disconnettere i dispositivi degli utenti. Revocali
+  nell'amministrazione, oppure lascia che li revochi il periodo di inattività del criterio (90 giorni per impostazione predefinita).
+- Un aggiornamento per macchina arresta gli agenti in esecuzione degli utenti, che si riavviano al successivo accesso (un aggiornamento
+  per utente riavvia subito l'agente).
+- Il pacchetto è per Windows x64; Windows su ARM lo esegue tramite emulazione. I computer macOS e Linux usano gli archivi e
+  `contextindex-agent autostart install` ([Eseguire in background](./client-agent#background)).

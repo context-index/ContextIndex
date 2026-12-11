@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!--
+  tr-TR texts of ContextIndexAgent.admx (contrib/policies; copy to PolicyDefinitions\tr-TR).
+-->
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>ContextIndex istemci aracısı</displayName>
+  <description>Bilgisayarın tüm kullanıcıları için ContextIndex istemci aracısının (contextindex-agent) ayarları.</description>
+  <resources>
+    <stringTable>
+      <string id="ContextIndex">ContextIndex</string>
+      <string id="Agent">İstemci aracı</string>
+      <string id="SUPPORTED_Agent">Windows 10 veya üzerinde ContextIndex istemci aracısı (contextindex-agent)</string>
+      <string id="Server">Sunucu adresi</string>
+      <string id="Server_Help">Aracının kaydolduğu ve eşitleme yaptığı ContextIndex sunucusunun adresi, örneğin https://contextindex.example.org.
+
+Bu şablonun bir ayarı diğer tüm kaynaklardan önce gelir: SERVER_URL yükleyici özelliği, agent.json, ortam değişkenleri ve komut satırı. Kullanıcılar bunu değiştiremez. Yapılandırılmadığında aracının kendi ayarları geçerlidir.</string>
+      <string id="Proxy">Proxy sunucusu</string>
+      <string id="Proxy_Help">Aracının ContextIndex sunucusuna ulaşmak için kullandığı HTTP proxy'si, örneğin http://proxy.example.org:8080.
+
+Yapılandırılmadığında sistemin proxy ayarları kullanılır.</string>
+      <string id="ExtraRootCertificate">Ek kök sertifika</string>
+      <string id="ExtraRootCertificate_Help">Sertifikası kurum içi bir sertifika yetkilisinden gelen bir sunucu için, aracının Windows sertifika deposuna ek olarak güvendiği bir kök sertifikayı içeren sertifika dosyasının (PEM) yolu. %ProgramData% gibi ortam değişkenleri genişletilir.</string>
+      <string id="ExtraExcludePatterns">Ek hariç tutma desenleri</string>
+      <string id="ExtraExcludePatterns_Help">Aracının asla yüklemediği dosya ve klasörlerin desenleri, her satırda bir tane, örneğin *.pfx veya **/secrets/**. Aracının yerleşik hariç tutmalarına, sunucunun ilkesine ve kullanıcıların desenlerine eklenir; kullanıcılar bunları kaldıramaz.</string>
+      <string id="DebounceSeconds">Değişiklikten sonra bekleme</string>
+      <string id="DebounceSeconds_Help">Aracının bir klasördeki son değişiklikten sonra eşitlemeden önce kaç saniye beklediği: 1 ile 3600 arası, varsayılan 10.</string>
+      <string id="RescanMinutes">Tam karşılaştırma aralığı</string>
+      <string id="RescanMinutes_Help">Bir değişiklik bildirimi kaçırılmış olabileceğinden, aracının eşitlenen her klasörü kaç dakikada bir tamamen karşılaştırdığı: 5 ile 10080 arası, varsayılan 360.</string>
+      <string id="HeartbeatMinutes">Bildirim aralığı</string>
+      <string id="HeartbeatMinutes_Help">Hiçbir şey değişmezken aracının ilke değişikliklerini ve iptalleri almak için sunucuya kaç dakikada bir bağlandığı: 1 ile 1440 arası, varsayılan 15.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="Server">
+        <textBox refId="Server">
+          <label>Sunucu adresi:</label>
+        </textBox>
+      </presentation>
+      <presentation id="Proxy">
+        <textBox refId="Proxy">
+          <label>Proxy adresi:</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraRootCertificate">
+        <textBox refId="ExtraRootCertificate">
+          <label>Sertifika dosyası:</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraExcludePatterns">
+        <listBox refId="ExtraExcludePatterns">Desenler</listBox>
+      </presentation>
+      <presentation id="DebounceSeconds">
+        <decimalTextBox refId="DebounceSeconds" defaultValue="10">Saniye:</decimalTextBox>
+      </presentation>
+      <presentation id="RescanMinutes">
+        <decimalTextBox refId="RescanMinutes" defaultValue="360">Dakika:</decimalTextBox>
+      </presentation>
+      <presentation id="HeartbeatMinutes">
+        <decimalTextBox refId="HeartbeatMinutes" defaultValue="15">Dakika:</decimalTextBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

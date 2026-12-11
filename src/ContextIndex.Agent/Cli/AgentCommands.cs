@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ContextIndex.Agent.Protocol;
+using ContextIndex.Agent.Security;
 using ContextIndex.Agent.State;
 using ContextIndex.Agent.Sync;
 using ContextIndex.Core.ClientAgents;
@@ -18,6 +19,8 @@ namespace ContextIndex.Agent.Cli;
 internal static class AgentCommands
 {
     public const string EnrollCodeVariable = "CONTEXTINDEX_AGENT_ENROLL_CODE";
+    /// <summary>The settings file an administrator places next to an installer package (configure --import-next-to).</summary>
+    public const string SettingsFileName = "contextindex-agent.json";
     private const string CrockfordAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
     // ---- enroll -----------------------------------------------------------------------------------------------------------------------
@@ -25,43 +28,52 @@ internal static class AgentCommands
     public static async Task<int> EnrollAsync(AgentContext context)
     {
         var workspace = context.Workspace;
-        var serverText = context.Argument(0) ?? workspace.Settings.Settings.Server
+        var installer = context.Has("installer");
+        var link = context.Get("link") is { } linkText ? ParseLink(linkText) : null;
+        if (link is not null && (installer || context.Has("force") || context.Argument(0) is not null || context.Get("code") is not null))
+            throw new AgentException("--link cannot be combined with a server address, --code, --force or --installer.");
+        var serverText = link?.Server ?? context.Argument(0) ?? workspace.Settings.Settings.Server
                          ?? throw new AgentException("Which server? Pass its address: contextindex-agent enroll https://contextindex.example.org --code <code>.");
         var server = AgentHttp.ParseServer(serverText);
+        // A link can come from any web page: nothing happens before the user confirms the server it names.
+        if (link is not null && !context.Confirm($"Connect this computer to the ContextIndex server {server}? Only continue if you opened this link on that server's dashboard yourself."))
+        {
+            context.Output.WriteLine("Nothing was changed.");
+            return AgentExitCodes.Negative;
+        }
         if (workspace.EnrolledServer is { } enrolled && workspace.Tokens.Read() is not null)
         {
+            if (installer)
+            {
+                // A repair or an upgrade that passes the code again never replaces a working enrollment.
+                if (context.Json) context.WriteJson(new JsonObject { ["server"] = enrolled.ToString(), ["alreadyEnrolled"] = true });
+                else context.Output.WriteLine($"This computer is already enrolled with {enrolled}; the enrollment is kept.");
+                return AgentExitCodes.Success;
+            }
             if (!context.Has("force"))
                 throw new AgentException($"This computer is already enrolled with {enrolled}. Use --force to replace the enrollment, or logout first.");
             await LogoutCoreAsync(context, workspace, quiet: true);
         }
-        var code = NormalizeCode(context.Get("code") ?? (context.Environment(EnrollCodeVariable) is { Length: > 0 } fromEnvironment ? fromEnvironment : null)
-                                 ?? ReadCode(context));
+        var code = NormalizeCode(link?.Code ?? context.Get("code") ?? (context.Environment(EnrollCodeVariable) is { Length: > 0 } fromEnvironment ? fromEnvironment : null)
+                                 ?? (installer ? throw new AgentException($"--installer needs the code: pass --code <code> or set {EnrollCodeVariable}.") : ReadCode(context)));
         var name = context.Get("name") ?? workspace.Settings.Settings.DeviceName ?? Environment.MachineName;
         if (name.Length is 0 or > 64) throw new AgentException("The device name must have 1 to 64 characters.");
         AgentEnrollResponse response;
-        using (var anonymous = new AgentApiClient(server, null, workspace.Settings.Settings))
+        try
         {
-            try
-            {
-                response = await anonymous.EnrollAsync(new AgentEnrollRequest(code, name, Core.Versioning.ProductInfo.RuntimeIdentifier, AgentVersion.Current)
-                {
-                    OsDescription = Truncate(RuntimeInformation.OSDescription, 128),
-                }, context.CancellationToken);
-            }
-            catch (AgentApiException ex) when (ex.Code == ClientAgentErrorCodes.InvalidCode || ex.Status is System.Net.HttpStatusCode.NotFound)
-            {
-                throw new AgentException("The enrollment code is invalid, expired or already used. Create a new one in the dashboard (Account › Client agent).",
-                    AgentExitCodes.Failed, ex);
-            }
+            response = await EnrollCoreAsync(workspace, server, code, name, context.CancellationToken);
         }
-        workspace.Tokens.Write(response.Token);
-        var state = workspace.State;
-        state.SetMeta(AgentMeta.Server, server.ToString());
-        state.SetMeta(AgentMeta.DeviceId, response.DeviceId.ToString("D"));
-        state.SetMeta(AgentMeta.DeviceName, name);
-        state.SetMeta(AgentMeta.AccountName, response.AccountName);
-        state.SetMeta(AgentMeta.EnrolledAt, DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-        workspace.Log.Info($"Enrolled with {server} as device {response.DeviceId} ({name}) of {response.AccountName}.");
+        catch (AgentApiException ex) when (installer && ex.IsTransient)
+        {
+            // Installed offline or before the VPN is up: the background start enrolls once the server answers (an installer code is valid for days).
+            PendingEnrollmentStore.ForCurrentUser(workspace.Paths).Write(new PendingEnrollment(server.ToString(), code, context.Get("name") ?? workspace.Settings.Settings.DeviceName,
+                DateTimeOffset.UtcNow));
+            workspace.Log.Warn($"The server could not be reached ({ex.Message}); the enrollment is pending until the agent reaches it.");
+            if (context.Json) context.WriteJson(new JsonObject { ["server"] = server.ToString(), ["pending"] = true, ["error"] = ex.Message });
+            else context.Output.WriteLine($"{server} could not be reached ({ex.Message}). The agent enrolls this computer when it starts and reaches the server.");
+            return AgentExitCodes.Success;
+        }
+        AutostartCommand.StartAfterEnrollment(context, workspace.Paths);
         AgentHelloResponse? hello = null;
         try
         {
@@ -86,6 +98,68 @@ internal static class AgentCommands
             context.Output.WriteLine("Next: contextindex-agent add <folder>, then contextindex-agent sync (once) or run (keeps watching).");
         }
         return AgentExitCodes.Success;
+    }
+
+    /// <summary>Exchanges the code for a device token, stores it and the enrollment, and removes a pending installer enrollment.</summary>
+    internal static async Task<AgentEnrollResponse> EnrollCoreAsync(AgentWorkspace workspace, Uri server, string code, string name, CancellationToken cancellationToken)
+    {
+        AgentEnrollResponse response;
+        using (var anonymous = new AgentApiClient(server, null, workspace.Settings.Settings))
+        {
+            try
+            {
+                response = await anonymous.EnrollAsync(new AgentEnrollRequest(code, name, Core.Versioning.ProductInfo.RuntimeIdentifier, AgentVersion.Current)
+                {
+                    OsDescription = Truncate(RuntimeInformation.OSDescription, 128),
+                }, cancellationToken);
+            }
+            catch (AgentApiException ex) when (ex.Code == ClientAgentErrorCodes.InvalidCode || ex.Status is System.Net.HttpStatusCode.NotFound)
+            {
+                throw new AgentException("The enrollment code is invalid, expired or already used. Create a new one in the dashboard (Account › Client agent).",
+                    AgentExitCodes.Failed, ex);
+            }
+        }
+        workspace.Tokens.Write(response.Token);
+        var state = workspace.State;
+        state.SetMeta(AgentMeta.Server, server.ToString());
+        state.SetMeta(AgentMeta.DeviceId, response.DeviceId.ToString("D"));
+        state.SetMeta(AgentMeta.DeviceName, name);
+        state.SetMeta(AgentMeta.AccountName, response.AccountName);
+        state.SetMeta(AgentMeta.EnrolledAt, DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        PendingEnrollmentStore.ForCurrentUser(workspace.Paths).Delete();
+        workspace.Log.Info($"Enrolled with {server} as device {response.DeviceId} ({name}) of {response.AccountName}.");
+        return response;
+    }
+
+    /// <summary>The URL scheme the Windows installer registers; the dashboard's "Connect this computer" link uses it.</summary>
+    public const string LinkScheme = "contextindex-agent";
+
+    /// <summary>A parsed <c>contextindex-agent://connect?server=…&amp;code=…</c> link (the code is optional).</summary>
+    internal sealed record AgentLink(string? Server, string? Code);
+
+    /// <summary>Parses a connect link of the URL protocol handler; any other link is refused.</summary>
+    internal static AgentLink ParseLink(string text)
+    {
+        const string Problem = "The link is not a ContextIndex Agent connect link (contextindex-agent://connect?server=…&code=…).";
+        if (!Uri.TryCreate(text.Trim(), UriKind.Absolute, out var uri) || !string.Equals(uri.Scheme, LinkScheme, StringComparison.OrdinalIgnoreCase))
+            throw new AgentException(Problem);
+        // contextindex-agent://connect?… has the action as its host, contextindex-agent:connect?… as its path.
+        var action = (uri.Host.Length > 0 ? uri.Host : uri.AbsolutePath).Trim('/');
+        if (!string.Equals(action, "connect", StringComparison.OrdinalIgnoreCase)) throw new AgentException(Problem);
+        string? server = null, code = null;
+        foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var eq = pair.IndexOf('=');
+            var name = Uri.UnescapeDataString((eq < 0 ? pair : pair[..eq]).Replace('+', ' '));
+            var value = eq < 0 ? "" : Uri.UnescapeDataString(pair[(eq + 1)..].Replace('+', ' ')).Trim();
+            switch (name)
+            {
+                case "server" when server is null: server = value.Length > 0 ? value : null; break;
+                case "code" when code is null: code = value.Length > 0 ? value : null; break;
+                case "server" or "code": throw new AgentException(Problem);
+            }
+        }
+        return new AgentLink(server, code);
     }
 
     /// <summary>Normalizes an enrollment code (12 Crockford base32 characters, any case, with or without hyphens) to <c>XXXX-XXXX-XXXX</c>.</summary>
@@ -350,26 +424,17 @@ internal static class AgentCommands
 
     public static async Task<int> RunAsync(AgentContext context)
     {
+        if (context.Has("background")) return await AgentBackground.RunAsync(context);
         var workspace = context.Workspace;
         workspace.Paths.EnsureStateDirectory();
         // One loop per OS user: a second run would race the first for the same folders.
-        FileStream gate;
-        try
-        {
-            gate = new FileStream(Path.Combine(workspace.Paths.StateDirectory, "run.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        }
-        catch (IOException)
-        {
-            throw new AgentException("The agent already runs for this OS user (another contextindex-agent run holds its lock).");
-        }
-        using (gate)
-        {
-            using var api = workspace.CreateClient();
-            var engine = new SyncEngine(workspace, api);
-            workspace.Log.Mirror = context.Output;
-            using var runner = new AgentRunner(workspace, engine);
-            return await runner.RunAsync(context.CancellationToken);
-        }
+        using var gate = AgentBackground.TryLock(workspace.Paths)
+                         ?? throw new AgentException("The agent already runs for this OS user (another contextindex-agent run holds its lock).");
+        using var api = workspace.CreateClient();
+        var engine = new SyncEngine(workspace, api);
+        workspace.Log.Mirror = context.Output;
+        using var runner = new AgentRunner(workspace, engine);
+        return await runner.RunAsync(context.CancellationToken);
     }
 
     // ---- pause and resume -----------------------------------------------------------------------------------------------------------------
@@ -397,9 +462,14 @@ internal static class AgentCommands
     public static async Task<int> LogoutAsync(AgentContext context)
     {
         var workspace = context.Workspace;
+        var pending = PendingEnrollmentStore.ForCurrentUser(workspace.Paths);
         if (workspace.EnrolledServer is null && workspace.Tokens.Read() is null)
         {
-            context.Output.WriteLine("This computer is not enrolled.");
+            // A pending installer enrollment holds a code: it goes too.
+            var hadPending = pending.Exists;
+            pending.Delete();
+            if (context.Json) context.WriteJson(new JsonObject { ["revokedOnServer"] = false, ["pendingEnrollmentDeleted"] = hadPending });
+            else context.Output.WriteLine(hadPending ? "This computer is not enrolled; the pending enrollment was deleted." : "This computer is not enrolled.");
             return AgentExitCodes.Success;
         }
         if (!context.Confirm("Log this device out? It is revoked on the server, and its token and the list of synced folders are deleted here."))
@@ -433,7 +503,10 @@ internal static class AgentCommands
         {
             if (!quiet) workspace.Log.Warn($"Logout on the server failed: {ex.Message}");
         }
+        // The running agent (background start, a terminal's run) holds the state database open and would go on with a revoked token.
+        if (AgentBackground.Stop(workspace.Paths, TimeSpan.FromSeconds(15))) workspace.Log.Info("Stopped the running agent of this OS user for the logout.");
         workspace.Tokens.Delete();
+        PendingEnrollmentStore.ForCurrentUser(workspace.Paths).Delete();
         workspace.Dispose();
         foreach (var suffix in new[] { "", "-wal", "-shm" })
         {
@@ -453,13 +526,27 @@ internal static class AgentCommands
         if (scope is not ("user" or "machine")) throw new AgentException($"--scope must be user or machine, not '{scope}'.");
         var file = scope == "machine" ? paths.MachineConfigFile : paths.UserConfigFile;
         var set = new Dictionary<AgentSettingKey, string>();
-        if (context.Get("import") is { } import)
+        bool? locked = null;
+        var import = context.Get("import");
+        if (import is null && context.Get("import-next-to") is { } beside)
+        {
+            // Installers pass their own path: a settings file an administrator placed next to the package is taken, none is fine.
+            var candidate = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(beside)) ?? ".", SettingsFileName);
+            if (File.Exists(candidate)) import = candidate;
+            else if (!context.Json) context.Output.WriteLine($"No {SettingsFileName} next to {beside}; nothing to import.");
+        }
+        if (import is not null)
         {
             if (!File.Exists(import)) throw new AgentException($"The file {import} does not exist.");
             var problems = new List<string>();
-            var values = AgentConfiguration.ReadFile(import, problems, out _);
+            var values = AgentConfiguration.ReadFile(import, problems, out var importLocked);
             if (problems.Count > 0) throw new AgentException(string.Join(" ", problems));
             foreach (var (name, value) in values) set[AgentSettingKey.All.First(k => k.Name == name)] = value;
+            if (importLocked)
+            {
+                if (scope != "machine") throw new AgentException($"{import} is locked (\"locked\": true): import it into the machine configuration (--scope machine, elevated).");
+                locked = true;
+            }
         }
         void Take(string option, AgentSettingKey key, Func<string, string>? transform = null)
         {
@@ -475,8 +562,8 @@ internal static class AgentCommands
             unset.Add(AgentSettingKey.Find(name) ?? throw new AgentException($"Unknown setting '{name}'. Settings: {string.Join(", ", AgentSettingKey.All.Select(k => k.Name))}."));
         var invalid = set.Select(s => (s.Key, Problem: s.Key.IsList ? null : AgentConfiguration.Validate(s.Key, s.Value))).Where(p => p.Problem is not null).ToList();
         if (invalid.Count > 0) throw new AgentException(string.Join(" ", invalid.Select(p => $"{p.Key.Name}: {p.Problem}.")));
-        var changed = set.Count > 0 || unset.Count > 0;
-        if (changed) AgentConfiguration.Update(file, set, unset);
+        var changed = set.Count > 0 || unset.Count > 0 || locked is not null;
+        if (changed) AgentConfiguration.Update(file, set, unset, locked);
 
         var effective = AgentConfiguration.Load(paths, null, context.Environment);
         var s = effective.Settings;

@@ -7,7 +7,7 @@ description: "Bir bilgisayardaki klasörleri bir ContextIndex sunucusundaki kiş
 
 Bu sayfa aracının komut tanımlarından üretilir; bu nedenle her zaman `contextindex-agent --help` ve `contextindex-agent <command> --help` çıktısıyla örtüşür. Aracı tek bir işletim sistemi kullanıcısı için çalışır, kendi cihaz belirteciyle sunucunun `/api/agent/v1` uç noktalarıyla HTTPS üzerinden konuşur ve yalnızca sunucunun dizinleyeceği dosyaları yükler.
 
-11 komut. Her komut `--json` (JSON çıktısı) ve `--help` kabul eder; yıkıcı bir işlemden önce onay isteyen komutlar `--yes` da kabul eder.
+12 komut. Her komut `--json` (JSON çıktısı) ve `--help` kabul eder; yıkıcı bir işlemden önce onay isteyen komutlar `--yes` da kabul eder.
 
 | Komut | Özet |
 |---|---|
@@ -22,10 +22,11 @@ Bu sayfa aracının komut tanımlarından üretilir; bu nedenle her zaman `conte
 | [`resume`](#resume) | Duraklatılan klasörlerin eşitlenmesini sürdürür. |
 | [`logout`](#logout) | Bu cihazı sunucuda iptal eder ve bu işletim sistemi kullanıcısının cihaz belirtecini ve yerel durumunu siler. |
 | [`configure`](#configure) | Geçerli ayarları ve nereden geldiklerini gösterir ya da bu işletim sistemi kullanıcısının veya bilgisayarın ayarlarını değiştirir. |
+| [`autostart`](#autostart) | Aracıyı bu işletim sistemi kullanıcısının (veya tüm kullanıcıların) her oturum açışında arka planda başlatır, bu başlatmayı kaldırır ya da gösterir. |
 
 ## Ayarlar {#settings}
 
-Ayarlar, en yüksek öncelikli olandan başlayarak şu kaynaklardan gelir: kilitli bir makine yapılandırması (`"locked": true`), komut satırı seçenekleri, ortam değişkenleri, kullanıcı yapılandırması ve makine yapılandırması (`agent.json`). `extraExcludePatterns` gibi listeler tüm kaynakları birleştirir. Sınırlar, dışlamalar ve gizli değer taraması için her zaman sunucunun ilkesi geçerlidir.
+Ayarlar şu kaynaklardan gelir, en yüksek öncelikli önce: Windows ilkesi (Grup İlkesi veya Intune, `HKLM\SOFTWARE\Policies\ContextIndex\Agent`) ve kilitli bir makine yapılandırması (`"locked": true`), komut satırı seçenekleri, ortam değişkenleri, kullanıcı yapılandırması, makine yapılandırması (`agent.json`) ve Windows yükleyicisinin değerleri (`SERVER_URL`, `DEVICE_NAME`). `extraExcludePatterns` gibi listeler tüm kaynakları birleştirir. Sınırlar, hariç tutmalar ve gizli bilgi taramasında her zaman sunucunun ilkesi geçerlidir.
 
 | Ayar | Ortam değişkeni | Seçenek |
 |---|---|---|
@@ -60,7 +61,7 @@ Bu bilgisayarı panodan alınan tek kullanımlık bir kayıt koduyla bir Context
 Sunucu adresi HTTPS gerektirir (şifresiz HTTP yalnızca bu bilgisayarın geri döngü adresinde); adres verilmezse yapılandırılmış sunucu kullanılır. Cihaz belirteci bu işletim sistemi kullanıcısının korumalı deposuna kaydedilir (Windows'ta DPAPI, diğer sistemlerde yalnızca sahibinin okuyabildiği bir dosya).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
@@ -73,6 +74,8 @@ contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--
 | `--code <code>` | Kayıt kodu (standart girdiden veya CONTEXTINDEX_AGENT_ENROLL_CODE değişkeninden de okunur); hiçbir zaman saklanmaz. |
 | `--name <name>` | Panoda gösterilen cihaz adı (varsayılan: bilgisayarın adı). |
 | `--force` | Mevcut bir kaydı değiştirir: eski cihazın oturumu kapatılır ve eşitlenen klasörlerin listesi temizlenir. |
+| `--installer` | Yükleyiciler için: mevcut bir kaydı korur ve sunucuya ulaşılamazsa cihazı daha sonra, aracı başladığında kaydeder. |
+| `--link <url>` | Sunucuyu ve kodu içeren bir contextindex-agent://connect bağlantısı (Windows yükleyicisi bu bağlantı türünü kaydeder); bağlanmadan önce onay ister. |
 | `--proxy <url>` | Bu çalıştırmada yapılandırılmış olan yerine bu HTTP proxy'sini kullanır (varsayılan: sistem proxy'si). |
 | `--extra-root-certificate <file>` | Bu çalıştırmada sistemin kök sertifikalarına ek olarak bu PEM veya DER kök sertifikasına güvenir. |
 
@@ -176,10 +179,10 @@ contextindex-agent sync [dir] [--full] [--proxy <url>] [--extra-root-certificate
 
 Ön planda çalışır: eşitlenen klasörleri izler, değişiklikleri durulduktan sonra eşitler, düzenli aralıklarla yeniden tarar ve sinyal gönderir; Ctrl+C ile durdurulur.
 
-Sunucuya ulaşılamadığı sürece değişiklikler saklanır ve daha sonra gönderilir; yeniden denemeler arasındaki süre 15 dakikaya kadar uzar. Cihaz iptal edildiğinde komut 4 çıkış koduyla sona erer.
+Sunucuya ulaşılamadığı sürece değişiklikler saklanır ve daha sonra gönderilir; denemeler arasındaki bekleme 15 dakikaya kadar artar. Cihaz iptal edildiğinde komut 4 çıkış koduyla biter. İşletim sistemi kullanıcısı başına yalnızca bir run: --background ile ikinci bir başlatma hemen biter.
 
 ```text
-contextindex-agent run [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent run [--background] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
@@ -189,6 +192,7 @@ contextindex-agent run [--proxy <url>] [--extra-root-certificate <file>]
 
 | Seçenek | Açıklama |
 |---|---|
+| `--background` | Arka plan başlatması için: yalnızca günlüğe yazar, bitmek yerine bir kaydı bekler ve cihaz reddedildikten sonra da çalışmaya devam eder. |
 | `--proxy <url>` | Bu çalıştırmada yapılandırılmış olan yerine bu HTTP proxy'sini kullanır (varsayılan: sistem proxy'si). |
 | `--extra-root-certificate <file>` | Bu çalıştırmada sistemin kök sertifikalarına ek olarak bu PEM veya DER kök sertifikasına güvenir. |
 
@@ -242,10 +246,10 @@ contextindex-agent logout [--proxy <url>] [--extra-root-certificate <file>]
 
 Geçerli ayarları ve nereden geldiklerini gösterir ya da bu işletim sistemi kullanıcısının veya bilgisayarın ayarlarını değiştirir.
 
-Öncelik, en yüksekten başlayarak: kilitli bir makine yapılandırması ("locked": true), komut satırı seçenekleri, CONTEXTINDEX_AGENT_* ortam değişkenleri, kullanıcı yapılandırması, makine yapılandırması. Sınırlar, dışlamalar ve gizli değer taraması için her zaman sunucunun ilkesi geçerlidir.
+Öncelik, en yüksek önce: ilke (Windows'ta Grup İlkesi veya Intune ayarları ya da "locked": true ile kilitli bir makine yapılandırması), komut satırı seçenekleri, CONTEXTINDEX_AGENT_* ortam değişkenleri, kullanıcı yapılandırması, makine yapılandırması, Windows yükleyicisinin yazdığı değerler. "locked": true içeren içe aktarılmış bir dosya makine yapılandırmasını kilitler. Sınırlar, hariç tutmalar ve gizli bilgi taramasında her zaman sunucunun ilkesi geçerlidir.
 
 ```text
-contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <url>] [--extra-root-certificate <file>] [--extra-exclude <pattern>] [--unset <setting>] [--import <file>] [--scope <user|machine>]
+contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <url>] [--extra-root-certificate <file>] [--extra-exclude <pattern>] [--unset <setting>] [--import <file>] [--import-next-to <file>] [--scope <user|machine>]
 ```
 
 | | |
@@ -262,4 +266,25 @@ contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <u
 | `--extra-exclude <pattern>` | Sunucunun kurallarına ek olarak dışlanan gitignore tarzı bir desen. (tekrarlanabilir) |
 | `--unset <setting>` | Bir ayarı dosyadan kaldırır. (tekrarlanabilir) |
 | `--import <file>` | agent.json biçimindeki bir JSON dosyasının ayarlarını alır (yükleyiciler, MDM). |
+| `--import-next-to <file>` | Varsa bu dosyanın klasöründeki contextindex-agent.json ayarlarını alır (yükleyiciler kendi yollarını verir). |
 | `--scope <user\|machine>` | Değiştirilecek dosya (varsayılan: yönetici veya root olarak çalıştırıldığında machine, aksi halde user). |
+
+## `contextindex-agent autostart` {#autostart}
+
+Aracıyı bu işletim sistemi kullanıcısının (veya tüm kullanıcıların) her oturum açışında arka planda başlatır, bu başlatmayı kaldırır ya da gösterir.
+
+Windows: oturum açıldığında başlayan zamanlanmış bir görev (tüm kullanıcılar için "ContextIndex Agent"); macOS: bir LaunchAgent; Linux: bir systemd kullanıcı birimi. Aracı her zaman oturum açmış kullanıcı olarak çalışır, asla hizmet olarak değil, ve 'contextindex-agent run --background' komutunu başlatır. Hiçbir şey yüklü değilse status 1 çıkış koduyla biter.
+
+```text
+contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
+```
+
+| | |
+|---|---|
+| Sunucu API'si | Yok |
+| Sunucudaki denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--all-users` | Yalnızca bu işletim sistemi kullanıcısı yerine bu bilgisayarın tüm kullanıcıları için (yükseltilmiş bir komut istemi veya root gerekir). |
+| `--start` | install ile: aracıyı hemen de başlatır (yalnızca bu işletim sistemi kullanıcısı). |

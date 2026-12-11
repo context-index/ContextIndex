@@ -1,0 +1,156 @@
+---
+title: "Roll out the client agent (Windows)"
+description: "Deploy the client agent's Windows Installer package with Intune or Group Policy: MSI properties, per-user or per-machine installation, enrollment codes, locked settings and the administrative template."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+This page is for administrators who install the [client agent](./client-agent) on many Windows computers. Every release has a
+Windows Installer package of the agent next to its archives: `contextindex-agent-<version>-win-x64.msi`. It installs the agent,
+puts it on the `PATH`, sets the server address, optionally enrolls the computer, and starts the agent in the background at every
+sign-in. The server must allow the client agent first ([Client agents](../administration/client-agents)); it is off by default.
+
+The package is **not code-signed**, like the agent itself. Check it against the release's signed `SHA256SUMS.txt`
+([Verify a download](./verify-download)) before you upload it to Intune or a software share. Deployments through Intune or Group
+Policy do not show SmartScreen; if you use AppLocker or Windows Defender Application Control, allow the agent by its path or its hash.
+
+## What the package does {#what-it-does}
+
+| | Per user (default) | Per machine (`ALLUSERS=1`) |
+|---|---|---|
+| Needs administrator rights | No | Yes (Intune: system context) |
+| Program folder | `%LOCALAPPDATA%\Programs\ContextIndex Agent` | `%ProgramFiles%\ContextIndex Agent` |
+| `PATH` | the user's | the computer's |
+| Background start | scheduled task `ContextIndex Agent (<user SID>)`, started at once | scheduled task `ContextIndex Agent` for the group Users, starts at the next sign-in |
+| Server address and device name | `HKCU\SOFTWARE\ContextIndex\Agent` | `HKLM\SOFTWARE\ContextIndex\Agent` |
+| `contextindex-agent.json` next to the package | imported into the user configuration | imported into the machine configuration; `"locked": true` locks it |
+| Enrollment with `ENROLL_CODE` | for the installing user | for the installing user; never when Windows itself (SYSTEM) installs |
+
+The agent always runs as the signed-in user, never as a Windows service, and each user enrolls their own device: the device token
+is protected for that user (DPAPI) and the synced folders are personal projects of that user.
+
+An **upgrade** (a newer package, or the same package again) keeps the enrollment, the folders, the settings and the background
+start; it stops running agents while the files are replaced. An **uninstall** removes the background start, signs the installing
+user's device out (it is revoked on the server and its token deleted), and removes the program files and the installer's registry
+values. The users' own configuration, state and logs stay, like the server copies of their folders.
+
+The package also registers the link type `contextindex-agent:`. A link such as
+`contextindex-agent://connect?server=https://ci.example.org&code=ABCD-EFGH-JKMN` opens `contextindex-agent enroll --link` in a
+window: the agent shows the server's address and connects only after the user confirms it. A link never replaces an existing
+enrollment.
+
+## Properties {#properties}
+
+| Property | Default | Meaning |
+|---|---|---|
+| `SERVER_URL` | (none) | The server's address, for example `https://contextindex.example.org`. Kept on upgrades. |
+| `ENROLL_CODE` | (none) | An enrollment code of the installing user. When the server cannot be reached yet (no VPN), the agent enrolls on its next start. The code is hidden: it is never written to the installer log. |
+| `DEVICE_NAME` | the computer name | The device name shown in the dashboard. |
+| `AUTOSTART` | `1` | `0` installs without the background start (users run `contextindex-agent run` themselves). |
+| `ALLUSERS` | `2` with `MSIINSTALLPERUSER=1` (per user) | `1` installs for every user of the computer. |
+
+```powershell
+# Per user, silent, with an enrollment code (the user runs this, no administrator rights):
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn SERVER_URL=https://contextindex.example.org ENROLL_CODE=XXXX-XXXX-XXXX
+
+# Per machine, silent, with a log:
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org /l*v agent-install.log
+
+# Uninstall:
+msiexec /x contextindex-agent-<version>-win-x64.msi /qn
+```
+
+Exit code `0` means success, `3010` success with a restart pending, everything else a failure (see the log).
+
+## Enrollment codes for installers {#codes}
+
+A code always belongs to **one user** and works **once**. An installer code is valid for days instead of minutes (7 by default,
+policy *installer code validity*), so it survives the time between assigning the app and the user's next sign-in. Create it on the
+server for a named user:
+
+```bash
+contextindex agents codes create --user jane --purpose installer
+```
+
+One code therefore cannot enroll many computers. For a broad rollout, deploy the package with `SERVER_URL` only (or lock the
+address, below): every user then enrolls once with a code from the dashboard (<span class="ci-ui" data-key="NavClientAgent">Client agent</span>, then
+`contextindex-agent enroll --code …`), and the background start that is already running picks the enrollment up within a minute.
+Use `ENROLL_CODE` for targeted installations, for example a help desk preparing one user's computer.
+
+## Lock the settings {#locked-settings}
+
+Two ways set the agent's settings for the whole computer so that users cannot change them:
+
+- **Administrative template** (recommended with Intune and Group Policy): the policies of `contrib/policies/ContextIndexAgent.admx`
+  write to `HKLM\SOFTWARE\Policies\ContextIndex\Agent`, which the agent reads before every other source: server address, proxy,
+  additional root certificate, additional exclusion patterns, and the sync intervals. The template is in the source repository with
+  its texts in the nine languages of ContextIndex (`contrib/policies/<language>/ContextIndexAgent.adml`).
+- **`contextindex-agent.json` next to the package** (per-machine installations): put a settings file with the same names as
+  `agent.json` beside the `.msi`; the installer imports it into `%ProgramData%\ContextIndex Agent\agent.json`. With
+  `"locked": true` that machine configuration wins over everything users set:
+
+  ```json
+  {
+    "server": "https://contextindex.example.org",
+    "proxy": "http://proxy.example.org:8080",
+    "extraExcludePatterns": ["*.pfx", "**/secrets/**"],
+    "locked": true
+  }
+  ```
+
+Lists such as `extraExcludePatterns` always combine every source: users can add patterns, never remove the locked ones. The server's
+policy still wins for limits, exclusions and secret scanning. `contextindex-agent configure` shows each effective setting and its
+source (`policy`, `option`, `environment`, `user`, `machine`, `installer`, `default`).
+
+## Intune {#intune}
+
+**Line-of-business app** (the `.msi` uploaded directly): Intune recognizes the dual-purpose package and asks for the *App install
+context*: *Device* installs per machine in the system context, *User* per user for each assigned user. Enter the properties in
+*Command-line arguments*, for example `SERVER_URL=https://contextindex.example.org`. `ENROLL_CODE` has no effect in the device
+context; users enroll themselves.
+
+**Win32 app** (the `.msi` wrapped with the Microsoft Win32 Content Prep Tool), for more control:
+
+| Field | Value |
+|---|---|
+| Install command | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Uninstall command | `msiexec /x {product code} /qn` (Intune fills it in from the package) |
+| Install behavior | *System* for `ALLUSERS=1`; *User* for a per-user installation (then without `ALLUSERS`) |
+| Detection rule | MSI product code, or the file `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
+
+Put `contextindex-agent.json` into the same folder as the `.msi` before wrapping it, if you lock the settings that way. To use the
+administrative template, import `ContextIndexAgent.admx` with its `en-US` `.adml` under *Devices → Configuration → Import ADMX*, then
+create a profile from the imported template.
+
+## Group Policy {#group-policy}
+
+- **Software installation** (Computer Configuration → Policies → Software Settings): assign the package to computers; it installs per
+  machine at the next start. Group Policy cannot pass properties on the command line: put the settings into a
+  `contextindex-agent.json` next to the package on the share, or create a transform (`.mst`, for example with Orca) that sets
+  `SERVER_URL`, and add it on the *Modifications* tab.
+- **Administrative template**: copy `ContextIndexAgent.admx` to `PolicyDefinitions` of the central store (or
+  `%SystemRoot%\PolicyDefinitions`) and each language folder with its `.adml` to `PolicyDefinitions\<language>`. The policies appear
+  under Computer Configuration → Administrative Templates → ContextIndex → Client agent.
+
+## Check a computer {#check}
+
+```powershell
+contextindex-agent autostart status --all-users   # the per-machine task (contextindex-agent autostart status: the user's own)
+contextindex-agent configure                      # the effective settings and their sources
+contextindex-agent status                         # enrollment, folders, last syncs
+```
+
+The agent's log is in `%LOCALAPPDATA%\ContextIndex Agent\logs` of each user. The server lists every device under the client agent's
+administration page, including the devices enrolled by an installer (*via: installer* in the audit entry `agent.device-enrolled`).
+
+## Limits {#limits}
+
+- An uninstall by Windows itself (Intune or Group Policy removing a per-machine installation) has no user: it removes the program and
+  the background start for everyone, but it cannot sign out the users' devices. Revoke them in the administration, or let the
+  policy's inactivity period (90 days by default) revoke them.
+- A per-machine upgrade stops the users' running agents; they start again at the next sign-in (a per-user upgrade starts the agent
+  again at once).
+- The package is for x64 Windows; Windows on ARM runs it through emulation. macOS and Linux computers use the archives and
+  `contextindex-agent autostart install` ([Run in the background](./client-agent#background)).

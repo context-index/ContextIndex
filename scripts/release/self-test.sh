@@ -89,13 +89,14 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
   for name in osx-arm64.pkg osx-x64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
     printf 'agent %s' "$name" > "$1/contextindex-agent-$2-$name"
   done
+  printf 'agent-msi' > "$1/contextindex-agent-$2-win-x64.msi"
   scripts/release/checksums.sh "$1" >/dev/null
 }
 V=1.2.3-beta.1; REL="$TMP/release"
 release_folder "$REL" "$V"
 # 5 server platforms x (archive, CLI tool package) + 6 agent platforms x (archive, tool package) + 2 pointer packages = 24 assets with
-# 24 SBOMs, 7 installer packages and 6 client agent packages.
-[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 61 ] || fail "checksums: 24 assets, 24 SBOMs, 7 installer packages and 6 client agent packages listed"
+# 24 SBOMs, 7 installer packages and 7 client agent packages (with the agent MSI).
+[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 62 ] || fail "checksums: 24 assets, 24 SBOMs, 7 installer packages and 7 client agent packages listed"
 checksums "$REL" --version "$V" >/dev/null || fail "checksums: a complete release folder is rejected"
 must_fail_checksums "a missing signature bundle" "$REL" --signed
 must_fail_checksums "another version" "$REL" --version 1.2.3
@@ -134,6 +135,8 @@ release_folder "$REL" "$V"; printf 'x' > "$REL/contextindex-agent-$V-win-x64.deb
 must_fail_checksums "a client agent package of a kind the release does not build" "$REL" --version "$V"
 release_folder "$REL" "$V"; printf 'x' > "$REL/contextindex-agent-$V-linux-musl-x64.tar.gz"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "a client agent archive of a platform the release does not build" "$REL" --version "$V"
+release_folder "$REL" "$V"; rm "$REL/contextindex-agent-$V-win-x64.msi"; scripts/release/checksums.sh "$REL" >/dev/null
+must_fail_checksums "a release without the client agent's MSI" "$REL" --version "$V"
 release_folder "$REL" "$V"; printf 'x' > "$REL/ContextIndex.Other.$V.nupkg"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "an asset that is not part of the release" "$REL" --version "$V"
 sums_variant() { # a well-formed release folder whose SHA256SUMS.txt has one defect
