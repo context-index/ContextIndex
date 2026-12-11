@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Builds the RPM package (Fedora, RHEL and rebuilds) from a self-contained linux-x64 or linux-arm64 release archive
 # (scripts/release/build-artifact.sh) with packaging/rpm/contextindex.spec: <output-dir>/contextindex-<version>-<rid>.rpm (the release asset name, no "~").
 # Usage: scripts/release/package-rpm.sh <version> <rid> <archive.tar.gz> <output-dir>

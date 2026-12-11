@@ -3,9 +3,9 @@ title: Allegati
 description: "File PDF, Word, PowerPoint, Excel e immagini nella tua documentazione: come ContextIndex li indicizza con ancore di pagina, diapositiva e foglio, li mostra nei risultati di ricerca e nelle risposte della chat e ti permette di visualizzarli in anteprima e scaricarli."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 

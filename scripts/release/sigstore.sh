@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # The keyless Sigstore identity of the release pipeline, and its cosign verifications (docs/RELEASING.md, docs/VERIFY-DOWNLOAD.md).
 #
 # A keyless signature carries a short-lived certificate for the identity of the workflow run that made it: the URL of the workflow file

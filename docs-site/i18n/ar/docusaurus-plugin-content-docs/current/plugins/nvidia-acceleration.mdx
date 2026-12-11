@@ -3,9 +3,9 @@ title: تسريع NVIDIA
 description: "تشغيل نماذج التضمين المحلية على وحدات GPU من NVIDIA عبر CUDA أو TensorRT for RTX، ونماذج المحادثة عبر إصدار CUDA من llama.cpp، بالمكوّن الإضافي المجاني «تسريع NVIDIA»: ما يدعمه في كل نظام تشغيل، وكيف تُثبَّت بيئات تشغيل NVIDIA (مع تراخيص الشركة المصنّعة)، وDocker، والتثبيت دون اتصال بالإنترنت، واختيار المزوّد لكل وحدة GPU، وما جرى قياسه."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يشغّل ContextIndex نماذج التضمين المحلية على أي وحدة GPU بمزوّد **DirectML** المدمج (Windows). أما على وحدات GPU من NVIDIA فيضيف المكوّن
 الإضافي المجاني **تسريع NVIDIA** ‏(`contextindex.nvidia-acceleration`) مزوّدي التنفيذ الخاصين بـNVIDIA، وهما أسرع بكثير لنماذج التضمين، إلى
@@ -25,7 +25,7 @@ description: "تشغيل نماذج التضمين المحلية على وحد�
 | **بيان الحزمة** | ContextIndex ≥ 0.9.0 · API 1.6. Windows / Linux · x64 · NVIDIA GPU ثبّت الحزمة المخصّصة [لرقم إصدار المضيف](../administration/plugins.mdx#version-lockstep). |
 | **التثبيت** | من [دليل المكوّنات الإضافية](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">تثبيت</span>، ثم تأكيد شروط المكوّنات الإضافية المجانية، ثم اعتماد المكوّن الإضافي. التفاصيل: [التثبيت](#install). |
 | **الإعدادات** | انظر [اختيار المزوّد لكل وحدة GPU](#per-gpu)، [دون اتصال بالإنترنت](#offline). |
-| **الترخيص** | CISAL 1.0 · [شروط الاستخدام](../administration/plugins.mdx#free-plugin-terms) |
+| **الترخيص** | CISAL 1.1 · [شروط الاستخدام](../administration/plugins.mdx#free-plugin-terms) |
 | **القياسات** | انظر [القياسات](#measurements). [تقرير الأداء](https://performance.contextindex.ch/ar/). |
 | **القيود** | [ما يدعمه](#support) |
 | **إحصاءات الاستخدام** | `plugin.nvidia-acceleration.*`، ولا يُحتسب ذلك إلا عند تفعيل إحصاءات الاستخدام ([عدّادات المكوّنات الإضافية](../administration/usage-statistics#plugin-meters)). |

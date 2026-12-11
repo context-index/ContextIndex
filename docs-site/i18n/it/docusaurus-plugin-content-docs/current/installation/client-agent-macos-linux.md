@@ -3,9 +3,9 @@ title: "Pacchetti dell'agente client per macOS e Linux"
 description: "Installa l'agente client con il pacchetto macOS o con i pacchetti Debian e RPM, eseguilo in background per ogni utente e distribuiscilo con un MDM (Jamf Pro, Intune) o con uno strumento di gestione della flotta (Ansible)."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Oltre agli archivi descritti in [Agente client](./client-agent), ogni release contiene pacchetti di installazione dell'agente client per
 macOS e Linux. Installano l'agente per tutti gli utenti del computer, lo avviano in background nella sessione di ciascun utente e leggono

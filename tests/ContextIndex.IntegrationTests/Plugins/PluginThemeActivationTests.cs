@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -118,7 +118,7 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
     private static string Manifest(string id, string pricing) => $$"""
         {
           "schemaVersion": 1, "id": "{{id}}", "name": "Night theme", "version": "1.0.0", "publisher": { "name": "Sample publisher" },
-          "license": "LicenseRef-ContextIndex-SAL-1.0", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
+          "license": "LicenseRef-CISAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
           "capabilities": [ "ui-contributions" ], "activation": { "requiresRestart": false }, "pricing": {{pricing}}
         }
         """;

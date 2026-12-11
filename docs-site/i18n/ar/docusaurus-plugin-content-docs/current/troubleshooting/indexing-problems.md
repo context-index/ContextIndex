@@ -3,9 +3,9 @@ title: "مشكلات الفهرسة"
 description: "تشغيلات الفهرسة التي تفشل أو تكتمل مع أخطاء أو تتوقف عن الاستجابة أو تبقى في قائمة الانتظار أو تفوّت ملفات: أين تجد الأسباب، ومعنى كل رسالة تتعلق بسياسة المصادر وGit وقراءة الملفات والتضمينات وقواعد البيانات، وما عليك فعله."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يقرأ تشغيل الفهرسة مجلدات مصادر المشروع، ويحلّل الملفات التي تغيّرت، ويربط العلاقات، ويحسب التضمينات. توضّح هذه الصفحة كيف تعرف سبب عدم تنفيذ التشغيل لما توقّعته، وما تعنيه كل رسالة.
 

@@ -3,9 +3,9 @@ title: "Client-Agent-Pakete für macOS und Linux"
 description: "Installiere den Client-Agent mit dem macOS-Paket oder den Debian- und RPM-Paketen, lass ihn für alle Benutzer im Hintergrund laufen und verteile ihn mit einem MDM (Jamf Pro, Intune) oder einem Konfigurationsmanagement-Tool (Ansible)."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Neben den Archiven, die unter [Client-Agent](./client-agent) beschrieben sind, enthält jedes Release Installationspakete des Client-Agents
 für macOS und Linux. Diese Pakete installieren den Agent für alle Benutzer des Computers, starten ihn in der Sitzung jedes Benutzers im Hintergrund

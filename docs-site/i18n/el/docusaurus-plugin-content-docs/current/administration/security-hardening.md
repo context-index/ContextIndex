@@ -3,9 +3,9 @@ title: Θωράκιση ασφάλειας
 description: Λίστα ελέγχου για τη λειτουργία του ContextIndex ως διακομιστή ομάδας – TLS και διακομιστές μεσολάβησης, σύνδεση, πηγές, ρόλοι βάσης δεδομένων με ελάχιστα δικαιώματα, μυστικά και κλειδοθήκη, εξερχόμενες συνδέσεις, πρόσθετα, παρακολούθηση και έλεγχος.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex είναι ασφαλές από προεπιλογή σε ένα σύστημα: στη λειτουργία Local δέχεται συνδέσεις μόνο στη διεύθυνση `127.0.0.1`, δεν πραγματοποιεί καμία εξερχόμενη σύνδεση πέρα από τον έλεγχο ενημερώσεων
 (ένα αίτημα την ημέρα προς το GitHub Releases API χωρίς δεδομένα εγκατάστασης, ενεργοποιημένος από προεπιλογή και εύκολα απενεργοποιήσιμος) εκτός αν

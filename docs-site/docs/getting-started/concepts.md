@@ -3,9 +3,9 @@ title: "Concepts and glossary"
 description: "Projects, source folders, indexing runs, chunks, embeddings, entities, relationships and their certainty, management and knowledge databases, Local and Central mode, MCP: what each term means in ContextIndex."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 This page explains the words used everywhere in ContextIndex and in this documentation. Read the first section once; use the
 [glossary](#glossary) to look a term up later.

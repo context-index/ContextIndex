@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
-<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
-<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <!--
   Windows Installer package of the ContextIndex client agent (win-x64 and win-arm64: -dPlatform=x64|arm64, -dRid), built by scripts/release/package-agent-msi.ps1 with WiX Toolset
   3.14 (no WiX extension and no custom action DLL: every custom action runs contextindex-agent.exe or taskkill.exe). A separate product

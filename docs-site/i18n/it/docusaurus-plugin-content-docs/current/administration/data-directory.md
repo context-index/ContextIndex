@@ -3,9 +3,9 @@ title: La directory dei dati
 description: Dove ContextIndex conserva database, modelli, chiavi, plugin e log, cosa contiene ogni file e cartella, come spostare la directory, quali permessi richiede e di cosa eseguire il backup.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 La **directory dei dati** contiene tutto ciò che ContextIndex salva su disco: il database di gestione (con SQLite), i database di progetto,
 i modelli scaricati, il portachiavi che crittografa i segreti archiviati, i plugin, i mirror Git e i backup. La cartella del programma contiene solo il

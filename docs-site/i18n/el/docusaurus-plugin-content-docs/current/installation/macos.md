@@ -3,9 +3,9 @@ title: "Εγκατάσταση σε macOS"
 description: "Εγκατάσταση του ContextIndex από το συμπιεσμένο αρχείο έκδοσης σε Mac με Apple Silicon: λήψη, επαλήθευση, Gatekeeper και καραντίνα, εκκίνηση κατά τη σύνδεση με το launchd και κατάλογος δεδομένων."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Αυτή η σελίδα περιγράφει την εγκατάσταση από το συμπιεσμένο αρχείο έκδοσης σε **Mac με Apple Silicon** (M1 ή νεότερο· το `uname -m` εκτυπώνει `arm64`). Δεν υπάρχει διακομιστής
 για **Mac με Intel** (το `uname -m` εκτυπώνει `x86_64`): το ONNX Runtime δεν διαθέτει έκδοση για Mac με Intel μετά την 1.23.2. Ένα Mac με Intel μπορεί να

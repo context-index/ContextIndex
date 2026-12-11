@@ -3,9 +3,9 @@ title: "PostgreSQL με pgvector"
 description: "Χρησιμοποιήστε έναν διακομιστή PostgreSQL για τη βάση δεδομένων διαχείρισης και τις βάσεις δεδομένων έργων: απαιτήσεις διακομιστή, ο ρόλος παροχής με CREATEDB, ο προαιρετικός ρόλος εκτέλεσης, pgvector στο template1, TLS, ο προϋπολογισμός συνδέσεων και ο τρόπος σύνδεσης του ContextIndex."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex μπορεί να διατηρεί τα δεδομένα του σε έναν διακομιστή PostgreSQL αντί σε αρχεία SQLite. Αυτή είναι η συνιστώμενη ρύθμιση για διακομιστές ομάδων, για πολλούς
 ταυτόχρονους χρήστες και για πολύ μεγάλα έργα: τα διανύσματα παραμένουν στη βάση δεδομένων με ένα ευρετήριο HNSW (pgvector) αντί να φορτώνονται

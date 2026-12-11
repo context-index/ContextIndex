@@ -3,9 +3,9 @@ title: "Yükseltme"
 description: "ContextIndex'i yeni bir sürüme yükseltme: uygulamadan veya manuel olarak, geçiş politikası, yedekler, her kurulum türü için prosedür, Docker'da PostgreSQL rol aktarımı, geri alma, kesintiye uğrayan yükseltmeler ve tüm ret mesajları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bir yükseltme **programı** değiştirir ve **verileri** korur. Yeni sürüm, gerektiğinde veritabanlarının şemasını yükseltir,
 ancak bunu hiçbir zaman yedek olmadan yapmaz: SQLite veritabanları otomatik olarak yedeklenir ve doğrulanır; PostgreSQL veritabanlarını

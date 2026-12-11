@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # RPM package of the ContextIndex client agent (Fedora, RHEL and their rebuilds; x86_64 and aarch64). Built by
 # scripts/release/package-agent-rpm.sh from the agent's release archive (scripts/release/build-agent-artifact.sh); nothing is compiled
 # here. Macros the script defines:
@@ -23,7 +23,7 @@ Name:           contextindex-agent
 Version:        %{ci_version}
 Release:        1
 Summary:        ContextIndex client agent: syncs folders to a ContextIndex server
-License:        LicenseRef-ContextIndex-SAL-1.0
+License:        LicenseRef-CISAL-1.1
 URL:            https://github.com/context-index/ContextIndex
 
 # The .NET runtime (glibc, libstdc++, libgcc_s), globalization (ICU, loaded at run time) and TLS (OpenSSL, loaded at run time).

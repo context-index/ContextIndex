@@ -3,9 +3,9 @@ title: "Διανυσματική αναζήτηση"
 description: "Πώς το ContextIndex αναζητά διανύσματα (ενσωματωμένα με SQLite και pgvector) και πώς επιλέγετε το σύστημα ανά έργο."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Οι σημασιολογικές και υβριδικές αναζητήσεις συγκρίνουν το διάνυσμα του ερωτήματος με τα αποθηκευμένα διανύσματα των έργων. Κάθε αποθήκευση του ContextIndex έχει ενσωματωμένη διανυσματική αναζήτηση: το **SQLite** αναζητά ακριβώς (ένα αντίγραφο int8 στη μνήμη επιλέγει τους υποψηφίους, το float32 τους ταξινομεί ξανά), το **PostgreSQL** χρησιμοποιεί το **pgvector** (ακριβές κάτω από 5.000 διανύσματα, HNSW πάνω από αυτά). Ένα πρόσθετο μπορεί να απαντά αντί για αυτήν στο διανυσματικό μέρος (σημείο επέκτασης `vector-search`), για όλα τα έργα ή ανά έργο· η ενσωματωμένη αναζήτηση απαντά όποτε το πρόσθετο δεν μπορεί, και το ContextIndex συνεχίζει να αποθηκεύει κάθε διάνυσμα.
 

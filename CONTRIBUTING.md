@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
-<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
-<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 # Contributing to ContextIndex
 
 Use the [issue forms](https://github.com/context-index/ContextIndex/issues/new/choose) for bugs, feature requests and questions. For vulnerabilities, follow the [security policy](SECURITY.md). The [code of conduct](CODE_OF_CONDUCT.md) applies to issues, pull requests and reviews.
@@ -43,7 +43,7 @@ A PR is a proposal, **not** an Accepted Contribution. If the required agreement 
 
 Submitting a contribution does not grant authorization to develop, create, distribute, or sell ContextIndex plugins where CISAL restricts that conduct. Such work may require separate written authorization, subject to applicable law.
 
-*Contributor Copyright Assignment Agreement version 1.0, CISAL 1.0.*
+*Contributor Copyright Assignment Agreement version 1.0, CISAL 1.1.*
 
 ---
 

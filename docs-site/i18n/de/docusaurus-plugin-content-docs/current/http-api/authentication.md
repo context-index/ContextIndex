@@ -3,9 +3,9 @@ title: Authentifizierung
 description: Wie die HTTP-API den Aufrufer erkennt (Browsersitzung, API-Schlüssel, OAuth-Zugriffstoken), der CSRF-Header, welche Endpunkte welche Rolle erfordern und der Unterschied zwischen 401 und 403.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Jeder Endpunkt von `/api/v1` ausser `GET /api/v1/health` erfordert einen authentifizierten Aufrufer. ContextIndex akzeptiert drei Arten von Anmeldedaten.
 Was ein Aufrufer tun darf, hängt von der Art der Anmeldedaten **und** von der Rolle und den Projektberechtigungen des Benutzers ab.

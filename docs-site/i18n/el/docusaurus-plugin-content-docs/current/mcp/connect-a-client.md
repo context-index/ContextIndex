@@ -3,9 +3,9 @@ title: Σύνδεση πράκτορα προγραμματισμού
 description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες προς αντιγραφή ρυθμίσεις MCP για Claude Code, Claude Desktop, Codex CLI, VS Code με GitHub Copilot, Cursor και άλλους πελάτες, τοπικά (stdio) και απομακρυσμένα (HTTP), και πώς να δοκιμάσετε τη σύνδεση.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Αυτή η σελίδα δείχνει πώς να συνδέσετε έναν πελάτη MCP στο ContextIndex. Η διεπαφή ιστού δημιουργεί τις ρυθμίσεις για εσάς στη
 σελίδα **Ενοποιήσεις & MCP**, συμπληρωμένες με τη διεύθυνση και τον κατάλογο δεδομένων της εγκατάστασής σας· αυτή η σελίδα εξηγεί εκείνη τη σελίδα

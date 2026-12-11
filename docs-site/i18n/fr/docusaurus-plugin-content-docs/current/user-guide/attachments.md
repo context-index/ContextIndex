@@ -3,9 +3,9 @@ title: Pièces jointes
 description: "Fichiers PDF, Word, PowerPoint, Excel et images dans votre documentation : comment ContextIndex les indexe avec des ancres de page, de diapositive et de feuille, les affiche dans les résultats de recherche et les réponses du chat, et vous permet de les prévisualiser et de les télécharger."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 

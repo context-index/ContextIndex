@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // Placement and checks of the numbered markers (badges) of the documentation screenshots. All geometry is in CSS pixels of the
 // composed image (1x, whatever the capture scale); boxes are {l, t, r, b}. The rules (tools/showcase/README.md, "Annotated"):
 //   1. Rows, cards and wide blocks (an element wider than 40 % of the capture, or one of several stacked elements that start in the

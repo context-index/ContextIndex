@@ -3,9 +3,9 @@ title: "Veritabanı geçişleri"
 description: "İki şema (yönetim ve bilgi), SQLite ve PostgreSQL için EF Core geçişleri, kaydedilen geçiş geçmişi, bilgi şeması adımları, geçişleri kimin uyguladığı ve şema değişikliği kuralları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex'in **iki şeması** vardır ve her ikisi de **iki sağlayıcı** (SQLite ve PostgreSQL) için mevcuttur. Bu sayfa, bu şemalardan
 birini değiştiren katkıda bulunanlar içindir. Operatörlerin yükseltmeyi nasıl uyguladığı [Yükseltme](../installation/upgrading.md) ve [`contextindex migrate`](../cli/migrate.md) sayfalarında açıklanır.

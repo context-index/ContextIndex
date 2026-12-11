@@ -3,9 +3,9 @@ title: "Install on macOS"
 description: "Install ContextIndex from the release archive on a Mac with Apple Silicon: download, verification, Gatekeeper and quarantine, starting at login with launchd, and the data directory."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 This page installs the release archive on a **Mac with Apple Silicon** (M1 or later; `uname -m` prints `arm64`). There is no server
 for **Intel Macs** (`uname -m` prints `x86_64`): ONNX Runtime has no Intel Mac build after 1.23.2. An Intel Mac can use the

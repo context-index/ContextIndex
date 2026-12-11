@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Core.Resources;
 using System.IO.Compression;
 using System.Net;
@@ -427,7 +427,7 @@ public sealed class PluginPackageTests : IAsyncLifetime
         {
           "schemaVersion": 1, "id": "contextindex.npu-acceleration", "name": "NPU acceleration (test)", "version": "1.0.0",
           "description": "Test NPU plugin.", "publisher": { "name": "Sample publisher" },
-          "license": "LicenseRef-ContextIndex-SAL-1.0", "pluginApiVersion": 1, "pluginApiMinorVersion": 3, "host": { "minVersion": "0.9.0" },
+          "license": "LicenseRef-CISAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 3, "host": { "minVersion": "0.9.0" },
           "capabilities": [ "npu-acceleration" ], "activation": { "requiresRestart": false }
         }
         """;

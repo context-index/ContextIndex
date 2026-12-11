@@ -3,9 +3,9 @@ title: "Windows'ta kurulum"
 description: "Windows x64 üzerinde sürüm arşivinden ContextIndex kurulumu: indirme, doğrulama, başlatma, CLI'yi PATH'e ekleme, oturum açıldığında başlatma, hizmet olarak çalıştırma, güvenlik duvarı, yapılandırma ve GPU sürücüleri."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu sayfada, kişisel kullanımınız için **Windows 10 veya 11 (x64 veya ARM64)** üzerinde sürüm arşivinden kurulum anlatılmaktadır. Bir ekip sunucusu için bu sayfayı
 [Dağıtım modları](../administration/deployment-modes) ile birlikte okuyun.

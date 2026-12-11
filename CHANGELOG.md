@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
-<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
-<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 # Changelog
 
 All notable changes to ContextIndex are documented in this file. The format is based on
@@ -43,6 +43,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   Disabling a user account suspends the area; deleting the account deletes it after a retention period.
 - **Windows on ARM and Intel Macs:** the client agent runs natively on Windows on ARM (archive and installer) and on Intel Macs
   (archive and `.pkg`). The server also runs on Windows on ARM (archive and installer); its local AI chat uses the CPU there.
+- **Licence CISAL 1.1:** ContextIndex is released under the ContextIndex Source Available License (CISAL) 1.1, which adds eligibility
+  (no use by persons and entities subject to Swiss sanctions or by residents of countries under Swiss sanctions measures) and prohibited
+  purposes (weapons, harmful or prohibited substances, pornographic or sexual content, unlawful purposes); identifier `LicenseRef-CISAL-1.1`.
 
 ### Added
 
@@ -109,6 +112,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Changed
 
+- **Licence: CISAL 1.1.** ContextIndex is now released under the ContextIndex Source Available License (CISAL) 1.1 of 12 December 2026
+  (`LICENSE.md`, identifier `LicenseRef-CISAL-1.1` in file headers, package and image metadata; it replaces
+  `LicenseRef-ContextIndex-SAL-1.0`). The new sections 2.6–2.9 add eligibility (persons and entities subject to Swiss sanctions, residents
+  of countries under Swiss sanctions measures) and prohibited purposes (weapons, weapon systems and munitions; harmful or prohibited
+  substances incl. narcotics; pornographic or sexual content; unlawful purposes). Releases before 0.9.0-beta.5 remain under CISAL 1.0.
 - **Client agent enrollment:** `contextindex-agent enroll <server>` without a code now starts the browser approval at an interactive
   terminal; with redirected input (scripts) and no `--browser`, the code is still read from standard input, and `--code`,
   `CONTEXTINDEX_AGENT_ENROLL_CODE`, `--installer` and `--link` work as before.

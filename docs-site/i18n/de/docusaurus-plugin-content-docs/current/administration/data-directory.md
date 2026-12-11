@@ -3,9 +3,9 @@ title: Das Datenverzeichnis
 description: Wo ContextIndex seine Datenbanken, Modelle, Schlüssel, Plugins und Protokolle speichert, was die einzelnen Dateien und Ordner enthalten, wie du das Verzeichnis verschiebst, welche Berechtigungen gelten und was du sichern solltest.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Das **Datenverzeichnis** enthält alles, was ContextIndex auf dem Datenträger speichert: die Verwaltungsdatenbank (bei SQLite), die Projektdatenbanken,
 die heruntergeladenen Modelle, den Schlüsselbund zur Verschlüsselung gespeicherter Geheimnisse, Plugins, Git-Spiegel und Sicherungen. Der Programmordner enthält nur das

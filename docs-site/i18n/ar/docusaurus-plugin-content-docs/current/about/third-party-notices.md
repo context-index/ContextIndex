@@ -3,16 +3,16 @@ title: "إشعارات الجهات الخارجية"
 description: "مكوّنات الجهات الخارجية المرفقة مع ContextIndex، وتراخيصها."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 المكتبات وبيئات التشغيل الأصلية والخطوط والأيقونات المرفقة مع ContextIndex، والنماذج التي يمكن للمسؤول تنزيلها، مع تراخيصها.
 تجد القائمة المعتمدة في
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md) في المستودع، وهي
 مضمّنة أيضًا في كل أرشيف إصدار. وتعرض هذه الصفحة المحتوى نفسه لهذا الإصدار.
 
-ContextIndex متاح المصدر بموجب ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). ويستخدم مكوّنات الجهات الخارجية التالية:
+ContextIndex متاح المصدر بموجب ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). ويستخدم مكوّنات الجهات الخارجية التالية:
 
 | المكوّن | الترخيص | الاستخدام |
 |---|---|---|
@@ -48,7 +48,7 @@ ContextIndex متاح المصدر بموجب ContextIndex Source Available Lice
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 وLLamaSharp.Backend.Vulkan.Linux 0.30.0: مكتبات llama.cpp وggml الأصلية مع الواجهة الخلفية Vulkan الخاصة بـ ggml (ggml-org؛ مظلّلات SPIR-V المضمّنة فيها جزء من ggml) التي بناها مشروع LLamaSharp | MIT | الاستدلال باستخدام GPU على win-x64 وlinux-x64 عبر محمِّل Vulkan الخاص ببرنامج تشغيل GPU (غير مرفق: يأتي `vulkan-1.dll` / `libvulkan.so.1` مع برنامج التشغيل)؛ تُنسخ ملفات بيئة التشغيل المستهدفة فقط، ولا تُضمَّن في صورة الحاوية |
 | CommunityToolkit.HighPerformance، System.Linq.Async، Microsoft.Extensions.AI.Abstractions (تبعيات LLamaSharp) | MIT | بيئة تشغيل المحادثة |
 | libgomp1 (بيئة تشغيل GCC OpenMP، حزمة Ubuntu مثبّتة في صورة الحاوية؛ الصورة الأساسية `mcr.microsoft.com/dotnet/aspnet:11.0`، Ubuntu 26.04) | GPL-3.0 مع GCC Runtime Library Exception | تتطلبها مكتبات llama.cpp على Linux؛ غير مضمّنة في أرشيفات التطبيق (حزمة نظام) |
-| تمييز البنية النحوية في إجابات المحادثة (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | الكود البرمجي للمشروع نفسه (CISAL 1.0) | لا تُستخدم أداة تمييز من جهة خارجية |
+| تمييز البنية النحوية في إجابات المحادثة (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | الكود البرمجي للمشروع نفسه (CISAL 1.1) | لا تُستخدم أداة تمييز من جهة خارجية |
 
 **نماذج التضمين (لا تُوزَّع، ينزّلها المسؤول عند الطلب، مراجعات مثبّتة، يُتحقَّق منها باستخدام SHA-256):**
 

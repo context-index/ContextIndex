@@ -3,9 +3,9 @@ title: "İstemci aracı"
 description: "İstemci aracını Windows, macOS veya Linux'a kurun, tek kullanımlık bir kayıt koduyla bağlayın, klasör ekleyin, bunları eşitlenmiş tutun ve sık karşılaşılan sorunları giderin."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 **İstemci aracı** (`contextindex-agent`), bir çalışanın bilgisayarında çalışır ve seçilen klasörleri bir ContextIndex sunucusundaki
 **kişisel projelere** eşitler. Bir kişisel projede yalnızca sahibi arama yapabilir; yöneticiler sayıları ve depolama alanını görür,
