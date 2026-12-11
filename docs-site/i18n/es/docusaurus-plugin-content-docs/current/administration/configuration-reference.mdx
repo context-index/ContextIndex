@@ -389,7 +389,7 @@ La comprobación opcional de actualizaciones en GitHub Releases ([Actualizacione
 
 | Clave | Tipo | Predeterminado | Efecto |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: la comprobación de actualizaciones y las descargas no están disponibles (instalaciones aisladas de la red o gestionadas de forma centralizada). La comprobación en sí está desactivada hasta que un administrador la active en [Actualizaciones](./updates). |
+| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: la comprobación de actualizaciones y las descargas no están disponibles (instalaciones aisladas de la red o gestionadas de forma centralizada). La comprobación en sí está activada de forma predeterminada en las instalaciones nuevas; los administradores la desactivan en [Actualizaciones](./updates). |
 | `ContextIndex:Updates:Repository` | texto | (ninguno) | Repositorio de GitHub (`owner/name`) cuyas versiones se comprueban. Si no se establece: el repositorio a partir del cual se compiló la versión. |
 | `ContextIndex:Updates:ApiBaseUrl` | texto | `https://api.github.com` | URL base de la API REST de GitHub (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | lista de textos | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hosts desde los que se pueden descargar los archivos de versión (tras las redirecciones). Solo HTTPS. |

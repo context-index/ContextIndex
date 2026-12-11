@@ -7,7 +7,8 @@ description: Una lista di controllo per eseguire ContextIndex come server per un
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex è sicuro per impostazione predefinita su una singola macchina: in modalità locale ascolta solo su `127.0.0.1`, non stabilisce connessioni in uscita a meno che
+ContextIndex è sicuro per impostazione predefinita su una singola macchina: in modalità locale ascolta solo su `127.0.0.1`, non stabilisce connessioni in uscita, tranne il controllo degli aggiornamenti
+(una richiesta al giorno all'API GitHub Releases senza dati dell'installazione, attivato per impostazione predefinita e facile da disattivare), a meno che
 un amministratore non lo richieda e archivia i segreti in forma crittografata. Un **server per un team** (modalità centralizzata) è raggiungibile da altri utenti, quindi richiede
 alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagine collegate spiegano ogni aspetto.
 
@@ -24,7 +25,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 | Accesso | L'accesso ai progetti è negato in assenza di una concessione esplicita e viene verificato a ogni query; i progetti sconosciuti e quelli a cui non si ha accesso risultano indistinguibili. Le chiavi API consentono solo la lettura, a meno che non sia stato scelto per loro l'ambito `write` o `admin` (solo API HTTP; `admin` solo per un amministratore); i token OAuth consentono solo la lettura. `mcp:write` permette soltanto agli strumenti MCP dei plugin di modificare i dati. |
 | Sorgenti | Solo gli amministratori scelgono cosa leggere; le cartelle sorgenti devono trovarsi sotto le radici consentite; la directory dei dati viene sempre rifiutata. Git viene eseguito senza shell, richieste interattive o gestori delle credenziali e non esegue mai filtri o hook dei repository. |
 | Segreti | Le password delle connessioni ai database, i segreti dei canali e le chiavi OAuth sono crittografati con il portachiavi di Data Protection, non vengono mai più visualizzati, non vengono mai registrati nei log e non vengono mai inclusi nei pacchetti diagnostici. |
-| Connessioni in uscita | Nessun servizio di IA esterno. Le connessioni in uscita avvengono solo per azioni di un amministratore (download dei modelli con checksum prefissati, repository Git remoti, controllo degli aggiornamenti se abilitato, ricerca web della chat se abilitata), per il provider di identità e i canali di notifica configurati e per le [statistiche d'uso anonime](./usage-statistics) quando sono attive (solo conteggi; la pagina mostra il report esatto). |
+| Connessioni in uscita | Nessun servizio di IA esterno. Le connessioni in uscita avvengono solo per azioni di un amministratore (download dei modelli con checksum prefissati, repository Git remoti, ricerca web della chat se abilitata), per il [controllo degli aggiornamenti](./updates#update-check) quando è attivo (attivato per impostazione predefinita: una richiesta al giorno all'API GitHub Releases senza dati dell'installazione), per il provider di identità e i canali di notifica configurati e per le [statistiche d'uso anonime](./usage-statistics) quando sono attive (solo conteggi; la pagina mostra il report esatto). |
 
 ## Lista di controllo per un server per un team {#checklist}
 
@@ -95,7 +96,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 
 ### Connessioni in uscita {#outbound-connections}
 
-- Ambienti isolati dalla rete o soggetti a vincoli normativi: `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`,
+- Ambienti isolati dalla rete o soggetti a vincoli normativi: `ContextIndex:Updates:Allowed=false` (il controllo degli aggiornamenti è attivato per impostazione predefinita), `ContextIndex:Chat:WebSearchAllowed=false`,
   statistiche di utilizzo disattivate ([Statistiche d'uso anonime](./usage-statistics), oppure `ContextIndex:UsageStatistics:Endpoint` impostato su un valore
   vuoto) e `ContextIndex:Models:DownloadBaseUrl` e `ContextIndex:Chat:DownloadBaseUrl` che puntano a un mirror interno.
 - Limita i download dei modelli agli host di cui ti fidi (`ContextIndex:Chat:AllowedDownloadHosts`).
@@ -114,7 +115,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 - Esamina regolarmente il [registro di audit](./security-and-audit) e imposta *Conservazione audit* secondo il tuo criterio
   ([Impostazioni](./settings#privacy-and-retention)).
 - Mantieni disattivato *Registra il testo delle query di ricerca* se non ti serve: le query possono contenere termini sensibili.
-- Mantieni aggiornato ContextIndex: attiva il controllo degli aggiornamenti o segui le nuove versioni ([Aggiornamenti](./updates)).
+- Mantieni aggiornato ContextIndex: lascia attivo il controllo degli aggiornamenti (impostazione predefinita) o segui le nuove versioni ([Aggiornamenti](./updates)).
 
 ## Pagine correlate {#related-pages}
 

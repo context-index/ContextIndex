@@ -13,3 +13,7 @@ npm-debug.log*
 
 # Local preview screenshots of the design checks; never committed
 /.check
+
+# The release notes page, generated from ../CHANGELOG.md at every build (scripts/release-notes.cjs)
+/docs/release-notes.md
+/i18n/*/docusaurus-plugin-content-docs/current/release-notes.md

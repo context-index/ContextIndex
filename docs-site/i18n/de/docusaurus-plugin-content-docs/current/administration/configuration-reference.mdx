@@ -391,7 +391,7 @@ Die optionale Update-Prüfung über GitHub Releases ([Updates](./updates)).
 
 | Schlüssel | Typ | Standardwert | Wirkung |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | boolesch | `true` | `false`: Die Update-Prüfung und Downloads sind nicht verfügbar (vom Netz getrennte oder zentral verwaltete Installationen). Die Prüfung selbst ist deaktiviert, bis ein Administrator sie unter [Updates](./updates) aktiviert. |
+| `ContextIndex:Updates:Allowed` | boolesch | `true` | `false`: Die Update-Prüfung und Downloads sind nicht verfügbar (vom Netz getrennte oder zentral verwaltete Installationen). Die Prüfung selbst ist bei neuen Installationen standardmässig aktiviert; Administratoren schalten sie unter [Updates](./updates) aus. |
 | `ContextIndex:Updates:Repository` | Text | (nicht gesetzt) | GitHub-Repository (`owner/name`), dessen Releases geprüft werden. Nicht gesetzt: das Repository, aus dem das Release erstellt wurde. |
 | `ContextIndex:Updates:ApiBaseUrl` | Text | `https://api.github.com` | Basis-URL der GitHub-REST-API (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | Liste von Texten | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hosts, von denen Release-Dateien heruntergeladen werden dürfen (nach Weiterleitungen). Nur HTTPS. |

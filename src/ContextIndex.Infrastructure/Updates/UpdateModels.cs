@@ -29,18 +29,28 @@ public sealed class UpdateOptions
     public bool InAppInstall { get; set; } = true;
 }
 
-/// <summary>The administrator's update-check settings (stored in the management database; the check is off until enabled).</summary>
+/// <summary>
+/// The administrator's update-check settings (stored in the management database). Without a stored value the defaults apply: the periodic
+/// check is on, on the stable channel, with notifications. Installations that existed before the check became on by default got their old
+/// default ("off") written by the migration <c>UpdateCheckDefaultOn</c>, so an upgrade never turns the check on by itself.
+/// </summary>
 public sealed record UpdateSettings
 {
     public const int MinIntervalHours = 6;
     public const int MaxIntervalHours = 168;
 
-    /// <summary>Periodic background check. Off by default: ContextIndex makes no outbound connection until an administrator opts in.</summary>
-    public bool Enabled { get; init; }
-    /// <summary><see cref="UpdateChannels.Stable"/> or <see cref="UpdateChannels.Prerelease"/>.</summary>
+    /// <summary>
+    /// Periodic background check (one request to the GitHub Releases API per interval, no installation data). On by default on new
+    /// installations; administrators turn it off under Administration → Updates, a deployment forbids it with <see cref="UpdateOptions.Allowed"/>.
+    /// </summary>
+    public bool Enabled { get; init; } = true;
+    /// <summary><see cref="UpdateChannels.Stable"/> (default) or <see cref="UpdateChannels.Prerelease"/>.</summary>
     public string Channel { get; init; } = UpdateChannels.Stable;
     public int IntervalHours { get; init; } = 24;
-    /// <summary>In-app notification (administrators only) when a newer version is available.</summary>
+    /// <summary>
+    /// Notifications when a newer version is available: in-app for administrators, and the e-mail, Telegram and webhook channels. The in-app
+    /// notification offers to turn them off (<see cref="UpdateService.TurnOffNotificationsAsync"/>).
+    /// </summary>
     public bool Notify { get; init; } = true;
 }
 

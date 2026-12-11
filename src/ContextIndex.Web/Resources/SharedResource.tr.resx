@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Güncelleme denetimi ayarları</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Bu ayarları yalnızca yöneticiler görür ve değiştirir. Değişiklikler denetim günlüğüne kaydedilir.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Düzenli olarak denetle</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Varsayılan olarak kapalı. Açık olduğunda sunucu, seçilen aralıkta GitHub Releases'i denetler.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Varsayılan olarak açık. Sunucu, seçilen aralıkta GitHub Releases'i denetler; kapatırsanız ContextIndex güncellemeler için hiçbir bağlantı kurmaz.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Yöneticileri bilgilendir</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Daha yeni bir sürüm mevcut olduğunda uygulama içi bir bildirim ve gezinmede bir işaret gösterir.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Daha yeni bir sürüm mevcut olduğunda: uygulama içi bir bildirim ve gezinmede bir işaret, ayrıca bildirim ayarlarındaki e-posta, Telegram ve webhook iletileri. Bildirimin kendisi bunları kapatmayı önerir.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>Güncelleme bildirimleri kapatıldı. Bunları Yönetim → Güncellemeler altından yeniden açın.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Bunları Yönetim → Güncellemeler altından yeniden açabilirsiniz.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Güncelleme bildirimlerini kapat</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Kanal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Kararlı (varsayılan) yalnızca nihai sürümleri sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Denetim aralığı</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>sa</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Güncelleme ayarları kaydedildi.</value></data>
@@ -3853,6 +3856,7 @@
   <data name="RnNoDate" xml:space="preserve"><value>Tarih yok</value></data>
   <data name="RnSectionHighlights" xml:space="preserve"><value>Öne çıkanlar</value></data>
   <data name="RnAllChanges" xml:space="preserve"><value>Tüm değişiklikler ({0})</value></data>
+  <data name="RnAllReleaseNotes" xml:space="preserve"><value>Tüm sürüm notları</value></data>
   <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
   <data name="RnKindDevelopment" xml:space="preserve"><value>Geliştirme</value></data>
   <data name="RnKindStable" xml:space="preserve"><value>Kararlı</value></data>
@@ -4329,7 +4333,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Neden: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>Yeni sürüm mevcut</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} mevcut</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Kurulu sürüm: {1}. Sürüm notları ve yükseltme adımları için Güncellemeler sayfasını açın.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Kurulu sürüm: {1}. Sürüm notları ve yükseltme adımları için Güncellemeler sayfasını açın. Bu iletileri durdurmak için güncelleme bildirimlerini bildirim zilinden veya Yönetim → Güncellemeler altından kapatın; oradan yeniden açabilirsiniz.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Oturum açma kilidi</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Başarısız oturum açma girişimlerinin ardından hesap kilitlendi: {0}</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>Kilit sona erene kadar yeni oturum açma girişimleri reddedilir.</value></data>

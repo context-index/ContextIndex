@@ -1,6 +1,6 @@
 ---
 title: "Updates"
-description: "The installed version, the optional update check against GitHub Releases (off by default, what it sends), its settings, installing an update from the application (with restart and automatic rollback), the container upgrade, the release notes and every message."
+description: "The installed version, the update check against GitHub Releases (on by default on new installations, what it sends, how to turn it and its notifications off), its settings, installing an update from the application (with restart and automatic rollback), the container upgrade, the release notes and every message."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -11,10 +11,17 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Current version** shows the installed build and update preferences. **Available** shows the latest check and the download or installation options for a newer release. **History** contains the release notes.
 
-**Updates** shows which version of ContextIndex is installed and, only if you want it, whether a newer release exists, what it brings
-and how to upgrade. ContextIndex **never updates itself on its own**: an administrator starts every installation
-([Installing an update](#installing-an-update)), and ContextIndex makes **no connection to the internet for updates** until an
-administrator enables the check or presses <span class="ci-ui" data-key="UpdCheckNow">Check now</span>.
+**Updates** shows which version of ContextIndex is installed, whether a newer release exists, what it brings and how to upgrade.
+ContextIndex **never updates itself on its own**: an administrator starts every installation ([Installing an update](#installing-an-update)).
+
+On a new installation the **update check is on by default**: once per check interval (24 hours) the server asks GitHub which releases
+exist, with one request that contains no project, user or installation data ([what it sends](#update-check)). Administrators are told
+when a newer release exists, and the notification itself offers to turn these notifications off
+([Turning off update notifications](#turning-off-update-notifications)). To make **no connection to the internet for updates**, turn
+<span class="ci-ui" data-key="UpdEnable">Check periodically</span> off under [Settings](#settings), or forbid the check for the whole
+deployment with `ContextIndex:Updates:Allowed=false` ([Configuration](#configuration)). An installation upgraded from a version in which
+the check was off by default keeps it off until an administrator turns it on; a setting an administrator saved is never changed by an
+upgrade.
 
 Open it in the sidebar under **Administration → Updates** (address `/admin/updates`). Only administrators see it. When the check knows a
 newer version and notifications are on, the entry carries the mark <span class="ci-ui" data-key="RnBadgeNew">New</span>.
@@ -45,8 +52,8 @@ The subtitle reads <span class="ci-ui" data-key="UpdSubtitle">Installed version,
 
 | Message | When |
 |---|---|
-| <span class="ci-ui" data-key="UpdOffByDefault">The update check is off: ContextIndex makes no outbound connection for updates until you enable it below or press "Check now".</span> | The default: never checked, periodic check off. |
-| <span class="ci-ui" data-key="UpdNeverChecked">No check has run yet. The periodic check is enabled; use "Check now" to check immediately.</span> | Enabled, but the first check has not run. |
+| <span class="ci-ui" data-key="UpdOffByDefault">The update check is off: ContextIndex makes no outbound connection for updates until you enable it below or press "Check now".</span> | The periodic check is off and no check has run: an administrator turned it off, or the installation was upgraded from a version in which the check was off by default. |
+| <span class="ci-ui" data-key="UpdNeverChecked">No check has run yet. The periodic check is enabled; use "Check now" to check immediately.</span> | Enabled (the default of a new installation), but the first check has not run yet; it runs shortly after the start. |
 | <span class="ci-ui">ContextIndex … is up to date.</span> | The last check found nothing newer. |
 | <span class="ci-ui">ContextIndex … is available. Installed: ….</span> | A newer release exists; the [upgrade section](#upgrading) appears. |
 | <span class="ci-ui">ContextIndex … is available and its release notes list security fixes. Installed: …. Plan the upgrade soon.</span> | A newer release (the latest one or one in between) is a [security release](#security-releases); shown as a warning. |
@@ -76,6 +83,41 @@ flagged more prominently:
 
 Nothing else is sent or fetched for this: the flag is read from the notes the check already has. Maintainers use the `### Security`
 section only for real security fixes, so the warning keeps its meaning.
+
+## Turning off update notifications {#turning-off-update-notifications}
+
+The update notification in the notification bell offers <span class="ci-ui" data-key="UpdTurnOffNotifications">Turn off update notifications</span>
+directly, with the line <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">You can turn them on again under Administration → Updates.</span>
+Only administrators see the button.
+
+<Screenshot
+  name="updates/notification-turn-off"
+  alt="The update notification in the notification bell with the button Turn off update notifications and how to turn them on again"
+  marks={[
+    {n: 1, region: 'turn-off'},
+    {n: 2, region: 'hint'},
+  ]}
+  pending
+/>
+
+1. <span class="ci-ui" data-key="UpdTurnOffNotifications">Turn off update notifications</span>: turns the update notifications off at once,
+   without a confirmation.
+2. <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">You can turn them on again under Administration → Updates.</span>
+
+Pressing it switches off <span class="ci-ui" data-key="UpdNotify">Notify administrators</span> (see [Settings](#settings)) and shows
+<span class="ci-ui" data-key="UpdNotificationsTurnedOff">Update notifications are off. Turn them on again under Administration → Updates.</span> From then on:
+
+- the update notification disappears from the bell (for every administrator), and the e-mail, Telegram and webhook messages about new
+  versions stop;
+- the update check itself keeps running: this page still shows new releases and their notes. To stop the check too, turn off
+  <span class="ci-ui" data-key="UpdEnable">Check periodically</span>.
+
+The change is recorded in the [audit log](./security-and-audit) as `updates.settings-changed` with `Notify: true → false` and the
+administrator who pressed it. To get the notifications back, turn <span class="ci-ui" data-key="UpdNotify">Notify administrators</span>
+on again under **Administration → Updates** and save. The e-mail, Telegram and webhook messages end with the same explanation:
+<span class="ci-msg" data-key="NtfBody_update_available" data-quote="partial">To stop these messages, turn off update notifications in the notification bell or under Administration → Updates; you can turn them on again there.</span>
+Over the HTTP API and the CLI the same is `PUT /api/v1/admin/updates/settings` with `"notify": false`, or
+`contextindex updates settings --set notify=false`.
 
 <Screenshot
   name="updates/security-release"
@@ -122,8 +164,13 @@ installed build, embedded in it, without any network.
 
 <span class="ci-ui" data-key="UpdPrivacyHint">The check sends one HTTPS request to the GitHub Releases API of this repository. It contains no project, user or
 installation data.</span> Precisely: one `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` with a generic user agent
-(`ContextIndex-UpdateCheck/1`) and a conditional `If-None-Match` header, no credentials. The result is stored in the management
-database, so the page and the *New* mark work after a restart without a new request.
+(`ContextIndex-UpdateCheck/1`) and a conditional `If-None-Match` header, no credentials. The request carries neither the installed
+version nor an identifier of this installation; GitHub sees the server's public IP address, as with any HTTPS request. The result is
+stored in the management database, so the page and the *New* mark work after a restart without a new request.
+
+**When it is sent:** with <span class="ci-ui" data-key="UpdEnable">Check periodically</span> on (the default of a new installation), shortly
+after the start and then once per check interval, and whenever an administrator presses <span class="ci-ui" data-key="UpdCheckNow">Check now</span>.
+With the switch off, only *Check now* sends it; with `ContextIndex:Updates:Allowed=false`, never.
 
 ## Settings {#settings}
 
@@ -143,9 +190,9 @@ database, so the page and the *New* mark work after a restart without a new requ
 
 | # | Setting | Default | Range | Effect |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="UpdEnable">Check periodically</span> | off | | <span class="ci-ui" data-key="UpdEnableHint">Off by default. When on, the server checks GitHub Releases at the chosen interval.</span> Disabled when the configuration forbids checks. |
-| 2 | <span class="ci-ui" data-key="UpdNotify">Notify administrators</span> | on | | <span class="ci-ui" data-key="UpdNotifyHint">Show an in-app notification and a mark in the navigation when a newer version is available.</span> Administrators only, from the stored result (no network). |
-| 3 | <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span>, <span class="ci-ui" data-key="RnKindPrerelease">Prerelease</span> | <span class="ci-ui" data-key="UpdChannelHint">Prerelease also offers release candidates and betas.</span> |
+| 1 | <span class="ci-ui" data-key="UpdEnable">Check periodically</span> | on (new installations) | | <span class="ci-ui" data-key="UpdEnableHint">On by default. The server checks GitHub Releases at the chosen interval; turn it off and ContextIndex makes no connection for updates.</span> An installation upgraded from a version in which the check was off by default keeps it off. Disabled when the configuration forbids checks. |
+| 2 | <span class="ci-ui" data-key="UpdNotify">Notify administrators</span> | on | | <span class="ci-ui" data-key="UpdNotifyHint">When a newer version is available: an in-app notification and a mark in the navigation, and the e-mail, Telegram and webhook messages of the notification settings. The notification offers to turn this off.</span> Administrators only, from the stored result (no network). See [Turning off update notifications](#turning-off-update-notifications). |
+| 3 | <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span>, <span class="ci-ui" data-key="RnKindPrerelease">Prerelease</span> | <span class="ci-ui" data-key="UpdChannelHint">Stable (the default) offers final releases only. Prerelease also offers release candidates and betas: for testing new versions early, for example on a staging server.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Check interval</span> | 24 h | 6–168 h | How often the periodic check runs. |
 | 5 | <span class="ci-ui" data-key="Save">Save</span> | | | In the save bar that appears after a change, next to <span class="ci-ui" data-key="DiscardChanges">Discard changes</span>. Saves all four: <span class="ci-ui" data-key="UpdSettingsSaved">Update settings saved.</span> |
 
@@ -376,8 +423,11 @@ The deployment decides whether checks are possible at all (`ContextIndex:Updates
 
 ## Use cases {#use-cases}
 
-- **An offline installation.** Leave the check off; to be sure, set `ContextIndex:Updates:Allowed` to `false`.
-- **Know when a release is out.** Turn on *Check periodically* and *Notify administrators*; the *New* mark and a notification appear.
+- **An offline installation.** Turn *Check periodically* off; to be sure, set `ContextIndex:Updates:Allowed` to `false`.
+- **Know when a release is out.** Keep the defaults (*Check periodically* and *Notify administrators* on); the *New* mark and a
+  notification appear.
+- **Know about releases without being notified.** Press *Turn off update notifications* in the notification (or turn *Notify
+  administrators* off); the check keeps running and this page shows new releases.
 - **Test release candidates on a staging server.** Choose the channel *Prerelease* there, *Stable* in production.
 - **Update a Windows or Linux service without a terminal.** Give the service account its program folder once (see
   [above](#when-a-server-cannot-install-by-itself)), then *Install update* and *Restart and install*.
