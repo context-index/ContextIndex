@@ -21,6 +21,83 @@ public partial class ClientAgentPage
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
 
     private CreatedEnrollmentCode? issued;
+    private Infrastructure.ClientAgents.AgentPackageMirror? mirror;
+    private bool includeCode;
+    private bool preparingSettings;
+
+    private const string DownloadsRoute = "/api/v1/account/agent/downloads/";
+    private const string ChecksumsFileName = Infrastructure.ClientAgents.ClientAgentPackageService.ChecksumsFileName;
+
+    /// <summary>The settings file next to an agent installer (P2-02, P2-03): the server address and, when asked for, a one-time installer code.</summary>
+    internal const string SettingsFileName = "contextindex-agent.json";
+
+    private static string PackageUrl(Infrastructure.ClientAgents.AgentPackageFile file) => DownloadsRoute + Uri.EscapeDataString(file.FileName);
+
+    /// <summary>The package of the browser's system on the mirror: the installer when there is one (msi, pkg), else the archive.</summary>
+    private Infrastructure.ClientAgents.AgentPackageFile? PrimaryPackage
+    {
+        get
+        {
+            if (mirror is null || browserOs is null) return null;
+            var preferred = ClientAgentDownloads.Platforms.First(p => p.Os == browserOs).Rid;
+            var candidates = mirror.Files.Where(f => f.Os == browserOs).OrderBy(f => f.RuntimeIdentifier == preferred ? 0 : 1)
+                .ThenBy(f => f.Kind is "msi" or "pkg" ? 0 : f.Kind == "archive" ? 1 : 2).ToList();
+            return candidates.FirstOrDefault();
+        }
+    }
+
+    private string KindLabel(Infrastructure.ClientAgents.AgentPackageFile file) => file.Kind switch
+    {
+        "archive" => L["AgentKindArchive", file.RuntimeIdentifier],
+        var kind => L["AgentKindInstaller", kind.ToUpperInvariant(), file.RuntimeIdentifier],
+    };
+
+    private string BrowserCommand => $"contextindex-agent enroll {ServerAddress}";
+
+    /// <summary>Installing the primary package with the server address, then connecting in the browser.</summary>
+    private string? InstallCommand => PrimaryPackage is not { } package ? null : package.Kind switch
+    {
+        "msi" => $"msiexec /i {package.FileName} SERVER_URL={ServerAddress}\ncontextindex-agent enroll",
+        "pkg" => $"sudo installer -pkg {package.FileName} -target /\ncontextindex-agent enroll {ServerAddress}",
+        "deb" => $"sudo apt install ./{package.FileName}\ncontextindex-agent enroll {ServerAddress}",
+        "rpm" => $"sudo dnf install ./{package.FileName}\ncontextindex-agent enroll {ServerAddress}",
+        _ => null,
+    };
+
+    /// <summary>The settings file: the server address, and the code only when the user asked for one (an installer code, valid for days).</summary>
+    internal static string SettingsFile(string server, string? enrollmentCode)
+    {
+        var json = new System.Text.Json.Nodes.JsonObject { ["server"] = server };
+        if (enrollmentCode is not null) json["enrollmentCode"] = enrollmentCode;
+        return json.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }) + "\n";
+    }
+
+    private async Task DownloadSettingsAsync()
+    {
+        preparingSettings = true;
+        string? code = null;
+        var ok = true;
+        if (includeCode)
+        {
+            var sessionGroups = groups;
+            CreatedEnrollmentCode? created = null;
+            ok = await TryAsync(async () => created = await QueryAsync((sp, scope, ct) =>
+                sp.Get<IClientAgentDashboard>().CreateCodeAsync(scope, AgentEnrollmentPurposes.Installer, sessionGroups, ct)));
+            code = created?.Code;
+            ok = ok && code is not null;
+        }
+        preparingSettings = false;
+        if (!ok) return;
+        CountFeature(ClientAgentUsage.DownloadSettingsFile);
+        try
+        {
+            await JS.InvokeVoidAsync("ci.downloadText", SettingsFileName, "application/json", SettingsFile(ServerAddress, code));
+        }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+    }
+
+    private void CountPackage(Infrastructure.ClientAgents.AgentPackageFile file) => CountFeature(ClientAgentUsage.Download(file.FileName));
     private string? browserOs;
     private bool creating;
     private bool showRevoked;
@@ -89,6 +166,9 @@ public partial class ClientAgentPage
     {
         var sessionGroups = groups;
         await TryAsync(async () => view = await QueryAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().GetAccountAsync(scope, sessionGroups, ct)));
+        mirror = Services.GetService(typeof(Infrastructure.ClientAgents.ClientAgentPackageService)) is Infrastructure.ClientAgents.ClientAgentPackageService packages
+            ? packages.Mirror() is { Files.Count: > 0 } stored ? stored : null
+            : null;
     }
 
     private static string OsName(string os) => os switch

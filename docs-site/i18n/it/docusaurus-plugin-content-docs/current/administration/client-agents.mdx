@@ -1,6 +1,6 @@
 ---
 title: "Agenti client"
-description: "Gli agenti client in modalità Central: codici di registrazione monouso, dispositivi, token di dispositivo con rotazione e revoca, i limiti, e cosa viene registrato e conteggiato."
+description: "Gli agenti client in modalità Central: codici di registrazione monouso, dispositivi, token di dispositivo con rotazione e revoca, i limiti, le aree personali con quote, l'offboarding, le notifiche, la diagnostica, e cosa viene registrato e conteggiato."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -18,8 +18,8 @@ Gli utenti collegano i propri computer dalla loro pagina ([Agente client](../use
 
 ## La pagina di amministrazione {#the-administration-page}
 
-Apri <span class="ci-ui" data-key="NavClientAgents">Agenti client</span> nella barra laterale, sotto Amministrazione (indirizzo `/admin/client-agents`). Ha tre schede: la panoramica
-con le aree personali, tutti i dispositivi e il criterio.
+Apri <span class="ci-ui" data-key="NavClientAgents">Agenti client</span> nella barra laterale, sotto Amministrazione (indirizzo `/admin/client-agents`). Ha quattro schede: la panoramica, tutti
+i dispositivi, le aree personali e il criterio.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,10 +35,9 @@ con le aree personali, tutti i dispositivi e il criterio.
    criterio e a questa documentazione. Ogni amministratore lo chiude per sé con <span class="ci-ui" data-key="AgentNoticeDismiss">Ignora</span> (registrato nell'audit come
    `agent.notice-dismissed`); non viene più mostrato una volta attivata la funzionalità. Tutti gli amministratori ricevono inoltre una
    notifica una tantum quando la funzionalità diventa disponibile.
-2. **Le schede**: panoramica, dispositivi e criterio.
+2. **Le schede**: panoramica, dispositivi, aree personali e criterio.
 3. **La panoramica**: dispositivi attivi, dispositivi attivi nelle ultime 24 ore, utenti, cartelle sincronizzate, spazio di archiviazione
-   e cartelle con problemi (quota superata, sincronizzazione completa necessaria, sospese) e, per ogni utente, i conteggi e lo spazio di
-   archiviazione dell'area personale, mai nomi, percorsi o contenuti.
+   e cartelle con problemi (quota superata, sincronizzazione completa necessaria, sospese), mai nomi, percorsi o contenuti.
 
 <Screenshot
   name="client-agents/admin-devices"
@@ -50,7 +49,8 @@ con le aree personali, tutti i dispositivi e il criterio.
 />
 
 La scheda **dispositivi** elenca i dispositivi di tutti gli utenti (solo metadati) con un filtro per utente o dispositivo. **Revoca**
-interrompe subito la sincronizzazione di un dispositivo; il proprietario viene informato con una notifica.
+interrompe subito la sincronizzazione di un dispositivo; il proprietario viene informato con una notifica. **Diagnostica** apre la
+[diagnostica](#diagnostics) del dispositivo.
 
 ## Il criterio {#the-policy}
 
@@ -81,6 +81,8 @@ funzionalità con <span class="ci-ui" data-key="AgentPolicyEnabled">Agente clien
 | Rotazione dei token di dispositivo, revoca dei dispositivi inattivi, conservazione dell'area di un utente eliminato | 7, 90, 30 giorni | Durata di token, dispositivi e aree. |
 | Indicizzazione personale | 1 esecuzione, 50 % CPU, 60 s, SQLite | I progetti personali vengono indicizzati in una corsia separata, così i progetti aziendali non restano mai senza risorse. |
 | Aggiornamenti dell'agente, versione minima dell'agente | notifica, nessuna | Gli agenti con una versione precedente a quella minima vengono rifiutati. |
+| Dispositivo non visto dopo | 14 giorni | Il proprietario e gli amministratori vengono informati una volta quando un dispositivo non contatta il server da questo numero di giorni (0: mai; meno giorni di quelli per la revoca dei dispositivi inattivi). |
+| Avviso di quota al | 90 % | Il proprietario e gli amministratori vengono informati quando un'area personale raggiunge questa percentuale della sua quota (50–99 %; 0: mai). |
 
 Ogni modifica viene registrata nell'audit come `agent.policy-changed` con i valori precedenti e quelli nuovi. Dalla riga di comando:
 
@@ -89,7 +91,8 @@ contextindex agents policy show
 contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
 ```
 
-`agents policy set` modifica solo le opzioni che specifichi; `--file policy.json` sostituisce l'intero criterio con il JSON stampato da
+`agents policy set` modifica solo le opzioni che specifichi (anche `--stale-device-days`, `--quota-warning-percent`,
+`--offboarding-days` ed `--exclusions`); `--file policy.json` sostituisce l'intero criterio con il JSON stampato da
 `agents policy show --json`. Via HTTP: `GET` e `PUT /api/v1/admin/client-agents/policy`.
 
 ## Distribuire l'agente client {#roll-out}
@@ -97,8 +100,8 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 1. **Attivalo** nel criterio e scegli chi può usarlo (tutti gli utenti attivi, oppure solo alcuni ruoli, gruppi o utenti) e le quote.
    Inizia con un gruppo ristretto: ogni prima sincronizzazione carica un'intera cartella.
 2. **Indica agli utenti da dove iniziare.** <span class="ci-ui" data-key="NavClientAgent">Agente client</span> compare nella loro barra laterale (`/account/agent`). La pagina rimanda agli
-   archivi dell'agente della versione del server nella release su GitHub (`contextindex-agent-<version>-<rid>` per `win-x64`, `osx-arm64`,
-   `linux-x64` e `linux-arm64`) e al relativo `SHA256SUMS.txt`. L'installazione, il collegamento e l'aggiunta di cartelle sono descritti in
+   archivi dell'agente della versione del server nella release su GitHub (`contextindex-agent-<version>-<rid>` per `win-x64`, `win-arm64`,
+   `osx-arm64`, `osx-x64`, `linux-x64` e `linux-arm64`) e al relativo `SHA256SUMS.txt`. L'installazione, il collegamento e l'aggiunta di cartelle sono descritti in
    [Installare l'agente client](../installation/client-agent).
 3. **Distribuiscilo tu stesso** se gli utenti non possono scaricare programmi: prendi gli archivi dalla release, verificali
    ([Verificare un download](../installation/verify-download)) e distribuisci l'eseguibile con il tuo sistema di distribuzione del software. Basta un
@@ -151,6 +154,52 @@ Gli amministratori vedono **solo metadati**: proprietario, nome, piattaforma, ve
 revoca, mai un token o un file. Il proprietario riceve una notifica nell'app quando viene collegato un nuovo dispositivo ([Le mie
 notifiche](../user-guide/my-notifications)). Dettagli degli endpoint: [API HTTP: agente client](../http-api/reference/client-agent).
 
+## Approvazione nel browser {#browser-approval}
+
+Gli utenti possono collegare un computer senza codice: `contextindex-agent enroll <server>` avvia una richiesta e mostra un codice breve; l'utente
+la approva su `/account/agent/connect` in una sessione del browser autenticata (single sign-on, passkey e verifica in due passaggi si applicano come per
+ogni accesso). L'agente interroga il server finché la richiesta non viene approvata, rifiutata o scade; il token di dispositivo viene consegnato una sola volta, alla prima interrogazione
+dopo l'approvazione, e ne viene memorizzato solo l'hash. Le richieste scadono dopo i minuti del codice di registrazione del criterio, il loro avvio è limitato
+per indirizzo come la registrazione, e a un agente che interroga troppo spesso viene chiesto di rallentare. Il dispositivo appartiene all'utente che
+lo approva; il criterio, l'autorizzazione dell'utente e il limite di dispositivi vengono verificati all'approvazione e di nuovo alla consegna. Registrato nell'audit come
+`agent.connect-approved` e `agent.connect-denied`; la consegna come `agent.device-enrolled` (tramite `browser`).
+
+## Download dell'agente su questo server {#agent-downloads}
+
+La scheda <span class="ci-ui" data-key="AgentTabDownloads">Download</span> memorizza sul server i pacchetti dell'agente della versione del server, così
+gli utenti li scaricano dalla dashboard anziché da GitHub (utile quando GitHub è bloccato e per i siti offline).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="La scheda dei download: versione, origine e firma del proprietario dei pacchetti memorizzati, i file con il loro SHA-256, recupero e importazione"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **I pacchetti**: versione, origine (recuperati o importati), chi li ha memorizzati, se la firma del proprietario è stata verificata, e ogni
+   file con la sua dimensione e il suo SHA-256.
+2. **Recupera dalla release** scarica in background i programmi di installazione e gli archivi della versione del server dalla sua release su GitHub
+   (richiede che il controllo degli aggiornamenti sia consentito e l'accesso HTTPS a GitHub; valgono le stesse regole in uscita del controllo degli aggiornamenti).
+3. **Importa** prende i file dal tuo computer (siti offline): il `SHA256SUMS.txt` della release, `SHA256SUMS.txt.sig` quando è
+   pubblicato, e i pacchetti `contextindex-agent-<version>-<rid>`.
+
+Ogni file viene verificato con `SHA256SUMS.txt` prima che ne venga offerto uno; quando la release pubblica `SHA256SUMS.txt.sig`, il server
+verifica la firma del proprietario con la chiave pubblica di release integrata nel server e rifiuta un elenco che non riesce a verificare. I pacchetti di
+un'altra versione vengono rifiutati. Rimuovendo i pacchetti, la pagina torna a rimandare alla release.
+
+| Attività | API HTTP | CLI |
+|---|---|---|
+| Mostrare i pacchetti | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Recuperare dalla release | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importare | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Rimuovere | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Registrato nell'audit come `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` e, per ogni
+download di un utente, `agent.package-downloaded`.
+
 ## Cartelle sincronizzate e progetti personali {#synced-folders}
 
 Ogni cartella che un utente aggiunge nell'agente diventa una cartella di un [progetto personale](./users-and-access#personal-projects): uno nuovo con
@@ -166,15 +215,107 @@ eliminare anche quella; a quel punto vengono eliminati il suo indice e i contenu
 ultima cartella). Il protocollo è descritto in [Protocollo di sincronizzazione dell'agente
 client](../developer-guide/client-agent-protocol#folders).
 
+## Aree personali {#personal-areas}
+
+<Screenshot
+  name="client-agents/admin-areas"
+  alt="La scheda delle aree personali: una riga per utente con progetti, cartelle, dispositivi, spazio di archiviazione, quota e stato, e le azioni"
+  marks={[
+    {n: 1, region: 'areas'},
+    {n: 2, region: 'quota'},
+    {n: 3, region: 'suspend'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+La scheda **aree personali** elenca una riga per ogni utente che sincronizza con l'agente client: progetti personali, cartelle
+sincronizzate, dispositivi attivi, file, spazio di archiviazione rispetto alla quota, l'ultima sincronizzazione e lo stato (attiva, sospesa,
+oppure la data in cui l'area di un utente eliminato viene eliminata). Gli amministratori vedono **solo metadati**: mai il nome di un
+progetto, un percorso o un contenuto (il contenuto di un progetto personale resta leggibile solo dal suo proprietario).
+
+1. **Le aree.**
+2. **Quota**: assegna all'utente una quota di archiviazione propria al posto di quella del criterio, oppure torna alla quota del criterio.
+3. **Sospendi** interrompe subito la sincronizzazione dell'area: i dispositivi non caricano nulla e non aggiungono cartelle finché non
+   viene riattivata; il proprietario trova ancora i contenuti sincronizzati nella ricerca e la pagina dell'agente client gliene mostra il
+   motivo. **Riattiva** permette di nuovo ai dispositivi di sincronizzare.
+4. **Elimina** elimina subito l'area: ogni progetto personale con il suo indice, le cartelle sincronizzate e i contenuti caricati. I
+   dispositivi restano collegati e possono sincronizzare di nuovo in nuovi progetti personali; per fermarli, revocali nella scheda dei
+   dispositivi.
+
+Dalla riga di comando (amministratori): `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
+`agents areas resume <user>`, `agents areas delete <user>` e `agents areas quota <user> --mb 20480` (oppure `--policy`). `<user>` è l'id
+o il nome di un utente. Via HTTP: `/api/v1/admin/client-agents/areas` ([API HTTP: agente client](../http-api/reference/client-agent)).
+
+## Offboarding {#offboarding}
+
+L'area personale segue l'account dell'utente ([Utenti e accesso](./users-and-access)):
+
+| L'utente viene | L'area |
+|---|---|
+| **Disattivato** | Sospesa subito (stato: sospesa, proprietario disattivato); i dispositivi falliscono alla richiesta successiva. |
+| **Riattivato** | Riattivata, a meno che non l'abbia sospesa un amministratore. |
+| **Eliminato** | I suoi dispositivi vengono revocati e l'area viene sospesa ed **eliminata dopo 30 giorni** (criterio: conservazione dell'area di un utente eliminato). La manutenzione giornaliera la elimina in quella data; fino ad allora non può essere riattivata. Con 0 giorni viene eliminata subito. |
+
+Conservare l'area di un utente eliminato come progetto aziendale non è ancora possibile. Ogni passaggio viene registrato nell'audit
+(`agent.area-suspended`, `agent.area-resumed`, `agent.area-deletion-scheduled`, `agent.area-deleted`) e annotato nella voce
+`user.updated` o `user.deleted` della modifica dell'account.
+
+**Ruoli e gruppi.** Un criterio che indica dei gruppi consente l'accesso a un utente in base ai gruppi del provider di identità della
+sua sessione del browser: vengono registrati quando l'utente crea un codice di registrazione e aggiornati a ogni accesso dal browser, e
+i dispositivi dell'utente vengono verificati rispetto a essi a ogni richiesta (un dispositivo non ha un proprio accesso). Un utente che
+perde il gruppo viene rifiutato alla prima richiesta dopo l'accesso successivo; i ruoli e l'elenco degli utenti hanno effetto subito.
+
+## Notifiche {#notifications}
+
+L'agente client genera questi tipi di notifica tramite il [sistema di notifiche](./notifications); gli utenti scelgono i canali in
+[Le mie notifiche](../user-guide/my-notifications). I testi contengono nomi di dispositivi, il nome del proprietario e numeri, mai un
+percorso o un contenuto.
+
+| Tipo | Quando | Chi |
+|---|---|---|
+| Dispositivo dell'agente client non visto | Un dispositivo non contatta il server da tanti giorni quanti indicati nel criterio (una volta per assenza). | Il proprietario e gli amministratori |
+| Area personale quasi piena | L'area ha raggiunto l'avviso di quota del criterio (al massimo una volta alla settimana). | Il proprietario e gli amministratori |
+| Area personale piena | Una sincronizzazione è stata rifiutata perché la quota è esaurita (al massimo una volta al giorno). | Il proprietario e gli amministratori |
+| Sincronizzazione dell'agente client non riuscita | L'esecuzione dell'indicizzazione di una cartella sincronizzata non è riuscita, oppure il contenuto di una cartella è andato perso sul server e viene caricato di nuovo. | Solo il proprietario (indica un progetto personale) |
+| Dispositivo revocato ancora attivo | Un dispositivo revocato continua a contattare il server (al massimo una volta al giorno per dispositivo). | Il proprietario e gli amministratori |
+| Token dell'agente client riutilizzato | Un token di dispositivo sostituito è stato usato di nuovo: il dispositivo è stato revocato (critica). | Gli amministratori |
+
+## Diagnostica {#diagnostics}
+
+<Screenshot
+  name="client-agents/admin-diagnostics"
+  alt="La diagnostica di un dispositivo dell'agente client: problemi, il dispositivo e le sessioni di sincronizzazione degli ultimi 7 giorni"
+  marks={[
+    {n: 1, region: 'problems'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'sessions'},
+  ]}
+/>
+
+**Diagnostica** su un dispositivo o su un'area personale mostra, agli amministratori e solo come metadati:
+
+1. **Problemi**, dal più grave: area sospesa o in attesa di eliminazione, proprietario disattivato o eliminato, non consentito dal
+   criterio, quota quasi esaurita o superata, dispositivo non visto, revocato, con una versione precedente a quella minima, rotazione del
+   token non confermata, cartelle che richiedono una sincronizzazione completa o la cui ultima esecuzione dell'indicizzazione non è
+   riuscita, sincronizzazioni rifiutate o interrotte, mai sincronizzato.
+2. **Il dispositivo**: proprietario, piattaforma, versione dell'agente rispetto a quella minima, ultimo contatto, età e rotazione del
+   token. Per un utente: lo stato dell'account, se il criterio consente l'accesso all'utente, quando sono stati registrati i gruppi, l'uso
+   della quota e i conteggi dell'area.
+3. **Sessioni di sincronizzazione** degli ultimi 7 giorni: confermate, interrotte, aperte, byte caricati e i motivi di rifiuto con i loro
+   conteggi, poi le cartelle con il loro stato, generazione, file e ultima esecuzione dell'indicizzazione.
+
+Dalla riga di comando: `contextindex agents diagnostics device <id>` e `agents diagnostics user <user>`.
+
 ## Audit e statistiche di utilizzo
 
 Ogni passaggio viene registrato: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` e
-`agent.source-removed` ([Sicurezza e
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added`,
+`agent.source-removed`, `agent.area-suspended`, `agent.area-resumed`, `agent.area-quota-changed`, `agent.area-deletion-scheduled` e
+`agent.area-deleted` ([Sicurezza e
 audit](./security-and-audit)). Le richieste di un agente vengono registrate con il canale `agent` e la credenziale `device:<id>`; token
 e codici non vengono mai registrati.
 
 La registrazione è limitata per indirizzo client (dimensionata per molti dipendenti dietro un unico indirizzo aziendale) e per codice;
 le richieste di un dispositivo sono limitate per dispositivo. Le [statistiche di utilizzo](./usage-statistics) anonime contano codici,
-registrazioni, rifiuti e revoche per tipo e la famiglia di sistema operativo dei dispositivi registrati, mai un utente, un
-dispositivo o un percorso.
+registrazioni, rifiuti e revoche per tipo e la famiglia di sistema operativo dei dispositivi registrati, le azioni sulle aree, le
+diagnostiche aperte e le notifiche generate per tipo, mai un utente, un dispositivo o un percorso.

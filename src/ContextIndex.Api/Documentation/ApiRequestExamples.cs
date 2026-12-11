@@ -60,6 +60,11 @@ public static class ApiRequestExamples
             new("installer", "A code for an installer (valid for days)", new CreateEnrollmentCodeRequest("installer")),
         ],
         [typeof(RenameAgentDeviceRequest)] = [new("rename", "A new device name", new RenameAgentDeviceRequest("Office laptop"))],
+        [typeof(SetAreaQuotaRequest)] =
+        [
+            new("own", "An own quota of 20 GB", new SetAreaQuotaRequest(20L * 1024 * 1024 * 1024)),
+            new("policy", "The policy's quota again", new SetAreaQuotaRequest(null)),
+        ],
         [typeof(Modules.ClientSync.ClientAgentPolicy)] =
         [
             new("on", "On for the members of one group", new Modules.ClientSync.ClientAgentPolicy { Enabled = true, AllowedGroups = ["engineering"] }),

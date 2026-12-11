@@ -21,7 +21,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210115203_ClientAgents";
+    public override string LastMigrationId => "20261210211105_ClientAgentAreas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1970,6 +1970,84 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_chat_model_events");
             });
 
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.AgentConnectRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("AgentVersion")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("DecidedByUserId")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("DeviceCodeHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<Guid?>("DeviceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("DeviceName")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("IntervalSeconds")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("LastPolledAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("OsDescription")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("Platform")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("RequestIp")
+                    .HasMaxLength(45)
+                    .HasColumnType("character varying(45)");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<string>("UserCodeHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceCodeHash")
+                    .IsUnique();
+
+                b.HasIndex("ExpiresAt");
+
+                b.HasIndex("UserCodeHash")
+                    .IsUnique();
+
+                b.ToTable("ci_agent_connect_requests");
+            });
+
         modelBuilder.Entity("ContextIndex.Modules.ClientSync.AgentDevice", b =>
             {
                 b.Property<Guid>("Id")
@@ -2184,6 +2262,16 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("BlobCount")
                     .HasColumnType("bigint");
 
+                b.Property<DateTimeOffset?>("DeletionDueAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Groups")
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
+
+                b.Property<DateTimeOffset?>("GroupsUpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<long?>("QuotaOverrideBytes")
                     .HasColumnType("bigint");
 
@@ -2196,10 +2284,23 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("StoredBytes")
                     .HasColumnType("bigint");
 
+                b.Property<DateTimeOffset?>("SuspendedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("SuspendedBy")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("SuspensionReason")
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("OwnerUserId");
+
+                b.HasIndex("DeletionDueAt");
 
                 b.ToTable("ci_client_storage");
             });

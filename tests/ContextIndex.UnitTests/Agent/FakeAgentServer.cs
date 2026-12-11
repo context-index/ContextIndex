@@ -39,6 +39,13 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
     public List<string> ConfirmedPrefixes { get; } = [];
     public string AccountName { get; set; } = "Jane Doe";
 
+    // Browser connect (P2-04): the user code shown, the polls answered "pending" before the outcome, and the outcome.
+    public const string ConnectUserCode = "WXYZ-2345";
+    public AgentConnectStartRequest? ConnectStarted { get; private set; }
+    public int ConnectPendingPolls { get; set; } = 2;
+    public string ConnectOutcome { get; set; } = AgentConnectStatuses.Approved;
+    public int ConnectPolls { get; private set; }
+
     public ConcurrentDictionary<string, byte[]> Blobs { get; } = new(StringComparer.Ordinal);
     public Dictionary<Guid, Source> Sources { get; } = [];
     public Dictionary<Guid, Session> Sessions { get; } = [];
@@ -46,6 +53,9 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
 
     /// <summary>Every request as "METHOD /path".</summary>
     public ConcurrentQueue<string> Requests { get; } = new();
+
+    /// <summary>The handshake requests received, in order.</summary>
+    public ConcurrentQueue<AgentHelloRequest> Hellos { get; } = new();
 
     /// <summary>Uploaded part numbers per upload, in order.</summary>
     public ConcurrentQueue<(Guid Upload, int Part)> PartsReceived { get; } = new();
@@ -158,12 +168,31 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
             Revoked = false;
             return Ok(new AgentEnrollResponse(DeviceId, Token, AccountName, DateTimeOffset.UtcNow), Json.AgentEnrollResponse);
         }
+        if (method == "POST" && path == b + ClientAgentProtocol.Routes.Connect)
+        {
+            ConnectStarted = JsonSerializer.Deserialize(body, Json.AgentConnectStartRequest)!;
+            const string page = "https://agent.test" + ClientAgentProtocol.ConnectPagePath;
+            return Ok(new AgentConnectStartResponse("device-code", ConnectUserCode, page, page + "?code=" + ConnectUserCode, DateTimeOffset.UtcNow.AddMinutes(15), 5),
+                Json.AgentConnectStartResponse);
+        }
+        if (method == "POST" && path == b + ClientAgentProtocol.Routes.ConnectPoll)
+        {
+            var poll = JsonSerializer.Deserialize(body, Json.AgentConnectPollRequest)!;
+            if (poll.DeviceCode != "device-code") return Problem(HttpStatusCode.BadRequest, "Unknown request.", ClientAgentErrorCodes.InvalidCode);
+            ConnectPolls++;
+            if (ConnectPolls <= ConnectPendingPolls) return Ok(new AgentConnectPollResponse(AgentConnectStatuses.Pending, 5), Json.AgentConnectPollResponse);
+            if (ConnectOutcome != AgentConnectStatuses.Approved || Token is not null) return Ok(new AgentConnectPollResponse(ConnectOutcome, 5), Json.AgentConnectPollResponse);
+            Token = NewToken();
+            return Ok(new AgentConnectPollResponse(AgentConnectStatuses.Approved, 5, new AgentEnrollResponse(DeviceId, Token, AccountName, DateTimeOffset.UtcNow)),
+                Json.AgentConnectPollResponse);
+        }
         // Every other endpoint needs the device token.
         var bearer = request.Headers.Authorization?.Parameter;
         if (Revoked || bearer is null || (bearer != Token && bearer != PreviousToken)) return Problem(HttpStatusCode.Unauthorized, "Unauthorized", ClientAgentErrorCodes.DeviceRevoked);
 
         if (method == "POST" && path == b + "/hello")
         {
+            Hellos.Enqueue(JsonSerializer.Deserialize(body, Json.AgentHelloRequest)!);
             AgentTokenRotation? rotation = null;
             if (RotateOnNextHello)
             {

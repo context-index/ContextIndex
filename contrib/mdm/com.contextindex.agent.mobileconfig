@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Sample configuration profile for the ContextIndex client agent on macOS (docs-site: installation/client-agent-macos-linux, "MDM").
+
+  The settings payload uses the preference domain com.contextindex.agent: macOS writes its keys to
+  /Library/Managed Preferences/com.contextindex.agent.plist, and every user's agent enforces them over its own settings (like a locked
+  machine configuration). The keys are those of agent.json: server, deviceName, proxy, tls (dictionary with extraRootCertificate),
+  debounceSeconds, rescanMinutes, heartbeatMinutes and extraExcludePatterns (array). Never put an enrollment code into a profile:
+  a code is bound to one user's account and works once.
+
+  Before you deploy it: set your server address, remove the settings you do not need, and give both PayloadUUID values new UUIDs
+  (uuidgen). In Jamf Pro or Intune you can instead upload only the settings as a custom settings / preference file for the domain
+  com.contextindex.agent. Check the file with: plutil -lint com.contextindex.agent.mobileconfig
+
+  No privacy (PPPC) payload: the agent is signed ad hoc, not with a Developer ID, so a PPPC rule cannot identify it across updates. Keep
+  synced folders outside Desktop, Documents and Downloads, or let each user allow the access when macOS asks.
+-->
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.contextindex.agent</string>
+      <key>PayloadIdentifier</key>
+      <string>com.contextindex.agent.settings</string>
+      <key>PayloadUUID</key>
+      <string>8F6B2C1E-4D3A-4E7B-9C21-5A0D7E3F1B64</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadDisplayName</key>
+      <string>ContextIndex client agent settings</string>
+      <key>server</key>
+      <string>https://contextindex.example.org</string>
+      <key>tls</key>
+      <dict>
+        <key>extraRootCertificate</key>
+        <string>/Library/Application Support/ContextIndex Agent/company-root-ca.pem</string>
+      </dict>
+      <key>extraExcludePatterns</key>
+      <array>
+        <string>*.log</string>
+      </array>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key>
+  <string>ContextIndex client agent</string>
+  <key>PayloadDescription</key>
+  <string>Settings of the ContextIndex client agent: the server address and the company's root certificate.</string>
+  <key>PayloadIdentifier</key>
+  <string>com.contextindex.agent.profile</string>
+  <key>PayloadOrganization</key>
+  <string>Example Corp</string>
+  <key>PayloadScope</key>
+  <string>System</string>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>2E9A7D44-0B6C-4F1E-8A35-C7D19B4E6F02</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>

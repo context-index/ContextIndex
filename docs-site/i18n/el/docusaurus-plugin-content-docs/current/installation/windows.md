@@ -7,12 +7,13 @@ description: "Εγκαταστήστε το ContextIndex από το αρχεί�
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-Αυτή η σελίδα περιγράφει την εγκατάσταση του αρχείου έκδοσης σε **Windows 10 ή 11 (x64)** για προσωπική σας χρήση. Για διακομιστή ομάδας, διαβάστε την μαζί με τη σελίδα
+Αυτή η σελίδα περιγράφει την εγκατάσταση του αρχείου έκδοσης σε **Windows 10 ή 11 (x64 ή ARM64)** για προσωπική σας χρήση. Για διακομιστή ομάδας, διαβάστε την μαζί με τη σελίδα
 [Λειτουργίες ανάπτυξης](../administration/deployment-modes).
 
 ## Απαιτήσεις {#requirements}
 
-- Windows x64. Δεν υπάρχει αρχείο έκδοσης για Windows σε ARM.
+- Windows x64 ή Windows σε ARM (ARM64). Στα Windows σε ARM, χρησιμοποιήστε τα αρχεία `win-arm64` αντί για τα `win-x64` (αρχείο έκδοσης και MSI)· όλα
+  τα βήματα είναι ίδια. Η τοπική Συνομιλία AI εκτελείται εκεί στη CPU ([Windows ARM64 και Mac με Intel](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - Δεν απαιτείται εγκατάσταση του .NET: το αρχείο περιέχει το περιβάλλον εκτέλεσης.
 - Προαιρετικά: [Git for Windows](https://git-scm.com/download/win) στο `PATH`, για ευρετηρίαση με υποστήριξη Git (κλάδοι, commit, αλλαγές που δεν έχουν γίνει commit,
   Git ref, απομακρυσμένα κατοπτρικά αντίγραφα).

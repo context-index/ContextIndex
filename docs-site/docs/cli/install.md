@@ -119,7 +119,9 @@ Notes:
 ## macOS {#macos}
 
 The macOS archive is for **Apple silicon** (`osx-arm64`, M1 and later; `uname -m` prints `arm64`). There is no archive and no .NET
-tool package for Intel Macs; they can build from source (`dotnet publish src/ContextIndex.Cli -c Release -r osx-x64`, untested).
+tool package for Intel Macs: ONNX Runtime has no Intel Mac build after 1.23.2, so the server and its CLI are not built for them. An Intel
+Mac can use the [client agent](../installation/client-agent.md) with a server on another computer
+([System requirements](../getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
 1. **Remove the quarantine.** A browser marks downloaded files, and Gatekeeper then refuses to run the CLI and its native libraries
    (the binaries are signed ad hoc, not notarized). After [verifying the download](../installation/verify-download.md), remove the mark
@@ -202,9 +204,9 @@ contextindex --help
 ```
 
 On Windows the build uses the DirectML build of ONNX Runtime (GPU embeddings), which exists only for Windows. `dotnet pack` therefore
-writes only `ContextIndex.Cli.win-x64.<version>.nupkg` and reports errors for the other platforms (`linux-x64`, `linux-arm64`,
-`osx-arm64`); the package is usable all the same. Install it by its own name, `ContextIndex.Cli.win-x64`. With
-`-p:ContextIndexDirectML=false`, the pack writes all five packages (with the CPU build of ONNX Runtime), and
+writes only `ContextIndex.Cli.win-x64.<version>.nupkg` and reports errors for the other platforms (`win-arm64`, `linux-x64`,
+`linux-arm64`, `osx-arm64`); the package is usable all the same. Install it by its own name, `ContextIndex.Cli.win-x64`. With
+`-p:ContextIndexDirectML=false`, the pack writes all six packages (with the CPU build of ONNX Runtime), and
 `dotnet tool install -g ContextIndex.Cli …` works as with a release.
 
 **Linux and macOS:**

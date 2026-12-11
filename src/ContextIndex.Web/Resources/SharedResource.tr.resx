@@ -7886,6 +7886,11 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' geçerli bir girdi değil (denetim karakteri ve başta ya da sonda boşluk içermeyen 1-256 karakter) ya da iki kez listelenmiş.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' izin verilen değerlerden biri değil: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Kullanıcı başına depolama kotası en az en büyük dosya boyutu kadar olmalıdır.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Bir cihaz, etkin olmadığı için iptal edilmeden önce görülmedi sayılmalıdır: etkin olmayan cihazları iptal etme süresinden daha az gün girin veya 0 girin.</value></data>
+  <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>Kota uyarısı 0 (kapalı) ya da yüzde {0} ile {1} arasında olmalıdır.</value></data>
+  <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>Bu kullanıcının kişisel alanı yok.</value></data>
+  <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>Kota {0} MB ile {1} MB arasında olmalıdır.</value></data>
+  <data name="Svc_AgentAreaOwnerDeleted" xml:space="preserve"><value>Bu alanın sahibi silindi: alan askıda kalır ve {0} tarihinde silinir.</value></data>
   <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' bir rol değil (Administrator, Maintainer veya Reader) ya da iki kez listelenmiş.</value></data>
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>En fazla {0} girdiye izin verilir.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' bir sürüm numarası değil (örneğin 1.2.0).</value></data>
@@ -7924,6 +7929,24 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Yeni istemci aracı cihazı</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Yeni cihaz {0} bağlandı</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Hesabınıza bir istemci aracı bağlandı. Bu siz değilseniz cihazı iptal edin.</value></data>
+  <data name="NtfType_agent_device_stale" xml:space="preserve"><value>İstemci aracı cihazı görülmedi</value></data>
+  <data name="NtfTitle_agent_device_stale" xml:space="preserve"><value>{0} cihazı {1} gündür görülmedi</value></data>
+  <data name="NtfBody_agent_device_stale" xml:space="preserve"><value>{2} kullanıcısının {0} istemci aracı {3} tarihinden beri sunucuya bağlanmadı. O bilgisayardaki değişiklikler eşitlenmiyor.</value></data>
+  <data name="NtfType_agent_quota_warning" xml:space="preserve"><value>Kişisel alan neredeyse dolu</value></data>
+  <data name="NtfTitle_agent_quota_warning" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı %{1} dolu</value></data>
+  <data name="NtfBody_agent_quota_warning" xml:space="preserve"><value>{3} MB'ın {2} MB'ı kullanılıyor. Kotaya ulaşıldığında yeni değişiklikler reddedilir.</value></data>
+  <data name="NtfType_agent_quota_exceeded" xml:space="preserve"><value>Kişisel alan dolu</value></data>
+  <data name="NtfTitle_agent_quota_exceeded" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı dolu</value></data>
+  <data name="NtfBody_agent_quota_exceeded" xml:space="preserve"><value>{1} MB kotaya ulaşıldı: istemci aracı yeni değişiklik yükleyemiyor. Klasörleri kaldırın veya bir yöneticiden daha fazla alan isteyin.</value></data>
+  <data name="NtfType_agent_sync_failed" xml:space="preserve"><value>İstemci aracı eşitlemesi başarısız oldu</value></data>
+  <data name="NtfTitle_agent_sync_failed" xml:space="preserve"><value>Eşitleme başarısız oldu: {0}</value></data>
+  <data name="NtfBody_agent_sync_failed" xml:space="preserve"><value>{0} klasörü eşitlenemedi veya dizinlenemedi. Ayrıntılar için istemci aracı sayfasını açın.</value></data>
+  <data name="NtfType_agent_revoked_device_calling" xml:space="preserve"><value>İptal edilen cihaz hâlâ bağlanmaya çalışıyor</value></data>
+  <data name="NtfTitle_agent_revoked_device_calling" xml:space="preserve"><value>İptal edilen {0} cihazı hâlâ bağlanmaya çalışıyor</value></data>
+  <data name="NtfBody_agent_revoked_device_calling" xml:space="preserve"><value>{1} kullanıcısının iptal edilen {0} istemci aracı hâlâ sunucuya ulaşmaya çalışıyor. Reddediliyor; aracı o bilgisayardan kaldırın.</value></data>
+  <data name="NtfType_agent_token_reuse" xml:space="preserve"><value>İstemci aracı belirteci yeniden kullanıldı</value></data>
+  <data name="NtfTitle_agent_token_reuse" xml:space="preserve"><value>{0} cihazının eski belirteci yeniden kullanıldı</value></data>
+  <data name="NtfBody_agent_token_reuse" xml:space="preserve"><value>{1} kullanıcısının {0} istemci aracına ait değiştirilmiş bir belirteç yeniden kullanıldı. Güvenlik için cihaz iptal edildi; sahibi cihazı yeniden bağlayabilir.</value></data>
   <data name="NavClientAgent" xml:space="preserve"><value>İstemci aracı</value></data>
   <data name="NavClientAgents" xml:space="preserve"><value>İstemci araçları</value></data>
   <data name="GsActionConnectComputer" xml:space="preserve"><value>Bilgisayar bağla</value></data>
@@ -7934,7 +7957,7 @@
   <data name="AgentDisabledForUser" xml:space="preserve"><value>Henüz hiçbir yönetici istemci aracını açmadı. Cihazlarınız ve klasörleriniz aşağıda listelenmeye devam eder.</value></data>
   <data name="AgentNotAllowed" xml:space="preserve"><value>İstemci aracı ilkesi hesabınızı kapsamıyor. Bir yöneticiden erişim isteyin.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>İndirme</value></data>
-  <data name="AgentDownloadHint" xml:space="preserve"><value>Bu sunucunun sürümüne uygun istemci aracı. Arşivi açın ve contextindex-agent komutunu bir terminalden çalıştırın.</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>Bu sunucunun sürümüne uygun istemci aracı: her işletim sistemi için bir yükleyici veya bir arşiv.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>{0} için indir ({1})</value></data>
   <data name="AgentDownloadOther" xml:space="preserve"><value>Diğer platformlar</value></data>
   <data name="AgentDownloadVerify" xml:space="preserve"><value>İndirdiğiniz dosyayı sürümün sağlama toplamı dosyasıyla doğrulayın:</value></data>
@@ -8059,4 +8082,146 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>En düşük araç sürümü</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Daha eski araçlar reddedilir. Boş: her sürüm.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>İstemci aracı ilkesi kaydedildi.</value></data>
+  <data name="AgentApproveTitle" xml:space="preserve"><value>Bilgisayarı onayla</value></data>
+  <data name="AgentApproveSubtitle" xml:space="preserve"><value>İstemci aracı bir kod gösteren bir bilgisayarı kayıt kodu olmadan bağlayın.</value></data>
+  <data name="AgentApproveCodeTitle" xml:space="preserve"><value>İstemci aracından gelen kod</value></data>
+  <data name="AgentApproveCodeHint" xml:space="preserve"><value>Bilgisayarda contextindex-agent enroll komutunu çalıştırın. Bir kod gösterir ve bu sayfayı açar; kod doldurulmamışsa buraya girin.</value></data>
+  <data name="AgentApproveCodeLabel" xml:space="preserve"><value>Kod</value></data>
+  <data name="AgentApproveFind" xml:space="preserve"><value>Ara</value></data>
+  <data name="AgentApproveNotFound" xml:space="preserve"><value>Bekleyen hiçbir istek bu koda sahip değil. Kodu kontrol edin veya contextindex-agent enroll komutunu yeniden çalıştırın: isteğin süresi dolmuş olabilir.</value></data>
+  <data name="AgentApproveRequestTitle" xml:space="preserve"><value>Bağlantı isteği</value></data>
+  <data name="AgentApproveWarning" xml:space="preserve"><value>Yalnızca kendi bilgisayarınızda kendiniz başlattığınız bir isteği ve yalnızca kod istemci aracının gösterdiği kodla eşleşiyorsa onaylayın.</value></data>
+  <data name="AgentApproveFrom" xml:space="preserve"><value>İsteğin geldiği adres</value></data>
+  <data name="AgentApproveRequested" xml:space="preserve"><value>İstek zamanı</value></data>
+  <data name="AgentApproveApprove" xml:space="preserve"><value>Onayla</value></data>
+  <data name="AgentApproveDeny" xml:space="preserve"><value>Reddet</value></data>
+  <data name="AgentApproveDialogTitle" xml:space="preserve"><value>Bu bilgisayar bağlansın mı?</value></data>
+  <data name="AgentApproveDialogBody" xml:space="preserve"><value>{0} hesabınızın bir cihazı olur ve istemci aracıyla eklediğiniz klasörleri yükleyebilir. Kod: {1}.</value></data>
+  <data name="AgentApproveDoneTitle" xml:space="preserve"><value>{0} bağlanıyor</value></data>
+  <data name="AgentApproveDoneBody" xml:space="preserve"><value>Terminale dönün: istemci aracı bağlantıyı birkaç saniye içinde tamamlar. Bu sayfayı kapatabilirsiniz.</value></data>
+  <data name="AgentDenyDoneTitle" xml:space="preserve"><value>{0} reddedildi</value></data>
+  <data name="AgentDenyDoneBody" xml:space="preserve"><value>İstemci aracı beklemeyi bırakır ve bağlanmaz.</value></data>
+  <data name="AgentConnectBrowserHint" xml:space="preserve"><value>Ya da kod olmadan bağlanın: bu komutu bilgisayarda çalıştırın ve gösterdiği kodu tarayıcınızda onaylayın.</value></data>
+  <data name="AgentConnectBrowserCommand" xml:space="preserve"><value>Tarayıcıda bağlan</value></data>
+  <data name="AgentConnectEnterCode" xml:space="preserve"><value>İstemci aracından bir kod girin</value></data>
+  <data name="AgentCopySha256" xml:space="preserve"><value>SHA-256 değerini kopyala</value></data>
+  <data name="AgentDownloadFromServer" xml:space="preserve"><value>Bu sunucudan indirildi (sürüm {0}). Şununla doğrulayın:</value></data>
+  <data name="AgentSignatureVerified" xml:space="preserve"><value>Sahibin imzası doğrulandı</value></data>
+  <data name="AgentSignatureMissing" xml:space="preserve"><value>Sahibin imzası yok</value></data>
+  <data name="AgentKindArchive" xml:space="preserve"><value>arşiv, {0}</value></data>
+  <data name="AgentKindInstaller" xml:space="preserve"><value>{0} yükleyicisi, {1}</value></data>
+  <data name="AgentSettingsFileTitle" xml:space="preserve"><value>Yükleyici için ayar dosyası</value></data>
+  <data name="AgentSettingsFileHint" xml:space="preserve"><value>contextindex-agent.json dosyasını yükleyicinin yanına koyun: yükleyici sunucu adresini buradan alır ve bir kodla bilgisayarı hesabınıza bağlar.</value></data>
+  <data name="AgentSettingsFileIncludeCode" xml:space="preserve"><value>Tek kullanımlık bir kayıt kodu ekle ({0} gün geçerli, bir kez çalışır)</value></data>
+  <data name="AgentSettingsFileDownload" xml:space="preserve"><value>contextindex-agent.json dosyasını indir</value></data>
+  <data name="AgentInstallCommand" xml:space="preserve"><value>Yükle ve bağla</value></data>
+  <data name="AgentTabDownloads" xml:space="preserve"><value>İndirmeler</value></data>
+  <data name="AgentPackagesTitle" xml:space="preserve"><value>Bu sunucudaki araç paketleri</value></data>
+  <data name="AgentPackagesHint" xml:space="preserve"><value>Kullanıcılar istemci aracını bu sunucudan indirir. Sunucu sürümünün paketlerini sürüm yayınından alın veya internet erişimi olmayan yerlerde içe aktarın.</value></data>
+  <data name="AgentPackagesFetch" xml:space="preserve"><value>{0} sürümünü yayından al</value></data>
+  <data name="AgentPackagesImport" xml:space="preserve"><value>İçe aktar</value></data>
+  <data name="AgentPackagesRemove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>Araç paketleri bu sunucudan kaldırılsın mı? Kullanıcılar yeniden yayın bağlantılarını alır.</value></data>
+  <data name="AgentPackagesUnavailable" xml:space="preserve"><value>Bu sunucu araç paketlerini saklayamaz.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Yayından alma bu sunucuda kapalı (güncelleme denetimi devre dışı veya yayın deposu yok). Bunun yerine paketleri içe aktarın.</value></data>
+  <data name="AgentPackagesFetching" xml:space="preserve"><value>Araç paketleri alınıyor</value></data>
+  <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{1} paketten {0} tanesi, {2}</value></data>
+  <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>Alma başarısız oldu: {0}</value></data>
+  <data name="AgentPackagesFetchedBy" xml:space="preserve"><value>Sürüm {0}, {2} tarihinde {1} tarafından yayından alındı.</value></data>
+  <data name="AgentPackagesImportedBy" xml:space="preserve"><value>Sürüm {0}, {2} tarihinde {1} tarafından içe aktarıldı.</value></data>
+  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>Saklanan paketler {0} sürümüne ait, ancak bu sunucu {1} sürümünde. {1} sürümünün paketlerini alın veya içe aktarın.</value></data>
+  <data name="AgentPackageFile" xml:space="preserve"><value>Dosya</value></data>
+  <data name="AgentPackagesNone" xml:space="preserve"><value>Bu sunucuda araç paketi yok</value></data>
+  <data name="AgentPackagesNoneHint" xml:space="preserve"><value>Siz onları alana veya içe aktarana kadar kullanıcılar yayın bağlantılarını alır.</value></data>
+  <data name="AgentPackagesImportTitle" xml:space="preserve"><value>Araç paketlerini içe aktar</value></data>
+  <data name="AgentPackagesImportHint" xml:space="preserve"><value>Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyasını ve {0} sürümünün contextindex-agent paketlerini seçin. Herhangi biri sunulmadan önce her dosya denetlenir.</value></data>
+  <data name="AgentPackagesImporting" xml:space="preserve"><value>Paketler denetleniyor ve saklanıyor</value></data>
+  <data name="AgentPackagesImported" xml:space="preserve"><value>{0} araç paketi içe aktarıldı.</value></data>
+  <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>Bekleyen hiçbir bağlantı isteği bu koda sahip değil. Aracın gösterdiği kodu kontrol edin veya yeniden başlayın: isteğin süresi dolmuş ya da istek zaten karara bağlanmış olabilir.</value></data>
+  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>Yapılandırılmış bir yayın deposu yok, bu nedenle araç paketleri alınamıyor. Bunun yerine paketleri içe aktarın.</value></data>
+  <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>Araç paketleri zaten alınıyor.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>{0} yayını bulunamadı. Bunun yerine araç paketlerini içe aktarın.</value></data>
+  <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>{0} yayınında istemci aracı paketi yok.</value></data>
+  <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>{0}, SHA256SUMS.txt içinde listelenmiyor.</value></data>
+  <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>{0} dosyasının sağlama toplamı SHA256SUMS.txt ile eşleşmiyor. Hiçbir şey saklanmadı.</value></data>
+  <data name="Svc_AgentPackagesTooLarge" xml:space="preserve"><value>{0}, {1} bayttan büyük.</value></data>
+  <data name="Svc_AgentPackagesBadSignature" xml:space="preserve"><value>SHA256SUMS.txt.sig, SHA256SUMS.txt için sahibin imzası değil. Hiçbir şey saklanmadı.</value></data>
+  <data name="Svc_AgentPackagesChecksumsEmpty" xml:space="preserve"><value>SHA256SUMS.txt hiçbir dosya listelemiyor.</value></data>
+  <data name="Svc_AgentPackagesImportNeedsChecksums" xml:space="preserve"><value>İçe aktarılan dosyalara yayının SHA256SUMS.txt dosyasını ekleyin.</value></data>
+  <data name="Svc_AgentPackagesImportEmpty" xml:space="preserve"><value>En az bir istemci aracı paketi ekleyin (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</value></data>
+  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>Paketler farklı sürümlere ait. Tek bir yayının paketlerini içe aktarın.</value></data>
+  <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>Paketler {0} sürümünde, ancak bu sunucu {1} sürümündeki aracı sunuyor.</value></data>
+  <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>'{0}' bir istemci aracı paketi, SHA256SUMS.txt veya SHA256SUMS.txt.sig değil ya da iki kez eklendi.</value></data>
+  <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>Bu araç paketi sunucuda değil.</value></data>
+  <data name="AgentTabAreas" xml:space="preserve"><value>Kişisel alanlar</value></data>
+  <data name="AgentAreaQuota" xml:space="preserve"><value>Kota</value></data>
+  <data name="AgentAreaQuotaFromPolicy" xml:space="preserve"><value>İlkedeki kota</value></data>
+  <data name="AgentAreaQuotaOwn" xml:space="preserve"><value>Bu kullanıcıya özel kota</value></data>
+  <data name="AgentAreaQuotaNamed" xml:space="preserve"><value>{0} kullanıcısının kotasını değiştir</value></data>
+  <data name="AgentAreaQuotaTitle" xml:space="preserve"><value>{0} kullanıcısının kotası</value></data>
+  <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>İlkedeki kotayı kullan ({0})</value></data>
+  <data name="AgentAreaQuotaField" xml:space="preserve"><value>Kota</value></data>
+  <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>{0} kullanıcısının kotası kaydedildi.</value></data>
+  <data name="AgentAreaSuspend" xml:space="preserve"><value>Askıya al</value></data>
+  <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>{0} kullanıcısının kişisel alanını askıya al</value></data>
+  <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı askıya alınsın mı? Cihazları eşitlemeyi hemen durdurur; projeler sahibi tarafından aranabilir kalır. Alanı daha sonra sürdürebilirsiniz.</value></data>
+  <data name="AgentAreaSuspendedToast" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı askıya alındı.</value></data>
+  <data name="AgentAreaResume" xml:space="preserve"><value>Sürdür</value></data>
+  <data name="AgentAreaResumeNamed" xml:space="preserve"><value>{0} kullanıcısının kişisel alanını sürdür</value></data>
+  <data name="AgentAreaResumedToast" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı yeniden eşitleniyor.</value></data>
+  <data name="AgentAreaDeleteNamed" xml:space="preserve"><value>{0} kullanıcısının kişisel alanını sil</value></data>
+  <data name="AgentAreaDeleteConfirm" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı, içindeki {1} kişisel proje, bunların dizini ve depolanan dosyalarla birlikte silinsin mi? Bu işlem geri alınamaz. Cihazlar bağlı kalır ve yeniden eşitleyebilir.</value></data>
+  <data name="AgentAreaDeletedToast" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı silindi.</value></data>
+  <data name="AgentAreaDeletionDue" xml:space="preserve"><value>Silinme tarihi: {0}</value></data>
+  <data name="AgentAreaOwnerDeletedHint" xml:space="preserve"><value>Sahip silindi. Alan askıda kalır ve bu tarihte silinir.</value></data>
+  <data name="AgentAreaSuspended" xml:space="preserve"><value>Askıya alındı</value></data>
+  <data name="AgentAreaSuspendedOffboarding" xml:space="preserve"><value>Askıya alındı (sahip devre dışı)</value></data>
+  <data name="AgentAreaSuspendedTitle" xml:space="preserve"><value>Eşitleme askıya alındı</value></data>
+  <data name="AgentAreaSuspendedBody" xml:space="preserve"><value>Bir yönetici kişisel alanınızın eşitlemesini askıya aldı. Sürdürülene kadar cihazlarınız değişiklik yüklemez; kişisel projelerinizde arama yapmaya devam edebilirsiniz.</value></data>
+  <data name="AgentDiagnosticsTitle" xml:space="preserve"><value>Tanılama: {0}</value></data>
+  <data name="AgentDiagnosticsNamed" xml:space="preserve"><value>{0} için tanılamayı göster</value></data>
+  <data name="AgentDiagProblems" xml:space="preserve"><value>Sorunlar</value></data>
+  <data name="AgentDiagNoProblems" xml:space="preserve"><value>Sorun bulunamadı.</value></data>
+  <data name="AgentDiagAccount" xml:space="preserve"><value>Hesap</value></data>
+  <data name="AgentDiagOwnerDeleted" xml:space="preserve"><value>Silindi</value></data>
+  <data name="AgentDiagPolicy" xml:space="preserve"><value>İlke</value></data>
+  <data name="AgentDiagAllowed" xml:space="preserve"><value>İlke tarafından izin veriliyor</value></data>
+  <data name="AgentDiagNotAllowed" xml:space="preserve"><value>İlke tarafından izin verilmiyor</value></data>
+  <data name="AgentDiagGroups" xml:space="preserve"><value>Gruplar</value></data>
+  <data name="AgentDiagGroupsRecorded" xml:space="preserve"><value>Kaydedilme: {0}</value></data>
+  <data name="AgentDiagGroupsNever" xml:space="preserve"><value>Henüz kaydedilmiş grup yok</value></data>
+  <data name="AgentDiagQuota" xml:space="preserve"><value>Depolama</value></data>
+  <data name="AgentDiagDevice" xml:space="preserve"><value>Cihaz</value></data>
+  <data name="AgentDiagMinimum" xml:space="preserve"><value>en az {0}</value></data>
+  <data name="AgentDiagToken" xml:space="preserve"><value>Belirteç</value></data>
+  <data name="AgentDiagTokenIssued" xml:space="preserve"><value>Verilme: {0}</value></data>
+  <data name="AgentDiagRotationPending" xml:space="preserve"><value>yenileme bekliyor</value></data>
+  <data name="AgentDiagSessions" xml:space="preserve"><value>Eşitleme oturumları (son 7 gün)</value></data>
+  <data name="AgentDiagCommitted" xml:space="preserve"><value>Tamamlanan</value></data>
+  <data name="AgentDiagAborted" xml:space="preserve"><value>İptal edilen</value></data>
+  <data name="AgentDiagOpen" xml:space="preserve"><value>Açık</value></data>
+  <data name="AgentDiagUploaded" xml:space="preserve"><value>Yüklenen</value></data>
+  <data name="AgentDiagProject" xml:space="preserve"><value>Proje</value></data>
+  <data name="AgentDiagGeneration" xml:space="preserve"><value>Nesil</value></data>
+  <data name="AgentPolicyNotifications" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="AgentPolicyNotificationsHint" xml:space="preserve"><value>Sahibin ve yöneticilerin, eşitlemeyi bırakan cihazlar ve dolan alanlar hakkında ne zaman bilgilendirileceği.</value></data>
+  <data name="AgentPolicyStaleDays" xml:space="preserve"><value>Cihaz şu süreden sonra görülmedi sayılır (gün)</value></data>
+  <data name="AgentPolicyStaleDaysHint" xml:space="preserve"><value>Bir cihaz bu kadar gün sunucuya bağlanmadığında sahibi ve yöneticileri bir kez bilgilendirir. 0: kapalı.</value></data>
+  <data name="AgentPolicyQuotaWarning" xml:space="preserve"><value>Kota uyarısı eşiği</value></data>
+  <data name="AgentPolicyQuotaWarningHint" xml:space="preserve"><value>Bir kişisel alan kotasının bu oranına ulaştığında sahibi ve yöneticileri bilgilendirir. 0: kapalı.</value></data>
+  <data name="AgentProblem_area_suspended" xml:space="preserve"><value>Bir yönetici kişisel alanı askıya aldı: cihazlar eşitleme yapmıyor.</value></data>
+  <data name="AgentProblem_deletion_scheduled" xml:space="preserve"><value>Sahip silindi: alan, saklama süresi dolduğunda silinir.</value></data>
+  <data name="AgentProblem_owner_disabled" xml:space="preserve"><value>Sahibin hesabı devre dışı: eşitleme durduruldu.</value></data>
+  <data name="AgentProblem_owner_deleted" xml:space="preserve"><value>Sahibin hesabı artık mevcut değil.</value></data>
+  <data name="AgentProblem_not_allowed" xml:space="preserve"><value>İlke bu kullanıcının istemci aracını kullanmasına izin vermiyor (rol veya grup).</value></data>
+  <data name="AgentProblem_quota_near" xml:space="preserve"><value>Kişisel alan kotasına yaklaştı.</value></data>
+  <data name="AgentProblem_quota_exceeded" xml:space="preserve"><value>Kişisel alan kotasını aştı: yeni değişiklikler reddediliyor.</value></data>
+  <data name="AgentProblem_device_stale" xml:space="preserve"><value>Cihaz uzun süredir sunucuya bağlanmadı.</value></data>
+  <data name="AgentProblem_device_revoked" xml:space="preserve"><value>Cihaz iptal edildi.</value></data>
+  <data name="AgentProblem_agent_outdated" xml:space="preserve"><value>Araç, ilkedeki en düşük sürümden daha eski ve reddediliyor.</value></data>
+  <data name="AgentProblem_rotation_pending" xml:space="preserve"><value>Cihaz bir belirteç yenilemesini henüz onaylamadı.</value></data>
+  <data name="AgentProblem_resync_required" xml:space="preserve"><value>Baştan yeniden eşitlenmesi gereken klasörler: {0}.</value></data>
+  <data name="AgentProblem_index_failed" xml:space="preserve"><value>Son dizinlemesi başarısız olan klasörler: {0}.</value></data>
+  <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Son 7 günde reddedilen veya iptal edilen eşitleme oturumları: {0}.</value></data>
+  <data name="AgentProblem_never_synced" xml:space="preserve"><value>Cihaz henüz hiç eşitleme tamamlamadı.</value></data>
 </root>

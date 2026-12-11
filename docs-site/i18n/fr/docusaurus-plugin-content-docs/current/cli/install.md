@@ -122,7 +122,9 @@ Remarques :
 ## macOS {#macos}
 
 L'archive macOS est destinée aux Mac avec **Apple Silicon** (`osx-arm64`, M1 ou ultérieur ; `uname -m` affiche `arm64`). Il n'existe ni archive ni paquet
-d'outil .NET pour les Mac Intel ; vous pouvez compiler à partir des sources (`dotnet publish src/ContextIndex.Cli -c Release -r osx-x64`, non testé).
+d'outil .NET pour les Mac Intel : ONNX Runtime n'est plus compilé pour les Mac Intel après la version 1.23.2, si bien que le serveur et sa CLI ne sont pas
+compilés pour eux. Un Mac Intel peut utiliser l'[agent client](../installation/client-agent.md) avec un serveur installé sur un autre ordinateur
+([Configuration requise](../getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
 1. **Retirez l'attribut de quarantaine.** Un navigateur marque les fichiers téléchargés, et Gatekeeper refuse alors d'exécuter la CLI et ses bibliothèques
    natives (les binaires portent une signature ad hoc, mais ne sont pas notariés). Après avoir [vérifié le téléchargement](../installation/verify-download.md),
@@ -205,9 +207,9 @@ contextindex --help
 ```
 
 Sous Windows, la compilation utilise la version DirectML d'ONNX Runtime (embeddings sur GPU), qui n'existe que pour Windows. `dotnet pack` n'écrit donc
-que `ContextIndex.Cli.win-x64.<version>.nupkg` et signale des erreurs pour les autres plateformes (`linux-x64`, `linux-arm64`, `osx-arm64`) ; le
+que `ContextIndex.Cli.win-x64.<version>.nupkg` et signale des erreurs pour les autres plateformes (`win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`) ; le
 paquet est néanmoins utilisable. Installez-le sous son propre nom, `ContextIndex.Cli.win-x64`. Avec `-p:ContextIndexDirectML=false`, la création des
-paquets écrit les cinq paquets (avec la version CPU d'ONNX Runtime), et `dotnet tool install -g ContextIndex.Cli …` fonctionne comme avec une version
+paquets écrit les six paquets (avec la version CPU d'ONNX Runtime), et `dotnet tool install -g ContextIndex.Cli …` fonctionne comme avec une version
 publiée.
 
 **Linux et macOS :**
