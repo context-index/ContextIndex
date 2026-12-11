@@ -57,7 +57,7 @@ ARG CONTEXTINDEX_BUILD_TIMESTAMP=
 # OCI annotations (the release workflow adds source, revision, version and created from the GitHub context as well).
 LABEL org.opencontainers.image.title="ContextIndex" \
       org.opencontainers.image.description="Project knowledge, ready for your AI agents." \
-      org.opencontainers.image.licenses="LicenseRef-ContextIndex-SAL-1.1" \
+      org.opencontainers.image.licenses="LicenseRef-CISAL-1.1" \
       org.opencontainers.image.vendor="ContextIndex contributors" \
       org.opencontainers.image.version="${CONTEXTINDEX_RELEASE_VERSION:-dev}" \
       org.opencontainers.image.revision="${CONTEXTINDEX_COMMIT}" \
