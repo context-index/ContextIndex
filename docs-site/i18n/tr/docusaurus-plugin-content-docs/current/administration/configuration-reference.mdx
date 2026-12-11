@@ -243,6 +243,16 @@ Operatör tarafından yönetilen katalog girdileri; örneğin, yerleşik katalo�
 | `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | mantıksal | `false` | Önerilen ilk seçenek olarak işaretlenir. |
 | `ContextIndex:Chat:AdditionalCatalog:n:Notes` | metin | (yok) | Katalogda gösterilen ek açıklamalar. |
 
+## İstemci aracı {#client-agents}
+
+[İstemci aracının](../developer-guide/client-agent-protocol) içerik deposu: çalışanların bilgisayarlarından eşitlediği klasörler.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:ClientAgents:StorageDirectory` | metin | (yok) | İçerik deposunun klasörü: kullanıcı başına bir alan (kullanıcı kimliğinin anahtarlı karmasıyla adlandırılır, asla kullanıcı adıyla değil); eşitlenen dosyalar (içerik karmasına göre, Brotli ile sıkıştırılmış), bildirimler ve tamamlanmamış yüklemeler burada durur. Şifreli bir birime koyun ve veri diziniyle birlikte yedekleyin. Ayarlanmazsa: `<data directory>/client-sync`. |
+| `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | tam sayı | 1024 | Deponun biriminde ayırdığı boş alan: bunun altında yeni eşitleme oturumları `503` (Retry-After) ile, bu sınırın altına düşürecek yüklemeler ise `507` ile reddedilir. `0`: ayrılmış alan yok. |
+| `ContextIndex:ClientAgents:MaxConcurrentUploads` | tam sayı | 32 | Sunucunun tüm cihazlardan aynı anda kabul ettiği yüklemeler (paketler, parçalar, bildirimler); fazlası Retry-After ile `429` alır. |
+
 ## İzleme {#monitoring}
 
 Kaynak izleyicisi, istek analizi, uyarılar ve arka plan çalışmalarının kaynak bütçeleri. Her şey veritabanında kalır; yalnızca yapılandırılmış bir OpenTelemetry uç noktasına ([Gözlemlenebilirlik](#observability)) telemetri gönderilir. Eşikler ve saklama süreleri kullanıcı arayüzünden ayarlanır ([İzleme ayarları](./monitoring)).
@@ -379,7 +389,7 @@ GitHub Releases üzerinden isteğe bağlı güncelleme kontrolü ([Güncellemele
 
 | Anahtar | Tür | Varsayılan | Etki |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | mantıksal | `true` | `false`: güncelleme kontrolü ve indirmeler kullanılamaz (ağdan yalıtılmış veya merkezi olarak yönetilen kurulumlar). Kontrol, bir yönetici [Güncellemeler](./updates) sayfasından açana kadar kapalıdır. |
+| `ContextIndex:Updates:Allowed` | mantıksal | `true` | `false`: güncelleme kontrolü ve indirmeler kullanılamaz (ağdan yalıtılmış veya merkezi olarak yönetilen kurulumlar). Kontrolün kendisi yeni kurulumlarda varsayılan olarak açıktır; yöneticiler bunu [Güncellemeler](./updates) sayfasından kapatır. |
 | `ContextIndex:Updates:Repository` | metin | (yok) | Sürümleri kontrol edilen GitHub deposu (`owner/name`). Ayarlanmamışsa: sürümün derlendiği depo. |
 | `ContextIndex:Updates:ApiBaseUrl` | metin | `https://api.github.com` | GitHub REST API temel URL'si (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | metin listesi | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Sürüm dosyalarının indirilebileceği ana makineler (yönlendirmelerden sonra). Yalnızca HTTPS. |

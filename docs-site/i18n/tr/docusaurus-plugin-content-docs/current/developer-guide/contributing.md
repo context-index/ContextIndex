@@ -229,7 +229,7 @@ Bir çalışma, Actions sekmesindeki **Run workflow** ile (betalar ve yükseltme
    `## [0.9.0-beta.2] - YYYY-MM-DD` bölümüne taşıyın; `### Highlights` ilk sırada olsun. Geçişleri ve elle uygulanacak yükseltme adımlarını belirtin. Çekme isteğini birleştirin.
 2. **İşlem hattını başlatın**: *Actions → Release pipeline → Run workflow* yolunu izleyin; *Use workflow from* için `main` (veya acil düzeltme için `release/X.Y`),
    *action* için `prerelease`, *version* için `0.9.0-beta.2` seçin; *commit* alanını boş bırakın (dalın son commit'i) veya o dalın daha eski bir commit'ini girin; *Dry run* işaretli olmasın. Çalışma, "Prerelease 0.9.0-beta.2" olarak listelenir.
-3. **Test aşaması kendiliğinden çalışır**: plan; o commit üzerinde CI sürecinin tamamı; dört platformun tümü için kendi kendine yeterli arşivler (her biri
+3. **Test aşaması kendiliğinden çalışır**: plan; o commit üzerinde CI sürecinin tamamı; dört platformun tümü için sunucunun ve istemci aracının kendi kendine yeterli arşivleri (her biri
    sürümü bildirmelidir);; CLI'ın .NET araç paketleri (*Test · CLI .NET tool packages* işi: paketlenir, `scripts/release/check-cli-tool-packages.py` ile denetlenir, yalnızca bu paketlerden kurulur ve çalıştırılır); SPDX SBOM'ları; kapsayıcı görüntüsü (derlenir, sürümü ve root olmayan kullanıcıyla çalışması denetlenir,
    Trivy ile taranır; düzeltilebilir High veya Critical bulgular başarısızlığa neden olur). Ardından her varlık için `SHA256SUMS.txt` yazılır, tam sürümü
    eksiksiz ve fazlasız listelediği denetlenir (`scripts/release/check-checksums.py`), cosign ile anahtarsız imzalanır (`SHA256SUMS.txt.sigstore.json`) ve
@@ -298,7 +298,7 @@ betiklerini korur.
 | Değişiklik günlüğü bölümü boş değildir ve öne çıkanlar varsa `### Highlights` ile başlar | `scripts/release/changelog-notes.sh` |
 | Yayımlanmış bir GitHub sürümü asla değiştirilmez; başarısız bir çalışmanın taslağı yenisiyle değiştirilir | `scripts/release/github-release.sh` |
 | Yalnızca varlıkları ve görüntüyü bu deponun sağlama toplamlarını, imzalarını ve derleme kökenini taşıyan yayımlanmış bir beta yükseltilir | *Test · verify the beta* |
-| `SHA256SUMS.txt`, her varlığı SHA-256 değeriyle listeler; eksik veya fazla hiçbir şey yoktur ve sürüm eksiksizdir (4 arşiv, SDK paketi, CLI araç paketleri, her biri için bir SBOM) | `scripts/release/check-checksums.py`: test aşamasında, yayımlama işinde yeniden, yayımlamadan önce taslağın ekli varlıklarında (`github-release.sh`) ve yükseltmeden önce betada |
+| `SHA256SUMS.txt`, her varlığı SHA-256 değeriyle listeler; eksik veya fazla hiçbir şey yoktur ve sürüm eksiksizdir (4 arşiv, 4 istemci aracı arşivi, SDK paketi, CLI araç paketleri, her biri için bir SBOM) | `scripts/release/check-checksums.py`: test aşamasında, yayımlama işinde yeniden, yayımlamadan önce taslağın ekli varlıklarında (`github-release.sh`) ve yükseltmeden önce betada |
 | `SHA256SUMS.txt` ve görüntü (özet değerine göre), kullanıcıların denetlediği kimlikle anahtarsız imzalanır ve aynı çalışmada doğrulanır; bozuk bir imza, herhangi bir şey yayımlanmadan önce çalışmayı başarısız kılar | `scripts/release/sigstore.sh`, *Test · SHA256SUMS.txt and its keyless signature*, yayımlama işleri |
 | Derlenen her program, paket ve görüntü sürüm numarasını bildirir | `build-artifact.sh`, SDK ve görüntü işleri |
 | Etiket başına aynı anda tek yayımlama | iş akışı ve iş `concurrency` ayarı |
@@ -362,6 +362,7 @@ ayrıştırıldığını ve `[0.9.0-beta.1]` bölümünün 3 ila 10 öne çıkan
 | Varlık | İçerik |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (web barındırıcısı), `cli/` (CLI ve stdio MCP), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Kendi kendine yeterlidir (.NET kurulumu gerekmez), tek dosyalı değildir. |
+| `contextindex-agent-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | [İstemci aracı](../installation/client-agent): `contextindex-agent` (Windows'ta `.exe`), kendi kendine yeterli, kırpılmış, tek dosyalı bir yürütülebilir dosya; yanında `README.md`, `LICENSE.md`, `THIRD-PARTY-NOTICES.md` ve `VERSION` bulunur (`scripts/release/build-agent-artifact.sh`; bildirdiği sürümü denetleyen arşivler işi tarafından derlenir). `/account/agent` bu adlara bağlantı verir. |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | .NET aracı olarak CLI (`contextindex` komutu): bir yönlendirme paketi ve her RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) için yalnızca o platformun yerel kitaplıklarını içeren, çerçeveye bağımlı bir paket (her biri yaklaşık 32 MB; platformdan bağımsız tek bir paket, her platformun yerel kitaplıklarını taşırdı ve yaklaşık 230 MB olurdu). Apphost yoktur: `dotnet contextindex.dll` ile çalışır. `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ile kurulur ([CLI başvurusu](../cli/index.md#net-tool)); nuget.org üzerinde bulunmaz. |
 | `*.spdx.json` | Her arşiv ve paketin SPDX 2.3 SBOM'u. |
 | `SHA256SUMS.txt` | Her varlığın SHA-256 değeri (`sha256sum` biçiminde, sıralı); `scripts/release/check-checksums.py`, tam olarak ekli dosyaları listelediğini denetler. |
@@ -391,7 +392,7 @@ sınırlamalardır (ücretli kod imzalama yoktur; bunun yerine sağlama toplamla
 ### Sağlama toplamları ve imzalar {#checksums-and-signatures}
 
 - **Tek sağlama toplamı dosyası, tek imza.** Test aşaması, tüm varlıklar için `SHA256SUMS.txt` dosyasını (`scripts/release/checksums.sh`) yazar: dört
-  arşiv, CLI araç paketleri ve bunların SBOM'ları. `scripts/release/check-checksums.py --version <version>`
+  arşiv, dört istemci aracı arşivi, CLI araç paketleri ve bunların SBOM'ları. `scripts/release/check-checksums.py --version <version>`
   tam olarak bu kümeyi gerektirir: her dosya eşleşen bir SHA-256 değeriyle listelenmelidir; satırı olmayan dosya, dosyası olmayan satır veya
   sürümün parçası olmayan herhangi bir öğe bulunmamalıdır. cosign, sağlama toplamı dosyasını imzalar (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`); tek bir imza,
   listelenen her dosyayı kapsar.
@@ -528,6 +529,7 @@ sonlandırdı; önizlemeden çıktığında yeniden test edilmeye değer, Linux'
 | `codeql.yml` | `main` dalına gönderim ve çekme istekleri, haftalık | CodeQL C#; sonuçlar yalnızca `CODE_SCANNING_ENABLED` değeri `true` olduğunda kod taramasına gider, aksi takdirde `codeql-csharp-sarif` çıktısı olarak saklanır. |
 | `release.yml` | *Run workflow*, bir ön sürüm etiketinin gönderilmesi | Release işlem hattı. |
 | `cla.yml` | çekme istekleri, yorumlar | [CCA denetimi](#the-cca-check). |
+| `rerun-capacity.yml` | 15 dakikada bir (`main` üzerinde), elle | GitHub'ın, hiçbir barındırılan çalıştırıcı devralmadığı için iptal ettiği CI ve sürüm işlerini yeniden çalıştırır (*The job was not acquired by Runner…*): yalnızca bu deponun gönderim, etiket ve elle başlatılan çalıştırmaları, yalnızca başarısız her iş böyle bir iptal olduğunda, çalıştırma başına en fazla üç kez; yalnızca `actions: write` iznine sahiptir ve hiçbir gizli bilgi kullanmaz. |
 | Dependabot | haftalık | NuGet, GitHub Actions, Dockerfile ve Compose özet değerleri (yalnızca çekme istekleri). |
 
 Her gece veya başka bir zamanlamayla çalışan derleme iş akışı yoktur ve planlanmamaktadır.

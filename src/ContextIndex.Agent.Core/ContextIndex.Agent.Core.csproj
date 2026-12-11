@@ -1,0 +1,24 @@
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Agent</RootNamespace>
+    <Description>ContextIndex client agent engine: configuration, device token storage, local state (hashes only), scanner, sync protocol client and the watch loop. References only ContextIndex.Core.</Description>
+    <IsPackable>false</IsPackable>
+    <!-- The agent executable is published trimmed: keep this library free of reflection-based serialization. -->
+    <IsTrimmable>true</IsTrimmable>
+    <!-- DPAPI (Security/DpapiTokenStore.cs) uses generated P/Invoke marshalling. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+  </ItemGroup>
+</Project>

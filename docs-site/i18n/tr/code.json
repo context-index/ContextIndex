@@ -469,6 +469,14 @@
     "message": "Performans",
     "description": "Top bar: the performance site"
   },
+  "ci.site.download": {
+    "message": "İndir",
+    "description": "Top bar: the website's download page"
+  },
+  "ci.site.github": {
+    "message": "GitHub",
+    "description": "Top bar: the button to the public repository on GitHub"
+  },
   "ci.site.navigation": {
     "message": "Ana gezinme",
     "description": "Label of the top bar's navigation"
@@ -528,5 +536,65 @@
   "ci.site.docs": {
     "message": "Belgeler",
     "description": "Top bar: this documentation site (the active item)"
+  },
+  "ci.site.whatsNew": {
+    "message": "Yenilikler",
+    "description": "Footer: the release notes page of the documentation"
+  },
+  "releaseNotes.title": {
+    "message": "Sürüm notları",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.description": {
+    "message": "ContextIndex'in her sürümü, öne çıkanları ve tüm değişiklikleriyle; en yenisi önce.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.intro": {
+    "message": "ContextIndex'in her sürümü, öne çıkanları ve tüm değişiklikleriyle; en yenisi önce. Her sürüm, indirmelerin bulunduğu GitHub sürüm sayfasına bağlanır; uygulama, yüklü sürümün notlarını *Sürüm notları* altında gösterir.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.englishOnly": {
+    "message": "Sürüm notları İngilizce yazılmıştır.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.githubRelease": {
+    "message": "GitHub sürümü",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.empty": {
+    "message": "Henüz yayınlanmış bir sürüm yok.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.section.Highlights": {
+    "message": "Öne çıkanlar",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Added": {
+    "message": "Eklenenler",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Changed": {
+    "message": "Değişenler",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Deprecated": {
+    "message": "Kullanımdan kalkacaklar",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Removed": {
+    "message": "Kaldırılanlar",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Fixed": {
+    "message": "Düzeltilenler",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Security": {
+    "message": "Güvenlik",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Unreleased": {
+    "message": "Henüz yayınlanmadı",
+    "description": "Release notes page: a section heading of the changelog"
   }
 }

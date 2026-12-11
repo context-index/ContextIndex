@@ -318,7 +318,9 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         var summary = await SummaryAsync(db, pluginId, projects.Sum(p => p.Entries), projects.Sum(p => p.Bytes), quota, active, cancellationToken);
         return new PluginDataDetails(summary,
             projects.OrderBy(p => p.ProjectId.Length == 0 ? 0 : 1).ThenBy(p => p.ProjectId, StringComparer.Ordinal)
-                .Select(p => new PluginDataProjectUsage(p.ProjectId.Length == 0 ? null : p.ProjectId, p.ProjectId.Length == 0 ? null : names.GetValueOrDefault(p.ProjectId),
+                // Another user's personal project shows as its id with counts only: its name is its owner's.
+                .Select(p => new PluginDataProjectUsage(p.ProjectId.Length == 0 ? null : p.ProjectId,
+                    p.ProjectId.Length == 0 || scope.IsHidden(p.ProjectId) ? null : names.GetValueOrDefault(p.ProjectId),
                     p.ProjectId.Length > 0 && !names.ContainsKey(p.ProjectId), p.Entries, p.Bytes, lastWrites.GetValueOrDefault(p.ProjectId))).ToList(),
             collections.Select(c => c.Collection).Union(ttl.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal)
                 .Select(c => collections.FirstOrDefault(x => x.Collection == c) is { } x
@@ -330,7 +332,7 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
     public async Task<PluginDataEntryList> ListEntriesAsync(AccessScope scope, string pluginId, PluginDataListRequest request, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        return await ListCoreAsync(pluginId, request, null, cancellationToken);
+        return await ListCoreAsync(pluginId, request, null, scope.HiddenProjects, cancellationToken);
     }
 
     /// <summary>
@@ -345,10 +347,10 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         {
             await using var services = scopes.CreateAsyncScope();
             var db = Db(services);
-            var rows = Visible(db.PluginData.AsNoTracking(), readable);
+            var rows = Visible(db.PluginData.AsNoTracking(), readable, scope.HiddenProjects);
             if (request.ProjectId is { } project)
             {
-                if (!scope.CanRead(project) && !scope.IsAdministrator) throw new AccessDeniedException($"You may not read project '{project}'.");
+                if (!scope.CanRead(project) && (!scope.IsAdministrator || scope.IsHidden(project))) throw new AccessDeniedException($"You may not read project '{project}'.");
                 rows = rows.Where(d => d.ProjectId == project);
             }
             var totals = await rows.GroupBy(d => d.PluginId).Select(g => new { PluginId = g.Key, Entries = g.LongCount(), Bytes = g.Sum(d => d.Size), Projects = g.Select(d => d.ProjectId).Distinct().Count() })
@@ -356,8 +358,8 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
             return new PluginDataReaderOverview(totals.OrderBy(t => t.PluginId, StringComparer.Ordinal)
                 .Select(t => new PluginDataReaderUsage(t.PluginId, t.Entries, t.Bytes, t.Projects, ReadOnlyReason(t.PluginId) is null)).ToList());
         }
-        if (request.ProjectId is { } only && !scope.IsAdministrator && !scope.CanRead(only)) throw new AccessDeniedException($"You may not read project '{only}'.");
-        return await ListCoreAsync(pluginId, request with { PluginWide = request.PluginWide && scope.IsAdministrator }, readable, cancellationToken);
+        if (request.ProjectId is { } only && (!scope.IsAdministrator || scope.IsHidden(only)) && !scope.CanRead(only)) throw new AccessDeniedException($"You may not read project '{only}'.");
+        return await ListCoreAsync(pluginId, request with { PluginWide = request.PluginWide && scope.IsAdministrator }, readable, scope.HiddenProjects, cancellationToken);
     }
 
     /// <summary>
@@ -369,11 +371,11 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         if (!scope.IsAuthenticated) throw new AccessDeniedException("Authentication is required.");
         pluginId = ValidatePluginId(pluginId);
         IReadOnlySet<string>? readable = scope.IsAdministrator ? null : scope.ReadableProjects ?? AllProjectsMarker;
-        if (request.ProjectId is { } only && !scope.IsAdministrator && !scope.CanRead(only)) throw new AccessDeniedException($"You may not read project '{only}'.");
+        if (request.ProjectId is { } only && (!scope.IsAdministrator || scope.IsHidden(only)) && !scope.CanRead(only)) throw new AccessDeniedException($"You may not read project '{only}'.");
         var limit = Math.Clamp(request.Limit ?? 100, 1, MaxListLimit);
         await using var services = scopes.CreateAsyncScope();
         var db = Db(services);
-        var rows = Filter(Visible(db.PluginData.AsNoTracking().Where(d => d.PluginId == pluginId), readable), request with { PluginWide = request.PluginWide && scope.IsAdministrator });
+        var rows = Filter(Visible(db.PluginData.AsNoTracking().Where(d => d.PluginId == pluginId), readable, scope.HiddenProjects), request with { PluginWide = request.PluginWide && scope.IsAdministrator });
         var page = await PageAsync(db, rows, pluginId, request.Collection, request.KeyPrefix, request.Tag, limit, request.After, cancellationToken);
         var ttl = await CollectionTtlAsync(db, pluginId, cancellationToken);
         var entries = new List<PluginDataExportEntry>(page.Rows.Count);
@@ -403,20 +405,24 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         PluginAccess.EnsureAdministrator(scope);
         pluginId = ValidatePluginId(pluginId);
         PluginDataLimits.ValidateProjectId(projectId);
+        // The values of another user's personal project are its content: never exported, also not for administrators.
+        if (projectId is not null && scope.IsHidden(projectId)) throw new AccessDeniedException($"You may not read project '{projectId}'.");
+        var hidden = scope.HiddenProjects.ToList();
         await using var services = scopes.CreateAsyncScope();
         var db = Db(services);
         var rows = db.PluginData.AsNoTracking().Where(d => d.PluginId == pluginId);
         if (projectId is not null) rows = rows.Where(d => d.ProjectId == projectId);
+        if (hidden.Count > 0) rows = rows.Where(d => !hidden.Contains(d.ProjectId));
         var count = await rows.LongCountAsync(cancellationToken);
         var bytes = count == 0 ? 0 : await rows.SumAsync(d => d.Size, cancellationToken);
         await AuditAsync(Actor.Of(scope), "plugin.data.exported", Target(pluginId, projectId), true,
             $"plugin: {pluginId}; project: {projectId ?? "(all)"}; entries: {count}; size: {FileSizeLimits.FormatBytes(bytes)}; channel: {scope.Channel}", cancellationToken);
         Count("plugin-data.exported." + Channel(scope.Channel));
         var name = $"plugin-data-{PluginProtectedStore.PluginDataFolder(pluginId)}{(projectId is null ? "" : "-" + projectId)}-{clock.GetUtcNow():yyyyMMdd-HHmmss}.jsonl";
-        return new PluginDataExport(name, count, bytes, (stream, ct) => WriteExportAsync(pluginId, projectId, count, stream, ct));
+        return new PluginDataExport(name, count, bytes, (stream, ct) => WriteExportAsync(pluginId, projectId, hidden, count, stream, ct));
     }
 
-    private async Task WriteExportAsync(string pluginId, string? projectId, long count, Stream output, CancellationToken cancellationToken)
+    private async Task WriteExportAsync(string pluginId, string? projectId, List<string> hidden, long count, Stream output, CancellationToken cancellationToken)
     {
         await using var services = scopes.CreateAsyncScope();
         var db = Db(services);
@@ -429,6 +435,7 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         {
             var batch = db.PluginData.AsNoTracking().Where(d => d.PluginId == pluginId && d.Id > after);
             if (projectId is not null) batch = batch.Where(d => d.ProjectId == projectId);
+            if (hidden.Count > 0) batch = batch.Where(d => !hidden.Contains(d.ProjectId));
             var rows = await batch.OrderBy(d => d.Id).Take(200).ToListAsync(cancellationToken);
             if (rows.Count == 0) break;
             foreach (var row in rows)
@@ -567,8 +574,17 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
 
     private static readonly IReadOnlySet<string> AllProjectsMarker = new HashSet<string>(["\u0000all"]);
 
-    private static IQueryable<PluginDataRecord> Visible(IQueryable<PluginDataRecord> rows, IReadOnlySet<string>? readable)
+    /// <summary>
+    /// The rows a reader may see: <paramref name="readable"/> (null: every row) without the entries of <paramref name="hidden"/> (other users'
+    /// personal projects, hidden also from administrators).
+    /// </summary>
+    private static IQueryable<PluginDataRecord> Visible(IQueryable<PluginDataRecord> rows, IReadOnlySet<string>? readable, IReadOnlySet<string> hidden)
     {
+        if (hidden.Count > 0)
+        {
+            var excluded = hidden.ToList();
+            rows = rows.Where(d => !excluded.Contains(d.ProjectId));
+        }
         if (readable is null) return rows;
         if (ReferenceEquals(readable, AllProjectsMarker)) return rows.Where(d => d.ProjectId != "");
         var list = readable.ToList();
@@ -583,13 +599,14 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         return rows;
     }
 
-    private async Task<PluginDataEntryList> ListCoreAsync(string pluginId, PluginDataListRequest request, IReadOnlySet<string>? readable, CancellationToken cancellationToken)
+    private async Task<PluginDataEntryList> ListCoreAsync(string pluginId, PluginDataListRequest request, IReadOnlySet<string>? readable, IReadOnlySet<string> hidden,
+        CancellationToken cancellationToken)
     {
         pluginId = ValidatePluginId(pluginId);
         var limit = Math.Clamp(request.Limit ?? 100, 1, MaxListLimit);
         await using var services = scopes.CreateAsyncScope();
         var db = Db(services);
-        var rows = Filter(Visible(db.PluginData.AsNoTracking().Where(d => d.PluginId == pluginId), readable), request);
+        var rows = Filter(Visible(db.PluginData.AsNoTracking().Where(d => d.PluginId == pluginId), readable, hidden), request);
         var page = await PageAsync(db, rows, pluginId, request.Collection, request.KeyPrefix, request.Tag, limit, request.After, cancellationToken);
         var ttl = await CollectionTtlAsync(db, pluginId, cancellationToken);
         return new PluginDataEntryList(page.Rows.Select(r => Info(r, ttl)).ToList(), page.Next);

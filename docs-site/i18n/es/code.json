@@ -469,6 +469,14 @@
     "message": "Rendimiento",
     "description": "Top bar: the performance site"
   },
+  "ci.site.download": {
+    "message": "Descargar",
+    "description": "Top bar: the website's download page"
+  },
+  "ci.site.github": {
+    "message": "GitHub",
+    "description": "Top bar: the button to the public repository on GitHub"
+  },
   "ci.site.navigation": {
     "message": "Navegación principal",
     "description": "Label of the top bar's navigation"
@@ -528,5 +536,65 @@
   "ci.site.docs": {
     "message": "Documentación",
     "description": "Top bar: this documentation site (the active item)"
+  },
+  "ci.site.whatsNew": {
+    "message": "Novedades",
+    "description": "Footer: the release notes page of the documentation"
+  },
+  "releaseNotes.title": {
+    "message": "Notas de la versión",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.description": {
+    "message": "Cada versión de ContextIndex con lo más destacado y todos sus cambios, de la más reciente a la más antigua.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.intro": {
+    "message": "Cada versión de ContextIndex con lo más destacado y todos sus cambios, de la más reciente a la más antigua. Cada versión enlaza con su publicación en GitHub, con las descargas; la aplicación muestra las notas de la versión instalada en *Notas de la versión*.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.englishOnly": {
+    "message": "Las notas de la versión están escritas en inglés.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.githubRelease": {
+    "message": "Publicación en GitHub",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.empty": {
+    "message": "Todavía no se ha publicado ninguna versión.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.section.Highlights": {
+    "message": "Lo más destacado",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Added": {
+    "message": "Añadido",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Changed": {
+    "message": "Cambiado",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Deprecated": {
+    "message": "Obsoleto",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Removed": {
+    "message": "Eliminado",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Fixed": {
+    "message": "Corregido",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Security": {
+    "message": "Seguridad",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Unreleased": {
+    "message": "Aún no publicada",
+    "description": "Release notes page: a section heading of the changelog"
   }
 }

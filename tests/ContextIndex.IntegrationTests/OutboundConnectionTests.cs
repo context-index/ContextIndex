@@ -18,20 +18,25 @@ namespace ContextIndex.IntegrationTests;
 /// <summary>
 /// The only outbound connections besides Git remotes and the OIDC provider: model downloads (size cap before the checksum,
 /// SHA-256 verification, nothing installed on failure), HTTP embedding servers (loopback only unless allowed per
-/// profile, redirects never followed) and the optional update check (off until an administrator enables it or presses
-/// "Check now"; HTTPS to public addresses only; see Updates/UpdateCheckTests and Updates/UpdateDownloadTests) and the optional chat web
+/// profile, redirects never followed) and the update check (on by default on new installations, off when an administrator turns it off or
+/// the deployment forbids it; HTTPS to public addresses only; see Updates/UpdateCheckTests and Updates/UpdateDownloadTests) and the optional chat web
 /// search (off until an administrator enables it with consent; only the question goes to the configured SearXNG instance; result pages from
 /// public addresses only; see Chat/ChatWebSearchTests and Chat/ChatModesTests).
 /// </summary>
 public sealed class OutboundConnectionTests
 {
     [Fact]
-    public async Task The_update_check_makes_no_request_unless_an_administrator_asks_for_it()
+    public async Task The_update_check_requests_only_when_it_runs_and_never_when_turned_off_or_forbidden()
     {
         var (env, github, updates) = await Updates.UpdateCheckTests.CreateAsync();
         await using var _ = env;
         var status = await updates.GetStatusAsync(CancellationToken.None);
-        Assert.Null(Infrastructure.Updates.UpdateService.NextCheck(status.Settings, status.LastCheck, allowed: true));
+        // On by default on a new installation: the periodic check is due, but reading the status makes no request.
+        Assert.NotNull(Infrastructure.Updates.UpdateService.NextCheck(status.Settings, status.LastCheck, allowed: true));
+        Assert.Empty(github.Requests);
+        // Turned off by an administrator, or forbidden by the deployment: never due.
+        Assert.Null(Infrastructure.Updates.UpdateService.NextCheck(status.Settings with { Enabled = false }, status.LastCheck, allowed: true));
+        Assert.Null(Infrastructure.Updates.UpdateService.NextCheck(status.Settings, status.LastCheck, allowed: false));
         Assert.Empty(github.Requests);
     }
 

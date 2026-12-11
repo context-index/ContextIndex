@@ -101,6 +101,7 @@ public static class IndexingAdmissionGate
     {
         IndexTrigger.ConfigurationChange => "configuration-change",
         IndexTrigger.StorageMigration => "storage-migration",
+        IndexTrigger.ClientSync => "client-sync",
         _ => trigger.ToString().ToLowerInvariant(),
     };
 }

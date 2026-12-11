@@ -233,7 +233,7 @@ Un'esecuzione viene avviata con **Esegui workflow** nella scheda Azioni (sempre 
 2. **Avvia la pipeline**: *Azioni → Pipeline di rilascio → Esegui workflow* con *Usa workflow da* impostato su `main` (o `release/X.Y` per un hotfix),
    *azione* `prerelease`, *versione* `0.9.0-beta.2`, *commit* vuoto (l'ultimo commit del branch) oppure un commit precedente di quel branch, *Esecuzione di prova*
    non selezionata. L'esecuzione compare come «Prerelease 0.9.0-beta.2».
-3. **La fase test viene eseguita automaticamente**: il piano; l'intera CI su quel commit; gli archivi autonomi di tutte e quattro le piattaforme (ciascuno deve
+3. **La fase test viene eseguita automaticamente**: il piano; l'intera CI su quel commit; gli archivi autonomi di tutte e quattro le piattaforme, del server e dell'agente client (ciascuno deve
    riportare la versione); il pacchetto SDK per i plugin; i pacchetti dello strumento .NET della CLI (processo *Test · Pacchetti dello strumento .NET della CLI*: creazione dei pacchetti, verifica tramite
    `scripts/release/check-cli-tool-packages.py`, installazione esclusivamente da questi pacchetti ed esecuzione); le SBOM SPDX; l'immagine del container (compilata, verificata per versione e utente non root, analizzata con
    Trivy; i problemi di gravità alta o critica per cui è disponibile una correzione causano il fallimento). Viene quindi generato `SHA256SUMS.txt` per tutti gli artefatti e verificato che elenchi esattamente
@@ -302,7 +302,7 @@ della sua creazione.
 | La sezione del changelog non è vuota e inizia con `### Highlights` quando contiene novità principali | `scripts/release/changelog-notes.sh` |
 | Un rilascio GitHub pubblicato non viene mai modificato; una bozza di un'esecuzione fallita viene sostituita | `scripts/release/github-release.sh` |
 | Viene promossa solo una beta pubblicata i cui artefatti e la cui immagine dispongono dei checksum, delle firme e delle attestazioni della provenienza della compilazione di questo repository | *Test · Verifica della beta* |
-| `SHA256SUMS.txt` elenca ogni artefatto con il relativo SHA-256, senza elementi mancanti o aggiuntivi, e il rilascio è completo (4 archivi, pacchetto SDK, pacchetti dello strumento CLI, una SBOM per ciascuno) | `scripts/release/check-checksums.py`: nella fase test, di nuovo nel processo di pubblicazione, sugli artefatti allegati alla bozza prima della pubblicazione (`github-release.sh`) e sulla beta prima di una promozione |
+| `SHA256SUMS.txt` elenca ogni artefatto con il relativo SHA-256, senza elementi mancanti o aggiuntivi, e il rilascio è completo (4 archivi, 4 archivi dell'agente client, pacchetto SDK, pacchetti dello strumento CLI, una SBOM per ciascuno) | `scripts/release/check-checksums.py`: nella fase test, di nuovo nel processo di pubblicazione, sugli artefatti allegati alla bozza prima della pubblicazione (`github-release.sh`) e sulla beta prima di una promozione |
 | `SHA256SUMS.txt` e l'immagine (tramite digest) vengono firmati senza chiavi e verificati nella stessa esecuzione con l'identità che gli utenti verificano; una firma non valida causa il fallimento dell'esecuzione prima che venga pubblicato qualsiasi elemento | `scripts/release/sigstore.sh`, *Test · SHA256SUMS.txt e relativa firma senza chiavi*, i processi di pubblicazione |
 | Ogni programma, pacchetto e immagine compilato riporta la versione del rilascio | `build-artifact.sh`, i processi dell'SDK e dell'immagine |
 | Una sola pubblicazione alla volta per tag | `concurrency` del workflow e del processo |
@@ -366,6 +366,7 @@ Per la prima beta, controlla le note di `0.9.0-beta.1` e avvia il flusso di prer
 | Risorsa | Contenuto |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (host web), `cli/` (CLI e MCP su stdio), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Autonomo (non richiede l'installazione di .NET), non in un singolo file. |
+| `contextindex-agent-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | L'[agente client](../installation/client-agent): `contextindex-agent` (`.exe` su Windows), un unico eseguibile autonomo e ridotto, in un singolo file, con `README.md`, `LICENSE.md`, `THIRD-PARTY-NOTICES.md` e `VERSION` (`scripts/release/build-agent-artifact.sh`, compilato dal processo degli archivi, che verifica la versione che riporta). `/account/agent` rimanda a questi nomi. |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI come strumento .NET (comando `contextindex`): un pacchetto di riferimento più un pacchetto dipendente dal framework per ogni RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`), con le sole librerie native della relativa piattaforma (circa 32 MB ciascuno; un unico pacchetto indipendente dalla piattaforma conterrebbe le librerie native di tutte le piattaforme, circa 230 MB). Nessun apphost: si esegue con `dotnet contextindex.dll`. Si installa con `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([Riferimento CLI](../cli/index.md#net-tool)); non disponibile su nuget.org. |
 | `*.spdx.json` | SBOM in formato SPDX 2.3 di ciascun archivio e pacchetto. |
 | `SHA256SUMS.txt` | SHA-256 di ogni risorsa (formato `sha256sum`, in ordine); `scripts/release/check-checksums.py` verifica che elenchi esattamente i file allegati. |
@@ -395,7 +396,7 @@ documentate (nessuna firma del codice a pagamento; si usano invece checksum e fi
 ### Checksum e firme {#checksums-and-signatures}
 
 - **Un file di checksum, una firma.** La fase di test scrive `SHA256SUMS.txt` (`scripts/release/checksums.sh`) per tutte le risorse: i quattro
-  archivi, il pacchetto SDK per i plugin, i pacchetti dello strumento CLI e le relative SBOM. `scripts/release/check-checksums.py --version <version>`
+  archivi, i quattro archivi dell'agente client, il pacchetto SDK per i plugin, i pacchetti dello strumento CLI e le relative SBOM. `scripts/release/check-checksums.py --version <version>`
   richiede esattamente questo insieme: ogni file elencato con uno SHA-256 corrispondente, nessun file senza una riga, nessuna riga senza un file, nulla che
   non faccia parte del rilascio. cosign firma il file di checksum (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`); una sola firma
   copre tutti i file elencati.
@@ -530,6 +531,7 @@ di MB e CUDA/cuDNN installati dall'utente) e Windows ML (richiede Windows 11 24H
 | `codeql.yml` | push e pull request su `main`, settimanale | CodeQL C#; i risultati vengono inviati alla scansione del codice solo quando `CODE_SCANNING_ENABLED` è `true`, altrimenti vengono conservati come artefatto `codeql-csharp-sarif`. |
 | `release.yml` | *Esegui workflow*, push di un tag di prerelease | La pipeline di release. |
 | `cla.yml` | pull request, commenti | La [verifica CCA](#the-cca-check). |
+| `rerun-capacity.yml` | ogni 15 minuti (su `main`), manuale | Riesegue i job di CI e di rilascio che GitHub ha annullato perché nessun runner ospitato li ha presi in carico (*The job was not acquired by Runner…*): solo esecuzioni da push, tag e manuali di questo repository, solo quando ogni job non riuscito è un annullamento di questo tipo, al massimo tre volte per esecuzione; ha solo `actions: write` e nessun segreto. |
 | Dependabot | settimanale | NuGet, GitHub Actions, digest di Dockerfile e Compose (solo pull request). |
 
 Non esiste alcun workflow di compilazione notturno o con altra pianificazione periodica, e non ne è previsto nessuno.

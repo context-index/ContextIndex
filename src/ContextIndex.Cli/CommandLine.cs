@@ -5,6 +5,7 @@
 using ContextIndex.Core.Projects;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
+using ContextIndex.Modules.Projects;
 
 namespace ContextIndex.Cli;
 
@@ -77,7 +78,7 @@ public static class FolderSpecification
                 case "ref": gitRef = kv[1]; break;
                 case "remote": remote = kv[1]; break;
                 case "scope": folder.Scope = ParseEnum<KnowledgeScope>(spec, key, kv[1]); break;
-                case "git": git = ParseEnum<GitMode>(spec, key, kv[1]); break;
+                case "git": git = ParseEnum(spec, key, kv[1], ProjectValidation.UserSelectableGitModes); break;
                 default: throw new ArgumentException($"Folder '{spec}': unknown part '{kv[0]}='. Use kind=, ref=, remote=, scope= or git= ({Syntax}).");
             }
         }
@@ -87,11 +88,15 @@ public static class FolderSpecification
         return folder;
     }
 
-    private static T ParseEnum<T>(string spec, string key, string value) where T : struct, Enum =>
-        !value.Any(char.IsAsciiDigit) && Enum.TryParse<T>(value, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+    // allowed: the values a user may choose (default: every defined value); internal values are neither accepted nor listed.
+    private static T ParseEnum<T>(string spec, string key, string value, IReadOnlyList<T>? allowed = null) where T : struct, Enum
+    {
+        var choices = allowed ?? Enum.GetValues<T>();
+        return !value.Any(char.IsAsciiDigit) && Enum.TryParse<T>(value, ignoreCase: true, out var parsed) && choices.Contains(parsed)
             ? parsed
             : throw new ArgumentException($"Folder '{spec}': '{value}' is not a valid {key}= value. Use one of: " +
-                                          string.Join(", ", Enum.GetNames<T>().Select(n => key == "git" ? n : n.ToLowerInvariant())) + ".");
+                                          string.Join(", ", choices.Select(v => v.ToString()).Select(n => key == "git" ? n : n.ToLowerInvariant())) + ".");
+    }
 }
 
 public static class CliProviders

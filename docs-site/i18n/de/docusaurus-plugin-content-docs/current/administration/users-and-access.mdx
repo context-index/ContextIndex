@@ -262,6 +262,21 @@ Um eine Stufe herabzusetzen, gewähre demselben Berechtigten dasselbe Projekt er
 Dieselbe Regel gilt bei der Zugriffsprüfung, die die Weboberfläche, die HTTP-API und MCP gemeinsam verwenden. API-Schlüssel und OAuth-Token erlauben niemals
 die Verwaltung; ihr Projektzugriff ergibt sich aus den Benutzer- und Rollenfreigaben ihres Besitzers (Gruppenfreigaben gelten nur für die interaktive Sitzung).
 
+### Persönliche Projekte gehören nie zu `*`-Freigaben {#personal-projects}
+
+Ein **persönliches Projekt** füllt der Client-Agent aus einem Ordner auf dem Computer einer Mitarbeiterin oder eines Mitarbeiters. Nur
+diese Person, die Eigentümerin oder der Eigentümer, liest es, auf jedem Weg: Suche, Dokumente, Explorer und Graph, KI-Chat, HTTP-API,
+MCP und CLI. Das ist eine Ausnahme von den Regeln oben:
+
+- Freigaben für alle Projekte (`*`) und die Rolle Administrator schliessen es nicht ein. Keine Freigabe kann es nennen: Projekt-IDs, die
+  mit `u-` beginnen, sind für persönliche Projekte reserviert und können weder freigegeben noch für ein Firmenprojekt verwendet werden.
+- Seine ID ist zufällig (`u-` und zehn Zeichen), und seinen Namen sieht nur die Eigentümerin oder der Eigentümer.
+- Administratoren sehen nur Metadaten: wem persönliche Projekte gehören, die Zahl der Dateien und Bytes, ihren Zustand und den Status
+  ihrer Indexierungsläufe. Audit-Einträge, Einträge im Server-Log, Benachrichtigungen und Diagnosen zu einem persönlichen Projekt
+  behalten ihre Metadaten, aber nicht seinen Namen oder seine Dateinamen.
+- Die Eigentümerin oder der Eigentümer liest es, verwaltet es aber nicht wie ein Firmenprojekt: Kein Server-Ordner, keine Verknüpfung
+  und keine Speicheränderung kann hinzugefügt werden.
+
 ### Die Rolle begrenzt jede Freigabe {#the-role-caps-every-grant}
 
 Die **Rolle eines Benutzers bildet die Obergrenze** jeder Freigabe, die für ihn gilt, unabhängig davon, ob sie den Benutzer, eine seiner Rollen oder eine seiner

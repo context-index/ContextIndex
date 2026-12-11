@@ -15,8 +15,10 @@ namespace ContextIndex.Modules.Identity;
 /// Maintainers (and Administrators, who manage everything) manage projects. OAuth access tokens are read-only (with the mcp:write scope they
 /// manage on MCP only, for plugin MCP tools); API keys are read-only unless they have the write or admin scope (HTTP API only) or mcp:write
 /// (MCP only). API-key access is the intersection of the key's scopes, its project list and the owner's current access.
+/// Every scope it returns has the privacy boundary of personal projects applied (<see cref="PersonalProjectBoundary"/>): other users' personal
+/// projects are hidden, also from administrators and "all projects" grants; the owner's own are readable.
 /// </summary>
-public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IAccessScopeResolver
+public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache, IPersonalProjectDirectory personalProjects) : IAccessScopeResolver
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(20);
 
@@ -36,6 +38,8 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
         var groups = principal.FindAll("groups").Concat(principal.FindAll("group")).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
         if (groups.Count > 0 && !userScope.IsAdministrator)
             userScope = await AddGroupGrantsAsync(userScope, groups, access.Ceiling, cancellationToken);
+        // The privacy boundary of personal projects, before any credential narrows the scope: the one place every request scope passes.
+        userScope = PersonalProjectBoundary.Apply(userScope, await personalProjects.GetAsync(cancellationToken));
 
         if (authMethod == "api_key")
         {
@@ -80,6 +84,15 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
                 Channel = channel, ApiKeyId = keyId, ApiKeyScopes = [ApiKeyScopes.Read],
             };
         }
+        if (authMethod == "device")
+        {
+            // A client agent device uploads into its owner's area through the agent protocol only: it reads and manages nothing (defense in
+            // depth; the device token is not accepted outside /api/agent/v1).
+            return userScope with
+            {
+                IsAdministrator = false, CanManageAll = false, ReadableProjects = new HashSet<string>(), ManageableProjects = new HashSet<string>(), Channel = "agent",
+            };
+        }
         if (authMethod == "oauth")
         {
             // Delegated OAuth tokens (remote MCP) are read-only, except that a token with the mcp:write scope lets plugin MCP tools that change
@@ -96,7 +109,9 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
     /// null for unknown, disabled or locked-out users. Used where no request principal exists (notification recipients).
     /// </summary>
     public async Task<AccessScope?> ResolveUserAsync(string userId, CancellationToken cancellationToken) =>
-        (await GetUserAccessAsync(userId, cancellationToken))?.Scope;
+        await GetUserAccessAsync(userId, cancellationToken) is { } access
+            ? PersonalProjectBoundary.Apply(access.Scope, await personalProjects.GetAsync(cancellationToken))
+            : null;
 
     /// <summary>A user's own scope and the ceiling their roles put on grants that only the request adds (group claims).</summary>
     private sealed record UserAccess(AccessScope Scope, AccessLevel Ceiling);

@@ -34,6 +34,7 @@ const all: Items = [
         'installation/linux',
         'installation/macos',
         'installation/docker',
+        'installation/client-agent',
         'installation/verify-download',
         'installation/sqlite',
         'installation/postgresql',
@@ -68,6 +69,7 @@ const all: Items = [
         'user-guide/api-access',
         'user-guide/my-usage',
         'user-guide/my-notifications',
+        'user-guide/client-agent',
         'user-guide/local-ai-models',
         'user-guide/models-and-embeddings',
         'user-guide/model-performance',
@@ -88,6 +90,7 @@ const all: Items = [
         'administration/single-sign-on',
         'administration/oauth-clients',
         'administration/security-and-audit',
+        'administration/client-agents',
         'administration/diagnostics',
         'administration/monitoring',
         'administration/observability',
@@ -139,6 +142,7 @@ const all: Items = [
         'developer-guide/analyzers',
         'developer-guide/testing',
         'developer-guide/database-migrations',
+        'developer-guide/client-agent-protocol',
         'developer-guide/localization',
         'developer-guide/design-system',
         'developer-guide/documentation',
@@ -153,6 +157,7 @@ const all: Items = [
       items: [
         'cli/install',
         'cli/reference',
+        'cli/agent',
         'cli/remote-mode',
         'cli/mcp',
         'cli/index-command',
@@ -208,6 +213,7 @@ const all: Items = [
             'http-api/reference/monitoring',
             'http-api/reference/my-notifications',
             'http-api/reference/account',
+            'http-api/reference/client-agent',
             'http-api/reference/administration',
             'http-api/reference/users-and-access',
             'http-api/reference/sign-in-methods',
@@ -240,6 +246,8 @@ const all: Items = [
     },
     // A plain doc item: its label is the page's (translated) title. An empty category kept the English label in every locale.
     {type: 'doc', id: 'benchmarks/index'},
+    // Generated from CHANGELOG.md at every build (scripts/release-notes.cjs); its label is the page's translated title.
+    {type: 'doc', id: 'release-notes'},
     {
       type: 'category',
       label: 'About',
@@ -263,7 +271,7 @@ const sidebars: SidebarsConfig = {
   userGuide: section('User guide'),
   administration: section('Administration & configuration', 'Plugins'),
   developers: section('Developer guide'),
-  reference: section('CLI reference', 'MCP', 'HTTP API', 'Troubleshooting', 'benchmarks/index', 'About'),
+  reference: section('CLI reference', 'MCP', 'HTTP API', 'Troubleshooting', 'benchmarks/index', 'release-notes', 'About'),
 };
 
 export default sidebars;

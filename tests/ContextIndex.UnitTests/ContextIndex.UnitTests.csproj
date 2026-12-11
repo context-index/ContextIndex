@@ -18,8 +18,11 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ContextIndex.Core\ContextIndex.Core.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Modules.Notifications\ContextIndex.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\..\src\ContextIndex.Modules.ClientSync\ContextIndex.Modules.ClientSync.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Plugins.Licensing\ContextIndex.Plugins.Licensing.csproj" />
+    <!-- The client agent (Agent/): its engine and its command line, tested against an in-memory protocol server. -->
+    <ProjectReference Include="..\..\src\ContextIndex.Agent\ContextIndex.Agent.csproj" />
     <!-- The media tool (tools/media): registries, dependency tracking, change detection, regeneration planning (Media/). -->
     <ProjectReference Include="..\..\tools\media\ContextIndex.Media\ContextIndex.Media.csproj" />
   </ItemGroup>

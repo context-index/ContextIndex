@@ -30,6 +30,7 @@ administrateurs trouveront les sujets qui les concernent dans le [guide de l'uti
 | [Analyseurs et langages](./analyzers.md) | travaillez sur un analyseur ou devez savoir ce que ContextIndex extrait d'un langage. |
 | [Tests](./testing.md) | exécutez, écrivez ou déboguez des tests, ou configurez PostgreSQL, les modèles ou le GPU pour les suites optionnelles. |
 | [Migrations de base de données](./database-migrations.md) | modifiez le schéma de gestion (EF Core, les deux fournisseurs) ou le schéma de connaissances. |
+| [Protocole de synchronisation de l'agent client](./client-agent-protocol.md) | travaillez sur l'agent client ou sa partie serveur : sessions, manifestes, paquets, envois reprenables, reprise par un autre appareil, quotas, nettoyage. |
 | [Localisation](./localization.md) | ajoutez ou modifiez un texte de l'interface, une langue ou le comportement de droite à gauche. |
 | [Système de conception](./design-system.md) | créez ou modifiez des composants d'interface : tokens, composants, thèmes, Content Security Policy. |
 | [Documentation et captures d'écran](./documentation.md) | rédigez des pages de ce site ou régénérez ses captures d'écran et les images du README. |

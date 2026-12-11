@@ -149,7 +149,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Exportar los datos de un plugin (todos, o los de un proyecto con projectId) como JSON Lines, también después de que termine su licencia (auditado). | Administrador |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Definir la cuota del almacén de datos de un plugin (maxMegabytes 1-1048576, maxEntries 1-100000000); ambos null: volver a los valores predeterminados. | Administrador |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | Versión instalada, configuración de actualizaciones y resultado de la última comprobación (sin solicitud saliente). | Administrador |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Habilitar o deshabilitar la comprobación periódica (desactivada de forma predeterminada) y elegir el canal (stable/prerelease), el intervalo y las notificaciones (auditado). | Administrador |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Habilitar o deshabilitar la comprobación periódica (activada de forma predeterminada en las instalaciones nuevas) y elegir el canal (stable/prerelease), el intervalo y las notificaciones (auditado). | Administrador |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | Buscar ahora nuevas versiones en el repositorio de GitHub configurado (una solicitud HTTPS saliente, sin datos de la instalación; auditado). | Administrador |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | Estado de la descarga del archivo comprimido. | Administrador |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | Descargar y verificar (SHA256SUMS, tamaño, hosts HTTPS permitidos) el archivo comprimido de esta plataforma de una versión comprobada. Nunca lo instala. | Administrador |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-Habilitar o deshabilitar la comprobación periódica (desactivada de forma predeterminada) y elegir el canal (stable/prerelease), el intervalo y las notificaciones (auditado).
+Habilitar o deshabilitar la comprobación periódica (activada de forma predeterminada en las instalaciones nuevas) y elegir el canal (stable/prerelease), el intervalo y las notificaciones (auditado).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ Ejemplo (Valores predeterminados):
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 
@@ -8878,7 +8878,7 @@ Un proveedor que el paquete puede usar para un dispositivo.
 
 Cómo se lee una carpeta.
 
-Tipo: uno de los valores `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+Tipo: uno de los valores `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`, `ClientSync`.
 
 ### `GpuDevice` {#schema-gpudevice}
 

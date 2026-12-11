@@ -180,20 +180,20 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
 
 ```powershell
 # Windows (elevated PowerShell)
-msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
 ```
 
 ```bash
 # macOS
-sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
 # Debian, Ubuntu
-sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb
 # Fedora, RHEL and compatible
-sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm
 ```
 
 Το πρόγραμμα εγκατάστασης αντικαθιστά το πρόγραμμα και ξεκινά ξανά την υπηρεσία (μια υπηρεσία που έχετε σταματήσει παραμένει σταματημένη σε Debian, Ubuntu και συστήματα RPM). Στην
-έκδοση πακέτου των συστημάτων Debian και RPM μια προέκδοση όπως η `0.9.0-beta.1` γράφεται `0.9.0~beta.1`· το πακέτο των Windows την αντιστοιχίζει στο `0.9.201`.
+έκδοση πακέτου των συστημάτων Debian και RPM μια προέκδοση όπως η `0.9.0-beta.3` γράφεται `0.9.0~beta.1`· το πακέτο των Windows την αντιστοιχίζει στο `0.9.201`.
 
 **4. Ελέγξτε.** Ο νέος web host αναβαθμίζει τις βάσεις δεδομένων κατά την εκκίνηση ([η πολιτική μετεγκατάστασης](#the-migration-policy))· το `contextindex migrate status`
 δείχνει την κατάσταση εκ των προτέρων.

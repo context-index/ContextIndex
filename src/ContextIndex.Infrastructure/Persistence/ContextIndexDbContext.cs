@@ -9,6 +9,7 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Chat.Conversations;
+using ContextIndex.Modules.ClientSync;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
@@ -31,7 +32,7 @@ namespace ContextIndex.Infrastructure.Persistence;
 /// through the provider knowledge stores.
 /// </summary>
 public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext> options)
-    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb, IMonitoringDb, IChatDb, INotificationsDb
+    : IdentityDbContext<ApplicationUser>(options), IProjectsDb, IIndexingDb, IIdentityDb, IReportsDb, IMonitoringDb, IChatDb, INotificationsDb, IClientSyncDb
 {
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<SourceFolder> SourceFolders => Set<SourceFolder>();
@@ -79,6 +80,12 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<UsageStatistics.UsageBucket> UsageBuckets => Set<UsageStatistics.UsageBucket>();
     public DbSet<UsageStatistics.FeatureUsageCount> FeatureUsage => Set<UsageStatistics.FeatureUsageCount>();
     public DbSet<UsageStatistics.UsageSentReport> UsageSentReports => Set<UsageStatistics.UsageSentReport>();
+    public DbSet<AgentDevice> AgentDevices => Set<AgentDevice>();
+    public DbSet<AgentEnrollmentCode> AgentEnrollmentCodes => Set<AgentEnrollmentCode>();
+    public DbSet<PersonalProject> PersonalProjects => Set<PersonalProject>();
+    public DbSet<ClientSource> ClientSources => Set<ClientSource>();
+    public DbSet<ClientSyncSession> ClientSyncSessions => Set<ClientSyncSession>();
+    public DbSet<ClientStorageUsage> ClientStorage => Set<ClientStorageUsage>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -744,7 +751,90 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(c => c.UpdatedBy).HasMaxLength(256).IsRequired();
             e.Property(c => c.UpdatedById).HasMaxLength(450);
         });
+        ConfigureClientSync(builder);
         UsageDbFunctionTranslations.Register(builder, IsSqlite);
+    }
+
+    /// <summary>
+    /// The client agent tables (Modules.ClientSync): devices and their token hashes, enrollment code hashes, the ownership of personal projects,
+    /// synced folders with their manifest pointer and counters, sync sessions and the storage used per user. No paths and no content.
+    /// </summary>
+    private static void ConfigureClientSync(ModelBuilder builder)
+    {
+        builder.Entity<AgentDevice>(e =>
+        {
+            e.ToTable("ci_agent_devices");
+            e.HasKey(d => d.Id);
+            e.Property(d => d.OwnerUserId).HasMaxLength(ClientSyncLimits.UserIdLength).IsRequired();
+            e.Property(d => d.Name).HasMaxLength(ClientSyncLimits.DeviceNameLength).IsRequired();
+            e.Property(d => d.Platform).HasMaxLength(ClientSyncLimits.PlatformLength).IsRequired();
+            e.Property(d => d.OsDescription).HasMaxLength(ClientSyncLimits.OsDescriptionLength);
+            e.Property(d => d.AgentVersion).HasMaxLength(ClientSyncLimits.AgentVersionLength);
+            e.Property(d => d.EnrolledVia).HasMaxLength(ClientSyncLimits.StateLength).IsRequired();
+            e.Property(d => d.LastSeenIp).HasMaxLength(ClientSyncLimits.IpAddressLength);
+            e.Property(d => d.TokenPrefix).HasMaxLength(ClientSyncLimits.TokenPrefixLength).IsRequired();
+            e.Property(d => d.TokenHash).HasMaxLength(ClientSyncLimits.HashLength).IsRequired();
+            e.Property(d => d.PreviousTokenHash).HasMaxLength(ClientSyncLimits.HashLength);
+            e.Property(d => d.RevokedBy).HasMaxLength(ClientSyncLimits.ActorLength);
+            e.Property(d => d.RevokedReason).HasMaxLength(ClientSyncLimits.ReasonLength);
+            e.Property(d => d.PublicKey).HasMaxLength(ClientSyncLimits.PublicKeyLength);
+            e.HasIndex(d => d.OwnerUserId);
+            e.HasIndex(d => d.TokenPrefix);
+        });
+        builder.Entity<AgentEnrollmentCode>(e =>
+        {
+            e.ToTable("ci_agent_enrollment_codes");
+            e.HasKey(c => c.Id);
+            e.Property(c => c.OwnerUserId).HasMaxLength(ClientSyncLimits.UserIdLength).IsRequired();
+            e.Property(c => c.CodeHash).HasMaxLength(ClientSyncLimits.HashLength).IsRequired();
+            e.Property(c => c.Purpose).HasMaxLength(ClientSyncLimits.StateLength).IsRequired();
+            e.Property(c => c.CreatedBy).HasMaxLength(ClientSyncLimits.ActorLength).IsRequired();
+            e.HasIndex(c => c.CodeHash).IsUnique();
+            e.HasIndex(c => c.OwnerUserId);
+        });
+        builder.Entity<PersonalProject>(e =>
+        {
+            e.ToTable("ci_personal_projects");
+            e.HasKey(p => p.ProjectId);
+            e.Property(p => p.ProjectId).HasMaxLength(63);
+            e.Property(p => p.OwnerUserId).HasMaxLength(ClientSyncLimits.UserIdLength).IsRequired();
+            e.Property(p => p.SuspendedBy).HasMaxLength(ClientSyncLimits.ActorLength);
+            // Deleting the project (the normal project deletion) removes its ownership row.
+            e.HasOne<Project>().WithMany().HasForeignKey(p => p.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(p => p.OwnerUserId);
+        });
+        builder.Entity<ClientSource>(e =>
+        {
+            e.ToTable("ci_client_sources");
+            e.HasKey(s => s.FolderId);
+            e.Property(s => s.ProjectId).HasMaxLength(63).IsRequired();
+            e.Property(s => s.OwnerUserId).HasMaxLength(ClientSyncLimits.UserIdLength).IsRequired();
+            e.Property(s => s.DisplayName).HasMaxLength(ClientSyncLimits.DisplayNameLength).IsRequired();
+            e.Property(s => s.GitRemote).HasMaxLength(ClientSyncLimits.GitRemoteLength);
+            e.Property(s => s.ManifestHash).HasMaxLength(ClientSyncLimits.HashLength);
+            e.Property(s => s.State).HasMaxLength(ClientSyncLimits.StateLength).IsRequired();
+            // A synced folder is a source folder of its project: removing the folder (or deleting the project) removes the row.
+            e.HasOne<SourceFolder>().WithMany().HasForeignKey(s => s.FolderId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(s => new { s.DeviceId, s.RootId }).IsUnique();
+            e.HasIndex(s => s.OwnerUserId);
+            e.HasIndex(s => s.ProjectId);
+        });
+        builder.Entity<ClientSyncSession>(e =>
+        {
+            e.ToTable("ci_client_sync_sessions");
+            e.HasKey(s => s.Id);
+            e.Property(s => s.Mode).HasMaxLength(ClientSyncLimits.StateLength).IsRequired();
+            e.Property(s => s.State).HasMaxLength(ClientSyncLimits.StateLength).IsRequired();
+            e.Property(s => s.Error).HasMaxLength(ClientSyncLimits.ErrorLength);
+            e.HasOne<ClientSource>().WithMany().HasForeignKey(s => s.SourceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(s => new { s.SourceId, s.State });
+        });
+        builder.Entity<ClientStorageUsage>(e =>
+        {
+            e.ToTable("ci_client_storage");
+            e.HasKey(s => s.OwnerUserId);
+            e.Property(s => s.OwnerUserId).HasMaxLength(ClientSyncLimits.UserIdLength);
+        });
     }
 }
 

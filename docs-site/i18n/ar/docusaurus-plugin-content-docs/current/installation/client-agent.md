@@ -1,0 +1,194 @@
+---
+title: "وكيل العميل"
+description: "ثبّت وكيل العميل على Windows أو macOS أو Linux، واربطه برمز تسجيل لمرة واحدة، وأضف المجلدات وأبقِها متزامنة، وعالج المشكلات الشائعة."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+يعمل **وكيل العميل** (`contextindex-agent`) على حاسوب الموظف، ويزامن المجلدات المختارة مع **مشاريع شخصية** على خادم
+ContextIndex. لا يبحث في المشروع الشخصي أحد سوى مالكه؛ ولا يرى المسؤولون إلا الأعداد ومساحة التخزين، ولا يرون أبدًا الأسماء أو
+المسارات أو المحتوى. تشرح هذه الصفحة تثبيت الوكيل وربطه وإضافة المجلدات. أما ما تعرضه لوحة المعلومات فتشرحه صفحة
+[وكيل العميل](../user-guide/client-agent)، وتجد كل أمر في [مرجع وكيل العميل](../cli/agent).
+
+قبل أن تبدأ:
+
+- يعمل الخادم في وضع **Central**، وقد **فعّل** أحد المسؤولين **وكيل العميل** وسمح لك باستخدامه
+  ([وكلاء العميل](../administration/client-agents)). وهو متوقف افتراضيًا. وعند تفعيله يظهر <span class="ci-ui" data-key="NavClientAgent">وكيل العميل</span> في
+  الشريط الجانبي للوحة المعلومات (العنوان `/account/agent`).
+- يمكن الوصول إلى الخادم عبر **HTTPS** من حاسوبك. ولا يُقبل HTTP غير المشفّر إلا لخادم يعمل على الحاسوب نفسه (عنوان الاسترجاع
+  المحلي)، لأغراض الاختبار.
+
+## التنزيل {#download}
+
+يتضمن كل إصدار من ContextIndex على [GitHub](https://github.com/context-index/ContextIndex/releases) أرشيفًا واحدًا للوكيل لكل
+منصة. وتوفر صفحة لوحة المعلومات روابط إلى أرشيفات رقم إصدار الخادم، وتعرض أولًا الأرشيف المناسب لنظام التشغيل لديك.
+
+| المنصة | الأرشيف |
+|---|---|
+| Windows (x64؛ ويعمل أيضًا على Windows لمعالجات ARM عبر المحاكاة) | `contextindex-agent-<version>-win-x64.zip` |
+| macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
+| Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+
+يحتوي كل أرشيف على ملف تنفيذي واحد مستقل (`contextindex-agent`، وعلى Windows `contextindex-agent.exe`؛ دون الحاجة إلى تثبيت
+.NET)، وملف `README.md` قصير، وملفات الترخيص، و`VERSION`. ويسرد ملف `SHA256SUMS.txt` في الإصدار المجموع الاختباري لكل أرشيف؛
+فتحقّق منه قبل تشغيل الوكيل ([التحقق من التنزيل](./verify-download)):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux؛ وعلى macOS: shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+```
+
+```powershell
+Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # قارن الناتج بسطر هذا الملف في SHA256SUMS.txt
+```
+
+## التثبيت {#install}
+
+يعمل الوكيل لمستخدم نظام التشغيل المسجَّل دخوله، ولا يحتاج إلى صلاحيات المسؤول.
+
+**Windows** (PowerShell):
+
+```powershell
+Unblock-File .\contextindex-agent-<version>-win-x64.zip
+Expand-Archive .\contextindex-agent-<version>-win-x64.zip "$env:LOCALAPPDATA\Programs"
+$dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+```
+
+افتح نافذة أوامر جديدة بعد ذلك. يزيل `Unblock-File` علامة «تم تنزيله من الإنترنت»، فلا يطلب
+[SmartScreen](./verify-download#windows-smartscreen) التأكيد عند التشغيل الأول.
+
+**macOS**:
+
+```bash
+tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
+mkdir -p ~/.local/bin && cp contextindex-agent-<version>-osx-arm64/contextindex-agent ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/contextindex-agent 2>/dev/null || true
+```
+
+الملف التنفيذي موقَّع توقيعًا مخصصًا، لكنه غير موثَّق من Apple؛ ويزيل الأمر `xattr` علامة الحجر التي يضعها التنزيل عبر المتصفح
+([macOS Gatekeeper](./verify-download#macos-gatekeeper)). وأضف `~/.local/bin` إلى `PATH` إن لم يكن مضافًا بعد.
+
+**Linux**:
+
+```bash
+tar -xzf contextindex-agent-<version>-linux-x64.tar.gz
+install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.local/bin/contextindex-agent
+```
+
+تحقّق من التثبيت باستخدام `contextindex-agent --version`.
+
+## ربط الحاسوب {#enroll}
+
+1. في لوحة المعلومات، افتح <span class="ci-ui" data-key="NavClientAgent">وكيل العميل</span> واختر <span class="ci-ui" data-key="AgentCreateCode">إنشاء رمز تسجيل</span>. يظهر الرمز مرة
+   واحدة فقط، ويعمل مرة واحدة، وتنتهي صلاحيته بعد بضع دقائق (15 افتراضيًا).
+2. شغّل الأمر الذي تعرضه الصفحة، مع عنوان الخادم:
+
+   ```bash
+   contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX
+   ```
+
+   يحدد `--name` اسم الجهاز المعروض في لوحة المعلومات (الافتراضي: اسم الحاسوب). ومن دون `--code` يطلب الوكيل إدخال الرمز، فلا
+   يُحفظ في سجل أوامر الصدفة.
+
+يخزّن الوكيل **الرمز المميز للجهاز** في المخزن المحمي لمستخدم نظام التشغيل (DPAPI على Windows، وعلى macOS وLinux ملف لا يقرؤه
+أحد سواك)، ولا يخزّن رمز التسجيل أبدًا. وتتلقى إشعارًا في لوحة المعلومات عند ربط جهاز بحسابك؛ وتُسرد أجهزتك ضمن
+<span class="ci-ui" data-key="AgentDevicesTitle">أجهزتي</span>، حيث يمكنك إعادة تسميتها أو إلغاؤها.
+
+## إضافة المجلدات {#add-folders}
+
+```bash
+contextindex-agent add ~/src/my-app                      # مشروع شخصي جديد يحمل اسم المجلد
+contextindex-agent add ~/notes --project "Team notes"    # مشروع شخصي جديد بهذا الاسم
+contextindex-agent add ~/src/api --project u-abcd2345ef  # مجلد إضافي في أحد مشاريعك الشخصية
+```
+
+لا يُرسَل إلى الخادم إلا اسم المجلد ومعرّف عشوائي وعنوان Git البعيد دون بيانات الاعتماد، ولا يُرسَل المسار المحلي أبدًا. ويحدد
+الخادم الملفات التي تُفهرس (`.gitignore` واستثناءاته والامتدادات وحد الحجم) ويرسل هذه القواعد إلى الوكيل، فلا تُرفع أبدًا الملفات
+التي لن يفهرسها الخادم.
+
+## المزامنة {#sync}
+
+```bash
+contextindex-agent sync     # يرفع تغييرات كل المجلدات مرة واحدة ثم يخرج
+contextindex-agent run      # يستمر في العمل: يراقب المجلدات، ويزامن بعد ثوانٍ من استقرار التغييرات، ويُوقَف بـ Ctrl+C
+```
+
+ترفع المزامنة الأولى كل ملف مختار؛ أما المزامنات اللاحقة فلا ترسل إلا ما تغيّر أو أُعيدت تسميته أو حُذف. ولا يُرفع مرتين أبدًا
+محتوى موجود لدى الخادم، ويُستأنف الرفع المنقطع. وبعد المزامنة يفهرس الخادم المجلد في المسار المستقل للمشاريع الشخصية (افتراضيًا
+بعد دقيقة تقريبًا من آخر مزامنة)، ثم تجده في البحث ومحادثة الذكاء الاصطناعي وعبر MCP.
+
+يعرض `contextindex-agent status` الخادم وحسابك والجهاز وكل مجلد مع تغييراته المعلّقة والملفات المتخطّاة وحالة الفهرس، ومساحة
+التخزين التي تستخدمها. ويوقف `contextindex-agent pause` مزامنة مجلد، ويستأنفها `resume`.
+
+ما لا يرفعه الوكيل أبدًا، ويُبلغ عنه بدلًا من ذلك:
+
+- **الملفات التي يبدو أنها تحتوي على أسرار** (مفاتيح، أو رموز مميزة، أو كلمات مرور في ملفات الإعدادات). انقل السر إلى خارج
+  المجلد أو استثنِ الملف؛ فلا يغادر الحاسوبَ شيء منه.
+- **العناصر النائبة السحابية** (على Windows، ملفات OneDrive وDropbox المتاحة عبر الإنترنت فقط)، كي لا تنزّلها المزامنة.
+- **الملفات المقفلة** (المفتوحة حصريًا في برنامج آخر)؛ وتُلتقط في المزامنة التالية.
+- **الملفات التي تتجاوز حد الحجم**، والملفات ذات الأسماء التي لا يستطيع الخادم تخزينها (مثل اسمين لا يختلفان إلا في تسوية
+  Unicode).
+
+## إزالة مجلد أو الحاسوب {#remove}
+
+```bash
+contextindex-agent remove ~/src/my-app                        # يوقف المزامنة؛ تُحفظ النسخة على الخادم وتظل قابلة للبحث
+contextindex-agent remove ~/src/my-app --delete-server-copy   # يحذف أيضًا النسخة على الخادم ومشروعها الشخصي
+contextindex-agent logout                                     # يلغي هذا الجهاز ويحذف الرمز المميز والحالة المحلية
+```
+
+لإلغاء الجهاز في لوحة المعلومات الأثرُ نفسه الذي يحدثه `logout` على الخادم: إذ يتوقف الوكيل مع طلبه التالي.
+
+## الإعدادات والخوادم الوكيلة والشهادات {#settings}
+
+يعرض `contextindex-agent configure` الإعدادات السارية ومصدر كل منها. ويستخدم الوكيل الخادم الوكيل للنظام (على Windows إعدادات
+WinHTTP وPAC، وفي الأنظمة الأخرى `HTTPS_PROXY` و`NO_PROXY`) مع بيانات اعتماد المستخدم المسجَّل دخوله. وإذا كان الخادم الوكيل يفحص
+TLS، أو كان الخادم يستخدم شهادة صادرة عن جهة إصدار شهادات خاصة، فأضف شهادة الجذر تلك:
+
+```bash
+contextindex-agent configure --proxy http://proxy.example.org:8080
+contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
+```
+
+تأتي الإعدادات من المصادر التالية، الأعلى أولويةً أولًا: إعدادات حاسوب مقفلة، وخيارات سطر الأوامر، ومتغيرات البيئة
+`CONTEXTINDEX_AGENT_*`، وإعدادات المستخدم، وإعدادات الحاسوب. مواقع الملفات:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| إعدادات الحاسوب | `%ProgramData%\ContextIndex Agent\agent.json` | `/Library/Application Support/ContextIndex Agent/agent.json` | `/etc/contextindex-agent/agent.json` |
+| إعدادات المستخدم | `%APPDATA%\ContextIndex Agent\agent.json` | `~/Library/Application Support/ContextIndex Agent/agent.json` | `~/.config/contextindex-agent/agent.json` |
+| الحالة والرمز المميز للجهاز | `%LOCALAPPDATA%\ContextIndex Agent` | `~/Library/Application Support/ContextIndex Agent` | `~/.local/state/contextindex-agent` |
+| السجلات | `%LOCALAPPDATA%\ContextIndex Agent\logs` | `~/Library/Logs/ContextIndex Agent` | `~/.local/state/contextindex-agent/logs` |
+
+تحتفظ الحالة بمسارات الملفات المتزامنة وأحجامها وأوقاتها وتجزئاتها، ولا تحتفظ أبدًا بمحتواها.
+
+## التحديث وإلغاء التثبيت {#update}
+
+للتحديث، استبدل الملف التنفيذي بالملف الموجود في أرشيف أحدث؛ ويبقى التسجيل والمجلدات كما هي. وعندما يتطلب الخادم وكيلًا أحدث،
+يُبلغ الوكيل بذلك ويوقف المزامنة إلى أن يُحدَّث. ولإلغاء التثبيت، شغّل `contextindex-agent logout`، ثم احذف الملف التنفيذي والمجلدات
+المذكورة في الجدول أعلاه.
+
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
+
+ينتهي كل أمر برمز خروج: `0` اكتمل، و`1` اكتمل بنتيجة سلبية (مثل تعذّر مزامنة مجلد بالكامل)، و`2` استخدام خاطئ أو رفض، و`3`
+تعذّر الوصول إلى الخادم، و`4` رفض الخادم الجهاز.
+
+| الرسالة أو العَرَض | ما العمل |
+|---|---|
+| *لا يتصل الوكيل إلا عبر HTTPS* | استخدم عنوان `https://` للخادم. لا يعمل HTTP غير المشفّر إلا مع خادم على الحاسوب نفسه. |
+| *رمز التسجيل غير صالح أو منتهي الصلاحية أو مستخدَم سابقًا* | أنشئ رمزًا جديدًا في لوحة المعلومات؛ فالرمز يعمل مرة واحدة ولحسابك وحده. |
+| *لديه بالفعل 5 أجهزة مرتبطة* | ألغِ جهازًا لم تعد تستخدمه ضمن <span class="ci-ui" data-key="AgentDevicesTitle">أجهزتي</span>، ثم سجّل مجددًا. |
+| *وكيل العميل متوقف* أو رمز الخروج `4` فورًا | أوقف المسؤول وكيل العميل، أو لا يسمح لحسابك باستخدامه. راجع المسؤول. |
+| رمز الخروج `4` من `run` أو `sync` لاحقًا | أُلغي الجهاز (في لوحة المعلومات، أو من أحد المسؤولين، أو بسبب اكتشاف رمز مميز منسوخ)، أو عُطّل حسابك. سجّل مجددًا برمز جديد. |
+| رمز الخروج `3`، *تعذّر الوصول إلى الخادم* | تحقّق من العنوان والشبكة وإعدادات الخادم الوكيل (أعلاه). يحتفظ `run` بتغييراتك ويعيد المحاولة تلقائيًا. |
+| أخطاء TLS أو الشهادات | يفحص خادم وكيل اتصالات TLS، أو يستخدم الخادم جهة إصدار شهادات خاصة: أضف شهادة الجذر لتلك الجهة باستخدام `configure --extra-root-certificate`. |
+| *تجاوز الحصة* في `status` | امتلأت مساحة التخزين المخصصة لك على الخادم. أزل المجلدات التي لم تعد تحتاج إليها باستخدام `--delete-server-copy`، أو اطلب حصة أكبر. |
+| لا يظهر ملف في البحث | شغّل `contextindex-agent status`: فهو يسرد الملفات المتخطّاة مع السبب (سر، أو عنصر نائب، أو ملف مقفل، أو ملف كبير جدًا، أو ملف مستثنى) وحالة آخر عملية فهرسة. |
+| macOS: *تعذّر على Apple التحقق من "contextindex-agent"* | أزل علامة الحجر (راجع [التثبيت](#install)). وقد تحتاج المجلدات في «المستندات» أو «سطح المكتب» أو «التنزيلات» إلى منح نافذة الأوامر إذنًا في **إعدادات النظام ← الخصوصية والأمان**. |
+| Linux: لا يلتقط `run` التغييرات إلا كل بضع دقائق | بلغ مراقب الملفات حده الأقصى (`fs.inotify.max_user_watches`)، فلجأ الوكيل إلى إعادة الفحص؛ ارفع الحد أو شغّل `sync` بعد التغييرات. |
+
+يكتب الوكيل ملف سجل واحدًا في اليوم (`agent-YYYYMMDD.log`، ويُحتفظ به 7 أيام، ومجلده مذكور في الجدول أعلاه). ولا يحتوي السجل أبدًا
+على محتوى الملفات أو الرمز المميز للجهاز.

@@ -50,6 +50,11 @@ public enum GitMode
     RemoteMirror = 3,
     /// <summary>Plain file-system enumeration even inside a repository.</summary>
     None = 4,
+    /// <summary>
+    /// A folder on an employee's computer that the client agent uploads into a personal project (plugin API 1.9). <see cref="SourceFolder.Path"/>
+    /// is empty: the files come from the server's content store, never from a server path.
+    /// </summary>
+    ClientSync = 5,
 }
 
 /// <summary>Distinguishes approved/central knowledge from local developer working copies.</summary>

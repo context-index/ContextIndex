@@ -30,6 +30,7 @@ administrators find their topics in the [user guide](../user-guide/index.md) and
 | [Analyzers and languages](./analyzers.md) | work on an analyzer or need to know what ContextIndex extracts from a language. |
 | [Tests](./testing.md) | run, write or debug tests, or set up PostgreSQL, models or the GPU for the optional suites. |
 | [Database migrations](./database-migrations.md) | change the management schema (EF Core, both providers) or the knowledge schema. |
+| [Client agent sync protocol](./client-agent-protocol.md) | work on the client agent or its server side: sessions, manifests, packs, resumable uploads, takeover, quotas, cleanup. |
 | [Localization](./localization.md) | add or change a UI text, a language, or right-to-left behaviour. |
 | [Design system](./design-system.md) | build or change UI components: tokens, components, themes, the Content Security Policy. |
 | [Documentation and screenshots](./documentation.md) | write pages of this site or regenerate its screenshots and the README images. |

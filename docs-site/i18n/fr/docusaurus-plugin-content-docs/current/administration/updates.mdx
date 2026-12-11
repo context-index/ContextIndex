@@ -1,6 +1,6 @@
 ---
 title: "Mises à jour"
-description: "La version installée, la vérification facultative des mises à jour sur GitHub Releases (désactivée par défaut, données envoyées), ses paramètres, l'installation d'une mise à jour depuis l'application (avec redémarrage et retour automatique à la version précédente), la mise à niveau des conteneurs, les notes de version et tous les messages."
+description: "La version installée, la vérification des mises à jour sur GitHub Releases (activée par défaut sur les nouvelles installations, données envoyées, comment la désactiver ainsi que ses notifications), ses paramètres, l'installation d'une mise à jour depuis l'application (avec redémarrage et retour automatique à la version précédente), la mise à niveau des conteneurs, les notes de version et tous les messages."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -11,10 +11,17 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Version actuelle** présente la version installée et les préférences de mise à jour. L’onglet de disponibilité indique le dernier contrôle et les options de téléchargement ou d’installation. L’historique contient les notes de version.
 
-**Mises à jour** indique quelle version de ContextIndex est installée et, uniquement si vous le souhaitez, si une version plus récente existe, ce qu'elle apporte
-et comment effectuer la mise à niveau. ContextIndex **ne se met jamais à jour de lui-même** : un administrateur lance chaque installation
-([Installer une mise à jour](#installing-an-update)), et ContextIndex n'établit **aucune connexion à internet pour les mises à jour** tant qu'un
-administrateur n'active pas la vérification ou n'appuie pas sur <span class="ci-ui" data-key="UpdCheckNow">Vérifier maintenant</span>.
+**Mises à jour** indique quelle version de ContextIndex est installée, si une version plus récente existe, ce qu'elle apporte et comment effectuer la mise à niveau.
+ContextIndex **ne se met jamais à jour de lui-même** : un administrateur lance chaque installation ([Installer une mise à jour](#installing-an-update)).
+
+Sur une nouvelle installation, la **vérification des mises à jour est activée par défaut** : une fois par intervalle de vérification (24 heures), le serveur demande à GitHub
+quelles versions existent, avec une seule requête qui ne contient aucune donnée de projet, d'utilisateur ou d'installation ([ce qu'elle envoie](#update-check)). Les administrateurs
+sont avertis lorsqu'une version plus récente existe, et la notification elle-même propose de désactiver ces notifications
+([Désactiver les notifications de mise à jour](#turning-off-update-notifications)). Pour que ContextIndex n'établisse **aucune connexion à internet pour les mises à jour**, désactivez
+<span class="ci-ui" data-key="UpdEnable">Vérifier périodiquement</span> sous [Paramètres](#settings), ou interdisez la vérification pour l'ensemble du
+déploiement avec `ContextIndex:Updates:Allowed=false` ([Configuration](#configuration)). Une installation mise à niveau depuis une version dans laquelle
+la vérification était désactivée par défaut la garde désactivée jusqu'à ce qu'un administrateur l'active ; un paramètre enregistré par un administrateur n'est jamais modifié
+par une mise à niveau.
 
 Ouvrez cette page dans la barre latérale sous **Administration → Mises à jour** (adresse `/admin/updates`). Seuls les administrateurs la voient. Lorsque la vérification détecte une
 version plus récente et que les notifications sont activées, l'entrée porte le repère <span class="ci-ui" data-key="RnBadgeNew">Nouveau</span>.
@@ -45,8 +52,8 @@ Le sous-titre est <span class="ci-ui" data-key="UpdSubtitle">Version installée,
 
 | Message | Quand |
 |---|---|
-| <span class="ci-ui" data-key="UpdOffByDefault">La vérification des mises à jour est désactivée : ContextIndex n'établit aucune connexion sortante pour les mises à jour tant que vous ne l'activez pas ci-dessous ou que vous n'appuyez pas sur « Vérifier maintenant ».</span> | État par défaut : aucune vérification effectuée, vérification périodique désactivée. |
-| <span class="ci-ui" data-key="UpdNeverChecked">Aucune vérification n'a encore été effectuée. La vérification périodique est activée ; utilisez « Vérifier maintenant » pour vérifier immédiatement.</span> | Activée, mais la première vérification n'a pas encore été effectuée. |
+| <span class="ci-ui" data-key="UpdOffByDefault">La vérification des mises à jour est désactivée : ContextIndex n'établit aucune connexion sortante pour les mises à jour tant que vous ne l'activez pas ci-dessous ou que vous n'appuyez pas sur « Vérifier maintenant ».</span> | La vérification périodique est désactivée et aucune vérification n'a été effectuée : un administrateur l'a désactivée, ou l'installation a été mise à niveau depuis une version dans laquelle la vérification était désactivée par défaut. |
+| <span class="ci-ui" data-key="UpdNeverChecked">Aucune vérification n'a encore été effectuée. La vérification périodique est activée ; utilisez « Vérifier maintenant » pour vérifier immédiatement.</span> | Activée (valeur par défaut d'une nouvelle installation), mais la première vérification n'a pas encore été effectuée ; elle s'exécute peu après le démarrage. |
 | <span class="ci-ui">ContextIndex … est à jour.</span> | La dernière vérification n'a trouvé aucune version plus récente. |
 | <span class="ci-ui">ContextIndex … est disponible. Installée : ….</span> | Une version plus récente existe ; la [section de mise à niveau](#upgrading) apparaît. |
 | <span class="ci-ui">ContextIndex … est disponible et ses notes de version mentionnent des correctifs de sécurité. Installée : …. Prévoyez la mise à jour rapidement.</span> | Une version plus récente (la dernière ou une version intermédiaire) est une [version de sécurité](#security-releases) ; ce message apparaît sous forme d'avertissement. |
@@ -76,6 +83,41 @@ signalée de façon plus visible :
 
 Aucune autre donnée n'est envoyée ni récupérée pour cela : l'indicateur est lu dans les notes dont la vérification dispose déjà. Les responsables de maintenance utilisent la section `### Security`
 uniquement pour de véritables correctifs de sécurité, afin que l'avertissement conserve son sens.
+
+## Désactiver les notifications de mise à jour {#turning-off-update-notifications}
+
+La notification de mise à jour dans la cloche de notification propose directement <span class="ci-ui" data-key="UpdTurnOffNotifications">Désactiver les notifications de mise à jour</span>,
+avec la ligne <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Vous pouvez les réactiver sous Administration → Mises à jour.</span>
+Seuls les administrateurs voient le bouton.
+
+<Screenshot
+  name="updates/notification-turn-off"
+  alt="La notification de mise à jour dans la cloche de notification avec le bouton Désactiver les notifications de mise à jour et la façon de les réactiver"
+  marks={[
+    {n: 1, region: 'turn-off'},
+    {n: 2, region: 'hint'},
+  ]}
+  pending
+/>
+
+1. <span class="ci-ui" data-key="UpdTurnOffNotifications">Désactiver les notifications de mise à jour</span> : désactive immédiatement les notifications de mise à jour,
+   sans confirmation.
+2. <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Vous pouvez les réactiver sous Administration → Mises à jour.</span>
+
+Un appui sur ce bouton désactive <span class="ci-ui" data-key="UpdNotify">Avertir les administrateurs</span> (voir [Paramètres](#settings)) et affiche
+<span class="ci-ui" data-key="UpdNotificationsTurnedOff">Les notifications de mise à jour sont désactivées. Réactivez-les sous Administration → Mises à jour.</span> À partir de ce moment :
+
+- la notification de mise à jour disparaît de la cloche (pour tous les administrateurs), et les messages e-mail, Telegram et webhook concernant les nouvelles
+  versions cessent ;
+- la vérification des mises à jour elle-même continue : cette page affiche toujours les nouvelles versions et leurs notes. Pour arrêter aussi la vérification, désactivez
+  <span class="ci-ui" data-key="UpdEnable">Vérifier périodiquement</span>.
+
+La modification est consignée dans le [journal d'audit](./security-and-audit) sous `updates.settings-changed` avec `Notify: true → false` et
+l'administrateur qui a appuyé sur le bouton. Pour récupérer les notifications, réactivez <span class="ci-ui" data-key="UpdNotify">Avertir les administrateurs</span>
+sous **Administration → Mises à jour** et enregistrez. Les messages e-mail, Telegram et webhook se terminent par la même explication :
+<span class="ci-msg" data-key="NtfBody_update_available" data-quote="partial">Pour ne plus recevoir ces messages, désactivez les notifications de mise à jour dans la cloche des notifications ou sous Administration → Mises à jour ; vous pourrez les réactiver au même endroit.</span>
+Via l'API HTTP et la CLI, l'équivalent est `PUT /api/v1/admin/updates/settings` avec `"notify": false`, ou
+`contextindex updates settings --set notify=false`.
 
 <Screenshot
   name="updates/security-release"
@@ -122,8 +164,13 @@ build installé, intégrées à celui-ci, sans aucun accès au réseau.
 
 <span class="ci-ui" data-key="UpdPrivacyHint">La vérification envoie une requête HTTPS à l'API GitHub Releases de ce dépôt. Elle ne contient aucune donnée de projet, d'utilisateur ou d'installation.</span>
 Plus précisément : une requête `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` avec un agent utilisateur générique
-(`ContextIndex-UpdateCheck/1`) et un en-tête conditionnel `If-None-Match`, sans identifiants d'authentification. Le résultat est stocké dans la base de données
+(`ContextIndex-UpdateCheck/1`) et un en-tête conditionnel `If-None-Match`, sans identifiants d'authentification. La requête ne contient ni la version
+installée ni un identifiant de cette installation ; GitHub voit l'adresse IP publique du serveur, comme pour toute requête HTTPS. Le résultat est stocké dans la base de données
 de gestion, ce qui permet à la page et au repère *Nouveau* de fonctionner après un redémarrage sans nouvelle requête.
+
+**Quand elle est envoyée :** avec <span class="ci-ui" data-key="UpdEnable">Vérifier périodiquement</span> activé (valeur par défaut d'une nouvelle installation), peu
+après le démarrage puis une fois par intervalle de vérification, et chaque fois qu'un administrateur appuie sur <span class="ci-ui" data-key="UpdCheckNow">Vérifier maintenant</span>.
+Avec l'option désactivée, seul *Vérifier maintenant* l'envoie ; avec `ContextIndex:Updates:Allowed=false`, jamais.
 
 ## Paramètres {#settings}
 
@@ -143,9 +190,9 @@ de gestion, ce qui permet à la page et au repère *Nouveau* de fonctionner apr�
 
 | # | Paramètre | Valeur par défaut | Plage | Effet |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="UpdEnable">Vérifier périodiquement</span> | désactivé | | <span class="ci-ui" data-key="UpdEnableHint">Désactivé par défaut. Lorsque cette option est activée, le serveur interroge GitHub Releases à l'intervalle choisi.</span> <span class="ci-ui" data-key="AiRtOff">Désactivé</span> lorsque la configuration interdit les vérifications. |
-| 2 | <span class="ci-ui" data-key="UpdNotify">Avertir les administrateurs</span> | activé | | <span class="ci-ui" data-key="UpdNotifyHint">Afficher une notification dans l'application et un repère dans la navigation lorsqu'une version plus récente est disponible.</span> Réservé aux administrateurs, à partir du résultat stocké (sans accès au réseau). |
-| 3 | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span>, <span class="ci-ui" data-key="RnKindPrerelease">Préversion</span> | <span class="ci-ui" data-key="UpdChannelHint">Préversion propose également les release candidates et les bêtas.</span> |
+| 1 | <span class="ci-ui" data-key="UpdEnable">Vérifier périodiquement</span> | activé (nouvelles installations) | | <span class="ci-ui" data-key="UpdEnableHint">Activé par défaut. Le serveur interroge GitHub Releases à l'intervalle choisi ; une fois désactivé, ContextIndex n'établit aucune connexion pour les mises à jour.</span> Une installation mise à niveau depuis une version dans laquelle la vérification était désactivée par défaut la garde désactivée. <span class="ci-ui" data-key="AiRtOff">Désactivé</span> lorsque la configuration interdit les vérifications. |
+| 2 | <span class="ci-ui" data-key="UpdNotify">Avertir les administrateurs</span> | activé | | <span class="ci-ui" data-key="UpdNotifyHint">Lorsqu'une version plus récente est disponible : une notification dans l'application et un repère dans la navigation, ainsi que les messages e-mail, Telegram et webhook des paramètres de notification. La notification propose elle-même de les désactiver.</span> Réservé aux administrateurs, à partir du résultat stocké (sans accès au réseau). Voir [Désactiver les notifications de mise à jour](#turning-off-update-notifications). |
+| 3 | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span> | <span class="ci-ui" data-key="RnKindStable">Stable</span>, <span class="ci-ui" data-key="RnKindPrerelease">Préversion</span> | <span class="ci-ui" data-key="UpdChannelHint">Stable (par défaut) ne propose que les versions finales. Préversion propose également les release candidates et les bêtas : pour tester tôt les nouvelles versions, par exemple sur un serveur de préproduction.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Intervalle de vérification</span> | 24 h | 6–168 h | Fréquence d'exécution de la vérification périodique. |
 | 5 | <span class="ci-ui" data-key="Save">Enregistrer</span> | | | Dans la barre d'enregistrement qui apparaît après une modification, à côté de <span class="ci-ui" data-key="DiscardChanges">Ignorer les modifications</span>. Enregistre les quatre paramètres : <span class="ci-ui" data-key="UpdSettingsSaved">Paramètres de mise à jour enregistrés.</span> |
 
@@ -370,8 +417,11 @@ Le déploiement détermine si les vérifications sont possibles (`ContextIndex:U
 
 ## Cas d'utilisation {#use-cases}
 
-- **Une installation hors ligne.** Laissez la vérification désactivée ; pour vous en assurer, définissez `ContextIndex:Updates:Allowed` sur `false`.
-- **Savoir quand une version est publiée.** Activez *Vérifier périodiquement* et *Avertir les administrateurs* ; le repère *Nouveau* et une notification apparaissent.
+- **Une installation hors ligne.** Désactivez *Vérifier périodiquement* ; pour vous en assurer, définissez `ContextIndex:Updates:Allowed` sur `false`.
+- **Savoir quand une version est publiée.** Conservez les valeurs par défaut (*Vérifier périodiquement* et *Avertir les administrateurs* activés) ; le repère *Nouveau* et une
+  notification apparaissent.
+- **Connaître les versions sans être averti.** Appuyez sur *Désactiver les notifications de mise à jour* dans la notification (ou désactivez *Avertir
+  les administrateurs*) ; la vérification continue et cette page affiche les nouvelles versions.
 - **Tester les release candidates sur un serveur de préproduction.** Choisissez le canal *Préversion* sur ce serveur et *Stable* en production.
 - **Mettre à jour un service Windows ou Linux sans terminal.** Donnez une fois au compte de service son dossier de programme (voir
   [ci-dessus](#when-a-server-cannot-install-by-itself)), puis *Installer la mise à jour* et *Redémarrer et installer*.

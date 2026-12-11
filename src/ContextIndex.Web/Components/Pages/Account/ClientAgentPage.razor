@@ -1,0 +1,209 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@page "/account/agent"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.ClientSync
+@using ContextIndex.Core.Versioning
+@inject IJSRuntime JS
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@* The client agent of the signed-in user (plan section 5): download, connect a computer with a one-time code, the user's devices and synced
+   folders. Devices and folders stay visible while the feature is off, so a device can always be revoked. Every change is audited by the
+   services (agent.code-created, agent.code-revoked, agent.device-renamed, agent.device-revoked). *@
+
+<BrandedPageTitle>@L["NavClientAgent"]</BrandedPageTitle>
+
+<div class="ci-page" data-ui-id="account.agent">
+    <PageHeader Title="@L["NavClientAgent"]" Subtitle="@L["AgentPageSubtitle"]">
+        @if (DocsUrl is { } docs)
+        {
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Book" Href="@docs" Target="_blank" data-ui-id="account.agent.docs">@L["AgentOpenGuide"]</Button>
+        }
+    </PageHeader>
+
+    @if (view is null)
+    {
+        <Card><IndexScan Block="true" Size="40" /></Card>
+    }
+    else
+    {
+        @if (view.Availability != ClientAgentAvailability.Available)
+        {
+            <Callout Tone="Tone.Info" Icon="@Icons.Info" Title="@L["AgentUnavailableTitle"]" data-testid="agent-unavailable" data-ui-id="account.agent.availability">
+                @L[view.Availability switch
+                {
+                    ClientAgentAvailability.NotOffered => "AgentNotOffered",
+                    ClientAgentAvailability.Disabled => "AgentDisabledForUser",
+                    _ => "AgentNotAllowed",
+                }]
+            </Callout>
+        }
+        else
+        {
+            <div class="ci-grid-2">
+                <Section Title="@L["AgentDownloadTitle"]" Description="@L["AgentDownloadHint"]" data-testid="agent-download" data-ui-id="account.agent.download">
+                    @if (Primary is { } primary)
+                    {
+                        <div @onclick="CountDownload">
+                            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Href="@primary.Url" Target="_blank" data-testid="agent-download-primary"
+                                    data-ui-id="account.agent.download.primary">@L["AgentDownloadFor", OsName(primary.Os), primary.RuntimeIdentifier]</Button>
+                        </div>
+                    }
+                    <Disclosure Summary="@L["AgentDownloadOther"]" Quiet="true" TestId="agent-download-other" data-ui-id="account.agent.download.other">
+                        <ul class="ci-stack ci-stack-sm" role="list" @onclick="CountDownload">
+                            @foreach (var archive in Archives)
+                            {
+                                <li data-ui-key="@archive.RuntimeIdentifier">
+                                    <a href="@archive.Url" target="_blank" rel="noopener" class="ci-mono">@archive.FileName</a>
+                                    <span class="ci-muted ci-small"> · @OsName(archive.Os)</span>
+                                </li>
+                            }
+                        </ul>
+                    </Disclosure>
+                    <p class="ci-small ci-text-2">
+                        @L["AgentDownloadVerify"]
+                        <a href="@ClientAgentDownloads.Checksums(Build.Version, Build.Repository, Build.IsDevelopmentBuild)" target="_blank" rel="noopener"
+                           data-ui-id="account.agent.download.checksums">@ClientAgentDownloads.ChecksumsFileName</a>
+                    </p>
+                </Section>
+
+                <Section Title="@L["AgentConnectTitle"]" Description="@L["AgentConnectHint", view.CodeMinutes]" data-testid="agent-connect" data-ui-id="account.agent.connect">
+                    @if (issued is null)
+                    {
+                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" OnClick="CreateCodeAsync" Loading="creating" Disabled="@(ActiveDevices >= view.MaxDevices)"
+                                data-testid="agent-create-code" data-ui-id="account.agent.connect.create-code">@L["AgentCreateCode"]</Button>
+                        @if (ActiveDevices >= view.MaxDevices)
+                        {
+                            <p class="ci-small ci-text-2" data-testid="agent-device-limit">@L["AgentDeviceLimitReached", view.MaxDevices]</p>
+                        }
+                    }
+                    else
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true">@L["AgentCodeOnce"]</Callout>
+                        <div class="ci-cluster">
+                            <div class="ci-secret" aria-label="@L["AgentEnrollmentCode"]" data-testid="agent-code-value" data-ui-id="account.agent.connect.code">@issued.Code</div>
+                            <CopyButton Text="@issued.Code" Label="@L["AgentCopyCode"]" TestId="agent-copy-code" />
+                        </div>
+                        <p class="ci-help" data-testid="agent-code-expires">@ValidUntil(issued.ExpiresAt)</p>
+                        <div @onclick="CountCopiedCommand" data-ui-id="account.agent.connect.command">
+                            <CodeBlock Code="@EnrollCommand" Language="shell" Title="@L["AgentEnrollCommand"]" Copy="true" Wrap="true" TestId="agent-enroll-command" />
+                        </div>
+                        <Disclosure Summary="@L["AgentShowQrCode"]" Quiet="true" TestId="agent-code-qr">
+                            <QrCode Value="@issued.Code" Label="@L["AgentEnrollmentCode"]" />
+                        </Disclosure>
+                        <div class="ci-cluster">
+                            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Ban" OnClick="WithdrawCodeAsync" data-testid="agent-withdraw-code"
+                                    data-ui-id="account.agent.connect.withdraw">@L["AgentWithdrawCode"]</Button>
+                            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="DoneAsync" data-testid="agent-code-done"
+                                    data-ui-id="account.agent.connect.done">@L["AgentCodeDone"]</Button>
+                        </div>
+                    }
+                </Section>
+            </div>
+        }
+
+        <Section Title="@L["AgentDevicesTitle"]" Description="@L["AgentDevicesHint"]" Flush="true" data-testid="agent-devices" data-ui-id="account.agent.devices">
+            <Actions>
+                <Checkbox Switch="true" @bind-Value="showRevoked" Label="@L["AgentShowRevoked"]" data-ui-id="account.agent.devices.show-revoked" />
+            </Actions>
+            <ChildContent>
+                <DataTable Items="VisibleDevices" Caption="@L["AgentDevicesTitle"]" MinWidth="320px" Key="d => d.Id.ToString()">
+                    <HeaderContent>
+                        <SortHeader Title="@L["Name"]" SortBy="d => d.Name" />
+                        <th scope="col" class="ci-col-md">@L["AgentPlatform"]</th>
+                        <th scope="col" class="ci-col-lg">@L["AgentVersion"]</th>
+                        <SortHeader Title="@L["AgentLastSeen"]" SortBy="d => d.LastSeenAt" Class="ci-col-md" />
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td data-ui-key="@context.Id">
+                            <span class="ci-cell-title ci-break">@context.Name</span>
+                            <div class="ci-cell-sub ci-merge-md">@PlatformLabel(context)</div>
+                        </td>
+                        <td class="ci-col-md">@PlatformLabel(context)</td>
+                        <td class="ci-col-lg ci-mono">@(context.AgentVersion ?? "–")</td>
+                        <td class="ci-nowrap ci-col-md" title="@Ui.Date(context.LastSeenAt)">@Ui.Relative(L, context.LastSeenAt)</td>
+                        <td>
+                            @if (context.RevokedAt is not null)
+                            {
+                                <StatusChip Kind="StatusKind.Failed" Label="@L["Revoked"]" Title="@Ui.Date(context.RevokedAt)" data-testid="agent-device-revoked" />
+                            }
+                            else
+                            {
+                                <StatusChip Kind="StatusKind.Success" Label="@L["Active"]" data-testid="agent-device-active" />
+                            }
+                        </td>
+                        <td class="ci-actions">
+                            @if (context.RevokedAt is null)
+                            {
+                                <RowActions LabelsFrom="lg">
+                                    <RowAction Icon="@Icons.Edit" Label="@L["AgentRename"]" OnClick="() => OpenRename(context)" AriaLabel="@L["AgentRenameNamed", context.Name]"
+                                               data-testid="agent-device-rename" data-ui-id="account.agent.devices.rename" />
+                                    <RowAction Icon="@Icons.Ban" Label="@L["Revoke"]" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context)"
+                                               AriaLabel="@L["AgentRevokeNamed", context.Name]" data-testid="agent-device-revoke" data-ui-id="account.agent.devices.revoke" />
+                                </RowActions>
+                            }
+                        </td>
+                    </RowTemplate>
+                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Server" Title="@L["AgentNoDevices"]" Description="@L["AgentNoDevicesHint"]" data-testid="agent-no-devices" /></EmptyContent>
+                </DataTable>
+            </ChildContent>
+        </Section>
+
+        <Section Title="@L["AgentFoldersTitle"]" Description="@L["AgentFoldersHint"]" Flush="true" data-testid="agent-folders" data-ui-id="account.agent.folders">
+            <DataTable Items="view.Folders" Caption="@L["AgentFoldersTitle"]" MinWidth="320px" Key="f => f.FolderId.ToString()">
+                <HeaderContent>
+                    <SortHeader Title="@L["AgentFolder"]" SortBy="f => f.DisplayName" />
+                    <th scope="col" class="ci-col-md">@L["AgentDevice"]</th>
+                    <SortHeader Title="@L["Files"]" SortBy="f => f.FileCount" Class="ci-col-lg" />
+                    <SortHeader Title="@L["AgentLastSync"]" SortBy="f => f.LastCommitAt" Class="ci-col-md" />
+                    <th scope="col">@L["AgentSyncState"]</th>
+                    <th scope="col" class="ci-col-md">@L["AgentIndexState"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-ui-key="@context.FolderId">
+                        <span class="ci-cell-title ci-break">@context.DisplayName</span>
+                        <div class="ci-cell-sub"><a href="@($"/projects/{Uri.EscapeDataString(context.ProjectId)}")">@context.ProjectName</a></div>
+                    </td>
+                    <td class="ci-col-md">@(context.DeviceName ?? "–")</td>
+                    <td class="ci-col-lg ci-nowrap">@context.FileCount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) · @Ui.Bytes(context.TotalBytes)</td>
+                    <td class="ci-nowrap ci-col-md">@(context.LastCommitAt is { } at ? Ui.Relative(L, at) : L["AgentNeverSynced"])</td>
+                    <td><StatusChip Kind="@StateKind(context.State)" Label="@L["AgentState_" + context.State]" data-testid="agent-folder-state" /></td>
+                    <td class="ci-col-md"><RunStatusChip Status="@context.LastRunStatus?.ToString()" /></td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Folder" Title="@L["AgentNoFolders"]" Description="@L["AgentNoFoldersHint"]" data-testid="agent-no-folders" /></EmptyContent>
+            </DataTable>
+            @if (view.ProjectsWithoutFolders.Count > 0)
+            {
+                <p class="ci-small ci-text-2" data-testid="agent-projects-without-folders">
+                    @L["AgentProjectsWithoutFolders"]
+                    @foreach (var project in view.ProjectsWithoutFolders)
+                    {
+                        <a href="@($"/projects/{Uri.EscapeDataString(project.ProjectId)}")">@project.Name</a><span> </span>
+                    }
+                </p>
+            }
+        </Section>
+
+        <Section Title="@L["AgentStorageTitle"]" data-testid="agent-storage" data-ui-id="account.agent.storage">
+            <ProgressBar Value="@QuotaShare" Label="@L["AgentStorageUsed"]" ValueText="@L["AgentStorageOf", Ui.Bytes(view.StoredBytes), Ui.Bytes(view.QuotaBytes)]"
+                         Tone="@(QuotaShare >= 0.9 ? Tone.Warning : Tone.Accent)" TestId="agent-storage-bar" />
+            <p class="ci-small ci-text-2">@L["AgentStorageFiles", view.FileCount]</p>
+        </Section>
+    }
+</div>
+
+<Dialog @bind-Open="renameOpen" Title="@L["AgentRenameDevice"]" Icon="@Icons.Edit" TestId="agent-rename-dialog">
+    <ChildContent>
+        <div data-ui-id="account.agent.devices.rename-dialog">
+            <TextField @bind-Value="newName" Label="@L["Name"]" MaxLength="64" Required="true" Immediate="true" Id="agent-device-name" Error="@ErrorFor("name")" />
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => renameOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="RenameAsync" Loading="renaming" Disabled="@string.IsNullOrWhiteSpace(newName)" data-testid="agent-rename-save">@L["Save"]</Button>
+    </Footer>
+</Dialog>
