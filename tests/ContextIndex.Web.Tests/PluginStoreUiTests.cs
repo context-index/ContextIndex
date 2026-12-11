@@ -495,6 +495,37 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.DoesNotContain("personal use", detail.Markup, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void A_plugin_with_a_free_basic_level_says_so_and_shows_the_level_of_the_installed_licence()
+    {
+        // Licensing settings per plugin (2026-12-11), scenario G: a free basic level and an advanced level, separated by the licence's features.
+        var levels = new CloudStoreLicensing("G", "none", "device", 14, null, ["basic-search"], ["advanced-search"]);
+        var cloud = Cloud("acme.levels", "Levels", forSale: false, trialDays: null) with
+        {
+            FreeLicenseAvailable = true, LicensingModel = levels, LicenseState = "valid", LicenseEdition = "Free", LicenseLevel = CloudLicenseLevels.Basic,
+        };
+        var listing = new PluginStoreListing(cloud.Id, null, cloud);
+        Assert.True(listing.HasFreeLevel);
+        Assert.False(listing.PersonalFree);
+        var grid = Grid([listing], salesOpen: false);
+        Assert.Equal("Free basic level", Dom.One(grid, "[data-testid=plugin-store-price]").TextContent.Trim());
+        Dom.One(grid, "[data-plugin='acme.levels'] [data-ui-id='admin.plugins.store.card.open']").Click();
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.card.opened.levels"));
+        var detail = Detail(listing);
+        Assert.Contains("the advanced level needs a licence", Dom.One(detail, "[data-ui-id='admin.plugins.store.detail.levels']").TextContent, StringComparison.Ordinal);
+        var badge = Dom.One(detail, "[data-ui-id='admin.plugins.store.detail.licence-level']");
+        Assert.Equal("basic", badge.GetAttribute("data-level"));
+        Assert.Equal("Basic level", badge.TextContent.Trim());
+        // the level comes from the licence's features
+        Assert.Equal(CloudLicenseLevels.Advanced, CloudLicenseLevels.Of(["basic-search", "advanced-search"], levels));
+        Assert.Equal(CloudLicenseLevels.Basic, CloudLicenseLevels.Of(["basic-search"], levels));
+        Assert.Null(CloudLicenseLevels.Of(["basic-search"], levels with { AdvancedFeatures = null }));
+        // a plugin with one level shows neither
+        var single = Detail(new PluginStoreListing("contextindex.npu-acceleration", null, Cloud("contextindex.npu-acceleration", "NPU acceleration")));
+        Assert.Empty(single.FindAll("[data-ui-id='admin.plugins.store.detail.levels']"));
+        Assert.Empty(single.FindAll("[data-ui-id='admin.plugins.store.detail.licence-level']"));
+    }
+
     private sealed class Terms(CloudTerms? terms) : ICloudTermsReader
     {
         public Task<CloudTerms?> FindTermsAsync(AccessScope scope, CancellationToken cancellationToken) => Task.FromResult(terms);

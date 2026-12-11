@@ -147,6 +147,12 @@ public sealed class FakeCloud : HttpMessageHandler
     public Dictionary<string, string> FreeKinds { get; } = new(StringComparer.Ordinal);
     /// <summary>Plugins whose free licence was withdrawn (<c>plugin-became-paid</c>).</summary>
     public HashSet<string> BecamePaid { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The catalog's <c>licensingModel</c> per plugin id (licensing settings per plugin, 2026-12-11); a plugin without one has none, like an older cloud.</summary>
+    public Dictionary<string, object> LicensingModels { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Plugins that also list a paid Personal price (<c>edition: Personal</c>).</summary>
+    public HashSet<string> PersonalPrices { get; } = new(StringComparer.Ordinal);
     /// <summary>The next free-licence request asks for the yearly re-confirmation (until confirmed with the current terms).</summary>
     public bool RequireReconfirm { get; set; }
     /// <summary>The next answers of the device token endpoint, before the approval state (for example <c>slow_down</c>).</summary>
@@ -377,11 +383,13 @@ public sealed class FakeCloud : HttpMessageHandler
         var json = JsonNode.Parse(body)!;
         var planId = json["planId"]?.GetValue<string>() ?? "";
         var plugin = Plugins.FirstOrDefault(p => planId == "price_pro_" + p.Id || planId == "price_biz_" + p.Id
+            || (PersonalPrices.Contains(p.Id) && planId == "price_personal_" + p.Id)
             || (BillingPeriods && (planId == "price_pro3_" + p.Id || planId == "price_biz3_" + p.Id || planId == "price_biz6_" + p.Id)));
         if (plugin is null || !plugin.ForSale || plugin.State != "active") return Problem(404, "plan-unavailable", "Unknown plan.");
-        var edition = planId.StartsWith("price_pro", StringComparison.Ordinal) ? LicenseEditions.Professional : LicenseEditions.Business;
+        var edition = planId.StartsWith("price_pro", StringComparison.Ordinal) ? LicenseEditions.Professional
+            : planId.StartsWith("price_personal_", StringComparison.Ordinal) ? LicenseEditions.Personal : LicenseEditions.Business;
         var seats = json["seats"]?.GetValue<int>() ?? 1;
-        if (edition == LicenseEditions.Professional && seats != 1) return Problem(400, "professional-seat-limit", "Professional has one seat.");
+        if (edition is LicenseEditions.Professional or LicenseEditions.Personal && seats != 1) return Problem(400, "professional-seat-limit", "Professional has one seat.");
         var userSeats = json["userSeats"]?.GetValue<int?>();
         if (plugin.Licensing == "device+users" && userSeats is null) return Problem(400, "user-seats-required", "The number of users is required.");
         var instanceId = json["instanceId"]?.GetValue<string>();
@@ -653,6 +661,18 @@ public sealed class FakeCloud : HttpMessageHandler
                 prices.Add(Extra("price_biz3_", "Business", "business", "x.business.quarterly", 3, 5100, 5600, 100));
                 prices.Add(Extra("price_biz6_", "Business", "business", "x.business.halfyearly", 6, 9000, 9900, 100));
             }
+        foreach (var plugin in node["plugins"]!.AsArray())
+        {
+            var id = plugin!["id"]!.GetValue<string>();
+            if (LicensingModels.TryGetValue(id, out var model)) plugin["licensingModel"] = JsonSerializer.SerializeToNode(model, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            if (PersonalPrices.Contains(id))
+                plugin["prices"]!.AsArray().Add(JsonSerializer.SerializeToNode(new
+                {
+                    planId = "price_personal_" + id, name = plugin["name"]!.GetValue<string>() + " Personal", edition = "Personal", audience = "personal", lookupKey = "x.personal.monthly",
+                    seatType = "device", kind = "subscription", interval = "month", amount = 300L, currency = "chf", amounts = new Dictionary<string, long> { ["chf"] = 300, ["usd"] = 350 },
+                    seats = 1, maxQuantity = 1, trialDays = 7,
+                }, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        }
         if (TaxExclusive is { } taxExclusive)
             foreach (var price in node["plugins"]!.AsArray().SelectMany(p => p!["prices"]!.AsArray())) price!["taxExclusive"] = taxExclusive;
         var bytes = Encoding.UTF8.GetBytes(node.ToJsonString());

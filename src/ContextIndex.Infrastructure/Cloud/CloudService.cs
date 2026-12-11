@@ -444,14 +444,18 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var business = p.Audience == "business";
             // A free plugin gets the free-plugin licence automatically on install: never the Personal licence, even when the catalog lists one.
             var freePlugin = !retired && p.FreeLicense?.Available == true;
+            // The plugin's licensing settings (2026-12-11): only what the entry offers is shown (an older cloud sends none: the members above decide).
+            var licensing = LicensingOf(p);
+            var personalMode = licensing?.Personal;
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
                 Math.Max(1, x.Seats), Math.Max(1, x.MaxQuantity),
                 x.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(x.Currency ?? "chf").ToLowerInvariant()] = x.Amount }, x.SaleAmounts, x.SaleEndsAt,
-                Clip(x.PlanId, 100), x.TaxExclusive ?? pricesExcludeTax, CloudBillingPeriod.Count(x.IntervalCount)))
-                .Where(x => !(business && x.Edition == LicenseEditions.Professional)).ToList();
+                Clip(x.PlanId, 100), x.TaxExclusive ?? pricesExcludeTax, CloudBillingPeriod.Count(x.IntervalCount), x.TrialDays is > 0 and <= 365 ? x.TrialDays : null))
+                .Where(x => !(business && x.Edition is LicenseEditions.Professional or LicenseEditions.Personal))
+                .Where(x => x.Edition != LicenseEditions.Personal || personalMode == "paid").ToList();
             return new CloudStoreItem(p.Id!, Clip(p.Name, 200)!, Clip(p.Version, 64) ?? "", Clip(p.Description, 2000), Clip(p.Publisher, 200), HttpsOrNull(p.Url),
                 HttpsOrNull(p.StoreUrl), p.Category == "ui" ? "ui" : "feature", business ? "business" : "all", p.Licensing == "device+users" ? "device+users" : "device", retired,
-                !retired && !business && p.Personal?.Available == true && !freePlugin, p.Personal?.LicenseDays,
+                !retired && !business && p.Personal?.Available == true && !freePlugin && personalMode is null or "free", p.Personal?.LicenseDays,
                 !retired && p.Trial?.Available == true && (p.IsTest || commerce?.TrialsOpen != false), p.Trial?.Days,
                 !retired && p.ForSale && (p.IsTest || commerce?.SalesOpen != false), prices, p.Package?.SizeBytes is > 0 ? p.Package.SizeBytes : null,
                 installed.GetValueOrDefault(p.Id!),
@@ -471,9 +475,25 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 Logo = Extensions.PluginCatalogImages.Parse(p.Logo),
                 Screenshots = Extensions.PluginCatalogImages.ParseScreenshots(p.Screenshots, Extensions.PluginCatalogImages.Parse(p.Logo) is not null),
                 ImageHost = Uri.TryCreate(client.BaseUri.ToString(), UriKind.Absolute, out var cloudUri) ? cloudUri.IdnHost : null,
+                LicensingModel = licensing,
+                LicenseLevel = info is { Installed: true } ? CloudLicenseLevels.Of(info.Features, licensing) : null,
             };
         }).ToList();
         return new CloudStore(version, catalog.HostVersion == version ? catalog.CatalogVersion : null, catalog.FetchedAt, catalog.Fingerprint, catalog.Error, commerce, items);
+    }
+
+    /// <summary>The catalog's licensing settings of a plugin, checked and clipped (unknown values become their safe default); null from an older cloud.</summary>
+    internal static CloudStoreLicensing? LicensingOf(CloudCatalogPlugin plugin)
+    {
+        if (plugin.LicensingModel is not { } model) return null;
+        static IReadOnlyList<string>? Features(List<string>? list) =>
+            list?.Where(f => f is { Length: > 0 and <= 100 }).Distinct(StringComparer.Ordinal).Take(100).ToList();
+        var scenario = model.Scenario is { Length: 1 } s && s[0] is >= 'A' and <= 'G' ? s : "A";
+        var personal = model.Personal is "none" or "free" or "paid" ? model.Personal : "none";
+        var basic = model.Levels is null ? null : Features(model.Levels.Basic) ?? [];
+        var advanced = model.Levels is null ? null : Features(model.Levels.Advanced) ?? [];
+        return new CloudStoreLicensing(scenario, personal, model.SeatModel == "user" ? "user" : "device", model.FreeLicenseDays is > 0 and <= 365 ? model.FreeLicenseDays : null,
+            model.BecomesPaidAt, basic, advanced);
     }
 
     private Dictionary<string, string> InstalledVersions()
