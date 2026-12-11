@@ -45,7 +45,7 @@ Per Linux con musl (come Alpine) non è disponibile un archivio di rilascio. Puo
 | Server e CLI | Sì: archivio, MSI e CLI come strumento .NET | No |
 | Embedding (ONNX) | GPU tramite DirectML, come su Windows x64, oppure la CPU | - |
 | Chat IA locale (llama.cpp) | Solo CPU: llama.cpp non ha una build Vulkan per ARM64 | - |
-| Agente client | Archivio e strumento .NET | Archivio, pkg e strumento .NET |
+| Agente client | Archivio, MSI e strumento .NET | Archivio, pkg e strumento .NET |
 
 **Windows ARM64** offre tutte le funzionalità: indicizzazione, ricerca, strumenti MCP, embedding e chat IA locale. Solo la chat IA locale viene
 eseguita sulla CPU. La dashboard lo indica: in **IA → Modelli IA locali**, lo stato della GPU mostra che l'accelerazione GPU non è disponibile su

@@ -32,8 +32,9 @@ RIDS = ["win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-arm64"]
 AGENT_RIDS = RIDS + ["osx-x64"]
 # The installer packages (the installers job): built from the archive of their platform, so its SBOM covers them.
 PACKAGES = [("win-x64", "msi"), ("win-arm64", "msi"), ("osx-arm64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
-# The client agent's packages (the installers job, scripts/release/package-agent-<kind>.sh), built from the agent archive of their platform.
-AGENT_PACKAGES = [("osx-arm64", "pkg"), ("osx-x64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
+# The client agent's packages (the installers job, scripts/release/package-agent-<kind>.sh and package-agent-msi.ps1), built from the agent
+# archive of their platform.
+AGENT_PACKAGES = [("win-x64", "msi"), ("win-arm64", "msi"), ("osx-arm64", "pkg"), ("osx-x64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
 
 
 def expected_assets(version):
@@ -46,9 +47,8 @@ def expected_assets(version):
         built += [f"{tool}.{version}.nupkg"]
         built += [f"{tool}.{rid}.{version}.nupkg" for rid in rids]
     packages = {f"contextindex-{version}-{rid}.{kind}" for rid, kind in PACKAGES}
+    # The client agent's packages, the Windows Installer packages (scripts/release/package-agent-msi.ps1) included.
     packages |= {f"contextindex-agent-{version}-{rid}.{kind}" for rid, kind in AGENT_PACKAGES}
-    # The client agent's Windows Installer package (scripts/release/package-agent-msi.ps1), built from its win-x64 archive.
-    packages.add(f"contextindex-agent-{version}-win-x64.msi")
     return set(built) | {name + ".spdx.json" for name in built} | packages
 
 

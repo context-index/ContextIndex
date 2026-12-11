@@ -56,8 +56,8 @@ case "${1:-}" in
     echo
     echo "| Platform | Server and CLI | Client agent |"
     echo "|---|---|---|"
-    echo "| Windows x64 | \`contextindex-$IMAGE_TAG-win-x64.msi\`, \`.zip\` | \`contextindex-agent-$IMAGE_TAG-win-x64.zip\` |"
-    echo "| Windows ARM64 ¹ | \`contextindex-$IMAGE_TAG-win-arm64.msi\`, \`.zip\` | \`contextindex-agent-$IMAGE_TAG-win-arm64.zip\` |"
+    echo "| Windows x64 | \`contextindex-$IMAGE_TAG-win-x64.msi\`, \`.zip\` | \`contextindex-agent-$IMAGE_TAG-win-x64.msi\`, \`.zip\` |"
+    echo "| Windows ARM64 ¹ | \`contextindex-$IMAGE_TAG-win-arm64.msi\`, \`.zip\` | \`contextindex-agent-$IMAGE_TAG-win-arm64.msi\`, \`.zip\` |"
     echo "| macOS, Apple Silicon | \`contextindex-$IMAGE_TAG-osx-arm64.pkg\`, \`.tar.gz\` | \`contextindex-agent-$IMAGE_TAG-osx-arm64.pkg\`, \`.tar.gz\` |"
     echo "| macOS, Intel ² | not available | \`contextindex-agent-$IMAGE_TAG-osx-x64.pkg\`, \`.tar.gz\` |"
     echo "| Linux x64 | \`contextindex-$IMAGE_TAG-linux-x64.deb\`, \`.rpm\`, \`.tar.gz\` | \`contextindex-agent-$IMAGE_TAG-linux-x64.deb\`, \`.rpm\`, \`.tar.gz\` |"

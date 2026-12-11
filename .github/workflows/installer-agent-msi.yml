@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 name: Installer (agent MSI)
 
-# Builds the client agent's win-x64 archive and its Windows Installer package from it (scripts/release/package-agent-msi.ps1), then
-# tests the package on the runner against the real web host on a loopback port (tests/ContextIndex.E2ETests/Tests/AgentMsiInstallerTests.cs):
+# Builds the client agent's win-x64 or win-arm64 archive (each on its own runner: windows-latest, windows-11-arm) and its Windows
+# Installer package from it (scripts/release/package-agent-msi.ps1), then tests the package on the runner against the real web host on a loopback port (tests/ContextIndex.E2ETests/Tests/AgentMsiInstallerTests.cs):
 # per user, silent install with SERVER_URL, ENROLL_CODE and DEVICE_NAME -> enrolled with the installer code (the code is not in the
 # verbose installer log), logon task registered, agent running; upgrade to a second package (same archive, a higher version) keeps the
 # enrollment; uninstall signs the device out and removes token, task and files. Per machine (ALLUSERS=1, the runner is elevated): a locked
@@ -44,8 +44,16 @@ env:
 
 jobs:
   msi:
-    name: "Agent MSI: build, install, enroll, upgrade, uninstall"
-    runs-on: windows-latest
+    name: "Agent MSI ${{ matrix.rid }}: build, install, enroll, upgrade, uninstall"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: win-arm64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    env:
+      RID: ${{ matrix.rid }}
     timeout-minutes: 60
     defaults:
       run:
@@ -58,20 +66,20 @@ jobs:
         with:
           dotnet-version: "11.0.x"
 
-      - name: Build the client agent archive as released
+      - name: Build the client agent's ${{ matrix.rid }} archive as released
         shell: bash
-        run: scripts/release/build-agent-artifact.sh "$VERSION" win-x64 dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+        run: scripts/release/build-agent-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
 
       - name: Build the MSI packages (the release version and, for the upgrade test, the same archive as the next patch version)
         id: package
         run: |
           if ($env:VERSION -notmatch '^(\d+)\.(\d+)\.(\d+)') { throw "bad version $env:VERSION" }
           $upgrade = "$($Matches[1]).$($Matches[2]).$([int]$Matches[3] + 1)"
-          scripts/release/package-agent-msi.ps1 -Version $env:VERSION -Archive "dist/contextindex-agent-$env:VERSION-win-x64.zip" -OutputDir msi
-          scripts/release/package-agent-msi.ps1 -Version $upgrade -Archive "dist/contextindex-agent-$env:VERSION-win-x64.zip" -OutputDir upgrade -SkipVersionCheck
+          scripts/release/package-agent-msi.ps1 -Version $env:VERSION -Rid $env:RID -Archive "dist/contextindex-agent-$env:VERSION-$env:RID.zip" -OutputDir msi
+          scripts/release/package-agent-msi.ps1 -Version $upgrade -Rid $env:RID -Archive "dist/contextindex-agent-$env:VERSION-$env:RID.zip" -OutputDir upgrade -SkipVersionCheck
           Get-ChildItem msi, upgrade | Format-Table Name, Length
-          "CONTEXTINDEX_AGENT_MSI=$((Resolve-Path "msi/contextindex-agent-$env:VERSION-win-x64.msi").Path)" >> $env:GITHUB_ENV
-          "CONTEXTINDEX_AGENT_MSI_UPGRADE=$((Resolve-Path "upgrade/contextindex-agent-$upgrade-win-x64.msi").Path)" >> $env:GITHUB_ENV
+          "CONTEXTINDEX_AGENT_MSI=$((Resolve-Path "msi/contextindex-agent-$env:VERSION-$env:RID.msi").Path)" >> $env:GITHUB_ENV
+          "CONTEXTINDEX_AGENT_MSI_UPGRADE=$((Resolve-Path "upgrade/contextindex-agent-$upgrade-$env:RID.msi").Path)" >> $env:GITHUB_ENV
           "CONTEXTINDEX_AGENT_MSI_LOGS=$(Join-Path $PWD msi-logs)" >> $env:GITHUB_ENV
 
       - name: Build the end-to-end tests (web host)
@@ -92,14 +100,14 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.package.outcome == 'success' # also when a test failed: the package is what to look at
         with:
-          name: installer-agent-msi
+          name: installer-agent-msi-${{ matrix.rid }}
           path: msi/*.msi
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: installer-agent-msi-logs
+          name: installer-agent-msi-logs-${{ matrix.rid }}
           path: msi-logs/
           if-no-files-found: ignore
           retention-days: 14

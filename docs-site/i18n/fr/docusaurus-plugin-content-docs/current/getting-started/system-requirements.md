@@ -45,7 +45,7 @@ et le SDK .NET 11 ; il n'est pas testé.
 | Serveur et CLI | Oui : archive, MSI et CLI en tant qu'outil .NET | Non |
 | Embeddings (ONNX) | GPU via DirectML, comme sous Windows x64, ou CPU | - |
 | Chat IA local (llama.cpp) | CPU uniquement : llama.cpp n'a pas de compilation Vulkan pour ARM64 | - |
-| Agent client | Archive et outil .NET | Archive, pkg et outil .NET |
+| Agent client | Archive, MSI et outil .NET | Archive, pkg et outil .NET |
 
 **Windows ARM64** dispose de toutes les fonctionnalités : indexation, recherche, outils MCP, embeddings et chat IA local. Seul le chat IA local s'exécute
 sur le CPU. Le tableau de bord l'indique : sous **IA → Modèles d'IA locaux**, l'état du GPU signale que l'accélération GPU n'est pas disponible sur ce

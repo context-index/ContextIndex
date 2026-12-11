@@ -37,6 +37,7 @@ ejecuta en otro equipo ([Requisitos del sistema](../getting-started/system-requi
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 | Instalador de Windows (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| Instalador de Windows (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
 
 Para macOS y Linux también hay paquetes de instalación (`.pkg`, `.deb`, `.rpm`) que configuran el agente para todos los usuarios del
 ordenador, lo ejecutan en segundo plano y reciben una configuración del equipo del departamento de TI o de un MDM:
@@ -65,7 +66,7 @@ antes de ejecutarlo.
 
 El agente se ejecuta para el usuario del sistema operativo que ha iniciado sesión; no necesita derechos de administrador.
 
-**Windows, con el instalador**: ejecute `contextindex-agent-<version>-win-x64.msi`. Instala el agente para su usuario (sin derechos
+**Windows, con el instalador**: ejecute `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). Instala el agente para su usuario (sin derechos
 de administrador) en `%LOCALAPPDATA%\Programs\ContextIndex Agent`, lo añade a su `PATH` y lo inicia en segundo plano en cada inicio
 de sesión ([Ejecutar en segundo plano](#background)). El paquete no tiene firma de código: si SmartScreen pregunta, compruebe la suma
 de comprobación y, después, elija **Más información → Ejecutar de todas formas**. Administradores que lo instalan en muchos

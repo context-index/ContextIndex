@@ -37,6 +37,7 @@ ContextIndex. لا يبحث في المشروع الشخصي أحد سوى ما�
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 | مثبّت Windows (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| مثبّت Windows (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
 
 ولنظامَي macOS وLinux تتوفر أيضًا حزم تثبيت (`.pkg` و`.deb` و`.rpm`) تُعِدّ الوكيل لجميع مستخدمي الحاسوب، وتشغّله في الخلفية،
 وتأخذ إعدادات الحاسوب من فريق تقنية المعلومات أو من نظام MDM: [حزم وكيل العميل لنظامَي macOS وLinux](./client-agent-macos-linux).
@@ -63,7 +64,7 @@ Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # ق
 
 يعمل الوكيل لمستخدم نظام التشغيل المسجَّل دخوله، ولا يحتاج إلى صلاحيات المسؤول.
 
-**Windows، باستخدام المثبّت**: شغّل `contextindex-agent-<version>-win-x64.msi`. فهو يثبّت الوكيل لك (دون صلاحيات المسؤول) في
+**Windows، باستخدام المثبّت**: شغّل `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). فهو يثبّت الوكيل لك (دون صلاحيات المسؤول) في
 `%LOCALAPPDATA%\Programs\ContextIndex Agent`، ويضيفه إلى `PATH` لديك، ويبدأ تشغيله في الخلفية عند كل تسجيل دخول
 ([التشغيل في الخلفية](#background)). الحزمة غير موقَّعة رقميًا: فإذا طلب SmartScreen التأكيد، فتحقّق من المجموع الاختباري، ثم اختر
 **مزيد من المعلومات ← تشغيل على أي حال**. وللمسؤولين الذين يثبّتونه على حواسيب كثيرة: [نشر وكيل العميل](./client-agent-rollout).

@@ -45,7 +45,7 @@ Quellcode erstellen; getestet wird es nicht.
 | Server und CLI | Ja: Archiv, MSI und CLI als .NET-Tool | Nein |
 | Embeddings (ONNX) | GPU über DirectML wie unter Windows x64, oder die CPU | - |
 | Lokaler KI-Chat (llama.cpp) | Nur CPU: Für ARM64 gibt es keinen Vulkan-Build von llama.cpp | - |
-| Client-Agent | Archiv und .NET-Tool | Archiv, pkg und .NET-Tool |
+| Client-Agent | Archiv, MSI und .NET-Tool | Archiv, pkg und .NET-Tool |
 
 **Windows ARM64** bietet alle Funktionen: Indizierung, Suche, die MCP-Tools, Embeddings und den lokalen KI-Chat. Nur der lokale KI-Chat läuft
 auf der CPU. Das Dashboard weist darauf hin: Unter **KI → Lokale KI-Modelle** zeigt der GPU-Status, dass auf diesem System keine

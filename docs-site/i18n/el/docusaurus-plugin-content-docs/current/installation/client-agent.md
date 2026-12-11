@@ -40,6 +40,7 @@ description: "Εγκαταστήστε τον πράκτορα πελάτη σε
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 | Πρόγραμμα εγκατάστασης Windows (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| Πρόγραμμα εγκατάστασης Windows (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
 
 Για macOS και Linux υπάρχουν επίσης πακέτα εγκατάστασης (`.pkg`, `.deb`, `.rpm`) που εγκαθιστούν τον πράκτορα για κάθε χρήστη του
 υπολογιστή, τον εκτελούν στο παρασκήνιο και λαμβάνουν μια διαμόρφωση υπολογιστή από το τμήμα IT ή από ένα MDM:
@@ -68,7 +69,7 @@ Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # σ
 
 Ο πράκτορας εκτελείται για τον συνδεδεμένο χρήστη του λειτουργικού συστήματος· δεν χρειάζεται δικαιώματα διαχειριστή.
 
-**Windows, με το πρόγραμμα εγκατάστασης**: εκτελέστε το `contextindex-agent-<version>-win-x64.msi`. Εγκαθιστά τον πράκτορα για εσάς
+**Windows, με το πρόγραμμα εγκατάστασης**: εκτελέστε το `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). Εγκαθιστά τον πράκτορα για εσάς
 (χωρίς δικαιώματα διαχειριστή) στο `%LOCALAPPDATA%\Programs\ContextIndex Agent`, τον προσθέτει στο `PATH` σας και τον ξεκινά στο
 παρασκήνιο σε κάθε σύνδεση ([Εκτέλεση στο παρασκήνιο](#background)). Το πακέτο δεν φέρει υπογραφή κώδικα: αν το SmartScreen ζητήσει
 επιβεβαίωση, ελέγξτε το άθροισμα ελέγχου και στη συνέχεια επιλέξτε **Περισσότερες πληροφορίες → Εκτέλεση ούτως ή άλλως**. Για

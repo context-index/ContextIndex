@@ -45,7 +45,7 @@ SDK; it is not tested.
 | Server and CLI | Yes: archive, MSI and CLI .NET tool | No |
 | Embeddings (ONNX) | GPU through DirectML, as on Windows x64, or the CPU | - |
 | Local AI chat (llama.cpp) | CPU only: llama.cpp has no Vulkan build for ARM64 | - |
-| Client agent | Archive and .NET tool | Archive, pkg and .NET tool |
+| Client agent | Archive, MSI and .NET tool | Archive, pkg and .NET tool |
 
 **Windows ARM64** has every feature: indexing, search, the MCP tools, embeddings and the local AI chat. Only the local AI chat runs on
 the CPU. The dashboard says so: under **AI → Local AI models**, the GPU status shows that GPU acceleration is not available on this
