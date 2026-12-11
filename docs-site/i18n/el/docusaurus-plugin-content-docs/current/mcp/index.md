@@ -1,6 +1,6 @@
 ---
 title: MCP
-description: Πώς το ContextIndex παρέχει στους πράκτορες προγραμματισμού γνώση για τα έργα μέσω του Model Context Protocol, τοπικά μέσω stdio ή απομακρυσμένα μέσω Streamable HTTP, πάντα μόνο για ανάγνωση.
+description: Πώς το ContextIndex παρέχει στους πράκτορες προγραμματισμού γνώση για τα έργα μέσω του Model Context Protocol, τοπικά μέσω stdio ή απομακρυσμένα μέσω Streamable HTTP, με ενσωματωμένα εργαλεία μόνο για ανάγνωση.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -11,8 +11,10 @@ description: Πώς το ContextIndex παρέχει στους πράκτορε
 συνδέεται σε αυτόν και καλεί τα εργαλεία του αντί να διαβάζει χιλιάδες αρχεία: υβριδική αναζήτηση με παραπομπές σε γραμμές, πλήρη
 έγγραφα, πίνακες βάσεων δεδομένων, σχέσεις οντοτήτων, ίχνη εξαρτήσεων, ανάλυση επιπτώσεων, αρχιτεκτονική και δομή έργου.
 
-Τα ίδια 17 εργαλεία παρέχονται μέσω δύο τρόπων μεταφοράς. Και οι δύο είναι **μόνο για ανάγνωση**: κανένα εργαλείο δεν μπορεί να αλλάξει ένα αρχείο πηγαίου κώδικα, την τεκμηρίωση, το ιστορικό Git,
-το ευρετήριο ή τη διαμόρφωση του ContextIndex.
+Τα ίδια ενσωματωμένα εργαλεία (παρατίθενται στην [αναφορά εργαλείων](./tools.md)) παρέχονται μέσω δύο τρόπων μεταφοράς. Είναι **μόνο για ανάγνωση**: κανένα
+ενσωματωμένο εργαλείο δεν μπορεί να αλλάξει ένα αρχείο πηγαίου κώδικα, την τεκμηρίωση, το ιστορικό Git, το ευρετήριο ή τη διαμόρφωση του ContextIndex. Εργαλεία προσθέτων
+που αλλάζουν δεδομένα είναι δυνατά μόνο στο `/mcp`, αφού τα ενεργοποιήσει ένας διαχειριστής, και με το εύρος `mcp:write`· δείτε τα
+[Εργαλεία προσθέτων](./tools.md#plugin-tools).
 
 ## Τοπικά ή απομακρυσμένα {#local-or-remote}
 
@@ -46,7 +48,7 @@ description: Πώς το ContextIndex παρέχει στους πράκτορε
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | Η έκδοση του προϊόντος, ίδια με εκείνη του `contextindex --version` και της διεπαφής web (για παράδειγμα `0.9.0-beta.1`) |
-| `capabilities` | `tools` και `logging`. Δεν υπάρχουν πόροι MCP ούτε προτροπές: τα `resources/list` και `prompts/list` απαντούν με το σφάλμα JSON-RPC `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
+| `capabilities` | `tools`, `prompts`, `resources` και `logging`: η προτροπή `cite_sources` και το πρότυπο πόρων για τα αποσπάσματα των παραπομπών· δείτε [Προτροπή και πόροι](./tools.md#prompt-and-resources). |
 | `instructions` | Οι παρακάτω οδηγίες του διακομιστή. Οι περισσότεροι πράκτορες τις προσθέτουν στην προτροπή συστήματός τους. |
 
 Οι οδηγίες του διακομιστή, λέξη προς λέξη:
@@ -55,10 +57,12 @@ description: Πώς το ContextIndex παρέχει στους πράκτορε
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
-Κάθε εργαλείο φέρει τις επισημάνσεις MCP `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` και
+Κάθε ενσωματωμένο εργαλείο φέρει τις επισημάνσεις MCP `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` και
 `openWorldHint: false`. Επομένως, οι πελάτες που ζητούν επιβεβαίωση πριν από την εκτέλεση εργαλείων «εγγραφής» μπορούν να επιτρέπουν την εκτέλεσή τους χωρίς ερώτημα επιβεβαίωσης.
 
 ### Εκδόσεις πρωτοκόλλου και λεπτομέρειες μεταφοράς {#protocol-versions}
@@ -70,7 +74,8 @@ description: Πώς το ContextIndex παρέχει στους πράκτορε
 
 ## Τι δεν κάνει ποτέ {#what-it-never-does}
 
-- **Καμία εγγραφή.** Κανένα εργαλείο δεν τροποποιεί αρχεία πηγαίου κώδικα, τεκμηρίωση, ιστορικό Git, το ευρετήριο, ρυθμίσεις, χρήστες ή κλειδιά. Η ευρετηρίαση, η διαμόρφωση
+- **Καμία εγγραφή από τα ενσωματωμένα εργαλεία.** Κανένα ενσωματωμένο εργαλείο δεν τροποποιεί αρχεία πηγαίου κώδικα, τεκμηρίωση, ιστορικό Git, το ευρετήριο, ρυθμίσεις, χρήστες
+  ή κλειδιά· μόνο ενεργοποιημένα [εργαλεία προσθέτων](./tools.md#plugin-tools) με το εύρος `mcp:write` μπορούν να αλλάξουν δεδομένα. Η ευρετηρίαση, η διαμόρφωση
   έργων και η διαχείριση είναι διαθέσιμες μόνο στη διεπαφή web, στο HTTP API (με συνεδρία προγράμματος περιήγησης) και στο CLI.
 - **Τίποτα εκτός του ευρετηρίου.** Τα εργαλεία επιστρέφουν όσα έχουν ευρετηριαστεί. Δεν ανοίγουν αυθαίρετα αρχεία, δεν εκτελούν εντολές και δεν αποκτούν πρόσβαση στο δίκτυο.
 - **Καμία συνομιλία και κανένα μοντέλο.** Το MCP δεν παρέχει πρόσβαση ούτε στη συνομιλία AI ούτε στη διαχείριση μοντέλων.

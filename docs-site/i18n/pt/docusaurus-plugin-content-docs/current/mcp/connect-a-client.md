@@ -20,7 +20,7 @@ Abra-a na navegação lateral em <span class="ci-ui" data-key="NavDevelopers">Pr
 
 | Parte | O que apresenta |
 |---|---|
-| Distintivo <span class="ci-ui" data-key="AllToolsReadOnly">Todas as ferramentas são só de leitura para os seus repositórios</span> | Apresentado quando todas as ferramentas registadas têm a anotação de só de leitura (sempre, nesta versão). |
+| Distintivo <span class="ci-ui" data-key="AllToolsReadOnly">Todas as ferramentas são só de leitura para os seus repositórios</span> | Apresentado quando todas as ferramentas listadas têm a anotação de só de leitura: sempre, no caso das ferramentas integradas; fica oculto enquanto um plugin ativado oferecer uma ferramenta que altera dados. |
 | Separadores <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> e <span class="ci-ui" data-key="RemoteHttpTab">Remoto · HTTP</span> | Os dois transportes, cada um com três passos numerados. |
 | <span class="ci-ui" data-key="Client">Cliente</span> | Seleciona o cliente cuja configuração é apresentada nos passos. Local: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Qualquer cliente MCP (JSON)</span>, <span class="ci-ui" data-key="FromSource">A partir do código-fonte (dotnet run)</span>. Remoto: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
 | <span class="ci-ui" data-key="YourCredentials">As suas credenciais</span> | As suas chaves de API ativas (até cinco, com as utilizadas mais recentemente em primeiro lugar), com nome, prefixo público, âmbito dos projetos e última utilização; ligações para <span class="ci-ui" data-key="ManageApiKeys">Gerir chaves de API</span> e, para administradores, <span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span>. Os segredos nunca são apresentados aqui. |
@@ -313,7 +313,7 @@ Se o anfitrião web usar PostgreSQL, o servidor local precisa das mesmas defini�
 ## Testar a ligação {#test-the-connection}
 
 1. **Peça ao agente** que liste os projetos do ContextIndex. O agente chama `get_project_information` e responde com os seus projetos. No
-   Claude Code, `/mcp` mostra o servidor como ligado, com as suas 17 ferramentas; `claude mcp list` verifica todos os servidores.
+   Claude Code, `/mcp` mostra o servidor como ligado, com as suas ferramentas (a [referência das ferramentas](./tools.md) lista-as); `claude mcp list` verifica todos os servidores.
 2. **Consulte as estatísticas.** A chamada aparece em <span class="ci-ui" data-key="Monitoring">Monitorização</span> → <span class="ci-ui" data-key="NavMcpAnalytics">Análise de
    MCP</span> (administradores), com o transporte `stdio` ou `http`; consulte [Análise de MCP](../user-guide/mcp-analytics.mdx).
 3. **Teste o servidor local manualmente.** Deve arrancar sem erros e aguardar dados de entrada:

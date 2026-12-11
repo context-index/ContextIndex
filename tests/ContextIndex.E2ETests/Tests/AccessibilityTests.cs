@@ -16,7 +16,7 @@ public sealed class AccessibilityServerFixture : SeededServerFixture
 }
 
 /// <summary>
-/// Accessibility audit against WCAG 2.1 AA (eCH-0059; docs/ACCESSIBILITY-AUDIT.md, website page "Accessibility statement"). Every page,
+/// Accessibility audit against WCAG 2.2 AA (it includes the WCAG 2.1 AA of eCH-0059; docs/ACCESSIBILITY-AUDIT.md, website page "Accessibility statement"). Every page,
 /// each of its tabs and the main dialogs are checked with axe-core in English and in Arabic (right to left), in the light and the dark
 /// theme (<see cref="PageAudit"/>): a new serious or critical violation fails, known ones are in the reviewed baseline
 /// (Accessibility/axe-baseline.json). Every view is also checked at 200 % and 400 % zoom (no sideways scrolling) and with reduced motion.

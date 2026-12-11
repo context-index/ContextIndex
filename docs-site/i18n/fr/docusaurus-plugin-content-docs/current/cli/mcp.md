@@ -23,7 +23,8 @@ La commande n'a aucune option propre. En général, vous ne l'exécutez pas vous
 |---|---|
 | Transport | stdio. **stdout transporte uniquement le protocole** ; chaque ligne de journal est envoyée sur stderr. |
 | Nom du serveur | `contextindex`, avec la version du produit (identique à celle de `contextindex --version`). |
-| Outils | Les 17 outils en lecture seule de la [référence des outils](../mcp/tools.md) : `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`. Chaque outil est annoté comme étant en lecture seule, non destructif, idempotent et limité à un monde fermé. |
+| Outils | Les outils intégrés en lecture seule de la [référence des outils](../mcp/tools.md) : `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Chaque outil intégré est annoté comme étant en lecture seule, non destructif, idempotent et limité à un monde fermé. Les outils en lecture seule des plugins activés s'y ajoutent ; les outils de plugins qui modifient des données ne sont jamais proposés sur stdio. |
+| Prompt et ressources | Le prompt `cite_sources` et le modèle de ressource des passages cités (`contextindex://project/{projectId}/file/{+path}`) ; voir [Prompt et ressources](../mcp/tools.md#prompt-and-resources). |
 | Accès | Un **lecteur local** : tous les projets de l'index sont lisibles. Les autorisations des comptes utilisateurs sur les projets ne s'appliquent pas, car toute personne pouvant démarrer le processus peut de toute façon lire le répertoire de données. |
 | Base de données | Ouverte **en lecture seule pour ce qui concerne le schéma** : le serveur ne crée, ne met à niveau ni ne migre jamais de base de données. |
 | Indexation | Aucune. Le serveur répond à partir de l'index existant. Maintenez l'index à jour avec les planifications de l'application web ou [`contextindex index`](./index-command.md). |
@@ -35,7 +36,9 @@ Le serveur envoie également des **instructions** au client au démarrage, qui i
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 ## Prérequis {#requirements}

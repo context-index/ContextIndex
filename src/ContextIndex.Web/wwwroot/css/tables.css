@@ -32,6 +32,9 @@
 @container ci-table (min-width: 860px) { .ci-table .ci-merge-lg { display: none; } }
 @container ci-table (min-width: 1060px) { .ci-table .ci-merge-xl { display: none; } }
 @container ci-table (min-width: 1240px) { .ci-table .ci-merge-xxl { display: none; } }
+/* A location link merged under other cell content (narrow tables) sits close to the links of the cell and the next row: at least 24 px
+   high (WCAG 2.5.8 Target Size). */
+.ci-table [class*="ci-merge-"] .ci-loc-path { min-block-size: 24px; align-items: center; }
 
 /* In a phone-sized box, dates and other values kept on one line may wrap: two lines beat scrolling sideways. */
 @container ci-table (max-width: 479.98px) { .ci-table td.ci-nowrap, .ci-table td > .ci-nowrap { white-space: normal; } }

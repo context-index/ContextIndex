@@ -14,6 +14,19 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **MCP documentation follows the server:** the tool reference lists all 21 built-in tools (also `get_build_state`,
+  `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`) instead of a fixed count of 16 or 17, and describes the
+  `cite_sources` prompt, the resource template of cited passages and the citations in tool results, which the pages said did not exist.
+  The OAuth and API key texts (OAuth clients page, Integrations page, CLI and HTTP API reference) no longer call every token or key
+  read-only: the `mcp:write` scope lets plugin MCP tools change data.
+- **Accessibility, WCAG 2.2 AA:** the accessibility statement now targets WCAG 2.2 level AA (it includes the WCAG 2.1 AA of eCH-0059);
+  the automated audit also runs the WCAG 2.2 rules (axe tag `wcag22aa`) and the six new criteria were checked. Fixed for 2.5.8 Target
+  Size: the version and license links in the sidebar, location links in narrow tables and the explanation button (i) are 24 pixels
+  apart or high; for 2.5.7 Dragging Movements: the zoom buttons of the graph explorer bring the selected node to the middle, so moving
+  the view needs no dragging.
+
 ## [0.9.0-beta.4] - 2026-12-10
 
 ### Highlights

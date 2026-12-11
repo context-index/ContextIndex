@@ -7,8 +7,10 @@ description: Jedes MCP-Tool von ContextIndex mit seinen Argumenten (Typ, Standar
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex registriert **16 schreibgeschützte Tools**. Auf dem lokalen stdio-Server und am entfernten `/mcp`-Endpunkt sind dieselben
-Tools verfügbar. Die Seite [Integrationen &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) listet sie unter <span class="ci-ui" data-key="McpTools">MCP-Tools</span> auf.
+ContextIndex registriert die unten aufgeführten **eingebauten Tools**; jedes davon ist schreibgeschützt. Auf dem lokalen stdio-Server und am
+entfernten `/mcp`-Endpunkt sind dieselben Tools verfügbar. Die Seite [Integrationen &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) listet sie unter
+<span class="ci-ui" data-key="McpTools">MCP-Tools</span> auf. Tools von Plugins erscheinen daneben nur, solange ein Administrator einen lizenzierten
+Anbieter eingeschaltet hat; siehe [Plugin-Tools](#plugin-tools).
 Diese Seite beschreibt jedes Argument und jedes Ergebnisfeld so, wie der Server sie implementiert. Die Tool-Beschreibungen in Anführungszeichen
 entsprechen denen, die Agenten über `tools/list` erhalten.
 
@@ -35,14 +37,41 @@ Wenn ein Analysator ein verknüpftes Projekt angibt, enthält die aufgelöste Be
 | [`get_file_dependencies`](#get_file_dependencies) | Wovon eine Datei abhängt und was von ihr abhängt | „Wer verwendet Orders.cs?“ |
 | [`get_cross_project_map`](#get_cross_project_map) | Beziehungen zwischen Projekten | „Wie sind die mobile App und die API verbunden?“ |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Die Tokens, die der Index zurückgegeben hat, und die Tokens, die ein Client ohne ihn gelesen hätte, pro Tag und Kanal | „Wie viele Tokens hat der Index diesen Monat gespart?“ |
+| [`get_build_state`](#get_build_state) | Ob dieser Host ein offizieller, ein Entwicklungs- oder ein geänderter Build ist | „Ist das ein offizieller Build?“ |
+| [`list_ui_contributions`](#list_ui_contributions) | Die Seiten, Abschnitte, Karten und Einstellungen, die Plugins der Oberfläche hinzufügen | „Welche Seiten fügt das Insights-Plugin hinzu?“ |
+| [`list_plugin_data`](#list_plugin_data) | Was Plugins in ihrem Datenspeicher abgelegt haben, pro Plugin oder Eintrag für Eintrag | „Wie viele Daten hat jedes Plugin gespeichert?“ |
+| [`export_plugin_data`](#export_plugin_data) | Die gespeicherten Einträge eines Plugins mit ihren Werten | „Exportiere, was das Review-Plugin für dieses Projekt gespeichert hat.“ |
 
-Es gibt keine MCP-Ressourcen und keine Prompts.
+## Prompt und Ressourcen {#prompt-and-resources}
+
+Neben den Tools bietet der Server einen **Prompt** und **Ressourcen** für die Passagen an, die er zitiert. Beide sind immer eingeschaltet, auf dem
+stdio-Server und auf `/mcp`; es gibt dafür keine Einstellung. Wie Clients sie anzeigen, steht unter
+[Anklickbare Quellen in Programmierassistenten](./clickable-citations.md).
+
+- **Prompt `cite_sources`** („Answer with numbered, clickable sources.“, keine Argumente). `prompts/list` listet ihn auf, und `prompts/get`
+  gibt eine Nachricht zurück, die den Agenten bittet, nummerierte Quellen in der Reihenfolge der Belege mit den mitgelieferten anklickbaren
+  `file:line`-Markdown-Links zu zitieren, bevorzugt die lokale Datei, wenn sie verfügbar ist, sonst das indizierte Dashboard. Derselbe Satz ist Teil der
+  [Serveranweisungen](./index.md#what-the-server-tells-the-agent).
+- **Ressourcenvorlage** `contextindex://project/{projectId}/file/{+path}` (Name `Indexed file`, `text/plain`), aufgeführt von
+  `resources/templates/list`. `resources/read` akzeptiert eine solche URI mit einem optionalen Zeilenfragment (`#L12` oder `#L12-L40`) und gibt
+  den indizierten Text dieser Zeilen zurück (höchstens etwa 4 MB; sonst <span class="ci-msg">This indexed passage is too large. Request a smaller line
+  range.</span>). Auf unbekannte, nicht lesbare oder geänderte Passagen antwortet der Server mit dem Protokollfehler <span class="ci-msg">Indexed file not found.</span>
+  Wie bei den Tools gelten die Projektberechtigungen des Aufrufers. Es gibt keine feste Liste von Ressourcen: Die URIs stammen aus den Quellenangaben.
+- **Quellenangaben in Tool-Ergebnissen.** Siehe [Rückgabeformat der Ergebnisse](#result-format).
 
 ## Rückgabeformat der Ergebnisse {#result-format}
 
 - Jeder Aufruf gibt **einen Textinhaltsblock** mit einem JSON-Dokument zurück (Namen in camelCase, Enum-Werte in Kleinbuchstaben). Felder mit dem Wert
   `null` werden weggelassen. `get_impact_diagram` ist die Ausnahme: Sein Text ist der Mermaid-Quelltext selbst.
-- Es gibt weder `structuredContent` noch `outputSchema`; parse den JSON-Text.
+- Die Tools, die Belege liefern (`search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`,
+  `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`,
+  `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`), fügen dem JSON-Dokument ein nummeriertes Array `citations` hinzu und
+  geben dasselbe Dokument als `structuredContent` zurück (bei `get_impact_diagram`: `mermaid` plus `citations`). Jede Quellenangabe enthält `id`,
+  `projectId`, `source`, `path`, `startLine`, `endLine`, `citation`, die `resourceUri` der Passage und, sofern verfügbar, `dashboardUrl`,
+  `localUri` (eine passende Arbeitskopie unter den Arbeitsordnern des Clients), `freshness`, `excerpt` und einen fertigen Markdown-Link
+  (`markdown`). Die ersten 20 Quellenangaben folgen dem Text ausserdem als `resource_link`-Blöcke. Welche Links erscheinen, richtet sich nach der
+  Auswahl des Benutzers im Profil (lokale Datei, Dashboard oder beides); siehe [Anklickbare Quellen](./clickable-citations.md). Die übrigen Tools
+  geben nur den JSON-Text zurück. Es gibt kein `outputSchema`.
 - Jede Fundstelle enthält das Projekt, den Quellordner (`source`), den Pfad relativ zu diesem Ordner und Zeilennummern ab 1. Suchergebnisse
   enthalten ausserdem eine fertige Quellenangabe `citation` (`project/source/path:start-end`).
 - Ergebnisse enthalten nur Projekte, die der Aufrufer lesen darf (beim lokalen stdio-Server alle aktivierten Projekte).
@@ -572,6 +601,69 @@ or selected: there are no cross-project relations to show.</span>
 `returnedTokens` sind Zeichen / 4 (eine Schätzung), ausser bei Chat-Antworten, die das Chat-Modell gezählt hat. Wie die Zahlen berechnet
 werden und was gespeichert wird, steht unter [Token-Analyse](../user-guide/token-analytics). Aufrufe dieses Tools werden selbst nicht
 erfasst.
+
+## get_build_state {#get_build_state}
+
+> Read this ContextIndex host's build state (official, development or modified).
+
+Keine Argumente. **Ergebnis.** Der Text `official`, `development` oder `modified` (kein JSON). Denselben Status zeigen
+`GET /api/v1/admin/diagnostics` und `contextindex diagnostics`; Plugins können einen offiziellen Build voraussetzen, siehe
+[Plugins](../administration/plugins.mdx).
+
+## list_ui_contributions {#list_ui_contributions}
+
+> The user interface plugins add to ContextIndex (extension point ui-contributions): pages, sections and cards on existing pages, top-bar
+> items, settings sections and themes, with their keys, kinds, slots and stable UI ids. Administrators also see the contributions an
+> administrator hid and those that are not available now (with the reason). Read-only: hiding and showing happen in the administration,
+> the API or the CLI. Empty without a selected, licensed plugin.
+
+Keine Argumente. **Ergebnis.** Eine Liste mit `key`, `point`, `pluginId`, `pluginName`, `id`, `kind`, `title`, `description`, `slot`, `audience`,
+`icon`, `uiId`, `route`, `order`, `hidden`, `available` und `problem`. Siehe [Seiten, Karten und Designs von Plugins](../administration/plugin-ui.mdx).
+
+## list_plugin_data {#list_plugin_data}
+
+> List what plugins stored in their data store (plugin API 1.6), read-only. Without pluginId: per plugin the number of entries, size,
+> projects and whether it may write (writable is false after its licence ended: the data stays readable). With pluginId: the entries
+> (project, collection, key, kind, size, SHA-256, version, ETag, tags, times; never the values) in pages (pass next as after).
+> Administrators see every entry, other callers the entries of the projects they may read. Read values with export_plugin_data.
+
+| Argument | Typ | Standardwert | Regeln |
+|---|---|---|---|
+| `pluginId` | string | – | Ohne Angabe: die Belegung jedes Plugins. |
+| `projectId` | string | – | Nur die Einträge dieses Projekts. |
+| `collection` | string | – | Nur diese Sammlung. |
+| `keyPrefix` | string | – | Nur Schlüssel, die mit diesem Text beginnen. |
+| `tag` | string | – | Nur Einträge mit diesem Tag. |
+| `limit` | integer | `50` | höchstens 500 Einträge pro Seite |
+| `after` | string | – | Der Wert `next` der vorherigen Seite |
+
+Siehe [Plugin-Daten](../administration/plugin-data.mdx).
+
+## export_plugin_data {#export_plugin_data}
+
+> Export a plugin's stored entries with their values (plugin API 1.6), read-only and audited: JSON values as JSON (json), binary values as
+> Base64 (base64), with project, collection, key, version, ETag, tags and times. At most limit entries and about one megabyte of values per
+> call (valuesTruncated: some values were left out; ask for fewer entries); pass next as after for the next page. Works after a plugin's
+> licence ended. Administrators see every entry, other callers the entries of the projects they may read.
+
+| Argument | Typ | Standardwert | Regeln |
+|---|---|---|---|
+| `pluginId` | string | **erforderlich** | Die Manifest-ID des Plugins |
+| `projectId`, `collection`, `keyPrefix`, `tag` | string | – | Dieselben Filter wie bei `list_plugin_data` |
+| `limit` | integer | `100` | höchstens 500 Einträge pro Seite |
+| `after` | string | – | Der Wert `next` der vorherigen Seite |
+
+**Ergebnis.** `pluginId`, `entries[]` (`projectId`, `collection`, `key`, `kind`, `contentType`, `tags`, `version`, `eTag`, `size`, `sha256`,
+`createdAt`, `updatedAt`, `expiresAt`, `createdBy`, `updatedBy` und der Wert als `json` oder `base64`), `next` und `valuesTruncated`.
+
+## Plugin-Tools {#plugin-tools}
+
+Plugins des Erweiterungspunkts `mcp-tools` können eigene Tools hinzufügen. Sie erscheinen in `tools/list` nur, solange ein Administrator den
+Anbieter unter [Erweiterungspunkte](../administration/plugins.mdx#extension-points) ausgewählt hat und dessen Lizenz es erlaubt; ein Plugin kann
+kein eingebautes Tool ersetzen. Plugin-Tools, die nur lesen, stehen jedem Aufrufer zur Verfügung. Plugin-Tools, die Daten ändern, werden nur auf
+`/mcp` aufgeführt und lassen sich nur dort aufrufen, mit einem API-Schlüssel oder OAuth-Token mit dem Scope `mcp:write`, und handeln in den
+Projekten, die der Benutzer verwalten darf; der lokale stdio-Server bietet sie nie an. Jeder Aufruf eines Plugin-Tools wird protokolliert
+(`plugin.mcp-tool-called`, `plugin.mcp-tool-denied`). Siehe [Wer darauf zugreifen darf](./remote-mcp.md#authentication).
 
 ## Fehler {#errors}
 

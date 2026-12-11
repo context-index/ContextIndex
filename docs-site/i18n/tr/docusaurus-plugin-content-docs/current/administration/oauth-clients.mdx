@@ -1,6 +1,6 @@
 ---
 title: "OAuth istemcileri"
-description: "Kullanıcıların OAuth ile oturum açmasını ve salt okunur erişim elde etmesini sağlayabilecek MCP istemcilerini, CLI ajanlarını ve IDE uzantılarını kaydedin: tüm alanlar, yönlendirme URI'si kuralları, dinamik kayıt, onay sayfası ve mesajlar."
+description: "Kullanıcıların OAuth ile oturum açmasını ve salt okunur erişim (veya mcp:write kapsamıyla, veri değiştiren eklenti MCP araçları) elde etmesini sağlayabilecek MCP istemcilerini, CLI ajanlarını ve IDE uzantılarını kaydedin: tüm alanlar, yönlendirme URI'si kuralları, dinamik kayıt, onay sayfası ve mesajlar."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,7 +10,8 @@ description: "Kullanıcıların OAuth ile oturum açmasını ve salt okunur eri�
 import Screenshot from '@site/src/components/Screenshot';
 
 **OAuth istemcileri**, kullanıcının bir API anahtarını kopyalaması yerine ContextIndex'te oturum açmasını sağlayıp onun adına
-**salt okunur** bir token ile işlem yapabilecek uygulamaları (MCP istemcileri, CLI ajanları, IDE uzantıları) listeler. ContextIndex'in
+bir token ile işlem yapabilecek uygulamaları (MCP istemcileri, CLI ajanları, IDE uzantıları) listeler. Kullanıcı
+[veri değiştiren eklenti MCP araçları](../mcp/tools.md#plugin-tools) için `mcp:write` kapsamına izin vermedikçe token **salt okunurdur**. ContextIndex'in
 bunun için kendi OAuth 2.1 yetkilendirme sunucusu vardır: istemci tarayıcıyı açar, kullanıcı oturum açıp erişime izin verir ve istemci
 MCP uç noktası ile okuma API'si için bir token alır.
 
@@ -32,12 +33,12 @@ Kenar çubuğunda **Geliştiriciler → OAuth istemcileri** altında açın (adr
 2. <span class="ci-ui" data-key="OAuthConnectionInfo">MCP istemcilerini bağlama</span>: bir istemcinin ihtiyaç duyduğu adresler. Bkz. [MCP istemcilerini bağlama](#connecting-mcp-clients).
 3. <span class="ci-ui" data-key="OAuthRegisteredClients">Kayıtlı istemciler</span>: yönlendirme URI'leriyle birlikte tüm istemciler. Bkz. [Kayıtlı istemciler](#registered-clients).
 
-Alt başlıkta <span class="ci-ui" data-key="OAuthClientsSubtitle">Kullanıcılar adına salt okunur erişim isteyebilecek uygulamalar (MCP istemcileri, CLI ajanları, IDE uzantıları).</span>
+Alt başlıkta <span class="ci-ui" data-key="OAuthClientsSubtitle">Kullanıcılar adına erişim isteyebilecek uygulamalar (MCP istemcileri, CLI ajanları, IDE uzantıları): salt okunur ya da mcp:write kapsamıyla verileri değiştiren eklenti MCP araçları üzerinden de.</span>
 yazar.
 
 :::info[API anahtarı mı OAuth mu?]
 
-İkisi de aynı salt okunur erişimi sağlar. **API anahtarı**, kullanıcı tarafından oluşturulup istemciye yapıştırılır; her istemciyle çalışır. **OAuth**
+İkisi de aynı erişimi sağlar: anahtar için `mcp:write` seçilmedikçe veya token için buna izin verilmedikçe salt okunur. **API anahtarı**, kullanıcı tarafından oluşturulup istemciye yapıştırılır; her istemciyle çalışır. **OAuth**
 ise onu destekleyen bir istemci gerektirir (birçok MCP istemcisi destekler): kullanıcı tarayıcı üzerinden oturum açar, hiçbir şey kopyalanmaz
 ve kullanıcı parolasını değiştirdiğinde veya bir yönetici istemciyi kaldırdığında erişim sona erer. Bkz. [API Erişimi](../user-guide/api-access).
 
@@ -90,7 +91,7 @@ Kullanıcıdan her zaman onay istenir. Bir istemcinin oluşturulması, değişti
   ]}
 />
 
-<span class="ci-ui" data-key="OAuthConnectionHint">İstemciler yetkilendirme sunucusunu MCP uç noktasından keşfeder ve PKCE ile oturum açar. Token'lar salt okunurdur.</span>
+<span class="ci-ui" data-key="OAuthConnectionHint">İstemciler yetkilendirme sunucusunu MCP uç noktasından keşfeder ve PKCE ile oturum açar. Kullanıcı eklenti MCP araçları için mcp:write kapsamına izin vermedikçe token'lar salt okunurdur.</span>
 
 1. <span class="ci-ui" data-key="OAuthMcpUrl">MCP uç noktası</span>: `<base URL>/mcp`. Çoğu istemci için bu yeterlidir: geri kalanını kendileri bulur.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Yetkilendirme sunucusu meta verileri</span>: elle yapılandırılan istemciler için
@@ -188,7 +189,7 @@ kayıtlı değil.</span> mesajı gösterilir. Reddetme işlemi denetim günlüğ
 | Yenileme token'ı | 14 gün (1 ile 365 gün arası) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
 | Yetkilendirme kodu | 2 dakika | sabit |
 
-Token'lar, API anahtarları gibi salt okunurdur. Kullanıcı parolasını değiştirdiğinde, devre dışı bırakıldığında veya başka bir rol aldığında
+Kullanıcı `mcp:write` kapsamına izin vermedikçe (yalnızca `/mcp` üzerinde, veri değiştiren eklenti MCP araçları için) token'lar, API anahtarları gibi salt okunurdur. Kullanıcı parolasını değiştirdiğinde, devre dışı bırakıldığında veya başka bir rol aldığında
 ve istemci silindiğinde çalışmayı durdururlar. Sertifikalar yapılandırılmadığı sürece (`ContextIndex:OAuth:SigningCertificatePath`,
 `ContextIndex:OAuth:EncryptionCertificatePath`), imzalama ve şifreleme anahtarları bir kez oluşturulur ve veri dizininde
 (`keys/oauth-*.key`) şifrelenmiş olarak saklanır.

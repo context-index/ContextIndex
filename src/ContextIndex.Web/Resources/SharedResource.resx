@@ -55,7 +55,7 @@
   <data name="SourcesReadOnlyHint" xml:space="preserve"><value>Sources stay read-only: ContextIndex never modifies or deletes files in these folders.</value></data>
   <data name="SourceLocation" xml:space="preserve"><value>Where the sources are</value></data>
   <data name="SlashFocusesSearch" xml:space="preserve"><value>focuses the search field</value></data>
-  <data name="SecretsShownOnce" xml:space="preserve"><value>Secrets are shown once, when a key is created. Keys are read-only: they cannot change project configuration or see server paths.</value></data>
+  <data name="SecretsShownOnce" xml:space="preserve"><value>Secrets are shown once, when a key is created. Keys are read-only unless write, administration or mcp:write access was chosen for them.</value></data>
   <data name="SearchesPerDayHint" xml:space="preserve"><value>Search requests per day in the selected period.</value></data>
   <data name="SearchResultPages" xml:space="preserve"><value>Search result pages</value></data>
   <data name="SearchRelated" xml:space="preserve"><value>Search related</value></data>
@@ -1168,7 +1168,7 @@
   <data name="Tool_get_file_dependencies" xml:space="preserve"><value>The files a file depends on, the files that depend on it and the database objects it uses.</value></data>
   <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Links and resolved relations between projects, aggregated per project pair.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>OAuth clients</value></data>
-  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applications (MCP clients, CLI agents, IDE extensions) that may request read-only access on behalf of users.</value></data>
+  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applications (MCP clients, CLI agents, IDE extensions) that may request access on behalf of users: read-only, or with the mcp:write scope also through plugin MCP tools that change data.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>The OAuth authorization server is disabled (ContextIndex:OAuth:Enabled=false).</value></data>
   <data name="OAuthNewClient" xml:space="preserve"><value>Register client</value></data>
   <data name="OAuthEditClient" xml:space="preserve"><value>Edit client</value></data>
@@ -1177,7 +1177,7 @@
   <data name="OAuthRedirectUris" xml:space="preserve"><value>Redirect URIs</value></data>
   <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>One per line. HTTPS, loopback HTTP (e.g. http://127.0.0.1/callback — without a port, any port is accepted) or a reverse-domain scheme.</value></data>
   <data name="OAuthConnectionInfo" xml:space="preserve"><value>Connecting MCP clients</value></data>
-  <data name="OAuthConnectionHint" xml:space="preserve"><value>Clients discover the authorization server from the MCP endpoint and sign in with PKCE. Tokens are read-only.</value></data>
+  <data name="OAuthConnectionHint" xml:space="preserve"><value>Clients discover the authorization server from the MCP endpoint and sign in with PKCE. Tokens are read-only unless the user allows the mcp:write scope for plugin MCP tools.</value></data>
   <data name="OAuthMcpUrl" xml:space="preserve"><value>MCP endpoint</value></data>
   <data name="OAuthDiscovery" xml:space="preserve"><value>Authorization server metadata</value></data>
   <data name="OAuthDcrEnabled" xml:space="preserve"><value>Dynamic client registration is enabled (loopback/HTTPS redirect URIs only).</value></data>

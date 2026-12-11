@@ -20,7 +20,7 @@ Ouvrez-la dans la navigation latérale sous <span class="ci-ui" data-key="NavDev
 
 | Partie | Contenu affiché |
 |---|---|
-| Badge <span class="ci-ui" data-key="AllToolsReadOnly">Tous les outils sont en lecture seule pour vos dépôts</span> | Affiché lorsque chaque outil enregistré porte l'annotation de lecture seule (toujours le cas dans cette version). |
+| Badge <span class="ci-ui" data-key="AllToolsReadOnly">Tous les outils sont en lecture seule pour vos dépôts</span> | Affiché lorsque chaque outil répertorié porte l'annotation de lecture seule : toujours pour les outils intégrés ; masqué tant qu'un plugin activé propose un outil qui modifie des données. |
 | Onglets <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> et <span class="ci-ui" data-key="RemoteHttpTab">Distant · HTTP</span> | Les deux transports, chacun avec trois étapes numérotées. |
 | <span class="ci-ui" data-key="Client">Client</span> | Permet de sélectionner le client dont les étapes affichent la configuration. Local : <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Tout client MCP (JSON)</span>, <span class="ci-ui" data-key="FromSource">Depuis les sources (dotnet run)</span>. Distant : <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
 | <span class="ci-ui" data-key="YourCredentials">Vos identifiants</span> | Vos clés d'API actives (jusqu'à cinq, les plus récemment utilisées en premier), avec leur nom, leur préfixe public, leur périmètre de projets et leur dernière utilisation ; des liens vers <span class="ci-ui" data-key="ManageApiKeys">Gérer les clés d'API</span> et, pour les administrateurs, <span class="ci-ui" data-key="OAuthClients">Clients OAuth</span>. Les secrets ne sont jamais affichés ici. |
@@ -313,7 +313,7 @@ Si l'hôte web utilise PostgreSQL, le serveur local a besoin des mêmes paramèt
 ## Tester la connexion {#test-the-connection}
 
 1. **Demandez à l'agent** de lister les projets ContextIndex. Il appelle `get_project_information` et répond avec vos projets. Dans
-   Claude Code, `/mcp` affiche le serveur comme connecté avec ses 17 outils ; `claude mcp list` vérifie chaque serveur.
+   Claude Code, `/mcp` affiche le serveur comme connecté avec ses outils (la [référence des outils](./tools.md) les répertorie) ; `claude mcp list` vérifie chaque serveur.
 2. **Consultez les statistiques.** L'appel apparaît sous <span class="ci-ui" data-key="Monitoring">Supervision</span> → <span class="ci-ui" data-key="NavMcpAnalytics">Analyse
    MCP</span> (administrateurs), avec le transport `stdio` ou `http` ; consultez [Analyse MCP](../user-guide/mcp-analytics.mdx).
 3. **Testez manuellement le serveur local.** Il doit démarrer sans erreur et attendre une entrée :

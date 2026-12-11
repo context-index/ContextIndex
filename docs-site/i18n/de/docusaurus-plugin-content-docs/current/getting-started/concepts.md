@@ -211,7 +211,7 @@ Identitätsanbieters.
 
 ## KI {#ai}
 
-**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet 16 schreibgeschützte Tools,
+**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet schreibgeschützte eingebaute Tools (siehe die [Tool-Referenz](../mcp/tools.md)),
 lokal über **stdio** (`contextindex mcp`, vom Agenten gestartet) und remote über **Streamable HTTP** unter `/mcp` (API-Schlüssel oder OAuth).
 
 **KI-Chat.** Optional, standardmässig ausgeschaltet. Ein lokales Sprachmodell beantwortet Fragen zu deinen Projekten anhand der Belege, die

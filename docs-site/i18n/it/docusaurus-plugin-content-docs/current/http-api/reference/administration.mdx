@@ -185,7 +185,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/admin/ui-contributions`](#get-admin-ui-contributions) | Tutti i contributi all'interfaccia dei plugin selezionati e con licenza, compresi quelli nascosti e non disponibili (e i valori di top-bar-indicators). | Amministratore |
 | [`PUT /api/v1/admin/ui-contributions/hidden`](#put-admin-ui-contributions-hidden) | Nascondi un contributo all'interfaccia a tutti, o mostralo di nuovo. | Amministratore |
 | [`GET /api/v1/admin/oauth-clients`](#get-admin-oauth-clients) | Client OAuth registrati. | Amministratore |
-| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | Registrare un client OAuth pubblico (PKCE, authorization code + refresh token, scope di sola lettura). | Amministratore |
+| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | Registrare un client OAuth pubblico (PKCE, authorization code + refresh token; scope di lettura, mcp:write solo con il consenso dell'utente). | Amministratore |
 | [`GET /api/v1/admin/oauth-clients/{clientId}`](#get-admin-oauth-clients-clientid) | Un client OAuth registrato. | Amministratore |
 | [`PUT /api/v1/admin/oauth-clients/{clientId}`](#put-admin-oauth-clients-clientid) | Aggiornare il nome visualizzato e gli URI di reindirizzamento di un client. | Amministratore |
 | [`DELETE /api/v1/admin/oauth-clients/{clientId}`](#delete-admin-oauth-clients-clientid) | Eliminare un client e revocarne consensi e token. | Amministratore |
@@ -7418,7 +7418,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/admin/oauth-clients` {#post-admin-oauth-clients}
 
-Registrare un client OAuth pubblico (PKCE, authorization code + refresh token, scope di sola lettura).
+Registrare un client OAuth pubblico (PKCE, authorization code + refresh token; scope di lettura, mcp:write solo con il consenso dell'utente).
 
 | | |
 |---|---|

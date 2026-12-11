@@ -1,6 +1,6 @@
 ---
 title: MCP
-description: Come ContextIndex fornisce agli agenti di programmazione conoscenze sui progetti tramite il Model Context Protocol, in locale su stdio o da remoto su Streamable HTTP, sempre in sola lettura.
+description: Come ContextIndex fornisce agli agenti di programmazione conoscenze sui progetti tramite il Model Context Protocol, in locale su stdio o da remoto su Streamable HTTP, con strumenti integrati in sola lettura.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -11,8 +11,10 @@ ContextIndex è un **server MCP**. Un agente di programmazione (Claude Code, Cod
 client MCP) si connette al server e ne chiama gli strumenti invece di leggere migliaia di file: ricerca ibrida con riferimenti alle righe,
 documenti completi, tabelle di database, relazioni tra entità, tracce delle dipendenze, analisi dell'impatto, architettura e struttura del progetto.
 
-Gli stessi 17 strumenti sono disponibili tramite due trasporti. Entrambi sono in **sola lettura**: nessuno strumento può modificare un file sorgente, la documentazione, la cronologia
-Git, l'indice o la configurazione di ContextIndex.
+Gli stessi strumenti integrati (elencati nel [riferimento degli strumenti](./tools.md)) sono disponibili tramite due trasporti. Sono in **sola lettura**: nessuno
+strumento integrato può modificare un file sorgente, la documentazione, la cronologia Git, l'indice o la configurazione di ContextIndex. Gli strumenti dei plugin
+che modificano i dati sono possibili solo su `/mcp`, dopo che un amministratore li ha attivati e con l'ambito `mcp:write`; vedi
+[Strumenti dei plugin](./tools.md#plugin-tools).
 
 ## Locale o remoto {#local-or-remote}
 
@@ -46,7 +48,7 @@ Quando un client si connette (`initialize`), ContextIndex comunica:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | La versione del prodotto, la stessa restituita da `contextindex --version` e mostrata nell'interfaccia web (ad esempio `0.9.0-beta.1`) |
-| `capabilities` | `tools` e `logging`. Non sono disponibili risorse MCP né prompt: `resources/list` e `prompts/list` rispondono con l'errore JSON-RPC `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
+| `capabilities` | `tools`, `prompts`, `resources` e `logging`: il prompt `cite_sources` e il modello di risorsa dei passaggi citati, vedi [Prompt e risorse](./tools.md#prompt-and-resources). |
 | `instructions` | Le istruzioni del server riportate di seguito. La maggior parte degli agenti le aggiunge al proprio prompt di sistema. |
 
 Le istruzioni del server, parola per parola:
@@ -55,10 +57,12 @@ Le istruzioni del server, parola per parola:
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
-Ogni strumento include le annotazioni MCP `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` e
+Ogni strumento integrato include le annotazioni MCP `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` e
 `openWorldHint: false`. I client che chiedono conferma prima di eseguire strumenti di «scrittura» possono quindi eseguirli senza richiederla.
 
 ### Versioni del protocollo e dettagli dei trasporti {#protocol-versions}
@@ -70,7 +74,8 @@ I client che usano `initialize` possono aprire una sessione HTTP per le cartelle
 
 ## Cosa non fa mai {#what-it-never-does}
 
-- **Nessuna scrittura.** Nessuno strumento modifica file sorgente, documentazione, cronologia Git, indice, impostazioni, utenti o chiavi. L'indicizzazione, la
+- **Nessuna scrittura da parte degli strumenti integrati.** Nessuno strumento integrato modifica file sorgente, documentazione, cronologia Git, indice, impostazioni,
+  utenti o chiavi; solo gli [strumenti dei plugin](./tools.md#plugin-tools) attivati con l'ambito `mcp:write` possono modificare i dati. L'indicizzazione, la
   configurazione dei progetti e l'amministrazione sono disponibili solo nell'interfaccia web, nell'API HTTP (con una sessione del browser) e nella CLI.
 - **Nulla al di fuori dell'indice.** Gli strumenti restituiscono ciò che è stato indicizzato. Non aprono file arbitrari, non eseguono comandi e non accedono alla rete.
 - **Nessuna chat e nessun modello.** MCP non espone né la Chat IA né l'amministrazione dei modelli.
