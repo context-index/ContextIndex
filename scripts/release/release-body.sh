@@ -8,7 +8,7 @@
 #   scripts/release/release-body.sh body <notes-file> <image> <image-tag> <digest> <repository> [promoted-from-tag]
 #       Prints the release notes (CHANGELOG section, highlights first), then - for a promotion - which beta's commit it was built
 #       from, then the container image (tag and digest) and how to verify the assets and the image
-#       (checksums, the cosign signatures with the exact signing identity, build provenance).
+#       (checksums, the cosign signatures with the exact signing identity, the owner's signature SHA256SUMS.txt.sig, build provenance).
 #   scripts/release/release-body.sh digest <image> < body
 #       Prints the digest of <image> recorded in a release body ("<image>@sha256:<64 hex>"); fails unless there is exactly one.
 #       The promotion verifies the provenance of the beta's image by this digest instead of trusting a tag that could have moved.
@@ -22,6 +22,8 @@ case "${1:-}" in
     FROM=${7:-}
     [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid digest '$DIGEST'"
     IDENTITY=$("$(dirname "$0")/sigstore.sh" identity "$REPOSITORY")
+    OWNER_KEY=$(grep -m1 -oE '^PINNED=[0-9a-f]{64}$' "$(dirname "$0")/verify-owner-signature.sh" | cut -d= -f2 || true)
+    [ -n "$OWNER_KEY" ] || die "no pinned owner key fingerprint in verify-owner-signature.sh"
     ISSUER=https://token.actions.githubusercontent.com
     # GitHub accepts 125,000 characters. Reserve space for the verification and promotion footer.
     if [ "$(wc -c < "$NOTES")" -le 120000 ]; then
@@ -118,6 +120,16 @@ case "${1:-}" in
     echo "  --certificate-identity-regexp '$IDENTITY' \\"
     echo "  --certificate-oidc-issuer $ISSUER"
     echo "gh attestation verify <file> --repo $REPOSITORY"
+    echo '```'
+    echo
+    echo "\`SHA256SUMS.txt.sig\` is the owner's own signature of \`SHA256SUMS.txt\`, added offline shortly after the release is published"
+    echo "(ECDSA P-256, SHA-256; public key [keys/release-signing.pub](https://github.com/$REPOSITORY/blob/v$IMAGE_TAG/keys/release-signing.pub),"
+    echo "SPKI SHA-256 \`$OWNER_KEY\`). The release pipeline has no access to this key."
+    echo
+    echo '```bash'
+    echo "curl -fsSL -o release-signing.pem https://raw.githubusercontent.com/$REPOSITORY/v$IMAGE_TAG/keys/release-signing.pub"
+    echo "openssl pkey -pubin -in release-signing.pem -outform DER | sha256sum   # $OWNER_KEY"
+    echo "openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt   # Verified OK"
     echo '```'
     ;;
   digest)

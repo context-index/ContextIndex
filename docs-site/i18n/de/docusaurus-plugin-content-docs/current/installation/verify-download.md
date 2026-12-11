@@ -14,6 +14,7 @@ Datei genau diejenige ist, die von der Release-Pipeline des Projekts erstellt wu
 |---|---|
 | `SHA256SUMS.txt` | Die SHA-256-Prüfsumme jeder Datei des Releases (Archive, Installationspakete `.msi`, `.pkg`, `.deb` und `.rpm`, `.nupkg`-Pakete, SBOMs). |
 | `SHA256SUMS.txt.sigstore.json` | Eine schlüssellose [Sigstore](https://www.sigstore.dev/)-Signatur von `SHA256SUMS.txt`, erstellt von der Release-Pipeline von `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sig` | Die eigene Signatur des Inhabers von `SHA256SUMS.txt` mit dem Release-Signaturschlüssel des Projekts, offline hinzugefügt, nachdem das Release veröffentlicht wurde. Die Release-Pipeline hat diesen Schlüssel nie. |
 | Build-Herkunft (`gh attestation verify`) | Welches Repository, welcher Workflow und welcher Commit die jeweilige Datei erstellt haben. |
 | Signatur des Container-Images (`cosign verify`) | Das Image `ghcr.io/context-index/contextindex` wurde von derselben Pipeline hochgeladen und signiert, anhand seines Digests. |
 
@@ -105,6 +106,54 @@ Optional mit der [GitHub CLI](https://cli.github.com/): Der Build-Herkunftsnachw
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. Signatur des Inhabers überprüfen {#owner-signature}
+
+Schritt 3 weist nach, welche Pipeline das Release erstellt hat. Zusätzlich signiert der Inhaber des Projekts `SHA256SUMS.txt` jedes
+offiziellen Releases offline mit dem eigenen Release-Signaturschlüssel des Projekts, nachdem das Release veröffentlicht wurde. Die
+Release-Pipeline hat diesen Schlüssel nie, daher gilt diese Signatur auch dann, wenn die Pipeline oder ein GitHub-Konto missbraucht
+würde. Lade `SHA256SUMS.txt.sig` von der Release-Seite in denselben Ordner herunter. Hat ein Release noch keine `SHA256SUMS.txt.sig`,
+hat der Inhaber es noch nicht signiert: Prüfe später erneut und verlass dich bis dahin auf die Schritte 2 und 3.
+
+Der öffentliche Schlüssel (ECDSA P-256) liegt auch im Repository als [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Speichere ihn als
+`release-signing.pem`:
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+Sein Fingerabdruck (SHA-256 des Schlüssels) muss `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40` sein. Vergleiche ihn mit einer zweiten Quelle (diese Seite und das Repository), bevor du dem Schlüssel vertraust.
+
+**Linux und macOS** (OpenSSL oder LibreSSL), im Download-Ordner:
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (PowerShell 7), im Download-Ordner:
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+In einem Klon des Repositorys erledigen `scripts/release/verify-owner-signature.sh` (Linux, macOS) und
+`scripts/release/verify-owner-signature.ps1` (Windows PowerShell 5.1 und 7) beide Prüfungen mit dem Schlüssel des Repositorys, zum
+Beispiel `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+`Verification failure` (oder `False`) bedeutet: Verwende die in `SHA256SUMS.txt` aufgeführten Dateien nicht und
+[melde es](../developer-guide/contributing#reporting-vulnerabilities). Das Format, für andere Werkzeuge: ECDSA P-256 über den SHA-256 von
+`SHA256SUMS.txt`, DER-kodiert.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 Wenn du `web\ContextIndex.Web.exe` oder `cli\contextindex.exe` aus dem Windows-Archiv zum ersten Mal startest, zeigt Windows möglicherweise Folgendes an:
@@ -177,6 +226,28 @@ Prüfe nach `docker compose … pull`, ob das Tag, das du ausführst, auf den ü
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## Einführung in Organisationen {#enterprise}
+
+Ohne Codesignaturzertifikat gibt es keinen Herausgeber, den man zulassen könnte. Verwaltete Geräte lassen ContextIndex daher über den
+Hash oder die Quelle zu:
+
+- **Einmal zentral prüfen.** Eine Administratorin oder ein Administrator führt die Schritte 2 bis 4 auf einem Staging-Rechner aus und legt
+  die geprüften Dateien auf eine interne Freigabe oder in ein Artefakt-Repository. Die Geräte installieren nur von dort; die meisten
+  Softwareverteilungen können den SHA-256 aus `SHA256SUMS.txt` verlangen.
+- **Windows.** Lass die geprüften Dateien über den Hash zu, nicht über den Herausgeber: mit einem Datei-Hash-Indikator (Zulassen) in
+  Microsoft Defender for Endpoint oder einer Hash-Regel in App Control for Business (WDAC) oder AppLocker. Jede Version hat neue Hashes,
+  passe die Regeln also mit jedem Release an. Dateien, die von einer internen Freigabe kopiert oder aus der `.msi` über Intune oder
+  Configuration Manager installiert werden, tragen keine Markierung „aus dem Internet heruntergeladen“, daher fragt SmartScreen nicht.
+  Smart App Control kennt keine Ausnahmen pro Programm; verwaltete Geräte verwenden meist stattdessen App Control for Business.
+- **macOS.** Dateien, die deine Geräteverwaltung kopiert oder installiert, werden nicht unter Quarantäne gestellt, daher fragt
+  Gatekeeper nicht. Laden Benutzer das Archiv selbst herunter, entfernen sie die Quarantäne-Markierung nach den Prüfungen
+  ([oben](#macos-gatekeeper)).
+- **Docker und Kubernetes.** Starte das Image über seinen geprüften Digest (`image@sha256:…`), nicht über den Tag. Eine
+  Zulassungsrichtlinie (zum Beispiel der Sigstore policy-controller oder Kyverno) kann die schlüssellose Signatur mit der Identität aus
+  [Schritt 3](#signature) verlangen.
+- **Netzwerke ohne Internetzugang.** Kopiere `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` und den öffentlichen Schlüssel zusammen mit den
+  Dateien: Die Schritte 2 und 4 funktionieren offline.
 
 ## Was die Prüfungen dir nicht sagen {#limits}
 
