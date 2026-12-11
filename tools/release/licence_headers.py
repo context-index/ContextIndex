@@ -141,8 +141,10 @@ def recognized_notice(lines):
     """True when the first four lines are this project's notice (any year range, current or earlier licence line and identifier)."""
     if not (len(lines) == 4 and b"Husam Ebish. Part of ContextIndex." in lines[0] and b"SPDX-FileCopyrightText:" in lines[2]):
         return False
+    # REUSE-IgnoreStart
     if b"Proprietary and confidential" in lines[1]:
         return b"SPDX-License-Identifier:" in lines[3]
+    # REUSE-IgnoreEnd
     return b"ContextIndex Source Available License" in lines[1] and IDENTIFIER_LINE.search(lines[3]) is not None
 
 
