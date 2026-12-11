@@ -34652,7 +34652,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/support` (4): config.support: sources, settings; config.support.enabled: sources, settings; support: settings; support.disabled: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (113)
+### Pages with changed source files only (112)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/client-agents`: 3 feature(s)
@@ -34706,7 +34706,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `getting-started/first-run-setup`: 11 feature(s)
 - `getting-started/how-indexing-works`: 11 feature(s)
 - `getting-started/quick-start`: 12 feature(s)
-- `getting-started/system-requirements`: 4 feature(s)
 - `http-api/authentication`: 8 feature(s)
 - `http-api/errors`: 6 feature(s)
 - `http-api/index`: 4 feature(s)
