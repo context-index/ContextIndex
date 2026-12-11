@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 414 komut.
+52 grupta 418 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -139,6 +139,10 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`agents devices revoke`](#agents-devices-revoke) | Uzak | Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı). |
 | [`agents policy show`](#agents-policy-show) | Uzak | İstemci aracı ilkesini gösterir (yöneticiler). |
 | [`agents policy set`](#agents-policy-set) | Uzak | İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur). |
+| [`agents packages list`](#agents-packages-list) | Uzak | Bu sunucunun kullanıcılarına sunduğu istemci aracısı paketlerini gösterir (yöneticiler). |
+| [`agents packages fetch`](#agents-packages-fetch) | Uzak | Sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından getirir (yöneticiler). |
+| [`agents packages import`](#agents-packages-import) | Uzak | İstemci aracısı paketlerini bu sunucuya içe aktarır (çevrimdışı siteler; yöneticiler). |
+| [`agents packages remove`](#agents-packages-remove) | Uzak | İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır). |
 | [`models list`](#models-list) | Yerel veya uzak | Embedding modelleri (yerleşik katalog ve Hugging Face) ve kurulu olup olmadıkları. |
 | [`models download`](#models-download) | Yerel veya uzak | Yerleşik bir embedding modelini indirir (varsayılan: multilingual-e5-small); lisans koşulları --accept-license gerektirir. |
 | [`models verify`](#models-verify) | Yerel veya uzak | Kurulu bir embedding modelinin dosyalarını özetlerine göre doğrular (eşleşmezlerse çıkış kodu 1). |
@@ -2778,6 +2782,70 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--code-minutes <number>` | Bir kayıt kodunun geçerlilik süresi (dakika). |
 | `--secret-scan <skip\|warn\|off>` | Aracın gizli bilgi içerdiği görünen bir dosyayla ne yapacağı. |
 | `--file <path>` | İlkenin tamamını içeren bir JSON dosyası (agents policy show --json komutunun yazdırdığı biçimde); diğer seçenekler onu ayrıca değiştirir. |
+
+### `contextindex agents packages list` {#agents-packages-list}
+
+Bu sunucunun kullanıcılarına sunduğu istemci aracısı paketlerini gösterir (yöneticiler).
+
+```text
+contextindex agents packages list
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/client-agents/packages` |
+| Denetim kaydı | Yok |
+
+### `contextindex agents packages fetch` {#agents-packages-fetch}
+
+Sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından getirir (yöneticiler).
+
+Her paket, yayının SHA256SUMS.txt dosyasıyla ve yayın yayımlıyorsa sahibin imzası SHA256SUMS.txt.sig ile doğrulanır. Sunucunun yayın sunucusuna HTTPS erişimi olmalıdır; yoksa agents packages import kullanın.
+
+```text
+contextindex agents packages fetch [--no-wait]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/fetch`<br/>`GET /api/v1/admin/client-agents/packages` |
+| Denetim kaydı | `agent.packages-fetch-started`<br/>`agent.packages-fetched` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--no-wait` | Getirmeyi başlatır ve hemen döner; ilerlemeyi agents packages list ile izleyin. |
+
+### `contextindex agents packages import` {#agents-packages-import}
+
+İstemci aracısı paketlerini bu sunucuya içe aktarır (çevrimdışı siteler; yöneticiler).
+
+Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyasını ve sunucunun sürümüne ait contextindex-agent paketlerini (veya bunları içeren bir klasörü) verin. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
+
+```text
+contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
+| Denetim kaydı | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
+| Denetim kaydı | `agent.packages-removed` |
 
 ## `models` {#models}
 

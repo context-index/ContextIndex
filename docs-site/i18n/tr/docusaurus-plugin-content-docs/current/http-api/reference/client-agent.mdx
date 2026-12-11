@@ -17,10 +17,19 @@ cihazlarını yeniden adlandırır veya iptal eder; yöneticiler tüm kullanıc�
 | [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | İstemci aracı cihazlarınız: ad, platform, araç sürümü, son görülme, nasıl kaydedildikleri (iptal edilenler includeRevoked=true ile). | Oturum |
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | İstemci aracı cihazlarınızdan birinin adını değiştirir (eski → yeni olarak denetlenir). | Oturum |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Oturum |
+| [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | Bu kullanıcı koduna sahip bir istemci aracısının bekleyen bağlantı isteği: cihaz adı, platform, aracı sürümü ve adres (yalnızca tarayıcı oturumları). | Oturum |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Bir istemci aracısının bağlantı isteğini onaylar: aracı sizin cihazınız olur ve cihaz belirtecini bir kez alır (yalnızca tarayıcı oturumları). | Oturum |
+| [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Bir istemci aracısının bağlantı isteğini reddeder: aracı beklemeyi bırakır ve cihaz belirteci almaz (yalnızca tarayıcı oturumları). | Oturum |
+| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | Bilgisayarınız için istemci aracısı indirmeleri: bu sunucudaki paketler (SHA-256 değerleriyle), yoksa sürüm yayınına giden bağlantılar. | Oturum |
+| [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Bu sunucunun yansısından bir istemci aracısı paketini (veya SHA256SUMS.txt) indirir; paket, sürümün hiç değiştirilmemiş dosyasıdır. | Oturum |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal). | Yönetici |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Yönetici |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler. | Yönetici |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır). | Yönetici |
+| [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | Bu sunucudaki istemci aracısı paketleri: sürüm, kaynak (getirilmiş veya içe aktarılmış), doğrulanmış sahip imzası, SHA-256 ile dosyalar, getirme ilerlemesi. | Yönetici |
+| [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | İstemci aracısı paketlerini bu sunucudan kaldırır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır. | Yönetici |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getirir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerleme GET .../packages ile izlenir). | Yönetici |
+| [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | İstemci aracısı paketlerini içe aktarır (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır. | Yönetici |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -239,6 +248,180 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
+## `GET /api/v1/account/agent/connect/{userCode}` {#get-account-agent-connect-usercode}
+
+Bu kullanıcı koduna sahip bir istemci aracısının bekleyen bağlantı isteği: cihaz adı, platform, aracı sürümü ve adres (yalnızca tarayıcı oturumları).
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `userCode` | yol | dize | evet |  | İstemci aracısının tarayıcıdaki onayı beklerken gösterdiği kod (XXXX-XXXX; küçük harfler ve eksik tire kabul edilir). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
+
+Bir istemci aracısının bağlantı isteğini onaylar: aracı sizin cihazınız olur ve cihaz belirtecini bir kez alır (yalnızca tarayıcı oturumları).
+
+İstemci aracısı kapalıysa veya size izin vermiyorsa, en fazla cihaz sayısına ulaştıysanız ya da kod bilinmiyorsa, süresi dolduysa veya zaten karara bağlandıysa reddedilir.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `userCode` | yol | dize | evet |  | İstemci aracısının tarayıcıdaki onayı beklerken gösterdiği kod (XXXX-XXXX; küçük harfler ve eksik tire kabul edilir). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
+```
+
+## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
+
+Bir istemci aracısının bağlantı isteğini reddeder: aracı beklemeyi bırakır ve cihaz belirteci almaz (yalnızca tarayıcı oturumları).
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `userCode` | yol | dize | evet |  | İstemci aracısının tarayıcıdaki onayı beklerken gösterdiği kod (XXXX-XXXX; küçük harfler ve eksik tire kabul edilir). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentConnectRequestInfo`](#schema-agentconnectrequestinfo) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
+```
+
+## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
+
+Bilgisayarınız için istemci aracısı indirmeleri: bu sunucudaki paketler (SHA-256 değerleriyle), yoksa sürüm yayınına giden bağlantılar.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentDownloadsResponse`](#schema-agentdownloadsresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads"
+```
+
+## `GET /api/v1/account/agent/downloads/{fileName}` {#get-account-agent-downloads-filename}
+
+Bu sunucunun yansısından bir istemci aracısı paketini (veya SHA256SUMS.txt) indirir; paket, sürümün hiç değiştirilmemiş dosyasıdır.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `fileName` | yol | dize | evet |  | Yüklenen paketin veya lisansın özgün dosya adı (mesajlar ve denetim günlüğü için). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/downloads/acme.search-boost-1.2.0.cipkg"
+```
+
 ## `GET /api/v1/admin/client-agents/devices` {#get-admin-client-agents-devices}
 
 Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal).
@@ -418,9 +601,170 @@ curl -X PUT \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
+## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
+
+Bu sunucudaki istemci aracısı paketleri: sürüm, kaynak (getirilmiş veya içe aktarılmış), doğrulanmış sahip imzası, SHA-256 ile dosyalar, getirme ilerlemesi.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
+
+İstemci aracısı paketlerini bu sunucudan kaldırır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
+
+Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getirir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerleme GET .../packages ile izlenir).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `202` | Kabul edildi | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
+```
+
+## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
+
+İstemci aracısı paketlerini içe aktarır (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+```
+
 ## Şemalar {#schemas}
 
 Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `AgentConnectRequestInfo` {#schema-agentconnectrequestinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize (uuid) | evet |  |
+| `userCode` | dize | evet |  |
+| `deviceName` | dize | evet |  |
+| `platform` | dize | evet |  |
+| `osDescription` | dize, null olabilir | evet |  |
+| `agentVersion` | dize, null olabilir | evet |  |
+| `requestIp` | dize, null olabilir | evet |  |
+| `createdAt` | dize (date-time) | evet |  |
+| `expiresAt` | dize (date-time) | evet |  |
 
 ### `AgentDeviceInfo` {#schema-agentdeviceinfo}
 
@@ -439,6 +783,77 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `tokenIssuedAt` | dize (date-time) | evet |  |
 | `revokedAt` | dize (date-time), null olabilir | evet |  |
 | `revokedReason` | dize, null olabilir | evet |  |
+
+### `AgentDownloadInfo` {#schema-agentdownloadinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `fileName` | dize | evet |  |
+| `os` | dize | evet |  |
+| `runtimeIdentifier` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64), null olabilir | evet |  |
+| `sha256` | dize, null olabilir | evet |  |
+| `url` | dize | evet |  |
+
+### `AgentDownloadsResponse` {#schema-agentdownloadsresponse}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `version` | dize | evet |  |
+| `source` | dize | evet |  |
+| `signatureVerified` | mantıksal | evet |  |
+| `files` | [`AgentDownloadInfo`](#schema-agentdownloadinfo) dizisi | evet |  |
+| `checksumsUrl` | dize | evet |  |
+| `server` | dize | evet |  |
+
+### `AgentPackageFetchProgress` {#schema-agentpackagefetchprogress}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `state` | [`AgentPackageFetchState`](#schema-agentpackagefetchstate) | evet |  |
+| `version` | dize, null olabilir | evet |  |
+| `filesDone` | tam sayı (int32) | evet |  |
+| `filesTotal` | tam sayı (int32) | evet |  |
+| `bytesReceived` | tam sayı (int64) | evet |  |
+| `error` | dize, null olabilir | evet |  |
+| `updatedAt` | dize (date-time) | evet |  |
+
+### `AgentPackageFetchState` {#schema-agentpackagefetchstate}
+
+Tür: şu değerlerden biri: `Idle`, `Running`, `Completed`, `Failed`.
+
+### `AgentPackageFile` {#schema-agentpackagefile}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `fileName` | dize | evet |  |
+| `os` | dize | evet |  |
+| `runtimeIdentifier` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64) | evet |  |
+| `sha256` | dize | evet |  |
+
+### `AgentPackageMirror` {#schema-agentpackagemirror}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `version` | dize | evet |  |
+| `source` | dize | evet |  |
+| `storedAt` | dize (date-time) | evet |  |
+| `storedBy` | dize | evet |  |
+| `signatureVerified` | mantıksal | evet |  |
+| `files` | [`AgentPackageFile`](#schema-agentpackagefile) dizisi | evet |  |
+
+### `AgentPackagesStatus` {#schema-agentpackagesstatus}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `serverVersion` | dize | evet |  |
+| `fetchAllowed` | mantıksal | evet |  |
+| `repository` | dize, null olabilir | evet |  |
+| `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), null olabilir | evet |  |
+| `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | evet |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -491,6 +906,10 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `purpose` | dize | evet |  |
 | `expiresAt` | dize (date-time) | evet |  |
 | `enrollCommand` | dize | evet |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Tür: dize (binary).
 
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 

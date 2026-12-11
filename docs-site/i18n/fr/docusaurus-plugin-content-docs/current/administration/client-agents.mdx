@@ -153,6 +153,56 @@ activité et révocation, jamais un jeton ni un fichier. Le propriétaire reçoi
 appareil est connecté ([Mes notifications](../user-guide/my-notifications)). Détails des points de terminaison : [API HTTP : agent
 client](../http-api/reference/client-agent).
 
+## Approbation dans le navigateur {#browser-approval}
+
+Les utilisateurs peuvent connecter un ordinateur sans code : `contextindex-agent enroll <server>` lance une demande et affiche un code court ;
+l'utilisateur l'approuve sur `/account/agent/connect` dans une session de navigateur connectée (l'authentification unique, les clés d'accès
+et la vérification en deux étapes s'appliquent comme pour toute connexion). L'agent interroge le serveur jusqu'à ce que la demande soit
+approuvée, refusée ou expirée ; le jeton d'appareil est remis une seule fois, à la première interrogation qui suit l'approbation, et seul
+son hachage est enregistré. Les demandes expirent après les minutes du code d'inscription de la stratégie, leur lancement est limité en
+débit par adresse comme l'inscription, et un agent qui interroge trop souvent est invité à ralentir. L'appareil appartient à l'utilisateur
+qui l'approuve ; la stratégie, l'autorisation de l'utilisateur et la limite d'appareils sont vérifiées lors de l'approbation, puis de
+nouveau lors de la remise. Journalisé comme `agent.connect-approved` et `agent.connect-denied` ; la remise comme
+`agent.device-enrolled` (via `browser`).
+
+## Téléchargements de l'agent sur ce serveur {#agent-downloads}
+
+L'onglet <span class="ci-ui" data-key="AgentTabDownloads">Téléchargements</span> stocke sur le serveur les paquets de l'agent correspondant à la version du serveur, afin que
+les utilisateurs les téléchargent depuis le tableau de bord au lieu de GitHub (utile lorsque GitHub est bloqué, et pour les sites hors ligne).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="L'onglet des téléchargements : version, source et signature du propriétaire des paquets stockés, les fichiers avec leur SHA-256, la récupération et l'importation"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Les paquets** : version, source (récupérés ou importés), qui les a stockés, si la signature du propriétaire a été vérifiée, et chaque
+   fichier avec sa taille et son SHA-256.
+2. **Récupérer depuis la release** télécharge en arrière-plan les programmes d'installation et les archives de la version du serveur depuis
+   sa version publiée sur GitHub (les vérifications des mises à jour doivent être autorisées et l'accès HTTPS à GitHub possible ; les mêmes
+   règles sortantes que pour la vérification des mises à jour s'appliquent).
+3. **Importer** prend les fichiers depuis votre ordinateur (sites hors ligne) : le `SHA256SUMS.txt` de la version publiée,
+   `SHA256SUMS.txt.sig` lorsqu'il est publié, et les paquets `contextindex-agent-<version>-<rid>`.
+
+Chaque fichier est vérifié par rapport à `SHA256SUMS.txt` avant qu'aucun ne soit proposé ; lorsque la version publiée contient
+`SHA256SUMS.txt.sig`, le serveur vérifie la signature du propriétaire avec la clé publique de publication intégrée au serveur et refuse une
+liste qu'il ne peut pas vérifier. Les paquets d'une autre version sont refusés. Une fois les paquets supprimés, la page renvoie de nouveau
+vers la version publiée.
+
+| Tâche | API HTTP | CLI |
+|---|---|---|
+| Afficher les paquets | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Récupérer depuis la release | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importer | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Supprimer | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Journalisé comme `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` et, pour
+chaque téléchargement d'un utilisateur, `agent.package-downloaded`.
+
 ## Dossiers synchronisés et projets personnels {#synced-folders}
 
 Chaque dossier qu'un utilisateur ajoute dans l'agent devient un dossier d'un [projet personnel](./users-and-access#personal-projects) : un nouveau

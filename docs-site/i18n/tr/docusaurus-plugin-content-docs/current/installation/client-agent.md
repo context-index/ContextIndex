@@ -54,6 +54,13 @@ sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 25
 Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # SHA256SUMS.txt içindeki satırıyla karşılaştırın
 ```
 
+### Sunucunuzdan {#download-from-server}
+
+Yöneticiniz aracı sunucuda depoladığında pano sayfası, aracın yükleyicilerini (`.msi`, `.pkg`, `.deb`, `.rpm`) ve arşivlerini aynı
+`SHA256SUMS.txt` dosyasıyla birlikte sunucudan sunar. Bunların yanında **Yükleyici için ayar dosyası**, sunucu adresini (ve
+isterseniz tek kullanımlık bir kayıt kodunu) içeren `contextindex-agent.json` dosyasını indirir; yükleyiciyi çalıştırmadan önce bu
+dosyayı yükleyicinin yanına koyun.
+
 ## Kurulum {#install}
 
 Araç, oturum açmış işletim sistemi kullanıcısı için çalışır; yönetici hakları gerektirmez.
@@ -129,6 +136,18 @@ ayarlar arşivdekiyle aynıdır.
 Araç **cihaz belirtecini** işletim sistemi kullanıcınızın korumalı deposunda saklar (Windows'ta DPAPI, macOS ve Linux'ta yalnızca
 sizin okuyabildiğiniz bir dosya) ve kodu asla saklamaz. Hesabınıza bir cihaz bağlandığında panoda bir bildirim alırsınız;
 cihazlarınız <span class="ci-ui" data-key="AgentDevicesTitle">Cihazlarım</span> altında listelenir, orada onları yeniden adlandırabilir veya iptal edebilirsiniz.
+
+### Tarayıcıda bağlama {#enroll-browser}
+
+Kod olmadan araç, tarayıcınız üzerinden bağlanır:
+
+```bash
+contextindex-agent enroll https://contextindex.example.org
+```
+
+Araç kısa bir kod gösterir ve panoda **Bilgisayarı onayla** sayfasını açar; oturum açın, kodu kontrol edin ve onaylayın. Ardından
+araç cihaz belirtecini alır ve devam eder. `--browser` bu yolu açıkça ister (örneğin girdisi yönlendirilmiş bir betikte),
+`--no-open` yalnızca adresi ve kodu yazdırır (uzak bir kabuk için).
 
 ## Klasör ekleme {#add-folders}
 

@@ -7947,7 +7947,7 @@
   <data name="AgentDisabledForUser" xml:space="preserve"><value>An administrator has not switched the client agent on yet. Your devices and folders stay listed below.</value></data>
   <data name="AgentNotAllowed" xml:space="preserve"><value>The client agent policy does not include your account. Ask an administrator for access.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>Download</value></data>
-  <data name="AgentDownloadHint" xml:space="preserve"><value>The client agent for this server's version. Unpack the archive and run contextindex-agent from a terminal.</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>The client agent for this server's version: an installer or an archive for each operating system.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>Download for {0} ({1})</value></data>
   <data name="AgentDownloadOther" xml:space="preserve"><value>Other platforms</value></data>
   <data name="AgentDownloadVerify" xml:space="preserve"><value>Check the download against the release's checksum file:</value></data>
@@ -8072,4 +8072,75 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Minimum agent version</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Older agents are refused. Empty: any version.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>The client agent policy was saved.</value></data>
+  <data name="AgentApproveTitle" xml:space="preserve"><value>Approve a computer</value></data>
+  <data name="AgentApproveSubtitle" xml:space="preserve"><value>Connect a computer whose client agent shows a code, without an enrollment code.</value></data>
+  <data name="AgentApproveCodeTitle" xml:space="preserve"><value>Code from the client agent</value></data>
+  <data name="AgentApproveCodeHint" xml:space="preserve"><value>Run contextindex-agent enroll on the computer. It shows a code and opens this page; enter the code here if it is not filled in.</value></data>
+  <data name="AgentApproveCodeLabel" xml:space="preserve"><value>Code</value></data>
+  <data name="AgentApproveFind" xml:space="preserve"><value>Look up</value></data>
+  <data name="AgentApproveNotFound" xml:space="preserve"><value>No waiting request has this code. Check the code, or run contextindex-agent enroll again: the request may have expired.</value></data>
+  <data name="AgentApproveRequestTitle" xml:space="preserve"><value>Connect request</value></data>
+  <data name="AgentApproveWarning" xml:space="preserve"><value>Approve only a request you started yourself on your computer, and only when the code matches the one the client agent shows.</value></data>
+  <data name="AgentApproveFrom" xml:space="preserve"><value>Requested from</value></data>
+  <data name="AgentApproveRequested" xml:space="preserve"><value>Requested</value></data>
+  <data name="AgentApproveApprove" xml:space="preserve"><value>Approve</value></data>
+  <data name="AgentApproveDeny" xml:space="preserve"><value>Deny</value></data>
+  <data name="AgentApproveDialogTitle" xml:space="preserve"><value>Connect this computer?</value></data>
+  <data name="AgentApproveDialogBody" xml:space="preserve"><value>{0} becomes a device of your account and can upload the folders you add with the client agent. Code: {1}.</value></data>
+  <data name="AgentApproveDoneTitle" xml:space="preserve"><value>{0} is being connected</value></data>
+  <data name="AgentApproveDoneBody" xml:space="preserve"><value>Go back to the terminal: the client agent finishes the connection within a few seconds. You can close this page.</value></data>
+  <data name="AgentDenyDoneTitle" xml:space="preserve"><value>{0} was denied</value></data>
+  <data name="AgentDenyDoneBody" xml:space="preserve"><value>The client agent stops waiting and is not connected.</value></data>
+  <data name="AgentConnectBrowserHint" xml:space="preserve"><value>Or connect without a code: run this command on the computer and approve the code it shows in your browser.</value></data>
+  <data name="AgentConnectBrowserCommand" xml:space="preserve"><value>Connect in the browser</value></data>
+  <data name="AgentConnectEnterCode" xml:space="preserve"><value>Enter a code from the client agent</value></data>
+  <data name="AgentCopySha256" xml:space="preserve"><value>Copy SHA-256</value></data>
+  <data name="AgentDownloadFromServer" xml:space="preserve"><value>Downloaded from this server (version {0}). Verify it with</value></data>
+  <data name="AgentSignatureVerified" xml:space="preserve"><value>Owner signature verified</value></data>
+  <data name="AgentSignatureMissing" xml:space="preserve"><value>No owner signature</value></data>
+  <data name="AgentKindArchive" xml:space="preserve"><value>archive, {0}</value></data>
+  <data name="AgentKindInstaller" xml:space="preserve"><value>{0} installer, {1}</value></data>
+  <data name="AgentSettingsFileTitle" xml:space="preserve"><value>Settings file for the installer</value></data>
+  <data name="AgentSettingsFileHint" xml:space="preserve"><value>Place contextindex-agent.json next to the installer: the installer takes the server address from it and, with a code, connects the computer to your account.</value></data>
+  <data name="AgentSettingsFileIncludeCode" xml:space="preserve"><value>Include a one-time enrollment code (valid for {0} days, works once)</value></data>
+  <data name="AgentSettingsFileDownload" xml:space="preserve"><value>Download contextindex-agent.json</value></data>
+  <data name="AgentInstallCommand" xml:space="preserve"><value>Install and connect</value></data>
+  <data name="AgentTabDownloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="AgentPackagesTitle" xml:space="preserve"><value>Agent packages on this server</value></data>
+  <data name="AgentPackagesHint" xml:space="preserve"><value>Users download the client agent from this server. Fetch the packages of the server's version from its release, or import them on sites without internet access.</value></data>
+  <data name="AgentPackagesFetch" xml:space="preserve"><value>Fetch version {0} from the release</value></data>
+  <data name="AgentPackagesImport" xml:space="preserve"><value>Import</value></data>
+  <data name="AgentPackagesRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>Remove the agent packages from this server? Users get the links to the release again.</value></data>
+  <data name="AgentPackagesUnavailable" xml:space="preserve"><value>This server cannot store agent packages.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Fetching from the release is switched off on this server (update checks disabled or no release repository). Import the packages instead.</value></data>
+  <data name="AgentPackagesFetching" xml:space="preserve"><value>Fetching the agent packages</value></data>
+  <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{0} of {1} packages, {2}</value></data>
+  <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>Fetching failed: {0}</value></data>
+  <data name="AgentPackagesFetchedBy" xml:space="preserve"><value>Version {0}, fetched from the release by {1} on {2}.</value></data>
+  <data name="AgentPackagesImportedBy" xml:space="preserve"><value>Version {0}, imported by {1} on {2}.</value></data>
+  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>The stored packages are version {0}, but this server is version {1}. Fetch or import the packages of version {1}.</value></data>
+  <data name="AgentPackageFile" xml:space="preserve"><value>File</value></data>
+  <data name="AgentPackagesNone" xml:space="preserve"><value>No agent packages on this server</value></data>
+  <data name="AgentPackagesNoneHint" xml:space="preserve"><value>Until you fetch or import them, users get the links to the release.</value></data>
+  <data name="AgentPackagesImportTitle" xml:space="preserve"><value>Import agent packages</value></data>
+  <data name="AgentPackagesImportHint" xml:space="preserve"><value>Choose the release's SHA256SUMS.txt, SHA256SUMS.txt.sig if it is published, and the contextindex-agent packages of version {0}. Every file is checked before any is offered.</value></data>
+  <data name="AgentPackagesImporting" xml:space="preserve"><value>Checking and storing the packages</value></data>
+  <data name="AgentPackagesImported" xml:space="preserve"><value>{0} agent packages were imported.</value></data>
+  <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>No waiting connect request has this code. Check the code shown by the agent, or start again: the request may have expired or been decided.</value></data>
+  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>No release repository is configured, so the agent packages cannot be fetched. Import them instead.</value></data>
+  <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>The agent packages are being fetched already.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>The release {0} was not found. Import the agent packages instead.</value></data>
+  <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>The release {0} has no client agent packages.</value></data>
+  <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>{0} is not listed in SHA256SUMS.txt.</value></data>
+  <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>The checksum of {0} does not match SHA256SUMS.txt. Nothing was stored.</value></data>
+  <data name="Svc_AgentPackagesTooLarge" xml:space="preserve"><value>{0} is larger than {1} bytes.</value></data>
+  <data name="Svc_AgentPackagesBadSignature" xml:space="preserve"><value>SHA256SUMS.txt.sig is not the owner's signature of SHA256SUMS.txt. Nothing was stored.</value></data>
+  <data name="Svc_AgentPackagesChecksumsEmpty" xml:space="preserve"><value>SHA256SUMS.txt lists no files.</value></data>
+  <data name="Svc_AgentPackagesImportNeedsChecksums" xml:space="preserve"><value>Add the release's SHA256SUMS.txt to the imported files.</value></data>
+  <data name="Svc_AgentPackagesImportEmpty" xml:space="preserve"><value>Add at least one client agent package (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</value></data>
+  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>The packages belong to different versions. Import the packages of one release.</value></data>
+  <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>The packages are version {0}, but this server offers the agent of version {1}.</value></data>
+  <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>'{0}' is not a client agent package, SHA256SUMS.txt or SHA256SUMS.txt.sig, or it was added twice.</value></data>
+  <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>This agent package is not on the server.</value></data>
 </root>

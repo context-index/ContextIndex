@@ -1,0 +1,136 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@page "/account/agent/connect"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.ClientSync
+@* The browser connect of the client agent (plan ticket P2-04): "contextindex-agent enroll" without a code shows a short code and opens this
+   page (?code=). The signed-in user (single sign-on, passkey, two-step verification as for every sign-in) compares the code and what the
+   agent reported, and approves (agent.connect-approved: the agent becomes the user's device and receives its token once) or denies it
+   (agent.connect-denied). Browser sessions only. The page id is account.agent.approve: account.agent.connect is the section of /account/agent. *@
+
+<BrandedPageTitle>@L["AgentApproveTitle"]</BrandedPageTitle>
+
+<div class="ci-page" data-ui-id="account.agent.approve">
+    <PageHeader Title="@L["AgentApproveTitle"]" Subtitle="@L["AgentApproveSubtitle"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft" Href="/account/agent" data-ui-id="account.agent.approve.back">@L["NavClientAgent"]</Button>
+    </PageHeader>
+
+    @if (outcome is { } done)
+    {
+        <Callout Tone="@(done.Approved ? Tone.Success : Tone.Info)" Icon="@(done.Approved ? Icons.Check : Icons.Ban)"
+                 Title="@(done.Approved ? L["AgentApproveDoneTitle", done.Request.DeviceName] : L["AgentDenyDoneTitle", done.Request.DeviceName])"
+                 data-testid="agent-approve-outcome" data-ui-id="account.agent.approve.outcome">
+            @(done.Approved ? L["AgentApproveDoneBody"] : L["AgentDenyDoneBody"])
+        </Callout>
+    }
+    else
+    {
+        <Section Title="@L["AgentApproveCodeTitle"]" Description="@L["AgentApproveCodeHint"]" data-testid="agent-approve-code" data-ui-id="account.agent.approve.code">
+            <form class="ci-cluster" novalidate @onsubmit="FindAsync" @onsubmit:preventDefault>
+                <TextField @bind-Value="code" Label="@L["AgentApproveCodeLabel"]" Mono="true" MaxLength="12" Placeholder="XXXX-XXXX" Immediate="true" Id="agent-approve-code"
+                           Error="@notFound" data-ui-id="account.agent.approve.code-field" />
+                <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Search" Loading="finding" Disabled="@string.IsNullOrWhiteSpace(code)"
+                        data-testid="agent-approve-find" data-ui-id="account.agent.approve.find">@L["AgentApproveFind"]</Button>
+            </form>
+        </Section>
+
+        @if (request is { } r)
+        {
+            <Section Title="@L["AgentApproveRequestTitle"]" data-testid="agent-approve-request" data-ui-id="account.agent.approve.request">
+                <Callout Tone="Tone.Warning" Dense="true">@L["AgentApproveWarning"]</Callout>
+                <dl class="ci-facts">
+                    <div><dt>@L["AgentApproveCodeLabel"]</dt><dd class="ci-mono" data-testid="agent-approve-user-code">@r.UserCode</dd></div>
+                    <div><dt>@L["AgentDevice"]</dt><dd data-testid="agent-approve-device">@r.DeviceName</dd></div>
+                    <div><dt>@L["AgentPlatform"]</dt><dd>@Platform(r)</dd></div>
+                    <div><dt>@L["AgentVersion"]</dt><dd class="ci-mono">@(r.AgentVersion ?? "–")</dd></div>
+                    <div><dt>@L["AgentApproveFrom"]</dt><dd class="ci-mono">@(r.RequestIp ?? "–")</dd></div>
+                    <div><dt>@L["AgentApproveRequested"]</dt><dd>@Ui.Relative(L, r.CreatedAt)</dd></div>
+                </dl>
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="() => confirmOpen = true" data-testid="agent-approve-approve"
+                            data-ui-id="account.agent.approve.approve">@L["AgentApproveApprove"]</Button>
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Ban" OnClick="DenyAsync" Loading="deciding" data-testid="agent-approve-deny"
+                            data-ui-id="account.agent.approve.deny">@L["AgentApproveDeny"]</Button>
+                </div>
+            </Section>
+        }
+    }
+</div>
+
+<Dialog @bind-Open="confirmOpen" Title="@L["AgentApproveDialogTitle"]" Icon="@Icons.Server" TestId="agent-approve-dialog">
+    <ChildContent>
+        <p data-ui-id="account.agent.approve.dialog">@L["AgentApproveDialogBody", request?.DeviceName ?? "", request?.UserCode ?? ""]</p>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => confirmOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="ApproveAsync" Loading="deciding" data-testid="agent-approve-confirm"
+                data-ui-id="account.agent.approve.confirm">@L["AgentApproveApprove"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+    [SupplyParameterFromQuery(Name = "code")] public string? QueryCode { get; set; }
+
+    private sealed record Outcome(AgentConnectRequestInfo Request, bool Approved);
+
+    private string? code;
+    private string? notFound;
+    private AgentConnectRequestInfo? request;
+    private Outcome? outcome;
+    private IReadOnlyList<string> groups = [];
+    private bool finding;
+    private bool deciding;
+    private bool confirmOpen;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthenticationState is null ? null : (await AuthenticationState).User;
+        groups = user is null ? [] : user.FindAll("groups").Concat(user.FindAll("group")).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
+        code = QueryCode;
+        if (Prerendering || string.IsNullOrWhiteSpace(code)) return;
+        await FindAsync();
+    }
+
+    private async Task FindAsync()
+    {
+        var value = code?.Trim() ?? "";
+        if (value.Length == 0) return;
+        finding = true;
+        notFound = null;
+        AgentConnectRequestInfo? found = null;
+        var ok = await TryAsync(async () => found = await QueryAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().FindConnectRequestAsync(scope, value, ct)));
+        finding = false;
+        request = found;
+        if (ok && found is null) notFound = L["AgentApproveNotFound"];
+    }
+
+    private async Task ApproveAsync()
+    {
+        if (request is not { } r) return;
+        deciding = true;
+        var sessionGroups = groups;
+        AgentConnectRequestInfo? approved = null;
+        await TryAsync(async () => approved = await QueryAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().ApproveConnectAsync(scope, r.UserCode, sessionGroups, ct)));
+        deciding = false;
+        confirmOpen = false;
+        if (approved is not null) outcome = new Outcome(approved, true);
+    }
+
+    private async Task DenyAsync()
+    {
+        if (request is not { } r) return;
+        deciding = true;
+        AgentConnectRequestInfo? denied = null;
+        await TryAsync(async () => denied = await QueryAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().DenyConnectAsync(scope, r.UserCode, ct)));
+        deciding = false;
+        if (denied is not null) outcome = new Outcome(denied, false);
+    }
+
+    private static string Platform(AgentConnectRequestInfo r) =>
+        ClientAgentPage.PlatformLabel(new AgentDeviceInfo(r.Id, "", null, r.DeviceName, r.Platform, r.OsDescription, r.AgentVersion, AgentEnrollmentMethods.Browser,
+            r.CreatedAt, r.CreatedAt, r.CreatedAt, null, null));
+}

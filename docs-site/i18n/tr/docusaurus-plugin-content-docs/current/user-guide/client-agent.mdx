@@ -46,6 +46,18 @@ ve ARM64) **Diğer platformlar** altında yer alır. Arşivler, GitHub'daki Cont
 toplamı dosyası (`SHA256SUMS.txt`) bulunur. Arşivi açın ve `contextindex-agent` komutunu bir terminalden çalıştırın; adım adım
 açıklama: [İstemci aracını kurma](../installation/client-agent).
 
+### Bu sunucudan {#download-from-server}
+
+Yöneticiniz araç paketlerini sunucuda depoladığında sayfa bunları GitHub yerine **sunucudan** sunar: sisteminize uygun yükleyici
+(Windows'ta `.msi`, macOS'ta `.pkg`) veya arşiv, SHA-256 değeri ve bir kopyalama düğmesiyle birlikte; diğer platformlar (Linux için
+`.deb` ve `.rpm` dahil) ve sunucunun `SHA256SUMS.txt` dosyası. Bir rozet, sunucunun sağlama toplamı dosyasındaki sahibin imzasını
+doğrulayıp doğrulamadığını gösterir. Sunucudan yapılan indirmeler denetlenir (`agent.package-downloaded`).
+
+**Yükleyici için ayar dosyası.** <span class="ci-ui" data-key="AgentSettingsFileDownload">contextindex-agent.json dosyasını indir</span>, sunucu adresini içeren küçük
+bir dosya kaydeder. Bu dosyayı yükleyicinin yanına koyun: yükleyici onu okur, böylece araç önceden yapılandırılmış olur. Tek
+kullanımlık bir kayıt kodu ekleme seçeneğini yalnızca bilgisayarın siz olmadan bağlanması gerekiyorsa işaretleyin (kod birkaç gün
+geçerlidir ve bir kez çalışır).
+
 ## Bilgisayar bağlama {#connect-a-computer}
 
 <Screenshot
@@ -67,6 +79,31 @@ açıklama: [İstemci aracını kurma](../installation/client-agent).
 Bilgisayar bağlandığında <span class="ci-ui" data-key="AgentCodeDone">Tamam</span> seçeneğini, koda artık ihtiyacınız yoksa <span class="ci-ui" data-key="AgentWithdrawCode">Kodu geri &#231;ek</span> seçeneğini seçin.
 Sunucu kodun yalnızca karmasını saklar, bu nedenle kodu yeniden gösteremez. İlkenin izin verdiği sayıda cihaza kadar bağlayabilirsiniz
 (varsayılan 5); bu sayıya ulaştığınızda sayfa bunu belirtir.
+
+## Tarayıcıda bağlama {#connect-in-the-browser}
+
+Kod gerekmez: bilgisayarda `contextindex-agent enroll https://contextindex.example.org` komutunu çalıştırın. Araç kısa bir kod
+(`XXXX-XXXX`) gösterir ve tarayıcınızda **Bilgisayarı onayla** sayfasını (`/account/agent/connect`) açar; açamazsa yazdırdığı adresi
+açın veya istemci aracı sayfasında <span class="ci-ui" data-key="AgentConnectEnterCode">İstemci aracından bir kod girin</span> seçeneğini seçin.
+
+<Screenshot
+  name="client-agents/account-approve"
+  alt="Onay sayfası: kod, bağlanmak isteyen bilgisayar ve onaylama ile reddetme düğmeleri"
+  marks={[
+    {n: 1, region: 'code'},
+    {n: 2, region: 'request'},
+    {n: 3, region: 'approve'},
+  ]}
+/>
+
+1. Her zamanki gibi oturum açın (tek oturum açma, geçiş anahtarı veya iki adımlı doğrulama) ve kodun bilgisayarınızdakiyle
+   eşleştiğini kontrol edin.
+2. Sayfa, bilgisayarın bildirdiği bilgileri gösterir: adı, platformu, araç sürümü ve adresi.
+3. <span class="ci-ui" data-key="AgentApproveApprove">Onayla</span>, bir onay sorusundan sonra bilgisayarı hesabınıza bağlar; araç
+   cihaz belirtecini saniyeler içinde alır. <span class="ci-ui" data-key="AgentApproveDeny">Reddet</span> isteği belirteç vermeden durdurur.
+
+Yalnızca kendi bilgisayarınızın gösterdiği bir kodu onaylayın. Bir istek, kayıt kodunun geçerlilik dakikaları (varsayılan 15) sonunda
+geçerliliğini yitirir ve yalnızca bir kez karara bağlanabilir; karar denetlenir (`agent.connect-approved`, `agent.connect-denied`).
 
 ## Cihazlarım {#my-devices}
 
