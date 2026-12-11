@@ -45,7 +45,7 @@ ile kaynak koddan derlenebilir; test edilmemiştir.
 | Sunucu ve CLI | Evet: arşiv, MSI ve .NET aracı olarak CLI | Hayır |
 | Embedding'ler (ONNX) | Windows x64'te olduğu gibi DirectML üzerinden GPU veya CPU | - |
 | Yerel yapay zekâ sohbeti (llama.cpp) | Yalnızca CPU: llama.cpp'nin ARM64 için Vulkan derlemesi yoktur | - |
-| İstemci aracı | Arşiv ve .NET aracı | Arşiv, pkg ve .NET aracı |
+| İstemci aracı | Arşiv, MSI ve .NET aracı | Arşiv, pkg ve .NET aracı |
 
 **Windows ARM64** tüm özelliklere sahiptir: dizinleme, arama, MCP araçları, embedding'ler ve yerel yapay zekâ sohbeti. Yalnızca yerel
 yapay zekâ sohbeti CPU üzerinde çalışır. Pano bunu belirtir: **Yapay zekâ → Yerel yapay zekâ modelleri** altında GPU durumu, bu

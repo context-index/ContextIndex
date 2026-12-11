@@ -37,6 +37,7 @@ six platforms. On an Intel Mac, the agent is the only part of ContextIndex: the 
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 | Windows installer (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| Windows installer (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
 
 For macOS and Linux there are also installer packages (`.pkg`, `.deb`, `.rpm`) that set the agent up for every user of the computer,
 run it in the background and take a machine configuration from IT or an MDM:
@@ -65,7 +66,7 @@ before you run it.
 
 The agent runs for the signed-in operating-system user; it needs no administrator rights.
 
-**Windows, with the installer**: run `contextindex-agent-<version>-win-x64.msi`. It installs the agent for you (no administrator
+**Windows, with the installer**: run `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). It installs the agent for you (no administrator
 rights) into `%LOCALAPPDATA%\Programs\ContextIndex Agent`, puts it on your `PATH` and starts it in the background at every sign-in
 ([Run in the background](#background)). The package is not code-signed: if SmartScreen asks, check the checksum, then choose
 **More info → Run anyway**. Administrators who install it on many computers: [Roll out the client agent](./client-agent-rollout).

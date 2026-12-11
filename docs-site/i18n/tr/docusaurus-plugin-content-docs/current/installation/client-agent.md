@@ -37,6 +37,7 @@ bilgisayarda çalışır ([Sistem gereksinimleri](../getting-started/system-requ
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 | Windows yükleyicisi (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| Windows yükleyicisi (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
 
 macOS ve Linux için ayrıca aracı bilgisayarın tüm kullanıcıları için kuran, arka planda çalıştıran ve BT ekibinden veya bir MDM'den
 gelen bir makine yapılandırmasını alan yükleyici paketleri (`.pkg`, `.deb`, `.rpm`) de vardır:
@@ -65,7 +66,7 @@ dosyayı yükleyicinin yanına koyun.
 
 Araç, oturum açmış işletim sistemi kullanıcısı için çalışır; yönetici hakları gerektirmez.
 
-**Windows, yükleyiciyle**: `contextindex-agent-<version>-win-x64.msi` dosyasını çalıştırın. Yükleyici aracı sizin için (yönetici
+**Windows, yükleyiciyle**: `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`) dosyasını çalıştırın. Yükleyici aracı sizin için (yönetici
 hakları olmadan) `%LOCALAPPDATA%\Programs\ContextIndex Agent` klasörüne kurar, `PATH` değişkeninize ekler ve her oturum açışınızda
 arka planda başlatır ([Arka planda çalıştırma](#background)). Paket kod imzalı değildir: SmartScreen sorarsa sağlama toplamını kontrol
 edin, ardından **Ek bilgi → Yine de çalıştır** seçeneğini seçin. Aracı çok sayıda bilgisayara kuran yöneticiler için:

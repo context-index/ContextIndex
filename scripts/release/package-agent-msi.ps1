@@ -5,8 +5,9 @@
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 <#
 .SYNOPSIS
-  Builds the Windows Installer package of the client agent, contextindex-agent-<version>-win-x64.msi, from the agent's win-x64 release
-  archive (scripts/release/build-agent-artifact.sh). Sources: packaging/msi-agent/ContextIndexAgent.wxs. PowerShell 7, Windows.
+  Builds the Windows Installer package of the client agent, contextindex-agent-<version>-<rid>.msi, from the agent's win-x64 or
+  win-arm64 release archive (scripts/release/build-agent-artifact.sh; -Rid, default win-x64). Sources:
+  packaging/msi-agent/ContextIndexAgent.wxs. PowerShell 7, Windows. WiX 3.14 builds arm64 packages (-arch arm64) on any Windows machine.
 
 .DESCRIPTION
   A separate package from the server's (scripts/release/package-msi.ps1): per user by default, per machine with ALLUSERS=1; public
@@ -19,11 +20,15 @@
 
 .EXAMPLE
   pwsh scripts/release/package-agent-msi.ps1 -Version 0.9.0-beta.1 -Archive dist/contextindex-agent-0.9.0-beta.1-win-x64.zip -OutputDir dist
+.EXAMPLE
+  pwsh scripts/release/package-agent-msi.ps1 -Version 0.9.0-beta.1 -Rid win-arm64 -Archive dist/contextindex-agent-0.9.0-beta.1-win-arm64.zip -OutputDir dist
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Archive,
+    # The platform of the archive and the package: win-x64 (Platform x64) or win-arm64 (Platform arm64).
+    [ValidateSet('win-x64', 'win-arm64')][string]$Rid = 'win-x64',
     [string]$OutputDir = 'dist',
     # A folder with candle.exe and light.exe (WiX 3.14); default: the cache of package-msi.ps1 (downloaded there when missing).
     [string]$WixDir,
@@ -54,13 +59,14 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $Archive = (Resolve-Path $Archive).Path
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 $OutputDir = (Resolve-Path $OutputDir).Path
-$msi = Join-Path $OutputDir "contextindex-agent-$Version-win-x64.msi"
+$platform = $Rid.Split('-')[1]
+$msi = Join-Path $OutputDir "contextindex-agent-$Version-$Rid.msi"
 $wix = Get-Wix
 $work = Join-Path ([IO.Path]::GetTempPath()) "contextindex-agent-msi-$PID"
 if (Test-Path $work) { Remove-Item -Recurse -Force $work }
 New-Item -ItemType Directory $work | Out-Null
 try {
-    # The archive holds one folder, contextindex-agent-<version>-win-x64/, with exactly the files the package installs.
+    # The archive holds one folder, contextindex-agent-<version>-<rid>/, with exactly the files the package installs.
     Expand-Archive -Path $Archive -DestinationPath (Join-Path $work 'archive')
     $top = @(Get-ChildItem -Directory (Join-Path $work 'archive'))
     if ($top.Count -ne 1) { throw "$Archive should contain exactly one top-level folder, found $($top.Count)." }
@@ -69,15 +75,15 @@ try {
     $actual = @(Get-ChildItem -Force $stage | ForEach-Object Name)
     $missing = @($expected | Where-Object { $_ -notin $actual })
     $extra = @($actual | Where-Object { $_ -notin $expected })
-    if ($missing.Count -gt 0) { throw "$Archive misses $($missing -join ', ') (not a win-x64 agent archive?)." }
+    if ($missing.Count -gt 0) { throw "$Archive misses $($missing -join ', ') (not a $Rid agent archive?)." }
     if ($extra.Count -gt 0) { throw "$Archive has files the package does not install: $($extra -join ', ')." }
     $archiveVersion = (Get-Content -Raw (Join-Path $stage 'VERSION')).Trim()
     if ($archiveVersion -ne $Version) {
         if (-not $SkipVersionCheck) { throw "The archive is version $archiveVersion, not $Version." }
         Write-Warning "packaging archive version $archiveVersion as $Version (-SkipVersionCheck)"
     }
-    Invoke-Tool (Join-Path $wix 'candle.exe') @('-nologo', '-arch', 'x64', '-out', "$work\", "-dSourceDir=$stage",
-        "-dProductVersion=$productVersion", "-dDisplayVersion=$Version", (Join-Path $root 'packaging/msi-agent/ContextIndexAgent.wxs'))
+    Invoke-Tool (Join-Path $wix 'candle.exe') @('-nologo', '-arch', $platform, '-out', "$work\", "-dSourceDir=$stage",
+        "-dPlatform=$platform", "-dRid=$Rid", "-dProductVersion=$productVersion", "-dDisplayVersion=$Version", (Join-Path $root 'packaging/msi-agent/ContextIndexAgent.wxs'))
     # ICE91 (files of a per-user installation in a folder that is not per user) is a warning of every dual-purpose package: Windows
     # Installer redirects Program Files to %LOCALAPPDATA%\Programs for per-user installations.
     Invoke-Tool (Join-Path $wix 'light.exe') @('-nologo', '-spdb', '-sice:ICE91', '-out', $msi, (Join-Path $work 'ContextIndexAgent.wixobj'))

@@ -38,6 +38,7 @@ funzionalità su tutte e sei le piattaforme. Su un Mac Intel l'agente è l'unico
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 | Programma di installazione per Windows (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| Programma di installazione per Windows (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
 
 Per macOS e Linux sono disponibili anche pacchetti di installazione (`.pkg`, `.deb`, `.rpm`) che configurano l'agente per tutti gli utenti
 del computer, lo eseguono in background e acquisiscono una configurazione della macchina fornita dall'IT o da un MDM:
@@ -66,7 +67,7 @@ prima di eseguirlo.
 
 L'agente viene eseguito per l'utente del sistema operativo che ha effettuato l'accesso; non richiede diritti di amministratore.
 
-**Windows, con il programma di installazione**: esegui `contextindex-agent-<version>-win-x64.msi`. Installa l'agente per il tuo
+**Windows, con il programma di installazione**: esegui `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). Installa l'agente per il tuo
 utente (senza diritti di amministratore) in `%LOCALAPPDATA%\Programs\ContextIndex Agent`, lo aggiunge al tuo `PATH` e lo avvia in
 background a ogni accesso ([Eseguire in background](#background)). Il pacchetto non ha una firma del codice: se SmartScreen chiede
 conferma, verifica il checksum, poi scegli **Ulteriori informazioni → Esegui comunque**. Per gli amministratori che lo installano su

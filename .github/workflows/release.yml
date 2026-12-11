@@ -327,6 +327,8 @@ jobs:
           - { kind: msi, rid: win-arm64, os: windows-latest }
           # The client agent's package (installer-agent-msi.yml): per user by default, Intune/GPO per machine.
           - { kind: agent-msi, rid: win-x64, os: windows-latest }
+          # WiX 3.14 builds the agent's arm64 package on an x64 runner too; installer-agent-msi.yml installs it on windows-11-arm.
+          - { kind: agent-msi, rid: win-arm64, os: windows-latest }
           - { kind: pkg, rid: osx-arm64, os: macos-latest }
           # Intel Macs: the client agent's package only (no server archive for osx-x64). pkgbuild packages any architecture;
           # installer-agent-pkg.yml installs it on macos-15-intel.
@@ -357,7 +359,7 @@ jobs:
           archive="dist/contextindex-$VERSION-$RID.$(case "$RID" in win-*) echo zip ;; *) echo tar.gz ;; esac)"
           [ "$AGENT_ONLY" = true ] || case "$KIND" in
             msi) pwsh -NoProfile -File scripts/release/package-msi.ps1 -Version "$VERSION" -Rid "$RID" -Archive "$archive" -OutputDir packages ;;
-            agent-msi) pwsh -NoProfile -File scripts/release/package-agent-msi.ps1 -Version "$VERSION" -Archive "dist/contextindex-agent-$VERSION-$RID.zip" -OutputDir packages ;;
+            agent-msi) pwsh -NoProfile -File scripts/release/package-agent-msi.ps1 -Version "$VERSION" -Rid "$RID" -Archive "dist/contextindex-agent-$VERSION-$RID.zip" -OutputDir packages ;;
             pkg) scripts/release/package-pkg.sh "$VERSION" "$archive" packages ;;
             deb) scripts/release/package-deb.sh "$VERSION" "$RID" "$archive" packages ;;
             rpm) sudo apt-get update -q && sudo apt-get install -y -q rpm && scripts/release/package-rpm.sh "$VERSION" "$RID" "$archive" packages ;;

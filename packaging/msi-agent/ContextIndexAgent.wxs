@@ -4,7 +4,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 <!--
-  Windows Installer package of the ContextIndex client agent (win-x64), built by scripts/release/package-agent-msi.ps1 with WiX Toolset
+  Windows Installer package of the ContextIndex client agent (win-x64 and win-arm64: -dPlatform=x64|arm64, -dRid), built by scripts/release/package-agent-msi.ps1 with WiX Toolset
   3.14 (no WiX extension and no custom action DLL: every custom action runs contextindex-agent.exe or taskkill.exe). A separate product
   with its own UpgradeCode: the server's package (packaging/msi/ContextIndex.wxs) installs the server and its service; this one installs
   only the agent, which always runs as the signed-in user.
@@ -37,13 +37,14 @@
   Upgrades (MajorUpgrade after InstallInitialize): running agents are stopped first, so their executable can be replaced; the
   background start and the enrollment are kept and the agent is started again. Uninstall: the background start is removed, running
   agents are stopped, and the installing user's device is logged out (revoked on the server, token and local state deleted). Folders on
-  the server and other users' enrollments are not touched.
+  the server and other users' enrollments are not touched. Both platforms share the UpgradeCode: an arm64 package upgrades an x64
+  installation (emulated on Windows on ARM) and the other way round, and only one agent is ever installed.
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="ContextIndex Agent" Language="1033" Version="$(var.ProductVersion)" Manufacturer="ContextIndex"
            UpgradeCode="C1E0BC3F-2EE0-421C-9BBF-4945246DBC86">
-    <Package InstallerVersion="500" Compressed="yes" InstallPrivileges="limited" Platform="x64"
-             Description="ContextIndex Agent $(var.DisplayVersion)" Comments="ContextIndex client agent $(var.DisplayVersion) (win-x64)" />
+    <Package InstallerVersion="500" Compressed="yes" InstallPrivileges="limited" Platform="$(var.Platform)"
+             Description="ContextIndex Agent $(var.DisplayVersion)" Comments="ContextIndex client agent $(var.DisplayVersion) ($(var.Rid))" />
 
     <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of ContextIndex Agent is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
