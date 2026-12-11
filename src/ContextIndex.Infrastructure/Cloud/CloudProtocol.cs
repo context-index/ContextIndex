@@ -309,8 +309,8 @@ public sealed record CloudCatalogLicensingModel
     public string? SeatModel { get; init; }
     /// <summary>Validity in days of the plugin's free licences before their automatic renewal.</summary>
     public int? FreeLicenseDays { get; init; }
-    /// <summary>The date a free plugin becomes paid (announced in advance); null: no date.</summary>
-    public DateTimeOffset? BecomesPaidAt { get; init; }
+    /// <summary>The announced date the plugin's licensing settings change; null: no date.</summary>
+    public DateTimeOffset? LicensingChangesAt { get; init; }
     /// <summary>A free basic level and a paid advanced level, separated by the licence's features; null: one level.</summary>
     public CloudCatalogLevels? Levels { get; init; }
     /// <summary>Trial days per edition (<c>personal</c>, <c>professional</c>, <c>business</c>); null without a trial.</summary>
@@ -333,8 +333,8 @@ public static class CloudLicensingScenarios
     public const string Editions = "D";
     /// <summary>Business only.</summary>
     public const string BusinessOnly = "E";
-    /// <summary>Free until a date, paid from it.</summary>
-    public const string FreeUntilDate = "F";
+    /// <summary>A licensing change on an announced date.</summary>
+    public const string ScheduledChange = "F";
     /// <summary>A free basic level and a paid advanced level.</summary>
     public const string Levels = "G";
 }

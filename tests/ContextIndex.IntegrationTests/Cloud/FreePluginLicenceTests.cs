@@ -397,4 +397,68 @@ public sealed class FreePluginLicenceTests
         Assert.False(runtime.RequiresLicense(Id));
         Assert.Null(runtime.LicenseRefusal(Id));
     }
+
+    // ---- a paid plugin with a free basic level (licensing settings 2026-12-11, scenario G)
+
+    private const string LevelId = "acme.level-lines";
+
+    private static Task<Setup> LevelSetupAsync() => CloudServiceTests.CreateAsync(
+        settings: new Dictionary<string, string?>
+        {
+            ["ContextIndex:Plugins:Enabled"] = "true",
+            ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:Name"] = "Acme Ltd",
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = Publisher.PublicKey,
+            ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = PublisherKeys.FormatFingerprint(Publisher.Fingerprint),
+        },
+        catalog: cloud =>
+        {
+            cloud.Plugins.Add(new FakeCloud.Plugin(LevelId, "Level lines", Personal: false, TrialDays: null));
+            cloud.BasicLevels[LevelId] = ["basic-lines"];
+            cloud.LicensingModels[LevelId] = new { scenario = "G", personal = "none", seatModel = "device", levels = new { basic = new[] { "basic-lines" }, advanced = new[] { "advanced-lines" } } };
+        }, environmentName: "Development");
+
+    private static async Task InstallLevelAsync(Setup setup, bool basicLevel)
+    {
+        var package = TestPackages.LinesPackage(LevelId, Host, "l:", new PackageSigningKey(Publisher.PrivateKeyPem, "Acme Ltd"), manifest: $$"""
+            {
+              "schemaVersion": 1, "id": "{{LevelId}}", "name": "Level lines", "version": "{{Host}}", "hostVersion": "{{Host}}", "publisher": { "name": "Acme Ltd" }, "license": "MIT",
+              "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.0.1" }, "capabilities": [ "content-analyzer" ],
+              "activation": { "requiresRestart": false }, "pricing": { "model": "paid", "basicLevel": {{(basicLevel ? "true" : "false")}} }
+            }
+            """);
+        await using var scope = setup.Env.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(TestEnvironment.Admin, new MemoryStream(package), "level-lines.cipkg", Ct);
+    }
+
+    [Fact]
+    public async Task A_paid_plugin_that_declares_its_basic_level_gets_the_free_licence_of_that_level_on_install()
+    {
+        await using var setup = await LevelSetupAsync();
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await InstallLevelAsync(setup, basicLevel: true);
+
+        Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-plugin-licenses");
+        var licence = await setup.LicenseAsync(LevelId);
+        Assert.True(licence.Installed);
+        Assert.Equal(LicenseEditions.Free, licence.Details!.Edition);
+        Assert.Equal(["basic-lines"], licence.Features);
+        var item = (await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins.Single(p => p.Id == LevelId);
+        Assert.Equal(CloudLicenseLevels.Basic, item.LicenseLevel);
+        // The maintenance pass keeps it (renewal) like a free plugin's licence.
+        Assert.Contains(LevelId, await setup.RunAsync(s => s.InstalledFreePluginsAsync(Ct)));
+    }
+
+    [Fact]
+    public async Task A_paid_plugin_without_the_declaration_never_requests_the_free_licence_even_when_the_catalog_offers_a_basic_level()
+    {
+        await using var setup = await LevelSetupAsync();
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await InstallLevelAsync(setup, basicLevel: false);
+
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == "/api/v1/free-plugin-licenses");
+        Assert.False((await setup.LicenseAsync(LevelId)).Installed);
+        Assert.DoesNotContain(LevelId, await setup.RunAsync(s => s.InstalledFreePluginsAsync(Ct)));
+        await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, LevelId, Ct)));
+    }
 }

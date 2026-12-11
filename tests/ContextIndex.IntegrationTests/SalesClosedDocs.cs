@@ -60,7 +60,7 @@ internal static class SalesClosedDocs
         ["PluginLicenseStatus"] = ["trial"],
         ["EmbeddingDevicePoolScheduler"] = ["trial", "trialDaysLeft"],
         ["NpuEnvironment"] = ["trialDaysLeft", "trialEndsAt"],
-        ["PluginPricing"] = ["mayBecomePaid"],
+        ["PluginPricing"] = ["mayBecomePaid", "basicLevel"],
     };
 
     /// <summary>The OpenAPI document without the <see cref="SchemaProperties"/> (also out of the schemas' <c>required</c> lists).</summary>

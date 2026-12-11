@@ -262,8 +262,9 @@ public sealed class PluginPackageInstaller(
             (previousVersion is null ? "" : $"replaces {previousVersion}; ") +
             $"publisher: {verification.State}" + (verification.Publisher is null ? "" : $" '{verification.Publisher}'") + (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})") +
             "; awaiting approval", cancellationToken);
-        // A free plugin needs a free licence for this computer: requested automatically now (no extra click); a failure is retried later.
-        if (manifest.Pricing?.Model == PluginPricingModels.Free && services?.GetService(typeof(IFreePluginLicenseRequester)) is IFreePluginLicenseRequester requester)
+        // A free plugin needs a free licence for this computer: requested automatically now (no extra click); a failure is retried later. A
+        // paid plugin with a basic level too, when the catalog offers that level's free licence (the requester checks the catalog).
+        if (manifest.Pricing?.UsesFreeLicence(catalogOffersBasicLevel: true) == true && services?.GetService(typeof(IFreePluginLicenseRequester)) is IFreePluginLicenseRequester requester)
         {
             try { await requester.RequestAfterInstallAsync(scope, pluginId, cancellationToken); }
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)

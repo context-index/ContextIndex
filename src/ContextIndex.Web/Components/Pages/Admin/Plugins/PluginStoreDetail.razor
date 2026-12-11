@@ -145,7 +145,7 @@
                             {
                                 <div class="ci-help">@L["CloudEditionPersonalText"]</div>
                             }
-                            @if (item.HasFreeLevel)
+                            @if (item.HasFreeLevel && SalesOpen)
                             {
                                 <div class="ci-help" data-testid="plugin-store-detail-levels" data-ui-id="admin.plugins.store.detail.levels">@L["PluginStoreLevelsText"]</div>
                             }

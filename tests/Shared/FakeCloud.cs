@@ -150,6 +150,8 @@ public sealed class FakeCloud : HttpMessageHandler
 
     /// <summary>The catalog's <c>licensingModel</c> per plugin id (licensing settings per plugin, 2026-12-11); a plugin without one has none, like an older cloud.</summary>
     public Dictionary<string, object> LicensingModels { get; } = new(StringComparer.Ordinal);
+    /// <summary>Paid plugins with a free basic level: the free licence (edition Free) carries these features only (catalog <c>freeLicense.features</c>).</summary>
+    public Dictionary<string, string[]> BasicLevels { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Plugins that also list a paid Personal price (<c>edition: Personal</c>).</summary>
     public HashSet<string> PersonalPrices { get; } = new(StringComparer.Ordinal);
@@ -188,7 +190,8 @@ public sealed class FakeCloud : HttpMessageHandler
         {
             var index = Purchases.FindLastIndex(p => !p.Paid);
             var purchase = Purchases[index];
-            var license = IssueAccountLicense(purchase.PluginId, purchase.Edition, purchase.Seats, days, userSeats: purchase.UserSeats);
+            var license = IssueAccountLicense(purchase.PluginId, purchase.Edition == LicenseEditions.Personal ? LicenseEditions.PersonalPlus : purchase.Edition, purchase.Seats, days,
+                userSeats: purchase.UserSeats);
             var subscription = LicenseVerifier.Peek(license).Payload!.Subscription;
             Purchases[index] = purchase with { Paid = true, SubscriptionId = subscription };
             if (BillingPeriods) Billing[subscription] = ("month", PeriodOf(purchase.PlanId), true);
@@ -388,8 +391,11 @@ public sealed class FakeCloud : HttpMessageHandler
         if (plugin is null || !plugin.ForSale || plugin.State != "active") return Problem(404, "plan-unavailable", "Unknown plan.");
         var edition = planId.StartsWith("price_pro", StringComparison.Ordinal) ? LicenseEditions.Professional
             : planId.StartsWith("price_personal_", StringComparison.Ordinal) ? LicenseEditions.Personal : LicenseEditions.Business;
+        // Like the cloud: the licence of a bought Personal edition carries the edition Personal Plus (a paid licence on every host).
         var seats = json["seats"]?.GetValue<int>() ?? 1;
         if (edition is LicenseEditions.Professional or LicenseEditions.Personal && seats != 1) return Problem(400, "professional-seat-limit", "Professional has one seat.");
+        if (edition == LicenseEditions.Personal && json["nonCommercialUse"]?.GetValue<bool>() != true)
+            return Problem(409, "non-commercial-use-not-confirmed", "Confirm that you buy the Personal licence for your own non-commercial use as one person.");
         var userSeats = json["userSeats"]?.GetValue<int?>();
         if (plugin.Licensing == "device+users" && userSeats is null) return Problem(400, "user-seats-required", "The number of users is required.");
         var instanceId = json["instanceId"]?.GetValue<string>();
@@ -624,7 +630,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = PublishedAtOf(p),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
                 personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
-                freeLicense = NoFreePluginLicenses ? null : (object)new { available = p.FreePlugin && !BecamePaid.Contains(p.Id) && p.State == "active", commercialUse = true, licenseDays = FreePluginLicenseDays, graceDays = FreePluginGraceDays },
+                freeLicense = NoFreePluginLicenses ? null : (object)new { available = (p.FreePlugin || BasicLevels.ContainsKey(p.Id)) && !BecamePaid.Contains(p.Id) && p.State == "active", commercialUse = true, licenseDays = FreePluginLicenseDays, graceDays = FreePluginGraceDays, features = BasicLevels.GetValueOrDefault(p.Id) },
                 compatibility = p.Os is null ? (object)new { } : new { os = new[] { p.Os } },
                 prices = new[]
                 {
@@ -754,7 +760,8 @@ public sealed class FakeCloud : HttpMessageHandler
         var instanceId = json["instanceId"]?.GetValue<string>() ?? "";
         var plugin = Plugins.FirstOrDefault(p => p.Id == pluginId);
         if (plugin is null) return Problem(404, "plugin-unavailable", "This plugin is not available.");
-        if (!plugin.FreePlugin || BecamePaid.Contains(pluginId))
+        var basic = BasicLevels.GetValueOrDefault(pluginId);
+        if (!(plugin.FreePlugin || basic is not null) || BecamePaid.Contains(pluginId))
             return Problem(409, "plugin-became-paid", "The plugin is not free (any more).", new { storeUrl = Origin + "/store/" + pluginId, promotionCode = "WELCOME20" });
         var key = pluginId + "|" + instanceId.ToLowerInvariant();
         free.TryGetValue(key, out var existing);
@@ -772,7 +779,7 @@ public sealed class FakeCloud : HttpMessageHandler
             // Like the real cloud: a linked installation (instance token) gets the licence of its account; without one, the anonymous installation record.
             Customer = new LicenseCustomer(authorized ? AccountEmail : $"installation-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8))}@{LicenseEditions.AnonymousPersonalDomain}"),
             Licensee = "ContextIndex free plugin", IssuedAt = now.AddSeconds(-5), ExpiresAt = now.AddDays(FreePluginLicenseDays), GraceDays = FreePluginGraceDays,
-            Features = [pluginId], Edition = LicenseEditions.Free, Seats = new LicenseSeats(), SubscriptionId = subscription,
+            Features = basic ?? [pluginId], Edition = LicenseEditions.Free, Seats = new LicenseSeats(), SubscriptionId = subscription,
         });
         var payload = LicenseVerifier.Peek(license).Payload!;
         return Json(new
