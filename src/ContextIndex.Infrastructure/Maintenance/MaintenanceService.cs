@@ -89,6 +89,14 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
         // Browser connect requests of the client agent a day after they expired (decided or not).
         if (scope.ServiceProvider.GetService<ContextIndex.Modules.ClientSync.AgentConnectService>() is { } connect)
             removed.Add($"client agent connect requests: {await connect.CleanupAsync(cancellationToken)}");
+        // Client agent devices not seen for the policy's inactivity period are revoked, the owners of devices not seen for the policy's
+        // warning period are told, and the areas of deleted users whose offboarding retention ended are deleted (each audited itself).
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.ClientSync.AgentDeviceService>() is { } agentDevices)
+            removed.Add($"client agent devices revoked for inactivity: {await agentDevices.RevokeInactiveAsync(cancellationToken)}");
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.ClientSync.ClientAgentAlerts>() is { } agentAlerts)
+            await agentAlerts.CheckStaleDevicesAsync(cancellationToken);
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.ClientSync.PersonalAreaAdministration>() is { } personalAreas)
+            removed.Add($"personal areas deleted after offboarding: {await personalAreas.DeleteDueAsync(cancellationToken)}");
         if (audit is not null)
             await audit.WriteAsync(new AuditEvent
             {

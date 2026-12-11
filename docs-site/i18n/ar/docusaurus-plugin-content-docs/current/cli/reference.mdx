@@ -12,6 +12,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
 418 من الأوامر في 52 من المجموعات.
+422 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -143,6 +144,14 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`agents packages fetch`](#agents-packages-fetch) | بعيد | جلب حزم وكيل العميل الخاصة بإصدار الخادم من صفحة إصداره (للمسؤولين). |
 | [`agents packages import`](#agents-packages-import) | بعيد | استيراد حزم وكيل العميل إلى هذا الخادم (للمواقع غير المتصلة؛ للمسؤولين). |
 | [`agents packages remove`](#agents-packages-remove) | بعيد | إزالة حزم وكيل العميل من هذا الخادم (يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار). |
+| [`agents areas list`](#agents-areas-list) | بعيد | عرض المساحة الشخصية لكل مستخدم (للمسؤولين؛ البيانات الوصفية فقط: الأعداد والبايتات والحصة والتعليق ومغادرة المستخدم). |
+| [`agents areas show`](#agents-areas-show) | بعيد | عرض المساحة الشخصية لمستخدم واحد (للمسؤولين؛ البيانات الوصفية فقط). |
+| [`agents areas suspend`](#agents-areas-suspend) | بعيد | تعليق المساحة الشخصية لمستخدم: لا مزامنة ولا مجلدات متزامنة جديدة حتى تُستأنف (للمسؤولين). |
+| [`agents areas resume`](#agents-areas-resume) | بعيد | استئناف مساحة شخصية معلّقة (للمسؤولين). |
+| [`agents areas delete`](#agents-areas-delete) | بعيد | حذف المساحة الشخصية لمستخدم الآن: مشاريعه الشخصية ومجلداته المتزامنة والمحتوى المرفوع (للمسؤولين). |
+| [`agents areas quota`](#agents-areas-quota) | بعيد | تعيين حصة تخزين خاصة بمستخدم بدلًا من حصة السياسة (للمسؤولين). |
+| [`agents diagnostics device`](#agents-diagnostics-device) | بعيد | تشخيص جهاز لوكيل العميل (للمسؤولين): آخر اتصال والرمز المميز والإصدار والمجلدات والجلسات والمشكلات. |
+| [`agents diagnostics user`](#agents-diagnostics-user) | بعيد | تشخيص المساحة الشخصية لمستخدم وأجهزته (للمسؤولين): السياسة والحصة ومغادرة المستخدم والجلسات والمشكلات. |
 | [`models list`](#models-list) | محلي أو بعيد | نماذج التضمين (الكتالوج المدمج وHugging Face) وما إذا كانت مثبَّتة. |
 | [`models download`](#models-download) | محلي أو بعيد | تنزيل نموذج تضمين مدمج (الافتراضي: multilingual-e5-small)؛ وتتطلب شروط الترخيص --accept-license. |
 | [`models verify`](#models-verify) | محلي أو بعيد | التحقق من ملفات نموذج تضمين مثبَّت بمقارنتها بقيم التجزئة (رمز الخروج 1 عند عدم التطابق). |
@@ -2760,7 +2769,7 @@ contextindex agents policy show
 تغيير سياسة وكيل العميل (للمسؤولين؛ تحتفظ الخيارات غير المحددة بقيمها).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2781,6 +2790,10 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | عدد المجلدات المتزامنة لكل مستخدم. |
 | `--code-minutes <number>` | مدة صلاحية رمز التسجيل، بالدقائق. |
 | `--secret-scan <skip\|warn\|off>` | ما يفعله الوكيل بملف يبدو أنه يحتوي على سر. |
+| `--exclusions <list>` | أنماط استبعاد إضافية (بصيغة .gitignore)، مفصولة بفواصل (فارغ: لا شيء). |
+| `--offboarding-days <number>` | عدد الأيام التي يُحتفظ خلالها بالمساحة الشخصية لمستخدم محذوف قبل حذفها (0: فورًا). |
+| `--stale-device-days <number>` | عدد الأيام دون اتصال التي يُبلَّغ بعدها المالك والمسؤولون بشأن جهاز (0: أبدًا). |
+| `--quota-warning-percent <number>` | نسبة الحصة التي يُبلَّغ عندها المالك (50-99؛ 0: أبدًا). |
 | `--file <path>` | ملف JSON يحتوي على السياسة كاملة (كما يطبعها الأمر agents policy show --json)؛ وتعدّلها الخيارات الأخرى بعد ذلك. |
 
 ### `contextindex agents packages list` {#agents-packages-list}
@@ -2789,6 +2802,12 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 
 ```text
 contextindex agents packages list
+### `contextindex agents areas list` {#agents-areas-list}
+
+عرض المساحة الشخصية لكل مستخدم (للمسؤولين؛ البيانات الوصفية فقط: الأعداد والبايتات والحصة والتعليق ومغادرة المستخدم).
+
+```text
+contextindex agents areas list
 ```
 
 | | |
@@ -2805,6 +2824,15 @@ contextindex agents packages list
 
 ```text
 contextindex agents packages fetch [--no-wait]
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+عرض المساحة الشخصية لمستخدم واحد (للمسؤولين؛ البيانات الوصفية فقط).
+
+```text
+contextindex agents areas show <user>
 ```
 
 | | |
@@ -2825,6 +2853,76 @@ contextindex agents packages fetch [--no-wait]
 
 ```text
 contextindex agents packages import <file...>
+| HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex agents areas suspend` {#agents-areas-suspend}
+
+تعليق المساحة الشخصية لمستخدم: لا مزامنة ولا مجلدات متزامنة جديدة حتى تُستأنف (للمسؤولين).
+
+```text
+contextindex agents areas suspend <user>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/suspend` |
+| سجل التدقيق | `agent.area-suspended` |
+
+### `contextindex agents areas resume` {#agents-areas-resume}
+
+استئناف مساحة شخصية معلّقة (للمسؤولين).
+
+```text
+contextindex agents areas resume <user>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/resume` |
+| سجل التدقيق | `agent.area-resumed` |
+
+### `contextindex agents areas delete` {#agents-areas-delete}
+
+حذف المساحة الشخصية لمستخدم الآن: مشاريعه الشخصية ومجلداته المتزامنة والمحتوى المرفوع (للمسؤولين).
+
+```text
+contextindex agents areas delete <user>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `DELETE /api/v1/admin/client-agents/areas/{user}` |
+| سجل التدقيق | `agent.area-deleted` |
+
+### `contextindex agents areas quota` {#agents-areas-quota}
+
+تعيين حصة تخزين خاصة بمستخدم بدلًا من حصة السياسة (للمسؤولين).
+
+```text
+contextindex agents areas quota <user> [--mb <number>] [--policy]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `PUT /api/v1/admin/client-agents/areas/{user}/quota` |
+| سجل التدقيق | `agent.area-quota-changed` |
+
+| الخيار | الوصف |
+|---|---|
+| `--mb <number>` | الحصة بوحدة MB. |
+| `--policy` | استخدام حصة السياسة لكل مستخدم مجددًا. |
+
+### `contextindex agents diagnostics device` {#agents-diagnostics-device}
+
+تشخيص جهاز لوكيل العميل (للمسؤولين): آخر اتصال والرمز المميز والإصدار والمجلدات والجلسات والمشكلات.
+
+```text
+contextindex agents diagnostics device <id>
 ```
 
 | | |
@@ -2839,6 +2937,15 @@ contextindex agents packages import <file...>
 
 ```text
 contextindex agents packages remove
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex agents diagnostics user` {#agents-diagnostics-user}
+
+تشخيص المساحة الشخصية لمستخدم وأجهزته (للمسؤولين): السياسة والحصة ومغادرة المستخدم والجلسات والمشكلات.
+
+```text
+contextindex agents diagnostics user <user>
 ```
 
 | | |
@@ -2846,6 +2953,8 @@ contextindex agents packages remove
 | الوضع | بعيد |
 | HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
 | سجل التدقيق | `agent.packages-removed` |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
+| سجل التدقيق | لا شيء |
 
 ## `models` {#models}
 

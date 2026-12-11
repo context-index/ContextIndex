@@ -109,11 +109,13 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Σύνδεσμοι βάσεων δεδομένων](./reference/database-connectors) | 7 | Διαχειριστής |
 | [Βάση δεδομένων διαχείρισης](./reference/management-database) | 3 | Διαχειριστής |
 | [Πράκτορας πελάτη](./reference/client-agent) | 18 | Συνεδρία, Διαχειριστής |
+| [Πράκτορας πελάτη](./reference/client-agent) | 17 | Συνεδρία, Διαχειριστής |
 | [Αρχεία καταγραφής](./reference/logs) | 9 | Διαχειριστής |
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
 414 τελικά σημεία σε 24 ομάδες.
+413 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -514,6 +516,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`DELETE /api/v1/admin/client-agents/packages`](./reference/client-agent#delete-admin-client-agents-packages) | Αφαίρεση των πακέτων του πράκτορα πελάτη από αυτόν τον διακομιστή: οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς τη δημοσίευση. | Πράκτορας πελάτη | Διαχειριστής |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](./reference/client-agent#post-admin-client-agents-packages-fetch) | Λήψη στο παρασκήνιο των πακέτων του πράκτορα πελάτη για την έκδοση αυτού του διακομιστή από τη δημοσίευσή της (ελέγχονται με το SHA256SUMS.txt και, όταν δημοσιεύεται, με την υπογραφή του κατόχου· παρακολουθήστε την πρόοδο με GET .../packages). | Πράκτορας πελάτη | Διαχειριστής |
 | [`POST /api/v1/admin/client-agents/packages/import`](./reference/client-agent#post-admin-client-agents-packages-import) | Εισαγωγή πακέτων του πράκτορα πελάτη (εγκαταστάσεις χωρίς σύνδεση): multipart/form-data με το SHA256SUMS.txt της δημοσίευσης, προαιρετικά το SHA256SUMS.txt.sig, και τα αρχεία contextindex-agent-&lt;version>-&lt;platform>.&lt;type> της έκδοσης αυτού του διακομιστή. Όλα τα αρχεία ελέγχονται πριν προσφερθεί οποιοδήποτε. | Πράκτορας πελάτη | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | Ο προσωπικός χώρος κάθε χρήστη: έργα, συγχρονισμένοι φάκελοι, συσκευές, αρχεία, byte, όριο, τελευταίος συγχρονισμός, αναστολή και αποχώρηση χρήστη (μόνο μεταδεδομένα). | Πράκτορας πελάτη | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | Ο προσωπικός χώρος ενός χρήστη (μόνο μεταδεδομένα). | Πράκτορας πελάτη | Διαχειριστής |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | Άμεση διαγραφή του προσωπικού χώρου ενός χρήστη: κάθε προσωπικό έργο με το ευρετήριό του, οι συγχρονισμένοι φάκελοι και το περιεχόμενο που έχει αποσταλεί (οι συσκευές παραμένουν εγγεγραμμένες). | Πράκτορας πελάτη | Διαχειριστής |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | Αναστολή του προσωπικού χώρου ενός χρήστη: κανένας συγχρονισμός και κανένας νέος συγχρονισμένος φάκελος μέχρι να συνεχιστεί (ο κάτοχός του μπορεί ακόμη να κάνει αναζήτηση στο περιεχόμενό του). | Πράκτορας πελάτη | Διαχειριστής |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | Συνέχιση ενός προσωπικού χώρου σε αναστολή (απορρίπτεται όσο ο χώρος ενός διαγραμμένου χρήστη αναμένει τη διαγραφή του). | Πράκτορας πελάτη | Διαχειριστής |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | Ορισμός δικού του ορίου αποθηκευτικού χώρου για έναν χρήστη αντί για εκείνο της πολιτικής (quotaBytes null: ξανά το όριο της πολιτικής). | Πράκτορας πελάτη | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | Διαγνωστικά μιας συσκευής: τελευταία επικοινωνία, εναλλαγή διακριτικού, έκδοση πράκτορα, καταστάσεις και εκτελέσεις των φακέλων της, συνεδρίες συγχρονισμού των τελευταίων 7 ημερών, προβλήματα. | Πράκτορας πελάτη | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | Διαγνωστικά ενός χρήστη: λογαριασμός και πολιτική, χώρος, χρήση ορίου, αναστολή και αποχώρηση χρήστη, συσκευές, συνεδρίες συγχρονισμού των τελευταίων 7 ημερών, προβλήματα. | Πράκτορας πελάτη | Διαχειριστής |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Αναζήτηση στις αποθηκευμένες καταχωρίσεις αρχείων καταγραφής, οι νεότερες πρώτα (next: ο δρομέας της επόμενης σελίδας). | Αρχεία καταγραφής | Διαχειριστής |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Ζωντανή παρακολούθηση: καταχωρίσεις μετά τον δρομέα 'after' (οι νεότερες πρώτα) και ο δρομέας της νεότερης καταχώρισης. | Αρχεία καταγραφής | Διαχειριστής |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Φάκελος, μεγέθη, αρχεία, παλαιότερη ημέρα, ελεύθερος χώρος και προειδοποιήσεις της αποθήκης αρχείων καταγραφής. | Αρχεία καταγραφής | Διαχειριστής |

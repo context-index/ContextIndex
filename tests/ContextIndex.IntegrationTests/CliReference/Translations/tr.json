@@ -957,5 +957,19 @@
   "Every package is checked against the release's SHA256SUMS.txt and, when the release publishes it, the owner's signature SHA256SUMS.txt.sig. The server needs HTTPS access to the release host; without it use agents packages import.": "Her paket, yayının SHA256SUMS.txt dosyasıyla ve yayın yayımlıyorsa sahibin imzası SHA256SUMS.txt.sig ile doğrulanır. Sunucunun yayın sunucusuna HTTPS erişimi olmalıdır; yoksa agents packages import kullanın.",
   "Import client agent packages into this server (offline sites; administrators).": "İstemci aracısı paketlerini bu sunucuya içe aktarır (çevrimdışı siteler; yöneticiler).",
   "Pass the release's SHA256SUMS.txt, SHA256SUMS.txt.sig when it is published, and the contextindex-agent packages of the server's version (or a folder that holds them). All files are verified before any is offered.": "Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyasını ve sunucunun sürümüne ait contextindex-agent paketlerini (veya bunları içeren bir klasörü) verin. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.",
-  "Remove the client agent packages from this server (users get the links to the release again).": "İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır)."
+  "Remove the client agent packages from this server (users get the links to the release again).": "İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır).",
+  "Extra exclusion patterns (.gitignore syntax), comma-separated (empty: none).": "Ek dışlama kalıpları (.gitignore söz dizimi), virgülle ayrılmış (boş: yok).",
+  "Days a deleted user's personal area is kept before it is deleted (0: at once).": "Silinen bir kullanıcının kişisel alanının silinmeden önce saklandığı gün sayısı (0: hemen).",
+  "Days without contact after which the owner and the administrators are told about a device (0: never).": "Sahibin ve yöneticilerin bir cihaz hakkında bilgilendirilmesi için bağlantısız geçmesi gereken gün sayısı (0: hiçbir zaman).",
+  "Share of the quota at which the owner is told (50-99; 0: never).": "Sahibin bilgilendirildiği kota oranı (50-99; 0: hiçbir zaman).",
+  "List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding).": "Tüm kullanıcıların kişisel alanlarını listeler (yöneticiler; yalnızca meta veriler: sayılar, baytlar, kota, askıya alma, kullanıcının ayrılması).",
+  "Show one user's personal area (administrators; metadata only).": "Bir kullanıcının kişisel alanını gösterir (yöneticiler; yalnızca meta veriler).",
+  "Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators).": "Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (yöneticiler).",
+  "Resume a suspended personal area (administrators).": "Askıya alınmış bir kişisel alanı sürdürür (yöneticiler).",
+  "Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators).": "Bir kullanıcının kişisel alanını hemen siler: kişisel projeleri, eşitlenen klasörleri ve yüklenen içeriği (yöneticiler).",
+  "Set a user's own storage quota instead of the policy's (administrators).": "Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (yöneticiler).",
+  "The quota in MB.": "MB cinsinden kota.",
+  "Use the policy's quota per user again.": "İlkedeki kullanıcı başına kotayı yeniden kullanır.",
+  "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.": "Bir istemci aracı cihazının tanılama verileri (yöneticiler): son bağlantı, belirteç, sürüm, klasörler, oturumlar, sorunlar.",
+  "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.": "Bir kullanıcının kişisel alanının ve cihazlarının tanılama verileri (yöneticiler): ilke, kota, kullanıcının ayrılması, oturumlar, sorunlar."
 }

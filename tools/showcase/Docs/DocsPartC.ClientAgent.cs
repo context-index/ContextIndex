@@ -66,6 +66,11 @@ public sealed partial class DocsPartC
                     { "quota", "[data-ui-id='admin.client-agents.policy.quota']" },
                     { "secret-scan", "[data-ui-id='admin.client-agents.policy.secret-scan']" },
                 });
+                await DetailAsync(page, variant, "client-agents/admin-policy-notifications", "[data-ui-id='admin.client-agents.policy.notifications']", new Regions
+                {
+                    { "stale", "[data-ui-id='admin.client-agents.policy.stale-device-days']" },
+                    { "quota-warning", "[data-ui-id='admin.client-agents.policy.quota-warning']" },
+                });
             });
             shots.Save();
         }
@@ -110,6 +115,12 @@ public sealed partial class DocsPartC
             await import.AddAsync(ClientAgentPackageService.ChecksumsFileName, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(sums.ToString())), CancellationToken.None);
             await import.CompleteAsync(admin.UserName!, admin.Id, CancellationToken.None);
         }
+        // The colleague's personal area with an own quota (the areas tab lists it with its metadata).
+        await target.WithScopeAsync(async sp =>
+        {
+            await sp.GetRequiredService<PersonalAreaAdministration>().SetQuotaAsync(AccessScope.LocalAdministrator("docs"), colleague.Id, 10 * ClientAgentPolicy.GiB,
+                CancellationToken.None);
+        });
 
         foreach (var variant in DocsVariant.All)
         {
@@ -171,6 +182,28 @@ public sealed partial class DocsPartC
                 {
                     { "filter", "[data-ui-id='admin.client-agents.devices.filter']" },
                     { "devices", "[data-testid=agent-admin-devices]" },
+                });
+
+                // A device's diagnostics (metadata only).
+                await page.Locator("[data-testid=agent-device-diagnostics]").First.ClickAsync();
+                await page.Locator("[data-ui-id='admin.client-agents.diagnostics.device']").WaitForAsync();
+                await SettleAsync(page);
+                await DetailAsync(page, variant, "client-agents/admin-diagnostics", "[data-ui-id='admin.client-agents.diagnostics']", new Regions
+                {
+                    { "problems", "[data-ui-id='admin.client-agents.diagnostics.problems']" },
+                    { "device", "[data-ui-id='admin.client-agents.diagnostics.device']" },
+                    { "sessions", "[data-ui-id='admin.client-agents.diagnostics.sessions']" },
+                });
+
+                await GotoAsync(page, "/admin/client-agents?tab=areas");
+                await page.Locator("[data-testid=agent-area-quota]").First.WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/admin-areas", "/admin/client-agents?tab=areas", new Regions
+                {
+                    { "areas", "[data-testid=agent-admin-areas]" },
+                    { "quota", "[data-testid=agent-area-quota]" },
+                    { "suspend", "[data-testid=agent-area-suspend]" },
+                    { "delete", "[data-testid=agent-area-delete]" },
                 });
             });
             shots.Save();

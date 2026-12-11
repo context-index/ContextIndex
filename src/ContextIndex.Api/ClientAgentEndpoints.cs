@@ -33,6 +33,10 @@ public sealed record CreateEnrollmentCodeRequest(string? Purpose = null);
 /// <param name="EnrollCommand">The command that connects the agent with this code.</param>
 public sealed record EnrollmentCodeResponse(Guid Id, string Code, string Purpose, DateTimeOffset ExpiresAt, string EnrollCommand);
 
+/// <summary>A user's own storage quota for the client agent.</summary>
+/// <param name="QuotaBytes">The quota in bytes (1 MB to 100 TB), or null for the policy's quota per user.</param>
+public sealed record SetAreaQuotaRequest(long? QuotaBytes);
+
 /// <summary>A new name of a client agent device.</summary>
 /// <param name="Name">1-64 characters.</param>
 public sealed record RenameAgentDeviceRequest(string Name);
@@ -434,6 +438,55 @@ public static class ClientAgentEndpoints
             })
             .Audited("agent.packages-removed")
             .WithSummary("Remove the client agent packages from this server: users get the links to the release again.").Produces(StatusCodes.Status204NoContent);
+
+        // Personal areas (metadata only, never names, paths or content) and the diagnostics panel.
+        admin.MapGet("/areas", async (HttpContext http, PersonalAreaService areas) => Results.Ok(await areas.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Every user's personal area: projects, synced folders, devices, files, bytes, quota, last sync, suspension and offboarding (metadata only).")
+            .Produces<IReadOnlyList<PersonalAreaMetadata>>();
+        admin.MapGet("/areas/{user}", async (HttpContext http, PersonalAreaService areas, UserManager<ApplicationUser> users, string user) =>
+                Results.Ok(await areas.GetAsync(await http.GetAccessScopeAsync(), await AreaOwnerAsync(users, user), http.RequestAborted)))
+            .WithSummary("One user's personal area (metadata only).").Produces<PersonalAreaMetadata>();
+        admin.MapPost("/areas/{user}/suspend", async (HttpContext http, IClientAgentDashboard dashboard, UserManager<ApplicationUser> users, string user) =>
+            {
+                await dashboard.SuspendAreaAsync(await http.GetAccessScopeAsync(), await AreaOwnerAsync(users, user), http.RequestAborted);
+                return Results.NoContent();
+            })
+            .Audited("agent.area-suspended")
+            .WithSummary("Suspend a user's personal area: no sync and no new synced folder until it is resumed (its content stays searchable by its owner).")
+            .Produces(StatusCodes.Status204NoContent);
+        admin.MapPost("/areas/{user}/resume", async (HttpContext http, IClientAgentDashboard dashboard, UserManager<ApplicationUser> users, string user) =>
+            {
+                await dashboard.ResumeAreaAsync(await http.GetAccessScopeAsync(), await AreaOwnerAsync(users, user), http.RequestAborted);
+                return Results.NoContent();
+            })
+            .Audited("agent.area-resumed")
+            .WithSummary("Resume a suspended personal area (refused while the area of a deleted user waits for its deletion).")
+            .Produces(StatusCodes.Status204NoContent);
+        admin.MapDelete("/areas/{user}", async (HttpContext http, IClientAgentDashboard dashboard, UserManager<ApplicationUser> users, string user) =>
+            {
+                await dashboard.DeleteAreaAsync(await http.GetAccessScopeAsync(), await AreaOwnerAsync(users, user), http.RequestAborted);
+                return Results.NoContent();
+            })
+            .Audited("agent.area-deleted")
+            .WithSummary("Delete a user's personal area now: every personal project with its index, synced folders and uploaded content (devices stay enrolled).")
+            .Produces(StatusCodes.Status204NoContent);
+        admin.MapPut("/areas/{user}/quota", async (HttpContext http, IClientAgentDashboard dashboard, UserManager<ApplicationUser> users, string user,
+                SetAreaQuotaRequest request) =>
+            {
+                await dashboard.SetAreaQuotaAsync(await http.GetAccessScopeAsync(), await AreaOwnerAsync(users, user), request.QuotaBytes, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .Audited("agent.area-quota-changed")
+            .WithSummary("Set a user's own storage quota instead of the policy's (quotaBytes null: the policy's quota again).")
+            .Produces(StatusCodes.Status204NoContent);
+        admin.MapGet("/diagnostics/devices/{id:guid}", async (HttpContext http, IClientAgentDashboard dashboard, Guid id) =>
+                Results.Ok(await dashboard.DeviceDiagnosticsAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .WithSummary("Diagnostics of one device: last contact, token rotation, agent version, its folders' states and runs, sync sessions of 7 days, problems.")
+            .Produces<ClientAgentDeviceDiagnostics>();
+        admin.MapGet("/diagnostics/users/{user}", async (HttpContext http, IClientAgentDashboard dashboard, UserManager<ApplicationUser> users, string user) =>
+                Results.Ok(await dashboard.UserDiagnosticsAsync(await http.GetAccessScopeAsync(), await AreaOwnerAsync(users, user), http.RequestAborted)))
+            .WithSummary("Diagnostics of one user: account and policy, area, quota use, suspension and offboarding, devices, sync sessions of 7 days, problems.")
+            .Produces<ClientAgentUserDiagnostics>();
     }
 
     /// <summary>The largest import request (several packages of up to the update download limit each).</summary>
@@ -469,6 +522,17 @@ public static class ClientAgentEndpoints
             await import.AddAsync(name, section.Body, http.RequestAborted);
         }
         return await import.CompleteAsync(caller.DisplayName, caller.UserId, http.RequestAborted);
+    }
+
+    /// <summary>The owner of an area: a user by id or user name, else the id as given (the area of a deleted user outlives the account).</summary>
+    private static async Task<string> AreaOwnerAsync(UserManager<ApplicationUser> users, string user)
+    {
+        var trimmed = (user ?? "").Trim();
+        if (trimmed.Length == 0) throw new NotFoundException(Core.Text.ServiceMessages.AgentAreaNotFound);
+        var found = await users.FindByIdAsync(trimmed) ?? await users.FindByNameAsync(trimmed);
+        // An unknown user may still own an area (a deleted user whose area waits for its deletion): the id goes on to the service and the
+        // audit target without line breaks, so a crafted value cannot forge log lines.
+        return found?.Id ?? trimmed.Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal);
     }
 
     /// <summary>The server address an agent enrolls against: the public base URL, else the address of the request.</summary>

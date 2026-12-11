@@ -109,11 +109,13 @@ et les autres outils puissent également les lire :
 | [Connecteurs de bases de données](./reference/database-connectors) | 7 | Administrateur |
 | [Base de données de gestion](./reference/management-database) | 3 | Administrateur |
 | [Agent client](./reference/client-agent) | 18 | Session, Administrateur |
+| [Agent client](./reference/client-agent) | 17 | Session, Administrateur |
 | [Journaux](./reference/logs) | 9 | Administrateur |
 | [Observabilité](./reference/observability) | 4 | Administrateur |
 | [Plugins](./reference/plugins) | 6 | Lecture, Session |
 
 414 points de terminaison dans 24 groupes.
+413 points de terminaison dans 24 groupes.
 
 ## Tous les points de terminaison {#all-endpoints}
 
@@ -514,6 +516,14 @@ et les autres outils puissent également les lire :
 | [`DELETE /api/v1/admin/client-agents/packages`](./reference/client-agent#delete-admin-client-agents-packages) | Retirer les paquets de l'agent client de ce serveur : les utilisateurs reçoivent à nouveau les liens vers la publication. | Agent client | Administrateur |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](./reference/client-agent#post-admin-client-agents-packages-fetch) | Récupérer en arrière-plan les paquets de l'agent client de la version de ce serveur depuis sa publication (vérifiés avec SHA256SUMS.txt et, si elle est publiée, avec la signature du propriétaire ; suivez la progression avec GET .../packages). | Agent client | Administrateur |
 | [`POST /api/v1/admin/client-agents/packages/import`](./reference/client-agent#post-admin-client-agents-packages-import) | Importer des paquets de l'agent client (sites hors ligne) : multipart/form-data avec le SHA256SUMS.txt de la publication, éventuellement SHA256SUMS.txt.sig, et les fichiers contextindex-agent-&lt;version>-&lt;platform>.&lt;type> de la version de ce serveur. Tous les fichiers sont vérifiés avant qu'un seul soit proposé. | Agent client | Administrateur |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | L'espace personnel de chaque utilisateur : projets, dossiers synchronisés, appareils, fichiers, octets, quota, dernière synchronisation, suspension et départ de l'utilisateur (métadonnées uniquement). | Agent client | Administrateur |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | L'espace personnel d'un utilisateur (métadonnées uniquement). | Agent client | Administrateur |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | Supprimer immédiatement l'espace personnel d'un utilisateur : chaque projet personnel avec son index, les dossiers synchronisés et le contenu envoyé (les appareils restent inscrits). | Agent client | Administrateur |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | Suspendre l'espace personnel d'un utilisateur : aucune synchronisation et aucun nouveau dossier synchronisé jusqu'à sa réactivation (son propriétaire peut toujours rechercher dans son contenu). | Agent client | Administrateur |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | Réactiver un espace personnel suspendu (refusé tant que l'espace d'un utilisateur supprimé attend sa suppression). | Agent client | Administrateur |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | Définir un quota de stockage propre à un utilisateur au lieu de celui de la stratégie (quotaBytes null : à nouveau le quota de la stratégie). | Agent client | Administrateur |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | Diagnostics d'un appareil : dernier contact, rotation du jeton, version de l'agent, états et exécutions de ses dossiers, sessions de synchronisation des 7 derniers jours, problèmes. | Agent client | Administrateur |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | Diagnostics d'un utilisateur : compte et stratégie, espace, utilisation du quota, suspension et départ de l'utilisateur, appareils, sessions de synchronisation des 7 derniers jours, problèmes. | Agent client | Administrateur |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Rechercher dans les entrées de journal stockées, les plus récentes en premier (next : le curseur de la page suivante). | Journaux | Administrateur |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes en premier) et curseur de l'entrée la plus récente. | Journaux | Administrateur |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Dossier, tailles, fichiers, jour le plus ancien, espace libre et avertissements du stockage des journaux. | Journaux | Administrateur |

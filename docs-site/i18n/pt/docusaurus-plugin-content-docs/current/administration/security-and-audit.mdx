@@ -789,6 +789,11 @@ leituras auditadas (exportações e transferências).
 | `agent.packages-imported` | Um administrador importou pacotes do agente cliente para o espelho do servidor (locais sem ligação; verificados com SHA256SUMS.txt e, quando existe, com a assinatura do proprietário). |
 | `agent.packages-removed` | Um administrador removeu do servidor o espelho dos pacotes do agente cliente (os utilizadores voltam a receber as ligações para a publicação). |
 | `agent.package-downloaded` | *(leitura)* Um utilizador transferiu um pacote do agente cliente do espelho do servidor (o nome e o tamanho do ficheiro). |
+| `agent.area-suspended` | A área pessoal de um utilizador foi suspensa: sem sincronização nem novas pastas sincronizadas (por um administrador, ou pela saída do utilizador quando o proprietário foi desativado ou eliminado). |
+| `agent.area-resumed` | Uma área pessoal suspensa foi retomada (por um administrador, ou pela saída do utilizador quando o proprietário foi reativado). |
+| `agent.area-deleted` | A área pessoal de um utilizador foi eliminada com os seus projetos pessoais, pastas sincronizadas e conteúdo carregado (por um administrador, ou quando terminou a retenção após a saída de um proprietário eliminado). |
+| `agent.area-quota-changed` | Um administrador definiu uma quota de armazenamento própria de um utilizador para o agente cliente, ou devolveu o utilizador à quota da política (antiga → nova). |
+| `agent.area-deletion-scheduled` | Um utilizador com uma área pessoal foi eliminado: a área foi suspensa e a sua eliminação agendada para depois da retenção após a saída do utilizador (data prevista). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

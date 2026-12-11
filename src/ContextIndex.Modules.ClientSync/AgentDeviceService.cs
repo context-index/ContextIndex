@@ -62,7 +62,8 @@ public sealed class AgentDeviceService(
     IAuditLog audit,
     TimeProvider time,
     ISettingsStore? settings = null,
-    FeatureUsageCounters? usage = null) : IUserDeletionParticipant
+    FeatureUsageCounters? usage = null,
+    ClientAgentAlerts? alerts = null) : IUserDeletionParticipant
 {
     /// <summary>How long the previous token keeps working after a rotation (until the agent confirms the new one).</summary>
     public static readonly TimeSpan RotationGrace = TimeSpan.FromHours(24);
@@ -101,6 +102,8 @@ public sealed class AgentDeviceService(
         };
         db.AgentEnrollmentCodes.Add(row);
         await db.SaveChangesAsync(cancellationToken);
+        // The groups of the owner's own browser session: the policy's allowed groups are evaluated against them for the owner's devices.
+        if (owner.Id == caller.UserId && callerGroups is not null) await PersonalAreaAdministration.RecordGroupsAsync(db, owner.Id, callerGroups, now, cancellationToken);
         await audit.WriteAsync(new AuditEvent
         {
             Actor = caller.DisplayName, ActorId = caller.UserId, Action = "agent.code-created", Target = row.Id.ToString(),
@@ -155,7 +158,7 @@ public sealed class AgentDeviceService(
         if (code.UsedAt is not null) throw await EnrollFailedAsync(invalid, owner, code.Id, "code already used", cancellationToken);
         if (code.ExpiresAt <= now) throw await EnrollFailedAsync(invalid, owner, code.Id, "code expired", cancellationToken);
         if (owner is null || !owner.IsActive) throw await EnrollFailedAsync(invalid, owner, code.Id, "owner disabled or deleted", cancellationToken);
-        if (!ClientAgentAccess.IsAllowed(policy, owner, null))
+        if (!ClientAgentAccess.IsAllowed(policy, owner, await PersonalAreaAdministration.GroupsAsync(db, owner.Id, cancellationToken)))
             throw await EnrollFailedAsync(new ClientAgentException(403, ClientAgentErrorCodes.NotAllowed, ServiceMessages.AgentUserNotAllowed), owner, code.Id,
                 "owner not allowed by the policy", cancellationToken);
         var active = await db.AgentDevices.CountAsync(d => d.OwnerUserId == owner.Id && d.RevokedAt == null, cancellationToken);
@@ -267,9 +270,13 @@ public sealed class AgentDeviceService(
             previous = device is not null;
         }
         if (device is null) return new(null, AgentAuthenticationResult.InvalidToken, "unknown device token");
-        if (device.RevokedAt is not null) return new(null, ClientAgentErrorCodes.DeviceRevoked, "device revoked");
-        var now = time.GetUtcNow();
         var owner = await users.FindAsync(device.OwnerUserId, cancellationToken);
+        if (device.RevokedAt is not null)
+        {
+            if (alerts is not null) await alerts.RevokedDeviceCallingAsync(device, owner?.DisplayName ?? device.OwnerUserId, cancellationToken);
+            return new(null, ClientAgentErrorCodes.DeviceRevoked, "device revoked");
+        }
+        var now = time.GetUtcNow();
         if (previous && !(device.PreviousTokenValidUntil > now))
         {
             await RevokeCoreAsync(device, DeviceRevocation.TokenReuse, "system", null, cancellationToken, writeAudit: false);
@@ -279,6 +286,7 @@ public sealed class AgentDeviceService(
                 Action = "agent.token-reuse-detected", Success = false, Target = device.Name,
                 Details = $"device {device.Id}; a superseded device token was used after its rotation; the device was revoked",
             }, cancellationToken);
+            if (alerts is not null) await alerts.TokenReuseAsync(device, owner?.DisplayName ?? device.OwnerUserId, cancellationToken);
             return new(null, ClientAgentErrorCodes.DeviceRevoked, "superseded device token reused");
         }
         if (owner is null || !owner.IsActive) return new(null, AgentAuthenticationResult.OwnerDisabled, "owner disabled or deleted");
@@ -305,7 +313,8 @@ public sealed class AgentDeviceService(
     {
         var policy = await policies.GetAsync(cancellationToken);
         ClientAgentAccess.EnsureAvailable(deployment, policy);
-        if (!ClientAgentAccess.IsAllowed(policy, authentication.Owner, null))
+        // The groups recorded at the owner's last browser sign-in or code creation (null: none recorded, the code creation checked them).
+        if (!ClientAgentAccess.IsAllowed(policy, authentication.Owner, await PersonalAreaAdministration.GroupsAsync(db, authentication.Owner.Id, cancellationToken)))
             throw new ClientAgentException(403, ClientAgentErrorCodes.NotAllowed, ServiceMessages.AgentUserNotAllowed);
     }
 

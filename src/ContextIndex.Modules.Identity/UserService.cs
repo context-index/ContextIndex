@@ -43,7 +43,8 @@ public sealed class UserService(
     AccessScopeResolver resolver,
     RecoveryCodeGate gate,
     AccountThrottles throttles,
-    IEnumerable<IUserDeletionParticipant>? deletionParticipants = null)
+    IEnumerable<IUserDeletionParticipant>? deletionParticipants = null,
+    IEnumerable<IUserStatusParticipant>? statusParticipants = null)
 {
     public async Task<IReadOnlyList<UserSummary>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -118,9 +119,15 @@ public sealed class UserService(
         var cappedManageGrants = Roles.Ceiling(role) < AccessLevel.Manage
             ? await db.ProjectPermissions.CountAsync(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId && p.Level == AccessLevel.Manage, cancellationToken)
             : 0;
+        // Offboarding: modules act on a disabled (or enabled again) user, e.g. the client agent suspends the user's personal area.
+        var released = new List<string>();
+        if (before.IsEnabled != enabled)
+            foreach (var participant in statusParticipants ?? [])
+                if (await participant.UserEnabledChangedAsync(userId, enabled, scope, cancellationToken) is { Length: > 0 } summary) released.Add(summary);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.updated", Target = user.UserName,
             Details = (AuditChanges.Describe(("DisplayName", before.DisplayName, user.DisplayName), ("Email", before.Email, user.Email), ("Enabled", before.IsEnabled, enabled),
-                ("Role", before.Role, role)) ?? "no changes") + (cappedManageGrants > 0 ? $"; manage grants capped at read: {cappedManageGrants}" : "") }, cancellationToken);
+                ("Role", before.Role, role)) ?? "no changes") + (cappedManageGrants > 0 ? $"; manage grants capped at read: {cappedManageGrants}" : "")
+                + (released.Count > 0 ? "; " + string.Join("; ", released) : "") }, cancellationToken);
     }
 
     public async Task ResetPasswordAsync(AccessScope scope, string userId, string newPassword, CancellationToken cancellationToken)

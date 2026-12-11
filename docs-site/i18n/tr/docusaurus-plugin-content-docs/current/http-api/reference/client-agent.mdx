@@ -30,6 +30,14 @@ cihazlarını yeniden adlandırır veya iptal eder; yöneticiler tüm kullanıc�
 | [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | İstemci aracısı paketlerini bu sunucudan kaldırır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır. | Yönetici |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getirir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerleme GET .../packages ile izlenir). | Yönetici |
 | [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | İstemci aracısı paketlerini içe aktarır (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır. | Yönetici |
+| [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | Her kullanıcının kişisel alanı: projeler, eşitlenen klasörler, cihazlar, dosyalar, baytlar, kota, son eşitleme, askıya alma ve kullanıcının ayrılması (yalnızca meta veriler). | Yönetici |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | Bir kullanıcının kişisel alanı (yalnızca meta veriler). | Yönetici |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](#delete-admin-client-agents-areas-user) | Bir kullanıcının kişisel alanını hemen siler: dizini ile birlikte her kişisel proje, eşitlenen klasörler ve yüklenen içerik (cihazlar kayıtlı kalır). | Yönetici |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](#post-admin-client-agents-areas-user-suspend) | Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (sahibi içeriğinde arama yapmaya devam edebilir). | Yönetici |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](#post-admin-client-agents-areas-user-resume) | Askıya alınmış bir kişisel alanı sürdürür (silinen bir kullanıcının alanı silinmeyi beklerken reddedilir). | Yönetici |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](#put-admin-client-agents-areas-user-quota) | Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (quotaBytes null: yeniden ilkedeki kota). | Yönetici |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](#get-admin-client-agents-diagnostics-devices-id) | Bir cihazın tanılama verileri: son bağlantı, belirteç yenileme, araç sürümü, klasörlerinin durumları ve çalıştırmaları, son 7 günün eşitleme oturumları, sorunlar. | Yönetici |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](#get-admin-client-agents-diagnostics-users-user) | Bir kullanıcının tanılama verileri: hesap ve ilke, alan, kota kullanımı, askıya alma ve kullanıcının ayrılması, cihazlar, son 7 günün eşitleme oturumları, sorunlar. | Yönetici |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -568,6 +576,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "tokenRotationDays": 7,
   "deviceInactiveDays": 90,
   "offboardingRetentionDays": 30,
+  "staleDeviceDays": 14,
+  "quotaWarningPercent": 90,
   "adminContentAccess": false,
   "personalIndexing": {
     "maxConcurrentRuns": 1,
@@ -597,13 +607,16 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
 ## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
 
 Bu sunucudaki istemci aracısı paketleri: sürüm, kaynak (getirilmiş veya içe aktarılmış), doğrulanmış sahip imzası, SHA-256 ile dosyalar, getirme ilerlemesi.
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+Her kullanıcının kişisel alanı: projeler, eşitlenen klasörler, cihazlar, dosyalar, baytlar, kota, son eşitleme, askıya alma ve kullanıcının ayrılması (yalnızca meta veriler).
 
 | | |
 |---|---|
@@ -616,6 +629,7 @@ Bu sunucudaki istemci aracısı paketleri: sürüm, kaynak (getirilmiş veya iç
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | OK | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
+| `200` | OK | `application/json`: [`PersonalAreaMetadata`](#schema-personalareametadata) dizisi |
 | `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -632,6 +646,46 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
 
 İstemci aracısı paketlerini bu sunucudan kaldırır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır.
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
+```
+
+## `GET /api/v1/admin/client-agents/areas/{user}` {#get-admin-client-agents-areas-user}
+
+Bir kullanıcının kişisel alanı (yalnızca meta veriler).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `DELETE /api/v1/admin/client-agents/areas/{user}` {#delete-admin-client-agents-areas-user}
+
+Bir kullanıcının kişisel alanını hemen siler: dizini ile birlikte her kişisel proje, eşitlenen klasörler ve yüklenen içerik (cihazlar kayıtlı kalır).
 
 | | |
 |---|---|
@@ -644,6 +698,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği). |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
@@ -669,6 +724,12 @@ curl -X DELETE \
 ## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
 
 Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getirir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerleme GET .../packages ile izlenir).
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/suspend` {#post-admin-client-agents-areas-user-suspend}
+
+Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (sahibi içeriğinde arama yapmaya devam edebilir).
 
 | | |
 |---|---|
@@ -681,6 +742,7 @@ Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm y
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği). |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
@@ -688,6 +750,7 @@ Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm y
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `202` | Kabul edildi | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `204` | İçerik Yok | Gövde yok |
 | `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -706,6 +769,12 @@ curl -X POST \
 ## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
 
 İstemci aracısı paketlerini içe aktarır (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/resume` {#post-admin-client-agents-areas-user-resume}
+
+Askıya alınmış bir kişisel alanı sürdürür (silinen bir kullanıcının alanı silinmeyi beklerken reddedilir).
 
 | | |
 |---|---|
@@ -718,6 +787,45 @@ curl -X POST \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/resume"
+```
+
+## `PUT /api/v1/admin/client-agents/areas/{user}/quota` {#put-admin-client-agents-areas-user-quota}
+
+Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (quotaBytes null: yeniden ilkedeki kota).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği). |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
@@ -725,12 +833,22 @@ curl -X POST \
 | İçerik türü | Şema |
 |---|---|
 | `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+| `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
+
+Örnek (20 GB'lık özel bir kota):
+
+```json
+{
+  "quotaBytes": 21474836480
+}
+```
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `204` | İçerik Yok | Gövde yok |
 | `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -746,6 +864,80 @@ curl -X POST \
   -H "Content-Type: multipart/form-data" \
   --data-binary "@file.bin" \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quotaBytes":21474836480}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/quota"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` {#get-admin-client-agents-diagnostics-devices-id}
+
+Bir cihazın tanılama verileri: son bağlantı, belirteç yenileme, araç sürümü, klasörlerinin durumları ve çalıştırmaları, son 7 günün eşitleme oturumları, sorunlar.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | İstemci aracı cihaz kimliği (cihaz listesindeki id). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/users/{user}` {#get-admin-client-agents-diagnostics-users-user}
+
+Bir kullanıcının tanılama verileri: hesap ve ilke, alan, kota kullanımı, askıya alma ve kullanıcının ayrılması, cihazlar, son 7 günün eşitleme oturumları, sorunlar.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  | Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentUserDiagnostics`](#schema-clientagentuserdiagnostics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/users/alice"
 ```
 
 ## Şemalar {#schemas}
@@ -854,6 +1046,40 @@ Tür: şu değerlerden biri: `Idle`, `Running`, `Completed`, `Failed`.
 | `repository` | dize, null olabilir | evet |  |
 | `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), null olabilir | evet |  |
 | `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | evet |  |
+### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `device` | [`AgentDeviceInfo`](#schema-agentdeviceinfo) | evet |  |
+| `daysSinceSeen` | tam sayı (int32) | evet |  |
+| `tokenAgeDays` | tam sayı (int32) | evet |  |
+| `rotationPending` | mantıksal | evet |  |
+| `agentOutdated` | mantıksal | evet |  |
+| `minimumAgentVersion` | dize, null olabilir | evet |  |
+| `folders` | [`ClientAgentFolderDiagnostics`](#schema-clientagentfolderdiagnostics) dizisi | evet |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | evet |  |
+| `problems` | [`ClientAgentProblem`](#schema-clientagentproblem) dizisi | evet |  |
+
+### `ClientAgentErrorCount` {#schema-clientagenterrorcount}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `code` | dize | evet |  |
+| `count` | tam sayı (int32) | evet |  |
+
+### `ClientAgentFolderDiagnostics` {#schema-clientagentfolderdiagnostics}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `folderId` | dize (uuid) | evet |  |
+| `projectId` | dize | evet |  |
+| `state` | dize | evet |  |
+| `generation` | tam sayı (int64) | evet |  |
+| `fileCount` | tam sayı (int64) | evet |  |
+| `totalBytes` | tam sayı (int64) | evet |  |
+| `lastCommitAt` | dize (date-time), null olabilir | evet |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), null olabilir | evet |  |
+| `lastRunFilesFailed` | tam sayı (int32) | evet |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -884,12 +1110,52 @@ Tür: şu değerlerden biri: `Idle`, `Running`, `Completed`, `Failed`.
 | `tokenRotationDays` | tam sayı (int32) | hayır |  |
 | `deviceInactiveDays` | tam sayı (int32) | hayır |  |
 | `offboardingRetentionDays` | tam sayı (int32) | hayır |  |
+| `staleDeviceDays` | tam sayı (int32) | hayır |  |
+| `quotaWarningPercent` | tam sayı (int32) | hayır |  |
 | `adminContentAccess` | mantıksal | hayır |  |
 | `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | hayır |  |
 | `autoUpdate` | dize | hayır |  |
 | `minimumAgentVersion` | dize, null olabilir | hayır |  |
 | `changedAt` | dize (date-time), null olabilir | hayır |  |
 | `changedBy` | dize, null olabilir | hayır |  |
+
+### `ClientAgentProblem` {#schema-clientagentproblem}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `code` | dize | evet |  |
+| `severity` | dize | evet |  |
+| `deviceId` | dize (uuid), null olabilir | hayır |  |
+| `projectId` | dize, null olabilir | hayır |  |
+| `count` | tam sayı (int32) | hayır | Varsayılan: `1`. |
+
+### `ClientAgentSessionStats` {#schema-clientagentsessionstats}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `committed` | tam sayı (int32) | evet |  |
+| `aborted` | tam sayı (int32) | evet |  |
+| `expired` | tam sayı (int32) | evet |  |
+| `open` | tam sayı (int32) | evet |  |
+| `uploadedBytes` | tam sayı (int64) | evet |  |
+| `lastCommittedAt` | dize (date-time), null olabilir | evet |  |
+| `errors` | [`ClientAgentErrorCount`](#schema-clientagenterrorcount) dizisi | evet |  |
+
+### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `ownerUserId` | dize | evet |  |
+| `ownerName` | dize, null olabilir | evet |  |
+| `ownerExists` | mantıksal | evet |  |
+| `ownerActive` | mantıksal | evet |  |
+| `allowedByPolicy` | mantıksal, null olabilir | evet |  |
+| `groupsUpdatedAt` | dize (date-time), null olabilir | evet |  |
+| `area` | [`PersonalAreaMetadata`](#schema-personalareametadata) | evet |  |
+| `quotaPercent` | tam sayı (int32) | evet |  |
+| `devices` | [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) dizisi | evet |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | evet |  |
+| `problems` | [`ClientAgentProblem`](#schema-clientagentproblem) dizisi | evet |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -910,11 +1176,57 @@ Tür: şu değerlerden biri: `Idle`, `Running`, `Completed`, `Failed`.
 ### `IFormFile` {#schema-iformfile}
 
 Tür: dize (binary).
+### `IndexRunStatus` {#schema-indexrunstatus}
+
+Tür: şu değerlerden biri: `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, null olabilir.
+
+### `PersonalAreaMetadata` {#schema-personalareametadata}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `ownerUserId` | dize | evet |  |
+| `projectCount` | tam sayı (int32) | evet |  |
+| `sourceCount` | tam sayı (int32) | evet |  |
+| `activeDeviceCount` | tam sayı (int32) | evet |  |
+| `fileCount` | tam sayı (int64) | evet |  |
+| `totalBytes` | tam sayı (int64) | evet |  |
+| `storedBytes` | tam sayı (int64) | evet |  |
+| `quotaOverrideBytes` | tam sayı (int64), null olabilir | evet |  |
+| `lastCommitAt` | dize (date-time), null olabilir | evet |  |
+| `projects` | [`PersonalProjectMetadata`](#schema-personalprojectmetadata) dizisi | evet |  |
+| `quotaBytes` | tam sayı (int64) | hayır | Varsayılan: `0`. |
+| `suspendedAt` | dize (date-time), null olabilir | hayır |  |
+| `suspensionReason` | dize, null olabilir | hayır |  |
+| `deletionDueAt` | dize (date-time), null olabilir | hayır |  |
+| `rawBytes` | tam sayı (int64) | hayır | Varsayılan: `0`. |
+| `ownerName` | dize, null olabilir | hayır |  |
+
+### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `createdAt` | dize (date-time) | evet |  |
+| `suspended` | mantıksal | evet |  |
+| `sourceCount` | tam sayı (int32) | evet |  |
+| `fileCount` | tam sayı (int64) | evet |  |
+| `totalBytes` | tam sayı (int64) | evet |  |
+| `lastCommitAt` | dize (date-time), null olabilir | evet |  |
+| `sourceStates` | dize dizisi | evet |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), null olabilir | evet |  |
+| `lastRunFinishedAt` | dize (date-time), null olabilir | evet |  |
+| `lastRunFilesFailed` | tam sayı (int32) | evet |  |
 
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `name` | dize | evet |  |
+
+### `SetAreaQuotaRequest` {#schema-setareaquotarequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `quotaBytes` | tam sayı (int64), null olabilir | evet |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -702,6 +702,13 @@ public static class ServiceMessages
     public const string AgentPolicyOptionInvalid = "'{0}' is not one of the allowed values: {1}.";
     public const string AgentPolicyQuotaBelowFileSize = "The storage quota per user must be at least the maximum file size.";
     public const string AgentPolicyVersionInvalid = "'{0}' is not a version number (for example 1.2.0).";
+    public const string AgentPolicyStaleAfterInactive = "A device must count as not seen before it is revoked for inactivity: enter fewer days than for revoking inactive devices, or 0.";
+    public const string AgentPolicyQuotaWarningRange = "The quota warning must be 0 (off) or between {0} and {1} percent.";
+
+    // ------------------------------------------------------------------ personal areas (client agent administration)
+    public const string AgentAreaNotFound = "This user has no personal area.";
+    public const string AgentAreaQuotaRange = "The quota must be between {0} MB and {1} MB.";
+    public const string AgentAreaOwnerDeleted = "The owner of this area was deleted: the area stays suspended and is deleted on {0}.";
 
     // ------------------------------------------------------------------ client agent devices and enrollment
     public const string AgentNotAvailable = "The client agent is available only on a server in Central mode.";

@@ -30,6 +30,12 @@
     }
     else
     {
+        @if (view.AreaSuspended)
+        {
+            <Callout Tone="Tone.Warning" Icon="@Icons.Pause" Title="@L["AgentAreaSuspendedTitle"]" data-testid="agent-area-suspended" data-ui-id="account.agent.suspended">
+                @L["AgentAreaSuspendedBody"]
+            </Callout>
+        }
         @if (view.Availability != ClientAgentAvailability.Available)
         {
             <Callout Tone="Tone.Info" Icon="@Icons.Info" Title="@L["AgentUnavailableTitle"]" data-testid="agent-unavailable" data-ui-id="account.agent.availability">

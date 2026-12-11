@@ -93,11 +93,13 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [موصلات قواعد البيانات](./reference/database-connectors) | 7 | مسؤول |
 | [قاعدة بيانات الإدارة](./reference/management-database) | 3 | مسؤول |
 | [وكيل العميل](./reference/client-agent) | 18 | جلسة، مسؤول |
+| [وكيل العميل](./reference/client-agent) | 17 | جلسة، مسؤول |
 | [السجلات](./reference/logs) | 9 | مسؤول |
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
 414 نقطة نهاية في 24 مجموعة.
+413 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -498,6 +500,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`DELETE /api/v1/admin/client-agents/packages`](./reference/client-agent#delete-admin-client-agents-packages) | إزالة حزم وكيل العميل من هذا الخادم: يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار. | وكيل العميل | مسؤول |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](./reference/client-agent#post-admin-client-agents-packages-fetch) | جلب حزم وكيل العميل الخاصة بإصدار هذا الخادم من صفحة إصداره في الخلفية (يُتحقق منها مقابل SHA256SUMS.txt، ومقابل توقيع المالك عند نشره؛ تابع التقدم عبر GET .../packages). | وكيل العميل | مسؤول |
 | [`POST /api/v1/admin/client-agents/packages/import`](./reference/client-agent#post-admin-client-agents-packages-import) | استيراد حزم وكيل العميل (للمواقع غير المتصلة): multipart/form-data مع ملف SHA256SUMS.txt الخاص بالإصدار، واختياريًا SHA256SUMS.txt.sig، وملفات contextindex-agent-&lt;version>-&lt;platform>.&lt;type> الخاصة بإصدار هذا الخادم. يُتحقق من جميع الملفات قبل إتاحة أي منها. | وكيل العميل | مسؤول |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | المساحة الشخصية لكل مستخدم: المشاريع والمجلدات المتزامنة والأجهزة والملفات والبايتات والحصة وآخر مزامنة والتعليق ومغادرة المستخدم (البيانات الوصفية فقط). | وكيل العميل | مسؤول |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | المساحة الشخصية لمستخدم واحد (البيانات الوصفية فقط). | وكيل العميل | مسؤول |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | حذف المساحة الشخصية لمستخدم الآن: كل مشروع شخصي مع فهرسه، والمجلدات المتزامنة، والمحتوى المرفوع (تبقى الأجهزة مسجَّلة). | وكيل العميل | مسؤول |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | تعليق المساحة الشخصية لمستخدم: لا مزامنة ولا مجلدات متزامنة جديدة حتى تُستأنف (يبقى محتواها قابلًا للبحث من قِبل مالكها). | وكيل العميل | مسؤول |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | استئناف مساحة شخصية معلّقة (يُرفض ما دامت مساحة مستخدم محذوف تنتظر حذفها). | وكيل العميل | مسؤول |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | تعيين حصة تخزين خاصة بمستخدم بدلًا من حصة السياسة (quotaBytes null: حصة السياسة مجددًا). | وكيل العميل | مسؤول |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | تشخيص جهاز واحد: آخر اتصال وتدوير الرمز المميز وإصدار الوكيل وحالات مجلداته وعمليات تشغيلها وجلسات المزامنة خلال آخر 7 أيام والمشكلات. | وكيل العميل | مسؤول |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | تشخيص مستخدم واحد: الحساب والسياسة والمساحة واستخدام الحصة والتعليق ومغادرة المستخدم والأجهزة وجلسات المزامنة خلال آخر 7 أيام والمشكلات. | وكيل العميل | مسؤول |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | البحث في إدخالات السجلات المخزَّنة، الأحدث أولًا (next: مؤشر الصفحة التالية). | السجلات | مسؤول |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | المتابعة المباشرة: الإدخالات اللاحقة للمؤشر 'after' (الأحدث أولًا) ومؤشر أحدث إدخال. | السجلات | مسؤول |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | المجلد والأحجام والملفات وأقدم يوم والمساحة الحرة وتحذيرات مخزن السجلات. | السجلات | مسؤول |

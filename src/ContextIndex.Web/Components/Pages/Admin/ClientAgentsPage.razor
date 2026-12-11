@@ -57,27 +57,6 @@
                         <StatTile Label="@L["AgentStatStorage"]" Value="@Ui.Bytes(view.Overview.StoredBytes)" Icon="@Icons.Database" />
                         <StatTile Label="@L["AgentStatProblems"]" Value="@N(view.Overview.FoldersWithProblems)" Icon="@Icons.Warning" />
                     </div>
-                    <Section Title="@L["AgentAreasTitle"]" Description="@L["AgentAreasHint"]" Flush="true" data-testid="agent-admin-areas" data-ui-id="admin.client-agents.areas">
-                        <DataTable Items="view.Areas" Caption="@L["AgentAreasTitle"]" MinWidth="320px" Key="a => a.OwnerUserId">
-                            <HeaderContent>
-                                <th scope="col">@L["Owner"]</th>
-                                <th scope="col" class="ci-col-md">@L["AgentPersonalProjects"]</th>
-                                <th scope="col" class="ci-col-md">@L["AgentFoldersTitle"]</th>
-                                <th scope="col" class="ci-col-lg">@L["Files"]</th>
-                                <th scope="col" class="ci-col-lg">@L["AgentStatStorage"]</th>
-                                <th scope="col" class="ci-col-md">@L["AgentLastSync"]</th>
-                            </HeaderContent>
-                            <RowTemplate>
-                                <td data-ui-key="@context.OwnerUserId">@OwnerName(context.OwnerUserId)</td>
-                                <td class="ci-col-md">@N(context.ProjectCount)</td>
-                                <td class="ci-col-md">@N(context.SourceCount)</td>
-                                <td class="ci-col-lg">@N(context.FileCount)</td>
-                                <td class="ci-col-lg ci-nowrap">@Ui.Bytes(context.StoredBytes)</td>
-                                <td class="ci-col-md ci-nowrap">@(context.LastCommitAt is { } at ? Ui.Relative(L, at) : L["AgentNeverSynced"])</td>
-                            </RowTemplate>
-                            <EmptyContent><EmptyState Compact="true" Icon="@Icons.Users" Title="@L["AgentNoAreas"]" /></EmptyContent>
-                        </DataTable>
-                    </Section>
                 }
                 else if (panel == "devices")
                 {
@@ -119,18 +98,92 @@
                                         }
                                     </td>
                                     <td class="ci-actions">
+                                        <RowActions LabelsFrom="lg">
+                                            <RowAction Icon="@Icons.Activity" Label="@L["Diagnostics"]" OnClick="() => OpenDeviceDiagnosticsAsync(context)"
+                                                       AriaLabel="@L["AgentDiagnosticsNamed", context.Name]" data-testid="agent-device-diagnostics"
+                                                       data-ui-id="admin.client-agents.devices.diagnostics" />
                                         @if (context.RevokedAt is null)
                                         {
-                                            <RowActions LabelsFrom="lg">
                                                 <RowAction Icon="@Icons.Ban" Label="@L["Revoke"]" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context)"
                                                            AriaLabel="@L["AgentRevokeNamed", context.Name]" data-testid="agent-admin-revoke" data-ui-id="admin.client-agents.devices.revoke" />
-                                            </RowActions>
                                         }
+                                        </RowActions>
                                     </td>
                                 </RowTemplate>
                                 <EmptyContent><EmptyState Compact="true" Icon="@Icons.Server" Title="@L["AgentNoDevicesAdmin"]" data-testid="agent-admin-no-devices" /></EmptyContent>
                             </DataTable>
                         </ChildContent>
+                    </Section>
+                }
+                else if (panel == "areas")
+                {
+                    <Section Title="@L["AgentAreasTitle"]" Description="@L["AgentAreasHint"]" Flush="true" data-testid="agent-admin-areas" data-ui-id="admin.client-agents.areas">
+                        <DataTable Items="view.Areas" Caption="@L["AgentAreasTitle"]" MinWidth="320px" Key="a => a.OwnerUserId">
+                            <HeaderContent>
+                                <SortHeader Title="@L["Owner"]" SortBy="a => OwnerName(a.OwnerUserId)" />
+                                <th scope="col" class="ci-col-md">@L["AgentPersonalProjects"]</th>
+                                <th scope="col" class="ci-col-lg">@L["AgentFoldersTitle"]</th>
+                                <th scope="col" class="ci-col-lg">@L["AgentTabDevices"]</th>
+                                <SortHeader Title="@L["AgentStatStorage"]" SortBy="a => a.StoredBytes" Class="ci-col-md" />
+                                <SortHeader Title="@L["AgentLastSync"]" SortBy="a => a.LastCommitAt" Class="ci-col-md" />
+                                <th scope="col">@L["Status"]</th>
+                                <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td data-ui-key="@context.OwnerUserId">
+                                    <span class="ci-cell-title ci-break">@OwnerName(context.OwnerUserId)</span>
+                                    <div class="ci-cell-sub ci-merge-md">@L["AgentStorageOf", Ui.Bytes(context.RawBytes), Ui.Bytes(context.QuotaBytes)]</div>
+                                </td>
+                                <td class="ci-col-md">@N(context.ProjectCount)</td>
+                                <td class="ci-col-lg">@N(context.SourceCount)</td>
+                                <td class="ci-col-lg">@N(context.ActiveDeviceCount)</td>
+                                <td class="ci-col-md ci-nowrap" title="@(context.QuotaOverrideBytes is null ? L["AgentAreaQuotaFromPolicy"] : L["AgentAreaQuotaOwn"])">
+                                    @L["AgentStorageOf", Ui.Bytes(context.RawBytes), Ui.Bytes(context.QuotaBytes)]
+                                </td>
+                                <td class="ci-col-md ci-nowrap">@(context.LastCommitAt is { } at ? Ui.Relative(L, at) : L["AgentNeverSynced"])</td>
+                                <td>
+                                    @if (context.DeletionDueAt is { } due)
+                                    {
+                                        <StatusChip Kind="StatusKind.Failed" Label="@L["AgentAreaDeletionDue", Ui.Date(due)]" Title="@L["AgentAreaOwnerDeletedHint"]" />
+                                    }
+                                    else if (context.SuspendedAt is not null)
+                                    {
+                                        <StatusChip Kind="StatusKind.Stale" Label="@(context.SuspensionReason == PersonalAreaSuspensions.Offboarding ? L["AgentAreaSuspendedOffboarding"] : L["AgentAreaSuspended"])"
+                                                    Title="@Ui.Date(context.SuspendedAt)" />
+                                    }
+                                    else
+                                    {
+                                        <StatusChip Kind="StatusKind.Success" Label="@L["Active"]" />
+                                    }
+                                </td>
+                                <td class="ci-actions">
+                                    <RowActions LabelsFrom="xl">
+                                        <RowAction Icon="@Icons.Activity" Label="@L["Diagnostics"]" OnClick="() => OpenUserDiagnosticsAsync(context)"
+                                                   AriaLabel="@L["AgentDiagnosticsNamed", OwnerName(context.OwnerUserId)]" data-testid="agent-area-diagnostics"
+                                                   data-ui-id="admin.client-agents.areas.diagnostics" />
+                                        <RowAction Icon="@Icons.Database" Label="@L["AgentAreaQuota"]" OnClick="() => OpenQuota(context)" Disabled="@(context.DeletionDueAt is not null)"
+                                                   AriaLabel="@L["AgentAreaQuotaNamed", OwnerName(context.OwnerUserId)]" data-testid="agent-area-quota"
+                                                   data-ui-id="admin.client-agents.areas.quota" />
+                                        @if (context.SuspendedAt is null)
+                                        {
+                                            <RowAction Icon="@Icons.Pause" Label="@L["AgentAreaSuspend"]" OnClick="() => SuspendAreaAsync(context)"
+                                                       AriaLabel="@L["AgentAreaSuspendNamed", OwnerName(context.OwnerUserId)]" data-testid="agent-area-suspend"
+                                                       data-ui-id="admin.client-agents.areas.suspend" />
+                                        }
+                                        else if (context.DeletionDueAt is null)
+                                        {
+                                            <RowAction Icon="@Icons.Play" Label="@L["AgentAreaResume"]" OnClick="() => ResumeAreaAsync(context)"
+                                                       AriaLabel="@L["AgentAreaResumeNamed", OwnerName(context.OwnerUserId)]" data-testid="agent-area-resume"
+                                                       data-ui-id="admin.client-agents.areas.resume" />
+                                        }
+                                        <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" Variant="ButtonVariant.Danger" OnClick="() => DeleteAreaAsync(context)"
+                                                   AriaLabel="@L["AgentAreaDeleteNamed", OwnerName(context.OwnerUserId)]" data-testid="agent-area-delete"
+                                                   data-ui-id="admin.client-agents.areas.delete" />
+                                    </RowActions>
+                                </td>
+                            </RowTemplate>
+                            <EmptyContent><EmptyState Compact="true" Icon="@Icons.Users" Title="@L["AgentNoAreas"]" /></EmptyContent>
+                        </DataTable>
                     </Section>
                 }
                 else if (panel == "policy" && form is not null)
@@ -226,6 +279,17 @@
                                 </Select>
                             </div>
                         </Section>
+                        <Section data-ui-id="admin.client-agents.policy.notifications" Title="@L["AgentPolicyNotifications"]" Description="@L["AgentPolicyNotificationsHint"]"
+                                 ErrorCount="@ErrorCountFor("StaleDeviceDays", "QuotaWarningPercent")">
+                            <div class="ci-form-grid" style="--ci-min:220px">
+                                <NumberField TValue="int" @bind-Value="form.StaleDeviceDays" Label="@L["AgentPolicyStaleDays"]" Immediate="true" Id="agent-policy-stale-days"
+                                             Min="0" HelperText="@L["AgentPolicyStaleDaysHint"]" Error="@ErrorFor("StaleDeviceDays")"
+                                             data-ui-id="admin.client-agents.policy.stale-device-days" />
+                                <NumberField TValue="int" @bind-Value="form.QuotaWarningPercent" Label="@L["AgentPolicyQuotaWarning"]" Suffix="%" Immediate="true" Id="agent-policy-quota-warning"
+                                             Min="0" Max="@ClientAgentPolicyLimits.MaxQuotaWarningPercent.ToString()" HelperText="@L["AgentPolicyQuotaWarningHint"]"
+                                             Error="@ErrorFor("QuotaWarningPercent")" data-ui-id="admin.client-agents.policy.quota-warning" />
+                            </div>
+                        </Section>
                         <Section data-ui-id="admin.client-agents.policy.updates" Title="@L["AgentPolicyUpdates"]" ErrorCount="@ErrorCountFor("AutoUpdate", "MinimumAgentVersion")">
                             <div class="ci-form-grid" style="--ci-min:220px">
                                 <Select TValue="string" @bind-Value="form.AutoUpdate" Label="@L["AgentPolicyAutoUpdate"]" Id="agent-policy-auto-update" Error="@ErrorFor("AutoUpdate")"
@@ -252,3 +316,122 @@
         </div>
     }
 </div>
+
+<Dialog @bind-Open="quotaOpen" Title="@L["AgentAreaQuotaTitle", quotaOwnerName]" Icon="@Icons.Database" TestId="agent-quota-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.client-agents.areas.quota-dialog">
+            <Checkbox Switch="true" @bind-Value="quotaUsePolicy" Label="@L["AgentAreaQuotaUsePolicy", Ui.Bytes(view?.Policy.QuotaBytesPerUser ?? 0)]" Id="agent-quota-policy"
+                      data-ui-id="admin.client-agents.areas.quota-dialog.use-policy" />
+            @if (!quotaUsePolicy)
+            {
+                <NumberField TValue="long" @bind-Value="quotaMb" Label="@L["AgentAreaQuotaField"]" Suffix="MB" Min="1" Immediate="true" Id="agent-quota-mb"
+                             Error="@ErrorFor("quotaBytes")" data-ui-id="admin.client-agents.areas.quota-dialog.quota" />
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => quotaOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="SaveQuotaAsync" Loading="savingQuota" data-testid="agent-quota-save"
+                data-ui-id="admin.client-agents.areas.quota-dialog.save">@L["Save"]</Button>
+    </Footer>
+</Dialog>
+
+<Dialog @bind-Open="diagnosticsOpen" Title="@L["AgentDiagnosticsTitle", diagnosticsName]" Icon="@Icons.Activity" Size="DialogSize.Large" TestId="agent-diagnostics-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.client-agents.diagnostics" data-testid="agent-diagnostics">
+            @if (diagnosticsLoading)
+            {
+                <IndexScan Block="true" Size="32" />
+            }
+            else
+            {
+                <Section Title="@L["AgentDiagProblems"]" Flush="true" data-ui-id="admin.client-agents.diagnostics.problems">
+                    @if (DiagnosticsProblems.Count == 0)
+                    {
+                        <Callout Tone="Tone.Success" Dense="true" Icon="@Icons.Check">@L["AgentDiagNoProblems"]</Callout>
+                    }
+                    else
+                    {
+                        <ul class="ci-stack ci-m0" style="--ci-gap:6px;padding:0;list-style:none">
+                            @foreach (var problem in DiagnosticsProblems)
+                            {
+                                <li data-ui-key="@problem.Code">
+                                    <Callout Tone="@ProblemTone(problem.Severity)" Dense="true" Icon="@ProblemIcon(problem.Severity)">@ProblemText(problem)</Callout>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </Section>
+                @if (userDiagnostics is { } user)
+                {
+                    <Section Title="@L["AgentDiagAccount"]" Flush="true" data-ui-id="admin.client-agents.diagnostics.account">
+                        <dl class="ci-facts">
+                            <div><dt>@L["Owner"]</dt><dd>@OwnerLabel(user) · @(user.OwnerExists ? (user.OwnerActive ? L["Active"] : L["Disabled"]) : L["AgentDiagOwnerDeleted"])</dd></div>
+                            <div><dt>@L["AgentDiagPolicy"]</dt><dd>@(user.AllowedByPolicy is { } allowed ? (allowed ? L["AgentDiagAllowed"].Value : L["AgentDiagNotAllowed"].Value) : "–")</dd></div>
+                            <div><dt>@L["AgentDiagGroups"]</dt><dd>@(user.GroupsUpdatedAt is { } groups ? L["AgentDiagGroupsRecorded", Ui.Relative(L, groups)] : L["AgentDiagGroupsNever"])</dd></div>
+                            <div><dt>@L["AgentDiagQuota"]</dt><dd><ProgressBar Value="user.QuotaPercent" Label="@L["AgentDiagQuota"]" ValueText="@L["AgentStorageOf", Ui.Bytes(user.Area.RawBytes), Ui.Bytes(user.Area.QuotaBytes)]"
+                                                                             Tone="@(user.QuotaPercent >= 100 ? Tone.Error : user.QuotaPercent >= (view?.Policy.QuotaWarningPercent ?? 90) ? Tone.Warning : Tone.Info)" Animated="false" /></dd></div>
+                            <div><dt>@L["AgentPersonalProjects"]</dt><dd>@N(user.Area.ProjectCount) · @L["AgentFoldersTitle"]: @N(user.Area.SourceCount) · @L["AgentTabDevices"]: @N(user.Area.ActiveDeviceCount)</dd></div>
+                        </dl>
+                    </Section>
+                }
+                @if (deviceDiagnostics is { } device)
+                {
+                    <Section Title="@L["AgentDiagDevice"]" Flush="true" data-ui-id="admin.client-agents.diagnostics.device">
+                        <dl class="ci-facts">
+                            <div><dt>@L["Owner"]</dt><dd>@OwnerLabel(device.Device)</dd></div>
+                            <div><dt>@L["AgentPlatform"]</dt><dd>@ClientAgentPage.PlatformLabel(device.Device)@(device.Device.OsDescription is { } os ? " · " + os : "")</dd></div>
+                            <div><dt>@L["AgentVersion"]</dt><dd class="ci-mono">@(device.Device.AgentVersion ?? "–")@(device.MinimumAgentVersion is { } min ? " · " + L["AgentDiagMinimum", min] : "")</dd></div>
+                            <div><dt>@L["AgentLastSeen"]</dt><dd>@Ui.Relative(L, device.Device.LastSeenAt) <span class="ci-muted">(@Ui.Date(device.Device.LastSeenAt))</span></dd></div>
+                            <div><dt>@L["AgentDiagToken"]</dt><dd>@L["AgentDiagTokenIssued", Ui.Relative(L, device.Device.TokenIssuedAt)]@(device.RotationPending ? " · " + L["AgentDiagRotationPending"] : "")</dd></div>
+                        </dl>
+                    </Section>
+                }
+                @if (DiagnosticsSessions is { } sessions)
+                {
+                    <Section Title="@L["AgentDiagSessions"]" Flush="true" data-ui-id="admin.client-agents.diagnostics.sessions">
+                        <div class="ci-grid ci-kpis" style="--ci-min:130px;--ci-gap:8px">
+                            <StatTile Label="@L["AgentDiagCommitted"]" Value="@N(sessions.Committed)" Icon="@Icons.Check" />
+                            <StatTile Label="@L["AgentDiagAborted"]" Value="@N(sessions.Aborted + sessions.Expired)" Icon="@Icons.Warning" />
+                            <StatTile Label="@L["AgentDiagOpen"]" Value="@N(sessions.Open)" Icon="@Icons.Activity" />
+                            <StatTile Label="@L["AgentDiagUploaded"]" Value="@Ui.Bytes(sessions.UploadedBytes)" Icon="@Icons.Database" />
+                        </div>
+                        @if (sessions.Errors.Count > 0)
+                        {
+                            <dl class="ci-facts">
+                                @foreach (var error in sessions.Errors)
+                                {
+                                    <div data-ui-key="@error.Code"><dt class="ci-mono">@error.Code</dt><dd>@N(error.Count)</dd></div>
+                                }
+                            </dl>
+                        }
+                    </Section>
+                }
+                @if (DiagnosticsFolders.Count > 0)
+                {
+                    <Section Title="@L["AgentFoldersTitle"]" Flush="true" data-ui-id="admin.client-agents.diagnostics.folders">
+                        <DataTable Items="DiagnosticsFolders" Caption="@L["AgentFoldersTitle"]" MinWidth="320px" Dense="true" Key="f => f.FolderId.ToString()">
+                            <HeaderContent>
+                                <th scope="col">@L["AgentDiagProject"]</th>
+                                <th scope="col">@L["Status"]</th>
+                                <th scope="col" class="ci-col-md">@L["AgentDiagGeneration"]</th>
+                                <th scope="col" class="ci-col-md">@L["Files"]</th>
+                                <th scope="col" class="ci-col-lg">@L["AgentLastSync"]</th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td class="ci-mono" data-ui-key="@context.FolderId">@context.ProjectId</td>
+                                <td>@context.State</td>
+                                <td class="ci-col-md">@N(context.Generation)</td>
+                                <td class="ci-col-md">@N(context.FileCount)</td>
+                                <td class="ci-col-lg ci-nowrap">@(context.LastCommitAt is { } at ? Ui.Relative(L, at) : L["AgentNeverSynced"])</td>
+                            </RowTemplate>
+                        </DataTable>
+                    </Section>
+                }
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => diagnosticsOpen = false">@L["Close"]</Button>
+    </Footer>
+</Dialog>

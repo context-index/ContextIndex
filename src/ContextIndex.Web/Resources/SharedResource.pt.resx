@@ -7886,6 +7886,11 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' não é uma entrada válida (1 a 256 caracteres, sem caracteres de controlo nem espaços no início ou no fim) ou está listada duas vezes.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' não é um dos valores permitidos: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>A quota de armazenamento por utilizador tem de ser pelo menos igual ao tamanho máximo de ficheiro.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Um dispositivo tem de ser considerado não visto antes de ser revogado por inatividade: indique menos dias do que para revogar dispositivos inativos, ou 0.</value></data>
+  <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>O aviso de quota tem de ser 0 (desativado) ou estar entre {0} e {1} por cento.</value></data>
+  <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>Este utilizador não tem área pessoal.</value></data>
+  <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>A quota tem de estar entre {0} MB e {1} MB.</value></data>
+  <data name="Svc_AgentAreaOwnerDeleted" xml:space="preserve"><value>O proprietário desta área foi eliminado: a área continua suspensa e será eliminada em {0}.</value></data>
   <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' não é uma função (Administrator, Maintainer ou Reader) ou está listado duas vezes.</value></data>
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>São permitidas no máximo {0} entradas.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' não é um número de versão (por exemplo, 1.2.0).</value></data>
@@ -7924,6 +7929,24 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Novo dispositivo do agente cliente</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Novo dispositivo {0} ligado</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Foi ligado um agente cliente à sua conta. Se não reconhecer esta ação, revogue o dispositivo.</value></data>
+  <data name="NtfType_agent_device_stale" xml:space="preserve"><value>Dispositivo do agente cliente não visto</value></data>
+  <data name="NtfTitle_agent_device_stale" xml:space="preserve"><value>Dispositivo {0} não visto há {1} dias</value></data>
+  <data name="NtfBody_agent_device_stale" xml:space="preserve"><value>O agente cliente {0} de {2} não contacta o servidor desde {3}. As alterações nesse computador não são sincronizadas.</value></data>
+  <data name="NtfType_agent_quota_warning" xml:space="preserve"><value>Área pessoal quase cheia</value></data>
+  <data name="NtfTitle_agent_quota_warning" xml:space="preserve"><value>Área pessoal de {0} a {1} %</value></data>
+  <data name="NtfBody_agent_quota_warning" xml:space="preserve"><value>Estão a ser usados {2} MB de {3} MB. Quando a quota for atingida, as novas alterações são recusadas.</value></data>
+  <data name="NtfType_agent_quota_exceeded" xml:space="preserve"><value>Área pessoal cheia</value></data>
+  <data name="NtfTitle_agent_quota_exceeded" xml:space="preserve"><value>A área pessoal de {0} está cheia</value></data>
+  <data name="NtfBody_agent_quota_exceeded" xml:space="preserve"><value>A quota de {1} MB foi atingida: o agente cliente não pode carregar novas alterações. Remova pastas ou peça mais espaço a um administrador.</value></data>
+  <data name="NtfType_agent_sync_failed" xml:space="preserve"><value>Falha na sincronização do agente cliente</value></data>
+  <data name="NtfTitle_agent_sync_failed" xml:space="preserve"><value>A sincronização de {0} falhou</value></data>
+  <data name="NtfBody_agent_sync_failed" xml:space="preserve"><value>Não foi possível sincronizar ou indexar a pasta {0}. Abra a página do agente cliente para ver os detalhes.</value></data>
+  <data name="NtfType_agent_revoked_device_calling" xml:space="preserve"><value>Dispositivo revogado ainda a contactar o servidor</value></data>
+  <data name="NtfTitle_agent_revoked_device_calling" xml:space="preserve"><value>O dispositivo revogado {0} ainda contacta o servidor</value></data>
+  <data name="NtfBody_agent_revoked_device_calling" xml:space="preserve"><value>O agente cliente revogado {0} de {1} continua a tentar contactar o servidor. É recusado; desinstale o agente nesse computador.</value></data>
+  <data name="NtfType_agent_token_reuse" xml:space="preserve"><value>Token do agente cliente reutilizado</value></data>
+  <data name="NtfTitle_agent_token_reuse" xml:space="preserve"><value>Um token antigo do dispositivo {0} foi reutilizado</value></data>
+  <data name="NtfBody_agent_token_reuse" xml:space="preserve"><value>Um token substituído do agente cliente {0} de {1} foi usado novamente. Por segurança, o dispositivo foi revogado; o proprietário pode voltar a ligá-lo.</value></data>
   <data name="NavClientAgent" xml:space="preserve"><value>Agente cliente</value></data>
   <data name="NavClientAgents" xml:space="preserve"><value>Agentes cliente</value></data>
   <data name="GsActionConnectComputer" xml:space="preserve"><value>Ligar um computador</value></data>
@@ -8130,4 +8153,75 @@
   <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>Os pacotes são da versão {0}, mas este servidor disponibiliza o agente da versão {1}.</value></data>
   <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>'{0}' não é um pacote do agente cliente, nem SHA256SUMS.txt nem SHA256SUMS.txt.sig, ou foi adicionado duas vezes.</value></data>
   <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>Este pacote do agente não está no servidor.</value></data>
+  <data name="AgentTabAreas" xml:space="preserve"><value>Áreas pessoais</value></data>
+  <data name="AgentAreaQuota" xml:space="preserve"><value>Quota</value></data>
+  <data name="AgentAreaQuotaFromPolicy" xml:space="preserve"><value>Quota da política</value></data>
+  <data name="AgentAreaQuotaOwn" xml:space="preserve"><value>Quota própria deste utilizador</value></data>
+  <data name="AgentAreaQuotaNamed" xml:space="preserve"><value>Alterar a quota de {0}</value></data>
+  <data name="AgentAreaQuotaTitle" xml:space="preserve"><value>Quota de {0}</value></data>
+  <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Usar a quota da política ({0})</value></data>
+  <data name="AgentAreaQuotaField" xml:space="preserve"><value>Quota</value></data>
+  <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>A quota de {0} foi guardada.</value></data>
+  <data name="AgentAreaSuspend" xml:space="preserve"><value>Suspender</value></data>
+  <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Suspender a área pessoal de {0}</value></data>
+  <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>Suspender a área pessoal de {0}? Os seus dispositivos deixam de sincronizar de imediato; os projetos continuam pesquisáveis pelo proprietário. Pode retomar a área mais tarde.</value></data>
+  <data name="AgentAreaSuspendedToast" xml:space="preserve"><value>A área pessoal de {0} foi suspensa.</value></data>
+  <data name="AgentAreaResume" xml:space="preserve"><value>Retomar</value></data>
+  <data name="AgentAreaResumeNamed" xml:space="preserve"><value>Retomar a área pessoal de {0}</value></data>
+  <data name="AgentAreaResumedToast" xml:space="preserve"><value>A área pessoal de {0} voltou a sincronizar.</value></data>
+  <data name="AgentAreaDeleteNamed" xml:space="preserve"><value>Eliminar a área pessoal de {0}</value></data>
+  <data name="AgentAreaDeleteConfirm" xml:space="preserve"><value>Eliminar a área pessoal de {0} com os seus {1} projetos pessoais, o respetivo índice e os ficheiros armazenados? Esta ação não pode ser anulada. Os dispositivos continuam ligados e podem voltar a sincronizar.</value></data>
+  <data name="AgentAreaDeletedToast" xml:space="preserve"><value>A área pessoal de {0} foi eliminada.</value></data>
+  <data name="AgentAreaDeletionDue" xml:space="preserve"><value>Eliminada em {0}</value></data>
+  <data name="AgentAreaOwnerDeletedHint" xml:space="preserve"><value>O proprietário foi eliminado. A área continua suspensa e é eliminada nesta data.</value></data>
+  <data name="AgentAreaSuspended" xml:space="preserve"><value>Suspensa</value></data>
+  <data name="AgentAreaSuspendedOffboarding" xml:space="preserve"><value>Suspensa (proprietário desativado)</value></data>
+  <data name="AgentAreaSuspendedTitle" xml:space="preserve"><value>A sincronização está suspensa</value></data>
+  <data name="AgentAreaSuspendedBody" xml:space="preserve"><value>Um administrador suspendeu a sincronização da sua área pessoal. Os seus dispositivos não carregam alterações até ser retomada; os seus projetos pessoais continuam pesquisáveis.</value></data>
+  <data name="AgentDiagnosticsTitle" xml:space="preserve"><value>Diagnóstico: {0}</value></data>
+  <data name="AgentDiagnosticsNamed" xml:space="preserve"><value>Mostrar o diagnóstico de {0}</value></data>
+  <data name="AgentDiagProblems" xml:space="preserve"><value>Problemas</value></data>
+  <data name="AgentDiagNoProblems" xml:space="preserve"><value>Não foram encontrados problemas.</value></data>
+  <data name="AgentDiagAccount" xml:space="preserve"><value>Conta</value></data>
+  <data name="AgentDiagOwnerDeleted" xml:space="preserve"><value>Eliminado</value></data>
+  <data name="AgentDiagPolicy" xml:space="preserve"><value>Política</value></data>
+  <data name="AgentDiagAllowed" xml:space="preserve"><value>Permitido pela política</value></data>
+  <data name="AgentDiagNotAllowed" xml:space="preserve"><value>Não permitido pela política</value></data>
+  <data name="AgentDiagGroups" xml:space="preserve"><value>Grupos</value></data>
+  <data name="AgentDiagGroupsRecorded" xml:space="preserve"><value>Registados em {0}</value></data>
+  <data name="AgentDiagGroupsNever" xml:space="preserve"><value>Ainda não há grupos registados</value></data>
+  <data name="AgentDiagQuota" xml:space="preserve"><value>Armazenamento</value></data>
+  <data name="AgentDiagDevice" xml:space="preserve"><value>Dispositivo</value></data>
+  <data name="AgentDiagMinimum" xml:space="preserve"><value>mínimo {0}</value></data>
+  <data name="AgentDiagToken" xml:space="preserve"><value>Token</value></data>
+  <data name="AgentDiagTokenIssued" xml:space="preserve"><value>Emitido em {0}</value></data>
+  <data name="AgentDiagRotationPending" xml:space="preserve"><value>rotação pendente</value></data>
+  <data name="AgentDiagSessions" xml:space="preserve"><value>Sessões de sincronização (últimos 7 dias)</value></data>
+  <data name="AgentDiagCommitted" xml:space="preserve"><value>Confirmadas</value></data>
+  <data name="AgentDiagAborted" xml:space="preserve"><value>Canceladas</value></data>
+  <data name="AgentDiagOpen" xml:space="preserve"><value>Abertas</value></data>
+  <data name="AgentDiagUploaded" xml:space="preserve"><value>Carregado</value></data>
+  <data name="AgentDiagProject" xml:space="preserve"><value>Projeto</value></data>
+  <data name="AgentDiagGeneration" xml:space="preserve"><value>Geração</value></data>
+  <data name="AgentPolicyNotifications" xml:space="preserve"><value>Notificações</value></data>
+  <data name="AgentPolicyNotificationsHint" xml:space="preserve"><value>Quando o proprietário e os administradores são avisados sobre dispositivos que deixaram de sincronizar e sobre áreas cheias.</value></data>
+  <data name="AgentPolicyStaleDays" xml:space="preserve"><value>Dispositivo não visto após (dias)</value></data>
+  <data name="AgentPolicyStaleDaysHint" xml:space="preserve"><value>Avisa uma vez o proprietário e os administradores quando um dispositivo não contacta o servidor há este número de dias. 0: desativado.</value></data>
+  <data name="AgentPolicyQuotaWarning" xml:space="preserve"><value>Aviso de quota a</value></data>
+  <data name="AgentPolicyQuotaWarningHint" xml:space="preserve"><value>Avisa o proprietário e os administradores quando uma área pessoal atinge esta parte da sua quota. 0: desativado.</value></data>
+  <data name="AgentProblem_area_suspended" xml:space="preserve"><value>Um administrador suspendeu a área pessoal: os dispositivos não sincronizam.</value></data>
+  <data name="AgentProblem_deletion_scheduled" xml:space="preserve"><value>O proprietário foi eliminado: a área é eliminada no fim do período de retenção.</value></data>
+  <data name="AgentProblem_owner_disabled" xml:space="preserve"><value>A conta do proprietário está desativada: a sincronização está parada.</value></data>
+  <data name="AgentProblem_owner_deleted" xml:space="preserve"><value>A conta do proprietário já não existe.</value></data>
+  <data name="AgentProblem_not_allowed" xml:space="preserve"><value>A política não permite o agente cliente a este utilizador (função ou grupo).</value></data>
+  <data name="AgentProblem_quota_near" xml:space="preserve"><value>A área pessoal está perto da sua quota.</value></data>
+  <data name="AgentProblem_quota_exceeded" xml:space="preserve"><value>A área pessoal excede a sua quota: as novas alterações são recusadas.</value></data>
+  <data name="AgentProblem_device_stale" xml:space="preserve"><value>O dispositivo não contacta o servidor há muito tempo.</value></data>
+  <data name="AgentProblem_device_revoked" xml:space="preserve"><value>O dispositivo foi revogado.</value></data>
+  <data name="AgentProblem_agent_outdated" xml:space="preserve"><value>O agente é anterior à versão mínima da política e é recusado.</value></data>
+  <data name="AgentProblem_rotation_pending" xml:space="preserve"><value>O dispositivo ainda não confirmou uma rotação de token.</value></data>
+  <data name="AgentProblem_resync_required" xml:space="preserve"><value>Pastas que têm de ser sincronizadas de novo desde o início: {0}.</value></data>
+  <data name="AgentProblem_index_failed" xml:space="preserve"><value>Pastas cuja última indexação falhou: {0}.</value></data>
+  <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Sessões de sincronização recusadas ou canceladas nos últimos 7 dias: {0}.</value></data>
+  <data name="AgentProblem_never_synced" xml:space="preserve"><value>O dispositivo nunca concluiu uma sincronização.</value></data>
 </root>

@@ -790,6 +790,11 @@ reads (exports and downloads).
 | `agent.packages-imported` | An administrator imported client agent packages into the server's mirror (offline sites; checked against SHA256SUMS.txt and, when present, the owner's signature). |
 | `agent.packages-removed` | An administrator removed the server's mirror of the client agent packages (users get the links to the release again). |
 | `agent.package-downloaded` | *(read)* A user downloaded a client agent package from the server's mirror (the file name and size). |
+| `agent.area-suspended` | A user's personal area was suspended: no sync and no new synced folder (by an administrator, or offboarding when the owner was disabled or deleted). |
+| `agent.area-resumed` | A suspended personal area was resumed (by an administrator, or offboarding when the owner was enabled again). |
+| `agent.area-deleted` | A user's personal area was deleted with its personal projects, synced folders and uploaded content (by an administrator, or when the offboarding retention of a deleted owner ended). |
+| `agent.area-quota-changed` | An administrator set a user's own storage quota for the client agent, or returned the user to the policy's quota (old → new). |
+| `agent.area-deletion-scheduled` | A user with a personal area was deleted: the area was suspended and its deletion scheduled after the offboarding retention (due date). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

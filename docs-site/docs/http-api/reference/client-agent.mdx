@@ -30,6 +30,14 @@ agent's own protocol under `/api/agent/v1` (enrollment, handshake, token rotatio
 | [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | Remove the client agent packages from this server: users get the links to the release again. | Administrator |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Fetch the client agent packages of this server's version from its release in the background (checked against SHA256SUMS.txt and, when published, the owner's signature; follow the progress with GET .../packages). | Administrator |
 | [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | Import client agent packages (offline sites): multipart/form-data with the release's SHA256SUMS.txt, optionally SHA256SUMS.txt.sig, and the contextindex-agent-&lt;version>-&lt;platform>.&lt;type> files of this server's version. All files are verified before any is offered. | Administrator |
+| [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | Every user's personal area: projects, synced folders, devices, files, bytes, quota, last sync, suspension and offboarding (metadata only). | Administrator |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | One user's personal area (metadata only). | Administrator |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](#delete-admin-client-agents-areas-user) | Delete a user's personal area now: every personal project with its index, synced folders and uploaded content (devices stay enrolled). | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](#post-admin-client-agents-areas-user-suspend) | Suspend a user's personal area: no sync and no new synced folder until it is resumed (its content stays searchable by its owner). | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](#post-admin-client-agents-areas-user-resume) | Resume a suspended personal area (refused while the area of a deleted user waits for its deletion). | Administrator |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](#put-admin-client-agents-areas-user-quota) | Set a user's own storage quota instead of the policy's (quotaBytes null: the policy's quota again). | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](#get-admin-client-agents-diagnostics-devices-id) | Diagnostics of one device: last contact, token rotation, agent version, its folders' states and runs, sync sessions of 7 days, problems. | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](#get-admin-client-agents-diagnostics-users-user) | Diagnostics of one user: account and policy, area, quota use, suspension and offboarding, devices, sync sessions of 7 days, problems. | Administrator |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -568,6 +576,8 @@ Example (On for the members of one group):
   "tokenRotationDays": 7,
   "deviceInactiveDays": 90,
   "offboardingRetentionDays": 30,
+  "staleDeviceDays": 14,
+  "quotaWarningPercent": 90,
   "adminContentAccess": false,
   "personalIndexing": {
     "maxConcurrentRuns": 1,
@@ -597,13 +607,16 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
 ## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
 
 The client agent packages on this server: version, source (fetched or imported), owner signature verified, files with SHA-256, fetch progress.
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+Every user's personal area: projects, synced folders, devices, files, bytes, quota, last sync, suspension and offboarding (metadata only).
 
 | | |
 |---|---|
@@ -616,6 +629,7 @@ The client agent packages on this server: version, source (fetched or imported),
 | Status | Meaning | Body |
 |---|---|---|
 | `200` | OK | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
+| `200` | OK | `application/json`: array of [`PersonalAreaMetadata`](#schema-personalareametadata) |
 | `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
 | `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
@@ -632,6 +646,46 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
 
 Remove the client agent packages from this server: users get the links to the release again.
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
+```
+
+## `GET /api/v1/admin/client-agents/areas/{user}` {#get-admin-client-agents-areas-user}
+
+One user's personal area (metadata only).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `user` | path | string | yes |  | The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `DELETE /api/v1/admin/client-agents/areas/{user}` {#delete-admin-client-agents-areas-user}
+
+Delete a user's personal area now: every personal project with its index, synced folders and uploaded content (devices stay enrolled).
 
 | | |
 |---|---|
@@ -644,6 +698,7 @@ Remove the client agent packages from this server: users get the links to the re
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
+| `user` | path | string | yes |  | The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion). |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Responses**
@@ -669,6 +724,12 @@ curl -X DELETE \
 ## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
 
 Fetch the client agent packages of this server's version from its release in the background (checked against SHA256SUMS.txt and, when published, the owner's signature; follow the progress with GET .../packages).
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/suspend` {#post-admin-client-agents-areas-user-suspend}
+
+Suspend a user's personal area: no sync and no new synced folder until it is resumed (its content stays searchable by its owner).
 
 | | |
 |---|---|
@@ -681,6 +742,7 @@ Fetch the client agent packages of this server's version from its release in the
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
+| `user` | path | string | yes |  | The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion). |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Responses**
@@ -688,6 +750,7 @@ Fetch the client agent packages of this server's version from its release in the
 | Status | Meaning | Body |
 |---|---|---|
 | `202` | Accepted | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `204` | No Content | No body |
 | `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
 | `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
@@ -706,6 +769,12 @@ curl -X POST \
 ## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
 
 Import client agent packages (offline sites): multipart/form-data with the release's SHA256SUMS.txt, optionally SHA256SUMS.txt.sig, and the contextindex-agent-&lt;version>-&lt;platform>.&lt;type> files of this server's version. All files are verified before any is offered.
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/resume` {#post-admin-client-agents-areas-user-resume}
+
+Resume a suspended personal area (refused while the area of a deleted user waits for its deletion).
 
 | | |
 |---|---|
@@ -718,6 +787,45 @@ Import client agent packages (offline sites): multipart/form-data with the relea
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
+| `user` | path | string | yes |  | The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion). |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/resume"
+```
+
+## `PUT /api/v1/admin/client-agents/areas/{user}/quota` {#put-admin-client-agents-areas-user-quota}
+
+Set a user's own storage quota instead of the policy's (quotaBytes null: the policy's quota again).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `user` | path | string | yes |  | The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion). |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Request body** (required)
@@ -725,12 +833,22 @@ Import client agent packages (offline sites): multipart/form-data with the relea
 | Content type | Schema |
 |---|---|
 | `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+| `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
+
+Example (An own quota of 20 GB):
+
+```json
+{
+  "quotaBytes": 21474836480
+}
+```
 
 **Responses**
 
 | Status | Meaning | Body |
 |---|---|---|
 | `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `204` | No Content | No body |
 | `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
 | `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
@@ -746,6 +864,80 @@ curl -X POST \
   -H "Content-Type: multipart/form-data" \
   --data-binary "@file.bin" \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quotaBytes":21474836480}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/quota"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` {#get-admin-client-agents-diagnostics-devices-id}
+
+Diagnostics of one device: last contact, token rotation, agent version, its folders' states and runs, sync sessions of 7 days, problems.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | yes |  | Client agent device id (id in the device list). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/users/{user}` {#get-admin-client-agents-diagnostics-users-user}
+
+Diagnostics of one user: account and policy, area, quota use, suspension and offboarding, devices, sync sessions of 7 days, problems.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `user` | path | string | yes |  | The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentUserDiagnostics`](#schema-clientagentuserdiagnostics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/users/alice"
 ```
 
 ## Schemas {#schemas}
@@ -854,6 +1046,40 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 | `repository` | string, nullable | yes |  |
 | `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), nullable | yes |  |
 | `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | yes |  |
+### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`AgentDeviceInfo`](#schema-agentdeviceinfo) | yes |  |
+| `daysSinceSeen` | integer (int32) | yes |  |
+| `tokenAgeDays` | integer (int32) | yes |  |
+| `rotationPending` | boolean | yes |  |
+| `agentOutdated` | boolean | yes |  |
+| `minimumAgentVersion` | string, nullable | yes |  |
+| `folders` | array of [`ClientAgentFolderDiagnostics`](#schema-clientagentfolderdiagnostics) | yes |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | yes |  |
+| `problems` | array of [`ClientAgentProblem`](#schema-clientagentproblem) | yes |  |
+
+### `ClientAgentErrorCount` {#schema-clientagenterrorcount}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `code` | string | yes |  |
+| `count` | integer (int32) | yes |  |
+
+### `ClientAgentFolderDiagnostics` {#schema-clientagentfolderdiagnostics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `folderId` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `state` | string | yes |  |
+| `generation` | integer (int64) | yes |  |
+| `fileCount` | integer (int64) | yes |  |
+| `totalBytes` | integer (int64) | yes |  |
+| `lastCommitAt` | string (date-time), nullable | yes |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), nullable | yes |  |
+| `lastRunFilesFailed` | integer (int32) | yes |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -884,12 +1110,52 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 | `tokenRotationDays` | integer (int32) | no |  |
 | `deviceInactiveDays` | integer (int32) | no |  |
 | `offboardingRetentionDays` | integer (int32) | no |  |
+| `staleDeviceDays` | integer (int32) | no |  |
+| `quotaWarningPercent` | integer (int32) | no |  |
 | `adminContentAccess` | boolean | no |  |
 | `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | no |  |
 | `autoUpdate` | string | no |  |
 | `minimumAgentVersion` | string, nullable | no |  |
 | `changedAt` | string (date-time), nullable | no |  |
 | `changedBy` | string, nullable | no |  |
+
+### `ClientAgentProblem` {#schema-clientagentproblem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `code` | string | yes |  |
+| `severity` | string | yes |  |
+| `deviceId` | string (uuid), nullable | no |  |
+| `projectId` | string, nullable | no |  |
+| `count` | integer (int32) | no | Default: `1`. |
+
+### `ClientAgentSessionStats` {#schema-clientagentsessionstats}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `committed` | integer (int32) | yes |  |
+| `aborted` | integer (int32) | yes |  |
+| `expired` | integer (int32) | yes |  |
+| `open` | integer (int32) | yes |  |
+| `uploadedBytes` | integer (int64) | yes |  |
+| `lastCommittedAt` | string (date-time), nullable | yes |  |
+| `errors` | array of [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | yes |  |
+
+### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `ownerUserId` | string | yes |  |
+| `ownerName` | string, nullable | yes |  |
+| `ownerExists` | boolean | yes |  |
+| `ownerActive` | boolean | yes |  |
+| `allowedByPolicy` | boolean, nullable | yes |  |
+| `groupsUpdatedAt` | string (date-time), nullable | yes |  |
+| `area` | [`PersonalAreaMetadata`](#schema-personalareametadata) | yes |  |
+| `quotaPercent` | integer (int32) | yes |  |
+| `devices` | array of [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | yes |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | yes |  |
+| `problems` | array of [`ClientAgentProblem`](#schema-clientagentproblem) | yes |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -910,11 +1176,57 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 ### `IFormFile` {#schema-iformfile}
 
 Type: string (binary).
+### `IndexRunStatus` {#schema-indexrunstatus}
+
+Type: one of `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, nullable.
+
+### `PersonalAreaMetadata` {#schema-personalareametadata}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `ownerUserId` | string | yes |  |
+| `projectCount` | integer (int32) | yes |  |
+| `sourceCount` | integer (int32) | yes |  |
+| `activeDeviceCount` | integer (int32) | yes |  |
+| `fileCount` | integer (int64) | yes |  |
+| `totalBytes` | integer (int64) | yes |  |
+| `storedBytes` | integer (int64) | yes |  |
+| `quotaOverrideBytes` | integer (int64), nullable | yes |  |
+| `lastCommitAt` | string (date-time), nullable | yes |  |
+| `projects` | array of [`PersonalProjectMetadata`](#schema-personalprojectmetadata) | yes |  |
+| `quotaBytes` | integer (int64) | no | Default: `0`. |
+| `suspendedAt` | string (date-time), nullable | no |  |
+| `suspensionReason` | string, nullable | no |  |
+| `deletionDueAt` | string (date-time), nullable | no |  |
+| `rawBytes` | integer (int64) | no | Default: `0`. |
+| `ownerName` | string, nullable | no |  |
+
+### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `createdAt` | string (date-time) | yes |  |
+| `suspended` | boolean | yes |  |
+| `sourceCount` | integer (int32) | yes |  |
+| `fileCount` | integer (int64) | yes |  |
+| `totalBytes` | integer (int64) | yes |  |
+| `lastCommitAt` | string (date-time), nullable | yes |  |
+| `sourceStates` | array of string | yes |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), nullable | yes |  |
+| `lastRunFinishedAt` | string (date-time), nullable | yes |  |
+| `lastRunFilesFailed` | integer (int32) | yes |  |
 
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `name` | string | yes |  |
+
+### `SetAreaQuotaRequest` {#schema-setareaquotarequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `quotaBytes` | integer (int64), nullable | yes |  |
 
 {/* END GENERATED API REFERENCE */}
