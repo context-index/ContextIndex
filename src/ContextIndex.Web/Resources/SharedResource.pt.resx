@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Definições da verificação de atualizações</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Só os administradores veem e alteram estas definições. As alterações são auditadas.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Verificar periodicamente</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Desativado por predefinição. Quando ativado, o servidor verifica o GitHub Releases no intervalo escolhido.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Ativado por predefinição. O servidor verifica o GitHub Releases no intervalo escolhido; se o desativar, o ContextIndex não faz nenhuma ligação para atualizações.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Notificar os administradores</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Mostrar uma notificação na aplicação e uma marca na navegação quando estiver disponível uma versão mais recente.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Quando estiver disponível uma versão mais recente: uma notificação na aplicação e uma marca na navegação, além das mensagens de e-mail, Telegram e webhook das definições de notificações. A própria notificação permite desativá-las.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>As notificações de atualizações estão desativadas. Volte a ativá-las em Administração → Atualizações.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Pode voltar a ativá-las em Administração → Atualizações.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Desativar as notificações de atualizações</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Pré-lançamento também oferece versões candidatas e betas.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Estável (a predefinição) oferece apenas versões finais. Pré-lançamento também oferece versões candidatas e betas: para testar novas versões mais cedo, por exemplo num servidor de testes.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervalo de verificação</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Definições de atualização guardadas.</value></data>
@@ -3853,6 +3856,7 @@
   <data name="RnNoDate" xml:space="preserve"><value>Sem data</value></data>
   <data name="RnSectionHighlights" xml:space="preserve"><value>Destaques</value></data>
   <data name="RnAllChanges" xml:space="preserve"><value>Todas as alterações ({0})</value></data>
+  <data name="RnAllReleaseNotes" xml:space="preserve"><value>Todas as notas de versão</value></data>
   <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
   <data name="RnKindDevelopment" xml:space="preserve"><value>Desenvolvimento</value></data>
   <data name="RnKindStable" xml:space="preserve"><value>Estável</value></data>
@@ -4329,7 +4333,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Motivo: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>Nova versão disponível</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>O ContextIndex {0} está disponível</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Instalada: {1}. Abra Atualizações para ver as notas de versão e os passos de atualização.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Instalada: {1}. Abra Atualizações para ver as notas de versão e os passos de atualização. Para deixar de receber estas mensagens, desative as notificações de atualizações no sino de notificações ou em Administração → Atualizações; pode voltar a ativá-las aí.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Bloqueio de início de sessão</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Conta {0} bloqueada após inícios de sessão falhados</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>As tentativas de início de sessão adicionais são recusadas até o bloqueio terminar.</value></data>

@@ -11,6 +11,8 @@ on:
     branches: [main]
     paths:
       - "docs-site/**"
+      # The release notes page is generated from the changelog (docs-site/scripts/release-notes.cjs).
+      - "CHANGELOG.md"
       - "tools/media/screenshots/screenshots.registry.json"
       - ".github/workflows/docs-site.yml"
   workflow_dispatch:

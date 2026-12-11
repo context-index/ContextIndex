@@ -2343,11 +2343,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Update check settings</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Only administrators see and change these settings. Changes are audited.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Check periodically</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Off by default. When on, the server checks GitHub Releases at the chosen interval.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>On by default. The server checks GitHub Releases at the chosen interval; turn it off and ContextIndex makes no connection for updates.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Notify administrators</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Show an in-app notification and a mark in the navigation when a newer version is available.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>When a newer version is available: an in-app notification and a mark in the navigation, and the e-mail, Telegram and webhook messages of the notification settings. The notification offers to turn this off.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>Update notifications are off. Turn them on again under Administration → Updates.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>You can turn them on again under Administration → Updates.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Turn off update notifications</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Channel</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Prerelease also offers release candidates and betas.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stable (the default) offers final releases only. Prerelease also offers release candidates and betas: for testing new versions early, for example on a staging server.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Check interval</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Update settings saved.</value></data>
@@ -3904,6 +3907,7 @@
   <data name="RnNoDate" xml:space="preserve"><value>No date</value></data>
   <data name="RnSectionHighlights" xml:space="preserve"><value>Highlights</value></data>
   <data name="RnAllChanges" xml:space="preserve"><value>All changes ({0})</value></data>
+  <data name="RnAllReleaseNotes" xml:space="preserve"><value>All release notes</value></data>
   <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
   <data name="RnKindDevelopment" xml:space="preserve"><value>Development</value></data>
   <data name="RnKindStable" xml:space="preserve"><value>Stable</value></data>
@@ -4380,7 +4384,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Reason: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>New version available</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} is available</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Installed: {1}. Open Updates for the release notes and the upgrade steps.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Installed: {1}. Open Updates for the release notes and the upgrade steps. To stop these messages, turn off update notifications in the notification bell or under Administration → Updates; you can turn them on again there.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Sign-in lockout</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Account {0} locked after failed sign-ins</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>Further sign-in attempts are refused until the lockout ends.</value></data>
