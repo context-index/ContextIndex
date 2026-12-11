@@ -7923,6 +7923,21 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `logo` | [`PluginCatalogImage`](#schema-plugincatalogimage), null olabilir | hayır |  |
 | `screenshots` | [`PluginCatalogImage`](#schema-plugincatalogimage) dizisi | hayır |  |
 | `imageHost` | dize, null olabilir | hayır |  |
+| `licensingModel` | [`CloudStoreLicensing`](#schema-cloudstorelicensing), null olabilir | hayır |  |
+| `licenseLevel` | dize, null olabilir | hayır |  |
+
+### `CloudStoreLicensing` {#schema-cloudstorelicensing}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `scenario` | dize | evet |  |
+| `personal` | dize | evet |  |
+| `seatModel` | dize | evet |  |
+| `freeLicenseDays` | tam sayı (int32), null olabilir | evet |  |
+| `licensingChangesAt` | dize (date-time), null olabilir | evet |  |
+| `basicFeatures` | dize dizisi, null olabilir | evet |  |
+| `advancedFeatures` | dize dizisi, null olabilir | evet |  |
+| `hasLevels` | mantıksal | hayır |  |
 
 ### `CloudTerms` {#schema-cloudterms}
 

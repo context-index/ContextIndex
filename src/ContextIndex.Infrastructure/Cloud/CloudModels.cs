@@ -202,10 +202,10 @@ public sealed record CloudStoreItem(
 /// <param name="Personal"><c>none</c>, <c>free</c> or <c>paid</c>.</param>
 /// <param name="SeatModel"><c>device</c> or <c>user</c>.</param>
 /// <param name="FreeLicenseDays">Validity in days of the plugin's free licences before the automatic renewal.</param>
-/// <param name="BecomesPaidAt">The announced date a free plugin becomes paid; null: none.</param>
+/// <param name="LicensingChangesAt">The announced date the plugin's licensing settings change (catalog field <c>becomesPaidAt</c>); null: none.</param>
 /// <param name="BasicFeatures">The features of the free basic level; null: the plugin has one level.</param>
 /// <param name="AdvancedFeatures">The features only the advanced level has; null: one level.</param>
-public sealed record CloudStoreLicensing(string Scenario, string Personal, string SeatModel, int? FreeLicenseDays, DateTimeOffset? BecomesPaidAt,
+public sealed record CloudStoreLicensing(string Scenario, string Personal, string SeatModel, int? FreeLicenseDays, DateTimeOffset? LicensingChangesAt,
     IReadOnlyList<string>? BasicFeatures, IReadOnlyList<string>? AdvancedFeatures)
 {
     /// <summary>The plugin has a free basic level and an advanced level.</summary>
