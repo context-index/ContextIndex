@@ -15,6 +15,7 @@ public interface IClientSyncDb
 {
     DbSet<AgentDevice> AgentDevices { get; }
     DbSet<AgentEnrollmentCode> AgentEnrollmentCodes { get; }
+    DbSet<AgentConnectRequest> AgentConnectRequests { get; }
     DbSet<PersonalProject> PersonalProjects { get; }
     DbSet<ClientSource> ClientSources { get; }
     DbSet<ClientSyncSession> ClientSyncSessions { get; }
@@ -48,6 +49,8 @@ public static class ClientSyncLimits
     public const int ErrorLength = 200;
     /// <summary>The short state and kind values (<see cref="ClientSourceStates"/>, <see cref="ClientSyncSessionStates"/>, ...).</summary>
     public const int StateLength = 24;
+    /// <summary>The JSON array of a user's identity-provider groups (longer lists are cut at a whole entry).</summary>
+    public const int GroupsLength = 8000;
 }
 
 /// <summary>How a device was enrolled (<see cref="AgentDevice.EnrolledVia"/>).</summary>
@@ -160,6 +163,54 @@ public sealed class AgentEnrollmentCode
     public Guid? UsedByDeviceId { get; set; }
 }
 
+/// <summary>The states of a browser connect request (<see cref="AgentConnectRequest.State"/>).</summary>
+public static class AgentConnectRequestStates
+{
+    /// <summary>Waiting for a signed-in user to approve or deny it.</summary>
+    public const string Pending = "pending";
+    /// <summary>Approved: the next poll of the agent receives the device token.</summary>
+    public const string Approved = "approved";
+    /// <summary>Denied by the user who opened it.</summary>
+    public const string Denied = "denied";
+    /// <summary>The device token was delivered: the request cannot be used again.</summary>
+    public const string Completed = "completed";
+
+    public static readonly IReadOnlyList<string> All = [Pending, Approved, Denied, Completed];
+}
+
+/// <summary>
+/// A browser connect request (the device-authorization equivalent of plan ticket P2-04): an agent without an enrollment code asks to be
+/// connected and shows a short user code; a signed-in user approves it on <c>/account/agent/connect</c> and the agent receives its device
+/// token with its next poll. Only the SHA-256 of the agent's polling secret (device code) and of the user code are stored; the device token
+/// is created when it is delivered, so it is never stored. Single use, short-lived (the policy's code lifetime).
+/// </summary>
+public sealed class AgentConnectRequest
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    /// <summary>SHA-256 of the agent's polling secret.</summary>
+    public string DeviceCodeHash { get; set; } = "";
+    /// <summary>SHA-256 of the normalized user code (<c>XXXX-XXXX</c>).</summary>
+    public string UserCodeHash { get; set; } = "";
+    public string DeviceName { get; set; } = "";
+    public string Platform { get; set; } = "";
+    public string? OsDescription { get; set; }
+    public string? AgentVersion { get; set; }
+    /// <summary>The address the agent asked from (shown on the approval page, so the user can tell their own computer's request).</summary>
+    public string? RequestIp { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset ExpiresAt { get; set; }
+    /// <summary>The seconds the agent waits between polls (grows when it polls too early).</summary>
+    public int IntervalSeconds { get; set; }
+    public DateTimeOffset? LastPolledAt { get; set; }
+    /// <summary><see cref="AgentConnectRequestStates"/>.</summary>
+    public string State { get; set; } = AgentConnectRequestStates.Pending;
+    /// <summary>The user who approved or denied the request (the device's owner after an approval).</summary>
+    public string? DecidedByUserId { get; set; }
+    public DateTimeOffset? DecidedAt { get; set; }
+    /// <summary>The device created when the token was delivered.</summary>
+    public Guid? DeviceId { get; set; }
+}
+
 /// <summary>
 /// Makes a project personal: its owner is the only reader, and nobody else (also no administrator, no "all projects" grant) reads its content.
 /// The project row itself is a normal project; deleting it deletes this row.
@@ -230,7 +281,22 @@ public sealed class ClientSyncSession
     public string? Error { get; set; }
 }
 
-/// <summary>The storage a user's area uses in the content store, and the space reserved by open sessions.</summary>
+/// <summary>Why a user's personal area is suspended (<see cref="ClientStorageUsage.SuspensionReason"/>).</summary>
+public static class PersonalAreaSuspensions
+{
+    /// <summary>An administrator suspended the area; only an administrator resumes it.</summary>
+    public const string Administrator = "admin";
+    /// <summary>The owner was disabled (resumed when the owner is enabled again) or deleted (deleted after the retention period).</summary>
+    public const string Offboarding = "offboarding";
+
+    public static readonly IReadOnlyList<string> All = [Administrator, Offboarding];
+}
+
+/// <summary>
+/// The per-user record of a personal area: the storage it uses in the content store and the space reserved by open sessions, the
+/// administrator's quota override, the suspension and the offboarding schedule, and the identity-provider groups of the owner's last browser
+/// session (device requests carry no sign-in claims, so a policy that allows groups is evaluated against this snapshot).
+/// </summary>
 public sealed class ClientStorageUsage
 {
     public string OwnerUserId { get; set; } = "";
@@ -243,4 +309,15 @@ public sealed class ClientStorageUsage
     /// <summary>An administrator's quota for this user instead of the policy's (null: the policy).</summary>
     public long? QuotaOverrideBytes { get; set; }
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    /// <summary>When the area was suspended (null: not suspended). A suspended area accepts no sync and no new synced folder.</summary>
+    public DateTimeOffset? SuspendedAt { get; set; }
+    public string? SuspendedBy { get; set; }
+    /// <summary><see cref="PersonalAreaSuspensions"/>.</summary>
+    public string? SuspensionReason { get; set; }
+    /// <summary>Offboarding: the owner was deleted, the area (projects, folders, content) is deleted at this time.</summary>
+    public DateTimeOffset? DeletionDueAt { get; set; }
+    /// <summary>The owner's identity-provider groups as a JSON array (null: never recorded).</summary>
+    public string? Groups { get; set; }
+    /// <summary>When <see cref="Groups"/> was recorded (code creation or browser sign-in).</summary>
+    public DateTimeOffset? GroupsUpdatedAt { get; set; }
 }

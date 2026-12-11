@@ -783,6 +783,18 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `agent.device-revoked` | Bir istemci aracı cihazı iptal edildi: cihaz belirteci hemen çalışmayı bırakır (sahibi, aracın oturumu kapatması, bir yönetici, kullanıcının ayrılması veya etkinsizlik nedeniyle). |
 | `agent.token-rotated` | Bir istemci aracı yenilenen cihaz belirtecini onayladı; önceki belirteç artık çalışmıyor. |
 | `agent.token-reuse-detected` | Yerine yenisi verilmiş bir cihaz belirteci yenilemeden sonra kullanıldı: cihaz iptal edildi (belirtecin kopyalandığından şüpheleniliyor). |
+| `agent.connect-approved` | Oturum açmış bir kullanıcı, bir istemci aracısının bağlantı isteğini tarayıcıda onayladı (aracının bildirdiği cihaz adı, platform, aracı sürümü ve adres); ardından aracı cihaz belirtecini bir kez alır. |
+| `agent.connect-denied` | Oturum açmış bir kullanıcı, bir istemci aracısının bağlantı isteğini tarayıcıda reddetti: aracı beklemeyi bırakır ve cihaz belirteci almaz. |
+| `agent.packages-fetch-started` | Bir yönetici, sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından getirmeye başladı (sonuç agent.packages-fetched olarak denetlenir). |
+| `agent.packages-fetched` | Bir yönetici, sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından sunucunun yansısına getirdi (paketler, baytlar, SHA256SUMS.txt için sahibin imzasının doğrulanıp doğrulanmadığı) ya da getirme nedeniyle birlikte başarısız oldu. |
+| `agent.packages-imported` | Bir yönetici, istemci aracısı paketlerini sunucunun yansısına içe aktardı (çevrimdışı siteler; SHA256SUMS.txt ile ve varsa sahibin imzasıyla doğrulandı). |
+| `agent.packages-removed` | Bir yönetici, istemci aracısı paketlerinin yansısını sunucudan kaldırdı (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır). |
+| `agent.package-downloaded` | *(okuma)* Bir kullanıcı, sunucunun yansısından bir istemci aracısı paketi indirdi (dosya adı ve boyutu). |
+| `agent.area-suspended` | Bir kullanıcının kişisel alanı askıya alındı: eşitleme ve yeni eşitlenen klasör yok (bir yönetici tarafından veya sahibi devre dışı bırakıldığında ya da silindiğinde kullanıcının ayrılması nedeniyle). |
+| `agent.area-resumed` | Askıya alınmış bir kişisel alan sürdürüldü (bir yönetici tarafından veya sahibi yeniden etkinleştirildiğinde kullanıcının ayrılması işlemiyle). |
+| `agent.area-deleted` | Bir kullanıcının kişisel alanı kişisel projeleri, eşitlenen klasörleri ve yüklenen içeriğiyle birlikte silindi (bir yönetici tarafından veya silinen bir sahibin ayrılma saklama süresi sona erdiğinde). |
+| `agent.area-quota-changed` | Bir yönetici bir kullanıcıya istemci aracı için kendine ait bir depolama kotası belirledi veya kullanıcıyı ilkedeki kotaya geri döndürdü (eski → yeni). |
+| `agent.area-deletion-scheduled` | Kişisel alanı olan bir kullanıcı silindi: alan askıya alındı ve silinmesi ayrılma saklama süresinin sonrasına planlandı (son tarih). |
 
 Yeniden adlandırılan eylemler (eski kayıtlar eski adı korur; filtreler her ikisini de bulur): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

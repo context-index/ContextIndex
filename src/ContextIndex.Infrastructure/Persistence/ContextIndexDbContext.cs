@@ -82,6 +82,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<UsageStatistics.UsageSentReport> UsageSentReports => Set<UsageStatistics.UsageSentReport>();
     public DbSet<AgentDevice> AgentDevices => Set<AgentDevice>();
     public DbSet<AgentEnrollmentCode> AgentEnrollmentCodes => Set<AgentEnrollmentCode>();
+    public DbSet<AgentConnectRequest> AgentConnectRequests => Set<AgentConnectRequest>();
     public DbSet<PersonalProject> PersonalProjects => Set<PersonalProject>();
     public DbSet<ClientSource> ClientSources => Set<ClientSource>();
     public DbSet<ClientSyncSession> ClientSyncSessions => Set<ClientSyncSession>();
@@ -792,6 +793,23 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.HasIndex(c => c.CodeHash).IsUnique();
             e.HasIndex(c => c.OwnerUserId);
         });
+        builder.Entity<AgentConnectRequest>(e =>
+        {
+            e.ToTable("ci_agent_connect_requests");
+            e.HasKey(r => r.Id);
+            e.Property(r => r.DeviceCodeHash).HasMaxLength(ClientSyncLimits.HashLength).IsRequired();
+            e.Property(r => r.UserCodeHash).HasMaxLength(ClientSyncLimits.HashLength).IsRequired();
+            e.Property(r => r.DeviceName).HasMaxLength(ClientSyncLimits.DeviceNameLength).IsRequired();
+            e.Property(r => r.Platform).HasMaxLength(ClientSyncLimits.PlatformLength).IsRequired();
+            e.Property(r => r.OsDescription).HasMaxLength(ClientSyncLimits.OsDescriptionLength);
+            e.Property(r => r.AgentVersion).HasMaxLength(ClientSyncLimits.AgentVersionLength);
+            e.Property(r => r.RequestIp).HasMaxLength(ClientSyncLimits.IpAddressLength);
+            e.Property(r => r.State).HasMaxLength(ClientSyncLimits.StateLength).IsRequired();
+            e.Property(r => r.DecidedByUserId).HasMaxLength(ClientSyncLimits.UserIdLength);
+            e.HasIndex(r => r.DeviceCodeHash).IsUnique();
+            e.HasIndex(r => r.UserCodeHash).IsUnique();
+            e.HasIndex(r => r.ExpiresAt);
+        });
         builder.Entity<PersonalProject>(e =>
         {
             e.ToTable("ci_personal_projects");
@@ -834,6 +852,10 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.ToTable("ci_client_storage");
             e.HasKey(s => s.OwnerUserId);
             e.Property(s => s.OwnerUserId).HasMaxLength(ClientSyncLimits.UserIdLength);
+            e.Property(s => s.SuspendedBy).HasMaxLength(ClientSyncLimits.ActorLength);
+            e.Property(s => s.SuspensionReason).HasMaxLength(ClientSyncLimits.StateLength);
+            e.Property(s => s.Groups).HasMaxLength(ClientSyncLimits.GroupsLength);
+            e.HasIndex(s => s.DeletionDueAt);
         });
     }
 }

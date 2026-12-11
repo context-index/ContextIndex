@@ -1,6 +1,6 @@
 ---
 title: "Agentes cliente"
-description: "Os agentes cliente no modo Central: códigos de registo de utilização única, dispositivos, tokens de dispositivo com rotação e revogação, os limites, e o que é auditado e contado."
+description: "Os agentes cliente no modo Central: códigos de registo de utilização única, dispositivos, tokens de dispositivo com rotação e revogação, os limites, as áreas pessoais com quotas, a saída de utilizadores, as notificações, os diagnósticos, e o que é auditado e contado."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -18,8 +18,8 @@ Os utilizadores ligam os seus computadores na sua própria página ([Agente clie
 
 ## A página de administração {#the-administration-page}
 
-Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> na barra lateral em Administração (endereço `/admin/client-agents`). Tem três separadores: a vista geral com
-as áreas pessoais, todos os dispositivos e a política.
+Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> na barra lateral em Administração (endereço `/admin/client-agents`). Tem quatro separadores: a vista geral, todos
+os dispositivos, as áreas pessoais e a política.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,10 +35,9 @@ as áreas pessoais, todos os dispositivos e a política.
    ligações para a política e para esta documentação. Cada administrador fecha-o para si próprio com <span class="ci-ui" data-key="AgentNoticeDismiss">Ignorar</span> (auditado
    como `agent.notice-dismissed`); deixa de ser apresentado quando a funcionalidade está ligada. Todos os administradores recebem também
    uma notificação única quando a funcionalidade fica disponível.
-2. **Os separadores**: vista geral, dispositivos e política.
+2. **Os separadores**: vista geral, dispositivos, áreas pessoais e política.
 3. **A vista geral**: dispositivos ativos, dispositivos ativos nas últimas 24 horas, utilizadores, pastas sincronizadas, armazenamento e
-   pastas com problemas (quota excedida, sincronização completa necessária, suspensas) e, por utilizador, as contagens e o armazenamento
-   da área pessoal, nunca nomes, caminhos ou conteúdo.
+   pastas com problemas (quota excedida, sincronização completa necessária, suspensas), nunca nomes, caminhos ou conteúdo.
 
 <Screenshot
   name="client-agents/admin-devices"
@@ -50,7 +49,8 @@ as áreas pessoais, todos os dispositivos e a política.
 />
 
 O separador **dispositivos** lista os dispositivos de todos os utilizadores (apenas metadados) com um filtro por utilizador ou
-dispositivo. **Revogar** para de imediato a sincronização de um dispositivo; o proprietário é informado por uma notificação.
+dispositivo. **Revogar** para de imediato a sincronização de um dispositivo; o proprietário é informado por uma notificação. **Diagnóstico** abre o
+[diagnóstico](#diagnostics) do dispositivo.
 
 ## A política {#the-policy}
 
@@ -81,6 +81,8 @@ O separador **política** é um formulário de definições com guardar, descart
 | Rodar os tokens de dispositivo, revogar dispositivos inativos, manter a área de um utilizador eliminado | 7, 90, 30 dias | Tempos de vida dos tokens, dos dispositivos e das áreas. |
 | Indexação pessoal | 1 execução, 50 % CPU, 60 s, SQLite | Os projetos pessoais são indexados numa fila própria, para que os projetos da empresa nunca fiquem sem recursos. |
 | Atualizações do agente, versão mínima do agente | notificar, nenhuma | Os agentes mais antigos do que a versão mínima são recusados. |
+| Dispositivo não visto após | 14 dias | O proprietário e os administradores são informados uma vez quando um dispositivo não contacta o servidor há este número de dias (0: nunca; menos dias do que para revogar dispositivos inativos). |
+| Aviso de quota a | 90 % | O proprietário e os administradores são informados quando uma área pessoal atinge esta parte da sua quota (50–99 %; 0: nunca). |
 
 Cada alteração é auditada como `agent.policy-changed` com os valores antigos e novos. Na linha de comandos:
 
@@ -89,7 +91,8 @@ contextindex agents policy show
 contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
 ```
 
-`agents policy set` altera apenas as opções indicadas; `--file policy.json` substitui toda a política pelo JSON impresso por
+`agents policy set` altera apenas as opções indicadas (também `--stale-device-days`, `--quota-warning-percent`, `--offboarding-days`
+e `--exclusions`); `--file policy.json` substitui toda a política pelo JSON impresso por
 `agents policy show --json`. Por HTTP: `GET` e `PUT /api/v1/admin/client-agents/policy`.
 
 ## Implementar o agente cliente {#roll-out}
@@ -98,7 +101,7 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
    as quotas. Comece por um grupo pequeno: cada primeira sincronização carrega uma pasta inteira.
 2. **Indique aos utilizadores por onde começar.** <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> aparece na barra lateral (`/account/agent`). A página tem
    ligações para os arquivos do agente correspondentes à versão do servidor, na versão publicada no GitHub (`contextindex-agent-<version>-<rid>`
-   para `win-x64`, `osx-arm64`, `linux-x64` e `linux-arm64`), e para o respetivo `SHA256SUMS.txt`. A instalação, a ligação e a adição de
+   para `win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64` e `linux-arm64`), e para o respetivo `SHA256SUMS.txt`. A instalação, a ligação e a adição de
    pastas são descritas em [Instalar o agente cliente](../installation/client-agent).
 3. **Distribua-o por conta própria** se os utilizadores não puderem transferir programas: obtenha os arquivos da versão, verifique-os
    ([Verificar uma transferência](../installation/verify-download)) e distribua o executável com a sua ferramenta de distribuição de
@@ -151,6 +154,54 @@ Os administradores veem **só metadados**: proprietário, nome, plataforma, vers
 nunca um token nem um ficheiro. O proprietário recebe uma notificação na aplicação quando é ligado um novo dispositivo ([As minhas
 notificações](../user-guide/my-notifications)). Detalhes dos endpoints: [API HTTP: agente cliente](../http-api/reference/client-agent).
 
+## Aprovação no navegador {#browser-approval}
+
+Os utilizadores podem ligar um computador sem código: `contextindex-agent enroll <server>` inicia um pedido e apresenta um código curto; o
+utilizador aprova-o em `/account/agent/connect` numa sessão do navegador com sessão iniciada (o início de sessão único, as chaves de acesso e
+a verificação em dois passos aplicam-se como em qualquer início de sessão). O agente consulta o servidor periodicamente até o pedido ser
+aprovado, recusado ou expirar; o token de dispositivo é entregue uma única vez, na primeira consulta após a aprovação, e só o seu hash é
+guardado. Os pedidos expiram após os minutos do código de registo definidos na política, o seu início é limitado por endereço tal como o
+registo, e um agente que consulta com demasiada frequência é instruído a abrandar. O dispositivo pertence ao utilizador que o aprova; a
+política, a autorização do utilizador e o limite de dispositivos são verificados na aprovação e novamente na entrega. Auditado como
+`agent.connect-approved` e `agent.connect-denied`; a entrega como `agent.device-enrolled` (via `browser`).
+
+## Transferências do agente neste servidor {#agent-downloads}
+
+O separador <span class="ci-ui" data-key="AgentTabDownloads">Transferências</span> guarda no servidor os pacotes do agente da versão do servidor, para que
+os utilizadores os transfiram a partir do painel em vez do GitHub (útil quando o GitHub está bloqueado e em ambientes sem acesso à Internet).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="O separador de transferências: versão, origem e assinatura do proprietário dos pacotes guardados, os ficheiros com o respetivo SHA-256, obter e importar"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Os pacotes**: versão, origem (obtidos ou importados), quem os guardou, se a assinatura do proprietário foi verificada, e cada
+   ficheiro com o respetivo tamanho e SHA-256.
+2. **Obter a versão da release** transfere em segundo plano os instaladores e os arquivos da versão do servidor a partir da respetiva
+   release no GitHub (requer que as verificações de atualizações estejam permitidas e acesso HTTPS ao GitHub; aplicam-se as mesmas regras
+   de saída que à verificação de atualizações).
+3. **Importar** recebe os ficheiros a partir do seu computador (ambientes sem acesso à Internet): o `SHA256SUMS.txt` da release, o
+   `SHA256SUMS.txt.sig` quando é publicado, e os pacotes `contextindex-agent-<version>-<rid>`.
+
+Cada ficheiro é verificado face ao `SHA256SUMS.txt` antes de qualquer um ser disponibilizado; quando a release publica `SHA256SUMS.txt.sig`,
+o servidor verifica a assinatura do proprietário com a chave pública de releases incorporada no servidor e recusa uma lista que não
+consiga verificar. Os pacotes de outra versão são recusados. Remover os pacotes faz com que a página volte a ter ligações para a release.
+
+| Tarefa | API HTTP | CLI |
+|---|---|---|
+| Mostrar os pacotes | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Obter da release | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importar | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Remover | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Auditado como `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` e, para cada
+transferência de um utilizador, `agent.package-downloaded`.
+
 ## Pastas sincronizadas e projetos pessoais {#synced-folders}
 
 Cada pasta que um utilizador adiciona no agente passa a ser uma pasta de um [projeto pessoal](./users-and-access#personal-projects): um
@@ -166,14 +217,107 @@ também a sua eliminação; nessa altura, o seu índice e o conteúdo que só el
 última pasta). O protocolo é descrito em [Protocolo de sincronização do agente
 cliente](../developer-guide/client-agent-protocol#folders).
 
+## Áreas pessoais {#personal-areas}
+
+<Screenshot
+  name="client-agents/admin-areas"
+  alt="O separador de áreas pessoais: uma linha por utilizador com projetos, pastas, dispositivos, armazenamento, quota e estado, e as ações"
+  marks={[
+    {n: 1, region: 'areas'},
+    {n: 2, region: 'quota'},
+    {n: 3, region: 'suspend'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+O separador **áreas pessoais** lista uma linha por cada utilizador que sincroniza com o agente cliente: projetos pessoais, pastas
+sincronizadas, dispositivos ativos, ficheiros, armazenamento face à quota, a última sincronização e o estado (ativa, suspensa, ou a data
+em que a área de um utilizador eliminado é eliminada). Os administradores veem **só metadados**: nunca um nome de projeto, um caminho ou
+conteúdo (o conteúdo de um projeto pessoal só pode ser lido pelo seu proprietário).
+
+1. **As áreas.**
+2. **Quota**: atribua ao utilizador uma quota de armazenamento própria em vez da quota da política, ou volte à quota da política.
+3. **Suspender** para de imediato a sincronização da área: os dispositivos não carregam nada nem adicionam nenhuma pasta até ser
+   retomada; o proprietário continua a encontrar o conteúdo sincronizado na pesquisa e vê o motivo na página do agente cliente.
+   **Retomar** permite que os dispositivos voltem a sincronizar.
+4. **Eliminar** elimina a área de imediato: todos os projetos pessoais com o seu índice, as pastas sincronizadas e o conteúdo
+   carregado. Os dispositivos continuam ligados e podem voltar a sincronizar para novos projetos pessoais; revogue-os no separador de
+   dispositivos para os parar.
+
+Na linha de comandos (administradores): `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
+`agents areas resume <user>`, `agents areas delete <user>` e `agents areas quota <user> --mb 20480` (ou `--policy`). `<user>` é um id
+de utilizador ou um nome de utilizador. Por HTTP: `/api/v1/admin/client-agents/areas` ([API HTTP: agente
+cliente](../http-api/reference/client-agent)).
+
+## Saída de utilizadores {#offboarding}
+
+A área pessoal acompanha a conta do utilizador ([Utilizadores e acesso](./users-and-access)):
+
+| O utilizador é | A área |
+|---|---|
+| **Desativado** | Suspensa de imediato (estado: suspensa, proprietário desativado); os dispositivos falham no pedido seguinte. |
+| **Reativado** | Retomada, exceto se um administrador a tiver suspendido. |
+| **Eliminado** | Os seus dispositivos são revogados e a área é suspensa e **eliminada após 30 dias** (política: manter a área de um utilizador eliminado). A manutenção diária elimina-a nessa data; até lá, não pode ser retomada. Com 0 dias, é eliminada de imediato. |
+
+Ainda não é possível manter a área de um utilizador eliminado como projeto da empresa. Cada passo é auditado (`agent.area-suspended`,
+`agent.area-resumed`, `agent.area-deletion-scheduled`, `agent.area-deleted`) e registado na entrada `user.updated` ou `user.deleted`
+da alteração da conta.
+
+**Funções e grupos.** Uma política que indica grupos permite um utilizador pelos grupos do fornecedor de identidade da sua sessão no
+navegador: são registados quando o utilizador cria um código de registo e atualizados a cada início de sessão no navegador, e os
+dispositivos do utilizador são verificados face a eles em cada pedido (um dispositivo não tem sessão própria). Um utilizador que perde
+o grupo é recusado no pedido seguinte após o próximo início de sessão; as funções e a lista de utilizadores aplicam-se de imediato.
+
+## Notificações {#notifications}
+
+O agente cliente gera estes tipos de notificação através do [sistema de notificações](./notifications); os utilizadores escolhem os
+canais em [As minhas notificações](../user-guide/my-notifications). Os textos contêm nomes de dispositivos, o nome do proprietário e
+números, nunca um caminho ou conteúdo.
+
+| Tipo | Quando | Quem |
+|---|---|---|
+| Dispositivo do agente cliente não visto | Um dispositivo não contactou o servidor durante os dias da política (uma vez por ausência). | O proprietário e os administradores |
+| Área pessoal quase cheia | A área atingiu o aviso de quota da política (no máximo uma vez por semana). | O proprietário e os administradores |
+| Área pessoal cheia | Uma sincronização foi recusada porque a quota está esgotada (no máximo uma vez por dia). | O proprietário e os administradores |
+| Falha na sincronização do agente cliente | A execução de indexação de uma pasta sincronizada falhou, ou o conteúdo de uma pasta perdeu-se no servidor e é carregado novamente. | Só o proprietário (indica um projeto pessoal) |
+| Dispositivo revogado ainda a contactar o servidor | Um dispositivo revogado continua a contactar o servidor (no máximo uma vez por dia e por dispositivo). | O proprietário e os administradores |
+| Token do agente cliente reutilizado | Um token de dispositivo substituído foi usado novamente: o dispositivo foi revogado (crítico). | Os administradores |
+
+## Diagnóstico {#diagnostics}
+
+<Screenshot
+  name="client-agents/admin-diagnostics"
+  alt="O diagnóstico de um dispositivo do agente cliente: problemas, o dispositivo e as sessões de sincronização dos últimos 7 dias"
+  marks={[
+    {n: 1, region: 'problems'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'sessions'},
+  ]}
+/>
+
+**Diagnóstico** num dispositivo ou numa área pessoal mostra, aos administradores e apenas como metadados:
+
+1. **Problemas**, dos mais graves para os menos graves: área suspensa ou a aguardar a eliminação, proprietário desativado ou eliminado,
+   não permitido pela política, quota quase atingida ou excedida, dispositivo não visto, revogado, mais antigo do que a versão mínima,
+   rotação do token não confirmada, pastas que precisam de uma sincronização completa ou cuja última execução de indexação falhou,
+   sincronizações recusadas ou interrompidas, nunca sincronizado.
+2. **O dispositivo**: proprietário, plataforma, versão do agente face à mínima, último contacto, idade e rotação do token. Para um
+   utilizador: o estado da conta, se a política permite o utilizador, quando os grupos foram registados, a utilização da quota e as
+   contagens da área.
+3. **Sessões de sincronização** dos últimos 7 dias: confirmadas, interrompidas, abertas, bytes carregados e os motivos de recusa com as
+   suas contagens; depois, as pastas com o seu estado, geração, ficheiros e última execução de indexação.
+
+Na linha de comandos: `contextindex agents diagnostics device <id>` e `agents diagnostics user <user>`.
+
 ## Auditoria e estatísticas de utilização
 
 Cada passo é auditado: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` e
-`agent.source-removed` ([Segurança e auditoria](./security-and-audit)). Os pedidos de um agente são registados com o canal `agent` e a
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added`,
+`agent.source-removed`, `agent.area-suspended`, `agent.area-resumed`, `agent.area-quota-changed`, `agent.area-deletion-scheduled` e
+`agent.area-deleted` ([Segurança e auditoria](./security-and-audit)). Os pedidos de um agente são registados com o canal `agent` e a
 credencial `device:<id>`; os tokens e os códigos nunca são registados.
 
 O registo é limitado por endereço do cliente (dimensionado para muitos colaboradores atrás de um mesmo endereço da empresa) e por
 código; os pedidos de um dispositivo são limitados por dispositivo. As [estatísticas de utilização](./usage-statistics) anónimas
-contam códigos, registos, recusas e revogações por tipo e a família de sistema operativo dos dispositivos registados, nunca um
-utilizador, um dispositivo ou um caminho.
+contam códigos, registos, recusas e revogações por tipo e a família de sistema operativo dos dispositivos registados, as ações sobre
+as áreas, os diagnósticos abertos e as notificações geradas por tipo, nunca um utilizador, um dispositivo ou um caminho.

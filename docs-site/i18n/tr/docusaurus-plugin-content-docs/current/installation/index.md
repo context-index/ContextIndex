@@ -22,7 +22,9 @@ sakladığı her şey **veri dizininde** bulunur.
 | Bir ekip için sunucu | systemd hizmetiyle [Linux](./installation/linux) veya PostgreSQL ek yapılandırmasıyla [Docker](./installation/docker) | [pgvector ile PostgreSQL](./installation/postgresql) | [Merkezi](./administration/deployment-modes) |
 
 Tüm kurulumlar aynı özelliklere sahiptir. Yerel yapay zekâ sohbeti için GPU hızlandırması yalnızca Windows x64 ve Linux x64
-sürüm arşivlerinde kullanılabilir (bkz. [Sistem gereksinimleri](./getting-started/system-requirements#gpu-optional)).
+sürüm arşivlerinde kullanılabilir (bkz. [Sistem gereksinimleri](./getting-started/system-requirements#gpu-optional)); Windows ARM64'te
+sohbet CPU üzerinde çalışır. Intel Mac'ler sunucuyu değil, yalnızca [istemci aracını](./installation/client-agent) alır
+([Windows ARM64 ve Intel Mac'ler](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## Neyin nereye kurulduğu {#what-is-installed-where}
 
@@ -52,7 +54,7 @@ hizmeti kaydedip başlatır (`contextindex service install`). Her sürümde arş
 
 | Dosya | Hedef | Kurulum yeri |
 |---|---|---|
-| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-win-x64.msi`, `contextindex-<version>-win-arm64.msi` | Windows x64, Windows ARM64 | `C:\Program Files\ContextIndex` |
 | `contextindex-<version>-osx-arm64.pkg` | Apple Silicon'lu macOS | `/usr/local/contextindex` |
 | `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian ve Ubuntu | `/opt/contextindex` |
 | `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL ve uyumlu dağıtımlar | `/opt/contextindex` |
@@ -71,13 +73,14 @@ Her sürüm şu dosyaları içerir:
 | Dosya | İçerik |
 |---|---|
 | `contextindex-<version>-win-x64.zip` | Windows x64 |
+| `contextindex-<version>-win-arm64.zip` | Windows ARM64 |
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | Apple Silicon üzerinde macOS |
 | `SHA256SUMS.txt` | Sürümdeki her dosyanın SHA-256 sağlama toplamı |
 | `SHA256SUMS.txt.sigstore.json` | `SHA256SUMS.txt` dosyasının anahtarsız Sigstore imzası |
 | `*.spdx.json` | Yazılım bileşen listeleri (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | .NET aracı olarak CLI: bir yönlendirme paketi ve her platform için bir paket (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). İsteğe bağlıdır, .NET 11 SDK bulunan makineler içindir; bkz. [CLI başvurusu](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | .NET aracı olarak CLI: bir yönlendirme paketi ve her platform için bir paket (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). İsteğe bağlıdır, .NET 11 SDK bulunan makineler içindir; bkz. [CLI başvurusu](../cli/index.md#net-tool) |
 
 Bir arşiv tek bir klasör içerir:
 

@@ -1,6 +1,6 @@
 ---
 title: "İstemci araçları"
-description: "Central modunda istemci araçları: tek kullanımlık kayıt kodları, cihazlar, yenileme ve iptal ile cihaz belirteçleri, sınırlar ve neyin denetlendiği ve sayıldığı."
+description: "Central modunda istemci araçları: tek kullanımlık kayıt kodları, cihazlar, yenileme ve iptal ile cihaz belirteçleri, sınırlar, kotalı kişisel alanlar, ayrılan çalışanların alanları, bildirimler, tanılama ve neyin denetlendiği ve sayıldığı."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -18,8 +18,8 @@ Kullanıcılar bilgisayarlarını kendi sayfalarında bağlar ([İstemci aracı]
 
 ## Yönetim sayfası {#the-administration-page}
 
-Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sayfanın üç sekmesi vardır:
-kişisel alanlarla birlikte genel bakış, tüm cihazlar ve ilke.
+Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sayfanın dört sekmesi vardır:
+genel bakış, tüm cihazlar, kişisel alanlar ve ilke.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,10 +35,9 @@ kişisel alanlarla birlikte genel bakış, tüm cihazlar ve ilke.
    belgelere bağlantı verir. Her yönetici notu kendisi için <span class="ci-ui" data-key="AgentNoticeDismiss">Kapat</span> ile kapatır (`agent.notice-dismissed` olarak
    denetlenir); özellik açıldıktan sonra not gösterilmez. Ayrıca özellik kullanılabilir hale geldiğinde tüm yöneticiler tek seferlik
    bir bildirim alır.
-2. **Sekmeler**: genel bakış, cihazlar ve ilke.
+2. **Sekmeler**: genel bakış, cihazlar, kişisel alanlar ve ilke.
 3. **Genel bakış**: etkin cihazlar, son 24 saatte etkin olan cihazlar, kullanıcılar, eşitlenen klasörler, depolama alanı ve sorunlu
-   klasörler (kota aşıldı, tam eşitleme gerekli, askıya alındı); ayrıca kullanıcı başına kişisel alanın sayıları ve depolama alanı,
-   asla adlar, yollar veya içerik değil.
+   klasörler (kota aşıldı, tam eşitleme gerekli, askıya alındı); asla adlar, yollar veya içerik değil.
 
 <Screenshot
   name="client-agents/admin-devices"
@@ -50,7 +49,7 @@ kişisel alanlarla birlikte genel bakış, tüm cihazlar ve ilke.
 />
 
 **Cihazlar** sekmesi, tüm kullanıcıların cihazlarını (yalnızca meta veriler) kullanıcıya veya cihaza göre bir filtreyle listeler.
-**İptal et**, bir cihazın eşitlemesini hemen durdurur; cihazın sahibi bir bildirimle haberdar edilir.
+**İptal et**, bir cihazın eşitlemesini hemen durdurur; cihazın sahibi bir bildirimle haberdar edilir. **Tanılama**, cihazın [tanılamasını](#diagnostics) açar.
 
 ## İlke {#the-policy}
 
@@ -80,6 +79,8 @@ kişisel alanlarla birlikte genel bakış, tüm cihazlar ve ilke.
 | Cihaz belirteçlerini yenileme, etkin olmayan cihazları iptal etme, silinen bir kullanıcının alanını saklama | 7, 90, 30 gün | Belirteçlerin, cihazların ve alanların ömürleri. |
 | Kişisel dizinleme | 1 çalıştırma, 50 % CPU, 60 s, SQLite | Kişisel projeler kendi kulvarlarında dizinlenir; böylece şirket projeleri asla kaynaksız kalmaz. |
 | Araç güncellemeleri, en düşük araç sürümü | bildir, yok | En düşük sürümden eski araçlar reddedilir. |
+| Cihaz şu süre görülmezse | 14 gün | Bir cihaz bu kadar gün sunucuya bağlanmadığında sahibine ve yöneticilere bir kez haber verilir (0: asla; etkin olmayan cihazları iptal etme süresinden daha az gün). |
+| Kota uyarısı eşiği | 90 % | Bir kişisel alan kotasının bu oranına ulaştığında sahibine ve yöneticilere haber verilir (50–99 %; 0: asla). |
 
 Her değişiklik, eski ve yeni değerlerle birlikte `agent.policy-changed` olarak denetlenir. Komut satırından:
 
@@ -88,7 +89,8 @@ contextindex agents policy show
 contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
 ```
 
-`agents policy set` yalnızca verdiğiniz seçenekleri değiştirir; `--file policy.json` ilkenin tamamını
+`agents policy set` yalnızca verdiğiniz seçenekleri değiştirir (ayrıca `--stale-device-days`, `--quota-warning-percent`,
+`--offboarding-days` ve `--exclusions`); `--file policy.json` ilkenin tamamını
 `agents policy show --json` komutunun yazdırdığı JSON ile değiştirir. HTTP üzerinden: `GET` ve `PUT /api/v1/admin/client-agents/policy`.
 
 ## İstemci aracını kullanıma sunma {#roll-out}
@@ -96,7 +98,8 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 1. **Açın**: ilkede istemci aracını açın; onu kimlerin kullanabileceğini (tüm etkin kullanıcılar veya yalnızca bazı roller, gruplar ya
    da kullanıcılar) ve kotaları seçin. Küçük bir grupla başlayın: her ilk eşitleme bir klasörün tamamını yükler.
 2. **Kullanıcılara nereden başlayacaklarını söyleyin.** <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> kenar çubuklarında görünür (`/account/agent`). Sayfa, GitHub sürümünde
-   sunucunun sürümüne ait araç arşivlerine (`win-x64`, `osx-arm64`, `linux-x64` ve `linux-arm64` için `contextindex-agent-<version>-<rid>`)
+   sunucunun sürümüne ait araç arşivlerine (`win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64` ve `linux-arm64` için
+   `contextindex-agent-<version>-<rid>`)
    ve bu sürümün `SHA256SUMS.txt` dosyasına bağlantı verir. Kurulum, bağlama ve klasör ekleme
    [İstemci aracını kurma](../installation/client-agent) sayfasında açıklanır.
 3. **Kendiniz dağıtın**: kullanıcıların program indirmesine izin verilmiyorsa arşivleri sürümden alın, kontrol edin
@@ -148,6 +151,53 @@ Yöneticiler **yalnızca meta verileri** görür: sahip, ad, platform, araç sü
 dosya görmez. Yeni bir cihaz bağlandığında sahibi uygulama içi bir bildirim alır ([Bildirimlerim](../user-guide/my-notifications)).
 Uç nokta ayrıntıları: [HTTP API: istemci aracı](../http-api/reference/client-agent).
 
+## Tarayıcıda onay {#browser-approval}
+
+Kullanıcılar bir bilgisayarı kod olmadan bağlayabilir: `contextindex-agent enroll <server>` bir istek başlatır ve kısa bir kod
+gösterir; kullanıcı isteği oturum açılmış bir tarayıcı oturumunda `/account/agent/connect` üzerinde onaylar (tek oturum açma, geçiş
+anahtarları ve iki adımlı doğrulama her oturum açmada olduğu gibi geçerlidir). Araç, istek onaylanana, reddedilene veya süresi dolana
+kadar yoklama yapar; cihaz belirteci bir kez, onaydan sonraki ilk yoklamaya teslim edilir ve yalnızca karması saklanır. İstekler
+ilkedeki kayıt kodu dakikaları sonunda geçerliliğini yitirir; istek başlatma, kayıtta olduğu gibi adres başına hız sınırlamasına
+tabidir ve çok sık yoklama yapan bir araca yavaşlaması bildirilir. Cihaz, isteği onaylayan kullanıcıya aittir; ilke, kullanıcının
+izni ve cihaz sınırı onay sırasında ve teslim sırasında yeniden kontrol edilir. `agent.connect-approved` ve `agent.connect-denied`
+olarak, teslim ise `agent.device-enrolled` (`browser` üzerinden) olarak denetlenir.
+
+## Bu sunucudaki araç indirmeleri {#agent-downloads}
+
+<span class="ci-ui" data-key="AgentTabDownloads">İndirmeler</span> sekmesi, sunucunun sürümüne ait araç paketlerini sunucuda depolar; böylece
+kullanıcılar bunları GitHub yerine panodan indirir (GitHub engellendiğinde ve internet erişimi olmayan ortamlar için kullanışlıdır).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="İndirmeler sekmesi: depolanan paketlerin sürümü, kaynağı ve sahip imzası, SHA-256 değerleriyle dosyalar, yayından alma ve içe aktarma"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Paketler**: sürüm, kaynak (yayından alındı veya içe aktarıldı), bunları kimin depoladığı, sahibin imzasının doğrulanıp
+   doğrulanmadığı ve boyutu ile SHA-256 değeriyle birlikte her dosya.
+2. **Yayından al**, sunucunun sürümüne ait yükleyicileri ve arşivleri o sürümün GitHub yayınından arka planda indirir (güncelleme
+   denetimlerine izin verilmesini ve GitHub'a HTTPS erişimini gerektirir; güncelleme denetimiyle aynı giden bağlantı kuralları geçerlidir).
+3. **İçe aktar**, dosyaları bilgisayarınızdan alır (internet erişimi olmayan ortamlar): yayının `SHA256SUMS.txt` dosyası, yayımlanmışsa
+   `SHA256SUMS.txt.sig` ve `contextindex-agent-<version>-<rid>` paketleri.
+
+Herhangi bir dosya sunulmadan önce her dosya `SHA256SUMS.txt` ile karşılaştırılarak kontrol edilir; yayın `SHA256SUMS.txt.sig` dosyasını
+yayımlıyorsa sunucu, sahibin imzasını sunucuya yerleşik yayın genel anahtarıyla doğrular ve doğrulayamadığı bir listeyi reddeder.
+Başka bir sürüme ait paketler reddedilir. Paketler kaldırıldığında sayfa yeniden yayına bağlantı verir.
+
+| Görev | HTTP API | CLI |
+|---|---|---|
+| Paketleri gösterme | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Yayından alma | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| İçe aktarma | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Kaldırma | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+`agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` ve her kullanıcı
+indirmesi için `agent.package-downloaded` olarak denetlenir.
+
 ## Eşitlenen klasörler ve kişisel projeler {#synced-folders}
 
 Bir kullanıcının araçta eklediği her klasör, bir [kişisel projenin](./users-and-access#personal-projects) klasörü olur: rastgele bir
@@ -161,14 +211,104 @@ Kullanıcı bir klasörü araçtan kaldırdığında, klasörün **sunucudaki ko
 aranabilir kalır; o zaman dizini ve yalnızca onun kullandığı içerik silinir (son klasörüyse kişisel projeyle birlikte). Protokol,
 [İstemci aracı eşitleme protokolü](../developer-guide/client-agent-protocol#folders) sayfasında açıklanır.
 
+## Kişisel alanlar {#personal-areas}
+
+<Screenshot
+  name="client-agents/admin-areas"
+  alt="Kişisel alanlar sekmesi: kullanıcı başına projeler, klasörler, cihazlar, depolama alanı, kota ve durum içeren bir satır ve eylemler"
+  marks={[
+    {n: 1, region: 'areas'},
+    {n: 2, region: 'quota'},
+    {n: 3, region: 'suspend'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+**Kişisel alanlar** sekmesi, istemci aracıyla eşitleme yapan her kullanıcı için bir satır listeler: kişisel projeler, eşitlenen
+klasörler, etkin cihazlar, dosyalar, kotaya göre depolama alanı, son eşitleme ve durum (etkin, askıya alındı veya silinen bir
+kullanıcının alanının silineceği tarih). Yöneticiler **yalnızca meta verileri** görür: asla bir proje adı, yol veya içerik görmez (bir
+kişisel projenin içeriğini yalnızca sahibi okuyabilir).
+
+1. **Alanlar.**
+2. **Kota**: kullanıcıya ilkedeki kota yerine kendine ait bir depolama kotası verin veya ilkedeki kotaya geri dönün.
+3. **Askıya al**, alanın eşitlemesini hemen durdurur: alan sürdürülene kadar cihazlar hiçbir şey yüklemez ve klasör eklemez; sahibi
+   eşitlenen içeriği aramada bulmaya devam eder ve nedeni istemci aracı sayfasında gösterilir. **Sürdür**, cihazların yeniden eşitleme
+   yapmasını sağlar.
+4. **Sil**, alanı hemen siler: dizini, eşitlenen klasörleri ve yüklenen içeriğiyle birlikte her kişisel projeyi. Cihazlar bağlı kalır
+   ve yeni kişisel projelere yeniden eşitleme yapabilir; onları durdurmak için cihazlar sekmesinde iptal edin.
+
+Komut satırından (yöneticiler): `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
+`agents areas resume <user>`, `agents areas delete <user>` ve `agents areas quota <user> --mb 20480` (veya `--policy`). `<user>` bir
+kullanıcı kimliği veya kullanıcı adıdır. HTTP üzerinden: `/api/v1/admin/client-agents/areas` ([HTTP API: istemci aracı](../http-api/reference/client-agent)).
+
+## İşten ayrılma {#offboarding}
+
+Kişisel alan, kullanıcının hesabını izler ([Kullanıcılar ve Erişim](./users-and-access)):
+
+| Kullanıcı | Alan |
+|---|---|
+| **Devre dışı bırakıldı** | Hemen askıya alınır (durum: askıya alındı, sahibi devre dışı); cihazlar bir sonraki isteklerinde başarısız olur. |
+| **Yeniden etkinleştirildi** | Bir yönetici askıya almadıysa sürdürülür. |
+| **Silindi** | Cihazları iptal edilir, alan askıya alınır ve **30 gün sonra silinir** (ilke: silinen bir kullanıcının alanını saklama). Günlük bakım onu o tarihte siler; o zamana kadar sürdürülemez. 0 gün ile hemen silinir. |
+
+Silinen bir kullanıcının alanını şirket projesi olarak saklamak henüz mümkün değildir. Her adım denetlenir (`agent.area-suspended`,
+`agent.area-resumed`, `agent.area-deletion-scheduled`, `agent.area-deleted`) ve hesap değişikliğinin `user.updated` veya `user.deleted`
+kaydında da yer alır.
+
+**Roller ve gruplar.** Grupları belirten bir ilke, bir kullanıcıya tarayıcı oturumunun kimlik sağlayıcı gruplarına göre izin verir:
+gruplar, kullanıcı bir kayıt kodu oluşturduğunda kaydedilir ve her tarayıcı oturum açışında yenilenir; kullanıcının cihazları her
+istekte bu gruplara göre denetlenir (bir cihazın kendi oturum açma bilgisi yoktur). Gruptan çıkarılan bir kullanıcı, bir sonraki oturum
+açmasından sonraki ilk istekte reddedilir; roller ve kullanıcı listesi hemen geçerli olur.
+
+## Bildirimler {#notifications}
+
+İstemci aracı, [bildirim sistemi](./notifications) üzerinden şu bildirim türlerini oluşturur; kullanıcılar kanalları
+[Bildirimlerim](../user-guide/my-notifications) sayfasında seçer. Metinler cihaz adlarını, sahibin adını ve sayıları içerir; asla bir
+yol veya içerik içermez.
+
+| Tür | Ne zaman | Kime |
+|---|---|---|
+| İstemci aracı cihazı görülmedi | Bir cihaz ilkedeki gün sayısı boyunca sunucuya bağlanmadı (her yoklukta bir kez). | Sahibine ve yöneticilere |
+| Kişisel alan neredeyse dolu | Alan, ilkedeki kota uyarısı eşiğine ulaştı (en fazla haftada bir). | Sahibine ve yöneticilere |
+| Kişisel alan dolu | Kota tükendiği için bir eşitleme reddedildi (en fazla günde bir). | Sahibine ve yöneticilere |
+| İstemci aracı eşitlemesi başarısız oldu | Eşitlenen bir klasörün dizinleme çalıştırması başarısız oldu veya bir klasörün içeriği sunucuda kayboldu ve yeniden yükleniyor. | Yalnızca sahibine (bir kişisel projenin adını verir) |
+| İptal edilen cihaz hâlâ bağlanmaya çalışıyor | İptal edilen bir cihaz sunucuya bağlanmaya devam ediyor (cihaz başına en fazla günde bir). | Sahibine ve yöneticilere |
+| İstemci aracı belirteci yeniden kullanıldı | Yerine yenisi verilmiş bir cihaz belirteci yeniden kullanıldı: cihaz iptal edildi (kritik). | Yöneticilere |
+
+## Tanılama {#diagnostics}
+
+<Screenshot
+  name="client-agents/admin-diagnostics"
+  alt="Bir istemci aracı cihazının tanılaması: sorunlar, cihaz ve son 7 günün eşitleme oturumları"
+  marks={[
+    {n: 1, region: 'problems'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'sessions'},
+  ]}
+/>
+
+Bir cihazdaki veya bir kişisel alandaki **Tanılama**, yöneticiler için ve yalnızca meta veri olarak şunları gösterir:
+
+1. En ağırdan başlayarak **sorunlar**: alan askıya alındı veya silinmeyi bekliyor, sahibi devre dışı veya silindi, ilke izin vermiyor,
+   kota dolmak üzere veya aşıldı, cihaz görülmedi, iptal edildi, en düşük sürümden eski, belirteç yenilemesi onaylanmadı, tam eşitleme
+   gerektiren veya son dizinleme çalıştırması başarısız olan klasörler, reddedilen veya yarıda kesilen eşitlemeler, hiç eşitleme
+   yapılmadı.
+2. **Cihaz**: sahip, platform, en düşük sürüme göre araç sürümü, son bağlantı, belirteç yaşı ve yenileme. Bir kullanıcı için: hesap
+   durumu, ilkenin kullanıcıya izin verip vermediği, grupların ne zaman kaydedildiği, kota kullanımı ve alanın sayıları.
+3. Son 7 günün **eşitleme oturumları**: tamamlanan, yarıda kesilen, açık, yüklenen baytlar ve sayılarıyla birlikte ret nedenleri; ardından
+   durumları, nesilleri, dosyaları ve son dizinleme çalıştırmalarıyla klasörler.
+
+Komut satırından: `contextindex agents diagnostics device <id>` ve `agents diagnostics user <user>`.
+
 ## Denetim ve kullanım istatistikleri
 
 Her adım denetlenir: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` ve
-`agent.source-removed` ([Güvenlik ve denetim](./security-and-audit)). Bir aracın istekleri `agent` kanalı ve `device:<id>` kimlik
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added`,
+`agent.source-removed`, `agent.area-suspended`, `agent.area-resumed`, `agent.area-quota-changed`, `agent.area-deletion-scheduled` ve
+`agent.area-deleted` ([Güvenlik ve denetim](./security-and-audit)). Bir aracın istekleri `agent` kanalı ve `device:<id>` kimlik
 bilgisiyle kaydedilir; belirteçler ve kodlar asla günlüğe yazılmaz.
 
 Kayıt, istemci adresi başına (tek bir kurumsal adresin arkasındaki çok sayıda çalışana göre boyutlandırılmış) ve kod başına
 sınırlandırılır; bir cihazın istekleri cihaz başına sınırlandırılır. Anonim [kullanım istatistikleri](./usage-statistics) kodları,
-kayıtları, retleri ve iptalleri türe göre ve kayıtlı cihazların işletim sistemi ailesini sayar; asla bir kullanıcıyı, cihazı veya
-yolu saymaz.
+kayıtları, retleri ve iptalleri türe göre, kayıtlı cihazların işletim sistemi ailesini, alan eylemlerini, açılan tanılamaları ve
+oluşturulan bildirimleri türe göre sayar; asla bir kullanıcıyı, cihazı veya yolu saymaz.

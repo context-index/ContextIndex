@@ -23,14 +23,24 @@ ContextIndex. لا يبحث في المشروع الشخصي أحد سوى ما�
 ## التنزيل {#download}
 
 يتضمن كل إصدار من ContextIndex على [GitHub](https://github.com/context-index/ContextIndex/releases) أرشيفًا واحدًا للوكيل لكل
-منصة. وتوفر صفحة لوحة المعلومات روابط إلى أرشيفات رقم إصدار الخادم، وتعرض أولًا الأرشيف المناسب لنظام التشغيل لديك.
+منصة. وتوفر صفحة لوحة المعلومات روابط إلى أرشيفات رقم إصدار الخادم، وتعرض أولًا الأرشيف المعتاد لنظام التشغيل لديك
+(`win-x64` و`osx-arm64` و`linux-x64`)؛ أما على Windows لمعالجات ARM أو على جهاز Mac بمعالج Intel، فاختر الأرشيف المناسب من القائمة. ويوفر الوكيل
+جميع الميزات على المنصات الست كلها. وعلى جهاز Mac بمعالج Intel، يكون الوكيل هو الجزء الوحيد من ContextIndex، إذ يعمل الخادم على حاسوب آخر
+([متطلبات النظام](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 | المنصة | الأرشيف |
 |---|---|
-| Windows (x64؛ ويعمل أيضًا على Windows لمعالجات ARM عبر المحاكاة) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows (x64) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows لمعالجات ARM ‏(ARM64) | `contextindex-agent-<version>-win-arm64.zip` |
 | macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| macOS (Intel) | `contextindex-agent-<version>-osx-x64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+| مثبّت Windows (x64) | `contextindex-agent-<version>-win-x64.msi` |
+| مثبّت Windows (ARM64) | `contextindex-agent-<version>-win-arm64.msi` |
+
+ولنظامَي macOS وLinux تتوفر أيضًا حزم تثبيت (`.pkg` و`.deb` و`.rpm`) تُعِدّ الوكيل لجميع مستخدمي الحاسوب، وتشغّله في الخلفية،
+وتأخذ إعدادات الحاسوب من فريق تقنية المعلومات أو من نظام MDM: [حزم وكيل العميل لنظامَي macOS وLinux](./client-agent-macos-linux).
 
 يحتوي كل أرشيف على ملف تنفيذي واحد مستقل (`contextindex-agent`، وعلى Windows `contextindex-agent.exe`؛ دون الحاجة إلى تثبيت
 .NET)، وملف `README.md` قصير، وملفات الترخيص، و`VERSION`. ويسرد ملف `SHA256SUMS.txt` في الإصدار المجموع الاختباري لكل أرشيف؛
@@ -44,11 +54,22 @@ sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux؛ وعلى macOS: sh
 Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # قارن الناتج بسطر هذا الملف في SHA256SUMS.txt
 ```
 
+### من خادمك {#download-from-server}
+
+عندما يخزّن المسؤول الوكيل على الخادم، تعرض صفحة لوحة المعلومات برامج تثبيته (`.msi` و`.pkg` و`.deb` و`.rpm`) وأرشيفاته من الخادم،
+مع ملف `SHA256SUMS.txt` نفسه. وبجوارها، ينزّل **ملف الإعدادات لبرنامج التثبيت** الملف `contextindex-agent.json` متضمنًا عنوان الخادم
+(ورمز تسجيل لمرة واحدة إن طلبته)؛ ضعه بجوار برنامج التثبيت قبل تشغيله.
+
 ## التثبيت {#install}
 
 يعمل الوكيل لمستخدم نظام التشغيل المسجَّل دخوله، ولا يحتاج إلى صلاحيات المسؤول.
 
-**Windows** (PowerShell):
+**Windows، باستخدام المثبّت**: شغّل `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). فهو يثبّت الوكيل لك (دون صلاحيات المسؤول) في
+`%LOCALAPPDATA%\Programs\ContextIndex Agent`، ويضيفه إلى `PATH` لديك، ويبدأ تشغيله في الخلفية عند كل تسجيل دخول
+([التشغيل في الخلفية](#background)). الحزمة غير موقَّعة رقميًا: فإذا طلب SmartScreen التأكيد، فتحقّق من المجموع الاختباري، ثم اختر
+**مزيد من المعلومات ← تشغيل على أي حال**. وللمسؤولين الذين يثبّتونه على حواسيب كثيرة: [نشر وكيل العميل](./client-agent-rollout).
+
+**Windows، من الأرشيف** (PowerShell):
 
 ```powershell
 Unblock-File .\contextindex-agent-<version>-win-x64.zip
@@ -60,7 +81,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 افتح نافذة أوامر جديدة بعد ذلك. يزيل `Unblock-File` علامة «تم تنزيله من الإنترنت»، فلا يطلب
 [SmartScreen](./verify-download#windows-smartscreen) التأكيد عند التشغيل الأول.
 
-**macOS**:
+**macOS** (على جهاز Mac بمعالج Intel، استخدم `osx-x64` بدلًا من `osx-arm64`):
 
 ```bash
 tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
@@ -80,6 +101,22 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 
 تحقّق من التثبيت باستخدام `contextindex-agent --version`.
 
+### في صورة أداة .NET {#net-tool}
+
+حيثما كان .NET 11 SDK مثبَّتًا (على أجهزة المطورين)، يمكن أيضًا تثبيت الوكيل بوصفه أداة .NET، كما هو الحال مع
+[CLI](../cli/index.md#net-tool). يتضمن كل إصدار الحزمة `ContextIndex.Agent.<version>.nupkg` (الحزمة التي تحدد اسمها) وحزمة لكل
+منصة باسم `ContextIndex.Agent.<rid>.<version>.nupkg` لكل من `win-x64` و`win-arm64` و`linux-x64` و`linux-arm64` و`osx-x64` و`osx-arm64`.
+نزّل الحزمة الأولى وحزمة منصتك في مجلد واحد، وتحقّق منهما باستخدام `SHA256SUMS.txt`، ثم نفّذ:
+
+```bash
+dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
+contextindex-agent --version
+```
+
+وهو البرنامج نفسه الموجود في الأرشيفات، لكنه يعتمد على إطار العمل: يعمل على بيئة تشغيل .NET 11 المضمَّنة في SDK، ويحدّثه الأمر
+`dotnet tool update -g ContextIndex.Agent --source ./downloads --version <newer version>`. ويبقى التسجيل والمجلدات
+والإعدادات كما هي مع الأرشيف.
+
 ## ربط الحاسوب {#enroll}
 
 1. في لوحة المعلومات، افتح <span class="ci-ui" data-key="NavClientAgent">وكيل العميل</span> واختر <span class="ci-ui" data-key="AgentCreateCode">إنشاء رمز تسجيل</span>. يظهر الرمز مرة
@@ -96,6 +133,18 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 يخزّن الوكيل **الرمز المميز للجهاز** في المخزن المحمي لمستخدم نظام التشغيل (DPAPI على Windows، وعلى macOS وLinux ملف لا يقرؤه
 أحد سواك)، ولا يخزّن رمز التسجيل أبدًا. وتتلقى إشعارًا في لوحة المعلومات عند ربط جهاز بحسابك؛ وتُسرد أجهزتك ضمن
 <span class="ci-ui" data-key="AgentDevicesTitle">أجهزتي</span>، حيث يمكنك إعادة تسميتها أو إلغاؤها.
+
+### الربط عبر المتصفح {#enroll-browser}
+
+من دون رمز، يتصل الوكيل عبر متصفحك:
+
+```bash
+contextindex-agent enroll https://contextindex.example.org
+```
+
+يعرض الوكيل رمزًا قصيرًا ويفتح صفحة **الموافقة على حاسوب** في لوحة المعلومات؛ سجّل الدخول، وتحقّق من الرمز، ثم وافق. بعد ذلك
+يتلقى الوكيل الرمز المميز للجهاز ويتابع عمله. ويطلب `--browser` هذه الطريقة صراحةً (في نص برمجي أُعيد توجيه إدخاله مثلًا)، بينما
+يكتفي `--no-open` بطباعة العنوان والرمز (للاستخدام في صدفة بعيدة).
 
 ## إضافة المجلدات {#add-folders}
 
@@ -132,6 +181,33 @@ contextindex-agent run      # يستمر في العمل: يراقب المجل�
 - **الملفات التي تتجاوز حد الحجم**، والملفات ذات الأسماء التي لا يستطيع الخادم تخزينها (مثل اسمين لا يختلفان إلا في تسوية
   Unicode).
 
+## التشغيل في الخلفية {#background}
+
+لا يستمر `run` في العمل إلا ما دامت نافذة الأوامر التي شُغّل فيها مفتوحة. وللمزامنة دون نافذة أوامر، اجعل الوكيل يبدأ في الخلفية
+في كل مرة تسجّل فيها الدخول إلى نظام التشغيل:
+
+```bash
+contextindex-agent autostart install --start   # يُعدّ بدء التشغيل في الخلفية ويشغّل الوكيل الآن
+contextindex-agent autostart status            # هل هو مثبّت؟ هل يعمل؟ وأي ملف تنفيذي يشغّل؟
+contextindex-agent autostart uninstall         # يوقف الوكيل ويزيل بدء التشغيل في الخلفية
+```
+
+| | بدء التشغيل في الخلفية |
+|---|---|
+| Windows | مهمة مجدولة باسم `ContextIndex Agent (<your user SID>)` تبدأ عند تسجيل الدخول دون نافذة (يُعدّها مثبّت Windows) |
+| macOS | عنصر LaunchAgent في `~/Library/LaunchAgents/local.contextindex.agent.plist` |
+| Linux | وحدة مستخدم systemd في `~/.config/systemd/user/contextindex-agent.service` |
+
+يشغّل الوكيل العامل في الخلفية الأمر `contextindex-agent run --background`: فلا يكتب إلا في سجله، ويعمل بأولوية منخفضة، ولا ينتهي
+من تلقاء نفسه أبدًا. وقبل ربط الحاسوب ينتظر التسجيل؛ وبعد أن يرفض الخادم الجهاز ينتظر تسجيلًا جديدًا. ولا يعمل إلا وكيل واحد لكل
+مستخدم نظام تشغيل، لذا ينتهي `run` في نافذة الأوامر فورًا ما دام الوكيل يعمل في الخلفية. ثبّت بدء التشغيل في الخلفية من الموقع
+النهائي للملف التنفيذي: فهو يشغّل ذلك الملف بعينه. وعلى Linux تعمل وحدة المستخدم ما دمت مسجَّل الدخول؛ ويُبقيها
+`loginctl enable-linger` عاملة دون جلسة.
+
+ويمكن للمسؤولين إعداده لجميع مستخدمي الحاسوب باستخدام `--all-users` (في موجّه أوامر بصلاحيات مرتفعة أو مع `sudo`): مهمة مجدولة
+لمجموعة «المستخدمون»، وعنصر LaunchAgent في `/Library/LaunchAgents`، ووحدة في `/etc/systemd/user`. ويبدأ عند تسجيل الدخول التالي
+لكل مستخدم، باسم ذلك المستخدم.
+
 ## إزالة مجلد أو الحاسوب {#remove}
 
 ```bash
@@ -139,6 +215,8 @@ contextindex-agent remove ~/src/my-app                        # يوقف الم�
 contextindex-agent remove ~/src/my-app --delete-server-copy   # يحذف أيضًا النسخة على الخادم ومشروعها الشخصي
 contextindex-agent logout                                     # يلغي هذا الجهاز ويحذف الرمز المميز والحالة المحلية
 ```
+
+يوقف `logout` أولًا الوكيل إن كان يعمل؛ ويبقى بدء التشغيل في الخلفية مُعدًّا وينتظر تسجيلًا جديدًا.
 
 لإلغاء الجهاز في لوحة المعلومات الأثرُ نفسه الذي يحدثه `logout` على الخادم: إذ يتوقف الوكيل مع طلبه التالي.
 
@@ -153,8 +231,9 @@ contextindex-agent configure --proxy http://proxy.example.org:8080
 contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
 ```
 
-تأتي الإعدادات من المصادر التالية، الأعلى أولويةً أولًا: إعدادات حاسوب مقفلة، وخيارات سطر الأوامر، ومتغيرات البيئة
-`CONTEXTINDEX_AGENT_*`، وإعدادات المستخدم، وإعدادات الحاسوب. مواقع الملفات:
+تأتي الإعدادات من المصادر التالية، الأعلى أولويةً أولًا: سياسة Windows في مؤسستك (نهج المجموعة أو Intune) وإعدادات حاسوب مقفلة،
+وخيارات سطر الأوامر، ومتغيرات البيئة `CONTEXTINDEX_AGENT_*`، وإعدادات المستخدم، وإعدادات الحاسوب، وقيم مثبّت Windows. مواقع
+الملفات:
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
@@ -167,9 +246,13 @@ contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.p
 
 ## التحديث وإلغاء التثبيت {#update}
 
-للتحديث، استبدل الملف التنفيذي بالملف الموجود في أرشيف أحدث؛ ويبقى التسجيل والمجلدات كما هي. وعندما يتطلب الخادم وكيلًا أحدث،
-يُبلغ الوكيل بذلك ويوقف المزامنة إلى أن يُحدَّث. ولإلغاء التثبيت، شغّل `contextindex-agent logout`، ثم احذف الملف التنفيذي والمجلدات
-المذكورة في الجدول أعلاه.
+للتحديث، ثبّت حزمة مثبّت Windows الأحدث، أو استبدل الملف التنفيذي بالملف الموجود في أرشيف أحدث (وإذا كان الوكيل يعمل في الخلفية،
+فشغّل `contextindex-agent autostart uninstall` قبل ذلك، و`autostart install --start` بعده)؛ ويبقى التسجيل والمجلدات كما هي.
+وعندما يتطلب الخادم وكيلًا أحدث، يُبلغ الوكيل بذلك ويوقف المزامنة إلى أن يُحدَّث.
+
+ولإلغاء تثبيت حزمة مثبّت Windows، أزل **ContextIndex Agent** من **الإعدادات ← التطبيقات**: فهذا يزيل بدء التشغيل في الخلفية، ويلغي
+ربط هذا الجهاز، ويزيل البرنامج. وفي غير ذلك، شغّل `contextindex-agent autostart uninstall` و`contextindex-agent logout`، ثم احذف
+الملف التنفيذي والمجلدات المذكورة في الجدول أعلاه.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
@@ -188,6 +271,9 @@ contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.p
 | *تجاوز الحصة* في `status` | امتلأت مساحة التخزين المخصصة لك على الخادم. أزل المجلدات التي لم تعد تحتاج إليها باستخدام `--delete-server-copy`، أو اطلب حصة أكبر. |
 | لا يظهر ملف في البحث | شغّل `contextindex-agent status`: فهو يسرد الملفات المتخطّاة مع السبب (سر، أو عنصر نائب، أو ملف مقفل، أو ملف كبير جدًا، أو ملف مستثنى) وحالة آخر عملية فهرسة. |
 | macOS: *تعذّر على Apple التحقق من "contextindex-agent"* | أزل علامة الحجر (راجع [التثبيت](#install)). وقد تحتاج المجلدات في «المستندات» أو «سطح المكتب» أو «التنزيلات» إلى منح نافذة الأوامر إذنًا في **إعدادات النظام ← الخصوصية والأمان**. |
+| *يعمل الوكيل بالفعل لمستخدم نظام التشغيل هذا* | الوكيل العامل في الخلفية (أو `run` في نافذة أوامر أخرى) قيد التشغيل؛ ويعرضه `contextindex-agent autostart status`. أوقفه باستخدام `autostart uninstall` قبل أن تشغّل `run` في نافذة أوامر. |
+| لا يزامن الوكيل العامل في الخلفية | يبيّن `contextindex-agent autostart status` ما إذا كان مثبّتًا وقيد التشغيل؛ ويذكر سجله (أدناه) سبب انتظاره (الحاسوب غير مربوط، أو رُفض الجهاز، أو تعذّر الوصول إلى الخادم). |
+| Linux: يفشل `autostart install` مع *Failed to connect to bus* | لا توجد جلسة مستخدم systemd (مثلًا عبر SSH دون جلسة تسجيل دخول): سجّل الدخول من سطح المكتب، أو شغّل `loginctl enable-linger` وأعد المحاولة. |
 | Linux: لا يلتقط `run` التغييرات إلا كل بضع دقائق | بلغ مراقب الملفات حده الأقصى (`fs.inotify.max_user_watches`)، فلجأ الوكيل إلى إعادة الفحص؛ ارفع الحد أو شغّل `sync` بعد التغييرات. |
 
 يكتب الوكيل ملف سجل واحدًا في اليوم (`agent-YYYYMMDD.log`، ويُحتفظ به 7 أيام، ومجلده مذكور في الجدول أعلاه). ولا يحتوي السجل أبدًا

@@ -56,6 +56,8 @@ public sealed class OnnxRuntimeCoreTests
     [InlineData("RuntimeIdentifier=linux-arm64", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=linux-arm64;ContextIndexOnnxGpuCore=false", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=osx-arm64", "false", "false", Cpu)]
+    [InlineData("RuntimeIdentifier=win-arm64", "false", "true", DirectMl)]
+    [InlineData("RuntimeIdentifier=win-arm64;ContextIndexDirectML=false", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=win-x64", "false", "true", DirectMl)]
     [InlineData("RuntimeIdentifier=win-x64;ContextIndexDirectML=false", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=win-x64;ContextIndexDirectML=false;ContextIndexOnnxGpuCore=false", "false", "false", Cpu)]

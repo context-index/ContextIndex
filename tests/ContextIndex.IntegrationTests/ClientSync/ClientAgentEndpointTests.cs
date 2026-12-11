@@ -268,6 +268,54 @@ public sealed class ClientAgentEndpointTests
     }
 
     [Fact]
+    public async Task Administrators_manage_the_personal_areas_and_read_the_diagnostics_over_http()
+    {
+        await using var factory = new Factory();
+        await factory.EnsureAdminAsync();
+        var aliceId = await factory.CreateUserAsync("alice", Roles.Reader);
+        await factory.SetPolicyAsync(new ClientAgentPolicy { Enabled = true });
+        var admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
+        var alice = await factory.LoginAsync("alice", WebTestFactory.UserPassword);
+        var device = await factory.EnrollAsync(await factory.CodeAsync(aliceId));
+        const string Areas = "/api/v1/admin/client-agents/areas";
+
+        // Readers see nothing of it.
+        Assert.Equal(HttpStatusCode.Forbidden, (await alice.GetAsync(Areas)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await alice.PostAsync($"{Areas}/{aliceId}/suspend", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await alice.GetAsync($"/api/v1/admin/client-agents/diagnostics/devices/{device.DeviceId}")).StatusCode);
+
+        // The quota of a user (by user name), out of range refused, then the suspension, which stops the device.
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Areas}/alice/quota", new SetAreaQuotaRequest(10))).StatusCode);
+        var quota = await admin.PutAsJsonAsync($"{Areas}/alice/quota", new SetAreaQuotaRequest(2 * ClientAgentPolicy.GiB));
+        Assert.True(quota.IsSuccessStatusCode, await quota.Content.ReadAsStringAsync());
+        var area = (await admin.GetFromJsonAsync<PersonalAreaMetadata>($"{Areas}/{aliceId}"))!;
+        Assert.Equal((2 * ClientAgentPolicy.GiB, (long?)(2 * ClientAgentPolicy.GiB)), (area.QuotaBytes, area.QuotaOverrideBytes));
+
+        Assert.True((await admin.PostAsync($"{Areas}/{aliceId}/suspend", null)).IsSuccessStatusCode);
+        var listed = (await admin.GetFromJsonAsync<List<PersonalAreaMetadata>>(Areas))!;
+        Assert.NotNull(Assert.Single(listed, a => a.OwnerUserId == aliceId).SuspendedAt);
+        var sources = await factory.Device(device.Token).GetAsync(ClientAgentProtocol.BasePath + ClientAgentProtocol.Routes.Sources);
+        Assert.True(sources.IsSuccessStatusCode, "listing the folders stays possible while suspended");
+
+        var user = await admin.GetFromJsonAsync<JsonElement>($"/api/v1/admin/client-agents/diagnostics/users/{aliceId}");
+        Assert.Contains(user.GetProperty("problems").EnumerateArray(), p => p.GetProperty("code").GetString() == ClientAgentProblemCodes.AreaSuspended);
+        var diagnostics = await admin.GetFromJsonAsync<JsonElement>($"/api/v1/admin/client-agents/diagnostics/devices/{device.DeviceId}");
+        Assert.Equal(device.DeviceId, diagnostics.GetProperty("device").GetProperty("id").GetGuid());
+
+        Assert.True((await admin.PostAsync($"{Areas}/{aliceId}/resume", null)).IsSuccessStatusCode);
+        Assert.Null((await admin.GetFromJsonAsync<PersonalAreaMetadata>($"{Areas}/{aliceId}"))!.SuspendedAt);
+        Assert.True((await admin.DeleteAsync($"{Areas}/{aliceId}")).IsSuccessStatusCode);
+
+        // The notification thresholds of the policy: the warning must come before the revocation.
+        var policy = (await admin.GetFromJsonAsync<ClientAgentPolicy>("/api/v1/admin/client-agents/policy"))!;
+        Assert.Equal((14, 90), (policy.StaleDeviceDays, policy.QuotaWarningPercent));
+        var invalid = await admin.PutAsJsonAsync("/api/v1/admin/client-agents/policy", policy with { StaleDeviceDays = policy.DeviceInactiveDays });
+        Assert.Contains("StaleDeviceDays", await invalid.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        invalid = await admin.PutAsJsonAsync("/api/v1/admin/client-agents/policy", policy with { QuotaWarningPercent = 20 });
+        Assert.Contains("QuotaWarningPercent", await invalid.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Guessing_around_one_code_is_limited_per_code_prefix()
     {
         using var throttle = new AgentEnrollThrottle(2, TimeSpan.FromMinutes(5));
