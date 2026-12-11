@@ -272,7 +272,7 @@
   "Store an SMS provider secret (sms-twilio-auth-token or sms-http-auth-value; value: prompt or CONTEXTINDEX_SECRET).": "Ein Geheimnis des SMS-Anbieters speichern (sms-twilio-auth-token oder sms-http-auth-value; Wert: Eingabeaufforderung oder CONTEXTINDEX_SECRET).",
   "Remove an SMS provider secret.": "Ein Geheimnis des SMS-Anbieters entfernen.",
   "Send a test SMS with the saved provider settings (E.164 number).": "Eine Test-SMS mit den gespeicherten Anbietereinstellungen senden (Nummer im Format E.164).",
-  "Registered OAuth clients (MCP clients with delegated, read-only access).": "Registrierte OAuth-Clients (MCP-Clients mit delegiertem Lesezugriff).",
+  "Registered OAuth clients (MCP clients with delegated access, read-only unless mcp:write is allowed).": "Registrierte OAuth-Clients (MCP-Clients mit delegiertem Zugriff, nur lesend, ausser mcp:write ist erlaubt).",
   "One OAuth client.": "Ein OAuth-Client.",
   "Register a public OAuth client (PKCE).": "Einen öffentlichen OAuth-Client registrieren (PKCE).",
   "The name shown on the consent page.": "Der auf der Zustimmungsseite angezeigte Name.",

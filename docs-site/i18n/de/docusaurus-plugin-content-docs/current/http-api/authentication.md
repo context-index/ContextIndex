@@ -195,7 +195,7 @@ Ein Token wird akzeptiert, wenn:
 - es den Scope `contextindex.read` hat;
 - sein Benutzer weiterhin existiert, aktiviert und nicht gesperrt ist und seine Anmeldedaten seit der Ausstellung des Tokens nicht geändert hat.
 
-Token haben immer nur Lesezugriff (sie enthalten keine Rollen) und sind standardmässig 60 Minuten gültig (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`);
+Token enthalten keine Rollen und haben nur Lesezugriff; einzig der Scope `mcp:write`, wenn der Benutzer ihm zugestimmt hat, erlaubt MCP-Tools von Plugins auf `/mcp`, Daten zu ändern ([Remote-MCP](../mcp/remote-mcp.md#authentication)). Zugriffstoken sind standardmässig 60 Minuten gültig (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`);
 Refresh-Token 14 Tage (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). Ein abgelehntes Token erhält `401` mit
 `WWW-Authenticate: Bearer error="invalid_token", error_description="The access token is invalid, expired or revoked.", resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"`.
 

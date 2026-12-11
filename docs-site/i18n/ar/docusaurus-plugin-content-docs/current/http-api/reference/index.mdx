@@ -383,7 +383,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/ui-contributions`](./reference/administration#get-admin-ui-contributions) | جميع عناصر الواجهة من المكوّنات الإضافية المحدَّدة والمرخَّصة، بما فيها المخفية وغير المتاحة (وأرقام top-bar-indicators). | الإدارة | مسؤول |
 | [`PUT /api/v1/admin/ui-contributions/hidden`](./reference/administration#put-admin-ui-contributions-hidden) | إخفاء عنصر واجهة من مكوّن إضافي عن الجميع، أو إظهاره من جديد. | الإدارة | مسؤول |
 | [`GET /api/v1/admin/oauth-clients`](./reference/administration#get-admin-oauth-clients) | عملاء OAuth المسجَّلون. | الإدارة | مسؤول |
-| [`POST /api/v1/admin/oauth-clients`](./reference/administration#post-admin-oauth-clients) | تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث، ونطاق للقراءة فقط). | الإدارة | مسؤول |
+| [`POST /api/v1/admin/oauth-clients`](./reference/administration#post-admin-oauth-clients) | تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث؛ نطاق القراءة، والنطاق mcp:write بموافقة المستخدم فقط). | الإدارة | مسؤول |
 | [`GET /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#get-admin-oauth-clients-clientid) | عميل OAuth مسجَّل واحد. | الإدارة | مسؤول |
 | [`PUT /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#put-admin-oauth-clients-clientid) | تحديث اسم العرض لعميل وعناوين URI لإعادة التوجيه. | الإدارة | مسؤول |
 | [`DELETE /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#delete-admin-oauth-clients-clientid) | حذف عميل وإبطال موافقاته ورموزه. | الإدارة | مسؤول |

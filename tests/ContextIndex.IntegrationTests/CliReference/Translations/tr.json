@@ -272,7 +272,7 @@
   "Store an SMS provider secret (sms-twilio-auth-token or sms-http-auth-value; value: prompt or CONTEXTINDEX_SECRET).": "Bir SMS sağlayıcısı gizli değerini saklar (sms-twilio-auth-token veya sms-http-auth-value; değer: istem veya CONTEXTINDEX_SECRET).",
   "Remove an SMS provider secret.": "Bir SMS sağlayıcısı gizli değerini kaldırır.",
   "Send a test SMS with the saved provider settings (E.164 number).": "Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönderir (E.164 numarası).",
-  "Registered OAuth clients (MCP clients with delegated, read-only access).": "Kayıtlı OAuth istemcileri (devredilmiş, salt okunur erişime sahip MCP istemcileri).",
+  "Registered OAuth clients (MCP clients with delegated access, read-only unless mcp:write is allowed).": "Kayıtlı OAuth istemcileri (devredilmiş erişime sahip MCP istemcileri; mcp:write izin verilmedikçe salt okunur).",
   "One OAuth client.": "Tek bir OAuth istemcisi.",
   "Register a public OAuth client (PKCE).": "Genel bir OAuth istemcisi kaydeder (PKCE).",
   "The name shown on the consent page.": "Onay sayfasında gösterilen ad.",

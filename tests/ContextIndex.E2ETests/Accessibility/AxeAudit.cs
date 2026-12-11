@@ -11,14 +11,17 @@ namespace ContextIndex.E2ETests.Accessibility;
 
 /// <summary>
 /// The automated part of the accessibility audit (docs/ACCESSIBILITY-AUDIT.md): axe-core, run in the real browser through Playwright, with the
-/// WCAG 2.0 and 2.1 level A and AA rules. A serious or critical violation fails the test unless the reviewed baseline
+/// WCAG 2.0, 2.1 and 2.2 level A and AA rules. A serious or critical violation fails the test unless the reviewed baseline
 /// (<c>Accessibility/axe-baseline.json</c>) lists it with a reason; every finding (all impacts) is written to
 /// <c>playwright-artifacts/axe/</c> (one JSON file per page, language and theme) so that the audit numbers can be counted again.
 /// </summary>
 public static class AxeAudit
 {
-    /// <summary>The WCAG 2.1 AA conformance target of eCH-0059: the level A and AA rules of WCAG 2.0 and 2.1.</summary>
-    public static readonly IReadOnlyList<string> Tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+    /// <summary>
+    /// The WCAG 2.2 AA conformance target (it includes the WCAG 2.1 AA that eCH-0059 refers to): the level A and AA rules of WCAG 2.0,
+    /// 2.1 and 2.2 (the axe tag <c>wcag22aa</c> adds 2.5.8 Target Size).
+    /// </summary>
+    public static readonly IReadOnlyList<string> Tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
     /// <summary>The impacts that fail the test (the others are reported in the audit document and the artifacts).</summary>
     public static readonly IReadOnlySet<string> Blocking = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "serious", "critical" };

@@ -1,6 +1,6 @@
 ---
 title: Declaración de accesibilidad
-description: Qué tan accesible es la interfaz web de ContextIndex. La norma (WCAG 2.1 nivel AA, como exige eCH-0059), la conformidad alcanzada, las carencias conocidas y sus correcciones previstas, cómo se hizo la auditoría y cómo informar de una barrera.
+description: Qué tan accesible es la interfaz web de ContextIndex. La norma (WCAG 2.2 nivel AA, que incluye el nivel AA de las WCAG 2.1 que exige eCH-0059), la conformidad alcanzada, las carencias conocidas y sus correcciones previstas, cómo se hizo la auditoría y cómo informar de una barrera.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -13,8 +13,8 @@ web, sin maquillar nada.
 
 ## Norma y alcance {#scope}
 
-El objetivo es el **nivel AA de las WCAG 2.1**, el nivel al que remiten la norma suiza de accesibilidad **eCH-0059** (versión 3) y la
-norma europea EN 301 549.
+El objetivo es el **nivel AA de las WCAG 2.2**. Incluye todos los criterios del nivel AA de las WCAG 2.1, el nivel al que remiten la
+norma suiza de accesibilidad **eCH-0059** (versión 3) y la norma europea EN 301 549, y añade seis criterios de los niveles A y AA.
 
 La declaración abarca la interfaz web de ContextIndex tal como se describe en esta versión de la documentación: las páginas de la
 aplicación (espacio de trabajo, supervisión, IA, desarrolladores y administración) con sus pestañas, cuadros de diálogo y paneles
@@ -29,7 +29,7 @@ idiomas usan las mismas páginas y la misma disposición y no se probaron uno po
 
 ## Estado de conformidad {#conformance-status}
 
-**ContextIndex es parcialmente conforme con el nivel AA de las WCAG 2.1.** *Parcialmente conforme* significa que algunas partes de la
+**ContextIndex es parcialmente conforme con el nivel AA de las WCAG 2.2.** *Parcialmente conforme* significa que algunas partes de la
 interfaz aún no son plenamente conformes. Las que conocemos figuran en [Carencias conocidas](#known-gaps). No se probaron todos los
 criterios (véase [Cómo se probó](#how-it-was-tested)), así que no afirmamos que todo lo demás sea conforme.
 
@@ -56,6 +56,19 @@ Qué comprobó la auditoría y encontró que funciona:
   ([Animaciones y movimiento reducido](../user-guide/interface#reduced-motion)).
 - **De derecha a izquierda:** en árabe la disposición se refleja (barra lateral a la derecha, flechas invertidas), mientras que el
   código, las rutas y los números siguen de izquierda a derecha.
+- **Los criterios que añadieron las WCAG 2.2:**
+  - *2.4.11 Foco no oculto:* la barra superior fija y la barra de guardado fija nunca tapan el control que tiene el foco; la página deja
+    espacio para ambas cuando se desplaza hasta él.
+  - *2.5.7 Movimientos de arrastre:* nada requiere arrastrar. El lienzo del grafo también se puede mover sin arrastrar: haga clic en un
+    nodo y use los botones de zoom, que llevan el nodo seleccionado al centro; <span class="ci-ui" data-key="FitToView">Ajustar a la vista</span> muestra todo el grafo.
+  - *2.5.8 Tamaño del objetivo:* los botones y los campos miden al menos 32 píxeles de alto; los enlaces más pequeños y la (i) de una
+    explicación miden al menos 24 píxeles o mantienen esa distancia con sus vecinos.
+  - *3.2.6 Ayuda consistente:* la ayuda y la documentación están siempre en el mismo lugar, en la barra superior y en el menú de usuario.
+  - *3.3.7 Entrada redundante:* la configuración inicial y los pasos de un proyecto nuevo conservan lo que haya introducido cuando vuelve
+    atrás; solo la contraseña nueva se pide dos veces, para confirmarla.
+  - *3.3.8 Autenticación accesible:* iniciar sesión no exige ningún acertijo ni prueba de memoria. Los gestores de contraseñas pueden
+    rellenar el nombre de usuario, la contraseña y el código de un solo uso, se permite pegar, y las claves de acceso y los enlaces de
+    inicio de sesión por correo no necesitan ninguna contraseña.
 
 ## Carencias conocidas {#known-gaps}
 
@@ -69,11 +82,11 @@ es una carencia: las WCAG eximen el texto que forma parte de un logotipo, y el e
 
 ## Cómo se probó {#how-it-was-tested}
 
-La auditoría se hizo por primera vez el 28 de noviembre de 2026 y se amplió y repitió el **3 de diciembre de 2026** en la versión de
-desarrollo de ContextIndex. Consiste por completo en pruebas automáticas en un navegador real y en una revisión del código fuente; no
+La auditoría se hizo por primera vez el 28 de noviembre de 2026, se amplió y repitió el 3 de diciembre de 2026 y se extendió a los
+criterios de las WCAG 2.2 el **11 de diciembre de 2026** en la versión de desarrollo de ContextIndex. Consiste por completo en pruebas automáticas en un navegador real y en una revisión del código fuente; no
 incluye ninguna prueba manual hecha por una persona.
 
-- **Reglas:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 con las reglas de los niveles A y AA de las WCAG 2.0 y 2.1,
+- **Reglas:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 con las reglas de los niveles A y AA de las WCAG 2.0, 2.1 y 2.2,
   ejecutado en Chromium mediante Playwright en 78 direcciones de página (69 con sesión de administrador, 9 sin iniciar sesión) y en
   cada pestaña adicional de las páginas con pestañas, la configuración inicial, el segundo paso de inicio de sesión con una aplicación
   de autenticación, la página de consentimiento para aplicaciones, una conversación con respuesta, la tienda de complementos con
@@ -86,7 +99,10 @@ incluye ninguna prueba manual hecha por una persona.
   citados arriba, ningún desplazamiento horizontal a 640 y 320 píxeles CSS en cada página y pestaña, y ningún movimiento continuo con
   movimiento reducido.
 - **Revisión del código fuente** de los componentes compartidos (diálogos, menús, campos, avisos, barras de progreso, gráficos,
-  tablas) y de la hoja de estilos de derecha a izquierda, y cálculo del contraste de los tokens de color.
+  tablas) y de la hoja de estilos de derecha a izquierda, y cálculo del contraste de los tokens de color. Los criterios de las WCAG 2.2
+  que axe no puede decidir (foco no oculto, arrastre, ayuda consistente, entrada redundante, autenticación accesible) se comprobaron en
+  el código fuente: las barras fijas, cada interacción de arrastre, los enlaces de ayuda de la estructura de la aplicación, los pasos de
+  los formularios de varios pasos y las páginas de inicio de sesión.
 
 Los hallazgos están en el documento de auditoría del repositorio (`docs/ACCESSIBILITY-AUDIT.md`).
 

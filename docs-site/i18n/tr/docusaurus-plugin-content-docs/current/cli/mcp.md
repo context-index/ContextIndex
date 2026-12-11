@@ -23,7 +23,8 @@ Komutun kendine özgü bir seçeneği yoktur. Normalde bu komutu bir terminalde 
 |---|---|
 | Aktarım | stdio. **stdout yalnızca protokolü taşır**; tüm günlük satırları stderr akışına gider. |
 | Sunucu adı | Ürün sürümüyle birlikte `contextindex` (`contextindex --version` komutundaki sürümle aynı). |
-| Araçlar | [Araç başvurusundaki](../mcp/tools.md) 17 salt okunur araç: `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`. Her araç salt okunur, tahribatsız, idempotent ve kapalı dünya olarak işaretlenir. |
+| Araçlar | [Araç başvurusundaki](../mcp/tools.md) salt okunur yerleşik araçlar: `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Her yerleşik araç salt okunur, tahribatsız, idempotent ve kapalı dünya olarak işaretlenir. Etkinleştirilmiş eklentilerin salt okunur araçları da eklenir; veri değiştiren eklenti araçları stdio üzerinden hiçbir zaman sunulmaz. |
+| İstem ve kaynaklar | `cite_sources` istemi ve atıf yapılan bölümlerin kaynak şablonu (`contextindex://project/{projectId}/file/{+path}`); bkz. [İstem ve kaynaklar](../mcp/tools.md#prompt-and-resources). |
 | Erişim | **Yerel okuyucu**: dizindeki her proje okunabilir. Süreci başlatabilen herkes zaten veri dizinini okuyabildiğinden, kullanıcı hesaplarının proje izinleri uygulanmaz. |
 | Veritabanı | **Şema açısından salt okunur** olarak açılır: hiçbir zaman veritabanı oluşturmaz, yükseltmez veya veritabanına geçiş uygulamaz. |
 | Dizinleme | Yok. Sunucu mevcut dizinden yanıt verir. Web uygulamasının zamanlamalarıyla veya [`contextindex index`](./index-command.md) komutuyla dizini güncel tutun. |
@@ -35,7 +36,9 @@ Sunucu ayrıca başlangıçta istemciye, ajana nereden başlayacağını söyley
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 ## Gereksinimler {#requirements}

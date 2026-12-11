@@ -195,7 +195,7 @@ Un jeton est accepté lorsque :
 - il possède la portée `contextindex.read` ;
 - son utilisateur existe toujours, est activé, n'est pas verrouillé et n'a pas changé ses identifiants depuis l'émission du jeton.
 
-Les jetons sont toujours en lecture seule (ils ne contiennent aucun rôle) et sont valides 60 minutes par défaut (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`) ;
+Les jetons ne contiennent aucun rôle et sont en lecture seule, sauf que la portée `mcp:write`, si l'utilisateur y a consenti, permet aux outils MCP des plugins de modifier des données sur `/mcp` ([MCP distant](../mcp/remote-mcp.md#authentication)). Les jetons d'accès sont valides 60 minutes par défaut (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`) ;
 les jetons de renouvellement, 14 jours (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). Un jeton rejeté reçoit une réponse `401` avec
 `WWW-Authenticate: Bearer error="invalid_token", error_description="The access token is invalid, expired or revoked.", resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"`.
 

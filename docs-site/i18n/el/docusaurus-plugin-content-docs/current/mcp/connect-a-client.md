@@ -20,7 +20,7 @@ description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες 
 
 | Τμήμα | Τι εμφανίζει |
 |---|---|
-| Σήμανση <span class="ci-ui" data-key="AllToolsReadOnly">Όλα τα εργαλεία είναι μόνο για ανάγνωση για τα αποθετήριά σας</span> | Εμφανίζεται όταν κάθε καταχωρισμένο εργαλείο φέρει την επισήμανση μόνο για ανάγνωση (πάντα, σε αυτήν την έκδοση). |
+| Σήμανση <span class="ci-ui" data-key="AllToolsReadOnly">Όλα τα εργαλεία είναι μόνο για ανάγνωση για τα αποθετήριά σας</span> | Εμφανίζεται όταν κάθε εργαλείο της λίστας φέρει την επισήμανση μόνο για ανάγνωση: πάντα για τα ενσωματωμένα εργαλεία· κρύβεται όσο ένα ενεργοποιημένο πρόσθετο παρέχει ένα εργαλείο που αλλάζει δεδομένα. |
 | Καρτέλες <span class="ci-ui" data-key="LocalStdioTab">Τοπικά · stdio</span> και <span class="ci-ui" data-key="RemoteHttpTab">Απομακρυσμένα · HTTP</span> | Οι δύο τρόποι μεταφοράς, καθένας με τρία αριθμημένα βήματα. |
 | <span class="ci-ui" data-key="Client">Πελάτης</span> | Επιλέγει τον πελάτη του οποίου οι ρυθμίσεις εμφανίζονται στα βήματα. Τοπικά: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Οποιοσδήποτε πελάτης MCP (JSON)</span>, <span class="ci-ui" data-key="FromSource">Από τον πηγαίο κώδικα (dotnet run)</span>. Απομακρυσμένα: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
 | <span class="ci-ui" data-key="YourCredentials">Τα διαπιστευτήριά σας</span> | Τα ενεργά κλειδιά API σας (έως πέντε, με τα πιο πρόσφατα χρησιμοποιημένα πρώτα), με όνομα, δημόσιο πρόθεμα, πεδίο εφαρμογής έργων και τελευταία χρήση· σύνδεσμοι προς τη <span class="ci-ui" data-key="ManageApiKeys">Διαχείριση κλειδιών API</span> και, για διαχειριστές, τους <span class="ci-ui" data-key="OAuthClients">Πελάτες OAuth</span>. Οι μυστικές τιμές δεν εμφανίζονται ποτέ εδώ. |
@@ -308,7 +308,7 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 ## Δοκιμάστε τη σύνδεση {#test-the-connection}
 
 1. **Ζητήστε από τον πράκτορα** να παραθέσει τα έργα του ContextIndex. Καλεί το `get_project_information` και απαντά με τα έργα σας. Στο
-   Claude Code, το `/mcp` εμφανίζει τον διακομιστή ως συνδεδεμένο με τα 17 εργαλεία του· το `claude mcp list` ελέγχει κάθε διακομιστή.
+   Claude Code, το `/mcp` εμφανίζει τον διακομιστή ως συνδεδεμένο με τα εργαλεία του (η [αναφορά εργαλείων](./tools.md) τα παραθέτει)· το `claude mcp list` ελέγχει κάθε διακομιστή.
 2. **Δείτε τα στατιστικά.** Η κλήση εμφανίζεται στην ενότητα <span class="ci-ui" data-key="Monitoring">Παρακολούθηση</span> → <span class="ci-ui" data-key="NavMcpAnalytics">Αναλυτικά στοιχεία MCP</span> (διαχειριστές), με τον μηχανισμό μεταφοράς `stdio` ή `http`· δείτε τα [Αναλυτικά στοιχεία MCP](../user-guide/mcp-analytics.mdx).
 3. **Δοκιμάστε τον τοπικό διακομιστή χειροκίνητα.** Πρέπει να ξεκινήσει χωρίς σφάλμα και να περιμένει είσοδο:
 

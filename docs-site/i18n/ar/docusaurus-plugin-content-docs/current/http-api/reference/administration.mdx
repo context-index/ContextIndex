@@ -185,7 +185,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/ui-contributions`](#get-admin-ui-contributions) | جميع عناصر الواجهة من المكوّنات الإضافية المحدَّدة والمرخَّصة، بما فيها المخفية وغير المتاحة (وأرقام top-bar-indicators). | مسؤول |
 | [`PUT /api/v1/admin/ui-contributions/hidden`](#put-admin-ui-contributions-hidden) | إخفاء عنصر واجهة من مكوّن إضافي عن الجميع، أو إظهاره من جديد. | مسؤول |
 | [`GET /api/v1/admin/oauth-clients`](#get-admin-oauth-clients) | عملاء OAuth المسجَّلون. | مسؤول |
-| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث، ونطاق للقراءة فقط). | مسؤول |
+| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث؛ نطاق القراءة، والنطاق mcp:write بموافقة المستخدم فقط). | مسؤول |
 | [`GET /api/v1/admin/oauth-clients/{clientId}`](#get-admin-oauth-clients-clientid) | عميل OAuth مسجَّل واحد. | مسؤول |
 | [`PUT /api/v1/admin/oauth-clients/{clientId}`](#put-admin-oauth-clients-clientid) | تحديث اسم العرض لعميل وعناوين URI لإعادة التوجيه. | مسؤول |
 | [`DELETE /api/v1/admin/oauth-clients/{clientId}`](#delete-admin-oauth-clients-clientid) | حذف عميل وإبطال موافقاته ورموزه. | مسؤول |
@@ -7418,7 +7418,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/admin/oauth-clients` {#post-admin-oauth-clients}
 
-تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث، ونطاق للقراءة فقط).
+تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث؛ نطاق القراءة، والنطاق mcp:write بموافقة المستخدم فقط).
 
 | | |
 |---|---|

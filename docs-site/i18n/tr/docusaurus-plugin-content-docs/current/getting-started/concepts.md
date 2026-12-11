@@ -211,7 +211,7 @@ verilen okuma veya yönetme erişimidir.
 ## Yapay zekâ {#ai}
 
 **MCP (Model Context Protocol).** Kodlama ajanlarının araçları çağırmak için kullandığı standart arayüzdür. ContextIndex, yerel olarak
-**stdio** üzerinden (`contextindex mcp`, ajan tarafından başlatılır) ve uzaktan `/mcp` adresinde **Streamable HTTP** üzerinden (API anahtarı veya OAuth) 16 salt okunur araç sunar.
+**stdio** üzerinden (`contextindex mcp`, ajan tarafından başlatılır) ve uzaktan `/mcp` adresinde **Streamable HTTP** üzerinden (API anahtarı veya OAuth) salt okunur yerleşik araçlar sunar (bkz. [araç başvurusu](../mcp/tools.md)).
 
 **Yapay zekâ sohbeti.** İsteğe bağlıdır, varsayılan olarak kapalıdır. Projelerinizle ilgili sorular, aramanın bulduğu kanıtlara dayanarak
 yerel bir dil modeli tarafından doğrulanmış kaynak atıflarıyla yanıtlanır.

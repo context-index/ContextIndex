@@ -436,7 +436,7 @@ public sealed class RemoteMcpOptions
     public int RequestsPerMinute { get; set; } = 240;
 }
 
-/// <summary>Embedded OAuth 2.1 authorization server for remote MCP clients (read-only delegated access).</summary>
+/// <summary>Embedded OAuth 2.1 authorization server for remote MCP clients (delegated access: read-only, plus plugin MCP tools that change data with the mcp:write scope).</summary>
 public sealed class OAuthServerOptions
 {
     /// <summary>Enable the authorization server (<c>/connect/*</c>) and OAuth bearer tokens on <c>/mcp</c> and the read API. Default: true.</summary>

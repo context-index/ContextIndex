@@ -55,7 +55,7 @@
   <data name="SourcesReadOnlyHint" xml:space="preserve"><value>Οι πηγές παραμένουν μόνο για ανάγνωση: το ContextIndex δεν τροποποιεί ούτε διαγράφει ποτέ αρχεία σε αυτούς τους φακέλους.</value></data>
   <data name="SourceLocation" xml:space="preserve"><value>Πού βρίσκονται οι πηγές</value></data>
   <data name="SlashFocusesSearch" xml:space="preserve"><value>εστιάζει στο πεδίο αναζήτησης</value></data>
-  <data name="SecretsShownOnce" xml:space="preserve"><value>Τα μυστικά εμφανίζονται μία φορά, κατά τη δημιουργία του κλειδιού. Τα κλειδιά είναι μόνο για ανάγνωση: δεν μπορούν να αλλάξουν τη διαμόρφωση έργων ούτε να δουν διαδρομές του διακομιστή.</value></data>
+  <data name="SecretsShownOnce" xml:space="preserve"><value>Τα μυστικά εμφανίζονται μία φορά, κατά τη δημιουργία του κλειδιού. Τα κλειδιά είναι μόνο για ανάγνωση, εκτός αν επιλέχθηκε για αυτά πρόσβαση εγγραφής, διαχείρισης ή mcp:write.</value></data>
   <data name="SearchesPerDayHint" xml:space="preserve"><value>Αιτήματα αναζήτησης ανά ημέρα στην επιλεγμένη περίοδο.</value></data>
   <data name="SearchResultPages" xml:space="preserve"><value>Σελίδες αποτελεσμάτων αναζήτησης</value></data>
   <data name="SearchRelated" xml:space="preserve"><value>Αναζήτηση σχετικών</value></data>
@@ -1167,7 +1167,7 @@
   <data name="Tool_get_file_dependencies" xml:space="preserve"><value>Τα αρχεία από τα οποία εξαρτάται ένα αρχείο, τα αρχεία που εξαρτώνται από αυτό και τα αντικείμενα βάσης δεδομένων που χρησιμοποιεί.</value></data>
   <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Συνδέσεις και επιλυμένες σχέσεις μεταξύ έργων, συγκεντρωμένες ανά ζεύγος έργων.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>Πελάτες OAuth</value></data>
-  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Εφαρμογές (πελάτες MCP, πράκτορες CLI, επεκτάσεις IDE) που μπορούν να ζητούν πρόσβαση μόνο για ανάγνωση εκ μέρους χρηστών.</value></data>
+  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Εφαρμογές (πελάτες MCP, πράκτορες CLI, επεκτάσεις IDE) που μπορούν να ζητούν πρόσβαση εκ μέρους χρηστών: μόνο για ανάγνωση ή, με το εύρος mcp:write, και μέσω εργαλείων MCP πρόσθετων που αλλάζουν δεδομένα.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>Ο διακομιστής εξουσιοδότησης OAuth είναι απενεργοποιημένος (ContextIndex:OAuth:Enabled=false).</value></data>
   <data name="OAuthNewClient" xml:space="preserve"><value>Καταχώριση πελάτη</value></data>
   <data name="OAuthEditClient" xml:space="preserve"><value>Επεξεργασία πελάτη</value></data>
@@ -1176,7 +1176,7 @@
   <data name="OAuthRedirectUris" xml:space="preserve"><value>URI ανακατεύθυνσης</value></data>
   <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>Ένα ανά γραμμή. HTTPS, HTTP loopback (π.χ. http://127.0.0.1/callback — χωρίς θύρα, γίνεται δεκτή οποιαδήποτε θύρα) ή σχήμα αντίστροφου τομέα.</value></data>
   <data name="OAuthConnectionInfo" xml:space="preserve"><value>Σύνδεση πελατών MCP</value></data>
-  <data name="OAuthConnectionHint" xml:space="preserve"><value>Οι πελάτες εντοπίζουν τον διακομιστή εξουσιοδότησης από το τελικό σημείο MCP και συνδέονται με PKCE. Τα tokens είναι μόνο για ανάγνωση.</value></data>
+  <data name="OAuthConnectionHint" xml:space="preserve"><value>Οι πελάτες εντοπίζουν τον διακομιστή εξουσιοδότησης από το τελικό σημείο MCP και συνδέονται με PKCE. Τα tokens είναι μόνο για ανάγνωση, εκτός αν ο χρήστης επιτρέψει το εύρος mcp:write για εργαλεία MCP πρόσθετων.</value></data>
   <data name="OAuthMcpUrl" xml:space="preserve"><value>Τελικό σημείο MCP</value></data>
   <data name="OAuthDiscovery" xml:space="preserve"><value>Μεταδεδομένα διακομιστή εξουσιοδότησης</value></data>
   <data name="OAuthDcrEnabled" xml:space="preserve"><value>Η δυναμική καταχώριση πελατών είναι ενεργοποιημένη (μόνο URI ανακατεύθυνσης loopback/HTTPS).</value></data>

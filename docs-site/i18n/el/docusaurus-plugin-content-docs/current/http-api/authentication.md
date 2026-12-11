@@ -195,7 +195,7 @@ curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/sear
 - έχει το εύρος `contextindex.read`·
 - ο χρήστης του εξακολουθεί να υπάρχει, είναι ενεργοποιημένος, δεν είναι κλειδωμένος και δεν έχει αλλάξει διαπιστευτήρια από την έκδοση του token.
 
-Τα token είναι πάντα μόνο για ανάγνωση (δεν περιέχουν ρόλους) και ισχύουν από προεπιλογή για 60 λεπτά (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`)·
+Τα token δεν περιέχουν ρόλους και είναι μόνο για ανάγνωση, εκτός από το ότι το εύρος `mcp:write`, όταν ο χρήστης το έχει εγκρίνει, επιτρέπει σε εργαλεία MCP των πρόσθετων στο `/mcp` να αλλάζουν δεδομένα ([Απομακρυσμένο MCP](../mcp/remote-mcp.md#authentication)). Τα token πρόσβασης ισχύουν από προεπιλογή για 60 λεπτά (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`)·
 τα token ανανέωσης για 14 ημέρες (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). Ένα token που απορρίπτεται λαμβάνει `401` με
 `WWW-Authenticate: Bearer error="invalid_token", error_description="The access token is invalid, expired or revoked.", resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"`.
 

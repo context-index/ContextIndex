@@ -399,7 +399,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [`GET /api/v1/admin/ui-contributions`](./reference/administration#get-admin-ui-contributions) | Seçili ve lisanslı eklentilerin tüm arayüz katkıları; gizlenenler ve kullanılamayanlar dahil (ve top-bar-indicators göstergeleri). | Yönetim | Yönetici |
 | [`PUT /api/v1/admin/ui-contributions/hidden`](./reference/administration#put-admin-ui-contributions-hidden) | Bir arayüz katkısını herkes için gizler veya yeniden gösterir. | Yönetim | Yönetici |
 | [`GET /api/v1/admin/oauth-clients`](./reference/administration#get-admin-oauth-clients) | Kayıtlı OAuth istemcileri. | Yönetim | Yönetici |
-| [`POST /api/v1/admin/oauth-clients`](./reference/administration#post-admin-oauth-clients) | Herkese açık bir OAuth istemcisi kaydet (PKCE, authorization code + refresh token, salt okunur kapsam). | Yönetim | Yönetici |
+| [`POST /api/v1/admin/oauth-clients`](./reference/administration#post-admin-oauth-clients) | Herkese açık bir OAuth istemcisi kaydet (PKCE, authorization code + refresh token; okuma kapsamı, mcp:write yalnızca kullanıcının onayıyla). | Yönetim | Yönetici |
 | [`GET /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#get-admin-oauth-clients-clientid) | Kayıtlı bir OAuth istemcisi. | Yönetim | Yönetici |
 | [`PUT /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#put-admin-oauth-clients-clientid) | Bir istemcinin görünen adını ve yönlendirme URI'lerini güncelle. | Yönetim | Yönetici |
 | [`DELETE /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#delete-admin-oauth-clients-clientid) | Bir istemciyi sil; onayları ve token'ları iptal edilir. | Yönetim | Yönetici |

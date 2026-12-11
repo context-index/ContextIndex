@@ -55,7 +55,7 @@
   <data name="SourcesReadOnlyHint" xml:space="preserve"><value>Les sources restent en lecture seule : ContextIndex ne modifie ni ne supprime jamais de fichiers dans ces dossiers.</value></data>
   <data name="SourceLocation" xml:space="preserve"><value>Emplacement des sources</value></data>
   <data name="SlashFocusesSearch" xml:space="preserve"><value>place le focus sur le champ de recherche</value></data>
-  <data name="SecretsShownOnce" xml:space="preserve"><value>Les secrets ne sont affichés qu'une seule fois, lors de la création d'une clé. Les clés sont en lecture seule : elles ne peuvent ni modifier la configuration des projets ni voir les chemins du serveur.</value></data>
+  <data name="SecretsShownOnce" xml:space="preserve"><value>Les secrets ne sont affichés qu'une seule fois, lors de la création d'une clé. Les clés sont en lecture seule, sauf si un accès en écriture, d'administration ou mcp:write a été choisi pour elles.</value></data>
   <data name="SearchesPerDayHint" xml:space="preserve"><value>Requêtes de recherche par jour sur la période sélectionnée.</value></data>
   <data name="SearchResultPages" xml:space="preserve"><value>Pages de résultats de recherche</value></data>
   <data name="SearchRelated" xml:space="preserve"><value>Rechercher des éléments liés</value></data>
@@ -1167,7 +1167,7 @@
   <data name="Tool_get_file_dependencies" xml:space="preserve"><value>Les fichiers dont dépend un fichier, les fichiers qui en dépendent et les objets de base de données qu'il utilise.</value></data>
   <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Liens et relations résolues entre projets, agrégés par paire de projets.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>Clients OAuth</value></data>
-  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès en lecture seule au nom des utilisateurs.</value></data>
+  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès au nom des utilisateurs : en lecture seule ou, avec la portée mcp:write, aussi par les outils MCP des plugins qui modifient des données.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>Le serveur d'autorisation OAuth est désactivé (ContextIndex:OAuth:Enabled=false).</value></data>
   <data name="OAuthNewClient" xml:space="preserve"><value>Enregistrer un client</value></data>
   <data name="OAuthEditClient" xml:space="preserve"><value>Modifier le client</value></data>
@@ -1176,7 +1176,7 @@
   <data name="OAuthRedirectUris" xml:space="preserve"><value>URI de redirection</value></data>
   <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>Un par ligne. HTTPS, HTTP de bouclage (p. ex. http://127.0.0.1/callback — sans port, tout port est accepté) ou schéma de domaine inversé.</value></data>
   <data name="OAuthConnectionInfo" xml:space="preserve"><value>Connexion des clients MCP</value></data>
-  <data name="OAuthConnectionHint" xml:space="preserve"><value>Les clients découvrent le serveur d'autorisation à partir du point de terminaison MCP et se connectent avec PKCE. Les jetons sont en lecture seule.</value></data>
+  <data name="OAuthConnectionHint" xml:space="preserve"><value>Les clients découvrent le serveur d'autorisation à partir du point de terminaison MCP et se connectent avec PKCE. Les jetons sont en lecture seule, sauf si l'utilisateur autorise la portée mcp:write pour les outils MCP des plugins.</value></data>
   <data name="OAuthMcpUrl" xml:space="preserve"><value>Point de terminaison MCP</value></data>
   <data name="OAuthDiscovery" xml:space="preserve"><value>Métadonnées du serveur d'autorisation</value></data>
   <data name="OAuthDcrEnabled" xml:space="preserve"><value>L'enregistrement dynamique des clients est activé (URI de redirection de bouclage/HTTPS uniquement).</value></data>
