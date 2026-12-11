@@ -49,7 +49,7 @@ public sealed partial class CloudService
             : string.Equals(request.Edition.Trim(), LicenseEditions.Business, StringComparison.OrdinalIgnoreCase) ? LicenseEditions.Business
             : string.Equals(request.Edition.Trim(), LicenseEditions.Personal, StringComparison.OrdinalIgnoreCase) && personalPaid ? LicenseEditions.Personal : null;
         if (edition == LicenseEditions.Personal && !request.NonCommercial)
-            throw ValidationException.For("nonCommercial", ServiceMessages.Format(ServiceMessages.CloudNonCommercialRequired, name));
+            throw ValidationException.For("nonCommercial", ServiceMessages.Format(ServiceMessages.CloudPersonalNonCommercialRequired, name));
         // The edition's device prices, shortest billing period first (monthly before every 3 / 6 months before yearly; 2026-11-29).
         var candidates = edition is null || (edition == LicenseEditions.Professional && plugin.Audience == "business") ? new List<CloudCatalogPrice>()
             : (plugin.Prices ?? []).Where(p => p.Edition == edition && p.PlanId is { Length: > 0 } && (p.SeatType ?? "device") == "device")

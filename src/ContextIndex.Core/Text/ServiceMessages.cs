@@ -609,6 +609,7 @@ public static class ServiceMessages
     public const string CloudCatalogWrongVersion = "The cloud catalog is for ContextIndex {0}, not for this version {1}.";
     public const string CloudPluginNotListed = "The cloud catalog lists no plugin '{0}' for ContextIndex {1}; check the catalog first.";
     public const string CloudNonCommercialRequired = "Confirm that you use {0} for non-commercial purposes only: the free Personal licence covers non-commercial use by individuals only.";
+    public const string CloudPersonalNonCommercialRequired = "Confirm that you use {0} for non-commercial purposes only: the Personal edition covers non-commercial use by one person only.";
     public const string CloudReconfirmRequired = "Confirm again that you use {0} for non-commercial purposes only (once a year, licence terms {1}).";
     public const string CloudTermsVersionRequired = "Read the licence terms and confirm them (the version of the terms that were shown is missing).";
     public const string CloudTermsOutdated = "The licence terms changed (version {0}); read them and confirm again.";
