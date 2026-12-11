@@ -67,7 +67,8 @@ public sealed record CloudPendingPurchase(string PluginId, string? PluginName, s
 public sealed record CloudCompletedPurchase(string PluginId, string? PluginName, string Edition, int Seats, DateTimeOffset CompletedAt, string? LicenceKey, string? Licenses);
 
 /// <summary>Body of an in-app purchase.</summary>
-/// <param name="Edition"><c>Business</c> (the default) or <c>Professional</c> (one person working commercially, one seat).</param>
+/// <param name="Edition"><c>Business</c> (the default), <c>Professional</c> (one person working commercially, one seat) or <c>Personal</c> (one person,
+/// non-commercial use, one seat; only when the plugin's Personal edition has a price).</param>
 /// <param name="Seats">Device seats (Business; Professional always 1).</param>
 /// <param name="UserSeats">Named user seats; required for plugins licensed per device and per user.</param>
 /// <param name="Currency"><c>chf</c> or <c>usd</c>; null: Checkout picks it from the buyer's location.</param>
@@ -77,8 +78,9 @@ public sealed record CloudCompletedPurchase(string PluginId, string? PluginName,
 /// shortest period (monthly).</param>
 /// <param name="IntervalCount">Intervals per billing period: 1 (monthly, yearly), 3 (every 3 months) or 6 (every 6 months); null: 1 with
 /// <see cref="Interval"/>, else the shortest period.</param>
+/// <param name="NonCommercial">The administrator confirmed the non-commercial use (required for the <c>Personal</c> edition).</param>
 public sealed record CloudPurchaseRequest(string? Edition = null, int Seats = 1, int? UserSeats = null, string? Currency = null, string? Email = null, bool EmailConfirmed = false,
-    string? Interval = null, int? IntervalCount = null);
+    string? Interval = null, int? IntervalCount = null, bool NonCommercial = false);
 
 /// <summary>Body of the licence-key recovery: links this installation again with the licence key and the e-mail used at checkout.</summary>
 public sealed record CloudRecoverRequest(string? LicenceKey, string? Email);
@@ -184,6 +186,45 @@ public sealed record CloudStoreItem(
     public IReadOnlyList<Extensions.PluginCatalogImage> Screenshots { get; init; } = [];
     /// <summary>The host the images may be loaded from: the cloud's own host.</summary>
     public string? ImageHost { get; init; }
+
+    /// <summary>The plugin's licensing settings from the signed catalog (2026-12-11); null from an older cloud.</summary>
+    public CloudStoreLicensing? LicensingModel { get; init; }
+
+    /// <summary>
+    /// The level of the installed licence of a plugin with a free basic and an advanced level (<see cref="CloudLicenseLevels"/>): <c>basic</c> or
+    /// <c>advanced</c>; null for a plugin with one level or without a licence.
+    /// </summary>
+    public string? LicenseLevel { get; init; }
+}
+
+/// <summary>The licensing settings of a store plugin (catalog <c>licensingModel</c>).</summary>
+/// <param name="Scenario">A to G (<see cref="CloudLicensingScenarios"/>).</param>
+/// <param name="Personal"><c>none</c>, <c>free</c> or <c>paid</c>.</param>
+/// <param name="SeatModel"><c>device</c> or <c>user</c>.</param>
+/// <param name="FreeLicenseDays">Validity in days of the plugin's free licences before the automatic renewal.</param>
+/// <param name="BecomesPaidAt">The announced date a free plugin becomes paid; null: none.</param>
+/// <param name="BasicFeatures">The features of the free basic level; null: the plugin has one level.</param>
+/// <param name="AdvancedFeatures">The features only the advanced level has; null: one level.</param>
+public sealed record CloudStoreLicensing(string Scenario, string Personal, string SeatModel, int? FreeLicenseDays, DateTimeOffset? BecomesPaidAt,
+    IReadOnlyList<string>? BasicFeatures, IReadOnlyList<string>? AdvancedFeatures)
+{
+    /// <summary>The plugin has a free basic level and an advanced level.</summary>
+    public bool HasLevels => BasicFeatures is not null && AdvancedFeatures is { Count: > 0 };
+}
+
+/// <summary>The licence levels of a plugin with a free basic level and an advanced level (separated by the licence's features).</summary>
+public static class CloudLicenseLevels
+{
+    public const string Basic = "basic";
+    public const string Advanced = "advanced";
+
+    /// <summary>
+    /// The level a licence with <paramref name="features"/> grants: <see cref="Advanced"/> when it holds every advanced feature, else
+    /// <see cref="Basic"/>; null when the plugin has one level.
+    /// </summary>
+    public static string? Of(IReadOnlyCollection<string>? features, CloudStoreLicensing? licensing) =>
+        licensing is not { HasLevels: true } ? null
+        : licensing.AdvancedFeatures!.All(f => features?.Contains(f, StringComparer.Ordinal) == true) ? Advanced : Basic;
 }
 
 /// <summary>A download and install from the cloud store (the package of exactly this ContextIndex version).</summary>
@@ -198,9 +239,10 @@ public sealed record CloudPackageInstallRequest(bool AcceptFreeTerms = false, st
 /// <param name="TaxExclusive">The amounts exclude tax: the tax of the buyer's country is added at checkout (shown as "CHF 10.00 per month + tax").</param>
 /// <param name="IntervalCount">Intervals per billing period (Stripe <c>interval_count</c>): the price renews every <see cref="IntervalCount"/> ×
 /// <see cref="Interval"/>, so month × 3 is "CHF 25.00 every 3 months"; 1 for monthly and yearly prices and from an older cloud.</param>
+/// <param name="TrialDays">Trial days of this edition; null: no trial (or an older cloud).</param>
 public sealed record CloudStorePrice(string Edition, string? Name, string? Interval, string SeatType, int Seats, int MaxQuantity,
     IReadOnlyDictionary<string, long> Amounts, IReadOnlyDictionary<string, long>? SaleAmounts, DateTimeOffset? SaleEndsAt, string? PlanId = null, bool TaxExclusive = false,
-    int IntervalCount = 1);
+    int IntervalCount = 1, int? TrialDays = null);
 
 /// <summary>The cloud store: the verified catalog of this ContextIndex version and its plugins.</summary>
 public sealed record CloudStore(string HostVersion, string? CatalogVersion, DateTimeOffset? FetchedAt, string? Fingerprint, string? Error, CloudCommerce? Commerce,

@@ -259,6 +259,11 @@ public sealed record CloudCatalogPlugin
     public CloudCatalogPersonal? Personal { get; init; }
     /// <summary>The free-plugin licence (<c>POST /api/v1/free-plugin-licenses</c>); null from a cloud without it.</summary>
     public CloudCatalogFreeLicense? FreeLicense { get; init; }
+    /// <summary>
+    /// The plugin's licensing settings (2026-12-11: licensing configurable per plugin); null from an older cloud, which keeps the behaviour
+    /// of the members above.
+    /// </summary>
+    public CloudCatalogLicensingModel? LicensingModel { get; init; }
     public JsonElement? Compatibility { get; init; }
     public List<CloudCatalogPrice>? Prices { get; init; }
     public string? StoreUrl { get; init; }
@@ -286,7 +291,53 @@ public sealed record CloudCatalogTrial(bool Available, int? Days);
 public sealed record CloudCatalogPersonal(bool Available, bool NonCommercialOnly, int LicenseDays);
 
 /// <summary>The free-plugin licence of a free plugin (licence kind <c>free</c>: commercial use included, no confirmation; offline: days plus grace).</summary>
-public sealed record CloudCatalogFreeLicense(bool Available, bool CommercialUse, int LicenseDays, int GraceDays);
+/// <param name="Features">The licence features of a free basic level (a plugin with a free basic and an advanced level); null: every feature.</param>
+public sealed record CloudCatalogFreeLicense(bool Available, bool CommercialUse, int LicenseDays, int GraceDays, List<string>? Features = null);
+
+/// <summary>
+/// The licensing settings of a plugin in the signed catalog (2026-12-11). The store and the plugin pages show only what they offer: no
+/// Personal UI when <see cref="Personal"/> is <c>none</c>, a Personal price only when it is <c>paid</c>, the licence level when
+/// <see cref="Levels"/> is set.
+/// </summary>
+public sealed record CloudCatalogLicensingModel
+{
+    /// <summary><see cref="CloudLicensingScenarios"/>: derived from the settings by the cloud; informational.</summary>
+    public string? Scenario { get; init; }
+    /// <summary><c>none</c>, <c>free</c> (the free non-commercial Personal licence) or <c>paid</c> (a Personal price).</summary>
+    public string? Personal { get; init; }
+    /// <summary><c>device</c> or <c>user</c> (device seats plus named user seats).</summary>
+    public string? SeatModel { get; init; }
+    /// <summary>Validity in days of the plugin's free licences before their automatic renewal.</summary>
+    public int? FreeLicenseDays { get; init; }
+    /// <summary>The date a free plugin becomes paid (announced in advance); null: no date.</summary>
+    public DateTimeOffset? BecomesPaidAt { get; init; }
+    /// <summary>A free basic level and a paid advanced level, separated by the licence's features; null: one level.</summary>
+    public CloudCatalogLevels? Levels { get; init; }
+    /// <summary>Trial days per edition (<c>personal</c>, <c>professional</c>, <c>business</c>); null without a trial.</summary>
+    public Dictionary<string, int>? TrialDays { get; init; }
+}
+
+/// <summary>The licence features of the basic (free) and the advanced level of a plugin.</summary>
+public sealed record CloudCatalogLevels(List<string>? Basic, List<string>? Advanced);
+
+/// <summary>The licensing scenarios of the catalog's <see cref="CloudCatalogLicensingModel.Scenario"/>.</summary>
+public static class CloudLicensingScenarios
+{
+    /// <summary>Free for everyone.</summary>
+    public const string Free = "A";
+    /// <summary>Paid, with a trial when it is on.</summary>
+    public const string Paid = "B";
+    /// <summary>Paid for companies, the free non-commercial Personal licence for individuals.</summary>
+    public const string PaidWithFreePersonal = "C";
+    /// <summary>Paid with the editions Personal, Professional and Business.</summary>
+    public const string Editions = "D";
+    /// <summary>Business only.</summary>
+    public const string BusinessOnly = "E";
+    /// <summary>Free until a date, paid from it.</summary>
+    public const string FreeUntilDate = "F";
+    /// <summary>A free basic level and a paid advanced level.</summary>
+    public const string Levels = "G";
+}
 
 /// <summary>A price of an edition: amounts in the smallest unit per currency (<c>chf</c>, <c>usd</c>).</summary>
 public sealed record CloudCatalogPrice
@@ -309,6 +360,8 @@ public sealed record CloudCatalogPrice
     public int MaxQuantity { get; init; } = 1;
     /// <summary>The amounts exclude tax, which is added at checkout (2026-11-28); null when an older cloud does not send it (the status's <c>pricesExcludeTax</c> decides).</summary>
     public bool? TaxExclusive { get; init; }
+    /// <summary>Trial days of this edition (2026-12-11); null: no trial or an older cloud.</summary>
+    public int? TrialDays { get; init; }
 }
 
 public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts, string? Status = null);

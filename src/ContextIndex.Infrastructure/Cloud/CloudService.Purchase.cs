@@ -42,9 +42,14 @@ public sealed partial class CloudService
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         if (!plugin.IsTest && state.Status?.SalesOpen == false) throw ValidationException.For("pluginId", ServiceMessages.CloudSalesClosed);
         if (!plugin.ForSale || plugin.State == "retired") throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudNotForSale, name));
+        // The paid Personal edition (one person, non-commercial use) only when the plugin's licensing settings give it a price (2026-12-11).
+        var personalPaid = LicensingOf(plugin)?.Personal == "paid" && plugin.Audience != "business";
         var edition = string.IsNullOrWhiteSpace(request.Edition) ? LicenseEditions.Business
             : string.Equals(request.Edition.Trim(), LicenseEditions.Professional, StringComparison.OrdinalIgnoreCase) ? LicenseEditions.Professional
-            : string.Equals(request.Edition.Trim(), LicenseEditions.Business, StringComparison.OrdinalIgnoreCase) ? LicenseEditions.Business : null;
+            : string.Equals(request.Edition.Trim(), LicenseEditions.Business, StringComparison.OrdinalIgnoreCase) ? LicenseEditions.Business
+            : string.Equals(request.Edition.Trim(), LicenseEditions.Personal, StringComparison.OrdinalIgnoreCase) && personalPaid ? LicenseEditions.Personal : null;
+        if (edition == LicenseEditions.Personal && !request.NonCommercial)
+            throw ValidationException.For("nonCommercial", ServiceMessages.Format(ServiceMessages.CloudNonCommercialRequired, name));
         // The edition's device prices, shortest billing period first (monthly before every 3 / 6 months before yearly; 2026-11-29).
         var candidates = edition is null || (edition == LicenseEditions.Professional && plugin.Audience == "business") ? new List<CloudCatalogPrice>()
             : (plugin.Prices ?? []).Where(p => p.Edition == edition && p.PlanId is { Length: > 0 } && (p.SeatType ?? "device") == "device")
@@ -58,7 +63,7 @@ public sealed partial class CloudService
             throw ValidationException.For("interval", ServiceMessages.Format(ServiceMessages.CloudBillingPeriodUnavailable, name, edition!));
         var period = CloudBillingPeriod.Describe(price.Interval, price.IntervalCount);
         var maxSeats = Math.Clamp(price.MaxQuantity, 1, MaxPurchaseSeats);
-        var seats = edition == LicenseEditions.Professional ? 1 : request.Seats;
+        var seats = edition is LicenseEditions.Professional or LicenseEditions.Personal ? 1 : request.Seats;
         if (seats < 1 || seats > maxSeats) throw ValidationException.For("seats", ServiceMessages.Format(ServiceMessages.CloudPurchaseSeats, maxSeats));
         int? userSeats = null;
         if (plugin.Licensing == "device+users")
@@ -83,7 +88,7 @@ public sealed partial class CloudService
             new { buildAttestation = build?.Attestation, planId = price.PlanId, seats, userSeats, instanceName = InstanceName(), instanceId = instance, email, currency, device }, token, cancellationToken);
         await RecordContactAsync(result, cancellationToken);
         var what = $"{edition} of {pluginId}: {seats} device seat(s)" + (userSeats is { } u ? $", {u} user seat(s)" : "") + $", plan {price.PlanId} (billed every {period}), currency {currency ?? "chosen at checkout"}, " +
-                   $"licence e-mail {email} (confirmed)";
+                   $"licence e-mail {email} (confirmed)" + (edition == LicenseEditions.Personal ? ", non-commercial use confirmed" : "");
         if (!result.Succeeded || result.Value is not { PollToken.Length: > 0 } started || HttpsOrNull(started.CheckoutUrl) is not { } checkout)
         {
             Count("commerce.purchase.refused");
@@ -103,7 +108,7 @@ public sealed partial class CloudService
         var previous = state.PendingPurchase;
         await store.UpdateConnectionAsync(db, scope.DisplayName, s => s with { PendingPurchase = pending }, cancellationToken);
         Count("commerce.purchase.started");
-        Count(edition == LicenseEditions.Professional ? "commerce.purchase.started.professional" : "commerce.purchase.started.business");
+        Count(edition switch { LicenseEditions.Professional => "commerce.purchase.started.professional", LicenseEditions.Personal => "commerce.purchase.started.personal", _ => "commerce.purchase.started.business" });
         if (userSeats is not null) Count("commerce.purchase.started.user-seats");
         Count("commerce.purchase.started.period." + CloudBillingPeriod.Bucket(price.Interval, price.IntervalCount));
         if (pending.DeviceAlreadyLicensed) Count("commerce.purchase.device-already-licensed");
