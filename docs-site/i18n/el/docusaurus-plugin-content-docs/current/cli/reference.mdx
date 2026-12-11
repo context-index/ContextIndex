@@ -127,7 +127,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`sign-in secret-set`](#sign-in-secret-set) | Απομακρυσμένη | Αποθήκευση ενός μυστικού του παρόχου SMS (sms-twilio-auth-token ή sms-http-auth-value· τιμή: προτροπή ή CONTEXTINDEX_SECRET). |
 | [`sign-in secret-remove`](#sign-in-secret-remove) | Απομακρυσμένη | Αφαίρεση ενός μυστικού του παρόχου SMS. |
 | [`sign-in sms-test`](#sign-in-sms-test) | Απομακρυσμένη | Αποστολή δοκιμαστικού SMS με τις αποθηκευμένες ρυθμίσεις του παρόχου (αριθμός E.164). |
-| [`oauth-clients list`](#oauth-clients-list) | Απομακρυσμένη | Καταχωρισμένοι πελάτες OAuth (πελάτες MCP με εκχωρημένη πρόσβαση μόνο για ανάγνωση). |
+| [`oauth-clients list`](#oauth-clients-list) | Απομακρυσμένη | Καταχωρισμένοι πελάτες OAuth (πελάτες MCP με εκχωρημένη πρόσβαση, μόνο για ανάγνωση εκτός αν επιτρέπεται το mcp:write). |
 | [`oauth-clients show`](#oauth-clients-show) | Απομακρυσμένη | Ένας πελάτης OAuth. |
 | [`oauth-clients create`](#oauth-clients-create) | Απομακρυσμένη | Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Απομακρυσμένη | Αλλαγή του ονόματος ή των URI ανακατεύθυνσης ενός πελάτη OAuth. |
@@ -2582,7 +2582,7 @@ contextindex sign-in sms-test <phone>
 
 ### `contextindex oauth-clients list` {#oauth-clients-list}
 
-Καταχωρισμένοι πελάτες OAuth (πελάτες MCP με εκχωρημένη πρόσβαση μόνο για ανάγνωση).
+Καταχωρισμένοι πελάτες OAuth (πελάτες MCP με εκχωρημένη πρόσβαση, μόνο για ανάγνωση εκτός αν επιτρέπεται το mcp:write).
 
 ```text
 contextindex oauth-clients list

@@ -194,7 +194,7 @@ curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/sear
 - يتضمن النطاق `contextindex.read`؛
 - يظل المستخدم الذي يخصّه موجودًا ومفعَّلًا وغير مقفل، ولم يغيّر بيانات اعتماده منذ إصدار الرمز.
 
-تكون الرموز دائمًا للقراءة فقط (ولا تحمل أدوارًا)، وتبلغ مدة صلاحيتها الافتراضية 60 دقيقة (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`)؛
+لا تحمل الرموز أدوارًا وهي للقراءة فقط، باستثناء أن النطاق `mcp:write`، إذا وافق عليه المستخدم، يتيح لأدوات MCP الخاصة بالإضافات على `/mcp` تغيير البيانات ([MCP عن بُعد](../mcp/remote-mcp.md#authentication))، وتبلغ مدة صلاحية رموز الوصول الافتراضية 60 دقيقة (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`)؛
 أما رموز التحديث فمدة صلاحيتها 14 يومًا (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). يتلقى الرمز المرفوض الاستجابة `401` مع
 `WWW-Authenticate: Bearer error="invalid_token", error_description="The access token is invalid, expired or revoked.", resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"`.
 

@@ -55,7 +55,7 @@
   <data name="SourcesReadOnlyHint" xml:space="preserve"><value>تبقى المصادر للقراءة فقط: لا يعدّل ContextIndex الملفات في هذه المجلدات ولا يحذفها أبدًا.</value></data>
   <data name="SourceLocation" xml:space="preserve"><value>مكان المصادر</value></data>
   <data name="SlashFocusesSearch" xml:space="preserve"><value>ينقل التركيز إلى حقل البحث</value></data>
-  <data name="SecretsShownOnce" xml:space="preserve"><value>تُعرض القيم السرية مرة واحدة فقط عند إنشاء المفتاح. المفاتيح للقراءة فقط: لا يمكنها تغيير إعدادات المشروع أو رؤية المسارات على الخادم.</value></data>
+  <data name="SecretsShownOnce" xml:space="preserve"><value>تُعرض القيم السرية مرة واحدة فقط عند إنشاء المفتاح. المفاتيح للقراءة فقط ما لم يُختر لها وصول الكتابة أو الإدارة أو mcp:write.</value></data>
   <data name="SearchesPerDayHint" xml:space="preserve"><value>طلبات البحث يوميًا في الفترة المحددة.</value></data>
   <data name="SearchResultPages" xml:space="preserve"><value>صفحات نتائج البحث</value></data>
   <data name="SearchRelated" xml:space="preserve"><value>البحث عن نتائج مرتبطة</value></data>
@@ -1167,7 +1167,7 @@
   <data name="Tool_get_file_dependencies" xml:space="preserve"><value>الملفات التي يعتمد عليها ملف ما، والملفات التي تعتمد عليه، وكائنات قاعدة البيانات التي يستخدمها.</value></data>
   <data name="Tool_get_cross_project_map" xml:space="preserve"><value>الروابط والعلاقات المحلولة بين المشاريع، مجمّعة لكل زوج من المشاريع.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>عملاء OAuth</value></data>
-  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>التطبيقات (عملاء MCP ووكلاء CLI وإضافات بيئات التطوير IDE) التي يمكنها طلب وصول للقراءة فقط نيابةً عن المستخدمين.</value></data>
+  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>التطبيقات (عملاء MCP ووكلاء CLI وإضافات بيئات التطوير IDE) التي يمكنها طلب الوصول نيابةً عن المستخدمين: للقراءة فقط، أو مع النطاق mcp:write أيضًا عبر أدوات MCP في المكوّنات الإضافية التي تغيّر البيانات.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>خادم تفويض OAuth معطَّل (ContextIndex:OAuth:Enabled=false).</value></data>
   <data name="OAuthNewClient" xml:space="preserve"><value>تسجيل عميل</value></data>
   <data name="OAuthEditClient" xml:space="preserve"><value>تعديل العميل</value></data>
@@ -1176,7 +1176,7 @@
   <data name="OAuthRedirectUris" xml:space="preserve"><value>عناوين URI لإعادة التوجيه</value></data>
   <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>عنوان واحد في كل سطر: HTTPS، أو HTTP عبر الاسترجاع المحلي (مثل http://127.0.0.1/callback، وإذا لم يُذكر منفذ قُبل أي منفذ)، أو مخطط بنطاق معكوس.</value></data>
   <data name="OAuthConnectionInfo" xml:space="preserve"><value>ربط عملاء MCP</value></data>
-  <data name="OAuthConnectionHint" xml:space="preserve"><value>يكتشف العملاء خادم التفويض من نقطة نهاية MCP ويسجّلون الدخول باستخدام PKCE. الرموز للقراءة فقط.</value></data>
+  <data name="OAuthConnectionHint" xml:space="preserve"><value>يكتشف العملاء خادم التفويض من نقطة نهاية MCP ويسجّلون الدخول باستخدام PKCE. الرموز للقراءة فقط ما لم يسمح المستخدم بالنطاق mcp:write لأدوات MCP في المكوّنات الإضافية.</value></data>
   <data name="OAuthMcpUrl" xml:space="preserve"><value>نقطة نهاية MCP</value></data>
   <data name="OAuthDiscovery" xml:space="preserve"><value>بيانات تعريف خادم التفويض</value></data>
   <data name="OAuthDcrEnabled" xml:space="preserve"><value>التسجيل الديناميكي للعملاء مفعَّل (عناوين URI لإعادة التوجيه عبر الاسترجاع المحلي/HTTPS فقط).</value></data>

@@ -1,6 +1,6 @@
 ---
 title: "OAuth clients"
-description: "Register the MCP clients, CLI agents and IDE extensions that may sign users in with OAuth and get read-only access: every field, the redirect URI rules, dynamic registration, the consent page and the messages."
+description: "Register the MCP clients, CLI agents and IDE extensions that may sign users in with OAuth and get read-only access (or, with the mcp:write scope, plugin MCP tools that change data): every field, the redirect URI rules, dynamic registration, the consent page and the messages."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -10,7 +10,8 @@ description: "Register the MCP clients, CLI agents and IDE extensions that may s
 import Screenshot from '@site/src/components/Screenshot';
 
 **OAuth clients** lists the applications (MCP clients, CLI agents, IDE extensions) that may sign a user in to ContextIndex and act
-for them with a **read-only** token, instead of the user copying an API key. ContextIndex has its own OAuth 2.1 authorization server
+for them with a token, instead of the user copying an API key. The token is **read-only** unless the user allows the scope `mcp:write`
+for [plugin MCP tools that change data](../mcp/tools.md#plugin-tools). ContextIndex has its own OAuth 2.1 authorization server
 for this: the client opens the browser, the user signs in and allows access, and the client receives a token for the MCP endpoint and
 the read API.
 
@@ -32,12 +33,12 @@ Open it in the sidebar under **Developers → OAuth clients** (address `/admin/o
 2. <span class="ci-ui" data-key="OAuthConnectionInfo">Connecting MCP clients</span>: the addresses a client needs. See [Connecting MCP clients](#connecting-mcp-clients).
 3. <span class="ci-ui" data-key="OAuthRegisteredClients">Registered clients</span>: every client, with its redirect URIs. See [Registered clients](#registered-clients).
 
-The subtitle reads <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (MCP clients, CLI agents, IDE extensions) that may request read-only access on
-behalf of users.</span>
+The subtitle reads <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (MCP clients, CLI agents, IDE extensions) that may request access on behalf
+of users: read-only, or with the mcp:write scope also through plugin MCP tools that change data.</span>
 
 :::info[API key or OAuth?]
 
-Both give the same read-only access. An **API key** is created by the user and pasted into the client; it works with every client. **OAuth**
+Both give the same access: read-only, unless `mcp:write` was chosen for the key or allowed for the token. An **API key** is created by the user and pasted into the client; it works with every client. **OAuth**
 needs a client that supports it (many MCP clients do): the user signs in through the browser, nothing is copied, and the access ends
 when the user changes the password or an administrator removes the client. See [API Access](../user-guide/api-access).
 
@@ -90,7 +91,7 @@ The user is always asked for consent. Creating, changing and deleting a client i
   ]}
 />
 
-<span class="ci-ui" data-key="OAuthConnectionHint">Clients discover the authorization server from the MCP endpoint and sign in with PKCE. Tokens are read-only.</span>
+<span class="ci-ui" data-key="OAuthConnectionHint">Clients discover the authorization server from the MCP endpoint and sign in with PKCE. Tokens are read-only unless the user allows the mcp:write scope for plugin MCP tools.</span>
 
 1. <span class="ci-ui" data-key="OAuthMcpUrl">MCP endpoint</span>: `<base URL>/mcp`. This is all most clients need: they find the rest themselves.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Authorization server metadata</span>: `<base URL>/.well-known/oauth-authorization-server`, for clients that are
@@ -187,7 +188,7 @@ application is not registered.</span> Denying is recorded in the audit log (`oau
 | Refresh token | 14 days (1 to 365 days) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
 | Authorization code | 2 minutes | fixed |
 
-Tokens are read-only like API keys. They stop working when the user changes the password, is disabled or gets another role, and when
+Tokens are read-only like API keys, unless the user allowed `mcp:write` (on `/mcp` only, for plugin MCP tools that change data). They stop working when the user changes the password, is disabled or gets another role, and when
 the client is deleted. The signing and encryption keys are generated once and stored encrypted in the data directory
 (`keys/oauth-*.key`), unless certificates are configured (`ContextIndex:OAuth:SigningCertificatePath`,
 `ContextIndex:OAuth:EncryptionCertificatePath`).

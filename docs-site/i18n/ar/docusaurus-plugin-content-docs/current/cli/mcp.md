@@ -23,7 +23,8 @@ contextindex mcp [--data <data-directory>]
 |---|---|
 | آلية النقل | stdio. **لا ينقل stdout سوى البروتوكول**؛ ويُوجَّه كل سطر سجل إلى stderr. |
 | اسم الخادم | `contextindex`، مع إصدار المنتج (وهو نفسه الذي يعرضه `contextindex --version`). |
-| الأدوات | الأدوات الـ17 المخصّصة للقراءة فقط في [مرجع الأدوات](../mcp/tools.md): `search_knowledge` و`get_document` و`get_json_value` و`get_document_hierarchy` و`get_table_details` و`find_entities` و`get_entity_relationships` و`trace_dependencies` و`analyze_impact` و`get_impact_diagram` و`get_project_structure` و`get_project_information` و`get_indexing_status` و`get_architecture_map` و`get_file_dependencies` و`get_cross_project_map` و`get_token_usage_summary`. تحمل كل أداة توصيفات تشير إلى أنها للقراءة فقط، ولا تتلف البيانات، وتعطي الأثر نفسه عند تكرار استدعائها، وتعمل ضمن نطاق مغلق. |
+| الأدوات | الأدوات المدمجة المخصّصة للقراءة فقط في [مرجع الأدوات](../mcp/tools.md): `search_knowledge` و`get_document` و`get_json_value` و`get_document_hierarchy` و`get_table_details` و`find_entities` و`get_entity_relationships` و`trace_dependencies` و`analyze_impact` و`get_impact_diagram` و`get_project_structure` و`get_project_information` و`get_indexing_status` و`get_architecture_map` و`get_file_dependencies` و`get_cross_project_map` و`get_token_usage_summary` و`get_build_state` و`list_ui_contributions` و`list_plugin_data` و`export_plugin_data`. تحمل كل أداة مدمجة توصيفات تشير إلى أنها للقراءة فقط، ولا تتلف البيانات، وتعطي الأثر نفسه عند تكرار استدعائها، وتعمل ضمن نطاق مغلق. وتُضاف أدوات القراءة فقط من المكوّنات الإضافية المفعَّلة؛ أما أدوات المكوّنات الإضافية التي تغيّر البيانات فلا تُتاح عبر stdio أبدًا. |
+| الموجّه والموارد | الموجّه `cite_sources` وقالب موارد المقاطع المستشهد بها (`contextindex://project/{projectId}/file/{+path}`)؛ راجع [الموجّه والموارد](../mcp/tools.md#prompt-and-resources). |
 | الوصول | **قارئ محلي**: يمكنه قراءة كل مشروع في الفهرس. لا تسري أذونات المشاريع الخاصة بحسابات المستخدمين، لأن من يستطيع بدء العملية يمكنه قراءة دليل البيانات على أي حال. |
 | قاعدة البيانات | تُفتح **للقراءة فقط فيما يخص المخطط**: فلا ينشئ الخادم قاعدة بيانات أو يرقّيها أو يطبّق ترحيلات عليها مطلقًا. |
 | الفهرسة | لا شيء. يجيب الخادم من الفهرس الموجود. حافظ على تحديث الفهرس باستخدام الجداول الزمنية في تطبيق الويب أو [`contextindex index`](./index-command.md). |
@@ -35,7 +36,9 @@ contextindex mcp [--data <data-directory>]
 > البيانات والعلاقات بينها). ابدأ باستخدام search_knowledge؛ وافتح النص الكامل باستخدام get_document؛ واستخدم get_table_details
 > وget_entity_relationships وtrace_dependencies وanalyze_impact للأسئلة المتعلقة بالبنية. للاستعلام عن المشاريع الفرعية والحلول ومساحات العمل
 > والوحدات والطبقات وكيفية تنظيم المشروع، استدعِ get_project_structure (تسرد get_project_information مجلدات المصادر، وليس
-> المشاريع الفرعية). وتستشهد النتائج بالمشروع والمسار وأرقام الأسطر. درجة اليقين في العلاقة: متحقَّق منه (أثبتها محلّل نحوي أو مصرّف)،
+> المشاريع الفرعية). وللحصول على قيمة واحدة من ملف JSON كبير، استدعِ get_json_value مع مؤشر JSON Pointer للقيمة (مثل /cases/12/result) بدلًا من
+> قراءة المستند كله. استشهد بمصادر مرقّمة وفق ترتيب الأدلة. واستخدم روابط Markdown القابلة للنقر بصيغة file:line المرفقة، مع تفضيل
+> الملف المحلي عند توفّره، ثم لوحة المعلومات المفهرسة. درجة اليقين في العلاقة: متحقَّق منه (أثبتها محلّل نحوي أو مصرّف)،
 > موثَّق (وردت في التوثيق)، مستنتَج (محتملة؛ فقط عند includeInferred=true).
 
 ## المتطلبات {#requirements}

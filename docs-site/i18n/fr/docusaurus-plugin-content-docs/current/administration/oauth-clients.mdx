@@ -1,6 +1,6 @@
 ---
 title: "Clients OAuth"
-description: "Enregistrez les clients MCP, agents CLI et extensions d'IDE qui peuvent connecter les utilisateurs avec OAuth et obtenir un accès en lecture seule : tous les champs, les règles des URI de redirection, l'enregistrement dynamique, la page de consentement et les messages."
+description: "Enregistrez les clients MCP, agents CLI et extensions d'IDE qui peuvent connecter les utilisateurs avec OAuth et obtenir un accès en lecture seule (ou, avec la portée mcp:write, aux outils MCP des plugins qui modifient des données) : tous les champs, les règles des URI de redirection, l'enregistrement dynamique, la page de consentement et les messages."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -10,7 +10,8 @@ description: "Enregistrez les clients MCP, agents CLI et extensions d'IDE qui pe
 import Screenshot from '@site/src/components/Screenshot';
 
 **Clients OAuth** répertorie les applications (clients MCP, agents CLI, extensions d'IDE) qui peuvent connecter un utilisateur à ContextIndex et agir
-en son nom avec un jeton en **lecture seule**, sans que l'utilisateur ait à copier une clé d'API. ContextIndex dispose pour cela de son propre serveur d'autorisation OAuth 2.1 :
+en son nom avec un jeton, sans que l'utilisateur ait à copier une clé d'API. Le jeton est en **lecture seule**, sauf si l'utilisateur autorise la portée `mcp:write`
+pour les [outils MCP des plugins qui modifient des données](../mcp/tools.md#plugin-tools). ContextIndex dispose pour cela de son propre serveur d'autorisation OAuth 2.1 :
 le client ouvre le navigateur, l'utilisateur se connecte et autorise l'accès, puis le client reçoit un jeton pour le point de terminaison MCP et
 l'API de lecture.
 
@@ -32,12 +33,12 @@ la page [Intégrations et MCP](../user-guide/integrations#your-credentials) prop
 2. <span class="ci-ui" data-key="OAuthConnectionInfo">Connexion des clients MCP</span> : les adresses nécessaires à un client. Consultez [Connexion des clients MCP](#connecting-mcp-clients).
 3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clients enregistrés</span> : tous les clients, avec leurs URI de redirection. Consultez [Clients enregistrés](#registered-clients).
 
-Le sous-titre indique <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès en lecture seule au
-nom des utilisateurs.</span>
+Le sous-titre indique <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès au nom des utilisateurs :
+en lecture seule ou, avec la portée mcp:write, aussi par les outils MCP des plugins qui modifient des données.</span>
 
 :::info[Clé d'API ou OAuth ?]
 
-Les deux offrent le même accès en lecture seule. Une **clé d'API** est créée par l'utilisateur et collée dans le client ; elle fonctionne avec tous les clients. **OAuth**
+Les deux offrent le même accès : en lecture seule, sauf si `mcp:write` a été choisie pour la clé ou autorisée pour le jeton. Une **clé d'API** est créée par l'utilisateur et collée dans le client ; elle fonctionne avec tous les clients. **OAuth**
 nécessite un client compatible (c'est le cas de nombreux clients MCP) : l'utilisateur se connecte dans le navigateur, rien n'est copié, et l'accès prend fin
 lorsque l'utilisateur change son mot de passe ou qu'un administrateur supprime le client. Consultez [Accès API](../user-guide/api-access).
 
@@ -90,7 +91,7 @@ Le consentement de l'utilisateur est toujours demandé. La création, la modific
   ]}
 />
 
-<span class="ci-ui" data-key="OAuthConnectionHint">Les clients découvrent le serveur d'autorisation à partir du point de terminaison MCP et se connectent avec PKCE. Les jetons sont en lecture seule.</span>
+<span class="ci-ui" data-key="OAuthConnectionHint">Les clients découvrent le serveur d'autorisation à partir du point de terminaison MCP et se connectent avec PKCE. Les jetons sont en lecture seule, sauf si l'utilisateur autorise la portée mcp:write pour les outils MCP des plugins.</span>
 
 1. <span class="ci-ui" data-key="OAuthMcpUrl">Point de terminaison MCP</span> : `<base URL>/mcp`. Cela suffit à la plupart des clients : ils trouvent eux-mêmes le reste.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Métadonnées du serveur d'autorisation</span> : `<base URL>/.well-known/oauth-authorization-server`, pour les clients
@@ -187,7 +188,7 @@ n'est pas enregistrée.</span> Le refus est consigné dans le journal d'audit (`
 | Jeton d'actualisation | 14 jours (1 à 365 jours) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
 | Code d'autorisation | 2 minutes | fixe |
 
-Les jetons sont en lecture seule, comme les clés d'API. Ils cessent de fonctionner lorsque l'utilisateur change son mot de passe, que son compte est désactivé ou qu'un autre rôle lui est attribué, ainsi que lorsque
+Les jetons sont en lecture seule, comme les clés d'API, sauf si l'utilisateur a autorisé `mcp:write` (uniquement sur `/mcp`, pour les outils MCP des plugins qui modifient des données). Ils cessent de fonctionner lorsque l'utilisateur change son mot de passe, que son compte est désactivé ou qu'un autre rôle lui est attribué, ainsi que lorsque
 le client est supprimé. Les clés de signature et de chiffrement sont générées une seule fois et stockées chiffrées dans le répertoire de données
 (`keys/oauth-*.key`), sauf si des certificats sont configurés (`ContextIndex:OAuth:SigningCertificatePath`,
 `ContextIndex:OAuth:EncryptionCertificatePath`).

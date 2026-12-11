@@ -127,7 +127,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`sign-in secret-set`](#sign-in-secret-set) | Remote | Ein Geheimnis des SMS-Anbieters speichern (sms-twilio-auth-token oder sms-http-auth-value; Wert: Eingabeaufforderung oder CONTEXTINDEX_SECRET). |
 | [`sign-in secret-remove`](#sign-in-secret-remove) | Remote | Ein Geheimnis des SMS-Anbieters entfernen. |
 | [`sign-in sms-test`](#sign-in-sms-test) | Remote | Eine Test-SMS mit den gespeicherten Anbietereinstellungen senden (Nummer im Format E.164). |
-| [`oauth-clients list`](#oauth-clients-list) | Remote | Registrierte OAuth-Clients (MCP-Clients mit delegiertem Lesezugriff). |
+| [`oauth-clients list`](#oauth-clients-list) | Remote | Registrierte OAuth-Clients (MCP-Clients mit delegiertem Zugriff, nur lesend, ausser mcp:write ist erlaubt). |
 | [`oauth-clients show`](#oauth-clients-show) | Remote | Ein OAuth-Client. |
 | [`oauth-clients create`](#oauth-clients-create) | Remote | Einen öffentlichen OAuth-Client registrieren (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Remote | Name oder Redirect-URIs eines OAuth-Clients ändern. |
@@ -2582,7 +2582,7 @@ contextindex sign-in sms-test <phone>
 
 ### `contextindex oauth-clients list` {#oauth-clients-list}
 
-Registrierte OAuth-Clients (MCP-Clients mit delegiertem Lesezugriff).
+Registrierte OAuth-Clients (MCP-Clients mit delegiertem Zugriff, nur lesend, ausser mcp:write ist erlaubt).
 
 ```text
 contextindex oauth-clients list

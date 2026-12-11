@@ -59,7 +59,7 @@ public static class OAuthEndpoints
             {
                 var created = await clients.CreateAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
                 return Results.Created($"/api/v1/admin/oauth-clients/{Uri.EscapeDataString(created.ClientId)}", created);
-            }).Audited("oauth.client-created").WithSummary("Register a public OAuth client (PKCE, authorization code + refresh token, read-only scope).").Produces<OAuthClientSummary>(StatusCodes.Status201Created);
+            }).Audited("oauth.client-created").WithSummary("Register a public OAuth client (PKCE, authorization code + refresh token; read scope, mcp:write only with the user's consent).").Produces<OAuthClientSummary>(StatusCodes.Status201Created);
         admin.MapPut("/{clientId}", async (HttpContext http, OAuthClientService clients, string clientId, OAuthClientRequest request) =>
             Results.Ok(await clients.UpdateAsync(await http.GetAccessScopeAsync(), clientId, request, http.RequestAborted)))
             .Audited("oauth.client-updated").WithSummary("Update a client's display name and redirect URIs.").Produces<OAuthClientSummary>();

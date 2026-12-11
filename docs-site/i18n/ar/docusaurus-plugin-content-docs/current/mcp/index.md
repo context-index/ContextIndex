@@ -1,6 +1,6 @@
 ---
 title: MCP
-description: كيف يزوّد ContextIndex وكلاء البرمجة بمعرفة المشروع عبر Model Context Protocol، محليًا عبر stdio أو عن بُعد عبر Streamable HTTP، مع إتاحة القراءة فقط دائمًا.
+description: كيف يزوّد ContextIndex وكلاء البرمجة بمعرفة المشروع عبر Model Context Protocol، محليًا عبر stdio أو عن بُعد عبر Streamable HTTP، مع أدوات مدمجة للقراءة فقط.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,7 +9,7 @@ description: كيف يزوّد ContextIndex وكلاء البرمجة بمعرف
 
 ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Code أو Codex CLI أو GitHub Copilot في VS Code أو Cursor أو أي عميل MCP آخر) ويستدعي أدواته بدلًا من قراءة آلاف الملفات: البحث الهجين مع الاستشهاد بأرقام الأسطر، والمستندات الكاملة، وجداول قواعد البيانات، وعلاقات الكيانات، وتتبّع التبعيات، وتحليل الأثر، والبنية، وهيكل المشروع.
 
-تُتاح الأدوات الـ17 نفسها عبر طريقتي نقل. وكلتاهما **للقراءة فقط**: لا يمكن لأي أداة تغيير ملف مصدر أو توثيق أو سجل Git أو الفهرس أو إعدادات ContextIndex.
+تُتاح الأدوات المدمجة نفسها (المسرودة في [مرجع الأدوات](./tools.md)) عبر طريقتي نقل. وهي **للقراءة فقط**: لا يمكن لأي أداة مدمجة تغيير ملف مصدر أو توثيق أو سجل Git أو الفهرس أو إعدادات ContextIndex. أما أدوات المكوّنات الإضافية التي تغيّر البيانات فلا تُتاح إلا على `/mcp`، بعد أن يفعّلها مسؤول ومع النطاق `mcp:write`؛ راجع [أدوات المكوّنات الإضافية](./tools.md#plugin-tools).
 
 ## محلي أم عن بُعد {#local-or-remote}
 
@@ -41,7 +41,7 @@ ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Co
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | إصدار المنتج، وهو نفسه الذي يعرضه `contextindex --version` وواجهة الويب (مثل `0.9.0-beta.1`) |
-| `capabilities` | `tools` و`logging`. لا توجد موارد MCP أو موجّهات: يردّ `resources/list` و`prompts/list` بخطأ JSON-RPC ذي الرمز `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
+| `capabilities` | `tools` و`prompts` و`resources` و`logging`: الموجّه `cite_sources` وقالب موارد المقاطع المستشهد بها، راجع [الموجّه والموارد](./tools.md#prompt-and-resources). |
 | `instructions` | تعليمات الخادم أدناه. يضيفها معظم الوكلاء إلى موجّه النظام لديهم. |
 
 تعليمات الخادم حرفيًا (يرسلها الخادم بالإنجليزية):
@@ -50,10 +50,12 @@ ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Co
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
-تحمل كل أداة تعليقات MCP التوضيحية `readOnlyHint: true` و`destructiveHint: false` و`idempotentHint: true` و`openWorldHint: false`. لذلك يمكن للعملاء الذين يطلبون تأكيدًا قبل تشغيل أدوات «الكتابة» السماح بتشغيل هذه الأدوات دون طلب تأكيد.
+تحمل كل أداة مدمجة تعليقات MCP التوضيحية `readOnlyHint: true` و`destructiveHint: false` و`idempotentHint: true` و`openWorldHint: false`. لذلك يمكن للعملاء الذين يطلبون تأكيدًا قبل تشغيل أدوات «الكتابة» السماح بتشغيل هذه الأدوات دون طلب تأكيد.
 
 ### إصدارات البروتوكول وتفاصيل النقل {#protocol-versions}
 
@@ -64,7 +66,7 @@ ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Co
 
 ## ما لا يفعله مطلقًا {#what-it-never-does}
 
-- **لا كتابة.** لا تعدّل أي أداة ملفات المصادر أو التوثيق أو سجل Git أو الفهرس أو الإعدادات أو المستخدمين أو المفاتيح. ولا تتاح الفهرسة وإعداد المشروع والإدارة إلا عبر واجهة الويب وHTTP API (باستخدام جلسة متصفح) وCLI.
+- **لا كتابة عبر الأدوات المدمجة.** لا تعدّل أي أداة مدمجة ملفات المصادر أو التوثيق أو سجل Git أو الفهرس أو الإعدادات أو المستخدمين أو المفاتيح؛ ولا يمكن تغيير البيانات إلا عبر [أدوات المكوّنات الإضافية](./tools.md#plugin-tools) المفعَّلة مع النطاق `mcp:write`. ولا تتاح الفهرسة وإعداد المشروع والإدارة إلا عبر واجهة الويب وHTTP API (باستخدام جلسة متصفح) وCLI.
 - **لا شيء خارج الفهرس.** تعيد الأدوات ما جرت فهرسته. ولا تفتح ملفات عشوائية أو تشغّل أوامر أو تتصل بالشبكة.
 - **لا محادثة ولا نماذج.** لا يتيح MCP محادثة الذكاء الاصطناعي أو إدارة النماذج.
 - **لا أسرار.** لا تحتوي النتائج مطلقًا على مفاتيح API أو رموز وصول أو سلاسل اتصال. لا تظهر مسارات مجلدات المصادر على الخادم إلا للمستدعين الذين يُسمح لهم بإدارة المشروع؛ ولا تظهر مطلقًا لمفاتيح API أو رموز OAuth أو خادم stdio المحلي.

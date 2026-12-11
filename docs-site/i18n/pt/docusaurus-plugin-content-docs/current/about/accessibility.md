@@ -1,6 +1,6 @@
 ---
 title: Declaração de acessibilidade
-description: Até que ponto a interface web do ContextIndex é acessível. A norma (WCAG 2.1 nível AA, como exige a eCH-0059), a conformidade alcançada, as lacunas conhecidas e as correções previstas, como a auditoria foi feita e como comunicar uma barreira.
+description: Até que ponto a interface web do ContextIndex é acessível. A norma (WCAG 2.2 nível AA, que inclui o nível AA das WCAG 2.1 exigido pela eCH-0059), a conformidade alcançada, as lacunas conhecidas e as correções previstas, como a auditoria foi feita e como comunicar uma barreira.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -13,8 +13,8 @@ embelezar nada.
 
 ## Norma e âmbito {#scope}
 
-O objetivo é o **nível AA das WCAG 2.1**, o nível a que remetem a norma suíça de acessibilidade **eCH-0059** (versão 3) e a norma
-europeia EN 301 549.
+O objetivo é o **nível AA das WCAG 2.2**. Inclui todos os critérios do nível AA das WCAG 2.1, o nível a que remetem a norma suíça de
+acessibilidade **eCH-0059** (versão 3) e a norma europeia EN 301 549, e acrescenta seis critérios nos níveis A e AA.
 
 A declaração abrange a interface web do ContextIndex tal como é descrita nesta versão da documentação: as páginas da aplicação (área
 de trabalho, monitorização, IA, programadores e administração) com os respetivos separadores, caixas de diálogo e painéis laterais,
@@ -29,7 +29,7 @@ idiomas usam as mesmas páginas e a mesma disposição e não foram testados um 
 
 ## Estado de conformidade {#conformance-status}
 
-**O ContextIndex está parcialmente em conformidade com o nível AA das WCAG 2.1.** *Parcialmente em conformidade* significa que algumas
+**O ContextIndex está parcialmente em conformidade com o nível AA das WCAG 2.2.** *Parcialmente em conformidade* significa que algumas
 partes da interface ainda não cumprem totalmente. As que conhecemos estão em [Lacunas conhecidas](#known-gaps). Nem todos os critérios
 foram testados (ver [Como foi testado](#how-it-was-tested)), pelo que não afirmamos que tudo o resto está em conformidade.
 
@@ -55,6 +55,19 @@ O que a auditoria verificou e encontrou a funcionar:
   ([Animações e movimento reduzido](../user-guide/interface#reduced-motion)).
 - **Da direita para a esquerda:** em árabe a disposição é espelhada (barra lateral à direita, setas invertidas), enquanto o código, os
   caminhos e os números continuam da esquerda para a direita.
+- **Os critérios que as WCAG 2.2 acrescentaram:**
+  - *2.4.11 Foco não obscurecido:* a barra superior fixa e a barra para guardar fixa nunca tapam o controlo que tem o foco; a página
+    reserva espaço para ambas quando se desloca até ele.
+  - *2.5.7 Movimentos de arrastamento:* nada exige arrastar. A área do grafo também pode ser movida sem arrastar: clique num nó e use
+    os botões de zoom, que trazem o nó selecionado para o centro; <span class="ci-ui" data-key="FitToView">Ajustar à vista</span> mostra o grafo inteiro.
+  - *2.5.8 Tamanho do alvo:* os botões e os campos têm pelo menos 32 píxeis de altura; as ligações mais pequenas e o (i) de uma
+    explicação têm pelo menos 24 píxeis ou mantêm essa distância em relação aos vizinhos.
+  - *3.2.6 Ajuda consistente:* a ajuda e a documentação estão sempre no mesmo sítio, na barra superior e no menu do utilizador.
+  - *3.3.7 Introdução redundante:* a configuração inicial e os passos de um novo projeto mantêm o que introduziu quando volta atrás;
+    só a nova palavra-passe é pedida duas vezes, para a confirmar.
+  - *3.3.8 Autenticação acessível:* iniciar sessão não exige quebra-cabeças nem testes de memória. Os gestores de palavras-passe podem
+    preencher o nome de utilizador, a palavra-passe e o código de utilização única, colar é permitido, e as chaves de acesso e as
+    ligações de início de sessão por e-mail não precisam de nenhuma palavra-passe.
 
 ## Lacunas conhecidas {#known-gaps}
 
@@ -68,11 +81,11 @@ WCAG isentam o texto que faz parte de um logótipo, e a ligação à volta dele 
 
 ## Como foi testado {#how-it-was-tested}
 
-A auditoria foi feita pela primeira vez a 28 de novembro de 2026 e foi alargada e repetida a **3 de dezembro de 2026** na versão de
-desenvolvimento do ContextIndex. Consiste inteiramente em testes automáticos num navegador real e numa revisão do código-fonte; não
+A auditoria foi feita pela primeira vez a 28 de novembro de 2026, alargada e repetida a 3 de dezembro de 2026, e alargada aos critérios
+das WCAG 2.2 a **11 de dezembro de 2026** na versão de desenvolvimento do ContextIndex. Consiste inteiramente em testes automáticos num navegador real e numa revisão do código-fonte; não
 inclui nenhum teste manual feito por uma pessoa.
 
-- **Regras:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 com as regras dos níveis A e AA das WCAG 2.0 e 2.1, executado
+- **Regras:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 com as regras dos níveis A e AA das WCAG 2.0, 2.1 e 2.2, executado
   no Chromium através do Playwright em 78 endereços de página (69 com sessão de administrador, 9 sem sessão) e em cada separador
   adicional das páginas com separadores, a configuração inicial, o segundo passo de início de sessão com uma aplicação de
   autenticação, a página de consentimento para aplicações, uma conversa com resposta, a loja de plugins com plugins e o seu painel de
@@ -84,7 +97,10 @@ inclui nenhum teste manual feito por uma pessoa.
   teclado, <kbd>Esc</kbd> e o regresso do foco em caixas de diálogo e janelas de contexto, os percursos por teclado referidos acima,
   nenhum deslocamento horizontal a 640 e 320 píxeis CSS em cada página e separador, e nenhum movimento contínuo com movimento reduzido.
 - **Revisão do código-fonte** dos componentes partilhados (diálogos, menus, campos, avisos, barras de progresso, gráficos, tabelas) e
-  da folha de estilos da direita para a esquerda, e cálculo do contraste dos tokens de cor.
+  da folha de estilos da direita para a esquerda, e cálculo do contraste dos tokens de cor. Os critérios das WCAG 2.2 que o axe não
+  consegue decidir (foco não obscurecido, arrastamento, ajuda consistente, introdução redundante, autenticação acessível) foram
+  verificados no código-fonte: as barras fixas, cada interação de arrastamento, as ligações de ajuda da moldura da aplicação, os passos
+  dos formulários com vários passos e as páginas de início de sessão.
 
 Os resultados estão no documento de auditoria do repositório (`docs/ACCESSIBILITY-AUDIT.md`).
 

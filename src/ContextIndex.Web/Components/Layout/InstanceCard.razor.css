@@ -10,10 +10,11 @@
 /* "ContextIndex <version> · License": the version opens the release notes (About → What's new), "License" the license page. Each part
    draws a "·" before itself; the list is shifted by the separator's width and clips it, so the separator of a part that starts a
    line (always the first, the license when the version is long) is cut off and only the one between two parts on a line shows.
-   The padding keeps the focus rings inside the clip; product and version stay left to right (also in Arabic). */
+   The padding keeps the focus rings inside the clip; product and version stay left to right (also in Arabic). The row gap keeps the
+   two links at least 24 px apart when the license wraps below the version (WCAG 2.5.8 Target Size, spacing). */
 .ci-instance-product {
     --ci-instance-sep: 2ch;
-    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--ci-instance-sep); min-width: 0;
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--ci-instance-sep); row-gap: 8px; min-width: 0;
     overflow: hidden; padding: 4px; margin: -4px;
 }
 .ci-instance-part { display: flex; align-items: baseline; min-width: 0; margin-inline-start: calc(-1 * var(--ci-instance-sep)); }

@@ -209,7 +209,7 @@ fournisseur d'identité.
 
 ## IA {#ai}
 
-**MCP (Model Context Protocol).** L'interface standard que les agents de programmation utilisent pour appeler des outils. ContextIndex propose 16 outils en lecture seule,
+**MCP (Model Context Protocol).** L'interface standard que les agents de programmation utilisent pour appeler des outils. ContextIndex propose des outils intégrés en lecture seule (voir la [référence des outils](../mcp/tools.md)),
 localement via **stdio** (`contextindex mcp`, démarré par l'agent) et à distance via **Streamable HTTP** sur `/mcp` (clé d'API ou OAuth).
 
 **Chat IA.** Facultatif, désactivé par défaut. Un modèle de langage local répond aux questions sur vos projets à partir des preuves trouvées par la

@@ -1,6 +1,6 @@
 ---
 title: MCP
-description: ContextIndex'in Model Context Protocol aracılığıyla kodlama ajanlarına yerel olarak stdio veya uzaktan Streamable HTTP üzerinden her zaman salt okunur biçimde proje bilgisi sunması.
+description: ContextIndex'in Model Context Protocol aracılığıyla kodlama ajanlarına yerel olarak stdio veya uzaktan Streamable HTTP üzerinden salt okunur yerleşik araçlarla proje bilgisi sunması.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,8 +11,10 @@ ContextIndex bir **MCP sunucusudur**. Bir kodlama ajanı (Claude Code, Codex CLI
 istemcileri) sunucuya bağlanır ve binlerce dosyayı okumak yerine onun araçlarını çağırır: satır referanslarıyla hibrit arama, tam
 belgeler, veritabanı tabloları, varlık ilişkileri, bağımlılık izleri, etki analizi, mimari ve proje yapısı.
 
-Aynı 17 araç, iki aktarım yöntemi üzerinden sunulur. Her ikisi de **salt okunurdur**: hiçbir araç bir kaynak dosyasını, belgeleri, Git
-geçmişini, dizini veya ContextIndex yapılandırmasını değiştiremez.
+Aynı yerleşik araçlar ([araç başvurusunda](./tools.md) listelenir) iki aktarım yöntemi üzerinden sunulur. Bunlar **salt okunurdur**: hiçbir
+yerleşik araç bir kaynak dosyasını, belgeleri, Git geçmişini, dizini veya ContextIndex yapılandırmasını değiştiremez. Veri değiştiren eklenti
+araçları yalnızca `/mcp` üzerinde, bir yönetici bunları etkinleştirdikten sonra ve `mcp:write` kapsamıyla mümkündür; bkz.
+[Eklenti araçları](./tools.md#plugin-tools).
 
 ## Yerel veya uzak {#local-or-remote}
 
@@ -46,7 +48,7 @@ Bir istemci bağlandığında (`initialize`), ContextIndex şunları bildirir:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | Ürün sürümü; `contextindex --version` ve web arayüzündeki sürümle aynıdır (örneğin `0.9.0-beta.1`) |
-| `capabilities` | `tools` ve `logging`. MCP kaynakları ve istemler yoktur: `resources/list` ve `prompts/list`, JSON-RPC hatası `-32601` ile yanıt verir (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
+| `capabilities` | `tools`, `prompts`, `resources` ve `logging`: `cite_sources` istemi ve atıf yapılan bölümlerin kaynak şablonu; bkz. [İstem ve kaynaklar](./tools.md#prompt-and-resources). |
 | `instructions` | Aşağıdaki sunucu talimatları. Çoğu ajan bunları sistem istemine ekler. |
 
 Sunucu talimatları, kelimesi kelimesine:
@@ -55,10 +57,12 @@ Sunucu talimatları, kelimesi kelimesine:
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
-Her araç, `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` ve
+Her yerleşik araç, `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` ve
 `openWorldHint: false` MCP ek açıklamalarını taşır. Bu nedenle "yazma" araçlarından önce onay isteyen istemciler, bu araçların onay istemeden çalışmasına izin verebilir.
 
 ### Protokol sürümleri ve aktarım ayrıntıları {#protocol-versions}
@@ -70,7 +74,8 @@ Her araç, `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true
 
 ## Hiçbir zaman yapmadıkları {#what-it-never-does}
 
-- **Yazma işlemi yoktur.** Hiçbir araç kaynak dosyalarını, belgeleri, Git geçmişini, dizini, ayarları, kullanıcıları veya anahtarları değiştirmez. Dizinleme, proje
+- **Yerleşik araçlar yazma işlemi yapmaz.** Hiçbir yerleşik araç kaynak dosyalarını, belgeleri, Git geçmişini, dizini, ayarları, kullanıcıları veya
+  anahtarları değiştirmez; yalnızca `mcp:write` kapsamıyla etkinleştirilmiş [eklenti araçları](./tools.md#plugin-tools) veri değiştirebilir. Dizinleme, proje
   yapılandırması ve yönetim yalnızca web arayüzünde, HTTP API üzerinden (bir tarayıcı oturumuyla) ve CLI üzerinden kullanılabilir.
 - **Dizinin dışına çıkılmaz.** Araçlar dizinlenmiş bilgileri döndürür. İsteğe bağlı herhangi bir dosyayı açmaz, komut çalıştırmaz veya ağa erişmez.
 - **Sohbet ve modeller sunulmaz.** MCP, yapay zekâ sohbetini veya model yönetimini sunmaz.

@@ -1,6 +1,6 @@
 ---
 title: Erklärung zur Barrierefreiheit
-description: Wie barrierefrei die Weboberfläche von ContextIndex ist. Der Standard (WCAG 2.1 Stufe AA, wie eCH-0059 ihn verlangt), die erreichte Konformität, die bekannten Lücken und ihre geplanten Korrekturen, wie die Prüfung gemacht wurde und wie du eine Barriere meldest.
+description: Wie barrierefrei die Weboberfläche von ContextIndex ist. Der Standard (WCAG 2.2 Stufe AA, die die von eCH-0059 verlangte WCAG 2.1 Stufe AA einschliesst), die erreichte Konformität, die bekannten Lücken und ihre geplanten Korrekturen, wie die Prüfung gemacht wurde und wie du eine Barriere meldest.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -13,8 +13,9 @@ dahin kommt, ohne etwas schönzureden.
 
 ## Standard und Geltungsbereich {#scope}
 
-Das Ziel ist **WCAG 2.1 Stufe AA**, die Stufe, auf die der Schweizer Standard für Barrierefreiheit **eCH-0059** (Version 3) und die
-europäische Norm EN 301 549 verweisen.
+Das Ziel ist **WCAG 2.2 Stufe AA**. Diese Stufe umfasst jedes Kriterium von WCAG 2.1 Stufe AA, der Stufe, auf die der Schweizer
+Standard für Barrierefreiheit **eCH-0059** (Version 3) und die europäische Norm EN 301 549 verweisen, und fügt sechs Kriterien der
+Stufen A und AA hinzu.
 
 Die Erklärung gilt für die Weboberfläche von ContextIndex in dem Stand, den diese Version der Dokumentation beschreibt: die Seiten
 der Anwendung (Arbeitsbereich, Überwachung, KI, Entwickler und Administration) mit ihren Reitern, Dialogen und Seitenleisten, die
@@ -29,7 +30,7 @@ anderen sieben Sprachen verwenden dieselben Seiten und dasselbe Layout und wurde
 
 ## Stand der Konformität {#conformance-status}
 
-**ContextIndex ist teilweise konform mit WCAG 2.1 Stufe AA.** *Teilweise konform* heisst, dass einige Teile der Oberfläche die
+**ContextIndex ist teilweise konform mit WCAG 2.2 Stufe AA.** *Teilweise konform* heisst, dass einige Teile der Oberfläche die
 Kriterien noch nicht vollständig erfüllen. Die bekannten stehen unter [Bekannte Lücken](#known-gaps). Nicht jedes Kriterium wurde
 geprüft (siehe [So wurde geprüft](#how-it-was-tested)), deshalb ist das keine Zusage, dass alles andere konform ist.
 
@@ -56,6 +57,19 @@ Was die Prüfung untersucht und für funktionierend befunden hat:
   ([Animationen und reduzierte Bewegung](../user-guide/interface#reduced-motion)).
 - **Von rechts nach links:** Auf Arabisch ist das Layout gespiegelt (die Seitenleiste rechts, gespiegelte Pfeile), während Code, Pfade
   und Zahlen von links nach rechts bleiben.
+- **Die Kriterien, die WCAG 2.2 hinzugefügt hat:**
+  - *2.4.11 Fokus nicht verdeckt:* Die fixierte obere Leiste und die fixierte Speicherleiste verdecken nie das Bedienelement, das den
+    Fokus hat; die Seite lässt für beide Platz, wenn sie dorthin scrollt.
+  - *2.5.7 Ziehbewegungen:* Nichts muss gezogen werden. Auch die Zeichenfläche des Graphen lässt sich ohne Ziehen bewegen: Klicke auf
+    einen Knoten und benutze die Zoom-Schaltflächen, die den gewählten Knoten in die Mitte holen; <span class="ci-ui" data-key="FitToView">An Ansicht anpassen</span> zeigt den ganzen Graphen.
+  - *2.5.8 Zielgrösse:* Schaltflächen und Felder sind mindestens 32 Pixel hoch; kleinere Links und das (i) einer Erklärung sind
+    mindestens 24 Pixel gross oder halten diesen Abstand zu ihren Nachbarn.
+  - *3.2.6 Konsistente Hilfe:* Die Hilfe und die Dokumentation sind immer am selben Ort, in der oberen Leiste und im Benutzermenü.
+  - *3.3.7 Redundante Eingabe:* Die Ersteinrichtung und die Schritte für ein neues Projekt behalten, was du eingegeben hast, wenn du
+    zurückgehst; nur das neue Passwort wird zweimal abgefragt, um es zu bestätigen.
+  - *3.3.8 Barrierefreie Authentifizierung:* Die Anmeldung verlangt kein Rätsel und keinen Gedächtnistest. Passwortmanager können den
+    Benutzernamen, das Passwort und den Einmalcode ausfüllen, Einfügen ist erlaubt, und Passkeys und Anmeldelinks per E-Mail brauchen
+    gar kein Passwort.
 
 ## Bekannte Lücken {#known-gaps}
 
@@ -69,11 +83,11 @@ keine Lücke: WCAG nimmt Text aus, der Teil eines Logos ist, und der Link um die
 
 ## So wurde geprüft {#how-it-was-tested}
 
-Die Prüfung fand erstmals am 28. November 2026 statt und wurde am **3. Dezember 2026** an der Entwicklungsversion von ContextIndex
-erweitert und wiederholt. Die Prüfung besteht ganz aus automatischen Tests in einem echten Browser und einer Durchsicht des
+Die Prüfung fand erstmals am 28. November 2026 statt, wurde am 3. Dezember 2026 erweitert und wiederholt und am **11. Dezember 2026**
+an der Entwicklungsversion von ContextIndex auf die Kriterien von WCAG 2.2 ausgeweitet. Die Prüfung besteht ganz aus automatischen Tests in einem echten Browser und einer Durchsicht des
 Quellcodes; einen manuellen Test durch einen Menschen enthält sie nicht.
 
-- **Regeln:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 mit den Regeln der Stufen A und AA von WCAG 2.0 und 2.1, in
+- **Regeln:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 mit den Regeln der Stufen A und AA von WCAG 2.0, 2.1 und 2.2, in
   Chromium über Playwright ausgeführt, auf 78 Seitenadressen (69 nach der Anmeldung als Administrator, 9 ohne Anmeldung) und jedem
   weiteren Reiter der Seiten mit Reitern, der Ersteinrichtung, dem zweiten Anmeldeschritt mit Authenticator-App, der Zustimmungsseite
   für Anwendungen, einer Chat-Unterhaltung mit Antwort, dem Plugin-Store mit Plugins und seiner Detailansicht, zwei Dialogen, der
@@ -86,7 +100,10 @@ Quellcodes; einen manuellen Test durch einen Menschen enthält sie nicht.
   seitliches Scrollen bei 640 und 320 CSS-Pixeln auf jeder Seite und jedem Reiter und keine dauerhafte Bewegung bei reduzierter
   Bewegung.
 - **Durchsicht des Quellcodes** der gemeinsamen Komponenten (Dialoge, Menüs, Formularfelder, Toasts, Fortschrittsbalken, Diagramme,
-  Tabellen) und des Stylesheets für die Schreibrichtung von rechts nach links sowie Berechnung des Kontrasts der Farb-Tokens.
+  Tabellen) und des Stylesheets für die Schreibrichtung von rechts nach links sowie Berechnung des Kontrasts der Farb-Tokens. Die
+  Kriterien von WCAG 2.2, die axe nicht entscheiden kann (Fokus nicht verdeckt, Ziehen, konsistente Hilfe, redundante Eingabe,
+  barrierefreie Authentifizierung), wurden im Quellcode geprüft: die fixierten Leisten, jede Ziehinteraktion, die Hilfelinks des
+  Anwendungsrahmens, die Schritte der mehrstufigen Formulare und die Anmeldeseiten.
 
 Die Befunde stehen im Prüfdokument des Repositorys (`docs/ACCESSIBILITY-AUDIT.md`).
 

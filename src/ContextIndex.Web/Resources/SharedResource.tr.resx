@@ -55,7 +55,7 @@
   <data name="SourcesReadOnlyHint" xml:space="preserve"><value>Kaynaklar salt okunur kalır: ContextIndex bu klasörlerdeki dosyaları asla değiştirmez veya silmez.</value></data>
   <data name="SourceLocation" xml:space="preserve"><value>Kaynakların konumu</value></data>
   <data name="SlashFocusesSearch" xml:space="preserve"><value>arama alanına odaklanır</value></data>
-  <data name="SecretsShownOnce" xml:space="preserve"><value>Gizli anahtarlar yalnızca bir kez, anahtar oluşturulduğunda gösterilir. Anahtarlar salt okunurdur: proje yapılandırmasını değiştiremez ve sunucu yollarını göremezler.</value></data>
+  <data name="SecretsShownOnce" xml:space="preserve"><value>Gizli anahtarlar yalnızca bir kez, anahtar oluşturulduğunda gösterilir. Anahtarlar, onlar için yazma, yönetim veya mcp:write erişimi seçilmedikçe salt okunurdur.</value></data>
   <data name="SearchesPerDayHint" xml:space="preserve"><value>Seçili dönemde günlük arama istekleri.</value></data>
   <data name="SearchResultPages" xml:space="preserve"><value>Arama sonucu sayfaları</value></data>
   <data name="SearchRelated" xml:space="preserve"><value>İlgili öğeleri ara</value></data>
@@ -1167,7 +1167,7 @@
   <data name="Tool_get_file_dependencies" xml:space="preserve"><value>Bir dosyanın bağımlı olduğu dosyalar, ona bağımlı dosyalar ve kullandığı veritabanı nesneleri.</value></data>
   <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Projeler arasındaki bağlantılar ve çözümlenmiş ilişkiler, proje çifti başına toplanmış.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>OAuth istemcileri</value></data>
-  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Kullanıcılar adına salt okunur erişim isteyebilecek uygulamalar (MCP istemcileri, CLI ajanları, IDE uzantıları).</value></data>
+  <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Kullanıcılar adına erişim isteyebilecek uygulamalar (MCP istemcileri, CLI ajanları, IDE uzantıları): salt okunur ya da mcp:write kapsamıyla verileri değiştiren eklenti MCP araçları üzerinden de.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>OAuth yetkilendirme sunucusu devre dışı (ContextIndex:OAuth:Enabled=false).</value></data>
   <data name="OAuthNewClient" xml:space="preserve"><value>İstemci kaydet</value></data>
   <data name="OAuthEditClient" xml:space="preserve"><value>İstemciyi düzenle</value></data>
@@ -1176,7 +1176,7 @@
   <data name="OAuthRedirectUris" xml:space="preserve"><value>Yönlendirme URI'leri</value></data>
   <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>Her satıra bir tane. HTTPS, geri döngü HTTP (ör. http://127.0.0.1/callback — port belirtilmezse her port kabul edilir) veya ters alan adı şeması.</value></data>
   <data name="OAuthConnectionInfo" xml:space="preserve"><value>MCP istemcilerini bağlama</value></data>
-  <data name="OAuthConnectionHint" xml:space="preserve"><value>İstemciler yetkilendirme sunucusunu MCP uç noktasından keşfeder ve PKCE ile oturum açar. Token'lar salt okunurdur.</value></data>
+  <data name="OAuthConnectionHint" xml:space="preserve"><value>İstemciler yetkilendirme sunucusunu MCP uç noktasından keşfeder ve PKCE ile oturum açar. Kullanıcı eklenti MCP araçları için mcp:write kapsamına izin vermedikçe token'lar salt okunurdur.</value></data>
   <data name="OAuthMcpUrl" xml:space="preserve"><value>MCP uç noktası</value></data>
   <data name="OAuthDiscovery" xml:space="preserve"><value>Yetkilendirme sunucusu meta verileri</value></data>
   <data name="OAuthDcrEnabled" xml:space="preserve"><value>Dinamik istemci kaydı etkin (yalnızca geri döngü/HTTPS yönlendirme URI'leri).</value></data>

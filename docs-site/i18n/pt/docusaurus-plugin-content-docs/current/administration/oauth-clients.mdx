@@ -1,6 +1,6 @@
 ---
 title: "Clientes OAuth"
-description: "Registe os clientes MCP, agentes de CLI e extensões de IDE que podem iniciar sessão em nome dos utilizadores com OAuth e obter acesso só de leitura: todos os campos, as regras dos URIs de redirecionamento, o registo dinâmico, a página de consentimento e as mensagens."
+description: "Registe os clientes MCP, agentes de CLI e extensões de IDE que podem iniciar sessão em nome dos utilizadores com OAuth e obter acesso só de leitura (ou, com o âmbito mcp:write, às ferramentas MCP dos plugins que alteram dados): todos os campos, as regras dos URIs de redirecionamento, o registo dinâmico, a página de consentimento e as mensagens."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -10,7 +10,8 @@ description: "Registe os clientes MCP, agentes de CLI e extensões de IDE que po
 import Screenshot from '@site/src/components/Screenshot';
 
 **Clientes OAuth** lista as aplicações (clientes MCP, agentes de CLI, extensões de IDE) que podem iniciar sessão no ContextIndex em nome de um utilizador e agir
-em seu nome com um token **só de leitura**, em vez de o utilizador copiar uma chave de API. O ContextIndex tem o seu próprio servidor de autorização OAuth 2.1
+em seu nome com um token, em vez de o utilizador copiar uma chave de API. O token é **só de leitura**, exceto se o utilizador permitir o âmbito `mcp:write`
+para as [ferramentas MCP dos plugins que alteram dados](../mcp/tools.md#plugin-tools). O ContextIndex tem o seu próprio servidor de autorização OAuth 2.1
 para este fim: o cliente abre o navegador, o utilizador inicia sessão e permite o acesso, e o cliente recebe um token para o endpoint MCP e
 a API de leitura.
 
@@ -32,11 +33,11 @@ página [Integrações e MCP](../user-guide/integrations#your-credentials) inclu
 2. <span class="ci-ui" data-key="OAuthConnectionInfo">Ligar clientes MCP</span>: os endereços de que um cliente precisa. Consulte [Ligar clientes MCP](#connecting-mcp-clients).
 3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clientes registados</span>: todos os clientes, com os respetivos URIs de redirecionamento. Consulte [Clientes registados](#registered-clients).
 
-O subtítulo apresenta <span class="ci-ui" data-key="OAuthClientsSubtitle">Aplicações (clientes MCP, agentes de CLI, extensões de IDE) que podem pedir acesso só de leitura em nome dos utilizadores.</span>
+O subtítulo apresenta <span class="ci-ui" data-key="OAuthClientsSubtitle">Aplicações (clientes MCP, agentes de CLI, extensões de IDE) que podem pedir acesso em nome dos utilizadores: só de leitura ou, com o âmbito mcp:write, também através das ferramentas MCP dos plugins que alteram dados.</span>
 
 :::info[Chave de API ou OAuth?]
 
-Ambos concedem o mesmo acesso só de leitura. Uma **chave de API** é criada pelo utilizador e colada no cliente; funciona com qualquer cliente. O **OAuth**
+Ambos concedem o mesmo acesso: só de leitura, exceto se `mcp:write` tiver sido escolhido para a chave ou permitido para o token. Uma **chave de API** é criada pelo utilizador e colada no cliente; funciona com qualquer cliente. O **OAuth**
 requer um cliente que o suporte (muitos clientes MCP suportam-no): o utilizador inicia sessão através do navegador, não é necessário copiar nada e o acesso termina
 quando o utilizador altera a palavra-passe ou um administrador remove o cliente. Consulte [Acesso à API](../user-guide/api-access).
 
@@ -89,7 +90,7 @@ Todos os clientes registados aqui recebem as seguintes características fixas: u
   ]}
 />
 
-<span class="ci-ui" data-key="OAuthConnectionHint">Os clientes descobrem o servidor de autorização a partir do endpoint MCP e iniciam sessão com PKCE. Os tokens são só de leitura.</span>
+<span class="ci-ui" data-key="OAuthConnectionHint">Os clientes descobrem o servidor de autorização a partir do endpoint MCP e iniciam sessão com PKCE. Os tokens são só de leitura, exceto se o utilizador permitir o âmbito mcp:write para as ferramentas MCP dos plugins.</span>
 
 1. <span class="ci-ui" data-key="OAuthMcpUrl">Endpoint MCP</span>: `<base URL>/mcp`. É tudo de que a maioria dos clientes precisa: descobrem o resto por si próprios.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Metadados do servidor de autorização</span>: `<base URL>/.well-known/oauth-authorization-server`, para clientes
@@ -186,7 +187,7 @@ aplicação não está registada.</span> A recusa é registada no registo de aud
 | Token de atualização | 14 dias (1 a 365 dias) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
 | Código de autorização | 2 minutos | fixa |
 
-Os tokens são só de leitura, tal como as chaves de API. Deixam de funcionar quando o utilizador altera a palavra-passe, é desativado ou recebe outra função, e quando
+Os tokens são só de leitura, tal como as chaves de API, exceto se o utilizador tiver permitido `mcp:write` (apenas em `/mcp`, para as ferramentas MCP dos plugins que alteram dados). Deixam de funcionar quando o utilizador altera a palavra-passe, é desativado ou recebe outra função, e quando
 o cliente é eliminado. As chaves de assinatura e de encriptação são geradas uma única vez e armazenadas encriptadas no diretório de dados
 (`keys/oauth-*.key`), a menos que estejam configurados certificados (`ContextIndex:OAuth:SigningCertificatePath`,
 `ContextIndex:OAuth:EncryptionCertificatePath`).

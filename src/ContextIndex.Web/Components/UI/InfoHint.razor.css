@@ -2,11 +2,11 @@
 /* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
 /* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
-/* The (i) of an explanation: a 22 px target around a 14 px icon, quiet until hovered; the popover is a small inverse-free card in the top
+/* The (i) of an explanation: a 24 px target around a 14 px icon (WCAG 2.5.8 Target Size), quiet until hovered; the popover is a small inverse-free card in the top
    layer (light and dark from the tokens), below its button where anchor positioning exists. */
 .ci-infohint { display: inline-flex; vertical-align: middle; }
 .ci-infohint-button {
-    display: inline-flex; align-items: center; justify-content: center; inline-size: 22px; block-size: 22px; padding: 0; margin: -4px 0;
+    display: inline-flex; align-items: center; justify-content: center; inline-size: 24px; block-size: 24px; padding: 0; margin: -5px 0;
     border: 0; border-radius: 99px; background: transparent; color: var(--ci-text-muted); cursor: pointer;
 }
 .ci-infohint-button:hover { color: var(--ci-text); background: var(--ci-surface-3); }

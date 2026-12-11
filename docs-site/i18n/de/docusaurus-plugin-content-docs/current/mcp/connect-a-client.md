@@ -20,7 +20,7 @@ Entscheide dich vor dem Start zwischen **lokal (stdio)** und **remote (HTTP)**; 
 
 | Bereich | Angezeigter Inhalt |
 |---|---|
-| Kennzeichnung <span class="ci-ui" data-key="AllToolsReadOnly">Alle Tools greifen nur lesend auf deine Repositorys zu</span> | Wird angezeigt, wenn jedes registrierte Tool die Annotation für Lesezugriff trägt (in dieser Version immer). |
+| Kennzeichnung <span class="ci-ui" data-key="AllToolsReadOnly">Alle Tools greifen nur lesend auf deine Repositorys zu</span> | Wird angezeigt, wenn jedes aufgeführte Tool die Annotation für Lesezugriff trägt: bei den eingebauten Tools immer; ausgeblendet, solange ein eingeschaltetes Plugin ein Tool anbietet, das Daten ändert. |
 | Registerkarten <span class="ci-ui" data-key="LocalStdioTab">Lokal · stdio</span> und <span class="ci-ui" data-key="RemoteHttpTab">Remote · HTTP</span> | Die beiden Transportarten mit jeweils drei nummerierten Schritten. |
 | <span class="ci-ui" data-key="Client">Client</span> | Wählt den Client aus, dessen Konfiguration die Schritte anzeigen. Lokal: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Beliebiger MCP-Client (JSON)</span>, <span class="ci-ui" data-key="FromSource">Aus dem Quellcode (dotnet run)</span>. Remote: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
 | <span class="ci-ui" data-key="YourCredentials">Deine Zugangsdaten</span> | Deine aktiven API-Schlüssel (bis zu fünf, zuletzt verwendete zuerst) mit Name, öffentlichem Präfix, Projektgeltungsbereich und letzter Verwendung; Links zu <span class="ci-ui" data-key="ManageApiKeys">API-Schlüssel verwalten</span> und für Administratoren zu <span class="ci-ui" data-key="OAuthClients">OAuth-Clients</span>. Geheime Schlüsselwerte werden hier nie angezeigt. |
@@ -313,7 +313,7 @@ Wenn der Webhost PostgreSQL verwendet, benötigt der lokale Server dieselben Dat
 ## Die Verbindung testen {#test-the-connection}
 
 1. **Bitte den Agenten**, die ContextIndex-Projekte aufzulisten. Er ruft `get_project_information` auf und antwortet mit deinen Projekten. In
-   Claude Code zeigt `/mcp` den Server mit seinen 17 Tools als verbunden an; `claude mcp list` prüft jeden Server.
+   Claude Code zeigt `/mcp` den Server mit seinen Tools als verbunden an (die [Tool-Referenz](./tools.md) führt sie auf); `claude mcp list` prüft jeden Server.
 2. **Sieh dir die Statistik an.** Der Aufruf erscheint unter <span class="ci-ui" data-key="Monitoring">Überwachung</span> → <span class="ci-ui" data-key="NavMcpAnalytics">MCP-Analyse</span>
    (Administratoren) mit der Transportart `stdio` oder `http`; siehe [MCP-Analyse](../user-guide/mcp-analytics.mdx).
 3. **Teste den lokalen Server manuell.** Er muss ohne Fehler starten und auf Eingaben warten:

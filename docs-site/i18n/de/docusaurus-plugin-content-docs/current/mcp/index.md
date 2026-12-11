@@ -1,6 +1,6 @@
 ---
 title: MCP
-description: Wie ContextIndex Coding-Agenten über das Model Context Protocol Projektwissen bereitstellt, lokal über stdio oder remote über Streamable HTTP, immer nur lesend.
+description: Wie ContextIndex Coding-Agenten über das Model Context Protocol Projektwissen bereitstellt, lokal über stdio oder remote über Streamable HTTP, mit eingebauten Tools, die nur lesen.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,8 +11,10 @@ ContextIndex ist ein **MCP-Server**. Ein Coding-Agent (Claude Code, Codex CLI, G
 verbindet sich damit und ruft dessen Tools auf, statt Tausende von Dateien zu lesen: hybride Suche mit Zeilenbelegen, vollständige
 Dokumente, Datenbanktabellen, Beziehungen zwischen Entitäten, Abhängigkeits-Traces, Auswirkungsanalyse, Architektur und Projektstruktur.
 
-Dieselben 17 Tools werden über zwei Transportwege angeboten. Beide sind **nur lesend**: Kein Tool kann eine Quelldatei, Dokumentation, den Git-Verlauf,
-den Index oder die Konfiguration von ContextIndex ändern.
+Dieselben eingebauten Tools (aufgeführt in der [Tool-Referenz](./tools.md)) werden über zwei Transportwege angeboten. Alle sind **nur lesend**: Kein
+eingebautes Tool kann eine Quelldatei, Dokumentation, den Git-Verlauf, den Index oder die Konfiguration von ContextIndex ändern. Tools von Plugins,
+die Daten ändern, sind nur auf `/mcp` möglich, nachdem ein Administrator sie eingeschaltet hat, und mit dem Scope `mcp:write`; siehe
+[Plugin-Tools](./tools.md#plugin-tools).
 
 ## Lokal oder remote {#local-or-remote}
 
@@ -46,7 +48,7 @@ Wenn sich ein Client verbindet (`initialize`), meldet ContextIndex:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | Die Produktversion, dieselbe wie bei `contextindex --version` und in der Weboberfläche (zum Beispiel `0.9.0-beta.1`) |
-| `capabilities` | `tools` und `logging`. Es gibt keine MCP-Ressourcen und keine Prompts: `resources/list` und `prompts/list` antworten mit dem JSON-RPC-Fehler `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
+| `capabilities` | `tools`, `prompts`, `resources` und `logging`: der Prompt `cite_sources` und die Ressourcenvorlage der zitierten Passagen, siehe [Prompt und Ressourcen](./tools.md#prompt-and-resources). |
 | `instructions` | Die unten stehenden Serveranweisungen. Die meisten Agenten fügen sie ihrem System-Prompt hinzu. |
 
 Die Serveranweisungen im Wortlaut:
@@ -55,10 +57,12 @@ Die Serveranweisungen im Wortlaut:
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
-Jedes Tool trägt die MCP-Annotationen `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` und
+Jedes eingebaute Tool trägt die MCP-Annotationen `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` und
 `openWorldHint: false`. Clients, die vor Tools mit Schreibzugriff eine Bestätigung verlangen, können sie daher ohne Rückfrage ausführen lassen.
 
 ### Protokollversionen und Transportdetails {#protocol-versions}
@@ -70,7 +74,8 @@ Clients mit `initialize` können für Arbeitsordner eine HTTP-Sitzung öffnen. A
 
 ## Was der Server niemals tut {#what-it-never-does}
 
-- **Keine Schreibzugriffe.** Kein Tool ändert Quelldateien, Dokumentation, den Git-Verlauf, den Index, Einstellungen, Benutzer oder Schlüssel. Indizierung,
+- **Keine Schreibzugriffe durch die eingebauten Tools.** Kein eingebautes Tool ändert Quelldateien, Dokumentation, den Git-Verlauf, den Index,
+  Einstellungen, Benutzer oder Schlüssel; nur eingeschaltete [Plugin-Tools](./tools.md#plugin-tools) mit dem Scope `mcp:write` können Daten ändern. Indizierung,
   Projektkonfiguration und Administration sind nur in der Weboberfläche, über die HTTP-API (mit einer Browsersitzung) und über die CLI verfügbar.
 - **Nichts ausserhalb des Index.** Tools geben zurück, was indiziert wurde. Die Tools öffnen keine beliebigen Dateien, führen keine Befehle aus und greifen nicht auf das Netzwerk zu.
 - **Kein Chat und keine Modelle.** MCP stellt weder den KI-Chat noch die Modellverwaltung bereit.
