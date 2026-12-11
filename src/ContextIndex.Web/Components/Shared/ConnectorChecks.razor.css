@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
-/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
 /* The checks of a PostgreSQL connection test (scoped to this component, which renders them on Database connections, Database and in the first-run setup).
    One row per check: the status chip and the check, aligned in two columns (the rows share the columns through subgrid); the pgvector guide spans the row. */
 .ci-checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; }

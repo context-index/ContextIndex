@@ -3,19 +3,19 @@ title: "Mitwirken und Releases"
 description: "Die Lizenz und das Contributor Copyright Assignment Agreement, die CCA-Prüfung, der Workflow für Branches und Pull Requests, Code-Richtlinien, Versionierung, die Release-Pipeline mit Betas, Überführung in stabile Releases und Hotfixes, Versionshinweise und die einmalige Einrichtung des Repositorys."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Diese Seite richtet sich an alle, die ContextIndex ändern, und an die Maintainer, die Releases veröffentlichen. Die verbindlichen Texte befinden sich im Repository:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) und
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) und
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Bei Abweichungen zwischen dieser
 Seite und diesen Dateien haben die Dateien Vorrang.
 
 ## Lizenz und Vereinbarung für Beitragende {#license-and-contributor-agreement}
 
-ContextIndex Core wird unter der **ContextIndex Source Available License (CISAL) 1.0** bereitgestellt. Der Quellcode ist einsehbar; die Lizenz ist **keine**
+ContextIndex Core wird unter der **ContextIndex Source Available License (CISAL) 1.1** bereitgestellt. Der Quellcode ist einsehbar; die Lizenz ist **keine**
 von der OSI anerkannte Lizenz. Lies `LICENSE.md`, bevor du einen Beitrag einreichst.
 
 :::warning[Kein Beitrag wird ohne eine akzeptierte Vereinbarung übernommen]

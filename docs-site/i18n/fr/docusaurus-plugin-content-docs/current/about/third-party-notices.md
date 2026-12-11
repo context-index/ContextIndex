@@ -3,16 +3,16 @@ title: "Mentions relatives aux tiers"
 description: "Composants tiers fournis avec ContextIndex et leurs licences."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Les bibliothèques, environnements d'exécution natifs, polices et icônes fournis avec ContextIndex, ainsi que les modèles qu'un administrateur peut télécharger, avec leurs
 licences. La liste faisant autorité est
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md) dans le dépôt ; elle est
 également incluse dans chaque archive de version. Cette page présente le même contenu pour cette version.
 
-ContextIndex est à source disponible sous la licence ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). Il utilise les composants tiers suivants :
+ContextIndex est à source disponible sous la licence ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Il utilise les composants tiers suivants :
 
 | Composant | Licence | Utilisation |
 |---|---|---|
@@ -48,7 +48,7 @@ ContextIndex est à source disponible sous la licence ContextIndex Source Availa
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 et LLamaSharp.Backend.Vulkan.Linux 0.30.0 : bibliothèques natives llama.cpp et ggml avec le backend Vulkan de ggml (ggml-org ; ses shaders SPIR-V intégrés font partie de ggml) compilées par le projet LLamaSharp | MIT | inférence sur GPU sous win-x64 et linux-x64 via le chargeur Vulkan du pilote GPU (non fourni : `vulkan-1.dll` / `libvulkan.so.1` sont fournis avec le pilote) ; seuls les fichiers de l'environnement d'exécution cible sont copiés, ils ne sont pas inclus dans l'image du conteneur |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (dépendances de LLamaSharp) | MIT | environnement d'exécution du chat |
 | libgomp1 (environnement d'exécution GCC OpenMP, paquet Ubuntu installé dans l'image du conteneur ; base `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 avec la GCC Runtime Library Exception | requis par les bibliothèques llama.cpp pour Linux ; non inclus dans les archives de l'application (paquet système) |
-| Coloration syntaxique des réponses du chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | code propre au projet (CISAL 1.0) | aucun outil tiers de coloration syntaxique n'est utilisé |
+| Coloration syntaxique des réponses du chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | code propre au projet (CISAL 1.1) | aucun outil tiers de coloration syntaxique n'est utilisé |
 
 **Modèles d'embedding (non distribués, téléchargés à la demande par un administrateur, révisions figées, vérifiés par SHA-256) :**
 

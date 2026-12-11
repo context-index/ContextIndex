@@ -3,9 +3,9 @@ title: "Einen Download überprüfen"
 description: "Prüfe, ob ein ContextIndex-Download genau die Datei ist, die von der Release-Pipeline erstellt wurde: die SHA-256-Prüfsumme, die schlüssellose Signatur von SHA256SUMS.txt, die Build-Herkunft, die Signatur des Docker-Images sowie die Warnungen von SmartScreen und Gatekeeper."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Jedes ContextIndex-Release auf [GitHub](https://github.com/context-index/ContextIndex/releases) enthält alles, was du brauchst, um zu prüfen, ob eine
 Datei genau diejenige ist, die von der Release-Pipeline des Projekts erstellt wurde:

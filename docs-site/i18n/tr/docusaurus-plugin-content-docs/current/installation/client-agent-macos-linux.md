@@ -3,9 +3,9 @@ title: "macOS ve Linux için istemci aracı paketleri"
 description: "İstemci aracını macOS paketiyle veya Debian ve RPM paketleriyle kurun, her kullanıcı için arka planda çalıştırın ve bir MDM (Jamf Pro, Intune) veya bir filo yönetim aracı (Ansible) ile dağıtın."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 [İstemci aracı](./client-agent) sayfasında açıklanan arşivlerin yanı sıra her sürüm, macOS ve Linux için istemci aracının yükleyici
 paketlerini de içerir. Bu paketler aracı bilgisayarın tüm kullanıcıları için kurar, her kullanıcının oturumunda arka planda başlatır ve

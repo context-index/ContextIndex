@@ -3,9 +3,9 @@ title: "Localisation"
 description: "Les neuf langues de l'interface : fichiers de ressources, choix de la langue, arabe de droite à gauche, formats, polices, ajout de textes et de langues, et tests qui les vérifient."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 L'interface web est disponible en neuf langues. Cette page explique où se trouvent les textes, comment la langue d'une requête est déterminée,
 ce qu'implique une disposition de droite à gauche pour le balisage et les styles, et comment ajouter un texte ou une langue entière sans faire échouer les tests.

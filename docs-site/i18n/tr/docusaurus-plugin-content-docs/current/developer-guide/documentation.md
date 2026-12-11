@@ -3,9 +3,9 @@ title: "Belgeler ve ekran görüntüleri"
 description: "Bu belge sitesinin nasıl derlendiği, yazıldığı ve çevrildiği, Screenshot bileşeninin numaralarını nasıl denetlediği ve ekran görüntüsü oluşturucusunun sitenin ve README'nin görsellerini gerçek uygulamadan nasıl oluşturduğu."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu site deponun bir parçasıdır: sayfalar, ekran görüntüleri ve bunları oluşturan araç kodla birlikte sürümlenir; böylece bir ekrandaki
 değişiklik ile belgelerindeki değişiklik tek bir çekme isteğinde yer alabilir. Bu sayfa, bileşenlerin nasıl çalıştığını açıklar. Yazarlar
@@ -44,7 +44,7 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 
 | Ayar | Anlamı |
 |---|---|
-| `LICENSE_URL` | Üst bilgi ve alt bilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | Üst bilgi ve alt bilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | Sitenin herkese açık URL'si, `https://docs.contextindex.ch` (GitHub Pages); başka bir dağıtım için ortam değişkeni `DOCS_URL`. |
 | `BASE_URL` | Temel yol, `/` (site `https://docs.contextindex.ch/` adresindedir); ortam değişkeni `DOCS_BASE_URL`. |
 | `LOCALES` | Diller; `localeConfigs` etiketlerini, HTML dilini (Almanca için `de-CH`) ve yönünü (Arapça için `rtl`) ayarlar. |

@@ -3,9 +3,9 @@ title: "Utilisateurs : setup-admin, setup-token, reset-password, reset-sign-in-
 description: "Créez le premier administrateur sans navigateur, émettez un nouveau jeton de configuration, réinitialisez un mot de passe oublié ou des méthodes de connexion perdues et levez un verrouillage de connexion en ligne de commande."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ces commandes gèrent les comptes locaux avec un accès direct au répertoire de données : pour les installations sans interface graphique, les configurations par script et
 le jour où un administrateur ne peut plus se connecter. Elles sont destinées aux **comptes locaux** (nom d'utilisateur et mot de passe) ; les utilisateurs qui se connectent avec

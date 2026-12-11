@@ -3,9 +3,9 @@ title: Large files
 description: "How ContextIndex indexes files of hundreds of megabytes: the maximum file size (server, project, folder), streaming and chunking by structure, JSON Pointer, the per-file embedding limit, and how skipped files are reported."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 

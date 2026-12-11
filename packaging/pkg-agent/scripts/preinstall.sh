@@ -1,8 +1,8 @@
 #!/bin/bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # preinstall of the client agent's macOS package (scripts/release/package-agent-pkg.sh; runs as root before the payload is written). On
 # an upgrade the running agents of the signed-in users stop and the installed version's files are deleted, so no file of the old version
 # stays next to the new one (Installer only overwrites). The machine configuration (/Library/Application Support/ContextIndex Agent) and

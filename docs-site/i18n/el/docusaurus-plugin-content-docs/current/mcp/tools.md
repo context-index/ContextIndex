@@ -3,9 +3,9 @@ title: Αναφορά εργαλείων
 description: Κάθε εργαλείο MCP του ContextIndex με τα ορίσματά του (τύπος, προεπιλογή, όρια), τα πεδία αποτελεσμάτων και τα μηνύματα σφάλματός του, καθώς και τα κλειδιά οντοτήτων, τη βεβαιότητα και τα κοινά φίλτρα τεκμηρίων των εργαλείων γράφων.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex καταχωρίζει τα **ενσωματωμένα εργαλεία** που παρατίθενται παρακάτω· όλα είναι μόνο για ανάγνωση. Είναι τα ίδια στον τοπικό διακομιστή stdio και
 στο απομακρυσμένο τελικό σημείο `/mcp`, και η σελίδα [Ενοποιήσεις &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) τα παραθέτει στην ενότητα

@@ -3,9 +3,9 @@ title: "Guia do programador"
 description: "Compilar, executar, testar e expandir o ContextIndex: por onde começar como novo programador, as páginas deste guia e para onde foram as antigas notas para programadores em docs/."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 O guia do programador destina-se a quem compila, altera, testa ou publica versões do ContextIndex. Os utilizadores e
 administradores encontram os seus temas no [guia do utilizador](../user-guide/index.md) e em [Administração](../administration/index.md); as secções de referência

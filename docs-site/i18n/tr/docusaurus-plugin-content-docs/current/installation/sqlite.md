@@ -3,9 +3,9 @@ title: "SQLite (varsayılan veritabanı)"
 description: "Yerleşik veritabanı: dosyaların konumu, ne kadar büyüdükleri, ContextIndex çalışırken nasıl yedeklendikleri ve bir projenin veya kurulumun tamamının ne zaman PostgreSQL'e taşınacağı."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite, ContextIndex'in varsayılan veritabanıdır. Yerleşiktir: kurulum, yapılandırma veya parola gerektirmez. [İlk çalıştırma kurulumunda](../getting-started/first-run-setup)
 PostgreSQL'i seçmediğiniz sürece her kurulum SQLite ile başlar.

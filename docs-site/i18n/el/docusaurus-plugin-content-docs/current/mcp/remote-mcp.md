@@ -3,9 +3,9 @@ title: Απομακρυσμένο MCP μέσω HTTP
 description: Το τελικό σημείο /mcp του web host – κλειδιά API, ο ενσωματωμένος διακομιστής εξουσιοδότησης OAuth 2.1 με ανακάλυψη, PKCE, συγκατάθεση και δυναμική καταχώριση πελατών, όρια ρυθμού, αναλυτικά στοιχεία, ρυθμίσεις και κάθε σφάλμα.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ένας ενεργός web host του ContextIndex παρέχει MCP μέσω **Streamable HTTP** στο `/mcp`, για πράκτορες σε άλλα συστήματα, σε κοντέινερ ή για
 μια ολόκληρη ομάδα. Σε κάθε αίτημα γίνεται έλεγχος ταυτότητας, εφαρμόζεται όριο ρυθμού και η πρόσβαση περιορίζεται στα έργα του χρήστη που το υποβάλλει. Αυτή η σελίδα καλύπτει τον τρόπο

@@ -3,9 +3,9 @@ title: "contextindex projects"
 description: "Create, show, update and remove projects from the command line: the folder specification and its kind detection, folders, links, schedules, validation messages and examples."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex projects` manages projects without the web app: for scripted setups, containers and servers without a browser. It
 has every setting of the project pages: name, description, schedule, enabled state, folders with their file rules, links, the embedding

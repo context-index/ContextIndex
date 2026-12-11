@@ -3,18 +3,18 @@ title: "المساهمة والإصدارات"
 description: "الترخيص واتفاقية التنازل عن حقوق النشر للمساهم، وفحص CCA، وسير عمل الفروع وطلبات السحب، وإرشادات كتابة الكود البرمجي، وتحديد الإصدارات، ومسار Release بإصداراته التجريبية وترقيتها والإصلاحات العاجلة، وملاحظات الإصدار، وإعداد المستودع لمرة واحدة."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 هذه الصفحة لكل من يُجري تغييرات على ContextIndex، وللقائمين على صيانته الذين يُصدرونه. النصوص الملزمة موجودة في المستودع:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md)،
-و[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0)،
+و[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1)،
 و[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). عند وجود اختلاف بين هذه الصفحة وتلك الملفات، تكون الأولوية للملفات.
 
 ## الترخيص واتفاقية المساهم {#license-and-contributor-agreement}
 
-يُوزَّع ContextIndex Core بموجب **ترخيص ContextIndex المتاح المصدر (CISAL) 1.0**. وهو متاح المصدر، وترخيصه **ليس** معتمدًا من OSI. اقرأ `LICENSE.md` قبل المساهمة.
+يُوزَّع ContextIndex Core بموجب **ترخيص ContextIndex المتاح المصدر (CISAL) 1.1**. وهو متاح المصدر، وترخيصه **ليس** معتمدًا من OSI. اقرأ `LICENSE.md` قبل المساهمة.
 
 :::warning[لا تُدرَج أي مساهمة دون اتفاقية مقبولة]
 

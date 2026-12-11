@@ -3,9 +3,9 @@ title: "Πακέτα του πράκτορα πελάτη για macOS και Li
 description: "Εγκαταστήστε τον πράκτορα πελάτη με το πακέτο macOS ή με τα πακέτα Debian και RPM, εκτελέστε τον στο παρασκήνιο για κάθε χρήστη και διαθέστε τον μέσω MDM (Jamf Pro, Intune) ή εργαλείου διαχείρισης στόλου υπολογιστών (Ansible)."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Εκτός από τα συμπιεσμένα αρχεία που περιγράφονται στο [Πράκτορας πελάτη](./client-agent), κάθε έκδοση περιλαμβάνει πακέτα
 εγκατάστασης του πράκτορα πελάτη για macOS και Linux. Εγκαθιστούν τον πράκτορα για κάθε χρήστη του υπολογιστή, τον εκκινούν στο

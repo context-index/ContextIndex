@@ -3,9 +3,9 @@ title: "التوثيق ولقطات الشاشة"
 description: "كيفية بناء موقع التوثيق هذا وكتابته وترجمته، وكيف يتحقق المكوّن Screenshot من أرقامه، وكيف يُنشئ مولّد لقطات الشاشة صور الموقع وREADME من التطبيق الفعلي."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 هذا الموقع جزء من المستودع: تُدار إصدارات الصفحات ولقطات الشاشة والمولّد الذي يُنشئها مع الكود البرمجي، لذا يمكن جمع تغيير شاشة وتحديث توثيقها في طلب سحب واحد. تشرح هذه الصفحة كيفية عمل هذه الأجزاء. وتجد الإرشادات الموجزة للكتّاب في `docs-site/README.md`.
 
@@ -41,7 +41,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 
 | إعداد | المعنى |
 |---|---|
-| `LICENSE_URL` | وجهة رابط **الترخيص** في رأس الصفحة وتذييلها: نص الترخيص المنشور، `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | وجهة رابط **الترخيص** في رأس الصفحة وتذييلها: نص الترخيص المنشور، `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | عنوان URL العام للموقع، `https://docs.contextindex.ch` (GitHub Pages)؛ ومتغير البيئة `DOCS_URL` لأي نشر آخر. |
 | `BASE_URL` | المسار الأساسي، `/` (فعنوان الموقع هو `https://docs.contextindex.ch/`)؛ ومتغير البيئة `DOCS_BASE_URL`. |
 | `LOCALES` | اللغات؛ يحدد `localeConfigs` تسمياتها ولغة HTML (`de-CH` للألمانية) واتجاه العرض (`rtl` للعربية). |

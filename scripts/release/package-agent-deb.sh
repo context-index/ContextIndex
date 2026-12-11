@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Builds the Debian/Ubuntu package of the client agent, contextindex-agent-<version>-<rid>.deb (the release asset name, no "~"), from the
 # agent's linux-x64 or linux-arm64 release archive (scripts/release/build-agent-artifact.sh), with dpkg-deb only (no debhelper):
 #   /usr/bin/contextindex-agent                        the archive's single-file executable, unchanged
@@ -84,7 +84,7 @@ Source: https://github.com/context-index/ContextIndex
 
 Files: *
 Copyright: 2026$([ "$YEAR" -gt 2026 ] && echo "-$YEAR") Husam Ebish
-License: LicenseRef-ContextIndex-SAL-1.0
+License: LicenseRef-CISAL-1.1
  The licences of the bundled third-party components are listed in
  /usr/share/doc/contextindex-agent/THIRD-PARTY-NOTICES.md.
  .

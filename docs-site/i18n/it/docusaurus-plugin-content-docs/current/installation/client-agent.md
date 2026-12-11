@@ -3,9 +3,9 @@ title: "Agente client"
 description: "Installa l'agente client su Windows, macOS o Linux, collegalo con un codice di registrazione monouso, aggiungi cartelle, mantienile sincronizzate e risolvi i problemi più comuni."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 L'**agente client** (`contextindex-agent`) viene eseguito sul computer di un dipendente e sincronizza le cartelle scelte in **progetti
 personali** su un server ContextIndex. Solo il proprietario può cercare in un progetto personale; gli amministratori vedono conteggi e

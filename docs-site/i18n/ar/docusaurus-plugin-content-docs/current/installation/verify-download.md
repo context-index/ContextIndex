@@ -3,9 +3,9 @@ title: "التحقق من التنزيل"
 description: "تحقّق من أن ملف ContextIndex المنزَّل هو بالضبط الملف الذي أنشأه مسار إصدار المشروع: المجموع الاختباري SHA-256، والتوقيع بلا مفتاح لملف SHA256SUMS.txt، وبيانات منشأ البناء، وتوقيع صورة Docker، وتحذيرات SmartScreen وGatekeeper."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يتضمن كل إصدار من ContextIndex على [GitHub](https://github.com/context-index/ContextIndex/releases) ما تحتاج إليه للتحقق من أن
 الملف هو بالضبط ما أنشأه مسار إصدار المشروع:

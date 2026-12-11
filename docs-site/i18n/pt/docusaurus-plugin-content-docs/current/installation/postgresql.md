@@ -3,9 +3,9 @@ title: "PostgreSQL com pgvector"
 description: "Use um servidor PostgreSQL para a base de dados de gestão e as bases de dados de projetos: requisitos do servidor, a função de aprovisionamento com CREATEDB, a função de execução opcional, pgvector em template1, TLS, o orçamento de ligações e como ligar o ContextIndex."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 O ContextIndex pode manter os seus dados num servidor PostgreSQL em vez de ficheiros SQLite. Esta é a configuração recomendada para servidores de equipa, para muitos
 utilizadores em simultâneo e para projetos de grande dimensão: os vetores permanecem na base de dados com um índice HNSW (pgvector), em vez de serem carregados

@@ -3,9 +3,9 @@ title: "Referencia de la CLI"
 description: "El comando contextindex: de dónde procede, cómo localiza el directorio de datos y la base de datos, sus opciones, su salida y sus códigos de salida."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex` es la herramienta de línea de comandos de ContextIndex. Todo lo que un administrador o un usuario puede hacer en la interfaz web también se puede hacer
 con ella: proyectos y sus carpetas, ejecuciones de indexación, la búsqueda y las vistas de conocimiento, usuarios, permisos y claves de API, modelos de embeddings y

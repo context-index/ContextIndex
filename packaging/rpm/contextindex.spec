@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # RPM package of ContextIndex (Fedora, RHEL and their rebuilds; x86_64 and aarch64). Built by scripts/release/package-rpm.sh from a
 # self-contained release archive (scripts/release/build-artifact.sh); nothing is compiled here. Macros the script defines:
 #   ci_version  the RPM version (X.Y.Z, or X.Y.Z~pre for a pre-release: 0.9.0~beta.1 sorts before 0.9.0)
@@ -22,7 +22,7 @@ Name:           contextindex
 Version:        %{ci_version}
 Release:        1
 Summary:        Self-hosted knowledge engine with web UI, HTTP API and MCP server
-License:        LicenseRef-ContextIndex-SAL-1.0
+License:        LicenseRef-CISAL-1.1
 URL:            https://github.com/context-index/ContextIndex
 
 # The .NET runtime (glibc, libstdc++, libgcc_s), globalization (ICU, loaded at run time) and TLS (OpenSSL, loaded at run time).

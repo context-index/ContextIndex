@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
-/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
 /* Release-notes timeline: a vertical rule with one card per release; notes use the page's typography. */
 .ci-upd-timeline { list-style: none; margin: 0; padding: 0; padding-inline-start: var(--ci-space-4); border-inline-start: 2px solid var(--ci-border-subtle); display: flex; flex-direction: column; gap: var(--ci-space-4); }
 .ci-upd-release { position: relative; padding: var(--ci-space-3) var(--ci-space-4); border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); background: var(--ci-surface); min-width: 0; }

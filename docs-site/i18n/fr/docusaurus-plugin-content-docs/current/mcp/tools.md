@@ -3,9 +3,9 @@ title: Référence des outils
 description: Tous les outils MCP de ContextIndex avec leurs arguments (type, valeur par défaut, limites), leurs champs de résultat et leurs messages d'erreur, ainsi que les clés d'entité, les niveaux de certitude et les filtres de preuves communs aux outils de graphe.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex enregistre les **outils intégrés** répertoriés ci-dessous ; tous sont en lecture seule. Ils sont identiques sur le serveur stdio local
 et sur le point de terminaison distant `/mcp`, et la page [Intégrations et MCP](./connect-a-client.md#the-integrations-mcp-page) les répertorie sous

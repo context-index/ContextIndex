@@ -3,9 +3,9 @@ title: Erklärung zur Barrierefreiheit
 description: Wie barrierefrei die Weboberfläche von ContextIndex ist. Der Standard (WCAG 2.2 Stufe AA, die die von eCH-0059 verlangte WCAG 2.1 Stufe AA einschliesst), die erreichte Konformität, die bekannten Lücken und ihre geplanten Korrekturen, wie die Prüfung gemacht wurde und wie du eine Barriere meldest.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex soll für alle funktionieren, die es verwalten oder nutzen, auch nur mit der Tastatur, mit einem Screenreader, einer
 Bildschirmlupe oder in einer Sprache, die von rechts nach links geschrieben wird. Diese Erklärung sagt, wie weit die Weboberfläche heute

@@ -3,9 +3,9 @@ title: "Documentação e capturas de ecrã"
 description: "Como este site de documentação é construído, escrito e traduzido, como o componente Screenshot verifica a sua numeração e como o gerador de capturas de ecrã cria as imagens do site e do README a partir da aplicação real."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Este site faz parte do repositório: as páginas, as capturas de ecrã e o gerador que as cria são versionados juntamente com o código, pelo que uma
 alteração a um ecrã e a alteração à respetiva documentação podem integrar o mesmo pull request. Esta página explica como funcionam os vários elementos. A versão
@@ -44,7 +44,7 @@ No início de `docs-site/docusaurus.config.ts`:
 
 | Definição | Significado |
 |---|---|
-| `LICENSE_URL` | O destino da ligação **Licença** no cabeçalho e no rodapé: o texto publicado da licença, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | O destino da ligação **Licença** no cabeçalho e no rodapé: o texto publicado da licença, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | O URL público do site, `https://docs.contextindex.ch` (GitHub Pages); variável de ambiente `DOCS_URL` para outra implementação. |
 | `BASE_URL` | O caminho base, `/` (o site é `https://docs.contextindex.ch/`); variável de ambiente `DOCS_BASE_URL`. |
 | `LOCALES` | Os idiomas; `localeConfigs` define as respetivas etiquetas, o idioma HTML (`de-CH` para alemão) e a direção (`rtl` para árabe). |

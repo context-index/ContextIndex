@@ -3,9 +3,9 @@ title: "Users: setup-admin, setup-token, reset-password, reset-sign-in-methods, 
 description: "Create the first administrator without a browser, issue a new setup token, reset a forgotten password or lost sign-in methods and clear a sign-in lockout from the command line."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 These commands manage local accounts with direct access to the data directory: for headless installations, scripted setups and
 the day an administrator is locked out. They are meant for **local accounts** (user name and password); users who sign in with

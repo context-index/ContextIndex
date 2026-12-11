@@ -3,9 +3,9 @@ title: "Documentation and screenshots"
 description: "How this documentation site is built, written and translated, how the Screenshot component checks its numbers, and how the screenshot generator makes the site's and the README's images from the real application."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 This site is part of the repository: the pages, the screenshots and the generator that makes them are versioned with the code, so a
 change to a screen and the change to its documentation can be one pull request. This page explains how the pieces work. The short
@@ -44,7 +44,7 @@ At the top of `docs-site/docusaurus.config.ts`:
 
 | Setting | Meaning |
 |---|---|
-| `LICENSE_URL` | The target of the **License** link in the header and the footer: the published license text, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | The target of the **License** link in the header and the footer: the published license text, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | The public URL of the site, `https://docs.contextindex.ch` (GitHub Pages); environment variable `DOCS_URL` for another deployment. |
 | `BASE_URL` | The base path, `/` (the site is `https://docs.contextindex.ch/`); environment variable `DOCS_BASE_URL`. |
 | `LOCALES` | The languages; `localeConfigs` sets their labels, the HTML language (`de-CH` for German) and the direction (`rtl` for Arabic). |

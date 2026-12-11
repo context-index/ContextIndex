@@ -3,9 +3,9 @@ title: "contextindex service"
 description: "Registre el host web como servicio de Windows, servicio de systemd o demonio de launchd, elimínelo y consulte su estado: opciones, qué hace cada paso, la salida, las notas sobre el directorio de datos y los códigos de salida."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex service` registra el **host web** de un archivo de versión como servicio del sistema operativo, permite quitarlo y muestra su
 estado. Funciona con **servicios de Windows**, **systemd** (Linux) y **launchd** (macOS).
