@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 version = 1
 
 # Data, images and formats with fixed preambles or no comment syntax.
@@ -9,7 +9,7 @@ version = 1
 path = ["**/*.json", "**/*.jsonl", "**/*.svg", "**/*.png", "**/*.webp", "**/*.ico", "**/*.sqlite", "**/*.excalidraw", "**/*.ipynb", "**/*.webmanifest", "**/*.slnLaunch", "LICENSE.md", "CONTRIBUTOR_ASSIGNMENT.md", "src/ContextIndex.Web/Components/Pages/Admin/directMlDownload", "keys/release-signing.pub"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
-SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
+SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.1"
 
 # Build-output generated files (*.g.cs; EF Core migrations are NOT excluded: run the header script after adding one) and fixed inputs to
 # signature, indexing and ranking tests.
@@ -17,7 +17,7 @@ SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
 path = ["**/*.g.cs", "tests/fixtures/build-attestation/**", "tests/ContextIndex.IntegrationTests/TestData/entity-ranking/**", "tests/ContextIndex.IntegrationTests/TestData/test-file-prior/**", "**/http-api/reference/*.mdx", "**/cli/reference.mdx", "docs/CLI-API-PARITY.md", "tools/media/catalog/CATALOG.md", "tools/media/catalog/TRANSLATIONS.md", "tools/media/screenshots/SCREENSHOT_INDEX.md"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
-SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
+SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.1"
 
 [[annotations]]
 path = ["src/ContextIndex.Web/wwwroot/lib/cytoscape/**"]
@@ -61,7 +61,7 @@ SPDX-License-Identifier = "OFL-1.1"
 path = ["examples/**", "tools/showcase/demo-content/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
-SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
+SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.1"
 
 # Documentation pages keep their 4-line header after the Docusaurus front matter. Long front matter (translated descriptions) can push
 # the header beyond the part of the file `reuse` reads, so the pages are also annotated here (the file's own header stays authoritative).
@@ -69,4 +69,4 @@ SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
 path = ["docs-site/docs/**/*.md", "docs-site/docs/**/*.mdx", "docs-site/i18n/**/*.md", "docs-site/i18n/**/*.mdx", "tools/benchmarks/realhw/README.md"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
-SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
+SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.1"

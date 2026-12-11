@@ -1,10 +1,10 @@
-# ContextIndex Source Available License (CISAL) 1.0
+# ContextIndex Source Available License (CISAL) 1.1
 
-**Version:** 1.0 · **Date:** 22 November 2026  
+**Version:** 1.1 · **Date:** 12 December 2026  
 **Project:** ContextIndex  
-**Copyright notice:** Copyright © 2026 Husam Ebish. All rights reserved except as expressly licensed under CISAL 1.0.  
+**Copyright notice:** Copyright © 2026 Husam Ebish. All rights reserved except as expressly licensed under CISAL 1.1.  
 **License steward:** Husam Ebish, Switzerland  
-**Metadata identifier:** `LicenseRef-ContextIndex-SAL-1.0` (see Section 22)
+**Metadata identifier:** `LicenseRef-ContextIndex-SAL-1.1` (see Section 22)
 
 > This is a custom **source-available** license. It is **not** an OSI-approved license. It
 > applies only to material expressly released under it and does not by itself grant rights in separately licensed Premium
@@ -23,7 +23,7 @@ official versions of this License. The designation does not by itself transfer r
 compliance by its staff and contractors acting on its behalf.
 
 1.4 **Covered Software** means the ContextIndex source code, object code, documentation, plugin software development kit, samples,
-and other material expressly identified as released under CISAL 1.0, excluding Third-Party Materials and Premium Components. Public
+and other material expressly identified as released under CISAL 1.1, excluding Third-Party Materials and Premium Components. Public
 availability of a repository does not by itself make every file Covered Software.
 
 1.5 **Source Code** means the preferred human-readable form for making changes. **Modification** means a change, adaptation,
@@ -90,6 +90,31 @@ installing, running, modifying, Distributing, or Making Available the Covered So
 permission or condition here does not already follow from copyright or another exclusive right, it applies between You and the
 Licensor as an agreement (Section 6.6).
 
+2.6 **Scope of use conditions.** Sections 2.7 and 2.8 condition every permission under this License, including internal business use,
+use of Modified Software and use with Plugins or ContextIndex Cloud. Sections 2.6–2.9 grant no rights in separately licensed
+components, Third-Party Materials or hosted services. Section 2.5 continues to apply to reading public source and license text.
+
+2.7 **Eligibility.** No person, company or other entity subject to Swiss sanctions, and no person resident in a country subject to
+Swiss sanctions measures, may use ContextIndex for any purpose. The residence condition applies even if the resident is not
+individually listed. Eligibility is determined at the time of each use under the Swiss sanctions ordinances and their annexes then in
+force under the Embargo Act (SR 946.231), including amendments as they take effect. A user who becomes ineligible must cease use
+immediately. The official texts govern. SECO’s search tool identifies directly listed subjects.
+
+2.8 **Prohibited purposes.** You must not use ContextIndex, directly or on behalf of another, to develop or improve weapons, weapon
+systems or munitions, or to develop or improve harmful or prohibited substances, including harmful or prohibited chemical, biological
+or nuclear substances and narcotics. You must not use ContextIndex to create, develop, improve, process or distribute pornographic or
+sexual content, or for any other purpose unlawful under applicable law.
+
+2.9 **Breach and effect.** Breach of section 2.7 or 2.8 is a material breach under section 17.1. Your rights under this License
+terminate automatically and You must immediately cease using the Covered Software. Section 17.2 applies only to a first curable
+violation and cannot reinstate rights while You remain ineligible or the prohibited use continues. Section 17.3 and mandatory law
+remain applicable. Separate written permissions under section 19 do not waive sections 2.7 and 2.8.
+
+[SECO sanctions overview (legacy address)](https://www.seco.admin.ch/de/sanktionen) ·
+[SECO ordinances currently in force](https://www.seco.admin.ch/de/sanktionsverordnungen) ·
+[SECO search for sanctioned persons and entities](https://www.seco.admin.ch/de/suche-nach-sanktionsadressaten) ·
+[Federal Act on the Implementation of International Sanctions (Embargo Act), SR 946.231](https://www.fedlex.admin.ch/eli/cc/2002/564/en)
+
 ## 3. No Sale and No Paid Hosting
 
 3.1 Without separate written permission from every relevant rights holder, You must not:
@@ -125,7 +150,7 @@ approved it in writing.
 4.4 **Duration.** Keep the Corresponding Source available while You Distribute or Make Available that version and for at least three
 years after You last do so. A public archival copy with the required notices satisfies this obligation.
 
-4.5 **Same license.** To the extent of the rights You can grant, publicly released Modifications must be offered under CISAL 1.0,
+4.5 **Same license.** To the extent of the rights You can grant, publicly released Modifications must be offered under CISAL 1.1,
 without additional restrictions on the Covered Software. You keep the copyright You lawfully own in Your original changes; this is a
 license condition, not an assignment.
 
@@ -310,7 +335,7 @@ this License for anyone else.
 
 ## 20. Versions and Severability
 
-20.1 This License is the complete copyright permission for Covered Software released under CISAL 1.0, subject to separate written
+20.1 This License is the complete copyright permission for Covered Software released under CISAL 1.1, subject to separate written
 permissions and mandatory law. Product terms for paid features cover different subject matter and do not take away rights granted
 here.
 
@@ -331,9 +356,9 @@ Section 5, and Section 7 remains subject to Section 21.1.
 ## 22. License Identifier
 
 CISAL is not on the SPDX License List. Package and image metadata therefore identify this License with the custom identifier
-`LicenseRef-ContextIndex-SAL-1.0` together with this license file. The absence of a standard identifier does not affect the validity or
+`LicenseRef-ContextIndex-SAL-1.1` together with this license file. The absence of a standard identifier does not affect the validity or
 scope of this License.
 
 ---
 
-*Repository notice: Source-available under the ContextIndex Source Available License (CISAL) 1.0. Not an OSI-approved license.*
+*Repository notice: Source-available under the ContextIndex Source Available License (CISAL) 1.1. Not an OSI-approved license.*

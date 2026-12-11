@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 using System.Diagnostics;
 
 namespace ContextIndex.Web.Tests;
@@ -47,9 +47,81 @@ public sealed class LicenceHeaderTests
             var committed = await Git(temp, "show", "HEAD:Sample.cs");
             Assert.StartsWith("// Copyright (c) ", committed);
             // REUSE-IgnoreStart
-            Assert.Contains("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0", committed);
+            Assert.Contains("// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.", committed);
+            Assert.Contains("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1", committed);
             // REUSE-IgnoreEnd
             Assert.EndsWith("public sealed class Sample;\n", committed.Replace("\r\n", "\n"));
+        }
+        finally
+        {
+            if (Directory.Exists(temp))
+            {
+                foreach (var file in Directory.EnumerateFiles(temp, "*", SearchOption.AllDirectories))
+                {
+                    File.SetAttributes(file, FileAttributes.Normal);
+                }
+
+                Directory.Delete(temp, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Fix_replaces_an_earlier_CISAL_1_0_notice_with_the_current_one_and_keeps_the_rest_of_the_file()
+    {
+        var root = TestHost.RepositoryRoot();
+        var temp = Path.Combine(Path.GetTempPath(), "ci-header-fix-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(temp, "tools", "release"));
+            foreach (var file in new[] { "tools/release/licence_headers.py", "REUSE.toml" })
+            {
+                File.Copy(Path.Combine(root, file), Path.Combine(temp, file));
+            }
+
+            await Git(temp, "init", "-q");
+            // REUSE-IgnoreStart
+            const string earlier = "// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+"
+                + "// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+"
+                + "// SPDX-FileCopyrightText: 2026 Husam Ebish
+"
+                + "// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+";
+            // REUSE-IgnoreEnd
+            var sample = Path.Combine(temp, "Sample.cs");
+            await File.WriteAllTextAsync(sample, earlier + "namespace Sample;
+", Xunit.TestContext.Current.CancellationToken);
+            var start = new ProcessStartInfo(OperatingSystem.IsWindows() ? "python" : "python3")
+            {
+                WorkingDirectory = temp,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                ArgumentList = { "tools/release/licence_headers.py", "--fix", "Sample.cs" },
+            };
+            using (var process = Process.Start(start)!)
+            {
+                var output = process.StandardOutput.ReadToEndAsync(Xunit.TestContext.Current.CancellationToken);
+                var error = process.StandardError.ReadToEndAsync(Xunit.TestContext.Current.CancellationToken);
+                await process.WaitForExitAsync(Xunit.TestContext.Current.CancellationToken);
+                Assert.True(process.ExitCode == 0, await output + await error);
+            }
+
+            var fixedText = (await File.ReadAllTextAsync(sample, Xunit.TestContext.Current.CancellationToken)).Replace("
+", "
+");
+            var lines = fixedText.Split('
+');
+            Assert.Equal("// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.", lines[1]);
+            // REUSE-IgnoreStart
+            Assert.Equal("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1", lines[3]);
+            // REUSE-IgnoreEnd
+            Assert.DoesNotContain("1.0", fixedText, StringComparison.Ordinal);
+            Assert.EndsWith("
+namespace Sample;
+", fixedText);
         }
         finally
         {
