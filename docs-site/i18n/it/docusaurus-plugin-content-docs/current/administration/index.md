@@ -3,9 +3,9 @@ title: Amministrazione e configurazione
 description: Chi amministra ContextIndex, cosa si imposta nell'applicazione e cosa nella configurazione, e tutte le pagine di amministrazione.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Questa sezione è rivolta a chi gestisce ContextIndex: su un portatile è l'utente stesso, su un server di team sono gli amministratori.
 

@@ -3,9 +3,9 @@ title: المصادقة
 description: كيف تتعرّف HTTP API على الجهة المستدعية (جلسة المتصفح، مفتاح API، رمز وصول OAuth)، وترويسة CSRF، والأدوار المطلوبة لنقاط النهاية، والفرق بين 401 و403.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 تتطلب كل نقطة نهاية ضمن `/api/v1`، باستثناء `GET /api/v1/health`، جهة مستدعية اجتازت المصادقة. يقبل ContextIndex ثلاثة أنواع من بيانات الاعتماد.
 تعتمد الإجراءات المسموح بها للجهة المستدعية على نوع بيانات الاعتماد **وعلى** دور المستخدم وأذوناته في المشاريع.

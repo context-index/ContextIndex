@@ -3,9 +3,9 @@ title: "Problèmes d'indexation"
 description: "Exécutions d'indexation qui échouent, se terminent avec des erreurs, se bloquent, restent en file d'attente ou omettent des fichiers : où trouver la cause, tous les messages concernant la politique de sources, Git, la lecture des fichiers, les embeddings et les bases de données, et les mesures à prendre."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Une exécution d'indexation lit les dossiers sources d'un projet, analyse les fichiers modifiés, établit les relations et calcule les embeddings. Cette
 page explique comment déterminer pourquoi une exécution n'a pas produit le résultat attendu et ce que signifie chaque message.

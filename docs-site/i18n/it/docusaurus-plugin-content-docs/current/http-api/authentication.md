@@ -3,9 +3,9 @@ title: Autenticazione
 description: Come l'API HTTP riconosce il chiamante (sessione del browser, chiave API, token di accesso OAuth), l'header CSRF, i ruoli richiesti dai vari endpoint e la differenza tra 401 e 403.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ogni endpoint di `/api/v1`, tranne `GET /api/v1/health`, richiede un chiamante autenticato. ContextIndex accetta tre tipi di credenziali.
 Le operazioni consentite al chiamante dipendono dal tipo di credenziale **e** dal ruolo e dai permessi dell'utente sui progetti.

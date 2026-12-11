@@ -3,9 +3,9 @@ title: "SQLite (قاعدة البيانات الافتراضية)"
 description: "قاعدة البيانات المضمّنة: مواقع ملفاتها، وكيف ينمو حجمها، وكيف تُنسخ احتياطيًا أثناء تشغيل ContextIndex، ومتى تنقل مشروعًا أو التثبيت بأكمله إلى PostgreSQL."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite هي قاعدة البيانات الافتراضية في ContextIndex. وهي مضمّنة فيه: لا تحتاج إلى تثبيت أو إعداد أو كلمة مرور. يبدأ كل تثبيت
 باستخدامها ما لم تختر PostgreSQL في [إعداد التشغيل الأول](../getting-started/first-run-setup).

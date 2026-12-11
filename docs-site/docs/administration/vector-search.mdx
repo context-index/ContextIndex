@@ -3,9 +3,9 @@ title: "Vector search"
 description: "How ContextIndex searches vectors (built-in SQLite and pgvector) and how to choose a backend per project."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Semantic and hybrid searches compare the query's vector with the stored vectors of the projects. Every storage of ContextIndex has a built-in vector search: **SQLite** searches exactly (an int8 copy in memory picks the candidates, float32 re-ranks them), **PostgreSQL** uses **pgvector** (exact below 5,000 vectors, HNSW above). A plugin can answer the vector part instead (extension point `vector-search`), for all projects or per project; the built-in search answers whenever the plugin cannot, and ContextIndex keeps storing every vector.
 

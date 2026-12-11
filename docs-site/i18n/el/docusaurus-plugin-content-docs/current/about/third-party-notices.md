@@ -3,16 +3,16 @@ title: "Γνωστοποιήσεις τρίτων"
 description: "Στοιχεία τρίτων που διανέμονται μαζί με το ContextIndex, με τις άδειές τους."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Οι βιβλιοθήκες, τα εγγενή περιβάλλοντα εκτέλεσης, οι γραμματοσειρές και τα εικονίδια που διανέμονται μαζί με το ContextIndex, καθώς και τα μοντέλα που μπορεί να κατεβάσει ένας διαχειριστής, με τις
 άδειές τους. Ο επίσημος κατάλογος βρίσκεται στο
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md) στο αποθετήριο· περιλαμβάνεται
 επίσης στο αρχείο κάθε έκδοσης. Αυτή η σελίδα εμφανίζει το ίδιο περιεχόμενο για την παρούσα έκδοση.
 
-Το ContextIndex είναι λογισμικό διαθέσιμου πηγαίου κώδικα βάσει της ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). Χρησιμοποιεί τα ακόλουθα στοιχεία τρίτων:
+Το ContextIndex είναι λογισμικό διαθέσιμου πηγαίου κώδικα βάσει της ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Χρησιμοποιεί τα ακόλουθα στοιχεία τρίτων:
 
 | Στοιχείο | Άδεια | Χρήση |
 |---|---|---|
@@ -48,7 +48,7 @@ description: "Στοιχεία τρίτων που διανέμονται μαζ
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 και LLamaSharp.Backend.Vulkan.Linux 0.30.0: εγγενείς βιβλιοθήκες llama.cpp και ggml με το υποσύστημα Vulkan του ggml (ggml-org· τα ενσωματωμένα προγράμματα σκίασης SPIR-V αποτελούν μέρος του ggml), με build από το έργο LLamaSharp | MIT | εξαγωγή συμπερασμάτων μέσω GPU σε win-x64 και linux-x64 μέσω του φορτωτή Vulkan του προγράμματος οδήγησης GPU (δεν διανέμεται: τα `vulkan-1.dll` / `libvulkan.so.1` παρέχονται με το πρόγραμμα οδήγησης)· αντιγράφονται μόνο τα αρχεία του περιβάλλοντος εκτέλεσης προορισμού, δεν περιλαμβάνονται στην εικόνα του κοντέινερ |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (εξαρτήσεις του LLamaSharp) | MIT | περιβάλλον εκτέλεσης συνομιλίας |
 | libgomp1 (περιβάλλον εκτέλεσης GCC OpenMP, πακέτο Ubuntu εγκατεστημένο στην εικόνα του κοντέινερ· βάση `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 με την GCC Runtime Library Exception | απαιτείται από τις βιβλιοθήκες llama.cpp για Linux· δεν περιλαμβάνεται στα αρχεία της εφαρμογής (πακέτο συστήματος) |
-| Επισήμανση σύνταξης των απαντήσεων συνομιλίας (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | κώδικας του ContextIndex (CISAL 1.0) | δεν χρησιμοποιείται εργαλείο επισήμανσης σύνταξης τρίτου |
+| Επισήμανση σύνταξης των απαντήσεων συνομιλίας (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | κώδικας του ContextIndex (CISAL 1.1) | δεν χρησιμοποιείται εργαλείο επισήμανσης σύνταξης τρίτου |
 
 **Μοντέλα ενσωματώσεων (δεν διανέμονται, λαμβάνονται κατ' απαίτηση από διαχειριστή, με προκαθορισμένες αναθεωρήσεις και επαλήθευση μέσω SHA-256):**
 

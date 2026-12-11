@@ -3,9 +3,9 @@ title: الأخطاء
 description: تنسيق تفاصيل المشكلة (RFC 9457) لكل خطأ في واجهة HTTP API، ورموز المشكلات، وأخطاء التحقق، وتقييد معدل الطلبات، وحدود الحجم، وسبب كل منها وحلّه.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 كل خطأ في `/api/...` هو كائن **تفاصيل المشكلة** (RFC 9457، المعروف سابقًا باسم RFC 7807) بنوع المحتوى
 `application/problem+json`، في جميع البيئات، بما فيها بيئة Development. لا تحتوي الاستجابات مطلقًا على تتبّعات مكدس الاستدعاءات أو SQL أو تفاصيل داخلية لنظام ملفات

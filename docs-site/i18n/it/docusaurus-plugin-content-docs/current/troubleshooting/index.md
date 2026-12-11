@@ -3,9 +3,9 @@ title: "Risoluzione dei problemi"
 description: "Trova la soluzione in base al messaggio, alla schermata o al sintomo e raccogli le informazioni giuste prima di chiedere aiuto."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ogni messaggio mostrato da ContextIndex ha una causa e una soluzione in questa documentazione. Cerca il testo esatto del messaggio con la
 casella di ricerca in cima alla pagina, oppure parti da uno dei sintomi qui sotto.

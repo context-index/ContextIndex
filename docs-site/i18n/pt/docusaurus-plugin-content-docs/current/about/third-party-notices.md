@@ -3,16 +3,16 @@ title: "Avisos de terceiros"
 description: "Componentes de terceiros incluídos no ContextIndex, com as respetivas licenças."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 As bibliotecas, os ambientes de execução nativos, os tipos de letra e os ícones incluídos no ContextIndex, bem como os modelos que um administrador pode transferir, com as respetivas
 licenças. A lista oficial encontra-se em
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md) no repositório; está
 também incluída em cada pacote de versão. Esta página apresenta o mesmo conteúdo para esta versão.
 
-O ContextIndex é disponibilizado com acesso ao código-fonte ao abrigo da ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). Utiliza os seguintes componentes de terceiros:
+O ContextIndex é disponibilizado com acesso ao código-fonte ao abrigo da ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Utiliza os seguintes componentes de terceiros:
 
 | Componente | Licença | Utilização |
 |---|---|---|
@@ -48,7 +48,7 @@ O ContextIndex é disponibilizado com acesso ao código-fonte ao abrigo da Conte
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 e LLamaSharp.Backend.Vulkan.Linux 0.30.0: bibliotecas nativas llama.cpp e ggml com o backend Vulkan do ggml (ggml-org; os seus shaders SPIR-V incorporados fazem parte do ggml) compiladas pelo projeto LLamaSharp | MIT | inferência na GPU em win-x64 e linux-x64 através do carregador Vulkan do controlador da GPU (não incluído: `vulkan-1.dll` / `libvulkan.so.1` são fornecidos com o controlador); apenas são copiados os ficheiros do ambiente de execução de destino, não são incluídos na imagem do contentor |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (dependências do LLamaSharp) | MIT | ambiente de execução do chat |
 | libgomp1 (ambiente de execução GCC OpenMP, pacote Ubuntu instalado na imagem do contentor; base `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 com a GCC Runtime Library Exception | exigido pelas bibliotecas llama.cpp para Linux; não incluído nos pacotes da aplicação (pacote do sistema) |
-| Realce de sintaxe das respostas do chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | código próprio (CISAL 1.0) | não é utilizado nenhum componente de realce de sintaxe de terceiros |
+| Realce de sintaxe das respostas do chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | código próprio (CISAL 1.1) | não é utilizado nenhum componente de realce de sintaxe de terceiros |
 
 **Modelos de embedding (não distribuídos, transferidos a pedido por um administrador, revisões fixadas, verificados por SHA-256):**
 

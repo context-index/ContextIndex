@@ -3,9 +3,9 @@ title: Güvenliği sıkılaştırma
 description: ContextIndex'i ekip sunucusu olarak çalıştırmak için kontrol listesi – TLS ve proxy'ler, oturum açma, kaynaklar, en az ayrıcalıklı veritabanı rolleri, gizli bilgiler ve anahtar halkası, dış bağlantılar, eklentiler, izleme ve denetim.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex, tek bir makinede varsayılan olarak güvenlidir: Yerel modda yalnızca `127.0.0.1` adresini dinler, güncelleme denetimi
 (GitHub Releases API'sine kurulum verisi içermeyen, günde bir istek; varsayılan olarak açıktır ve kolayca kapatılabilir) dışında, bir yönetici

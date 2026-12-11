@@ -3,9 +3,9 @@ title: "contextindex projects"
 description: "Projekte über die Befehlszeile erstellen, anzeigen, ändern und entfernen: die Ordnerspezifikation und ihre Erkennung der Ordnerart, Ordner, Verknüpfungen, Zeitpläne, Validierungsmeldungen und Beispiele."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex projects` verwaltet Projekte ohne die Web-App: für skriptgesteuerte Einrichtungen, Container und Server ohne Browser. Es
 bietet jede Einstellung der Projektseiten: Name, Beschreibung, Zeitplan, Aktivierungsstatus, Ordner mit ihren Dateiregeln, Verknüpfungen, das Embedding-Modell

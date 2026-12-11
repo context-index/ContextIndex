@@ -1,8 +1,8 @@
 #!/bin/sh
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # postinst of the contextindex-agent .deb (scripts/release/package-agent-deb.sh). The agent is a systemd user unit, one instance per
 # signed-in user (/usr/lib/systemd/user/contextindex-agent.service):
 #   first installation (also after "apt remove"): enables it for every user (systemctl --global enable), so it starts at each user's next

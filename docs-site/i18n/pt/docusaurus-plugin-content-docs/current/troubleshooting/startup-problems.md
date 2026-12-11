@@ -3,9 +3,9 @@ title: "O ContextIndex não inicia"
 description: "O anfitrião web termina ao iniciar ou não é possível aceder à página: portas, nomes de anfitrião, atualizações da base de dados, erros de configuração, o diretório de dados e bibliotecas de sistema em falta."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Quando o ContextIndex não inicia, o motivo encontra-se no **registo** do anfitrião web: a janela da consola (inicie-o a partir de um terminal para que esta
 não feche), o journal do systemd (`journalctl -u contextindex`), o ficheiro de registo do agente de lançamento ou `docker compose logs contextindex`.

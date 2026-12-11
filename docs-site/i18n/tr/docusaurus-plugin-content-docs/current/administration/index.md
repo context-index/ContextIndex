@@ -3,9 +3,9 @@ title: Yönetim ve yapılandırma
 description: ContextIndex'i kimlerin yönettiği, hangi ayarların uygulamada ve hangilerinin yapılandırmada yapıldığı ve tüm yönetim sayfaları.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu bölüm, ContextIndex'i çalıştıran kişilere yöneliktir: dizüstü bilgisayarda kullanıcının kendisine, ekip sunucusunda ise yöneticilere.
 

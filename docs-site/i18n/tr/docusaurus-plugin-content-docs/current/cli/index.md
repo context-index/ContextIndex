@@ -3,9 +3,9 @@ title: "CLI başvurusu"
 description: "contextindex komutu: nereden edinildiği, veri dizinini ve veritabanını nasıl bulduğu, seçenekleri, çıktısı ve çıkış kodları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex`, ContextIndex'in komut satırı aracıdır. Bir yöneticinin veya kullanıcının web arayüzünde yapabildiği her şey bu araçla
 da yapılabilir: projeler ve klasörleri, dizinleme çalışmaları, arama ve bilgi görünümleri, kullanıcılar, izinler ve API anahtarları,

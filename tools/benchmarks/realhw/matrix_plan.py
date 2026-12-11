@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """The cell list of the benchmark matrix: scenario x backend x model x store, built from the discovered hardware.
 
 A cell is one measurement: one placement (which device runs on which backend) of one catalog embedding model on one vector store.

@@ -3,9 +3,9 @@ title: "Indizierungsprobleme"
 description: "Indizierungsläufe, die fehlschlagen, mit Fehlern enden, hängen bleiben, eingereiht bleiben oder Dateien auslassen: wo du die Gründe findest, was die einzelnen Meldungen zu Quellrichtlinie, Git, Dateizugriff, Embeddings und Datenbanken bedeuten und was du tun kannst."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ein Indizierungslauf liest die Quellordner eines Projekts, analysiert die geänderten Dateien, verknüpft die Beziehungen und berechnet die Embeddings. Diese
 Seite erklärt, wie du herausfindest, warum ein Lauf nicht das erwartete Ergebnis geliefert hat, und was die einzelnen Meldungen bedeuten.

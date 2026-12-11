@@ -3,9 +3,9 @@ title: "contextindex mcp"
 description: "El servidor MCP local de solo lectura a través de stdio: qué hace, qué necesita, cómo lo inicia un agente de programación y qué significan sus mensajes."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex mcp` ejecuta el **servidor MCP local**: se comunica mediante Model Context Protocol por **stdin y stdout**, para que un agente de programación
 (Claude Code, Codex CLI, VS Code, Cursor y otros) pueda iniciarlo como proceso secundario y hacer consultas al índice local. Ofrece el

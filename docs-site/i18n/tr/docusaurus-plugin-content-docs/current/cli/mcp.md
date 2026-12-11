@@ -3,9 +3,9 @@ title: "contextindex mcp"
 description: "stdio üzerinden çalışan yerel, salt okunur MCP sunucusu: ne yapar, ne gerektirir, bir kodlama ajanı onu nasıl başlatır ve mesajları ne anlama gelir."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex mcp`, **yerel MCP sunucusunu** çalıştırır: Model Context Protocol üzerinden **stdin ve stdout** aracılığıyla iletişim kurar; böylece bir kodlama ajanı
 (Claude Code, Codex CLI, VS Code, Cursor ve diğerleri) onu bir alt süreç olarak başlatabilir ve yerel dizine sorular yöneltebilir. Web uygulamasının

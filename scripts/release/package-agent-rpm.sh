@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Builds the RPM package of the client agent (Fedora, RHEL and rebuilds) from the agent's linux-x64 or linux-arm64 release archive
 # (scripts/release/build-agent-artifact.sh) with packaging/rpm-agent/contextindex-agent.spec:
 # <output-dir>/contextindex-agent-<version>-<rid>.rpm (the release asset name, no "~").

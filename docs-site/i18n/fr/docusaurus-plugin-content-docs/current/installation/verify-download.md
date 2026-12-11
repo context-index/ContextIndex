@@ -3,9 +3,9 @@ title: "Vérifier un téléchargement"
 description: "Vérifiez qu'un téléchargement de ContextIndex correspond exactement au fichier produit par le pipeline de publication : la somme de contrôle SHA-256, la signature sans clé de SHA256SUMS.txt, la provenance de compilation, la signature de l'image Docker et les avertissements de SmartScreen et de Gatekeeper."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Chaque version de ContextIndex publiée sur [GitHub](https://github.com/context-index/ContextIndex/releases) est accompagnée des éléments nécessaires pour vérifier qu'un
 fichier correspond exactement à celui produit par le pipeline de publication du projet :

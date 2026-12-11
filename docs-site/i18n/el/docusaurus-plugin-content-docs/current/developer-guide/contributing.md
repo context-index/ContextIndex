@@ -3,19 +3,19 @@ title: "Συνεισφορές και εκδόσεις"
 description: "Η άδεια χρήσης και η Σύμβαση εκχώρησης δικαιωμάτων πνευματικής ιδιοκτησίας συνεισφέροντος, ο έλεγχος CCA, η ροή εργασίας κλάδων και pull request, οι κατευθυντήριες γραμμές κώδικα, η διαχείριση εκδόσεων, η διοχέτευση Release με εκδόσεις beta, προαγωγή και επείγουσες διορθώσεις, οι σημειώσεις έκδοσης και η εφάπαξ ρύθμιση του αποθετηρίου."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Αυτή η σελίδα απευθύνεται σε όλους όσοι τροποποιούν το ContextIndex και στους συντηρητές που εκδίδουν τις εκδόσεις του. Τα δεσμευτικά κείμενα βρίσκονται στο αποθετήριο:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) και
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) και
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Όπου αυτή η
 σελίδα διαφέρει από αυτά τα αρχεία, υπερισχύουν τα αρχεία.
 
 ## Άδεια χρήσης και συμφωνία συνεισφέροντος {#license-and-contributor-agreement}
 
-Το ContextIndex Core διανέμεται με την **ContextIndex Source Available License (CISAL) 1.0**. Πρόκειται για άδεια διαθέσιμου πηγαίου κώδικα, **όχι** για
+Το ContextIndex Core διανέμεται με την **ContextIndex Source Available License (CISAL) 1.1**. Πρόκειται για άδεια διαθέσιμου πηγαίου κώδικα, **όχι** για
 άδεια εγκεκριμένη από το OSI. Διαβάστε το `LICENSE.md` πριν συνεισφέρετε.
 
 :::warning[Καμία συνεισφορά δεν ενσωματώνεται χωρίς αποδοχή της συμφωνίας]

@@ -3,9 +3,9 @@ title: "Configuration requise"
 description: "Systèmes d'exploitation, processeur, mémoire et disque pour l'indexation et les modèles d'IA locaux, accélération GPU et bases de données facultatives, avec des mesures chiffrées."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex fonctionne sur une machine de développement ordinaire. Seul le programme lui-même est nécessaire : aucune installation de .NET (les archives de version
 incluent l'environnement d'exécution), aucun serveur de base de données, aucun GPU, aucun Docker ni aucun service cloud. Cette page indique les besoins de chaque composant, avec

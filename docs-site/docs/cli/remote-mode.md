@@ -3,9 +3,9 @@ title: "Remote mode and API keys"
 description: "Run contextindex against a running server's HTTP API with an API key: --server, CONTEXTINDEX_API_KEY, key scopes, issuing keys on the server, and which commands need a running server."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 In **remote mode** a command calls a running ContextIndex server's HTTP API instead of working on the data directory itself. Use it
 from another machine, from CI pipelines and scripts, and for everything a running server holds in memory: the devices of loaded

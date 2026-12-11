@@ -3,9 +3,9 @@ title: Tool reference
 description: Every MCP tool of ContextIndex with its arguments (type, default, limits), its result fields and its error messages, plus entity keys, certainty and the evidence filters shared by the graph tools.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex registers **16 read-only tools**. They are the same on the local stdio server and on the remote `/mcp` endpoint, and the
 [Integrations &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) page lists them under <span class="ci-ui" data-key="McpTools">MCP tools</span>.

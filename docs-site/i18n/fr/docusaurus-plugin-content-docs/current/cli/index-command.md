@@ -3,9 +3,9 @@ title: "contextindex index"
 description: "Indexez des projets en ligne de commande : exécutions incrémentielles et complètes, verrou partagé avec l'application web, ligne de synthèse et codes de sortie."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex index` indexe les projets **dans ce processus**, avec le même pipeline d'indexation que l'application web : il lit les dossiers
 sources, analyse les fichiers modifiés, établit les liens du graphe de connaissances et calcule les embeddings des nouveaux textes lorsque le modèle d'embedding est installé. Il est destiné

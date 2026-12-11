@@ -3,9 +3,9 @@ title: MCP عن بُعد عبر HTTP
 description: نقطة النهاية /mcp لمضيف الويب – مفاتيح API، وخادم تفويض OAuth 2.1 المضمّن مع الاكتشاف وPKCE والموافقة والتسجيل الديناميكي للعملاء، وحدود المعدل، والتحليلات، والإعدادات، وجميع الأخطاء.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يوفّر مضيف ويب ContextIndex قيد التشغيل MCP عبر **Streamable HTTP** على `/mcp`، للوكلاء على أجهزة أخرى أو في حاويات أو لفريق بأكمله. يخضع كل طلب للمصادقة وحدود المعدل، ويقتصر على مشاريع المستخدم الذي يرسله. تتناول هذه الصفحة كيفية مصادقة الجهات المستدعية، والحدود المطبّقة، ومعنى كل خطأ.
 

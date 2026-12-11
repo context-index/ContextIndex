@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
-/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
 /* Right-to-left pages (Arabic: <html dir="rtl">, docs/LOCALIZATION.md).
    Layout and components use logical properties (margin-inline-start, inset-inline-end, text-align: start …), so most of the
    UI mirrors by itself: the sidebar is on the right, drawers, menus and toasts open from the mirrored side. This file holds

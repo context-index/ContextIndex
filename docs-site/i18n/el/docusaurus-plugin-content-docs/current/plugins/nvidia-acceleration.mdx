@@ -3,9 +3,9 @@ title: Επιτάχυνση NVIDIA
 description: "Εκτέλεση τοπικών μοντέλων ενσωματώσεων σε GPU της NVIDIA με CUDA ή TensorRT for RTX, και μοντέλων συνομιλίας με την έκδοση CUDA του llama.cpp, με το δωρεάν πρόσθετο «Επιτάχυνση NVIDIA». Τι υποστηρίζει ανά λειτουργικό σύστημα, πώς εγκαθίστανται τα runtime της NVIDIA (με τις άδειες του κατασκευαστή), Docker, εγκαταστάσεις χωρίς σύνδεση, επιλογή του παρόχου ανά GPU και τι μετρήθηκε."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex εκτελεί τοπικά μοντέλα ενσωματώσεων σε οποιαδήποτε GPU με το ενσωματωμένο **DirectML** (Windows). Σε GPU της NVIDIA το δωρεάν πρόσθετο
 **Επιτάχυνση NVIDIA** (`contextindex.nvidia-acceleration`) προσθέτει τους παρόχους εκτέλεσης της ίδιας της NVIDIA, που είναι πολύ ταχύτεροι για μοντέλα
@@ -25,7 +25,7 @@ description: "Εκτέλεση τοπικών μοντέλων ενσωματώ�
 | **Δήλωση πακέτου** | ContextIndex ≥ 0.9.0 · API 1.6. Windows / Linux · x64 · NVIDIA GPU Εγκαταστήστε την έκδοση που αντιστοιχεί στην [έκδοση του κεντρικού υπολογιστή](../administration/plugins.mdx#version-lockstep). |
 | **Εγκατάσταση** | Από τον [κατάλογο προσθέτων](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Εγκατάσταση</span>, επιβεβαίωση των όρων των δωρεάν προσθέτων, έγκριση του πρόσθετου. Λεπτομέρειες: [Εγκατάσταση](#install). |
 | **Ρυθμίσεις** | Δείτε [Επιλογή του παρόχου ανά GPU](#per-gpu), [Χωρίς σύνδεση στο Διαδίκτυο](#offline). |
-| **Άδεια** | CISAL 1.0 · [Όροι χρήσης](../administration/plugins.mdx#free-plugin-terms) |
+| **Άδεια** | CISAL 1.1 · [Όροι χρήσης](../administration/plugins.mdx#free-plugin-terms) |
 | **Μετρήσεις** | Δείτε [Μετρήσεις](#measurements). [Αναφορά επιδόσεων](https://performance.contextindex.ch/el/). |
 | **Περιορισμοί** | [Τι υποστηρίζει](#support) |
 | **Στατιστικά χρήσης** | `plugin.nvidia-acceleration.*`, μόνο όταν τα στατιστικά χρήσης είναι ενεργά ([Μετρητές προσθέτων](../administration/usage-statistics#plugin-meters)). |

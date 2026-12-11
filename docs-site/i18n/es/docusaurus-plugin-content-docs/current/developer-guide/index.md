@@ -3,9 +3,9 @@ title: "Guía para desarrolladores"
 description: "Compile, ejecute, pruebe y amplíe ContextIndex: por dónde empezar como nuevo desarrollador, las páginas de esta guía y dónde se han trasladado las antiguas notas para desarrolladores de docs/."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 La guía para desarrolladores está dirigida a quienes compilan, modifican, prueban o publican versiones de ContextIndex. Los usuarios y
 administradores encontrarán los temas que les corresponden en la [guía del usuario](../user-guide/index.md) y en [Administración](../administration/index.md); las secciones de referencia

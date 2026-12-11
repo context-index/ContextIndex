@@ -3,9 +3,9 @@ title: "contextindex projects"
 description: "Komut satırından projeleri oluşturma, gösterme, güncelleme ve kaldırma: klasör belirtimi ve tür algılama, klasörler, bağlantılar, zamanlamalar, doğrulama mesajları ve örnekler."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex projects` komutu, betiklerle yapılan kurulumlarda, kapsayıcılarda ve tarayıcısı olmayan sunucularda projeleri web uygulaması olmadan yönetir.
 Proje sayfalarındaki her ayara sahiptir: ad, açıklama, zamanlama, etkinlik durumu, dosya kurallarıyla birlikte klasörler, bağlantılar,

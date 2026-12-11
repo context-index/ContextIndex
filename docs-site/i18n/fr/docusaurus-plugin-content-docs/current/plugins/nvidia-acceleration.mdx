@@ -3,9 +3,9 @@ title: Accélération NVIDIA
 description: "Exécuter les modèles d'embedding locaux sur les GPU NVIDIA avec CUDA ou TensorRT for RTX, et les modèles de chat avec la build CUDA de llama.cpp, grâce au plugin gratuit Accélération NVIDIA. Ce qu'il prend en charge selon le système d'exploitation, comment les runtimes NVIDIA s'installent (avec les licences du fabricant), Docker, les installations hors ligne, le choix du fournisseur pour chaque GPU, et ce qui a été mesuré."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex exécute les modèles d'embedding locaux sur n'importe quel GPU avec son **DirectML** intégré (Windows). Sur les GPU NVIDIA, le
 plugin gratuit **Accélération NVIDIA** (`contextindex.nvidia-acceleration`) ajoute les fournisseurs d'exécution propres à NVIDIA, bien plus
@@ -25,7 +25,7 @@ votre confirmation avec l'installation.
 | **Manifeste du paquet** | ContextIndex ≥ 0.9.0 · API 1.6. Windows / Linux · x64 · NVIDIA GPU Installez le paquet correspondant à la [version de l’hôte](../administration/plugins.mdx#version-lockstep). |
 | **Installation** | Depuis le [catalogue de plugins](../administration/plugins#plugin-catalog) : <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span>, confirmer les conditions des plugins gratuits, approuver le plugin. Détails : [Installation](#install). |
 | **Paramètres** | Voir [Choisir le fournisseur pour chaque GPU](#per-gpu), [Sans Internet](#offline). |
-| **Licence** | CISAL 1.0 · [Conditions d’utilisation](../administration/plugins.mdx#free-plugin-terms) |
+| **Licence** | CISAL 1.1 · [Conditions d’utilisation](../administration/plugins.mdx#free-plugin-terms) |
 | **Mesures** | Voir [Mesures](#measurements). [Rapport de performances](https://performance.contextindex.ch/fr/). |
 | **Limites** | [Ce qu'il prend en charge](#support) |
 | **Statistiques d’utilisation** | `plugin.nvidia-acceleration.*`, uniquement lorsque les statistiques d’utilisation sont activées ([Compteurs des plugins](../administration/usage-statistics#plugin-meters)). |

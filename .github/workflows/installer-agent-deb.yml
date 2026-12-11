@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Debian/Ubuntu packages of the client agent (scripts/release/package-agent-deb.sh) for linux-x64 (amd64) and linux-arm64 (arm64), each
 # on its own architecture: builds the agent's release archive and the .deb (and an older one), runs lintian, and tests install, upgrade,
 # removal, reinstall and purge in Debian 12 and Ubuntu 24.04 containers with systemd and a signed-in user

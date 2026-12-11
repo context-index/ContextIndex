@@ -3,9 +3,9 @@ title: "Guide utilisateur"
 description: "Chaque écran de ContextIndex, composant par composant."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Le guide utilisateur explique chaque écran de ContextIndex, une page par écran, dans l'ordre de la navigation. Chaque page montre l'écran réel
 avec des repères numérotés et explique chaque élément, ses états et ses messages, ainsi que l'équivalent de la même action dans l'API HTTP et la
