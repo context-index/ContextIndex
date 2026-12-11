@@ -54,8 +54,9 @@ jobs:
         os: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '["ubuntu-latest","windows-latest","macos-latest","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
     # Windows is the slowest runner: its integration tests (60 min in one job) run in three parts, part 1 here and parts 2 and 3 in the
-    # job windows-integration, in parallel. macOS needs ~70 min (integration ~29 min plus E2E).
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 100 || matrix.os == 'macos-latest' && 90 || 60 }}
+    # job windows-integration, in parallel. macOS needs ~70 min (integration ~29 min plus E2E); ubuntu-latest needs ~60 min since the
+    # client agent tests of 0.9.0-beta.5 (integration ~25 min plus E2E ~27 min on a slow runner), so Linux gets the same 90 min.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 100 || 90 }}
     services:
       # Service containers are only supported on Linux runners; other OSes skip the PostgreSQL suite.
       postgres:
