@@ -6,7 +6,7 @@ version = 1
 
 # Data, images and formats with fixed preambles or no comment syntax.
 [[annotations]]
-path = ["**/*.json", "**/*.jsonl", "**/*.svg", "**/*.png", "**/*.webp", "**/*.ico", "**/*.sqlite", "**/*.excalidraw", "**/*.ipynb", "**/*.webmanifest", "**/*.slnLaunch", "LICENSE.md", "CONTRIBUTOR_ASSIGNMENT.md", "src/ContextIndex.Web/Components/Pages/Admin/directMlDownload"]
+path = ["**/*.json", "**/*.jsonl", "**/*.svg", "**/*.png", "**/*.webp", "**/*.ico", "**/*.sqlite", "**/*.excalidraw", "**/*.ipynb", "**/*.webmanifest", "**/*.slnLaunch", "LICENSE.md", "CONTRIBUTOR_ASSIGNMENT.md", "src/ContextIndex.Web/Components/Pages/Admin/directMlDownload", "keys/release-signing.pub"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
 SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
