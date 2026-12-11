@@ -26,18 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 222 | 114 | 18 | 10 |
-| Now | 222 | 208 | 210 | 205 |
+| Before | 230 | 114 | 18 | 10 |
+| Now | 230 | 216 | 218 | 213 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 204 complete, 9 browser only by design, 3 open gaps, 6 not applicable. CLI commands: 426 (16 local only, 315 remote only, 95 both).
-| Before | 223 | 114 | 18 | 10 |
-| Now | 223 | 209 | 213 | 208 |
-
-Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
-
-Status now: 207 complete, 8 browser only by design, 2 open gaps, 6 not applicable. CLI commands: 430 (16 local only, 319 remote only, 95 both).
+Status now: 212 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 434 (16 local only, 323 remote only, 95 both).
 
 ## Sign-in and account
 

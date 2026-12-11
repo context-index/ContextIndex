@@ -11,8 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-418 من الأوامر في 52 من المجموعات.
-422 من الأوامر في 52 من المجموعات.
+426 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -2802,12 +2801,6 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 
 ```text
 contextindex agents packages list
-### `contextindex agents areas list` {#agents-areas-list}
-
-عرض المساحة الشخصية لكل مستخدم (للمسؤولين؛ البيانات الوصفية فقط: الأعداد والبايتات والحصة والتعليق ومغادرة المستخدم).
-
-```text
-contextindex agents areas list
 ```
 
 | | |
@@ -2824,15 +2817,6 @@ contextindex agents areas list
 
 ```text
 contextindex agents packages fetch [--no-wait]
-| HTTP API | `GET /api/v1/admin/client-agents/areas` |
-| سجل التدقيق | لا شيء |
-
-### `contextindex agents areas show` {#agents-areas-show}
-
-عرض المساحة الشخصية لمستخدم واحد (للمسؤولين؛ البيانات الوصفية فقط).
-
-```text
-contextindex agents areas show <user>
 ```
 
 | | |
@@ -2853,6 +2837,53 @@ contextindex agents areas show <user>
 
 ```text
 contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
+| سجل التدقيق | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+إزالة حزم وكيل العميل من هذا الخادم (يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
+| سجل التدقيق | `agent.packages-removed` |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+عرض المساحة الشخصية لكل مستخدم (للمسؤولين؛ البيانات الوصفية فقط: الأعداد والبايتات والحصة والتعليق ومغادرة المستخدم).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+عرض المساحة الشخصية لمستخدم واحد (للمسؤولين؛ البيانات الوصفية فقط).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
 | HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
 | سجل التدقيق | لا شيء |
 
@@ -2928,15 +2959,6 @@ contextindex agents diagnostics device <id>
 | | |
 |---|---|
 | الوضع | بعيد |
-| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
-| سجل التدقيق | `agent.packages-imported` |
-
-### `contextindex agents packages remove` {#agents-packages-remove}
-
-إزالة حزم وكيل العميل من هذا الخادم (يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار).
-
-```text
-contextindex agents packages remove
 | HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
 | سجل التدقيق | لا شيء |
 
@@ -2951,8 +2973,6 @@ contextindex agents diagnostics user <user>
 | | |
 |---|---|
 | الوضع | بعيد |
-| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
-| سجل التدقيق | `agent.packages-removed` |
 | HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
 | سجل التدقيق | لا شيء |
 

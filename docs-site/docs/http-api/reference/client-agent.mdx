@@ -614,9 +614,6 @@ curl -X PUT \
 ## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
 
 The client agent packages on this server: version, source (fetched or imported), owner signature verified, files with SHA-256, fetch progress.
-## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
-
-Every user's personal area: projects, synced folders, devices, files, bytes, quota, last sync, suspension and offboarding (metadata only).
 
 | | |
 |---|---|
@@ -629,7 +626,6 @@ Every user's personal area: projects, synced folders, devices, files, bytes, quo
 | Status | Meaning | Body |
 |---|---|---|
 | `200` | OK | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
-| `200` | OK | `application/json`: array of [`PersonalAreaMetadata`](#schema-personalareametadata) |
 | `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
 | `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
@@ -646,6 +642,147 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
 
 Remove the client agent packages from this server: users get the links to the release again.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
+
+Fetch the client agent packages of this server's version from its release in the background (checked against SHA256SUMS.txt and, when published, the owner's signature; follow the progress with GET .../packages).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `202` | Accepted | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
+```
+
+## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
+
+Import client agent packages (offline sites): multipart/form-data with the release's SHA256SUMS.txt, optionally SHA256SUMS.txt.sig, and the contextindex-agent-&lt;version>-&lt;platform>.&lt;type> files of this server's version. All files are verified before any is offered.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+```
+
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+Every user's personal area: projects, synced folders, devices, files, bytes, quota, last sync, suspension and offboarding (metadata only).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
 ```
 
@@ -718,12 +855,6 @@ Delete a user's personal area now: every personal project with its index, synced
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
-```
-
-## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
-
-Fetch the client agent packages of this server's version from its release in the background (checked against SHA256SUMS.txt and, when published, the owner's signature; follow the progress with GET .../packages).
   "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
 ```
 
@@ -749,7 +880,6 @@ Suspend a user's personal area: no sync and no new synced folder until it is res
 
 | Status | Meaning | Body |
 |---|---|---|
-| `202` | Accepted | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
 | `204` | No Content | No body |
 | `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
@@ -763,12 +893,6 @@ Suspend a user's personal area: no sync and no new synced folder until it is res
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
-```
-
-## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
-
-Import client agent packages (offline sites): multipart/form-data with the release's SHA256SUMS.txt, optionally SHA256SUMS.txt.sig, and the contextindex-agent-&lt;version>-&lt;platform>.&lt;type> files of this server's version. All files are verified before any is offered.
   "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
 ```
 
@@ -832,7 +956,6 @@ Set a user's own storage quota instead of the policy's (quotaBytes null: the pol
 
 | Content type | Schema |
 |---|---|
-| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
 | `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
 
 Example (An own quota of 20 GB):
@@ -847,7 +970,6 @@ Example (An own quota of 20 GB):
 
 | Status | Meaning | Body |
 |---|---|---|
-| `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
 | `204` | No Content | No body |
 | `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
@@ -858,12 +980,6 @@ Example (An own quota of 20 GB):
 **Example**
 
 ```bash
-curl -X POST \
-  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  -H "X-Requested-With: ContextIndex" \
-  -H "Content-Type: multipart/form-data" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
 curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
@@ -1046,6 +1162,7 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 | `repository` | string, nullable | yes |  |
 | `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), nullable | yes |  |
 | `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | yes |  |
+
 ### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
 
 | Property | Type | Required | Description |
@@ -1176,6 +1293,7 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 ### `IFormFile` {#schema-iformfile}
 
 Type: string (binary).
+
 ### `IndexRunStatus` {#schema-indexrunstatus}
 
 Type: one of `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, nullable.

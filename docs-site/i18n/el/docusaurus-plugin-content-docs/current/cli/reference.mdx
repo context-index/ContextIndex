@@ -11,8 +11,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 
 **Τοπική**: σε αυτή τη διεργασία, στον κατάλογο δεδομένων (χωρίς διακομιστή, χωρίς κλειδί API). **Απομακρυσμένη**: το HTTP API ενός διακομιστή που εκτελείται (`--server` ή `CONTEXTINDEX_SERVER` και ένα κλειδί API). Κάθε εντολή δέχεται επίσης `--json` (έξοδος JSON), `--help` και, στην τοπική λειτουργία, `--data`· οι απομακρυσμένες εντολές δέχονται `--server` και `--api-key-file`· οι εντολές που αλλάζουν κάτι δέχονται `--yes` (επιβεβαίωση χωρίς ερώτηση).
 
-418 εντολές σε 52 ομάδες.
-422 εντολές σε 52 ομάδες.
+426 εντολές σε 52 ομάδες.
 
 | Εντολή | Λειτουργία | Σύνοψη |
 |---|---|---|
@@ -2802,12 +2801,6 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 
 ```text
 contextindex agents packages list
-### `contextindex agents areas list` {#agents-areas-list}
-
-Εμφάνιση του προσωπικού χώρου κάθε χρήστη (διαχειριστές· μόνο μεταδεδομένα: πλήθη, byte, όριο, αναστολή, αποχώρηση χρήστη).
-
-```text
-contextindex agents areas list
 ```
 
 | | |
@@ -2824,15 +2817,6 @@ contextindex agents areas list
 
 ```text
 contextindex agents packages fetch [--no-wait]
-| HTTP API | `GET /api/v1/admin/client-agents/areas` |
-| Καταγραφή ελέγχου | Κανένα |
-
-### `contextindex agents areas show` {#agents-areas-show}
-
-Εμφάνιση του προσωπικού χώρου ενός χρήστη (διαχειριστές· μόνο μεταδεδομένα).
-
-```text
-contextindex agents areas show <user>
 ```
 
 | | |
@@ -2853,6 +2837,53 @@ contextindex agents areas show <user>
 
 ```text
 contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
+| Καταγραφή ελέγχου | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+Αφαίρεση των πακέτων του πράκτορα πελάτη από αυτόν τον διακομιστή (οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς τη δημοσίευση).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
+| Καταγραφή ελέγχου | `agent.packages-removed` |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+Εμφάνιση του προσωπικού χώρου κάθε χρήστη (διαχειριστές· μόνο μεταδεδομένα: πλήθη, byte, όριο, αναστολή, αποχώρηση χρήστη).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Εμφάνιση του προσωπικού χώρου ενός χρήστη (διαχειριστές· μόνο μεταδεδομένα).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
 | HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
 | Καταγραφή ελέγχου | Κανένα |
 
@@ -2928,15 +2959,6 @@ contextindex agents diagnostics device <id>
 | | |
 |---|---|
 | Λειτουργία | Απομακρυσμένη |
-| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
-| Καταγραφή ελέγχου | `agent.packages-imported` |
-
-### `contextindex agents packages remove` {#agents-packages-remove}
-
-Αφαίρεση των πακέτων του πράκτορα πελάτη από αυτόν τον διακομιστή (οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς τη δημοσίευση).
-
-```text
-contextindex agents packages remove
 | HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
 | Καταγραφή ελέγχου | Κανένα |
 
@@ -2951,8 +2973,6 @@ contextindex agents diagnostics user <user>
 | | |
 |---|---|
 | Λειτουργία | Απομακρυσμένη |
-| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
-| Καταγραφή ελέγχου | `agent.packages-removed` |
 | HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
 | Καταγραφή ελέγχου | Κανένα |
 
