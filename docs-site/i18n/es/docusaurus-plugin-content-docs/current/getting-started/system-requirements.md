@@ -15,7 +15,7 @@ las cifras medidas durante el desarrollo.
 
 | | Mínimo | Recomendado |
 |---|---|---|
-| Sistema operativo | Windows x64, Linux x64 o ARM64, macOS en Apple Silicon (consulte [más abajo](#operating-systems)) | Windows 10/11 x64 o una distribución actual de Linux x64 |
+| Sistema operativo | Windows x64 o ARM64, Linux x64 o ARM64, macOS en Apple Silicon (consulte [más abajo](#operating-systems)) | Windows 10/11 x64 o una distribución actual de Linux x64 |
 | Procesador | Cualquier procesador x64 o ARM64 | 8 núcleos o más para repositorios grandes y el chat de IA local |
 | Memoria (RAM) | 4 GB para la indexación y la búsqueda | 16 GB con el chat de IA local (modelos de 4B) |
 | Disco | Aproximadamente 1 GB para el programa, el modelo de embeddings predeterminado y proyectos pequeños | Varios GB por repositorio grande, más los modelos de chat (de 0.5 a 5 GB cada uno) |
@@ -31,15 +31,36 @@ las cifras medidas durante el desarrollo.
 | Linux x64 (glibc) | `linux-x64` (`.tar.gz`) | Verificado en Ubuntu 26.04 |
 | Linux ARM64 | `linux-arm64` (`.tar.gz`) | Compilado y probado en integración continua |
 | macOS en Apple Silicon | `osx-arm64` (`.tar.gz`) | Compilado y probado en integración continua |
+| Windows ARM64 | `win-arm64` (`.zip`) | Compilado, instalado e iniciado en integración continua (Windows 11 en ARM); [limitaciones](#windows-arm64-and-intel-macs) |
+| macOS en Intel | Ninguno: solo el [agente cliente](../installation/client-agent.md) (`osx-x64`) | El servidor no se ejecuta en los Mac con Intel; [motivo](#windows-arm64-and-intel-macs) |
 | Docker | Imagen para `linux/amd64` y `linux/arm64` | Compilada y probada en integración continua |
 
-Otras combinaciones (Windows ARM64, Mac con Intel, Linux con musl como Alpine) no disponen de archivo de versión. Se pueden compilar a partir del código fuente
-con `dotnet publish -r <runtime>` y el SDK de .NET 11; no se han probado.
+Linux con musl (como Alpine) no dispone de archivo de versión. Se puede compilar a partir del código fuente con `dotnet publish -r <runtime>` y el
+SDK de .NET 11; no se ha probado.
+
+### Windows ARM64 y Mac con Intel {#windows-arm64-and-intel-macs}
+
+| | Windows ARM64 (`win-arm64`) | macOS en Intel (`osx-x64`) |
+|---|---|---|
+| Servidor y CLI | Sí: archivo de versión, MSI y CLI como herramienta de .NET | No |
+| Embeddings (ONNX) | GPU mediante DirectML, como en Windows x64, o la CPU | - |
+| Chat de IA local (llama.cpp) | Solo CPU: llama.cpp no tiene compilación Vulkan para ARM64 | - |
+| Agente cliente | Archivo comprimido y herramienta de .NET | Archivo comprimido, pkg y herramienta de .NET |
+
+**Windows ARM64** dispone de todas las funciones: indexación, búsqueda, las herramientas MCP, los embeddings y el chat de IA local. Solo el chat de IA local
+se ejecuta en la CPU. El panel lo indica: en **IA → Modelos de IA locales**, el estado de la GPU muestra que la aceleración por GPU no está disponible en este
+sistema y que los modelos se ejecutan en la CPU. Windows en ARM también ejecuta el archivo de versión `win-x64` mediante emulación; el archivo nativo `win-arm64`
+es más rápido y utiliza menos memoria.
+
+**Los Mac con Intel** solo disponen del agente cliente. ONNX Runtime, que calcula los embeddings, no tiene compilación para Mac con Intel posterior a la versión 1.23.2, y
+ContextIndex no distribuye una versión antigua de ONNX Runtime sin actualizaciones de seguridad. El agente no necesita ONNX Runtime: solo sube archivos, y el
+servidor los indexa. Ejecute el servidor en otro equipo (Windows, Linux, un Mac con Apple Silicon o Docker) y conecte el Mac con Intel
+con el [agente cliente](../installation/client-agent.md).
 
 Los archivos de versión son **autónomos**: contienen el entorno de ejecución de .NET 11. Una compilación a partir del código fuente que no sea autónoma necesita
 el entorno de ejecución de ASP.NET Core 11 en el equipo. La [CLI como herramienta de .NET](../cli/index.md#net-tool), opcional, también depende del framework: 
-necesita el SDK de .NET 11 (que incluye los entornos de ejecución de .NET 11 y ASP.NET Core 11 que utiliza) y está disponible para `win-x64`, `linux-x64`,
-`linux-arm64` y `osx-arm64`.
+necesita el SDK de .NET 11 (que incluye los entornos de ejecución de .NET 11 y ASP.NET Core 11 que utiliza) y está disponible para `win-x64`, `win-arm64`,
+`linux-x64`, `linux-arm64` y `osx-arm64`.
 
 En Linux se utilizan algunas bibliotecas del sistema:
 
@@ -119,7 +140,7 @@ Un modelo de lenguaje necesita memoria para su archivo y su caché de contexto, 
 | Componente | Compatibilidad con GPU | Sin GPU |
 |---|---|---|
 | **Chat de IA local** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) | CPU |
-| **Embeddings** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) | CPU |
+| **Embeddings** (ONNX) | Windows (x64 y ARM64) · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) | CPU |
 
 Mediciones con un portátil de referencia (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU con 16 GB):
 

@@ -14,7 +14,7 @@ hesabına bağlar; bir paketin kurduğu hiçbir şey başka bir kullanıcının 
 
 | Platform | Paket | Kurulanlar |
 |---|---|---|
-| macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.pkg` | `/usr/local/contextindex-agent/`, `/usr/local/bin/contextindex-agent` komutu, `/Library/LaunchAgents/local.contextindex.agent.plist` LaunchAgent'ı |
+| macOS (Apple Silicon; Intel: `osx-x64`) | `contextindex-agent-<version>-osx-arm64.pkg`, `…-osx-x64.pkg` | `/usr/local/contextindex-agent/`, `/usr/local/bin/contextindex-agent` komutu, `/Library/LaunchAgents/local.contextindex.agent.plist` LaunchAgent'ı |
 | Debian, Ubuntu (x64, ARM64) | `contextindex-agent-<version>-linux-x64.deb`, `…-linux-arm64.deb` | `/usr/bin/contextindex-agent`, systemd kullanıcı birimi `contextindex-agent.service`, `/etc/contextindex-agent/agent.json` |
 | Fedora, RHEL, AlmaLinux, Rocky Linux (x64, ARM64) | `contextindex-agent-<version>-linux-x64.rpm`, `…-linux-arm64.rpm` | Debian paketiyle aynı |
 
@@ -22,6 +22,8 @@ hesabına bağlar; bir paketin kurduğu hiçbir şey başka bir kullanıcının 
 kurulumu yönetici hakları gerektirir; aracın kendisi ise her zaman oturum açmış kullanıcı olarak çalışır, asla root olarak çalışmaz.
 
 ## macOS {#macos}
+
+Bir Intel Mac'te `contextindex-agent-<version>-osx-x64.pkg` paketini kullanın; diğer her şey aynıdır.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /

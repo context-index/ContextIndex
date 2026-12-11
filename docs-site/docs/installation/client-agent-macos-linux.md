@@ -14,7 +14,7 @@ package installs can read another user's folders.
 
 | Platform | Package | Installs |
 |---|---|---|
-| macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.pkg` | `/usr/local/contextindex-agent/`, the command `/usr/local/bin/contextindex-agent`, the LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
+| macOS (Apple silicon; Intel: `osx-x64`) | `contextindex-agent-<version>-osx-arm64.pkg`, `…-osx-x64.pkg` | `/usr/local/contextindex-agent/`, the command `/usr/local/bin/contextindex-agent`, the LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
 | Debian, Ubuntu (x64, ARM64) | `contextindex-agent-<version>-linux-x64.deb`, `…-linux-arm64.deb` | `/usr/bin/contextindex-agent`, the systemd user unit `contextindex-agent.service`, `/etc/contextindex-agent/agent.json` |
 | Fedora, RHEL, AlmaLinux, Rocky Linux (x64, ARM64) | `contextindex-agent-<version>-linux-x64.rpm`, `…-linux-arm64.rpm` | the same as the Debian package |
 
@@ -22,6 +22,8 @@ Check the download against the release's `SHA256SUMS.txt` first ([Verify a downl
 administrator rights to install; the agent itself always runs as the signed-in user, never as root.
 
 ## macOS {#macos}
+
+On an Intel Mac, take `contextindex-agent-<version>-osx-x64.pkg`; everything else is the same.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /

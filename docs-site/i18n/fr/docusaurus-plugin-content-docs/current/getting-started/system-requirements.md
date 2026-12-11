@@ -15,7 +15,7 @@ les chiffres mesurés pendant le développement.
 
 | | Minimum | Recommandé |
 |---|---|---|
-| Système d'exploitation | Windows x64, Linux x64 ou ARM64, macOS sur Apple Silicon (voir [ci-dessous](#operating-systems)) | Windows 10/11 x64 ou une distribution Linux x64 récente |
+| Système d'exploitation | Windows x64 ou ARM64, Linux x64 ou ARM64, macOS sur Apple Silicon (voir [ci-dessous](#operating-systems)) | Windows 10/11 x64 ou une distribution Linux x64 récente |
 | Processeur | Tout processeur x64 ou ARM64 | 8 cœurs ou plus pour les grands dépôts et le chat IA local |
 | Mémoire (RAM) | 4 Go pour l'indexation et la recherche | 16 Go avec le chat IA local (modèles 4B) |
 | Disque | Environ 1 Go pour le programme, le modèle d'embedding par défaut et les petits projets | Plusieurs Go par grand dépôt, plus les modèles de chat (0,5 à 5 Go chacun) |
@@ -31,15 +31,36 @@ les chiffres mesurés pendant le développement.
 | Linux x64 (glibc) | `linux-x64` (`.tar.gz`) | Vérifié sur Ubuntu 26.04 |
 | Linux ARM64 | `linux-arm64` (`.tar.gz`) | Compilé et testé en intégration continue |
 | macOS sur Apple Silicon | `osx-arm64` (`.tar.gz`) | Compilé et testé en intégration continue |
+| Windows ARM64 | `win-arm64` (`.zip`) | Compilé, installé et démarré en intégration continue (Windows 11 sur ARM) ; [limites](#windows-arm64-and-intel-macs) |
+| macOS sur Intel | Aucune : uniquement l'[agent client](../installation/client-agent.md) (`osx-x64`) | Le serveur ne fonctionne pas sur les Mac Intel ; [pourquoi](#windows-arm64-and-intel-macs) |
 | Docker | Image pour `linux/amd64` et `linux/arm64` | Compilé et testé en intégration continue |
 
-Les autres combinaisons (Windows ARM64, Mac Intel, Linux avec musl comme Alpine) ne disposent pas d'archive de version. Elles peuvent être compilées à partir des sources
-avec `dotnet publish -r <runtime>` et le SDK .NET 11 ; elles ne sont pas testées.
+Linux avec musl (comme Alpine) ne dispose pas d'archive de version. Il peut être compilé à partir des sources avec `dotnet publish -r <runtime>`
+et le SDK .NET 11 ; il n'est pas testé.
+
+### Windows ARM64 et Mac Intel {#windows-arm64-and-intel-macs}
+
+| | Windows ARM64 (`win-arm64`) | macOS sur Intel (`osx-x64`) |
+|---|---|---|
+| Serveur et CLI | Oui : archive, MSI et CLI en tant qu'outil .NET | Non |
+| Embeddings (ONNX) | GPU via DirectML, comme sous Windows x64, ou CPU | - |
+| Chat IA local (llama.cpp) | CPU uniquement : llama.cpp n'a pas de compilation Vulkan pour ARM64 | - |
+| Agent client | Archive et outil .NET | Archive, pkg et outil .NET |
+
+**Windows ARM64** dispose de toutes les fonctionnalités : indexation, recherche, outils MCP, embeddings et chat IA local. Seul le chat IA local s'exécute
+sur le CPU. Le tableau de bord l'indique : sous **IA → Modèles d'IA locaux**, l'état du GPU signale que l'accélération GPU n'est pas disponible sur ce
+système et que les modèles s'exécutent sur le CPU. Windows sur ARM exécute aussi l'archive `win-x64` par émulation ; l'archive native `win-arm64`
+est plus rapide et utilise moins de mémoire.
+
+**Les Mac Intel** ne disposent que de l'agent client. ONNX Runtime, qui calcule les embeddings, n'est plus compilé pour les Mac Intel après la version 1.23.2,
+et ContextIndex ne livre pas une ancienne version d'ONNX Runtime privée de mises à jour de sécurité. L'agent n'a pas besoin d'ONNX Runtime : il se contente
+de téléverser des fichiers, et c'est le serveur qui les indexe. Exécutez le serveur sur un autre ordinateur (Windows, Linux, un Mac avec Apple Silicon ou Docker)
+et connectez le Mac Intel avec l'[agent client](../installation/client-agent.md).
 
 Les archives de version sont **autonomes** : elles contiennent l'environnement d'exécution .NET 11. Une compilation à partir des sources qui n'est pas autonome nécessite
 l'environnement d'exécution ASP.NET Core 11 sur la machine. La [CLI en tant qu'outil .NET](../cli/index.md#net-tool), facultative, dépend elle aussi du framework : elle
-nécessite le SDK .NET 11 (qui inclut les environnements d'exécution .NET 11 et ASP.NET Core 11 sur lesquels elle s'exécute) et existe pour `win-x64`, `linux-x64`,
-`linux-arm64` et `osx-arm64`.
+nécessite le SDK .NET 11 (qui inclut les environnements d'exécution .NET 11 et ASP.NET Core 11 sur lesquels elle s'exécute) et existe pour `win-x64`, `win-arm64`,
+`linux-x64`, `linux-arm64` et `osx-arm64`.
 
 Sous Linux, quelques bibliothèques système sont utilisées :
 
@@ -119,7 +140,7 @@ Un GPU n'est **jamais requis**. ContextIndex l'utilise à deux endroits :
 | Composant | Prise en charge du GPU | Sans GPU |
 |---|---|---|
 | **Chat IA local** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Prise en charge des GPU par système](../plugins/gpu-support.mdx) | CPU |
-| **Embeddings** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Prise en charge des GPU par système](../plugins/gpu-support.mdx) | CPU |
+| **Embeddings** (ONNX) | Windows (x64 et ARM64) · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Prise en charge des GPU par système](../plugins/gpu-support.mdx) | CPU |
 
 Mesures réalisées avec un ordinateur portable de référence (AMD Ryzen AI 9 HX 370, 32 Go, NVIDIA GeForce RTX 5080 Laptop GPU avec 16 Go) :
 

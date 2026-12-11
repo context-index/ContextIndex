@@ -27,6 +27,12 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   a paid certificate (the macOS executable is signed ad hoc). New workflows install, upgrade, enroll against a real server and uninstall
   them on macOS, in Debian 12 and Ubuntu 24.04 containers and in Fedora and AlmaLinux 9 containers. Documentation:
   [Client agent packages for macOS and Linux](docs-site/docs/installation/client-agent-macos-linux.md).
+- **Windows on ARM and Intel Macs:** release assets for Windows ARM64 (`win-arm64`: server and CLI archive, MSI and client agent
+  archive) and for the client agent on Intel Macs (`osx-x64`: archive and `.pkg`; no server or CLI, because ONNX Runtime no longer
+  ships for Intel Macs). On Windows ARM64, indexing, search, MCP and embeddings (DirectML or CPU) work; the local AI chat runs on the
+  CPU only. The client agent also ships as the .NET tool package `ContextIndex.Agent` (a release asset, like `ContextIndex.Cli`).
+  The *Client agent* page offers the new downloads. Documentation:
+  [System requirements](docs-site/docs/getting-started/system-requirements.md#windows-arm64-and-intel-macs).
 
 ## [0.9.0-beta.4] - 2026-12-10
 

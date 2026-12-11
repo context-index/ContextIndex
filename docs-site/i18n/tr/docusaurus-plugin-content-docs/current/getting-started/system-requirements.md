@@ -15,7 +15,7 @@ geliştirme sırasında ölçülen değerlerle birlikte listelenir.
 
 | | Asgari | Önerilen |
 |---|---|---|
-| İşletim sistemi | Windows x64, Linux x64 veya ARM64, Apple Silicon üzerinde macOS (bkz. [aşağıda](#operating-systems)) | Windows 10/11 x64 veya güncel bir Linux x64 dağıtımı |
+| İşletim sistemi | Windows x64 veya ARM64, Linux x64 veya ARM64, Apple Silicon üzerinde macOS (bkz. [aşağıda](#operating-systems)) | Windows 10/11 x64 veya güncel bir Linux x64 dağıtımı |
 | İşlemci | Herhangi bir x64 veya ARM64 işlemci | Büyük depolar ve yerel yapay zekâ sohbeti için 8 veya daha fazla çekirdek |
 | Bellek (RAM) | Dizinleme ve arama için 4 GB | Yerel yapay zekâ sohbetiyle birlikte 16 GB (4B modeller) |
 | Disk | Program, varsayılan embedding modeli ve küçük projeler için yaklaşık 1 GB | Her büyük depo için birkaç GB ve ek olarak sohbet modelleri (her biri 0,5 ila 5 GB) |
@@ -31,15 +31,36 @@ geliştirme sırasında ölçülen değerlerle birlikte listelenir.
 | Linux x64 (glibc) | `linux-x64` (`.tar.gz`) | Ubuntu 26.04 üzerinde doğrulandı |
 | Linux ARM64 | `linux-arm64` (`.tar.gz`) | Sürekli entegrasyonda derlendi ve test edildi |
 | Apple Silicon üzerinde macOS | `osx-arm64` (`.tar.gz`) | Sürekli entegrasyonda derlendi ve test edildi |
+| Windows ARM64 | `win-arm64` (`.zip`) | Sürekli entegrasyonda derlendi, kuruldu ve başlatıldı (ARM üzerinde Windows 11); [sınırlamalar](#windows-arm64-and-intel-macs) |
+| Intel üzerinde macOS | Yok: yalnızca [istemci aracı](../installation/client-agent.md) (`osx-x64`) | Sunucu Intel Mac'lerde çalışmaz; [nedeni](#windows-arm64-and-intel-macs) |
 | Docker | `linux/amd64` ve `linux/arm64` için görüntü | Sürekli entegrasyonda derlendi ve test edildi |
 
-Diğer birleşimler (Windows ARM64, Intel Mac'ler, Alpine gibi musl kullanan Linux dağıtımları) için sürüm arşivi yoktur. Bunlar
-`dotnet publish -r <runtime>` komutu ve .NET 11 SDK ile kaynak koddan derlenebilir; test edilmemiştir.
+musl kullanan Linux dağıtımları (Alpine gibi) için sürüm arşivi yoktur. Bunlar `dotnet publish -r <runtime>` komutu ve .NET 11 SDK
+ile kaynak koddan derlenebilir; test edilmemiştir.
+
+### Windows ARM64 ve Intel Mac'ler {#windows-arm64-and-intel-macs}
+
+| | Windows ARM64 (`win-arm64`) | Intel üzerinde macOS (`osx-x64`) |
+|---|---|---|
+| Sunucu ve CLI | Evet: arşiv, MSI ve .NET aracı olarak CLI | Hayır |
+| Embedding'ler (ONNX) | Windows x64'te olduğu gibi DirectML üzerinden GPU veya CPU | - |
+| Yerel yapay zekâ sohbeti (llama.cpp) | Yalnızca CPU: llama.cpp'nin ARM64 için Vulkan derlemesi yoktur | - |
+| İstemci aracı | Arşiv ve .NET aracı | Arşiv, pkg ve .NET aracı |
+
+**Windows ARM64** tüm özelliklere sahiptir: dizinleme, arama, MCP araçları, embedding'ler ve yerel yapay zekâ sohbeti. Yalnızca yerel
+yapay zekâ sohbeti CPU üzerinde çalışır. Pano bunu belirtir: **Yapay zekâ → Yerel yapay zekâ modelleri** altında GPU durumu, bu
+sistemde GPU hızlandırmasının kullanılamadığını ve modellerin CPU üzerinde çalıştığını gösterir. ARM üzerinde Windows, `win-x64`
+arşivini de öykünmeyle çalıştırır; yerel `win-arm64` arşivi daha hızlıdır ve daha az bellek kullanır.
+
+**Intel Mac'ler** yalnızca istemci aracını alır. Embedding'leri hesaplayan ONNX Runtime'ın 1.23.2 sürümünden sonra Intel Mac derlemesi
+yoktur ve ContextIndex, güvenlik güncellemeleri almayan eski bir ONNX Runtime ile dağıtılmaz. İstemci aracının ONNX Runtime'a ihtiyacı
+yoktur: yalnızca dosyaları yükler, dizinlemeyi sunucu yapar. Sunucuyu başka bir bilgisayarda (Windows, Linux, Apple Silicon'lu bir Mac
+veya Docker) çalıştırın ve Intel Mac'i [istemci aracıyla](../installation/client-agent.md) bağlayın.
 
 Sürüm arşivleri **kendi kendine yeterlidir**: .NET 11 çalışma zamanını içerir. Kaynak koddan derlenen ve kendi kendine yeterli olmayan
 bir uygulama, makinede ASP.NET Core 11 çalışma zamanına ihtiyaç duyar. İsteğe bağlı [.NET aracı olarak CLI](../cli/index.md#net-tool) da
 çerçeveye bağımlıdır: .NET 11 SDK gerektirir (bu SDK, aracın üzerinde çalıştığı .NET 11 ve ASP.NET Core 11 çalışma zamanlarını içerir)
-ve `win-x64`, `linux-x64`, `linux-arm64` ve `osx-arm64` için sunulur.
+ve `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` ve `osx-arm64` için sunulur.
 
 Linux'ta birkaç sistem kitaplığı kullanılır:
 
@@ -119,7 +140,7 @@ GPU **hiçbir zaman gerekli değildir**. ContextIndex, GPU'yu iki yerde kullanı
 | Bölüm | GPU desteği | GPU olmadan |
 |---|---|---|
 | **Yerel yapay zekâ sohbeti** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) | CPU |
-| **Embedding'ler** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) | CPU |
+| **Embedding'ler** (ONNX) | Windows (x64 ve ARM64) · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) | CPU |
 
 Referans bir dizüstü bilgisayarla ölçülmüştür (AMD Ryzen AI 9 HX 370, 32 GB, 16 GB belleğe sahip NVIDIA GeForce RTX 5080 Laptop GPU):
 

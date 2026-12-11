@@ -70,25 +70,32 @@ must_fail_checksums() { local why=$1; shift; if checksums "$@" >/dev/null 2>&1; 
 BUNDLE_JSON='{"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json"}'
 release_folder() { # <directory> <version>: the complete asset set of a release (archives, packages, SBOMs) with SHA256SUMS.txt
   rm -rf "$1"; mkdir -p "$1"
-  local name
-  for name in "contextindex-$2-win-x64.zip" "contextindex-$2-linux-x64.tar.gz" "contextindex-$2-linux-arm64.tar.gz" \
-      "contextindex-$2-osx-arm64.tar.gz" "ContextIndex.Cli.$2.nupkg" "ContextIndex.Cli.win-x64.$2.nupkg" \
-      "ContextIndex.Cli.linux-x64.$2.nupkg" "ContextIndex.Cli.linux-arm64.$2.nupkg" "ContextIndex.Cli.osx-arm64.$2.nupkg" \
-      "contextindex-agent-$2-win-x64.zip" "contextindex-agent-$2-linux-x64.tar.gz" "contextindex-agent-$2-linux-arm64.tar.gz" \
-      "contextindex-agent-$2-osx-arm64.tar.gz"; do
-    printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
+  local name rid tool ext names
+  # Intel Macs (osx-x64) get only the client agent: its archive and tool package, no server archive or CLI tool package.
+  for rid in win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64; do
+    ext=tar.gz; [ "${rid%%-*}" = win ] && ext=zip
+    names=("contextindex-agent-$2-$rid.$ext" "ContextIndex.Agent.$rid.$2.nupkg")
+    [ "$rid" = osx-x64 ] || names+=("contextindex-$2-$rid.$ext" "ContextIndex.Cli.$rid.$2.nupkg")
+    for name in "${names[@]}"; do
+      printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
+    done
   done
-  for name in win-x64.msi osx-arm64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
+  for tool in ContextIndex.Cli ContextIndex.Agent; do
+    name="$tool.$2.nupkg"; printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
+  done
+  for name in win-x64.msi win-arm64.msi osx-arm64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
     printf '%s' "$name" > "$1/contextindex-$2-$name"
   done
-  for name in osx-arm64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
+  for name in osx-arm64.pkg osx-x64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
     printf 'agent %s' "$name" > "$1/contextindex-agent-$2-$name"
   done
   scripts/release/checksums.sh "$1" >/dev/null
 }
 V=1.2.3-beta.1; REL="$TMP/release"
 release_folder "$REL" "$V"
-[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 37 ] || fail "checksums: 13 assets (with the 4 client agent archives), 13 SBOMs, 6 installer packages and 5 client agent packages listed"
+# 5 server platforms x (archive, CLI tool package) + 6 agent platforms x (archive, tool package) + 2 pointer packages = 24 assets with
+# 24 SBOMs, 7 installer packages and 6 client agent packages.
+[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 61 ] || fail "checksums: 24 assets, 24 SBOMs, 7 installer packages and 6 client agent packages listed"
 checksums "$REL" --version "$V" >/dev/null || fail "checksums: a complete release folder is rejected"
 must_fail_checksums "a missing signature bundle" "$REL" --signed
 must_fail_checksums "another version" "$REL" --version 1.2.3
@@ -110,11 +117,22 @@ must_fail_checksums "a release without the linux-arm64 RPM package" "$REL" --ver
 release_folder "$REL" "$V"; rm "$REL/contextindex-agent-$V-osx-arm64.tar.gz" "$REL/contextindex-agent-$V-osx-arm64.tar.gz.spdx.json"
 scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "a release without the osx-arm64 client agent archive" "$REL" --version "$V"
+for missing in "contextindex-$V-win-arm64.zip" "contextindex-$V-win-arm64.msi" "ContextIndex.Cli.win-arm64.$V.nupkg" \
+    "contextindex-agent-$V-win-arm64.zip" "contextindex-agent-$V-osx-x64.tar.gz" "contextindex-agent-$V-osx-x64.pkg" "ContextIndex.Agent.osx-x64.$V.nupkg" \
+    "ContextIndex.Agent.$V.nupkg" "ContextIndex.Agent.win-arm64.$V.nupkg"; do
+  release_folder "$REL" "$V"; rm "$REL/$missing"; rm -f "$REL/$missing.spdx.json"; scripts/release/checksums.sh "$REL" >/dev/null
+  must_fail_checksums "a release without $missing (Windows ARM64, Intel Macs, the client agent's tool packages)" "$REL" --version "$V"
+done
+# Intel Macs get only the client agent: a server archive, package or CLI tool package for osx-x64 is not part of a release.
+for extra in "contextindex-$V-osx-x64.tar.gz" "contextindex-$V-osx-x64.pkg" "ContextIndex.Cli.osx-x64.$V.nupkg"; do
+  release_folder "$REL" "$V"; printf 'x' > "$REL/$extra"; scripts/release/checksums.sh "$REL" >/dev/null
+  must_fail_checksums "a server asset for Intel Macs ($extra)" "$REL" --version "$V"
+done
 release_folder "$REL" "$V"; rm "$REL/contextindex-agent-$V-linux-arm64.deb"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "a release without the linux-arm64 client agent Debian package" "$REL" --version "$V"
 release_folder "$REL" "$V"; printf 'x' > "$REL/contextindex-agent-$V-win-x64.deb"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "a client agent package of a kind the release does not build" "$REL" --version "$V"
-release_folder "$REL" "$V"; printf 'x' > "$REL/contextindex-agent-$V-win-arm64.zip"; scripts/release/checksums.sh "$REL" >/dev/null
+release_folder "$REL" "$V"; printf 'x' > "$REL/contextindex-agent-$V-linux-musl-x64.tar.gz"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "a client agent archive of a platform the release does not build" "$REL" --version "$V"
 release_folder "$REL" "$V"; printf 'x' > "$REL/ContextIndex.Other.$V.nupkg"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "an asset that is not part of the release" "$REL" --version "$V"
@@ -448,18 +466,25 @@ if grep -qs "release create" "$STUB/state/log"; then fail "github-release: an un
 printf '%s' "$BUNDLE_JSON" > "$TMP/rel/SHA256SUMS.txt.sigstore.json"; printf 'x' > "$TMP/rel/unlisted.zip"
 stub; must_fail "github-release: an asset missing from SHA256SUMS.txt" run_stub scripts/release/github-release.sh v0.9.0 t "$TMP/notes.md" false true "$TMP/rel"
 rm "$TMP/rel/unlisted.zip"
-# The CLI's .NET tool packages (check-cli-tool-packages.py): a well-formed set passes, each defect fails.
-tool_packages() { # <directory> <variant>: a minimal pointer package plus the four RID packages, with one defect per variant
+# The .NET tool packages of the CLI and the client agent (check-cli-tool-packages.py): a well-formed set passes, each defect fails.
+tool_packages() { # <directory> <variant> [cli|agent]: a minimal pointer package plus the six RID packages, with one defect per variant
   rm -rf "$1"; mkdir -p "$1"
-  "$PY" - "$1" "$2" <<'EOF'
+  "$PY" - "$1" "$2" "${3:-cli}" <<'EOF'
 import json, struct, sys, zipfile
-out, variant = sys.argv[1], sys.argv[2]
+out, variant, tool = sys.argv[1], sys.argv[2], sys.argv[3]
 version = "1.2.3-beta.1"
 grammars = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash", "haskell", "julia")]
 natives = {"win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + [g + ".dll" for g in grammars],
+           "win-arm64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + [g + ".dll" for g in grammars],
            "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + [f"lib{g}.so" for g in grammars],
            "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + [f"lib{g}.so" for g in grammars],
            "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"] + [f"lib{g}.dylib" for g in grammars]}
+package_id, command, frameworks = "ContextIndex.Cli", "contextindex", ["Microsoft.NETCore.App", "Microsoft.AspNetCore.App"]
+if tool == "agent":
+    # The client agent: the .NET runtime only, SQLite as its only native library.
+    package_id, command, frameworks = "ContextIndex.Agent", "contextindex-agent", ["Microsoft.NETCore.App"]
+    # The server's platforms plus Intel Macs (osx-x64): the server is not built there.
+    natives = {rid: [lib for lib in libs if "sqlite" in lib] for rid, libs in natives.items()} | {"osx-x64": ["libe_sqlite3.dylib"]}
 def package(file, package_id, package_type, files):
     spec = (f'<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd"><metadata><id>{package_id}</id>'
             f'<version>{version}</version><packageTypes><packageType name="{package_type}" /></packageTypes></metadata></package>')
@@ -467,9 +492,10 @@ def package(file, package_id, package_type, files):
         z.writestr(f"{package_id}.nuspec", spec)
         for name in ("LICENSE.md", "THIRD-PARTY-NOTICES.md", "README.md"): z.writestr(name, "x")
         for name, content in files.items(): z.writestr(name, content)
-rids = "".join(f'<RuntimeIdentifierPackage RuntimeIdentifier="{r}" Id="ContextIndex.Cli.{r}" />' for r in natives)
-package(f"ContextIndex.Cli.{version}.nupkg", "ContextIndex.Cli", "DotnetTool", {"tools/any/any/DotnetToolSettings.xml":
-        f'<DotNetCliTool Version="2"><Commands><Command Name="contextindex" /></Commands><RuntimeIdentifierPackages>{rids}</RuntimeIdentifierPackages></DotNetCliTool>'})
+rids = "".join(f'<RuntimeIdentifierPackage RuntimeIdentifier="{r}" Id="{package_id}.{r}" />' for r in natives
+              if not (variant == "pointer-without-osx-x64" and r == "osx-x64"))
+package(f"{package_id}.{version}.nupkg", package_id, "DotnetTool", {"tools/any/any/DotnetToolSettings.xml":
+        f'<DotNetCliTool Version="2"><Commands><Command Name="{command}" /></Commands><RuntimeIdentifierPackages>{rids}</RuntimeIdentifierPackages></DotNetCliTool>'})
 runner = "executable" if variant == "runner" else "dotnet"
 # A minimal PE32 header with a CLI data directory, as on the actual managed entry point.
 managed = bytearray(512)
@@ -482,17 +508,19 @@ struct.pack_into("<I", managed, optional + 92, 16)
 struct.pack_into("<II", managed, optional + 96 + 14 * 8, 0x2000, 72)
 for rid, libs in natives.items():
     if variant == "missing-rid" and rid == "osx-arm64": continue
+    if variant == "missing-osx-x64" and rid == "osx-x64": continue
     p = f"tools/net11.0/{rid}/"
-    files = {p + "DotnetToolSettings.xml": f'<DotNetCliTool Version="1"><Commands><Command Name="contextindex" EntryPoint="contextindex.dll" Runner="{runner}" /></Commands></DotNetCliTool>',
-             p + "contextindex.dll": managed, p + "contextindex.deps.json": "{}",
-             p + "contextindex.runtimeconfig.json": json.dumps({"runtimeOptions": {"tfm": "net11.0", "frameworks": [{"name": "Microsoft.NETCore.App"}, {"name": "Microsoft.AspNetCore.App"}]}})}
+    files = {p + "DotnetToolSettings.xml": f'<DotNetCliTool Version="1"><Commands><Command Name="{command}" EntryPoint="{command}.dll" Runner="{runner}" /></Commands></DotNetCliTool>',
+             p + f"{command}.dll": managed, p + f"{command}.deps.json": "{}",
+             p + f"{command}.runtimeconfig.json": json.dumps({"runtimeOptions": {"tfm": "net11.0", "frameworks": [{"name": f} for f in frameworks]}})}
     files.update({p + lib: "native" for lib in libs if not (variant == "no-onnx" and rid == "linux-x64" and "onnxruntime" in lib)
+                  and not (variant == "no-sqlite" and rid == "win-arm64" and "sqlite" in lib)
                   and not (variant == "no-grammar" and rid == "osx-arm64" and "tree-sitter-python" in lib)})
     if variant == "extra-grammar" and rid == "linux-arm64": files[p + "libtree-sitter-verilog.so"] = "native"
-    if variant == "apphost": files[p + "contextindex"] = "apphost"
+    if variant == "apphost": files[p + command] = "apphost"
     if variant == "foreign-root" and rid == "linux-x64": files[p + "onnxruntime.dll"] = "native"
     if variant == "foreign": files[p + "runtimes/ios/native/libonnxruntime.a"] = "native"
-    package(f"ContextIndex.Cli.{rid}.{version}.nupkg", f"ContextIndex.Cli.{rid}", "DotnetToolRidPackage", files)
+    package(f"{package_id}.{rid}.{version}.nupkg", f"{package_id}.{rid}", "DotnetToolRidPackage", files)
 EOF
 }
 tool_packages "$TMP/tool" ok
@@ -501,5 +529,12 @@ must_fail "tool packages: another version" "$PY" scripts/release/check-cli-tool-
 for variant in missing-rid no-onnx no-grammar extra-grammar apphost foreign foreign-root runner; do
   tool_packages "$TMP/tool" "$variant"
   must_fail "tool packages: defect '$variant'" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1
+done
+tool_packages "$TMP/tool" ok agent
+"$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1 --tool agent >/dev/null || fail "agent tool packages: a well-formed set is rejected"
+must_fail "agent tool packages: checked as the CLI" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1
+for variant in missing-osx-x64 pointer-without-osx-x64 no-sqlite apphost foreign runner; do
+  tool_packages "$TMP/tool" "$variant" agent
+  must_fail "agent tool packages: defect '$variant'" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1 --tool agent
 done
 echo "release scripts OK"

@@ -14,7 +14,7 @@ description: "ثبّت وكيل العميل باستخدام حزمة macOS أ�
 
 | المنصة | الحزمة | ما تثبّته |
 |---|---|---|
-| macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.pkg` | `/usr/local/contextindex-agent/`، والأمر `/usr/local/bin/contextindex-agent`، وعنصر LaunchAgent ‏`/Library/LaunchAgents/local.contextindex.agent.plist` |
+| macOS (Apple silicon؛ ولمعالجات Intel: `osx-x64`) | `contextindex-agent-<version>-osx-arm64.pkg`، و`…-osx-x64.pkg` | `/usr/local/contextindex-agent/`، والأمر `/usr/local/bin/contextindex-agent`، وعنصر LaunchAgent ‏`/Library/LaunchAgents/local.contextindex.agent.plist` |
 | Debian وUbuntu (x64 وARM64) | `contextindex-agent-<version>-linux-x64.deb`، و`…-linux-arm64.deb` | `/usr/bin/contextindex-agent`، ووحدة المستخدم في systemd ‏`contextindex-agent.service`، و`/etc/contextindex-agent/agent.json` |
 | Fedora وRHEL وAlmaLinux وRocky Linux (x64 وARM64) | `contextindex-agent-<version>-linux-x64.rpm`، و`…-linux-arm64.rpm` | ما تثبّته حزمة Debian نفسه |
 
@@ -22,6 +22,8 @@ description: "ثبّت وكيل العميل باستخدام حزمة macOS أ�
 صلاحيات المسؤول؛ أما الوكيل نفسه فيعمل دائمًا بحساب المستخدم المسجَّل دخوله، ولا يعمل أبدًا بحساب root.
 
 ## macOS {#macos}
+
+على جهاز Mac بمعالج Intel، استخدم `contextindex-agent-<version>-osx-x64.pkg`؛ وتبقى بقية الخطوات كما هي.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /

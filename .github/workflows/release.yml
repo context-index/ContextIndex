@@ -6,7 +6,7 @@ name: Release pipeline
 
 # Staged release pipeline (docs/RELEASING.md). Three stages, each a GitHub environment:
 #   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID (server and client agent), installer packages (MSI, pkg, deb, RPM),
-#               CLI .NET tool packages, SBOMs, SHA256SUMS.txt with its keyless Sigstore signature (verified), multi-arch
+#               CLI and client agent .NET tool packages, SBOMs, SHA256SUMS.txt with its keyless Sigstore signature (verified), multi-arch
 #               image (built, version and non-root checks, Trivy scan; not pushed). A promotion runs the same builds again on the beta's
 #               commit with the stable version, and first verifies the published beta (checksums, signatures, attestations).
 #   prerelease  required reviewers: tag vX.Y.Z-PRE on the tested commit, GitHub prerelease with the tested and signed artifacts, image
@@ -262,10 +262,15 @@ jobs:
       matrix:
         include:
           - { rid: win-x64, os: windows-latest }
+          # Windows on ARM (GitHub's arm64 Windows runner, public repositories): built natively, so the binaries' version check runs.
+          - { rid: win-arm64, os: windows-11-arm }
           - { rid: linux-x64, os: ubuntu-latest }
           - { rid: linux-arm64, os: ubuntu-24.04-arm }
           # Built on macOS so the apphost is code-signed (ad hoc) as Apple Silicon requires.
           - { rid: osx-arm64, os: macos-latest }
+          # Intel Macs: the client agent only (owner decision for 0.9.0-beta.5: ONNX Runtime has no osx-x64 build after 1.23.2, so no server
+          # or server CLI; the agent only uploads files and needs no ONNX Runtime). Built on GitHub's last Intel macOS image, so it is checked.
+          - { rid: osx-x64, os: macos-15-intel, agent-only: true }
     runs-on: ${{ matrix.os }}
     environment:
       name: ${{ needs.plan.outputs.publish != 'true' && 'test' || (needs.plan.outputs.action == 'promote' && 'release' || 'prerelease') }}
@@ -280,10 +285,11 @@ jobs:
         with:
           dotnet-version: "11.0.x"
       - name: Build the self-contained archive (checks that the binaries report the release version and the ONNX Runtime build)
+        if: ${{ !matrix.agent-only }}
         env:
           VERSION: ${{ needs.plan.outputs.version }}
           RID: ${{ matrix.rid }}
-          # win-* archives: the DirectML build of ONNX Runtime (GPU embeddings; DirectML.dll is never shipped); the others: the CPU build.
+          # win-* archives (x64 and arm64): the DirectML build of ONNX Runtime (GPU embeddings; DirectML.dll is never shipped); the others: the CPU build.
           CONTEXTINDEX_BUILD_ATTESTATION_KEY: ${{ needs.plan.outputs.publish == 'true' && secrets.CONTEXTINDEX_BUILD_ATTESTATION_KEY || '' }}
           ContextIndexOfficialPluginPublisherKey: ${{ vars.CONTEXTINDEX_PLUGIN_PUBLISHER_PUBLIC_KEY }}
           CONTEXTINDEX_DIRECTML: auto
@@ -317,7 +323,12 @@ jobs:
       matrix:
         include:
           - { kind: msi, rid: win-x64, os: windows-latest }
+          # WiX 3.14 builds the arm64 package on an x64 runner (-arch arm64); installer-msi.yml installs it on windows-11-arm.
+          - { kind: msi, rid: win-arm64, os: windows-latest }
           - { kind: pkg, rid: osx-arm64, os: macos-latest }
+          # Intel Macs: the client agent's package only (no server archive for osx-x64). pkgbuild packages any architecture;
+          # installer-agent-pkg.yml installs it on macos-15-intel.
+          - { kind: pkg, rid: osx-x64, os: macos-latest, agent-only: true }
           - { kind: deb, rid: linux-x64, os: ubuntu-latest }
           - { kind: deb, rid: linux-arm64, os: ubuntu-24.04-arm }
           - { kind: rpm, rid: linux-x64, os: ubuntu-latest }
@@ -339,10 +350,11 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
           RID: ${{ matrix.rid }}
           KIND: ${{ matrix.kind }}
+          AGENT_ONLY: ${{ matrix.agent-only && 'true' || 'false' }}
         run: |
-          archive="dist/contextindex-$VERSION-$RID.$([ "$RID" = win-x64 ] && echo zip || echo tar.gz)"
-          case "$KIND" in
-            msi) pwsh -NoProfile -File scripts/release/package-msi.ps1 -Version "$VERSION" -Archive "$archive" -OutputDir packages ;;
+          archive="dist/contextindex-$VERSION-$RID.$(case "$RID" in win-*) echo zip ;; *) echo tar.gz ;; esac)"
+          [ "$AGENT_ONLY" = true ] || case "$KIND" in
+            msi) pwsh -NoProfile -File scripts/release/package-msi.ps1 -Version "$VERSION" -Rid "$RID" -Archive "$archive" -OutputDir packages ;;
             pkg) scripts/release/package-pkg.sh "$VERSION" "$archive" packages ;;
             deb) scripts/release/package-deb.sh "$VERSION" "$RID" "$archive" packages ;;
             rpm) sudo apt-get update -q && sudo apt-get install -y -q rpm && scripts/release/package-rpm.sh "$VERSION" "$RID" "$archive" packages ;;
@@ -355,7 +367,7 @@ jobs:
             rpm) scripts/release/package-agent-rpm.sh "$VERSION" "$RID" "$agent" packages ;;
           esac
           ls -la packages
-          test -f "packages/contextindex-$VERSION-$RID.$KIND"
+          [ "$AGENT_ONLY" = true ] || test -f "packages/contextindex-$VERSION-$RID.$KIND"
           [ "$KIND" = msi ] || test -f "packages/contextindex-agent-$VERSION-$RID.$KIND"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -365,7 +377,7 @@ jobs:
           retention-days: 30
 
   cli-tool:
-    name: "Test · CLI .NET tool packages (attached to the release, never pushed to a feed)"
+    name: "Test · CLI and client agent .NET tool packages (attached to the release, never pushed to a feed)"
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -377,19 +389,23 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "11.0.x"
-      - name: Pack (pointer package ContextIndex.Cli plus one package per RID)
+      - name: Pack (pointer packages ContextIndex.Cli and ContextIndex.Agent plus one package per RID)
         env:
           VERSION: ${{ needs.plan.outputs.version }}
           COMMIT: ${{ needs.plan.outputs.commit }}
           TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
-        run: >-
-          dotnet pack src/ContextIndex.Cli -c Release -o dist
-          -p:ContextIndexReleaseVersion="$VERSION" -p:SourceRevisionId="$COMMIT"
-          -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$GITHUB_REPOSITORY" -p:ContinuousIntegrationBuild=true
+        run: |
+          # The CLI for the server platforms, the agent also for Intel Macs (Directory.Build.props, ContextIndexToolRuntimeIdentifiers and
+          # ContextIndexAgentRuntimeIdentifiers).
+          for project in ContextIndex.Cli ContextIndex.Agent; do
+            dotnet pack "src/$project" -c Release -o dist -m:2               -p:ContextIndexReleaseVersion="$VERSION" -p:SourceRevisionId="$COMMIT"               -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$GITHUB_REPOSITORY" -p:ContinuousIntegrationBuild=true
+          done
       - name: Package set, versions, tool settings and native libraries of each platform
         env:
           VERSION: ${{ needs.plan.outputs.version }}
-        run: python3 scripts/release/check-cli-tool-packages.py dist "$VERSION"
+        run: |
+          python3 scripts/release/check-cli-tool-packages.py dist "$VERSION"
+          python3 scripts/release/check-cli-tool-packages.py dist "$VERSION" --tool agent
       - name: Installs from these packages only and reports the release version
         env:
           VERSION: ${{ needs.plan.outputs.version }}
@@ -397,6 +413,8 @@ jobs:
           dotnet tool install --tool-path "$RUNNER_TEMP/tool" --source dist ContextIndex.Cli --version "$VERSION"
           test "$("$RUNNER_TEMP/tool/contextindex" --version)" = "$VERSION"
           "$RUNNER_TEMP/tool/contextindex" info --data "$RUNNER_TEMP/tool-data" > /dev/null
+          dotnet tool install --tool-path "$RUNNER_TEMP/tool" --source dist ContextIndex.Agent --version "$VERSION"
+          "$RUNNER_TEMP/tool/contextindex-agent" --version | grep -q "^contextindex-agent $VERSION "
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-cli-tool
@@ -470,7 +488,7 @@ jobs:
         with:
           name: sboms
           path: dist
-      - name: SHA256SUMS.txt of every asset; the release is complete (archives, installer packages, SDK and CLI tool packages, SBOMs) and nothing else
+      - name: SHA256SUMS.txt of every asset; the release is complete (archives, installer packages, CLI and agent tool packages, SBOMs) and nothing else
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
