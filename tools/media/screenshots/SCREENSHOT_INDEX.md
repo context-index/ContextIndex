@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 8172 |
-| outdated | 324 |
+| valid | 8064 |
+| outdated | 432 |
 | missing | 108 |
 | failed | 0 |
 
@@ -197,8 +197,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 368 | 6260 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 368 | 6260 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -211,7 +211,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 368 | 6260 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -221,7 +221,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 368 | 6260 | admin | 0/18 |  |
 
 ### explorer
 
@@ -302,7 +302,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `license/page` | page | `/license` | LicensePage | 68 | 165 | admin | 18/18 | user-guide/interface.mdx |
+| `license/page` | page | `/license` | LicensePage | 68 | 165 | admin | 0/18 | user-guide/interface.mdx |
 
 ### logs
 
@@ -590,7 +590,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 368 | 6260 | workspace | 18/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 368 | 6260 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -1238,27 +1238,33 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `api-docs/page` | all | outdated | changed: code |
+| `api-docs/page` | all | outdated | changed: code, data, capture, compose |
 | `client-agents/account-code` | all | missing | not generated yet |
 | `client-agents/account-page` | all | missing | not generated yet |
 | `client-agents/admin-devices` | all | missing | not generated yet |
 | `client-agents/admin-notice` | all | missing | not generated yet |
 | `client-agents/admin-policy` | all | missing | not generated yet |
-| `my-notifications/matrix` | all | outdated | changed: code |
-| `my-notifications/page` | all | outdated | changed: code, style |
-| `notifications/page` | all | outdated | changed: code, style |
-| `notifications/tab-templates` | all | outdated | changed: code, style, text |
-| `notifications/tab-types` | all | outdated | changed: code, style |
-| `release-notes/new-for-you` | all | outdated | changed: code, capture |
-| `release-notes/page` | all | outdated | changed: code, capture |
-| `updates/container` | all | outdated | changed: code, capture |
-| `updates/install` | all | outdated | changed: code, capture |
+| `embeddings/accelerators` | all | outdated | changed: code, text, data, capture, compose |
+| `embeddings/calibration` | all | outdated | changed: code, text, data, capture, compose |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text, data, capture, compose |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, text, data, capture, compose |
+| `license/page` | all | outdated | changed: code, text, data, capture, compose |
+| `my-notifications/matrix` | all | outdated | changed: code, data, capture, compose |
+| `my-notifications/page` | all | outdated | changed: code, style, data, capture, compose |
+| `notifications/page` | all | outdated | changed: code, style, data, capture, compose |
+| `notifications/tab-templates` | all | outdated | changed: code, style, text, data, capture, compose |
+| `notifications/tab-types` | all | outdated | changed: code, style, data, capture, compose |
+| `release-notes/new-for-you` | all | outdated | changed: code, data, capture, compose |
+| `release-notes/page` | all | outdated | changed: code, data, capture, compose |
+| `search/reranked` | all | outdated | changed: code, text, data, capture, compose |
+| `updates/container` | all | outdated | changed: code, data, capture, compose |
+| `updates/install` | all | outdated | changed: code, data, capture, compose |
 | `updates/notification-turn-off` | all | missing | not generated yet |
-| `updates/package` | all | outdated | changed: code, text, capture |
-| `updates/page` | all | outdated | changed: code, style, text |
-| `updates/save-bar` | all | outdated | changed: code |
-| `updates/security-release` | all | outdated | changed: code, style, capture |
-| `updates/settings` | all | outdated | changed: code, text |
-| `updates/tab-available` | all | outdated | changed: code, style |
-| `updates/tab-current` | all | outdated | changed: code, style, text |
-| `updates/tab-history` | all | outdated | changed: code, style |
+| `updates/package` | all | outdated | changed: code, text, data, capture, compose |
+| `updates/page` | all | outdated | changed: code, style, text, data, capture, compose |
+| `updates/save-bar` | all | outdated | changed: code, data, capture, compose |
+| `updates/security-release` | all | outdated | changed: code, style, data, capture, compose |
+| `updates/settings` | all | outdated | changed: code, text, data, capture, compose |
+| `updates/tab-available` | all | outdated | changed: code, style, data, capture, compose |
+| `updates/tab-current` | all | outdated | changed: code, style, text, data, capture, compose |
+| `updates/tab-history` | all | outdated | changed: code, style, data, capture, compose |
