@@ -11,7 +11,7 @@ ContextIndex ist ein **MCP-Server**. Ein Coding-Agent (Claude Code, Codex CLI, G
 verbindet sich damit und ruft dessen Tools auf, statt Tausende von Dateien zu lesen: hybride Suche mit Zeilenbelegen, vollständige
 Dokumente, Datenbanktabellen, Beziehungen zwischen Entitäten, Abhängigkeits-Traces, Auswirkungsanalyse, Architektur und Projektstruktur.
 
-Dieselben eingebauten Tools (aufgeführt in der [Tool-Referenz](./tools.md)) werden über zwei Transportwege angeboten. Sie sind **nur lesend**: Kein
+Dieselben eingebauten Tools (aufgeführt in der [Tool-Referenz](./tools.md)) werden über zwei Transportwege angeboten. Alle sind **nur lesend**: Kein
 eingebautes Tool kann eine Quelldatei, Dokumentation, den Git-Verlauf, den Index oder die Konfiguration von ContextIndex ändern. Tools von Plugins,
 die Daten ändern, sind nur auf `/mcp` möglich, nachdem ein Administrator sie eingeschaltet hat, und mit dem Scope `mcp:write`; siehe
 [Plugin-Tools](./tools.md#plugin-tools).
