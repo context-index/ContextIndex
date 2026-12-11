@@ -519,7 +519,7 @@
                             </Actions>
                         </Callout>
                     }
-                    @if (item.LicenseState is not null && item.LicenseEdition is "Professional" or "Business")
+                    @if (item.LicenseState is not null && item.LicenseEdition is "Professional" or "Business" or "Personal Plus")
                     {
                         <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-cloud-buy-device-warning">@L["CloudDeviceAlreadyLicensed", item.Name]</Callout>
                     }

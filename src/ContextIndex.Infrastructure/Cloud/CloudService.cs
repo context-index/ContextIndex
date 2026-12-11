@@ -493,7 +493,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var basic = model.Levels is null ? null : Features(model.Levels.Basic) ?? [];
         var advanced = model.Levels is null ? null : Features(model.Levels.Advanced) ?? [];
         return new CloudStoreLicensing(scenario, personal, model.SeatModel == "user" ? "user" : "device", model.FreeLicenseDays is > 0 and <= 365 ? model.FreeLicenseDays : null,
-            model.BecomesPaidAt, basic, advanced);
+            model.LicensingChangesAt, basic, advanced);
     }
 
     private Dictionary<string, string> InstalledVersions()

@@ -88,8 +88,10 @@ public sealed record LicensePayload
     public LicenseNonCommercial? NonCommercial { get; init; }
 
     [JsonIgnore] public bool IsFormat2 => FormatVersion >= 2;
-    /// <summary>The free Personal edition (<see cref="LicenseEditions.Personal"/>).</summary>
+    /// <summary>The free Personal edition (<see cref="LicenseEditions.Personal"/>; a bought Personal edition is <see cref="LicenseEditions.PersonalPlus"/>).</summary>
     [JsonIgnore] public bool IsPersonal => string.Equals(Edition, LicenseEditions.Personal, StringComparison.OrdinalIgnoreCase);
+    /// <summary>A bought Personal edition (<see cref="LicenseEditions.PersonalPlus"/>): a paid licence like Professional and Business.</summary>
+    [JsonIgnore] public bool IsPersonalPlus => string.Equals(Edition, LicenseEditions.PersonalPlus, StringComparison.OrdinalIgnoreCase);
     /// <summary>The free-plugin licence of a free plugin (<see cref="LicenseEditions.Free"/>; commercial use included).</summary>
     [JsonIgnore] public bool IsFreePlugin => string.Equals(Edition, LicenseEditions.Free, StringComparison.OrdinalIgnoreCase);
     /// <summary>A licence that costs nothing (Personal or free-plugin): a paid licence of the plugin replaces it.</summary>
@@ -147,6 +149,11 @@ public static class LicenseEditions
     /// and renewed automatically while online, with the offline rules of paid licences (expiry plus grace).
     /// </summary>
     public const string Free = "Free";
+    /// <summary>
+    /// A bought Personal edition (one person, non-commercial use, one seat): a paid licence. It is not <see cref="Personal"/>, which every host
+    /// treats as the free licence (hosts up to 0.9.0-beta.5 treat an edition they do not know as a paid one).
+    /// </summary>
+    public const string PersonalPlus = "Personal Plus";
     /// <summary>One person using the plugin commercially (one seat).</summary>
     public const string Professional = "Professional";
     /// <summary>Companies: device seats as a quantity, optional user seats.</summary>

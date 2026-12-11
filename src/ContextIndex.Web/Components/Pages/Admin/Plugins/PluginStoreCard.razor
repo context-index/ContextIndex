@@ -108,7 +108,7 @@
     /// </summary>
     internal static string? PriceLabel(IStringLocalizer<SharedResource> L, PluginStoreListing listing, bool salesOpen) => listing.Price switch
     {
-        _ when listing.HasFreeLevel => L["PluginStorePriceFreeBasic"].Value,
+        _ when listing.HasFreeLevel && salesOpen => L["PluginStorePriceFreeBasic"].Value,
         PluginStorePrices.Free when listing.Cloud is { PersonalAvailable: true } && listing.Catalog?.Entry.Pricing is null => L["PluginStorePriceFreePersonal"].Value,
         PluginStorePrices.Free => L["PluginCatalogFree"].Value,
         PluginStorePrices.Paid when !salesOpen => listing.PersonalFree ? L["PluginStorePriceFreePersonal"].Value : null,

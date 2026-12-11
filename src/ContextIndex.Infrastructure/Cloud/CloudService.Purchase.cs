@@ -85,7 +85,12 @@ public sealed partial class CloudService
         var instance = await identity.GetAsync(cancellationToken);
         var device = await DeviceFingerprintAsync(cancellationToken);
         var result = await client.PostAsync<CloudPurchaseStart>("api/v1/purchases",
-            new { buildAttestation = build?.Attestation, planId = price.PlanId, seats, userSeats, instanceName = InstanceName(), instanceId = instance, email, currency, device }, token, cancellationToken);
+            new
+            {
+                buildAttestation = build?.Attestation, planId = price.PlanId, seats, userSeats, instanceName = InstanceName(), instanceId = instance, email, currency, device,
+                // The Personal edition's non-commercial confirmation (required above): recorded by the cloud with the order.
+                nonCommercialUse = edition == LicenseEditions.Personal ? true : (bool?)null,
+            }, token, cancellationToken);
         await RecordContactAsync(result, cancellationToken);
         var what = $"{edition} of {pluginId}: {seats} device seat(s)" + (userSeats is { } u ? $", {u} user seat(s)" : "") + $", plan {price.PlanId} (billed every {period}), currency {currency ?? "chosen at checkout"}, " +
                    $"licence e-mail {email} (confirmed)" + (edition == LicenseEditions.Personal ? ", non-commercial use confirmed" : "");

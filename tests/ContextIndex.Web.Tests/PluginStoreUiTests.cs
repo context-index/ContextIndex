@@ -356,10 +356,10 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
     }
 
     private IRenderedComponent<PluginStoreDetail> Detail(PluginStoreListing listing, string theme = "light", IReadOnlyDictionary<int, string>? shots = null,
-        Action<PluginCatalogItem>? install = null, Action<PluginCompatibilityInfo>? incompatible = null, Action<PluginStoreCloudRequest>? cloud = null) =>
+        Action<PluginCatalogItem>? install = null, Action<PluginCompatibilityInfo>? incompatible = null, Action<PluginStoreCloudRequest>? cloud = null, bool salesOpen = false) =>
         context.Render<PluginStoreDetail>(p =>
         {
-            p.Add(c => c.Open, true).Add(c => c.Listing, listing).Add(c => c.Theme, theme).Add(c => c.Screenshots, shots).Add(c => c.CatalogEnabled, true);
+            p.Add(c => c.Open, true).Add(c => c.Listing, listing).Add(c => c.Theme, theme).Add(c => c.Screenshots, shots).Add(c => c.CatalogEnabled, true).Add(c => c.SalesOpen, salesOpen);
             p.Add(c => c.OnInstall, (PluginCatalogItem i) => install?.Invoke(i));
             p.Add(c => c.OnIncompatible, (PluginCompatibilityInfo v) => incompatible?.Invoke(v));
             p.Add(c => c.OnCloud, (PluginStoreCloudRequest r) => cloud?.Invoke(r));
@@ -496,7 +496,7 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void A_plugin_with_a_free_basic_level_says_so_and_shows_the_level_of_the_installed_licence()
+    public void A_plugin_with_a_free_basic_level_says_so_while_sales_are_open_and_shows_the_level_of_the_installed_licence()
     {
         // Licensing settings per plugin (2026-12-11), scenario G: a free basic level and an advanced level, separated by the licence's features.
         var levels = new CloudStoreLicensing("G", "none", "device", 14, null, ["basic-search"], ["advanced-search"]);
@@ -507,11 +507,17 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         var listing = new PluginStoreListing(cloud.Id, null, cloud);
         Assert.True(listing.HasFreeLevel);
         Assert.False(listing.PersonalFree);
-        var grid = Grid([listing], salesOpen: false);
+        // While sales are closed nothing hints at a level that needs a licence (no-sales wording): the basic level is just free.
+        var closed = Grid([listing], salesOpen: false);
+        Assert.Equal("Free", Dom.One(closed, "[data-testid=plugin-store-price]").TextContent.Trim());
+        var closedDetail = Detail(listing);
+        Assert.Empty(closedDetail.FindAll("[data-ui-id='admin.plugins.store.detail.levels']"));
+        Assert.DoesNotContain("advanced level", closedDetail.Markup, StringComparison.Ordinal);
+        var grid = Grid([listing], salesOpen: true);
         Assert.Equal("Free basic level", Dom.One(grid, "[data-testid=plugin-store-price]").TextContent.Trim());
         Dom.One(grid, "[data-plugin='acme.levels'] [data-ui-id='admin.plugins.store.card.open']").Click();
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.card.opened.levels"));
-        var detail = Detail(listing);
+        var detail = Detail(listing, salesOpen: true);
         Assert.Contains("the advanced level needs a licence", Dom.One(detail, "[data-ui-id='admin.plugins.store.detail.levels']").TextContent, StringComparison.Ordinal);
         var badge = Dom.One(detail, "[data-ui-id='admin.plugins.store.detail.licence-level']");
         Assert.Equal("basic", badge.GetAttribute("data-level"));
