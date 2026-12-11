@@ -262,7 +262,7 @@ Bu kullanıcı koduna sahip bir istemci aracısının bekleyen bağlantı isteğ
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `userCode` | yol | dize | evet |  |  |
+| `userCode` | yol | dize | evet |  | İstemci aracısının tarayıcıdaki onayı beklerken gösterdiği kod (XXXX-XXXX; küçük harfler ve eksik tire kabul edilir). |
 
 **Yanıtlar**
 
@@ -279,7 +279,7 @@ Bu kullanıcı koduna sahip bir istemci aracısının bekleyen bağlantı isteğ
 
 ```bash
 curl -b "$CONTEXTINDEX_COOKIE" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
@@ -299,7 +299,7 @@ Bir istemci aracısının bağlantı isteğini onaylar: aracı sizin cihazınız
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `userCode` | yol | dize | evet |  |  |
+| `userCode` | yol | dize | evet |  | İstemci aracısının tarayıcıdaki onayı beklerken gösterdiği kod (XXXX-XXXX; küçük harfler ve eksik tire kabul edilir). |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
@@ -319,7 +319,7 @@ Bir istemci aracısının bağlantı isteğini onaylar: aracı sizin cihazınız
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/approve"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
@@ -337,7 +337,7 @@ Bir istemci aracısının bağlantı isteğini reddeder: aracı beklemeyi bırak
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `userCode` | yol | dize | evet |  |  |
+| `userCode` | yol | dize | evet |  | İstemci aracısının tarayıcıdaki onayı beklerken gösterdiği kod (XXXX-XXXX; küçük harfler ve eksik tire kabul edilir). |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
@@ -357,7 +357,7 @@ Bir istemci aracısının bağlantı isteğini reddeder: aracı beklemeyi bırak
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/deny"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
 ```
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}

@@ -1583,4 +1583,5 @@ declarações são uma camada de aprovação e de políticas, não uma sandbox.<
   <data name="The_client_agent_downloads_1e061694" xml:space="preserve"><value>As transferências do agente cliente para o seu computador: os pacotes deste servidor (com o respetivo SHA-256), caso contrário as ligações para a publicação.</value></data>
   <data name="The_client_agent_packages_d91b9e77" xml:space="preserve"><value>Os pacotes do agente cliente neste servidor: versão, origem (obtidos ou importados), assinatura do proprietário verificada, ficheiros com SHA-256, progresso da obtenção.</value></data>
   <data name="The_waiting_connect_request_dbde88b4" xml:space="preserve"><value>O pedido de ligação pendente de um agente cliente com este código de utilizador: nome do dispositivo, plataforma, versão do agente e endereço (apenas sessões do navegador).</value></data>
+  <data name="The_code_the_client_212fdef1" xml:space="preserve"><value>O código que o agente cliente mostra enquanto aguarda a aprovação no navegador (XXXX-XXXX; são aceites minúsculas e a falta do hífen).</value></data>
 </root>

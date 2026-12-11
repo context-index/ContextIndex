@@ -1583,4 +1583,5 @@ déclarations sont une couche d'approbation et de règles, pas un bac à sable.<
   <data name="The_client_agent_downloads_1e061694" xml:space="preserve"><value>Les téléchargements de l'agent client pour votre ordinateur : les paquets de ce serveur (avec leur SHA-256), sinon les liens vers la publication.</value></data>
   <data name="The_client_agent_packages_d91b9e77" xml:space="preserve"><value>Les paquets de l'agent client sur ce serveur : version, source (récupérés ou importés), signature du propriétaire vérifiée, fichiers avec SHA-256, progression de la récupération.</value></data>
   <data name="The_waiting_connect_request_dbde88b4" xml:space="preserve"><value>La demande de connexion en attente d'un agent client avec ce code utilisateur : nom de l'appareil, plateforme, version de l'agent et adresse (sessions de navigateur uniquement).</value></data>
+  <data name="The_code_the_client_212fdef1" xml:space="preserve"><value>Le code que l'agent client affiche pendant qu'il attend l'approbation dans le navigateur (XXXX-XXXX ; les minuscules et l'absence du tiret sont acceptées).</value></data>
 </root>

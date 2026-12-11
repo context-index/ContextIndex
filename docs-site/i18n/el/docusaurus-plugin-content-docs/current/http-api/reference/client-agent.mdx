@@ -262,7 +262,7 @@ curl -X DELETE \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `userCode` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `userCode` | διαδρομή | συμβολοσειρά | ναι |  | Ο κωδικός που εμφανίζει ο πράκτορας πελάτη ενώ περιμένει την έγκριση στο πρόγραμμα περιήγησης (XXXX-XXXX· γίνονται δεκτά πεζά γράμματα και η απουσία της παύλας). |
 
 **Αποκρίσεις**
 
@@ -279,7 +279,7 @@ curl -X DELETE \
 
 ```bash
 curl -b "$CONTEXTINDEX_COOKIE" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
@@ -299,7 +299,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `userCode` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `userCode` | διαδρομή | συμβολοσειρά | ναι |  | Ο κωδικός που εμφανίζει ο πράκτορας πελάτη ενώ περιμένει την έγκριση στο πρόγραμμα περιήγησης (XXXX-XXXX· γίνονται δεκτά πεζά γράμματα και η απουσία της παύλας). |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -319,7 +319,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/approve"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
@@ -337,7 +337,7 @@ curl -X POST \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `userCode` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `userCode` | διαδρομή | συμβολοσειρά | ναι |  | Ο κωδικός που εμφανίζει ο πράκτορας πελάτη ενώ περιμένει την έγκριση στο πρόγραμμα περιήγησης (XXXX-XXXX· γίνονται δεκτά πεζά γράμματα και η απουσία της παύλας). |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -357,7 +357,7 @@ curl -X POST \
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/deny"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
 ```
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}

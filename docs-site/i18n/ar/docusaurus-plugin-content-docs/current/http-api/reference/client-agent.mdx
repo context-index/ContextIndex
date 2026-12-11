@@ -262,7 +262,7 @@ curl -X DELETE \
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `userCode` | المسار | سلسلة نصية | نعم |  |  |
+| `userCode` | المسار | سلسلة نصية | نعم |  | الرمز الذي يعرضه وكيل العميل أثناء انتظاره الموافقة في المتصفح (XXXX-XXXX؛ تُقبل الأحرف الصغيرة وغياب الشرطة). |
 
 **الاستجابات**
 
@@ -279,7 +279,7 @@ curl -X DELETE \
 
 ```bash
 curl -b "$CONTEXTINDEX_COOKIE" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
@@ -299,7 +299,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `userCode` | المسار | سلسلة نصية | نعم |  |  |
+| `userCode` | المسار | سلسلة نصية | نعم |  | الرمز الذي يعرضه وكيل العميل أثناء انتظاره الموافقة في المتصفح (XXXX-XXXX؛ تُقبل الأحرف الصغيرة وغياب الشرطة). |
 | `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
@@ -319,7 +319,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/approve"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/approve"
 ```
 
 ## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
@@ -337,7 +337,7 @@ curl -X POST \
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `userCode` | المسار | سلسلة نصية | نعم |  |  |
+| `userCode` | المسار | سلسلة نصية | نعم |  | الرمز الذي يعرضه وكيل العميل أثناء انتظاره الموافقة في المتصفح (XXXX-XXXX؛ تُقبل الأحرف الصغيرة وغياب الشرطة). |
 | `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
@@ -357,7 +357,7 @@ curl -X POST \
 curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/connect/%3CuserCode%3E/deny"
+  "http://127.0.0.1:5184/api/v1/account/agent/connect/7KQM-3XWD/deny"
 ```
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
