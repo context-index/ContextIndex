@@ -2,14 +2,15 @@
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
-# Accessibility audit (WCAG 2.1 AA, eCH-0059)
+# Accessibility audit (WCAG 2.2 AA, eCH-0059)
 
 Internal findings of the accessibility audit of the web interface. The public summary is the accessibility statement of the documentation
 site (`docs-site/docs/about/accessibility.md`, "Accessibility statement"); keep both in step.
 
 - **Date:** first audit 2026-11-28 (branch `feature/accessibility-audit`, based on `main` at `287358517`); extended and repeated 2026-12-03
-  (branch `feature/a11y-audit`, based on `main` at `67f842ea4`).
-- **Target:** WCAG 2.1 level AA, the level eCH-0059 version 3 (and EN 301 549) refers to.
+  (branch `feature/a11y-audit`, based on `main` at `67f842ea4`); extended to the criteria of WCAG 2.2 on 2026-12-11 (branch
+  `maintainer/docs-mcp-wcag`, see [WCAG 2.2 criteria](#wcag-22-criteria-2026-12-11)).
+- **Target:** WCAG 2.2 level AA. It includes WCAG 2.1 level AA, the level eCH-0059 version 3 (and EN 301 549) refers to.
 - **Result:** **partially conforms.** No serious or critical axe-core violation is left that is not in the reviewed baseline; the open
   points are listed under [Open findings](#open-findings). Not every success criterion was tested.
 - **Scope:** the routable pages of the application (69 signed in as an administrator, 9 anonymous) with every tab, the first-run setup,
@@ -21,7 +22,7 @@ site (`docs-site/docs/about/accessibility.md`, "Accessibility statement"); keep 
 
 | Part | Where | What |
 |---|---|---|
-| Automated rules | `PageAudit` (axe-core 4.13, `Deque.AxeCore.Playwright` 4.13.0, bundled with the test package: no CDN) | Rule tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`; every view in the light and the dark theme; a new serious or critical violation fails |
+| Automated rules | `PageAudit` (axe-core 4.13, `Deque.AxeCore.Playwright` 4.13.0, bundled with the test package: no CDN) | Rule tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` (2.5.8 Target Size); every view in the light and the dark theme; a new serious or critical violation fails |
 | Reflow and zoom | `PageAudit` | No horizontal page scroll at 640 x 512 and 320 x 640 CSS px (a 1280 x 1024 window at 200 % and 400 %) on every page and tab |
 | Reduced motion | `PageAudit` | With `prefers-reduced-motion: reduce` no endless animation moves or scales a box (`MotionTests` checks every animation of the catalogue) |
 | Pages and dialogs | `AccessibilityTests` | Every page and tab; `lang` / `dir`; skip link, landmarks; visible focus on the first 40 Tab stops of three pages (light); Escape and focus return of dialogs, side sheet, global search, user menu |
@@ -48,7 +49,8 @@ element) with a reason and a planned fix. Remove the entry in the change that fi
 ### How to check accessibility yourself
 
 **WCAG** (Web Content Accessibility Guidelines, W3C) is the international standard that makes software usable for people with low
-vision, keyboard-only users, colour-blind users and screen-reader users; the Swiss standard eCH-0059 (version 3) is based on WCAG 2.1 AA.
+vision, keyboard-only users, colour-blind users and screen-reader users; the Swiss standard eCH-0059 (version 3) is based on WCAG 2.1 AA,
+which WCAG 2.2 AA (the target here) includes.
 Checks anyone can do, without tools, on every page and dialog a change touches:
 
 1. **Keyboard only:** Tab / Shift+Tab to move, Enter to open or activate, Escape to close dialogs, menus and side sheets (the focus returns
@@ -66,6 +68,27 @@ planned fix. Anything else fails the test; the change that fixes a baseline entr
 
 **Report problems:** GitHub issues in context-index/ContextIndex with the label `accessibility`. The public statement
 (`docs-site/docs/about/accessibility.md`, section "Check accessibility yourself") has the same guide for users in all nine languages.
+
+## WCAG 2.2 criteria (2026-12-11)
+
+The six success criteria WCAG 2.2 added at levels A and AA (4.1.1 Parsing, which 2.2 removed, needs no check). axe checks 2.5.8 with
+the tag `wcag22aa` (rule `target-size`) on every view of the audit; the others were checked in the source code.
+
+| Criterion | Level | How it was checked | Result |
+|---|---|---|---|
+| 2.4.11 Focus Not Obscured (Minimum) | AA | Code review of every `position: sticky` / `fixed` element: `html` keeps `scroll-padding-top` (top bar + 12 px) and `scroll-padding-bottom` (104 px, the save bar) (`wwwroot/css/base.css`); sticky table headers stick inside their own horizontal scroll box only; toasts sit in a corner and leave the save controls free | pass |
+| 2.5.7 Dragging Movements | AA | Code review of every drag interaction: the plugin package drop zone is also a file button; the dependency graph pans in a scroll box (scroll bars, keyboard); the graph canvas (Cytoscape) pans by dragging. Dragging a node only changes where it is drawn (remembered per view); no information or function depends on it, and selecting, expanding, zooming and fitting work by click and keyboard | fixed (F-25) |
+| 2.5.8 Target Size (Minimum) | AA | axe `target-size` on every view; tokens: controls 32 / 40 / 44 px, checkbox, radio and switch labels at least 24 px high | fixed (F-22, F-23, F-24) |
+| 3.2.6 Consistent Help | A | Code review: help (`HelpLink`) and the documentation (user menu) are in the persistent top bar of the shell, in the same order on every page; the sign-in pages offer no help mechanism | pass |
+| 3.3.7 Redundant Entry | A | Code review of the multi-step forms: the first-run setup keeps entered values in its draft (`SetupDrafts`), the new-project steps keep them in the page; the only repeated entry is the new password's confirmation (security exception) | pass |
+| 3.3.8 Accessible Authentication (Minimum) | AA | Code review of the sign-in pages: no cognitive function test (no CAPTCHA), no paste blocking, `autocomplete` `username`, `current-password`, `new-password`, `one-time-code`; passkeys and e-mail sign-in links | pass |
+
+| ID | Page(s) | WCAG criterion | Severity | State | File |
+|---|---|---|---|---|---|
+| F-22 | every signed-in page (sidebar): "License" below the version link, 17.6 px high, 22.8 px apart | 2.5.8 Target Size | serious (axe) | fixed: 8 px between the lines of the instance card | `Components/Layout/InstanceCard.razor.css` |
+| F-23 | `/explore/table` (Relationships tab, narrow table): evidence location links merged under the cell content (18.8 px high) and the entity links above them (20.3 px) | 2.5.8 Target Size | serious (axe) | fixed: merged location links and the entity link at the start of a cell are at least 24 px high | `wwwroot/css/tables.css` |
+| F-24 | every page with an explanation (i): a 22 x 22 px button | 2.5.8 Target Size | moderate (axe passes it by spacing) | fixed: 24 x 24 px | `Components/UI/InfoHint.razor.css` |
+| F-25 | graph explorer (`/graph/...`): moving the canvas needed dragging (zoom buttons zoomed on the middle) | 2.5.7 Dragging Movements | serious | fixed: with a selected node the zoom buttons bring it to the middle (click a node, then zoom) | `wwwroot/js/graph-explorer.js` |
 
 ## Second audit (2026-12-03)
 

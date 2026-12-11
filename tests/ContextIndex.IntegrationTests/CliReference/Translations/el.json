@@ -272,7 +272,7 @@
   "Store an SMS provider secret (sms-twilio-auth-token or sms-http-auth-value; value: prompt or CONTEXTINDEX_SECRET).": "Αποθήκευση ενός μυστικού του παρόχου SMS (sms-twilio-auth-token ή sms-http-auth-value· τιμή: προτροπή ή CONTEXTINDEX_SECRET).",
   "Remove an SMS provider secret.": "Αφαίρεση ενός μυστικού του παρόχου SMS.",
   "Send a test SMS with the saved provider settings (E.164 number).": "Αποστολή δοκιμαστικού SMS με τις αποθηκευμένες ρυθμίσεις του παρόχου (αριθμός E.164).",
-  "Registered OAuth clients (MCP clients with delegated, read-only access).": "Καταχωρισμένοι πελάτες OAuth (πελάτες MCP με εκχωρημένη πρόσβαση μόνο για ανάγνωση).",
+  "Registered OAuth clients (MCP clients with delegated access, read-only unless mcp:write is allowed).": "Καταχωρισμένοι πελάτες OAuth (πελάτες MCP με εκχωρημένη πρόσβαση, μόνο για ανάγνωση εκτός αν επιτρέπεται το mcp:write).",
   "One OAuth client.": "Ένας πελάτης OAuth.",
   "Register a public OAuth client (PKCE).": "Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE).",
   "The name shown on the consent page.": "Το όνομα που εμφανίζεται στη σελίδα συναίνεσης.",

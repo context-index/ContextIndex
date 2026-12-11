@@ -20,7 +20,7 @@ Open it in the side navigation under <span class="ci-ui" data-key="NavDevelopers
 
 | Part | What it shows |
 |---|---|
-| Badge <span class="ci-ui" data-key="AllToolsReadOnly">All tools are read-only for your repositories</span> | Shown when every registered tool carries the read-only annotation (always, in this version). |
+| Badge <span class="ci-ui" data-key="AllToolsReadOnly">All tools are read-only for your repositories</span> | Shown when every listed tool carries the read-only annotation: always for the built-in tools; hidden while an enabled plugin offers a tool that changes data. |
 | Tabs <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> and <span class="ci-ui" data-key="RemoteHttpTab">Remote · HTTP</span> | The two transports, each with three numbered steps. |
 | <span class="ci-ui" data-key="Client">Client</span> | Selects the client whose configuration the steps show. Local: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Any MCP client (JSON)</span>, <span class="ci-ui" data-key="FromSource">From source (dotnet run)</span>. Remote: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
 | <span class="ci-ui" data-key="YourCredentials">Your credentials</span> | Your active API keys (up to five, most recently used first) with name, public prefix, project scope and last use; links to <span class="ci-ui" data-key="ManageApiKeys">Manage API keys</span> and, for administrators, <span class="ci-ui" data-key="OAuthClients">OAuth clients</span>. Secrets are never shown here. |
@@ -313,7 +313,7 @@ If the web host uses PostgreSQL, the local server needs the same database settin
 ## Test the connection {#test-the-connection}
 
 1. **Ask the agent** to list the ContextIndex projects. It calls `get_project_information` and answers with your projects. In
-   Claude Code, `/mcp` shows the server as connected with its 17 tools; `claude mcp list` checks every server.
+   Claude Code, `/mcp` shows the server as connected with its tools (the [tool reference](./tools.md) lists them); `claude mcp list` checks every server.
 2. **Look at the statistics.** The call appears under <span class="ci-ui" data-key="Monitoring">Monitoring</span> → <span class="ci-ui" data-key="NavMcpAnalytics">MCP
    analytics</span> (administrators), with the transport `stdio` or `http`; see [MCP analytics](../user-guide/mcp-analytics.mdx).
 3. **Test the local server by hand.** It must start without an error and wait for input:

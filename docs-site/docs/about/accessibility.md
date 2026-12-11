@@ -1,6 +1,6 @@
 ---
 title: Accessibility statement
-description: How accessible the ContextIndex web interface is. The standard (WCAG 2.1 level AA, as eCH-0059 requires), the conformance reached, the known gaps and their planned fixes, how the audit was done and how to report a barrier.
+description: How accessible the ContextIndex web interface is. The standard (WCAG 2.2 level AA, which includes the WCAG 2.1 level AA that eCH-0059 requires), the conformance reached, the known gaps and their planned fixes, how the audit was done and how to report a barrier.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -12,8 +12,8 @@ right-to-left language. This statement says how far the web interface gets there
 
 ## Standard and scope {#scope}
 
-The target is **WCAG 2.1 level AA**, the level the Swiss accessibility standard **eCH-0059** (version 3) and the European standard
-EN 301 549 refer to.
+The target is **WCAG 2.2 level AA**. It includes every criterion of WCAG 2.1 level AA, the level the Swiss accessibility standard
+**eCH-0059** (version 3) and the European standard EN 301 549 refer to, and adds six criteria at levels A and AA.
 
 The statement covers the web interface of ContextIndex as it is in this version of the documentation: the pages of the application
 (workspace, monitoring, AI, developer and administration pages) with their tabs, dialogs and side sheets, the sign-in pages and the
@@ -28,7 +28,7 @@ not tested one by one. Not covered:
 
 ## Conformance status {#conformance-status}
 
-**ContextIndex partially conforms to WCAG 2.1 level AA.** *Partially conforms* means that some parts of the interface do not fully
+**ContextIndex partially conforms to WCAG 2.2 level AA.** *Partially conforms* means that some parts of the interface do not fully
 conform yet. The ones we know are listed under [Known gaps](#known-gaps). Not every criterion was tested (see
 [How it was tested](#how-it-was-tested)), so this is no claim that everything else conforms.
 
@@ -52,6 +52,18 @@ What the audit checked and found working:
   ([Animations and reduced motion](../user-guide/interface#reduced-motion)).
 - **Right to left:** in Arabic the layout is mirrored (the sidebar on the right, mirrored arrows), while code, paths and numbers stay
   left to right.
+- **The criteria WCAG 2.2 added:**
+  - *2.4.11 Focus Not Obscured:* the sticky top bar and the sticky save bar never cover the control that has the focus; the page keeps
+    room for both when it scrolls to it.
+  - *2.5.7 Dragging Movements:* nothing needs dragging. The graph canvas can also be moved without it: click a node and use the zoom
+    buttons, which bring the selected node to the middle; <span class="ci-ui" data-key="FitToView">Fit to view</span> shows the whole graph.
+  - *2.5.8 Target Size:* buttons and fields are at least 32 pixels high; smaller links and the (i) of an explanation are at least
+    24 pixels or keep that distance to their neighbours.
+  - *3.2.6 Consistent Help:* help and the documentation are always in the same place, in the top bar and the user menu.
+  - *3.3.7 Redundant Entry:* the first-run setup and the new-project steps keep what you entered when you go back; only the new password
+    is asked twice, to confirm it.
+  - *3.3.8 Accessible Authentication:* signing in needs no puzzle or memory test. Password managers can fill in the user name, the
+    password and the one-time code, pasting is allowed, and passkeys and sign-in links by e-mail need no password at all.
 
 ## Known gaps {#known-gaps}
 
@@ -65,10 +77,10 @@ a gap: WCAG exempts text that is part of a logo, and the link around the wordmar
 
 ## How it was tested {#how-it-was-tested}
 
-The audit was first done on 28 November 2026 and was extended and repeated on **3 December 2026** on the development version of
-ContextIndex. All of it is automated tests in a real browser and a review of the source code; it includes no manual test by a person.
+The audit was first done on 28 November 2026, extended and repeated on 3 December 2026, and extended to the criteria of WCAG 2.2 on
+**11 December 2026** on the development version of ContextIndex. All of it is automated tests in a real browser and a review of the source code; it includes no manual test by a person.
 
-- **Rules:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 with the WCAG 2.0 and 2.1 level A and AA rules, run in Chromium
+- **Rules:** [axe-core](https://github.com/dequelabs/axe-core) 4.13 with the WCAG 2.0, 2.1 and 2.2 level A and AA rules, run in Chromium
   through Playwright on 78 page addresses (69 signed in as an administrator, 9 without a sign-in) and every further tab of the tabbed
   pages, the first-run setup, the second sign-in step with an authenticator app, the consent page for applications, a chat
   conversation with an answer, the plugin store with plugins and its detail sheet, two dialogs, the notifications side sheet, the
@@ -79,7 +91,9 @@ ContextIndex. All of it is automated tests in a real browser and a review of the
   dialogs and popups, the keyboard flows named above, no sideways scrolling at 640 and 320 CSS pixels on each page and tab, and no
   endless movement with reduced motion.
 - **Review of the source code** of the shared components (dialogs, menus, form fields, toasts, progress bars, charts, tables) and the
-  right-to-left style sheet, and calculation of the contrast of the colour tokens.
+  right-to-left style sheet, and calculation of the contrast of the colour tokens. The WCAG 2.2 criteria that axe cannot decide (focus
+  not obscured, dragging, consistent help, redundant entry, accessible authentication) were checked in the source code: the sticky bars,
+  every drag interaction, the help links of the shell, the steps of the multi-step forms and the sign-in pages.
 
 The findings are in the audit document of the repository (`docs/ACCESSIBILITY-AUDIT.md`).
 

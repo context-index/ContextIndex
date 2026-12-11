@@ -185,7 +185,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/admin/ui-contributions`](#get-admin-ui-contributions) | Seçili ve lisanslı eklentilerin tüm arayüz katkıları; gizlenenler ve kullanılamayanlar dahil (ve top-bar-indicators göstergeleri). | Yönetici |
 | [`PUT /api/v1/admin/ui-contributions/hidden`](#put-admin-ui-contributions-hidden) | Bir arayüz katkısını herkes için gizler veya yeniden gösterir. | Yönetici |
 | [`GET /api/v1/admin/oauth-clients`](#get-admin-oauth-clients) | Kayıtlı OAuth istemcileri. | Yönetici |
-| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | Herkese açık bir OAuth istemcisi kaydet (PKCE, authorization code + refresh token, salt okunur kapsam). | Yönetici |
+| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | Herkese açık bir OAuth istemcisi kaydet (PKCE, authorization code + refresh token; okuma kapsamı, mcp:write yalnızca kullanıcının onayıyla). | Yönetici |
 | [`GET /api/v1/admin/oauth-clients/{clientId}`](#get-admin-oauth-clients-clientid) | Kayıtlı bir OAuth istemcisi. | Yönetici |
 | [`PUT /api/v1/admin/oauth-clients/{clientId}`](#put-admin-oauth-clients-clientid) | Bir istemcinin görünen adını ve yönlendirme URI'lerini güncelle. | Yönetici |
 | [`DELETE /api/v1/admin/oauth-clients/{clientId}`](#delete-admin-oauth-clients-clientid) | Bir istemciyi sil; onayları ve token'ları iptal edilir. | Yönetici |
@@ -7418,7 +7418,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/admin/oauth-clients` {#post-admin-oauth-clients}
 
-Herkese açık bir OAuth istemcisi kaydet (PKCE, authorization code + refresh token, salt okunur kapsam).
+Herkese açık bir OAuth istemcisi kaydet (PKCE, authorization code + refresh token; okuma kapsamı, mcp:write yalnızca kullanıcının onayıyla).
 
 | | |
 |---|---|

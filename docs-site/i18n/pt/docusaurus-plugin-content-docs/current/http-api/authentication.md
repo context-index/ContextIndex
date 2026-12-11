@@ -195,7 +195,7 @@ Um token é aceite quando:
 - tem o âmbito `contextindex.read`;
 - o respetivo utilizador ainda existe, está ativado, não está bloqueado e não alterou as credenciais desde a emissão do token.
 
-Os tokens permitem sempre apenas leitura (não contêm funções) e têm uma validade predefinida de 60 minutos (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`);
+Os tokens não contêm funções e permitem apenas leitura, exceto que o âmbito `mcp:write`, se o utilizador o consentiu, permite às ferramentas MCP dos plugins alterar dados em `/mcp` ([MCP remoto](../mcp/remote-mcp.md#authentication)). Os tokens de acesso têm uma validade predefinida de 60 minutos (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`);
 os tokens de atualização têm uma validade de 14 dias (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). Um token rejeitado recebe `401` com
 `WWW-Authenticate: Bearer error="invalid_token", error_description="The access token is invalid, expired or revoked.", resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"`.
 

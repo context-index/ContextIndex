@@ -20,7 +20,7 @@ Yan gezinme menüsünde <span class="ci-ui" data-key="NavDevelopers">Geliştiric
 
 | Bölüm | Gösterdikleri |
 |---|---|
-| <span class="ci-ui" data-key="AllToolsReadOnly">Tüm araçlar depolarınız için salt okunurdur</span> rozeti | Kayıtlı tüm araçlar salt okunur açıklama etiketini taşıdığında gösterilir (bu sürümde her zaman). |
+| <span class="ci-ui" data-key="AllToolsReadOnly">Tüm araçlar depolarınız için salt okunurdur</span> rozeti | Listelenen tüm araçlar salt okunur açıklama etiketini taşıdığında gösterilir: yerleşik araçlar için her zaman; etkinleştirilmiş bir eklenti veri değiştiren bir araç sunduğu sürece gizlenir. |
 | <span class="ci-ui" data-key="LocalStdioTab">Yerel · stdio</span> ve <span class="ci-ui" data-key="RemoteHttpTab">Uzak · HTTP</span> sekmeleri | Her biri numaralandırılmış üç adımdan oluşan iki aktarım yöntemi. |
 | <span class="ci-ui" data-key="Client">İstemci</span> | Adımlarda yapılandırması gösterilen istemciyi seçer. Yerel: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Herhangi bir MCP istemcisi (JSON)</span>, <span class="ci-ui" data-key="FromSource">Kaynaktan (dotnet run)</span>. Uzak: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
 | <span class="ci-ui" data-key="YourCredentials">Kimlik bilgileriniz</span> | Etkin API anahtarlarınız (en fazla beş, en son kullanılan ilk sırada), adları, herkese açık önekleri, proje kapsamları ve son kullanım bilgileriyle birlikte; <span class="ci-ui" data-key="ManageApiKeys">API anahtarlarını yönet</span> ve yöneticiler için <span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span> bağlantıları. Gizli değerler burada hiçbir zaman gösterilmez. |
@@ -313,7 +313,7 @@ Web sunucusu PostgreSQL kullanıyorsa yerel sunucunun aynı veritabanı ayarlar�
 ## Bağlantıyı test etme {#test-the-connection}
 
 1. **Ajandan** ContextIndex projelerini listelemesini **isteyin**. Ajan, `get_project_information` aracını çağırır ve projelerinizi yanıt olarak verir.
-   Claude Code'da `/mcp`, sunucuyu 17 aracıyla birlikte bağlı olarak gösterir; `claude mcp list` her sunucuyu kontrol eder.
+   Claude Code'da `/mcp`, sunucuyu araçlarıyla birlikte bağlı olarak gösterir ([araç başvurusu](./tools.md) bunları listeler); `claude mcp list` her sunucuyu kontrol eder.
 2. **İstatistiklere bakın.** Çağrı, <span class="ci-ui" data-key="Monitoring">İzleme</span> → <span class="ci-ui" data-key="NavMcpAnalytics">MCP
    analizi</span> altında (yöneticiler için), `stdio` veya `http` aktarım yöntemiyle görünür; bkz. [MCP analizi](../user-guide/mcp-analytics.mdx).
 3. **Yerel sunucuyu elle test edin.** Hata vermeden başlamalı ve girdi beklemelidir:

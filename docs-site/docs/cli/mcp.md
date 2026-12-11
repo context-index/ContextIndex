@@ -23,7 +23,8 @@ The command has no options of its own. You normally do not run it in a terminal 
 |---|---|
 | Transport | stdio. **stdout carries only the protocol**; every log line goes to stderr. |
 | Server name | `contextindex`, with the product version (the same as `contextindex --version`). |
-| Tools | The 17 read-only tools of the [tool reference](../mcp/tools.md): `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`. Every tool is annotated read-only, non-destructive, idempotent and closed-world. |
+| Tools | The read-only built-in tools of the [tool reference](../mcp/tools.md): `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Every built-in tool is annotated read-only, non-destructive, idempotent and closed-world. Read-only tools of enabled plugins are added; plugin tools that change data are never offered over stdio. |
+| Prompt and resources | The prompt `cite_sources` and the resource template of the cited passages (`contextindex://project/{projectId}/file/{+path}`); see [Prompt and resources](../mcp/tools.md#prompt-and-resources). |
 | Access | A **local reader**: every project in the index is readable. Project permissions of user accounts do not apply, because whoever can start the process can read the data directory anyway. |
 | Database | Opened **read-only with respect to the schema**: it never creates, upgrades or migrates a database. |
 | Indexing | None. The server answers from the existing index. Keep the index current with the web app's schedules or [`contextindex index`](./index-command.md). |
@@ -35,7 +36,9 @@ The server also sends **instructions** to the client at the start, which tell th
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 ## Requirements {#requirements}

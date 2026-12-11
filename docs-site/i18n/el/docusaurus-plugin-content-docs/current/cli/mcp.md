@@ -23,7 +23,8 @@ contextindex mcp [--data <data-directory>]
 |---|---|
 | Μεταφορά | stdio. **Το stdout μεταφέρει μόνο το πρωτόκολλο**· κάθε γραμμή αρχείου καταγραφής κατευθύνεται στο stderr. |
 | Όνομα διακομιστή | `contextindex`, με την έκδοση του προϊόντος (ίδια με αυτήν του `contextindex --version`). |
-| Εργαλεία | Τα 17 εργαλεία μόνο για ανάγνωση της [αναφοράς εργαλείων](../mcp/tools.md): `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`. Κάθε εργαλείο φέρει επισημάνσεις ότι είναι μόνο για ανάγνωση, μη καταστροφικό, ιδιοδύναμο και κλειστού κόσμου. |
+| Εργαλεία | Τα ενσωματωμένα εργαλεία μόνο για ανάγνωση της [αναφοράς εργαλείων](../mcp/tools.md): `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Κάθε ενσωματωμένο εργαλείο φέρει επισημάνσεις ότι είναι μόνο για ανάγνωση, μη καταστροφικό, ιδιοδύναμο και κλειστού κόσμου. Προστίθενται τα εργαλεία μόνο για ανάγνωση των ενεργοποιημένων προσθέτων· τα εργαλεία προσθέτων που αλλάζουν δεδομένα δεν παρέχονται ποτέ μέσω stdio. |
+| Προτροπή και πόροι | Η προτροπή `cite_sources` και το πρότυπο πόρων για τα αποσπάσματα των παραπομπών (`contextindex://project/{projectId}/file/{+path}`)· δείτε [Προτροπή και πόροι](../mcp/tools.md#prompt-and-resources). |
 | Πρόσβαση | Ένας **τοπικός αναγνώστης**: κάθε έργο στο ευρετήριο είναι αναγνώσιμο. Τα Δικαιώματα έργων των λογαριασμών χρηστών δεν ισχύουν, επειδή όποιος μπορεί να εκκινήσει τη διεργασία μπορεί ούτως ή άλλως να διαβάσει τον κατάλογο δεδομένων. |
 | Βάση δεδομένων | Ανοίγει **μόνο για ανάγνωση ως προς το σχήμα**: δεν δημιουργεί, δεν αναβαθμίζει και δεν εκτελεί ποτέ μετεγκατάσταση βάσης δεδομένων. |
 | Ευρετηρίαση | Καμία. Ο διακομιστής απαντά από το υπάρχον ευρετήριο. Διατηρήστε το ευρετήριο ενημερωμένο με τα χρονοδιαγράμματα της εφαρμογής ιστού ή με το [`contextindex index`](./index-command.md). |
@@ -35,7 +36,9 @@ contextindex mcp [--data <data-directory>]
 > βάσεων δεδομένων και τις σχέσεις τους). Ξεκινήστε με το search_knowledge· ανοίξτε το πλήρες κείμενο με το get_document· χρησιμοποιήστε τα get_table_details,
 > get_entity_relationships, trace_dependencies και analyze_impact για ερωτήματα δομής. Για υποέργα, λύσεις, χώρους εργασίας,
 > μονάδες, επίπεδα και τον τρόπο οργάνωσης ενός έργου, καλέστε το get_project_structure (το get_project_information παραθέτει φακέλους πηγών, όχι
-> υποέργα). Τα αποτελέσματα παραπέμπουν σε έργο, διαδρομή και αριθμούς γραμμών. Βεβαιότητα σχέσης: επαληθευμένη (αποδεδειγμένη από αναλυτή/μεταγλωττιστή),
+> υποέργα). Για μία τιμή ενός μεγάλου αρχείου JSON καλέστε το get_json_value με τον JSON Pointer της (π.χ. /cases/12/result) αντί να
+> διαβάσετε ολόκληρο το έγγραφο. Παραθέστε αριθμημένες πηγές με τη σειρά των τεκμηρίων. Χρησιμοποιήστε τους παρεχόμενους συνδέσμους Markdown file:line που ανοίγουν με κλικ, προτιμώντας
+> το τοπικό αρχείο όταν είναι διαθέσιμο και, στη συνέχεια, τον ευρετηριασμένο πίνακα ελέγχου. Βεβαιότητα σχέσης: επαληθευμένη (αποδεδειγμένη από αναλυτή/μεταγλωττιστή),
 > τεκμηριωμένη (δηλωμένη στην τεκμηρίωση), συναγόμενη (πιθανή· μόνο όταν includeInferred=true).
 
 ## Απαιτήσεις {#requirements}

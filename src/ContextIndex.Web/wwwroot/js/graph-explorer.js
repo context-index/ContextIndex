@@ -367,6 +367,10 @@ export function zoom(handle, factor) {
     const cy = state.cy;
     const level = Math.min(cy.maxZoom(), Math.max(cy.minZoom(), cy.zoom() * factor));
     cy.zoom({ level, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+    // With a selected node the zoom buttons also bring it to the middle: clicking a node and then a zoom button moves the view there
+    // without dragging (WCAG 2.5.7 Dragging Movements; dragging the background still pans).
+    const selected = cy.$("node:selected")[0];
+    if (selected) cy.center(selected);
     return Math.round(cy.zoom() * 100);
 }
 

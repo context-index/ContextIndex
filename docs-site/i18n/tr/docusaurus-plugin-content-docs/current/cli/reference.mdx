@@ -127,7 +127,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`sign-in secret-set`](#sign-in-secret-set) | Uzak | Bir SMS sağlayıcısı gizli değerini saklar (sms-twilio-auth-token veya sms-http-auth-value; değer: istem veya CONTEXTINDEX_SECRET). |
 | [`sign-in secret-remove`](#sign-in-secret-remove) | Uzak | Bir SMS sağlayıcısı gizli değerini kaldırır. |
 | [`sign-in sms-test`](#sign-in-sms-test) | Uzak | Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönderir (E.164 numarası). |
-| [`oauth-clients list`](#oauth-clients-list) | Uzak | Kayıtlı OAuth istemcileri (devredilmiş, salt okunur erişime sahip MCP istemcileri). |
+| [`oauth-clients list`](#oauth-clients-list) | Uzak | Kayıtlı OAuth istemcileri (devredilmiş erişime sahip MCP istemcileri; mcp:write izin verilmedikçe salt okunur). |
 | [`oauth-clients show`](#oauth-clients-show) | Uzak | Tek bir OAuth istemcisi. |
 | [`oauth-clients create`](#oauth-clients-create) | Uzak | Genel bir OAuth istemcisi kaydeder (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Uzak | Bir OAuth istemcisinin adını veya yönlendirme URI'lerini değiştirir. |
@@ -2582,7 +2582,7 @@ contextindex sign-in sms-test <phone>
 
 ### `contextindex oauth-clients list` {#oauth-clients-list}
 
-Kayıtlı OAuth istemcileri (devredilmiş, salt okunur erişime sahip MCP istemcileri).
+Kayıtlı OAuth istemcileri (devredilmiş erişime sahip MCP istemcileri; mcp:write izin verilmedikçe salt okunur).
 
 ```text
 contextindex oauth-clients list

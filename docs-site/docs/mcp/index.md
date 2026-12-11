@@ -1,6 +1,6 @@
 ---
 title: MCP
-description: How ContextIndex gives coding agents project knowledge through the Model Context Protocol, locally over stdio or remotely over Streamable HTTP, always read-only.
+description: How ContextIndex gives coding agents project knowledge through the Model Context Protocol, locally over stdio or remotely over Streamable HTTP, with read-only built-in tools.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,8 +11,10 @@ ContextIndex is an **MCP server**. A coding agent (Claude Code, Codex CLI, GitHu
 client) connects to it and calls its tools instead of reading thousands of files: hybrid search with line citations, full
 documents, database tables, entity relationships, dependency traces, impact analysis, architecture and project structure.
 
-The same 17 tools are offered over two transports. Both are **read-only**: no tool can change a source file, documentation, Git
-history, the index or the configuration of ContextIndex.
+The same built-in tools (listed in the [tool reference](./tools.md)) are offered over two transports. They are **read-only**: no
+built-in tool can change a source file, documentation, Git history, the index or the configuration of ContextIndex. Tools of plugins
+that change data are possible only on `/mcp`, after an administrator enabled them and with the scope `mcp:write`; see
+[Plugin tools](./tools.md#plugin-tools).
 
 ## Local or remote {#local-or-remote}
 
@@ -46,7 +48,7 @@ When a client connects (`initialize`), ContextIndex reports:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | The product version, the same as `contextindex --version` and the web interface (for example `0.9.0-beta.1`) |
-| `capabilities` | `tools` and `logging`. There are no MCP resources and no prompts: `resources/list` and `prompts/list` answer with the JSON-RPC error `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
+| `capabilities` | `tools`, `prompts`, `resources` and `logging`: the prompt `cite_sources` and the resource template of the cited passages, see [Prompt and resources](./tools.md#prompt-and-resources). |
 | `instructions` | The server instructions below. Most agents add them to their system prompt. |
 
 The server instructions, word for word:
@@ -55,10 +57,12 @@ The server instructions, word for word:
 > schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
-> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of
+> reading the whole document. Cite numbered sources in evidence order. Use the supplied clickable file:line Markdown links, preferring
+> the local file when available, then the indexed dashboard. Relationship certainty: verified (proven by a parser/compiler),
 > documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
-Every tool carries the MCP annotations `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and
+Every built-in tool carries the MCP annotations `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and
 `openWorldHint: false`. Clients that ask for confirmation before "write" tools can therefore let them run without a prompt.
 
 ### Protocol versions and transport details {#protocol-versions}
@@ -70,7 +74,8 @@ Clients using `initialize` can open an HTTP session for workspace roots. Protoco
 
 ## What it never does {#what-it-never-does}
 
-- **No writes.** No tool modifies source files, documentation, Git history, the index, settings, users or keys. Indexing, project
+- **No writes by the built-in tools.** No built-in tool modifies source files, documentation, Git history, the index, settings, users or
+  keys; only enabled [plugin tools](./tools.md#plugin-tools) with the scope `mcp:write` can change data. Indexing, project
   configuration and administration are only available in the web interface, the HTTP API (with a browser session) and the CLI.
 - **Nothing outside the index.** Tools return what was indexed. They do not open arbitrary files, run commands or reach the network.
 - **No chat and no models.** MCP exposes neither the AI chat nor model administration.

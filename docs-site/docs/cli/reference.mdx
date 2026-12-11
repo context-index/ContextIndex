@@ -127,7 +127,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`sign-in secret-set`](#sign-in-secret-set) | Remote | Store an SMS provider secret (sms-twilio-auth-token or sms-http-auth-value; value: prompt or CONTEXTINDEX_SECRET). |
 | [`sign-in secret-remove`](#sign-in-secret-remove) | Remote | Remove an SMS provider secret. |
 | [`sign-in sms-test`](#sign-in-sms-test) | Remote | Send a test SMS with the saved provider settings (E.164 number). |
-| [`oauth-clients list`](#oauth-clients-list) | Remote | Registered OAuth clients (MCP clients with delegated, read-only access). |
+| [`oauth-clients list`](#oauth-clients-list) | Remote | Registered OAuth clients (MCP clients with delegated access, read-only unless mcp:write is allowed). |
 | [`oauth-clients show`](#oauth-clients-show) | Remote | One OAuth client. |
 | [`oauth-clients create`](#oauth-clients-create) | Remote | Register a public OAuth client (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Remote | Change an OAuth client's name or redirect URIs. |
@@ -2582,7 +2582,7 @@ contextindex sign-in sms-test <phone>
 
 ### `contextindex oauth-clients list` {#oauth-clients-list}
 
-Registered OAuth clients (MCP clients with delegated, read-only access).
+Registered OAuth clients (MCP clients with delegated access, read-only unless mcp:write is allowed).
 
 ```text
 contextindex oauth-clients list

@@ -400,7 +400,7 @@ and other tools can read them too:
 | [`GET /api/v1/admin/ui-contributions`](./reference/administration#get-admin-ui-contributions) | Every UI contribution of the selected, licensed plugins, with the hidden and unavailable ones (and the top-bar-indicators figures). | Administration | Administrator |
 | [`PUT /api/v1/admin/ui-contributions/hidden`](./reference/administration#put-admin-ui-contributions-hidden) | Hide a UI contribution for everyone, or show it again. | Administration | Administrator |
 | [`GET /api/v1/admin/oauth-clients`](./reference/administration#get-admin-oauth-clients) | Registered OAuth clients. | Administration | Administrator |
-| [`POST /api/v1/admin/oauth-clients`](./reference/administration#post-admin-oauth-clients) | Register a public OAuth client (PKCE, authorization code + refresh token, read-only scope). | Administration | Administrator |
+| [`POST /api/v1/admin/oauth-clients`](./reference/administration#post-admin-oauth-clients) | Register a public OAuth client (PKCE, authorization code + refresh token; read scope, mcp:write only with the user's consent). | Administration | Administrator |
 | [`GET /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#get-admin-oauth-clients-clientid) | One registered OAuth client. | Administration | Administrator |
 | [`PUT /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#put-admin-oauth-clients-clientid) | Update a client's display name and redirect URIs. | Administration | Administrator |
 | [`DELETE /api/v1/admin/oauth-clients/{clientId}`](./reference/administration#delete-admin-oauth-clients-clientid) | Delete a client and revoke its consents and tokens. | Administration | Administrator |

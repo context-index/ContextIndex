@@ -1,6 +1,6 @@
 ---
 title: Erişilebilirlik beyanı
-description: ContextIndex web arayüzünün ne kadar erişilebilir olduğu. Standart (eCH-0059'un istediği gibi WCAG 2.1 AA düzeyi), ulaşılan uygunluk, bilinen eksikler ve planlanan düzeltmeleri, denetimin nasıl yapıldığı ve bir engelin nasıl bildirileceği.
+description: ContextIndex web arayüzünün ne kadar erişilebilir olduğu. Standart (eCH-0059'un istediği WCAG 2.1 AA düzeyini de içeren WCAG 2.2 AA düzeyi), ulaşılan uygunluk, bilinen eksikler ve planlanan düzeltmeleri, denetimin nasıl yapıldığı ve bir engelin nasıl bildirileceği.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -12,8 +12,8 @@ yazılan bir dilde de. Bu beyan, web arayüzünün bugün bu hedefe ne kadar ula
 
 ## Standart ve kapsam {#scope}
 
-Hedef, İsviçre erişilebilirlik standardı **eCH-0059** (sürüm 3) ile Avrupa standardı EN 301 549'un atıfta bulunduğu düzey olan
-**WCAG 2.1 AA düzeyidir**.
+Hedef **WCAG 2.2 AA düzeyidir**. Bu düzey, İsviçre erişilebilirlik standardı **eCH-0059** (sürüm 3) ile Avrupa standardı EN 301 549'un
+atıfta bulunduğu düzey olan WCAG 2.1 AA düzeyinin tüm ölçütlerini içerir ve A ile AA düzeylerinde altı ölçüt ekler.
 
 Bildirim, ContextIndex web arayüzünü belgelerin bu sürümünde anlatıldığı haliyle kapsar: uygulamanın sayfaları (çalışma alanı, izleme,
 yapay zeka, geliştirici ve yönetim) sekmeleri, iletişim kutuları ve yan panelleriyle, oturum açma sayfaları ve ilk kurulum;
@@ -27,7 +27,7 @@ sola) olarak test edildi; diğer yedi dil aynı sayfaları ve düzeni kullanır 
 
 ## Uygunluk durumu {#conformance-status}
 
-**ContextIndex, WCAG 2.1 AA düzeyine kısmen uygundur.** *Kısmen uygun*, arayüzün bazı bölümlerinin henüz tam olarak uymadığı anlamına
+**ContextIndex, WCAG 2.2 AA düzeyine kısmen uygundur.** *Kısmen uygun*, arayüzün bazı bölümlerinin henüz tam olarak uymadığı anlamına
 gelir. Bildiklerimiz [Bilinen eksikler](#known-gaps) altında listelenir. Her ölçüt test edilmedi (bkz.
 [Nasıl test edildi](#how-it-was-tested)); bu nedenle geri kalan her şeyin uygun olduğunu ileri sürmüyoruz.
 
@@ -50,6 +50,19 @@ Denetimin kontrol ettiği ve çalıştığını gördüğü noktalar:
 - **Hareket:** animasyonlar işletim sisteminin *hareketi azalt* ayarına uyar; bu ayarla hiçbir şey sürekli hareket etmez
   ([Animasyonlar ve azaltılmış hareket](../user-guide/interface#reduced-motion)).
 - **Sağdan sola:** Arapçada düzen aynalanır (kenar çubuğu sağda, oklar ters), kod, yollar ve sayılar ise soldan sağa kalır.
+- **WCAG 2.2'nin eklediği ölçütler:**
+  - *2.4.11 Odağın gizlenmemesi:* sabit üst çubuk ve sabit kaydetme çubuğu, odaktaki denetimi hiçbir zaman örtmez; sayfa ona
+    kaydırırken ikisine de yer bırakır.
+  - *2.5.7 Sürükleme hareketleri:* hiçbir şey sürükleme gerektirmez. Grafik tuvali sürüklemeden de taşınabilir: bir düğüme tıklayın ve
+    seçili düğümü ortaya getiren yakınlaştırma düğmelerini kullanın; <span class="ci-ui" data-key="FitToView">Görünüme sığdır</span> grafiğin tamamını gösterir.
+  - *2.5.8 Hedef boyutu:* düğmeler ve alanlar en az 32 piksel yüksekliğindedir; daha küçük bağlantılar ve bir açıklamanın (i) simgesi en
+    az 24 pikseldir ya da komşularına bu mesafeyi korur.
+  - *3.2.6 Tutarlı yardım:* yardım ve belgeler her zaman aynı yerde, üst çubukta ve kullanıcı menüsündedir.
+  - *3.3.7 Yinelenen giriş:* ilk kurulum ve yeni proje adımları, geri döndüğünüzde girdiklerinizi korur; yalnızca yeni parola,
+    doğrulamak için iki kez sorulur.
+  - *3.3.8 Erişilebilir kimlik doğrulama:* oturum açmak bulmaca ya da hafıza testi gerektirmez. Parola yöneticileri kullanıcı adını,
+    parolayı ve tek kullanımlık kodu doldurabilir, yapıştırmaya izin verilir; geçiş anahtarları ve e-postayla gönderilen oturum açma
+    bağlantıları hiç parola gerektirmez.
 
 ## Bilinen eksikler {#known-gaps}
 
@@ -63,10 +76,10 @@ değildir: WCAG, bir logonun parçası olan metni muaf tutar ve yazı markasın�
 
 ## Nasıl test edildi {#how-it-was-tested}
 
-Denetim ilk kez 28 Kasım 2026'da yapıldı, **3 Aralık 2026**'da ContextIndex'in geliştirme sürümünde genişletilip yinelendi. Tamamı
-gerçek bir tarayıcıda otomatik testlerden ve kaynak kodu incelemesinden oluşur; bir kişinin yaptığı elle test içermez.
+Denetim ilk kez 28 Kasım 2026'da yapıldı, 3 Aralık 2026'da genişletilip yinelendi ve **11 Aralık 2026**'da ContextIndex'in geliştirme
+sürümünde WCAG 2.2 ölçütlerini kapsayacak şekilde genişletildi. Tamamı gerçek bir tarayıcıda otomatik testlerden ve kaynak kodu incelemesinden oluşur; bir kişinin yaptığı elle test içermez.
 
-- **Kurallar:** WCAG 2.0 ve 2.1 A ve AA düzeyi kurallarıyla [axe-core](https://github.com/dequelabs/axe-core) 4.13, Playwright üzerinden
+- **Kurallar:** WCAG 2.0, 2.1 ve 2.2 A ve AA düzeyi kurallarıyla [axe-core](https://github.com/dequelabs/axe-core) 4.13, Playwright üzerinden
   Chromium'da 78 sayfa adresinde (69'u yönetici oturumuyla, 9'u oturumsuz) ve sekmeli sayfaların her ek sekmesinde, ilk kurulumda,
   kimlik doğrulayıcı uygulamayla ikinci oturum açma adımında, uygulamalar için onay sayfasında, yanıtlı bir sohbette, eklentili eklenti
   mağazasında ve ayrıntı panelinde, iki iletişim kutusunda, bildirim panelinde, genel aramada ve kullanıcı menüsünde çalıştırıldı. Her
@@ -77,7 +90,9 @@ gerçek bir tarayıcıda otomatik testlerden ve kaynak kodu incelemesinden oluş
   <kbd>Esc</kbd> ve odağın dönüşü, yukarıda sayılan klavye akışları, her sayfa ve sekmede 640 ve 320 CSS pikselinde yana kaydırma
   olmaması ve azaltılmış harekette sürekli hareket olmaması.
 - Ortak bileşenlerin (iletişim kutuları, menüler, form alanları, bildirimler, ilerleme çubukları, grafikler, tablolar) ve sağdan sola
-  stil sayfasının **kaynak kodu incelemesi** ile renk belirteçlerinin karşıtlık hesabı.
+  stil sayfasının **kaynak kodu incelemesi** ile renk belirteçlerinin karşıtlık hesabı. axe'ın karar veremediği WCAG 2.2 ölçütleri
+  (odağın gizlenmemesi, sürükleme, tutarlı yardım, yinelenen giriş, erişilebilir kimlik doğrulama) kaynak kodunda denetlendi: sabit
+  çubuklar, her sürükleme etkileşimi, uygulama çerçevesinin yardım bağlantıları, çok adımlı formların adımları ve oturum açma sayfaları.
 
 Bulgular deponun denetim belgesindedir (`docs/ACCESSIBILITY-AUDIT.md`).
 

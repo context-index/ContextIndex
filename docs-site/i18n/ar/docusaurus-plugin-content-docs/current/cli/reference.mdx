@@ -127,7 +127,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`sign-in secret-set`](#sign-in-secret-set) | بعيد | تخزين سر لموفّر SMS (sms-twilio-auth-token أو sms-http-auth-value؛ القيمة: عبر مطالبة إدخال أو CONTEXTINDEX_SECRET). |
 | [`sign-in secret-remove`](#sign-in-secret-remove) | بعيد | إزالة سر موفّر SMS. |
 | [`sign-in sms-test`](#sign-in-sms-test) | بعيد | إرسال رسالة SMS تجريبية بإعدادات الموفّر المحفوظة (رقم بصيغة E.164). |
-| [`oauth-clients list`](#oauth-clients-list) | بعيد | عملاء OAuth المسجَّلون (عملاء MCP ذوو وصول مفوَّض للقراءة فقط). |
+| [`oauth-clients list`](#oauth-clients-list) | بعيد | عملاء OAuth المسجَّلون (عملاء MCP ذوو وصول مفوَّض، للقراءة فقط ما لم يُسمح بالنطاق mcp:write). |
 | [`oauth-clients show`](#oauth-clients-show) | بعيد | عميل OAuth واحد. |
 | [`oauth-clients create`](#oauth-clients-create) | بعيد | تسجيل عميل OAuth عام (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | بعيد | تغيير اسم عميل OAuth أو عناوين URI لإعادة التوجيه الخاصة به. |
@@ -2582,7 +2582,7 @@ contextindex sign-in sms-test <phone>
 
 ### `contextindex oauth-clients list` {#oauth-clients-list}
 
-عملاء OAuth المسجَّلون (عملاء MCP ذوو وصول مفوَّض للقراءة فقط).
+عملاء OAuth المسجَّلون (عملاء MCP ذوو وصول مفوَّض، للقراءة فقط ما لم يُسمح بالنطاق mcp:write).
 
 ```text
 contextindex oauth-clients list

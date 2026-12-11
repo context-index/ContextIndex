@@ -589,7 +589,7 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Recently_updated_first_9d5af88b" xml:space="preserve"><value>Mis à jour récemment en premier</value></data>
   <data name="Reference_queries_of_the_4d6ca07e" xml:space="preserve"><value>Requêtes de référence du contrôle de qualité de la recherche.</value></data>
   <data name="Reference_query_id_ba7ba58d" xml:space="preserve"><value>Id de la requête de référence.</value></data>
-  <data name="Register_a_public_OAuth_3b3f530b" xml:space="preserve"><value>Enregistrer un client OAuth public (PKCE, code d'autorisation + jeton d'actualisation, portée en lecture seule).</value></data>
+  <data name="Register_a_public_OAuth_fbb81565" xml:space="preserve"><value>Enregistrer un client OAuth public (PKCE, code d'autorisation + jeton d'actualisation ; portée de lecture, mcp:write uniquement avec le consentement de l'utilisateur).</value></data>
   <data name="Registered_OAuth_clients_4d9b1245" xml:space="preserve"><value>Clients OAuth enregistrés.</value></data>
   <data name="Relationship_levels_to_follow_2cd077a1" xml:space="preserve"><value>Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.</value></data>
   <data name="Remote_MCP_over_HTTP_7e65460c" xml:space="preserve"><value>MCP distant via HTTP</value></data>

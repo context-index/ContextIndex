@@ -210,7 +210,7 @@ identity provider.
 
 ## AI {#ai}
 
-**MCP (Model Context Protocol).** The standard interface coding agents use to call tools. ContextIndex offers 16 read-only tools,
+**MCP (Model Context Protocol).** The standard interface coding agents use to call tools. ContextIndex offers read-only built-in tools (see the [tool reference](../mcp/tools.md)),
 locally over **stdio** (`contextindex mcp`, started by the agent) and remotely over **Streamable HTTP** at `/mcp` (API key or OAuth).
 
 **AI chat.** Optional, off by default. Questions about your projects are answered by a local language model from the evidence that

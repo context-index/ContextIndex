@@ -77,7 +77,7 @@ public static class UserCommands
         yield return Api.Send("sign-in sms-test", "<phone>", "Send a test SMS with the saved provider settings (E.164 number).", "POST /api/v1/admin/sign-in-policy/sms-test",
             ["sign-in.sms-tested"], _ => "api/v1/admin/sign-in-policy/sms-test", c => new JsonObject { ["phoneNumber"] = c.Argument(0, "phone number") });
 
-        yield return Api.Get("oauth-clients list", "", "Registered OAuth clients (MCP clients with delegated, read-only access).", "GET /api/v1/admin/oauth-clients",
+        yield return Api.Get("oauth-clients list", "", "Registered OAuth clients (MCP clients with delegated access, read-only unless mcp:write is allowed).", "GET /api/v1/admin/oauth-clients",
             _ => "api/v1/admin/oauth-clients", ["clientId", "displayName", "redirectUris", "dynamic", "createdAt"]);
         yield return Api.Get("oauth-clients show", "<client>", "One OAuth client.", "GET /api/v1/admin/oauth-clients/{clientId}", c => $"api/v1/admin/oauth-clients/{E(c.Argument(0, "client id"))}");
         yield return Api.Send("oauth-clients create", "<client>", "Register a public OAuth client (PKCE).", "POST /api/v1/admin/oauth-clients", ["oauth.client-created"],

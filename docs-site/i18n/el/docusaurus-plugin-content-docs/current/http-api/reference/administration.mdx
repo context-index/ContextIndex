@@ -185,7 +185,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/ui-contributions`](#get-admin-ui-contributions) | Όλα τα στοιχεία διεπαφής των επιλεγμένων προσθέτων με άδεια, μαζί με τα κρυφά και τα μη διαθέσιμα (και τις ενδείξεις του top-bar-indicators). | Διαχειριστής |
 | [`PUT /api/v1/admin/ui-contributions/hidden`](#put-admin-ui-contributions-hidden) | Απόκρυψη ενός στοιχείου διεπαφής για όλους ή εκ νέου εμφάνισή του. | Διαχειριστής |
 | [`GET /api/v1/admin/oauth-clients`](#get-admin-oauth-clients) | Καταχωρισμένοι πελάτες OAuth. | Διαχειριστής |
-| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE, authorization code + refresh token, εύρος μόνο για ανάγνωση). | Διαχειριστής |
+| [`POST /api/v1/admin/oauth-clients`](#post-admin-oauth-clients) | Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE, authorization code + refresh token· εύρος ανάγνωσης, mcp:write μόνο με τη συναίνεση του χρήστη). | Διαχειριστής |
 | [`GET /api/v1/admin/oauth-clients/{clientId}`](#get-admin-oauth-clients-clientid) | Ένας καταχωρισμένος πελάτης OAuth. | Διαχειριστής |
 | [`PUT /api/v1/admin/oauth-clients/{clientId}`](#put-admin-oauth-clients-clientid) | Ενημέρωση του εμφανιζόμενου ονόματος και των URI ανακατεύθυνσης ενός πελάτη. | Διαχειριστής |
 | [`DELETE /api/v1/admin/oauth-clients/{clientId}`](#delete-admin-oauth-clients-clientid) | Διαγραφή ενός πελάτη και ανάκληση των συναινέσεων και των tokens του. | Διαχειριστής |
@@ -7418,7 +7418,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/admin/oauth-clients` {#post-admin-oauth-clients}
 
-Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE, authorization code + refresh token, εύρος μόνο για ανάγνωση).
+Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE, authorization code + refresh token· εύρος ανάγνωσης, mcp:write μόνο με τη συναίνεση του χρήστη).
 
 | | |
 |---|---|

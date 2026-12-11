@@ -127,7 +127,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`sign-in secret-set`](#sign-in-secret-set) | Remota | Memorizza un segreto del provider SMS (sms-twilio-auth-token o sms-http-auth-value; valore: richiesta interattiva o CONTEXTINDEX_SECRET). |
 | [`sign-in secret-remove`](#sign-in-secret-remove) | Remota | Rimuove un segreto del provider SMS. |
 | [`sign-in sms-test`](#sign-in-sms-test) | Remota | Invia un SMS di prova con le impostazioni del provider salvate (numero E.164). |
-| [`oauth-clients list`](#oauth-clients-list) | Remota | Client OAuth registrati (client MCP con accesso delegato di sola lettura). |
+| [`oauth-clients list`](#oauth-clients-list) | Remota | Client OAuth registrati (client MCP con accesso delegato, in sola lettura a meno che mcp:write non sia consentito). |
 | [`oauth-clients show`](#oauth-clients-show) | Remota | Un client OAuth. |
 | [`oauth-clients create`](#oauth-clients-create) | Remota | Registra un client OAuth pubblico (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Remota | Modifica il nome o gli URI di reindirizzamento di un client OAuth. |
@@ -2582,7 +2582,7 @@ contextindex sign-in sms-test <phone>
 
 ### `contextindex oauth-clients list` {#oauth-clients-list}
 
-Client OAuth registrati (client MCP con accesso delegato di sola lettura).
+Client OAuth registrati (client MCP con accesso delegato, in sola lettura a meno che mcp:write non sia consentito).
 
 ```text
 contextindex oauth-clients list

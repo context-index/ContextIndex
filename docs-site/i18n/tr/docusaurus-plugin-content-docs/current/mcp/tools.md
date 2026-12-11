@@ -7,8 +7,10 @@ description: ContextIndex'in her MCP aracının bağımsız değişkenleri (tür
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-ContextIndex **16 salt okunur araç** kaydeder. Bunlar yerel stdio sunucusunda ve uzak `/mcp` uç noktasında aynıdır;
-[Entegrasyonlar ve MCP](./connect-a-client.md#the-integrations-mcp-page) sayfasında <span class="ci-ui" data-key="McpTools">MCP araçları</span> altında listelenirler.
+ContextIndex aşağıda listelenen **yerleşik araçları** kaydeder; bunların her biri salt okunurdur. Bunlar yerel stdio sunucusunda ve uzak `/mcp`
+uç noktasında aynıdır; [Entegrasyonlar ve MCP](./connect-a-client.md#the-integrations-mcp-page) sayfasında
+<span class="ci-ui" data-key="McpTools">MCP araçları</span> altında listelenirler. Eklentilerin araçları, yalnızca bir yönetici lisanslı bir
+sağlayıcıyı etkinleştirdiği sürece bunların yanında listelenir; bkz. [Eklenti araçları](#plugin-tools).
 Bu sayfa, her bağımsız değişkeni ve her sonuç alanını sunucudaki uygulamasına göre açıklar. Tırnak içindeki araç açıklamaları, ajanların `tools/list` içinde aldığı açıklamalardır.
 
 Bir çözümleyici bağlantılı bir proje belirttiğinde `get_entity_relationships`, çözümlenen ilişkide `otherProjectId` alanını, grafik kenarları ise `targetProjectId` alanını içerir. Aynı anahtar birden fazla projede varsa bu alanlar projeyi belirtir. Her iki proje için okuma iznin varsa grafik gezgini ve `get_cross_project_map` çözümlenen hedefi gösterir.
@@ -34,14 +36,41 @@ Bir çözümleyici bağlantılı bir proje belirttiğinde `get_entity_relationsh
 | [`get_file_dependencies`](#get_file_dependencies) | Bir dosyanın nelere bağımlı olduğu ve nelerin ona bağımlı olduğu | "Orders.cs dosyasını kim kullanıyor?" |
 | [`get_cross_project_map`](#get_cross_project_map) | Projeler arasındaki ilişkiler | "Mobil uygulama ile API nasıl bağlantı kuruyor?" |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Dizinin döndürdüğü token'lar ve bir istemcinin dizin olmadan okuyacağı token'lar, gün ve kanal başına | "Dizin bu ay kaç token tasarruf sağladı?" |
+| [`get_build_state`](#get_build_state) | Bu sunucunun resmî, geliştirme veya değiştirilmiş bir derleme olup olmadığı | "Bu resmî bir derleme mi?" |
+| [`list_ui_contributions`](#list_ui_contributions) | Eklentilerin arayüze eklediği sayfalar, bölümler, kartlar ve ayarlar | "Hangi sayfaları insights eklentisi ekliyor?" |
+| [`list_plugin_data`](#list_plugin_data) | Eklentilerin veri depolarında sakladıkları, eklenti başına veya kayıt kayıt | "Her eklenti ne kadar veri sakladı?" |
+| [`export_plugin_data`](#export_plugin_data) | Bir eklentinin saklanan kayıtları, değerleriyle birlikte | "İnceleme eklentisinin bu proje için sakladıklarını dışa aktarın." |
 
-MCP kaynakları ve istemleri yoktur.
+## İstem ve kaynaklar {#prompt-and-resources}
+
+Sunucu, araçların yanı sıra bir **istem** ve atıf yaptığı bölümler için **kaynaklar** sunar. Her ikisi de stdio sunucusunda ve `/mcp`
+üzerinde her zaman açıktır; bunlar için bir ayar yoktur. İstemcilerin bunları nasıl gösterdiği için
+[Kodlama asistanlarında tıklanabilir kaynaklar](./clickable-citations.md) sayfasına bakın.
+
+- **`cite_sources` istemi** ("Answer with numbered, clickable sources.", bağımsız değişken yok). `prompts/list` bunu listeler ve `prompts/get`,
+  ajandan sağlanan tıklanabilir `file:line` Markdown bağlantılarıyla, kanıt sırasına göre numaralandırılmış kaynaklara atıf yapmasını isteyen
+  tek bir mesaj döndürür; varsa yerel dosya, ardından dizinlenmiş kontrol paneli tercih edilir. Aynı cümle
+  [sunucu talimatlarının](./index.md#what-the-server-tells-the-agent) bir parçasıdır.
+- **Kaynak şablonu** `contextindex://project/{projectId}/file/{+path}` (ad `Indexed file`, `text/plain`); `resources/templates/list`
+  tarafından listelenir. `resources/read` böyle bir URI'yi isteğe bağlı bir satır parçasıyla (`#L12` veya `#L12-L40`) kabul eder ve bu
+  satırların dizinlenmiş metnini döndürür (en fazla yaklaşık 4 MB; aksi hâlde <span class="ci-msg">This indexed passage is too large. Request a smaller line
+  range.</span>). Bilinmeyen, okunamayan veya değişmiş bölümler <span class="ci-msg">Indexed file not found.</span> protokol hatasıyla yanıtlanır.
+  Çağıranın proje izinleri araçlarda olduğu gibi uygulanır. Sabit bir kaynak listesi yoktur: URI'ler atıflardan gelir.
+- **Araç sonuçlarındaki atıflar.** Bkz. [Sonuçların döndürülme biçimi](#result-format).
 
 ## Sonuçların döndürülme biçimi {#result-format}
 
 - Her çağrı, bir JSON belgesi içeren **tek bir metin içerik bloğu** döndürür (adlar camelCase biçimindedir, enum değerleri küçük harflidir).
   Değeri `null` olan alanlar dahil edilmez. `get_impact_diagram` bir istisnadır: metni doğrudan Mermaid kaynak kodudur.
-- `structuredContent` ve `outputSchema` yoktur; JSON metnini ayrıştırın.
+- Kanıt döndüren araçlar (`search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`,
+  `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`,
+  `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`) JSON belgesine numaralandırılmış bir `citations` dizisi ekler ve
+  aynı belgeyi `structuredContent` olarak da döndürür (`get_impact_diagram` için: `mermaid` ve `citations`). Her atıf `id`,
+  `projectId`, `source`, `path`, `startLine`, `endLine`, `citation`, bölümün `resourceUri` değerini ve mevcut olduğunda `dashboardUrl`,
+  `localUri` (istemcinin çalışma klasörleri arasında eşleşen bir çalışma kopyası), `freshness`, `excerpt` ile hazır bir Markdown bağlantısı
+  (`markdown`) içerir. İlk 20 atıf, metnin ardından `resource_link` blokları olarak da gelir. Hangi bağlantıların görüneceği, kullanıcının
+  profilde yaptığı seçime (yerel dosya, kontrol paneli veya ikisi) bağlıdır; bkz. [Tıklanabilir kaynaklar](./clickable-citations.md). Diğer araçlar
+  yalnızca JSON metnini döndürür. `outputSchema` yoktur.
 - Her konum; projeyi, kaynak klasörü (`source`), bu klasöre göre göreli yolu ve 1 tabanlı satır numaralarını içerir. Arama sonuçları
   ayrıca hazır bir `citation` (`project/source/path:start-end`) içerir.
 - Sonuçlar yalnızca çağrıyı yapanın okuyabildiği projeleri içerir (yerel stdio sunucusu için etkinleştirilmiş tüm projeler).
@@ -568,6 +597,69 @@ or selected: there are no cross-project relations to show.</span>
 `totals`), `estimationMethod` ve `estimationVersion`; yöneticiler için ayrıca `overhead` (toplamanın ölçülen maliyeti).
 `returnedTokens` karakter / 4'tür (bir tahmin); yalnızca sohbet yanıtlarını sohbet modeli saymıştır. Değerlerin nasıl hesaplandığı ve
 nelerin saklandığı için [Token analizi](../user-guide/token-analytics) sayfasına bakın. Bu aracın çağrıları kendileri kaydedilmez.
+
+## get_build_state {#get_build_state}
+
+> Read this ContextIndex host's build state (official, development or modified).
+
+Bağımsız değişken yoktur. **Sonuç.** `official`, `development` veya `modified` metni (JSON değil). Aynı durum
+`GET /api/v1/admin/diagnostics` ve `contextindex diagnostics` tarafından da gösterilir; eklentiler resmî bir derleme gerektirebilir, bkz.
+[Eklentiler](../administration/plugins.mdx).
+
+## list_ui_contributions {#list_ui_contributions}
+
+> The user interface plugins add to ContextIndex (extension point ui-contributions): pages, sections and cards on existing pages, top-bar
+> items, settings sections and themes, with their keys, kinds, slots and stable UI ids. Administrators also see the contributions an
+> administrator hid and those that are not available now (with the reason). Read-only: hiding and showing happen in the administration,
+> the API or the CLI. Empty without a selected, licensed plugin.
+
+Bağımsız değişken yoktur. **Sonuç.** `key`, `point`, `pluginId`, `pluginName`, `id`, `kind`, `title`, `description`, `slot`, `audience`,
+`icon`, `uiId`, `route`, `order`, `hidden`, `available` ve `problem` içeren bir liste. Bkz. [Eklenti sayfaları, kartları ve temaları](../administration/plugin-ui.mdx).
+
+## list_plugin_data {#list_plugin_data}
+
+> List what plugins stored in their data store (plugin API 1.6), read-only. Without pluginId: per plugin the number of entries, size,
+> projects and whether it may write (writable is false after its licence ended: the data stays readable). With pluginId: the entries
+> (project, collection, key, kind, size, SHA-256, version, ETag, tags, times; never the values) in pages (pass next as after).
+> Administrators see every entry, other callers the entries of the projects they may read. Read values with export_plugin_data.
+
+| Bağımsız değişken | Tür | Varsayılan | Kurallar |
+|---|---|---|---|
+| `pluginId` | string | – | Olmadığında: her eklentinin kullanımı. |
+| `projectId` | string | – | Yalnızca bu projenin kayıtları. |
+| `collection` | string | – | Yalnızca bu koleksiyon. |
+| `keyPrefix` | string | – | Yalnızca bu metinle başlayan anahtarlar. |
+| `tag` | string | – | Yalnızca bu etikete sahip kayıtlar. |
+| `limit` | integer | `50` | sayfa başına en fazla 500 kayıt |
+| `after` | string | – | Önceki sayfanın `next` değeri |
+
+Bkz. [Eklenti verileri](../administration/plugin-data.mdx).
+
+## export_plugin_data {#export_plugin_data}
+
+> Export a plugin's stored entries with their values (plugin API 1.6), read-only and audited: JSON values as JSON (json), binary values as
+> Base64 (base64), with project, collection, key, version, ETag, tags and times. At most limit entries and about one megabyte of values per
+> call (valuesTruncated: some values were left out; ask for fewer entries); pass next as after for the next page. Works after a plugin's
+> licence ended. Administrators see every entry, other callers the entries of the projects they may read.
+
+| Bağımsız değişken | Tür | Varsayılan | Kurallar |
+|---|---|---|---|
+| `pluginId` | string | zorunlu | Eklentinin manifest kimliği |
+| `projectId`, `collection`, `keyPrefix`, `tag` | string | – | `list_plugin_data` ile aynı filtreler |
+| `limit` | integer | `100` | sayfa başına en fazla 500 kayıt |
+| `after` | string | – | Önceki sayfanın `next` değeri |
+
+**Sonuç.** `pluginId`, `entries[]` (`projectId`, `collection`, `key`, `kind`, `contentType`, `tags`, `version`, `eTag`, `size`, `sha256`,
+`createdAt`, `updatedAt`, `expiresAt`, `createdBy`, `updatedBy` ve `json` veya `base64` olarak değer), `next` ve `valuesTruncated`.
+
+## Eklenti araçları {#plugin-tools}
+
+`mcp-tools` genişletme noktasının eklentileri kendi araçlarını ekleyebilir. Bunlar `tools/list` içinde yalnızca bir yönetici sağlayıcıyı
+[Genişletme noktaları](../administration/plugins.mdx#extension-points) altında seçtiği ve lisansı buna izin verdiği sürece görünür; bir eklenti
+yerleşik bir aracın yerini alamaz. Yalnızca okuyan eklenti araçları her çağıran için kullanılabilir. Veri değiştiren eklenti araçları yalnızca
+`/mcp` üzerinde, `mcp:write` kapsamını taşıyan bir API anahtarı veya OAuth token'ı ile listelenir ve çağrılabilir; bunlar kullanıcının
+yönetebildiği projeler içinde işlem yapar. Yerel stdio sunucusu bunları hiçbir zaman sunmaz. Bir eklenti aracının her çağrısı denetim günlüğüne
+kaydedilir (`plugin.mcp-tool-called`, `plugin.mcp-tool-denied`). Bkz. [Kimler çağrı yapabilir](./remote-mcp.md#authentication).
 
 ## Hatalar {#errors}
 

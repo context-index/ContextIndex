@@ -1,6 +1,6 @@
 ---
 title: "OAuth-Clients"
-description: "Registriere die MCP-Clients, CLI-Agenten und IDE-Erweiterungen, die Benutzer mit OAuth anmelden und Lesezugriff erhalten dürfen: alle Felder, die Regeln für Weiterleitungs-URIs, die dynamische Registrierung, die Zustimmungsseite und die Meldungen."
+description: "Registriere die MCP-Clients, CLI-Agenten und IDE-Erweiterungen, die Benutzer mit OAuth anmelden und Lesezugriff erhalten dürfen (oder mit dem Scope mcp:write MCP-Tools von Plugins, die Daten ändern): alle Felder, die Regeln für Weiterleitungs-URIs, die dynamische Registrierung, die Zustimmungsseite und die Meldungen."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -10,7 +10,8 @@ description: "Registriere die MCP-Clients, CLI-Agenten und IDE-Erweiterungen, di
 import Screenshot from '@site/src/components/Screenshot';
 
 **OAuth-Clients** listet die Anwendungen (MCP-Clients, CLI-Agenten, IDE-Erweiterungen) auf, die einen Benutzer bei ContextIndex anmelden und
-mit einem Token mit **Lesezugriff** in seinem Namen handeln dürfen, ohne dass der Benutzer einen API-Schlüssel kopieren muss. ContextIndex hat dafür einen eigenen OAuth 2.1-Autorisierungsserver:
+mit einem Token in seinem Namen handeln dürfen, ohne dass der Benutzer einen API-Schlüssel kopieren muss. Das Token gewährt nur **Lesezugriff**, ausser
+der Benutzer erlaubt den Scope `mcp:write` für [MCP-Tools von Plugins, die Daten ändern](../mcp/tools.md#plugin-tools). ContextIndex hat dafür einen eigenen OAuth 2.1-Autorisierungsserver:
 Der Client öffnet den Browser, der Benutzer meldet sich an und erlaubt den Zugriff, und der Client erhält ein Token für den MCP-Endpunkt und
 die Lese-API.
 
@@ -32,11 +33,11 @@ Seite [Integrationen & MCP](../user-guide/integrations#your-credentials) verlink
 2. <span class="ci-ui" data-key="OAuthConnectionInfo">MCP-Clients verbinden</span>: die Adressen, die ein Client benötigt. Siehe [MCP-Clients verbinden](#connecting-mcp-clients).
 3. <span class="ci-ui" data-key="OAuthRegisteredClients">Registrierte Clients</span>: alle Clients mit ihren Weiterleitungs-URIs. Siehe [Registrierte Clients](#registered-clients).
 
-Der Untertitel lautet <span class="ci-ui" data-key="OAuthClientsSubtitle">Anwendungen (MCP-Clients, CLI-Agenten, IDE-Erweiterungen), die im Namen von Benutzern Lesezugriff anfordern dürfen.</span>
+Der Untertitel lautet <span class="ci-ui" data-key="OAuthClientsSubtitle">Anwendungen (MCP-Clients, CLI-Agenten, IDE-Erweiterungen), die im Namen von Benutzern Zugriff anfordern dürfen: nur lesend oder mit dem Scope mcp:write auch über MCP-Tools von Plugins, die Daten ändern.</span>
 
 :::info[API-Schlüssel oder OAuth?]
 
-Beide gewähren denselben Lesezugriff. Einen **API-Schlüssel** erstellt der Benutzer und fügt ihn im Client ein; er funktioniert mit jedem Client. **OAuth**
+Beide gewähren denselben Zugriff: nur lesend, ausser `mcp:write` wurde für den Schlüssel gewählt oder für das Token erlaubt. Einen **API-Schlüssel** erstellt der Benutzer und fügt ihn im Client ein; er funktioniert mit jedem Client. **OAuth**
 benötigt einen Client, der es unterstützt (viele MCP-Clients tun das): Der Benutzer meldet sich über den Browser an, nichts wird kopiert, und der Zugriff endet,
 wenn der Benutzer sein Passwort ändert oder ein Administrator den Client entfernt. Siehe [API-Zugriff](../user-guide/api-access).
 
@@ -89,7 +90,7 @@ Der Benutzer wird immer um Zustimmung gebeten. Das Erstellen, Ändern und Lösch
   ]}
 />
 
-<span class="ci-ui" data-key="OAuthConnectionHint">Clients finden den Autorisierungsserver über den MCP-Endpunkt und melden sich mit PKCE an. Tokens sind schreibgeschützt.</span>
+<span class="ci-ui" data-key="OAuthConnectionHint">Clients finden den Autorisierungsserver über den MCP-Endpunkt und melden sich mit PKCE an. Tokens sind schreibgeschützt, ausser der Benutzer erlaubt den Scope mcp:write für MCP-Tools von Plugins.</span>
 
 1. <span class="ci-ui" data-key="OAuthMcpUrl">MCP-Endpunkt</span>: `<base URL>/mcp`. Das ist alles, was die meisten Clients benötigen: Den Rest finden sie selbst.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Metadaten des Autorisierungsservers</span>: `<base URL>/.well-known/oauth-authorization-server`, für Clients, die
@@ -181,7 +182,7 @@ Bei einem unbekannten Client oder einer nicht registrierten Weiterleitungs-URI e
 | Refresh-Token | 14 Tage (1 bis 365 Tage) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
 | Autorisierungscode | 2 Minuten | fest |
 
-Tokens gewähren wie API-Schlüssel nur Lesezugriff. Deren Gültigkeit endet, wenn der Benutzer sein Passwort ändert, deaktiviert wird oder eine andere Rolle erhält und wenn
+Tokens gewähren wie API-Schlüssel nur Lesezugriff, ausser der Benutzer hat `mcp:write` erlaubt (nur auf `/mcp`, für MCP-Tools von Plugins, die Daten ändern). Deren Gültigkeit endet, wenn der Benutzer sein Passwort ändert, deaktiviert wird oder eine andere Rolle erhält und wenn
 der Client gelöscht wird. Die Signatur- und Verschlüsselungsschlüssel werden einmalig generiert und verschlüsselt im Datenverzeichnis gespeichert
 (`keys/oauth-*.key`), sofern keine Zertifikate konfiguriert sind (`ContextIndex:OAuth:SigningCertificatePath`,
 `ContextIndex:OAuth:EncryptionCertificatePath`).

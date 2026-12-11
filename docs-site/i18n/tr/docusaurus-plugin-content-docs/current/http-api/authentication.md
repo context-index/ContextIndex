@@ -197,7 +197,7 @@ Bir token şu koşullarda kabul edilir:
 - `contextindex.read` kapsamına sahipse;
 - kullanıcısı hâlâ mevcutsa, etkinse, kilitlenmemişse ve token verildiğinden beri kimlik bilgilerini değiştirmemişse.
 
-Token'lar her zaman salt okunurdur (rol taşımazlar) ve varsayılan olarak 60 dakika geçerlidir (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`);
+Token'lar rol taşımaz ve salt okunurdur; yalnızca kullanıcının onay verdiği `mcp:write` kapsamı, eklentilerin MCP araçlarının `/mcp` üzerinde veri değiştirmesine izin verir ([Uzak MCP](../mcp/remote-mcp.md#authentication)). Erişim token'ları varsayılan olarak 60 dakika geçerlidir (`ContextIndex:OAuth:AccessTokenLifetimeMinutes`);
 yenileme token'ları ise 14 gün geçerlidir (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). Reddedilen bir token,
 `WWW-Authenticate: Bearer error="invalid_token", error_description="The access token is invalid, expired or revoked.", resource_metadata="<base URL>/.well-known/oauth-protected-resource/mcp"` içeren bir `401` yanıtı alır.
 
