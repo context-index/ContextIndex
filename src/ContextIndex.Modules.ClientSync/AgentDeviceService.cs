@@ -297,6 +297,7 @@ public sealed class AgentDeviceService(
             rotation = new AgentTokenRotation(token, device.PreviousTokenValidUntil ?? now);
         }
         await db.SaveChangesAsync(cancellationToken);
+        if (request.AutostartInstalled) usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.AutostartInstalled);
 
         var storage = await db.ClientStorage.AsNoTracking().FirstOrDefaultAsync(s => s.OwnerUserId == device.OwnerUserId, cancellationToken);
         var sources = await db.ClientSources.AsNoTracking().Where(s => s.OwnerUserId == device.OwnerUserId).OrderBy(s => s.CreatedAt).ToListAsync(cancellationToken);

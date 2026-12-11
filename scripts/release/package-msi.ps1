@@ -45,7 +45,9 @@ param(
     [string]$WixDir,
     # Only for installer tests: package an archive whose VERSION file differs from -Version (an upgrade test without a second build).
     [switch]$SkipVersionCheck,
-    [switch]$MapVersionOnly
+    [switch]$MapVersionOnly,
+    # Only download (or find) WiX and print its folder (scripts/release/package-agent-msi.ps1 uses the same pinned toolset).
+    [switch]$WixPathOnly
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -69,7 +71,7 @@ function ConvertTo-MsiVersion([string]$SemVer) {
 $productVersion = ConvertTo-MsiVersion $Version
 if ($MapVersionOnly) { return $productVersion }
 if (-not $IsWindows) { throw 'The MSI is built on Windows (WiX 3 runs on the .NET Framework).' }
-if (-not $Archive) { throw "-Archive <contextindex-<version>-$Rid.zip> is required." }
+if (-not $Archive -and -not $WixPathOnly) { throw "-Archive <contextindex-<version>-$Rid.zip> is required." }
 $platform = $Rid.Split('-')[1]
 
 function Get-Wix {
@@ -85,6 +87,8 @@ function Get-Wix {
     Remove-Item $zip
     $cache
 }
+
+if ($WixPathOnly) { return Get-Wix }
 
 function Invoke-Tool([string]$Exe, [string[]]$Arguments) {
     Write-Host "+ $(Split-Path -Leaf $Exe) $($Arguments -join ' ')"

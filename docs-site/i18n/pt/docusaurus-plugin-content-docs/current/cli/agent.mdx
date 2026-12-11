@@ -7,7 +7,7 @@ description: "Todos os comandos do contextindex-agent, o agente cliente que sinc
 
 Esta página é gerada a partir das definições de comandos do agente, pelo que corresponde sempre a `contextindex-agent --help` e a `contextindex-agent <command> --help`. O agente é executado para um utilizador do sistema operativo, comunica por HTTPS com os endpoints `/api/agent/v1` do servidor com o seu próprio token do dispositivo e só carrega os ficheiros que o servidor indexaria.
 
-11 comandos. Todos os comandos aceitam `--json` (saída JSON) e `--help`; os comandos que pedem confirmação antes de uma ação destrutiva aceitam `--yes`.
+12 comandos. Todos os comandos aceitam `--json` (saída JSON) e `--help`; os comandos que pedem confirmação antes de uma ação destrutiva aceitam `--yes`.
 
 | Comando | Resumo |
 |---|---|
@@ -22,10 +22,11 @@ Esta página é gerada a partir das definições de comandos do agente, pelo que
 | [`resume`](#resume) | Retoma a sincronização das pastas em pausa. |
 | [`logout`](#logout) | Revoga este dispositivo no servidor e elimina o token do dispositivo e o estado local deste utilizador do sistema operativo. |
 | [`configure`](#configure) | Apresenta as definições efetivas e a sua origem, ou altera as definições deste utilizador do sistema operativo ou do computador. |
+| [`autostart`](#autostart) | Arranca o agente em segundo plano a cada início de sessão deste utilizador do sistema (ou de todos os utilizadores), remove esse arranque ou mostra-o. |
 
 ## Definições {#settings}
 
-As definições vêm, da mais prioritária para a menos prioritária, de: uma configuração do computador bloqueada (`"locked": true`), as opções da linha de comandos, as variáveis de ambiente, a configuração do utilizador e a configuração do computador (`agent.json`). Listas como `extraExcludePatterns` combinam todas as origens. A política do servidor prevalece sempre nos limites, nas exclusões e na deteção de segredos.
+As definições vêm destas origens, a de maior prioridade primeiro: a política do Windows (Política de Grupo ou Intune, `HKLM\SOFTWARE\Policies\ContextIndex\Agent`) e uma configuração de máquina bloqueada (`"locked": true`), as opções da linha de comandos, as variáveis de ambiente, a configuração do utilizador, a configuração de máquina (`agent.json`) e os valores do instalador do Windows (`SERVER_URL`, `DEVICE_NAME`). Listas como `extraExcludePatterns` juntam todas as origens. Em limites, exclusões e pesquisa de segredos prevalece sempre a política do servidor.
 
 | Definição | Variável de ambiente | Opção |
 |---|---|---|
@@ -60,7 +61,7 @@ Liga este computador a um servidor ContextIndex com um código de registo de uti
 O endereço do servidor exige HTTPS (HTTP simples apenas no endereço de loopback deste computador); sem endereço, é utilizado o servidor configurado. O token do dispositivo é guardado no armazenamento protegido deste utilizador do sistema operativo (DPAPI no Windows; noutros sistemas, um ficheiro que só o proprietário pode ler).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
@@ -73,6 +74,8 @@ contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--
 | `--code <code>` | O código de registo (também lido da entrada padrão ou de CONTEXTINDEX_AGENT_ENROLL_CODE); nunca é guardado. |
 | `--name <name>` | O nome do dispositivo apresentado no painel (predefinição: o nome do computador). |
 | `--force` | Substitui um registo existente: a sessão do dispositivo antigo é terminada e a lista de pastas sincronizadas é esvaziada. |
+| `--installer` | Para instaladores: mantém um registo existente e, se o servidor não estiver acessível, regista o dispositivo mais tarde, quando o agente arrancar. |
+| `--link <url>` | Uma ligação contextindex-agent://connect com o servidor e o código (o instalador do Windows regista este tipo de ligação); pede confirmação antes de ligar. |
 | `--proxy <url>` | Utiliza este proxy HTTP nesta execução em vez do configurado (predefinição: o proxy do sistema). |
 | `--extra-root-certificate <file>` | Confia neste certificado de raiz PEM ou DER nesta execução, além dos do sistema. |
 
@@ -176,10 +179,10 @@ contextindex-agent sync [dir] [--full] [--proxy <url>] [--extra-root-certificate
 
 Executa em primeiro plano: vigia as pastas sincronizadas, sincroniza as alterações depois de estabilizarem, volta a analisar periodicamente e envia um sinal de atividade; termina com Ctrl+C.
 
-Enquanto não for possível contactar o servidor, as alterações são mantidas e enviadas mais tarde; as novas tentativas espaçam-se até 15 minutos. O comando termina com o código de saída 4 quando o dispositivo é revogado.
+Enquanto o servidor não está acessível, as alterações são guardadas e enviadas mais tarde; a espera entre tentativas aumenta até 15 minutos. O comando termina com o código de saída 4 quando o dispositivo é revogado. Apenas um run por utilizador do sistema: com --background, um segundo arranque termina de imediato.
 
 ```text
-contextindex-agent run [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent run [--background] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
@@ -189,6 +192,7 @@ contextindex-agent run [--proxy <url>] [--extra-root-certificate <file>]
 
 | Opção | Descrição |
 |---|---|
+| `--background` | Para o arranque em segundo plano: escreve apenas no registo, aguarda um registo do dispositivo em vez de terminar e continua a correr depois de o dispositivo ser recusado. |
 | `--proxy <url>` | Utiliza este proxy HTTP nesta execução em vez do configurado (predefinição: o proxy do sistema). |
 | `--extra-root-certificate <file>` | Confia neste certificado de raiz PEM ou DER nesta execução, além dos do sistema. |
 
@@ -242,10 +246,10 @@ contextindex-agent logout [--proxy <url>] [--extra-root-certificate <file>]
 
 Apresenta as definições efetivas e a sua origem, ou altera as definições deste utilizador do sistema operativo ou do computador.
 
-Precedência, da mais alta para a mais baixa: uma configuração do computador bloqueada ("locked": true), as opções da linha de comandos, as variáveis de ambiente CONTEXTINDEX_AGENT_*, a configuração do utilizador, a configuração do computador. A política do servidor prevalece sempre nos limites, nas exclusões e na deteção de segredos.
+Prioridade, a mais alta primeiro: a política (no Windows, as definições da Política de Grupo ou do Intune, ou uma configuração de máquina bloqueada com "locked": true), as opções da linha de comandos, as variáveis de ambiente CONTEXTINDEX_AGENT_*, a configuração do utilizador, a configuração de máquina, os valores escritos pelo instalador do Windows. Um ficheiro importado com "locked": true bloqueia a configuração de máquina. Em limites, exclusões e pesquisa de segredos prevalece sempre a política do servidor.
 
 ```text
-contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <url>] [--extra-root-certificate <file>] [--extra-exclude <pattern>] [--unset <setting>] [--import <file>] [--scope <user|machine>]
+contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <url>] [--extra-root-certificate <file>] [--extra-exclude <pattern>] [--unset <setting>] [--import <file>] [--import-next-to <file>] [--scope <user|machine>]
 ```
 
 | | |
@@ -262,4 +266,25 @@ contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <u
 | `--extra-exclude <pattern>` | Um padrão ao estilo gitignore excluído além das regras do servidor. (repetível) |
 | `--unset <setting>` | Remove uma definição do ficheiro. (repetível) |
 | `--import <file>` | Adota as definições de um ficheiro JSON no formato agent.json (instaladores, MDM). |
+| `--import-next-to <file>` | Usa as definições de contextindex-agent.json na pasta deste ficheiro, se existir (os instaladores passam o seu próprio caminho). |
 | `--scope <user\|machine>` | O ficheiro a alterar (predefinição: machine quando executado como administrador ou root; caso contrário, user). |
+
+## `contextindex-agent autostart` {#autostart}
+
+Arranca o agente em segundo plano a cada início de sessão deste utilizador do sistema (ou de todos os utilizadores), remove esse arranque ou mostra-o.
+
+Windows: uma tarefa agendada no início de sessão ("ContextIndex Agent" para todos os utilizadores); macOS: um LaunchAgent; Linux: uma unidade de utilizador do systemd. O agente corre sempre como o utilizador com sessão iniciada, nunca como serviço, e arranca 'contextindex-agent run --background'. status termina com o código de saída 1 quando nada está instalado.
+
+```text
+contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
+```
+
+| | |
+|---|---|
+| API do servidor | Nenhum |
+| Auditado no servidor | Nenhum |
+
+| Opção | Descrição |
+|---|---|
+| `--all-users` | Para todos os utilizadores deste computador em vez de apenas este utilizador do sistema (requer uma linha de comandos com privilégios elevados ou root). |
+| `--start` | Com install: arranca também o agente agora (apenas este utilizador do sistema). |

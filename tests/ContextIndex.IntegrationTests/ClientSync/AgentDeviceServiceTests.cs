@@ -57,11 +57,12 @@ public sealed class AgentDeviceServiceTests
         public Task<AgentAuthenticationResult> AuthenticateAsync(string token) => RunAsync(s => s.AuthenticateAsync(token, "10.0.0.5", CancellationToken.None));
 
         /// <summary>Authenticates and runs the handshake in one request scope, like the endpoint.</summary>
-        public Task<AgentHelloResponse> HelloAsync(string token) => RunAsync(async s =>
+        public Task<AgentHelloResponse> HelloAsync(string token, bool autostartInstalled = false) => RunAsync(async s =>
         {
             var auth = await s.AuthenticateAsync(token, "10.0.0.5", CancellationToken.None);
             Assert.True(auth.Authentication is not null, auth.FailureReason);
-            return await s.HelloAsync(auth.Authentication!, new AgentHelloRequest("1.0.1", "win-x64", "Windows 11", "laptop"), "10.0.0.5", CancellationToken.None);
+            return await s.HelloAsync(auth.Authentication!, new AgentHelloRequest("1.0.1", "win-x64", "Windows 11", "laptop") { AutostartInstalled = autostartInstalled },
+                "10.0.0.5", CancellationToken.None);
         });
 
         public Task ConfirmAsync(string token, string prefix) => RunAsync(async s =>
@@ -274,6 +275,21 @@ public sealed class AgentDeviceServiceTests
         Assert.Equal(ClientAgentErrorCodes.NotAllowed, (await RefusedAsync(() => f.RunAsync(async s =>
             await s.EnsureAllowedAsync((await s.AuthenticateAsync(enrolled.Token, null, CancellationToken.None)).Authentication!, CancellationToken.None)))).Code);
         await f.EnrollNewAsync(f.Bob);
+    }
+
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task A_handshake_that_reports_the_background_start_counts_it_once_per_report(TestDatabase database)
+    {
+        await using var f = await CreateAsync(database);
+        var enrolled = await f.EnrollNewAsync(f.Alice);
+        await f.HelloAsync(enrolled.Token);
+        Assert.Equal(0, f.Count(ClientAgentUsage.AutostartInstalled));
+        // The agent reports its background start in one handshake (it remembers that it did); the server counts that report.
+        await f.HelloAsync(enrolled.Token, autostartInstalled: true);
+        await f.HelloAsync(enrolled.Token);
+        Assert.Equal(1, f.Count(ClientAgentUsage.AutostartInstalled));
     }
 
     [Theory]

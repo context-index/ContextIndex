@@ -235,7 +235,7 @@ jobs:
   # (tests/ContextIndex.E2ETests/Tests/AgentPlatformTests.cs: enroll with a code, add a folder, sync, search, change sync, run, revoke ->
   # exit code 4; Windows: a locked file and a long path; Linux: case variants; every OS: an NFD file name). Like build-test, osx-arm64 runs
   # for pushes to main, the release gate (inputs.ref) and manual runs only: queued macOS jobs of pull requests were cancelled before a
-  # runner was free.
+  # runner was free. Then the background start of the same executable (P2-01).
   agent-platforms:
     name: Client agent on the real OS (${{ matrix.rid }})
     # Pull requests: x64 Windows and Linux on x64 and arm64. Main, dispatches and releases (inputs.ref) add the scarcer runners: macOS on Apple
@@ -272,6 +272,21 @@ jobs:
       - name: Agent platform end-to-end test (the real server and the released executable)
         shell: bash
         run: bash scripts/ci/test-retry-failed.sh tests/ContextIndex.E2ETests --filter-class ContextIndex.E2ETests.Tests.AgentPlatformTests
+      # The background start (ticket P2-01, AgentAutostartPlatformTests): autostart install --start registers the runner user's scheduled
+      # task, systemd user unit or LaunchAgent; the started agent syncs; uninstall stops it. Linux: lingering starts the user's systemd
+      # instance (the runner has no login session).
+      - name: Agent background start on the real OS (scheduled task, systemd user unit, LaunchAgent)
+        shell: bash
+        env:
+          CONTEXTINDEX_AGENT_AUTOSTART_E2E: "1"
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo loginctl enable-linger "$USER"
+            export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+            for _ in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
+            systemctl --user is-system-running || true
+          fi
+          bash scripts/ci/test-retry-failed.sh tests/ContextIndex.E2ETests --filter-class ContextIndex.E2ETests.Tests.AgentAutostartPlatformTests
 
   supply-chain:
     name: Dependencies, release scripts, plugin SDK package

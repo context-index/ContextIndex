@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!--
+  Windows Installer package of the ContextIndex client agent (win-x64), built by scripts/release/package-agent-msi.ps1 with WiX Toolset
+  3.14 (no WiX extension and no custom action DLL: every custom action runs contextindex-agent.exe or taskkill.exe). A separate product
+  with its own UpgradeCode: the server's package (packaging/msi/ContextIndex.wxs) installs the server and its service; this one installs
+  only the agent, which always runs as the signed-in user.
+
+  Contents: the files of the agent archive (contextindex-agent.exe, README.md, LICENSE.md, THIRD-PARTY-NOTICES.md, VERSION) in
+  "ContextIndex Agent" below Program Files, the folder on PATH.
+
+  Scope (dual-purpose package, ALLUSERS=2): per user by default (MSIINSTALLPERUSER=1, no administrator rights; the files go to
+  %LOCALAPPDATA%\Programs\ContextIndex Agent). ALLUSERS=1 installs for every user of the computer (elevated; Intune, Group Policy,
+  Configuration Manager; C:\Program Files\ContextIndex Agent).
+
+  Public properties (docs-site: installation/client-agent-rollout):
+    SERVER_URL    the server address; written to SOFTWARE\ContextIndex\Agent (HKCU per user, HKLM per machine), the agent's
+                  "installer" settings layer. Kept on upgrades and repairs when not given again.
+    DEVICE_NAME   the device name shown in the dashboard (default: the computer name); stored like SERVER_URL.
+    ENROLL_CODE   a one-time enrollment code (an "installer code" from the dashboard is valid for days). Hidden: never written to the
+                  installer log. The deferred, impersonated custom action runs "contextindex-agent enroll installer-mode" as the
+                  installing user, so the code is used for that user only; when the server cannot be reached, the agent keeps the code
+                  protected with DPAPI and enrolls when it first reaches the server. Ignored in the SYSTEM context (Intune device
+                  installs): there is no user to enroll; each user enrolls with their own code.
+    AUTOSTART     1 (default): start the agent at every sign-in (a scheduled task: for the installing user per user, for every user
+                  per machine); 0: no background start. Kept on upgrades.
+  A settings file contextindex-agent.json next to the package is imported ("contextindex-agent configure" with the option
+  import-next-to and the package path): into the user configuration per user, into the machine configuration per machine, where
+  "locked": true locks it against the users' own settings.
+
+  Links: the package registers the URL scheme contextindex-agent: ("contextindex-agent enroll" with the option link), which the
+  dashboard's "Connect this computer" uses; the agent shows the server and asks before it connects.
+
+  Upgrades (MajorUpgrade after InstallInitialize): running agents are stopped first, so their executable can be replaced; the
+  background start and the enrollment are kept and the agent is started again. Uninstall: the background start is removed, running
+  agents are stopped, and the installing user's device is logged out (revoked on the server, token and local state deleted). Folders on
+  the server and other users' enrollments are not touched.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ContextIndex Agent" Language="1033" Version="$(var.ProductVersion)" Manufacturer="ContextIndex"
+           UpgradeCode="C1E0BC3F-2EE0-421C-9BBF-4945246DBC86">
+    <Package InstallerVersion="500" Compressed="yes" InstallPrivileges="limited" Platform="x64"
+             Description="ContextIndex Agent $(var.DisplayVersion)" Comments="ContextIndex client agent $(var.DisplayVersion) (win-x64)" />
+
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of ContextIndex Agent is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Dual-purpose: per user unless ALLUSERS=1 is given. -->
+    <Property Id="ALLUSERS" Value="2" />
+    <Property Id="MSIINSTALLPERUSER" Value="1" />
+    <!-- The custom actions stop the agents; Restart Manager must not ask about them. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPCOMMENTS" Value="Version $(var.DisplayVersion)" />
+    <Property Id="ARPURLINFOABOUT" Value="https://docs.contextindex.ch/installation/client-agent" />
+
+    <Property Id="SERVER_URL" Secure="yes" />
+    <Property Id="DEVICE_NAME" Secure="yes" />
+    <Property Id="ENROLL_CODE" Secure="yes" Hidden="yes" />
+    <Property Id="AUTOSTART" Secure="yes" />
+
+    <!-- The values of the installed version (remember-property pattern: AppSearch would overwrite values given on the command line). -->
+    <Property Id="SAVED_SERVER_URL">
+      <RegistrySearch Id="SavedServerUser" Root="HKCU" Key="SOFTWARE\ContextIndex\Agent" Name="server" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="SAVED_SERVER_URL_MACHINE">
+      <RegistrySearch Id="SavedServerMachine" Root="HKLM" Key="SOFTWARE\ContextIndex\Agent" Name="server" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="SAVED_DEVICE_NAME">
+      <RegistrySearch Id="SavedDeviceNameUser" Root="HKCU" Key="SOFTWARE\ContextIndex\Agent" Name="deviceName" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="SAVED_DEVICE_NAME_MACHINE">
+      <RegistrySearch Id="SavedDeviceNameMachine" Root="HKLM" Key="SOFTWARE\ContextIndex\Agent" Name="deviceName" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="SAVED_AUTOSTART">
+      <RegistrySearch Id="SavedAutostartUser" Root="HKCU" Key="SOFTWARE\ContextIndex\Agent" Name="msiAutostart" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="SAVED_AUTOSTART_MACHINE">
+      <RegistrySearch Id="SavedAutostartMachine" Root="HKLM" Key="SOFTWARE\ContextIndex\Agent" Name="msiAutostart" Type="raw" Win64="yes" />
+    </Property>
+
+    <!-- ALLUSERS=2 without MSIINSTALLPERUSER=1 is a per-machine installation: normalize to ALLUSERS=1, which the conditions below use. -->
+    <SetProperty Id="ALLUSERS" Action="SetAllUsersMachine" Value="1" Before="AppSearch" Sequence="both">ALLUSERS=2 AND NOT MSIINSTALLPERUSER=1</SetProperty>
+    <SetProperty Id="SERVER_URL" Action="RestoreServerUser" Value="[SAVED_SERVER_URL]" After="AppSearch" Sequence="both">NOT SERVER_URL AND SAVED_SERVER_URL AND NOT ALLUSERS=1</SetProperty>
+    <SetProperty Id="SERVER_URL" Action="RestoreServerMachine" Value="[SAVED_SERVER_URL_MACHINE]" After="RestoreServerUser" Sequence="both">NOT SERVER_URL AND SAVED_SERVER_URL_MACHINE AND ALLUSERS=1</SetProperty>
+    <SetProperty Id="DEVICE_NAME" Action="RestoreDeviceNameUser" Value="[SAVED_DEVICE_NAME]" After="RestoreServerMachine" Sequence="both">NOT DEVICE_NAME AND SAVED_DEVICE_NAME AND NOT ALLUSERS=1</SetProperty>
+    <SetProperty Id="DEVICE_NAME" Action="RestoreDeviceNameMachine" Value="[SAVED_DEVICE_NAME_MACHINE]" After="RestoreDeviceNameUser" Sequence="both">NOT DEVICE_NAME AND SAVED_DEVICE_NAME_MACHINE AND ALLUSERS=1</SetProperty>
+    <SetProperty Id="AUTOSTART" Action="RestoreAutostartUser" Value="[SAVED_AUTOSTART]" After="RestoreDeviceNameMachine" Sequence="both">NOT AUTOSTART AND SAVED_AUTOSTART AND NOT ALLUSERS=1</SetProperty>
+    <SetProperty Id="AUTOSTART" Action="RestoreAutostartMachine" Value="[SAVED_AUTOSTART_MACHINE]" After="RestoreAutostartUser" Sequence="both">NOT AUTOSTART AND SAVED_AUTOSTART_MACHINE AND ALLUSERS=1</SetProperty>
+    <SetProperty Id="AUTOSTART" Action="DefaultAutostart" Value="1" After="RestoreAutostartMachine" Sequence="both">NOT AUTOSTART</SetProperty>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <!-- Per user, Windows Installer puts this folder in %LOCALAPPDATA%\Programs. -->
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="ContextIndex Agent" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="AgentExecutable" Guid="*" Win64="yes">
+        <File Id="AgentExe" Name="contextindex-agent.exe" Source="$(var.SourceDir)\contextindex-agent.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="AgentReadme" Guid="*" Win64="yes">
+        <File Id="AgentReadmeFile" Name="README.md" Source="$(var.SourceDir)\README.md" KeyPath="yes" />
+      </Component>
+      <Component Id="AgentLicence" Guid="*" Win64="yes">
+        <File Id="AgentLicenceFile" Name="LICENSE.md" Source="$(var.SourceDir)\LICENSE.md" KeyPath="yes" />
+      </Component>
+      <Component Id="AgentNotices" Guid="*" Win64="yes">
+        <File Id="AgentNoticesFile" Name="THIRD-PARTY-NOTICES.md" Source="$(var.SourceDir)\THIRD-PARTY-NOTICES.md" KeyPath="yes" />
+      </Component>
+      <Component Id="AgentVersion" Guid="*" Win64="yes">
+        <File Id="AgentVersionFile" Name="VERSION" Source="$(var.SourceDir)\VERSION" KeyPath="yes" />
+      </Component>
+      <!-- PATH: the user's per user, the computer's per machine. -->
+      <Component Id="PathUser" Guid="8E0C3D22-6B4B-4F4B-9A8B-5D0C2B7E4A11" Win64="yes">
+        <Condition>NOT ALLUSERS=1</Condition>
+        <RegistryValue Root="HKCU" Key="SOFTWARE\ContextIndex\Agent" Name="msiPath" Type="integer" Value="1" KeyPath="yes" />
+        <Environment Id="AgentOnUserPath" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="no" Permanent="no" />
+      </Component>
+      <Component Id="PathMachine" Guid="5F2A9C41-0D7E-4C3B-8E61-2A9F4B7C3D52" Win64="yes">
+        <Condition>ALLUSERS=1</Condition>
+        <RegistryValue Root="HKLM" Key="SOFTWARE\ContextIndex\Agent" Name="msiPath" Type="integer" Value="1" KeyPath="yes" />
+        <Environment Id="AgentOnMachinePath" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
+      </Component>
+      <!-- The installer's settings layer of the agent (AgentRegistrySettings.InstallerKey); HKMU: HKCU per user, HKLM per machine. -->
+      <Component Id="InstallerAutostart" Guid="0B7D4E63-1C2F-4A8E-9D35-6E4F8A1B2C73" Win64="yes">
+        <RegistryValue Root="HKMU" Key="SOFTWARE\ContextIndex\Agent" Name="msiAutostart" Type="string" Value="[AUTOSTART]" KeyPath="yes" />
+      </Component>
+      <Component Id="InstallerServer" Guid="3C9E5F74-2D3A-4B9F-8E46-7F5A9B2C3D84" Win64="yes">
+        <Condition>SERVER_URL</Condition>
+        <RegistryValue Root="HKMU" Key="SOFTWARE\ContextIndex\Agent" Name="server" Type="string" Value="[SERVER_URL]" KeyPath="yes" />
+      </Component>
+      <Component Id="InstallerDeviceName" Guid="4DAF6A85-3E4B-4CAF-9F57-8A6BAC3D4E95" Win64="yes">
+        <Condition>DEVICE_NAME</Condition>
+        <RegistryValue Root="HKMU" Key="SOFTWARE\ContextIndex\Agent" Name="deviceName" Type="string" Value="[DEVICE_NAME]" KeyPath="yes" />
+      </Component>
+      <!-- The link type contextindex-agent: ("Connect this computer" in the dashboard): the browser asks before it opens the agent, and
+           "enroll" with the option link asks again with the server's address before it connects. HKMU\SOFTWARE\Classes: per user or per machine. -->
+      <Component Id="UrlProtocol" Guid="6E1B7C96-4F5C-4DB0-8A68-9B7CBD4E5FA6" Win64="yes">
+        <RegistryKey Root="HKMU" Key="SOFTWARE\Classes\contextindex-agent" ForceDeleteOnUninstall="yes">
+          <RegistryValue Type="string" Value="URL:ContextIndex Agent" KeyPath="yes" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[INSTALLFOLDER]contextindex-agent.exe&quot;,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]contextindex-agent.exe&quot; enroll --link &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="ContextIndex Agent" Level="1" Absent="disallow">
+      <ComponentRef Id="AgentExecutable" />
+      <ComponentRef Id="AgentReadme" />
+      <ComponentRef Id="AgentLicence" />
+      <ComponentRef Id="AgentNotices" />
+      <ComponentRef Id="AgentVersion" />
+      <ComponentRef Id="PathUser" />
+      <ComponentRef Id="PathMachine" />
+      <ComponentRef Id="InstallerAutostart" />
+      <ComponentRef Id="InstallerServer" />
+      <ComponentRef Id="InstallerDeviceName" />
+      <ComponentRef Id="UrlProtocol" />
+    </Feature>
+
+    <!-- Every custom action is deferred; the command lines are formatted when the script is written. Impersonated actions run as the
+         installing user (per user always; per machine the elevated administrator), the others as LocalSystem in a per-machine installation. -->
+
+    <!-- Stop running agents (every user's per machine, the installing user's per user), so their executable can be replaced or removed.
+         taskkill ends with an error when none runs. Before an upgrade it runs before the installation script starts (the old version is
+         removed right after InstallInitialize), as the account that runs the installation (LocalSystem for Intune and Group Policy). -->
+    <CustomAction Id="StopAgentsForUpgrade" Directory="TARGETDIR" Execute="immediate" Return="ignore"
+                  ExeCommand="&quot;[SystemFolder]taskkill.exe&quot; /F /T /IM contextindex-agent.exe" />
+    <CustomAction Id="StopAgentsForRemovalUser" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[SystemFolder]taskkill.exe&quot; /F /T /IM contextindex-agent.exe" />
+    <CustomAction Id="StopAgentsForRemovalMachine" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[SystemFolder]taskkill.exe&quot; /F /T /IM contextindex-agent.exe" />
+
+    <!-- contextindex-agent.json next to the package. -->
+    <CustomAction Id="ImportSettingsUser" FileKey="AgentExe" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="configure --scope user --import-next-to &quot;[OriginalDatabase]&quot;" />
+    <CustomAction Id="ImportSettingsMachine" FileKey="AgentExe" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="configure --scope machine --import-next-to &quot;[OriginalDatabase]&quot;" />
+
+    <!-- The enrollment: the code appears neither in the log (Hidden, HideTarget) nor anywhere on disk unprotected. -->
+    <CustomAction Id="Enroll" FileKey="AgentExe" Execute="deferred" Impersonate="yes" Return="ignore" HideTarget="yes"
+                  ExeCommand="enroll --installer --code [ENROLL_CODE]" />
+
+    <!-- The background start. Per user it is started at once; per machine it starts at every user's next sign-in. -->
+    <CustomAction Id="AutostartUser" FileKey="AgentExe" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="autostart install --start" />
+    <CustomAction Id="AutostartUserRollback" FileKey="AgentExe" Execute="rollback" Impersonate="yes" Return="ignore"
+                  ExeCommand="autostart uninstall" />
+    <CustomAction Id="AutostartMachine" FileKey="AgentExe" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="autostart install --all-users" />
+    <CustomAction Id="AutostartMachineRollback" FileKey="AgentExe" Execute="rollback" Impersonate="no" Return="ignore"
+                  ExeCommand="autostart uninstall --all-users" />
+
+    <!-- Uninstall (not the old version's removal during an upgrade). -->
+    <CustomAction Id="RemoveAutostartMachine" FileKey="AgentExe" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="autostart uninstall --all-users" />
+    <CustomAction Id="RemoveAutostartUser" FileKey="AgentExe" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="autostart uninstall" />
+    <CustomAction Id="Logout" FileKey="AgentExe" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="logout --yes" />
+
+    <InstallExecuteSequence>
+      <!-- Upgrade: stop the agents before the old version's files are removed. -->
+      <Custom Action="StopAgentsForUpgrade" Before="InstallInitialize">WIX_UPGRADE_DETECTED AND NOT REMOVE~="ALL"</Custom>
+
+      <!-- Uninstall: background start, running agents, then the device of the uninstalling user; then the files. -->
+      <Custom Action="RemoveAutostartMachine" Before="RemoveAutostartUser">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE AND ALLUSERS=1</Custom>
+      <Custom Action="RemoveAutostartUser" Before="StopAgentsForRemovalMachine">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE AND NOT UserSID="S-1-5-18"</Custom>
+      <Custom Action="StopAgentsForRemovalMachine" Before="StopAgentsForRemovalUser">REMOVE~="ALL" AND ALLUSERS=1</Custom>
+      <Custom Action="StopAgentsForRemovalUser" Before="Logout">REMOVE~="ALL" AND NOT ALLUSERS=1</Custom>
+      <Custom Action="Logout" Before="RemoveFiles">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE AND NOT UserSID="S-1-5-18"</Custom>
+
+      <!-- Installation, upgrade and repair: settings file, enrollment, background start, after the files and the registry values. -->
+      <Custom Action="ImportSettingsMachine" After="WriteEnvironmentStrings">NOT REMOVE~="ALL" AND ALLUSERS=1</Custom>
+      <Custom Action="ImportSettingsUser" After="ImportSettingsMachine">NOT REMOVE~="ALL" AND NOT ALLUSERS=1</Custom>
+      <Custom Action="Enroll" After="ImportSettingsUser">NOT REMOVE~="ALL" AND ENROLL_CODE AND NOT UserSID="S-1-5-18"</Custom>
+      <Custom Action="AutostartMachineRollback" After="Enroll">NOT REMOVE~="ALL" AND AUTOSTART="1" AND ALLUSERS=1</Custom>
+      <Custom Action="AutostartMachine" After="AutostartMachineRollback">NOT REMOVE~="ALL" AND AUTOSTART="1" AND ALLUSERS=1</Custom>
+      <Custom Action="AutostartUserRollback" After="AutostartMachine">NOT REMOVE~="ALL" AND AUTOSTART="1" AND NOT ALLUSERS=1</Custom>
+      <Custom Action="AutostartUser" After="AutostartUserRollback">NOT REMOVE~="ALL" AND AUTOSTART="1" AND NOT ALLUSERS=1</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

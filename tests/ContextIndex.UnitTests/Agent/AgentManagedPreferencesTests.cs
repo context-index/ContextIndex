@@ -57,7 +57,7 @@ public sealed class AgentManagedPreferencesTests : IDisposable
         var managed = new Dictionary<string, string> { ["server"] = "https://mdm.example", ["extraExcludePatterns"] = "mdm/" };
         var options = new Dictionary<string, string> { [AgentSettingKey.Server.Name] = "https://option.example" };
 
-        var effective = AgentConfiguration.Load(Paths, options, variables.GetValueOrDefault, managed);
+        var effective = AgentConfiguration.Load(Paths, options, variables.GetValueOrDefault, managedPreferences: managed);
 
         Assert.Empty(effective.Problems);
         Assert.Equal("https://mdm.example", effective.Settings.Server);

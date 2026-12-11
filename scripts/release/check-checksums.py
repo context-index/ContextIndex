@@ -47,6 +47,8 @@ def expected_assets(version):
         built += [f"{tool}.{rid}.{version}.nupkg" for rid in rids]
     packages = {f"contextindex-{version}-{rid}.{kind}" for rid, kind in PACKAGES}
     packages |= {f"contextindex-agent-{version}-{rid}.{kind}" for rid, kind in AGENT_PACKAGES}
+    # The client agent's Windows Installer package (scripts/release/package-agent-msi.ps1), built from its win-x64 archive.
+    packages.add(f"contextindex-agent-{version}-win-x64.msi")
     return set(built) | {name + ".spdx.json" for name in built} | packages
 
 
