@@ -109,11 +109,13 @@ e outras ferramentas também as possam ler:
 | [Conectores de base de dados](./reference/database-connectors) | 7 | Administrador |
 | [Base de dados de gestão](./reference/management-database) | 3 | Administrador |
 | [Agente cliente](./reference/client-agent) | 18 | Sessão, Administrador |
+| [Agente cliente](./reference/client-agent) | 17 | Sessão, Administrador |
 | [Registos](./reference/logs) | 9 | Administrador |
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
 414 endpoints em 24 grupos.
+413 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -514,6 +516,14 @@ e outras ferramentas também as possam ler:
 | [`DELETE /api/v1/admin/client-agents/packages`](./reference/client-agent#delete-admin-client-agents-packages) | Remover os pacotes do agente cliente deste servidor: os utilizadores voltam a receber as ligações para a publicação. | Agente cliente | Administrador |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](./reference/client-agent#post-admin-client-agents-packages-fetch) | Obter em segundo plano os pacotes do agente cliente da versão deste servidor a partir da sua publicação (verificados com SHA256SUMS.txt e, quando publicada, com a assinatura do proprietário; acompanhe o progresso com GET .../packages). | Agente cliente | Administrador |
 | [`POST /api/v1/admin/client-agents/packages/import`](./reference/client-agent#post-admin-client-agents-packages-import) | Importar pacotes do agente cliente (locais sem ligação): multipart/form-data com o SHA256SUMS.txt da publicação, opcionalmente SHA256SUMS.txt.sig, e os ficheiros contextindex-agent-&lt;version>-&lt;platform>.&lt;type> da versão deste servidor. Todos os ficheiros são verificados antes de algum ser disponibilizado. | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | A área pessoal de cada utilizador: projetos, pastas sincronizadas, dispositivos, ficheiros, bytes, quota, última sincronização, suspensão e saída do utilizador (só metadados). | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | A área pessoal de um utilizador (só metadados). | Agente cliente | Administrador |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | Eliminar já a área pessoal de um utilizador: cada projeto pessoal com o seu índice, as pastas sincronizadas e o conteúdo carregado (os dispositivos continuam registados). | Agente cliente | Administrador |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (o proprietário continua a poder pesquisar o seu conteúdo). | Agente cliente | Administrador |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | Retomar uma área pessoal suspensa (recusado enquanto a área de um utilizador eliminado aguarda a sua eliminação). | Agente cliente | Administrador |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (quotaBytes null: novamente a quota da política). | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | Diagnóstico de um dispositivo: último contacto, rotação do token, versão do agente, estados e execuções das suas pastas, sessões de sincronização dos últimos 7 dias, problemas. | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | Diagnóstico de um utilizador: conta e política, área, utilização da quota, suspensão e saída do utilizador, dispositivos, sessões de sincronização dos últimos 7 dias, problemas. | Agente cliente | Administrador |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cursor da página seguinte). | Registos | Administrador |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recentes primeiro) e o cursor da entrada mais recente. | Registos | Administrador |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Pasta, tamanhos, ficheiros, dia mais antigo, espaço livre e avisos do armazenamento de registos. | Registos | Administrador |

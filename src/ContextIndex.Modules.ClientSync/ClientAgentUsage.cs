@@ -60,12 +60,33 @@ public static class ClientAgentUsage
     public const string ConnectApproved = "agent.connect.approved";
     /// <summary>A browser connect request was denied on /account/agent/connect.</summary>
     public const string ConnectDenied = "agent.connect.denied";
+    /// <summary>A personal area was suspended (by an administrator, or because its owner was disabled).</summary>
+    public const string AreaSuspended = "agent.area.suspended";
+    /// <summary>A suspended personal area was resumed.</summary>
+    public const string AreaResumed = "agent.area.resumed";
+    /// <summary>A personal area was deleted (by an administrator, or when the offboarding retention ended).</summary>
+    public const string AreaDeleted = "agent.area.deleted";
+    /// <summary>An administrator set or removed a user's own storage quota.</summary>
+    public const string AreaQuotaChanged = "agent.area.quota-changed";
+    /// <summary>A user with a personal area was deleted: the area's deletion was scheduled after the retention period.</summary>
+    public const string AreaDeletionScheduled = "agent.area.deletion-scheduled";
+    /// <summary>An administrator opened the diagnostics of a device or a user.</summary>
+    public const string DiagnosticsViewed = "agent.diagnostics.viewed";
+    /// <summary>Notifications raised (one meter per kind).</summary>
+    public const string NotifiedDeviceStale = "agent.notification.device-stale";
+    public const string NotifiedQuotaWarning = "agent.notification.quota-warning";
+    public const string NotifiedQuotaExceeded = "agent.notification.quota-exceeded";
+    public const string NotifiedSyncFailed = "agent.notification.sync-failed";
+    public const string NotifiedRevokedDeviceCalling = "agent.notification.revoked-device-calling";
+    public const string NotifiedTokenReuse = "agent.notification.token-reuse";
 
     public static readonly IReadOnlyList<string> All =
     [
         PolicyEnabled, PolicyDisabled, CodeCreated, EnrollCode, EnrollInstaller, EnrollBrowser, EnrollFailed, RevokedSelf, RevokedAdmin, RevokedOffboarding,
         RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive, DownloadWindowsMsi, DownloadMacOsPkg, DownloadLinuxDeb,
-        DownloadLinuxRpm, DownloadSettingsFile, PackagesFetched, PackagesImported, ConnectApproved, ConnectDenied, AutostartInstalled,
+        DownloadLinuxRpm, DownloadSettingsFile, PackagesFetched, PackagesImported, ConnectApproved, ConnectDenied, AutostartInstalled, AreaSuspended, AreaResumed,
+        AreaDeleted, AreaQuotaChanged, AreaDeletionScheduled, DiagnosticsViewed, NotifiedDeviceStale, NotifiedQuotaWarning, NotifiedQuotaExceeded, NotifiedSyncFailed,
+        NotifiedRevokedDeviceCalling, NotifiedTokenReuse,
     ];
 
     /// <summary>The download meter of an agent package file name (by its extension).</summary>

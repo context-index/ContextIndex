@@ -12,6 +12,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
 418 Befehle in 52 Gruppen.
+422 Befehle in 52 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -143,6 +144,14 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`agents packages fetch`](#agents-packages-fetch) | Remote | Die Pakete des Client-Agents für die Version des Servers aus ihrem Release holen (Administratoren). |
 | [`agents packages import`](#agents-packages-import) | Remote | Pakete des Client-Agents in diesen Server importieren (Standorte ohne Internet; Administratoren). |
 | [`agents packages remove`](#agents-packages-remove) | Remote | Die Pakete des Client-Agents von diesem Server entfernen (Benutzer erhalten wieder die Links zum Release). |
+| [`agents areas list`](#agents-areas-list) | Remote | Den persönlichen Bereich aller Benutzer auflisten (Administratoren; nur Metadaten: Anzahlen, Bytes, Kontingent, Sperrung, Ausscheiden des Benutzers). |
+| [`agents areas show`](#agents-areas-show) | Remote | Den persönlichen Bereich eines Benutzers anzeigen (Administratoren; nur Metadaten). |
+| [`agents areas suspend`](#agents-areas-suspend) | Remote | Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und kein neuer synchronisierter Ordner, bis er wieder entsperrt wird (Administratoren). |
+| [`agents areas resume`](#agents-areas-resume) | Remote | Einen gesperrten persönlichen Bereich entsperren (Administratoren). |
+| [`agents areas delete`](#agents-areas-delete) | Remote | Den persönlichen Bereich eines Benutzers sofort löschen: seine persönlichen Projekte, synchronisierten Ordner und hochgeladenen Inhalte (Administratoren). |
+| [`agents areas quota`](#agents-areas-quota) | Remote | Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Richtlinie festlegen (Administratoren). |
+| [`agents diagnostics device`](#agents-diagnostics-device) | Remote | Diagnose eines Geräts des Client-Agents (Administratoren): letzter Kontakt, Token, Version, Ordner, Sitzungen, Probleme. |
+| [`agents diagnostics user`](#agents-diagnostics-user) | Remote | Diagnose des persönlichen Bereichs und der Geräte eines Benutzers (Administratoren): Richtlinie, Kontingent, Ausscheiden des Benutzers, Sitzungen, Probleme. |
 | [`models list`](#models-list) | Lokal oder remote | Embedding-Modelle (integrierter Katalog und Hugging Face) und ob sie installiert sind. |
 | [`models download`](#models-download) | Lokal oder remote | Ein integriertes Embedding-Modell herunterladen (Standard: multilingual-e5-small); Lizenzbedingungen erfordern --accept-license. |
 | [`models verify`](#models-verify) | Lokal oder remote | Die Dateien eines installierten Embedding-Modells anhand ihrer Hashes verifizieren (Exitcode 1, wenn sie nicht übereinstimmen). |
@@ -2760,7 +2769,7 @@ contextindex agents policy show
 Die Richtlinie des Client-Agents ändern (Administratoren; weggelassene Optionen behalten ihren Wert).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2781,6 +2790,10 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | Synchronisierte Ordner pro Benutzer. |
 | `--code-minutes <number>` | Wie lange ein Registrierungscode gültig ist, in Minuten. |
 | `--secret-scan <skip\|warn\|off>` | Was der Agent mit einer Datei tut, die ein Geheimnis zu enthalten scheint. |
+| `--exclusions <list>` | Zusätzliche Ausschlussmuster (.gitignore-Syntax), durch Kommas getrennt (leer: keine). |
+| `--offboarding-days <number>` | Tage, die der persönliche Bereich eines gelöschten Benutzers vor seiner Löschung behalten wird (0: sofort). |
+| `--stale-device-days <number>` | Tage ohne Kontakt, nach denen der Besitzer und die Administratoren über ein Gerät informiert werden (0: nie). |
+| `--quota-warning-percent <number>` | Anteil des Kontingents, bei dem der Besitzer informiert wird (50-99; 0: nie). |
 | `--file <path>` | Eine JSON-Datei mit der ganzen Richtlinie (wie sie agents policy show --json ausgibt); die anderen Optionen ändern sie zusätzlich. |
 
 ### `contextindex agents packages list` {#agents-packages-list}
@@ -2789,6 +2802,12 @@ Die Pakete des Client-Agents anzeigen, die dieser Server seinen Benutzern anbiet
 
 ```text
 contextindex agents packages list
+### `contextindex agents areas list` {#agents-areas-list}
+
+Den persönlichen Bereich aller Benutzer auflisten (Administratoren; nur Metadaten: Anzahlen, Bytes, Kontingent, Sperrung, Ausscheiden des Benutzers).
+
+```text
+contextindex agents areas list
 ```
 
 | | |
@@ -2805,6 +2824,15 @@ Jedes Paket wird gegen SHA256SUMS.txt des Releases geprüft und, wenn das Releas
 
 ```text
 contextindex agents packages fetch [--no-wait]
+| HTTP-API | `GET /api/v1/admin/client-agents/areas` |
+| Auditiert | Keine |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Den persönlichen Bereich eines Benutzers anzeigen (Administratoren; nur Metadaten).
+
+```text
+contextindex agents areas show <user>
 ```
 
 | | |
@@ -2825,6 +2853,76 @@ Pakete des Client-Agents in diesen Server importieren (Standorte ohne Internet; 
 
 ```text
 contextindex agents packages import <file...>
+| HTTP-API | `GET /api/v1/admin/client-agents/areas/{user}` |
+| Auditiert | Keine |
+
+### `contextindex agents areas suspend` {#agents-areas-suspend}
+
+Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und kein neuer synchronisierter Ordner, bis er wieder entsperrt wird (Administratoren).
+
+```text
+contextindex agents areas suspend <user>
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `POST /api/v1/admin/client-agents/areas/{user}/suspend` |
+| Auditiert | `agent.area-suspended` |
+
+### `contextindex agents areas resume` {#agents-areas-resume}
+
+Einen gesperrten persönlichen Bereich entsperren (Administratoren).
+
+```text
+contextindex agents areas resume <user>
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `POST /api/v1/admin/client-agents/areas/{user}/resume` |
+| Auditiert | `agent.area-resumed` |
+
+### `contextindex agents areas delete` {#agents-areas-delete}
+
+Den persönlichen Bereich eines Benutzers sofort löschen: seine persönlichen Projekte, synchronisierten Ordner und hochgeladenen Inhalte (Administratoren).
+
+```text
+contextindex agents areas delete <user>
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `DELETE /api/v1/admin/client-agents/areas/{user}` |
+| Auditiert | `agent.area-deleted` |
+
+### `contextindex agents areas quota` {#agents-areas-quota}
+
+Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Richtlinie festlegen (Administratoren).
+
+```text
+contextindex agents areas quota <user> [--mb <number>] [--policy]
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `PUT /api/v1/admin/client-agents/areas/{user}/quota` |
+| Auditiert | `agent.area-quota-changed` |
+
+| Option | Beschreibung |
+|---|---|
+| `--mb <number>` | Das Kontingent in MB. |
+| `--policy` | Wieder das Kontingent pro Benutzer aus der Richtlinie verwenden. |
+
+### `contextindex agents diagnostics device` {#agents-diagnostics-device}
+
+Diagnose eines Geräts des Client-Agents (Administratoren): letzter Kontakt, Token, Version, Ordner, Sitzungen, Probleme.
+
+```text
+contextindex agents diagnostics device <id>
 ```
 
 | | |
@@ -2839,6 +2937,15 @@ Die Pakete des Client-Agents von diesem Server entfernen (Benutzer erhalten wied
 
 ```text
 contextindex agents packages remove
+| HTTP-API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
+| Auditiert | Keine |
+
+### `contextindex agents diagnostics user` {#agents-diagnostics-user}
+
+Diagnose des persönlichen Bereichs und der Geräte eines Benutzers (Administratoren): Richtlinie, Kontingent, Ausscheiden des Benutzers, Sitzungen, Probleme.
+
+```text
+contextindex agents diagnostics user <user>
 ```
 
 | | |
@@ -2846,6 +2953,8 @@ contextindex agents packages remove
 | Modus | Remote |
 | HTTP-API | `DELETE /api/v1/admin/client-agents/packages` |
 | Auditiert | `agent.packages-removed` |
+| HTTP-API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
+| Auditiert | Keine |
 
 ## `models` {#models}
 

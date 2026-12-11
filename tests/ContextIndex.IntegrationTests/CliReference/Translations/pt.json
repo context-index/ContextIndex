@@ -957,5 +957,19 @@
   "Every package is checked against the release's SHA256SUMS.txt and, when the release publishes it, the owner's signature SHA256SUMS.txt.sig. The server needs HTTPS access to the release host; without it use agents packages import.": "Cada pacote é verificado com o SHA256SUMS.txt da publicação e, quando a publicação a inclui, com a assinatura do proprietário SHA256SUMS.txt.sig. O servidor precisa de acesso HTTPS ao anfitrião da publicação; sem ele, use agents packages import.",
   "Import client agent packages into this server (offline sites; administrators).": "Importa pacotes do agente cliente para este servidor (locais sem ligação; administradores).",
   "Pass the release's SHA256SUMS.txt, SHA256SUMS.txt.sig when it is published, and the contextindex-agent packages of the server's version (or a folder that holds them). All files are verified before any is offered.": "Indique o SHA256SUMS.txt da publicação, o SHA256SUMS.txt.sig quando é publicado, e os pacotes contextindex-agent da versão do servidor (ou uma pasta que os contenha). Todos os ficheiros são verificados antes de algum ser disponibilizado.",
-  "Remove the client agent packages from this server (users get the links to the release again).": "Remove os pacotes do agente cliente deste servidor (os utilizadores voltam a receber as ligações para a publicação)."
+  "Remove the client agent packages from this server (users get the links to the release again).": "Remove os pacotes do agente cliente deste servidor (os utilizadores voltam a receber as ligações para a publicação).",
+  "Extra exclusion patterns (.gitignore syntax), comma-separated (empty: none).": "Padrões de exclusão adicionais (sintaxe .gitignore), separados por vírgulas (vazio: nenhum).",
+  "Days a deleted user's personal area is kept before it is deleted (0: at once).": "Dias durante os quais a área pessoal de um utilizador eliminado é mantida antes de ser eliminada (0: de imediato).",
+  "Days without contact after which the owner and the administrators are told about a device (0: never).": "Dias sem contacto após os quais o proprietário e os administradores são avisados sobre um dispositivo (0: nunca).",
+  "Share of the quota at which the owner is told (50-99; 0: never).": "Parte da quota a partir da qual o proprietário é avisado (50-99; 0: nunca).",
+  "List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding).": "Listar a área pessoal de cada utilizador (administradores; só metadados: contagens, bytes, quota, suspensão, saída do utilizador).",
+  "Show one user's personal area (administrators; metadata only).": "Mostrar a área pessoal de um utilizador (administradores; só metadados).",
+  "Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators).": "Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (administradores).",
+  "Resume a suspended personal area (administrators).": "Retomar uma área pessoal suspensa (administradores).",
+  "Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators).": "Eliminar já a área pessoal de um utilizador: os seus projetos pessoais, pastas sincronizadas e conteúdo carregado (administradores).",
+  "Set a user's own storage quota instead of the policy's (administrators).": "Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (administradores).",
+  "The quota in MB.": "A quota em MB.",
+  "Use the policy's quota per user again.": "Voltar a usar a quota por utilizador da política.",
+  "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.": "Diagnóstico de um dispositivo do agente cliente (administradores): último contacto, token, versão, pastas, sessões, problemas.",
+  "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.": "Diagnóstico da área pessoal e dos dispositivos de um utilizador (administradores): política, quota, saída do utilizador, sessões, problemas."
 }

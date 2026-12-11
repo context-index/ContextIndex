@@ -30,6 +30,14 @@ protocole propre de l'agent sous `/api/agent/v1` (inscription, établissement de
 | [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | Retirer les paquets de l'agent client de ce serveur : les utilisateurs reçoivent à nouveau les liens vers la publication. | Administrateur |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Récupérer en arrière-plan les paquets de l'agent client de la version de ce serveur depuis sa publication (vérifiés avec SHA256SUMS.txt et, si elle est publiée, avec la signature du propriétaire ; suivez la progression avec GET .../packages). | Administrateur |
 | [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | Importer des paquets de l'agent client (sites hors ligne) : multipart/form-data avec le SHA256SUMS.txt de la publication, éventuellement SHA256SUMS.txt.sig, et les fichiers contextindex-agent-&lt;version>-&lt;platform>.&lt;type> de la version de ce serveur. Tous les fichiers sont vérifiés avant qu'un seul soit proposé. | Administrateur |
+| [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | L'espace personnel de chaque utilisateur : projets, dossiers synchronisés, appareils, fichiers, octets, quota, dernière synchronisation, suspension et départ de l'utilisateur (métadonnées uniquement). | Administrateur |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | L'espace personnel d'un utilisateur (métadonnées uniquement). | Administrateur |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](#delete-admin-client-agents-areas-user) | Supprimer immédiatement l'espace personnel d'un utilisateur : chaque projet personnel avec son index, les dossiers synchronisés et le contenu envoyé (les appareils restent inscrits). | Administrateur |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](#post-admin-client-agents-areas-user-suspend) | Suspendre l'espace personnel d'un utilisateur : aucune synchronisation et aucun nouveau dossier synchronisé jusqu'à sa réactivation (son propriétaire peut toujours rechercher dans son contenu). | Administrateur |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](#post-admin-client-agents-areas-user-resume) | Réactiver un espace personnel suspendu (refusé tant que l'espace d'un utilisateur supprimé attend sa suppression). | Administrateur |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](#put-admin-client-agents-areas-user-quota) | Définir un quota de stockage propre à un utilisateur au lieu de celui de la stratégie (quotaBytes null : à nouveau le quota de la stratégie). | Administrateur |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](#get-admin-client-agents-diagnostics-devices-id) | Diagnostics d'un appareil : dernier contact, rotation du jeton, version de l'agent, états et exécutions de ses dossiers, sessions de synchronisation des 7 derniers jours, problèmes. | Administrateur |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](#get-admin-client-agents-diagnostics-users-user) | Diagnostics d'un utilisateur : compte et stratégie, espace, utilisation du quota, suspension et départ de l'utilisateur, appareils, sessions de synchronisation des 7 derniers jours, problèmes. | Administrateur |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -568,6 +576,8 @@ Exemple (Activé pour les membres d'un groupe) :
   "tokenRotationDays": 7,
   "deviceInactiveDays": 90,
   "offboardingRetentionDays": 30,
+  "staleDeviceDays": 14,
+  "quotaWarningPercent": 90,
   "adminContentAccess": false,
   "personalIndexing": {
     "maxConcurrentRuns": 1,
@@ -597,13 +607,16 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
 ## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
 
 Les paquets de l'agent client sur ce serveur : version, source (récupérés ou importés), signature du propriétaire vérifiée, fichiers avec SHA-256, progression de la récupération.
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+L'espace personnel de chaque utilisateur : projets, dossiers synchronisés, appareils, fichiers, octets, quota, dernière synchronisation, suspension et départ de l'utilisateur (métadonnées uniquement).
 
 | | |
 |---|---|
@@ -616,6 +629,7 @@ Les paquets de l'agent client sur ce serveur : version, source (récupérés ou 
 | Statut | Signification | Corps |
 |---|---|---|
 | `200` | OK | `application/json` : [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
+| `200` | OK | `application/json` : tableau de [`PersonalAreaMetadata`](#schema-personalareametadata) |
 | `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
@@ -632,6 +646,46 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
 
 Retirer les paquets de l'agent client de ce serveur : les utilisateurs reçoivent à nouveau les liens vers la publication.
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
+```
+
+## `GET /api/v1/admin/client-agents/areas/{user}` {#get-admin-client-agents-areas-user}
+
+L'espace personnel d'un utilisateur (métadonnées uniquement).
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `user` | chemin | chaîne | oui |  | Le propriétaire de l'espace personnel : id ou nom d'utilisateur (l'id d'un utilisateur supprimé dont l'espace attend sa suppression). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `DELETE /api/v1/admin/client-agents/areas/{user}` {#delete-admin-client-agents-areas-user}
+
+Supprimer immédiatement l'espace personnel d'un utilisateur : chaque projet personnel avec son index, les dossiers synchronisés et le contenu envoyé (les appareils restent inscrits).
 
 | | |
 |---|---|
@@ -644,6 +698,7 @@ Retirer les paquets de l'agent client de ce serveur : les utilisateurs reçoiven
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
+| `user` | chemin | chaîne | oui |  | Le propriétaire de l'espace personnel : id ou nom d'utilisateur (l'id d'un utilisateur supprimé dont l'espace attend sa suppression). |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
@@ -669,6 +724,12 @@ curl -X DELETE \
 ## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
 
 Récupérer en arrière-plan les paquets de l'agent client de la version de ce serveur depuis sa publication (vérifiés avec SHA256SUMS.txt et, si elle est publiée, avec la signature du propriétaire ; suivez la progression avec GET .../packages).
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/suspend` {#post-admin-client-agents-areas-user-suspend}
+
+Suspendre l'espace personnel d'un utilisateur : aucune synchronisation et aucun nouveau dossier synchronisé jusqu'à sa réactivation (son propriétaire peut toujours rechercher dans son contenu).
 
 | | |
 |---|---|
@@ -681,6 +742,7 @@ Récupérer en arrière-plan les paquets de l'agent client de la version de ce s
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
+| `user` | chemin | chaîne | oui |  | Le propriétaire de l'espace personnel : id ou nom d'utilisateur (l'id d'un utilisateur supprimé dont l'espace attend sa suppression). |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
@@ -688,6 +750,7 @@ Récupérer en arrière-plan les paquets de l'agent client de la version de ce s
 | Statut | Signification | Corps |
 |---|---|---|
 | `202` | Accepté | `application/json` : [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `204` | Aucun contenu | Aucun corps |
 | `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
@@ -706,6 +769,12 @@ curl -X POST \
 ## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
 
 Importer des paquets de l'agent client (sites hors ligne) : multipart/form-data avec le SHA256SUMS.txt de la publication, éventuellement SHA256SUMS.txt.sig, et les fichiers contextindex-agent-&lt;version>-&lt;platform>.&lt;type> de la version de ce serveur. Tous les fichiers sont vérifiés avant qu'un seul soit proposé.
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/resume` {#post-admin-client-agents-areas-user-resume}
+
+Réactiver un espace personnel suspendu (refusé tant que l'espace d'un utilisateur supprimé attend sa suppression).
 
 | | |
 |---|---|
@@ -718,6 +787,45 @@ Importer des paquets de l'agent client (sites hors ligne) : multipart/form-data 
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
+| `user` | chemin | chaîne | oui |  | Le propriétaire de l'espace personnel : id ou nom d'utilisateur (l'id d'un utilisateur supprimé dont l'espace attend sa suppression). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `204` | Aucun contenu | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/resume"
+```
+
+## `PUT /api/v1/admin/client-agents/areas/{user}/quota` {#put-admin-client-agents-areas-user-quota}
+
+Définir un quota de stockage propre à un utilisateur au lieu de celui de la stratégie (quotaBytes null : à nouveau le quota de la stratégie).
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `user` | chemin | chaîne | oui |  | Le propriétaire de l'espace personnel : id ou nom d'utilisateur (l'id d'un utilisateur supprimé dont l'espace attend sa suppression). |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
@@ -725,12 +833,22 @@ Importer des paquets de l'agent client (sites hors ligne) : multipart/form-data 
 | Type de contenu | Schéma |
 |---|---|
 | `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+| `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
+
+Exemple (Un quota propre de 20 GB) :
+
+```json
+{
+  "quotaBytes": 21474836480
+}
+```
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
 | `200` | OK | `application/json` : [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `204` | Aucun contenu | Aucun corps |
 | `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
@@ -746,6 +864,80 @@ curl -X POST \
   -H "Content-Type: multipart/form-data" \
   --data-binary "@file.bin" \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quotaBytes":21474836480}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/quota"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` {#get-admin-client-agents-diagnostics-devices-id}
+
+Diagnostics d'un appareil : dernier contact, rotation du jeton, version de l'agent, états et exécutions de ses dossiers, sessions de synchronisation des 7 derniers jours, problèmes.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Id de l'appareil de l'agent client (id dans la liste des appareils). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/users/{user}` {#get-admin-client-agents-diagnostics-users-user}
+
+Diagnostics d'un utilisateur : compte et stratégie, espace, utilisation du quota, suspension et départ de l'utilisateur, appareils, sessions de synchronisation des 7 derniers jours, problèmes.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `user` | chemin | chaîne | oui |  | Le propriétaire de l'espace personnel : id ou nom d'utilisateur (l'id d'un utilisateur supprimé dont l'espace attend sa suppression). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ClientAgentUserDiagnostics`](#schema-clientagentuserdiagnostics) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/users/alice"
 ```
 
 ## Schémas {#schemas}
@@ -854,6 +1046,40 @@ Type : l'une des valeurs `Idle`, `Running`, `Completed`, `Failed`.
 | `repository` | chaîne, accepte null | oui |  |
 | `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), accepte null | oui |  |
 | `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | oui |  |
+### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `device` | [`AgentDeviceInfo`](#schema-agentdeviceinfo) | oui |  |
+| `daysSinceSeen` | entier (int32) | oui |  |
+| `tokenAgeDays` | entier (int32) | oui |  |
+| `rotationPending` | booléen | oui |  |
+| `agentOutdated` | booléen | oui |  |
+| `minimumAgentVersion` | chaîne, accepte null | oui |  |
+| `folders` | tableau de [`ClientAgentFolderDiagnostics`](#schema-clientagentfolderdiagnostics) | oui |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | oui |  |
+| `problems` | tableau de [`ClientAgentProblem`](#schema-clientagentproblem) | oui |  |
+
+### `ClientAgentErrorCount` {#schema-clientagenterrorcount}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `code` | chaîne | oui |  |
+| `count` | entier (int32) | oui |  |
+
+### `ClientAgentFolderDiagnostics` {#schema-clientagentfolderdiagnostics}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `folderId` | chaîne (uuid) | oui |  |
+| `projectId` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `generation` | entier (int64) | oui |  |
+| `fileCount` | entier (int64) | oui |  |
+| `totalBytes` | entier (int64) | oui |  |
+| `lastCommitAt` | chaîne (date-time), accepte null | oui |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), accepte null | oui |  |
+| `lastRunFilesFailed` | entier (int32) | oui |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -884,12 +1110,52 @@ Type : l'une des valeurs `Idle`, `Running`, `Completed`, `Failed`.
 | `tokenRotationDays` | entier (int32) | non |  |
 | `deviceInactiveDays` | entier (int32) | non |  |
 | `offboardingRetentionDays` | entier (int32) | non |  |
+| `staleDeviceDays` | entier (int32) | non |  |
+| `quotaWarningPercent` | entier (int32) | non |  |
 | `adminContentAccess` | booléen | non |  |
 | `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | non |  |
 | `autoUpdate` | chaîne | non |  |
 | `minimumAgentVersion` | chaîne, accepte null | non |  |
 | `changedAt` | chaîne (date-time), accepte null | non |  |
 | `changedBy` | chaîne, accepte null | non |  |
+
+### `ClientAgentProblem` {#schema-clientagentproblem}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `code` | chaîne | oui |  |
+| `severity` | chaîne | oui |  |
+| `deviceId` | chaîne (uuid), accepte null | non |  |
+| `projectId` | chaîne, accepte null | non |  |
+| `count` | entier (int32) | non | Par défaut : `1`. |
+
+### `ClientAgentSessionStats` {#schema-clientagentsessionstats}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `committed` | entier (int32) | oui |  |
+| `aborted` | entier (int32) | oui |  |
+| `expired` | entier (int32) | oui |  |
+| `open` | entier (int32) | oui |  |
+| `uploadedBytes` | entier (int64) | oui |  |
+| `lastCommittedAt` | chaîne (date-time), accepte null | oui |  |
+| `errors` | tableau de [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | oui |  |
+
+### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `ownerUserId` | chaîne | oui |  |
+| `ownerName` | chaîne, accepte null | oui |  |
+| `ownerExists` | booléen | oui |  |
+| `ownerActive` | booléen | oui |  |
+| `allowedByPolicy` | booléen, accepte null | oui |  |
+| `groupsUpdatedAt` | chaîne (date-time), accepte null | oui |  |
+| `area` | [`PersonalAreaMetadata`](#schema-personalareametadata) | oui |  |
+| `quotaPercent` | entier (int32) | oui |  |
+| `devices` | tableau de [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | oui |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | oui |  |
+| `problems` | tableau de [`ClientAgentProblem`](#schema-clientagentproblem) | oui |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -910,11 +1176,57 @@ Type : l'une des valeurs `Idle`, `Running`, `Completed`, `Failed`.
 ### `IFormFile` {#schema-iformfile}
 
 Type : chaîne (binary).
+### `IndexRunStatus` {#schema-indexrunstatus}
+
+Type : l'une des valeurs `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, accepte null.
+
+### `PersonalAreaMetadata` {#schema-personalareametadata}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `ownerUserId` | chaîne | oui |  |
+| `projectCount` | entier (int32) | oui |  |
+| `sourceCount` | entier (int32) | oui |  |
+| `activeDeviceCount` | entier (int32) | oui |  |
+| `fileCount` | entier (int64) | oui |  |
+| `totalBytes` | entier (int64) | oui |  |
+| `storedBytes` | entier (int64) | oui |  |
+| `quotaOverrideBytes` | entier (int64), accepte null | oui |  |
+| `lastCommitAt` | chaîne (date-time), accepte null | oui |  |
+| `projects` | tableau de [`PersonalProjectMetadata`](#schema-personalprojectmetadata) | oui |  |
+| `quotaBytes` | entier (int64) | non | Par défaut : `0`. |
+| `suspendedAt` | chaîne (date-time), accepte null | non |  |
+| `suspensionReason` | chaîne, accepte null | non |  |
+| `deletionDueAt` | chaîne (date-time), accepte null | non |  |
+| `rawBytes` | entier (int64) | non | Par défaut : `0`. |
+| `ownerName` | chaîne, accepte null | non |  |
+
+### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `createdAt` | chaîne (date-time) | oui |  |
+| `suspended` | booléen | oui |  |
+| `sourceCount` | entier (int32) | oui |  |
+| `fileCount` | entier (int64) | oui |  |
+| `totalBytes` | entier (int64) | oui |  |
+| `lastCommitAt` | chaîne (date-time), accepte null | oui |  |
+| `sourceStates` | tableau de chaînes | oui |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), accepte null | oui |  |
+| `lastRunFinishedAt` | chaîne (date-time), accepte null | oui |  |
+| `lastRunFilesFailed` | entier (int32) | oui |  |
 
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
 | `name` | chaîne | oui |  |
+
+### `SetAreaQuotaRequest` {#schema-setareaquotarequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `quotaBytes` | entier (int64), accepte null | oui |  |
 
 {/* END GENERATED API REFERENCE */}

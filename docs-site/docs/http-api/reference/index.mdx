@@ -110,11 +110,13 @@ and other tools can read them too:
 | [Database connectors](./reference/database-connectors) | 7 | Administrator |
 | [Management database](./reference/management-database) | 3 | Administrator |
 | [Client agent](./reference/client-agent) | 18 | Session, Administrator |
+| [Client agent](./reference/client-agent) | 17 | Session, Administrator |
 | [Logs](./reference/logs) | 9 | Administrator |
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
 414 endpoints in 24 groups.
+413 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -515,6 +517,14 @@ and other tools can read them too:
 | [`DELETE /api/v1/admin/client-agents/packages`](./reference/client-agent#delete-admin-client-agents-packages) | Remove the client agent packages from this server: users get the links to the release again. | Client agent | Administrator |
 | [`POST /api/v1/admin/client-agents/packages/fetch`](./reference/client-agent#post-admin-client-agents-packages-fetch) | Fetch the client agent packages of this server's version from its release in the background (checked against SHA256SUMS.txt and, when published, the owner's signature; follow the progress with GET .../packages). | Client agent | Administrator |
 | [`POST /api/v1/admin/client-agents/packages/import`](./reference/client-agent#post-admin-client-agents-packages-import) | Import client agent packages (offline sites): multipart/form-data with the release's SHA256SUMS.txt, optionally SHA256SUMS.txt.sig, and the contextindex-agent-&lt;version>-&lt;platform>.&lt;type> files of this server's version. All files are verified before any is offered. | Client agent | Administrator |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | Every user's personal area: projects, synced folders, devices, files, bytes, quota, last sync, suspension and offboarding (metadata only). | Client agent | Administrator |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | One user's personal area (metadata only). | Client agent | Administrator |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | Delete a user's personal area now: every personal project with its index, synced folders and uploaded content (devices stay enrolled). | Client agent | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | Suspend a user's personal area: no sync and no new synced folder until it is resumed (its content stays searchable by its owner). | Client agent | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | Resume a suspended personal area (refused while the area of a deleted user waits for its deletion). | Client agent | Administrator |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | Set a user's own storage quota instead of the policy's (quotaBytes null: the policy's quota again). | Client agent | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | Diagnostics of one device: last contact, token rotation, agent version, its folders' states and runs, sync sessions of 7 days, problems. | Client agent | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | Diagnostics of one user: account and policy, area, quota use, suspension and offboarding, devices, sync sessions of 7 days, problems. | Client agent | Administrator |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Search the stored log entries, newest first (next: the cursor of the following page). | Logs | Administrator |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Live tail: entries after the cursor 'after' (newest first) and the cursor of the newest entry. | Logs | Administrator |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Folder, sizes, files, oldest day, free space and warnings of the log store. | Logs | Administrator |

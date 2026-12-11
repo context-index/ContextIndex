@@ -7886,6 +7886,11 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' ist kein gültiger Eintrag (1-256 Zeichen ohne Steuerzeichen und ohne Leerzeichen am Anfang oder Ende) oder steht doppelt in der Liste.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' ist keiner der erlaubten Werte: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Das Speicherkontingent pro Benutzer muss mindestens so gross sein wie die maximale Dateigrösse.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Ein Gerät muss als nicht gesehen gelten, bevor es wegen Inaktivität widerrufen wird: Gib weniger Tage an als für das Widerrufen inaktiver Geräte, oder 0.</value></data>
+  <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>Die Kontingentwarnung muss 0 (aus) oder zwischen {0} und {1} Prozent sein.</value></data>
+  <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>Dieser Benutzer hat keinen persönlichen Bereich.</value></data>
+  <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>Das Kontingent muss zwischen {0} MB und {1} MB liegen.</value></data>
+  <data name="Svc_AgentAreaOwnerDeleted" xml:space="preserve"><value>Der Besitzer dieses Bereichs wurde gelöscht: Der Bereich bleibt gesperrt und wird am {0} gelöscht.</value></data>
   <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' ist keine Rolle (Administrator, Maintainer oder Reader) oder steht doppelt in der Liste.</value></data>
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Höchstens {0} Einträge sind erlaubt.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' ist keine Versionsnummer (zum Beispiel 1.2.0).</value></data>
@@ -7924,6 +7929,24 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Neues Client-Agent-Gerät</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Neues Gerät {0} verbunden</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Ein Client-Agent wurde mit deinem Konto verbunden. Wenn du das nicht warst, widerrufe das Gerät.</value></data>
+  <data name="NtfType_agent_device_stale" xml:space="preserve"><value>Client-Agent-Gerät nicht gesehen</value></data>
+  <data name="NtfTitle_agent_device_stale" xml:space="preserve"><value>Gerät {0} seit {1} Tagen nicht gesehen</value></data>
+  <data name="NtfBody_agent_device_stale" xml:space="preserve"><value>Der Client-Agent {0} von {2} hat den Server seit {3} nicht kontaktiert. Änderungen auf diesem Computer werden nicht synchronisiert.</value></data>
+  <data name="NtfType_agent_quota_warning" xml:space="preserve"><value>Persönlicher Bereich fast voll</value></data>
+  <data name="NtfTitle_agent_quota_warning" xml:space="preserve"><value>Persönlicher Bereich von {0} bei {1} %</value></data>
+  <data name="NtfBody_agent_quota_warning" xml:space="preserve"><value>{2} MB von {3} MB sind belegt. Wenn das Kontingent erreicht ist, werden neue Änderungen abgewiesen.</value></data>
+  <data name="NtfType_agent_quota_exceeded" xml:space="preserve"><value>Persönlicher Bereich voll</value></data>
+  <data name="NtfTitle_agent_quota_exceeded" xml:space="preserve"><value>Persönlicher Bereich von {0} ist voll</value></data>
+  <data name="NtfBody_agent_quota_exceeded" xml:space="preserve"><value>Das Kontingent von {1} MB ist erreicht: Der Client-Agent kann keine neuen Änderungen hochladen. Entferne Ordner oder bitte einen Administrator um mehr Speicher.</value></data>
+  <data name="NtfType_agent_sync_failed" xml:space="preserve"><value>Client-Agent-Synchronisierung fehlgeschlagen</value></data>
+  <data name="NtfTitle_agent_sync_failed" xml:space="preserve"><value>Synchronisierung von {0} fehlgeschlagen</value></data>
+  <data name="NtfBody_agent_sync_failed" xml:space="preserve"><value>Der Ordner {0} konnte nicht synchronisiert oder indexiert werden. Öffne die Client-Agent-Seite für Details.</value></data>
+  <data name="NtfType_agent_revoked_device_calling" xml:space="preserve"><value>Widerrufenes Gerät meldet sich noch</value></data>
+  <data name="NtfTitle_agent_revoked_device_calling" xml:space="preserve"><value>Widerrufenes Gerät {0} meldet sich noch</value></data>
+  <data name="NtfBody_agent_revoked_device_calling" xml:space="preserve"><value>Der widerrufene Client-Agent {0} von {1} versucht weiterhin, den Server zu erreichen. Er wird abgewiesen; deinstalliere den Agent auf diesem Computer.</value></data>
+  <data name="NtfType_agent_token_reuse" xml:space="preserve"><value>Client-Agent-Token wiederverwendet</value></data>
+  <data name="NtfTitle_agent_token_reuse" xml:space="preserve"><value>Altes Token des Geräts {0} wurde wiederverwendet</value></data>
+  <data name="NtfBody_agent_token_reuse" xml:space="preserve"><value>Ein ersetztes Token des Client-Agents {0} von {1} wurde erneut verwendet. Das Gerät wurde sicherheitshalber widerrufen; der Besitzer kann es wieder verbinden.</value></data>
   <data name="NavClientAgent" xml:space="preserve"><value>Client-Agent</value></data>
   <data name="NavClientAgents" xml:space="preserve"><value>Client-Agents</value></data>
   <data name="GsActionConnectComputer" xml:space="preserve"><value>Computer verbinden</value></data>
@@ -8130,4 +8153,75 @@
   <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>Die Pakete haben Version {0}, dieser Server bietet aber den Agent der Version {1} an.</value></data>
   <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>'{0}' ist weder ein Client-Agent-Paket noch SHA256SUMS.txt oder SHA256SUMS.txt.sig, oder die Datei wurde zweimal hinzugefügt.</value></data>
   <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>Dieses Agent-Paket ist nicht auf dem Server.</value></data>
+  <data name="AgentTabAreas" xml:space="preserve"><value>Persönliche Bereiche</value></data>
+  <data name="AgentAreaQuota" xml:space="preserve"><value>Kontingent</value></data>
+  <data name="AgentAreaQuotaFromPolicy" xml:space="preserve"><value>Kontingent der Richtlinie</value></data>
+  <data name="AgentAreaQuotaOwn" xml:space="preserve"><value>Eigenes Kontingent für diesen Benutzer</value></data>
+  <data name="AgentAreaQuotaNamed" xml:space="preserve"><value>Kontingent von {0} ändern</value></data>
+  <data name="AgentAreaQuotaTitle" xml:space="preserve"><value>Kontingent von {0}</value></data>
+  <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Kontingent der Richtlinie verwenden ({0})</value></data>
+  <data name="AgentAreaQuotaField" xml:space="preserve"><value>Kontingent</value></data>
+  <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>Das Kontingent von {0} wurde gespeichert.</value></data>
+  <data name="AgentAreaSuspend" xml:space="preserve"><value>Sperren</value></data>
+  <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Persönlichen Bereich von {0} sperren</value></data>
+  <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>Persönlichen Bereich von {0} sperren? Seine Geräte synchronisieren sofort nicht mehr; die Projekte bleiben für ihren Besitzer durchsuchbar. Du kannst den Bereich später wieder entsperren.</value></data>
+  <data name="AgentAreaSuspendedToast" xml:space="preserve"><value>Der persönliche Bereich von {0} wurde gesperrt.</value></data>
+  <data name="AgentAreaResume" xml:space="preserve"><value>Entsperren</value></data>
+  <data name="AgentAreaResumeNamed" xml:space="preserve"><value>Persönlichen Bereich von {0} entsperren</value></data>
+  <data name="AgentAreaResumedToast" xml:space="preserve"><value>Der persönliche Bereich von {0} synchronisiert wieder.</value></data>
+  <data name="AgentAreaDeleteNamed" xml:space="preserve"><value>Persönlichen Bereich von {0} löschen</value></data>
+  <data name="AgentAreaDeleteConfirm" xml:space="preserve"><value>Persönlichen Bereich von {0} mit seinen {1} persönlichen Projekten, deren Index und den gespeicherten Dateien löschen? Das kann nicht rückgängig gemacht werden. Die Geräte bleiben verbunden und können wieder synchronisieren.</value></data>
+  <data name="AgentAreaDeletedToast" xml:space="preserve"><value>Der persönliche Bereich von {0} wurde gelöscht.</value></data>
+  <data name="AgentAreaDeletionDue" xml:space="preserve"><value>Wird am {0} gelöscht</value></data>
+  <data name="AgentAreaOwnerDeletedHint" xml:space="preserve"><value>Der Besitzer wurde gelöscht. Der Bereich bleibt gesperrt und wird an diesem Datum gelöscht.</value></data>
+  <data name="AgentAreaSuspended" xml:space="preserve"><value>Gesperrt</value></data>
+  <data name="AgentAreaSuspendedOffboarding" xml:space="preserve"><value>Gesperrt (Besitzer deaktiviert)</value></data>
+  <data name="AgentAreaSuspendedTitle" xml:space="preserve"><value>Die Synchronisierung ist gesperrt</value></data>
+  <data name="AgentAreaSuspendedBody" xml:space="preserve"><value>Ein Administrator hat die Synchronisierung deines persönlichen Bereichs gesperrt. Deine Geräte laden keine Änderungen hoch, bis er wieder entsperrt wird; deine persönlichen Projekte bleiben durchsuchbar.</value></data>
+  <data name="AgentDiagnosticsTitle" xml:space="preserve"><value>Diagnose: {0}</value></data>
+  <data name="AgentDiagnosticsNamed" xml:space="preserve"><value>Diagnose von {0} anzeigen</value></data>
+  <data name="AgentDiagProblems" xml:space="preserve"><value>Probleme</value></data>
+  <data name="AgentDiagNoProblems" xml:space="preserve"><value>Keine Probleme gefunden.</value></data>
+  <data name="AgentDiagAccount" xml:space="preserve"><value>Konto</value></data>
+  <data name="AgentDiagOwnerDeleted" xml:space="preserve"><value>Gelöscht</value></data>
+  <data name="AgentDiagPolicy" xml:space="preserve"><value>Richtlinie</value></data>
+  <data name="AgentDiagAllowed" xml:space="preserve"><value>Von der Richtlinie erlaubt</value></data>
+  <data name="AgentDiagNotAllowed" xml:space="preserve"><value>Von der Richtlinie nicht erlaubt</value></data>
+  <data name="AgentDiagGroups" xml:space="preserve"><value>Gruppen</value></data>
+  <data name="AgentDiagGroupsRecorded" xml:space="preserve"><value>Erfasst am {0}</value></data>
+  <data name="AgentDiagGroupsNever" xml:space="preserve"><value>Noch keine Gruppen erfasst</value></data>
+  <data name="AgentDiagQuota" xml:space="preserve"><value>Speicher</value></data>
+  <data name="AgentDiagDevice" xml:space="preserve"><value>Gerät</value></data>
+  <data name="AgentDiagMinimum" xml:space="preserve"><value>mindestens {0}</value></data>
+  <data name="AgentDiagToken" xml:space="preserve"><value>Token</value></data>
+  <data name="AgentDiagTokenIssued" xml:space="preserve"><value>Ausgestellt am {0}</value></data>
+  <data name="AgentDiagRotationPending" xml:space="preserve"><value>Rotation ausstehend</value></data>
+  <data name="AgentDiagSessions" xml:space="preserve"><value>Synchronisierungen (letzte 7 Tage)</value></data>
+  <data name="AgentDiagCommitted" xml:space="preserve"><value>Abgeschlossen</value></data>
+  <data name="AgentDiagAborted" xml:space="preserve"><value>Abgebrochen</value></data>
+  <data name="AgentDiagOpen" xml:space="preserve"><value>Offen</value></data>
+  <data name="AgentDiagUploaded" xml:space="preserve"><value>Hochgeladen</value></data>
+  <data name="AgentDiagProject" xml:space="preserve"><value>Projekt</value></data>
+  <data name="AgentDiagGeneration" xml:space="preserve"><value>Generation</value></data>
+  <data name="AgentPolicyNotifications" xml:space="preserve"><value>Benachrichtigungen</value></data>
+  <data name="AgentPolicyNotificationsHint" xml:space="preserve"><value>Wann der Besitzer und die Administratoren über Geräte, die nicht mehr synchronisieren, und über volle Bereiche informiert werden.</value></data>
+  <data name="AgentPolicyStaleDays" xml:space="preserve"><value>Gerät nicht gesehen nach (Tagen)</value></data>
+  <data name="AgentPolicyStaleDaysHint" xml:space="preserve"><value>Informiert den Besitzer und die Administratoren einmal, wenn ein Gerät den Server so viele Tage nicht kontaktiert hat. 0: aus.</value></data>
+  <data name="AgentPolicyQuotaWarning" xml:space="preserve"><value>Kontingentwarnung bei</value></data>
+  <data name="AgentPolicyQuotaWarningHint" xml:space="preserve"><value>Informiert den Besitzer und die Administratoren, wenn ein persönlicher Bereich diesen Anteil seines Kontingents erreicht. 0: aus.</value></data>
+  <data name="AgentProblem_area_suspended" xml:space="preserve"><value>Ein Administrator hat den persönlichen Bereich gesperrt: Die Geräte synchronisieren nicht.</value></data>
+  <data name="AgentProblem_deletion_scheduled" xml:space="preserve"><value>Der Besitzer wurde gelöscht: Der Bereich wird am Ende der Aufbewahrungsfrist gelöscht.</value></data>
+  <data name="AgentProblem_owner_disabled" xml:space="preserve"><value>Das Konto des Besitzers ist deaktiviert: Die Synchronisierung ist gestoppt.</value></data>
+  <data name="AgentProblem_owner_deleted" xml:space="preserve"><value>Das Konto des Besitzers existiert nicht mehr.</value></data>
+  <data name="AgentProblem_not_allowed" xml:space="preserve"><value>Die Richtlinie erlaubt diesem Benutzer den Client-Agent nicht (Rolle oder Gruppe).</value></data>
+  <data name="AgentProblem_quota_near" xml:space="preserve"><value>Der persönliche Bereich hat sein Kontingent fast erreicht.</value></data>
+  <data name="AgentProblem_quota_exceeded" xml:space="preserve"><value>Der persönliche Bereich überschreitet sein Kontingent: Neue Änderungen werden abgewiesen.</value></data>
+  <data name="AgentProblem_device_stale" xml:space="preserve"><value>Das Gerät hat den Server seit langer Zeit nicht kontaktiert.</value></data>
+  <data name="AgentProblem_device_revoked" xml:space="preserve"><value>Das Gerät wurde widerrufen.</value></data>
+  <data name="AgentProblem_agent_outdated" xml:space="preserve"><value>Der Agent ist älter als die Mindestversion der Richtlinie und wird abgewiesen.</value></data>
+  <data name="AgentProblem_rotation_pending" xml:space="preserve"><value>Das Gerät hat eine Token-Rotation noch nicht bestätigt.</value></data>
+  <data name="AgentProblem_resync_required" xml:space="preserve"><value>Ordner, die von Anfang an neu synchronisiert werden müssen: {0}.</value></data>
+  <data name="AgentProblem_index_failed" xml:space="preserve"><value>Ordner, deren letzte Indexierung fehlgeschlagen ist: {0}.</value></data>
+  <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Abgewiesene oder abgebrochene Synchronisierungen in den letzten 7 Tagen: {0}.</value></data>
+  <data name="AgentProblem_never_synced" xml:space="preserve"><value>Das Gerät hat noch nie eine Synchronisierung abgeschlossen.</value></data>
 </root>

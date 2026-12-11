@@ -23,6 +23,9 @@ public static class ClientSyncModule
         services.TryAddSingleton<ClientAgentPolicyService>();
         services.AddSingleton<IDomainEventHandler<SettingsChanged>>(sp => sp.GetRequiredService<ClientAgentPolicyService>());
         services.TryAddSingleton<ClientAgentNotice>();
+        // Owner and administrator notifications (quota, stale and revoked devices, token reuse, failed personal runs).
+        services.TryAddSingleton<ClientAgentAlerts>();
+        services.AddSingleton<IDomainEventHandler<Core.Events.IndexRunCompleted>>(sp => sp.GetRequiredService<ClientAgentAlerts>());
         // Devices, enrollment codes and device tokens; deleting a user revokes the user's devices. Hosts provide IAgentUserDirectory.
         services.TryAddScoped<AgentDeviceService>();
         services.AddScoped<Core.Security.IUserDeletionParticipant>(sp => sp.GetRequiredService<AgentDeviceService>());

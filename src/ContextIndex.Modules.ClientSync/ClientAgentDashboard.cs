@@ -11,6 +11,7 @@ using ContextIndex.Core.Text;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Modules.ClientSync;
 
@@ -39,10 +40,11 @@ public sealed record ClientAgentProjectInfo(string ProjectId, string Name, DateT
 /// <param name="CodeMinutes">How long an interactive enrollment code is valid.</param>
 /// <param name="InstallerCodeDays">How long an installer code (settings file) is valid.</param>
 /// <param name="QuotaBytes">The user's storage quota (the policy's or the user's override).</param>
+/// <param name="AreaSuspended">An administrator (or offboarding) suspended the user's area: nothing is synced until it is resumed.</param>
 public sealed record ClientAgentAccountView(
     ClientAgentAvailability Availability, int CodeMinutes, int MaxDevices, long QuotaBytes, long StoredBytes, long FileCount,
     IReadOnlyList<AgentDeviceInfo> Devices, IReadOnlyList<ClientAgentFolderInfo> Folders, IReadOnlyList<ClientAgentProjectInfo> ProjectsWithoutFolders,
-    int InstallerCodeDays = 7);
+    int InstallerCodeDays = 7, bool AreaSuspended = false);
 
 /// <summary>The numbers of the administration overview (metadata only).</summary>
 public sealed record ClientAgentOverview(int Devices, int ActiveLast24Hours, int Users, int Folders, long StoredBytes, int FoldersWithProblems);
@@ -92,6 +94,24 @@ public interface IClientAgentDashboard
 
     /// <summary>Denies a browser connect request (<c>agent.connect-denied</c>).</summary>
     Task<AgentConnectRequestInfo> DenyConnectAsync(AccessScope caller, string userCode, CancellationToken cancellationToken);
+
+    /// <summary>Suspends a user's personal area (<c>agent.area-suspended</c>); administrators only.</summary>
+    Task SuspendAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken);
+
+    /// <summary>Resumes a suspended personal area (<c>agent.area-resumed</c>); administrators only.</summary>
+    Task ResumeAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a user's personal area with its projects and content (<c>agent.area-deleted</c>); administrators only.</summary>
+    Task DeleteAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken);
+
+    /// <summary>Sets a user's own quota, or the policy's again with null (<c>agent.area-quota-changed</c>); administrators only.</summary>
+    Task SetAreaQuotaAsync(AccessScope caller, string ownerUserId, long? quotaBytes, CancellationToken cancellationToken);
+
+    /// <summary>The diagnostics of one device (metadata only); administrators only.</summary>
+    Task<ClientAgentDeviceDiagnostics> DeviceDiagnosticsAsync(AccessScope caller, Guid deviceId, CancellationToken cancellationToken);
+
+    /// <summary>The diagnostics of one user's area and devices (metadata only); administrators only.</summary>
+    Task<ClientAgentUserDiagnostics> UserDiagnosticsAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken);
 }
 
 /// <summary>The administrators who dismissed the notice callout (settings key <see cref="ClientAgentNoticeCallout.StateKey"/>).</summary>
@@ -167,6 +187,7 @@ public sealed class ClientAgentDashboardService(
     PersonalAreaService areas,
     IAuditLog audit,
     TimeProvider time,
+    IServiceProvider services,
     AgentConnectService? connect = null) : IClientAgentDashboard
 {
     private AgentConnectService Connect => connect ?? throw new InvalidOperationException("The browser connect is not registered.");
@@ -179,6 +200,28 @@ public sealed class ClientAgentDashboardService(
 
     public Task<AgentConnectRequestInfo> DenyConnectAsync(AccessScope caller, string userCode, CancellationToken cancellationToken) =>
         Connect.DenyAsync(caller, userCode, cancellationToken);
+
+    private PersonalAreaAdministration Administration => services.GetRequiredService<PersonalAreaAdministration>();
+
+    private ClientAgentDiagnosticsService Diagnostics => services.GetRequiredService<ClientAgentDiagnosticsService>();
+
+    public Task SuspendAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken) =>
+        Administration.SuspendAsync(caller, ownerUserId, cancellationToken);
+
+    public Task ResumeAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken) =>
+        Administration.ResumeAsync(caller, ownerUserId, cancellationToken);
+
+    public Task DeleteAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken) =>
+        Administration.DeleteAsync(caller, ownerUserId, cancellationToken);
+
+    public Task SetAreaQuotaAsync(AccessScope caller, string ownerUserId, long? quotaBytes, CancellationToken cancellationToken) =>
+        Administration.SetQuotaAsync(caller, ownerUserId, quotaBytes, cancellationToken);
+
+    public Task<ClientAgentDeviceDiagnostics> DeviceDiagnosticsAsync(AccessScope caller, Guid deviceId, CancellationToken cancellationToken) =>
+        Diagnostics.ForDeviceAsync(caller, deviceId, cancellationToken);
+
+    public Task<ClientAgentUserDiagnostics> UserDiagnosticsAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken) =>
+        Diagnostics.ForUserAsync(caller, ownerUserId, cancellationToken);
 
     public async Task<ClientAgentAvailability> AvailabilityAsync(AccessScope caller, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken)
     {
@@ -219,7 +262,7 @@ public sealed class ClientAgentDashboardService(
             .Select(p => new ClientAgentProjectInfo(p.ProjectId, names.GetValueOrDefault(p.ProjectId) ?? p.ProjectId, p.CreatedAt, p.SuspendedAt is not null)).ToList();
         var storage = await db.ClientStorage.AsNoTracking().FirstOrDefaultAsync(s => s.OwnerUserId == owner, cancellationToken);
         return new ClientAgentAccountView(availability, policy.EnrollmentCodeMinutes, policy.MaxDevicesPerUser, storage?.QuotaOverrideBytes ?? policy.QuotaBytesPerUser,
-            storage?.StoredBytes ?? 0, sources.Sum(s => s.FileCount), ownDevices, folders, bare, policy.InstallerCodeDays);
+            storage?.StoredBytes ?? 0, sources.Sum(s => s.FileCount), ownDevices, folders, bare, policy.InstallerCodeDays, storage?.SuspendedAt is not null);
     }
 
     public Task<CreatedEnrollmentCode> CreateCodeAsync(AccessScope caller, string? purpose, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken) =>

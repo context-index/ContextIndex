@@ -41,6 +41,7 @@ public sealed partial class PersonalProjectGuardTests
         ["src/ContextIndex.Plugins.Sdk/Plugins/PluginDataStore.cs | public bool CanRead(string projectId) => ReadableProjects is null || ReadableProjects.Contains(projectId);"] = "SDK record: built from McpCaller (explicit sets).",
         ["src/ContextIndex.Plugins.Sdk/Plugins/PluginDataStore.cs | public bool CanManage(string projectId) => ManageableProjects is null || ManageableProjects.Contains(projectId);"] = "SDK record: built from McpCaller (explicit sets).",
         ["src/ContextIndex.Web/Components/Pages/Account/ProfilePage.razor | @if (CurrentScope?.ReadableProjects is null)"] = "Shows the caller's own grant summary (\"all projects\"); reads no project.",
+        ["src/ContextIndex.Modules.ClientSync/PersonalAreaAdministration.cs | await DeleteCoreAsync(area.OwnerUserId, AccessScope.LocalAdministrator(AuditChannels.System), \"offboarding retention ended\", cancellationToken);"] = "The daily offboarding deletion: the scope is only the audit actor; it deletes the owner's personal projects and reads nothing.",
         // Scopes built outside the resolver: local processes with access to the data directory (they can read the files anyway) and
         // unauthenticated scopes; none serves a remote user.
         ["src/ContextIndex.Cli/Commands/CoreCommands.cs | var all = await scope.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(Core.Security.AccessScope.LocalAdministrator(\"cli\"));"] = "Local CLI on the data directory.",

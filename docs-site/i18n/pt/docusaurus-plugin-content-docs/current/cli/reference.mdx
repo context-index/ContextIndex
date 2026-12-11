@@ -12,6 +12,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 **Local**: neste processo, sobre o diretório de dados (sem servidor nem chave de API). **Remoto**: a HTTP API de um servidor em execução (`--server` ou `CONTEXTINDEX_SERVER` e uma chave de API). Todos os comandos aceitam também `--json` (saída JSON), `--help` e, no modo local, `--data`; os comandos remotos aceitam `--server` e `--api-key-file`; os comandos que alteram algo aceitam `--yes` (confirmar sem perguntar).
 
 418 comandos em 52 grupos.
+422 comandos em 52 grupos.
 
 | Comando | Modo | Resumo |
 |---|---|---|
@@ -143,6 +144,14 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`agents packages fetch`](#agents-packages-fetch) | Remoto | Obtém os pacotes do agente cliente da versão do servidor a partir da sua publicação (administradores). |
 | [`agents packages import`](#agents-packages-import) | Remoto | Importa pacotes do agente cliente para este servidor (locais sem ligação; administradores). |
 | [`agents packages remove`](#agents-packages-remove) | Remoto | Remove os pacotes do agente cliente deste servidor (os utilizadores voltam a receber as ligações para a publicação). |
+| [`agents areas list`](#agents-areas-list) | Remoto | Listar a área pessoal de cada utilizador (administradores; só metadados: contagens, bytes, quota, suspensão, saída do utilizador). |
+| [`agents areas show`](#agents-areas-show) | Remoto | Mostrar a área pessoal de um utilizador (administradores; só metadados). |
+| [`agents areas suspend`](#agents-areas-suspend) | Remoto | Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (administradores). |
+| [`agents areas resume`](#agents-areas-resume) | Remoto | Retomar uma área pessoal suspensa (administradores). |
+| [`agents areas delete`](#agents-areas-delete) | Remoto | Eliminar já a área pessoal de um utilizador: os seus projetos pessoais, pastas sincronizadas e conteúdo carregado (administradores). |
+| [`agents areas quota`](#agents-areas-quota) | Remoto | Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (administradores). |
+| [`agents diagnostics device`](#agents-diagnostics-device) | Remoto | Diagnóstico de um dispositivo do agente cliente (administradores): último contacto, token, versão, pastas, sessões, problemas. |
+| [`agents diagnostics user`](#agents-diagnostics-user) | Remoto | Diagnóstico da área pessoal e dos dispositivos de um utilizador (administradores): política, quota, saída do utilizador, sessões, problemas. |
 | [`models list`](#models-list) | Local ou remoto | Modelos de embedding (catálogo integrado e Hugging Face) e se estão instalados. |
 | [`models download`](#models-download) | Local ou remoto | Transfere um modelo de embedding integrado (predefinição: multilingual-e5-small); os termos de licença exigem --accept-license. |
 | [`models verify`](#models-verify) | Local ou remoto | Verifica os ficheiros de um modelo de embedding instalado em relação aos seus hashes (saída 1 quando não correspondem). |
@@ -2760,7 +2769,7 @@ contextindex agents policy show
 Alterar a política do agente cliente (administradores; as opções omitidas mantêm o seu valor).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2781,6 +2790,10 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | Pastas sincronizadas por utilizador. |
 | `--code-minutes <number>` | Durante quanto tempo um código de registo é válido, em minutos. |
 | `--secret-scan <skip\|warn\|off>` | O que o agente faz com um ficheiro que parece conter um segredo. |
+| `--exclusions <list>` | Padrões de exclusão adicionais (sintaxe .gitignore), separados por vírgulas (vazio: nenhum). |
+| `--offboarding-days <number>` | Dias durante os quais a área pessoal de um utilizador eliminado é mantida antes de ser eliminada (0: de imediato). |
+| `--stale-device-days <number>` | Dias sem contacto após os quais o proprietário e os administradores são avisados sobre um dispositivo (0: nunca). |
+| `--quota-warning-percent <number>` | Parte da quota a partir da qual o proprietário é avisado (50-99; 0: nunca). |
 | `--file <path>` | Um ficheiro JSON com a política completa (tal como a mostra agents policy show --json); as outras opções alteram-na ainda. |
 
 ### `contextindex agents packages list` {#agents-packages-list}
@@ -2789,6 +2802,12 @@ Mostra os pacotes do agente cliente que este servidor oferece aos seus utilizado
 
 ```text
 contextindex agents packages list
+### `contextindex agents areas list` {#agents-areas-list}
+
+Listar a área pessoal de cada utilizador (administradores; só metadados: contagens, bytes, quota, suspensão, saída do utilizador).
+
+```text
+contextindex agents areas list
 ```
 
 | | |
@@ -2805,6 +2824,15 @@ Cada pacote é verificado com o SHA256SUMS.txt da publicação e, quando a publi
 
 ```text
 contextindex agents packages fetch [--no-wait]
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| Auditado | Nenhum |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Mostrar a área pessoal de um utilizador (administradores; só metadados).
+
+```text
+contextindex agents areas show <user>
 ```
 
 | | |
@@ -2825,6 +2853,76 @@ Indique o SHA256SUMS.txt da publicação, o SHA256SUMS.txt.sig quando é publica
 
 ```text
 contextindex agents packages import <file...>
+| HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
+| Auditado | Nenhum |
+
+### `contextindex agents areas suspend` {#agents-areas-suspend}
+
+Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (administradores).
+
+```text
+contextindex agents areas suspend <user>
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/suspend` |
+| Auditado | `agent.area-suspended` |
+
+### `contextindex agents areas resume` {#agents-areas-resume}
+
+Retomar uma área pessoal suspensa (administradores).
+
+```text
+contextindex agents areas resume <user>
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/resume` |
+| Auditado | `agent.area-resumed` |
+
+### `contextindex agents areas delete` {#agents-areas-delete}
+
+Eliminar já a área pessoal de um utilizador: os seus projetos pessoais, pastas sincronizadas e conteúdo carregado (administradores).
+
+```text
+contextindex agents areas delete <user>
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `DELETE /api/v1/admin/client-agents/areas/{user}` |
+| Auditado | `agent.area-deleted` |
+
+### `contextindex agents areas quota` {#agents-areas-quota}
+
+Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (administradores).
+
+```text
+contextindex agents areas quota <user> [--mb <number>] [--policy]
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `PUT /api/v1/admin/client-agents/areas/{user}/quota` |
+| Auditado | `agent.area-quota-changed` |
+
+| Opção | Descrição |
+|---|---|
+| `--mb <number>` | A quota em MB. |
+| `--policy` | Voltar a usar a quota por utilizador da política. |
+
+### `contextindex agents diagnostics device` {#agents-diagnostics-device}
+
+Diagnóstico de um dispositivo do agente cliente (administradores): último contacto, token, versão, pastas, sessões, problemas.
+
+```text
+contextindex agents diagnostics device <id>
 ```
 
 | | |
@@ -2839,6 +2937,15 @@ Remove os pacotes do agente cliente deste servidor (os utilizadores voltam a rec
 
 ```text
 contextindex agents packages remove
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
+| Auditado | Nenhum |
+
+### `contextindex agents diagnostics user` {#agents-diagnostics-user}
+
+Diagnóstico da área pessoal e dos dispositivos de um utilizador (administradores): política, quota, saída do utilizador, sessões, problemas.
+
+```text
+contextindex agents diagnostics user <user>
 ```
 
 | | |
@@ -2846,6 +2953,8 @@ contextindex agents packages remove
 | Modo | Remoto |
 | HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
 | Auditado | `agent.packages-removed` |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
+| Auditado | Nenhum |
 
 ## `models` {#models}
 

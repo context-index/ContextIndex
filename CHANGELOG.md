@@ -20,6 +20,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   browser (single sign-on, passkeys and two-step verification as usual) instead of typing a one-time code, and download it from the
   team server itself when an administrator stored the packages there (*Administration → Client agents → Downloads*), checked against
   the release's signed checksums.
+- **Client agent: personal areas for administrators:** administrators see every employee's personal area (sizes and counts only,
+  never names or content), set a quota, suspend, resume or delete it, and get notified about devices that stopped syncing or areas that
+  are almost full. Disabling a user account suspends the user's area; deleting the account deletes the area after a retention period.
 
 ### Added
 
@@ -71,6 +74,17 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   and, only on request, an installer code. Audited as `agent.packages-fetch-started`, `agent.packages-fetched`,
   `agent.packages-imported`, `agent.packages-removed` and `agent.package-downloaded` (read); counted per package type, settings file,
   fetch and import.
+- **Personal area administration, offboarding, notifications and diagnostics (client agent):** a *Personal areas* tab
+  (`/admin/client-agents?tab=areas`) lists every user's area with metadata only (projects, folders, devices, storage, quota, status)
+  and lets administrators set an own quota, suspend, resume and delete an area; `contextindex agents areas list|show|suspend|resume|delete|quota`
+  and `/api/v1/admin/client-agents/areas` do the same. Offboarding follows the account: disabling a user suspends the area at once,
+  enabling resumes it, deleting schedules its deletion after the policy's retention (30 days; the daily maintenance deletes it, 0: at
+  once). Groups of the policy are evaluated against the groups of the user's browser session, recorded at enrollment and refreshed at
+  every sign-in. New notification types: device not seen (policy: 14 days), personal area almost full (policy: 90 %) and full, sync
+  failed (owner only), revoked device still calling and token reused. Per device and per user diagnostics list the problems, the
+  device, the sync sessions of 7 days and the folders (`contextindex agents diagnostics device|user`). Audited as `agent.area-*`,
+  counted as `agent.area.*`, `agent.diagnostics.viewed` and `agent.notification.*`. The maintenance now also revokes devices inactive
+  for the policy's days. Documentation: [Client agents](docs-site/docs/administration/client-agents.mdx#personal-areas).
 
 ## [0.9.0-beta.4] - 2026-12-10
 

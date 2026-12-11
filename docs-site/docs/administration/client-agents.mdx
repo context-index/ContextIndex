@@ -1,6 +1,6 @@
 ---
 title: "Client agents"
-description: "Client agents in Central mode: one-time enrollment codes, devices, device tokens with rotation and revocation, the limits, and what is audited and counted."
+description: "Client agents in Central mode: one-time enrollment codes, devices, device tokens with rotation and revocation, the limits, personal areas with quotas, offboarding, notifications, diagnostics, and what is audited and counted."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -17,8 +17,8 @@ Users connect their computers on their own page ([Client agent](../user-guide/cl
 
 ## The administration page {#the-administration-page}
 
-Open <span class="ci-ui" data-key="NavClientAgents">Client agents</span> in the sidebar under Administration (address `/admin/client-agents`). It has three tabs: the overview with
-the personal areas, all devices, and the policy.
+Open <span class="ci-ui" data-key="NavClientAgents">Client agents</span> in the sidebar under Administration (address `/admin/client-agents`). It has four tabs: the overview, all
+devices, the personal areas and the policy.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -34,10 +34,9 @@ the personal areas, all devices, and the policy.
    policy and to this documentation. Each administrator dismisses it for themselves with <span class="ci-ui" data-key="AgentNoticeDismiss">Dismiss</span> (audited as
    `agent.notice-dismissed`); it is not shown once the feature is on. All administrators also get a one-time notification when the
    feature becomes available.
-2. **The tabs**: overview, devices and policy.
+2. **The tabs**: overview, devices, personal areas and policy.
 3. **The overview**: active devices, devices active in the last 24 hours, users, synced folders, storage and folders with problems
-   (quota exceeded, full sync needed, suspended), and per user the counts and storage of the personal area, never names, paths or
-   content.
+   (quota exceeded, full sync needed, suspended), never names, paths or content.
 
 <Screenshot
   name="client-agents/admin-devices"
@@ -49,7 +48,7 @@ the personal areas, all devices, and the policy.
 />
 
 The **devices** tab lists every user's devices (metadata only) with a filter by user or device. **Revoke** stops a device's sync at
-once; the owner is told by a notification.
+once; the owner is told by a notification. **Diagnostics** opens the device's [diagnostics](#diagnostics).
 
 ## The policy {#the-policy}
 
@@ -79,6 +78,8 @@ The **policy** tab is a settings form with save, discard and field errors. Switc
 | Rotate device tokens, revoke inactive devices, keep a deleted user's area | 7, 90, 30 days | Lifetimes of tokens, devices and areas. |
 | Personal indexing | 1 run, 50 % CPU, 60 s, SQLite | Personal projects are indexed in their own lane so company projects are never starved. |
 | Agent updates, minimum agent version | notify, none | Older agents than the minimum are refused. |
+| Device not seen after | 14 days | The owner and the administrators are told once when a device has not called the server for this many days (0: never; fewer days than for revoking inactive devices). |
+| Quota warning at | 90 % | The owner and the administrators are told when a personal area reaches this share of its quota (50–99 %; 0: never). |
 
 Every change is audited as `agent.policy-changed` with the old and new values. From the command line:
 
@@ -87,7 +88,8 @@ contextindex agents policy show
 contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
 ```
 
-`agents policy set` changes only the options you give; `--file policy.json` replaces the whole policy with the JSON printed by
+`agents policy set` changes only the options you give (also `--stale-device-days`, `--quota-warning-percent`, `--offboarding-days`
+and `--exclusions`); `--file policy.json` replaces the whole policy with the JSON printed by
 `agents policy show --json`. Over HTTP: `GET` and `PUT /api/v1/admin/client-agents/policy`.
 
 ## Roll out the client agent {#roll-out}
@@ -206,14 +208,102 @@ When the user removes a folder from the agent, its **server copy is kept** and s
 then its index and the content only it used are deleted (with the personal project when it was its last folder). The protocol is
 described in [Client agent sync protocol](../developer-guide/client-agent-protocol#folders).
 
+## Personal areas {#personal-areas}
+
+<Screenshot
+  name="client-agents/admin-areas"
+  alt="The personal areas tab: one row per user with projects, folders, devices, storage, quota and status, and the actions"
+  marks={[
+    {n: 1, region: 'areas'},
+    {n: 2, region: 'quota'},
+    {n: 3, region: 'suspend'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+The **personal areas** tab lists one row per user who syncs with the client agent: personal projects, synced folders, active devices,
+files, storage against the quota, the last sync and the status (active, suspended, or the date a deleted user's area is deleted).
+Administrators see **metadata only**: never a project name, a path or content (the content of a personal project stays readable by
+its owner alone).
+
+1. **The areas.**
+2. **Quota**: give the user an own storage quota instead of the policy's, or return to the policy's quota.
+3. **Suspend** stops the area's sync at once: the devices upload nothing and add no folder until it is resumed; the owner still finds
+   the synced content in search and is shown why on the client agent page. **Resume** lets the devices sync again.
+4. **Delete** deletes the area now: every personal project with its index, synced folders and uploaded content. The devices stay
+   connected and can sync again into new personal projects; revoke them on the devices tab to stop them.
+
+From the command line (administrators): `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
+`agents areas resume <user>`, `agents areas delete <user>` and `agents areas quota <user> --mb 20480` (or `--policy`). `<user>` is a user
+id or a user name. Over HTTP: `/api/v1/admin/client-agents/areas` ([HTTP API: Client agent](../http-api/reference/client-agent)).
+
+## Offboarding {#offboarding}
+
+The personal area follows the user's account ([Users and access](./users-and-access)):
+
+| The user is | The area |
+|---|---|
+| **Disabled** | Suspended at once (status: suspended, owner disabled); the devices fail with their next request. |
+| **Enabled again** | Resumed, unless an administrator suspended it. |
+| **Deleted** | Its devices are revoked and the area is suspended and **deleted after 30 days** (policy: keep a deleted user's area). The daily maintenance deletes it on that date; until then it cannot be resumed. With 0 days it is deleted at once. |
+
+Keeping a deleted user's area as a company project is not available yet. Each step is audited (`agent.area-suspended`,
+`agent.area-resumed`, `agent.area-deletion-scheduled`, `agent.area-deleted`) and recorded in the `user.updated` or `user.deleted`
+entry of the account change.
+
+**Roles and groups.** A policy that names groups allows a user by the identity-provider groups of their browser session: they are
+recorded when the user creates an enrollment code and refreshed at every browser sign-in, and the user's devices are checked against
+them with every request (a device carries no sign-in of its own). A user who loses the group is refused with the next request after
+the next sign-in; roles and the user list take effect at once.
+
+## Notifications {#notifications}
+
+The client agent raises these notification types through the [notification system](./notifications); users choose the channels in
+[My notifications](../user-guide/my-notifications). Texts carry device names, the owner's name and numbers, never a path or content.
+
+| Type | When | Who |
+|---|---|---|
+| Client agent device not seen | A device has not called the server for the policy's days (once per absence). | The owner and the administrators |
+| Personal area almost full | The area reached the policy's quota warning (at most once a week). | The owner and the administrators |
+| Personal area full | A sync was refused because the quota is used up (at most once a day). | The owner and the administrators |
+| Client agent sync failed | The index run of a synced folder failed, or a folder's content was lost on the server and is uploaded again. | The owner only (it names a personal project) |
+| Revoked device still calling | A revoked device keeps calling the server (at most once a day per device). | The owner and the administrators |
+| Client agent token reused | A replaced device token was used again: the device was revoked (critical). | The administrators |
+
+## Diagnostics {#diagnostics}
+
+<Screenshot
+  name="client-agents/admin-diagnostics"
+  alt="The diagnostics of a client agent device: problems, the device, and the sync sessions of the last 7 days"
+  marks={[
+    {n: 1, region: 'problems'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'sessions'},
+  ]}
+/>
+
+**Diagnostics** on a device or on a personal area shows, for administrators and as metadata only:
+
+1. **Problems**, most severe first: area suspended or waiting for its deletion, owner disabled or deleted, not allowed by the policy,
+   quota near or exceeded, device not seen, revoked, older than the minimum version, token rotation not confirmed, folders that need a
+   full sync or whose last index run failed, refused or aborted syncs, never synced.
+2. **The device**: owner, platform, agent version against the minimum, last contact, token age and rotation. For a user: the account
+   state, whether the policy allows the user, when the groups were recorded, the quota use and the counts of the area.
+3. **Sync sessions** of the last 7 days: committed, aborted, open, uploaded bytes and the refusal reasons with their counts, then the
+   folders with their state, generation, files and last index run.
+
+From the command line: `contextindex agents diagnostics device <id>` and `agents diagnostics user <user>`.
+
 ## Audit and usage statistics
 
 Every step is audited: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` and
-`agent.source-removed` ([Security &
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added`,
+`agent.source-removed`, `agent.area-suspended`, `agent.area-resumed`, `agent.area-quota-changed`, `agent.area-deletion-scheduled` and
+`agent.area-deleted` ([Security &
 Audit](./security-and-audit)). Requests of an agent are recorded with the channel `agent` and the credential `device:<id>`; tokens and
 codes are never logged.
 
 Enrollment is rate-limited per client address (sized for many employees behind one corporate address) and per code; the requests of
 a device are limited per device. The anonymous [usage statistics](./usage-statistics) count codes, enrollments, refusals and
-revocations by kind and the operating-system family of enrolled devices, never a user, a device or a path.
+revocations by kind and the operating-system family of enrolled devices, the area actions, opened diagnostics and the notifications
+raised by kind, never a user, a device or a path.
