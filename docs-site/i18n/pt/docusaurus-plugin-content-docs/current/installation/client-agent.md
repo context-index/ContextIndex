@@ -32,6 +32,10 @@ plataforma. A página do painel tem ligações para os arquivos da versão do se
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
+Para o macOS e o Linux existem também pacotes de instalação (`.pkg`, `.deb`, `.rpm`) que configuram o agente para todos os utilizadores
+do computador, o executam em segundo plano e adotam uma configuração do computador definida pela equipa de TI ou por um MDM:
+[Pacotes do agente cliente para macOS e Linux](./client-agent-macos-linux).
+
 Cada arquivo contém um executável autónomo (`contextindex-agent`, no Windows `contextindex-agent.exe`; não requer instalação do
 .NET), um `README.md` curto, os ficheiros de licença e `VERSION`. O `SHA256SUMS.txt` da versão enumera a soma de verificação de cada
 arquivo; verifique-a antes de executar o agente ([Verificar uma transferência](./verify-download)):

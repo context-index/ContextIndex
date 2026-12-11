@@ -14,6 +14,20 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Client agent packages for macOS and Linux:** release assets `contextindex-agent-<version>-osx-arm64.pkg`,
+  `contextindex-agent-<version>-linux-x64.deb`/`-linux-arm64.deb` and `.rpm` install the agent for every user and start it in the
+  background in each user's session: on macOS a LaunchAgent in `/Library/LaunchAgents` (loaded at once for the signed-in users), an
+  uninstall script and a settings file `contextindex-agent.json` next to the package that becomes the machine configuration (an
+  `enrollmentCode` in it connects the computer for the user at the screen and is never stored); on Linux the systemd user unit
+  `contextindex-agent.service`, enabled for every user (`systemctl --global`; an administrator's disable survives upgrades), and the
+  conffile `/etc/contextindex-agent/agent.json`. No package step touches a user's data. The macOS agent enforces MDM managed preferences of
+  the domain `com.contextindex.agent` (sample profile `contrib/mdm/com.contextindex.agent.mobileconfig`). The packages are not signed with
+  a paid certificate (the macOS executable is signed ad hoc). New workflows install, upgrade, enroll against a real server and uninstall
+  them on macOS, in Debian 12 and Ubuntu 24.04 containers and in Fedora and AlmaLinux 9 containers. Documentation:
+  [Client agent packages for macOS and Linux](docs-site/docs/installation/client-agent-macos-linux.md).
+
 ## [0.9.0-beta.4] - 2026-12-10
 
 ### Highlights
