@@ -26,7 +26,7 @@ klasörünü Compose dosyalarının yanında tutun. Tüm dosyaları doğru konum
 ContextIndex'i denemek için tek bir `docker run` yeterlidir. Güncel sürümün görüntüsünü indirin (`linux/amd64` ve `linux/arm64`):
 
 ```bash
-docker pull ghcr.io/context-index/contextindex:0.9.0-beta.3
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.4
 ```
 
 Görüntüyü, veriler için adlandırılmış bir birim ve `/sources` altına salt okunur olarak bağlanan klasörlerinizden biriyle başlatın:
@@ -36,7 +36,7 @@ docker run -d --name contextindex --restart unless-stopped \
   -p 127.0.0.1:5184:8080 \
   -v contextindex-data:/data \
   -v /home/me/src/shop:/sources/shop:ro \
-  ghcr.io/context-index/contextindex:0.9.0-beta.3
+  ghcr.io/context-index/contextindex:0.9.0-beta.4
 ```
 
 PowerShell'de satırları `\` yerine ters tırnak (`` ` ``) ile bitirin ve ana makinedeki klasörü `C:\src\shop` biçiminde verin.
@@ -55,7 +55,7 @@ Günlük kullanım için [`compose.release.yaml`](#sqlite-composereleaseyaml) do
 
 | Özellik | Değer |
 |---|---|
-| Ad | `ghcr.io/context-index/contextindex`, etiketler: `X.Y.Z` (ve en yeni kararlı sürüm için `X.Y` ve `latest`; Compose dosyaları hiçbir zaman `latest` kullanmaz), ön sürümler için `X.Y.Z-beta.N`, örneğin `0.9.0-beta.3` |
+| Ad | `ghcr.io/context-index/contextindex`, etiketler: `X.Y.Z` (ve en yeni kararlı sürüm için `X.Y` ve `latest`; Compose dosyaları hiçbir zaman `latest` kullanmaz), ön sürümler için `X.Y.Z-beta.N`, örneğin `0.9.0-beta.4` |
 | Platformlar | `linux/amd64`, `linux/arm64` |
 | Temel | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), özet değeriyle sabitlenmiş |
 | Kullanıcı | root olmayan `app` kullanıcısı (UID 1654) |
