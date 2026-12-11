@@ -18,8 +18,10 @@ using ProductInfo = ContextIndex.Core.Versioning.ProductInfo;
 namespace ContextIndex.Infrastructure.Updates;
 
 /// <summary>
-/// The optional update check (docs/UPDATES.md). Nothing leaves the machine unless an administrator enabled the periodic check or
-/// pressed "Check now"; the request goes to the GitHub Releases API of the configured repository and carries no installation data.
+/// The update check (docs-site/docs/administration/updates.mdx). The periodic check is on by default on new installations (installations
+/// upgraded from a version where it was off keep it off, see <see cref="UpdateSettings"/>) and can be turned off by an administrator or
+/// forbidden by the deployment (<see cref="UpdateOptions.Allowed"/>); the request goes to the GitHub Releases API of the configured
+/// repository and carries no installation data.
 /// Results are cached in the management database; the navigation indicator and the notification read only the cache.
 /// </summary>
 public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClient client, UpdateOptions options, NotificationCenter notifications,
@@ -71,13 +73,28 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     public async Task<UpdateStatus> SaveSettingsAsync(UpdateSettings settings, string actor, string? actorId, CancellationToken cancellationToken)
     {
         Validate(settings);
-        if (settings.Enabled && !options.Allowed) throw new InvalidOperationException(Core.Text.ServiceMessages.UpdatesDisabledByConfiguration);
         var previous = await GetSettingsAsync(cancellationToken);
+        // Turning the check on is refused while the deployment forbids it; the stored "on" of the default may stay (it has no effect then),
+        // so the other settings can still be saved.
+        if (settings.Enabled && !previous.Enabled && !options.Allowed) throw new InvalidOperationException(Core.Text.ServiceMessages.UpdatesDisabledByConfiguration);
         await WriteAsync(SettingsKey, settings, actor, cancellationToken);
         await AuditAsync(actor, actorId, "updates.settings-changed", ConfigurationAudit.DescribeChanges(previous, settings) ?? "no changes", true, cancellationToken);
         var status = await GetStatusAsync(cancellationToken);
         Changed?.Invoke();
         return status;
+    }
+
+    /// <summary>
+    /// "Turn off update notifications" of the update notification: stores <see cref="UpdateSettings.Notify"/> = false (audited old → new like
+    /// every settings change), which resolves the in-app notification and stops the e-mail, Telegram and webhook messages. The periodic check
+    /// keeps running; administrators turn notifications on again under Administration → Updates. Nothing changes when they are already off.
+    /// </summary>
+    public async Task<UpdateStatus> TurnOffNotificationsAsync(string actor, string? actorId, CancellationToken cancellationToken)
+    {
+        var settings = await GetSettingsAsync(cancellationToken);
+        return settings.Notify
+            ? await SaveSettingsAsync(settings with { Notify = false }, actor, actorId, cancellationToken)
+            : await GetStatusAsync(cancellationToken);
     }
 
     public async Task<UpdateStatus> GetStatusAsync(CancellationToken cancellationToken)
@@ -256,7 +273,7 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     }
 }
 
-/// <summary>Runs the periodic check in the web host when an administrator enabled it (and the configuration allows it).</summary>
+/// <summary>Runs the periodic check in the web host while it is on (the default of new installations) and the configuration allows it.</summary>
 public sealed class UpdateCheckBackgroundService(UpdateService updates, UpdateOptions options, TimeProvider time, ILogger<UpdateCheckBackgroundService> logger)
     : BackgroundService
 {
@@ -278,8 +295,9 @@ public sealed class UpdateCheckBackgroundService(UpdateService updates, UpdateOp
             try
             {
                 var status = await updates.GetStatusAsync(stoppingToken);
-                // Small random delay so that many instances do not hit the API at the same second.
-                if (status.NextCheckAt is { } due && due <= time.GetUtcNow())
+                // Small random delay so that many instances do not hit the API at the same second. A build that knows no repository
+                // (development builds without ContextIndex:Updates:Repository) has nothing to check periodically; "Check now" explains it.
+                if (status.Repository is not null && status.NextCheckAt is { } due && due <= time.GetUtcNow())
                 {
                     await Task.Delay(TimeSpan.FromSeconds(Random.Shared.Next(0, 120)), time, stoppingToken);
                     await updates.CheckNowAsync("system", null, stoppingToken);

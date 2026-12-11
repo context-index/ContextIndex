@@ -277,6 +277,8 @@ BODY=$(scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 0.9.0-beta.1 
 [ "$(printf '%s\n' "$BODY" | head -n 1)" = "### Highlights" ] || fail "the body starts with the highlights"
 grep -qx "$IMG:0.9.0-beta.1" <<<"$BODY" || fail "the body names the image tag"
 if grep -q "Built from the same commit" <<<"$BODY"; then fail "a prerelease body claims a promotion"; fi
+grep -qxF "All release notes: <https://docs.contextindex.ch/docs/release-notes#0-9-0-beta-1>" <<<"$BODY" \
+  || fail "the body links the release notes page of the documentation at the version's anchor"
 [ "$(scripts/release/release-body.sh digest "$IMG" <<<"$BODY")" = "$D1" ] || fail "digest round trip"
 PROMOTED=$(scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 0.9.0 "$D1" owner/repo v0.9.0-beta.1)
 grep -qF "Built from the same commit as the tested beta [v0.9.0-beta.1]" <<<"$PROMOTED" || fail "the stable body names the beta's commit"

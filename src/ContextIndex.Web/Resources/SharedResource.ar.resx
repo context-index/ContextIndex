@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>إعدادات التحقق من التحديثات</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>لا يرى هذه الإعدادات ويغيّرها إلا المسؤولون. تخضع التغييرات للتدقيق.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>التحقق دوريًا</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>متوقف افتراضيًا. عند تشغيله، يتحقق الخادم من GitHub Releases بالفاصل الزمني المحدد.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>مفعّل افتراضيًا. يتحقق الخادم من GitHub Releases بالفاصل الزمني المحدد، وعند إيقافه لا يُجري ContextIndex أي اتصال للتحديثات.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>إشعار المسؤولين</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>عرض إشعار داخل التطبيق وعلامة في التنقل عند توفر إصدار أحدث.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>عند توفر إصدار أحدث: إشعار داخل التطبيق وعلامة في التنقل، إضافةً إلى رسائل البريد الإلكتروني وTelegram وwebhook وفق إعدادات الإشعارات. ويتيح الإشعار نفسه إيقاف ذلك.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>أُوقفت إشعارات التحديثات. يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>إيقاف إشعارات التحديثات</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>القناة</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>فاصل التحقق</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>س</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات التحديث.</value></data>
@@ -3853,6 +3856,7 @@
   <data name="RnNoDate" xml:space="preserve"><value>دون تاريخ</value></data>
   <data name="RnSectionHighlights" xml:space="preserve"><value>أبرز الجديد</value></data>
   <data name="RnAllChanges" xml:space="preserve"><value>كل التغييرات ({0})</value></data>
+  <data name="RnAllReleaseNotes" xml:space="preserve"><value>جميع ملاحظات الإصدار</value></data>
   <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
   <data name="RnKindDevelopment" xml:space="preserve"><value>تطوير</value></data>
   <data name="RnKindStable" xml:space="preserve"><value>مستقر</value></data>
@@ -4329,7 +4333,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>السبب: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>يتوفر إصدار جديد</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>يتوفر ContextIndex {0}</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>الإصدار المثبّت: {1}. افتح التحديثات للاطلاع على ملاحظات الإصدار وخطوات الترقية.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>الإصدار المثبّت: {1}. افتح التحديثات للاطلاع على ملاحظات الإصدار وخطوات الترقية. لإيقاف هذه الرسائل، أوقف إشعارات التحديثات من جرس الإشعارات أو من الإدارة ← التحديثات، ويمكنك إعادة تشغيلها من هناك.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>قفل تسجيل الدخول</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>قُفل الحساب {0} بعد محاولات تسجيل دخول فاشلة</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>تُرفض محاولات تسجيل الدخول الإضافية حتى ينتهي القفل.</value></data>

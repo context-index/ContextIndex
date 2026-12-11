@@ -389,7 +389,7 @@ The optional update check against GitHub Releases ([Updates](./updates)).
 
 | Key | Type | Default | Effect |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | boolean | `true` | `false`: the update check and downloads are unavailable (air-gapped or centrally managed installations). The check itself is off until an administrator turns it on under [Updates](./updates). |
+| `ContextIndex:Updates:Allowed` | boolean | `true` | `false`: the update check and downloads are unavailable (air-gapped or centrally managed installations). The check itself is on by default on new installations; administrators turn it off under [Updates](./updates). |
 | `ContextIndex:Updates:Repository` | text | (none) | GitHub repository (`owner/name`) whose releases are checked. Not set: the repository the release was built from. |
 | `ContextIndex:Updates:ApiBaseUrl` | text | `https://api.github.com` | GitHub REST API base URL (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | list of texts | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hosts release assets may be downloaded from (after redirects). HTTPS only. |

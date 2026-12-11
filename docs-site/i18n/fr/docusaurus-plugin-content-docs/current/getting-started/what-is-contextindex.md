@@ -20,7 +20,8 @@ modifie la table Orders ? »* et obtenir une réponse regroupée avec les chem
 la ligne exacts dont elle provient.
 
 Tout fonctionne sur votre propre machine ou votre propre serveur. Aucun service cloud ni compte n'est nécessaire. Le réseau est utilisé uniquement lorsque vous
-téléchargez un modèle, recherchez des mises à jour, utilisez la recherche web facultative du chat IA ou envoyez les statistiques d'utilisation anonymes.
+téléchargez un modèle, utilisez la recherche web facultative du chat IA ou envoyez les statistiques d'utilisation anonymes, ainsi que pour la vérification des mises à jour (activée
+par défaut, une requête par jour à GitHub sans données d'installation ; les administrateurs peuvent la désactiver).
 
 ## Ce que fait ContextIndex {#what-it-does}
 
@@ -48,7 +49,8 @@ avec un thème clair ; le thème sombre est le plugin [Dark Mode](../plugins/da
 - **Il n'indexe pas les secrets.** Les fichiers `.env`, les clés privées, les certificats, les fichiers d'identifiants et les fichiers similaires ne sont jamais indexés,
   quels que soient les paramètres du dossier.
 - **Il n'a pas besoin du cloud.** Les modèles d'embedding et les modèles de chat fonctionnent localement. Chaque connexion sortante est déclenchée par vous ou peut être
-  désactivée : téléchargements de modèles, recherche de mises à jour (désactivée tant qu'un administrateur ne l'active pas), recherche web du chat IA et
+  désactivée : téléchargements de modèles, recherche de mises à jour (activée par défaut ; les administrateurs la désactivent sous **Administration → Mises à jour**), recherche
+  web du chat IA et
   statistiques d'utilisation anonymes (une option de la configuration au premier démarrage, accessible ensuite sous **Administration → Statistiques d'utilisation**).
 
 ## Comment les composants s'articulent {#how-the-parts-fit-together}

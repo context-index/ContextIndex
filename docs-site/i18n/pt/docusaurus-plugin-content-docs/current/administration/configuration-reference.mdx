@@ -389,7 +389,7 @@ A verificação opcional de atualizações no GitHub Releases ([Atualizações](
 
 | Chave | Tipo | Predefinição | Efeito |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: a verificação de atualizações e as transferências não estão disponíveis (instalações isoladas da rede ou geridas centralmente). A verificação em si está desativada até um administrador a ativar em [Atualizações](./updates). |
+| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: a verificação de atualizações e as transferências não estão disponíveis (instalações isoladas da rede ou geridas centralmente). A verificação em si está ativada por predefinição nas novas instalações; os administradores desativam-na em [Atualizações](./updates). |
 | `ContextIndex:Updates:Repository` | texto | (nenhum) | Repositório GitHub (`owner/name`) cujas versões são verificadas. Não definido: o repositório a partir do qual a versão foi compilada. |
 | `ContextIndex:Updates:ApiBaseUrl` | texto | `https://api.github.com` | URL base da GitHub REST API (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | lista de textos | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Anfitriões a partir dos quais podem ser transferidos os ficheiros das versões (após redirecionamentos). Apenas HTTPS. |
