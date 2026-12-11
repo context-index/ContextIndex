@@ -5,7 +5,7 @@ description: "Verifique se uma transferência do ContextIndex é exatamente o fi
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Cada versão do ContextIndex no [GitHub](https://github.com/context-index/ContextIndex/releases) inclui o necessário para verificar se um
 ficheiro é exatamente aquele que o pipeline de publicação do projeto criou:

@@ -5,7 +5,7 @@ description: "Εγκαταστήστε τον πράκτορα πελάτη σε
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ο **πράκτορας πελάτη** (`contextindex-agent`) εκτελείται στον υπολογιστή ενός εργαζομένου και συγχρονίζει επιλεγμένους φακέλους σε
 **προσωπικά έργα** σε έναν διακομιστή ContextIndex. Μόνο ο κάτοχος μπορεί να κάνει αναζήτηση σε ένα προσωπικό έργο· οι διαχειριστές

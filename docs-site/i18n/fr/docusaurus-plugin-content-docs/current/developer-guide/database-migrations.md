@@ -5,7 +5,7 @@ description: "Les deux schémas (gestion et connaissances), les migrations EF Co
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex possède **deux schémas**, chacun existant pour **deux fournisseurs** (SQLite et PostgreSQL). Cette page s'adresse aux contributeurs qui modifient
 l'un d'eux. La procédure de mise à niveau destinée aux exploitants est décrite dans [Mise à niveau](../installation/upgrading.md) et [`contextindex migrate`](../cli/migrate.md).

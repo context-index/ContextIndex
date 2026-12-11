@@ -5,7 +5,7 @@ description: Identification de l'appelant par l'API HTTP (session du navigateur,
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Chaque point d'accès de `/api/v1`, à l'exception de `GET /api/v1/health`, nécessite un appelant authentifié. ContextIndex accepte trois types d'identifiants.
 Les actions autorisées dépendent du type d'identifiant **et** du rôle de l'utilisateur et de ses autorisations sur les projets.

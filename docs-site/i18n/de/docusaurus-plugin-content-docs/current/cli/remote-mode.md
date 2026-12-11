@@ -5,7 +5,7 @@ description: "contextindex mit einem API-Schlüssel gegen die HTTP-API eines lau
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Im **Remote-Modus** ruft ein Befehl die HTTP-API eines laufenden ContextIndex-Servers auf, statt selbst auf dem Datenverzeichnis zu arbeiten. Verwende ihn
 von einem anderen Rechner aus, in CI-Pipelines und Skripten sowie für alles, was ein laufender Server im Arbeitsspeicher hält: die Geräte geladener

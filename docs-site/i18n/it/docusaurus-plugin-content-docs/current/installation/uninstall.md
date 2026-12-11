@@ -5,7 +5,7 @@ description: "Rimuovi ContextIndex: arrestalo, rimuovi il programma e decidi cos
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 La disinstallazione di ContextIndex comprende due parti indipendenti: la rimozione del **programma** (una cartella o un contenitore) e, se vuoi, la rimozione dei
 **dati** (la directory dei dati, i database PostgreSQL, i volumi Docker). Puoi rimuovere il programma in qualsiasi momento senza perdere dati: una

@@ -5,7 +5,7 @@ description: "ContextIndex aus dem Release-Archiv unter Windows x64 installieren
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Diese Seite beschreibt die Installation des Release-Archivs unter **Windows 10 oder 11 (x64)** für deinen eigenen Gebrauch. Für einen Teamserver lies zusätzlich
 [Betriebsmodi](../administration/deployment-modes).

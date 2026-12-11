@@ -5,7 +5,7 @@ description: "Busque en el índice desde la línea de comandos: modos, filtro po
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex search` ejecuta la misma búsqueda que la página Buscar de la aplicación web y `GET /api/v1/search`, directamente sobre el índice local. Resulta
 útil para comprobar un índice desde un terminal o un script sin iniciar sesión.

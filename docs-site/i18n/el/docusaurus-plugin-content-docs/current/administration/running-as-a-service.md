@@ -5,7 +5,7 @@ description: "Εκτελέστε τον web host του ContextIndex ως υπη
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ο web host εκτελείται εγγενώς ως **υπηρεσία Windows**, ως **υπηρεσία systemd** και ως **δαίμονας launchd** (macOS). Ο διακομιστής εντοπίζει
 τις υπηρεσίες Windows και το systemd· όταν εκκινείται από κονσόλα, στο Docker, από το launchd ή από δοκιμές, διατηρεί τη συμπεριφορά κονσόλας, η οποία είναι επίσης

@@ -5,7 +5,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex καταχωρίζει **16 εργαλεία μόνο για ανάγνωση**. Είναι τα ίδια στον τοπικό διακομιστή stdio και στο απομακρυσμένο τελικό σημείο `/mcp`, και η
 σελίδα [Ενοποιήσεις &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) τα παραθέτει στην ενότητα <span class="ci-ui" data-key="McpTools">Εργαλεία MCP</span>.

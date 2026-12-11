@@ -5,7 +5,7 @@ description: ContextIndex'in her MCP aracının bağımsız değişkenleri (tür
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex **16 salt okunur araç** kaydeder. Bunlar yerel stdio sunucusunda ve uzak `/mcp` uç noktasında aynıdır;
 [Entegrasyonlar ve MCP](./connect-a-client.md#the-integrations-mcp-page) sayfasında <span class="ci-ui" data-key="McpTools">MCP araçları</span> altında listelenirler.

@@ -5,7 +5,7 @@ description: "مجموعات الاختبارات الأربع، وكيفية ت
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يضم ContextIndex أربع مجموعات اختبارات، تستخدم جميعها **xUnit v3** مع **Microsoft.Testing.Platform** (`global.json`). تُشغَّل المجموعات الأربع لكل تغيير
 قبل وصوله إلى `main` ([المساهمة](./contributing.md#workflow)). تجد الخطوات الأولى (البناء، وتثبيت Chromium، ومتغير PostgreSQL)

@@ -5,7 +5,7 @@ description: "Εγκατάσταση του ContextIndex από το συμπι�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Αυτή η σελίδα περιγράφει την εγκατάσταση από το συμπιεσμένο αρχείο έκδοσης σε **Mac με Apple Silicon** (M1 ή νεότερο). Δεν υπάρχει συμπιεσμένο αρχείο για Mac με Intel· σε αυτά μπορείτε
 να κάνετε build από τον πηγαίο κώδικα (`dotnet publish -r osx-x64`, δεν έχει δοκιμαστεί).

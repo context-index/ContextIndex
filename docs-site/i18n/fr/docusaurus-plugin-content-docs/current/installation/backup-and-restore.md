@@ -5,7 +5,7 @@ description: "Éléments à sauvegarder, contextindex backup et backup verify, d
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Les connaissances de ContextIndex peuvent toujours être reconstruites à partir des sources en relançant l'indexation. Ce qui ne peut pas être reconstruit, ce sont les **utilisateurs, autorisations,
 clés d'API, paramètres, définitions de projets, journal d'audit** et les **clés** qui chiffrent les mots de passe. Sauvegardez-les.

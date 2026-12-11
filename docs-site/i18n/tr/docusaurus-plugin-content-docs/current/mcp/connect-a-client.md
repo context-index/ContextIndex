@@ -5,7 +5,7 @@ description: Entegrasyonlar ve MCP sayfası, Claude Code, Claude Desktop, Codex 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu sayfa, bir MCP istemcisinin ContextIndex'e nasıl bağlanacağını gösterir. Web arayüzü, **Entegrasyonlar ve MCP** sayfasında
 kurulumunuzun adresi ve veri diziniyle doldurulmuş yapılandırmayı sizin için oluşturur; bu belge, söz konusu sayfayı açıklar

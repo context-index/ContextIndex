@@ -5,7 +5,7 @@ description: "عرض ترحيلات مخطط قاعدة بيانات الإدا�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex migrate` هو أمر الترقية الصريح الذي يستخدمه المسؤول. يُحدّث **قاعدة بيانات الإدارة** وكل **قاعدة بيانات مشروع** نشطة إلى مخطط هذا الإصدار من ContextIndex. يكتفي `contextindex migrate status` بعرض الحالة، ولا يغيّر شيئًا.
 

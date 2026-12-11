@@ -5,7 +5,7 @@ description: "Wie ContextIndex Vektoren durchsucht (eingebaut mit SQLite und pgv
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Semantische und hybride Suchen vergleichen den Vektor der Anfrage mit den gespeicherten Vektoren der Projekte. Jeder Speicher von ContextIndex hat eine eingebaute Vektorsuche: **SQLite** sucht exakt (eine int8-Kopie im Speicher wählt die Kandidaten, float32 sortiert sie neu), **PostgreSQL** verwendet **pgvector** (exakt unter 5.000 Vektoren, darüber HNSW). Ein Plugin kann stattdessen den Vektorteil beantworten (Erweiterungspunkt `vector-search`), für alle Projekte oder pro Projekt; die eingebaute Suche antwortet, wann immer das Plugin es nicht kann, und ContextIndex speichert weiterhin jeden Vektor.
 

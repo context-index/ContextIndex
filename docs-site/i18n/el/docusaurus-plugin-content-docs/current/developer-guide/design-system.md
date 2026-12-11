@@ -5,7 +5,7 @@ description: "Τα δομικά στοιχεία της διεπαφής ιστ�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Η διεπαφή ιστού (`src/ContextIndex.Web`) είναι μια κονσόλα προγραμματιστών που έχει δημιουργηθεί με απλό CSS και στοιχεία Razor, χωρίς πλαίσιο
 UI. Αυτή η σελίδα περιγράφει τα δομικά στοιχεία και τους κανόνες της. Η ζωντανή αναφορά είναι η σελίδα **`/ui-kit`**, διαθέσιμη μόνο στους διαχειριστές, η οποία

@@ -5,7 +5,7 @@ description: "Ελέγξτε ότι ένα αρχείο λήψης του Contex
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Κάθε έκδοση του ContextIndex στο [GitHub](https://github.com/context-index/ContextIndex/releases) συνοδεύεται από όσα χρειάζεστε για να ελέγξετε ότι ένα
 αρχείο είναι ακριβώς αυτό που δημιούργησε η διαδικασία έκδοσης του έργου:

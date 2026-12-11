@@ -5,7 +5,7 @@ description: "التطبيق الموحّد ذو الوحدات: المشاري�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex هو **تطبيق موحّد ذو وحدات** يتّبع أسلوب Clean Architecture: حزمة SDK للمكوّنات الإضافية ونواة للنطاق بلا تبعيات، ووحدات تطبيق ذات حدود واضحة، وبنية تحتية خاصة بكل موفّر، ومضيفات محدودة المسؤوليات. تستدعي الوحدات بعضها مباشرةً وتتواصل عبر أحداث النطاق داخل العملية، لذا يُنشر المنتج في عملية واحدة مع إمكانية تقسيمه لاحقًا.
 

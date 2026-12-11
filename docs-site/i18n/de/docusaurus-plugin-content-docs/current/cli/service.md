@@ -5,7 +5,7 @@ description: "Den Webhost als Windows-Dienst, systemd-Dienst oder launchd-Daemon
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex service` registriert den **Webhost** eines Release-Archivs als Betriebssystemdienst, entfernt ihn wieder und zeigt seinen
 Status an. Der Befehl unterstützt **Windows-Dienste**, **systemd** (Linux) und **launchd** (macOS).

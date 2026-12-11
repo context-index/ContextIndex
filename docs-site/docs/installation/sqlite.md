@@ -5,7 +5,7 @@ description: "The built-in database: where the files are, how large they grow, h
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite is ContextIndex's default database. It is built in: nothing to install, nothing to configure, no password. Every installation
 starts with it unless you choose PostgreSQL in the [first-run setup](../getting-started/first-run-setup).

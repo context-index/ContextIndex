@@ -5,7 +5,7 @@ description: "Componentes de terceiros incluídos no ContextIndex, com as respet
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 As bibliotecas, os ambientes de execução nativos, os tipos de letra e os ícones incluídos no ContextIndex, bem como os modelos que um administrador pode transferir, com as respetivas
 licenças. A lista oficial encontra-se em

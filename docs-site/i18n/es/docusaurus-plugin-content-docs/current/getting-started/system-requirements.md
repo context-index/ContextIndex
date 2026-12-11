@@ -5,7 +5,7 @@ description: "Sistemas operativos, procesador, memoria y disco para la indexaci�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex funciona en un equipo de desarrollo corriente. Solo se necesita el propio programa: no hace falta instalar .NET (los archivos de versión
 incluyen el entorno de ejecución), ni disponer de un servidor de bases de datos, una GPU, Docker o un servicio en la nube. Esta página detalla los requisitos de cada componente, con

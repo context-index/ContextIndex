@@ -5,7 +5,7 @@ description: "Yerleşik veritabanı: dosyaların konumu, ne kadar büyüdükleri
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite, ContextIndex'in varsayılan veritabanıdır. Yerleşiktir: kurulum, yapılandırma veya parola gerektirmez. [İlk çalıştırma kurulumunda](../getting-started/first-run-setup)
 PostgreSQL'i seçmediğiniz sürece her kurulum SQLite ile başlar.

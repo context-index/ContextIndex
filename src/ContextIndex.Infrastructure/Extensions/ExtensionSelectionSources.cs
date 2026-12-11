@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 namespace ContextIndex.Infrastructure.Extensions;
 
 /// <summary>Where a selection change came from: recorded as "via: ..." in its audit entry (<c>extension-point.selection-changed</c>).</summary>

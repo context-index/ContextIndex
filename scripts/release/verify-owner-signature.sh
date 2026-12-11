@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Verifies the owner's signature of a release's SHA256SUMS.txt (SHA256SUMS.txt.sig, docs: installation/verify-download).
 #
 # After a release is published, the owner signs its SHA256SUMS.txt offline with the release signing key (ECDSA P-256 over SHA-256,

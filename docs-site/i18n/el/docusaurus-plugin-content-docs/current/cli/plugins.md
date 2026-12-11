@@ -5,7 +5,7 @@ description: "Παραθέστε, εγκαταστήστε, ενημερώστε
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Η εντολή `contextindex plugins` εκτελεί τις λειτουργίες πακέτων της ενότητας *Διαχείριση → Πρόσθετα* για χειριστές με πρόσβαση στον διακομιστή: την
 ίδια επικύρωση, την ίδια πολιτική υπογραφών και το ίδιο αρχείο ελέγχου. Είναι χρήσιμη όταν η ανάπτυξη πακέτων γίνεται μέσω σεναρίων ή όταν

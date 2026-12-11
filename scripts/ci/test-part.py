@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """Prints the test classes of one part of a test project, so a slow runner can run a large suite as parallel CI jobs.
 
     test-part.py <test project folder> <part> <parts>

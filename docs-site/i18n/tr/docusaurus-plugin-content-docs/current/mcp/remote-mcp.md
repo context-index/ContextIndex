@@ -5,7 +5,7 @@ description: Web sunucusunun /mcp uç noktası – API anahtarları, keşif, PKC
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Çalışan bir ContextIndex web sunucusu, diğer makinelerdeki veya kapsayıcılardaki ajanlar ya da tüm bir ekip için `/mcp` adresinde
 **Streamable HTTP** üzerinden MCP sunar. Her istekte kimlik doğrulanır, istek hızına sınır uygulanır ve erişim, isteği yapan kullanıcının

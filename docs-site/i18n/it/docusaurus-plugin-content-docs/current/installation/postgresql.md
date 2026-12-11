@@ -5,7 +5,7 @@ description: "Usa un server PostgreSQL per il database di gestione e i database 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex può conservare i dati su un server PostgreSQL anziché in file SQLite. È la configurazione consigliata per i server condivisi da un team, per molti
 utenti simultanei e per progetti molto grandi: i vettori rimangono nel database con un indice HNSW (pgvector) anziché essere caricati

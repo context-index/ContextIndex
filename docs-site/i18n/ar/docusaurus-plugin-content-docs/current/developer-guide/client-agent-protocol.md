@@ -5,7 +5,7 @@ description: "كيف يزامن وكيل العميل المجلدات في مخ
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يزامن وكيل العميل مجلداتٍ من حاسوب الموظف إلى مشروعه الشخصي. ويحفظ الخادم الملفات في **مخزن المحتوى**: منطقة مستقلة لكل مستخدم، يُخزَّن فيها كل ملف مرة واحدة وفق بصمة SHA-256 الخاصة به، ويكتب كل اعتماد لمجلد **جيلًا** جديدًا من بيانه (قائمة المسارات مع بصماتها). وتقرأ الفهرسة الجيل المعتمَد، ولا تقرأ قرص الوكيل أبدًا.
 

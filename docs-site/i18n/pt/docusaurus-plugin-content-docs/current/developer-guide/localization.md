@@ -5,7 +5,7 @@ description: "Os nove idiomas da interface: ficheiros de recursos, como é escol
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 A interface web está disponível em nove idiomas. Esta página explica onde se encontram os textos, como é atribuído um idioma a um pedido, o que
 a disposição da direita para a esquerda implica para a marcação e os estilos e como adicionar um texto ou um idioma completo sem fazer falhar os testes.

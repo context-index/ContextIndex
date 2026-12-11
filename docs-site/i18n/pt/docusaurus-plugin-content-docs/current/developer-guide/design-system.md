@@ -5,7 +5,7 @@ description: "Os elementos fundamentais da interface web: folhas de estilo, tema
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 A interface web (`src/ContextIndex.Web`) é uma consola para programadores construída com CSS simples e componentes Razor, sem uma framework de
 interface. Esta página descreve os seus elementos fundamentais e regras. A referência em funcionamento é a página **`/ui-kit`**, exclusiva para administradores, que

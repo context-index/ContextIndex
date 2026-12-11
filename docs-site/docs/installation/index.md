@@ -5,7 +5,7 @@ description: "Choose how to install ContextIndex: release archive per platform, 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex is installed with a native installer package (Windows, macOS, Debian, Ubuntu, Fedora, RHEL), by extracting an archive or by
 starting a container. The archive needs no installer, no registry entry and no system-wide change: the program is a folder, and

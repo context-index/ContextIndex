@@ -5,7 +5,7 @@ description: "Aggiungi il comando contextindex al PATH su Windows, Linux e macOS
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ogni installazione di ContextIndex contiene lo strumento da riga di comando `contextindex`, ma un terminale trova il semplice comando solo se
 la sua cartella è nel **`PATH`**. Gli archivi di rilascio non modificano il `PATH`: finché non aggiungi la CLI, `contextindex --help` non riesce e mostra uno di questi messaggi:

@@ -5,7 +5,7 @@ description: "Compilez, exécutez, testez et étendez ContextIndex : par où co
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Le guide du développeur s'adresse aux personnes qui compilent, modifient, testent ou publient ContextIndex. Les utilisateurs et les
 administrateurs trouveront les sujets qui les concernent dans le [guide de l'utilisateur](../user-guide/index.md) et dans [Administration](../administration/index.md) ; les sections de référence

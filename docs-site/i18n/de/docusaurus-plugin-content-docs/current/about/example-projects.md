@@ -5,7 +5,7 @@ description: Die öffentlichen Projekte, die in den Screenshots dieser Dokumenta
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Die Screenshots dieser Dokumentation zeigen ContextIndex bei der Arbeit mit echtem Code. Dafür werden sechs öffentliche Projekte
 in ihrer veröffentlichten Form und in einer festgelegten Version indiziert. Diese dienen **nur als Beispiele**: ContextIndex ist mit

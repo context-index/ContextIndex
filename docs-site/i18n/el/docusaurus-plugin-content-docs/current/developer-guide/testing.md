@@ -5,7 +5,7 @@ description: "Τα τέσσερα σύνολα δοκιμών, πώς να τα 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex διαθέτει τέσσερα σύνολα δοκιμών, όλα με **xUnit v3** και **Microsoft.Testing.Platform** (`global.json`). Για κάθε αλλαγή εκτελούνται και τα τέσσερα
 πριν φτάσει στο `main` ([Συνεισφορά](./contributing.md#workflow)). Τα πρώτα βήματα (δόμηση, εγκατάσταση του Chromium, η μεταβλητή του PostgreSQL)

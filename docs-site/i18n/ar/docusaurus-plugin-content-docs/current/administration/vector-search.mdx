@@ -5,7 +5,7 @@ description: "كيف يبحث ContextIndex في المتجهات (البحث ا�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 تقارن عمليات البحث الدلالية والهجينة متجه الاستعلام بالمتجهات المخزّنة للمشاريع. ولكل تخزين في ContextIndex بحث متجهي مدمج: يبحث **SQLite** بدقة (تختار نسخة int8 في الذاكرة المرشحين، ثم يعيد float32 ترتيبهم)، ويستخدم **PostgreSQL** امتداد **pgvector** (بحث دقيق دون 5,000 متجه، وHNSW فوق ذلك). ويمكن لمكوّن إضافي أن يجيب عن الجزء المتجهي بدلًا منه (نقطة التوسعة `vector-search`)، لكل المشاريع أو لكل مشروع على حدة؛ ويجيب البحث المدمج كلما تعذّر ذلك على المكوّن الإضافي، ويواصل ContextIndex تخزين كل المتجهات.
 

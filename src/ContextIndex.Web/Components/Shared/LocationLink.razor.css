@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
 /* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
 .ci-location { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; min-width: 0; max-width: 100%; vertical-align: middle; }
 /* One line, left to right also in Arabic pages. The folders shrink first with an ellipsis (a middle ellipsis for the whole path); the
    file name and lines keep their room (a file name longer than the box is cut). The folders' grid track runs from 0 to their width,

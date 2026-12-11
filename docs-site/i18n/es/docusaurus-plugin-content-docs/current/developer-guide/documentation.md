@@ -5,7 +5,7 @@ description: "Cómo se compila, redacta y traduce este sitio de documentación, 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Este sitio forma parte del repositorio: las páginas, las capturas de pantalla y el generador que las crea se versionan junto con el código, de modo que
 un cambio en una pantalla y el cambio en su documentación pueden incluirse en una sola solicitud de incorporación de cambios. Esta página explica cómo funcionan los distintos elementos. La versión

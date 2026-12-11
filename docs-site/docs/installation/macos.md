@@ -5,7 +5,7 @@ description: "Install ContextIndex from the release archive on a Mac with Apple 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 This page installs the release archive on a **Mac with Apple Silicon** (M1 or later). There is no archive for Intel Macs; they can
 build from source (`dotnet publish -r osx-x64`, untested).

@@ -5,7 +5,7 @@ description: A checklist for running ContextIndex as a team server – TLS and p
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex is secure by default on one machine: in Local mode it listens on `127.0.0.1` only, makes no outbound connection except the update check
 (one request per day to the GitHub Releases API without installation data, on by default and easy to turn off) unless an

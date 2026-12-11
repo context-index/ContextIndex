@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Restores, builds and runs the automated test suites (Linux/macOS).
 # Optional: export CONTEXTINDEX_TEST_POSTGRES="Host=...;Database=...;Username=...;Password=..." to include PostgreSQL tests.
 # Optional: export CONTEXTINDEX_TEST_MODEL_DIR=/path/with/model.onnx+tokenizer.json (offline model download test).

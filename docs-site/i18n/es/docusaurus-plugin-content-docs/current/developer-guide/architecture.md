@@ -5,7 +5,7 @@ description: "El monolito modular: los proyectos y sus dependencias, el enrutami
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex es un **monolito modular** al estilo de Clean Architecture: un SDK de plugins y un núcleo de dominio sin dependencias, módulos
 de aplicación con límites claros, infraestructura específica de cada proveedor y hosts ligeros. Los módulos se llaman directamente entre sí y se comunican mediante

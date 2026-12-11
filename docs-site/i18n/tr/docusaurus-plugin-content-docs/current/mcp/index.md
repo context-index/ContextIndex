@@ -5,7 +5,7 @@ description: ContextIndex'in Model Context Protocol aracılığıyla kodlama aja
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex bir **MCP sunucusudur**. Bir kodlama ajanı (Claude Code, Codex CLI, VS Code içindeki GitHub Copilot, Cursor ve diğer tüm MCP
 istemcileri) sunucuya bağlanır ve binlerce dosyayı okumak yerine onun araçlarını çağırır: satır referanslarıyla hibrit arama, tam

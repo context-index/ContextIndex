@@ -5,7 +5,7 @@ description: "Execute o anfitrião web do ContextIndex como um serviço do Windo
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 O anfitrião web é executado nativamente como um **serviço do Windows**, como um **serviço systemd** e como um **daemon launchd** (macOS). O anfitrião deteta
 os serviços do Windows e o systemd; quando é iniciado a partir de uma consola, em Docker, pelo launchd ou por testes, mantém o seu comportamento de consola, que é também

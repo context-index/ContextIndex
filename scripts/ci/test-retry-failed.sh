@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Runs one test project; when a few tests fail, runs only those once more (shared CI runners make some timing tests flaky).
 # A test that fails twice fails the step. More than MAX failures are not retried: that is a real break, not flakiness.
 # Every retried test is named in a warning, so flaky tests stay visible.

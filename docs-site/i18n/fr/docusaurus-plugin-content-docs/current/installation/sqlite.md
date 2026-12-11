@@ -5,7 +5,7 @@ description: "La base de données intégrée : emplacement des fichiers, croiss
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite est la base de données par défaut de ContextIndex. Elle est intégrée : rien à installer, rien à configurer, aucun mot de passe. Chaque installation
 l'utilise au départ, sauf si vous choisissez PostgreSQL lors de la [configuration au premier démarrage](../getting-started/first-run-setup).

@@ -5,7 +5,7 @@ description: HTTP API'nin çağrıyı yapanı nasıl tanıdığı (tarayıcı ot
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `GET /api/v1/health` dışında `/api/v1` kapsamındaki her uç nokta, kimliği doğrulanmış bir çağıran gerektirir. ContextIndex üç tür kimlik bilgisi kabul eder.
 Çağıranın yapabilecekleri, kimlik bilgisinin türüne **ve** kullanıcının rolüne ve proje izinlerine bağlıdır.

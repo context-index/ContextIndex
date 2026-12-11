@@ -5,7 +5,7 @@ description: "Tarayıcı olmadan ilk yöneticiyi oluşturun, yeni bir kurulum to
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu komutlar, veri dizinine doğrudan erişerek yerel hesapları yönetir: grafik arayüzü olmayan kurulumlar, betikle yapılan kurulumlar ve
 bir yöneticinin hesabının kilitlenmesi gibi durumlar içindir. **Yerel hesaplar** (kullanıcı adı ve parola) için tasarlanmıştır; şirket

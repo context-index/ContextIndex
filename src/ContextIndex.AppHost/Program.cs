@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // Optional .NET Aspire orchestration for ContextIndex.
 //  - Default ("sqlite" profile): runs the web host with SQLite and the Aspire dashboard. No Docker required.
 //  - "postgres" profile (ContextIndex:UsePostgres=true): adds a PostgreSQL + pgvector container (requires Docker/Podman).

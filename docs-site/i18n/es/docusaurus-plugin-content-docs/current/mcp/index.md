@@ -5,7 +5,7 @@ description: Cómo ContextIndex proporciona a los agentes de programación conoc
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex es un **servidor MCP**. Un agente de programación (Claude Code, Codex CLI, GitHub Copilot en VS Code, Cursor y cualquier otro
 cliente MCP) se conecta a él y llama a sus herramientas en lugar de leer miles de archivos: búsqueda híbrida con citas de líneas,

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """Self-test of scripts/ci/rerun-capacity.py: only runs whose every unsuccessful job was cancelled because no runner was acquired are
 rerun, at most three times, never pull requests, forks, other workflows, old runs or runs with a real failure.
 Usage: python3 scripts/ci/test-rerun-capacity.py"""

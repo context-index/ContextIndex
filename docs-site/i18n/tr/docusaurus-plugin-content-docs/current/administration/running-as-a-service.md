@@ -5,7 +5,7 @@ description: "ContextIndex web barındırıcısını Windows hizmeti, systemd hi
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Web barındırıcısı yerel olarak **Windows hizmeti**, **systemd hizmeti** ve **launchd arka plan hizmeti** (macOS) olarak çalışır.
 Barındırıcı, Windows hizmetlerini ve systemd'yi algılar; konsoldan, Docker içinde, launchd tarafından veya testler tarafından

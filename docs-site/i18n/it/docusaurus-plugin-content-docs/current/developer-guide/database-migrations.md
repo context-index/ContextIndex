@@ -5,7 +5,7 @@ description: "I due schemi (gestione e conoscenza), le migrazioni EF Core per SQ
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex ha **due schemi**, entrambi disponibili per **due provider** (SQLite e PostgreSQL). Questa pagina è rivolta a chi contribuisce modificando
 uno dei due. Le istruzioni per applicare un aggiornamento sono in [Aggiornamento](../installation/upgrading.md) e [`contextindex migrate`](../cli/migrate.md).

@@ -5,7 +5,7 @@ description: "Elenca, installa, aggiorna e disinstalla pacchetti di plugin dalla
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex plugins` esegue le operazioni sui pacchetti disponibili in *Amministrazione → Plugin* per gli operatori con accesso al server:
 le stesse verifiche, gli stessi criteri per le firme e lo stesso registro di audit. È utile quando i pacchetti vengono distribuiti tramite script o quando

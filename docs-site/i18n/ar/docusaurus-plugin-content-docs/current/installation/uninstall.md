@@ -5,7 +5,7 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 تتكوّن إزالة تثبيت ContextIndex من جزأين مستقلين: إزالة **البرنامج** (مجلد أو حاوية)، وإزالة
 **البيانات** إذا أردت (دليل البيانات وقواعد بيانات PostgreSQL ووحدات تخزين Docker). يمكنك إزالة البرنامج في أي وقت دون فقدان البيانات:

@@ -5,7 +5,7 @@ description: "Πώς δημιουργείται, γράφεται και μετ�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Αυτός ο ιστότοπος αποτελεί μέρος του αποθετηρίου: οι σελίδες, τα στιγμιότυπα οθόνης και η γεννήτρια που τα δημιουργεί παρακολουθούνται μαζί με τον κώδικα στο σύστημα ελέγχου εκδόσεων, ώστε μια
 αλλαγή σε μια οθόνη και η αλλαγή στην τεκμηρίωσή της να μπορούν να περιλαμβάνονται σε ένα pull request. Αυτή η σελίδα εξηγεί πώς λειτουργούν τα επιμέρους μέρη. Η σύντομη

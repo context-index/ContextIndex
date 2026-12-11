@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """Prints the crashed thread (and the other threads' top frames) of .NET crash reports (DOTNET_EnableCrashReport=1: <dump>.crashreport.json).
 
 Each frame names its module, so a crash in native code (ONNX Runtime, llama.cpp, SQLite, a GPU driver) is named in the job log.

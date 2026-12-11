@@ -5,7 +5,7 @@ description: "El servidor MCP no se inicia, el agente no ve herramientas ni proy
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Los agentes de programación acceden a ContextIndex de dos formas: inician por sí mismos el **servidor MCP local** (`contextindex mcp`, stdio), o
 se conectan al **endpoint MCP remoto** de un host web en ejecución (`http(s)://<host>/mcp`). Consulte [Conectar un cliente](../mcp/connect-a-client)

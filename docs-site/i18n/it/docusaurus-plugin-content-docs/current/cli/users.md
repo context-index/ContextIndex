@@ -5,7 +5,7 @@ description: "Crea il primo amministratore senza browser, emetti un nuovo token 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Questi comandi gestiscono gli account locali accedendo direttamente alla directory dei dati: servono per le installazioni senza interfaccia grafica, le configurazioni tramite script e
 i casi in cui un amministratore non riesce più ad accedere. Sono pensati per gli **account locali** (nome utente e password); gli utenti che accedono tramite

@@ -5,7 +5,7 @@ description: "Backup online verificati dei database SQLite, del key ring e di da
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex backup` crea una **copia verificata e coerente** di ciò che serve a ContextIndex per ripristinare un'installazione: il database di gestione
 SQLite, i database di progetto SQLite, il key ring di Data Protection e `database.json`. `contextindex backup verify`

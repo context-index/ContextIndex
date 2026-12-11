@@ -5,7 +5,7 @@ description: "عرض نماذج التضمين المحلية وتنزيلها �
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يدير `contextindex models` **نماذج التضمين** في الكتالوج: وهي النماذج التي تحوّل النص إلى متجهات للبحث الدلالي والهجين. تعمل هذه النماذج محليًا باستخدام بيئة تشغيل ONNX المضمّنة. وهو النظير عبر سطر الأوامر لصفحة *الذكاء الاصطناعي ← النماذج والتضمينات*.
 

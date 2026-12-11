@@ -5,7 +5,7 @@ description: "Die beiden Schemas (Verwaltung und Wissen), EF-Core-Migrationen f�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex hat **zwei Schemas**, und beide existieren für **zwei Provider** (SQLite und PostgreSQL). Diese Seite richtet sich an Mitwirkende, die
 eines davon ändern. Wie Betreiber ein Upgrade durchführen, steht unter [Upgrade](../installation/upgrading.md) und [`contextindex migrate`](../cli/migrate.md).

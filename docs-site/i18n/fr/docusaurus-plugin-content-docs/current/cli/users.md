@@ -5,7 +5,7 @@ description: "Créez le premier administrateur sans navigateur, émettez un nouv
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ces commandes gèrent les comptes locaux avec un accès direct au répertoire de données : pour les installations sans interface graphique, les configurations par script et
 le jour où un administrateur ne peut plus se connecter. Elles sont destinées aux **comptes locaux** (nom d'utilisateur et mot de passe) ; les utilisateurs qui se connectent avec

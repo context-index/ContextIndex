@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """Reruns the jobs of CI and release runs that GitHub cancelled because no hosted runner picked them up (macOS arm64 capacity:
 "The job was not acquired by Runner of type hosted even after multiple attempts"). Started by .github/workflows/rerun-capacity.yml.
 

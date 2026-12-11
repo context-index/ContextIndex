@@ -5,7 +5,7 @@ description: "Ο web host τερματίζεται κατά την εκκίνη�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Όταν το ContextIndex δεν ξεκινά, η αιτία αναφέρεται στο **αρχείο καταγραφής** του web host: στο παράθυρο της κονσόλας (ξεκινήστε το από τερματικό ώστε να
 μην κλείσει), στο journal του systemd (`journalctl -u contextindex`), στο αρχείο καταγραφής του πράκτορα εκκίνησης ή στην έξοδο της εντολής `docker compose logs contextindex`.

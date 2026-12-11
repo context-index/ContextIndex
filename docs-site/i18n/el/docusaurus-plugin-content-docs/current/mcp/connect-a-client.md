@@ -5,7 +5,7 @@ description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Αυτή η σελίδα δείχνει πώς να συνδέσετε έναν πελάτη MCP στο ContextIndex. Η διεπαφή ιστού δημιουργεί τις ρυθμίσεις για εσάς στη
 σελίδα **Ενοποιήσεις & MCP**, συμπληρωμένες με τη διεύθυνση και τον κατάλογο δεδομένων της εγκατάστασής σας· αυτή η σελίδα εξηγεί εκείνη τη σελίδα

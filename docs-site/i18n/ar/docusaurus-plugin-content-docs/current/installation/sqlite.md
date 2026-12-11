@@ -5,7 +5,7 @@ description: "قاعدة البيانات المضمّنة: مواقع ملفا�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite هي قاعدة البيانات الافتراضية في ContextIndex. وهي مضمّنة فيه: لا تحتاج إلى تثبيت أو إعداد أو كلمة مرور. يبدأ كل تثبيت
 باستخدامها ما لم تختر PostgreSQL في [إعداد التشغيل الأول](../getting-started/first-run-setup).

@@ -5,7 +5,7 @@ description: "Supprimez ContextIndex : arrêtez-le, supprimez le programme et d
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 La désinstallation de ContextIndex comporte deux parties indépendantes : la suppression du **programme** (un dossier ou un conteneur) et, si vous le souhaitez, la suppression des
 **données** (le répertoire de données, les bases de données PostgreSQL, les volumes Docker). Vous pouvez supprimer le programme à tout moment sans perdre de données : une

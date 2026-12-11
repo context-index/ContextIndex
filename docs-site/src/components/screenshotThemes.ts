@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // Which image a screenshot shows in each site theme (plain TypeScript without React, so `node --test` runs it: tests/screenshot-themes.test.mjs).
 
 /** A registered capture of one language and theme: its file, CSS size and the numbered regions drawn into it. */

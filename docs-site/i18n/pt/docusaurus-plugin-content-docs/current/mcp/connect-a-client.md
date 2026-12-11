@@ -5,7 +5,7 @@ description: A página Integrações e MCP e configurações MCP prontas a copia
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Esta página mostra como ligar um cliente MCP ao ContextIndex. A interface web gera a configuração na página
 **Integrações e MCP**, preenchida com o endereço e o diretório de dados da sua instalação; esta página explica essa página

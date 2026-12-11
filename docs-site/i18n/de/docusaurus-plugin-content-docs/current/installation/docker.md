@@ -5,7 +5,7 @@ description: "ContextIndex in einem Container ausführen: das Image, die Compose
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Das Container-Image führt den Webhost aus (Oberfläche, API, Remote-MCP, Indizierung im Hintergrund) und enthält die CLI. Das Repository hat vier
 Compose-Dateien:

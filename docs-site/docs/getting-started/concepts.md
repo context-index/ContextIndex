@@ -5,7 +5,7 @@ description: "Projects, source folders, indexing runs, chunks, embeddings, entit
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 This page explains the words used everywhere in ContextIndex and in this documentation. Read the first section once; use the
 [glossary](#glossary) to look a term up later.

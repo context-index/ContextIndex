@@ -5,7 +5,7 @@ description: "Instale o ContextIndex a partir do arquivo da versão num Mac com 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Esta página descreve a instalação a partir do arquivo da versão num **Mac com Apple Silicon** (M1 ou posterior). Não existe um arquivo para Macs Intel; nestes, é possível
 compilar a partir do código-fonte (`dotnet publish -r osx-x64`, não testado).

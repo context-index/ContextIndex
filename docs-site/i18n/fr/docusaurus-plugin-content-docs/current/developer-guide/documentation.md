@@ -5,7 +5,7 @@ description: "Comment ce site de documentation est construit, rédigé et tradui
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ce site fait partie du dépôt : les pages, les captures d'écran et le générateur qui les produit sont versionnés avec le code, de sorte qu'une
 modification d'un écran et celle de sa documentation peuvent faire l'objet d'une seule pull request. Cette page explique le fonctionnement

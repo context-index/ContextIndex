@@ -5,7 +5,7 @@ description: "Erstelle den ersten Administrator ohne Browser, stelle ein neues E
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Diese Befehle verwalten lokale Konten mit direktem Zugriff auf das Datenverzeichnis: für Installationen ohne grafische Oberfläche, skriptgesteuerte Einrichtungen und
 den Fall, dass ein Administrator ausgesperrt ist. Die Befehle sind für **lokale Konten** (Benutzername und Passwort) gedacht; Benutzer, die sich mit

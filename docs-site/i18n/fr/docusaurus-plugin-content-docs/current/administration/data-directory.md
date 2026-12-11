@@ -5,7 +5,7 @@ description: Où ContextIndex conserve ses bases de données, modèles, clés, p
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Le **répertoire de données** contient tout ce que ContextIndex stocke sur disque : la base de données de gestion (avec SQLite), les bases de données des projets,
 les modèles téléchargés, le trousseau de clés qui chiffre les secrets stockés, les plugins, les miroirs Git et les sauvegardes. Le dossier du programme ne contient que le

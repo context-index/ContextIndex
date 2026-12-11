@@ -5,7 +5,7 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يصل وكلاء البرمجة إلى ContextIndex بطريقتين: إما أن يبدؤوا **خادم MCP المحلي** (`contextindex mcp`، عبر stdio) بأنفسهم، أو أن
 يتصلوا **بنقطة نهاية MCP عن بُعد** لمضيف ويب قيد التشغيل (`http(s)://<host>/mcp`). راجع [ربط عميل](../mcp/connect-a-client)

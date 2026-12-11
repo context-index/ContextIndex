@@ -5,7 +5,7 @@ description: "Come ContextIndex cerca i vettori (integrato con SQLite e pgvector
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Le ricerche semantiche e ibride confrontano il vettore della richiesta con i vettori salvati dei progetti. Ogni archivio di ContextIndex ha una ricerca vettoriale integrata: **SQLite** cerca in modo esatto (una copia int8 in memoria sceglie i candidati, float32 li riordina), **PostgreSQL** usa **pgvector** (esatto sotto i 5.000 vettori, HNSW oltre). Un plugin può rispondere al suo posto alla parte vettoriale (punto di estensione `vector-search`), per tutti i progetti o per progetto; la ricerca integrata risponde ogni volta che il plugin non può, e ContextIndex continua a salvare ogni vettore.
 

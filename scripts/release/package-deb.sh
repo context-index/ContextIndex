@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Builds the Debian/Ubuntu package contextindex-<version>-<rid>.deb (the release asset name, no "~") from a self-contained linux-x64 or linux-arm64 release archive
 # (scripts/release/build-artifact.sh), with dpkg-deb only (no debhelper). Needs: tar, gzip, dpkg-deb, readelf (binutils).
 #   /opt/contextindex/            the archive's contents, unchanged (web/, cli/, contrib/, benchmark/, VERSION, LICENSE.md, ...)

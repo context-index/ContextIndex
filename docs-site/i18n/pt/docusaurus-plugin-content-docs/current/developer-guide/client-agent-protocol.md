@@ -5,7 +5,7 @@ description: "Como o agente cliente sincroniza pastas para o armazenamento de co
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 O agente cliente sincroniza pastas do computador de um colaborador para o respetivo projeto pessoal. O servidor guarda os ficheiros num
 **armazenamento de conteúdo**: uma área por utilizador, onde cada ficheiro é guardado uma única vez pelo seu hash SHA-256, e cada confirmação

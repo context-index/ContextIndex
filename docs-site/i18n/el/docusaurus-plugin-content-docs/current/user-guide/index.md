@@ -5,7 +5,7 @@ description: "Κάθε οθόνη του ContextIndex, στοιχείο προς
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ο οδηγός χρήσης εξηγεί κάθε οθόνη του ContextIndex, μία σελίδα ανά οθόνη, με τη σειρά της πλοήγησης. Κάθε σελίδα δείχνει την πραγματική
 οθόνη με αριθμημένες επισημάνσεις και εξηγεί κάθε μέρος της, τις καταστάσεις και τα μηνύματά της, καθώς και πώς φαίνεται η ίδια ενέργεια στο
