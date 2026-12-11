@@ -20,8 +20,8 @@ etkilenebilir?"* diye sorabilir ve bağımlılık yollarını, her ilişkinin ke
 gruplandırılmış bir yanıt alabilir.
 
 Her şey kendi makinenizde veya kendi sunucunuzda çalışır. Bulut hizmeti veya hesap gerekmez. Ağ yalnızca bir model indirdiğinizde,
-güncellemeleri denetlediğinizde, yapay zekâ sohbetinin isteğe bağlı web aramasını kullandığınızda veya anonim kullanım istatistiklerini
-gönderdiğinizde kullanılır.
+yapay zekâ sohbetinin isteğe bağlı web aramasını kullandığınızda veya anonim kullanım istatistiklerini gönderdiğinizde ve güncelleme denetimi
+için (varsayılan olarak açık, GitHub'a kurulum verisi içermeyen günde bir istek; yöneticiler kapatabilir) kullanılır.
 
 ## Neler yapar {#what-it-does}
 
@@ -49,7 +49,7 @@ açık temayla kullanılabilir; koyu tema, eklenti kataloğundan ücretsiz edini
 - **Gizli bilgileri dizinlemez.** `.env` dosyaları, özel anahtarlar, sertifikalar, kimlik bilgisi dosyaları ve benzeri dosyalar,
   klasörün ayarları ne olursa olsun asla dizinlenmez.
 - **Buluta ihtiyaç duymaz.** Embedding modelleri ve sohbet modelleri yerel olarak çalışır. Dışarıya yapılan her bağlantıyı siz başlatırsınız
-  veya kapatabilirsiniz: model indirmeleri, güncelleme denetimi (bir yönetici etkinleştirene kadar kapalıdır), yapay zekâ sohbetinin web araması ve
+  veya kapatabilirsiniz: model indirmeleri, güncelleme denetimi (varsayılan olarak açıktır; yöneticiler **Yönetim → Güncellemeler** altından kapatır), yapay zekâ sohbetinin web araması ve
   anonim kullanım istatistikleri (ilk çalıştırma kurulumunda bir seçenektir; daha sonra **Yönetim → Kullanım istatistikleri** altında bulunur).
 
 ## Bileşenler birlikte nasıl çalışır {#how-the-parts-fit-together}
