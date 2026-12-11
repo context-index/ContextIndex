@@ -275,6 +275,20 @@ To lower a level, grant the same project to the same principal again with the ot
 The same rule is applied by the access check that the web interface, the HTTP API and MCP all use. API keys and OAuth tokens never
 manage anything; their project access is their owner's user and role grants (group grants apply to the interactive session only).
 
+### Personal projects are never covered by `*` grants {#personal-projects}
+
+A **personal project** is filled by the client agent from a folder on one employee's computer. Only that employee, its owner, reads it,
+on every path: search, documents, the explorer and the graph, the AI chat, the HTTP API, MCP and the CLI. This is an exception to the
+rules above:
+
+- Grants to all projects (`*`) and the Administrator role do not include it. No grant can name it either: project ids that start with
+  `u-` are reserved for personal projects and cannot be granted or used for a company project.
+- Its id is random (`u-` and ten characters), and its name is shown to its owner only.
+- Administrators see metadata only: who owns personal projects, the number of files and bytes, their state and the status of their
+  index runs. Audit entries, server log entries, notifications and diagnostics about a personal project keep their metadata, not its
+  name or its file names.
+- Its owner reads it but does not manage it like a company project: no server folder, link or storage change can be added to it.
+
 ### The role caps every grant {#the-role-caps-every-grant}
 
 A user's **role is the ceiling** of every grant that reaches them, whether it names the user, one of their roles or one of their

@@ -7,7 +7,8 @@ description: ContextIndex'i ekip sunucusu olarak çalıştırmak için kontrol l
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex, tek bir makinede varsayılan olarak güvenlidir: Yerel modda yalnızca `127.0.0.1` adresini dinler, bir yönetici
+ContextIndex, tek bir makinede varsayılan olarak güvenlidir: Yerel modda yalnızca `127.0.0.1` adresini dinler, güncelleme denetimi
+(GitHub Releases API'sine kurulum verisi içermeyen, günde bir istek; varsayılan olarak açıktır ve kolayca kapatılabilir) dışında, bir yönetici
 istemediği sürece dış bağlantı kurmaz ve gizli bilgilerini şifreli olarak saklar. **Ekip sunucusuna** (Merkezi mod) başkaları da erişebildiğinden,
 birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini sunar; bağlantılı sayfalar her bölümü açıklar.
 
@@ -24,7 +25,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 | Erişim | İzin verilmedikçe proje erişimi reddedilir ve her sorguda denetlenir; bilinmeyen ve erişimi yasak projeler aynı görünür. API anahtarları, kendileri için `write` veya `admin` kapsamı seçilmedikçe salt okunurdur (yalnızca HTTP API; `admin` yalnızca bir yönetici için); OAuth token'ları salt okunurdur. `mcp:write` yalnızca eklentilerin MCP araçlarının veri değiştirmesine izin verir. |
 | Kaynaklar | Nelerin okunacağını yalnızca yöneticiler seçer; kaynak klasörler izin verilen köklerin altında bulunmalıdır; veri dizini her zaman reddedilir. Git, kabuk, etkileşimli istemler veya kimlik bilgisi yardımcıları olmadan çalışır ve depo filtrelerini ya da kancalarını hiçbir zaman çalıştırmaz. |
 | Gizli bilgiler | Veritabanı bağlantılarının parolaları, kanal gizli bilgileri ve OAuth anahtarları Data Protection anahtar halkasıyla şifrelenir; bir daha gösterilmez, günlüklere yazılmaz ve tanılama paketlerine hiçbir zaman dahil edilmez. |
-| Dış bağlantılar | Harici yapay zekâ hizmetleri kullanılmaz. Dış bağlantılar yalnızca yönetici işlemleri için (sağlama toplamları sabitlenmiş model indirmeleri, uzak Git depoları, etkinleştirildiğinde güncelleme denetimi, etkinleştirildiğinde sohbetin web araması), yapılandırılmış kimlik sağlayıcısı ve bildirim kanalları için ve açık oldukları sürece [anonim kullanım istatistikleri](./usage-statistics) için kurulur (yalnızca sayılar; sayfa raporun tam içeriğini gösterir). |
+| Dış bağlantılar | Harici yapay zekâ hizmetleri kullanılmaz. Dış bağlantılar yalnızca yönetici işlemleri için (sağlama toplamları sabitlenmiş model indirmeleri, uzak Git depoları, etkinleştirildiğinde sohbetin web araması), açık olduğu sürece [güncelleme denetimi](./updates#update-check) için (varsayılan olarak açık: GitHub Releases API'sine kurulum verisi içermeyen, günde bir istek), yapılandırılmış kimlik sağlayıcısı ve bildirim kanalları için ve açık oldukları sürece [anonim kullanım istatistikleri](./usage-statistics) için kurulur (yalnızca sayılar; sayfa raporun tam içeriğini gösterir). |
 
 ## Ekip sunucusu için kontrol listesi {#checklist}
 
@@ -57,6 +58,9 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
   ([OAuth istemcileri](./oauth-clients)).
 - Kullanıcılardan API anahtarlarına bir sona erme tarihi ve proje kısıtlaması eklemelerini ve bir betiğin bir şey değiştirmesi gerekmedikçe onları salt okunur tutmalarını isteyin
   ([API Erişimi](../user-guide/api-access)).
+- [İstemci aracını](./client-agents) yalnızca ihtiyaç duyan kullanıcılar için açın (ilkesinde izin verilen roller, gruplar veya kullanıcılar). Cihaz
+  belirteçleri yalnızca araç protokolünde çalışır, her istekte veritabanına karşı denetlenir, her 7 günde bir yenilenir ve yerine yenisi verilmiş bir belirteç
+  yeniden kullanılırsa cihazı iptal eder. Kaybolan bir bilgisayarın cihazlarını hemen iptal edin; bir kullanıcıyı silmek tüm cihazlarını iptal eder.
 
 ### Kaynaklar {#sources}
 
@@ -67,6 +71,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 - `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` ayarını kullanmak yerine ContextIndex'i depoların sahibi olan hesapla çalıştırın.
 - Çalışma ağacı politikasını *Otomatik* olarak tutun: Merkezi modda bir deponun çalışma ağaçlarını karıştıran projeleri engeller
   ([Ayarlar](./settings#indexing-defaults)).
+- İstemci aracı: içerik deposunu (`ContextIndex:ClientAgents:StorageDirectory`) şifreli bir birime koyun ve veri diziniyle birlikte yedekleyin; her çalışanın eşitlenen kaynak kodunu içerir. Her kullanıcının, kullanıcı kimliğinin anahtarlı karmasıyla adlandırılan kendi alanı vardır ve hiçbir istek başka bir kullanıcının ne depoladığını açığa çıkarmaz ([İstemci aracı eşitleme protokolü](../developer-guide/client-agent-protocol#isolation)).
 
 ### Veritabanları {#databases}
 
@@ -91,7 +96,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 ### Dış bağlantılar {#outbound-connections}
 
-- Ağdan yalıtılmış veya düzenlemelere tabi ortamlar: `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`, kullanım
+- Ağdan yalıtılmış veya düzenlemelere tabi ortamlar: `ContextIndex:Updates:Allowed=false` (güncelleme denetimi varsayılan olarak açıktır), `ContextIndex:Chat:WebSearchAllowed=false`, kullanım
   istatistikleri kapalı ([Anonim kullanım istatistikleri](./usage-statistics) veya `ContextIndex:UsageStatistics:Endpoint` ayarı boş bir
   değere ayarlanmış) ve `ContextIndex:Models:DownloadBaseUrl` ile `ContextIndex:Chat:DownloadBaseUrl` dahili bir yansıyı işaret ediyor olmalıdır.
 - Model indirmelerini güvendiğiniz ana bilgisayarlarla sınırlandırın (`ContextIndex:Chat:AllowedDownloadHosts`).
@@ -110,7 +115,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 - [Denetim günlüğünü](./security-and-audit) düzenli olarak inceleyin ve *Denetim saklama süresi* ayarını politikanıza göre yapılandırın
   ([Ayarlar](./settings#privacy-and-retention)).
 - İhtiyacınız olmadıkça *Arama sorgusu metnini kaydet* ayarını kapalı tutun: sorgular hassas terimler içerebilir.
-- ContextIndex'i güncel tutun: güncelleme denetimini açın veya sürümleri takip edin ([Güncellemeler](./updates)).
+- ContextIndex'i güncel tutun: güncelleme denetimini açık tutun (varsayılan) veya sürümleri takip edin ([Güncellemeler](./updates)).
 
 ## İlgili sayfalar {#related-pages}
 

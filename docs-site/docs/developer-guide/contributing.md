@@ -233,7 +233,7 @@ A run is started with **Run workflow** in the Actions tab (always for betas and 
 2. **Start the pipeline**: *Actions → Release pipeline → Run workflow* with *Use workflow from* `main` (or `release/X.Y` for a hotfix),
    *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* empty (the head of the branch) or an older commit of that branch, *Dry run*
    unchecked. The run is listed as "Prerelease 0.9.0-beta.2".
-3. **Stage test runs on its own**: the plan; the whole CI on that commit; the self-contained archives of all four platforms (each must
+3. **Stage test runs on its own**: the plan; the whole CI on that commit; the self-contained archives of all four platforms, server and client agent (each must
    report the version); the CLI's .NET tool packages (job *Test · CLI .NET tool packages*: packed, checked by
    `scripts/release/check-cli-tool-packages.py`, installed from these packages alone and run); SPDX SBOMs; the container image (built, checked for version and non-root user, scanned by
    Trivy; fixable High or Critical findings fail). Then `SHA256SUMS.txt` is written for every asset, checked to list exactly the
@@ -303,7 +303,7 @@ with.
 | The changelog section is not empty and starts with `### Highlights` when it has highlights | `scripts/release/changelog-notes.sh` |
 | A published GitHub release is never changed; a draft of a failed run is replaced | `scripts/release/github-release.sh` |
 | Only a published beta whose assets and image carry this repository's checksums, signatures and build provenance is promoted | *Test · verify the beta* |
-| `SHA256SUMS.txt` lists every asset with its SHA-256, nothing missing, nothing extra, and the release is complete (4 archives, CLI tool packages, one SBOM each) | `scripts/release/check-checksums.py`: test stage, again in the publishing job, on the draft's attached assets before publishing (`github-release.sh`), and on the beta before a promotion |
+| `SHA256SUMS.txt` lists every asset with its SHA-256, nothing missing, nothing extra, and the release is complete (4 archives, 4 client agent archives, CLI tool packages, one SBOM each) | `scripts/release/check-checksums.py`: test stage, again in the publishing job, on the draft's attached assets before publishing (`github-release.sh`), and on the beta before a promotion |
 | `SHA256SUMS.txt` and the image (by digest) are signed keyless and verified in the same run with the identity users check; a broken signature fails the run before anything is published | `scripts/release/sigstore.sh`, *Test · SHA256SUMS.txt and its keyless signature*, the publishing jobs |
 | Every built program, package and image reports the release version | `build-artifact.sh`, the SDK and image jobs |
 | One publication per tag at a time | workflow and job `concurrency` |
@@ -367,6 +367,7 @@ For the first beta, review the notes for `0.9.0-beta.1` and run the prerelease w
 | Asset | Contents |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (web host), `cli/` (CLI and stdio MCP), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Self-contained (no .NET installation needed), not single-file. |
+| `contextindex-agent-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | The [client agent](../installation/client-agent): `contextindex-agent` (`.exe` on Windows), one self-contained, trimmed single-file executable, with `README.md`, `LICENSE.md`, `THIRD-PARTY-NOTICES.md` and `VERSION` (`scripts/release/build-agent-artifact.sh`, built by the archives job, which checks the version it reports). `/account/agent` links to these names. |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | The CLI as a .NET tool (command `contextindex`): a pointer package plus one framework-dependent package per RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) with only that platform's native libraries (about 32 MB each; one platform-neutral package would carry every platform's native libraries, about 230 MB). No apphost: it runs with `dotnet contextindex.dll`. Installed with `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([CLI reference](../cli/index.md#net-tool)); not on nuget.org. |
 | `*.spdx.json` | SPDX 2.3 SBOM of each archive and package. |
 | `SHA256SUMS.txt` | SHA-256 of every asset (`sha256sum` format, sorted); `scripts/release/check-checksums.py` checks that it lists exactly the attached files. |
@@ -396,7 +397,7 @@ limitations (no paid code signing; checksums and keyless signatures instead).
 ### Checksums and signatures {#checksums-and-signatures}
 
 - **One checksum file, one signature.** The test stage writes `SHA256SUMS.txt` (`scripts/release/checksums.sh`) for all assets: the four
-  archives, the CLI tool packages and their SBOMs. `scripts/release/check-checksums.py --version <version>`
+  archives, the four client agent archives, the CLI tool packages and their SBOMs. `scripts/release/check-checksums.py --version <version>`
   requires exactly that set: every file listed with a matching SHA-256, no file without a line, no line without a file, nothing that is
   not part of the release. cosign signs the checksum file (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`); one signature
   covers every listed file.

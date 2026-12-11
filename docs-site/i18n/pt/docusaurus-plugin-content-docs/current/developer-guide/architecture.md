@@ -34,6 +34,7 @@ continuem a compilar.
 | `ContextIndex.Modules.Monitoring` | Módulo | Monitor de recursos, análise de pedidos e de MCP, registos de indexação, qualidade da pesquisa, alertas, agregações. |
 | `ContextIndex.Modules.Chat` | Módulo | Chat de IA: conversas, o pipeline RAG, ferramentas de projeto, pesquisa na web, o ambiente de execução partilhado de modelos, o catálogo de modelos. |
 | `ContextIndex.Modules.Notifications` | Módulo | Catálogo de eventos, subscrições e permissões, o expedidor da caixa de saída, canais de e-mail, Telegram, webhook e na aplicação. |
+| `ContextIndex.Modules.ClientSync` | Módulo | Agente cliente: dispositivos, códigos de inscrição, projetos pessoais, origens do cliente e sessões de sincronização (esquema), a política do agente cliente e o aviso aos administradores. |
 | `ContextIndex.Infrastructure` | Infraestrutura | O contexto EF Core e a base de dados de gestão, definições, o publicador de eventos, Git, conectores, fornecedores de embeddings, o ambiente de execução de plugins, encaminhamento do armazenamento, os backends dos endpoints de chat, atualizações, estatísticas de utilização. |
 | `ContextIndex.Infrastructure.Sqlite` | Infraestrutura | SQLite: o armazenamento de conhecimento (FTS5, pesquisa vetorial SIMD dentro do processo) e as migrações EF Core do fornecedor SQLite. |
 | `ContextIndex.Infrastructure.PostgreSql` | Infraestrutura | PostgreSQL: o armazenamento de conhecimento (`tsvector`, pgvector HNSW), o conector do servidor e as migrações EF Core do fornecedor PostgreSQL. |
@@ -74,6 +75,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -83,6 +85,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]

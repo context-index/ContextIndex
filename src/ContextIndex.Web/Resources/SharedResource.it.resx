@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Impostazioni di verifica degli aggiornamenti</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Solo gli amministratori vedono e modificano queste impostazioni. Le modifiche vengono registrate nell'audit.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Verifica periodicamente</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Disattivata per impostazione predefinita. Se attivata, il server controlla GitHub Releases all'intervallo scelto.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Attivata per impostazione predefinita. Il server controlla GitHub Releases all'intervallo scelto; se disattivata, ContextIndex non effettua alcuna connessione per gli aggiornamenti.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Notifica gli amministratori</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Mostra una notifica nell'app e un indicatore nella navigazione quando è disponibile una versione più recente.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Quando è disponibile una versione più recente: una notifica nell'app e un indicatore nella navigazione, oltre ai messaggi e-mail, Telegram e webhook delle impostazioni di notifica. La notifica stessa consente di disattivarle.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>Le notifiche degli aggiornamenti sono disattivate. È possibile riattivarle in Amministrazione → Aggiornamenti.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>È possibile riattivarle in Amministrazione → Aggiornamenti.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Disattiva le notifiche degli aggiornamenti</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canale</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Pre-release propone anche release candidate e beta.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stabile (predefinito) propone solo le versioni finali. Pre-release propone anche release candidate e beta: per provare presto le nuove versioni, ad esempio su un server di staging.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervallo di verifica</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Impostazioni di aggiornamento salvate.</value></data>
@@ -3853,6 +3856,7 @@
   <data name="RnNoDate" xml:space="preserve"><value>Senza data</value></data>
   <data name="RnSectionHighlights" xml:space="preserve"><value>In evidenza</value></data>
   <data name="RnAllChanges" xml:space="preserve"><value>Tutte le modifiche ({0})</value></data>
+  <data name="RnAllReleaseNotes" xml:space="preserve"><value>Tutte le note di rilascio</value></data>
   <data name="RnEntryCount" xml:space="preserve"><value>({0})</value></data>
   <data name="RnKindDevelopment" xml:space="preserve"><value>Sviluppo</value></data>
   <data name="RnKindStable" xml:space="preserve"><value>Stabile</value></data>
@@ -4329,7 +4333,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Motivo: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>Nuova versione disponibile</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} è disponibile</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Installata: {1}. Aprire Aggiornamenti per le note di rilascio e i passaggi di aggiornamento.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Installata: {1}. Aprire Aggiornamenti per le note di rilascio e i passaggi di aggiornamento. Per non ricevere più questi messaggi, disattivare le notifiche degli aggiornamenti dalla campanella delle notifiche o in Amministrazione → Aggiornamenti, dove è possibile riattivarle.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Blocco dell'accesso</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Account {0} bloccato dopo accessi non riusciti</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>Gli ulteriori tentativi di accesso vengono rifiutati fino al termine del blocco.</value></data>
@@ -7875,6 +7879,17 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Nei totali dei plugin di terze parti</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 raggiunge la GPU NVIDIA tramite il driver di Windows. Lì Vulkan elenca solo un renderer software, quindi la chat locale su Vulkan e gli embedding WebGPU non possono usare la GPU, e installare un driver Linux non cambia la situazione. Lo stato di un pacchetto di accelerazione (il pacchetto NVIDIA CUDA) mostra se supporta WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>trovata tramite il driver NVIDIA (NVML), non da Vulkan: solo un pacchetto di accelerazione può usarla</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>Agente client</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>I dipendenti possono sincronizzare cartelle dai loro computer in progetti personali privati. L'agente client resta disattivato finché un amministratore non lo attiva nel criterio dell'agente client.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>L'agente client è disponibile e disattivato</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>Agente client disponibile</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' non è una voce valida (da 1 a 256 caratteri, senza caratteri di controllo né spazi iniziali o finali) oppure è elencata due volte.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' non è uno dei valori consentiti: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>La quota di archiviazione per utente deve essere almeno pari alla dimensione massima dei file.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' non è un ruolo (Administrator, Maintainer o Reader) oppure è elencato due volte.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Sono consentite al massimo {0} voci.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' non è un numero di versione (ad esempio 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>Sincronizzazione dell'agente client</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>Passaggi della configurazione</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>Statistiche d'uso</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>Ulteriore aiuto</value></data>
@@ -7891,4 +7906,157 @@
   <data name="SetupHostNoteHost" xml:space="preserve"><value>Inserisci host.docker.internal come host. Su Linux avvia anche il container con --add-host=host.docker.internal:host-gateway (in Compose: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex installato direttamente sulla macchina</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>Installato con il pacchetto msi, pkg, deb o rpm o dall'archivio: localhost va bene se PostgreSQL è in esecuzione sulla stessa macchina.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Gli id di progetto che iniziano con «u-» sono riservati ai progetti personali.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Il progetto «{0}» è un progetto personale: solo l'agente client ne gestisce le cartelle e i collegamenti.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Le cartelle sincronizzate dall'agente client vengono aggiunte solo dall'agente client.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>L'agente client è disponibile solo su un server in modalità centralizzata.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>L'agente client è disattivato su questo server. Chiedi a un amministratore di attivarlo.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>Il criterio dell'agente client non consente a questo utente di usare l'agente client.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>Il codice di registrazione non è valido, è scaduto o è già stato usato. Crea un nuovo codice nel tuo account.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Codice di registrazione non trovato.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono creare codici di registrazione per altri utenti.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>Questo account ha già {0} dispositivi connessi, il massimo. Rimuovi prima un dispositivo nel tuo account.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Dispositivo non trovato.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>Il nome del dispositivo deve avere da 1 a 64 caratteri senza caratteri di controllo.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>{0} è obbligatorio e può avere al massimo {1} caratteri.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Conferma la rotazione con il nuovo token del dispositivo.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>Questo agente ({0}) è precedente alla versione più vecchia accettata dal server ({1}). Aggiorna l'agente.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Nuovo dispositivo dell'agente client</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Nuovo dispositivo {0} connesso</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Un agente client è stato connesso al tuo account. Se non sei stato tu, revoca il dispositivo.</value></data>
+  <data name="NavClientAgent" xml:space="preserve"><value>Agente client</value></data>
+  <data name="NavClientAgents" xml:space="preserve"><value>Agenti client</value></data>
+  <data name="GsActionConnectComputer" xml:space="preserve"><value>Connetti un computer</value></data>
+  <data name="AgentPageSubtitle" xml:space="preserve"><value>L'agente client carica cartelle dal tuo computer in progetti personali in cui solo tu puoi cercare.</value></data>
+  <data name="AgentOpenGuide" xml:space="preserve"><value>Guida</value></data>
+  <data name="AgentUnavailableTitle" xml:space="preserve"><value>L'agente client non è disponibile</value></data>
+  <data name="AgentNotOffered" xml:space="preserve"><value>Questo server non offre l'agente client: è disponibile solo su un server di team (modalità Central).</value></data>
+  <data name="AgentDisabledForUser" xml:space="preserve"><value>Nessun amministratore ha ancora attivato l'agente client. I tuoi dispositivi e le tue cartelle restano elencati qui sotto.</value></data>
+  <data name="AgentNotAllowed" xml:space="preserve"><value>Il criterio dell'agente client non include il tuo account. Chiedi l'accesso a un amministratore.</value></data>
+  <data name="AgentDownloadTitle" xml:space="preserve"><value>Download</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>L'agente client per la versione di questo server. Estrai l'archivio ed esegui contextindex-agent da un terminale.</value></data>
+  <data name="AgentDownloadFor" xml:space="preserve"><value>Scarica per {0} ({1})</value></data>
+  <data name="AgentDownloadOther" xml:space="preserve"><value>Altre piattaforme</value></data>
+  <data name="AgentDownloadVerify" xml:space="preserve"><value>Verifica il download con il file dei checksum della release:</value></data>
+  <data name="AgentConnectTitle" xml:space="preserve"><value>Connetti un computer</value></data>
+  <data name="AgentConnectHint" xml:space="preserve"><value>Crea un codice di registrazione monouso e inseriscilo nell'agente client. Il codice è valido per {0} minuti e funziona una sola volta.</value></data>
+  <data name="AgentCreateCode" xml:space="preserve"><value>Crea codice di registrazione</value></data>
+  <data name="AgentDeviceLimitReached" xml:space="preserve"><value>Hai raggiunto il massimo di {0} dispositivi. Revoca un dispositivo per connettere un altro computer.</value></data>
+  <data name="AgentCodeOnce" xml:space="preserve"><value>Il codice viene mostrato solo ora. Usalo prima che scada.</value></data>
+  <data name="AgentEnrollmentCode" xml:space="preserve"><value>Codice di registrazione</value></data>
+  <data name="AgentCopyCode" xml:space="preserve"><value>Copia codice</value></data>
+  <data name="AgentCodeValidUntil" xml:space="preserve"><value>Valido fino alle {0}.</value></data>
+  <data name="AgentEnrollCommand" xml:space="preserve"><value>Esegui sul tuo computer</value></data>
+  <data name="AgentShowQrCode" xml:space="preserve"><value>Mostra come codice QR</value></data>
+  <data name="AgentWithdrawCode" xml:space="preserve"><value>Ritira codice</value></data>
+  <data name="AgentCodeDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="AgentCodeWithdrawn" xml:space="preserve"><value>Il codice di registrazione è stato ritirato.</value></data>
+  <data name="AgentDevicesTitle" xml:space="preserve"><value>I miei dispositivi</value></data>
+  <data name="AgentDevicesHint" xml:space="preserve"><value>Computer connessi con l'agente client. Revocare un dispositivo ne interrompe subito la sincronizzazione.</value></data>
+  <data name="AgentShowRevoked" xml:space="preserve"><value>Mostra revocati</value></data>
+  <data name="AgentPlatform" xml:space="preserve"><value>Piattaforma</value></data>
+  <data name="AgentVersion" xml:space="preserve"><value>Versione dell'agente</value></data>
+  <data name="AgentLastSeen" xml:space="preserve"><value>Ultimo contatto</value></data>
+  <data name="AgentRename" xml:space="preserve"><value>Rinomina</value></data>
+  <data name="AgentRenameNamed" xml:space="preserve"><value>Rinomina il dispositivo {0}</value></data>
+  <data name="AgentRevokeNamed" xml:space="preserve"><value>Revoca il dispositivo {0}</value></data>
+  <data name="AgentNoDevices" xml:space="preserve"><value>Ancora nessun dispositivo</value></data>
+  <data name="AgentNoDevicesHint" xml:space="preserve"><value>Crea un codice di registrazione e connetti il tuo primo computer.</value></data>
+  <data name="AgentFoldersTitle" xml:space="preserve"><value>Cartelle sincronizzate</value></data>
+  <data name="AgentFoldersHint" xml:space="preserve"><value>Cartelle che l'agente client sincronizza nei tuoi progetti personali. Solo tu puoi vederle e cercarvi.</value></data>
+  <data name="AgentFolder" xml:space="preserve"><value>Cartella</value></data>
+  <data name="AgentDevice" xml:space="preserve"><value>Dispositivo</value></data>
+  <data name="AgentLastSync" xml:space="preserve"><value>Ultima sincronizzazione</value></data>
+  <data name="AgentSyncState" xml:space="preserve"><value>Sincronizzazione</value></data>
+  <data name="AgentIndexState" xml:space="preserve"><value>Indice</value></data>
+  <data name="AgentNeverSynced" xml:space="preserve"><value>Non ancora sincronizzata</value></data>
+  <data name="AgentNoFolders" xml:space="preserve"><value>Nessuna cartella sincronizzata</value></data>
+  <data name="AgentNoFoldersHint" xml:space="preserve"><value>Aggiungi una cartella sul tuo computer con contextindex-agent add &lt;folder&gt;.</value></data>
+  <data name="AgentProjectsWithoutFolders" xml:space="preserve"><value>Progetti personali senza cartella sincronizzata:</value></data>
+  <data name="AgentStorageTitle" xml:space="preserve"><value>Spazio di archiviazione</value></data>
+  <data name="AgentStorageUsed" xml:space="preserve"><value>Spazio utilizzato</value></data>
+  <data name="AgentStorageOf" xml:space="preserve"><value>{0} su {1}</value></data>
+  <data name="AgentStorageFiles" xml:space="preserve"><value>File sincronizzati: {0}</value></data>
+  <data name="AgentRenameDevice" xml:space="preserve"><value>Rinomina dispositivo</value></data>
+  <data name="AgentDeviceRenamed" xml:space="preserve"><value>Il dispositivo è stato rinominato in {0}.</value></data>
+  <data name="AgentRevokeConfirm" xml:space="preserve"><value>Revocare il dispositivo {0}? Il suo agente client smette subito di sincronizzare; per usarlo di nuovo, connettilo con un nuovo codice di registrazione.</value></data>
+  <data name="AgentDeviceRevokedToast" xml:space="preserve"><value>Il dispositivo {0} è stato revocato.</value></data>
+  <data name="AgentState_active" xml:space="preserve"><value>Attiva</value></data>
+  <data name="AgentState_paused" xml:space="preserve"><value>In pausa</value></data>
+  <data name="AgentState_suspended" xml:space="preserve"><value>Sospesa</value></data>
+  <data name="AgentState_quota-exceeded" xml:space="preserve"><value>Quota superata</value></data>
+  <data name="AgentState_resync-required" xml:space="preserve"><value>Serve una sincronizzazione completa</value></data>
+  <data name="AgentAdminSubtitle" xml:space="preserve"><value>I dipendenti sincronizzano cartelle dai loro computer in progetti personali privati. Tu vedi dispositivi e utilizzo, mai il loro contenuto.</value></data>
+  <data name="AgentAdminNotOffered" xml:space="preserve"><value>L'agente client è disponibile solo su un server di team (modalità Central). Questo server è in modalità Local.</value></data>
+  <data name="AgentNoticeTitle" xml:space="preserve"><value>Novità: l'agente client (disattivato)</value></data>
+  <data name="AgentNoticeBody" xml:space="preserve"><value>Con l'agente client, i dipendenti sincronizzano cartelle dai loro computer in progetti personali in cui solo loro possono cercare. Resta disattivato finché non lo attivi nel criterio e scegli chi può usarlo.</value></data>
+  <data name="AgentNoticeOpenPolicy" xml:space="preserve"><value>Apri il criterio</value></data>
+  <data name="AgentNoticeDocs" xml:space="preserve"><value>Documentazione</value></data>
+  <data name="AgentNoticeDismiss" xml:space="preserve"><value>Ignora</value></data>
+  <data name="AgentTabOverview" xml:space="preserve"><value>Panoramica</value></data>
+  <data name="AgentTabDevices" xml:space="preserve"><value>Dispositivi</value></data>
+  <data name="AgentTabPolicy" xml:space="preserve"><value>Criterio</value></data>
+  <data name="AgentStatDevices" xml:space="preserve"><value>Dispositivi</value></data>
+  <data name="AgentStatActive24h" xml:space="preserve"><value>Attivi nelle ultime 24 ore</value></data>
+  <data name="AgentStatUsers" xml:space="preserve"><value>Utenti</value></data>
+  <data name="AgentStatFolders" xml:space="preserve"><value>Cartelle sincronizzate</value></data>
+  <data name="AgentStatStorage" xml:space="preserve"><value>Spazio di archiviazione</value></data>
+  <data name="AgentStatProblems" xml:space="preserve"><value>Cartelle con problemi</value></data>
+  <data name="AgentAreasTitle" xml:space="preserve"><value>Aree personali</value></data>
+  <data name="AgentAreasHint" xml:space="preserve"><value>Per utente: solo conteggi e spazio. Nomi, percorsi e contenuto dei progetti personali restano privati.</value></data>
+  <data name="AgentPersonalProjects" xml:space="preserve"><value>Progetti personali</value></data>
+  <data name="AgentNoAreas" xml:space="preserve"><value>Ancora nessuna area personale</value></data>
+  <data name="AgentAllDevices" xml:space="preserve"><value>Tutti i dispositivi</value></data>
+  <data name="AgentAllDevicesHint" xml:space="preserve"><value>I dispositivi dell'agente client di tutti gli utenti (solo metadati). Revocare un dispositivo ne interrompe subito la sincronizzazione.</value></data>
+  <data name="AgentFilterByUser" xml:space="preserve"><value>Filtra per utente o dispositivo</value></data>
+  <data name="AgentNoDevicesAdmin" xml:space="preserve"><value>Nessun dispositivo dell'agente client</value></data>
+  <data name="AgentAdminRevokeConfirm" xml:space="preserve"><value>Revocare il dispositivo {0} di {1}? Il suo agente client smette subito di sincronizzare.</value></data>
+  <data name="AgentPolicyAccess" xml:space="preserve"><value>Accesso</value></data>
+  <data name="AgentPolicyAccessHint" xml:space="preserve"><value>Disattivato per impostazione predefinita. Finché è attivo, ogni utente attivo può connettere computer, a meno che tu non lo limiti per ruolo, gruppo o utente.</value></data>
+  <data name="AgentPolicyEnabled" xml:space="preserve"><value>Agente client attivo</value></data>
+  <data name="AgentPolicyEnabledHint" xml:space="preserve"><value>Gli utenti possono creare codici di registrazione e gli agenti connessi possono sincronizzare.</value></data>
+  <data name="AgentPolicyAllowedRoles" xml:space="preserve"><value>Ruoli consentiti</value></data>
+  <data name="AgentPolicyAllowedRolesHint" xml:space="preserve"><value>nessuno selezionato: nessuna limitazione per ruolo</value></data>
+  <data name="AgentPolicyAllowedGroups" xml:space="preserve"><value>Gruppi consentiti</value></data>
+  <data name="AgentPolicyAllowedUsers" xml:space="preserve"><value>Utenti consentiti</value></data>
+  <data name="AgentPolicyOnePerLine" xml:space="preserve"><value>Un gruppo del provider di identità per riga.</value></data>
+  <data name="AgentPolicyAllowedUsersHint" xml:space="preserve"><value>Un nome utente o id utente per riga.</value></data>
+  <data name="AgentPolicyLimits" xml:space="preserve"><value>Limiti</value></data>
+  <data name="AgentPolicyLimitsHint" xml:space="preserve"><value>Spazio e conteggi per utente.</value></data>
+  <data name="AgentPolicyQuota" xml:space="preserve"><value>Quota di spazio per utente</value></data>
+  <data name="AgentPolicyMaxFileSize" xml:space="preserve"><value>File più grande</value></data>
+  <data name="AgentPolicyMaxFiles" xml:space="preserve"><value>File per cartella</value></data>
+  <data name="AgentPolicyMaxFolders" xml:space="preserve"><value>Cartelle sincronizzate per utente</value></data>
+  <data name="AgentPolicyMaxDevices" xml:space="preserve"><value>Dispositivi per utente</value></data>
+  <data name="AgentPolicyFiles" xml:space="preserve"><value>File</value></data>
+  <data name="AgentPolicyFilesHint" xml:space="preserve"><value>Cosa l'agente client lascia sul computer.</value></data>
+  <data name="AgentPolicyExclusions" xml:space="preserve"><value>Esclusioni aggiuntive</value></data>
+  <data name="AgentPolicyExclusionsHint" xml:space="preserve"><value>Un pattern per riga, sintassi .gitignore; in aggiunta alle esclusioni globali del server.</value></data>
+  <data name="AgentPolicySecretScan" xml:space="preserve"><value>File che sembrano contenere un segreto</value></data>
+  <data name="AgentSecretScan_skip" xml:space="preserve"><value>Salta e segnala (nulla lascia il computer)</value></data>
+  <data name="AgentSecretScan_warn" xml:space="preserve"><value>Carica e avvisa</value></data>
+  <data name="AgentSecretScan_off" xml:space="preserve"><value>Nessuna scansione dei segreti</value></data>
+  <data name="AgentPolicyLifetimes" xml:space="preserve"><value>Codici e dispositivi</value></data>
+  <data name="AgentPolicyLifetimesHint" xml:space="preserve"><value>Per quanto tempo sono validi i codici e i token dei dispositivi.</value></data>
+  <data name="AgentPolicyCodeMinutes" xml:space="preserve"><value>Validità del codice di registrazione (minuti)</value></data>
+  <data name="AgentPolicyInstallerDays" xml:space="preserve"><value>Validità del codice del programma di installazione (giorni)</value></data>
+  <data name="AgentPolicyTokenRotation" xml:space="preserve"><value>Ruota i token dei dispositivi dopo (giorni)</value></data>
+  <data name="AgentPolicyInactiveDays" xml:space="preserve"><value>Revoca i dispositivi inattivi dopo (giorni)</value></data>
+  <data name="AgentPolicyOffboarding" xml:space="preserve"><value>Conserva l'area di un utente eliminato (giorni)</value></data>
+  <data name="AgentPolicyIndexing" xml:space="preserve"><value>Indicizzazione personale</value></data>
+  <data name="AgentPolicyIndexingHint" xml:space="preserve"><value>I progetti personali vengono indicizzati in una corsia propria, così i progetti aziendali non restano mai senza risorse.</value></data>
+  <data name="AgentPolicyConcurrentRuns" xml:space="preserve"><value>Esecuzioni personali contemporanee</value></data>
+  <data name="AgentPolicyCpu" xml:space="preserve"><value>Quota di CPU</value></data>
+  <data name="AgentPolicyDebounce" xml:space="preserve"><value>Attesa dopo una sincronizzazione</value></data>
+  <data name="AgentPolicyStorage" xml:space="preserve"><value>Database di un progetto personale</value></data>
+  <data name="AgentStorage_sqlite" xml:space="preserve"><value>Un database SQLite dedicato</value></data>
+  <data name="AgentStorage_default" xml:space="preserve"><value>L'impostazione predefinita dell'installazione</value></data>
+  <data name="AgentPolicyUpdates" xml:space="preserve"><value>Aggiornamenti</value></data>
+  <data name="AgentPolicyAutoUpdate" xml:space="preserve"><value>Aggiornamenti dell'agente</value></data>
+  <data name="AgentAutoUpdate_off" xml:space="preserve"><value>Disattivati</value></data>
+  <data name="AgentAutoUpdate_notify" xml:space="preserve"><value>Notifica</value></data>
+  <data name="AgentAutoUpdate_auto" xml:space="preserve"><value>Automatici</value></data>
+  <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Versione minima dell'agente</value></data>
+  <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Gli agenti più vecchi vengono rifiutati. Vuoto: qualsiasi versione.</value></data>
+  <data name="AgentPolicySaved" xml:space="preserve"><value>Il criterio dell'agente client è stato salvato.</value></data>
 </root>

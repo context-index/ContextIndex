@@ -149,7 +149,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Die Daten eines Plugins (alle oder mit projectId die eines Projekts) als JSON Lines exportieren, auch nach dem Ende seiner Lizenz (protokolliert). | Administrator |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Das Kontingent des Datenspeichers eines Plugins festlegen (maxMegabytes 1-1048576, maxEntries 1-100000000); beide null: zurück zu den Standardwerten. | Administrator |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | Installierte Version, Update-Einstellungen und das Ergebnis der letzten Prüfung (keine ausgehende Anfrage). | Administrator |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Die periodische Prüfung ein- oder ausschalten (standardmässig aus), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert). | Administrator |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Die periodische Prüfung ein- oder ausschalten (bei neuen Installationen standardmässig an), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert). | Administrator |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | Das konfigurierte GitHub-Repository jetzt auf Releases prüfen (eine ausgehende HTTPS-Anfrage, keine Installationsdaten; auditiert). | Administrator |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | Status des Archiv-Downloads. | Administrator |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | Das Archiv eines geprüften Releases für diese Plattform herunterladen und prüfen (SHA256SUMS, Grösse, erlaubte HTTPS-Hosts). Installiert es nie. | Administrator |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-Die periodische Prüfung ein- oder ausschalten (standardmässig aus), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert).
+Die periodische Prüfung ein- oder ausschalten (bei neuen Installationen standardmässig an), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ Beispiel (Standardwerte):
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 
@@ -8878,7 +8878,7 @@ Ein Provider, den das Paket für ein Gerät nutzen kann.
 
 Wie ein Ordner gelesen wird.
 
-Typ: einer der Werte `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+Typ: einer der Werte `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`, `ClientSync`.
 
 ### `GpuDevice` {#schema-gpudevice}
 

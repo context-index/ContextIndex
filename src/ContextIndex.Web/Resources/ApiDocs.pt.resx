@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
@@ -262,7 +262,7 @@
   <data name="Embedding_model_profiles_f297330a" xml:space="preserve"><value>Perfis de modelos de embedding.</value></data>
   <data name="Embedding_profile_id_default_e8fc6782" xml:space="preserve"><value>ID do perfil de embedding (a predefinição é o perfil predefinido do sistema).</value></data>
   <data name="Embedding_similarity_only_meaning_7d517df3" xml:space="preserve"><value>Apenas semelhança de embeddings (significado, paráfrases, outros idiomas).</value></data>
-  <data name="Enable_or_disable_the_6b8863be" xml:space="preserve"><value>Ativar ou desativar a verificação periódica (desativada por predefinição), escolher o canal (stable/prerelease), o intervalo e as notificações (auditado).</value></data>
+  <data name="Enable_or_disable_the_09ce4b2e" xml:space="preserve"><value>Ativar ou desativar a verificação periódica (ativada por predefinição nas novas instalações), escolher o canal (stable/prerelease), o intervalo e as notificações (auditado).</value></data>
   <data name="Enable_the_chat_default_54698b38" xml:space="preserve"><value>Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; ativar a pesquisa na web requer webSearchConsent=true.</value></data>
   <data name="Enabled_92c1cdfd" xml:space="preserve"><value>Ativado</value></data>
   <data name="End_of_the_time_8cc3fead" xml:space="preserve"><value>Fim do intervalo de tempo (ISO 8601); predefinição: agora.</value></data>
@@ -1553,4 +1553,24 @@ declarações são uma camada de aprovação e de políticas, não uma sandbox.<
   <data name="One_entry_per_device_bd382ad0" xml:space="preserve"><value>Uma entrada por dispositivo e pacote que o serve, enquanto o pacote não estiver instalado ou ativo (nada enquanto os plugins estiverem desativados). 'action' é install (abrir o pacote na loja de plugins), activate (o pacote está instalado mas não ativo) ou docs (a instalação de plugins está desativada). 'dismissal' é none, not-now (até 'dismissedUntil') ou for-good. 'key' é o que a chamada de ocultação recebe.</value></data>
   <data name="Show_every_dismissed_acceleration_5986e080" xml:space="preserve"><value>Mostra novamente todas as sugestões ocultas de pacotes de aceleração deste utilizador.</value></data>
   <data name="The_acceleration_packs_suggested_70969d9a" xml:space="preserve"><value>Os pacotes de aceleração sugeridos para as GPU e NPU desta máquina, com o estado de ocultação do utilizador que chama.</value></data>
+  <data name="Client_agent_6aaa8f5c" xml:space="preserve"><value>Agente cliente</value></data>
+  <data name="Create_a_one_time_6c6b3059" xml:space="preserve"><value>Criar um código de registo de utilização única para o agente cliente (só em sessões do navegador; o código é devolvido uma única vez).</value></data>
+  <data name="Every_user_s_client_6d7809dc" xml:space="preserve"><value>Os dispositivos do agente cliente de todos os utilizadores (só metadados: proprietário, nome, plataforma, versão do agente, registo, última atividade, revogação).</value></data>
+  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>Mudar o nome de um dos seus dispositivos do agente cliente (auditado antigo → novo).</value></data>
+  <data name="Revoke_any_user_s_636da2e1" xml:space="preserve"><value>Revogar o dispositivo do agente cliente de qualquer utilizador: o seu token de dispositivo deixa de funcionar no pedido seguinte.</value></data>
+  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>Revogar um dos seus dispositivos do agente cliente: o seu token de dispositivo deixa de funcionar no pedido seguinte.</value></data>
+  <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>Retirar um código de registo não utilizado antes de expirar.</value></data>
+  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>Os seus dispositivos do agente cliente: nome, plataforma, versão do agente, última atividade, como foram registados (os revogados com includeRevoked=true).</value></data>
+  <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>purpose interactive (predefinição) é válido durante os minutos da política do agente cliente, installer durante os seus dias. O código funciona uma vez, só para quem o chama e só enquanto a política do agente cliente estiver ligada e o permitir.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>Substitui a política do agente cliente (validada; os erros de campo indicam a propriedade a alterar; auditada antigo → novo).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>A política do agente cliente: ativado ou desativado, quem o pode usar, quotas e limites, exclusões, análise de segredos, validade de códigos e tokens, indexação pessoal, atualizações.</value></data>
+  <data name="A_code_for_an_31b2520c" xml:space="preserve"><value>Um código para um instalador (válido durante dias)</value></data>
+  <data name="A_code_to_type_ecd98842" xml:space="preserve"><value>Um código para escrever ou colar no computador (válido durante minutos)</value></data>
+  <data name="A_new_device_name_7e3dc468" xml:space="preserve"><value>Um novo nome de dispositivo</value></data>
+  <data name="Also_list_revoked_devices_ab7dd3c7" xml:space="preserve"><value>Listar também os dispositivos revogados.</value></data>
+  <data name="Client_agent_device_id_de3b2dae" xml:space="preserve"><value>Id do dispositivo do agente cliente (id na lista de dispositivos).</value></data>
+  <data name="Defaults_off_a47ab522" xml:space="preserve"><value>Predefinições (desativado)</value></data>
+  <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Id do código de registo (id na resposta que criou o código; não o código).</value></data>
+  <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Ativado para os membros de um grupo</value></data>
+  <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Apenas os dispositivos deste utilizador: id ou nome de utilizador.</value></data>
 </root>

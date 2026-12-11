@@ -34,6 +34,7 @@ sürümü için geliştirilen eklentiler derlenmeye devam eder.
 | `ContextIndex.Modules.Monitoring` | Modül | Kaynak izleyicisi, istek ve MCP analizi, dizinleme günlükleri, arama kalitesi, uyarılar, toplulaştırmalar. |
 | `ContextIndex.Modules.Chat` | Modül | Yapay zekâ sohbeti: konuşmalar, RAG işlem hattı, proje araçları, web araması, paylaşılan model çalışma zamanı, model kataloğu. |
 | `ContextIndex.Modules.Notifications` | Modül | Olay kataloğu, abonelikler ve izinler, giden kutusu dağıtıcısı, e-posta, Telegram, webhook ve uygulama içi kanallar. |
+| `ContextIndex.Modules.ClientSync` | Modül | İstemci aracı: cihazlar, kayıt kodları, kişisel projeler, istemci kaynakları ve senkronizasyon oturumları (şema), istemci aracı ilkesi ve yönetici bildirimi. |
 | `ContextIndex.Infrastructure` | Altyapı | EF Core bağlamı ve yönetim veritabanı, ayarlar, olay yayımlayıcısı, Git, bağlayıcılar, embedding sağlayıcıları, eklenti çalışma zamanı, depolama yönlendirmesi, sohbet uç noktası arka uçları, güncellemeler, kullanım istatistikleri. |
 | `ContextIndex.Infrastructure.Sqlite` | Altyapı | SQLite: bilgi deposu (FTS5, süreç içi SIMD vektör araması) ve SQLite sağlayıcısının EF Core geçişleri. |
 | `ContextIndex.Infrastructure.PostgreSql` | Altyapı | PostgreSQL: bilgi deposu (`tsvector`, pgvector HNSW), sunucu bağlayıcısı ve PostgreSQL sağlayıcısının EF Core geçişleri. |
@@ -74,6 +75,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -83,6 +85,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]

@@ -11,7 +11,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 
 **Τοπική**: σε αυτή τη διεργασία, στον κατάλογο δεδομένων (χωρίς διακομιστή, χωρίς κλειδί API). **Απομακρυσμένη**: το HTTP API ενός διακομιστή που εκτελείται (`--server` ή `CONTEXTINDEX_SERVER` και ένα κλειδί API). Κάθε εντολή δέχεται επίσης `--json` (έξοδος JSON), `--help` και, στην τοπική λειτουργία, `--data`· οι απομακρυσμένες εντολές δέχονται `--server` και `--api-key-file`· οι εντολές που αλλάζουν κάτι δέχονται `--yes` (επιβεβαίωση χωρίς ερώτηση).
 
-407 εντολές σε 51 ομάδες.
+414 εντολές σε 52 ομάδες.
 
 | Εντολή | Λειτουργία | Σύνοψη |
 |---|---|---|
@@ -132,6 +132,13 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`oauth-clients create`](#oauth-clients-create) | Απομακρυσμένη | Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Απομακρυσμένη | Αλλαγή του ονόματος ή των URI ανακατεύθυνσης ενός πελάτη OAuth. |
 | [`oauth-clients delete`](#oauth-clients-delete) | Απομακρυσμένη | Διαγραφή ενός πελάτη OAuth (τα tokens του παύουν να λειτουργούν). |
+| [`agents codes create`](#agents-codes-create) | Τοπική | Δημιουργία κωδικού εγγραφής μίας χρήσης για τον πράκτορα πελάτη ενός χρήστη (στον διακομιστή· εμφανίζει τον κωδικό μία φορά). |
+| [`agents codes revoke`](#agents-codes-revoke) | Απομακρυσμένη | Ανάκληση ενός αχρησιμοποίητου κωδικού εγγραφής πριν λήξει. |
+| [`agents devices list`](#agents-devices-list) | Απομακρυσμένη | Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σας· με --all όλων των χρηστών, για διαχειριστές). |
+| [`agents devices rename`](#agents-devices-rename) | Απομακρυσμένη | Μετονομασία μιας συσκευής του πράκτορα πελάτη. |
+| [`agents devices revoke`](#agents-devices-revoke) | Απομακρυσμένη | Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη). |
+| [`agents policy show`](#agents-policy-show) | Απομακρυσμένη | Εμφάνιση της πολιτικής του πράκτορα πελάτη (διαχειριστές). |
+| [`agents policy set`](#agents-policy-set) | Απομακρυσμένη | Αλλαγή της πολιτικής του πράκτορα πελάτη (διαχειριστές· οι επιλογές που παραλείπονται διατηρούν την τιμή τους). |
 | [`models list`](#models-list) | Τοπική ή απομακρυσμένη | Μοντέλα ενσωματώσεων (ενσωματωμένος κατάλογος και Hugging Face) και αν είναι εγκατεστημένα. |
 | [`models download`](#models-download) | Τοπική ή απομακρυσμένη | Λήψη ενός ενσωματωμένου μοντέλου ενσωματώσεων (προεπιλογή: multilingual-e5-small)· οι όροι άδειας απαιτούν --accept-license. |
 | [`models verify`](#models-verify) | Τοπική ή απομακρυσμένη | Επαλήθευση των αρχείων ενός εγκατεστημένου μοντέλου ενσωματώσεων έναντι των hashes τους (έξοδος 1 όταν δεν ταιριάζουν). |
@@ -2641,6 +2648,137 @@ contextindex oauth-clients delete <client>
 | HTTP API | `DELETE /api/v1/admin/oauth-clients/{clientId}` |
 | Καταγραφή ελέγχου | `oauth.client-deleted` |
 
+## `agents` {#agents}
+
+### `contextindex agents codes create` {#agents-codes-create}
+
+Δημιουργία κωδικού εγγραφής μίας χρήσης για τον πράκτορα πελάτη ενός χρήστη (στον διακομιστή· εμφανίζει τον κωδικό μία φορά).
+
+Εκτελείται στον διακομιστή (τοπική λειτουργία), εντός του ορίου εμπιστοσύνης του καταλόγου δεδομένων: η υποστήριξη δημιουργεί έναν κωδικό για συγκεκριμένο χρήστη και τον παραδίδει. Οι χρήστες δημιουργούν τους δικούς τους κωδικούς στον λογαριασμό τους. Η πολιτική του πράκτορα πελάτη πρέπει να είναι ενεργή και να επιτρέπει τον χρήστη. Ο κωδικός λειτουργεί μία φορά.
+
+```text
+contextindex agents codes create [--user <user>] [--purpose <purpose>]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Τοπική |
+| HTTP API | `POST /api/v1/account/agent/codes` |
+| Καταγραφή ελέγχου | `agent.code-created` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--user <user>` | Ο χρήστης για τον οποίο θα ανεβάζει αρχεία ο πράκτορας (αναγνωριστικό ή όνομα χρήστη). |
+| `--purpose <purpose>` | interactive (προεπιλογή: ισχύει για λίγα λεπτά) ή installer (ισχύει για λίγες ημέρες). |
+
+### `contextindex agents codes revoke` {#agents-codes-revoke}
+
+Ανάκληση ενός αχρησιμοποίητου κωδικού εγγραφής πριν λήξει.
+
+```text
+contextindex agents codes revoke <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/account/agent/codes/{id}` |
+| Καταγραφή ελέγχου | `agent.code-revoked` |
+
+### `contextindex agents devices list` {#agents-devices-list}
+
+Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σας· με --all όλων των χρηστών, για διαχειριστές).
+
+```text
+contextindex agents devices list [--all] [--user <user>] [--revoked]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` |
+| Καταγραφή ελέγχου | Κανένα |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--all` | Οι συσκευές όλων των χρηστών (διαχειριστές). |
+| `--user <user>` | Με --all: μόνο οι συσκευές αυτού του χρήστη (αναγνωριστικό ή όνομα χρήστη). |
+| `--revoked` | Και οι ανακληθείσες συσκευές. |
+
+### `contextindex agents devices rename` {#agents-devices-rename}
+
+Μετονομασία μιας συσκευής του πράκτορα πελάτη.
+
+```text
+contextindex agents devices rename <id> [--name <text>]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `PATCH /api/v1/account/agent/devices/{id}` |
+| Καταγραφή ελέγχου | `agent.device-renamed` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--name <text>` | Το νέο όνομα (1-64 χαρακτήρες). |
+
+### `contextindex agents devices revoke` {#agents-devices-revoke}
+
+Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη).
+
+```text
+contextindex agents devices revoke <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
+| Καταγραφή ελέγχου | `agent.device-revoked` |
+
+### `contextindex agents policy show` {#agents-policy-show}
+
+Εμφάνιση της πολιτικής του πράκτορα πελάτη (διαχειριστές).
+
+```text
+contextindex agents policy show
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/admin/client-agents/policy` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex agents policy set` {#agents-policy-set}
+
+Αλλαγή της πολιτικής του πράκτορα πελάτη (διαχειριστές· οι επιλογές που παραλείπονται διατηρούν την τιμή τους).
+
+```text
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `PUT /api/v1/admin/client-agents/policy` |
+| Καταγραφή ελέγχου | `agent.policy-changed` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--enabled <true\|false>` | Ενεργοποίηση ή απενεργοποίηση του πράκτορα πελάτη. |
+| `--allowed-roles <list>` | Ρόλοι που μπορούν να τον χρησιμοποιούν, χωρισμένοι με κόμμα (κενό: χωρίς περιορισμό ανά ρόλο). |
+| `--allowed-groups <list>` | Ομάδες του παρόχου ταυτότητας που μπορούν να τον χρησιμοποιούν, χωρισμένες με κόμμα. |
+| `--allowed-users <list>` | Αναγνωριστικά ή ονόματα χρηστών που μπορούν να τον χρησιμοποιούν, χωρισμένα με κόμμα. |
+| `--quota-mb <number>` | Όριο αποθηκευτικού χώρου ανά χρήστη σε MB. |
+| `--max-file-mb <number>` | Το μεγαλύτερο αρχείο που αποστέλλει ο πράκτορας, σε MB. |
+| `--max-devices <number>` | Συσκευές ανά χρήστη. |
+| `--max-folders <number>` | Συγχρονισμένοι φάκελοι ανά χρήστη. |
+| `--code-minutes <number>` | Πόσο διαρκεί η ισχύς ενός κωδικού εγγραφής, σε λεπτά. |
+| `--secret-scan <skip\|warn\|off>` | Τι κάνει ο πράκτορας με ένα αρχείο που φαίνεται να περιέχει μυστικό. |
+| `--file <path>` | Ένα αρχείο JSON με ολόκληρη την πολιτική (όπως την εμφανίζει το agents policy show --json)· οι άλλες επιλογές την αλλάζουν επιπλέον. |
+
 ## `models` {#models}
 
 ### `contextindex models list` {#models-list}
@@ -4658,7 +4796,7 @@ contextindex logs query [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--cursor <cursor>` | Ο cursor της επόμενης σελίδας. |
 | `--limit <n>` | Εγγραφές ανά σελίδα. |
 
@@ -4688,7 +4826,7 @@ contextindex logs tail [--stream <stream>] [--text <text>] [--level <level>] [--
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 
 ### `contextindex logs status` {#logs-status}
 
@@ -4744,7 +4882,7 @@ contextindex logs export [--stream <stream>] [--text <text>] [--level <level>] [
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--format <format>` | jsonl (προεπιλογή) ή csv. |
 | `--output <file>` | Πού θα αποθηκευτεί το αρχείο (αρχείο ή φάκελος· προεπιλογή: το όνομα αρχείου του διακομιστή στον τρέχοντα φάκελο). |
 
@@ -4795,7 +4933,7 @@ contextindex logs email [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--files-from <date>` | Αποστολή των αρχείων από αυτή την ημέρα. |
 | `--files-to <date>` | Αποστολή των αρχείων έως αυτή την ημέρα. |
 
@@ -4944,7 +5082,7 @@ contextindex audit query [--actor <text>] [--action <action>] [--area <area>] [-
 | `--actor <text>` | Μέρος του εκτελούντος (ή ένα id χρήστη). |
 | `--action <action>` | Μια ενέργεια του καταλόγου ή μέρος ενός ονόματος. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--target <text>` | Μέρος του στόχου. |
 | `--from <time>` | Από (UTC, ISO 8601). |
 | `--to <time>` | Έως (UTC, αποκλειστικά). |
@@ -4971,7 +5109,7 @@ contextindex audit export [--actor <text>] [--action <action>] [--area <area>] [
 | `--actor <text>` | Μέρος του εκτελούντος (ή ένα id χρήστη). |
 | `--action <action>` | Μια ενέργεια του καταλόγου ή μέρος ενός ονόματος. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--target <text>` | Μέρος του στόχου. |
 | `--from <time>` | Από (UTC, ISO 8601). |
 | `--to <time>` | Έως (UTC, αποκλειστικά). |

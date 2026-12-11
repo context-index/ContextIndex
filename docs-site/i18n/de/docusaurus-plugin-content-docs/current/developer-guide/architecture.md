@@ -34,6 +34,7 @@ weiterhin kompilieren.
 | `ContextIndex.Modules.Monitoring` | Modul | Ressourcenüberwachung, Anfrage- und MCP-Analyse, Indizierungsprotokolle, Suchqualität, Alarme, Aggregationen. |
 | `ContextIndex.Modules.Chat` | Modul | KI-Chat: Unterhaltungen, die RAG-Pipeline, Projekt-Tools, Websuche, die gemeinsame Modelllaufzeit, der Modellkatalog. |
 | `ContextIndex.Modules.Notifications` | Modul | Ereigniskatalog, Abonnements und Berechtigungen, der Outbox-Dispatcher, Kanäle für E-Mail, Telegram, Webhooks und In-App-Benachrichtigungen. |
+| `ContextIndex.Modules.ClientSync` | Modul | Client-Agent: Geräte, Registrierungscodes, persönliche Projekte, Client-Quellen und Synchronisierungssitzungen (Schema), die Client-Agent-Richtlinie und der Hinweis an die Administratoren. |
 | `ContextIndex.Infrastructure` | Infrastruktur | Der EF-Core-Kontext und die Verwaltungsdatenbank, Einstellungen, der Ereignis-Publisher, Git, Konnektoren, Embedding-Anbieter, die Plugin-Laufzeit, Speicherrouting, die Backends der Chat-Endpunkte, Updates, Nutzungsstatistik. |
 | `ContextIndex.Infrastructure.Sqlite` | Infrastruktur | SQLite: der Wissensspeicher (FTS5, prozessinterne SIMD-Vektorsuche) und die EF-Core-Migrationen des SQLite-Anbieters. |
 | `ContextIndex.Infrastructure.PostgreSql` | Infrastruktur | PostgreSQL: der Wissensspeicher (`tsvector`, pgvector HNSW), der Serverkonnektor und die EF-Core-Migrationen des PostgreSQL-Anbieters. |
@@ -74,6 +75,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -83,6 +85,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]

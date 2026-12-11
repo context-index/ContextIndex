@@ -29,6 +29,7 @@ Administratoren finden ihre Themen im [Benutzerhandbuch](../user-guide/index.md)
 | [Analyzer und Sprachen](./analyzers.md) | an einem Analyzer arbeitest oder wissen musst, was ContextIndex aus einer Sprache extrahiert. |
 | [Tests](./testing.md) | Tests ausführst, schreibst oder debuggst oder PostgreSQL, Modelle oder die GPU für die optionalen Testsuiten einrichtest. |
 | [Datenbankmigrationen](./database-migrations.md) | das Verwaltungsschema (EF Core, beide Anbieter) oder das Wissensschema änderst. |
+| [Sync-Protokoll des Client-Agents](./client-agent-protocol.md) | am Client-Agent oder seiner Serverseite arbeitest: Sitzungen, Manifeste, Packs, fortsetzbare Uploads, Übernahme, Kontingente, Bereinigung. |
 | [Lokalisierung](./localization.md) | einen UI-Text, eine Sprache oder das Verhalten bei der Schreibrichtung von rechts nach links hinzufügst oder änderst. |
 | [Designsystem](./design-system.md) | UI-Komponenten erstellst oder änderst: Tokens, Komponenten, Themes, die Content-Security-Policy. |
 | [Dokumentation und Screenshots](./documentation.md) | Seiten dieser Website schreibst oder ihre Screenshots und die README-Bilder neu erzeugst. |

@@ -64,6 +64,42 @@ public static class SourceKindDetector
                 // An unreadable subfolder does not decide the kind.
             }
         }
+        return Suggest(codeFiles, docFiles);
+    }
+
+    /// <summary>
+    /// Suggests the kind from relative file paths ('/'-separated, e.g. the manifest of a client agent's synced folder) instead of a folder
+    /// on this machine: the same rules (up to 5,000 files, hidden and build or dependency folders skipped), applied to the paths in the
+    /// order given.
+    /// </summary>
+    public static SourceKindSuggestion Detect(IEnumerable<string> relativePaths, SystemSettings? settings = null)
+    {
+        ArgumentNullException.ThrowIfNull(relativePaths);
+        settings ??= new SystemSettings();
+        var docs = new HashSet<string>(settings.DocumentationExtensions, StringComparer.OrdinalIgnoreCase);
+        var code = new HashSet<string>(settings.CodeExtensions, StringComparer.OrdinalIgnoreCase);
+        int codeFiles = 0, docFiles = 0, seen = 0;
+        foreach (var path in relativePaths)
+        {
+            if (string.IsNullOrEmpty(path) || IsInSkippedFolder(path)) continue;
+            if (++seen > MaxFiles) break;
+            var extension = Path.GetExtension(path);
+            if (code.Contains(extension)) codeFiles++;
+            else if (docs.Contains(extension)) docFiles++;
+        }
+        return Suggest(codeFiles, docFiles);
+    }
+
+    private static bool IsInSkippedFolder(string relativePath)
+    {
+        var segments = relativePath.Split('/');
+        for (var i = 0; i < segments.Length - 1; i++)
+            if (segments[i].StartsWith('.') || SkippedFolders.Contains(segments[i])) return true;
+        return false;
+    }
+
+    private static SourceKindSuggestion Suggest(int codeFiles, int docFiles)
+    {
         var total = codeFiles + docFiles;
         if (total == 0) return new SourceKindSuggestion(SourceKind.Mixed, 0, 0, "no code or documentation files found: mixed indexes both");
         var smaller = Math.Min(codeFiles, docFiles) / (double)total;

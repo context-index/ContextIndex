@@ -1136,6 +1136,8 @@ html.search-page-wrapper main {
 }
 
 /* Left-to-right content: code, keyboard keys and paths keep their direction inside Arabic text. */
+/* rtlcss (the build of every right-to-left locale) would flip direction: ltr and text-align: left, so the rules are ignored. */
+/*rtl:begin:ignore*/
 [dir='rtl'] :is(code, kbd, samp, pre) {
   direction: ltr;
   unicode-bidi: isolate;
@@ -1144,12 +1146,32 @@ html.search-page-wrapper main {
 [dir='rtl'] pre {
   text-align: left;
 }
+/*rtl:end:ignore*/
 
 /* UI labels, messages and English words inside Arabic text keep their own direction (otherwise "/admin/settings" shows as
    "admin/settings/" and English sentences end with ".use"). */
 [dir='rtl'] :is(.ci-ui, .ci-msg, em) {
   unicode-bidi: plaintext;
 }
+
+/* The release notes (docs/release-notes, generated from CHANGELOG.md): the entries and the version numbers are English and keep
+   their direction on the Arabic page, like the in-app release notes ("0.9.0-beta.3" otherwise reads "beta.3-0.9.0"). The Arabic build
+   mirrors the style sheet (rtlcss), so these rules are excluded from it: they are written for the right-to-left page already. */
+/*rtl:begin:ignore*/
+[dir='rtl'].docs-doc-id-release-notes .theme-doc-markdown :is(ul, ol) {
+  direction: ltr;
+  text-align: left;
+}
+
+[dir='rtl'].docs-doc-id-release-notes .theme-doc-markdown h2 {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+[dir='rtl'].docs-doc-id-release-notes .table-of-contents__link {
+  unicode-bidi: plaintext;
+}
+/*rtl:end:ignore*/
 
 @media (forced-colors: active) {
   .menu__link--active:not(.menu__link--sublist),

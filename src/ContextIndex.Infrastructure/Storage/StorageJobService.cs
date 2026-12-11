@@ -146,6 +146,8 @@ public sealed class StorageJobService(
     public async Task<StorageChangePlan> PlanAsync(AccessScope scope, string projectId, string? targetProvider, string? method, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
+        // Another user's personal project: no storage change (privacy boundary; its database stays where the client agent policy put it).
+        if (scope.IsHidden(projectId)) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
             ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
         var target = ProjectStorageProviders.Normalize(targetProvider) ?? throw new ArgumentException(ServiceMessages.StorageTargetRequired);
@@ -244,6 +246,8 @@ public sealed class StorageJobService(
     public async Task<StorageJobView> StartAsync(AccessScope scope, string projectId, StorageChangeRequest request, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
+        // Another user's personal project: no storage change (privacy boundary; its database stays where the client agent policy put it).
+        if (scope.IsHidden(projectId)) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
             ?? throw new NotFoundException($"Project '{projectId}' was not found.");
         if (!request.Confirmed) throw new ArgumentException(ServiceMessages.StorageConfirmWarning);
@@ -374,6 +378,8 @@ public sealed class StorageJobService(
     public async Task RevertAsync(AccessScope scope, string projectId, Guid? storageId, string? confirmProjectName, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
+        // Another user's personal project: no storage change (privacy boundary; its database stays where the client agent policy put it).
+        if (scope.IsHidden(projectId)) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
             ?? throw new NotFoundException($"Project '{projectId}' was not found.");
         if (!string.Equals(confirmProjectName?.Trim(), project.Name, StringComparison.Ordinal))
@@ -425,6 +431,7 @@ public sealed class StorageJobService(
         RequireAdministrator(scope);
         var row = await db.ProjectDatabases.FirstOrDefaultAsync(d => d.Id == storageId, cancellationToken)
                   ?? throw new NotFoundException(ServiceMessages.StorageDatabaseNotFound);
+        if (scope.IsHidden(row.ProjectId)) throw new NotFoundException(ServiceMessages.StorageDatabaseNotFound);
         if (row.State is not (ProjectDatabaseStates.Retired or ProjectDatabaseStates.Failed))
             throw new InvalidOperationException(ServiceMessages.StorageOnlyRetiredDelete);
         var name = await projects.Projects.AsNoTracking().Where(p => p.Id == row.ProjectId).Select(p => p.Name).FirstOrDefaultAsync(cancellationToken) ?? row.ProjectId;
@@ -443,6 +450,8 @@ public sealed class StorageJobService(
     public async Task PurgeSharedCopyAsync(AccessScope scope, string projectId, string? confirmProjectName, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
+        // Another user's personal project: no storage change (privacy boundary; its database stays where the client agent policy put it).
+        if (scope.IsHidden(projectId)) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
         var project = await projects.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
             ?? throw new NotFoundException($"Project '{projectId}' was not found.");
         if (!string.Equals(confirmProjectName?.Trim(), project.Name, StringComparison.Ordinal)) throw new ArgumentException(ServiceMessages.StorageConfirmName);

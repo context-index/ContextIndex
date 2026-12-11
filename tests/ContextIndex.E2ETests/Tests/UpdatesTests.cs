@@ -16,8 +16,8 @@ using static Microsoft.Playwright.Assertions;
 namespace ContextIndex.E2ETests.Tests;
 
 /// <summary>
-/// A server whose last update check (stored like a real one) found a newer release with hostile release notes. No network: the update
-/// check is off by default and is never triggered by these tests.
+/// A server whose last update check (stored like a real one) found a newer release with hostile release notes. No network from the
+/// background check: it is on by default, but the stored check is recent, so the next periodic check is a day away.
 /// </summary>
 public sealed class UpdatesServerFixture : ServerFixture
 {
@@ -100,9 +100,9 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         // The release has no archive for this platform: no download is offered.
         await Expect(upgrade).ToContainTextAsync("no archive for this platform");
 
-        // The periodic check is off by default and nothing was requested.
+        // The periodic check is on by default on a new installation.
         await Page.Locator("[data-ui-id='admin.updates.tab.current']").ClickAsync();
-        await Expect(Page.Locator("[data-testid=update-enabled] input, input[data-testid=update-enabled]").First).Not.ToBeCheckedAsync();
+        await Expect(Page.Locator("[data-testid=update-enabled] input, input[data-testid=update-enabled]").First).ToBeCheckedAsync();
         await AssertHealthyAsync();
     }
 
@@ -122,6 +122,36 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         await Expect(Page.GetByLabel("Check interval")).ToHaveValueAsync("48");
         await Expect(SelectedOption("Channel")).ToHaveTextAsync("Prerelease");
         await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_update_notification_turns_update_notifications_off_and_says_how_to_turn_them_on_again()
+    {
+        var updates = Server.Services.GetRequiredService<UpdateService>();
+        var settings = await updates.GetSettingsAsync(CancellationToken.None);
+        await updates.GetStatusAsync(CancellationToken.None);
+        try
+        {
+            await GotoAsync("/projects");
+            await Page.GetByTestId("notification-bell").ClickAsync();
+            var update = Page.Locator("[data-testid=notification-item][data-kind^='update.']");
+            await Expect(update.First.GetByTestId("notification-update-turn-off-hint")).ToHaveTextAsync("You can turn them on again under Administration → Updates.");
+            await update.First.GetByTestId("notification-update-turn-off").ClickAsync();
+            await ExpectSnackbarAsync("Update notifications are off. Turn them on again under Administration → Updates.");
+            await Expect(update).ToHaveCountAsync(0);
+            var stored = await updates.GetSettingsAsync(CancellationToken.None);
+            Assert.False(stored.Notify);
+            Assert.Equal(settings.Enabled, stored.Enabled);
+
+            // Administration → Updates shows it off, where it is turned on again.
+            await GotoAsync("/admin/updates");
+            await Expect(Page.GetByLabel("Notify administrators")).Not.ToBeCheckedAsync();
+            await AssertHealthyAsync();
+        }
+        finally
+        {
+            await updates.SaveSettingsAsync(settings, "e2e", null, CancellationToken.None);
+        }
     }
 
     [Fact]
