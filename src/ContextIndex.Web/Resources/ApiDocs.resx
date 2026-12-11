@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
@@ -281,7 +281,7 @@ Larger files are skipped and reported (never silently); binary files are exclude
   <data name="Embedding_model_profiles_f297330a" xml:space="preserve"><value>Embedding model profiles.</value></data>
   <data name="Embedding_profile_id_default_e8fc6782" xml:space="preserve"><value>Embedding profile id (default is the system default profile).</value></data>
   <data name="Embedding_similarity_only_meaning_7d517df3" xml:space="preserve"><value>Embedding similarity only (meaning, paraphrases, other languages).</value></data>
-  <data name="Enable_or_disable_the_6b8863be" xml:space="preserve"><value>Enable or disable the periodic check (off by default), choose the channel (stable/prerelease), interval and notifications (audited).</value></data>
+  <data name="Enable_or_disable_the_09ce4b2e" xml:space="preserve"><value>Enable or disable the periodic check (on by default on new installations), choose the channel (stable/prerelease), interval and notifications (audited).</value></data>
   <data name="Enable_the_chat_default_54698b38" xml:space="preserve"><value>Enable the chat; default, activated and per-project models; generation defaults and per-conversation limits, context, CPU/GPU, concurrency, queue, timeout, retention, memory, web search and endpoint settings (audited). Allowing remote endpoints requires remoteEndpointsConsent=true; enabling web search requires webSearchConsent=true.</value></data>
   <data name="Enabled_92c1cdfd" xml:space="preserve"><value>Enabled</value></data>
   <data name="End_of_the_time_8cc3fead" xml:space="preserve"><value>End of the time window (ISO 8601); default now.</value></data>
@@ -1554,4 +1554,24 @@ declarations are an approval and policy layer, not a sandbox.</value></data>
   <data name="One_entry_per_device_bd382ad0" xml:space="preserve"><value>One entry per device and pack that serves it while the pack is not installed or not active (nothing while plugins are off). 'action' is install (open the pack in the plugin store), activate (the pack is installed but not active) or docs (installing plugins is off). 'dismissal' is none, not-now (until 'dismissedUntil') or for-good. 'key' is what the dismiss call takes.</value></data>
   <data name="Show_every_dismissed_acceleration_5986e080" xml:space="preserve"><value>Show every dismissed acceleration pack suggestion of this user again.</value></data>
   <data name="The_acceleration_packs_suggested_70969d9a" xml:space="preserve"><value>The acceleration packs suggested for the GPUs and NPUs of this machine, with the calling user's dismissal state.</value></data>
+  <data name="Client_agent_6aaa8f5c" xml:space="preserve"><value>Client agent</value></data>
+  <data name="Create_a_one_time_6c6b3059" xml:space="preserve"><value>Create a one-time enrollment code for the client agent (browser sessions only; the code is returned once).</value></data>
+  <data name="Every_user_s_client_6d7809dc" xml:space="preserve"><value>Every user's client agent devices (metadata only: owner, name, platform, agent version, enrolled, last seen, revoked).</value></data>
+  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>Rename one of your client agent devices (audited old → new).</value></data>
+  <data name="Revoke_any_user_s_636da2e1" xml:space="preserve"><value>Revoke any user's client agent device: its device token stops working with its next request.</value></data>
+  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>Revoke one of your client agent devices: its device token stops working with its next request.</value></data>
+  <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>Withdraw an unused enrollment code before it expires.</value></data>
+  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>Your client agent devices: name, platform, agent version, last seen, how they were enrolled (revoked ones with includeRevoked=true).</value></data>
+  <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>purpose interactive (default) is valid for the minutes of the client agent policy, installer for its days. The code works once, only for the caller, and only while the client agent policy is on and allows the caller.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>Replace the client agent policy (validated; field errors name the property to change; audited old → new).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates.</value></data>
+  <data name="A_code_for_an_31b2520c" xml:space="preserve"><value>A code for an installer (valid for days)</value></data>
+  <data name="A_code_to_type_ecd98842" xml:space="preserve"><value>A code to type or paste on your computer (valid for minutes)</value></data>
+  <data name="A_new_device_name_7e3dc468" xml:space="preserve"><value>A new device name</value></data>
+  <data name="Also_list_revoked_devices_ab7dd3c7" xml:space="preserve"><value>Also list revoked devices.</value></data>
+  <data name="Client_agent_device_id_de3b2dae" xml:space="preserve"><value>Client agent device id (id in the device list).</value></data>
+  <data name="Defaults_off_a47ab522" xml:space="preserve"><value>Defaults (off)</value></data>
+  <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Enrollment code id (id in the response that created the code; not the code).</value></data>
+  <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>On for the members of one group</value></data>
+  <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Only the devices of this user: id or user name.</value></data>
 </root>

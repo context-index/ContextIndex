@@ -5,13 +5,15 @@
 import React, {type ReactNode} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {translate} from '@docusaurus/Translate';
+import Link from '@docusaurus/Link';
 import MadeInSwitzerland from '@site/src/components/MadeInSwitzerland';
 import {PRODUCTION_PERFORMANCE, PRODUCTION_WEBSITE, performancePage, siteOrigin, websitePage, websitePages} from '@site/src/components/siteLinks';
 
 /**
  * The website's footer (contextindex-website: Layout/MainLayout.razor, wwwroot/css/site.css), copied 1:1: "Made with ♥ in
  * Switzerland" with the Swiss flag, and the website's links (the explainers, the performance site, privacy, legal notice) and the
- * licence. A bar over the whole width; its content keeps the width of the top bar.
+ * licence, and "What's new" (the website links it next to Documentation): this site's release notes. A bar over the whole width; its
+ * content keeps the width of the top bar.
  */
 export default function Footer(): ReactNode {
   const {i18n, siteConfig} = useDocusaurusContext();
@@ -39,6 +41,9 @@ export default function Footer(): ReactNode {
           <a href={websitePage(website, locale, websitePages.legal)}>
             {translate({id: 'ci.site.legal', message: 'Legal notice', description: 'Footer: the website\'s legal notice'})}
           </a>
+          <Link to="/docs/release-notes" data-testid="footer-whats-new">
+            {translate({id: 'ci.site.whatsNew', message: "What's new", description: 'Footer: the release notes page of the documentation'})}
+          </Link>
           {license && (
             <a className="license-link" href={license}>
               {translate({id: 'ci.site.license', message: 'License', description: 'Footer: the licence text of ContextIndex'})}

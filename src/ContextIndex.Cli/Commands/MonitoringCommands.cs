@@ -41,7 +41,7 @@ public static class MonitoringCommands
         CliOption.Text("level", "level", "Minimum level: Trace, Debug, Information, Warning, Error, Critical."), CliOption.Text("from", "time", "From (ISO 8601)."),
         CliOption.Text("to", "time", "To (ISO 8601)."), CliOption.Text("category", "name", "A logger category."), CliOption.Text("trace", "id", "A trace id."),
         CliOption.Text("request", "id", "A request id."), CliOption.Text("user", "id", "A user id."), CliOption.Text("project", "id", "A project."),
-        CliOption.Text("channel", "channel", "ui, api, mcp, cli or system."),
+        CliOption.Text("channel", "channel", "ui, api, mcp, cli, system or agent."),
     ];
 
     private static (string, object?)[] Logs(CliContext c) =>
@@ -54,7 +54,7 @@ public static class MonitoringCommands
     private static readonly CliOption[] AuditFilter =
     [
         CliOption.Text("actor", "text", "Part of the actor (or a user id)."), CliOption.Text("action", "action", "An action of the catalog, or part of a name."),
-        CliOption.Text("area", "area", "user, project, chat, ..."), CliOption.Text("channel", "channel", "ui, api, mcp, cli or system."),
+        CliOption.Text("area", "area", "user, project, chat, ..."), CliOption.Text("channel", "channel", "ui, api, mcp, cli, system or agent."),
         CliOption.Text("target", "text", "Part of the target."), CliOption.Text("from", "time", "From (UTC, ISO 8601)."), CliOption.Text("to", "time", "To (UTC, exclusive)."),
         CliOption.Flag("failures", "Only failures."),
     ];

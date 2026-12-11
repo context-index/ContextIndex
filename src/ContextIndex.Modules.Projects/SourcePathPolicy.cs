@@ -159,9 +159,16 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         };
     }
 
-    /// <summary>Checks a registered folder: the remote for mirrors, the path otherwise.</summary>
-    public SourcePathViolation? CheckFolder(SourceFolder folder) =>
-        folder.GitMode == GitMode.RemoteMirror ? CheckRemote(folder.RemoteUrl) : Check(folder.Path);
+    /// <summary>
+    /// Checks a registered folder: the remote for mirrors, the path otherwise. A folder synced by the client agent has no server path (its
+    /// files come from its owner's content store, never from this server's file system): it passes without a path and is refused with one.
+    /// </summary>
+    public SourcePathViolation? CheckFolder(SourceFolder folder) => folder.GitMode switch
+    {
+        GitMode.RemoteMirror => CheckRemote(folder.RemoteUrl),
+        GitMode.ClientSync => string.IsNullOrEmpty(folder.Path) ? null : Violation(SourcePathViolationReason.OutsideAllowedRoots, folder.Path),
+        _ => Check(folder.Path),
+    };
 
     private SourcePathViolation Violation(SourcePathViolationReason reason, string path, string? resolved = null, string? suggested = null) => new()
     {

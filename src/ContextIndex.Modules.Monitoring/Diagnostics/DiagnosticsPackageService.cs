@@ -150,13 +150,20 @@ public sealed class DiagnosticsPackageService(
                 RunsByStatus = projectRuns.GroupBy(r => r.Status.ToString()).ToDictionary(g => g.Key, g => g.Count()),
                 FilesFailedLast30Days = projectRuns.Sum(r => r.FilesFailed),
                 LastRun = projectRuns.FirstOrDefault() is { } last ? new { Status = last.Status.ToString(), last.QueuedAt, last.FinishedAt, DurationSeconds = last.Duration?.TotalSeconds } : null,
-                LastFailure = lastFailed is null ? null : new { lastFailed.QueuedAt, Error = await redactor.RedactAsync(lastFailed.Error, cancellationToken) },
+                // Another user's personal project: counts and states only (its error texts can name its files).
+                LastFailure = lastFailed is null ? null : new
+                {
+                    lastFailed.QueuedAt,
+                    Error = scope.IsHidden(project.Id) ? null : await redactor.RedactAsync(lastFailed.Error, cancellationToken),
+                },
             });
         }
 
         var recentErrors = new List<object?[]>();
         foreach (var d in errors)
-            recentErrors.Add([d.CreatedAt, d.ProjectId, d.Stage, d.Component, d.Path, d.Line, await redactor.RedactAsync(d.Message, cancellationToken)]);
+            recentErrors.Add(scope.IsHidden(d.ProjectId)
+                ? [d.CreatedAt, d.ProjectId, d.Stage, d.Component, null, null, null]
+                : [d.CreatedAt, d.ProjectId, d.Stage, d.Component, d.Path, d.Line, await redactor.RedactAsync(d.Message, cancellationToken)]);
 
         var package = new Dictionary<string, object?>(StringComparer.Ordinal)
         {

@@ -7,8 +7,9 @@ description: "Une liste de contrôle pour exploiter ContextIndex comme serveur d
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex est sécurisé par défaut sur une seule machine : en mode Local, il écoute uniquement sur `127.0.0.1`, n'établit aucune connexion sortante sauf
-à la demande d'un administrateur et stocke ses secrets sous forme chiffrée. Un **serveur d'équipe** (mode Central) est accessible à d'autres personnes et nécessite donc
+ContextIndex est sécurisé par défaut sur une seule machine : en mode Local, il écoute uniquement sur `127.0.0.1`, n'établit aucune connexion sortante, hormis la vérification des mises à jour
+(une requête par jour à l'API GitHub Releases sans données d'installation, activée par défaut et facile à désactiver), sauf
+à la demande d'un administrateur, et stocke ses secrets sous forme chiffrée. Un **serveur d'équipe** (mode Central) est accessible à d'autres personnes et nécessite donc
 quelques décisions réfléchies. Cette page constitue la liste de contrôle ; les pages liées expliquent chaque point.
 
 ## Ce que ContextIndex fait automatiquement {#built-in}
@@ -24,7 +25,7 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
 | Accès | L'accès aux projets est refusé sauf autorisation explicite et vérifié à chaque requête ; les projets inconnus et interdits sont présentés de la même manière. Les clés d'API sont en lecture seule sauf si la portée `write` ou `admin` a été choisie pour elles (API HTTP uniquement ; `admin` réservée à un administrateur) ; les jetons OAuth sont en lecture seule. `mcp:write` permet uniquement aux outils MCP de plugins de modifier des données. |
 | Sources | Seuls les administrateurs choisissent ce qui est lu ; les dossiers sources doivent se trouver sous les racines autorisées ; le répertoire de données est toujours refusé. Git s'exécute sans shell, sans invites ni assistants d'identification et n'exécute jamais les filtres ou hooks des dépôts. |
 | Secrets | Les mots de passe des connexions aux bases de données, les secrets des canaux et les clés OAuth sont chiffrés avec le trousseau de clés Data Protection, ne sont jamais réaffichés, jamais consignés dans les journaux et jamais inclus dans les paquets de diagnostic. |
-| Connexions sortantes | Aucun service d'IA externe. Les connexions sortantes ont lieu uniquement pour les actions d'un administrateur (téléchargements de modèles avec sommes de contrôle prédéfinies, dépôts Git distants, vérification des mises à jour une fois activée, recherche web du chat une fois activée), pour le fournisseur d'identité et les canaux de notification configurés, et pour les [statistiques d'utilisation anonymes](./usage-statistics) lorsqu'elles sont activées (compteurs uniquement ; la page présente le rapport exact). |
+| Connexions sortantes | Aucun service d'IA externe. Les connexions sortantes ont lieu uniquement pour les actions d'un administrateur (téléchargements de modèles avec sommes de contrôle prédéfinies, dépôts Git distants, recherche web du chat une fois activée), pour la [vérification des mises à jour](./updates#update-check) lorsqu'elle est activée (activée par défaut : une requête par jour à l'API GitHub Releases sans données d'installation), pour le fournisseur d'identité et les canaux de notification configurés, et pour les [statistiques d'utilisation anonymes](./usage-statistics) lorsqu'elles sont activées (compteurs uniquement ; la page présente le rapport exact). |
 
 ## Liste de contrôle pour un serveur d'équipe {#checklist}
 
@@ -57,6 +58,9 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
   ([Clients OAuth](./oauth-clients)).
 - Demandez aux utilisateurs de définir une expiration et une restriction par projet pour leurs clés d'API, et de les laisser en lecture seule sauf si un script doit modifier quelque chose
   ([Accès API](../user-guide/api-access)).
+- N'activez l'[agent client](./client-agents) que pour les utilisateurs qui en ont besoin (rôles, groupes ou utilisateurs autorisés de sa stratégie). Ses
+  jetons d'appareil ne fonctionnent que dans le protocole de l'agent, sont vérifiés dans la base de données à chaque requête, sont renouvelés tous les 7 jours et
+  révoquent l'appareil si un jeton remplacé est réutilisé. Révoquez immédiatement les appareils d'un ordinateur perdu ; supprimer un utilisateur révoque tous ses appareils.
 
 ### Sources {#sources}
 
@@ -67,6 +71,7 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
 - Exécutez ContextIndex sous le compte propriétaire des dépôts plutôt que de définir `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
 - Conservez la politique relative aux worktrees sur *Automatique* : elle bloque les projets qui mélangent des worktrees d'un même dépôt en mode Central
   ([Paramètres](./settings#indexing-defaults)).
+- Agent client : placez le stockage de contenu (`ContextIndex:ClientAgents:StorageDirectory`) sur un volume chiffré et sauvegardez-le avec le répertoire de données ; il contient le code source synchronisé de chaque employé. Chaque utilisateur a sa propre zone, nommée d'après un hachage à clé de son identifiant, et aucune requête ne révèle ce qu'un autre utilisateur stocke ([Protocole de synchronisation de l'agent client](../developer-guide/client-agent-protocol#isolation)).
 
 ### Bases de données {#databases}
 
@@ -91,7 +96,7 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
 
 ### Connexions sortantes {#outbound-connections}
 
-- Pour les environnements isolés du réseau ou réglementés, définissez `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`, désactivez les
+- Pour les environnements isolés du réseau ou réglementés, définissez `ContextIndex:Updates:Allowed=false` (la vérification des mises à jour est activée par défaut), `ContextIndex:Chat:WebSearchAllowed=false`, désactivez les
   statistiques d'utilisation ([Statistiques d'utilisation anonymes](./usage-statistics), ou définissez `ContextIndex:UsageStatistics:Endpoint` sur une valeur
   vide) et faites pointer `ContextIndex:Models:DownloadBaseUrl` et `ContextIndex:Chat:DownloadBaseUrl` vers un miroir interne.
 - Limitez les téléchargements de modèles aux hôtes de confiance (`ContextIndex:Chat:AllowedDownloadHosts`).
@@ -110,7 +115,7 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
 - Examinez régulièrement le [journal d'audit](./security-and-audit) et définissez la *Rétention de l'audit* conformément à votre politique
   ([Paramètres](./settings#privacy-and-retention)).
 - Laissez *Enregistrer le texte des requêtes de recherche* désactivé sauf si vous en avez besoin : les requêtes peuvent contenir des termes sensibles.
-- Maintenez ContextIndex à jour : activez la vérification des mises à jour ou suivez les nouvelles versions ([Mises à jour](./updates)).
+- Maintenez ContextIndex à jour : laissez la vérification des mises à jour activée (valeur par défaut) ou suivez les nouvelles versions ([Mises à jour](./updates)).
 
 ## Pages connexes {#related-pages}
 

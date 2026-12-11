@@ -34,6 +34,9 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
     /// <summary>Settings with a field id on their page (docs/design-system.md, "Global search").</summary>
     public static readonly IReadOnlyList<SettingEntry> Settings =
     [
+        // Administration > Client agents (policy tab)
+        new("AgentPolicyEnabled", "/admin/client-agents?tab=policy", "agent-policy-enabled", "NavClientAgents", "AgentPolicyAccess", "AgentPolicyEnabledHint"),
+        new("AgentPolicyQuota", "/admin/client-agents?tab=policy", "agent-policy-quota", "NavClientAgents", "AgentPolicyLimits"),
         // Administration > Settings
         new("DefaultIndexingMode", "/admin/settings", "settings-default-indexing-mode", "Settings", "IndexingDefaults"),
         new("IntervalMinutes", "/admin/settings", "settings-default-interval-minutes", "Settings", "IndexingDefaults"),
@@ -124,11 +127,12 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
     private string Local(string key) => localizer[key].Value;
 
     /// <summary>Pages (with settings) and actions matching the query, best first, at most <paramref name="limit"/> per group.</summary>
-    public IReadOnlyList<QuickSearchGroupResult> Search(AccessScope scope, string query, int limit)
+    /// <param name="hidden">Navigation entries switched off for the caller (Components/Layout/NavGates), by href; null: only the support page follows its option.</param>
+    public IReadOnlyList<QuickSearchGroupResult> Search(AccessScope scope, string query, int limit, IReadOnlySet<string>? hidden = null)
     {
         limit = Math.Clamp(limit, 1, QuickSearchService.MaxLimit);
-        var pages = Pages(scope, query).Concat(SettingsFor(scope, query)).OrderByDescending(i => i.Score).ThenBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
-        var actions = Actions(scope, query).OrderByDescending(i => i.Score).ToList();
+        var pages = Pages(scope, query, hidden).Concat(SettingsFor(scope, query).Where(s => hidden?.Contains(s.Href?.Split('?', '#')[0] ?? "") != true)).OrderByDescending(i => i.Score).ThenBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var actions = Actions(scope, query, hidden).OrderByDescending(i => i.Score).ToList();
         return
         [
             new() { Group = QuickSearchGroups.Pages, Items = pages.Take(limit).ToList(), HasMore = pages.Count > limit },
@@ -136,7 +140,7 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
         ];
     }
 
-    private IEnumerable<QuickSearchItem> Pages(AccessScope scope, string query)
+    private IEnumerable<QuickSearchItem> Pages(AccessScope scope, string query, IReadOnlySet<string>? hidden)
     {
         var entries = NavCatalog.Sections.SelectMany(s => s.Entries.Select(e => (Section: (string?)s.LabelKey, Entry: e)))
             .Concat(ExtraPages.Select(e => (Section: (string?)null, Entry: e)));
@@ -175,7 +179,7 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
         }
     }
 
-    private IEnumerable<QuickSearchItem> Actions(AccessScope scope, string query)
+    private IEnumerable<QuickSearchItem> Actions(AccessScope scope, string query, IReadOnlySet<string>? hidden)
     {
         var actions = new List<(string Key, string Href, string Icon)>();
         if (scope.IsAdministrator) actions.Add(("NewProject", "/projects/new", Icons.Plus));

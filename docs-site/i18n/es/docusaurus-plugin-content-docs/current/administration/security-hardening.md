@@ -7,7 +7,8 @@ description: Lista de comprobación para ejecutar ContextIndex como servidor de 
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex es seguro de forma predeterminada en un único equipo: en modo local solo escucha en `127.0.0.1`, no establece conexiones salientes salvo que
+ContextIndex es seguro de forma predeterminada en un único equipo: en modo local solo escucha en `127.0.0.1`, no establece conexiones salientes, salvo la comprobación de actualizaciones
+(una solicitud al día a la API GitHub Releases sin datos de la instalación, activada de forma predeterminada y fácil de desactivar), a menos que
 un administrador lo solicite y almacena sus secretos cifrados. Un **servidor de equipo** (modo central) es accesible para otras personas, por lo que requiere
 tomar algunas decisiones de forma consciente. Esta página contiene la lista de comprobación; las páginas enlazadas explican cada apartado.
 
@@ -24,7 +25,7 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 | Acceso | El acceso a los proyectos se deniega salvo que se haya concedido y se comprueba en cada consulta; los proyectos desconocidos y aquellos a los que se deniega el acceso se presentan de la misma forma. Las claves de API son de solo lectura salvo que se haya elegido para ellas el ámbito `write` o `admin` (solo API HTTP; `admin` solo para un administrador); los tokens OAuth son de solo lectura. `mcp:write` solo permite que las herramientas MCP de plugins cambien datos. |
 | Orígenes | Solo los administradores eligen qué se lee; las carpetas de origen deben estar dentro de las raíces permitidas; el directorio de datos siempre se rechaza. Git se ejecuta sin shell, solicitudes de entrada ni asistentes de credenciales, y nunca ejecuta filtros ni hooks del repositorio. |
 | Secretos | Las contraseñas de las conexiones de base de datos, los secretos de los canales y las claves OAuth se cifran con el anillo de claves de Data Protection, nunca se vuelven a mostrar, nunca se registran y nunca se incluyen en los paquetes de diagnóstico. |
-| Conexiones salientes | No se utilizan servicios externos de IA. Las conexiones salientes solo se producen como resultado de acciones de un administrador (descargas de modelos con sumas de comprobación fijadas, remotos de Git, comprobación de actualizaciones una vez habilitada, búsqueda web del chat una vez habilitada), para el proveedor de identidad y los canales de notificación configurados, y para las [estadísticas de uso anónimas](./usage-statistics) mientras estén activadas (solo recuentos; la página muestra el informe exacto). |
+| Conexiones salientes | No se utilizan servicios externos de IA. Las conexiones salientes solo se producen como resultado de acciones de un administrador (descargas de modelos con sumas de comprobación fijadas, remotos de Git, búsqueda web del chat una vez habilitada), para la [comprobación de actualizaciones](./updates#update-check) mientras esté activada (activada de forma predeterminada: una solicitud al día a la API GitHub Releases sin datos de la instalación), para el proveedor de identidad y los canales de notificación configurados, y para las [estadísticas de uso anónimas](./usage-statistics) mientras estén activadas (solo recuentos; la página muestra el informe exacto). |
 
 ## Lista de comprobación para un servidor de equipo {#checklist}
 
@@ -57,6 +58,9 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
   ([Clientes OAuth](./oauth-clients)).
 - Pida a los usuarios que establezcan una fecha de caducidad y una restricción de proyectos para las claves de API, y que las mantengan de solo lectura salvo que un script deba cambiar algo
   ([Acceso a la API](../user-guide/api-access)).
+- Active el [agente cliente](./client-agents) solo para los usuarios que lo necesiten (roles, grupos o usuarios permitidos de su directiva). Sus
+  tokens de dispositivo solo funcionan en el protocolo del agente, se comprueban en la base de datos en cada solicitud, rotan cada 7 días y revocan el
+  dispositivo si se reutiliza un token sustituido. Revoque de inmediato los dispositivos de un ordenador perdido; eliminar un usuario revoca todos sus dispositivos.
 
 ### Orígenes {#sources}
 
@@ -67,6 +71,7 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 - Ejecute ContextIndex como propietario de los repositorios en lugar de establecer `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
 - Mantenga la directiva de worktrees en *Automático*: bloquea los proyectos que mezclan worktrees de un mismo repositorio en modo central
   ([Configuración](./settings#indexing-defaults)).
+- Agente cliente: coloque el almacén de contenido (`ContextIndex:ClientAgents:StorageDirectory`) en un volumen cifrado y haga su copia de seguridad con el directorio de datos; contiene el código fuente sincronizado de todos los empleados. Cada usuario tiene un área propia, con el nombre de un hash con clave de su id, y ninguna solicitud revela lo que almacena otro usuario ([Protocolo de sincronización del agente cliente](../developer-guide/client-agent-protocol#isolation)).
 
 ### Bases de datos {#databases}
 
@@ -91,7 +96,7 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 
 ### Conexiones salientes {#outbound-connections}
 
-- En entornos aislados de la red o regulados: `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`, las
+- En entornos aislados de la red o regulados: `ContextIndex:Updates:Allowed=false` (la comprobación de actualizaciones está activada de forma predeterminada), `ContextIndex:Chat:WebSearchAllowed=false`, las
   estadísticas de uso desactivadas ([Estadísticas de uso anónimas](./usage-statistics), o `ContextIndex:UsageStatistics:Endpoint` establecido en un
   valor vacío), y `ContextIndex:Models:DownloadBaseUrl` y `ContextIndex:Chat:DownloadBaseUrl` apuntando a una réplica interna.
 - Restrinja las descargas de modelos a hosts de confianza (`ContextIndex:Chat:AllowedDownloadHosts`).
@@ -110,7 +115,7 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 - Revise el [registro de auditoría](./security-and-audit) periódicamente y ajuste *Retención de auditoría* a su directiva
   ([Configuración](./settings#privacy-and-retention)).
 - Mantenga *Registrar el texto de las búsquedas* desactivado salvo que lo necesite: las consultas pueden contener términos sensibles.
-- Mantenga ContextIndex actualizado: active la comprobación de actualizaciones o consulte las versiones publicadas ([Actualizaciones](./updates)).
+- Mantenga ContextIndex actualizado: mantenga activada la comprobación de actualizaciones (el valor predeterminado) o consulte las versiones publicadas ([Actualizaciones](./updates)).
 
 ## Páginas relacionadas {#related-pages}
 

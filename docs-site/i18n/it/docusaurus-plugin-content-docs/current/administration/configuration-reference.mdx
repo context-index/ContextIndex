@@ -243,6 +243,16 @@ Voci del catalogo gestite dall'operatore, ad esempio modelli replicati su mirror
 | `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | booleano | `false` | Contrassegnato come prima scelta consigliata. |
 | `ContextIndex:Chat:AdditionalCatalog:n:Notes` | testo | (nessuno) | Ulteriori osservazioni mostrate nel catalogo. |
 
+## Agente client {#client-agents}
+
+L'archivio dei contenuti dell'[agente client](../developer-guide/client-agent-protocol): le cartelle che i dipendenti sincronizzano dai loro computer.
+
+| Chiave | Tipo | Valore predefinito | Effetto |
+|---|---|---|---|
+| `ContextIndex:ClientAgents:StorageDirectory` | testo | (nessuno) | Cartella dell'archivio dei contenuti: un'area per utente (con il nome di un hash con chiave dell'id utente, mai il nome utente) con i file sincronizzati (per hash del contenuto, compressi con Brotli), i manifesti e i caricamenti non completati. Mettila su un volume cifrato e includila nel backup con la directory dei dati. Non impostato: `<data directory>/client-sync`. |
+| `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | intero | 1024 | Spazio libero che l'archivio mantiene sul suo volume: al di sotto, le nuove sessioni di sincronizzazione vengono rifiutate con `503` (Retry-After) e i caricamenti che scenderebbero al di sotto con `507`. `0`: nessuna riserva. |
+| `ContextIndex:ClientAgents:MaxConcurrentUploads` | intero | 32 | Caricamenti (pacchetti, parti, manifesti) che il server riceve contemporaneamente da tutti i dispositivi; gli altri ricevono `429` con Retry-After. |
+
 ## Monitoraggio {#monitoring}
 
 Il monitoraggio delle risorse, l'analisi delle richieste, gli avvisi e i limiti di risorse per le attività in background. Tutto rimane nel database; solo un endpoint OpenTelemetry configurato ([Osservabilità](#observability)) riceve la telemetria. Le soglie e la conservazione si configurano nell'interfaccia ([Impostazioni di monitoraggio](./monitoring)).
@@ -379,7 +389,7 @@ Il controllo facoltativo degli aggiornamenti su GitHub Releases ([Aggiornamenti]
 
 | Chiave | Tipo | Valore predefinito | Effetto |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: il controllo degli aggiornamenti e i download non sono disponibili (installazioni isolate dalla rete o gestite centralmente). Il controllo resta disattivato finché un amministratore non lo attiva in [Aggiornamenti](./updates). |
+| `ContextIndex:Updates:Allowed` | booleano | `true` | `false`: il controllo degli aggiornamenti e i download non sono disponibili (installazioni isolate dalla rete o gestite centralmente). Il controllo in sé è attivato per impostazione predefinita nelle nuove installazioni; gli amministratori lo disattivano in [Aggiornamenti](./updates). |
 | `ContextIndex:Updates:Repository` | testo | (nessuno) | Repository GitHub (`owner/name`) di cui vengono controllate le release. Se non impostato: il repository da cui è stata compilata la release. |
 | `ContextIndex:Updates:ApiBaseUrl` | testo | `https://api.github.com` | URL di base dell'API REST di GitHub (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | elenco di testi | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Host da cui è consentito scaricare i file delle release (dopo i reindirizzamenti). Solo HTTPS. |

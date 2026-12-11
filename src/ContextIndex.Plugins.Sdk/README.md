@@ -19,6 +19,18 @@ ETags are opaque and identify an entry even when a key is deleted and recreated 
 Refresh any cached ETags after upgrading a host from plugin API 1.6. Plugins that rely on atomic
 conditional deletion declare `"pluginApiMinorVersion": 7` in their manifest.
 
+## Client sync folders in plugin API 1.9
+
+Plugin API 1.9 adds two values for the client agent, which syncs folders from employees' computers into personal projects:
+
+- `GitMode.ClientSync` (`5`): the source folder of a personal project whose files a client agent uploads. The server never reads a local
+  path or a repository for such a folder. A connector or plugin that switches over `GitMode` treats an unknown value as "not mine".
+- The index run trigger `client-sync` (`IndexRunInfo.Trigger`, the schedule and admission policies): a run started after a client agent
+  committed a sync session.
+
+Plugins of plugin API 1.8 and earlier work unchanged; they never see such a folder unless they enumerate every folder of a project. Declare
+`"pluginApiMinorVersion": 9` only when your plugin relies on these values.
+
 ## Linked projects in plugin API 1.8
 
 Declare `"pluginApiMinorVersion": 8` in the manifest. An analyzer reads the links of the project it analyses and checks keys of the projects it

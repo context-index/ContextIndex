@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.Core.ClientAgents;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
@@ -9,90 +10,33 @@ using ContextIndex.Core.Text;
 
 namespace ContextIndex.Modules.Indexing.FileSelection;
 
-/// <summary>Decides which files of a source folder are indexed and how certain their facts are.</summary>
+/// <summary>
+/// Decides which files of a source folder are indexed and how certain their facts are. The selection itself is
+/// <see cref="FileSelectionRules"/> (shared with the client agent, so both select the same files); this type adds the document kinds.
+/// </summary>
 public sealed class FileFilter
 {
-    private static readonly string[] ReadMeExtensions = [".md", ".markdown", ".txt"];
-    private readonly HashSet<string> extensions;
-    private readonly HashSet<string> documentationExtensions;
-    private readonly IgnoreMatcher excludes;
-    private readonly SourceKind kind;
-    private readonly bool wellKnownFiles;
+    private readonly FileSelectionRules rules;
 
-    private FileFilter(HashSet<string> extensions, HashSet<string> documentationExtensions, IgnoreMatcher excludes, SourceKind kind, bool wellKnownFiles)
-    {
-        this.extensions = extensions;
-        this.documentationExtensions = documentationExtensions;
-        this.excludes = excludes;
-        this.kind = kind;
-        this.wellKnownFiles = wellKnownFiles;
-    }
+    private FileFilter(FileSelectionRules rules) => this.rules = rules;
 
-    public IReadOnlyCollection<string> Extensions => extensions;
+    /// <summary>The shared selection rules this filter applies.</summary>
+    public FileSelectionRules Rules => rules;
+
+    public IReadOnlyCollection<string> Extensions => rules.Extensions;
 
     /// <summary>Configured exclusion patterns that are invalid and therefore ignored.</summary>
-    public IReadOnlyList<string> PatternErrors => excludes.Errors;
+    public IReadOnlyList<string> PatternErrors => rules.PatternErrors;
 
-    public static FileFilter Create(SourceFolder folder, SystemSettings settings)
-    {
-        var docs = new HashSet<string>(settings.DocumentationExtensions.Select(Normalize), StringComparer.OrdinalIgnoreCase);
-        var code = new HashSet<string>(settings.CodeExtensions.Select(Normalize), StringComparer.OrdinalIgnoreCase);
-        HashSet<string> selected;
-        if (folder.IncludeExtensions.Count > 0)
-        {
-            selected = new HashSet<string>(folder.IncludeExtensions.Select(Normalize), StringComparer.OrdinalIgnoreCase);
-        }
-        else
-        {
-            selected = folder.Kind switch
-            {
-                SourceKind.Documentation => [.. docs, ".sql"],
-                SourceKind.Code => [.. code, .. ReadMeExtensions],
-                _ => [.. docs, .. code],
-            };
-            selected = new HashSet<string>(selected, StringComparer.OrdinalIgnoreCase);
-            // Attachments (PDF, Office, images) of the enabled types: in documentation and mixed folders, in code folders only when the
-            // administrator turned that on (icons and assets of applications are rarely wanted). A folder's own extension list is taken literally.
-            if (folder.Kind != SourceKind.Code || settings.AttachmentsInCodeFolders)
-                selected.UnionWith(ContextIndex.Core.Indexing.AttachmentFormats.EnabledExtensions(settings));
-        }
-        var matcher = new IgnoreMatcher(ignoreCase: OperatingSystem.IsWindows());
-        matcher.Add(settings.GlobalExcludePatterns);
-        matcher.Add(folder.ExcludePatterns);
-        // Code and mixed folders with the default extensions also index well-known build files (Dockerfile, Makefile, ...) and
-        // extensionless scripts in scripts/ directories; a folder's own extension list is taken literally.
-        var wellKnown = folder.IncludeExtensions.Count == 0 && folder.Kind is SourceKind.Code or SourceKind.Mixed;
-        return new FileFilter(selected, docs, matcher, folder.Kind, wellKnown);
-    }
+    public static FileFilter Create(SourceFolder folder, SystemSettings settings) => new(FileSelectionRules.Create(folder, settings));
 
-    /// <summary>
-    /// True when the file is indexed: its extension is selected (or it is a well-known build file or script, see
-    /// <see cref="SourceLanguages"/>), it is not excluded and it is not a file that typically holds secrets
-    /// (<see cref="SensitiveFiles"/>; never indexed, whatever the configuration).
-    /// </summary>
-    public bool IsIncluded(string relativePath)
-    {
-        if (SensitiveFiles.IsSensitive(relativePath)) return false;
-        var ext = System.IO.Path.GetExtension(relativePath);
-        var selected = !string.IsNullOrEmpty(ext) && extensions.Contains(ext);
-        if (!selected && wellKnownFiles)
-            selected = SourceLanguages.IsWellKnownFileName(relativePath) || SourceLanguages.IsExtensionlessScript(relativePath);
-        if (!selected) return false;
-        return !excludes.IsIgnored(relativePath);
-    }
+    /// <inheritdoc cref="FileSelectionRules.IsIncluded"/>
+    public bool IsIncluded(string relativePath) => rules.IsIncluded(relativePath);
 
-    public bool IsDirectoryExcluded(string relativeDirectory) => excludes.IsIgnored(relativeDirectory, isDirectory: true);
+    public bool IsDirectoryExcluded(string relativeDirectory) => rules.IsDirectoryExcluded(relativeDirectory);
 
-    /// <summary>
-    /// Facts from documentation formats, or from any file in a documentation folder, are <see cref="Certainty.Documented"/>;
-    /// facts parsed from real source artifacts in code folders are <see cref="Certainty.Verified"/>.
-    /// </summary>
-    public Certainty FactCertaintyFor(string relativePath)
-    {
-        if (kind == SourceKind.Documentation) return Certainty.Documented;
-        var ext = System.IO.Path.GetExtension(relativePath);
-        return documentationExtensions.Contains(ext) ? Certainty.Documented : Certainty.Verified;
-    }
+    /// <inheritdoc cref="FileSelectionRules.FactCertaintyFor"/>
+    public Certainty FactCertaintyFor(string relativePath) => rules.FactCertaintyFor(relativePath);
 
     /// <summary>
     /// Document kind of a path: the documentation formats, then the language of <see cref="SourceLanguages"/> (file name or
@@ -125,13 +69,7 @@ public sealed class FileFilter
         var kind = DocumentKindFor(relativePath);
         if (kind != "file") return kind;
         var end = content.IndexOf('\n', StringComparison.Ordinal);
-        var first = (end < 0 ? content : content[..end]).TrimStart('\uFEFF').TrimEnd('\r');
+        var first = (end < 0 ? content : content[..end]).TrimStart('﻿').TrimEnd('\r');
         return SourceLanguages.ForShebang(first)?.Id ?? kind;
-    }
-
-    private static string Normalize(string ext)
-    {
-        var e = ext.Trim().ToLowerInvariant();
-        return e.StartsWith('.') ? e : "." + e;
     }
 }

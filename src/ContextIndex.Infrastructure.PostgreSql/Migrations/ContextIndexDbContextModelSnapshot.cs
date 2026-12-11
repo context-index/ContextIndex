@@ -21,13 +21,13 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128005837_TokenAnalytics";
+    public override string LastMigrationId => "20261210115203_ClientAgents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1970,6 +1970,340 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_chat_model_events");
             });
 
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.AgentDevice", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("AgentVersion")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("EnrolledVia")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<DateTimeOffset>("LastSeenAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastSeenIp")
+                    .HasMaxLength(45)
+                    .HasColumnType("character varying(45)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("OsDescription")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("Platform")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("PreviousTokenHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset?>("PreviousTokenValidUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("PublicKey")
+                    .HasMaxLength(1024)
+                    .HasColumnType("character varying(1024)");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("RevokedReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("TokenIssuedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("TokenPrefix")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OwnerUserId");
+
+                b.HasIndex("TokenPrefix");
+
+                b.ToTable("ci_agent_devices");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.AgentEnrollmentCode", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("CodeHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("Purpose")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<DateTimeOffset?>("UsedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UsedByDeviceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CodeHash")
+                    .IsUnique();
+
+                b.HasIndex("OwnerUserId");
+
+                b.ToTable("ci_agent_enrollment_codes");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSource", b =>
+            {
+                b.Property<Guid>("FolderId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("DeviceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
+
+                b.Property<long>("FileCount")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("Generation")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("GitRemote")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset?>("LastCommitAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ManifestHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("ProjectId")
+                    .IsRequired()
+                    .HasMaxLength(63)
+                    .HasColumnType("character varying(63)");
+
+                b.Property<Guid>("RootId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<long>("TotalBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("FolderId");
+
+                b.HasIndex("OwnerUserId");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("DeviceId", "RootId")
+                    .IsUnique();
+
+                b.ToTable("ci_client_sources");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientStorageUsage", b =>
+            {
+                b.Property<string>("OwnerUserId")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<long>("BlobCount")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("QuotaOverrideBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("RawBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("ReservedBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("StoredBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("OwnerUserId");
+
+                b.ToTable("ci_client_storage");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSyncSession", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Added")
+                    .HasColumnType("integer");
+
+                b.Property<long>("BaseGeneration")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Changed")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("CommittedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Deleted")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("DeviceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("MissingBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("MissingCount")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Mode")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<int>("Renamed")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("SourceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<long>("UploadedBytes")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SourceId", "State");
+
+                b.ToTable("ci_client_sync_sessions");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.PersonalProject", b =>
+            {
+                b.Property<string>("ProjectId")
+                    .HasMaxLength(63)
+                    .HasColumnType("character varying(63)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedByDeviceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<DateTimeOffset?>("RetainUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("SuspendedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("SuspendedBy")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.HasKey("ProjectId");
+
+                b.HasIndex("OwnerUserId");
+
+                b.ToTable("ci_personal_projects");
+            });
+
         modelBuilder.Entity("ContextIndex.Modules.Identity.ApiKey", b =>
             {
                 b.Property<Guid>("Id")
@@ -3312,6 +3646,33 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("ContextIndex.Modules.Chat.Conversations.ChatConversation", null)
                     .WithMany("Messages")
                     .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSource", b =>
+            {
+                b.HasOne("ContextIndex.Core.Projects.SourceFolder", null)
+                    .WithMany()
+                    .HasForeignKey("FolderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSyncSession", b =>
+            {
+                b.HasOne("ContextIndex.Modules.ClientSync.ClientSource", null)
+                    .WithMany()
+                    .HasForeignKey("SourceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.PersonalProject", b =>
+            {
+                b.HasOne("ContextIndex.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

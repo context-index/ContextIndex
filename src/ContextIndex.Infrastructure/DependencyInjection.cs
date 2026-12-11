@@ -23,6 +23,7 @@ using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.ClientSync;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Analysis;
@@ -454,6 +455,13 @@ public static class DependencyInjection
         services.AddScoped<IInAppNotificationSink, InAppNotificationSink>();
         services.AddSingleton<UpdateNotifications>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<ServiceLifecycleNotifier>();
+        // The client agent's content store and sync protocol (per-user content-addressed store; cleaned up by the daily maintenance).
+        services.AddClientSyncStore(options.ClientAgents);
+        // Client agent (free core feature, off until an administrator enables its policy; offered in Central mode only). The web host tells the
+        // administrators once that it exists.
+        services.AddClientSyncModule(central: options.DeploymentMode == DeploymentMode.Central, backgroundServices: host == ContextIndexHostKind.Web);
+        services.AddScoped<IClientSyncDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        services.AddScoped<IAgentUserDirectory, ClientAgents.ClientAgentUserDirectory>();
         // AI chat (optional; disabled until an administrator enables it). Nothing here loads a model or a native library: the local GGUF
         // runtime is registered by the web host (ContextIndex.Infrastructure.LlamaCpp) and loads llama.cpp only for the first generation.
         services.AddChatModule(options.Chat);

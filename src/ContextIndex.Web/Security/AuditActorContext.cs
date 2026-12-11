@@ -58,7 +58,9 @@ public static class AuditActors
     public static async Task<AuditActor> FromRequestAsync(HttpContext context)
     {
         var path = context.Request.Path;
-        var channel = path.StartsWithSegments("/mcp") ? AuditChannels.Mcp : path.StartsWithSegments("/api") ? AuditChannels.Api : AuditChannels.Ui;
+        var channel = path.StartsWithSegments("/mcp") ? AuditChannels.Mcp
+            : path.StartsWithSegments(Core.ClientAgents.ClientAgentProtocol.BasePath) ? AuditChannels.Agent
+            : path.StartsWithSegments("/api") ? AuditChannels.Api : AuditChannels.Ui;
         var ip = context.Connection.RemoteIpAddress?.ToString();
         var user = context.User;
         if (user.Identity?.IsAuthenticated != true) return new AuditActor(channel, "anonymous", null, null, ip);
@@ -66,6 +68,7 @@ public static class AuditActors
         {
             "api_key" => "apikey:" + user.FindFirstValue(ContextIndexClaims.ApiKeyId),
             "oauth" => "oauth:" + (user.FindFirstValue(OAuthTokenAuthenticationHandler.ClientIdClaim) ?? "unknown"),
+            ContextIndex.Api.DeviceTokenAuthentication.AuthMethod => "device:" + user.FindFirstValue(ContextIndexClaims.DeviceId),
             _ => null,
         };
         var resolver = context.RequestServices.GetService<IAccessScopeResolver>();

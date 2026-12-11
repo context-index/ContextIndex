@@ -1,0 +1,84 @@
+---
+title: "Client agent"
+description: "Connect your computer with the client agent: download it, create a one-time enrollment code, see and revoke your devices, and follow the sync of your folders into your personal projects."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+The **client agent** is a small program for your computer. It uploads folders you choose into **personal projects** on the
+ContextIndex server, so you can search them and use them in the chat and with MCP clients. Only you can see and search your personal
+projects; administrators see counts and storage, never names, paths or content.
+
+The client agent is available only on a team server (Central mode) and only after an administrator has switched it on
+([Client agents](../administration/client-agents)). Open it in the sidebar with <span class="ci-ui" data-key="NavClientAgent">Client agent</span> (address `/account/agent`); the
+entry is shown only while you may use it.
+
+## The page {#the-page}
+
+<Screenshot
+  name="client-agents/account-page"
+  alt="The client agent page: download, connect a computer, my devices and synced folders"
+  marks={[
+    {n: 1, region: 'download'},
+    {n: 2, region: 'connect'},
+    {n: 3, region: 'devices'},
+    {n: 4, region: 'folders'},
+  ]}
+/>
+
+1. [Download](#download): the client agent for your operating system.
+2. [Connect a computer](#connect-a-computer): a one-time enrollment code.
+3. [My devices](#my-devices): the computers connected to your account.
+4. [Synced folders](#synced-folders), your personal projects and the storage you use.
+
+When the client agent is switched off or your account is not allowed, the page says so at the top; your devices and folders stay
+listed, so you can still revoke a device.
+
+## Download {#download}
+
+The page offers the archive for the operating system of your browser first; the other platforms (Windows x64, macOS on Apple silicon,
+Linux x64 and ARM64) are under **Other platforms**. The archives are the assets of the ContextIndex release on GitHub, with a checksum
+file (`SHA256SUMS.txt`) next to them. Unpack the archive and run `contextindex-agent` from a terminal; step by step in
+[Install the client agent](../installation/client-agent).
+
+## Connect a computer {#connect-a-computer}
+
+<Screenshot
+  name="client-agents/account-code"
+  alt="A new enrollment code with its copy button, the command to run and its expiry"
+  marks={[
+    {n: 1, region: 'code'},
+    {n: 2, region: 'command'},
+    {n: 3, region: 'expires'},
+  ]}
+/>
+
+1. Select <span class="ci-ui" data-key="AgentCreateCode">Create enrollment code</span>. The code is shown **only now**; copy it with the copy button.
+2. Run the command shown on your computer, for example
+   `contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX`.
+3. The code is valid for the minutes the page shows (15 by default; the time is shown in your time zone) and works **once**.
+
+Select <span class="ci-ui" data-key="AgentCodeDone">Done</span> when the computer is connected, or <span class="ci-ui" data-key="AgentWithdrawCode">Withdraw code</span> if you no longer need the code. The server
+stores only a hash of the code, so it cannot show it again. You can connect up to the number of devices the policy allows (5 by
+default); the page says when you have reached it.
+
+## My devices {#my-devices}
+
+Each connected computer is listed with its name, platform, agent version and when it was last seen. **Rename** gives it a clearer
+name; **Revoke** disconnects it at once: its client agent stops syncing with its next request, and connecting it again needs a new
+enrollment code. <span class="ci-ui" data-key="AgentShowRevoked">Show revoked</span> also lists the revoked devices. You get a notification whenever a new device is connected to
+your account ([My notifications](./my-notifications)).
+
+## Synced folders {#synced-folders}
+
+Every folder the client agent syncs is listed with its personal project, the device it comes from, its sync state (active, paused,
+quota exceeded, full sync needed or suspended), the number of files, the last sync and the state of the last index run. Add folders on
+your computer with `contextindex-agent add <folder>`. Personal projects without a synced folder are listed below the table; the
+storage bar shows how much of your quota you use.
+
+From the command line: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` and
+`contextindex agents devices revoke <id>` ([CLI reference](../cli/reference)).
