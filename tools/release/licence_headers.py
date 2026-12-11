@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 """Apply or check the four-line project notice. Run from the repository root (Python 3.11+)."""
 
 import argparse
@@ -13,6 +13,9 @@ from pathlib import Path
 import re
 import subprocess
 import tomllib
+
+# The licence version of new and refreshed headers. Earlier notices (CISAL 1.0, proprietary) are recognized and replaced.
+LICENCE_VERSION = "1.1"
 
 
 def git(*args):
@@ -83,9 +86,9 @@ def notice(style, years, newline):
     # REUSE-IgnoreStart
     lines = [
         f"Copyright (c) {span} Husam Ebish. Part of ContextIndex.",
-        "Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.",
+        f"Licensed under the ContextIndex Source Available License (CISAL) {LICENCE_VERSION}. See LICENSE.md.",
         f"SPDX-FileCopyrightText: {span} Husam Ebish",
-        "SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0",
+        f"SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-{LICENCE_VERSION}",
     ]
     # REUSE-IgnoreEnd
     start, end = style
