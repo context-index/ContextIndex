@@ -178,20 +178,20 @@ Bir kurulum paketiyle yapılan kurulumun program dosyaları paket yöneticisine 
 
 ```powershell
 # Windows (elevated PowerShell)
-msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi
 ```
 
 ```bash
 # macOS
-sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
+sudo installer -pkg contextindex-0.9.0-beta.4-osx-arm64.pkg -target /
 # Debian, Ubuntu
-sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb
+sudo apt install ./contextindex-0.9.0-beta.4-linux-x64.deb
 # Fedora, RHEL and compatible
-sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm
+sudo dnf install ./contextindex-0.9.0-beta.4-linux-x64.rpm
 ```
 
 Kurulum programı programı değiştirir ve hizmeti yeniden başlatır (durdurduğunuz bir hizmet Debian, Ubuntu ve RPM sistemlerinde durmuş kalır). Debian ve RPM sistemlerinde
-paket sürümünde `0.9.0-beta.3` gibi bir ön sürüm `0.9.0~beta.1` olarak yazılır; Windows paketi bunu `0.9.201` olarak eşler.
+paket sürümünde `0.9.0-beta.4` gibi bir ön sürüm `0.9.0~beta.4` olarak yazılır; Windows paketi bunu `0.9.201` olarak eşler.
 
 **4. Denetleyin.** Yeni web sunucusu başlarken veritabanlarını yükseltir ([geçiş ilkesi](#the-migration-policy)); `contextindex migrate status`
 durumu önceden gösterir.
