@@ -3,9 +3,9 @@ title: "Kavramlar ve sözlük"
 description: "Projeler, kaynak klasörler, dizinleme çalışmaları, parçalar, embedding'ler, varlıklar, ilişkiler ve kesinlikleri, yönetim ve bilgi veritabanları, Yerel ve Merkezi modlar, MCP: ContextIndex'te her terimin anlamı."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Bu sayfa, ContextIndex'in tamamında ve bu belgelerde kullanılan terimleri açıklar. İlk bölümü bir kez okuyun; daha sonra bir terimi aramak için
 [sözlüğü](#glossary) kullanın.

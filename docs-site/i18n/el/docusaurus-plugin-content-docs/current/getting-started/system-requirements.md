@@ -3,9 +3,9 @@ title: "Απαιτήσεις συστήματος"
 description: "Λειτουργικά συστήματα, επεξεργαστής, μνήμη και δίσκος για την ευρετηρίαση και τα τοπικά μοντέλα AI, προαιρετική επιτάχυνση GPU και βάσεις δεδομένων, με μετρημένα στοιχεία."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Το ContextIndex εκτελείται σε έναν συνηθισμένο υπολογιστή προγραμματιστή. Δεν απαιτείται τίποτε πέρα από το ίδιο το πρόγραμμα: ούτε εγκατάσταση του .NET (τα αρχεία
 έκδοσης περιλαμβάνουν το περιβάλλον εκτέλεσης), ούτε διακομιστής βάσης δεδομένων, ούτε GPU, ούτε Docker, ούτε υπηρεσία cloud. Αυτή η σελίδα παραθέτει τις απαιτήσεις κάθε μέρους, με

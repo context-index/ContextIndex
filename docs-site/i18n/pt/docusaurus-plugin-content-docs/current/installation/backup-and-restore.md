@@ -3,9 +3,9 @@ title: "Cópia de segurança e restauro"
 description: "O que incluir nas cópias de segurança, contextindex backup e backup verify, dumps de PostgreSQL, volumes Docker, cópias de segurança agendadas e restauro na mesma máquina ou noutra."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 O conhecimento do ContextIndex pode sempre ser reconstruído a partir das origens através de uma nova indexação. O que não pode ser reconstruído são os **utilizadores, permissões,
 chaves de API, definições, definições de projetos, registo de auditoria** e as **chaves** que encriptam as palavras-passe. Faça cópias de segurança destes elementos.

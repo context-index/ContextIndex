@@ -3,9 +3,9 @@ title: Running as a service
 description: "Run the ContextIndex web host as a Windows service, a systemd service or a launchd daemon: what the host does under a service manager, the data directory of a service, the systemd unit with its hardening and GPU access, updates and the CLI next to a service."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 The web host runs natively as a **Windows service**, as a **systemd service** and as a **launchd daemon** (macOS). The host detects
 Windows services and systemd; started from a console, in Docker, by launchd or by tests, it keeps its console behaviour, which is also

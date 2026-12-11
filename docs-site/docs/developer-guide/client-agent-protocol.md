@@ -3,9 +3,9 @@ title: "Client agent sync protocol"
 description: "How the client agent syncs folders into the per-user content store: sessions, manifests, missing content, packs, resumable uploads, commit, takeover, quotas and backpressure, cleanup."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 The client agent syncs folders of an employee's computer into their personal project. The server keeps the files in a **content store**:
 one area per user, where every file is stored once by its SHA-256 hash, and every commit of a folder writes a new **generation** of its

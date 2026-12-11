@@ -3,9 +3,9 @@ title: Referencia de herramientas
 description: Todas las herramientas MCP de ContextIndex con sus argumentos (tipo, valor predeterminado, límites), sus campos de resultado y sus mensajes de error, además de las claves de entidad, la certeza y los filtros de evidencias que comparten las herramientas de grafo.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex registra **16 herramientas de solo lectura**. Son las mismas en el servidor stdio local y en el endpoint remoto `/mcp`, y la
 página [Integraciones y MCP](./connect-a-client.md#the-integrations-mcp-page) las enumera en <span class="ci-ui" data-key="McpTools">Herramientas MCP</span>.

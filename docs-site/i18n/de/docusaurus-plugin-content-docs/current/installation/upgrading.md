@@ -3,9 +3,9 @@ title: "Upgrade"
 description: "ContextIndex auf eine neue Version aktualisieren: aus der Anwendung oder manuell, die Migrationsrichtlinie, Backups, das Vorgehen für jede Installationsart, die Übertragung der PostgreSQL-Rolle in Docker, das Zurücksetzen, unterbrochene Upgrades und alle Ablehnungsmeldungen."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Ein Upgrade ersetzt das **Programm** und behält die **Daten** bei. Die neue Version aktualisiert bei Bedarf das Schema der Datenbanken,
 aber nie ohne Backup: SQLite-Datenbanken werden automatisch gesichert und die Backups überprüft; PostgreSQL-Datenbanken musst du

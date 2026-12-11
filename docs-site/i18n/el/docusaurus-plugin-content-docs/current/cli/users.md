@@ -3,9 +3,9 @@ title: "Χρήστες: setup-admin, setup-token, reset-password, reset-sign-in-
 description: "Δημιουργήστε τον πρώτο διαχειριστή χωρίς πρόγραμμα περιήγησης, εκδώστε νέο token ρύθμισης, επαναφέρετε έναν ξεχασμένο κωδικό πρόσβασης ή χαμένες μεθόδους σύνδεσης και καταργήστε ένα κλείδωμα σύνδεσης από τη γραμμή εντολών."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Αυτές οι εντολές διαχειρίζονται τοπικούς λογαριασμούς με άμεση πρόσβαση στον κατάλογο δεδομένων: για εγκαταστάσεις χωρίς γραφικό περιβάλλον, ρυθμίσεις μέσω script και
 την ημέρα που ένας διαχειριστής αποκλείεται από τη σύνδεση. Προορίζονται για **τοπικούς λογαριασμούς** (όνομα χρήστη και κωδικός πρόσβασης)· οι χρήστες που συνδέονται με

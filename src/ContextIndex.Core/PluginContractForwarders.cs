@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 // The plugin contracts moved to the ContextIndex.Plugins.Sdk assembly (same namespaces). These forwarders keep plugins that
 // were compiled against ContextIndex.Core loading: the runtime resolves their type references through this assembly.
 using System.Runtime.CompilerServices;

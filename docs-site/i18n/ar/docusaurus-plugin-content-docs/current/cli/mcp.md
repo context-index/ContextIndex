@@ -3,9 +3,9 @@ title: "contextindex mcp"
 description: "خادم MCP المحلي للقراءة فقط عبر stdio: وظائفه ومتطلباته، وكيف يبدأه وكيل برمجة، ومعاني رسائله."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 يشغّل `contextindex mcp` **خادم MCP المحلي**: فهو يتواصل ببروتوكول Model Context Protocol عبر **stdin وstdout**، ليتمكن وكيل برمجة
 (Claude Code وCodex CLI وVS Code وCursor وغيرها) من تشغيله عمليةً فرعية وطرح أسئلة على الفهرس المحلي. وهو يوفّر

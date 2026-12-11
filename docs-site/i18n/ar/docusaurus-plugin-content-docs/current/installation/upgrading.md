@@ -3,9 +3,9 @@ title: "الترقية"
 description: "ترقية ContextIndex إلى إصدار جديد: من التطبيق أو يدويًا، وسياسة ترحيل قواعد البيانات، والنسخ الاحتياطية، والإجراء لكل نوع من أنواع التثبيت، ونقل دور PostgreSQL في Docker، والتراجع، والترقيات المنقطعة، وكل رسائل الرفض."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 تستبدل الترقية **البرنامج** وتحتفظ **بالبيانات**. يُرقّي الإصدار الجديد مخطط قواعد البيانات عند الحاجة،
 لكن لا يفعل ذلك أبدًا دون نسخة احتياطية: تُنسخ قواعد بيانات SQLite احتياطيًا ويُتحقَّق منها تلقائيًا، أما قواعد بيانات PostgreSQL فعليك نسخها احتياطيًا

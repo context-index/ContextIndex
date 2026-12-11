@@ -3,9 +3,9 @@ title: "Verify a download"
 description: "Check that a ContextIndex download is exactly the file the release pipeline built: the SHA-256 checksum, the keyless signature of SHA256SUMS.txt, build provenance, the Docker image signature, and the SmartScreen and Gatekeeper warnings."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Every ContextIndex release on [GitHub](https://github.com/context-index/ContextIndex/releases) comes with what you need to check that a
 file is exactly the one the project's release pipeline built:

@@ -3,9 +3,9 @@ title: "Installing the CLI"
 description: "Put the contextindex command on the PATH on Windows, Linux and macOS, run it in the Docker container, install it from source as a .NET tool, and fix \"not recognized\" and \"command not found\"."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Every installation of ContextIndex contains the command-line tool `contextindex`, but a terminal finds the plain command only when
 its folder is on the **`PATH`**. The release archives do not change the `PATH`: until you add the CLI, `contextindex --help` fails with one of these messages:

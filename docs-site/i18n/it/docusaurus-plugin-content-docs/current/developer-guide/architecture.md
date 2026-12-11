@@ -3,9 +3,9 @@ title: "Architettura"
 description: "Il monolite modulare: i progetti e le loro dipendenze, l'instradamento dello storage, la pipeline di indicizzazione, la ricerca e il grafo, il runtime della chat, MCP, l'API HTTP e l'host dei plugin."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex è un **monolite modulare** secondo i principi della Clean Architecture: un SDK per plugin e un nucleo di dominio privi di dipendenze, moduli
 applicativi con confini chiari, un'infrastruttura specifica per provider e host leggeri. I moduli si chiamano direttamente e comunicano tramite

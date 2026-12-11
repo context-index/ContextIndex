@@ -3,9 +3,9 @@ title: "Yerelleştirme"
 description: "Dokuz arayüz dili: kaynak dosyaları, dilin nasıl seçildiği, sağdan sola Arapça düzeni, biçimler, yazı tipleri, metin ve dil ekleme ve bunları denetleyen testler."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Web arayüzü dokuz dilde kullanılabilir. Bu sayfa, metinlerin nerede bulunduğunu, bir isteğin dilinin nasıl belirlendiğini,
 sağdan sola düzenin işaretleme ve stiller açısından ne anlama geldiğini ve testleri bozmadan nasıl bir metin veya yeni bir dil ekleneceğini açıklar.

@@ -3,9 +3,9 @@ title: "Documentación y capturas de pantalla"
 description: "Cómo se compila, redacta y traduce este sitio de documentación, cómo comprueba el componente Screenshot su numeración y cómo crea el generador de capturas de pantalla las imágenes del sitio y del README a partir de la aplicación real."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Este sitio forma parte del repositorio: las páginas, las capturas de pantalla y el generador que las crea se versionan junto con el código, de modo que
 un cambio en una pantalla y el cambio en su documentación pueden incluirse en una sola solicitud de incorporación de cambios. Esta página explica cómo funcionan los distintos elementos. La versión

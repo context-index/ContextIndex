@@ -3,9 +3,9 @@ title: "Actualización"
 description: "Actualice ContextIndex a una nueva versión: desde la aplicación o manualmente, la política de migración, las copias de seguridad, el procedimiento para cada tipo de instalación, la transferencia de roles de PostgreSQL en Docker, la reversión, las actualizaciones interrumpidas y todos los mensajes de rechazo."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Una actualización sustituye el **programa** y conserva los **datos**. La nueva versión actualiza el esquema de las bases de datos cuando es necesario,
 pero nunca sin una copia de seguridad: las bases de datos SQLite se copian y las copias se verifican automáticamente; en el caso de PostgreSQL, usted debe hacer primero

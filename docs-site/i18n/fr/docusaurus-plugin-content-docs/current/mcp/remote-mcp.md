@@ -3,9 +3,9 @@ title: MCP distant sur HTTP
 description: Le point de terminaison /mcp de l'hôte web – clés d'API, serveur d'autorisation OAuth 2.1 intégré avec découverte, PKCE, consentement et enregistrement dynamique des clients, limites de débit, analyses, configuration et toutes les erreurs.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Un hôte web ContextIndex en cours d'exécution expose MCP sur **Streamable HTTP** à l'adresse `/mcp`, pour des agents sur d'autres machines, dans des conteneurs ou pour
 toute une équipe. Chaque requête est authentifiée, soumise à une limite de débit et limitée aux projets de l'utilisateur qui l'effectue. Cette page explique comment

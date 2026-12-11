@@ -3,9 +3,9 @@ title: "contextindex models"
 description: "Elenca, scarica, verifica ed elimina i modelli di embedding locali dalla riga di comando, con informazioni su accettazione della licenza, mirror e installazione offline."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex models` gestisce i **modelli di embedding** del catalogo: i modelli che trasformano il testo in vettori per la ricerca semantica e
 ibrida. Vengono eseguiti localmente con il runtime ONNX integrato. È l'equivalente da riga di comando di *IA → Modelli ed embedding*.

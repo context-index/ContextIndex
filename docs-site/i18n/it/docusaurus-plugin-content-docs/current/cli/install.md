@@ -3,9 +3,9 @@ title: "Installare la CLI"
 description: "Aggiungi il comando contextindex al PATH su Windows, Linux e macOS, eseguilo nel container Docker, installalo dai sorgenti come strumento .NET e risolvi gli errori \"not recognized\" e \"command not found\"."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Ogni installazione di ContextIndex contiene lo strumento da riga di comando `contextindex`, ma un terminale trova il semplice comando solo se
 la sua cartella è nel **`PATH`**. Gli archivi di rilascio non modificano il `PATH`: finché non aggiungi la CLI, `contextindex --help` non riesce e mostra uno di questi messaggi:

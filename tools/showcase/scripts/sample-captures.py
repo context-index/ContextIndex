@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 # Copies some captures (PNG + manifest entries) of a docs work folder into a sample work folder, to compose them with
 # --compose-only --work <sample-work> --site <sample-site> without touching docs-site/.
 # Usage: python sample-captures.py <work> <sample-work> <prefix>[,<prefix>...]   (prefixes of <name>.<lang>.<theme>, e.g. chat/answer)

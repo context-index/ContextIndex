@@ -3,9 +3,9 @@ title: "Eklentiler"
 description: "ContextIndex’in eklentileri, her biri için bir sayfa: her birinin ne eklediği, ücretsiz olup olmadığı, neye ihtiyaç duyduğu, Eklenti kataloğundan nasıl kurulacağı, ayarları ve nelerin ölçüldüğü."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex hiçbir eklenti olmadan çalışır. **ContextIndex eklentileri** donanım hızlandırma
 ve koyu tema ekler. ContextIndex tarafından yayımlanır, onun yayıncı anahtarıyla imzalanır ve her

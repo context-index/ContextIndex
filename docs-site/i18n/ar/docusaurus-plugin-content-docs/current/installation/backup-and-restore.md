@@ -3,9 +3,9 @@ title: "النسخ الاحتياطي والاستعادة"
 description: "ما ينبغي نسخه احتياطيًا، والأمران contextindex backup وbackup verify، وتفريغات PostgreSQL، ووحدات تخزين Docker، والنسخ الاحتياطية المجدولة، والاستعادة على الجهاز نفسه أو على جهاز آخر."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 يمكن دائمًا إعادة بناء المعرفة في ContextIndex من المصادر بإعادة الفهرسة. أما ما لا يمكن إعادة بنائه فهو **المستخدمون والأذونات
 ومفاتيح API والإعدادات وتعريفات المشاريع وسجل التدقيق** و**المفاتيح** التي تُشفّر كلمات المرور. احتفظ بنسخة احتياطية منها.

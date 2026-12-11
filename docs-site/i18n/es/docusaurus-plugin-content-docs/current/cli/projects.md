@@ -3,9 +3,9 @@ title: "contextindex projects"
 description: "Cree, muestre, actualice y quite proyectos desde la línea de comandos: la especificación de carpetas y la detección de su tipo, las carpetas, los enlaces, las programaciones, los mensajes de validación y los ejemplos."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex projects` permite gestionar proyectos sin la aplicación web: para configuraciones mediante scripts, contenedores y servidores sin navegador. Dispone
 de todas las opciones de configuración de las páginas de proyectos: nombre, descripción, programación, estado de habilitación, carpetas con sus reglas de archivos, enlaces, el modelo

@@ -3,9 +3,9 @@ title: "contextindex migrate"
 description: "Εμφάνιση και εφαρμογή μετεγκαταστάσεων σχήματος της βάσης δεδομένων διαχείρισης και των βάσεων δεδομένων έργων: κατάσταση, αντίγραφο ασφαλείας πριν από την αναβάθμιση, --confirm-backup για το PostgreSQL και όλα τα μηνύματα."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Η `contextindex migrate` είναι η ρητή εντολή αναβάθμισης του διαχειριστή. Προσαρμόζει τη **βάση δεδομένων διαχείρισης** και κάθε ενεργή
 **βάση δεδομένων έργου** στο σχήμα αυτής της έκδοσης του ContextIndex. Η `contextindex migrate status` εμφανίζει μόνο πληροφορίες και δεν αλλάζει τίποτα.

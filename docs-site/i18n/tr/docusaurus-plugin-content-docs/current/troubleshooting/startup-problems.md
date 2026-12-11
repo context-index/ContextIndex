@@ -3,9 +3,9 @@ title: "ContextIndex başlamıyor"
 description: "Web sunucusu başlangıçta kapanıyor veya sayfaya erişilemiyor: portlar, ana bilgisayar adları, veritabanı yükseltmeleri, yapılandırma hataları, veri dizini ve eksik sistem kitaplıkları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex başlamadığında, nedenini web sunucusunun **günlüğünde** bulabilirsiniz: konsol penceresinde (kapanmaması için bir terminalden başlatın),
 systemd günlüğünde (`journalctl -u contextindex`), başlatma aracısının günlük dosyasında veya `docker compose logs contextindex` çıktısında.

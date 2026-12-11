@@ -3,9 +3,9 @@ title: "contextindex projects"
 description: "Criar, mostrar, atualizar e remover projetos a partir da linha de comandos: a especificação de pastas e a deteção do respetivo tipo, pastas, ligações, agendamentos, mensagens de validação e exemplos."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex projects` gere projetos sem a aplicação web: para configurações por script, contentores e servidores sem navegador. Tem
 todas as definições das páginas de projeto: nome, descrição, agendamento, estado de ativação, pastas com as respetivas regras de ficheiros, ligações, o modelo

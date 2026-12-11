@@ -3,9 +3,9 @@ title: "Problemas de indexación"
 description: "Ejecuciones de indexación que fallan, se completan con errores, se bloquean, permanecen en cola u omiten archivos: dónde consultar los motivos, qué significa cada mensaje de la directiva de origen, Git, la lectura de archivos, los embeddings y las bases de datos, y qué hacer."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Una ejecución de indexación lee las carpetas de origen de un proyecto, analiza los archivos modificados, vincula las relaciones y calcula los embeddings. Esta
 página explica cómo averiguar por qué una ejecución no ha hecho lo que esperaba y qué significa cada mensaje.

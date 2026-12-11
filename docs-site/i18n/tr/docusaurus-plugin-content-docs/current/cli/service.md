@@ -3,9 +3,9 @@ title: "contextindex service"
 description: "Web sunucusunu Windows hizmeti, systemd hizmeti veya launchd arka plan hizmeti olarak kaydetme, kaldırma ve durumunu gösterme: seçenekler, her adımın yaptığı işlemler, çıktı, veri dizini notları ve çıkış kodları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex service`, bir sürüm arşivinin **web sunucusunu** işletim sistemi hizmeti olarak kaydeder, kaldırır ve
 durumunu gösterir. **Windows hizmetleri**, **systemd** (Linux) ve **launchd** (macOS) ile çalışır.

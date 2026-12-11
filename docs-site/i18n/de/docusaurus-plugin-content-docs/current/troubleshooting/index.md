@@ -3,9 +3,9 @@ title: "Fehlerbehebung"
 description: "Finde die Lösung anhand der Meldung, der Seite oder des Symptoms und sammle die richtigen Informationen, bevor du um Hilfe bittest."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Jede Meldung, die ContextIndex anzeigt, hat eine Ursache und eine Lösung in dieser Dokumentation. Suche mit dem Suchfeld oben auf der Seite
 nach dem genauen Wortlaut der Meldung oder gehe vom passenden Symptom unten aus.

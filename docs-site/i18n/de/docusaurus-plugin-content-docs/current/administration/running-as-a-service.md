@@ -3,9 +3,9 @@ title: Als Dienst ausführen
 description: "Den ContextIndex-Webhost als Windows-Dienst, systemd-Dienst oder launchd-Daemon ausführen: das Verhalten des Hosts unter einer Dienstverwaltung, das Datenverzeichnis eines Dienstes, die systemd-Unit mit ihrer Härtung und dem GPU-Zugriff, Updates und die CLI neben einem Dienst."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Der Webhost läuft nativ als **Windows-Dienst**, als **systemd-Dienst** und als **launchd-Daemon** (macOS). Der Host erkennt
 Windows-Dienste und systemd; wird er über eine Konsole, in Docker, durch launchd oder durch Tests gestartet, behält er sein Konsolenverhalten bei, und genau das

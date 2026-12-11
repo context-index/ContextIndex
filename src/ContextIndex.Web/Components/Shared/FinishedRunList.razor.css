@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
-/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */
 /* "Recently finished" below the running runs: a header that folds the list, then one compact row per run. No layout shift: every row has a
    fixed height and fixed columns, every value its own one-line slot with an ellipsis, numbers are tabular; the layout follows the list's own
    width (container query): one line on wide lists, two fixed lines on narrow ones. */

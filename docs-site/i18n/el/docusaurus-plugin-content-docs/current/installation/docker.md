@@ -3,9 +3,9 @@ title: "Docker και Docker Compose"
 description: "Εκτελέστε το ContextIndex σε κοντέινερ: η εικόνα, τα αρχεία Compose για SQLite και PostgreSQL με pgvector, κάθε μεταβλητή .env, ο αποκλειστικός ρόλος PostgreSQL, θύρες, τόμοι, πηγές, μοντέλα, αντίγραφα ασφαλείας και προβλήματα."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Η εικόνα κοντέινερ εκτελεί τον web host (διεπαφή, API, απομακρυσμένο MCP, ευρετηρίαση στο παρασκήνιο) και περιλαμβάνει το CLI. Το αποθετήριο διαθέτει τέσσερα
 αρχεία Compose:

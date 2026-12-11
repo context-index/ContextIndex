@@ -3,9 +3,9 @@ title: "System requirements"
 description: "Operating systems, processor, memory and disk for indexing and local AI models, optional GPU acceleration and databases, with measured numbers."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex runs on an ordinary developer machine. Nothing but the program itself is required: no .NET installation (the release
 archives include the runtime), no database server, no GPU, no Docker and no cloud service. This page lists what each part needs, with

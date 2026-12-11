@@ -3,9 +3,9 @@ title: "Analyzers and languages"
 description: "Which analyzer handles which file, the depth of each language, entity keys and imports, build manifests and sub-projects, chunks, secret files and re-analysis."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Every indexed file is turned into a document with chunks (retrieval units with exact line ranges), sections and, depending on the
 language, entities (classes, functions, tables, ...) and relations (imports, inheritance, calls, ...). Which analyzer handles a

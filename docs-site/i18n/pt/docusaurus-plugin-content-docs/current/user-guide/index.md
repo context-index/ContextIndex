@@ -3,9 +3,9 @@ title: "Guia do utilizador"
 description: "Todos os ecrãs do ContextIndex, componente a componente."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 O guia do utilizador explica todos os ecrãs do ContextIndex, uma página por ecrã, pela ordem da navegação. Cada página mostra o ecrã real
 com marcas numeradas e explica cada parte, os respetivos estados e mensagens, e o aspeto da mesma ação na API HTTP e na CLI.

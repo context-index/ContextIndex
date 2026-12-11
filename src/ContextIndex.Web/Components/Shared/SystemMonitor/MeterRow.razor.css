@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
-/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */
 .ci-mon-meter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* The value text is never cut off: it keeps its line (tabular digits) and moves below the label or the bar when the row is too narrow. */
 .ci-mon-meter-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: var(--ci-text-xs); color: var(--ci-text-2); }

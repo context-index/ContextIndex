@@ -3,9 +3,9 @@ title: ربط وكيل برمجة
 description: صفحة عمليات التكامل وMCP وإعدادات MCP جاهزة للنسخ لـ Claude Code وClaude Desktop وCodex CLI وVS Code مع GitHub Copilot وCursor وعملاء آخرين، محليًا (stdio) وعن بُعد (HTTP)، وكيفية اختبار الاتصال.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 توضح هذه الصفحة كيفية ربط عميل MCP بـ ContextIndex. تُنشئ واجهة الويب الإعدادات لك في صفحة
 **عمليات التكامل وMCP**، وتملؤها بعنوان تثبيتك ودليل بياناته؛ وتشرح هذه الصفحة تلك الصفحة

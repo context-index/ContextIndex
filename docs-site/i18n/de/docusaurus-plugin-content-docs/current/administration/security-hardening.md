@@ -3,9 +3,9 @@ title: Sicherheitshärtung
 description: Eine Checkliste für den Betrieb von ContextIndex als Teamserver – TLS und Proxys, Anmeldung, Quellen, Datenbankrollen mit minimalen Berechtigungen, Geheimnisse und der Schlüsselbund, ausgehende Verbindungen, Plugins, Überwachung und Audit.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex ist auf einem einzelnen Rechner standardmässig sicher: Im Local-Modus lauscht es nur auf `127.0.0.1`, stellt ausser der Updateprüfung
 (eine Anfrage pro Tag an die GitHub-Releases-API ohne Installationsdaten, standardmässig aktiviert und einfach auszuschalten) keine ausgehenden Verbindungen her,

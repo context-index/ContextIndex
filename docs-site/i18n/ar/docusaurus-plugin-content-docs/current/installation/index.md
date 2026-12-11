@@ -3,9 +3,9 @@ title: "التثبيت"
 description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار لكل منصة، أو Docker، أو SQLite أو PostgreSQL؛ وما يُثبَّت وأين."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 يُثبَّت ContextIndex بحزمة تثبيت أصلية (Windows وmacOS وDebian وUbuntu وFedora وRHEL)، أو باستخراج أرشيف، أو بتشغيل حاوية. لا يحتاج الأرشيف إلى برنامج تثبيت،
 ولا إلى إدخال في سجل النظام، ولا إلى تغيير على مستوى النظام: البرنامج عبارة عن مجلد، وكل ما يخزّنه موجود في **دليل البيانات**.

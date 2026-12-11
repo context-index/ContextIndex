@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 // Exports every *.excalidraw scene in this folder to <name>-light.svg and <name>-dark.svg with the real
 // Excalidraw renderer (pinned version from a CDN) in a headless browser. Fonts are embedded as subset
 // data: URLs, so the SVGs render the same as an <img> on GitHub (no external URLs, no scripts).

@@ -3,9 +3,9 @@ title: "Instalação"
 description: "Escolha como instalar o ContextIndex: arquivo da versão por plataforma, Docker, SQLite ou PostgreSQL; o que é instalado e onde."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 O ContextIndex é instalado com um pacote de instalação nativo (Windows, macOS, Debian, Ubuntu, Fedora, RHEL), extraindo um arquivo ou
 iniciando um contentor. O arquivo não precisa de instalador, de entrada no registo nem de alterações em todo o sistema: o programa é uma pasta e

@@ -3,9 +3,9 @@ title: "contextindex service"
 description: "Enregistrez l'hôte web comme service Windows, service systemd ou daemon launchd, supprimez-le et affichez son état : options, effet de chaque étape, sortie, remarques sur le répertoire de données et codes de sortie."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex service` enregistre l'**hôte web** d'une archive de version comme service du système d'exploitation, le supprime et affiche son
 état. La commande prend en charge les **services Windows**, **systemd** (Linux) et **launchd** (macOS).

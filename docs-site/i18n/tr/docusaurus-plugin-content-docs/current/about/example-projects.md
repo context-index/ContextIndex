@@ -3,9 +3,9 @@ title: Örnek projeler
 description: Bu belgelerin ekran görüntülerinde yer alan herkese açık projeler, lisansları ve bağlantıları.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Bu belgelerin ekran görüntüleri, ContextIndex'in gerçek kod üzerinde çalışmasını gösterir. Bunun için herkese açık altı proje,
 yayımlandıkları hâliyle, sabit bir sürümde dizinlenir. Bunlar **yalnızca örnektir**: ContextIndex'in bu projelerle veya yazarlarıyla

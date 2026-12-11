@@ -3,9 +3,9 @@ title: "Indexing problems"
 description: "Index runs that fail, complete with errors, hang, stay queued or miss files: where to see why, every message of the source policy, Git, file reading, embeddings and databases, and what to do."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 An indexing run reads a project's source folders, analyzes the changed files, links the relationships and computes the embeddings. This
 page explains how to find out why a run did not do what you expected, and what each message means.

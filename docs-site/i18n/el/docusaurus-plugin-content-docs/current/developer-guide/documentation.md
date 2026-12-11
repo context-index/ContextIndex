@@ -3,9 +3,9 @@ title: "Τεκμηρίωση και στιγμιότυπα οθόνης"
 description: "Πώς δημιουργείται, γράφεται και μεταφράζεται αυτός ο ιστότοπος τεκμηρίωσης, πώς το στοιχείο Screenshot ελέγχει τους αριθμούς του και πώς η γεννήτρια στιγμιότυπων οθόνης δημιουργεί τις εικόνες του ιστοτόπου και του README από την πραγματική εφαρμογή."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Αυτός ο ιστότοπος αποτελεί μέρος του αποθετηρίου: οι σελίδες, τα στιγμιότυπα οθόνης και η γεννήτρια που τα δημιουργεί παρακολουθούνται μαζί με τον κώδικα στο σύστημα ελέγχου εκδόσεων, ώστε μια
 αλλαγή σε μια οθόνη και η αλλαγή στην τεκμηρίωσή της να μπορούν να περιλαμβάνονται σε ένα pull request. Αυτή η σελίδα εξηγεί πώς λειτουργούν τα επιμέρους μέρη. Η σύντομη

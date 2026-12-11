@@ -3,9 +3,9 @@ title: "Πράκτορας πελάτη"
 description: "Εγκαταστήστε τον πράκτορα πελάτη σε Windows, macOS ή Linux, συνδέστε τον με έναν κωδικό εγγραφής μίας χρήσης, προσθέστε φακέλους, διατηρήστε τους συγχρονισμένους και επιλύστε τα συνήθη προβλήματα."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Ο **πράκτορας πελάτη** (`contextindex-agent`) εκτελείται στον υπολογιστή ενός εργαζομένου και συγχρονίζει επιλεγμένους φακέλους σε
 **προσωπικά έργα** σε έναν διακομιστή ContextIndex. Μόνο ο κάτοχος μπορεί να κάνει αναζήτηση σε ένα προσωπικό έργο· οι διαχειριστές

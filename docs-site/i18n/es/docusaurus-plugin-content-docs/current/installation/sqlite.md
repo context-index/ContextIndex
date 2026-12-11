@@ -3,9 +3,9 @@ title: "SQLite (base de datos predeterminada)"
 description: "La base de datos integrada: dónde se encuentran los archivos, cuánto crecen, cómo se crean sus copias de seguridad mientras ContextIndex está en ejecución y cuándo trasladar un proyecto o toda la instalación a PostgreSQL."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 SQLite es la base de datos predeterminada de ContextIndex. Está integrada: no hay que instalar ni configurar nada, ni se necesita contraseña. Todas las instalaciones
 empiezan con ella, salvo que seleccione PostgreSQL en la [configuración inicial](../getting-started/first-run-setup).

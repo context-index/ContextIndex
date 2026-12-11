@@ -3,9 +3,9 @@ title: "contextindex search"
 description: "Den Index über die Befehlszeile durchsuchen: Modi, Projektfilter, Anzahl der Ergebnisse, Ausgabeformat und Warnungen."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex search` führt dieselbe Suche wie die Suchseite der Web-App und `GET /api/v1/search` direkt auf dem lokalen Index aus.
 Das ist praktisch, um einen Index in einem Terminal oder Skript ohne Anmeldung zu prüfen.

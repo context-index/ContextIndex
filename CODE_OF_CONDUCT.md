@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
-<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
-<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 -->
 # Code of conduct
 
 People with different backgrounds and experience participate in ContextIndex issues, pull requests and reviews. Explain your reasoning, give others room to ask questions and keep criticism focused on the work.

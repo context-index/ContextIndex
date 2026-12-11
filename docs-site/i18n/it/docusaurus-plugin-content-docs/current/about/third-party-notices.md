@@ -3,9 +3,9 @@ title: "Avvisi sui componenti di terze parti"
 description: "Componenti di terze parti distribuiti con ContextIndex e relative licenze."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Le librerie, i runtime nativi, i font e le icone distribuiti con ContextIndex e i modelli che un amministratore può scaricare, con le rispettive
 licenze. L'elenco di riferimento è

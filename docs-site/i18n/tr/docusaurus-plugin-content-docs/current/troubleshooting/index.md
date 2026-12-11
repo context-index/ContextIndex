@@ -3,9 +3,9 @@ title: "Sorun giderme"
 description: "Mesaja, ekrana veya belirtiye göre çözümü bulun ve yardım istemeden önce gerekli bilgileri toplayın."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex'in gösterdiği her mesajın bir nedeni ve bu belgelerde bir çözümü vardır. Sayfanın üst kısmındaki arama kutusunda
 mesajın tam metnini arayın veya aşağıdaki belirtilerden başlayın.

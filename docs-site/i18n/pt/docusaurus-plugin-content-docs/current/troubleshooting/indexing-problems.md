@@ -3,9 +3,9 @@ title: "Problemas de indexação"
 description: "Execuções de indexação que falham, terminam com erros, bloqueiam, ficam em fila ou deixam ficheiros por indexar: onde consultar as causas, todas as mensagens relativas à política de origens, ao Git, à leitura de ficheiros, aos embeddings e às bases de dados, e o que fazer."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Uma execução de indexação lê as pastas de origem de um projeto, analisa os ficheiros alterados, estabelece as relações e calcula os embeddings. Esta
 página explica como descobrir por que motivo uma execução não teve o resultado esperado e o que significa cada mensagem.
