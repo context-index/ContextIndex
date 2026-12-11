@@ -20,7 +20,8 @@ modifica alla tabella Orders?»* e ottenere una risposta raggruppata con i perco
 la riga esatti da cui proviene.
 
 Tutto viene eseguito sul tuo computer o sul tuo server. Non servono servizi cloud né account. La rete viene usata solo quando
-scarichi un modello, verifichi la disponibilità di aggiornamenti, usi la ricerca web facoltativa della Chat IA o invii le statistiche di utilizzo anonime.
+scarichi un modello, usi la ricerca web facoltativa della Chat IA o invii le statistiche di utilizzo anonime, e per la verifica degli aggiornamenti (attivata per
+impostazione predefinita, una richiesta al giorno a GitHub senza dati dell'installazione; gli amministratori possono disattivarla).
 
 ## Cosa fa {#what-it-does}
 
@@ -48,7 +49,7 @@ con un tema chiaro; il tema scuro è il plugin [Dark Mode](../plugins/dark-mode.
 - **Non indicizza i segreti.** I file `.env`, le chiavi private, i certificati, i file di credenziali e altri file simili non vengono mai indicizzati,
   indipendentemente dalle impostazioni della cartella.
 - **Non ha bisogno del cloud.** I modelli di embedding e i modelli di chat vengono eseguiti in locale. Ogni connessione in uscita viene avviata da te o può essere
-  disattivata: il download dei modelli, la verifica degli aggiornamenti (disattivata finché un amministratore non la abilita), la ricerca web della Chat IA e le
+  disattivata: il download dei modelli, la verifica degli aggiornamenti (attivata per impostazione predefinita; gli amministratori la disattivano in **Amministrazione → Aggiornamenti**), la ricerca web della Chat IA e le
   statistiche di utilizzo anonime (un'opzione della configurazione al primo avvio, successivamente disponibile in **Amministrazione → Statistiche d'uso**).
 
 ## Come si integrano i componenti {#how-the-parts-fit-together}

@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-480 screenshots, 8586 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `42ee16d2`.
+481 screenshots, 8604 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `29f57611`.
 
 | Status | Variants |
 |---|---|
-| valid | 8352 |
-| outdated | 144 |
-| missing | 90 |
+| valid | 8172 |
+| outdated | 324 |
+| missing | 108 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -130,10 +130,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 37 | 124 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 469 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 87 | 539 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 87 | 539 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 87 | 539 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 472 | admin | 0/18 | user-guide/client-agent.mdx |
+| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 87 | 542 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 87 | 542 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 87 | 542 | admin | 0/18 | administration/client-agents.mdx |
 
 ### dark-mode
 
@@ -197,8 +197,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -211,7 +211,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -221,7 +221,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 368 | 6260 | admin | 18/18 |  |
 
 ### explorer
 
@@ -346,8 +346,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `my-notifications/matrix` | detail | `/account/notifications` | Section | 12 | 162 | admin | 18/18 | user-guide/my-notifications.mdx |
-| `my-notifications/page` | page | `/account/notifications` | MyNotificationsPage | 74 | 323 | admin | 18/18 | user-guide/my-notifications.mdx |
+| `my-notifications/matrix` | detail | `/account/notifications` | Section | 12 | 162 | admin | 0/18 | user-guide/my-notifications.mdx |
+| `my-notifications/page` | page | `/account/notifications` | MyNotificationsPage | 74 | 323 | admin | 0/18 | user-guide/my-notifications.mdx |
 | `my-notifications/quiet-hours` | detail | `/account/notifications` | Section | 10 | 32 | admin | 18/18 | user-guide/my-notifications.mdx |
 | `my-notifications/quiet-save-bar` | detail | `/account/notifications` | MyNotificationsPage | 30 | 7 | admin | 18/18 |  |
 | `my-notifications/subscription-save-bar` | detail | `/account/notifications` | MyNotificationsPage | 30 | 7 | admin | 18/18 |  |
@@ -373,12 +373,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `notifications/email-layout` | detail |  |  | 2 | 21 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/log` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 122 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/mail-capture` | detail | `/admin/notifications` | DevelopmentMailNotice | 5 | 2 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 85 | 302 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 85 | 302 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/rules-save-bar` | detail | `/admin/notifications?tab=channels` | NotificationsPage | 43 | 7 | admin | 18/18 |  |
 | `notifications/tab-channels` | page | `/admin/notifications?tab=channels` | NotificationsPage | 85 | 312 | admin | 18/18 |  |
 | `notifications/tab-log` | page | `/admin/notifications?tab=log` | NotificationsPage | 85 | 273 | admin | 18/18 |  |
-| `notifications/tab-templates` | page | `/admin/notifications?tab=templates` | NotificationsPage | 85 | 305 | admin | 18/18 |  |
-| `notifications/tab-types` | page | `/admin/notifications?tab=types` | NotificationsPage | 85 | 340 | admin | 18/18 |  |
+| `notifications/tab-templates` | page | `/admin/notifications?tab=templates` | NotificationsPage | 85 | 305 | admin | 0/18 |  |
+| `notifications/tab-types` | page | `/admin/notifications?tab=types` | NotificationsPage | 85 | 340 | admin | 0/18 |  |
 | `notifications/telegram` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 27 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/types` | detail | `/admin/notifications?tab=types` | NotificationTypeMatrix | 6 | 174 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/webhook-editor` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 176 | admin | 18/18 | administration/notifications.mdx |
@@ -590,7 +590,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 368 | 6256 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 368 | 6260 | workspace | 18/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -726,16 +726,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 18/18 | administration/updates.mdx |
-| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 18/18 | administration/updates.mdx |
-| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 188 | admin | 18/18 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 77 | 203 | admin | 18/18 | administration/updates.mdx |
-| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 18/18 |  |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 77 | 209 | admin | 18/18 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 18/18 | administration/updates.mdx |
-| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 77 | 209 | admin | 18/18 |  |
-| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 77 | 203 | admin | 18/18 |  |
-| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 77 | 166 | admin | 18/18 |  |
+| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 0/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 0/18 | administration/updates.mdx |
+| `updates/notification-turn-off` | detail |  | NotificationBell | 15 | 64 | admin | 0/18 | administration/updates.mdx |
+| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 188 | admin | 0/18 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 77 | 203 | admin | 0/18 | administration/updates.mdx |
+| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 0/18 |  |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 77 | 209 | admin | 0/18 | administration/updates.mdx |
+| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 0/18 | administration/updates.mdx |
+| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 77 | 209 | admin | 0/18 |  |
+| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 77 | 203 | admin | 0/18 |  |
+| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 77 | 166 | admin | 0/18 |  |
 
 ### usage-statistics
 
@@ -830,7 +831,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | MyNotificationsPage | `my-notifications/page`, `my-notifications/quiet-save-bar`, `my-notifications/subscription-save-bar` |
 | MyUsagePage | `my-usage/mcp`, `my-usage/page`, `my-usage/range`, `my-usage/tokens` |
 | NetworkPanel | `system-monitor/network` |
-| NotificationBell | `interface/notifications` |
+| NotificationBell | `interface/notifications`, `updates/notification-turn-off` |
 | NotificationTypeMatrix | `notifications/types`, `plugin-ui/notification-type-admin` |
 | NotificationsPage | `notifications/channel-rules`, `notifications/channel-save-bar`, `notifications/delivery`, `notifications/email`, `notifications/log`, `notifications/page`, `notifications/rules-save-bar`, `notifications/tab-channels`, `notifications/tab-log`, `notifications/tab-templates`, `notifications/tab-types`, `notifications/telegram`, `notifications/webhook-editor`, `notifications/webhooks` |
 | OAuthClientsPage | `oauth-clients/connection`, `oauth-clients/form`, `oauth-clients/list`, `oauth-clients/page` |
@@ -925,27 +926,27 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 480 |
-| Routes | 480 |
-| Icon | 477 |
-| Button | 464 |
-| FrameSweep | 464 |
+| App | 481 |
+| Routes | 481 |
+| Icon | 478 |
+| Button | 465 |
+| FrameSweep | 465 |
 | Callout | 453 |
-| Badge | 428 |
+| Badge | 429 |
 | Dialog | 406 |
 | PluginTeaser | 389 |
 | Section | 376 |
 | TextField | 361 |
-| ErrorState | 349 |
+| ErrorState | 350 |
 | BrandWordmark | 347 |
-| LogoProgress | 343 |
+| LogoProgress | 344 |
+| Checkbox | 341 |
 | Skeleton | 341 |
-| Checkbox | 340 |
 | BrandedPageTitle | 338 |
-| Orbit | 336 |
-| StatusChip | 336 |
+| Orbit | 337 |
+| StatusChip | 337 |
 | PageHeader | 306 |
-| EmptyState | 292 |
+| EmptyState | 293 |
 | CopyButton | 290 |
 | Pagination | 284 |
 | Card | 280 |
@@ -954,7 +955,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | DataTable | 269 |
 | SortHeader | 269 |
 | CodeBlock | 258 |
-| IndexScan | 232 |
+| IndexScan | 233 |
 | TabBar | 226 |
 | TabPanel | 226 |
 | Tabs | 226 |
@@ -965,8 +966,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | NumberField | 178 |
 | PageTabs | 155 |
 | ErrorSummary | 154 |
+| Drawer | 150 |
 | BrandMark | 149 |
-| Drawer | 149 |
 | PluginSettingField | 149 |
 | SettingsSaveBar | 138 |
 | LanguageSwitch | 136 |
@@ -979,11 +980,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginOfferDialog | 128 |
 | UserMenu | 126 |
 | UserMenuCloudItem | 126 |
+| NotificationBell | 125 |
 | SideNav | 125 |
 | AppShell | 124 |
 | ConfirmHost | 124 |
 | InstanceCard | 124 |
-| NotificationBell | 124 |
 | ProjectSwitcher | 124 |
 | ThemeNotice | 124 |
 | Breadcrumbs | 123 |
@@ -1243,10 +1244,21 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `client-agents/admin-devices` | all | missing | not generated yet |
 | `client-agents/admin-notice` | all | missing | not generated yet |
 | `client-agents/admin-policy` | all | missing | not generated yet |
-| `embeddings/accelerators` | all | outdated | changed: code |
-| `embeddings/calibration` | all | outdated | changed: code |
-| `embeddings/nvidia-vulkan` | all | outdated | changed: code |
-| `embeddings/vulkan-driver` | all | outdated | changed: code |
-| `release-notes/new-for-you` | all | outdated | changed: code |
-| `release-notes/page` | all | outdated | changed: code |
-| `search/reranked` | all | outdated | changed: code |
+| `my-notifications/matrix` | all | outdated | changed: code |
+| `my-notifications/page` | all | outdated | changed: code, style |
+| `notifications/page` | all | outdated | changed: code, style |
+| `notifications/tab-templates` | all | outdated | changed: code, style, text |
+| `notifications/tab-types` | all | outdated | changed: code, style |
+| `release-notes/new-for-you` | all | outdated | changed: code, capture |
+| `release-notes/page` | all | outdated | changed: code, capture |
+| `updates/container` | all | outdated | changed: code, capture |
+| `updates/install` | all | outdated | changed: code, capture |
+| `updates/notification-turn-off` | all | missing | not generated yet |
+| `updates/package` | all | outdated | changed: code, text, capture |
+| `updates/page` | all | outdated | changed: code, style, text |
+| `updates/save-bar` | all | outdated | changed: code |
+| `updates/security-release` | all | outdated | changed: code, style, capture |
+| `updates/settings` | all | outdated | changed: code, text |
+| `updates/tab-available` | all | outdated | changed: code, style |
+| `updates/tab-current` | all | outdated | changed: code, style, text |
+| `updates/tab-history` | all | outdated | changed: code, style |

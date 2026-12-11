@@ -9,6 +9,7 @@ using System.Security.Claims;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Usage;
 using ContextIndex.Core.Versioning;
+using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.ReleaseNotes;
 using ContextIndex.Web.Components.Pages;
 using ContextIndex.Web.Components.Shared;
@@ -28,6 +29,7 @@ namespace ContextIndex.Web.Tests;
 /// </summary>
 public sealed class ReleaseNotesUiTests : IAsyncDisposable
 {
+    private readonly ContextIndexOptions options = new();
     private static readonly TimeSpan Wait = TestHost.Wait;
     private readonly BunitContext context = TestHost.Create();
     private readonly FakeStore store = new();
@@ -82,6 +84,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         context.Services.AddLogging();
         this.context.Services.AddSingleton<FeatureUsageCounters>();
         context.Services.AddSingleton<IReleaseNotesSeenStore>(store);
+        context.Services.AddSingleton(options);
         context.Services.AddSingleton<INewerReleaseSource>(newer);
         context.Services.AddSingleton<AuthenticationStateProvider>(authentication);
         context.Services.AddScoped<WhatsNewState>();
@@ -127,6 +130,33 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         Assert.Equal("GitHub (opens in a new tab)", link.TextContent.Trim());
         await ClickAsync(link);
         Assert.Equal(1, this.context.Services.GetRequiredService<FeatureUsageCounters>().Snapshot()["feature:release-notes.github.opened"]);
+    }
+
+    [Fact]
+    public async Task All_release_notes_open_the_documentation_page_in_the_users_language_and_count_the_click()
+    {
+        UseCatalog(Beta);
+        var page = RenderPage();
+        var link = One(page, "[data-testid=rn-installed] a[data-ui-id='release-notes.installed.all-release-notes']");
+        Assert.Equal("https://docs.contextindex.ch/docs/release-notes", link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
+        Assert.Equal("All release notes (opens in a new tab)", link.TextContent.Trim());
+        await ClickAsync(link);
+        Assert.Equal(1, this.context.Services.GetRequiredService<FeatureUsageCounters>().Snapshot()["feature:release-notes.docs.opened"]);
+
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        var german = RenderPage();
+        Assert.Equal("https://docs.contextindex.ch/de/docs/release-notes",
+            One(german, "[data-ui-id='release-notes.installed.all-release-notes']").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void All_release_notes_is_hidden_without_a_documentation_address()
+    {
+        options.Documentation.BaseUrl = "";
+        UseCatalog(Beta);
+        Assert.Empty(All(RenderPage(), "[data-ui-id='release-notes.installed.all-release-notes']"));
     }
 
     [Fact]
@@ -404,6 +434,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         next.Services.AddLogging();
         next.Services.AddSingleton<FeatureUsageCounters>();
         next.Services.AddSingleton<IReleaseNotesSeenStore>(store);
+        next.Services.AddSingleton(options);
         next.Services.AddSingleton<INewerReleaseSource>(newer);
         next.Services.AddSingleton<AuthenticationStateProvider>(authentication);
         next.Services.AddScoped<WhatsNewState>();
