@@ -386,7 +386,7 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 
 | المفتاح | النوع | افتراضي | التأثير |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | منطقي | `true` | `false`: لا يتوفر التحقق من التحديثات ولا تنزيلها (للتثبيتات المعزولة عن الشبكات أو المُدارة مركزيًا). يظل التحقق نفسه متوقفًا حتى يفعّله مسؤول ضمن [التحديثات](./updates). |
+| `ContextIndex:Updates:Allowed` | منطقي | `true` | `false`: لا يتوفر التحقق من التحديثات ولا تنزيلها (للتثبيتات المعزولة عن الشبكات أو المُدارة مركزيًا). التحقق نفسه مفعَّل افتراضيًا في التثبيتات الجديدة، ويوقفه المسؤولون ضمن [التحديثات](./updates). |
 | `ContextIndex:Updates:Repository` | نص | (لا شيء) | مستودع GitHub (`owner/name`) الذي يُتحقَّق من إصداراته. إذا لم يُعيَّن: المستودع الذي بُني منه الإصدار. |
 | `ContextIndex:Updates:ApiBaseUrl` | نص | `https://api.github.com` | عنوان URL الأساسي لـ GitHub REST API (HTTPS). بالنسبة إلى GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | قائمة نصوص | `github.com`، `objects.githubusercontent.com`، `release-assets.githubusercontent.com` | المضيفون الذين يمكن تنزيل ملفات الإصدار منهم (بعد عمليات إعادة التوجيه). HTTPS فقط. |

@@ -16,12 +16,44 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Highlights
 
-- **Client agent for employees (free, off by default):** employees sync folders of their own computers into **personal projects** on a
-  team server and find them in search, the AI chat and through MCP. Only the owner can read a personal project; administrators see
-  counts and storage, never names, paths or content. An administrator switches it on and decides who may use it
-  (*Administration → Client agents*); employees download `contextindex-agent` for Windows, macOS or Linux from *Client agent* (from the
-  server itself when the administrator stored the packages there), connect it by approving it in the browser or with a one-time code,
-  and add folders.
+- **Client agent: approve in the browser, download from your own server:** employees connect the client agent by approving it in the
+  browser (single sign-on, passkeys and two-step verification as usual) instead of typing a one-time code, and download it from the
+  team server itself when an administrator stored the packages there (*Administration → Client agents → Downloads*), checked against
+  the release's signed checksums.
+
+### Added
+
+- **Connect the client agent in the browser:** `contextindex-agent enroll <server>` without a code (the default at a terminal; `--browser`
+  explicitly, `--no-open` only prints the address) shows a short code and opens the new page *Approve a computer*
+  (`/account/agent/connect`): the user signs in as usual (single sign-on, passkeys, two-step verification), compares the code and
+  approves or denies; the agent's next poll receives its device token once. Modelled on the OAuth device authorization grant: codes are
+  stored as hashes, expire with the policy's code lifetime, can be decided once, polling too early answers `slow-down`, starting is rate
+  limited per address, and the policy, the user's permission and the device limit are checked at the approval and the delivery
+  (`POST /api/agent/v1/connect`, `/connect/poll`; `GET`/`POST /api/v1/account/agent/connect/{userCode}[/approve|/deny]`). Audited as
+  `agent.connect-approved` and `agent.connect-denied`; counted as `agent.enroll.browser`, `agent.connect.approved`, `agent.connect.denied`.
+- **Client agent downloads from the server:** administrators fetch the agent installers and archives of the server's version from the
+  release or import them (offline sites) in the new tab *Administration → Client agents → Downloads* or with
+  `contextindex agents packages list|fetch|import|remove`. Every file is checked against `SHA256SUMS.txt` and, when the release publishes
+  `SHA256SUMS.txt.sig`, against the owner's signature with the release public key built into the server (pinned fingerprint); a list
+  that does not verify, a mismatching file or another version is refused. *Client agent* then offers the packages from the server
+  (installer first, SHA-256 with copy button, signature state) and a settings file `contextindex-agent.json` with the server address
+  and, only on request, an installer code. Audited as `agent.packages-fetch-started`, `agent.packages-fetched`,
+  `agent.packages-imported`, `agent.packages-removed` and `agent.package-downloaded` (read); counted per package type, settings file,
+  fetch and import.
+
+## [0.9.0-beta.4] - 2026-12-10
+
+### Highlights
+
+- **A free client agent for employees:** employees can keep folders from their own computer in sync with private *personal projects*
+  on the team server and find them in search, the AI chat and MCP. Only the employee can read them; administrators see sizes and
+  counts, never names or content. It is off until an administrator turns it on under *Administration → Client agents*; employees then
+  download it for Windows, macOS or Linux from the *Client agent* page.
+- **Update notifications are on by default:** a new installation checks once a day whether a new version is out and tells the
+  administrators. To stop the notifications, click *Turn off update notifications* in the notification itself, or turn them off under
+  *Administration → Updates*. Upgraded installations keep their current setting.
+- **Release notes for every version:** <https://docs.contextindex.ch/docs/release-notes> lists what changed in every version, newest
+  first; the *Release notes* page in the application links to it (*All release notes*).
 
 ### Added
 
@@ -78,32 +110,39 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   and requires it in the release (`check-checksums.py`); a new CI job runs the released agent executable against a real server on
   Windows, Linux (x64 and ARM64) and macOS: enroll, add a folder, sync, search, change sync, watch mode and revocation (exit code 4),
   plus a locked file and a long path on Windows, case variants on Linux and a Unicode NFD file name.
-- **Connect the client agent in the browser:** `contextindex-agent enroll <server>` without a code (the default at a terminal; `--browser`
-  explicitly, `--no-open` only prints the address) shows a short code and opens the new page *Approve a computer*
-  (`/account/agent/connect`): the user signs in as usual (single sign-on, passkeys, two-step verification), compares the code and
-  approves or denies; the agent's next poll receives its device token once. Modelled on the OAuth device authorization grant: codes are
-  stored as hashes, expire with the policy's code lifetime, can be decided once, polling too early answers `slow-down`, starting is rate
-  limited per address, and the policy, the user's permission and the device limit are checked at the approval and the delivery
-  (`POST /api/agent/v1/connect`, `/connect/poll`; `GET`/`POST /api/v1/account/agent/connect/{userCode}[/approve|/deny]`). Audited as
-  `agent.connect-approved` and `agent.connect-denied`; counted as `agent.enroll.browser`, `agent.connect.approved`, `agent.connect.denied`.
-- **Client agent downloads from the server:** administrators fetch the agent installers and archives of the server's version from the
-  release or import them (offline sites) in the new tab *Administration → Client agents → Downloads* or with
-  `contextindex agents packages list|fetch|import|remove`. Every file is checked against `SHA256SUMS.txt` and, when the release publishes
-  `SHA256SUMS.txt.sig`, against the owner's signature with the release public key built into the server (pinned fingerprint); a list
-  that does not verify, a mismatching file or another version is refused. *Client agent* then offers the packages from the server
-  (installer first, SHA-256 with copy button, signature state) and a settings file `contextindex-agent.json` with the server address
-  and, only on request, an installer code. Audited as `agent.packages-fetch-started`, `agent.packages-fetched`,
-  `agent.packages-imported`, `agent.packages-removed` and `agent.package-downloaded` (read); counted per package type, settings file,
-  fetch and import.
 
 ### Changed
 
 - **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk
   (`SourceTreeWalker`) and the secret patterns (`SecretPatterns`) moved into `ContextIndex.Core`, next to the agent's protocol types and
   path rules (`ClientPath`), so the client agent selects exactly the files the server indexes. Indexing behaves as before (parity
-  tests). The chat's and the log's secret redaction also recognise the `cid_` device tokens.
+  tests).
 - **Plugin API 1.9:** the index run trigger `ClientSync` and the Git mode `ClientSync` are new (set by the server only; the CLI and
   the project forms do not offer the Git mode).
+- **Updates:** the update check is on by default on new installations (one request per day to the GitHub Releases API, without
+  project, user or installation data; stable channel). Installations upgraded from an earlier version keep the check off unless an
+  administrator turned it on; a saved setting is never changed. The update notification offers *Turn off update notifications*
+  directly (audited), and the e-mail, Telegram and webhook messages say how to turn them off and on again (Administration → Updates).
+- **All release notes in one place:** the documentation site has a *Release notes* page with every version (highlights first, then
+  every section), newest first, generated from this changelog at every build of the site: <https://docs.contextindex.ch/docs/release-notes>.
+  Each version has a stable anchor (e.g. `#0-9-0-beta-3`) and links to its GitHub release. The in-app *Release notes* page links to it
+  (*All release notes*, in the user's language), the documentation footer has a *What's new* link, and every GitHub release names it.
+- **Documentation top bar:** the documentation site's top bar has the website's *Download* item and GitHub button (nine languages); on
+  narrow screens the navigation moves to its own row so the language menu, GitHub and the theme menu stay on screen.
+- **Release page:** every GitHub release shows collapsed pull and run examples for Linux, macOS, Windows, Docker and Podman, and the
+  examples of the installation guides use 0.9.0-beta.3.
+
+### Fixed
+
+- **Arabic documentation:** inline code, paths and code blocks stay left-to-right (the right-to-left style sheet had mirrored
+  them, e.g. `/account/setup` showed as `account/setup/`).
+- **Indexing progress of a paused run:** a run that was paused or stopped now keeps the count of every stored vector (it could show
+  fewer than were stored), and the progress updates no longer stop silently after an error.
+
+### Security
+
+- **Device tokens in secret redaction:** the chat's and the log's secret redaction also recognise the client agent's `cid_` device
+  tokens.
 
 ## [0.9.0-beta.3] - 2026-12-10
 
@@ -150,57 +189,6 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Setup errors out of sight:** on the long setup page the result of a failed database test was out of view, so a setup in Docker
   seemed to fail without a reason. The result and every error now show in the current step, which scrolls to them and moves the focus
   there for screen readers.
-- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
-  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
-  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
-  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
-  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
-  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
-  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
-- **Client agent devices (off by default, Central mode):** a signed-in user creates a one-time enrollment code in the browser
-  (`POST /api/v1/account/agent/codes`; hashed, single use, bound to the user, 15 minutes, installer codes 7 days) and the agent exchanges it
-  for a `cid_` device token (`/api/agent/v1/enroll`, `hello`, `token/confirm`, `logout`). Device tokens are stored as prefix and
-  SHA-256, checked against the database on every request (a revocation or a disabled owner works with the next request), accepted only on
-  the agent protocol, rotated every 7 days with a 24-hour grace period, and a reused superseded token revokes the device. At most 5 devices
-  per user; devices not seen for 90 days are revoked; deleting a user revokes the user's devices. Users list, rename and revoke their
-  devices, administrators every user's (`/api/v1/admin/client-agents/devices`, metadata only). CLI: `contextindex agents codes create
-  --user` (on the server, for the help desk), `agents codes revoke`, `agents devices list|rename|revoke`. Rate limits `agent-enroll`
-  (per address and per code) and `agent` (per device). Audited (`agent.code-created`, `agent.code-revoked`,
-  `agent.enrollment-failed`, `agent.device-enrolled`, `agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`,
-  `agent.token-reuse-detected`), counted (`agent.code.*`, `agent.enroll.*`, `agent.device.revoked.*`, `agent.platform.*`) and
-  the owner is notified of a new device (`agent.device_enrolled`). Documentation: Administration > Client agents.
-- **Client agent content store and sync protocol (free core, off by default):** a per-user, content-addressed store
-  (`ContextIndex:ClientAgents:StorageDirectory`, Brotli-compressed, one area per user named by a keyed hash of the user id) and the sync
-  protocol under `/api/agent/v1` for device tokens: sessions with full manifests or deltas (renames and deletes included), the missing
-  content in pages, packs, resumable uploads of large files, commit into a new manifest generation, one device per folder with an explicit
-  takeover, quotas and limits (5 GB per user, 50 MB per file by default) with clear refusals, backpressure (`429`/`503` with
-  `Retry-After`, `507` below `MinimumFreeSpaceMb`), and no cross-user hash lookup. The nightly maintenance expires idle sessions, removes
-  old generations and unused content, and marks folders whose content went missing for a full resync; deleting a personal project
-  removes its content. Audited per session (`agent.sync-started`, `agent.sync-committed`, `agent.sync-rejected`, `agent.sync-aborted`,
-  `agent.source-taken-over`, `agent.blobs-collected`) and counted (`agent.sync.*`, `agent.source.taken-over`). See the new
-  [client agent sync protocol](docs-site/docs/developer-guide/client-agent-protocol.md) page.
-
-- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
-  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
-  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
-  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
-  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
-  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
-  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
-- **Personal projects are indexed from the synced folders (client agent).** The agent adds a folder with `POST /api/agent/v1/sources`
-  (a new personal project with its own SQLite knowledge database, also on PostgreSQL, or an existing one of the owner), lists them with
-  `GET` and stops syncing with `DELETE` (the server copy is kept unless `deleteProject=true` deletes its index and content). A commit
-  queues an index run with the trigger `ClientSync` in a separate personal lane of the indexing coordinator (one run at a time, 50 % CPU,
-  60 seconds debounce by default); the new `client-sync` connector reads the committed manifest generation, so only changed, renamed
-  and deleted files are reindexed. Results reach the owner only, in search, the AI chat and MCP. The folder status reports the last
-  run. Audited as `agent.source-added` and `agent.source-removed`. Free in every edition.
-
-### Changed
-
-- **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk
-  (`SourceTreeWalker`) and the secret patterns (`SecretPatterns`) moved into `ContextIndex.Core`, next to the agent's protocol types and
-  path rules (`ClientPath`), so the coming client agent selects exactly the files the server indexes. Indexing behaves as before (parity
-  tests). The chat's and the log's secret redaction also recognise the `cid_` device tokens of the client agent.
 
 ## [0.9.0-beta.2] - 2026-12-10
 

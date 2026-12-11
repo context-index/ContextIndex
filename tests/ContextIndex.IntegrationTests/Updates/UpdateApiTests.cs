@@ -23,8 +23,13 @@ public sealed class UpdateApiTests(UpdateApiTests.Fixture fixture) : IClassFixtu
 
         protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?> { ["ContextIndex:Updates:Repository"] = "acme/contextindex" };
 
-        protected override void ConfigureTestServices(IServiceCollection services) =>
+        protected override void ConfigureTestServices(IServiceCollection services)
+        {
             services.AddHttpClient(GitHubReleaseClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => GitHub);
+            // The periodic check is on by default and this host knows a repository: without the background service the tests count
+            // exactly the requests they make.
+            foreach (var hosted in services.Where(d => d.ImplementationType == typeof(UpdateCheckBackgroundService)).ToList()) services.Remove(hosted);
+        }
 
         public async ValueTask InitializeAsync() => await EnsureAdminAsync();
     }
@@ -87,7 +92,10 @@ public sealed class UpdateApiTests(UpdateApiTests.Fixture fixture) : IClassFixtu
         using var admin = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
         var status = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/updates");
         Assert.Equal(Core.Versioning.ProductInfo.Current.Version, status.GetProperty("installed").GetProperty("version").GetString());
-        Assert.False(status.GetProperty("settings").GetProperty("enabled").GetBoolean());
+        // A new installation checks periodically by default (stable channel, notifications on).
+        Assert.True(status.GetProperty("settings").GetProperty("enabled").GetBoolean());
+        Assert.Equal("stable", status.GetProperty("settings").GetProperty("channel").GetString());
+        Assert.True(status.GetProperty("settings").GetProperty("notify").GetBoolean());
 
         var invalid = await admin.PutAsJsonAsync("/api/v1/admin/updates/settings", new UpdateSettings { IntervalHours = 1 });
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);

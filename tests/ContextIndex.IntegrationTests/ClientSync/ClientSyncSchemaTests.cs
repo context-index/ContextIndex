@@ -154,8 +154,7 @@ public sealed class ClientSyncSchemaTests : IAsyncLifetime
     public async Task A_populated_postgresql_database_of_the_previous_release_is_upgraded_and_keeps_its_data()
     {
         var server = PostgresTestDatabase.ServerConnectionString!;
-        postgresDatabase = "ci_cs_" + Guid.NewGuid().ToString("N")[..12];
-        await PostgresTestServer.CreateDatabaseAsync(server, postgresDatabase);
+        postgresDatabase = await PostgresTestServer.CreateDatabaseAsync(server, "clientsync");
         postgresConnection = new NpgsqlConnectionStringBuilder(server) { Database = postgresDatabase }.ToString();
         var data = Path.Combine(root, "data");
         await using (var setup = UpgradeTestHost.Create(data, postgresConnection))
