@@ -5,7 +5,7 @@ description: "Comment l'agent client synchronise des dossiers dans le stockage d
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 L'agent client synchronise des dossiers de l'ordinateur d'un employé dans son projet personnel. Le serveur conserve les fichiers dans un **stockage de contenu** :
 une zone par utilisateur, où chaque fichier n'est stocké qu'une fois, sous son hachage SHA-256, et où chaque validation d'un dossier écrit une nouvelle **génération** de son

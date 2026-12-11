@@ -5,7 +5,7 @@ description: "Ο αρθρωτός μονόλιθος: τα έργα και οι 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex είναι ένας **αρθρωτός μονόλιθος** που ακολουθεί το πρότυπο Clean Architecture: ένα SDK προσθέτων και ένας πυρήνας τομέα χωρίς εξαρτήσεις, δομικές μονάδες
 εφαρμογής με σαφή όρια, υποδομή ειδική για κάθε πάροχο και ελαφριές εφαρμογές φιλοξενίας. Οι δομικές μονάδες καλούν απευθείας η μία την άλλη και επικοινωνούν μέσω

@@ -5,7 +5,7 @@ description: "Indizierungsläufe, die fehlschlagen, mit Fehlern enden, hängen b
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ein Indizierungslauf liest die Quellordner eines Projekts, analysiert die geänderten Dateien, verknüpft die Beziehungen und berechnet die Embeddings. Diese
 Seite erklärt, wie du herausfindest, warum ein Lauf nicht das erwartete Ergebnis geliefert hat, und was die einzelnen Meldungen bedeuten.

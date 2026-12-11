@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // k6 load test for concurrent search and MCP usage.
 // Usage: k6 run -e BASE_URL=http://127.0.0.1:5184 -e API_KEY=cix_... -e PROJECT=legacy scripts/perf/search-load.js
 import http from 'k6/http';

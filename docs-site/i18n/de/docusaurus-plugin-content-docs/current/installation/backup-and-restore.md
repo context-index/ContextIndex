@@ -5,7 +5,7 @@ description: "Was du sichern solltest, contextindex backup und backup verify, Po
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Das Wissen von ContextIndex lässt sich jederzeit durch erneute Indizierung aus den Quellen wiederherstellen. Was sich nicht wiederherstellen lässt, sind die **Benutzer, Berechtigungen,
 API-Schlüssel, Einstellungen, Projektdefinitionen, das Audit-Protokoll** und die **Schlüssel**, mit denen Passwörter verschlüsselt werden. Sichere diese Daten.

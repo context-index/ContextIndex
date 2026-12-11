@@ -5,7 +5,7 @@ description: "Quel analyseur traite quel fichier, la profondeur d'analyse de cha
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Chaque fichier indexé devient un document contenant des fragments (unités de recherche avec des plages de lignes exactes), des sections et, selon le
 langage, des entités (classes, fonctions, tables, ...) et des relations (imports, héritage, appels, ...). L'analyseur qui traite un

@@ -5,7 +5,7 @@ description: "Ο τοπικός διακομιστής MCP μόνο για αν�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το `contextindex mcp` εκτελεί τον **τοπικό διακομιστή MCP**: επικοινωνεί με το Model Context Protocol μέσω **stdin και stdout**, ώστε ένας πράκτορας προγραμματισμού
 (Claude Code, Codex CLI, VS Code, Cursor και άλλοι) να μπορεί να τον εκκινήσει ως θυγατρική διεργασία και να υποβάλει ερωτήματα στο τοπικό ευρετήριο. Παρέχει το

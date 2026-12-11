@@ -5,7 +5,7 @@ description: "عرض حزم المكوّنات الإضافية وتثبيتها
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ينفّذ `contextindex plugins` عمليات الحزم المتاحة في *الإدارة ← المكوّنات الإضافية* للمشغّلين الذين لديهم وصول إلى الخادم، مع التحقق نفسه وسياسة التوقيع نفسها وسجل التدقيق نفسه. وهو مفيد عند نشر الحزم باستخدام البرامج النصية، أو عندما لا ترغب في رفعها عبر المتصفح.
 

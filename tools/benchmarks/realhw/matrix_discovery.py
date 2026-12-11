@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """Hardware discovery for the benchmark matrix: hardware.json without hostnames, paths or serial numbers.
 
 The product's own detection (GET /api/v1/admin/embedding-hardware and /api/v1/admin/npu of a running instance) is preferred; the OS

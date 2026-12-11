@@ -5,7 +5,7 @@ description: "The MCP server does not start, the agent sees no tools, no project
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Coding agents reach ContextIndex in two ways: they start the **local MCP server** (`contextindex mcp`, stdio) themselves, or they
 connect to the **remote MCP endpoint** of a running web host (`http(s)://<host>/mcp`). See [Connect a client](../mcp/connect-a-client)

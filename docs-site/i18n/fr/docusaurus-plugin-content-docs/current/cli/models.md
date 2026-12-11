@@ -5,7 +5,7 @@ description: "Répertoriez, téléchargez, vérifiez et supprimez les modèles d
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex models` gère les **modèles d'embedding** du catalogue : les modèles qui transforment le texte en vecteurs pour la recherche sémantique et
 hybride. Ils s'exécutent localement avec le moteur d'exécution ONNX intégré. Cette commande est l'équivalent en ligne de commande de *IA → Modèles et

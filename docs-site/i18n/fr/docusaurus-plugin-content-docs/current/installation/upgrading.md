@@ -5,7 +5,7 @@ description: "Mettez ContextIndex à niveau vers une nouvelle version : depuis 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Une mise à niveau remplace le **programme** et conserve les **données**. La nouvelle version met à niveau le schéma des bases de données si nécessaire,
 mais jamais sans sauvegarde : les bases de données SQLite sont sauvegardées et vérifiées automatiquement, tandis que vous devez d'abord sauvegarder

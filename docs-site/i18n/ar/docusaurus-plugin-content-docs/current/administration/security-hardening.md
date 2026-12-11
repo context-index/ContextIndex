@@ -5,7 +5,7 @@ description: قائمة تحقق لتشغيل ContextIndex خادمًا لفري
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يتمتع ContextIndex بإعدادات افتراضية آمنة على جهاز واحد، ففي الوضع المحلي لا يستمع إلا على `127.0.0.1`، ولا يُجري أي اتصال صادر إلا بطلب من مسؤول، باستثناء التحقق من التحديثات (طلب واحد يوميًا إلى واجهة GitHub Releases API دون أي بيانات عن التثبيت، وهو مفعَّل افتراضيًا ويسهل إيقافه)، ويخزّن أسراره مشفّرة. أما **خادم الفريق** (الوضع المركزي) فيصل إليه الآخرون، لذا يتطلب بعض القرارات المدروسة. وتتضمن هذه الصفحة قائمة التحقق، وتشرح الصفحات المرتبطة كل جزء منها.
 

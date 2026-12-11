@@ -5,7 +5,7 @@ description: "La licencia y el Acuerdo de cesión de derechos de autor del colab
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Esta página está dirigida a todas las personas que modifican ContextIndex y a los responsables de su mantenimiento que publican sus versiones. Los textos vinculantes se encuentran en el repositorio:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),

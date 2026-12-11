@@ -5,7 +5,7 @@ description: "Τα πρόσθετα του ContextIndex, μία σελίδα γ�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex λειτουργεί χωρίς κανένα πρόσθετο. Τα **πρόσθετα του ContextIndex** προσθέτουν επιτάχυνση υλικού
 και το σκοτεινό θέμα. Δημοσιεύονται από το ContextIndex, υπογράφονται με

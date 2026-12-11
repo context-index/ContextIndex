@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Tests the RPM package (scripts/release/package-rpm.sh) in a container with systemd: install (service registered, active, /health
 # answers), upgrade to a newer package (service restarted), removal (service, unit and files gone; user and data kept), reinstall on
 # the kept data. Needs Docker and a host where privileged containers can run systemd (GitHub's Ubuntu runners).

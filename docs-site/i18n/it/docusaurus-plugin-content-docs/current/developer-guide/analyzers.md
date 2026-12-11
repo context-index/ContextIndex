@@ -5,7 +5,7 @@ description: "Quale analizzatore gestisce ciascun file, il livello di analisi di
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ogni file indicizzato viene trasformato in un documento con chunk (unità di recupero con intervalli di righe esatti), sezioni e, a seconda del
 linguaggio, entità (classi, funzioni, tabelle, ...) e relazioni (importazioni, ereditarietà, chiamate, ...). L'analizzatore che gestisce un

@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
 /* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
 /* A model's own device on its card: the select, the warning when it runs elsewhere than pinned, and the reload prompt. */
 .ci-mds { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ci-mds ::deep .ci-mds-field { margin: 0; min-width: 0; max-width: 100%; }

@@ -5,7 +5,7 @@ description: "Sauvegardes en ligne vérifiées des bases de données SQLite, du 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex backup` crée une **copie vérifiée et cohérente** des éléments dont ContextIndex a besoin pour restaurer une installation : la base de données de gestion SQLite,
 les bases de données de projet SQLite, le trousseau de clés Data Protection et `database.json`. `contextindex backup verify`

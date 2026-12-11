@@ -5,7 +5,7 @@ description: "Affichez et appliquez les migrations de schéma de la base de donn
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex migrate` est la commande explicite de mise à niveau destinée à l'administrateur. Elle met la **base de données de gestion** et chaque
 **base de données de projet** active au schéma de cette version de ContextIndex. `contextindex migrate status` affiche uniquement l'état, sans rien modifier.

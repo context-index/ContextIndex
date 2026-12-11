@@ -5,7 +5,7 @@ description: "SQLite veritabanlarının, anahtar halkasının ve database.json d
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex backup`, ContextIndex'in bir kurulumu kurtarmak için ihtiyaç duyduğu verilerin **doğrulanmış, tutarlı bir kopyasını** oluşturur: SQLite
 yönetim veritabanı, SQLite proje veritabanları, Data Protection anahtar halkası ve `database.json` dosyası. `contextindex backup verify`

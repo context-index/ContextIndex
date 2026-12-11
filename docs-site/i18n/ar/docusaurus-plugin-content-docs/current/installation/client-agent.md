@@ -5,7 +5,7 @@ description: "ثبّت وكيل العميل على Windows أو macOS أو Linu
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يعمل **وكيل العميل** (`contextindex-agent`) على حاسوب الموظف، ويزامن المجلدات المختارة مع **مشاريع شخصية** على خادم
 ContextIndex. لا يبحث في المشروع الشخصي أحد سوى مالكه؛ ولا يرى المسؤولون إلا الأعداد ومساحة التخزين، ولا يرون أبدًا الأسماء أو

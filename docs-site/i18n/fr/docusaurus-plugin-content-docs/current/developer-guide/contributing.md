@@ -5,7 +5,7 @@ description: "La licence et le Contributor Copyright Assignment Agreement, le co
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Cette page s'adresse à toutes les personnes qui modifient ContextIndex et aux mainteneurs qui en publient les versions. Les textes faisant foi se trouvent dans le dépôt :
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),

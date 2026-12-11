@@ -5,7 +5,7 @@ description: How accessible the ContextIndex web interface is. The standard (WCA
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex should work for everyone who administers or uses it, also with a keyboard only, a screen reader, a magnifier or in a
 right-to-left language. This statement says how far the web interface gets there today, without rounding up.

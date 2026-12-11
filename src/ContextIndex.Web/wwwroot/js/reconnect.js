@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // The reconnection dialog (Components/Layout/ReconnectModal.razor, docs/design-system.md#reconnection).
 // blazor.web.js uses the element with the id "components-reconnect-modal" instead of its default dialog and reports every state of a
 // lost connection as a "components-reconnect-state-changed" event: show, retrying (attempt and seconds to the next attempt), failed,

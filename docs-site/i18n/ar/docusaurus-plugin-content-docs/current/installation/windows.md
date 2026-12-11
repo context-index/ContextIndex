@@ -5,7 +5,7 @@ description: "تثبيت ContextIndex من أرشيف الإصدار على Wind
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 تشرح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **Windows 10 أو 11 (x64)** لاستخدامك الشخصي. لإعداد خادم لفريق، اقرأها مع
 [أوضاع النشر](../administration/deployment-modes).

@@ -5,7 +5,7 @@ description: "Los cuatro conjuntos de pruebas, cómo ejecutarlos y filtrarlos, t
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex tiene cuatro conjuntos de pruebas, todos basados en **xUnit v3** con **Microsoft.Testing.Platform** (`global.json`). Cada cambio pasa por los cuatro
 antes de llegar a `main` ([Contribuir](./contributing.md#workflow)). Los primeros pasos (compilar, instalar Chromium, la variable de PostgreSQL)

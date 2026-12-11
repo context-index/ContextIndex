@@ -5,7 +5,7 @@ description: "Επαληθευμένα αντίγραφα ασφαλείας τ�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το `contextindex backup` δημιουργεί ένα **επαληθευμένο, συνεπές αντίγραφο** όσων χρειάζεται το ContextIndex για την ανάκτηση μιας εγκατάστασης: της βάσης δεδομένων διαχείρισης SQLite,
 των βάσεων δεδομένων έργων SQLite, του συνόλου κλειδιών Data Protection και του `database.json`. Το `contextindex backup verify`

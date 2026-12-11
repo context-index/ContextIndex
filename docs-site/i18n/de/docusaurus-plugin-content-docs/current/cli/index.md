@@ -5,7 +5,7 @@ description: "Der Befehl contextindex: woher er stammt, wie er das Datenverzeich
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex` ist das Befehlszeilentool von ContextIndex. Alles, was ein Administrator oder Benutzer in der Weboberfläche tun kann, lässt sich
 auch damit erledigen: Projekte und ihre Ordner, Indizierungsläufe, die Suche und die Wissensansichten, Benutzer, Berechtigungen und API-Schlüssel, Embedding-

@@ -5,7 +5,7 @@ description: "شغّل مضيف الويب في ContextIndex بوصفه خدمة
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يعمل مضيف الويب مباشرةً بوصفه **خدمة Windows** و**خدمة systemd** و**خدمة launchd خلفية** (macOS). ويكتشف المضيف خدمات Windows وsystemd، أما عند تشغيله من وحدة تحكم أو في Docker أو من launchd أو من الاختبارات، فيحتفظ بسلوكه المعتاد في وحدة التحكم، وهو ما يحتاج إليه launchd أيضًا (انظر أدناه).
 

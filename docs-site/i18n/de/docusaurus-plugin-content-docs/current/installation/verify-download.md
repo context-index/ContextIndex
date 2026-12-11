@@ -5,7 +5,7 @@ description: "Prüfe, ob ein ContextIndex-Download genau die Datei ist, die von 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Jedes ContextIndex-Release auf [GitHub](https://github.com/context-index/ContextIndex/releases) enthält alles, was du brauchst, um zu prüfen, ob eine
 Datei genau diejenige ist, die von der Release-Pipeline des Projekts erstellt wurde:

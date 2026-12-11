@@ -5,7 +5,7 @@ description: "Upgrade ContextIndex to a new version: from the application or by 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 An upgrade replaces the **program** and keeps the **data**. The new version upgrades the schema of the databases when it needs to,
 but never without a backup: SQLite databases are backed up and verified automatically, PostgreSQL databases have to be backed up by you

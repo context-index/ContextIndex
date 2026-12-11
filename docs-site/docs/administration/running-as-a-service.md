@@ -5,7 +5,7 @@ description: "Run the ContextIndex web host as a Windows service, a systemd serv
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 The web host runs natively as a **Windows service**, as a **systemd service** and as a **launchd daemon** (macOS). The host detects
 Windows services and systemd; started from a console, in Docker, by launchd or by tests, it keeps its console behaviour, which is also

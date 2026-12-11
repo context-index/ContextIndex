@@ -5,7 +5,7 @@ description: "Ejecute contextindex contra la API HTTP de un servidor en ejecuci�
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 En **modo remoto**, un comando llama a la API HTTP de un servidor de ContextIndex en ejecución en lugar de trabajar directamente sobre el directorio de datos. Utilícelo
 desde otro equipo, desde canalizaciones de CI y scripts, y para todo lo que un servidor en ejecución mantiene en memoria: los dispositivos de los modelos

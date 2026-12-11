@@ -5,7 +5,7 @@ description: "The web host exits at start or the page cannot be reached: ports, 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 When ContextIndex does not start, the reason is in the **log** of the web host: the console window (start it from a terminal so it does
 not close), the systemd journal (`journalctl -u contextindex`), the launch agent's log file, or `docker compose logs contextindex`.

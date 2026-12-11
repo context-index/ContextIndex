@@ -5,7 +5,7 @@ description: "The first-party plugins of ContextIndex, one page each: what each 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex works without any plugin. The **first-party plugins** add hardware acceleration and the dark
 theme. They are published by ContextIndex, signed with its publisher key and released with

@@ -5,7 +5,7 @@ description: Qué tan accesible es la interfaz web de ContextIndex. La norma (WC
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex debe funcionar para todas las personas que lo administran o lo usan, también solo con el teclado, con un lector de
 pantalla, con una lupa o en un idioma que se escribe de derecha a izquierda. Esta declaración indica hasta dónde llega hoy la interfaz

@@ -5,7 +5,7 @@ description: Quem administra o ContextIndex, o que se define na aplicação e na
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Esta secção destina-se a quem gere o ContextIndex: num portátil, é o próprio utilizador; num servidor de equipa, são os administradores.
 

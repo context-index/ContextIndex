@@ -5,7 +5,7 @@ description: "Esecuzioni di indicizzazione che non riescono, terminano con error
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Un'esecuzione di indicizzazione legge le cartelle sorgente di un progetto, analizza i file modificati, collega le relazioni e calcola gli embedding. Questa
 pagina spiega come capire perché un'esecuzione non ha prodotto il risultato previsto e cosa significa ciascun messaggio.

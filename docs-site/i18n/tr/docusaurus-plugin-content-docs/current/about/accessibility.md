@@ -5,7 +5,7 @@ description: ContextIndex web arayüzünün ne kadar erişilebilir olduğu. Stan
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex, onu yöneten ya da kullanan herkes için çalışmalıdır: yalnızca klavyeyle, ekran okuyucuyla, büyüteçle ya da sağdan sola
 yazılan bir dilde de. Bu beyan, web arayüzünün bugün bu hedefe ne kadar ulaştığını hiçbir şeyi güzelleştirmeden söyler.

@@ -5,7 +5,7 @@ description: Το HTTP API με διαχείριση εκδόσεων στο /ap
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex διαθέτει ένα JSON HTTP API στο **`/api/v1`**. Η διεπαφή ιστού, τα script, οι εργασίες CI και άλλα εργαλεία χρησιμοποιούν το ίδιο API: αναζήτηση,
 έγγραφα, γράφο γνώσης, ανάλυση επιπτώσεων, πληροφορίες έργων και κατάσταση ευρετηρίασης για όλους όσοι έχουν πρόσβαση ανάγνωσης· διαχείριση

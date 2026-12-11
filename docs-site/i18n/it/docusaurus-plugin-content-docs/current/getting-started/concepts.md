@@ -5,7 +5,7 @@ description: "Progetti, cartelle sorgente, esecuzioni di indicizzazione, chunk, 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Questa pagina spiega i termini usati in ContextIndex e in questa documentazione. Leggi una volta la prima sezione; usa il
 [glossario](#glossary) per cercare un termine in seguito.

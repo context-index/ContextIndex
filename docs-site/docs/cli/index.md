@@ -5,7 +5,7 @@ description: "The contextindex command: where it comes from, how it finds the da
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex` is the command-line tool of ContextIndex. Everything an administrator or user can do in the web UI can also be done
 with it: projects and their folders, indexing runs, search and the knowledge views, users, permissions and API keys, embedding and

@@ -5,7 +5,7 @@ description: Come l'API HTTP riconosce il chiamante (sessione del browser, chiav
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ogni endpoint di `/api/v1`, tranne `GET /api/v1/health`, richiede un chiamante autenticato. ContextIndex accetta tre tipi di credenziali.
 Le operazioni consentite al chiamante dipendono dal tipo di credenziale **e** dal ruolo e dai permessi dell'utente sui progetti.

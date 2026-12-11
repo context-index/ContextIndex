@@ -5,7 +5,7 @@ description: Πώς το HTTP API αναγνωρίζει τον καλούντα
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Κάθε τελικό σημείο του `/api/v1`, εκτός από το `GET /api/v1/health`, απαιτεί καλούντα με ελεγμένη ταυτότητα. Το ContextIndex δέχεται τρία είδη διαπιστευτηρίων.
 Οι ενέργειες που επιτρέπονται σε έναν καλούντα εξαρτώνται από το είδος του διαπιστευτηρίου **και** από τον ρόλο και τα δικαιώματα έργων του χρήστη.

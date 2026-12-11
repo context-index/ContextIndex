@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Plans one run of the release pipeline (.github/workflows/release.yml, docs/RELEASING.md) from Git facts only: no network, nothing
 # is changed. Prints GITHUB_OUTPUT lines; fails with a reason when the request breaks the release rules.
 #

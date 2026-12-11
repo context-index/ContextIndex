@@ -5,7 +5,7 @@ description: "Run contextindex against a running server's HTTP API with an API k
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 In **remote mode** a command calls a running ContextIndex server's HTTP API instead of working on the data directory itself. Use it
 from another machine, from CI pipelines and scripts, and for everything a running server holds in memory: the devices of loaded

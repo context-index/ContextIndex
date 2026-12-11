@@ -5,7 +5,7 @@ description: "Δομήστε, εκτελέστε, δοκιμάστε και επ
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ο οδηγός προγραμματιστών απευθύνεται σε όσους δομούν, τροποποιούν, δοκιμάζουν ή εκδίδουν το ContextIndex. Οι χρήστες και οι
 διαχειριστές θα βρουν τα θέματα που τους αφορούν στον [οδηγό χρήστη](../user-guide/index.md) και στη [Διαχείριση](../administration/index.md)· οι ενότητες αναφοράς

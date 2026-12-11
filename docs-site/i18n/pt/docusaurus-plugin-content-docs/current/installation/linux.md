@@ -5,7 +5,7 @@ description: "Instale o ContextIndex a partir do arquivo da versão no Linux x64
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Esta página descreve a instalação do arquivo da versão no **Linux x64 ou ARM64**: primeiro para uso pessoal e depois como **serviço systemd** num servidor.
 Os comandos usam os nomes dos pacotes do Debian e do Ubuntu; outras distribuições têm os mesmos pacotes com nomes semelhantes.

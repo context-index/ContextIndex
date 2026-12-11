@@ -5,7 +5,7 @@ description: "Os quatro conjuntos de testes, como os executar e filtrar, todas a
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 O ContextIndex tem quatro conjuntos de testes, todos com **xUnit v3** e **Microsoft.Testing.Platform** (`global.json`). Cada alteração passa pelos quatro
 antes de chegar a `main` ([Contribuir](./contributing.md#workflow)). Os primeiros passos (compilação, instalação do Chromium, variável

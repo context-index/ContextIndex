@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # RPM package of ContextIndex (Fedora, RHEL and their rebuilds; x86_64 and aarch64). Built by scripts/release/package-rpm.sh from a
 # self-contained release archive (scripts/release/build-artifact.sh); nothing is compiled here. Macros the script defines:
 #   ci_version  the RPM version (X.Y.Z, or X.Y.Z~pre for a pre-release: 0.9.0~beta.1 sorts before 0.9.0)

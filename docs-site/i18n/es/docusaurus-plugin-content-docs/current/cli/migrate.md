@@ -5,7 +5,7 @@ description: "Muestre y aplique migraciones del esquema de la base de datos de g
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex migrate` es el comando explícito de actualización del administrador. Actualiza la **base de datos de gestión** y cada
 **base de datos de proyecto** activa al esquema de esta versión de ContextIndex. `contextindex migrate status` solo informa y no modifica nada.

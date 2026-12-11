@@ -5,7 +5,7 @@ description: "Commencez ici : découvrez ce que fait ContextIndex, les exigence
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Cette section vous guide de zéro à une installation opérationnelle : un projet est indexé, vous y avez effectué une recherche et votre agent de programmation
 interroge ContextIndex au lieu de lire vos fichiers un par un.

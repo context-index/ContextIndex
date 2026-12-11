@@ -5,7 +5,7 @@ description: "Exécutez l'hôte web de ContextIndex en tant que service Windows,
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 L'hôte web s'exécute nativement en tant que **service Windows**, **service systemd** et **daemon launchd** (macOS). L'hôte détecte
 les services Windows et systemd ; démarré depuis une console, dans Docker, par launchd ou par des tests, il conserve son comportement de console,

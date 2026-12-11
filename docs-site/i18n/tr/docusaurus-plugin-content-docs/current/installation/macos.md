@@ -5,7 +5,7 @@ description: "Apple Silicon işlemcili bir Mac'te ContextIndex'i sürüm arşivi
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu sayfada, sürüm arşivinin **Apple Silicon işlemcili bir Mac'e** (M1 veya sonrası) kurulumu anlatılır. Intel Mac'ler için arşiv yoktur; bu bilgisayarlarda
 kaynak koddan derleme yapılabilir (`dotnet publish -r osx-x64`, test edilmemiştir).

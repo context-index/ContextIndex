@@ -5,7 +5,7 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 يسجّل ContextIndex **16 أداة للقراءة فقط**. وهي الأدوات نفسها على خادم stdio المحلي وعلى نقطة النهاية عن بُعد `/mcp`، وتسردها
 صفحة [عمليات التكامل وMCP](./connect-a-client.md#the-integrations-mcp-page) ضمن <span class="ci-ui" data-key="McpTools">أدوات MCP</span>.

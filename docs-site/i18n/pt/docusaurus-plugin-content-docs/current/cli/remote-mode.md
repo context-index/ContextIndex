@@ -5,7 +5,7 @@ description: "Executar o contextindex sobre a HTTP API de um servidor em execuç
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 No **modo remoto**, um comando chama a HTTP API de um servidor ContextIndex em execução em vez de trabalhar diretamente sobre o diretório de dados. Use-o
 a partir de outra máquina, em pipelines de CI e scripts, e para tudo o que um servidor em execução mantém em memória: os dispositivos dos modelos

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Package preinstall (scripts/release/package-pkg.sh; runs as root before the payload is written). On an upgrade the installed version
 # removes its launchd service with its own CLI, then its files are deleted, so that no file of the old version stays next to the new
 # one (Installer only overwrites). The data directory is outside the install folder and is never touched.

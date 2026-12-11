@@ -5,7 +5,7 @@ description: Le niveau d'accessibilité de l'interface web de ContextIndex. La n
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex doit fonctionner pour toutes les personnes qui l'administrent ou l'utilisent, y compris au clavier seul, avec un lecteur
 d'écran, une loupe ou dans une langue qui s'écrit de droite à gauche. Cette déclaration indique jusqu'où l'interface web y parvient

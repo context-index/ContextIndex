@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 namespace ContextIndex.Core.Plugins;
 
 /// <summary>Where a plugin can run (manifest and catalog <c>requirements</c>): each non-empty list must contain the machine's value; one hardware entry suffices.</summary>

@@ -5,7 +5,7 @@ description: "Come viene creato, scritto e tradotto questo sito di documentazion
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Questo sito fa parte del repository: le pagine, gli screenshot e il generatore che li crea sono versionati insieme al codice, così una
 modifica a una schermata e il relativo aggiornamento della documentazione possono rientrare in un'unica pull request. Questa pagina spiega come funzionano i vari elementi. La versione

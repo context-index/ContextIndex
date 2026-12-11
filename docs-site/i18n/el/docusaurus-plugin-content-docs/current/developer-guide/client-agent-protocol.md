@@ -5,7 +5,7 @@ description: "Πώς ο πράκτορας πελάτη συγχρονίζει �
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ο πράκτορας πελάτη συγχρονίζει φακέλους από τον υπολογιστή ενός εργαζομένου στο προσωπικό του έργο. Ο διακομιστής διατηρεί τα αρχεία σε έναν
 **χώρο περιεχομένου**: μία περιοχή ανά χρήστη, όπου κάθε αρχείο αποθηκεύεται μία μόνο φορά με βάση τον κατακερματισμό SHA-256 του, και κάθε

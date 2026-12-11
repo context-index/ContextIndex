@@ -5,7 +5,7 @@ description: "Projeler, kaynak klasörler, dizinleme çalışmaları, parçalar,
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu sayfa, ContextIndex'in tamamında ve bu belgelerde kullanılan terimleri açıklar. İlk bölümü bir kez okuyun; daha sonra bir terimi aramak için
 [sözlüğü](#glossary) kullanın.

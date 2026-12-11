@@ -5,7 +5,7 @@ description: "Installiere den Client-Agent unter Windows, macOS oder Linux, verb
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Der **Client-Agent** (`contextindex-agent`) läuft auf dem Computer eines Mitarbeiters und synchronisiert ausgewählte Ordner in
 **persönliche Projekte** auf einem ContextIndex-Server. Nur der Besitzer kann ein persönliches Projekt durchsuchen; Administratoren sehen

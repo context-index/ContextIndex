@@ -5,7 +5,7 @@ description: "Wie der Client-Agent Ordner in den Inhaltsspeicher des jeweiligen 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Der Client-Agent synchronisiert Ordner von den Computern der Mitarbeitenden in ihr jeweiliges persönliches Projekt. Der Server legt die Dateien in
 einem **Inhaltsspeicher** ab: ein Bereich pro Benutzer, in dem jede Datei genau einmal unter ihrem SHA-256-Hash gespeichert wird. Jeder Commit

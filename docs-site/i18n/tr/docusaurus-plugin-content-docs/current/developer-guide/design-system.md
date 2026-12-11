@@ -5,7 +5,7 @@ description: "Web arayüzünün yapı taşları: stil sayfaları, temalar, token
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Web arayüzü (`src/ContextIndex.Web`), bir UI çatısı kullanılmadan yalın CSS ve Razor bileşenleriyle oluşturulmuş bir geliştirici
 konsoludur. Bu sayfa, arayüzün yapı taşlarını ve kurallarını açıklar. Canlı başvuru kaynağı, yalnızca yöneticilere açık olan **`/ui-kit`**

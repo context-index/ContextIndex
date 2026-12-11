@@ -5,7 +5,7 @@ description: "List, download, verify and delete the local embedding models from 
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex models` manages the **embedding models** of the catalog: the models that turn text into vectors for semantic and
 hybrid search. They run locally with the built-in ONNX runtime. It is the command-line counterpart of *AI → Models &

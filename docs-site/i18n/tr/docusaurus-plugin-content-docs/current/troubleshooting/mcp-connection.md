@@ -5,7 +5,7 @@ description: "MCP sunucusu başlamıyor, ajan hiçbir araç veya proje göremiyo
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Kodlama ajanları ContextIndex'e iki şekilde erişir: **yerel MCP sunucusunu** (`contextindex mcp`, stdio) kendileri başlatır veya
 çalışan bir web sunucusunun **uzak MCP uç noktasına** (`http(s)://<host>/mcp`) bağlanır. Kurulum için [İstemci bağlama](../mcp/connect-a-client)

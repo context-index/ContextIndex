@@ -5,7 +5,7 @@ description: "Aggiorna ContextIndex a una nuova versione: dall'applicazione o ma
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Un aggiornamento sostituisce il **programma** e conserva i **dati**. La nuova versione aggiorna lo schema dei database quando necessario,
 ma mai senza un backup: i database SQLite vengono salvati e verificati automaticamente, mentre per i database PostgreSQL devi prima eseguire

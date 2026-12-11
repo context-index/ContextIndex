@@ -5,7 +5,7 @@ description: "Οι εννέα γλώσσες του περιβάλλοντος �
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Η διεπαφή ιστού είναι διαθέσιμη σε εννέα γλώσσες. Αυτή η σελίδα εξηγεί πού βρίσκονται τα κείμενα, πώς ένα αίτημα αποκτά τη γλώσσα του, τι
 σημαίνει η διάταξη από δεξιά προς τα αριστερά για τη σήμανση και τα στυλ και πώς μπορείτε να προσθέσετε ένα κείμενο ή μια ολόκληρη γλώσσα χωρίς να προκαλέσετε αποτυχίες στις δοκιμές.

@@ -5,7 +5,7 @@ description: "Indexar projetos a partir da linha de comandos: execuções increm
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex index` indexa projetos **neste processo**, com o mesmo pipeline de indexação da aplicação web: lê as pastas de
 origem, analisa os ficheiros alterados, estabelece as ligações do grafo de conhecimento e gera embeddings para o novo texto quando

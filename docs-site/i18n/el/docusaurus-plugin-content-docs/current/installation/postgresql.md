@@ -5,7 +5,7 @@ description: "Χρησιμοποιήστε έναν διακομιστή Postgre
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex μπορεί να διατηρεί τα δεδομένα του σε έναν διακομιστή PostgreSQL αντί σε αρχεία SQLite. Αυτή είναι η συνιστώμενη ρύθμιση για διακομιστές ομάδων, για πολλούς
 ταυτόχρονους χρήστες και για πολύ μεγάλα έργα: τα διανύσματα παραμένουν στη βάση δεδομένων με ένα ευρετήριο HNSW (pgvector) αντί να φορτώνονται

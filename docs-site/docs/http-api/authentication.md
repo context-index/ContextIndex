@@ -5,7 +5,7 @@ description: How the HTTP API recognizes the caller (browser session, API key, O
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Every endpoint of `/api/v1` except `GET /api/v1/health` needs an authenticated caller. ContextIndex accepts three kinds of credentials.
 What a caller may do depends on the kind of credential **and** on the user's role and project permissions.

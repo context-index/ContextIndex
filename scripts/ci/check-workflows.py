@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 """Workflow policy check (no dependencies):
 - every third-party action is pinned to a full commit SHA with a version comment, and every workflow declares top-level permissions;
 - no workflow runs on self-hosted runners (the repository is public: code from pull requests must never reach a machine that keeps state);

@@ -5,7 +5,7 @@ description: "Que analisador trata cada ficheiro, a profundidade de cada linguag
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Cada ficheiro indexado é transformado num documento com fragmentos (unidades de recuperação com intervalos de linhas exatos), secções e, consoante a
 linguagem, entidades (classes, funções, tabelas, ...) e relações (importações, herança, chamadas, ...). O analisador que trata um
