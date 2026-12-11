@@ -9,13 +9,13 @@ description: "Lisans ve Katkıda Bulunan Telif Hakkı Devir Sözleşmesi, CCA de
 
 Bu sayfa, ContextIndex'te değişiklik yapan herkes ve sürümleri yayımlayan bakım sorumluları içindir. Bağlayıcı metinler depoda bulunur:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) ve
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) ve
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Bu sayfa ile bu
 dosyalar arasında farklılık olması durumunda dosyalar esas alınır.
 
 ## Lisans ve katkıda bulunan sözleşmesi {#license-and-contributor-agreement}
 
-ContextIndex Core, **ContextIndex Source Available License (CISAL) 1.0** kapsamında dağıtılır. Kaynak kodu erişilebilirdir; lisansı
+ContextIndex Core, **ContextIndex Source Available License (CISAL) 1.1** kapsamında dağıtılır. Kaynak kodu erişilebilirdir; lisansı
 OSI onaylı **değildir**. Katkıda bulunmadan önce `LICENSE.md` dosyasını okuyun.
 
 :::warning[Sözleşme kabul edilmeden hiçbir katkı dahil edilmez]

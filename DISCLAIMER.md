@@ -4,7 +4,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 -->
 # Disclaimer
 
-This notice supplements, and does not replace, the [ContextIndex Source Available License (CISAL) 1.0](LICENSE.md). If this notice and
+This notice supplements, and does not replace, the [ContextIndex Source Available License (CISAL) 1.1](LICENSE.md). If this notice and
 the license differ, **the license prevails** (in particular Section 15, *No Support or Warranty*, and Section 16, *Limitation of
 Liability*). Nothing here limits rights or liability that cannot lawfully be excluded.
 

@@ -9,13 +9,13 @@ description: "Η άδεια χρήσης και η Σύμβαση εκχώρησ
 
 Αυτή η σελίδα απευθύνεται σε όλους όσοι τροποποιούν το ContextIndex και στους συντηρητές που εκδίδουν τις εκδόσεις του. Τα δεσμευτικά κείμενα βρίσκονται στο αποθετήριο:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) και
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) και
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Όπου αυτή η
 σελίδα διαφέρει από αυτά τα αρχεία, υπερισχύουν τα αρχεία.
 
 ## Άδεια χρήσης και συμφωνία συνεισφέροντος {#license-and-contributor-agreement}
 
-Το ContextIndex Core διανέμεται με την **ContextIndex Source Available License (CISAL) 1.0**. Πρόκειται για άδεια διαθέσιμου πηγαίου κώδικα, **όχι** για
+Το ContextIndex Core διανέμεται με την **ContextIndex Source Available License (CISAL) 1.1**. Πρόκειται για άδεια διαθέσιμου πηγαίου κώδικα, **όχι** για
 άδεια εγκεκριμένη από το OSI. Διαβάστε το `LICENSE.md` πριν συνεισφέρετε.
 
 :::warning[Καμία συνεισφορά δεν ενσωματώνεται χωρίς αποδοχή της συμφωνίας]

@@ -44,7 +44,7 @@ All'inizio di `docs-site/docusaurus.config.ts`:
 
 | Impostazione | Significato |
 |---|---|
-| `LICENSE_URL` | La destinazione del link **Licenza** nell'intestazione e nel piè di pagina: il testo pubblicato della licenza, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | La destinazione del link **Licenza** nell'intestazione e nel piè di pagina: il testo pubblicato della licenza, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | L'URL pubblico del sito, `https://docs.contextindex.ch` (GitHub Pages); variabile d'ambiente `DOCS_URL` per un'altra distribuzione. |
 | `BASE_URL` | Il percorso di base, `/` (il sito è `https://docs.contextindex.ch/`); variabile d'ambiente `DOCS_BASE_URL`. |
 | `LOCALES` | Le lingue; `localeConfigs` ne imposta le etichette, la lingua HTML (`de-CH` per il tedesco) e la direzione (`rtl` per l'arabo). |

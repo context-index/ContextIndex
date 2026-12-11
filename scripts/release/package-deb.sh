@@ -88,8 +88,8 @@ Source: https://github.com/context-index/ContextIndex
 
 Files: *
 Copyright: 2026$([ "$YEAR" -gt 2026 ] && echo "-$YEAR") Husam Ebish
-License: LicenseRef-ContextIndex-SAL-1.0
- ContextIndex Source Available License (CISAL) 1.0, the full text is in
+License: LicenseRef-ContextIndex-SAL-1.1
+ ContextIndex Source Available License (CISAL) 1.1, the full text is in
  /opt/contextindex/LICENSE.md. The licences of the bundled third-party
  components are listed in /opt/contextindex/THIRD-PARTY-NOTICES.md.
 EOF

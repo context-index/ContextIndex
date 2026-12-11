@@ -15,7 +15,7 @@ import type * as Preset from '@docusaurus/preset-classic';
  * ContextIndex documentation site. docs-site/README.md explains previewing, building, writing and translating.
  *
  * LICENSE_URL is the target of the "License" link in the footer: the published text of the ContextIndex Source
- * Available License (CISAL) 1.0 on the repository's main branch.
+ * Available License (CISAL) 1.1 on the repository's main branch.
  */
 const LICENSE_URL = 'https://github.com/context-index/ContextIndex/blob/main/LICENSE.md';
 

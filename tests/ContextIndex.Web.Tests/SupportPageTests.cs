@@ -321,7 +321,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// The phrase "open source" in the nine UI languages (case-insensitive). ContextIndex is source-available (CISAL 1.0,
+    /// The phrase "open source" in the nine UI languages (case-insensitive). ContextIndex is source-available (CISAL 1.1,
     /// LICENSE.md); our own wording never uses the phrase, not even for third-party tools or model licenses.
     /// </summary>
     private static readonly string[] OpenSourceClaims =
@@ -337,7 +337,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         "مفتوح المصدر", "مفتوحة المصدر", "المصدر المفتوح", "مصدر مفتوح",   // ar
     ];
 
-    /// <summary>ContextIndex is source-available (CISAL 1.0, LICENSE.md), not open source: no UI text in any language uses the phrase.</summary>
+    /// <summary>ContextIndex is source-available (CISAL 1.1, LICENSE.md), not open source: no UI text in any language uses the phrase.</summary>
     [Fact]
     public void No_language_calls_contextindex_open_source()
     {

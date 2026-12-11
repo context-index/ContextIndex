@@ -12,7 +12,7 @@ licenze. L'elenco di riferimento è
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md) nel repository; è
 incluso anche in ogni archivio di rilascio. Questa pagina riporta gli stessi contenuti per questa versione.
 
-ContextIndex è source-available ai sensi della ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). Utilizza i seguenti componenti di terze parti:
+ContextIndex è source-available ai sensi della ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Utilizza i seguenti componenti di terze parti:
 
 | Componente | Licenza | Utilizzo |
 |---|---|---|
@@ -48,7 +48,7 @@ ContextIndex è source-available ai sensi della ContextIndex Source Available Li
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 e LLamaSharp.Backend.Vulkan.Linux 0.30.0: librerie native llama.cpp e ggml con il backend Vulkan di ggml (ggml-org; gli shader SPIR-V incorporati fanno parte di ggml) compilate dal progetto LLamaSharp | MIT | inferenza su GPU su win-x64 e linux-x64 tramite il loader Vulkan del driver GPU (non distribuito: `vulkan-1.dll` / `libvulkan.so.1` sono inclusi nel driver); vengono copiati solo i file del runtime di destinazione; non inclusi nell'immagine del container |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (dipendenze di LLamaSharp) | MIT | runtime della chat |
 | libgomp1 (runtime GCC OpenMP, pacchetto Ubuntu installato nell'immagine del container; base `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 con GCC Runtime Library Exception | richiesto dalle librerie llama.cpp per Linux; non incluso negli archivi dell'applicazione (pacchetto di sistema) |
-| Evidenziazione della sintassi nelle risposte della chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | codice proprio (CISAL 1.0) | non viene utilizzato alcun evidenziatore di terze parti |
+| Evidenziazione della sintassi nelle risposte della chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | codice proprio (CISAL 1.1) | non viene utilizzato alcun evidenziatore di terze parti |
 
 **Modelli di embedding (non distribuiti, scaricati su richiesta da un amministratore, revisioni fissate, verificati tramite SHA-256):**
 

@@ -41,7 +41,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 
 | إعداد | المعنى |
 |---|---|
-| `LICENSE_URL` | وجهة رابط **الترخيص** في رأس الصفحة وتذييلها: نص الترخيص المنشور، `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | وجهة رابط **الترخيص** في رأس الصفحة وتذييلها: نص الترخيص المنشور، `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | عنوان URL العام للموقع، `https://docs.contextindex.ch` (GitHub Pages)؛ ومتغير البيئة `DOCS_URL` لأي نشر آخر. |
 | `BASE_URL` | المسار الأساسي، `/` (فعنوان الموقع هو `https://docs.contextindex.ch/`)؛ ومتغير البيئة `DOCS_BASE_URL`. |
 | `LOCALES` | اللغات؛ يحدد `localeConfigs` تسمياتها ولغة HTML (`de-CH` للألمانية) واتجاه العرض (`rtl` للعربية). |

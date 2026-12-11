@@ -652,7 +652,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=ContextIndex
             org.opencontainers.image.description=Project knowledge, ready for your AI agents.
-            org.opencontainers.image.licenses=LicenseRef-ContextIndex-SAL-1.0
+            org.opencontainers.image.licenses=LicenseRef-ContextIndex-SAL-1.1
             org.opencontainers.image.version=${{ needs.plan.outputs.version }}
             org.opencontainers.image.revision=${{ needs.plan.outputs.commit }}
             org.opencontainers.image.created=${{ needs.plan.outputs.timestamp }}
@@ -795,7 +795,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=ContextIndex
             org.opencontainers.image.description=Project knowledge, ready for your AI agents.
-            org.opencontainers.image.licenses=LicenseRef-ContextIndex-SAL-1.0
+            org.opencontainers.image.licenses=LicenseRef-ContextIndex-SAL-1.1
             org.opencontainers.image.version=${{ needs.plan.outputs.version }}
             org.opencontainers.image.revision=${{ needs.plan.outputs.commit }}
             org.opencontainers.image.created=${{ needs.plan.outputs.timestamp }}

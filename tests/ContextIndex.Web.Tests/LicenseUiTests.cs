@@ -21,7 +21,7 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// The license in the app: the "ContextIndex &lt;version&gt; · License" line of the sidebar footer (<see cref="InstanceCard"/>), the
-/// License entry of the user menu and the license page (<c>/license</c>) with the embedded LICENSE.md (CISAL 1.0) and
+/// License entry of the user menu and the license page (<c>/license</c>) with the embedded LICENSE.md (CISAL 1.1) and
 /// THIRD-PARTY-NOTICES.md, English text in every UI language with a localized note that the English text is binding.
 /// </summary>
 public sealed class LicenseUiTests : IAsyncDisposable
@@ -114,7 +114,7 @@ public sealed class LicenseUiTests : IAsyncDisposable
         Assert.Equal("Version 1.2.3, open the release notes", version.GetAttribute("aria-label"));
         var license = One(cut, "a[data-testid=instance-license]");
         Assert.Equal("/license", license.GetAttribute("href"));
-        Assert.Equal("Read the license (CISAL 1.0)", license.GetAttribute("title"));
+        Assert.Equal("Read the license (CISAL 1.1)", license.GetAttribute("title"));
         Assert.Null(license.GetAttribute("target"));
         // Product and version stay left to right in Arabic.
         Assert.Equal("ltr", One(cut, ".ci-instance-release").GetAttribute("dir"));
@@ -156,7 +156,7 @@ public sealed class LicenseUiTests : IAsyncDisposable
         var cut = RenderPage();
 
         Assert.Equal("License", One(cut, "h1").TextContent.Trim());
-        Assert.Equal("Source-available under CISAL 1.0", One(cut, "[data-testid=lic-heading]").TextContent.Trim());
+        Assert.Equal("Source-available under CISAL 1.1", One(cut, "[data-testid=lic-heading]").TextContent.Trim());
         Assert.Equal("H2", One(cut, "[data-testid=lic-heading]").TagName);
         Assert.Contains("ContextIndex " + ProductInfo.Current.Version, One(cut, "[data-testid=lic-version]").TextContent, StringComparison.Ordinal);
         // Never called open source.
@@ -166,11 +166,11 @@ public sealed class LicenseUiTests : IAsyncDisposable
         Assert.Equal("en", text.GetAttribute("lang"));
         Assert.Equal("ltr", text.GetAttribute("dir"));
         // The license's own title below the page's section heading, then its numbered sections, up to the last one.
-        Assert.Equal("ContextIndex Source Available License (CISAL) 1.0", text.QuerySelector("h3")!.TextContent.Trim());
+        Assert.Equal("ContextIndex Source Available License (CISAL) 1.1", text.QuerySelector("h3")!.TextContent.Trim());
         var sections = text.QuerySelectorAll("h4").Select(h => h.TextContent.Trim()).ToList();
         Assert.Equal("1. Definitions", sections[0]);
         Assert.Equal("22. License Identifier", sections[^1]);
-        Assert.Contains("LicenseRef-ContextIndex-SAL-1.0", text.TextContent, StringComparison.Ordinal);
+        Assert.Contains("LicenseRef-ContextIndex-SAL-1.1", text.TextContent, StringComparison.Ordinal);
         // English UI: no note about the binding language.
         Assert.Empty(All(cut, "[data-testid=lic-english-note]"));
     }
@@ -201,8 +201,8 @@ public sealed class LicenseUiTests : IAsyncDisposable
         Assert.Equal(Text("LicSummaryTitle", code), One(cut, "[data-testid=lic-heading]").TextContent.Trim());
         Assert.Equal(Text("LicTextHeading", code), One(cut, "[data-testid=lic-text-section] h2").TextContent.Trim());
         Assert.Equal(Text("LicNoticesHeading", code), One(cut, "[data-testid=lic-notices-section] h2").TextContent.Trim());
-        Assert.Contains("CISAL 1.0", One(cut, "[data-testid=lic-heading]").TextContent, StringComparison.Ordinal);
-        Assert.Equal("ContextIndex Source Available License (CISAL) 1.0", One(cut, "[data-testid=lic-text] h3").TextContent.Trim());
+        Assert.Contains("CISAL 1.1", One(cut, "[data-testid=lic-heading]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("ContextIndex Source Available License (CISAL) 1.1", One(cut, "[data-testid=lic-text] h3").TextContent.Trim());
         if (code == "en") Assert.Empty(All(cut, "[data-testid=lic-english-note]"));
         else Assert.Equal(Text("LicEnglishBinding", code), One(cut, "[data-testid=lic-english-note]").TextContent.Trim());
     }
@@ -223,7 +223,7 @@ public sealed class LicenseUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=lic-text]"));
         Assert.Empty(All(cut, "[data-testid=lic-notices-section]"));
         // The summary still says what the license is.
-        Assert.Equal("Source-available under CISAL 1.0", One(cut, "[data-testid=lic-heading]").TextContent.Trim());
+        Assert.Equal("Source-available under CISAL 1.1", One(cut, "[data-testid=lic-heading]").TextContent.Trim());
     }
 
     [Fact]

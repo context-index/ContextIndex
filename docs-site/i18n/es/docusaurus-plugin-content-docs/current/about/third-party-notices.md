@@ -12,7 +12,7 @@ licencias. La lista de referencia se encuentra en
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md), en el repositorio; también se
 incluye en cada archivo de versión. Esta página muestra el mismo contenido para esta versión.
 
-ContextIndex es de código fuente disponible bajo la ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). Utiliza los siguientes componentes de terceros:
+ContextIndex es de código fuente disponible bajo la ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Utiliza los siguientes componentes de terceros:
 
 | Componente | Licencia | Uso |
 |---|---|---|
@@ -48,7 +48,7 @@ ContextIndex es de código fuente disponible bajo la ContextIndex Source Availab
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 y LLamaSharp.Backend.Vulkan.Linux 0.30.0: bibliotecas nativas de llama.cpp y ggml con el backend Vulkan de ggml (ggml-org; sus sombreadores SPIR-V integrados forman parte de ggml) compiladas por el proyecto LLamaSharp | MIT | inferencia en GPU en win-x64 y linux-x64 mediante el cargador Vulkan del controlador de la GPU (no se distribuye: `vulkan-1.dll` / `libvulkan.so.1` se incluyen con el controlador); solo se copian los archivos del entorno de ejecución de destino, no se incluyen en la imagen del contenedor |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (dependencias de LLamaSharp) | MIT | entorno de ejecución del chat |
 | libgomp1 (entorno de ejecución GCC OpenMP, paquete de Ubuntu instalado en la imagen del contenedor; base `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 con la GCC Runtime Library Exception | necesario para las bibliotecas de llama.cpp para Linux; no se incluye en los archivos de la aplicación (paquete del sistema) |
-| Resaltado de sintaxis de las respuestas del chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | código propio (CISAL 1.0) | no se utiliza ningún resaltador de terceros |
+| Resaltado de sintaxis de las respuestas del chat (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | código propio (CISAL 1.1) | no se utiliza ningún resaltador de terceros |
 
 **Modelos de embeddings (no se distribuyen, un administrador los descarga bajo demanda, revisiones fijadas, verificados mediante SHA-256):**
 

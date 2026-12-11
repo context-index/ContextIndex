@@ -14,6 +14,14 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Licence: CISAL 1.1.** ContextIndex is now released under the ContextIndex Source Available License (CISAL) 1.1 of
+  12 December 2026 (`LICENSE.md`, identifier `LicenseRef-ContextIndex-SAL-1.1` in file headers, package and image metadata). The new
+  sections 2.6–2.9 add eligibility (persons and entities subject to Swiss sanctions, residents of countries under Swiss sanctions
+  measures) and prohibited purposes (weapons, weapon systems and munitions; harmful or prohibited substances incl. narcotics; pornographic
+  or sexual content; unlawful purposes). Releases before 0.9.0-beta.5 remain under CISAL 1.0.
+
 ## [0.9.0-beta.4] - 2026-12-10
 
 ### Highlights

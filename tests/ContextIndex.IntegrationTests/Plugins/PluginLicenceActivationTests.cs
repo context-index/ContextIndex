@@ -83,7 +83,7 @@ public sealed class PluginLicenceActivationTests : IAsyncLifetime
     private static string Manifest(string id, string? pricing) => $$"""
         {
           "schemaVersion": 1, "id": "{{id}}", "name": "Guarded figures", "version": "1.0.0", "publisher": { "name": "Sample publisher" },
-          "license": "LicenseRef-ContextIndex-SAL-1.0", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
+          "license": "LicenseRef-ContextIndex-SAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
           "capabilities": [ "top-bar-indicators" ], "activation": { "requiresRestart": false }{{(pricing is null ? "" : ", \"pricing\": " + pricing)}}
         }
         """;

@@ -9,13 +9,13 @@ description: "A licença e o Acordo de Cessão de Direitos de Autor do Colaborad
 
 Esta página destina-se a todos os que alteram o ContextIndex e aos responsáveis pela manutenção que publicam as suas versões. Os textos vinculativos encontram-se no repositório:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) e
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) e
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Em caso de divergência entre esta
 página e esses ficheiros, prevalecem os ficheiros.
 
 ## Licença e acordo de colaboração {#license-and-contributor-agreement}
 
-O ContextIndex Core é distribuído ao abrigo da **ContextIndex Source Available License (CISAL) 1.0**. O seu código-fonte está disponível, mas a licença **não** é
+O ContextIndex Core é distribuído ao abrigo da **ContextIndex Source Available License (CISAL) 1.1**. O seu código-fonte está disponível, mas a licença **não** é
 aprovada pela OSI. Leia `LICENSE.md` antes de contribuir.
 
 :::warning[Nenhuma contribuição é incorporada sem um acordo aceite]

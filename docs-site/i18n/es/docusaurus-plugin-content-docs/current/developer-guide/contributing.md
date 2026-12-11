@@ -9,13 +9,13 @@ description: "La licencia y el Acuerdo de cesión de derechos de autor del colab
 
 Esta página está dirigida a todas las personas que modifican ContextIndex y a los responsables de su mantenimiento que publican sus versiones. Los textos vinculantes se encuentran en el repositorio:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) y
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) y
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Si esta
 página y esos archivos difieren, prevalecen los archivos.
 
 ## Licencia y acuerdo de contribución {#license-and-contributor-agreement}
 
-ContextIndex Core se distribuye bajo la **ContextIndex Source Available License (CISAL) 1.0**. Es de código fuente disponible; **no** es una
+ContextIndex Core se distribuye bajo la **ContextIndex Source Available License (CISAL) 1.1**. Es de código fuente disponible; **no** es una
 licencia aprobada por la OSI. Lea `LICENSE.md` antes de contribuir.
 
 :::warning[No se incorpora ninguna contribución sin un acuerdo aceptado]
