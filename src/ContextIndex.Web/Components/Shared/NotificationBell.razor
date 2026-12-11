@@ -95,6 +95,18 @@
                                         <a href="@link.Href" class="ci-small" @onclick="() => open = false">@link.Text</a>
                                     }
                                 </div>
+                                @if (OffersTurnOff(item))
+                                {
+                                    @* The update notification turns itself off (Administration → Updates turns it on again; audited old → new). *@
+                                    <div class="ci-stack ci-stack-xs">
+                                        <div class="ci-cluster">
+                                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Ban" Loading="turningOff"
+                                                    OnClick="TurnOffUpdateNotificationsAsync" data-ui-id="layout.top-bar.notifications.panel.update-turn-off"
+                                                    data-testid="notification-update-turn-off">@L["UpdTurnOffNotifications"]</Button>
+                                        </div>
+                                        <p class="ci-xs ci-muted" data-testid="notification-update-turn-off-hint">@L["UpdTurnOffNotificationsHint"]</p>
+                                    </div>
+                                }
                             </li>
                         }
                     </ul>
@@ -124,6 +136,7 @@
     private bool initialized;
     private bool disposed;
     private long? acknowledging;
+    private bool turningOff;
     private string? announcement;
     private string? criticalAnnouncement;
 
@@ -223,6 +236,44 @@
             Toast.Error(L["UnexpectedError"]);
         }
         acknowledging = null;
+        await RefreshAsync();
+    }
+
+    /// <summary>An open update notification, seen by an administrator: it offers "Turn off update notifications".</summary>
+    private bool OffersTurnOff(NotificationItem item) =>
+        scope?.IsAdministrator == true && item.ResolvedAt is null && item.AcknowledgedAt is null
+        && item.Kind is ContextIndex.Infrastructure.Updates.UpdateService.NotificationKind or ContextIndex.Infrastructure.Updates.UpdateService.SecurityNotificationKind;
+
+    /// <summary>
+    /// Turns off the update notifications (UpdateService.TurnOffNotificationsAsync: audited old → new; the in-app item resolves and the
+    /// channels stop). A personal copy of the notification is acknowledged too, so nothing about updates stays open in the bell.
+    /// </summary>
+    private async Task TurnOffUpdateNotificationsAsync()
+    {
+        turningOff = true;
+        try
+        {
+            Session.Invalidate();
+            scope = await Session.GetScopeAsync();
+            if (!scope.IsAdministrator) throw new ContextIndex.Core.Security.AccessDeniedException(L["AdministratorRequired"]);
+            await using var services = ScopeFactory.CreateAsyncScope();
+            await services.ServiceProvider.GetRequiredService<ContextIndex.Infrastructure.Updates.UpdateService>()
+                .TurnOffNotificationsAsync(scope.DisplayName, scope.UserId, CancellationToken.None);
+            var notifications = services.ServiceProvider.GetRequiredService<NotificationService>();
+            foreach (var personal in list?.Items.Where(n => n.Personal && n.AcknowledgedAt is null && OffersTurnOff(n)).ToList() ?? [])
+                await notifications.AcknowledgeAsync(scope, personal.Id, CancellationToken.None);
+            Toast.Success(L["UpdNotificationsTurnedOff"]);
+        }
+        catch (Exception ex) when (ex is ContextIndex.Core.Security.AccessDeniedException or ContextIndex.Core.Security.NotFoundException or InvalidOperationException)
+        {
+            Toast.Error(L.Localize(ex.Message));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LoggerFactory.CreateLogger<NotificationBell>().LogError(ex, "Turning off the update notifications failed");
+            Toast.Error(L["UnexpectedError"]);
+        }
+        turningOff = false;
         await RefreshAsync();
     }
 

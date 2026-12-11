@@ -7,7 +7,8 @@ description: Uma lista de verificação para executar o ContextIndex como servid
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-O ContextIndex é seguro por predefinição numa única máquina: no modo Local, escuta apenas em `127.0.0.1`, não estabelece ligações de saída a menos que
+O ContextIndex é seguro por predefinição numa única máquina: no modo Local, escuta apenas em `127.0.0.1`, não estabelece ligações de saída além da verificação de atualizações
+(um pedido por dia à API GitHub Releases sem dados da instalação, ativada por predefinição e fácil de desativar) a menos que
 um administrador o solicite e guarda os seus segredos encriptados. Um **servidor de equipa** (modo Central) está acessível a outras pessoas, pelo que exige
 algumas decisões ponderadas. Esta página é a lista de verificação; as páginas indicadas nas ligações explicam cada parte.
 
@@ -24,7 +25,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 | Acesso | O acesso aos projetos é negado a menos que seja concedido e é verificado em todas as consultas; os projetos desconhecidos e os de acesso proibido são apresentados da mesma forma. As chaves de API são apenas de leitura, a menos que se tenha escolhido para elas o âmbito `write` ou `admin` (apenas API HTTP; `admin` só para um administrador); os tokens OAuth são apenas de leitura. `mcp:write` só permite que as ferramentas MCP de plugins alterem dados. |
 | Origens | Apenas os administradores escolhem o que é lido; as pastas de origem têm de estar sob as raízes permitidas; o diretório de dados é sempre recusado. O Git é executado sem shell, pedidos interativos ou auxiliares de credenciais e nunca executa filtros ou hooks dos repositórios. |
 | Segredos | As palavras-passe das ligações de base de dados, os segredos dos canais e as chaves OAuth são encriptados com o conjunto de chaves do Data Protection, nunca voltam a ser apresentados, nunca são incluídos nos registos nem fazem parte dos pacotes de diagnóstico. |
-| Ligações de saída | Nenhum serviço externo de IA. As ligações de saída ocorrem apenas para ações de um administrador (transferências de modelos com somas de verificação fixadas, repositórios Git remotos, a verificação de atualizações depois de ativada, a pesquisa na web do chat depois de ativada), para o fornecedor de identidade e os canais de notificação configurados, e para as [estatísticas de utilização anónimas](./usage-statistics) enquanto estiverem ativadas (apenas contagens; a página mostra o relatório exato). |
+| Ligações de saída | Nenhum serviço externo de IA. As ligações de saída ocorrem apenas para ações de um administrador (transferências de modelos com somas de verificação fixadas, repositórios Git remotos, a pesquisa na web do chat depois de ativada), para a [verificação de atualizações](./updates#update-check) enquanto estiver ativada (ativada por predefinição: um pedido por dia à API GitHub Releases sem dados da instalação), para o fornecedor de identidade e os canais de notificação configurados, e para as [estatísticas de utilização anónimas](./usage-statistics) enquanto estiverem ativadas (apenas contagens; a página mostra o relatório exato). |
 
 ## Lista de verificação para um servidor de equipa {#checklist}
 
@@ -95,7 +96,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 
 ### Ligações de saída {#outbound-connections}
 
-- Ambientes isolados da rede ou regulamentados: `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`, as
+- Ambientes isolados da rede ou regulamentados: `ContextIndex:Updates:Allowed=false` (a verificação de atualizações está ativada por predefinição), `ContextIndex:Chat:WebSearchAllowed=false`, as
   estatísticas de utilização desativadas ([Estatísticas de utilização anónimas](./usage-statistics), ou `ContextIndex:UsageStatistics:Endpoint` definido com um
   valor vazio), e `ContextIndex:Models:DownloadBaseUrl` e `ContextIndex:Chat:DownloadBaseUrl` a apontar para um espelho interno.
 - Restrinja as transferências de modelos a anfitriões em que confia (`ContextIndex:Chat:AllowedDownloadHosts`).
@@ -114,7 +115,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 - Reveja o [registo de auditoria](./security-and-audit) regularmente e defina a *Retenção de auditoria* de acordo com a sua política
   ([Definições](./settings#privacy-and-retention)).
 - Mantenha *Registar o texto das consultas de pesquisa* desativado a menos que seja necessário: as consultas podem conter termos sensíveis.
-- Mantenha o ContextIndex atualizado: ative a verificação de atualizações ou acompanhe as versões ([Atualizações](./updates)).
+- Mantenha o ContextIndex atualizado: mantenha a verificação de atualizações ativada (a predefinição) ou acompanhe as versões ([Atualizações](./updates)).
 
 ## Páginas relacionadas {#related-pages}
 
