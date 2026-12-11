@@ -20,7 +20,8 @@ die Tabelle Orders ändere?“* Er erhält eine gruppierte Antwort mit Abhängig
 Zeile, aus der die Beziehung stammt.
 
 Alles läuft auf deinem eigenen Rechner oder deinem eigenen Server. Weder ein Cloud-Dienst noch ein Konto sind erforderlich. Das Netzwerk wird nur genutzt, wenn du
-ein Modell herunterlädst, nach Updates suchst, die optionale Websuche des KI-Chats nutzt oder die anonyme Nutzungsstatistik sendest.
+ein Modell herunterlädst, die optionale Websuche des KI-Chats nutzt oder die anonyme Nutzungsstatistik sendest, sowie für die Update-Prüfung (standardmässig
+aktiviert, eine Anfrage pro Tag an GitHub ohne Installationsdaten; Administratoren können sie ausschalten).
 
 ## Was ContextIndex kann {#what-it-does}
 
@@ -48,7 +49,8 @@ und bietet ein helles Design; das dunkle Design ist das Plugin [Dark Mode](../pl
 - **Es indiziert keine Geheimnisse.** `.env`-Dateien, private Schlüssel, Zertifikate, Dateien mit Anmeldedaten und ähnliche Dateien werden niemals indiziert,
   unabhängig von den Einstellungen eines Ordners.
 - **Es benötigt keine Cloud.** Embedding-Modelle und Chat-Modelle laufen lokal. Jede ausgehende Verbindung wird von dir gestartet oder lässt sich
-  deaktivieren: Modelldownloads, die Update-Prüfung (deaktiviert, bis ein Administrator sie aktiviert), die Websuche des KI-Chats und die
+  deaktivieren: Modelldownloads, die Update-Prüfung (standardmässig aktiviert; Administratoren schalten sie unter **Administration → Updates** aus), die
+  Websuche des KI-Chats und die
   anonyme Nutzungsstatistik (eine Option bei der Ersteinrichtung, später unter **Administration → Nutzungsstatistik**).
 
 ## Wie die Teile zusammenspielen {#how-the-parts-fit-together}

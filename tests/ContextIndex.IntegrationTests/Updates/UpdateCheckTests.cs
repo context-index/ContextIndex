@@ -60,16 +60,62 @@ public sealed class UpdateCheckTests
     }
 
     [Fact]
-    public async Task Nothing_is_requested_until_an_administrator_opts_in()
+    public async Task A_new_installation_checks_periodically_by_default_and_reading_the_status_requests_nothing()
     {
         var (env, github, service) = await CreateAsync();
         await using var _ = env;
         var status = await service.GetStatusAsync(CancellationToken.None);
-        Assert.False(status.Settings.Enabled);
-        Assert.Null(status.NextCheckAt);
+        Assert.True(status.Settings.Enabled);
+        Assert.Equal(UpdateChannels.Stable, status.Settings.Channel);
+        Assert.True(status.Settings.Notify);
+        // The first periodic check is due at once (the background service runs it after the start); reading the status is local.
+        Assert.Equal(DateTimeOffset.MinValue, status.NextCheckAt);
         Assert.Null(status.LastCheck);
         Assert.False(status.UpdateAvailable);
         Assert.Empty(github.Requests);
+
+        // Turned off: no periodic check at all.
+        var off = await service.SaveSettingsAsync(status.Settings with { Enabled = false }, "admin", null, CancellationToken.None);
+        Assert.Null(off.NextCheckAt);
+        Assert.Empty(github.Requests);
+    }
+
+    [Fact]
+    public async Task Turning_off_update_notifications_from_the_notification_resolves_it_keeps_the_check_and_is_audited()
+    {
+        var (env, github, service) = await CreateAsync();
+        await using var _ = env;
+        github.Respond = _ => FakeGitHub.Json(ReleasesJson(("v1.2.0", false, false, "## Fixed\n\n- things")));
+        var available = await service.CheckNowAsync("admin", null, CancellationToken.None);
+        Assert.True(available.UpdateAvailable);
+        var center = env.Services.GetRequiredService<NotificationCenter>();
+        Assert.Equal(UpdateService.NotificationKind, Assert.Single(center.Transient).Kind);
+
+        var off = await service.TurnOffNotificationsAsync("alice", "u-1", CancellationToken.None);
+
+        Assert.False(off.Settings.Notify);
+        Assert.True(off.Settings.Enabled);
+        Assert.Equal(UpdateChannels.Stable, off.Settings.Channel);
+        Assert.True(off.UpdateAvailable);
+        Assert.Empty(center.Transient);
+        Assert.False((await service.GetSettingsAsync(CancellationToken.None)).Notify);
+        // A later check finds the release again but notifies nobody.
+        await service.CheckNowAsync("system", null, CancellationToken.None);
+        Assert.Empty(center.Transient);
+
+        // Audited old → new, once: a second "turn off" changes nothing and writes nothing.
+        await service.TurnOffNotificationsAsync("alice", "u-1", CancellationToken.None);
+        var audit = await env.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+            sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents));
+        var change = Assert.Single(audit, a => a.Action == "updates.settings-changed");
+        Assert.Equal("alice", change.Actor);
+        Assert.Equal("u-1", change.ActorId);
+        Assert.Equal("Notify: true → false", change.Details);
+
+        // Administration → Updates turns them on again: the notification is back.
+        var on = await service.SaveSettingsAsync(off.Settings with { Notify = true }, "alice", "u-1", CancellationToken.None);
+        Assert.True(on.Settings.Notify);
+        Assert.Single(center.Transient);
     }
 
     [Fact]
@@ -356,8 +402,15 @@ public sealed class UpdateCheckTests
         await using (locked)
         {
             await Assert.ThrowsAsync<InvalidOperationException>(() => lockedService.CheckNowAsync("admin", null, CancellationToken.None));
+            // The default "on" has no effect while the configuration forbids checks; the other settings can still be saved, turning the
+            // check off works, turning it on again is refused.
+            var lockedStatus = await lockedService.GetStatusAsync(CancellationToken.None);
+            Assert.False(lockedStatus.AllowedByConfiguration);
+            Assert.Null(lockedStatus.NextCheckAt);
+            await lockedService.SaveSettingsAsync(new UpdateSettings { IntervalHours = 48 }, "admin", null, CancellationToken.None);
+            await lockedService.SaveSettingsAsync(new UpdateSettings { Enabled = false }, "admin", null, CancellationToken.None);
             await Assert.ThrowsAsync<InvalidOperationException>(() => lockedService.SaveSettingsAsync(new UpdateSettings { Enabled = true }, "admin", null, CancellationToken.None));
-            Assert.False((await lockedService.GetStatusAsync(CancellationToken.None)).AllowedByConfiguration);
+            Assert.False((await lockedService.GetStatusAsync(CancellationToken.None)).Settings.Enabled);
             Assert.Empty(github.Requests);
         }
     }
