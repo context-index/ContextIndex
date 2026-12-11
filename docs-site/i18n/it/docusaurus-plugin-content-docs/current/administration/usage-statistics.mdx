@@ -209,6 +209,7 @@ elenco di autorizzazione integrato (al massimo 4.096 chiavi, ciascuna limitata a
 #### Tutte le chiavi che possono essere inviate {#every-feature-key}
 
 L'elenco di autorizzazione si trova in `src/ContextIndex.Core/Usage/feature-usage-keys.json` nel codice sorgente; il ricevitore scarta i conteggi delle chiavi che non conosce.
+Il ricevitore accetta ogni chiave di questo elenco e conserva le chiavi che le versioni successive non conteggiano più, così le installazioni precedenti mantengono i loro conteggi; un test fissa entrambi gli elenchi per versione, numero di chiavi e SHA-256.
 Non viene mai conteggiato altro. I test verificano che l'elenco includa ogni route di pagina, strumento MCP, gruppo di route API e comando CLI della build.
 
 | Categoria | Quando viene conteggiata | Nomi |

@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Auditing;
@@ -64,7 +66,7 @@ public sealed partial class FeatureUsageTests
             .SelectMany(t => t.GetCustomAttributes<RouteAttribute>()).Select(r => FeatureUsageKeys.PageTemplate(r.Template)!).ToHashSet(StringComparer.Ordinal);
         Assert.True(templates.Count > 40);
         var missing = templates.Where(t => !FeatureUsageKeys.IsAllowed(FeatureUsageKeys.Key(FeatureUsageKeys.Page, t))).Order(StringComparer.Ordinal).ToList();
-        Assert.True(missing.Count == 0, "Add to src/ContextIndex.Core/Usage/feature-usage-keys.json (and the receiver's copy): " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "Add to src/ContextIndex.Core/Usage/feature-usage-keys.json (and the receiver's list): " + string.Join(", ", missing));
         // No page key that the app does not have (the list is generated from the routes, not guessed).
         Assert.Empty(FeatureUsageKeys.Allowed[FeatureUsageKeys.Page].Except(templates, StringComparer.Ordinal));
     }
@@ -77,8 +79,63 @@ public sealed partial class FeatureUsageTests
         // Every command and mode of the CLI's catalog (cli:projects.update.local, cli:projects.update.remote, ...).
         var commands = ContextIndex.Cli.Framework.CliApplication.UsageKeys().ToHashSet(StringComparer.Ordinal);
         var missing = commands.Except(FeatureUsageKeys.Allowed[FeatureUsageKeys.Cli], StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        Assert.True(missing.Count == 0, "Add to the cli keys of feature-usage-keys.json (and the receiver's copy): " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "Add to the cli keys of feature-usage-keys.json (and the receiver's list): " + string.Join(", ", missing));
         Assert.Equal(commands.Order(StringComparer.Ordinal), FeatureUsageKeys.Allowed[FeatureUsageKeys.Cli].Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Every_literal_feature_key_the_code_counts_is_allow_listed()
+    {
+        // usage-statistics.last-sent.view and .sent-report.select were counted but lost from the list in a merge (2026-11-28).
+        var src = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "src");
+        var names = new[] { "*.razor", "*.cs" }.SelectMany(pattern => Directory.EnumerateFiles(src, pattern, SearchOption.AllDirectories))
+            .SelectMany(file => CountFeatureCall().Matches(File.ReadAllText(file)).Select(m => m.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
+        Assert.True(names.Count > 30);
+        var missing = names.Where(n => !FeatureUsageKeys.IsAllowed(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, n))).Order(StringComparer.Ordinal).ToList();
+        Assert.True(missing.Count == 0, "Add to the feature keys of feature-usage-keys.json (and the receiver's list): " + string.Join(", ", missing));
+    }
+
+    // The receiver (contextindex-stats/receiver/src/feature-usage-keys.json) is not a copy of this list: it keeps every key of it, the same
+    // settings, and the keys only it keeps (ReceiverOnlyKeys). Both lists are pinned as (version, number of keys, SHA-256 of the ordinal-sorted
+    // lines "category:name" and "settings.<list>:<value>" joined by \n); the receiver's features.test.ts pins the same receiver triple.
+    // When this test fails, sync: add the new keys (and settings) to the receiver's list and raise its version by one, set this list's version
+    // to the receiver's, move a key removed here into ReceiverOnlyKeys (the receiver never drops one), then update the triples here and there.
+    private const int KeyListVersion = 2;
+    private static readonly (int Keys, string Sha256) AppKeyList = (2232, "98f35d5e8557a6452813e34aaf0d10558992390bb1f0082e53ee4b9030bb591e");
+    private static readonly (int Keys, string Sha256) ReceiverKeyList = (2258, "167b73e6ce847ca07362d9b89943976c2bc5f14f61658ed0dc323f7313875a23");
+
+    /// <summary>Keys only the receiver keeps: older clients still send them, this build no longer counts them.</summary>
+    private static readonly string[] ReceiverOnlyKeys =
+    [
+        // CLI command names before the local and remote modes (retired 2026-11-25)
+        "cli:backup", "cli:index", "cli:info", "cli:mcp", "cli:migrate", "cli:models", "cli:plugins", "cli:projects", "cli:reset-password",
+        "cli:reset-sign-in-methods", "cli:search", "cli:setup-admin", "cli:setup-token", "cli:unlock",
+        // plugin publisher CLI commands (retired 2026-11-30)
+        "cli:plugins.policy.remote", "cli:plugins.publisher-add.remote", "cli:plugins.publisher-preview.remote", "cli:plugins.publisher-remove.remote",
+        "cli:plugins.publishers.remote",
+        // the host version lockstep of plugins (retired 2026-12-03)
+        "feature:plugin-compatibility.blocked.host-version-mismatch", "feature:plugin-compatibility.dialog.host-version-mismatch",
+        // the Qdrant offer: synced to the receiver from a branch (2026-11-28) that never reached main
+        "feature:plugins.upsell.qdrant.clicked", "feature:plugins.upsell.qdrant.comparison-shown", "feature:plugins.upsell.qdrant.dismissed",
+        "feature:plugins.upsell.qdrant.opened", "feature:plugins.upsell.qdrant.shown",
+    ];
+
+    [Fact]
+    public void The_allow_list_and_the_receivers_list_are_pinned()
+    {
+        using var stream = typeof(FeatureUsageKeys).Assembly.GetManifestResourceStream("ContextIndex.Core.Usage.feature-usage-keys.json")!;
+        using var file = JsonDocument.Parse(stream);
+        var root = file.RootElement;
+        var keys = root.GetProperty("keys").EnumerateObject().SelectMany(c => c.Value.EnumerateArray().Select(n => c.Name + ":" + n.GetString())).ToList();
+        var settings = root.GetProperty("settings").EnumerateObject().SelectMany(l => l.Value.EnumerateArray().Select(v => $"settings.{l.Name}:{v.GetString()}")).ToList();
+        Assert.Empty(ReceiverOnlyKeys.Intersect(keys, StringComparer.Ordinal));
+        var receiverKeys = keys.Concat(ReceiverOnlyKeys).ToList();
+
+        var app = (Version: root.GetProperty("version").GetInt32(), Keys: keys.Count, Sha256: Sha256Hex(keys.Concat(settings)));
+        var receiver = (Keys: receiverKeys.Count, Sha256: Sha256Hex(receiverKeys.Concat(settings)));
+        const string Sync = "feature-usage-keys.json changed: sync the receiver's list (see the comment above KeyListVersion), then update the pinned triples. ";
+        Assert.True(app == (KeyListVersion, AppKeyList.Keys, AppKeyList.Sha256), Sync + $"This list is now {app}.");
+        Assert.True(receiver == ReceiverKeyList, Sync + $"The receiver's list must then be {receiver}.");
     }
 
     [Fact]
@@ -415,4 +472,10 @@ public sealed partial class FeatureUsageTests
 
     [GeneratedRegex(@"^(page|feature|mcp|api|cli|error|theme|language):[a-z0-9/{}._-]{1,100}$")]
     private static partial Regex KeyGrammar();
+
+    [GeneratedRegex("""CountFeature\("([^"{}]+)"\)""")]
+    private static partial Regex CountFeatureCall();
+
+    private static string Sha256Hex(IEnumerable<string> lines) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', lines.Order(StringComparer.Ordinal)))));
 }
