@@ -46,7 +46,7 @@ Linux'ta birkaç sistem kitaplığı kullanılır:
 | Kitaplık | Gerektiği işlev | Paket (Debian/Ubuntu) |
 |---|---|---|
 | ICU | .NET küreselleştirme desteği (her zaman) | `libicu*` (neredeyse tüm dağıtımlarda kuruludur) |
-| OpenMP çalışma zamanı | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) | CPU |
+| OpenMP çalışma zamanı | Yerel yapay zekâ sohbeti (isteğe bağlı) | `libgomp1` |
 | Vulkan yükleyicisi ve GPU sürücüsü | Yerel yapay zekâ sohbetinde GPU hızlandırması (isteğe bağlı) | `libvulkan1` ve Mesa veya NVIDIA sürücüsü |
 | Git | Git bilgilerini kullanan dizinleme: dallar, commit'ler, commit edilmemiş değişiklikler, Git ref'leri ve uzak yansılar (isteğe bağlı, önerilir) | `git` |
 

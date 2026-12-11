@@ -46,7 +46,7 @@ Su Linux vengono usate alcune librerie di sistema:
 | Libreria | Necessaria per | Pacchetto (Debian/Ubuntu) |
 |---|---|---|
 | ICU | Globalizzazione di .NET (sempre) | `libicu*` (installato su quasi tutte le distribuzioni) |
-| Runtime OpenMP | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Supporto GPU per sistema operativo](../plugins/gpu-support.mdx) | CPU |
+| Runtime OpenMP | Chat IA locale (opzionale) | `libgomp1` |
 | Loader Vulkan e un driver GPU | Accelerazione GPU della chat IA locale (opzionale) | `libvulkan1` e Mesa o il driver NVIDIA |
 | Git | Indicizzazione con supporto Git: branch, commit, modifiche senza commit, ref Git e mirror remoti (opzionale, consigliato) | `git` |
 
