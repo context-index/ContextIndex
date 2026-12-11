@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!--
+  el-GR texts of ContextIndexAgent.admx (contrib/policies; copy to PolicyDefinitions\el-GR).
+-->
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>Πράκτορας πελάτη ContextIndex</displayName>
+  <description>Ρυθμίσεις του πράκτορα πελάτη ContextIndex (contextindex-agent) για όλους τους χρήστες του υπολογιστή.</description>
+  <resources>
+    <stringTable>
+      <string id="ContextIndex">ContextIndex</string>
+      <string id="Agent">Πράκτορας πελάτη</string>
+      <string id="SUPPORTED_Agent">Πράκτορας πελάτη ContextIndex (contextindex-agent) σε Windows 10 ή νεότερα</string>
+      <string id="Server">Διεύθυνση διακομιστή</string>
+      <string id="Server_Help">Η διεύθυνση του διακομιστή ContextIndex στον οποίο εγγράφεται ο πράκτορας και με τον οποίο συγχρονίζει, για παράδειγμα https://contextindex.example.org.
+
+Μια ρύθμιση αυτού του προτύπου υπερισχύει κάθε άλλης πηγής: της ιδιότητας εγκατάστασης SERVER_URL, του agent.json, των μεταβλητών περιβάλλοντος και της γραμμής εντολών. Οι χρήστες δεν μπορούν να την αλλάξουν. Χωρίς ρύθμιση: ισχύουν οι δικές ρυθμίσεις του πράκτορα.</string>
+      <string id="Proxy">Διακομιστής μεσολάβησης</string>
+      <string id="Proxy_Help">Ο διακομιστής μεσολάβησης HTTP μέσω του οποίου ο πράκτορας φτάνει στον διακομιστή ContextIndex, για παράδειγμα http://proxy.example.org:8080.
+
+Χωρίς ρύθμιση: οι ρυθμίσεις διακομιστή μεσολάβησης του συστήματος.</string>
+      <string id="ExtraRootCertificate">Πρόσθετο πιστοποιητικό ρίζας</string>
+      <string id="ExtraRootCertificate_Help">Η διαδρομή ενός αρχείου πιστοποιητικού (PEM) με ένα πιστοποιητικό ρίζας που εμπιστεύεται ο πράκτορας επιπλέον του χώρου πιστοποιητικών των Windows, για διακομιστή με πιστοποιητικό από εσωτερική αρχή πιστοποίησης. Μεταβλητές περιβάλλοντος όπως %ProgramData% αναπτύσσονται.</string>
+      <string id="ExtraExcludePatterns">Πρόσθετα μοτίβα εξαίρεσης</string>
+      <string id="ExtraExcludePatterns_Help">Μοτίβα αρχείων και φακέλων που ο πράκτορας δεν ανεβάζει ποτέ, ένα ανά γραμμή, για παράδειγμα *.pfx ή **/secrets/**. Προστίθενται στις ενσωματωμένες εξαιρέσεις του πράκτορα, στην πολιτική του διακομιστή και στα μοτίβα των χρηστών· οι χρήστες δεν μπορούν να τα αφαιρέσουν.</string>
+      <string id="DebounceSeconds">Αναμονή μετά από αλλαγή</string>
+      <string id="DebounceSeconds_Help">Πόσα δευτερόλεπτα περιμένει ο πράκτορας μετά την τελευταία αλλαγή σε έναν φάκελο πριν συγχρονίσει: 1 έως 3600, προεπιλογή 10.</string>
+      <string id="RescanMinutes">Διάστημα πλήρους σύγκρισης</string>
+      <string id="RescanMinutes_Help">Κάθε πόσα λεπτά ο πράκτορας συγκρίνει πλήρως κάθε συγχρονισμένο φάκελο, σε περίπτωση που χάθηκε μια ειδοποίηση αλλαγής: 5 έως 10080, προεπιλογή 360.</string>
+      <string id="HeartbeatMinutes">Διάστημα επικοινωνίας</string>
+      <string id="HeartbeatMinutes_Help">Κάθε πόσα λεπτά ο πράκτορας επικοινωνεί με τον διακομιστή όσο τίποτα δεν αλλάζει, για να λαμβάνει αλλαγές πολιτικής και ανακλήσεις: 1 έως 1440, προεπιλογή 15.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="Server">
+        <textBox refId="Server">
+          <label>Διεύθυνση διακομιστή:</label>
+        </textBox>
+      </presentation>
+      <presentation id="Proxy">
+        <textBox refId="Proxy">
+          <label>Διεύθυνση διακομιστή μεσολάβησης:</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraRootCertificate">
+        <textBox refId="ExtraRootCertificate">
+          <label>Αρχείο πιστοποιητικού:</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraExcludePatterns">
+        <listBox refId="ExtraExcludePatterns">Μοτίβα</listBox>
+      </presentation>
+      <presentation id="DebounceSeconds">
+        <decimalTextBox refId="DebounceSeconds" defaultValue="10">Δευτερόλεπτα:</decimalTextBox>
+      </presentation>
+      <presentation id="RescanMinutes">
+        <decimalTextBox refId="RescanMinutes" defaultValue="360">Λεπτά:</decimalTextBox>
+      </presentation>
+      <presentation id="HeartbeatMinutes">
+        <decimalTextBox refId="HeartbeatMinutes" defaultValue="15">Λεπτά:</decimalTextBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

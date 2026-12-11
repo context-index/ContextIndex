@@ -62,7 +62,8 @@ public sealed class AgentDeviceService(
     IAuditLog audit,
     TimeProvider time,
     ISettingsStore? settings = null,
-    FeatureUsageCounters? usage = null) : IUserDeletionParticipant
+    FeatureUsageCounters? usage = null,
+    ClientAgentAlerts? alerts = null) : IUserDeletionParticipant
 {
     /// <summary>How long the previous token keeps working after a rotation (until the agent confirms the new one).</summary>
     public static readonly TimeSpan RotationGrace = TimeSpan.FromHours(24);
@@ -101,6 +102,8 @@ public sealed class AgentDeviceService(
         };
         db.AgentEnrollmentCodes.Add(row);
         await db.SaveChangesAsync(cancellationToken);
+        // The groups of the owner's own browser session: the policy's allowed groups are evaluated against them for the owner's devices.
+        if (owner.Id == caller.UserId && callerGroups is not null) await PersonalAreaAdministration.RecordGroupsAsync(db, owner.Id, callerGroups, now, cancellationToken);
         await audit.WriteAsync(new AuditEvent
         {
             Actor = caller.DisplayName, ActorId = caller.UserId, Action = "agent.code-created", Target = row.Id.ToString(),
@@ -155,7 +158,7 @@ public sealed class AgentDeviceService(
         if (code.UsedAt is not null) throw await EnrollFailedAsync(invalid, owner, code.Id, "code already used", cancellationToken);
         if (code.ExpiresAt <= now) throw await EnrollFailedAsync(invalid, owner, code.Id, "code expired", cancellationToken);
         if (owner is null || !owner.IsActive) throw await EnrollFailedAsync(invalid, owner, code.Id, "owner disabled or deleted", cancellationToken);
-        if (!ClientAgentAccess.IsAllowed(policy, owner, null))
+        if (!ClientAgentAccess.IsAllowed(policy, owner, await PersonalAreaAdministration.GroupsAsync(db, owner.Id, cancellationToken)))
             throw await EnrollFailedAsync(new ClientAgentException(403, ClientAgentErrorCodes.NotAllowed, ServiceMessages.AgentUserNotAllowed), owner, code.Id,
                 "owner not allowed by the policy", cancellationToken);
         var active = await db.AgentDevices.CountAsync(d => d.OwnerUserId == owner.Id && d.RevokedAt == null, cancellationToken);
@@ -163,19 +166,62 @@ public sealed class AgentDeviceService(
             throw await EnrollFailedAsync(new ClientAgentException(409, ClientAgentErrorCodes.Limit,
                 ServiceMessages.Format(ServiceMessages.AgentDeviceLimit, policy.MaxDevicesPerUser)), owner, code.Id, $"device limit {policy.MaxDevicesPerUser} reached", cancellationToken);
 
-        var token = DeviceTokens.Generate();
-        var device = new AgentDevice
-        {
-            OwnerUserId = owner.Id, Name = name, Platform = platform, AgentVersion = version, OsDescription = Optional(request.OsDescription, ClientSyncLimits.OsDescriptionLength),
-            EnrolledVia = code.Purpose == AgentEnrollmentPurposes.Installer ? AgentEnrollmentMethods.Installer : AgentEnrollmentMethods.Code,
-            CreatedAt = now, LastSeenAt = now, LastSeenIp = Optional(ipAddress, ClientSyncLimits.IpAddressLength),
-            TokenPrefix = DeviceTokens.Prefix(token), TokenHash = DeviceTokens.Hash(token), TokenIssuedAt = now,
-        };
+        var (device, token) = NewDevice(owner, name, platform, version, request.OsDescription,
+            code.Purpose == AgentEnrollmentPurposes.Installer ? AgentEnrollmentMethods.Installer : AgentEnrollmentMethods.Code, ipAddress, now);
         // Single use, also when two agents present the same code at once: only the request that marks it used goes on.
         var deviceId = device.Id;
         var claimed = await db.AgentEnrollmentCodes.Where(c => c.Id == code.Id && c.UsedAt == null && c.ExpiresAt > now)
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.UsedAt, now).SetProperty(c => c.UsedByDeviceId, deviceId), cancellationToken);
         if (claimed == 0) throw await EnrollFailedAsync(invalid, owner, code.Id, "code already used", cancellationToken);
+        return await AddDeviceAsync(device, token, owner, now, cancellationToken);
+    }
+
+    /// <summary>
+    /// Creates the device of an approved browser connect request (<see cref="AgentConnectService"/>): the owner must still be active and allowed
+    /// and below the device limit. The refusals are audited as <c>agent.enrollment-failed</c>.
+    /// </summary>
+    internal async Task<AgentEnrollResponse> EnrollApprovedAsync(AgentConnectRequest request, AgentUser? owner, string? ipAddress, CancellationToken cancellationToken)
+    {
+        var policy = await policies.GetAsync(cancellationToken);
+        try
+        {
+            ClientAgentAccess.EnsureAvailable(deployment, policy);
+        }
+        catch (ClientAgentException ex)
+        {
+            throw await EnrollFailedAsync(ex, owner, request.Id, "policy off", cancellationToken);
+        }
+        if (owner is null || !owner.IsActive)
+            throw await EnrollFailedAsync(new ClientAgentException(403, ClientAgentErrorCodes.NotAllowed, ServiceMessages.AgentUserNotAllowed), owner, request.Id,
+                "owner disabled or deleted", cancellationToken);
+        if (!ClientAgentAccess.IsAllowed(policy, owner, null))
+            throw await EnrollFailedAsync(new ClientAgentException(403, ClientAgentErrorCodes.NotAllowed, ServiceMessages.AgentUserNotAllowed), owner, request.Id,
+                "owner not allowed by the policy", cancellationToken);
+        var active = await db.AgentDevices.CountAsync(d => d.OwnerUserId == owner.Id && d.RevokedAt == null, cancellationToken);
+        if (active >= policy.MaxDevicesPerUser)
+            throw await EnrollFailedAsync(new ClientAgentException(409, ClientAgentErrorCodes.Limit,
+                ServiceMessages.Format(ServiceMessages.AgentDeviceLimit, policy.MaxDevicesPerUser)), owner, request.Id, $"device limit {policy.MaxDevicesPerUser} reached", cancellationToken);
+        var now = time.GetUtcNow();
+        var (device, token) = NewDevice(owner, request.DeviceName, request.Platform, request.AgentVersion ?? "unknown", request.OsDescription,
+            AgentEnrollmentMethods.Browser, ipAddress ?? request.RequestIp, now);
+        request.DeviceId = device.Id;
+        return await AddDeviceAsync(device, token, owner, now, cancellationToken);
+    }
+
+    private static (AgentDevice Device, string Token) NewDevice(AgentUser owner, string name, string platform, string version, string? osDescription, string method,
+        string? ipAddress, DateTimeOffset now)
+    {
+        var token = DeviceTokens.Generate();
+        return (new AgentDevice
+        {
+            OwnerUserId = owner.Id, Name = name, Platform = platform, AgentVersion = version, OsDescription = Optional(osDescription, ClientSyncLimits.OsDescriptionLength),
+            EnrolledVia = method, CreatedAt = now, LastSeenAt = now, LastSeenIp = Optional(ipAddress, ClientSyncLimits.IpAddressLength),
+            TokenPrefix = DeviceTokens.Prefix(token), TokenHash = DeviceTokens.Hash(token), TokenIssuedAt = now,
+        }, token);
+    }
+
+    private async Task<AgentEnrollResponse> AddDeviceAsync(AgentDevice device, string token, AgentUser owner, DateTimeOffset now, CancellationToken cancellationToken)
+    {
         db.AgentDevices.Add(device);
         await db.SaveChangesAsync(cancellationToken);
         await audit.WriteAsync(new AuditEvent
@@ -183,7 +229,12 @@ public sealed class AgentDeviceService(
             Actor = owner.DisplayName, ActorId = owner.Id, Channel = AuditChannels.Agent, Credential = Credential(device), Action = "agent.device-enrolled",
             Target = device.Name, Details = $"device {device.Id}; platform: {device.Platform}; agent: {device.AgentVersion}; via: {device.EnrolledVia}",
         }, cancellationToken);
-        usage?.Count(FeatureUsageKeys.Feature, device.EnrolledVia == AgentEnrollmentMethods.Installer ? ClientAgentUsage.EnrollInstaller : ClientAgentUsage.EnrollCode);
+        usage?.Count(FeatureUsageKeys.Feature, device.EnrolledVia switch
+        {
+            AgentEnrollmentMethods.Installer => ClientAgentUsage.EnrollInstaller,
+            AgentEnrollmentMethods.Browser => ClientAgentUsage.EnrollBrowser,
+            _ => ClientAgentUsage.EnrollCode,
+        });
         if (ClientAgentUsage.Platform(device.Platform) is { } platformKey) usage?.Count(FeatureUsageKeys.Feature, platformKey);
         return new AgentEnrollResponse(device.Id, token, owner.DisplayName, now);
     }
@@ -219,9 +270,13 @@ public sealed class AgentDeviceService(
             previous = device is not null;
         }
         if (device is null) return new(null, AgentAuthenticationResult.InvalidToken, "unknown device token");
-        if (device.RevokedAt is not null) return new(null, ClientAgentErrorCodes.DeviceRevoked, "device revoked");
-        var now = time.GetUtcNow();
         var owner = await users.FindAsync(device.OwnerUserId, cancellationToken);
+        if (device.RevokedAt is not null)
+        {
+            if (alerts is not null) await alerts.RevokedDeviceCallingAsync(device, owner?.DisplayName ?? device.OwnerUserId, cancellationToken);
+            return new(null, ClientAgentErrorCodes.DeviceRevoked, "device revoked");
+        }
+        var now = time.GetUtcNow();
         if (previous && !(device.PreviousTokenValidUntil > now))
         {
             await RevokeCoreAsync(device, DeviceRevocation.TokenReuse, "system", null, cancellationToken, writeAudit: false);
@@ -231,6 +286,7 @@ public sealed class AgentDeviceService(
                 Action = "agent.token-reuse-detected", Success = false, Target = device.Name,
                 Details = $"device {device.Id}; a superseded device token was used after its rotation; the device was revoked",
             }, cancellationToken);
+            if (alerts is not null) await alerts.TokenReuseAsync(device, owner?.DisplayName ?? device.OwnerUserId, cancellationToken);
             return new(null, ClientAgentErrorCodes.DeviceRevoked, "superseded device token reused");
         }
         if (owner is null || !owner.IsActive) return new(null, AgentAuthenticationResult.OwnerDisabled, "owner disabled or deleted");
@@ -257,7 +313,8 @@ public sealed class AgentDeviceService(
     {
         var policy = await policies.GetAsync(cancellationToken);
         ClientAgentAccess.EnsureAvailable(deployment, policy);
-        if (!ClientAgentAccess.IsAllowed(policy, authentication.Owner, null))
+        // The groups recorded at the owner's last browser sign-in or code creation (null: none recorded, the code creation checked them).
+        if (!ClientAgentAccess.IsAllowed(policy, authentication.Owner, await PersonalAreaAdministration.GroupsAsync(db, authentication.Owner.Id, cancellationToken)))
             throw new ClientAgentException(403, ClientAgentErrorCodes.NotAllowed, ServiceMessages.AgentUserNotAllowed);
     }
 
@@ -297,6 +354,7 @@ public sealed class AgentDeviceService(
             rotation = new AgentTokenRotation(token, device.PreviousTokenValidUntil ?? now);
         }
         await db.SaveChangesAsync(cancellationToken);
+        if (request.AutostartInstalled) usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.AutostartInstalled);
 
         var storage = await db.ClientStorage.AsNoTracking().FirstOrDefaultAsync(s => s.OwnerUserId == device.OwnerUserId, cancellationToken);
         var sources = await db.ClientSources.AsNoTracking().Where(s => s.OwnerUserId == device.OwnerUserId).OrderBy(s => s.CreatedAt).ToListAsync(cancellationToken);
@@ -411,6 +469,9 @@ public sealed class AgentDeviceService(
         var now = time.GetUtcNow();
         var codes = await db.AgentEnrollmentCodes.Where(c => c.OwnerUserId == userId && c.UsedAt == null).ToListAsync(cancellationToken);
         foreach (var code in codes.Where(c => c.ExpiresAt > now)) code.ExpiresAt = now;
+        // A browser connect request the user approved but whose agent has not collected its token yet is withdrawn.
+        var approved = await db.AgentConnectRequests.Where(r => r.DecidedByUserId == userId && r.State == AgentConnectRequestStates.Approved).ToListAsync(cancellationToken);
+        foreach (var request in approved) request.State = AgentConnectRequestStates.Denied;
         await db.SaveChangesAsync(cancellationToken);
         return devices.Count == 0 ? null : $"{devices.Count} client agent device(s) revoked";
     }

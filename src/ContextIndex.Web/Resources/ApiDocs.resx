@@ -1574,4 +1574,26 @@ declarations are an approval and policy layer, not a sandbox.</value></data>
   <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Enrollment code id (id in the response that created the code; not the code).</value></data>
   <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>On for the members of one group</value></data>
   <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Only the devices of this user: id or user name.</value></data>
+  <data name="Approve_a_client_agent_4f47c487" xml:space="preserve"><value>Approve a client agent's connect request: the agent becomes your device and receives its device token once (browser sessions only).</value></data>
+  <data name="Deny_a_client_agent_57671f9f" xml:space="preserve"><value>Deny a client agent's connect request: the agent stops waiting and gets no device token (browser sessions only).</value></data>
+  <data name="Download_a_client_agent_b981f0b8" xml:space="preserve"><value>Download a client agent package (or SHA256SUMS.txt) from this server's mirror; the package is the release's file, never modified.</value></data>
+  <data name="Fetch_the_client_agent_74b30246" xml:space="preserve"><value>Fetch the client agent packages of this server's version from its release in the background (checked against SHA256SUMS.txt and, when published, the owner's signature; follow the progress with GET .../packages).</value></data>
+  <data name="Import_client_agent_packages_94ce30f3" xml:space="preserve"><value>Import client agent packages (offline sites): multipart/form-data with the release's SHA256SUMS.txt, optionally SHA256SUMS.txt.sig, and the contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt; files of this server's version. All files are verified before any is offered.</value></data>
+  <data name="Refused_when_the_client_cb9526e3" xml:space="preserve"><value>Refused when the client agent is off or does not allow you, when you have the maximum number of devices, or when the code is unknown, expired or already decided.</value></data>
+  <data name="Remove_the_client_agent_d2d96673" xml:space="preserve"><value>Remove the client agent packages from this server: users get the links to the release again.</value></data>
+  <data name="The_client_agent_downloads_1e061694" xml:space="preserve"><value>The client agent downloads for your computer: the packages on this server (with their SHA-256), else the links to the release.</value></data>
+  <data name="The_client_agent_packages_d91b9e77" xml:space="preserve"><value>The client agent packages on this server: version, source (fetched or imported), owner signature verified, files with SHA-256, fetch progress.</value></data>
+  <data name="The_waiting_connect_request_dbde88b4" xml:space="preserve"><value>The waiting connect request of a client agent with this user code: device name, platform, agent version and address (browser sessions only).</value></data>
+  <data name="The_code_the_client_212fdef1" xml:space="preserve"><value>The code the client agent shows when it waits for the approval in the browser (XXXX-XXXX; lower case and a missing dash are accepted).</value></data>
+  <data name="An_own_quota_of_78d10e2e" xml:space="preserve"><value>An own quota of 20 GB</value></data>
+  <data name="Delete_a_user_s_6b38fbcd" xml:space="preserve"><value>Delete a user's personal area now: every personal project with its index, synced folders and uploaded content (devices stay enrolled).</value></data>
+  <data name="Diagnostics_of_one_device_01945a16" xml:space="preserve"><value>Diagnostics of one device: last contact, token rotation, agent version, its folders' states and runs, sync sessions of 7 days, problems.</value></data>
+  <data name="Diagnostics_of_one_user_bccb295f" xml:space="preserve"><value>Diagnostics of one user: account and policy, area, quota use, suspension and offboarding, devices, sync sessions of 7 days, problems.</value></data>
+  <data name="Every_user_s_personal_7c70fdd3" xml:space="preserve"><value>Every user's personal area: projects, synced folders, devices, files, bytes, quota, last sync, suspension and offboarding (metadata only).</value></data>
+  <data name="One_user_s_personal_3f30ffce" xml:space="preserve"><value>One user's personal area (metadata only).</value></data>
+  <data name="Resume_a_suspended_personal_247ba5f3" xml:space="preserve"><value>Resume a suspended personal area (refused while the area of a deleted user waits for its deletion).</value></data>
+  <data name="Set_a_user_s_7c7d6e7b" xml:space="preserve"><value>Set a user's own storage quota instead of the policy's (quotaBytes null: the policy's quota again).</value></data>
+  <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Suspend a user's personal area: no sync and no new synced folder until it is resumed (its content stays searchable by its owner).</value></data>
+  <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion).</value></data>
+  <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>The policy's quota again</value></data>
 </root>

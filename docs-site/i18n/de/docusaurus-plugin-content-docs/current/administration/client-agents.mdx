@@ -1,6 +1,6 @@
 ---
 title: "Client-Agents"
-description: "Client-Agents im Modus Central: einmalige Registrierungscodes, Geräte, Geräte-Tokens mit Rotation und Widerruf, die Grenzen und was protokolliert und gezählt wird."
+description: "Client-Agents im Modus Central: einmalige Registrierungscodes, Geräte, Geräte-Tokens mit Rotation und Widerruf, die Grenzen, persönliche Bereiche mit Kontingenten, Offboarding, Benachrichtigungen, Diagnose und was protokolliert und gezählt wird."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -18,8 +18,8 @@ Benutzer verbinden ihre Computer auf ihrer eigenen Seite ([Client-Agent](../user
 
 ## Die Administrationsseite {#the-administration-page}
 
-Öffne <span class="ci-ui" data-key="NavClientAgents">Client-Agents</span> in der Seitenleiste unter Administration (Adresse `/admin/client-agents`). Die Seite hat drei Registerkarten: die
-Übersicht mit den persönlichen Bereichen, alle Geräte und die Richtlinie.
+Öffne <span class="ci-ui" data-key="NavClientAgents">Client-Agents</span> in der Seitenleiste unter Administration (Adresse `/admin/client-agents`). Die Seite hat vier Registerkarten: die
+Übersicht, alle Geräte, die persönlichen Bereiche und die Richtlinie.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,10 +35,9 @@ Benutzer verbinden ihre Computer auf ihrer eigenen Seite ([Client-Agent](../user
    verlinkt auf die Richtlinie und auf diese Dokumentation. Jeder Administrator blendet ihn mit <span class="ci-ui" data-key="AgentNoticeDismiss">Ausblenden</span> für sich aus
    (protokolliert als `agent.notice-dismissed`); sobald die Funktion eingeschaltet ist, wird er nicht mehr angezeigt. Alle Administratoren
    erhalten ausserdem eine einmalige Benachrichtigung, wenn die Funktion verfügbar wird.
-2. **Die Registerkarten**: Übersicht, Geräte und Richtlinie.
+2. **Die Registerkarten**: Übersicht, Geräte, persönliche Bereiche und Richtlinie.
 3. **Die Übersicht**: aktive Geräte, in den letzten 24 Stunden aktive Geräte, Benutzer, synchronisierte Ordner, Speicher und Ordner mit
-   Problemen (Kontingent überschritten, vollständige Synchronisierung nötig, ausgesetzt) sowie pro Benutzer die Anzahlen und der Speicher
-   des persönlichen Bereichs, nie Namen, Pfade oder Inhalte.
+   Problemen (Kontingent überschritten, vollständige Synchronisierung nötig, ausgesetzt), nie Namen, Pfade oder Inhalte.
 
 <Screenshot
   name="client-agents/admin-devices"
@@ -50,7 +49,8 @@ Benutzer verbinden ihre Computer auf ihrer eigenen Seite ([Client-Agent](../user
 />
 
 Die Registerkarte **Geräte** listet die Geräte aller Benutzer auf (nur Metadaten), mit einem Filter nach Benutzer oder Gerät.
-**Widerrufen** stoppt die Synchronisierung eines Geräts sofort; der Besitzer wird per Benachrichtigung informiert.
+**Widerrufen** stoppt die Synchronisierung eines Geräts sofort; der Besitzer wird per Benachrichtigung informiert. **Diagnose** öffnet die
+[Diagnose](#diagnostics) des Geräts.
 
 ## Die Richtlinie {#the-policy}
 
@@ -81,6 +81,8 @@ Die Registerkarte **Richtlinie** ist ein Einstellungsformular mit Speichern, Ver
 | Geräte-Tokens rotieren, inaktive Geräte widerrufen, Bereich eines gelöschten Benutzers aufbewahren | 7, 90, 30 Tage | Lebensdauer von Tokens, Geräten und Bereichen. |
 | Persönliche Indizierung | 1 Lauf, 50 % CPU, 60 s, SQLite | Persönliche Projekte werden in einer eigenen Spur indiziert, sodass Firmenprojekte nie ausgebremst werden. |
 | Agent-Updates, minimale Agent-Version | benachrichtigen, keine | Agents, die älter als die Mindestversion sind, werden abgewiesen. |
+| Gerät nicht gesehen nach | 14 Tage | Der Besitzer und die Administratoren werden einmal informiert, wenn ein Gerät den Server so viele Tage nicht kontaktiert hat (0: nie; weniger Tage als bis zum Widerruf inaktiver Geräte). |
+| Kontingentwarnung bei | 90 % | Der Besitzer und die Administratoren werden informiert, wenn ein persönlicher Bereich diesen Anteil seines Kontingents erreicht (50–99 %; 0: nie). |
 
 Jede Änderung wird als `agent.policy-changed` mit den alten und neuen Werten protokolliert. Über die Befehlszeile:
 
@@ -89,7 +91,8 @@ contextindex agents policy show
 contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
 ```
 
-`agents policy set` ändert nur die angegebenen Optionen; `--file policy.json` ersetzt die gesamte Richtlinie durch das JSON, das
+`agents policy set` ändert nur die angegebenen Optionen (auch `--stale-device-days`, `--quota-warning-percent`,
+`--offboarding-days` und `--exclusions`); `--file policy.json` ersetzt die gesamte Richtlinie durch das JSON, das
 `agents policy show --json` ausgibt. Über HTTP: `GET` und `PUT /api/v1/admin/client-agents/policy`.
 
 ## Den Client-Agent einführen {#roll-out}
@@ -97,8 +100,8 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 1. **Schalte ihn ein** in der Richtlinie und lege fest, wer ihn verwenden darf (alle aktiven Benutzer oder nur bestimmte Rollen, Gruppen
    oder Benutzer), sowie die Kontingente. Beginne mit einer kleinen Gruppe: Jede erste Synchronisierung lädt einen ganzen Ordner hoch.
 2. **Sag den Benutzern, wo sie anfangen.** <span class="ci-ui" data-key="NavClientAgent">Client-Agent</span> erscheint in ihrer Seitenleiste (`/account/agent`). Die Seite verlinkt auf die
-   Agent-Archive der Serverversion im GitHub-Release (`contextindex-agent-<version>-<rid>` für `win-x64`, `osx-arm64`,
-   `linux-x64` und `linux-arm64`) und auf dessen `SHA256SUMS.txt`. Installieren, Verbinden und Hinzufügen von Ordnern sind unter
+   Agent-Archive der Serverversion im GitHub-Release (`contextindex-agent-<version>-<rid>` für `win-x64`, `win-arm64`,
+   `osx-arm64`, `osx-x64`, `linux-x64` und `linux-arm64`) und auf dessen `SHA256SUMS.txt`. Installieren, Verbinden und Hinzufügen von Ordnern sind unter
    [Client-Agent installieren](../installation/client-agent) beschrieben.
 3. **Verteile ihn selbst**, wenn Benutzer keine Programme herunterladen dürfen: Nimm die Archive aus dem Release, prüfe sie
    ([Einen Download überprüfen](../installation/verify-download)) und verteile die ausführbare Datei mit deiner Softwareverteilung. Pro
@@ -150,6 +153,54 @@ Administratoren sehen **nur Metadaten**: Besitzer, Name, Plattform, Agent-Versio
 ein Token oder eine Datei. Der Besitzer erhält eine In-App-Benachrichtigung, wenn ein neues Gerät verbunden wird ([Meine
 Benachrichtigungen](../user-guide/my-notifications)). Details der Endpunkte: [HTTP-API: Client-Agent](../http-api/reference/client-agent).
 
+## Bestätigung im Browser {#browser-approval}
+
+Benutzer können einen Computer ohne Code verbinden: `contextindex-agent enroll <server>` startet eine Anfrage und zeigt einen kurzen Code;
+der Benutzer bestätigt ihn auf `/account/agent/connect` in einer angemeldeten Browsersitzung (Single Sign-on, Passkeys und zweistufige
+Verifizierung gelten wie bei jeder Anmeldung). Der Agent fragt ab, bis die Anfrage bestätigt, abgelehnt oder abgelaufen ist; das
+Geräte-Token wird einmal ausgeliefert, an die erste Abfrage nach der Bestätigung, und gespeichert wird nur sein Hash. Anfragen laufen nach
+den Minuten des Registrierungscodes aus der Richtlinie ab, ihr Start ist wie die Registrierung pro Adresse begrenzt, und ein Agent, der zu
+oft abfragt, wird angewiesen, langsamer abzufragen. Das Gerät gehört dem Benutzer, der bestätigt; die Richtlinie, die Berechtigung des
+Benutzers und die Gerätegrenze werden bei der Bestätigung und erneut bei der Auslieferung geprüft. Protokolliert als
+`agent.connect-approved` und `agent.connect-denied`; die Auslieferung als `agent.device-enrolled` (über `browser`).
+
+## Agent-Downloads auf diesem Server {#agent-downloads}
+
+Die Registerkarte <span class="ci-ui" data-key="AgentTabDownloads">Downloads</span> legt die Agent-Pakete der Serverversion auf dem Server ab, sodass
+Benutzer sie im Dashboard statt von GitHub herunterladen (nützlich, wenn GitHub gesperrt ist, und für Standorte ohne Internetzugang).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="Die Registerkarte Downloads: Version, Quelle und Signatur des Inhabers der abgelegten Pakete, die Dateien mit ihrem SHA-256, Holen und Importieren"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Die Pakete**: Version, Quelle (geholt oder importiert), wer sie abgelegt hat, ob die Signatur des Inhabers geprüft wurde, und jede
+   Datei mit ihrer Grösse und ihrem SHA-256.
+2. **Aus dem Release holen** lädt die Installer und Archive der Serverversion im Hintergrund aus ihrem GitHub-Release herunter
+   (dafür müssen Update-Prüfungen erlaubt sein und HTTPS-Zugriff auf GitHub bestehen; es gelten dieselben Regeln für ausgehende
+   Verbindungen wie bei der Update-Prüfung).
+3. **Importieren** übernimmt die Dateien von deinem Computer (Standorte ohne Internetzugang): die `SHA256SUMS.txt` des Releases,
+   `SHA256SUMS.txt.sig`, wenn sie veröffentlicht ist, und die Pakete `contextindex-agent-<version>-<rid>`.
+
+Jede Datei wird gegen `SHA256SUMS.txt` geprüft, bevor eine davon angeboten wird; veröffentlicht das Release `SHA256SUMS.txt.sig`, prüft der
+Server die Signatur des Inhabers mit dem öffentlichen Release-Schlüssel, der in den Server eingebaut ist, und weist eine Liste ab, die er
+nicht prüfen kann. Pakete einer anderen Version werden abgewiesen. Nach dem Entfernen der Pakete verlinkt die Seite wieder auf das Release.
+
+| Aufgabe | HTTP-API | CLI |
+|---|---|---|
+| Pakete anzeigen | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Aus dem Release holen | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importieren | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Entfernen | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Protokolliert als `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` und, für
+jeden Download eines Benutzers, `agent.package-downloaded`.
+
 ## Synchronisierte Ordner und persönliche Projekte {#synced-folders}
 
 Jeder Ordner, den ein Benutzer im Agent hinzufügt, wird zu einem Ordner eines [persönlichen Projekts](./users-and-access#personal-projects):
@@ -165,13 +216,109 @@ ebenfalls zu löschen; dann werden ihr Index und die Inhalte, die nur sie genutz
 sein letzter Ordner war). Das Protokoll ist unter [Sync-Protokoll des
 Client-Agents](../developer-guide/client-agent-protocol#folders) beschrieben.
 
+## Persönliche Bereiche {#personal-areas}
+
+<Screenshot
+  name="client-agents/admin-areas"
+  alt="Die Registerkarte der persönlichen Bereiche: eine Zeile pro Benutzer mit Projekten, Ordnern, Geräten, Speicher, Kontingent und Status sowie den Aktionen"
+  marks={[
+    {n: 1, region: 'areas'},
+    {n: 2, region: 'quota'},
+    {n: 3, region: 'suspend'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+Die Registerkarte **Persönliche Bereiche** listet eine Zeile pro Benutzer auf, der mit dem Client-Agent synchronisiert: persönliche
+Projekte, synchronisierte Ordner, aktive Geräte, Dateien, Speicher im Verhältnis zum Kontingent, die letzte Synchronisierung und der
+Status (aktiv, gesperrt oder das Datum, an dem der Bereich eines gelöschten Benutzers gelöscht wird). Administratoren sehen **nur
+Metadaten**: nie einen Projektnamen, einen Pfad oder Inhalte (der Inhalt eines persönlichen Projekts bleibt allein für seinen Besitzer
+lesbar).
+
+1. **Die Bereiche.**
+2. **Kontingent**: Gib dem Benutzer ein eigenes Speicherkontingent statt des Kontingents der Richtlinie, oder kehre zum Kontingent der
+   Richtlinie zurück.
+3. **Sperren** stoppt die Synchronisierung des Bereichs sofort: Die Geräte laden nichts hoch und fügen keinen Ordner hinzu, bis er wieder
+   entsperrt wird; der Besitzer findet die synchronisierten Inhalte weiterhin in der Suche und sieht auf der Client-Agent-Seite, warum.
+   **Entsperren** lässt die Geräte wieder synchronisieren.
+4. **Löschen** löscht den Bereich sofort: jedes persönliche Projekt mit seinem Index, die synchronisierten Ordner und die hochgeladenen
+   Inhalte. Die Geräte bleiben verbunden und können wieder in neue persönliche Projekte synchronisieren; widerrufe sie auf der
+   Registerkarte Geräte, um sie zu stoppen.
+
+Über die Befehlszeile (Administratoren): `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
+`agents areas resume <user>`, `agents areas delete <user>` und `agents areas quota <user> --mb 20480` (oder `--policy`). `<user>` ist
+eine Benutzer-ID oder ein Benutzername. Über HTTP: `/api/v1/admin/client-agents/areas` ([HTTP-API: Client-Agent](../http-api/reference/client-agent)).
+
+## Offboarding {#offboarding}
+
+Der persönliche Bereich folgt dem Konto des Benutzers ([Benutzer und Zugriff](./users-and-access)):
+
+| Der Benutzer wird | Der Bereich |
+|---|---|
+| **Deaktiviert** | Sofort gesperrt (Status: gesperrt, Besitzer deaktiviert); die Geräte scheitern bei ihrer nächsten Anfrage. |
+| **Wieder aktiviert** | Entsperrt, ausser ein Administrator hat ihn gesperrt. |
+| **Gelöscht** | Seine Geräte werden widerrufen, und der Bereich wird gesperrt und **nach 30 Tagen gelöscht** (Richtlinie: Bereich eines gelöschten Benutzers aufbewahren). Die tägliche Wartung löscht ihn an diesem Datum; bis dahin kann er nicht entsperrt werden. Mit 0 Tagen wird er sofort gelöscht. |
+
+Den Bereich eines gelöschten Benutzers als Firmenprojekt zu behalten, ist noch nicht verfügbar. Jeder Schritt wird protokolliert
+(`agent.area-suspended`, `agent.area-resumed`, `agent.area-deletion-scheduled`, `agent.area-deleted`) und im Eintrag `user.updated`
+oder `user.deleted` der Kontoänderung festgehalten.
+
+**Rollen und Gruppen.** Eine Richtlinie, die Gruppen nennt, lässt einen Benutzer anhand der Gruppen des Identitätsanbieters aus seiner
+Browsersitzung zu: Die Gruppen werden erfasst, wenn der Benutzer einen Registrierungscode erstellt, und bei jeder Anmeldung im Browser
+aktualisiert, und die Geräte des Benutzers werden bei jeder Anfrage dagegen geprüft (ein Gerät hat keine eigene Anmeldung). Ein
+Benutzer, der die Gruppe verliert, wird bei der nächsten Anfrage nach der nächsten Anmeldung abgewiesen; Rollen und die Liste der
+Benutzer wirken sofort.
+
+## Benachrichtigungen {#notifications}
+
+Der Client-Agent löst diese Benachrichtigungstypen über das [Benachrichtigungssystem](./notifications) aus; die Benutzer wählen die
+Kanäle unter [Meine Benachrichtigungen](../user-guide/my-notifications). Die Texte enthalten Gerätenamen, den Namen des Besitzers und
+Zahlen, nie einen Pfad oder Inhalte.
+
+| Typ | Wann | Wer |
+|---|---|---|
+| Client-Agent-Gerät nicht gesehen | Ein Gerät hat den Server während der Tage der Richtlinie nicht kontaktiert (einmal pro Abwesenheit). | Der Besitzer und die Administratoren |
+| Persönlicher Bereich fast voll | Der Bereich hat die Kontingentwarnung der Richtlinie erreicht (höchstens einmal pro Woche). | Der Besitzer und die Administratoren |
+| Persönlicher Bereich voll | Eine Synchronisierung wurde abgewiesen, weil das Kontingent aufgebraucht ist (höchstens einmal pro Tag). | Der Besitzer und die Administratoren |
+| Client-Agent-Synchronisierung fehlgeschlagen | Der Indexlauf eines synchronisierten Ordners ist fehlgeschlagen, oder der Inhalt eines Ordners ging auf dem Server verloren und wird erneut hochgeladen. | Nur der Besitzer (sie nennt ein persönliches Projekt) |
+| Widerrufenes Gerät meldet sich noch | Ein widerrufenes Gerät kontaktiert den Server weiterhin (höchstens einmal pro Tag und Gerät). | Der Besitzer und die Administratoren |
+| Client-Agent-Token wiederverwendet | Ein ersetztes Geräte-Token wurde erneut verwendet: Das Gerät wurde widerrufen (kritisch). | Die Administratoren |
+
+## Diagnose {#diagnostics}
+
+<Screenshot
+  name="client-agents/admin-diagnostics"
+  alt="Die Diagnose eines Client-Agent-Geräts: Probleme, das Gerät und die Synchronisierungen der letzten 7 Tage"
+  marks={[
+    {n: 1, region: 'problems'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'sessions'},
+  ]}
+/>
+
+**Diagnose** bei einem Gerät oder einem persönlichen Bereich zeigt für Administratoren und nur als Metadaten:
+
+1. **Probleme**, die schwersten zuerst: Bereich gesperrt oder wartet auf seine Löschung, Besitzer deaktiviert oder gelöscht, von der
+   Richtlinie nicht erlaubt, Kontingent fast erreicht oder überschritten, Gerät nicht gesehen, widerrufen, älter als die Mindestversion,
+   Token-Rotation nicht bestätigt, Ordner, die eine vollständige Synchronisierung brauchen oder deren letzter Indexlauf fehlgeschlagen
+   ist, abgewiesene oder abgebrochene Synchronisierungen, nie synchronisiert.
+2. **Das Gerät**: Besitzer, Plattform, Agent-Version im Vergleich zur Mindestversion, letzter Kontakt, Alter und Rotation des Tokens. Bei
+   einem Benutzer: der Kontostatus, ob die Richtlinie den Benutzer zulässt, wann die Gruppen erfasst wurden, die Nutzung des
+   Kontingents und die Anzahlen des Bereichs.
+3. **Synchronisierungen** der letzten 7 Tage: abgeschlossen, abgebrochen, offen, hochgeladene Bytes und die Ablehnungsgründe mit ihren
+   Anzahlen, dann die Ordner mit ihrem Status, ihrer Generation, ihren Dateien und ihrem letzten Indexlauf.
+
+Über die Befehlszeile: `contextindex agents diagnostics device <id>` und `agents diagnostics user <user>`.
+
 ## Audit und Nutzungsstatistik
 
 Jeder Schritt wird protokolliert: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` und
-`agent.source-removed` ([Sicherheit & Audit](./security-and-audit)). Anfragen eines Agents werden mit dem Kanal `agent` und den
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added`,
+`agent.source-removed`, `agent.area-suspended`, `agent.area-resumed`, `agent.area-quota-changed`, `agent.area-deletion-scheduled` und
+`agent.area-deleted` ([Sicherheit & Audit](./security-and-audit)). Anfragen eines Agents werden mit dem Kanal `agent` und den
 Zugangsdaten `device:<id>` erfasst; Tokens und Codes werden nie protokolliert.
 
 Die Registrierung ist pro Client-Adresse (bemessen für viele Mitarbeitende hinter einer Firmenadresse) und pro Code begrenzt; die
 Anfragen eines Geräts sind pro Gerät begrenzt. Die anonyme [Nutzungsstatistik](./usage-statistics) zählt Codes, Registrierungen,
-Ablehnungen und Widerrufe nach Art sowie die Betriebssystemfamilie registrierter Geräte, nie einen Benutzer, ein Gerät oder einen Pfad.
+Ablehnungen und Widerrufe nach Art, die Betriebssystemfamilie registrierter Geräte, die Aktionen an Bereichen, geöffnete Diagnosen und
+die ausgelösten Benachrichtigungen nach Art, nie einen Benutzer, ein Gerät oder einen Pfad.

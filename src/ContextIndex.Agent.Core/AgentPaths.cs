@@ -23,6 +23,21 @@ public sealed record AgentPaths(string MachineConfigFile, string UserConfigFile,
 
     public const string ConfigFileName = "agent.json";
 
+    /// <summary>
+    /// Windows (not with <see cref="HomeVariable"/>): the settings also come from the registry, the policy key of Group Policy and Intune
+    /// (<see cref="AgentRegistrySettings.PolicyKey"/>) and the key the MSI writes (<see cref="AgentRegistrySettings.InstallerKey"/>).
+    /// </summary>
+    public bool ReadsRegistry { get; init; }
+
+    /// <summary>A pending installer enrollment (code protected like the device token) that <c>run</c> completes when the server is reachable.</summary>
+    public string PendingEnrollmentFile => Path.Combine(StateDirectory, OperatingSystem.IsWindows() ? "pending-enrollment.dpapi" : "pending-enrollment");
+
+    /// <summary>Held by the running <c>run</c> loop of this OS user (one loop per user).</summary>
+    public string RunLockFile => Path.Combine(StateDirectory, "run.lock");
+
+    /// <summary>Whether <see cref="HomeVariable"/> moved every file below one directory.</summary>
+    public bool Portable { get; init; }
+
     /// <summary>The local state database (relative paths, sizes, times and hashes; never content).</summary>
     public string StateDatabase => Path.Combine(StateDirectory, "state.db");
 
@@ -36,7 +51,7 @@ public sealed record AgentPaths(string MachineConfigFile, string UserConfigFile,
         if (environment(HomeVariable) is { Length: > 0 } home)
         {
             home = Path.GetFullPath(home);
-            return new AgentPaths(Path.Combine(home, "machine", ConfigFileName), Path.Combine(home, ConfigFileName), home, Path.Combine(home, "logs"));
+            return new AgentPaths(Path.Combine(home, "machine", ConfigFileName), Path.Combine(home, ConfigFileName), home, Path.Combine(home, "logs")) { Portable = true };
         }
         if (OperatingSystem.IsWindows())
         {
@@ -45,7 +60,10 @@ public sealed record AgentPaths(string MachineConfigFile, string UserConfigFile,
             var appData = environment("APPDATA") is { Length: > 0 } ad ? ad : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             var localAppData = environment("LOCALAPPDATA") is { Length: > 0 } la ? la : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var state = Path.Combine(localAppData, folder);
-            return new AgentPaths(Path.Combine(programData, folder, ConfigFileName), Path.Combine(appData, folder, ConfigFileName), state, Path.Combine(state, "logs"));
+            return new AgentPaths(Path.Combine(programData, folder, ConfigFileName), Path.Combine(appData, folder, ConfigFileName), state, Path.Combine(state, "logs"))
+            {
+                ReadsRegistry = true,
+            };
         }
         var userHome = environment("HOME") is { Length: > 0 } h ? h : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (OperatingSystem.IsMacOS())

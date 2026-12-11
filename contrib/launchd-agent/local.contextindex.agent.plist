@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ContextIndex client agent as a launchd LaunchAgent on macOS (docs-site: installation/client-agent, "Run in the background").
+
+  A LaunchAgent runs in each signed-in user's session with that user's rights (never as root or a daemon): it reads the user's
+  folders and keeps the device token in the user's Application Support folder. "contextindex-agent autostart install" writes this file
+  with the path of the installed executable to ~/Library/LaunchAgents/ and loads it (launchctl bootstrap gui/<uid>); with the all-users
+  option (as root) to /Library/LaunchAgents/, loaded at every user's next sign-in. By hand:
+    cp local.contextindex.agent.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.contextindex.agent.plist
+    launchctl print gui/$(id -u)/local.contextindex.agent      # status
+    launchctl bootout gui/$(id -u)/local.contextindex.agent    # stop and unload
+  "run" in background mode never ends by itself: while the user has not enrolled the computer (or after the device was revoked) it
+  waits for an enrollment instead of exiting. Its log is ~/Library/Logs/ContextIndex Agent/agent-YYYYMMDD.log.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.contextindex.agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/contextindex-agent</string>
+    <string>run</string>
+    <string>--background</string>
+  </array>
+  <!-- Only in a user's graphical session, not for SSH sessions or at the login window. -->
+  <key>LimitLoadToSessionType</key>
+  <string>Aqua</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <!-- Restarted after a crash, not after a regular stop. -->
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <!-- Background work: launchd lowers the CPU and I/O priority. -->
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>ExitTimeOut</key>
+  <integer>30</integer>
+</dict>
+</plist>

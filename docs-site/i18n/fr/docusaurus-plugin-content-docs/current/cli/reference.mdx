@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-414 commandes dans 52 groupes.
+426 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -139,6 +139,18 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`agents devices revoke`](#agents-devices-revoke) | Distant | Révoquer un appareil de l'agent client : son jeton cesse aussitôt de fonctionner (administrateurs : l'appareil de n'importe quel utilisateur). |
 | [`agents policy show`](#agents-policy-show) | Distant | Afficher la stratégie de l'agent client (administrateurs). |
 | [`agents policy set`](#agents-policy-set) | Distant | Modifier la stratégie de l'agent client (administrateurs ; les options omises gardent leur valeur). |
+| [`agents packages list`](#agents-packages-list) | Distant | Afficher les paquets de l'agent client que ce serveur propose à ses utilisateurs (administrateurs). |
+| [`agents packages fetch`](#agents-packages-fetch) | Distant | Récupérer les paquets de l'agent client de la version du serveur depuis sa publication (administrateurs). |
+| [`agents packages import`](#agents-packages-import) | Distant | Importer des paquets de l'agent client dans ce serveur (sites hors ligne ; administrateurs). |
+| [`agents packages remove`](#agents-packages-remove) | Distant | Retirer les paquets de l'agent client de ce serveur (les utilisateurs reçoivent à nouveau les liens vers la publication). |
+| [`agents areas list`](#agents-areas-list) | Distant | Lister l'espace personnel de chaque utilisateur (administrateurs ; métadonnées uniquement : nombres, octets, quota, suspension, départ de l'utilisateur). |
+| [`agents areas show`](#agents-areas-show) | Distant | Afficher l'espace personnel d'un utilisateur (administrateurs ; métadonnées uniquement). |
+| [`agents areas suspend`](#agents-areas-suspend) | Distant | Suspendre l'espace personnel d'un utilisateur : aucune synchronisation et aucun nouveau dossier synchronisé jusqu'à sa réactivation (administrateurs). |
+| [`agents areas resume`](#agents-areas-resume) | Distant | Réactiver un espace personnel suspendu (administrateurs). |
+| [`agents areas delete`](#agents-areas-delete) | Distant | Supprimer immédiatement l'espace personnel d'un utilisateur : ses projets personnels, ses dossiers synchronisés et le contenu envoyé (administrateurs). |
+| [`agents areas quota`](#agents-areas-quota) | Distant | Définir un quota de stockage propre à un utilisateur au lieu de celui de la stratégie (administrateurs). |
+| [`agents diagnostics device`](#agents-diagnostics-device) | Distant | Diagnostics d'un appareil de l'agent client (administrateurs) : dernier contact, jeton, version, dossiers, sessions, problèmes. |
+| [`agents diagnostics user`](#agents-diagnostics-user) | Distant | Diagnostics de l'espace personnel et des appareils d'un utilisateur (administrateurs) : stratégie, quota, départ de l'utilisateur, sessions, problèmes. |
 | [`models list`](#models-list) | Local ou distant | Modèles d'embedding (catalogue intégré et Hugging Face) et leur état d'installation. |
 | [`models download`](#models-download) | Local ou distant | Télécharger un modèle d'embedding intégré (par défaut : multilingual-e5-small) ; des conditions de licence nécessitent --accept-license. |
 | [`models verify`](#models-verify) | Local ou distant | Vérifier les fichiers d'un modèle d'embedding installé par rapport à leurs empreintes (code de sortie 1 s'ils ne correspondent pas). |
@@ -2756,7 +2768,7 @@ contextindex agents policy show
 Modifier la stratégie de l'agent client (administrateurs ; les options omises gardent leur valeur).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2777,7 +2789,192 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | Dossiers synchronisés par utilisateur. |
 | `--code-minutes <number>` | Durée de validité d'un code d'inscription, en minutes. |
 | `--secret-scan <skip\|warn\|off>` | Ce que fait l'agent d'un fichier qui semble contenir un secret. |
+| `--exclusions <list>` | Motifs d'exclusion supplémentaires (syntaxe .gitignore), séparés par des virgules (vide : aucun). |
+| `--offboarding-days <number>` | Nombre de jours pendant lesquels l'espace personnel d'un utilisateur supprimé est conservé avant sa suppression (0 : immédiatement). |
+| `--stale-device-days <number>` | Nombre de jours sans contact après lesquels le propriétaire et les administrateurs sont prévenus au sujet d'un appareil (0 : jamais). |
+| `--quota-warning-percent <number>` | Part du quota à partir de laquelle le propriétaire est prévenu (50-99 ; 0 : jamais). |
 | `--file <path>` | Un fichier JSON contenant toute la stratégie (telle qu'affichée par agents policy show --json) ; les autres options la modifient en plus. |
+
+### `contextindex agents packages list` {#agents-packages-list}
+
+Afficher les paquets de l'agent client que ce serveur propose à ses utilisateurs (administrateurs).
+
+```text
+contextindex agents packages list
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/admin/client-agents/packages` |
+| Audité | Aucun |
+
+### `contextindex agents packages fetch` {#agents-packages-fetch}
+
+Récupérer les paquets de l'agent client de la version du serveur depuis sa publication (administrateurs).
+
+Chaque paquet est vérifié avec le SHA256SUMS.txt de la publication et, si la publication la fournit, avec la signature du propriétaire SHA256SUMS.txt.sig. Le serveur a besoin d'un accès HTTPS à l'hôte de la publication ; sinon, utilisez agents packages import.
+
+```text
+contextindex agents packages fetch [--no-wait]
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `POST /api/v1/admin/client-agents/packages/fetch`<br/>`GET /api/v1/admin/client-agents/packages` |
+| Audité | `agent.packages-fetch-started`<br/>`agent.packages-fetched` |
+
+| Option | Description |
+|---|---|
+| `--no-wait` | Lancer la récupération et rendre la main ; suivez-la avec agents packages list. |
+
+### `contextindex agents packages import` {#agents-packages-import}
+
+Importer des paquets de l'agent client dans ce serveur (sites hors ligne ; administrateurs).
+
+Indiquez le SHA256SUMS.txt de la publication, SHA256SUMS.txt.sig s'il est publié, et les paquets contextindex-agent de la version du serveur (ou un dossier qui les contient). Tous les fichiers sont vérifiés avant qu'un seul soit proposé.
+
+```text
+contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `POST /api/v1/admin/client-agents/packages/import` |
+| Audité | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+Retirer les paquets de l'agent client de ce serveur (les utilisateurs reçoivent à nouveau les liens vers la publication).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `DELETE /api/v1/admin/client-agents/packages` |
+| Audité | `agent.packages-removed` |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+Lister l'espace personnel de chaque utilisateur (administrateurs ; métadonnées uniquement : nombres, octets, quota, suspension, départ de l'utilisateur).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/admin/client-agents/areas` |
+| Audité | Aucun |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Afficher l'espace personnel d'un utilisateur (administrateurs ; métadonnées uniquement).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/admin/client-agents/areas/{user}` |
+| Audité | Aucun |
+
+### `contextindex agents areas suspend` {#agents-areas-suspend}
+
+Suspendre l'espace personnel d'un utilisateur : aucune synchronisation et aucun nouveau dossier synchronisé jusqu'à sa réactivation (administrateurs).
+
+```text
+contextindex agents areas suspend <user>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `POST /api/v1/admin/client-agents/areas/{user}/suspend` |
+| Audité | `agent.area-suspended` |
+
+### `contextindex agents areas resume` {#agents-areas-resume}
+
+Réactiver un espace personnel suspendu (administrateurs).
+
+```text
+contextindex agents areas resume <user>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `POST /api/v1/admin/client-agents/areas/{user}/resume` |
+| Audité | `agent.area-resumed` |
+
+### `contextindex agents areas delete` {#agents-areas-delete}
+
+Supprimer immédiatement l'espace personnel d'un utilisateur : ses projets personnels, ses dossiers synchronisés et le contenu envoyé (administrateurs).
+
+```text
+contextindex agents areas delete <user>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `DELETE /api/v1/admin/client-agents/areas/{user}` |
+| Audité | `agent.area-deleted` |
+
+### `contextindex agents areas quota` {#agents-areas-quota}
+
+Définir un quota de stockage propre à un utilisateur au lieu de celui de la stratégie (administrateurs).
+
+```text
+contextindex agents areas quota <user> [--mb <number>] [--policy]
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `PUT /api/v1/admin/client-agents/areas/{user}/quota` |
+| Audité | `agent.area-quota-changed` |
+
+| Option | Description |
+|---|---|
+| `--mb <number>` | Le quota en MB. |
+| `--policy` | Utiliser à nouveau le quota par utilisateur de la stratégie. |
+
+### `contextindex agents diagnostics device` {#agents-diagnostics-device}
+
+Diagnostics d'un appareil de l'agent client (administrateurs) : dernier contact, jeton, version, dossiers, sessions, problèmes.
+
+```text
+contextindex agents diagnostics device <id>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
+| Audité | Aucun |
+
+### `contextindex agents diagnostics user` {#agents-diagnostics-user}
+
+Diagnostics de l'espace personnel et des appareils d'un utilisateur (administrateurs) : stratégie, quota, départ de l'utilisateur, sessions, problèmes.
+
+```text
+contextindex agents diagnostics user <user>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
+| Audité | Aucun |
 
 ## `models` {#models}
 
