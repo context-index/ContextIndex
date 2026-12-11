@@ -427,7 +427,7 @@ public sealed class PluginPackageTests : IAsyncLifetime
         {
           "schemaVersion": 1, "id": "contextindex.npu-acceleration", "name": "NPU acceleration (test)", "version": "1.0.0",
           "description": "Test NPU plugin.", "publisher": { "name": "Sample publisher" },
-          "license": "LicenseRef-ContextIndex-SAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 3, "host": { "minVersion": "0.9.0" },
+          "license": "LicenseRef-CISAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 3, "host": { "minVersion": "0.9.0" },
           "capabilities": [ "npu-acceleration" ], "activation": { "requiresRestart": false }
         }
         """;

@@ -22,7 +22,7 @@ Name:           contextindex
 Version:        %{ci_version}
 Release:        1
 Summary:        Self-hosted knowledge engine with web UI, HTTP API and MCP server
-License:        LicenseRef-ContextIndex-SAL-1.1
+License:        LicenseRef-CISAL-1.1
 URL:            https://github.com/context-index/ContextIndex
 
 # The .NET runtime (glibc, libstdc++, libgcc_s), globalization (ICU, loaded at run time) and TLS (OpenSSL, loaded at run time).

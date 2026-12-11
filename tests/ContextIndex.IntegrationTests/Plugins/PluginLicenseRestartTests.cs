@@ -100,7 +100,7 @@ public sealed class PluginLicenseRestartTests : IAsyncLifetime
     private const string Manifest = """
         {
           "schemaVersion": 1, "id": "%ID%", "name": "Pool engine", "version": "1.0.0", "publisher": { "name": "Sample publisher" },
-          "license": "LicenseRef-ContextIndex-SAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
+          "license": "LicenseRef-CISAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
           "capabilities": [ "indexing-engine" ], "activation": { "requiresRestart": false }, "pricing": { "model": "paid", "mayBecomePaid": false }
         }
         """;

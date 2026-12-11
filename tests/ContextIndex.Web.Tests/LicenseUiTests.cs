@@ -170,7 +170,7 @@ public sealed class LicenseUiTests : IAsyncDisposable
         var sections = text.QuerySelectorAll("h4").Select(h => h.TextContent.Trim()).ToList();
         Assert.Equal("1. Definitions", sections[0]);
         Assert.Equal("22. License Identifier", sections[^1]);
-        Assert.Contains("LicenseRef-ContextIndex-SAL-1.1", text.TextContent, StringComparison.Ordinal);
+        Assert.Contains("LicenseRef-CISAL-1.1", text.TextContent, StringComparison.Ordinal);
         // English UI: no note about the binding language.
         Assert.Empty(All(cut, "[data-testid=lic-english-note]"));
     }
