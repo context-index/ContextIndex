@@ -14,15 +14,22 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.5] - 2026-12-12
+
 ### Highlights
 
-- **Client agent: approve in the browser, download from your own server:** employees connect the client agent by approving it in the
-  browser (single sign-on, passkeys and two-step verification as usual) instead of typing a one-time code, and download it from the
-  team server itself when an administrator stored the packages there (*Administration → Client agents → Downloads*), checked against
-  the release's signed checksums.
-- **Client agent: personal areas for administrators:** administrators see every employee's personal area (sizes and counts only,
-  never names or content), set a quota, suspend, resume or delete it, and get notified about devices that stopped syncing or areas that
-  are almost full. Disabling a user account suspends the user's area; deleting the account deletes the area after a retention period.
+- **Install the client agent like any other app:** installers for Windows (`.msi`), macOS (`.pkg`) and Linux (`.deb`, `.rpm`) set up
+  the client agent and start it in the background at every sign-in, so synced folders stay current without a terminal window.
+- **Central rollout:** IT installs the agent on many computers with the Windows Installer package through Intune, Group Policy or
+  Configuration Manager, or on Macs with an MDM profile, and presets the server address and the settings (locked, if wanted).
+- **Connect a computer in the browser:** employees approve a new computer on the team server's web page with their usual sign-in
+  (single sign-on, passkey, two-step verification) instead of typing a code. Administrators can also offer the agent downloads from the
+  team server itself, checked against the release's signed checksums.
+- **Personal areas under control:** administrators see each employee's personal area (sizes and counts only, never names or content),
+  set a quota, suspend, resume or delete it, and are notified about computers that stopped syncing or areas that are almost full.
+  Disabling a user account suspends the area; deleting the account deletes it after a retention period.
+- **Windows on ARM and Intel Macs:** the client agent runs natively on Windows on ARM (archive and installer) and on Intel Macs
+  (archive and `.pkg`). The server also runs on Windows on ARM (archive and installer); its local AI chat uses the CPU there.
 
 ### Added
 
@@ -37,8 +44,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   a paid certificate (the macOS executable is signed ad hoc). New workflows install, upgrade, enroll against a real server and uninstall
   them on macOS, in Debian 12 and Ubuntu 24.04 containers and in Fedora and AlmaLinux 9 containers. Documentation:
   [Client agent packages for macOS and Linux](docs-site/docs/installation/client-agent-macos-linux.md).
-- **Windows on ARM and Intel Macs:** release assets for Windows ARM64 (`win-arm64`: server and CLI archive, MSI and client agent
-  archive) and for the client agent on Intel Macs (`osx-x64`: archive and `.pkg`; no server or CLI, because ONNX Runtime no longer
+- **Windows on ARM and Intel Macs:** release assets for Windows ARM64 (`win-arm64`: server and CLI archive, MSI, client agent
+  archive and client agent MSI) and for the client agent on Intel Macs (`osx-x64`: archive and `.pkg`; no server or CLI, because ONNX Runtime no longer
   ships for Intel Macs). On Windows ARM64, indexing, search, MCP and embeddings (DirectML or CPU) work; the local AI chat runs on the
   CPU only. The client agent also ships as the .NET tool package `ContextIndex.Agent` (a release asset, like `ContextIndex.Cli`).
   The *Client agent* page offers the new downloads. Documentation:
@@ -48,15 +55,16 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   user unit on Linux (templates in `contrib/windows-agent`, `contrib/launchd-agent`, `contrib/systemd-agent`). The background agent
   (`run --background`) logs only, waits for an enrollment, survives a refused device, and runs once per OS user; `logout` stops it
   first. The handshake reports the background start once (usage key `agent.autostart.installed`).
-- **Windows installer for the client agent:** release asset `contextindex-agent-<version>-win-x64.msi` (unsigned, listed in
-  `SHA256SUMS.txt`), per user by default without administrator rights, per machine with `ALLUSERS=1`. Properties `SERVER_URL`,
+- **Windows installer for the client agent:** release assets `contextindex-agent-<version>-win-x64.msi` and `-win-arm64.msi` (unsigned,
+  listed in `SHA256SUMS.txt`; both share one upgrade code, so only one agent is installed), per user by default without administrator rights, per machine with `ALLUSERS=1`. Properties `SERVER_URL`,
   `ENROLL_CODE` (never written to the installer log; enrolls on the next start when the server is not reachable yet), `DEVICE_NAME` and
   `AUTOSTART`; a `contextindex-agent.json` next to the package is imported (`"locked": true` locks the machine configuration). The
   uninstall removes the background start and signs the device out. The package registers the link type `contextindex-agent:`
   (`enroll --link contextindex-agent://connect?server=…&code=…`, which shows the server and asks before it connects). The agent reads Group Policy and Intune settings from
   `HKLM\SOFTWARE\Policies\ContextIndex\Agent` (administrative template in `contrib/policies`, nine languages) before every other source.
   Documentation: [Roll out the client agent](docs-site/docs/installation/client-agent-rollout.mdx); a new workflow
-  (`installer-agent-msi.yml`) installs, enrolls against a real server, upgrades and uninstalls the package on Windows.
+  (`installer-agent-msi.yml`) installs, enrolls against a real server, upgrades and uninstalls the package on Windows x64 and on
+  Windows 11 on ARM.
 - **Connect the client agent in the browser:** `contextindex-agent enroll <server>` without a code (the default at a terminal; `--browser`
   explicitly, `--no-open` only prints the address) shows a short code and opens the new page *Approve a computer*
   (`/account/agent/connect`): the user signs in as usual (single sign-on, passkeys, two-step verification), compares the code and
@@ -85,6 +93,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   device, the sync sessions of 7 days and the folders (`contextindex agents diagnostics device|user`). Audited as `agent.area-*`,
   counted as `agent.area.*`, `agent.diagnostics.viewed` and `agent.notification.*`. The maintenance now also revokes devices inactive
   for the policy's days. Documentation: [Client agents](docs-site/docs/administration/client-agents.mdx#personal-areas).
+
+### Changed
+
+- **Client agent enrollment:** `contextindex-agent enroll <server>` without a code now starts the browser approval at an interactive
+  terminal; with redirected input (scripts) and no `--browser`, the code is still read from standard input, and `--code`,
+  `CONTEXTINDEX_AGENT_ENROLL_CODE`, `--installer` and `--link` work as before.
+- **Client agent maintenance:** the daily maintenance also revokes client agent devices not seen for the policy's inactivity period,
+  tells the owners of devices not seen for the policy's warning period, and deletes the personal areas of deleted users once the
+  offboarding retention has ended (each audited).
 
 ## [0.9.0-beta.4] - 2026-12-10
 
