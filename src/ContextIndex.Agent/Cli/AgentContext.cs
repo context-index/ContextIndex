@@ -49,25 +49,23 @@ public sealed class AgentContext : IDisposable
     public string? Argument(int index) => index < Arguments.Count ? Arguments[index] : null;
 
     /// <summary>The paths, settings (with the run's options as the command-line layer), state and token store of this OS user.</summary>
-    public AgentWorkspace Workspace
+    public AgentWorkspace Workspace => workspace ??= CreateWorkspace();
+
+    /// <summary>A new workspace with freshly read settings (<c>run --background</c> reads them again after waiting); the caller disposes it.</summary>
+    public AgentWorkspace CreateWorkspace()
     {
-        get
+        var paths = AgentPaths.ForCurrentUser(Environment);
+        var layer = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Options of network commands that override the stored settings for this run (configure stores them instead).
+        if (Command.Name != "configure")
         {
-            if (workspace is not null) return workspace;
-            var paths = AgentPaths.ForCurrentUser(Environment);
-            var layer = new Dictionary<string, string>(StringComparer.Ordinal);
-            // Options of network commands that override the stored settings for this run (configure stores them instead).
-            if (Command.Name != "configure")
-            {
-                if (Get("proxy") is { } proxy) layer[AgentSettingKey.Proxy.Name] = proxy;
-                if (Get("extra-root-certificate") is { } certificate) layer[AgentSettingKey.ExtraRootCertificate.Name] = Path.GetFullPath(certificate);
-            }
-            var settings = AgentConfiguration.Load(paths, layer, Environment);
-            var log = new AgentLog(paths.LogDirectory);
-            foreach (var problem in settings.Problems) log.Warn(problem);
-            workspace = new AgentWorkspace(paths, settings, DeviceTokenStore.ForCurrentUser(paths), log);
-            return workspace;
+            if (Get("proxy") is { } proxy) layer[AgentSettingKey.Proxy.Name] = proxy;
+            if (Get("extra-root-certificate") is { } certificate) layer[AgentSettingKey.ExtraRootCertificate.Name] = Path.GetFullPath(certificate);
         }
+        var settings = AgentConfiguration.Load(paths, layer, Environment);
+        var log = new AgentLog(paths.LogDirectory);
+        foreach (var problem in settings.Problems) log.Warn(problem);
+        return new AgentWorkspace(paths, settings, DeviceTokenStore.ForCurrentUser(paths), log);
     }
 
     /// <summary>Asks before a destructive action: <c>--yes</c> confirms; without a terminal the command fails instead of waiting.</summary>

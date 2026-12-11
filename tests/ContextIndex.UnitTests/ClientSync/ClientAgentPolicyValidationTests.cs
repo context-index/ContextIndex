@@ -52,7 +52,10 @@ public sealed class ClientAgentPolicyValidationTests
         { nameof(ClientAgentPolicy.EnrollmentCodeMinutes), new ClientAgentPolicy { EnrollmentCodeMinutes = 4 } },
         { nameof(ClientAgentPolicy.InstallerCodeDays), new ClientAgentPolicy { InstallerCodeDays = 31 } },
         { nameof(ClientAgentPolicy.TokenRotationDays), new ClientAgentPolicy { TokenRotationDays = 0 } },
-        { nameof(ClientAgentPolicy.DeviceInactiveDays), new ClientAgentPolicy { DeviceInactiveDays = 6 } },
+        // StaleDeviceDays 0: the default device-not-seen warning (14 days) would also be reported on its own field.
+        { nameof(ClientAgentPolicy.DeviceInactiveDays), new ClientAgentPolicy { DeviceInactiveDays = 6, StaleDeviceDays = 0 } },
+        { nameof(ClientAgentPolicy.StaleDeviceDays), new ClientAgentPolicy { DeviceInactiveDays = 30, StaleDeviceDays = 30 } },
+        { nameof(ClientAgentPolicy.QuotaWarningPercent), new ClientAgentPolicy { QuotaWarningPercent = 101 } },
         { nameof(ClientAgentPolicy.OffboardingRetentionDays), new ClientAgentPolicy { OffboardingRetentionDays = -1 } },
         { "PersonalIndexing.MaxConcurrentRuns", new ClientAgentPolicy { PersonalIndexing = new() { MaxConcurrentRuns = 0 } } },
         { "PersonalIndexing.CpuLimitPercent", new ClientAgentPolicy { PersonalIndexing = new() { CpuLimitPercent = 5 } } },

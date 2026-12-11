@@ -20,6 +20,8 @@ public static class AgentMeta
     /// <summary>The last handshake answer (without a rotated token), for <c>status</c> while the server is unreachable.</summary>
     public const string LastHello = "last-hello";
     public const string LastHelloAt = "last-hello-at";
+    /// <summary>The background start was reported to the server once (meter <c>agent.autostart.installed</c>).</summary>
+    public const string AutostartReported = "autostart-reported";
 }
 
 /// <summary>What a command works with: the paths, the effective settings, the state database, the token store and the log.</summary>

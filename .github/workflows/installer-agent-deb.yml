@@ -1,0 +1,109 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+# Debian/Ubuntu packages of the client agent (scripts/release/package-agent-deb.sh) for linux-x64 (amd64) and linux-arm64 (arm64), each
+# on its own architecture: builds the agent's release archive and the .deb (and an older one), runs lintian, and tests install, upgrade,
+# removal, reinstall and purge in Debian 12 and Ubuntu 24.04 containers with systemd and a signed-in user
+# (scripts/release/test-agent-linux.sh). On linux-x64 it also installs the package on the runner and runs the agent platform end-to-end
+# test with the installed executable against the real web host (enroll with a code, add a folder, sync, search, revoke), then purges it.
+name: Installer · client agent Debian package
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version X.Y.Z or X.Y.Z-PRE (default: 0.9.0-ci.<run number>)"
+        required: false
+        type: string
+        default: ""
+  push:
+    branches: [maintainer/agent-p2-packages]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-agent-deb-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deb:
+    name: "agent deb ${{ matrix.rid }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-latest, e2e: true }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm, e2e: false }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      RID: ${{ matrix.rid }}
+      VERSION: ${{ inputs.version || format('0.9.0-ci.{0}', github.run_number) }}
+      # The package the upgrade starts from: the same executable under a lower version.
+      OLD_VERSION: 0.9.0-ci.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Build the agent's release archive
+        run: scripts/release/build-agent-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+      - name: Build the package (and an older one for the upgrade test)
+        run: |
+          scripts/release/package-agent-deb.sh "$VERSION" "$RID" "dist/contextindex-agent-$VERSION-$RID.tar.gz" deb
+          mkdir old && tar -xzf "dist/contextindex-agent-$VERSION-$RID.tar.gz" -C old
+          echo "$OLD_VERSION" > "old/contextindex-agent-$VERSION-$RID/VERSION"
+          tar -czf old.tar.gz -C old "contextindex-agent-$VERSION-$RID"
+          scripts/release/package-agent-deb.sh "$OLD_VERSION" "$RID" old.tar.gz old-deb
+          rm -rf old old.tar.gz
+          dpkg-deb --info deb/*.deb
+          dpkg-deb --contents deb/*.deb
+      - name: lintian
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lintian > /dev/null
+          lintian --version
+          lintian --info --display-info --fail-on error deb/*.deb | tee lintian.txt
+      - name: Debian 12 container (install, user unit, upgrade, removal, reinstall, purge)
+        run: scripts/release/test-agent-linux.sh old-deb/*.deb deb/*.deb debian:12
+      - name: Ubuntu 24.04 container
+        run: scripts/release/test-agent-linux.sh old-deb/*.deb deb/*.deb ubuntu:24.04
+      - name: Install on the runner
+        if: matrix.e2e
+        run: |
+          sudo apt-get install -y ./deb/*.deb
+          contextindex-agent --version
+          systemctl --global is-enabled contextindex-agent.service
+          echo "CONTEXTINDEX_AGENT_EXE=/usr/bin/contextindex-agent" >> "$GITHUB_ENV"
+      - name: Build the end-to-end tests (web host)
+        if: matrix.e2e
+        run: dotnet build tests/ContextIndex.E2ETests -c Release
+      - name: Agent platform end-to-end test with the installed executable (enroll, sync, search, revoke)
+        if: matrix.e2e
+        run: bash scripts/ci/test-retry-failed.sh tests/ContextIndex.E2ETests --filter-class ContextIndex.E2ETests.Tests.AgentPlatformTests
+      - name: Purge on the runner
+        if: matrix.e2e
+        run: |
+          sudo apt-get purge -y contextindex-agent
+          test ! -e /usr/bin/contextindex-agent
+          test ! -e /usr/lib/systemd/user/contextindex-agent.service
+          test ! -e /etc/contextindex-agent
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: agent-deb-${{ matrix.rid }}
+          path: |
+            deb/*.deb
+            lintian.txt
+          if-no-files-found: warn
+          retention-days: 14

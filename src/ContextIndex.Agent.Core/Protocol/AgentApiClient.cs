@@ -69,6 +69,16 @@ public sealed class AgentApiClient : IDisposable
         SendJsonAsync(HttpMethod.Post, ClientAgentProtocol.Routes.Enroll, JsonBody(request, Json.AgentEnrollRequest), Json.AgentEnrollResponse, cancellationToken,
             authenticate: false);
 
+    /// <summary>Starts a browser connect request (no code): the answer carries the user code to approve in the browser.</summary>
+    public Task<AgentConnectStartResponse> ConnectAsync(AgentConnectStartRequest request, CancellationToken cancellationToken = default) =>
+        SendJsonAsync(HttpMethod.Post, ClientAgentProtocol.Routes.Connect, JsonBody(request, Json.AgentConnectStartRequest), Json.AgentConnectStartResponse,
+            cancellationToken, authenticate: false);
+
+    /// <summary>Asks whether the browser connect request was approved (the device token arrives once, with <c>approved</c>).</summary>
+    public Task<AgentConnectPollResponse> PollConnectAsync(string deviceCode, CancellationToken cancellationToken = default) =>
+        SendJsonAsync(HttpMethod.Post, ClientAgentProtocol.Routes.ConnectPoll, JsonBody(new AgentConnectPollRequest(deviceCode), Json.AgentConnectPollRequest),
+            Json.AgentConnectPollResponse, cancellationToken, authenticate: false);
+
     public Task<AgentHelloResponse> HelloAsync(AgentHelloRequest request, CancellationToken cancellationToken = default) =>
         SendJsonAsync(HttpMethod.Post, ClientAgentProtocol.Routes.Hello, JsonBody(request, Json.AgentHelloRequest), Json.AgentHelloResponse, cancellationToken);
 

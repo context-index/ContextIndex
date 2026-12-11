@@ -91,6 +91,18 @@ devuelven un proyecto personal a su propietario ([Proyectos personales](../admin
 
 Cada rechazo es una respuesta de detalles del problema con un `code` (`ClientAgentErrorCodes`) y, cuando resulta útil, `missing` y `Retry-After`.
 
+## Registro en el navegador {#browser-connect}
+
+Además de `POST /enroll` con un código de un solo uso, un agente puede registrarse a través del navegador (según el modelo de la concesión de autorización de dispositivo de OAuth):
+
+| Paso | Solicitud | Qué hace el servidor |
+|---|---|---|
+| 1. Iniciar | `POST /connect` (anónima, limitada por dirección) con el nombre del dispositivo, la plataforma y la versión del agente | Guarda la solicitud con los hashes de un secreto de consulta (`deviceCode`) y de un código de usuario corto (`XXXX-XXXX`), y responde con ambos, la página de aprobación (`/account/agent/connect?code=…`), la caducidad y el intervalo de consulta. |
+| 2. Aprobar | El usuario abre la página en una sesión del navegador con sesión iniciada y la aprueba o la rechaza | Comprueba la directiva, el permiso del usuario y el límite de dispositivos; una decisión por solicitud. |
+| 3. Consultar | `POST /connect/poll` con el `deviceCode` | `pending`, `slow-down` (consulta demasiado pronto: el intervalo aumenta 5 segundos), `denied` o `expired`; tras la aprobación, la primera consulta recibe `approved` con el token de dispositivo, una sola vez, y cada consulta posterior `expired`. |
+
+La solicitud dura lo mismo que un código de registro (minutos de la directiva). El token se crea en la entrega y nunca se guarda en la solicitud.
+
 ## Auditoría y uso {#audit-and-usage}
 
 Cada sesión se audita con totales, nunca con rutas: `agent.sync-started`, `agent.sync-committed` (generación, archivos, bytes, archivos añadidos,

@@ -31,9 +31,10 @@ public sealed class AgentReferencePagesTests
         "{0} commands.",
         "Every command accepts `--json` (JSON output) and `--help`; commands that ask before a destructive action accept `--yes`.",
         "Settings",
-        "Settings come from, highest first: a locked machine configuration (`\"locked\": true`), command-line options, environment variables, the user " +
-        "configuration and the machine configuration (`agent.json`). Lists such as `extraExcludePatterns` combine every source. The server's policy always " +
-        "wins for limits, exclusions and secret scanning.",
+        "Settings come from, highest first: the Windows policy (Group Policy or Intune, `HKLM\\SOFTWARE\\Policies\\ContextIndex\\Agent`) and a locked machine " +
+        "configuration (`\"locked\": true`), command-line options, environment variables, the user configuration, the machine configuration " +
+        "(`agent.json`) and the values of the Windows installer (`SERVER_URL`, `DEVICE_NAME`). Lists such as `extraExcludePatterns` combine every source. " +
+        "The server's policy always wins for limits, exclusions and secret scanning.",
         "Setting", "Environment variable",
         "Files", "Machine configuration", "User configuration", "State and device token", "Logs",
         "`CONTEXTINDEX_AGENT_HOME` puts every file below one directory (portable use).",

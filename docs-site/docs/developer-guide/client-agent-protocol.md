@@ -88,6 +88,18 @@ projects](../administration/users-and-access#personal-projects)).
 
 Every refusal is a problem response with a `code` (`ClientAgentErrorCodes`) and, where it helps, `missing` and `Retry-After`.
 
+## Enrollment in the browser {#browser-connect}
+
+Besides `POST /enroll` with a one-time code, an agent can enroll through the browser (modelled on the OAuth device authorization grant):
+
+| Step | Request | What the server does |
+|---|---|---|
+| 1. Start | `POST /connect` (anonymous, rate limited per address) with the device name, platform and agent version | Stores the request with hashes of a polling secret (`deviceCode`) and a short user code (`XXXX-XXXX`), and answers both with the approval page (`/account/agent/connect?code=…`), the expiry and the poll interval. |
+| 2. Approve | The user opens the page in a signed-in browser session and approves or denies | Checks the policy, the user's permission and the device limit; one decision per request. |
+| 3. Poll | `POST /connect/poll` with the `deviceCode` | `pending`, `slow-down` (polled too early: the interval grows by 5 seconds), `denied` or `expired`; after the approval the first poll gets `approved` with the device token, once, and every later poll `expired`. |
+
+The request lives as long as an enrollment code (policy minutes). The token is created at the delivery, never stored in the request.
+
 ## Audit and usage {#audit-and-usage}
 
 Each session is audited with totals, never with paths: `agent.sync-started`, `agent.sync-committed` (generation, files, bytes, added,

@@ -102,6 +102,72 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
             Admin = Admin with { ShowNotice = false };
             return Task.CompletedTask;
         }
+
+        public AgentConnectRequestInfo? ConnectRequest { get; set; }
+
+        public Task<AgentConnectRequestInfo?> FindConnectRequestAsync(AccessScope caller, string userCode, CancellationToken cancellationToken)
+        {
+            Calls.Add($"find-connect:{userCode}");
+            return Task.FromResult(ConnectRequest);
+        }
+
+        public Task<AgentConnectRequestInfo> ApproveConnectAsync(AccessScope caller, string userCode, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken)
+        {
+            Calls.Add($"approve-connect:{userCode}");
+            return Task.FromResult(ConnectRequest!);
+        }
+
+        public Task<AgentConnectRequestInfo> DenyConnectAsync(AccessScope caller, string userCode, CancellationToken cancellationToken)
+        {
+            Calls.Add($"deny-connect:{userCode}");
+            return Task.FromResult(ConnectRequest!);
+        }
+
+        public Task SuspendAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken)
+        {
+            Calls.Add("suspend:" + ownerUserId);
+            Admin = Admin with
+            {
+                Areas = Admin.Areas.Select(a => a.OwnerUserId == ownerUserId
+                    ? a with { SuspendedAt = Now, SuspensionReason = PersonalAreaSuspensions.Administrator } : a).ToList(),
+            };
+            return Task.CompletedTask;
+        }
+
+        public Task ResumeAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken)
+        {
+            Calls.Add("resume:" + ownerUserId);
+            Admin = Admin with { Areas = Admin.Areas.Select(a => a.OwnerUserId == ownerUserId ? a with { SuspendedAt = null, SuspensionReason = null } : a).ToList() };
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAreaAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken)
+        {
+            Calls.Add("delete-area:" + ownerUserId);
+            Admin = Admin with { Areas = Admin.Areas.Where(a => a.OwnerUserId != ownerUserId).ToList() };
+            return Task.CompletedTask;
+        }
+
+        public Task SetAreaQuotaAsync(AccessScope caller, string ownerUserId, long? quotaBytes, CancellationToken cancellationToken)
+        {
+            Calls.Add($"quota:{ownerUserId}:{quotaBytes?.ToString(CultureInfo.InvariantCulture) ?? "policy"}");
+            return Task.CompletedTask;
+        }
+
+        public ClientAgentDeviceDiagnostics? DeviceDiagnostics { get; set; }
+        public ClientAgentUserDiagnostics? UserDiagnostics { get; set; }
+
+        public Task<ClientAgentDeviceDiagnostics> DeviceDiagnosticsAsync(AccessScope caller, Guid deviceId, CancellationToken cancellationToken)
+        {
+            Calls.Add("device-diagnostics:" + deviceId);
+            return Task.FromResult(DeviceDiagnostics!);
+        }
+
+        public Task<ClientAgentUserDiagnostics> UserDiagnosticsAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken)
+        {
+            Calls.Add("user-diagnostics:" + ownerUserId);
+            return Task.FromResult(UserDiagnostics!);
+        }
     }
 
     public ClientAgentPagesUiTests()
@@ -299,7 +365,7 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         Assert.Contains("stays off until you switch it on", notice.TextContent, StringComparison.Ordinal);
         Assert.Equal("/admin/client-agents?tab=policy", cut.Find("[data-testid='agent-notice-policy']").GetAttribute("href"));
         HasUiIds(cut, "admin.client-agents", "admin.client-agents.notice", "admin.client-agents.notice.policy", "admin.client-agents.notice.dismiss",
-            "admin.client-agents.overview", "admin.client-agents.areas");
+            "admin.client-agents.overview");
 
         cut.Find("[data-testid='agent-notice-dismiss']").Click();
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-testid='agent-admin-notice']")));
@@ -377,5 +443,210 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
             StringComparison.Ordinal));
         Assert.Equal("99", cut.Find("#agent-policy-max-devices").GetAttribute("value"));
         Assert.Null(dashboard.Saved);
+    }
+
+    // ------------------------------------------------------------------------------------------------ /account/agent/connect
+
+    private static AgentConnectRequestInfo ConnectRequest() =>
+        new(Guid.NewGuid(), "ABCD-EFGH", "build-laptop", "linux-x64", "Ubuntu 24.04", "1.0.0", "198.51.100.9", Now.AddMinutes(-1), Now.AddMinutes(14));
+
+    private IRenderedComponent<ClientAgentConnectPage> RenderConnect(string? code)
+    {
+        var navigation = context.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        navigation.NavigateTo("/account/agent/connect" + (code is null ? "" : "?code=" + code));
+        return context.Render<ClientAgentConnectPage>();
+    }
+
+    [Fact]
+    public void The_approval_page_shows_the_request_of_the_code_and_approves_it_after_confirmation()
+    {
+        dashboard.ConnectRequest = ConnectRequest();
+        var cut = RenderConnect("ABCD-EFGH");
+        cut.WaitForAssertion(() => Assert.Equal("build-laptop", cut.Find("[data-testid='agent-approve-device']").TextContent.Trim()));
+        Assert.Equal("ABCD-EFGH", cut.Find("[data-testid='agent-approve-user-code']").TextContent.Trim());
+        Assert.Contains("198.51.100.9", cut.Find("[data-testid='agent-approve-request']").TextContent, StringComparison.Ordinal);
+        HasUiIds(cut, "account.agent.approve", "account.agent.approve.code", "account.agent.approve.request", "account.agent.approve.approve",
+            "account.agent.approve.deny", "account.agent.approve.back");
+
+        // Approving asks first.
+        cut.Find("[data-testid='agent-approve-approve']").Click();
+        Assert.DoesNotContain(dashboard.Calls, c => c.StartsWith("approve-connect", StringComparison.Ordinal));
+        cut.WaitForElement("[data-testid='agent-approve-confirm']").Click();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-approve-outcome']")));
+        Assert.Equal(["find-connect:ABCD-EFGH", "approve-connect:ABCD-EFGH"], dashboard.Calls);
+        Assert.Contains("build-laptop", cut.Find("[data-testid='agent-approve-outcome']").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_approval_page_denies_a_request_and_says_when_a_code_is_unknown()
+    {
+        var cut = RenderConnect(null);
+        Assert.Empty(cut.FindAll("[data-testid='agent-approve-request']"));
+        cut.Find("#agent-approve-code").Input("WXYZ-2345");
+        cut.Find("[data-testid='agent-approve-find']").Click();
+        cut.WaitForAssertion(() => Assert.Contains("find-connect:WXYZ-2345", dashboard.Calls));
+        Assert.Empty(cut.FindAll("[data-testid='agent-approve-request']"));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".ci-field-error")));
+
+        dashboard.ConnectRequest = ConnectRequest();
+        cut.Find("#agent-approve-code").Input("abcd efgh");
+        cut.Find("[data-testid='agent-approve-find']").Click();
+        cut.WaitForElement("[data-testid='agent-approve-deny']").Click();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-approve-outcome']")));
+        Assert.Contains("deny-connect:ABCD-EFGH", dashboard.Calls);
+    }
+
+    [Fact]
+    public void The_settings_file_names_the_server_and_only_a_requested_code()
+    {
+        var plain = System.Text.Json.JsonDocument.Parse(ClientAgentPage.SettingsFile("https://ci.example.org", null)).RootElement;
+        Assert.Equal("https://ci.example.org", plain.GetProperty("server").GetString());
+        Assert.False(plain.TryGetProperty("enrollmentCode", out _));
+        var withCode = System.Text.Json.JsonDocument.Parse(ClientAgentPage.SettingsFile("https://ci.example.org", "ABCD-EFGH-JKMN")).RootElement;
+        Assert.Equal("ABCD-EFGH-JKMN", withCode.GetProperty("enrollmentCode").GetString());
+    }
+
+    [Fact]
+    public void The_downloads_tab_of_the_administration_explains_a_server_without_the_package_service()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true);
+        var cut = RenderAdmin("downloads");
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-admin-packages']")));
+        HasUiIds(cut, "admin.client-agents.downloads", "admin.client-agents.downloads.fetch", "admin.client-agents.downloads.import");
+    }
+
+    // ------------------------------------------------------------------------------------------------ personal areas and diagnostics (P2-06, P2-08)
+
+    internal static PersonalAreaMetadata Area(string owner, string name, DateTimeOffset? suspendedAt = null, string? reason = null, DateTimeOffset? deletionDue = null) =>
+        new(owner, 2, 3, 1, 1200, 80 * ClientAgentPolicy.MiB, 60 * ClientAgentPolicy.MiB, null, Now.AddHours(-2), [], 5 * ClientAgentPolicy.GiB, suspendedAt, reason,
+            deletionDue, 70 * ClientAgentPolicy.MiB, name);
+
+    [Fact]
+    public async Task The_areas_tab_suspends_resumes_and_deletes_an_area_after_asking()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true) with
+        {
+            Areas = [Area("u-alice", "Alice"), Area("u-bob", "Bob", Now.AddDays(-1), PersonalAreaSuspensions.Offboarding)],
+        };
+        var host = context.Render<ConfirmHost>();
+        var cut = RenderAdmin("areas");
+        cut.WaitForAssertion(() => Assert.Contains("Alice", cut.Find("[data-testid='agent-admin-areas']").TextContent, StringComparison.Ordinal));
+        var table = cut.Find("[data-testid='agent-admin-areas']").TextContent;
+        Assert.Contains("Suspended (owner disabled)", table, StringComparison.Ordinal);
+        HasUiIds(cut, "admin.client-agents.areas", "admin.client-agents.areas.diagnostics", "admin.client-agents.areas.quota", "admin.client-agents.areas.suspend",
+            "admin.client-agents.areas.resume", "admin.client-agents.areas.delete");
+
+        await cut.InvokeAsync(() => cut.Find("[data-testid='agent-area-suspend']").Click());
+        host.WaitForAssertion(() => Assert.Contains("Alice", host.Find("dialog").TextContent, StringComparison.Ordinal));
+        host.FindAll("dialog button").Single(b => b.TextContent.Trim() == "Suspend").Click();
+        cut.WaitForAssertion(() => Assert.Equal(["suspend:u-alice"], dashboard.Calls));
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("[data-testid='agent-area-resume']").Count));
+
+        await cut.InvokeAsync(() => cut.FindAll("[data-testid='agent-area-resume']")[1].Click());
+        cut.WaitForAssertion(() => Assert.Contains("resume:u-bob", dashboard.Calls));
+
+        await cut.InvokeAsync(() => cut.FindAll("[data-testid='agent-area-delete']")[0].Click());
+        host.WaitForAssertion(() => Assert.Contains("cannot be undone", host.Find("dialog").TextContent, StringComparison.Ordinal));
+        host.FindAll("dialog button").Single(b => b.TextContent.Trim() == "Delete").Click();
+        cut.WaitForAssertion(() => Assert.Contains("delete-area:u-alice", dashboard.Calls));
+        cut.WaitForAssertion(() => Assert.DoesNotContain("Alice", cut.Find("[data-testid='agent-admin-areas']").TextContent, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void An_area_waiting_for_its_deletion_shows_the_date_and_cannot_be_resumed()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true) with
+        {
+            Areas = [Area("u-gone", "u-gone", Now.AddDays(-2), PersonalAreaSuspensions.Offboarding, new DateTimeOffset(2027, 1, 9, 0, 0, 0, TimeSpan.Zero))],
+        };
+        var cut = RenderAdmin("areas");
+        cut.WaitForAssertion(() => Assert.Contains("Deleted on", cut.Find("[data-testid='agent-admin-areas']").TextContent, StringComparison.Ordinal));
+        Assert.Empty(cut.FindAll("[data-testid='agent-area-resume']"));
+        Assert.Empty(cut.FindAll("[data-testid='agent-area-suspend']"));
+    }
+
+    [Fact]
+    public void The_quota_dialog_sets_an_own_quota_or_the_policy_again()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true) with { Areas = [Area("u-alice", "Alice")] };
+        var cut = RenderAdmin("areas");
+        cut.WaitForElement("[data-testid='agent-area-quota']").Click();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-ui-id='admin.client-agents.areas.quota-dialog']")));
+        cut.Find("#agent-quota-policy").Change(false);
+        cut.WaitForElement("#agent-quota-mb").Input("20480");
+        HasUiIds(cut, "admin.client-agents.areas.quota-dialog.use-policy", "admin.client-agents.areas.quota-dialog.quota", "admin.client-agents.areas.quota-dialog.save");
+        cut.Find("[data-testid='agent-quota-save']").Click();
+        cut.WaitForAssertion(() => Assert.Equal([$"quota:u-alice:{20480 * ClientAgentPolicy.MiB}"], dashboard.Calls));
+    }
+
+    [Fact]
+    public void The_device_diagnostics_list_the_problems_and_the_sessions()
+    {
+        var device = Device("alice-pc");
+        dashboard.Admin = AdminView(showNotice: false, [device], enabled: true);
+        dashboard.DeviceDiagnostics = new ClientAgentDeviceDiagnostics(device, 20, 3, true, true, "1.2.0",
+            [new ClientAgentFolderDiagnostics(Guid.NewGuid(), "u-abcdefghij", ClientSourceStates.Active, 4, 120, 4096, Now.AddDays(-20), null, 0)],
+            new ClientAgentSessionStats(3, 1, 0, 0, 2048, Now.AddDays(-20), [new ClientAgentErrorCount("quota-exceeded", 1)]),
+            [
+                new ClientAgentProblem(ClientAgentProblemCodes.DeviceStale, "warning", device.Id),
+                new ClientAgentProblem(ClientAgentProblemCodes.AgentOutdated, "warning", device.Id),
+            ]);
+        var cut = RenderAdmin("devices");
+        cut.WaitForElement("[data-testid='agent-device-diagnostics']").Click();
+        cut.WaitForAssertion(() => Assert.Contains("not called the server", cut.Find("[data-testid='agent-diagnostics']").TextContent, StringComparison.Ordinal));
+        var text = cut.Find("[data-testid='agent-diagnostics']").TextContent;
+        Assert.Contains("older than the minimum", text, StringComparison.Ordinal);
+        Assert.Contains("quota-exceeded", text, StringComparison.Ordinal);
+        Assert.Contains("u-abcdefghij", text, StringComparison.Ordinal);
+        HasUiIds(cut, "admin.client-agents.devices.diagnostics", "admin.client-agents.diagnostics", "admin.client-agents.diagnostics.problems",
+            "admin.client-agents.diagnostics.device", "admin.client-agents.diagnostics.sessions", "admin.client-agents.diagnostics.folders");
+        Assert.Equal([$"device-diagnostics:{device.Id}"], dashboard.Calls);
+    }
+
+    [Fact]
+    public void The_user_diagnostics_show_the_account_policy_and_quota()
+    {
+        var area = Area("u-alice", "Alice");
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true) with { Areas = [area] };
+        dashboard.UserDiagnostics = new ClientAgentUserDiagnostics("u-alice", "Alice", true, false, false, null, area, 95, [],
+            new ClientAgentSessionStats(0, 0, 0, 0, 0, null, []),
+            [
+                new ClientAgentProblem(ClientAgentProblemCodes.OwnerDisabled, "warning"),
+                new ClientAgentProblem(ClientAgentProblemCodes.QuotaNear, "warning"),
+            ]);
+        var cut = RenderAdmin("areas");
+        cut.WaitForElement("[data-testid='agent-area-diagnostics']").Click();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-ui-id='admin.client-agents.diagnostics.account']")));
+        var text = cut.Find("[data-testid='agent-diagnostics']").TextContent;
+        Assert.Contains("Not allowed by the policy", text, StringComparison.Ordinal);
+        Assert.Contains("No groups recorded yet", text, StringComparison.Ordinal);
+        Assert.Contains("The owner's account is disabled", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_policy_form_saves_the_notification_thresholds()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true);
+        var cut = RenderAdmin("policy");
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-policy-form']")));
+        Assert.Equal("14", cut.Find("#agent-policy-stale-days").GetAttribute("value"));
+        Assert.Equal("90", cut.Find("#agent-policy-quota-warning").GetAttribute("value"));
+        HasUiIds(cut, "admin.client-agents.policy.notifications", "admin.client-agents.policy.stale-device-days", "admin.client-agents.policy.quota-warning");
+        cut.Find("#agent-policy-stale-days").Input("30");
+        cut.Find("#agent-policy-quota-warning").Input("80");
+        cut.WaitForElement("[data-testid='agent-policy-save']").Click();
+        cut.WaitForAssertion(() => Assert.NotNull(dashboard.Saved));
+        Assert.Equal(30, dashboard.Saved!.StaleDeviceDays);
+        Assert.Equal(80, dashboard.Saved.QuotaWarningPercent);
+    }
+
+    [Fact]
+    public void The_account_page_tells_the_owner_that_the_area_is_suspended()
+    {
+        dashboard.Account = AccountView(ClientAgentAvailability.Available, [Device("laptop")]) with { AreaSuspended = true };
+        var cut = RenderAccount();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-area-suspended']")));
+        Assert.Contains("suspended", cut.Find("[data-testid='agent-area-suspended']").TextContent, StringComparison.Ordinal);
+        HasUiIds(cut, "account.agent.suspended");
     }
 }

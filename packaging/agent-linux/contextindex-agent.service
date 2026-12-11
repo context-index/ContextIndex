@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+# The systemd user unit of the client agent packages (scripts/release/package-agent-deb.sh and package-agent-rpm.sh install it as
+# /usr/lib/systemd/user/contextindex-agent.service; docs-site: installation/client-agent-macos-linux).
+#
+# A user unit runs once for every signed-in user, with that user's rights (never as root or a system service): it reads the user's
+# folders and keeps the device token in the user's state directory. The package enables it for every user on its first installation
+# (systemctl --global enable contextindex-agent.service), so it starts at each user's next sign-in. An administrator who does not want
+# that runs: sudo systemctl --global disable contextindex-agent.service (kept on upgrades). A user stops it for themselves with:
+# systemctl --user disable --now contextindex-agent.service
+#
+# "run --background" never ends by itself: while the user has not enrolled the computer (or after the device was revoked) it waits for
+# an enrollment instead of exiting, so the unit does not restart in a loop. It is the same unit "contextindex-agent autostart install"
+# writes (contrib/systemd-agent), with the path of the packaged executable.
+
+[Unit]
+Description=ContextIndex client agent
+Documentation=https://docs.contextindex.ch/installation/client-agent
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/contextindex-agent run --background
+# A crash restarts the agent; a regular stop (SIGTERM from systemctl stop or sign-out) does not.
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=30
+# Syncing must not slow down the user's work.
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target

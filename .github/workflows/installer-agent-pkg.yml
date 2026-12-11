@@ -1,0 +1,184 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+# macOS installer package of the client agent: builds the agent's osx-arm64 or osx-x64 release archive (scripts/release/build-agent-artifact.sh),
+# packages it (scripts/release/package-agent-pkg.sh) and tests the package on the runner (a signed-in user "runner"):
+#   install    with contextindex-agent.json next to the package: the settings become the machine configuration (the folder of
+#              $PACKAGE_PATH), an enrollment code in it is used for the signed-in user and never written anywhere (not to the
+#              configuration, not to /var/log/install.log); files identical to the archive, ad-hoc signature valid, command on the PATH,
+#              LaunchAgent installed and loaded for the signed-in user, status of a computer that is not enrolled
+#   MDM        managed preferences of the domain com.contextindex.agent are enforced over the other settings
+#   upgrade    old files removed, machine configuration and the user's data kept
+#   enroll     the agent platform end-to-end test with the installed executable against the real web host (enroll, sync, search, revoke)
+#   uninstall  the uninstall script: files, link, LaunchAgent and receipt gone, the user's data and the machine configuration kept
+#              (--remove-machine-configuration deletes it)
+name: Installer · client agent macOS package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [maintainer/agent-p2-packages]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-agent-pkg-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  PREFIX: /usr/local/contextindex-agent
+  PKG_ID: ch.contextindex.agent
+  LABEL: local.contextindex.agent
+  MACHINE_CONFIG: /Library/Application Support/ContextIndex Agent/agent.json
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pkg:
+    name: Build and test the client agent's macOS package (${{ matrix.rid }})
+    # Apple Silicon and Intel: each package is built and tested natively (macos-15-intel is GitHub's last Intel macOS image).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      VERSION: 0.9.0-pkgtest.${{ github.run_number }}
+      RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Build the agent's ${{ matrix.rid }} release archive
+        run: scripts/release/build-agent-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+      - name: Extract the archive (the reference for the installed files)
+        run: |
+          mkdir -p "$RUNNER_TEMP/archive"
+          tar -xzf "dist/contextindex-agent-$VERSION-$RID.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
+      - name: Build the packages (the release version and an upgrade)
+        run: |
+          scripts/release/package-agent-pkg.sh "$VERSION" "dist/contextindex-agent-$VERSION-$RID.tar.gz" dist
+          mkdir -p "$RUNNER_TEMP/newer" && cp -R "$RUNNER_TEMP/archive" "$RUNNER_TEMP/newer/contextindex-agent-$VERSION.1-$RID"
+          echo "$VERSION.1" > "$RUNNER_TEMP/newer/contextindex-agent-$VERSION.1-$RID/VERSION"
+          tar -czf "$RUNNER_TEMP/newer.tar.gz" -C "$RUNNER_TEMP/newer" "contextindex-agent-$VERSION.1-$RID"
+          scripts/release/package-agent-pkg.sh "$VERSION.1" "$RUNNER_TEMP/newer.tar.gz" "$RUNNER_TEMP/upgrade"
+          pkgutil --payload-files "dist/contextindex-agent-$VERSION-$RID.pkg"
+          pkgutil --check-signature "dist/contextindex-agent-$VERSION-$RID.pkg" || true # unsigned (owner decision: no Developer ID)
+      - name: Install with a settings file next to the package (machine configuration, enrollment code)
+        run: |
+          # The code cannot work (no server listens on port 9): the installation must still succeed and the code must not be stored.
+          CODE=CITEST-$RANDOM-$RANDOM
+          mkdir -p "$RUNNER_TEMP/install"
+          cp "dist/contextindex-agent-$VERSION-$RID.pkg" "$RUNNER_TEMP/install/"
+          printf '{ "server": "https://127.0.0.1:9", "deviceName": "ci-mac", "enrollmentCode": "%s" }\n' "$CODE" > "$RUNNER_TEMP/install/contextindex-agent.json"
+          sudo installer -pkg "$RUNNER_TEMP/install/contextindex-agent-$VERSION-$RID.pkg" -target /
+          sudo cat "$MACHINE_CONFIG"
+          grep -q '"https://127.0.0.1:9"' "$MACHINE_CONFIG"
+          grep -q '"ci-mac"' "$MACHINE_CONFIG"
+          if sudo grep -q "$CODE" "$MACHINE_CONFIG" /var/log/install.log; then echo "::error::the enrollment code was written to a file"; exit 1; fi
+          if grep -q enrollmentCode "$MACHINE_CONFIG"; then echo "::error::enrollmentCode reached the machine configuration"; exit 1; fi
+          sudo grep -q "connecting this computer for\|nobody is signed in" /var/log/install.log
+      - name: Files, signature, command on the PATH, receipt
+        run: |
+          diff -rq "$RUNNER_TEMP/archive" "$PREFIX" | tee "$RUNNER_TEMP/diff.txt" || true
+          printf 'Only in %s: install-source\nOnly in %s: launchd\nOnly in %s: uninstall.sh\n' "$PREFIX" "$PREFIX" "$PREFIX" | diff - "$RUNNER_TEMP/diff.txt"
+          [ "$(cat "$PREFIX/install-source")" = pkg ]
+          [ "$(stat -f %Su:%Sg "$PREFIX/contextindex-agent")" = root:wheel ]
+          codesign --verify --strict "$PREFIX/contextindex-agent"
+          codesign -dv "$PREFIX/contextindex-agent" 2>&1 | grep -q "Signature=adhoc"
+          [ "$(command -v contextindex-agent)" = /usr/local/bin/contextindex-agent ]
+          contextindex-agent --version | grep -q "^contextindex-agent $VERSION "
+          pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION"
+      - name: LaunchAgent for every user, loaded for the signed-in user
+        run: |
+          PLIST=/Library/LaunchAgents/$LABEL.plist
+          [ "$(stat -f %Su:%Sg:%Lp "$PLIST")" = root:wheel:644 ]
+          plutil -lint "$PLIST"
+          plutil -extract ProgramArguments.0 raw -o - "$PLIST" | grep -qx "$PREFIX/contextindex-agent"
+          if pgrep -x loginwindow >/dev/null; then
+            launchctl print "gui/$(id -u)/$LABEL" | head -n 20
+          else
+            echo "::notice::no graphical session on this runner: the LaunchAgent loads at the next sign-in"
+          fi
+      - name: Status of a computer that is not enrolled
+        run: |
+          set +e; out=$(contextindex-agent status --json); code=$?; set -e
+          echo "$out (exit code $code)"
+          [ "$code" -eq 1 ] && echo "$out" | grep -q '"enrolled": *false'
+          contextindex-agent list
+          contextindex-agent configure
+      - name: MDM managed preferences are enforced (com.contextindex.agent)
+        run: |
+          # What macOS writes for an installed profile: a binary property list, root-owned and readable by everyone ("defaults write"
+          # cannot be used: cfprefsd does not write into the managed folder).
+          MANAGED="/Library/Managed Preferences/com.contextindex.agent.plist"
+          sudo mkdir -p "/Library/Managed Preferences"
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict>' \
+            '<key>PayloadUUID</key><string>8F6B2C1E-4D3A-4E7B-9C21-5A0D7E3F1B64</string>' \
+            '<key>server</key><string>https://mdm.example.org</string>' \
+            '<key>extraExcludePatterns</key><array><string>*.log</string></array>' '</dict></plist>' | sudo tee "$MANAGED" >/dev/null
+          sudo plutil -convert binary1 "$MANAGED"
+          sudo chmod 0644 "$MANAGED"
+          contextindex-agent configure --json | tee "$RUNNER_TEMP/configure.json"
+          python3 - "$RUNNER_TEMP/configure.json" <<'EOF'
+          import json, sys
+          settings = json.load(open(sys.argv[1]))["settings"]
+          assert settings["server"] == {"value": "https://mdm.example.org", "source": "policy"}, settings["server"]
+          assert "*.log" in settings["extraExcludePatterns"]["value"], settings["extraExcludePatterns"]
+          EOF
+          sudo rm -f "/Library/Managed Preferences/com.contextindex.agent.plist"
+          plutil -lint contrib/mdm/com.contextindex.agent.mobileconfig
+      - name: Upgrade (old files removed, configuration and user data kept)
+        run: |
+          sudo touch "$PREFIX/left-by-the-old-version"
+          mkdir -p "$HOME/Library/Application Support/ContextIndex Agent"
+          echo kept > "$HOME/Library/Application Support/ContextIndex Agent/ci-sentinel"
+          sudo installer -pkg "$RUNNER_TEMP/upgrade/contextindex-agent-$VERSION.1-$RID.pkg" -target /
+          [ ! -e "$PREFIX/left-by-the-old-version" ]
+          pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION.1"
+          grep -q '"https://127.0.0.1:9"' "$MACHINE_CONFIG"
+          [ "$(cat "$HOME/Library/Application Support/ContextIndex Agent/ci-sentinel")" = kept ]
+          [ "$(cat "$PREFIX/VERSION")" = "$VERSION.1" ]
+      - name: Build the end-to-end tests (web host)
+        run: dotnet build tests/ContextIndex.E2ETests -c Release
+      - name: Agent platform end-to-end test with the installed executable (enroll, sync, search, revoke)
+        env:
+          CONTEXTINDEX_AGENT_EXE: /usr/local/bin/contextindex-agent
+        run: bash scripts/ci/test-retry-failed.sh tests/ContextIndex.E2ETests --filter-class ContextIndex.E2ETests.Tests.AgentPlatformTests
+      - name: Uninstall (files, link, LaunchAgent and receipt gone; user data and machine configuration kept)
+        run: |
+          sudo "$PREFIX/uninstall.sh"
+          # (a negated command never fails a bash -e step: each check exits explicitly)
+          if [ -e "$PREFIX" ] || [ -L /usr/local/bin/contextindex-agent ] || [ -e "/Library/LaunchAgents/$LABEL.plist" ]; then echo "::error::files left"; exit 1; fi
+          if pkgutil --pkg-info "$PKG_ID"; then echo "::error::the receipt is still registered"; exit 1; fi
+          if launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; then echo "::error::the LaunchAgent is still loaded"; exit 1; fi
+          [ "$(cat "$HOME/Library/Application Support/ContextIndex Agent/ci-sentinel")" = kept ]
+          test -f "$MACHINE_CONFIG"
+      - name: Reinstall without a settings file, uninstall with --remove-machine-configuration
+        run: |
+          sudo installer -pkg "dist/contextindex-agent-$VERSION-$RID.pkg" -target /
+          grep -q '"https://127.0.0.1:9"' "$MACHINE_CONFIG"
+          sudo "$PREFIX/uninstall.sh" --remove-machine-configuration
+          if [ -e "$MACHINE_CONFIG" ]; then echo "::error::the machine configuration is still there"; exit 1; fi
+          [ "$(cat "$HOME/Library/Application Support/ContextIndex Agent/ci-sentinel")" = kept ]
+      - name: Installer log
+        if: failure()
+        run: sudo grep -i "contextindex\|installer\[" /var/log/install.log | tail -n 200
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-pkg-${{ matrix.rid }}
+          path: dist/*.pkg
+          if-no-files-found: error
+          retention-days: 14

@@ -117,26 +117,31 @@ public sealed partial class DpapiTokenStore(string path) : IDeviceTokenStore
         if (File.Exists(path)) File.Delete(path);
     }
 
-    internal static unsafe byte[] Protect(byte[] data)
+    internal static byte[] Protect(byte[] data) => Protect(data, Entropy);
+
+    internal static byte[] Unprotect(byte[] data) => Unprotect(data, Entropy);
+
+    /// <summary>Encrypts for the current user; <paramref name="purpose"/> binds the ciphertext to one use (the entropy).</summary>
+    internal static unsafe byte[] Protect(byte[] data, byte[] purpose)
     {
         fixed (byte* input = data)
-        fixed (byte* entropy = Entropy)
+        fixed (byte* entropy = purpose)
         {
             var inBlob = new DataBlob { Size = data.Length, Data = (nint)input };
-            var entropyBlob = new DataBlob { Size = Entropy.Length, Data = (nint)entropy };
+            var entropyBlob = new DataBlob { Size = purpose.Length, Data = (nint)entropy };
             if (!CryptProtectData(ref inBlob, null, ref entropyBlob, 0, 0, UiForbidden, out var outBlob))
                 throw new InvalidOperationException($"CryptProtectData failed (error {Marshal.GetLastPInvokeError()}).");
             return Take(outBlob);
         }
     }
 
-    internal static unsafe byte[] Unprotect(byte[] data)
+    internal static unsafe byte[] Unprotect(byte[] data, byte[] purpose)
     {
         fixed (byte* input = data)
-        fixed (byte* entropy = Entropy)
+        fixed (byte* entropy = purpose)
         {
             var inBlob = new DataBlob { Size = data.Length, Data = (nint)input };
-            var entropyBlob = new DataBlob { Size = Entropy.Length, Data = (nint)entropy };
+            var entropyBlob = new DataBlob { Size = purpose.Length, Data = (nint)entropy };
             if (!CryptUnprotectData(ref inBlob, 0, ref entropyBlob, 0, 0, UiForbidden, out var outBlob))
                 throw new InvalidOperationException($"CryptUnprotectData failed (error {Marshal.GetLastPInvokeError()}).");
             return Take(outBlob);

@@ -45,6 +45,17 @@ Linux x64 and ARM64) are under **Other platforms**. The archives are the assets 
 file (`SHA256SUMS.txt`) next to them. Unpack the archive and run `contextindex-agent` from a terminal; step by step in
 [Install the client agent](../installation/client-agent).
 
+### From this server {#download-from-server}
+
+When your administrator has stored the agent packages on the server, the page offers them **from the server** instead of GitHub: the
+installer for your system (`.msi` on Windows, `.pkg` on macOS) or the archive, with its SHA-256 and a copy button, the other platforms
+(including `.deb` and `.rpm` for Linux) and the server's `SHA256SUMS.txt`. A badge tells whether the server verified the owner's
+signature of the checksum file. Downloads from the server are audited (`agent.package-downloaded`).
+
+**Settings file for the installer.** <span class="ci-ui" data-key="AgentSettingsFileDownload">Download contextindex-agent.json</span> saves a small
+file with the server address. Put it next to the installer: the installer reads it, so the agent is preconfigured. Tick the option to
+include a one-time enrollment code only if the computer should connect without you (the code is valid for a few days and works once).
+
 ## Connect a computer {#connect-a-computer}
 
 <Screenshot
@@ -66,12 +77,40 @@ Select <span class="ci-ui" data-key="AgentCodeDone">Done</span> when the compute
 stores only a hash of the code, so it cannot show it again. You can connect up to the number of devices the policy allows (5 by
 default); the page says when you have reached it.
 
+## Connect in the browser {#connect-in-the-browser}
+
+You do not need a code: run `contextindex-agent enroll https://contextindex.example.org` on the computer. The agent shows a short code
+(`XXXX-XXXX`) and opens the page **Approve a computer** (`/account/agent/connect`) in your browser; if it cannot, open the address it
+prints, or select <span class="ci-ui" data-key="AgentConnectEnterCode">Enter a code from the client agent</span> on the client agent page.
+
+<Screenshot
+  name="client-agents/account-approve"
+  alt="The approval page: the code, the computer that asks to connect and the approve and deny buttons"
+  marks={[
+    {n: 1, region: 'code'},
+    {n: 2, region: 'request'},
+    {n: 3, region: 'approve'},
+  ]}
+/>
+
+1. Sign in as usual (single sign-on, passkey or two-step verification) and check that the code matches the one on your computer.
+2. The page shows what the computer reported: its name, platform, agent version and address.
+3. <span class="ci-ui" data-key="AgentApproveApprove">Approve</span> connects it to your account after a confirmation; the agent
+   receives its device token within seconds. <span class="ci-ui" data-key="AgentApproveDeny">Deny</span> stops it without a token.
+
+Approve only a code that your own computer shows. A request expires after the minutes of an enrollment code (15 by default) and can be
+decided once; the decision is audited (`agent.connect-approved`, `agent.connect-denied`).
+
 ## My devices {#my-devices}
 
 Each connected computer is listed with its name, platform, agent version and when it was last seen. **Rename** gives it a clearer
 name; **Revoke** disconnects it at once: its client agent stops syncing with its next request, and connecting it again needs a new
 enrollment code. <span class="ci-ui" data-key="AgentShowRevoked">Show revoked</span> also lists the revoked devices. You get a notification whenever a new device is connected to
 your account ([My notifications](./my-notifications)).
+
+When an administrator suspends your personal area, or while your account is disabled, the page says
+<span class="ci-ui" data-key="AgentAreaSuspendedTitle">Sync is suspended</span>: your devices upload no changes until it is resumed, and
+your personal projects stay searchable.
 
 ## Synced folders {#synced-folders}
 

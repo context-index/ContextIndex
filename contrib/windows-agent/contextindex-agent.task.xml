@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
+<!--
+  ContextIndex client agent as a Windows Scheduled Task (docs-site: installation/client-agent, "Run in the background").
+
+  The agent runs for each signed-in user with that user's rights, never as a service: it reads the user's folders, uses the user's proxy
+  credentials and keeps its device token in the user's DPAPI store. This template is the all-users task ("ContextIndex Agent", principal
+  the built-in group Users, started at every sign-in). "contextindex-agent autostart install" registers it with this installation's
+  paths (with the all-users option, elevated), or a task for the current user only ("ContextIndex Agent (<user SID>)", no administrator rights):
+  then the principal and the logon trigger name that user and the logon type is InteractiveToken. The MSI does the same.
+
+  conhost.exe in headless mode gives the console program a console without a window (Windows 10 1809 or later), so nothing appears at sign-in.
+  "run" in background mode never ends by itself: while the user has not enrolled the computer (or after the device was revoked) it waits for
+  an enrollment instead of exiting. By hand (elevated):
+    Register-ScheduledTask -TaskName "ContextIndex Agent" -Xml (Get-Content -Raw contextindex-agent.task.xml)
+    schtasks /Query /TN "ContextIndex Agent" /V /FO LIST
+    schtasks /Delete /TN "ContextIndex Agent" /F
+  (The agent itself writes the task as UTF-16, the encoding schtasks /XML expects, without these comments.)
+-->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Author>ContextIndex</Author>
+    <Description>ContextIndex client agent: keeps the folders this user synced with "contextindex-agent add" up to date on the ContextIndex server.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <!-- Sign-in comes first; the agent starts half a minute later. -->
+      <Delay>PT30S</Delay>
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <!-- S-1-5-32-545: BUILTIN\Users (language-independent). -->
+      <GroupId>S-1-5-32-545</GroupId>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <!-- No time limit: the agent runs until sign-out. -->
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <!-- Below normal priority. -->
+    <Priority>7</Priority>
+    <RestartOnFailure>
+      <Interval>PT1M</Interval>
+      <Count>10</Count>
+    </RestartOnFailure>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>C:\Windows\System32\conhost.exe</Command>
+      <Arguments>--headless "C:\Program Files\ContextIndex Agent\contextindex-agent.exe" run --background</Arguments>
+    </Exec>
+  </Actions>
+</Task>

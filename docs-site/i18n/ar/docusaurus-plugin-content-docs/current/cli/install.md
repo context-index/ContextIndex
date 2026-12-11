@@ -121,8 +121,9 @@ sudo -u contextindex contextindex --data /var/lib/contextindex info
 ## macOS {#macos}
 
 أرشيف macOS مخصص لأجهزة **Apple Silicon** (`osx-arm64`، أي M1 وما بعده؛ ويطبع `uname -m` القيمة `arm64`). ولا يتوفر أرشيف ولا
-حزمة أداة .NET لأجهزة Mac المزودة بمعالجات Intel؛ ويمكن البناء عليها من الكود المصدري
-(`dotnet publish src/ContextIndex.Cli -c Release -r osx-x64`، لم يُختبر).
+حزمة أداة .NET لأجهزة Mac المزودة بمعالجات Intel: فلا تتوفر نسخة من ONNX Runtime لأجهزة Mac بمعالجات Intel بعد 1.23.2، لذا
+لا يُبنى الخادم ولا CLI الخاص به لهذه الأجهزة. ويمكن لجهاز Mac بمعالج Intel استخدام [وكيل العميل](../installation/client-agent.md) مع خادم
+يعمل على حاسوب آخر ([متطلبات النظام](../getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
 1. **أزل سمة الحجر.** يضع المتصفح علامة على الملفات المنزّلة، فيرفض Gatekeeper تشغيل CLI ومكتباته الأصلية
    (الملفات الثنائية موقّعة بتوقيع ad-hoc، لكنها غير موثّقة). بعد [التحقق من التنزيل](../installation/verify-download.md)، أزل
@@ -205,9 +206,9 @@ contextindex --help
 ```
 
 يستخدم البناء على Windows نسخة DirectML من ONNX Runtime (تضمينات GPU)، ولا تتوفر هذه النسخة إلا لـ Windows. لذلك لا يكتب
-`dotnet pack` إلا الحزمة `ContextIndex.Cli.win-x64.<version>.nupkg`، ويُبلغ عن أخطاء للمنصات الأخرى (`linux-x64`
-و`linux-arm64` و`osx-arm64`)؛ ومع ذلك تبقى الحزمة صالحة للاستخدام. ثبّتها باسمها الخاص، `ContextIndex.Cli.win-x64`. ومع
-`-p:ContextIndexDirectML=false` تكتب عملية الحزم الحزمَ الخمس كلها (مع نسخة CPU من ONNX Runtime)، ويعمل
+`dotnet pack` إلا الحزمة `ContextIndex.Cli.win-x64.<version>.nupkg`، ويُبلغ عن أخطاء للمنصات الأخرى (`win-arm64`
+و`linux-x64` و`linux-arm64` و`osx-arm64`)؛ ومع ذلك تبقى الحزمة صالحة للاستخدام. ثبّتها باسمها الخاص، `ContextIndex.Cli.win-x64`. ومع
+`-p:ContextIndexDirectML=false` تكتب عملية الحزم الحزمَ الست كلها (مع نسخة CPU من ONNX Runtime)، ويعمل
 `dotnet tool install -g ContextIndex.Cli …` كما يعمل مع الإصدارات المنشورة.
 
 **Linux وmacOS:**

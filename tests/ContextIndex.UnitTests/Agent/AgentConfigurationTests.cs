@@ -59,7 +59,9 @@ public sealed class AgentConfigurationTests : IDisposable
 
         Assert.Equal("http://policy:3128", effective.Settings.Proxy);
         Assert.Equal(AgentSettingSources.Policy, effective.Sources["proxy"]);
-        Assert.Equal(["secret/", "*.log", "tmp/", "*.bak"], effective.Settings.ExtraExcludePatterns);
+        Assert.Equal(["*.log", "tmp/", "*.bak", "secret/"], effective.Settings.ExtraExcludePatterns);
+        // The locked file counts as policy only, also for lists.
+        Assert.Equal("user+environment+policy", effective.Sources["extraExcludePatterns"]);
     }
 
     [Fact]

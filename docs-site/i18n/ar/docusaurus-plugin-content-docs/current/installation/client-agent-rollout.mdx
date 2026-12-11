@@ -1,0 +1,154 @@
+---
+title: "نشر وكيل العميل (Windows)"
+description: "انشر حزمة Windows Installer الخاصة بوكيل العميل عبر Intune أو نهج المجموعة: خصائص MSI، والتثبيت لكل مستخدم أو لكل حاسوب، ورموز التسجيل، والإعدادات المقفلة، والقالب الإداري."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+هذه الصفحة موجّهة إلى المسؤولين الذين يثبّتون [وكيل العميل](./client-agent) على حواسيب Windows كثيرة. يتضمن كل إصدار، إلى جانب
+أرشيفاته، حزمة Windows Installer للوكيل: `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). تثبّت الحزمة الوكيل، وتضيفه إلى `PATH`،
+وتضبط عنوان الخادم، وتربط الحاسوب اختياريًا، وتبدأ تشغيل الوكيل في الخلفية عند كل تسجيل دخول. ويجب أن يسمح الخادم بوكيل العميل
+أولًا ([وكلاء العميل](../administration/client-agents))؛ فهو متوقف افتراضيًا.
+
+الحزمة **غير موقَّعة رقميًا**، شأنها شأن الوكيل نفسه. تحقّق منها مقابل ملف `SHA256SUMS.txt` الموقَّع في الإصدار
+([التحقق من التنزيل](./verify-download)) قبل رفعها إلى Intune أو إلى مجلد مشترك للبرامج. ولا تعرض عمليات النشر عبر Intune أو نهج
+المجموعة تحذير SmartScreen؛ وإذا كنت تستخدم AppLocker أو Windows Defender Application Control، فاسمح بالوكيل بحسب مساره أو
+تجزئته.
+
+## ما تفعله الحزمة {#what-it-does}
+
+| | لكل مستخدم (الافتراضي) | لكل حاسوب (`ALLUSERS=1`) |
+|---|---|---|
+| تتطلب صلاحيات المسؤول | لا | نعم (Intune: سياق النظام) |
+| مجلد البرنامج | `%LOCALAPPDATA%\Programs\ContextIndex Agent` | `%ProgramFiles%\ContextIndex Agent` |
+| `PATH` | على مستوى المستخدم | على مستوى الحاسوب |
+| بدء التشغيل في الخلفية | مهمة مجدولة باسم `ContextIndex Agent (<user SID>)`، تبدأ فورًا | مهمة مجدولة باسم `ContextIndex Agent` لمجموعة «المستخدمون»، تبدأ عند تسجيل الدخول التالي |
+| عنوان الخادم واسم الجهاز | `HKCU\SOFTWARE\ContextIndex\Agent` | `HKLM\SOFTWARE\ContextIndex\Agent` |
+| `contextindex-agent.json` بجوار الحزمة | يُستورد إلى إعدادات المستخدم | يُستورد إلى إعدادات الحاسوب؛ ويقفلها `"locked": true` |
+| التسجيل باستخدام `ENROLL_CODE` | للمستخدم الذي يشغّل المثبّت | للمستخدم الذي يشغّل المثبّت؛ ولا يحدث أبدًا عندما يثبّت Windows الحزمة بنفسه (SYSTEM) |
+
+يعمل الوكيل دائمًا باسم المستخدم المسجَّل دخوله، ولا يعمل أبدًا بوصفه خدمة Windows، ويربط كل مستخدم جهازه بنفسه: فالرمز المميز
+للجهاز محمي لذلك المستخدم (DPAPI)، والمجلدات المتزامنة مشاريع شخصية لذلك المستخدم.
+
+تحتفظ **الترقية** (حزمة أحدث، أو الحزمة نفسها مرة أخرى) بالتسجيل والمجلدات والإعدادات وبدء التشغيل في الخلفية؛ وتوقف الوكلاء
+العاملة أثناء استبدال الملفات. أما **إلغاء التثبيت** فيزيل بدء التشغيل في الخلفية، ويلغي ربط جهاز المستخدم الذي يشغّل المثبّت
+(فيُبطَل على الخادم ويُحذف رمزه المميز)، ويزيل ملفات البرنامج وقيم سجل Windows التي كتبها المثبّت. وتبقى إعدادات المستخدمين
+وحالتهم وسجلاتهم، كما تبقى نسخ مجلداتهم على الخادم.
+
+تسجّل الحزمة أيضًا نوع الرابط `contextindex-agent:`. فرابط مثل
+`contextindex-agent://connect?server=https://ci.example.org&code=ABCD-EFGH-JKMN` يفتح الأمر `contextindex-agent enroll --link` في
+نافذة: يعرض الوكيل عنوان الخادم ولا يتصل إلا بعد أن يؤكد المستخدم ذلك. ولا يستبدل الرابط أبدًا تسجيلًا قائمًا.
+
+## الخصائص {#properties}
+
+| الخاصية | القيمة الافتراضية | المعنى |
+|---|---|---|
+| `SERVER_URL` | (لا شيء) | عنوان الخادم، مثل `https://contextindex.example.org`. يُحتفظ به عند الترقية. |
+| `ENROLL_CODE` | (لا شيء) | رمز تسجيل للمستخدم الذي يشغّل المثبّت. وإذا تعذّر الوصول إلى الخادم بعد (دون VPN)، يسجّل الوكيل عند بدء تشغيله التالي. والرمز مخفي: فلا يُكتب أبدًا في سجل المثبّت. |
+| `DEVICE_NAME` | اسم الحاسوب | اسم الجهاز المعروض في لوحة المعلومات. |
+| `AUTOSTART` | `1` | تثبّت القيمة `0` الوكيل دون بدء التشغيل في الخلفية (فيشغّل المستخدمون `contextindex-agent run` بأنفسهم). |
+| `ALLUSERS` | `2` مع `MSIINSTALLPERUSER=1` (لكل مستخدم) | تثبّت القيمة `1` الوكيل لجميع مستخدمي الحاسوب. |
+
+```powershell
+# لكل مستخدم، بصمت، مع رمز تسجيل (يشغّله المستخدم، دون صلاحيات المسؤول):
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn SERVER_URL=https://contextindex.example.org ENROLL_CODE=XXXX-XXXX-XXXX
+
+# لكل حاسوب، بصمت، مع سجل:
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org /l*v agent-install.log
+
+# إلغاء التثبيت:
+msiexec /x contextindex-agent-<version>-win-x64.msi /qn
+```
+
+يعني رمز الخروج `0` النجاح، و`3010` النجاح مع إعادة تشغيل معلّقة، وأي رمز آخر الفشل (راجع السجل).
+
+## رموز التسجيل للمثبّتات {#codes}
+
+ينتمي الرمز دائمًا إلى **مستخدم واحد** ويعمل **مرة واحدة**. وتمتد صلاحية رمز المثبّت أيامًا بدلًا من دقائق (7 افتراضيًا، السياسة
+*مدة صلاحية رمز المثبّت*)، فيظل صالحًا طوال المدة بين إسناد التطبيق وتسجيل الدخول التالي للمستخدم. أنشئه على الخادم لمستخدم محدد:
+
+```bash
+contextindex agents codes create --user jane --purpose installer
+```
+
+لذلك لا يستطيع رمز واحد ربط حواسيب كثيرة. وللنشر الواسع، انشر الحزمة مع `SERVER_URL` وحده (أو اقفل العنوان، انظر أدناه): عندئذٍ
+يسجّل كل مستخدم مرة واحدة برمز من لوحة المعلومات (<span class="ci-ui" data-key="NavClientAgent">وكيل العميل</span>، ثم
+`contextindex-agent enroll --code …`)، ويلتقط الوكيل العامل في الخلفية التسجيلَ خلال دقيقة. واستخدم `ENROLL_CODE` لعمليات التثبيت
+الموجّهة، مثل تجهيز مكتب الدعم لحاسوب مستخدم بعينه.
+
+## قفل الإعدادات {#locked-settings}
+
+هناك طريقتان لضبط إعدادات الوكيل للحاسوب كله بحيث لا يستطيع المستخدمون تغييرها:
+
+- **القالب الإداري** (يُوصى به مع Intune ونهج المجموعة): تكتب نُهج `contrib/policies/ContextIndexAgent.admx` في
+  `HKLM\SOFTWARE\Policies\ContextIndex\Agent`، الذي يقرؤه الوكيل قبل أي مصدر آخر: عنوان الخادم، والخادم الوكيل، وشهادة الجذر
+  الإضافية، وأنماط الاستثناء الإضافية، وفترات المزامنة. ويوجد القالب في مستودع الكود المصدري مع نصوصه بلغات ContextIndex التسع
+  (`contrib/policies/<language>/ContextIndexAgent.adml`).
+- **`contextindex-agent.json` بجوار الحزمة** (عمليات التثبيت لكل حاسوب): ضع بجوار ملف `.msi` ملف إعدادات بالأسماء نفسها
+  المستخدمة في `agent.json`؛ فيستورده المثبّت إلى `%ProgramData%\ContextIndex Agent\agent.json`. ومع `"locked": true` تتقدّم
+  إعدادات الحاسوب هذه على كل ما يضبطه المستخدمون:
+
+  ```json
+  {
+    "server": "https://contextindex.example.org",
+    "proxy": "http://proxy.example.org:8080",
+    "extraExcludePatterns": ["*.pfx", "**/secrets/**"],
+    "locked": true
+  }
+  ```
+
+تجمع القوائم مثل `extraExcludePatterns` دائمًا كل المصادر: يستطيع المستخدمون إضافة أنماط، لكنهم لا يستطيعون أبدًا إزالة الأنماط
+المقفلة. وتظل الغلبة لسياسة الخادم في الحدود والاستثناءات وفحص الأسرار. ويعرض `contextindex-agent configure` كل إعداد سارٍ ومصدره
+(`policy`، `option`، `environment`، `user`، `machine`، `installer`، `default`).
+
+## Intune {#intune}
+
+**تطبيق خط الأعمال** (*Line-of-business app*؛ رفع ملف `.msi` مباشرة): يتعرف Intune على الحزمة ثنائية الغرض ويطلب
+*App install context*: يثبّت الخيار *Device* الحزمة لكل حاسوب في سياق النظام، ويثبّتها الخيار *User* لكل مستخدم أُسند إليه
+التطبيق. أدخل الخصائص في *Command-line arguments*، مثل `SERVER_URL=https://contextindex.example.org`. ولا أثر لـ `ENROLL_CODE`
+في سياق الجهاز؛ إذ يسجّل المستخدمون بأنفسهم.
+
+**تطبيق Win32** (ملف `.msi` مغلّف بأداة Microsoft Win32 Content Prep Tool)، لمزيد من التحكم:
+
+| الحقل | القيمة |
+|---|---|
+| Install command | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Uninstall command | `msiexec /x {product code} /qn` (يملؤه Intune من الحزمة) |
+| Install behavior | *System* مع `ALLUSERS=1`؛ و*User* للتثبيت لكل مستخدم (وعندئذٍ دون `ALLUSERS`) |
+| Detection rule | رمز منتج MSI، أو الملف `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
+
+ضع `contextindex-agent.json` في مجلد ملف `.msi` نفسه قبل تغليفه، إذا كنت تقفل الإعدادات بهذه الطريقة. ولاستخدام القالب الإداري،
+استورد `ContextIndexAgent.admx` مع ملف `.adml` الخاص بـ `en-US` عبر *Devices → Configuration → Import ADMX*، ثم أنشئ ملف تعريف
+من القالب المستورد.
+
+## نهج المجموعة {#group-policy}
+
+- **تثبيت البرامج** (تكوين الكمبيوتر ← النُهج ← إعدادات البرامج): عيّن الحزمة للحواسيب؛ فتُثبَّت لكل حاسوب عند بدء التشغيل التالي.
+  ولا يستطيع نهج المجموعة تمرير الخصائص في سطر الأوامر: ضع الإعدادات في ملف `contextindex-agent.json` بجوار الحزمة في المجلد
+  المشترك، أو أنشئ ملف تحويل (`.mst`، مثلًا باستخدام Orca) يضبط `SERVER_URL`، وأضفه في علامة التبويب *التعديلات*.
+- **القالب الإداري**: انسخ `ContextIndexAgent.admx` إلى `PolicyDefinitions` في المخزن المركزي (أو إلى
+  `%SystemRoot%\PolicyDefinitions`)، وانسخ كل مجلد لغة مع ملف `.adml` الخاص به إلى `PolicyDefinitions\<language>`. وتظهر النُهج
+  ضمن تكوين الكمبيوتر ← القوالب الإدارية ← ContextIndex ← وكيل العميل.
+
+## التحقق من حاسوب {#check}
+
+```powershell
+contextindex-agent autostart status --all-users   # المهمة على مستوى الحاسوب (contextindex-agent autostart status: مهمة المستخدم نفسه)
+contextindex-agent configure                      # الإعدادات السارية ومصادرها
+contextindex-agent status                         # التسجيل، والمجلدات، وآخر عمليات المزامنة
+```
+
+يوجد سجل الوكيل في `%LOCALAPPDATA%\ContextIndex Agent\logs` لدى كل مستخدم. ويسرد الخادم كل جهاز في صفحة إدارة وكيل العميل، بما
+في ذلك الأجهزة التي ربطها مثبّت (*via: installer* في إدخال التدقيق `agent.device-enrolled`).
+
+## الحدود {#limits}
+
+- إلغاء التثبيت الذي يجريه Windows بنفسه (عندما يزيل Intune أو نهج المجموعة تثبيتًا لكل حاسوب) لا يرتبط بمستخدم: فهو يزيل البرنامج
+  وبدء التشغيل في الخلفية للجميع، لكنه لا يستطيع إلغاء ربط أجهزة المستخدمين. أبطِلها من الإدارة، أو دع فترة عدم النشاط المحددة في
+  السياسة (90 يومًا افتراضيًا) تبطلها.
+- توقف الترقية لكل حاسوب وكلاء المستخدمين العاملة؛ فتبدأ من جديد عند تسجيل الدخول التالي (أما الترقية لكل مستخدم فتعيد تشغيل
+  الوكيل فورًا).
+- الحزمة مخصصة لـ Windows على x64؛ ويشغّلها Windows لمعالجات ARM عبر المحاكاة. أما حواسيب macOS وLinux فتستخدم الأرشيفات والأمر
+  `contextindex-agent autostart install` ([التشغيل في الخلفية](./client-agent#background)).

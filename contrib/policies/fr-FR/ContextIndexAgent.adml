@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
+<!--
+  fr-FR texts of ContextIndexAgent.admx (contrib/policies; copy to PolicyDefinitions\fr-FR).
+-->
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>Agent client ContextIndex</displayName>
+  <description>Paramètres de l'agent client ContextIndex (contextindex-agent) pour tous les utilisateurs de l'ordinateur.</description>
+  <resources>
+    <stringTable>
+      <string id="ContextIndex">ContextIndex</string>
+      <string id="Agent">Agent client</string>
+      <string id="SUPPORTED_Agent">Agent client ContextIndex (contextindex-agent) sous Windows 10 ou version ultérieure</string>
+      <string id="Server">Adresse du serveur</string>
+      <string id="Server_Help">L'adresse du serveur ContextIndex auprès duquel l'agent s'enregistre et avec lequel il synchronise, par exemple https://contextindex.example.org.
+
+Un paramètre de ce modèle l'emporte sur toutes les autres sources : la propriété d'installation SERVER_URL, agent.json, les variables d'environnement et la ligne de commande. Les utilisateurs ne peuvent pas le modifier. Non configuré : les paramètres propres de l'agent s'appliquent.</string>
+      <string id="Proxy">Serveur proxy</string>
+      <string id="Proxy_Help">Le proxy HTTP par lequel l'agent joint le serveur ContextIndex, par exemple http://proxy.example.org:8080.
+
+Non configuré : les paramètres proxy du système.</string>
+      <string id="ExtraRootCertificate">Certificat racine supplémentaire</string>
+      <string id="ExtraRootCertificate_Help">Le chemin d'un fichier de certificat (PEM) contenant un certificat racine auquel l'agent fait confiance en plus du magasin de certificats Windows, pour un serveur dont le certificat provient d'une autorité de certification interne. Les variables d'environnement comme %ProgramData% sont développées.</string>
+      <string id="ExtraExcludePatterns">Motifs d'exclusion supplémentaires</string>
+      <string id="ExtraExcludePatterns_Help">Motifs de fichiers et de dossiers que l'agent n'envoie jamais, un par ligne, par exemple *.pfx ou **/secrets/**. Ils s'ajoutent aux exclusions intégrées de l'agent, à la stratégie du serveur et aux motifs des utilisateurs ; les utilisateurs ne peuvent pas les supprimer.</string>
+      <string id="DebounceSeconds">Attente après une modification</string>
+      <string id="DebounceSeconds_Help">Nombre de secondes que l'agent attend après la dernière modification dans un dossier avant de synchroniser : 1 à 3600, 10 par défaut.</string>
+      <string id="RescanMinutes">Intervalle de comparaison complète</string>
+      <string id="RescanMinutes_Help">Fréquence, en minutes, à laquelle l'agent compare entièrement chaque dossier synchronisé, au cas où une notification de modification aurait été manquée : 5 à 10080, 360 par défaut.</string>
+      <string id="HeartbeatMinutes">Intervalle de signalement</string>
+      <string id="HeartbeatMinutes_Help">Fréquence, en minutes, à laquelle l'agent contacte le serveur tant que rien ne change, pour recevoir les changements de stratégie et les révocations : 1 à 1440, 15 par défaut.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="Server">
+        <textBox refId="Server">
+          <label>Adresse du serveur :</label>
+        </textBox>
+      </presentation>
+      <presentation id="Proxy">
+        <textBox refId="Proxy">
+          <label>Adresse du proxy :</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraRootCertificate">
+        <textBox refId="ExtraRootCertificate">
+          <label>Fichier de certificat :</label>
+        </textBox>
+      </presentation>
+      <presentation id="ExtraExcludePatterns">
+        <listBox refId="ExtraExcludePatterns">Motifs</listBox>
+      </presentation>
+      <presentation id="DebounceSeconds">
+        <decimalTextBox refId="DebounceSeconds" defaultValue="10">Secondes :</decimalTextBox>
+      </presentation>
+      <presentation id="RescanMinutes">
+        <decimalTextBox refId="RescanMinutes" defaultValue="360">Minutes :</decimalTextBox>
+      </presentation>
+      <presentation id="HeartbeatMinutes">
+        <decimalTextBox refId="HeartbeatMinutes" defaultValue="15">Minutes :</decimalTextBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

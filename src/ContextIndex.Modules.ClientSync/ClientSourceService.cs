@@ -139,7 +139,7 @@ public sealed class ClientSourceService(
     /// <summary>The owner's synced folders (of every device of the owner, with the device that syncs each now).</summary>
     public async Task<IReadOnlyList<ClientSourceInfo>> ListAsync(ClientSyncCaller caller, CancellationToken cancellationToken)
     {
-        await sync.EnsureAllowedAsync(caller, cancellationToken);
+        await sync.EnsureAllowedAsync(caller, cancellationToken, write: false);
         var sources = await db.ClientSources.AsNoTracking().Where(s => s.OwnerUserId == caller.OwnerUserId).OrderBy(s => s.CreatedAt).ToListAsync(cancellationToken);
         var kinds = await KindsAsync(sources.Select(s => s.FolderId).ToList(), cancellationToken);
         return sources.Select(s => With(s, kinds)).ToList();

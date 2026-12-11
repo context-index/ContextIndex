@@ -8,6 +8,7 @@
 @using ContextIndex.Modules.ClientSync
 @using ContextIndex.Core.Versioning
 @inject IJSRuntime JS
+@inject IServiceProvider Services
 @inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
 @* The client agent of the signed-in user (plan section 5): download, connect a computer with a one-time code, the user's devices and synced
    folders. Devices and folders stay visible while the feature is off, so a device can always be revoked. Every change is audited by the
@@ -29,6 +30,12 @@
     }
     else
     {
+        @if (view.AreaSuspended)
+        {
+            <Callout Tone="Tone.Warning" Icon="@Icons.Pause" Title="@L["AgentAreaSuspendedTitle"]" data-testid="agent-area-suspended" data-ui-id="account.agent.suspended">
+                @L["AgentAreaSuspendedBody"]
+            </Callout>
+        }
         @if (view.Availability != ClientAgentAvailability.Available)
         {
             <Callout Tone="Tone.Info" Icon="@Icons.Info" Title="@L["AgentUnavailableTitle"]" data-testid="agent-unavailable" data-ui-id="account.agent.availability">
@@ -44,29 +51,83 @@
         {
             <div class="ci-grid-2">
                 <Section Title="@L["AgentDownloadTitle"]" Description="@L["AgentDownloadHint"]" data-testid="agent-download" data-ui-id="account.agent.download">
-                    @if (Primary is { } primary)
+                    @if (mirror is { } m)
                     {
-                        <div @onclick="CountDownload">
-                            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Href="@primary.Url" Target="_blank" data-testid="agent-download-primary"
-                                    data-ui-id="account.agent.download.primary">@L["AgentDownloadFor", OsName(primary.Os), primary.RuntimeIdentifier]</Button>
-                        </div>
-                    }
-                    <Disclosure Summary="@L["AgentDownloadOther"]" Quiet="true" TestId="agent-download-other" data-ui-id="account.agent.download.other">
-                        <ul class="ci-stack ci-stack-sm" role="list" @onclick="CountDownload">
-                            @foreach (var archive in Archives)
+                        @* The packages of the server's mirror (plan ticket P2-05): downloaded from this server, checked against SHA256SUMS.txt. *@
+                        @if (PrimaryPackage is { } package)
+                        {
+                            <div @onclick="() => CountPackage(package)">
+                                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Href="@PackageUrl(package)" data-testid="agent-download-primary"
+                                        data-ui-id="account.agent.download.primary">@L["AgentDownloadFor", OsName(package.Os), KindLabel(package)]</Button>
+                            </div>
+                            <div class="ci-cluster ci-small ci-text-2">
+                                <span>SHA-256</span><span class="ci-mono ci-break" data-testid="agent-download-sha256">@package.Sha256</span>
+                                <CopyButton Text="@package.Sha256" Label="@L["AgentCopySha256"]" IconOnly="true" TestId="agent-copy-sha256" />
+                            </div>
+                        }
+                        <Disclosure Summary="@L["AgentDownloadOther"]" Quiet="true" TestId="agent-download-other" data-ui-id="account.agent.download.other">
+                            <ul class="ci-stack ci-stack-sm" role="list">
+                                @foreach (var file in m.Files)
+                                {
+                                    <li data-ui-key="@file.FileName">
+                                        <a href="@PackageUrl(file)" download="@file.FileName" class="ci-mono" @onclick="() => CountPackage(file)">@file.FileName</a>
+                                        <span class="ci-muted ci-small"> · @OsName(file.Os) · @KindLabel(file) · @Ui.Bytes(file.SizeBytes)</span>
+                                        <CopyButton Text="@file.Sha256" Label="@L["AgentCopySha256"]" IconOnly="true" />
+                                    </li>
+                                }
+                            </ul>
+                        </Disclosure>
+                        <p class="ci-small ci-text-2" data-testid="agent-download-source">
+                            @L["AgentDownloadFromServer", m.Version]
+                            <a href="@(DownloadsRoute + ChecksumsFileName)" download="@ChecksumsFileName" data-ui-id="account.agent.download.checksums">@ChecksumsFileName</a>
+                            @if (m.SignatureVerified)
                             {
-                                <li data-ui-key="@archive.RuntimeIdentifier">
-                                    <a href="@archive.Url" target="_blank" rel="noopener" class="ci-mono">@archive.FileName</a>
-                                    <span class="ci-muted ci-small"> · @OsName(archive.Os)</span>
-                                </li>
+                                <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="agent-download-signed" data-ui-id="account.agent.download.signature">@L["AgentSignatureVerified"]</Badge>
                             }
-                        </ul>
+                        </p>
+                    }
+                    else
+                    {
+                        @if (Primary is { } primary)
+                        {
+                            <div @onclick="CountDownload">
+                                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Href="@primary.Url" Target="_blank" data-testid="agent-download-primary"
+                                        data-ui-id="account.agent.download.primary">@L["AgentDownloadFor", OsName(primary.Os), primary.RuntimeIdentifier]</Button>
+                            </div>
+                        }
+                        <Disclosure Summary="@L["AgentDownloadOther"]" Quiet="true" TestId="agent-download-other" data-ui-id="account.agent.download.other">
+                            <ul class="ci-stack ci-stack-sm" role="list" @onclick="CountDownload">
+                                @foreach (var archive in Archives)
+                                {
+                                    <li data-ui-key="@archive.RuntimeIdentifier">
+                                        <a href="@archive.Url" target="_blank" rel="noopener" class="ci-mono">@archive.FileName</a>
+                                        <span class="ci-muted ci-small"> · @OsName(archive.Os)</span>
+                                    </li>
+                                }
+                            </ul>
+                        </Disclosure>
+                        <p class="ci-small ci-text-2">
+                            @L["AgentDownloadVerify"]
+                            <a href="@ClientAgentDownloads.Checksums(Build.Version, Build.Repository, Build.IsDevelopmentBuild)" target="_blank" rel="noopener"
+                               data-ui-id="account.agent.download.checksums">@ClientAgentDownloads.ChecksumsFileName</a>
+                        </p>
+                    }
+                    <Disclosure Summary="@L["AgentSettingsFileTitle"]" Quiet="true" TestId="agent-settings-file" data-ui-id="account.agent.download.settings-file">
+                        <div class="ci-stack ci-stack-sm">
+                            <p class="ci-small ci-text-2">@L["AgentSettingsFileHint"]</p>
+                            <Checkbox @bind-Value="includeCode" Label="@L["AgentSettingsFileIncludeCode", view.InstallerCodeDays]" data-testid="agent-settings-include-code"
+                                      data-ui-id="account.agent.download.settings-file.include-code" />
+                            <div>
+                                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="DownloadSettingsAsync" Loading="preparingSettings"
+                                        Disabled="@(includeCode && ActiveDevices >= view.MaxDevices)" data-testid="agent-settings-download"
+                                        data-ui-id="account.agent.download.settings-file.download">@L["AgentSettingsFileDownload"]</Button>
+                            </div>
+                            @if (InstallCommand is { } install)
+                            {
+                                <CodeBlock Code="@install" Language="shell" Title="@L["AgentInstallCommand"]" Copy="true" Wrap="true" TestId="agent-install-command" />
+                            }
+                        </div>
                     </Disclosure>
-                    <p class="ci-small ci-text-2">
-                        @L["AgentDownloadVerify"]
-                        <a href="@ClientAgentDownloads.Checksums(Build.Version, Build.Repository, Build.IsDevelopmentBuild)" target="_blank" rel="noopener"
-                           data-ui-id="account.agent.download.checksums">@ClientAgentDownloads.ChecksumsFileName</a>
-                    </p>
                 </Section>
 
                 <Section Title="@L["AgentConnectTitle"]" Description="@L["AgentConnectHint", view.CodeMinutes]" data-testid="agent-connect" data-ui-id="account.agent.connect">
@@ -78,6 +139,14 @@
                         {
                             <p class="ci-small ci-text-2" data-testid="agent-device-limit">@L["AgentDeviceLimitReached", view.MaxDevices]</p>
                         }
+                        <div class="ci-stack ci-stack-sm" data-ui-id="account.agent.connect.browser">
+                            <p class="ci-small ci-text-2">@L["AgentConnectBrowserHint"]</p>
+                            <CodeBlock Code="@BrowserCommand" Language="shell" Title="@L["AgentConnectBrowserCommand"]" Copy="true" Wrap="true" TestId="agent-browser-command" />
+                            <div>
+                                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Key" Href="/account/agent/connect" data-testid="agent-approve-link"
+                                        data-ui-id="account.agent.connect.approve-link">@L["AgentConnectEnterCode"]</Button>
+                            </div>
+                        </div>
                     }
                     else
                     {

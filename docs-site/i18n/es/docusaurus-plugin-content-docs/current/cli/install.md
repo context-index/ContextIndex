@@ -119,7 +119,9 @@ Notas:
 ## macOS {#macos}
 
 El archivo para macOS es para **Apple Silicon** (`osx-arm64`, M1 o posterior; `uname -m` muestra `arm64`). No hay ningún archivo ni paquete de herramienta de .NET
-para los Mac con Intel; en ellos se puede compilar a partir del código fuente (`dotnet publish src/ContextIndex.Cli -c Release -r osx-x64`, sin probar).
+para los Mac con Intel: ONNX Runtime no tiene compilación para Mac con Intel posterior a la 1.23.2, por lo que el servidor y su CLI no se compilan para ellos. Un Mac
+con Intel puede utilizar el [agente cliente](../installation/client-agent.md) con un servidor en otro equipo
+([Requisitos del sistema](../getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
 1. **Elimine la cuarentena.** Los navegadores marcan los archivos descargados y, después, Gatekeeper impide que se ejecuten la CLI y sus bibliotecas nativas
    (los binarios tienen una firma ad hoc, pero no están notarizados). Tras [verificar la descarga](../installation/verify-download.md), elimine la marca de
@@ -202,9 +204,9 @@ contextindex --help
 ```
 
 En Windows, la compilación utiliza la variante DirectML de ONNX Runtime (embeddings en la GPU), que solo existe para Windows. Por eso, `dotnet pack`
-escribe únicamente `ContextIndex.Cli.win-x64.<version>.nupkg` y notifica errores para las demás plataformas (`linux-x64`, `linux-arm64`,
-`osx-arm64`); aun así, el paquete se puede utilizar. Instálelo por su propio nombre, `ContextIndex.Cli.win-x64`. Con
-`-p:ContextIndexDirectML=false`, el empaquetado escribe los cinco paquetes (con la variante para CPU de ONNX Runtime) y
+escribe únicamente `ContextIndex.Cli.win-x64.<version>.nupkg` y notifica errores para las demás plataformas (`win-arm64`, `linux-x64`,
+`linux-arm64`, `osx-arm64`); aun así, el paquete se puede utilizar. Instálelo por su propio nombre, `ContextIndex.Cli.win-x64`. Con
+`-p:ContextIndexDirectML=false`, el empaquetado escribe los seis paquetes (con la variante para CPU de ONNX Runtime) y
 `dotnet tool install -g ContextIndex.Cli …` funciona igual que con una versión publicada.
 
 **Linux y macOS:**
