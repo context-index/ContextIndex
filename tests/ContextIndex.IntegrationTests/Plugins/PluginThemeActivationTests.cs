@@ -118,7 +118,7 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
     private static string Manifest(string id, string pricing) => $$"""
         {
           "schemaVersion": 1, "id": "{{id}}", "name": "Night theme", "version": "1.0.0", "publisher": { "name": "Sample publisher" },
-          "license": "LicenseRef-ContextIndex-SAL-1.0", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
+          "license": "LicenseRef-ContextIndex-SAL-1.1", "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" },
           "capabilities": [ "ui-contributions" ], "activation": { "requiresRestart": false }, "pricing": {{pricing}}
         }
         """;

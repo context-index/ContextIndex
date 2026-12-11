@@ -43,7 +43,7 @@ A PR is a proposal, **not** an Accepted Contribution. If the required agreement 
 
 Submitting a contribution does not grant authorization to develop, create, distribute, or sell ContextIndex plugins where CISAL restricts that conduct. Such work may require separate written authorization, subject to applicable law.
 
-*Contributor Copyright Assignment Agreement version 1.0, CISAL 1.0.*
+*Contributor Copyright Assignment Agreement version 1.0, CISAL 1.1.*
 
 ---
 

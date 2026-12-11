@@ -44,7 +44,7 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 
 | Ayar | Anlamı |
 |---|---|
-| `LICENSE_URL` | Üst bilgi ve alt bilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | Üst bilgi ve alt bilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | Sitenin herkese açık URL'si, `https://docs.contextindex.ch` (GitHub Pages); başka bir dağıtım için ortam değişkeni `DOCS_URL`. |
 | `BASE_URL` | Temel yol, `/` (site `https://docs.contextindex.ch/` adresindedir); ortam değişkeni `DOCS_BASE_URL`. |
 | `LOCALES` | Diller; `localeConfigs` etiketlerini, HTML dilini (Almanca için `de-CH`) ve yönünü (Arapça için `rtl`) ayarlar. |

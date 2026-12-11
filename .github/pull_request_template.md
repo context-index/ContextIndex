@@ -26,5 +26,5 @@ for UI changes in light and dark mode. See CONTRIBUTING.md. -->
 > through the CCA workflow. When prompted, read the agreement and post the exact acceptance sentence from the workflow comment.
 > External contributions require a recorded acceptance before incorporation (see [CONTRIBUTING.md](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md)).
 
-- [ ] I have read CONTRIBUTING.md and LICENSE.md (CISAL 1.0).
+- [ ] I have read CONTRIBUTING.md and LICENSE.md (CISAL 1.1).
 - [ ] This PR contains no secrets, tokens, personal data or confidential material.

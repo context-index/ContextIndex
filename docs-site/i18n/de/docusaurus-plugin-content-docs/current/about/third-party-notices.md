@@ -12,7 +12,7 @@ Lizenzen. Die massgebliche Liste ist
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md) im Repository; sie ist
 auch Bestandteil jedes Release-Archivs. Diese Seite zeigt denselben Inhalt für diese Version.
 
-ContextIndex ist unter der ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`) mit einsehbarem Quellcode verfügbar. Es verwendet die folgenden Drittanbieterkomponenten:
+ContextIndex ist unter der ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`) mit einsehbarem Quellcode verfügbar. Es verwendet die folgenden Drittanbieterkomponenten:
 
 | Komponente | Lizenz | Verwendung |
 |---|---|---|
@@ -48,7 +48,7 @@ ContextIndex ist unter der ContextIndex Source Available License (CISAL) 1.0 (`L
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 und LLamaSharp.Backend.Vulkan.Linux 0.30.0: native llama.cpp- und ggml-Bibliotheken mit dem Vulkan-Backend von ggml (ggml-org; seine eingebetteten SPIR-V-Shader sind Teil von ggml), erstellt vom LLamaSharp-Projekt | MIT | GPU-Inferenz auf win-x64 und linux-x64 über den Vulkan-Loader des GPU-Treibers (nicht mitgeliefert: `vulkan-1.dll` / `libvulkan.so.1` sind Teil des Treibers); nur die Dateien der Ziellaufzeitumgebung werden kopiert, nicht im Container-Image enthalten |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (Abhängigkeiten von LLamaSharp) | MIT | Chat-Laufzeitumgebung |
 | libgomp1 (GCC-OpenMP-Laufzeitumgebung, im Container-Image installiertes Ubuntu-Paket; Basis `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 mit der GCC Runtime Library Exception | von den Linux-Bibliotheken von llama.cpp benötigt; nicht in den Anwendungsarchiven enthalten (Systempaket) |
-| Syntaxhervorhebung von Chat-Antworten (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | eigener Code (CISAL 1.0) | es wird keine Drittanbieterkomponente zur Syntaxhervorhebung verwendet |
+| Syntaxhervorhebung von Chat-Antworten (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | eigener Code (CISAL 1.1) | es wird keine Drittanbieterkomponente zur Syntaxhervorhebung verwendet |
 
 **Embedding-Modelle (nicht mitgeliefert, bei Bedarf von einem Administrator heruntergeladen, festgelegte Revisionen, mittels SHA-256 verifiziert):**
 

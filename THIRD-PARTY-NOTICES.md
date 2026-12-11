@@ -4,7 +4,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 -->
 # Third-party notices
 
-ContextIndex is source-available under the ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`). It uses the following third-party components:
+ContextIndex is source-available under the ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). It uses the following third-party components:
 
 | Component | License | Use |
 |---|---|---|
@@ -42,7 +42,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 and LLamaSharp.Backend.Vulkan.Linux 0.30.0: native llama.cpp and ggml libraries with ggml's Vulkan backend (ggml-org; its embedded SPIR-V shaders are part of ggml) built by the LLamaSharp project | MIT | GPU inference on win-x64 and linux-x64 through the GPU driver's Vulkan loader (not shipped: `vulkan-1.dll` / `libvulkan.so.1` come with the driver); only the target runtime's files are copied, not in the container image |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (dependencies of LLamaSharp) | MIT | chat runtime |
 | libgomp1 (GCC OpenMP runtime, Ubuntu package installed in the container image; base `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 with the GCC Runtime Library Exception | required by the Linux llama.cpp libraries; not bundled in the application archives (system package) |
-| Syntax highlighting of chat answers (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | own code (CISAL 1.0) | no third-party highlighter is used |
+| Syntax highlighting of chat answers (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | own code (CISAL 1.1) | no third-party highlighter is used |
 
 **Embedding models (not distributed, downloaded on demand by an administrator, pinned revisions, verified by SHA-256):**
 

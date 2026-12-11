@@ -44,7 +44,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 
 | Ρύθμιση | Σημασία |
 |---|---|
-| `LICENSE_URL` | Ο προορισμός του συνδέσμου **Άδεια** στην κεφαλίδα και το υποσέλιδο: το δημοσιευμένο κείμενο της άδειας, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | Ο προορισμός του συνδέσμου **Άδεια** στην κεφαλίδα και το υποσέλιδο: το δημοσιευμένο κείμενο της άδειας, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | Το δημόσιο URL του ιστοτόπου, `https://docs.contextindex.ch` (GitHub Pages)· μεταβλητή περιβάλλοντος `DOCS_URL` για άλλη ανάπτυξη. |
 | `BASE_URL` | Η βασική διαδρομή, `/` (ο ιστότοπος βρίσκεται στο `https://docs.contextindex.ch/`)· μεταβλητή περιβάλλοντος `DOCS_BASE_URL`. |
 | `LOCALES` | Οι γλώσσες· το `localeConfigs` ορίζει τις ετικέτες τους, τη γλώσσα HTML (`de-CH` για τα γερμανικά) και την κατεύθυνση (`rtl` για τα αραβικά). |

@@ -9,12 +9,12 @@ description: "الترخيص واتفاقية التنازل عن حقوق ال�
 
 هذه الصفحة لكل من يُجري تغييرات على ContextIndex، وللقائمين على صيانته الذين يُصدرونه. النصوص الملزمة موجودة في المستودع:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md)،
-و[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0)،
+و[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1)،
 و[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). عند وجود اختلاف بين هذه الصفحة وتلك الملفات، تكون الأولوية للملفات.
 
 ## الترخيص واتفاقية المساهم {#license-and-contributor-agreement}
 
-يُوزَّع ContextIndex Core بموجب **ترخيص ContextIndex المتاح المصدر (CISAL) 1.0**. وهو متاح المصدر، وترخيصه **ليس** معتمدًا من OSI. اقرأ `LICENSE.md` قبل المساهمة.
+يُوزَّع ContextIndex Core بموجب **ترخيص ContextIndex المتاح المصدر (CISAL) 1.1**. وهو متاح المصدر، وترخيصه **ليس** معتمدًا من OSI. اقرأ `LICENSE.md` قبل المساهمة.
 
 :::warning[لا تُدرَج أي مساهمة دون اتفاقية مقبولة]
 

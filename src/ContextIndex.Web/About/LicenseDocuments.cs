@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Components;
 namespace ContextIndex.Web.About;
 
 /// <summary>
-/// The license of this build for the in-app license page (<c>/license</c>): the repository's <c>LICENSE.md</c> (CISAL 1.0) and
+/// The license of this build for the in-app license page (<c>/license</c>): the repository's <c>LICENSE.md</c> (CISAL 1.1) and
 /// <c>THIRD-PARTY-NOTICES.md</c>, embedded at compile time like the release notes (<c>ContextIndex.Web.csproj</c>), so the page works
 /// offline and in every published, self-contained and container build. The texts stay English (the English text is the binding one).
 /// </summary>
@@ -25,7 +25,7 @@ public sealed partial class LicenseDocuments
     {
         Available = !string.IsNullOrWhiteSpace(license);
         HasNotices = !string.IsNullOrWhiteSpace(notices);
-        // The license's own title ("# ContextIndex Source Available License (CISAL) 1.0") becomes a heading below the page's section.
+        // The license's own title ("# ContextIndex Source Available License (CISAL) 1.1") becomes a heading below the page's section.
         LicenseHtml = (MarkupString)SafeMarkdown.ToHtml(license, headingOffset: 2, maxCharacters: MaxCharacters);
         // The notices' title repeats the section heading of the page: left out.
         NoticesHtml = (MarkupString)SafeMarkdown.ToHtml(HasNotices ? LeadingTitle().Replace(notices!, "", 1) : null, headingOffset: 2,

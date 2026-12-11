@@ -12,7 +12,7 @@ lisansları. Esas alınacak liste, depodaki
 [`THIRD-PARTY-NOTICES.md`](https://github.com/context-index/ContextIndex/blob/main/THIRD-PARTY-NOTICES.md) dosyasıdır; bu dosya
 her sürüm arşivinde de bulunur. Bu sayfa, bu sürüm için aynı içeriği gösterir.
 
-ContextIndex'in kaynak kodu, ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`) kapsamında erişime açıktır. Aşağıdaki üçüncü taraf bileşenleri kullanır:
+ContextIndex'in kaynak kodu, ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`) kapsamında erişime açıktır. Aşağıdaki üçüncü taraf bileşenleri kullanır:
 
 | Bileşen | Lisans | Kullanım |
 |---|---|---|
@@ -48,7 +48,7 @@ ContextIndex'in kaynak kodu, ContextIndex Source Available License (CISAL) 1.0 (
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 ve LLamaSharp.Backend.Vulkan.Linux 0.30.0: LLamaSharp projesi tarafından derlenen, ggml'nin Vulkan arka ucunu kullanan yerel llama.cpp ve ggml kitaplıkları (ggml-org; gömülü SPIR-V gölgelendiricileri ggml'nin parçasıdır) | MIT | GPU sürücüsünün Vulkan yükleyicisi aracılığıyla win-x64 ve linux-x64 üzerinde GPU çıkarımı (dağıtılmaz: `vulkan-1.dll` / `libvulkan.so.1` sürücüyle birlikte gelir); yalnızca hedef çalışma zamanının dosyaları kopyalanır, kapsayıcı görüntüsünde bulunmaz |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (LLamaSharp bağımlılıkları) | MIT | sohbet çalışma zamanı |
 | libgomp1 (GCC OpenMP çalışma zamanı, kapsayıcı görüntüsüne yüklenen Ubuntu paketi; temel görüntü `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GCC Runtime Library Exception ile GPL-3.0 | Linux llama.cpp kitaplıkları için gereklidir; uygulama arşivlerine dahil edilmez (sistem paketi) |
-| Sohbet yanıtlarının sözdizimi vurgulaması (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | kendi kodu (CISAL 1.0) | üçüncü taraf sözdizimi vurgulayıcısı kullanılmaz |
+| Sohbet yanıtlarının sözdizimi vurgulaması (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | kendi kodu (CISAL 1.1) | üçüncü taraf sözdizimi vurgulayıcısı kullanılmaz |
 
 **Embedding modelleri (dağıtılmaz, bir yönetici tarafından talep üzerine indirilir, revizyonları sabitlenmiştir, SHA-256 ile doğrulanır):**
 

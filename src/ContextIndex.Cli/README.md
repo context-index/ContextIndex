@@ -29,5 +29,5 @@ Data (database, models, keys) is stored in `%LOCALAPPDATA%\ContextIndex` (Window
 (macOS) or `~/.local/share/contextindex` (Linux); override with `--data <dir>` or `ContextIndex__DataDirectory`. The web host and the
 CLI share the data directory.
 
-ContextIndex is source-available under the ContextIndex Source Available License (CISAL 1.0, `LICENSE.md`); third-party notices are in
+ContextIndex is source-available under the ContextIndex Source Available License (CISAL 1.1, `LICENSE.md`); third-party notices are in
 `THIRD-PARTY-NOTICES.md`.
