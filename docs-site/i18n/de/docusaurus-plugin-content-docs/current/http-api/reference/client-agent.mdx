@@ -614,9 +614,6 @@ curl -X PUT \
 ## `GET /api/v1/admin/client-agents/packages` {#get-admin-client-agents-packages}
 
 Die Pakete des Client-Agents auf diesem Server: Version, Quelle (geholt oder importiert), Signatur des Inhabers geprüft, Dateien mit SHA-256, Fortschritt des Holens.
-## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
-
-Der persönliche Bereich jedes Benutzers: Projekte, synchronisierte Ordner, Geräte, Dateien, Bytes, Kontingent, letzte Synchronisierung, Sperrung und Ausscheiden des Benutzers (nur Metadaten).
 
 | | |
 |---|---|
@@ -629,7 +626,6 @@ Der persönliche Bereich jedes Benutzers: Projekte, synchronisierte Ordner, Ger�
 | Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`AgentPackagesStatus`](#schema-agentpackagesstatus) |
-| `200` | OK | `application/json`: Array von [`PersonalAreaMetadata`](#schema-personalareametadata) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -646,6 +642,147 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
 
 Die Pakete des Client-Agents von diesem Server entfernen: Benutzer erhalten wieder die Links zum Release.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
+```
+
+## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
+
+Die Pakete des Client-Agents für die Version dieses Servers im Hintergrund aus ihrem Release holen (geprüft gegen SHA256SUMS.txt und, falls veröffentlicht, gegen die Signatur des Inhabers; den Fortschritt zeigt GET .../packages).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `202` | Akzeptiert | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
+```
+
+## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
+
+Pakete des Client-Agents importieren (Standorte ohne Internet): multipart/form-data mit SHA256SUMS.txt des Releases, optional SHA256SUMS.txt.sig, und den Dateien contextindex-agent-&lt;version>-&lt;platform>.&lt;type> der Version dieses Servers. Alle Dateien werden geprüft, bevor eine angeboten wird.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
+```
+
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+Der persönliche Bereich jedes Benutzers: Projekte, synchronisierte Ordner, Geräte, Dateien, Bytes, Kontingent, letzte Synchronisierung, Sperrung und Ausscheiden des Benutzers (nur Metadaten).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
 ```
 
@@ -718,12 +855,6 @@ Den persönlichen Bereich eines Benutzers sofort löschen: jedes persönliche Pr
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages"
-```
-
-## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
-
-Die Pakete des Client-Agents für die Version dieses Servers im Hintergrund aus ihrem Release holen (geprüft gegen SHA256SUMS.txt und, falls veröffentlicht, gegen die Signatur des Inhabers; den Fortschritt zeigt GET .../packages).
   "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
 ```
 
@@ -749,7 +880,6 @@ Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und ke
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `202` | Akzeptiert | `application/json`: [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) |
 | `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -763,12 +893,6 @@ Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und ke
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/fetch"
-```
-
-## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
-
-Pakete des Client-Agents importieren (Standorte ohne Internet): multipart/form-data mit SHA256SUMS.txt des Releases, optional SHA256SUMS.txt.sig, und den Dateien contextindex-agent-&lt;version>-&lt;platform>.&lt;type> der Version dieses Servers. Alle Dateien werden geprüft, bevor eine angeboten wird.
   "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
 ```
 
@@ -832,7 +956,6 @@ Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Ric
 
 | Inhaltstyp | Schema |
 |---|---|
-| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
 | `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
 
 Beispiel (Ein eigenes Kontingent von 20 GB):
@@ -847,7 +970,6 @@ Beispiel (Ein eigenes Kontingent von 20 GB):
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | `application/json`: [`AgentPackageMirror`](#schema-agentpackagemirror) |
 | `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -858,12 +980,6 @@ Beispiel (Ein eigenes Kontingent von 20 GB):
 **Beispiel**
 
 ```bash
-curl -X POST \
-  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  -H "X-Requested-With: ContextIndex" \
-  -H "Content-Type: multipart/form-data" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/client-agents/packages/import"
 curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
@@ -1046,6 +1162,7 @@ Typ: einer der Werte `Idle`, `Running`, `Completed`, `Failed`.
 | `repository` | Zeichenfolge, null zulässig | ja |  |
 | `mirror` | [`AgentPackageMirror`](#schema-agentpackagemirror), null zulässig | ja |  |
 | `fetch` | [`AgentPackageFetchProgress`](#schema-agentpackagefetchprogress) | ja |  |
+
 ### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -1176,6 +1293,7 @@ Typ: einer der Werte `Idle`, `Running`, `Completed`, `Failed`.
 ### `IFormFile` {#schema-iformfile}
 
 Typ: Zeichenfolge (binary).
+
 ### `IndexRunStatus` {#schema-indexrunstatus}
 
 Typ: einer der Werte `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, null zulässig.

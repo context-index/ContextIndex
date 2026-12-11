@@ -11,8 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 418 komut.
-52 grupta 422 komut.
+52 grupta 426 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -2802,12 +2801,6 @@ Bu sunucunun kullanıcılarına sunduğu istemci aracısı paketlerini gösterir
 
 ```text
 contextindex agents packages list
-### `contextindex agents areas list` {#agents-areas-list}
-
-Tüm kullanıcıların kişisel alanlarını listeler (yöneticiler; yalnızca meta veriler: sayılar, baytlar, kota, askıya alma, kullanıcının ayrılması).
-
-```text
-contextindex agents areas list
 ```
 
 | | |
@@ -2824,15 +2817,6 @@ Her paket, yayının SHA256SUMS.txt dosyasıyla ve yayın yayımlıyorsa sahibin
 
 ```text
 contextindex agents packages fetch [--no-wait]
-| HTTP API | `GET /api/v1/admin/client-agents/areas` |
-| Denetim kaydı | Yok |
-
-### `contextindex agents areas show` {#agents-areas-show}
-
-Bir kullanıcının kişisel alanını gösterir (yöneticiler; yalnızca meta veriler).
-
-```text
-contextindex agents areas show <user>
 ```
 
 | | |
@@ -2853,6 +2837,53 @@ Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyas
 
 ```text
 contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
+| Denetim kaydı | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
+| Denetim kaydı | `agent.packages-removed` |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+Tüm kullanıcıların kişisel alanlarını listeler (yöneticiler; yalnızca meta veriler: sayılar, baytlar, kota, askıya alma, kullanıcının ayrılması).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| Denetim kaydı | Yok |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Bir kullanıcının kişisel alanını gösterir (yöneticiler; yalnızca meta veriler).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
 | HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
 | Denetim kaydı | Yok |
 
@@ -2928,15 +2959,6 @@ contextindex agents diagnostics device <id>
 | | |
 |---|---|
 | Mod | Uzak |
-| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
-| Denetim kaydı | `agent.packages-imported` |
-
-### `contextindex agents packages remove` {#agents-packages-remove}
-
-İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır).
-
-```text
-contextindex agents packages remove
 | HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
 | Denetim kaydı | Yok |
 
@@ -2951,8 +2973,6 @@ contextindex agents diagnostics user <user>
 | | |
 |---|---|
 | Mod | Uzak |
-| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
-| Denetim kaydı | `agent.packages-removed` |
 | HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
 | Denetim kaydı | Yok |
 

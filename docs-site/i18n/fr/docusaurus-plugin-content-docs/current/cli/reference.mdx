@@ -11,8 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-418 commandes dans 52 groupes.
-422 commandes dans 52 groupes.
+426 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -2802,12 +2801,6 @@ Afficher les paquets de l'agent client que ce serveur propose à ses utilisateur
 
 ```text
 contextindex agents packages list
-### `contextindex agents areas list` {#agents-areas-list}
-
-Lister l'espace personnel de chaque utilisateur (administrateurs ; métadonnées uniquement : nombres, octets, quota, suspension, départ de l'utilisateur).
-
-```text
-contextindex agents areas list
 ```
 
 | | |
@@ -2824,15 +2817,6 @@ Chaque paquet est vérifié avec le SHA256SUMS.txt de la publication et, si la p
 
 ```text
 contextindex agents packages fetch [--no-wait]
-| API HTTP | `GET /api/v1/admin/client-agents/areas` |
-| Audité | Aucun |
-
-### `contextindex agents areas show` {#agents-areas-show}
-
-Afficher l'espace personnel d'un utilisateur (administrateurs ; métadonnées uniquement).
-
-```text
-contextindex agents areas show <user>
 ```
 
 | | |
@@ -2853,6 +2837,53 @@ Indiquez le SHA256SUMS.txt de la publication, SHA256SUMS.txt.sig s'il est publi�
 
 ```text
 contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `POST /api/v1/admin/client-agents/packages/import` |
+| Audité | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+Retirer les paquets de l'agent client de ce serveur (les utilisateurs reçoivent à nouveau les liens vers la publication).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `DELETE /api/v1/admin/client-agents/packages` |
+| Audité | `agent.packages-removed` |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+Lister l'espace personnel de chaque utilisateur (administrateurs ; métadonnées uniquement : nombres, octets, quota, suspension, départ de l'utilisateur).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/admin/client-agents/areas` |
+| Audité | Aucun |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Afficher l'espace personnel d'un utilisateur (administrateurs ; métadonnées uniquement).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
 | API HTTP | `GET /api/v1/admin/client-agents/areas/{user}` |
 | Audité | Aucun |
 
@@ -2928,15 +2959,6 @@ contextindex agents diagnostics device <id>
 | | |
 |---|---|
 | Mode | Distant |
-| API HTTP | `POST /api/v1/admin/client-agents/packages/import` |
-| Audité | `agent.packages-imported` |
-
-### `contextindex agents packages remove` {#agents-packages-remove}
-
-Retirer les paquets de l'agent client de ce serveur (les utilisateurs reçoivent à nouveau les liens vers la publication).
-
-```text
-contextindex agents packages remove
 | API HTTP | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
 | Audité | Aucun |
 
@@ -2951,8 +2973,6 @@ contextindex agents diagnostics user <user>
 | | |
 |---|---|
 | Mode | Distant |
-| API HTTP | `DELETE /api/v1/admin/client-agents/packages` |
-| Audité | `agent.packages-removed` |
 | API HTTP | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
 | Audité | Aucun |
 
