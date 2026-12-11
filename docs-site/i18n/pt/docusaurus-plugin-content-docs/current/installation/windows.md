@@ -23,17 +23,17 @@ Esta página descreve a instalação a partir do arquivo da versão no **Windows
 O **MSI** instala o ContextIndex para todo o computador e executa-o como serviço do Windows. É a escolha certa para um PC que disponibiliza o
 ContextIndex em permanência. Os passos 1 a 5 abaixo descrevem o arquivo, que continua a ser a escolha para uso com a sua própria conta.
 
-1. Transfira `contextindex-0.9.0-beta.3-win-x64.msi` e `SHA256SUMS.txt` da página GitHub Releases do projeto e compare a
+1. Transfira `contextindex-0.9.0-beta.4-win-x64.msi` e `SHA256SUMS.txt` da página GitHub Releases do projeto e compare a
    soma de verificação com a respetiva linha em `SHA256SUMS.txt` ([Verificar uma transferência](./verify-download)):
 
    ```powershell
-   (Get-FileHash .\contextindex-0.9.0-beta.3-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\contextindex-0.9.0-beta.4-win-x64.msi -Algorithm SHA256).Hash.ToLower()
    ```
 
 2. Instale-o num PowerShell **com privilégios elevados** (ou faça duplo clique no ficheiro e confirme o pedido de administrador):
 
    ```powershell
-   msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
+   msiexec /i contextindex-0.9.0-beta.4-win-x64.msi
    ```
 
    O pacote não está assinado com Authenticode, pelo que o SmartScreen pode mostrar um aviso ao abri-lo ([SmartScreen](#smartscreen)).
@@ -66,7 +66,7 @@ da aplicação mostra apenas o comando ([Atualizações](../administration/updat
 **Remoção:** *Definições → Aplicações → Aplicações instaladas → ContextIndex → Desinstalar*, ou num terminal com privilégios elevados:
 
 ```powershell
-msiexec /x contextindex-0.9.0-beta.3-win-x64.msi
+msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 ```
 
 Isto remove o programa, o serviço e a entrada no `PATH`. O diretório de dados `C:\ProgramData\ContextIndex` é mantido; apague-o

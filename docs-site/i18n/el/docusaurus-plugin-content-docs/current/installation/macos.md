@@ -29,17 +29,17 @@ description: "Εγκατάσταση του ContextIndex από το συμπι�
 για ένα Mac που παρέχει το ContextIndex συνεχώς. Τα βήματα 1 έως 4 παρακάτω περιγράφουν το συμπιεσμένο αρχείο, που παραμένει η επιλογή για χρήση με τον δικό σας
 λογαριασμό.
 
-1. Κατεβάστε τα `contextindex-0.9.0-beta.3-osx-arm64.pkg` και `SHA256SUMS.txt` από τη σελίδα GitHub Releases του έργου και ελέγξτε το αρχείο
+1. Κατεβάστε τα `contextindex-0.9.0-beta.4-osx-arm64.pkg` και `SHA256SUMS.txt` από τη σελίδα GitHub Releases του έργου και ελέγξτε το αρχείο
    ([Επαλήθευση λήψης](./verify-download)):
 
    ```bash
-   grep '  contextindex-0.9.0-beta.3-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   grep '  contextindex-0.9.0-beta.4-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
    ```
 
 2. Εγκαταστήστε το στο Terminal (ή ανοίξτε το αρχείο στο Finder και ακολουθήστε το πρόγραμμα εγκατάστασης):
 
    ```bash
-   sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
+   sudo installer -pkg contextindex-0.9.0-beta.4-osx-arm64.pkg -target /
    ```
 
 3. Ανοίξτε το **http://127.0.0.1:5184** και ολοκληρώστε τη [ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup). Ζητά ένα εφάπαξ διακριτικό ρύθμισης,
@@ -54,7 +54,7 @@ description: "Εγκατάσταση του ContextIndex από το συμπι�
 `SHA256SUMS.txt`, επιτρέψτε το από *Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Άνοιγμα ούτως ή άλλως* ή αφαιρέστε πρώτα την ένδειξη καραντίνας:
 
 ```bash
-xattr -d com.apple.quarantine contextindex-0.9.0-beta.3-osx-arm64.pkg
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.4-osx-arm64.pkg
 ```
 
 Τα αρχεία που κατεβαίνουν με `curl` ή `gh release download` δεν φέρουν ένδειξη καραντίνας. Περισσότερα: [Επαλήθευση λήψης](./verify-download#macos-gatekeeper).

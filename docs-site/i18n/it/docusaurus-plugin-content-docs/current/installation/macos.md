@@ -29,17 +29,17 @@ Il **pkg** installa ContextIndex per tutti gli utenti e lo esegue come daemon la
 per un Mac che offre ContextIndex in modo continuo. I passaggi da 1 a 4 qui sotto descrivono l'archivio, che resta la scelta per l'uso con il tuo
 account.
 
-1. Scarica `contextindex-0.9.0-beta.3-osx-arm64.pkg` e `SHA256SUMS.txt` dalla pagina GitHub Releases del progetto e controlla il file
+1. Scarica `contextindex-0.9.0-beta.4-osx-arm64.pkg` e `SHA256SUMS.txt` dalla pagina GitHub Releases del progetto e controlla il file
    ([Verificare un download](./verify-download)):
 
    ```bash
-   grep '  contextindex-0.9.0-beta.3-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   grep '  contextindex-0.9.0-beta.4-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
    ```
 
 2. Installalo nel Terminale (oppure apri il file nel Finder e segui il programma di installazione):
 
    ```bash
-   sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
+   sudo installer -pkg contextindex-0.9.0-beta.4-osx-arm64.pkg -target /
    ```
 
 3. Apri **http://127.0.0.1:5184** e completa la [configurazione iniziale](../getting-started/first-run-setup). Richiede un token di configurazione monouso,
@@ -54,7 +54,7 @@ all'apertura nel Finder con un messaggio come *«contextindex-… .pkg» non è 
 `SHA256SUMS.txt`, consentilo in *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*, oppure rimuovi prima il contrassegno di quarantena:
 
 ```bash
-xattr -d com.apple.quarantine contextindex-0.9.0-beta.3-osx-arm64.pkg
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.4-osx-arm64.pkg
 ```
 
 I file scaricati con `curl` o `gh release download` non hanno il contrassegno di quarantena. Altro: [Verificare un download](./verify-download#macos-gatekeeper).
