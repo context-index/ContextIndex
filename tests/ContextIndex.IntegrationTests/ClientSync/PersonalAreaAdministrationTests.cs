@@ -94,7 +94,8 @@ public sealed class PersonalAreaAdministrationTests
         var missing = (await ReadAsync(manifest, Types.ClientManifestResult)).Missing.ToHashSet(StringComparer.Ordinal);
         var upload = files.Select(f => f.Content).Where(c => missing.Remove(HashOf(c))).ToArray();
         if (upload.Length > 0) Assert.Empty((await ReadAsync(await client.PostAsync(Url(Routes.Packs), Pack(upload)), Types.ClientPackResult)).Invalid);
-        return await client.PostAsync(Url(Routes.SessionCommit, ("sessionId", session.SessionId)), new StringContent("{}", Encoding.UTF8, "application/json"));
+        using var commit = new StringContent("{}", Encoding.UTF8, "application/json");
+        return await client.PostAsync(Url(Routes.SessionCommit, ("sessionId", session.SessionId)), commit);
     }
 
     private static async Task WaitUntilAsync(Func<Task<bool>> condition, string what)

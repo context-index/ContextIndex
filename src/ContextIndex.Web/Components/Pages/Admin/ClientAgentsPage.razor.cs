@@ -309,5 +309,8 @@ public partial class ClientAgentsPage
     /// <summary>A device's owner as the table shows it: the display name, else the user id.</summary>
     private static string OwnerLabel(AgentDeviceInfo device) => device.OwnerName ?? device.OwnerUserId;
 
+    /// <summary>The owner of a diagnosed personal area: the display name, else the user id.</summary>
+    private static string OwnerLabel(ClientAgentUserDiagnostics user) => user.OwnerName ?? user.OwnerUserId;
+
     private static string N(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
 }
