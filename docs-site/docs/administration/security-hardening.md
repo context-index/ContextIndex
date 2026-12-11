@@ -7,8 +7,9 @@ description: A checklist for running ContextIndex as a team server – TLS and p
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex is secure by default on one machine: in Local mode it listens on `127.0.0.1` only, makes no outbound connection unless
-an administrator asks for one, and stores its secrets encrypted. A **team server** (Central mode) is reachable by others, so it needs a
+ContextIndex is secure by default on one machine: in Local mode it listens on `127.0.0.1` only, makes no outbound connection except the update check
+(one request per day to the GitHub Releases API without installation data, on by default and easy to turn off) unless an
+administrator asks for one, and stores its secrets encrypted. A **team server** (Central mode) is reachable by others, so it needs a
 few deliberate decisions. This page is the checklist; the linked pages explain each part.
 
 ## What ContextIndex does by itself {#built-in}
@@ -24,7 +25,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 | Access | Project access is denied unless granted and checked in every query; unknown and forbidden projects look the same. API keys are read-only unless a `write` or `admin` scope was chosen for them (HTTP API only; `admin` only for an administrator); OAuth tokens are read-only. `mcp:write` lets only plugin MCP tools change data. |
 | Sources | Only administrators choose what is read; source folders must lie under the allowed roots; the data directory is always refused. Git runs without a shell, prompts or credential helpers and never runs repository filters or hooks. |
 | Secrets | Passwords of database connections, channel secrets and OAuth keys are encrypted with the Data Protection key ring, never shown again, never logged and never part of diagnostics packages. |
-| Outbound | No external AI services. Outbound connections happen only for actions of an administrator (model downloads with pinned checksums, Git remotes, the update check once enabled, the chat's web search once enabled), for the configured identity provider and notification channels, and for the [anonymous usage statistics](./usage-statistics) while they are on (counts only; the page shows the exact report). |
+| Outbound | No external AI services. Outbound connections happen only for actions of an administrator (model downloads with pinned checksums, Git remotes, the chat's web search once enabled), for the [update check](./updates#update-check) while it is on (on by default: one request per day to the GitHub Releases API without installation data), for the configured identity provider and notification channels, and for the [anonymous usage statistics](./usage-statistics) while they are on (counts only; the page shows the exact report). |
 
 ## Checklist for a team server {#checklist}
 
@@ -95,7 +96,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 
 ### Outbound connections {#outbound-connections}
 
-- Air-gapped or regulated environments: `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`, the
+- Air-gapped or regulated environments: `ContextIndex:Updates:Allowed=false` (the update check is on by default), `ContextIndex:Chat:WebSearchAllowed=false`, the
   usage statistics off ([Anonymous usage statistics](./usage-statistics), or `ContextIndex:UsageStatistics:Endpoint` set to an empty
   value), and `ContextIndex:Models:DownloadBaseUrl` and `ContextIndex:Chat:DownloadBaseUrl` pointing at an internal mirror.
 - Restrict model downloads to hosts you trust (`ContextIndex:Chat:AllowedDownloadHosts`).
@@ -114,7 +115,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 - Review the [audit log](./security-and-audit) regularly and set *Audit retention* to your policy
   ([Settings](./settings#privacy-and-retention)).
 - Keep *Record search query text* off unless you need it: queries can contain sensitive terms.
-- Keep ContextIndex up to date: turn on the update check or follow the releases ([Updates](./updates)).
+- Keep ContextIndex up to date: keep the update check on (the default) or follow the releases ([Updates](./updates)).
 
 ## Related pages {#related-pages}
 

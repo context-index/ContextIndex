@@ -20,7 +20,8 @@ change the Orders table?"* and get a grouped answer with dependency paths, a cer
 line it comes from.
 
 Everything runs on your own machine or your own server. No cloud service and no account are needed. The network is used only when you
-download a model, check for updates, use the optional web search of the AI chat, or send the anonymous usage statistics.
+download a model, use the optional web search of the AI chat, or send the anonymous usage statistics, and for the update check (on by
+default, one request per day to GitHub without installation data; administrators can turn it off).
 
 ## What it does {#what-it-does}
 
@@ -48,7 +49,8 @@ with a light theme; the dark theme is the plugin [Dark Mode](../plugins/dark-mod
 - **It does not index secrets.** `.env` files, private keys, certificates, credential files and similar files are never indexed,
   whatever a folder's settings say.
 - **It does not need the cloud.** Embedding models and chat models run locally. Every outgoing connection is one you start or can
-  switch off: model downloads, the update check (off until an administrator enables it), the web search of the AI chat, and the
+  switch off: model downloads, the update check (on by default; administrators turn it off under **Administration → Updates**), the web
+  search of the AI chat, and the
   anonymous usage statistics (an option of the first-run setup, later under **Administration → Usage statistics**).
 
 ## How the parts fit together {#how-the-parts-fit-together}

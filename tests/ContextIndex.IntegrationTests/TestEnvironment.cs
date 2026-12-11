@@ -70,11 +70,29 @@ public sealed class TestEnvironment : IAsyncDisposable
         if (database == TestDatabase.PostgreSql)
         {
             var server = PostgreSql.PostgresTestDatabase.ServerConnectionString!;
-            postgresDatabase = "ci_env_" + Guid.NewGuid().ToString("N")[..12];
-            await PostgreSql.PostgresTestServer.CreateDatabaseAsync(server, postgresDatabase);
+            postgresDatabase = await PostgreSql.PostgresTestServer.CreateDatabaseAsync(server, "env");
             settings["ContextIndex:Database:Provider"] = "PostgreSql";
             settings["ContextIndex:Database:ConnectionString"] = new Npgsql.NpgsqlConnectionStringBuilder(server) { Database = postgresDatabase }.ToString();
         }
+        try
+        {
+            return await ComposeAsync(root, settings, database, postgresDatabase, fakeEmbeddings, modelsDirectory, configureServices, settingsOverrides,
+                environmentName);
+        }
+        catch
+        {
+            // A host that fails (or is cancelled) while it starts is never disposed by the test: its database and folder go with it.
+            if (postgresDatabase is not null)
+                await PostgreSql.PostgresTestServer.DropDatabaseAsync(PostgreSql.PostgresTestDatabase.ServerConnectionString!, postgresDatabase);
+            TestPaths.TryDeleteDirectory(root);
+            throw;
+        }
+    }
+
+    private static async Task<TestEnvironment> ComposeAsync(string root, Dictionary<string, string?> settings, TestDatabase database, string? postgresDatabase,
+        bool fakeEmbeddings, string? modelsDirectory, Action<IServiceCollection>? configureServices, IReadOnlyDictionary<string, string?>? settingsOverrides,
+        string? environmentName)
+    {
         if (settingsOverrides is not null) foreach (var (key, value) in settingsOverrides) settings[key] = value;
         if (string.IsNullOrWhiteSpace(settings.GetValueOrDefault("ContextIndex:DataProtection:CertificatePath")))
             TestKeyProtection.Configure(root, (key, value) => settings[key] = value);
@@ -91,18 +109,26 @@ public sealed class TestEnvironment : IAsyncDisposable
         configureServices?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         Hosting.HostTracker.Track(provider);
-        await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
-        if (fakeEmbeddings)
+        try
         {
-            using var scope = provider.CreateScope();
-            var profiles = scope.ServiceProvider.GetRequiredService<Core.Settings.IEmbeddingProfileStore>();
-            var profile = (await profiles.GetDefaultAsync())!;
-            profile.Provider = HashEmbeddingProviderFactory.Id;
-            profile.Model = "hash-test";
-            profile.Dimensions = 64;
-            await profiles.SaveAsync(profile);
+            await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+            if (fakeEmbeddings)
+            {
+                using var scope = provider.CreateScope();
+                var profiles = scope.ServiceProvider.GetRequiredService<Core.Settings.IEmbeddingProfileStore>();
+                var profile = (await profiles.GetDefaultAsync())!;
+                profile.Provider = HashEmbeddingProviderFactory.Id;
+                profile.Model = "hash-test";
+                profile.Dimensions = 64;
+                await profiles.SaveAsync(profile);
+            }
+            return new TestEnvironment(root, provider, database, postgresDatabase);
         }
-        return new TestEnvironment(root, provider, database, postgresDatabase);
+        catch
+        {
+            await provider.DisposeAsync();
+            throw;
+        }
     }
 
     /// <summary>Copies a folder of the repository's examples into the temporary root.</summary>
@@ -154,12 +180,50 @@ public sealed class TestEnvironment : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        if (Services is { } services) await services.DisposeAsync();
+        if (Services is { } services)
+        {
+            await DropPostgresProjectDatabasesAsync();
+            await services.DisposeAsync();
+        }
         Services = null!;
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         if (postgresDatabase is not null && PostgreSql.PostgresTestDatabase.ServerConnectionString is { } server)
             await PostgreSql.PostgresTestServer.DropDatabaseAsync(server, postgresDatabase);
         TestPaths.TryDeleteDirectory(Root);
+    }
+
+    /// <summary>
+    /// Drops the PostgreSQL project databases this environment provisioned (<c>ci_&lt;project&gt;_&lt;hash&gt;</c>, on the connector's server).
+    /// They are not part of the environment's own database, so dropping that one left them behind on the test server; idempotent, and a
+    /// failure (the server is gone, a test dropped the connector) does not fail the test.
+    /// </summary>
+    public async Task DropPostgresProjectDatabasesAsync()
+    {
+        try
+        {
+            using var scope = Services.CreateScope();
+            var sp = scope.ServiceProvider;
+            var databases = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+                sp.GetRequiredService<ContextIndexDbContext>().ProjectDatabases
+                    .Where(d => d.Provider == ContextIndex.Core.Storage.StorageProviderKind.PostgreSql));
+            if (databases.Count == 0) return;
+            var connectors = sp.GetRequiredService<ContextIndex.Infrastructure.Storage.DatabaseConnectorService>();
+            var driver = connectors.Driver(ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql);
+            var pool = Services.GetRequiredService<ContextIndex.Infrastructure.Storage.KnowledgeStorePool>();
+            foreach (var database in databases)
+            {
+                var settings = database.ConnectorId is { } id
+                    ? await connectors.GetSettingsAsync(id, CancellationToken.None)
+                    : await connectors.GetSettingsAsync(ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql, CancellationToken.None);
+                if (settings is null) continue;
+                await pool.CloseAsync(database.Id);
+                await driver.DropDatabaseAsync(settings, database.Location, CancellationToken.None);
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Console.WriteLine($"Test environment: could not drop its PostgreSQL project databases ({ex.GetType().Name}: {ex.Message}).");
+        }
     }
 }
 

@@ -389,7 +389,7 @@ GitHub Releases üzerinden isteğe bağlı güncelleme kontrolü ([Güncellemele
 
 | Anahtar | Tür | Varsayılan | Etki |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | mantıksal | `true` | `false`: güncelleme kontrolü ve indirmeler kullanılamaz (ağdan yalıtılmış veya merkezi olarak yönetilen kurulumlar). Kontrol, bir yönetici [Güncellemeler](./updates) sayfasından açana kadar kapalıdır. |
+| `ContextIndex:Updates:Allowed` | mantıksal | `true` | `false`: güncelleme kontrolü ve indirmeler kullanılamaz (ağdan yalıtılmış veya merkezi olarak yönetilen kurulumlar). Kontrolün kendisi yeni kurulumlarda varsayılan olarak açıktır; yöneticiler bunu [Güncellemeler](./updates) sayfasından kapatır. |
 | `ContextIndex:Updates:Repository` | metin | (yok) | Sürümleri kontrol edilen GitHub deposu (`owner/name`). Ayarlanmamışsa: sürümün derlendiği depo. |
 | `ContextIndex:Updates:ApiBaseUrl` | metin | `https://api.github.com` | GitHub REST API temel URL'si (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | metin listesi | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Sürüm dosyalarının indirilebileceği ana makineler (yönlendirmelerden sonra). Yalnızca HTTPS. |

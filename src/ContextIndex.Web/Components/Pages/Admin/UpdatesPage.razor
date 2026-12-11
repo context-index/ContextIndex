@@ -14,7 +14,7 @@
 @inject UpdateDownloadService Downloads
 @inject InAppUpdateService Installer
 @inject IServiceProvider PageServices
-@* Administration → Updates: installed build facts, the optional update check (off until enabled), release notes of newer releases
+@* Administration → Updates: installed build facts, the update check (on by default on new installations), release notes of newer releases
    (rendered without HTML), and the upgrade path: for direct installations the in-app installation an administrator starts (prepare,
    restart, automatic rollback; UpdateInstallPanel) or the verified download and manual steps, for containers the image commands (a
    container never replaces its own files), for installer packages the package manager's commands. No demo data: everything comes from the last real check. *@

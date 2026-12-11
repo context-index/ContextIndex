@@ -56,6 +56,19 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     }
 
     [Fact]
+    public void The_release_notes_page_is_generated_by_the_docs_build_and_listed_in_the_side_navigation()
+    {
+        // Not a file of docs-site/docs: docs-site/scripts/release-notes.cjs writes it from CHANGELOG.md at every build of the site.
+        var site = Path.Combine(TestHost.RepositoryRoot(), "docs-site");
+        var generator = File.ReadAllText(Path.Combine(site, "scripts", "release-notes.cjs"));
+        Assert.Contains($"const DOC_ID = '{ContextIndex.Web.Components.Pages.ReleaseNotesPage.DocsPage}';", generator, StringComparison.Ordinal);
+        Assert.Contains($"{{type: 'doc', id: '{ContextIndex.Web.Components.Pages.ReleaseNotesPage.DocsPage}'}}", File.ReadAllText(Path.Combine(site, "sidebars.ts")), StringComparison.Ordinal);
+        Assert.Contains("writeReleaseNotesPages(", File.ReadAllText(Path.Combine(site, "docusaurus.config.ts")), StringComparison.Ordinal);
+        Assert.Equal("https://docs.contextindex.ch/fr/docs/release-notes",
+            DocumentationLinks.ForPage("https://docs.contextindex.ch/", ContextIndex.Web.Components.Pages.ReleaseNotesPage.DocsPage, CultureInfo.GetCultureInfo("fr")));
+    }
+
+    [Fact]
     public void Every_entry_of_the_side_navigation_has_a_docs_page()
     {
         var missing = NavCatalog.Sections.SelectMany(s => s.Entries).Where(e => DocumentationLinks.Find(e.Href) is null).Select(e => e.Href).ToList();

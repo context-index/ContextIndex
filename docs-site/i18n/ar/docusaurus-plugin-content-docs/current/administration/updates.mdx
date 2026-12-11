@@ -1,6 +1,6 @@
 ---
 title: "التحديثات"
-description: "الإصدار المثبَّت، والتحقق الاختياري من التحديثات عبر GitHub Releases (متوقف افتراضيًا، وما يرسله)، وإعداداته، وتثبيت تحديث من التطبيق (مع إعادة التشغيل والتراجع التلقائي)، وترقية الحاوية، وملاحظات الإصدار، وجميع الرسائل."
+description: "الإصدار المثبَّت، والتحقق من التحديثات عبر GitHub Releases (مفعَّل افتراضيًا في التثبيتات الجديدة، وما يرسله، وكيفية إيقافه وإيقاف إشعاراته)، وإعداداته، وتثبيت تحديث من التطبيق (مع إعادة التشغيل والتراجع التلقائي)، وترقية الحاوية، وملاحظات الإصدار، وجميع الرسائل."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -11,7 +11,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
 يعرض **الإصدار الحالي** تفاصيل النسخة المثبّتة وتفضيلات التحديث. تعرض علامة تبويب التحديثات المتاحة نتيجة <span class="ci-ui" data-key="EmbHwSpaceLastCheck">آخر فحص</span> وخيارات تنزيل إصدار أحدث أو تثبيته. يتضمّن السجل ملاحظات الإصدار.
 
-تعرض صفحة **التحديثات** إصدار ContextIndex المثبَّت، وتعرض أيضًا، إن رغبت في ذلك فقط، ما إذا كان هناك إصدار أحدث وما يقدمه وكيفية الترقية إليه. **لا يحدّث ContextIndex نفسه تلقائيًا أبدًا**: فكل عملية تثبيت يبدؤها أحد المسؤولين ([تثبيت تحديث](#installing-an-update))، و**لا يتصل ContextIndex بالإنترنت للتحقق من التحديثات** حتى يفعّل أحد المسؤولين التحقق أو يضغط على <span class="ci-ui" data-key="UpdCheckNow">التحقق الآن</span>.
+تعرض صفحة **التحديثات** إصدار ContextIndex المثبَّت، وما إذا كان هناك إصدار أحدث وما يقدمه وكيفية الترقية إليه. **لا يحدّث ContextIndex نفسه تلقائيًا أبدًا**: فكل عملية تثبيت يبدؤها أحد المسؤولين ([تثبيت تحديث](#installing-an-update)).
+
+في التثبيت الجديد يكون **التحقق من التحديثات مفعَّلًا افتراضيًا**: فمرة واحدة في كل فاصل تحقق (24 ساعة) يسأل الخادم GitHub عن الإصدارات المتوفرة، بطلب واحد لا يحتوي على أي بيانات عن المشاريع أو المستخدمين أو التثبيت ([ما يرسله](#update-check)). ويُبلَّغ المسؤولون عند توفر إصدار أحدث، ويتيح الإشعار نفسه إيقاف هذه الإشعارات ([إيقاف إشعارات التحديثات](#turning-off-update-notifications)). ولكي **لا يتصل ContextIndex بالإنترنت للتحقق من التحديثات**، أوقف <span class="ci-ui" data-key="UpdEnable">التحقق دوريًا</span> ضمن [الإعدادات](#settings)، أو امنع التحقق في النشر بأكمله باستخدام `ContextIndex:Updates:Allowed=false` ([إعدادات التكوين](#configuration)). أما التثبيت الذي رُقّي من إصدار كان التحقق فيه متوقفًا افتراضيًا، فيظل التحقق فيه متوقفًا حتى يفعّله أحد المسؤولين؛ ولا تغيّر الترقية أبدًا إعدادًا حفظه أحد المسؤولين.
 
 افتح الصفحة من الشريط الجانبي ضمن **الإدارة ← التحديثات** (العنوان `/admin/updates`). لا يراها إلا المسؤولون. وعندما يرصد التحقق إصدارًا أحدث وتكون الإشعارات مفعَّلة، يحمل عنصر التنقل علامة <span class="ci-ui" data-key="RnBadgeNew">جديد</span>.
 
@@ -40,8 +42,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | متى تظهر |
 |---|---|
-| <span class="ci-ui" data-key="UpdOffByDefault">التحقق من التحديثات متوقف: لا يجري ContextIndex أي اتصال صادر للتحديثات حتى تفعّله أدناه أو تضغط على «التحقق الآن».</span> | الحالة الافتراضية: لم يُجرَ أي تحقق، والتحقق الدوري متوقف. |
-| <span class="ci-ui" data-key="UpdNeverChecked">لم يُجرَ أي تحقق بعد. التحقق الدوري مفعَّل؛ استخدم «التحقق الآن» للتحقق فورًا.</span> | التحقق مفعَّل، لكن لم يُجرَ التحقق الأول بعد. |
+| <span class="ci-ui" data-key="UpdOffByDefault">التحقق من التحديثات متوقف: لا يجري ContextIndex أي اتصال صادر للتحديثات حتى تفعّله أدناه أو تضغط على «التحقق الآن».</span> | التحقق الدوري متوقف ولم يُجرَ أي تحقق: إما أن أحد المسؤولين أوقفه، وإما أن التثبيت رُقّي من إصدار كان التحقق فيه متوقفًا افتراضيًا. |
+| <span class="ci-ui" data-key="UpdNeverChecked">لم يُجرَ أي تحقق بعد. التحقق الدوري مفعَّل؛ استخدم «التحقق الآن» للتحقق فورًا.</span> | التحقق مفعَّل (وهو الإعداد الافتراضي في التثبيت الجديد)، لكن لم يُجرَ التحقق الأول بعد؛ ويُجرى بعد بدء التشغيل بوقت قصير. |
 | <span class="ci-ui">ContextIndex … محدَّث.</span> | لم يعثر آخر تحقق على إصدار أحدث. |
 | <span class="ci-ui">يتوفر ContextIndex …. المثبَّت: ….</span> | يوجد إصدار أحدث؛ ويظهر [قسم الترقية](#upgrading). |
 | <span class="ci-ui">يتوفر ContextIndex … وتذكر ملاحظات الإصدار إصلاحات أمنية. المثبَّت: …. خطِّط للترقية قريبًا.</span> | أحد الإصدارات الأحدث (أحدث إصدار أو إصدار بينه وبين المثبَّت) هو [إصدار أمني](#security-releases)، وتظهر الرسالة في صورة تحذير. |
@@ -66,6 +68,37 @@ import Screenshot from '@site/src/components/Screenshot';
 - يكون مستوى إشعار البريد الإلكتروني وTelegram وWebhook ([الإشعارات](./notifications)) تحذيرًا، ويحمل العنوان *تحديث أمني: يتوفر ContextIndex …*.
 
 ولا يُرسَل أو يُجلَب أي شيء آخر لهذا الغرض، إذ يُحدَّد الطابع الأمني للإصدار من الملاحظات الموجودة لدى التحقق بالفعل. ويستخدم القائمون على الصيانة قسم `### Security` للإصلاحات الأمنية الفعلية فقط، ليظل التحذير محتفظًا بدلالته.
+
+## إيقاف إشعارات التحديثات {#turning-off-update-notifications}
+
+يتيح إشعار التحديث في جرس الإشعارات زر <span class="ci-ui" data-key="UpdTurnOffNotifications">إيقاف إشعارات التحديثات</span> مباشرةً، مع العبارة <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</span>
+ولا يرى هذا الزر إلا المسؤولون.
+
+<Screenshot
+  name="updates/notification-turn-off"
+  alt="إشعار التحديث في جرس الإشعارات مع زر إيقاف إشعارات التحديثات وطريقة إعادة تشغيلها"
+  marks={[
+    {n: 1, region: 'turn-off'},
+    {n: 2, region: 'hint'},
+  ]}
+  pending
+/>
+
+1. <span class="ci-ui" data-key="UpdTurnOffNotifications">إيقاف إشعارات التحديثات</span>: يوقف إشعارات التحديثات فورًا، دون طلب تأكيد.
+2. <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</span>
+
+يؤدي الضغط على الزر إلى إيقاف <span class="ci-ui" data-key="UpdNotify">إشعار المسؤولين</span> (راجع [الإعدادات](#settings))، وتظهر الرسالة
+<span class="ci-ui" data-key="UpdNotificationsTurnedOff">أُوقفت إشعارات التحديثات. يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</span> ومن ثَمّ:
+
+- يختفي إشعار التحديث من الجرس (لدى جميع المسؤولين)، وتتوقف رسائل البريد الإلكتروني وTelegram وwebhook المتعلقة بالإصدارات الجديدة؛
+- يستمر التحقق من التحديثات نفسه في العمل، فتظل هذه الصفحة تعرض الإصدارات الجديدة وملاحظاتها. ولإيقاف التحقق أيضًا، أوقف
+  <span class="ci-ui" data-key="UpdEnable">التحقق دوريًا</span>.
+
+يُسجَّل التغيير في [سجل التدقيق](./security-and-audit) بالاسم `updates.settings-changed` مع `Notify: true → false` واسم المسؤول
+الذي ضغط على الزر. ولاستعادة الإشعارات، فعّل <span class="ci-ui" data-key="UpdNotify">إشعار المسؤولين</span> مجددًا ضمن **الإدارة ← التحديثات** واحفظ. وتنتهي رسائل البريد الإلكتروني وTelegram وwebhook بالشرح نفسه:
+<span class="ci-msg" data-key="NtfBody_update_available" data-quote="partial">لإيقاف هذه الرسائل، أوقف إشعارات التحديثات من جرس الإشعارات أو من الإدارة ← التحديثات، ويمكنك إعادة تشغيلها من هناك.</span>
+ويقابل ذلك عبر واجهة HTTP API وواجهة سطر الأوامر `PUT /api/v1/admin/updates/settings` مع `"notify": false`، أو
+`contextindex updates settings --set notify=false`.
 
 <Screenshot
   name="updates/security-release"
@@ -109,7 +142,11 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="UpdNextCheck">التحقق الدوري التالي</span> | تاريخ، أو <span class="ci-ui" data-key="UpdDue">مستحق</span>، أو <span class="ci-ui" data-key="AiRtOff">متوقف</span>. |
 | <span class="ci-ui" data-key="AiRepository">المستودع</span> | مستودع GitHub (`owner/name`) الذي يجري التحقق من إصداراته. |
 
-<span class="ci-ui" data-key="UpdPrivacyHint">يرسل التحقق طلب HTTPS واحدًا إلى واجهة GitHub Releases API لهذا المستودع. لا يحتوي على أي بيانات عن المشاريع أو المستخدمين أو التثبيت.</span> وعلى وجه الدقة: طلب واحد `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` مع وكيل مستخدم عام (`ContextIndex-UpdateCheck/1`) وترويسة شرطية `If-None-Match`، دون بيانات اعتماد. وتُخزَّن النتيجة في قاعدة بيانات الإدارة، لذا تعمل الصفحة وعلامة *جديد* بعد إعادة التشغيل دون إرسال طلب جديد.
+<span class="ci-ui" data-key="UpdPrivacyHint">يرسل التحقق طلب HTTPS واحدًا إلى واجهة GitHub Releases API لهذا المستودع. لا يحتوي على أي بيانات عن المشاريع أو المستخدمين أو التثبيت.</span> وعلى وجه الدقة: طلب واحد `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` مع وكيل مستخدم عام (`ContextIndex-UpdateCheck/1`) وترويسة شرطية `If-None-Match`، دون بيانات اعتماد. ولا يحمل الطلب رقم الإصدار المثبَّت ولا أي معرّف لهذا التثبيت؛ ويرى GitHub عنوان IP العام للخادم، كما في أي طلب HTTPS. وتُخزَّن النتيجة في قاعدة بيانات الإدارة، لذا تعمل الصفحة وعلامة *جديد* بعد إعادة التشغيل دون إرسال طلب جديد.
+
+**موعد إرساله:** عندما يكون <span class="ci-ui" data-key="UpdEnable">التحقق دوريًا</span> مفعَّلًا (وهو الإعداد الافتراضي في التثبيت الجديد)، يُرسَل بعد بدء التشغيل بوقت قصير
+ثم مرة واحدة في كل فاصل تحقق، وكذلك كلما ضغط أحد المسؤولين على <span class="ci-ui" data-key="UpdCheckNow">التحقق الآن</span>.
+وعند إيقاف هذا الخيار لا يُرسَل إلا عبر *التحقق الآن*؛ ومع `ContextIndex:Updates:Allowed=false` لا يُرسَل أبدًا.
 
 ## الإعدادات {#settings}
 
@@ -129,9 +166,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | إعداد | افتراضي | النطاق | التأثير |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="UpdEnable">التحقق دوريًا</span> | متوقف | | <span class="ci-ui" data-key="UpdEnableHint">متوقف افتراضيًا. عند تشغيله، يتحقق الخادم من GitHub Releases بالفاصل الزمني المحدد.</span> يكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق. |
-| 2 | <span class="ci-ui" data-key="UpdNotify">إشعار المسؤولين</span> | مفعَّل | | <span class="ci-ui" data-key="UpdNotifyHint">عرض إشعار داخل التطبيق وعلامة في التنقل عند توفر إصدار أحدث.</span> للمسؤولين فقط، استنادًا إلى النتيجة المخزَّنة (دون اتصال بالشبكة). |
-| 3 | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span>، <span class="ci-ui" data-key="RnKindPrerelease">إصدار تجريبي</span> | <span class="ci-ui" data-key="UpdChannelHint">تعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا.</span> |
+| 1 | <span class="ci-ui" data-key="UpdEnable">التحقق دوريًا</span> | مفعَّل (التثبيتات الجديدة) | | <span class="ci-ui" data-key="UpdEnableHint">مفعّل افتراضيًا. يتحقق الخادم من GitHub Releases بالفاصل الزمني المحدد، وعند إيقافه لا يُجري ContextIndex أي اتصال للتحديثات.</span> ويظل متوقفًا في التثبيت الذي رُقّي من إصدار كان التحقق فيه متوقفًا افتراضيًا. يكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق. |
+| 2 | <span class="ci-ui" data-key="UpdNotify">إشعار المسؤولين</span> | مفعَّل | | <span class="ci-ui" data-key="UpdNotifyHint">عند توفر إصدار أحدث: إشعار داخل التطبيق وعلامة في التنقل، إضافةً إلى رسائل البريد الإلكتروني وTelegram وwebhook وفق إعدادات الإشعارات. ويتيح الإشعار نفسه إيقاف ذلك.</span> للمسؤولين فقط، استنادًا إلى النتيجة المخزَّنة (دون اتصال بالشبكة). راجع [إيقاف إشعارات التحديثات](#turning-off-update-notifications). |
+| 3 | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span>، <span class="ci-ui" data-key="RnKindPrerelease">إصدار تجريبي</span> | <span class="ci-ui" data-key="UpdChannelHint">تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">فاصل التحقق</span> | 24 ساعة | 6–168 ساعة | الفاصل الزمني بين عمليات التحقق الدوري. |
 | 5 | <span class="ci-ui" data-key="Save">حفظ</span> | | | في شريط الحفظ الذي يظهر بعد إجراء تغيير، بجانب <span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span>. يحفظ الإعدادات الأربعة جميعها: <span class="ci-ui" data-key="UpdSettingsSaved">حُفظت إعدادات التحديث.</span> |
 
@@ -346,8 +383,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## حالات الاستخدام {#use-cases}
 
-- **تثبيت دون اتصال بالإنترنت.** اترك التحقق متوقفًا، وللتأكد اضبط `ContextIndex:Updates:Allowed` على `false`.
-- **معرفة موعد صدور إصدار.** فعّل *التحقق دوريًا* و*إشعار المسؤولين*، فتظهر علامة *جديد* وإشعار.
+- **تثبيت دون اتصال بالإنترنت.** أوقف *التحقق دوريًا*، وللتأكد اضبط `ContextIndex:Updates:Allowed` على `false`.
+- **معرفة موعد صدور إصدار.** أبقِ الإعدادات الافتراضية (*التحقق دوريًا* و*إشعار المسؤولين* مفعَّلان)، فتظهر علامة *جديد*
+  وإشعار.
+- **معرفة الإصدارات دون تلقي إشعارات.** اضغط على *إيقاف إشعارات التحديثات* في الإشعار (أو أوقف *إشعار
+  المسؤولين*)؛ فيستمر التحقق في العمل وتعرض هذه الصفحة الإصدارات الجديدة.
 - **اختبار الإصدارات المرشحة على خادم مرحلي.** اختر قناة *إصدار تجريبي* على ذلك الخادم، وقناة *مستقر* في بيئة الإنتاج.
 - **تحديث خدمة Windows أو Linux دون طرفية.** امنح حساب الخدمة مجلد برنامجه مرة واحدة (راجع
   [ما سبق](#when-a-server-cannot-install-by-itself))، ثم استخدم *تثبيت التحديث* و*إعادة التشغيل والتثبيت*.

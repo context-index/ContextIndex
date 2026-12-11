@@ -86,24 +86,7 @@ public sealed class MultiProjectBenchmark(ITestOutputHelper output)
     }
 
     /// <summary>Removes the PostgreSQL project databases the run provisioned.</summary>
-    internal static async Task DropPostgresProjectDatabasesAsync(TestEnvironment env)
-    {
-        using var scope = env.Services.CreateScope();
-        var sp = scope.ServiceProvider;
-        var databases = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
-            sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().ProjectDatabases
-                .Where(d => d.Provider == ContextIndex.Core.Storage.StorageProviderKind.PostgreSql));
-        if (databases.Count == 0) return;
-        var connectors = sp.GetRequiredService<ContextIndex.Infrastructure.Storage.DatabaseConnectorService>();
-        var settings = await connectors.GetSettingsAsync(ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql, CancellationToken.None);
-        if (settings is null) return;
-        var pool = env.Services.GetRequiredService<ContextIndex.Infrastructure.Storage.KnowledgeStorePool>();
-        foreach (var database in databases)
-        {
-            await pool.CloseAsync(database.Id);
-            await connectors.Driver(ContextIndex.Infrastructure.Storage.ConnectorTypes.PostgreSql).DropDatabaseAsync(settings, database.Location, CancellationToken.None);
-        }
-    }
+    internal static Task DropPostgresProjectDatabasesAsync(TestEnvironment env) => env.DropPostgresProjectDatabasesAsync();
 
     private static async Task<string> MeasureAsync(TestEnvironment env, int projectCount)
     {
