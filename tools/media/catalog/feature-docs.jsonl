@@ -4117,6 +4117,7 @@
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/models-and-embeddings", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/my-notifications", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/projects", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
+{"feature": "admin.plugins.cloud.free-license.licensing-change", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.free-license.non-commercial", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.free-license.reconfirm", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.free-license.terms", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
@@ -4279,6 +4280,7 @@
 {"feature": "admin.plugins.cloud.store.install.licence-terms", "page": "administration/contextindex-cloud", "rules": ["quote FreePluginLicenceTermsLink","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.install.licence-terms", "page": "administration/plugins", "rules": ["quote FreePluginLicenceTermsLink"]}
 {"feature": "admin.plugins.cloud.store.licence-level", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.store.licensing-change", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.refresh", "page": "administration/contextindex-cloud", "rules": ["quote CloudStoreRefresh","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.trial", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.subscriptions", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
