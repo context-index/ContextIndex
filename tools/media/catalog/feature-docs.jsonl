@@ -3892,6 +3892,7 @@
 {"feature": "admin.plugins.assemblies.card.license.free", "page": "administration/plugins", "rules": ["quote PluginFreeLicenseActive","quote PluginFreeLicenseExpired","quote PluginFreeLicenseFailed","screenshot plugins/credential-remove","screenshot plugins/free-licence"]}
 {"feature": "admin.plugins.assemblies.card.license.free.confirm", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.free.get", "page": "administration/plugins", "rules": ["quote CloudGetFree","screenshot plugins/credential-remove"]}
+{"feature": "admin.plugins.assemblies.card.license.free.statement", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.internet-required", "page": "administration/plugins", "rules": ["quote PluginActivationInternetRequired","screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.non-commercial", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.paste", "page": "administration/plugins", "rules": ["quote PluginLicensePaste","screenshot plugins/credential-remove"]}
@@ -7900,7 +7901,7 @@
 {"feature": "layout.toasts.link", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve","screenshot client-agents/account-page"]}
 {"feature": "layout.toasts.link", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar", "page": "administration/client-agents", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.update-turn-off"]}
-{"feature": "layout.top-bar", "page": "administration/contextindex-cloud", "rules": ["child layout.top-bar.notifications.panel.free-licence-declaration","child layout.top-bar.resource-indicator.contribution.settings","child layout.top-bar.resource-indicator.contribution.settings.cancel"]}
+{"feature": "layout.top-bar", "page": "administration/contextindex-cloud", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel"]}
 {"feature": "layout.top-bar", "page": "administration/database", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/database-connections", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar", "page": "administration/deployment-modes", "rules": ["child layout.top-bar.search.groups.projects","child layout.top-bar.search.groups.users"]}
@@ -7965,6 +7966,7 @@
 {"feature": "layout.top-bar.language.persistence", "page": "user-guide/interface", "rules": ["screenshot interface/language"]}
 {"feature": "layout.top-bar.language.persistence", "page": "user-guide/signing-in", "rules": ["quote Language"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-downloads"]}
+{"feature": "layout.top-bar.notifications", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/database-connections", "rules": ["quote Refresh","screenshot database-connections/page"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/diagnostics", "rules": ["quote Refresh","screenshot diagnostics/page"]}
@@ -8013,6 +8015,7 @@
 {"feature": "layout.top-bar.notifications", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/page"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/token-analytics", "rules": ["quote Refresh","screenshot token-analytics/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-downloads"]}
+{"feature": "layout.top-bar.notifications.count", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/database-connections", "rules": ["screenshot database-connections/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/diagnostics", "rules": ["screenshot diagnostics/page"]}
@@ -8054,7 +8057,7 @@
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/page"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/client-agents", "rules": ["child layout.top-bar.notifications.panel.update-turn-off"]}
-{"feature": "layout.top-bar.notifications.panel", "page": "administration/contextindex-cloud", "rules": ["child layout.top-bar.notifications.panel.free-licence-declaration"]}
+{"feature": "layout.top-bar.notifications.panel", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/database-connections", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/diagnostics", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/notifications", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
@@ -8080,13 +8083,17 @@
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/search-quality", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/signing-in", "rules": ["child layout.top-bar.notifications.panel.update-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/token-analytics", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
+{"feature": "layout.top-bar.notifications.panel.acknowledge", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.acknowledge", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.acknowledge", "page": "user-guide/interface", "rules": ["quote Acknowledge","screenshot interface/notifications"]}
+{"feature": "layout.top-bar.notifications.panel.empty", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.empty", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.empty", "page": "user-guide/interface", "rules": ["quote NoNotifications","quote NoNotificationsHint"]}
 {"feature": "layout.top-bar.notifications.panel.free-licence-declaration", "page": "administration/contextindex-cloud", "rules": ["quote NtfType_plugin_free_license_statement"]}
+{"feature": "layout.top-bar.notifications.panel.item", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.item", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.item", "page": "user-guide/interface", "rules": ["quote NotificationTransient","quote NtfPersonalItem","quote Resolved","screenshot interface/notifications"]}
+{"feature": "layout.top-bar.notifications.panel.link", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "administration/diagnostics", "rules": ["quote NavIndexingJobs"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "administration/notifications", "rules": ["quote NavUpdates"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
@@ -8098,11 +8105,14 @@
 {"feature": "layout.top-bar.notifications.panel.link", "page": "user-guide/operations-dashboard", "rules": ["quote NavIndexingJobs","quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "user-guide/overview", "rules": ["quote NavIndexingJobs"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "user-guide/projects", "rules": ["quote ChangeDatabase"]}
+{"feature": "layout.top-bar.notifications.panel.load-failed", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.load-failed", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.load-failed", "page": "user-guide/interface", "rules": ["quote NotificationsLoadFailed"]}
+{"feature": "layout.top-bar.notifications.panel.operations", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.operations", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.operations", "page": "user-guide/interface", "rules": ["quote NavOperationsDashboard","screenshot interface/notifications"]}
 {"feature": "layout.top-bar.notifications.panel.operations", "page": "user-guide/overview", "rules": ["quote NavOperationsDashboard"]}
+{"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/database-connections", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/diagnostics", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/notifications", "rules": ["quote Refresh"]}
@@ -8120,15 +8130,18 @@
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/projects", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/search-quality", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/token-analytics", "rules": ["quote Refresh"]}
+{"feature": "layout.top-bar.notifications.panel.show-resolved", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.show-resolved", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.show-resolved", "page": "user-guide/interface", "rules": ["quote Resolved","quote ShowResolved","screenshot interface/notifications"]}
 {"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-downloads"]}
+{"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "administration/updates", "rules": ["quote UpdNotificationsTurnedOff","quote UpdTurnOffNotifications","quote UpdTurnOffNotificationsHint","screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve","screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "user-guide/interface", "rules": ["screenshot interface/notifications"]}
 {"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.notifications.polling", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/free-licence-declaration-notification"]}
 {"feature": "layout.top-bar.notifications.polling", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.open-navigation", "page": "user-guide/interface", "rules": ["quote OpenNavigation"]}
 {"feature": "layout.top-bar.plugin-items", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-downloads"]}
