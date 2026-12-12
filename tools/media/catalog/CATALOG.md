@@ -2919,7 +2919,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Confirm `layout.confirm-dialog.result` (behavior): 0 / 0 / 0
   - Keyword-only results `layout.degraded-mode-notice` (element): 0 / 0 / 0
   - An unhandled error has occurred. `layout.error-banner` (element): 0 / 0 / 0 — **changed**
-  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0
+  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0 — **changed**
   - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0
   - Made with love in Switzerland `layout.made-in-switzerland` (element): 0 / 0 / 0 — **changed**
   - Not found `layout.not-found` (element): 0 / 0 / 0
@@ -41910,7 +41910,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
-- `administration/usage-statistics`: 51 feature(s)
 - `administration/users-and-access`: 78 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)

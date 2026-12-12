@@ -348,7 +348,7 @@ public sealed class SearchRerankerTests
             snapshot = counters.Snapshot();
             Assert.Equal(1, snapshot["feature:search-reranker.top-k.raised"]);
             Assert.Equal(1, snapshot["feature:search-reranker.time-limit.lowered"]);
-            // Every key the reranker can count is on the allow-list of the usage report (and so in the receiver's copy).
+            // Every key the reranker can count is on the allow-list of the usage report (and so in the receiver's list).
             Assert.All(SearchRerankUsage.Names, name => Assert.True(ContextIndex.Core.Usage.FeatureUsageKeys.IsAllowed("feature:" + name), name));
             Assert.Equal(21, SearchRerankUsage.Names.Count());
         }
