@@ -350,6 +350,10 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         var retention = Page.GetByTestId("ai-event-retention");
         await Expect(retention).ToHaveValueAsync("0");
         await Expect(retention.Locator("option:checked")).ToHaveTextAsync("Never");
+        // "Delete inactive conversations after": Never by default (a conversation is kept until its user deletes it).
+        var conversations = Page.GetByTestId("ai-retention");
+        await Expect(conversations).ToHaveValueAsync("0");
+        await Expect(conversations.Locator("option:checked")).ToHaveTextAsync("Never");
 
         // The full list: stored in the database, only this model's events, newest first.
         await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
@@ -382,5 +386,38 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         await Page.SetViewportSizeAsync(390, 844);
         Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the events page scrolls sideways at 390 px");
         await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Turning_on_the_automatic_deletion_of_conversations_asks_once_more_and_cancel_keeps_them()
+    {
+        await ResetAsync();
+        try
+        {
+            await GotoAsync("/admin/ai-models?tab=settings");
+            var retention = Page.GetByTestId("ai-retention");
+            await Expect(retention).ToHaveValueAsync("0");
+            await retention.SelectOptionAsync("90");
+            await Page.GetByTestId("ai-settings-save").ClickAsync();
+            var dialog = Page.GetByTestId("confirm-dialog");
+            await Expect(dialog).ToContainTextAsync("Delete conversations automatically");
+            await Expect(dialog).ToContainTextAsync("Conversations without activity for 90 days will be deleted permanently every day");
+            // Cancel: nothing is saved, the conversations stay.
+            await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+            await Expect(dialog).ToBeHiddenAsync();
+            Assert.Equal(0, (await Fixture.SettingsAsync()).RetentionDays);
+            // Confirmed: saved.
+            await Page.GetByTestId("ai-settings-save").ClickAsync();
+            await dialog.GetByRole(AriaRole.Button, new() { Name = "Delete conversations automatically" }).ClickAsync();
+            await Expect(dialog).ToBeHiddenAsync();
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while ((await Fixture.SettingsAsync()).RetentionDays != 90 && DateTime.UtcNow < deadline) await Task.Delay(200);
+            Assert.Equal(90, (await Fixture.SettingsAsync()).RetentionDays);
+            await AssertHealthyAsync();
+        }
+        finally
+        {
+            await ResetAsync();
+        }
     }
 }

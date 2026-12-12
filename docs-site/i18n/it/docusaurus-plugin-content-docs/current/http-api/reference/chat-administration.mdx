@@ -140,6 +140,8 @@ curl -X POST \
 
 Attivare la chat; modelli predefinito, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (registrato nell'audit). Consentire endpoint remoti richiede remoteEndpointsConsent=true; attivare la ricerca web richiede webSearchConsent=true.
 
+settings.retentionDays: 0 (predefinito) conserva le conversazioni finché il loro utente non le elimina. Attivarne l'eliminazione automatica, o accorciarla, richiede la seconda conferma confirmConversationCleanup=true (senza: 400 su RetentionDays); la modifica e ogni pulizia vengono registrate nell'audit.
+
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
@@ -219,7 +221,8 @@ Esempio (Valori predefiniti):
       "schedules": [],
       "models": {}
     },
-    "retentionDays": 90,
+    "retentionDays": 0,
+    "defaultsRevision": 0,
     "modelEventRetentionDays": 0,
     "ollama": {
       "enabled": false,
@@ -236,7 +239,8 @@ Esempio (Valori predefiniti):
     "allowRemoteEndpoints": false
   },
   "remoteEndpointsConsent": false,
-  "webSearchConsent": false
+  "webSearchConsent": false,
+  "confirmConversationCleanup": false
 }
 ```
 
@@ -258,7 +262,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
+  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
   "http://127.0.0.1:5184/api/v1/admin/chat/settings"
 ```
 
@@ -1519,6 +1523,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `generationTimeoutSeconds` | intero (int32) | no |  |
 | `runtime` | [`ChatRuntimeSettings`](#schema-chatruntimesettings) | no |  |
 | `retentionDays` | intero (int32) | no |  |
+| `defaultsRevision` | intero (int32) | no |  |
 | `modelEventRetentionDays` | intero (int32) | no |  |
 | `ollama` | [`EndpointSettings`](#schema-endpointsettings) | no |  |
 | `openAiCompatible` | [`EndpointSettings`](#schema-endpointsettings) | no |  |
@@ -2100,6 +2105,7 @@ Un campo di impostazione tipizzato che una strategia aggiunge alle impostazioni 
 | `settings` | [`ChatSettings`](#schema-chatsettings) | sì |  |
 | `remoteEndpointsConsent` | booleano | no |  |
 | `webSearchConsent` | booleano | no |  |
+| `confirmConversationCleanup` | booleano | no |  |
 
 ### `SecretRequest` {#schema-secretrequest}
 

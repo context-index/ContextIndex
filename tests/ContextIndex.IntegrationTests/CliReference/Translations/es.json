@@ -396,7 +396,7 @@
   "Pin a chat model to a device (auto, cpu or gpu:<id>).": "Fija un modelo de chat a un dispositivo (auto, cpu o gpu:<id>).",
   "Retry the GPU after a failure.": "Vuelve a intentar usar la GPU tras un error.",
   "The chat settings (models, generation, runtime, placement, endpoints, web search).": "La configuración del chat (modelos, generación, entorno de ejecución, ubicación, endpoints, búsqueda web).",
-  "Change chat settings (--set name=value or --file); consents as flags, like the dialogs.": "Cambia la configuración del chat (--set name=value o --file); los consentimientos se dan con indicadores, como en los cuadros de diálogo.",
+  "Change chat settings (--set name=value or --file); consents as flags, like the dialogs; turning on or shortening the automatic deletion of conversations (retentionDays) asks once more.": "Cambia la configuración del chat (--set name=value o --file); los consentimientos se dan con indicadores, como en los cuadros de diálogo; activar o acortar la eliminación automática de conversaciones (retentionDays) pide una confirmación adicional.",
   "Consent to send questions and excerpts to model endpoints on other machines.": "Consiente el envío de preguntas y extractos a endpoints de modelos en otros equipos.",
   "Consent to send questions to the web search provider.": "Consiente el envío de preguntas al proveedor de búsqueda web.",
   "Which chat secrets are stored (never their values).": "Qué secretos del chat están almacenados (nunca sus valores).",

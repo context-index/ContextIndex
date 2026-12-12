@@ -2,16 +2,18 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Auditing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Modules.Chat.Conversations;
 
 /// <summary>
-/// Deletes conversations that were not updated within <see cref="ChatSettings.RetentionDays"/> and the model runtime's events older than
-/// <see cref="ChatSettings.ModelEventRetentionDays"/> (never by default) - run by the daily maintenance.
+/// Deletes conversations that were not updated within <see cref="ChatSettings.RetentionDays"/> (never by default: a conversation is kept until
+/// its user deletes it) and the model runtime's events older than <see cref="ChatSettings.ModelEventRetentionDays"/> (never by default) - run by
+/// the daily maintenance. A run that deleted conversations is audited (<c>chat.conversations-expired</c>: the number, never user content).
 /// </summary>
-public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings, ILogger<ChatRetentionService> logger)
+public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings, ILogger<ChatRetentionService> logger, IAuditLog? audit = null)
 {
     public async Task<int> PurgeAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
@@ -29,6 +31,12 @@ public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings
             deleted += await db.ChatConversations.Where(c => batch.Contains(c.Id)).ExecuteDeleteAsync(cancellationToken);
         }
         logger.LogInformation("Chat retention deleted {Count} conversations not updated since {Cutoff:u}", deleted, cutoff);
+        if (deleted > 0 && audit is not null)
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = AuditActor.System.Actor, Action = "chat.conversations-expired", Target = "chat",
+                Details = $"deleted: {deleted}; not updated since: {cutoff:yyyy-MM-dd HH:mm}Z; RetentionDays: {current.RetentionDays}",
+            }, cancellationToken);
         return deleted;
     }
 }
