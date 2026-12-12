@@ -63,7 +63,8 @@ bei den Belegen des KI-Chats:
 1. **Stichwortsuche** findet die Passagen, die Wörter der Suchanfrage enthalten, und gewichtet sie mit BM25: Seltene Wörter wiegen stärker als häufige,
    wiederholte Wörter stärker als eine einzelne Nennung, und lange Passagen werden nicht wegen ihrer Länge bevorzugt. SQLite verwendet seinen Volltextindex (FTS5),
    PostgreSQL seine Volltextsuche mit derselben Art der Gewichtung. Bezeichner werden auch in ihre Bestandteile zerlegt, sodass eine Suche nach
-   `CustomerId` auch Passagen über die Kunden-ID findet.
+   `CustomerId` auch Passagen über die Kunden-ID findet. Arabische Wörter werden mit und ohne ihre Vokalzeichen (Taschkil) und Tatwil
+   gefunden: `كتب` findet auch `كَتَبَ` und `كتـــب`; Buchstabenformen wie `أ` und `ا` bleiben verschieden.
 2. **Semantische Suche** (Hybrid und Semantisch) bettet die Suchanfrage mit dem Embedding-Modell der Projekte ein und findet die Passagen mit der
    ähnlichsten Bedeutung (Kosinusähnlichkeit der Vektoren), in jeder Sprache, die das Modell kennt. Projekte mit unterschiedlichen Embedding-Modellen werden
    je Modell durchsucht.

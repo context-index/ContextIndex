@@ -219,7 +219,8 @@ public sealed class AnalyzerRegistry
         var catalog = Analyzers;
         foreach (var p in catalog.Diagram) sb.Append(p.Id).Append('@').Append(p.Version).Append(';');
         sb.Append(catalog.FragmentFingerprint);
-        sb.Append("pipeline@3");
+        // Raised when the pipeline writes documents differently (every file is analyzed again once). 4: keyword text without Arabic marks.
+        sb.Append("pipeline@4");
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16];
     }
 

@@ -42068,7 +42068,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects`: 487 feature(s)
 - `user-guide/release-notes`: 19 feature(s)
 - `user-guide/reports`: 45 feature(s)
-- `user-guide/search`: 105 feature(s)
 - `user-guide/search-quality`: 72 feature(s)
 - `user-guide/signing-in`: 135 feature(s)
 - `user-guide/support`: 8 feature(s)
