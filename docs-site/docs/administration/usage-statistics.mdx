@@ -226,7 +226,8 @@ allow-list are counted (at most 4,096 keys, each capped at 1,000,000,000).
 #### Every key that can be sent {#every-feature-key}
 
 The allow-list is `src/ContextIndex.Core/Usage/feature-usage-keys.json` in the source; the receiver drops counts of keys it does not know.
-Nothing else is ever counted. Tests check that every page route, MCP tool, API route group and CLI command of the build is on it.
+The receiver accepts every key of this list and keeps the keys that later versions stop counting, so older installations keep their
+counts; a test pins both lists by version, number of keys and SHA-256. Nothing else is ever counted. Tests check that every page route, MCP tool, API route group and CLI command of the build is on it.
 
 | Category | Counted when | Names |
 |---|---|---|
