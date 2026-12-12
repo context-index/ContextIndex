@@ -264,6 +264,7 @@
   <data name="Embedding_similarity_only_meaning_7d517df3" xml:space="preserve"><value>تشابه التضمين فقط (المعنى، وإعادة الصياغة، واللغات الأخرى).</value></data>
   <data name="Enable_or_disable_the_09ce4b2e" xml:space="preserve"><value>تفعيل الفحص الدوري أو تعطيله (مفعَّل افتراضيًا في عمليات التثبيت الجديدة)، واختيار القناة (stable/prerelease) والفاصل الزمني والإشعارات (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Enable_the_chat_default_54698b38" xml:space="preserve"><value>تفعيل المحادثة؛ والنماذج الافتراضية والمفعَّلة والخاصة بكل مشروع؛ والقيم الافتراضية للتوليد وحدود كل محادثة، وإعدادات السياق، وCPU/GPU، والتزامن، وقائمة الانتظار، والمهلة، والاحتفاظ، والذاكرة، والبحث على الويب، ونقاط النهاية (يُسجَّل في سجل التدقيق). يتطلب السماح بنقاط النهاية البعيدة remoteEndpointsConsent=true؛ ويتطلب تفعيل البحث على الويب webSearchConsent=true.</value></data>
+  <data name="settings_retentionDays_0_the_3b01fc9a" xml:space="preserve"><value>settings.retentionDays: القيمة 0 (الافتراضية) تحتفظ بالمحادثات إلى أن يحذفها أصحابها. يتطلب تفعيل حذفها التلقائي أو تقصير مدته التأكيد الثاني confirmConversationCleanup=true (بدونه: 400 على RetentionDays)؛ ويُسجَّل التغيير وكل عملية تنظيف في سجل التدقيق.</value></data>
   <data name="Enabled_92c1cdfd" xml:space="preserve"><value>مفعَّل</value></data>
   <data name="End_of_the_time_8cc3fead" xml:space="preserve"><value>نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن.</value></data>
   <data name="Endpoint_or_MCP_tool_46a34d60" xml:space="preserve"><value>نقطة النهاية أو أداة MCP</value></data>

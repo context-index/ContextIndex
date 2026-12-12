@@ -1748,28 +1748,28 @@
 {"feature": "admin.ai-models.settings", "page": "administration/plugins", "rules": ["child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.save","child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings", "page": "administration/settings", "rules": ["child admin.ai-models.settings.project-models.add","child admin.ai-models.settings.save"]}
 {"feature": "admin.ai-models.settings", "page": "administration/sign-in-methods", "rules": ["child admin.ai-models.settings.save-bar","child admin.ai-models.settings.save-bar.changed","child admin.ai-models.settings.save-bar.errors"]}
-{"feature": "admin.ai-models.settings", "page": "administration/updates", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.editor.auto-load"]}
+{"feature": "admin.ai-models.settings", "page": "administration/updates", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.retention-days","child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings", "page": "administration/users-and-access", "rules": ["child admin.ai-models.settings.runtime.per-model.edit"]}
 {"feature": "admin.ai-models.settings", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings", "page": "getting-started/system-requirements", "rules": ["child admin.ai-models.settings.runtime.memory-budget"]}
 {"feature": "admin.ai-models.settings", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.ai-models.settings.gpu.default-device","child admin.ai-models.settings.gpu.layers","child admin.ai-models.settings.gpu.mode"]}
 {"feature": "admin.ai-models.settings", "page": "troubleshooting/postgresql-connection", "rules": ["child admin.ai-models.settings.save-bar"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/ai-chat", "rules": ["child admin.ai-models.settings.active-models","child admin.ai-models.settings.evidence-budget","child admin.ai-models.settings.history-turns"]}
-{"feature": "admin.ai-models.settings", "page": "user-guide/api-access", "rules": ["child admin.ai-models.settings.event-retention"]}
-{"feature": "admin.ai-models.settings", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.runtime.per-model.editor"]}
+{"feature": "admin.ai-models.settings", "page": "user-guide/api-access", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.retention-days"]}
+{"feature": "admin.ai-models.settings", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.retention-days","child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/chat-analytics", "rules": ["child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/interface", "rules": ["child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models","child admin.ai-models.settings.endpoints.openai"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/local-ai-models", "rules": ["quote AiSettings","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.settings.active-models","child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.settings.accelerators","child admin.ai-models.settings.accelerators.activate","child admin.ai-models.settings.accelerators.docs"]}
-{"feature": "admin.ai-models.settings", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.row"]}
+{"feature": "admin.ai-models.settings", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.retention-days","child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/operations-dashboard", "rules": ["child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models","child admin.ai-models.settings.endpoints.openai"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/projects", "rules": ["child admin.ai-models.settings.active-models","child admin.ai-models.settings.energy.schedules","child admin.ai-models.settings.energy.schedules.remove"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/search", "rules": ["child admin.ai-models.settings.runtime.per-model.filter"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/search-quality", "rules": ["quote AiSettings"]}
 {"feature": "admin.ai-models.settings", "page": "user-guide/system-monitor", "rules": ["quote AiSettings"]}
-{"feature": "admin.ai-models.settings", "page": "user-guide/token-analytics", "rules": ["child admin.ai-models.settings.event-retention"]}
+{"feature": "admin.ai-models.settings", "page": "user-guide/token-analytics", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.retention-days"]}
 {"feature": "admin.ai-models.settings.accelerators", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.settings.accelerators.docs"]}
 {"feature": "admin.ai-models.settings.accelerators", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.settings.accelerators.activate", "page": "user-guide/models-and-embeddings", "rules": ["quote AccPackSuggestActivateButton","screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
@@ -1868,7 +1868,14 @@
 {"feature": "admin.ai-models.settings.project-models.remove", "page": "user-guide/projects", "rules": ["quote Remove"]}
 {"feature": "admin.ai-models.settings.relationship-expansion", "page": "user-guide/local-ai-models", "rules": ["quote AiRelationshipExpansion"]}
 {"feature": "admin.ai-models.settings.reset", "page": "user-guide/local-ai-models", "rules": ["quote Reset"]}
-{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/local-ai-models", "rules": ["quote AiRetentionDays"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "administration/updates", "rules": ["quote AiEventKeepNever"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/api-access", "rules": ["quote AiEventKeepNever"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/api-analytics", "rules": ["quote AiEventKeep1Year"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/local-ai-models", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever","quote AiRetentionConfirmTitle"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/my-usage", "rules": ["quote AiEventKeep1Year"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/projects", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/search-quality", "rules": ["quote AiEventKeep1Year"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/token-analytics", "rules": ["quote AiEventKeep1Year"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "administration/database-connections", "rules": ["child admin.ai-models.settings.runtime.per-model.page-size"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "administration/indexing-performance", "rules": ["child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "administration/notifications", "rules": ["child admin.ai-models.settings.runtime.per-model.edit","child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.filter"]}

@@ -230,7 +230,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`chat models device`](#chat-models-device) | Remote | Ein Chat-Modell an ein Gerät binden (auto, cpu oder gpu:&lt;id>). |
 | [`chat models gpu-retry`](#chat-models-gpu-retry) | Remote | Die GPU nach einem Fehler erneut versuchen. |
 | [`chat settings show`](#chat-settings-show) | Remote | Die Chat-Einstellungen (Modelle, Generierung, Laufzeit, Platzierung, Endpunkte, Websuche). |
-| [`chat settings set`](#chat-settings-set) | Remote | Chat-Einstellungen ändern (--set name=value oder --file); Zustimmungen als Flags, wie in den Dialogen. |
+| [`chat settings set`](#chat-settings-set) | Remote | Chat-Einstellungen ändern (--set name=value oder --file); Zustimmungen als Flags, wie in den Dialogen; das automatische Löschen von Unterhaltungen einzuschalten oder zu verkürzen (retentionDays) fragt noch einmal nach. |
 | [`chat secrets list`](#chat-secrets-list) | Remote | Welche Chat-Geheimnisse gespeichert sind (niemals ihre Werte). |
 | [`chat secrets set`](#chat-secrets-set) | Remote | Ein Chat-Geheimnis speichern (huggingface-token oder openai-api-key; Wert: Eingabeaufforderung oder CONTEXTINDEX_SECRET). |
 | [`chat secrets remove`](#chat-secrets-remove) | Remote | Ein Chat-Geheimnis entfernen. |
@@ -4279,7 +4279,7 @@ contextindex chat settings show
 
 ### `contextindex chat settings set` {#chat-settings-set}
 
-Chat-Einstellungen ändern (--set name=value oder --file); Zustimmungen als Flags, wie in den Dialogen.
+Chat-Einstellungen ändern (--set name=value oder --file); Zustimmungen als Flags, wie in den Dialogen; das automatische Löschen von Unterhaltungen einzuschalten oder zu verkürzen (retentionDays) fragt noch einmal nach.
 
 ```text
 contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]

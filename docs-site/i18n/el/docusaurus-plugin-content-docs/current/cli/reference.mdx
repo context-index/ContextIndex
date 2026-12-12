@@ -230,7 +230,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`chat models device`](#chat-models-device) | Απομακρυσμένη | Καθήλωση ενός μοντέλου συνομιλίας σε μια συσκευή (auto, cpu ή gpu:&lt;id>). |
 | [`chat models gpu-retry`](#chat-models-gpu-retry) | Απομακρυσμένη | Νέα προσπάθεια με τη GPU μετά από αποτυχία. |
 | [`chat settings show`](#chat-settings-show) | Απομακρυσμένη | Οι ρυθμίσεις συνομιλίας (μοντέλα, παραγωγή, περιβάλλον εκτέλεσης, τοποθέτηση, τελικά σημεία, αναζήτηση στον ιστό). |
-| [`chat settings set`](#chat-settings-set) | Απομακρυσμένη | Αλλαγή των ρυθμίσεων συνομιλίας (--set name=value ή --file)· οι συναινέσεις ως σημαίες, όπως στα παράθυρα διαλόγου. |
+| [`chat settings set`](#chat-settings-set) | Απομακρυσμένη | Αλλαγή των ρυθμίσεων συνομιλίας (--set name=value ή --file)· οι συναινέσεις ως σημαίες, όπως στα παράθυρα διαλόγου· η ενεργοποίηση ή η συντόμευση της αυτόματης διαγραφής συνομιλιών (retentionDays) ζητά ξανά επιβεβαίωση. |
 | [`chat secrets list`](#chat-secrets-list) | Απομακρυσμένη | Ποια μυστικά συνομιλίας είναι αποθηκευμένα (ποτέ οι τιμές τους). |
 | [`chat secrets set`](#chat-secrets-set) | Απομακρυσμένη | Αποθήκευση ενός μυστικού συνομιλίας (huggingface-token ή openai-api-key· τιμή: προτροπή ή CONTEXTINDEX_SECRET). |
 | [`chat secrets remove`](#chat-secrets-remove) | Απομακρυσμένη | Αφαίρεση ενός μυστικού συνομιλίας. |
@@ -4279,7 +4279,7 @@ contextindex chat settings show
 
 ### `contextindex chat settings set` {#chat-settings-set}
 
-Αλλαγή των ρυθμίσεων συνομιλίας (--set name=value ή --file)· οι συναινέσεις ως σημαίες, όπως στα παράθυρα διαλόγου.
+Αλλαγή των ρυθμίσεων συνομιλίας (--set name=value ή --file)· οι συναινέσεις ως σημαίες, όπως στα παράθυρα διαλόγου· η ενεργοποίηση ή η συντόμευση της αυτόματης διαγραφής συνομιλιών (retentionDays) ζητά ξανά επιβεβαίωση.
 
 ```text
 contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
