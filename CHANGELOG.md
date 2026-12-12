@@ -53,6 +53,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **ONNX Runtime telemetry:** the official ONNX Runtime builds that run the local embedding models collect usage data for Microsoft by
+  default. ContextIndex now switches it off before ONNX Runtime starts on Linux and macOS (`ORT_DISABLE_TELEMETRY=1`) and in Windows
+  builds with the CPU runtime (ONNX Runtime's internal `ORT_RUNNING_UNIT_TESTS` switch). **The default Windows build (DirectML,
+  ONNX Runtime 1.24.4) is only partly covered:** it has no such switch, so its start-up event is still written to Windows event tracing
+  (runtime version, CPU, memory); later events are switched off. No elevated event trace has been recorded.
 - **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the
   sanctions source links under it open SECO's English pages (sanctions overview, search for sanctioned persons and entities) instead
   of German ones; the list of ordinances in force exists only in German, French and Italian and keeps its German link, now marked

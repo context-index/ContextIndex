@@ -37,6 +37,7 @@ public static class NpuSessions
         }
         configureProvider(options);
         var path = compiledModelPath is { } compiled && File.Exists(compiled) ? compiled : modelPath;
+        OnnxTelemetry.DisableEvents();
         return new InferenceSession(path, options);
     }
 
