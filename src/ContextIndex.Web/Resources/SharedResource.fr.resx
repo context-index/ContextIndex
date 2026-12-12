@@ -2789,8 +2789,10 @@
   <data name="AiTimeout" xml:space="preserve"><value>Délai maximal de génération</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Décharger après une période d'inactivité</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = garder chargé</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Supprimer les conversations après (jours)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Jours sans activité ; 0 = conserver jusqu'à suppression par l'utilisateur.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Supprimer les conversations inactives après</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Jamais (par défaut) conserve chaque conversation jusqu'à ce que son utilisateur la supprime. Sinon, les conversations sans activité depuis cette durée sont supprimées définitivement chaque jour, avec leurs messages et leurs notes de mémoire.</value></data>
+  <data name="AiRetentionConfirmTitle" xml:space="preserve"><value>Supprimer automatiquement les conversations</value></data>
+  <data name="AiRetentionConfirm" xml:space="preserve"><value>Les conversations sans activité depuis {0, plural, one {# jour} other {# jours}} seront supprimées définitivement chaque jour, avec leurs messages et leurs notes de mémoire ; leurs utilisateurs ne sont pas consultés. La modification et chaque nettoyage sont consignés dans le journal d'audit. Les supprimer automatiquement ?</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Extension par les relations</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Transmettre également au modèle les passages qui définissent les entités nommées dans la question et les entités qui leur sont liées (relations vérifiées et documentées, dans des limites fixées).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Modèle par projet</value></data>
@@ -2831,6 +2833,7 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Seuls les points de terminaison sur cette machine (bouclage) sont autorisés. Autorisez d'abord les points de terminaison distants avec un consentement explicite.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Les points de terminaison distants doivent utiliser HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Autoriser les points de terminaison distants nécessite de confirmer que les questions et les extraits de sources leur seront envoyés.</value></data>
+  <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>La suppression automatique des conversations demande une seconde confirmation : les conversations sans activité depuis cette durée sont supprimées définitivement chaque jour, avec leurs messages et leurs notes de mémoire.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>Le chat IA est désactivé. Un administrateur peut l'activer sous Administration &gt; Modèles d'IA locaux.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Le chat IA est désactivé par la configuration du serveur (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>Aucun modèle de chat n'est sélectionné. Un administrateur peut installer un modèle et choisir un modèle par défaut sous Administration &gt; Modèles d'IA locaux.</value></data>
