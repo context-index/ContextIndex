@@ -196,6 +196,11 @@ public static class CloudEndpoints
         ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseRequest),
             [new("confirm", "Non-commercial use confirmed for the shown terms", new CloudFreeLicenseRequest(true, "2026-11"))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseDeclarationRequest),
+        [
+            new("person-project", "A private person, for a project (work, a client or a business)", new CloudFreeLicenseDeclarationRequest(CloudFreeLicenseUses.PersonProject, "2026-11")),
+            new("organisation", "A company or organisation", new CloudFreeLicenseDeclarationRequest(CloudFreeLicenseUses.Organisation)),
+        ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudPurchaseRequest),
         [
             new("business", "Business with three device seats, prefilled e-mail", new CloudPurchaseRequest("Business", 3, null, null, "admin@example.org", true)),

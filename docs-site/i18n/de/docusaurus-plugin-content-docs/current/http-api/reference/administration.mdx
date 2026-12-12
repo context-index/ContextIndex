@@ -5419,6 +5419,15 @@ ContextIndex fordert diese Lizenz automatisch an, wenn ein kostenloses Plugin in
 |---|---|
 | `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest), null zulässig |
 
+Beispiel (Privatperson, für ein Projekt (Arbeit, Kunde oder Geschäft)):
+
+```json
+{
+  "use": "person-project",
+  "termsVersion": "2026-11"
+}
+```
+
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
@@ -5438,7 +5447,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
 ```
 
@@ -5477,7 +5486,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Mache oder ändere die Angabe für die kostenlosen Lizenzen: use = person-private, person-project oder organisation, für die angezeigten Lizenzbedingungen (termsVersion, Standard ist die aktuelle Version).
 
-Wird mit jeder Anfrage nach einer kostenlosen Lizenz an die ContextIndex Cloud gesendet, Verlängerungen eingeschlossen; die kostenlosen Lizenzen dieser Installation werden beim nächsten Wartungslauf erneut damit angefordert, solange der Server online ist. Sie wird nur gespeichert: Kostenlose Plugins bleiben für jede Nutzung kostenlos.
+Wird mit jeder Anfrage nach einer kostenlosen Lizenz an die ContextIndex Cloud gesendet, Verlängerungen eingeschlossen; die kostenlosen Lizenzen dieser Installation werden beim nächsten Wartungslauf erneut damit angefordert, solange der Server online ist. Die Angabe wird nur gespeichert: Kostenlose Plugins bleiben für jede Nutzung kostenlos.
 
 | | |
 |---|---|
@@ -5498,6 +5507,15 @@ Wird mit jeder Anfrage nach einer kostenlosen Lizenz an die ContextIndex Cloud g
 |---|---|
 | `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
 
+Beispiel (Privatperson, für ein Projekt (Arbeit, Kunde oder Geschäft)):
+
+```json
+{
+  "use": "person-project",
+  "termsVersion": "2026-11"
+}
+```
+
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
@@ -5517,7 +5535,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 

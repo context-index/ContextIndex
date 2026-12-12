@@ -5419,6 +5419,15 @@ curl -X POST \
 |---|---|
 | `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest)، يقبل null |
 
+مثال (فرد لمشروع (عمل أو عميل أو نشاط تجاري)):
+
+```json
+{
+  "use": "person-project",
+  "termsVersion": "2026-11"
+}
+```
+
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
@@ -5438,7 +5447,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
 ```
 
@@ -5498,6 +5507,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 |---|---|
 | `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
 
+مثال (فرد لمشروع (عمل أو عميل أو نشاط تجاري)):
+
+```json
+{
+  "use": "person-project",
+  "termsVersion": "2026-11"
+}
+```
+
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
@@ -5517,7 +5535,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 
