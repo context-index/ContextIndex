@@ -16,15 +16,20 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Added
 
-- **Free-licence declaration:** before the user interface requests the first free licence, an administrator states who uses ContextIndex: a
-  private person (for private purposes or for a project: work, a client or a business) or a company or organisation. The store's install
-  dialogs and the free Personal licence ask it once per installation and again when the licence terms change; the ContextIndex Cloud page
-  shows it and lets you change it (audited `cloud.free-license-declaration.changed`, old → new). It is sent with every free licence
-  request, renewals included, and the ContextIndex Cloud records it with the licence and the licence-terms version. It changes nothing the
-  free licences allow and never blocks one: licences requested without it (automatically, by older versions, or through the API or CLI
-  without `use`) are recorded as "not stated" until the statement is made. HTTP API
-  `GET`/`PUT /api/v1/admin/cloud/free-license-declaration` (and an optional body of `POST .../free-plugin-licenses/{pluginId}`), CLI
-  `cloud free-license-declaration`, `cloud free-license-declare --use` and `cloud free-plugin-license --use`.
+- **Free-licence declaration:** before ContextIndex requests a free licence, an administrator states who uses it: a private person (for
+  private purposes or for a project: work, a client or a business) or a company or organisation. It is asked once per installation and
+  again when the licence terms change, on every path: the store's install dialogs and the free Personal licence ask it; the CLI asks the
+  two questions on the terminal before `cloud free-license`, `cloud free-plugin-license` and the install of a free plugin (or takes
+  `--use person-private|person-project|organisation`; without a terminal and without `--use` it stops with exit code 2 and sends
+  nothing); the HTTP API refuses a free licence request without `use` while none is stored for the current licence terms (400, field
+  `use`); the automatic paths use the stored statement and request no new free licence without one. The ContextIndex Cloud page shows
+  it and lets you change it (audited `cloud.free-license-declaration.changed`, old → new). It is sent with every free licence request,
+  renewals included, and the ContextIndex Cloud records it with the licence and the licence-terms version. It changes nothing the free
+  licences allow. Free licences requested by 0.9.0-beta.5 or older are renewed as before and recorded as "not stated" until the
+  statement is made; their administrators get the notification `plugin.free_license_statement` once per licence-terms version, with a
+  link to the statement. HTTP API `GET`/`PUT /api/v1/admin/cloud/free-license-declaration` (and `use` in the bodies of
+  `POST .../free-plugin-licenses/{pluginId}` and `POST .../store/{pluginId}/free-license`), CLI `cloud free-license-declaration`,
+  `cloud free-license-declare --use` and `--use` on the free licence and plugin install commands.
 
 ### Fixed
 
