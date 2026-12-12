@@ -41882,7 +41882,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (117)
+### Pages with changed source files only (116)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -41912,7 +41912,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
-- `administration/usage-statistics`: 51 feature(s)
 - `administration/users-and-access`: 78 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)
