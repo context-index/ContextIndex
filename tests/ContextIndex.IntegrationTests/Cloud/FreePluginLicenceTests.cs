@@ -23,7 +23,7 @@ namespace ContextIndex.IntegrationTests.Cloud;
 /// its expiry plus grace (the rules of paid licences), free plugins installed before get their licence at the next pass, a Personal licence is
 /// turned into a free-plugin licence, and an older cloud without the endpoint leaves a valid Personal licence working.
 /// </summary>
-public sealed class FreePluginLicenceTests
+public sealed partial class FreePluginLicenceTests
 {
     private const string Id = "acme.free-lines";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
