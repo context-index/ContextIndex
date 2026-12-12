@@ -511,6 +511,7 @@ lecturas auditadas (exportaciones y descargas).
 | `chat.conversation-updated` | Se modificó la configuración de una conversación (modelo, proyectos, búsqueda web, razonamiento, opciones: anterior → nueva; de un título nuevo solo se registra si ha cambiado). |
 | `chat.conversation-deleted` | Se eliminó una conversación. |
 | `chat.conversations-deleted` | Un usuario eliminó todas sus conversaciones. |
+| `chat.account-conversations-deleted` | Se eliminó una cuenta de usuario y con ella sus conversaciones, con sus mensajes y notas de memoria (solo el número). |
 | `chat.conversations-expired` | El mantenimiento diario eliminó conversaciones sin actividad durante más tiempo que la retención elegida por un administrador (opcional, con doble confirmación; solo el número). |
 | `chat.question-asked` | Se envió una pregunta o se regeneró una respuesta (modelo, sin texto). |
 | `chat.answer-stopped` | Se detuvo una respuesta en curso. |
@@ -637,6 +638,7 @@ lecturas auditadas (exportaciones y descargas).
 | `cloud.free-license.requested` | Se solicitó a ContextIndex Cloud una licencia Personal gratuita con la confirmación de uso no comercial (versión de las condiciones), se instaló y se activó su puesto (licencia anterior → nueva, caducidad, renovación), o la nube la rechazó (código). |
 | `cloud.free-license.renewed` | Una licencia Personal gratuita se renovó automáticamente con conexión (licencia y caducidad anteriores → nuevas), o falló la renovación (sin conexión, se necesita una nueva confirmación). |
 | `cloud.free-plugin-license.requested` | Se solicitó a ContextIndex Cloud la licencia de plugins gratuitos para un plugin gratuito (uso comercial incluido, sin confirmación) - automáticamente al instalar o al iniciar, o por un administrador -, se instaló y se activó su puesto (licencia anterior → nueva y tipo, caducidad, periodo de gracia sin conexión, renovación), o la nube la rechazó (código). |
+| `cloud.free-license-declaration.changed` | Se hizo o se cambió la declaración para las licencias gratuitas de esta instalación (quién usa ContextIndex: una persona particular con fines privados o para un proyecto, o una empresa u organización; con la versión de las condiciones de licencia; anterior → nueva). Se registra con las licencias gratuitas y no cambia nada de lo que permiten. |
 | `cloud.free-plugin-license.renewed` | La licencia de plugins gratuitos de un plugin gratuito se renovó automáticamente con conexión (licencia y caducidad anteriores → nuevas), o falló la renovación (sin conexión). |
 | `cloud.package.installed` | Se descargó de la tienda de ContextIndex Cloud el paquete del plugin de exactamente esta versión de ContextIndex (sesión de descarga, partes comprobadas con el catálogo firmado) y se instaló (sigue necesitando una aprobación), o falló la sesión, la descarga, la comprobación o la instalación. |
 | `cloud.licenses-synced` | Se obtuvieron las licencias de la cuenta de ContextIndex Cloud vinculada y se instalaron o renovaron (recuentos y resultado por licencia), o falló la obtención. |

@@ -47,8 +47,11 @@ internal sealed class LargeFileParse : IDisposable
 /// </summary>
 internal static class LargeFileIndexer
 {
-    /// <summary>Raised when the chunking or the extracted structure of streamed files changes (files are indexed again).</summary>
-    public const string Version = "1";
+    /// <summary>
+    /// Raised when the chunking, the extracted structure or the keyword text of streamed files changes (files are indexed again).
+    /// 2: keyword text without Arabic marks and tatweel.
+    /// </summary>
+    public const string Version = "2";
     private const int HeadBytes = 8192;
 
     public const string Json = "json";

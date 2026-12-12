@@ -269,11 +269,23 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await ExpectSnackbarAsync("Permission revoked.");
         await Expect(PermissionRows.Filter(new() { HasText = "mike" })).ToHaveCountAsync(0);
         await Expect(UserRow("admin").GetByRole(AriaRole.Button, new() { Name = "Delete admin" })).ToBeDisabledAsync();
+        // carol (disabled above, which deletes nothing) has a chat conversation: the confirmation names it and the deletion takes it along.
+        var carolId = "";
+        await Server.WithScopeAsync(async sp =>
+        {
+            carolId = (await sp.GetRequiredService<UserManager<ApplicationUser>>().FindByNameAsync("carol"))!.Id;
+            var db = sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>();
+            db.ChatConversations.Add(new ContextIndex.Modules.Chat.Conversations.ChatConversation { UserId = carolId, Title = "Orders" });
+            await db.SaveChangesAsync();
+        });
         await UserRow("carol").GetByRole(AriaRole.Button, new() { Name = "Delete carol" }).ClickAsync();
         await Expect(Dialog.GetByText("Delete the user \"carol\"? Their API keys are revoked.")).ToBeVisibleAsync();
+        await Expect(Dialog.GetByText("Their chat conversations are deleted with the account: 1 conversation.")).ToBeVisibleAsync();
         await ConfirmDialogAsync("Delete");
         await ExpectSnackbarAsync("User carol deleted.");
         await Expect(UserRow("carol")).ToHaveCountAsync(0);
+        await Server.WithScopeAsync(async sp => Assert.False(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AnyAsync(
+            sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().ChatConversations, c => c.UserId == carolId)));
         await Expect(PermissionRows.Filter(new() { HasText = "carol" })).ToHaveCountAsync(0);
         await AssertHealthyAsync();
     }

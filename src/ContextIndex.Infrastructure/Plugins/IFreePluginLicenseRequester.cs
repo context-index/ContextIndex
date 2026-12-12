@@ -14,7 +14,8 @@ public interface IFreePluginLicenseRequester
 {
     /// <summary>
     /// Requests the licence as <paramref name="scope"/> (audited by the cloud client); never throws for a refusal or a missing connection: the
-    /// outcome (<c>issued</c>, <c>held</c>, <c>failed</c>, <c>off</c>) is returned and a failure is retried by the maintenance pass.
+    /// outcome (<c>issued</c>, <c>held</c>, <c>failed</c>, <c>off</c>, or <c>statement-required</c>: no free-licence declaration, nothing requested) is
+    /// returned and a failure is retried by the maintenance pass.
     /// </summary>
     Task<string> RequestAfterInstallAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken);
 }

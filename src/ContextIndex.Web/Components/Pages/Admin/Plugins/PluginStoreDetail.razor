@@ -145,6 +145,10 @@
                             {
                                 <div class="ci-help">@L["CloudEditionPersonalText"]</div>
                             }
+                            @if (item.HasFreeLevel && SalesOpen)
+                            {
+                                <div class="ci-help" data-testid="plugin-store-detail-levels" data-ui-id="admin.plugins.store.detail.levels">@L["PluginStoreLevelsText"]</div>
+                            }
                             @if (item.Cloud is { ForSale: true, Prices.Count: > 0 } offer)
                             {
                                 <ul class="ci-store-prices" data-testid="plugin-store-detail-prices" data-ui-id="admin.plugins.store.detail.prices">
@@ -162,6 +166,11 @@
                             @if (item.Cloud?.LicenseState is { } state)
                             {
                                 <div class="ci-help" data-testid="plugin-store-detail-licence-state">@(item.Cloud.LicenseEdition ?? "–") · @L["PluginLicenseState_" + state]</div>
+                                @if (item.Cloud.LicenseLevel is { } level)
+                                {
+                                    <div><Badge Tone="@(level == CloudLicenseLevels.Advanced ? Tone.Info : Tone.Neutral)" data-testid="plugin-store-detail-licence-level" data-level="@level"
+                                                data-ui-id="admin.plugins.store.detail.licence-level">@L[level == CloudLicenseLevels.Advanced ? "CloudLicenseLevelAdvanced" : "CloudLicenseLevelBasic"]</Badge></div>
+                                }
                             }
                             @if (item.Catalog?.TermsAccepted is { } accepted)
                             {

@@ -590,6 +590,7 @@
   <data name="DeleteProjectHint" xml:space="preserve"><value>Proje yapılandırmasını ve dizinlenmiş verilerini kaldırır. Kaynak klasörler ve depolar ContextIndex için salt okunurdur ve asla değiştirilmez veya silinmez.</value></data>
   <data name="DeleteProjectNamed" xml:space="preserve"><value>Projeyi sil: {0}</value></data>
   <data name="DeleteUserConfirm" xml:space="preserve"><value>"{0}" kullanıcısı silinsin mi? API anahtarları iptal edilir.</value></data>
+  <data name="DeleteUserChatConversations" xml:space="preserve"><value>Sohbet konuşmaları hesapla birlikte silinir: {0, plural, one {# konuşma} other {# konuşma}}.</value></data>
   <data name="DependencyGraphOf" xml:space="preserve"><value>Bağımlılık grafı: {0}</value></data>
   <data name="DeploymentMode" xml:space="preserve"><value>Dağıtım modu</value></data>
   <data name="Depth" xml:space="preserve"><value>Derinlik</value></data>
@@ -7090,6 +7091,7 @@
   <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>Bir ContextIndex Cloud hesabına bağlama şu anda kullanılamıyor.</value></data>
   <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>Süren bir bağlama yok; önce bağlamayı başlatın.</value></data>
   <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>{0} eklentisini yalnızca ticari olmayan amaçlarla kullandığınızı onaylayın: ücretsiz Personal lisansı yalnızca bireylerin ticari olmayan kullanımını kapsar.</value></data>
+  <data name="Svc_CloudPersonalNonCommercialRequired" xml:space="preserve"><value>{0} uygulamasını yalnızca ticari olmayan amaçlarla kullandığınızı onaylayın: Personal sürümü yalnızca tek bir kişinin ticari olmayan kullanımını kapsar.</value></data>
   <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Bu kurulum bir ContextIndex Cloud hesabına bağlı değil; önce bağlayın.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>{0} ücretsiz Personal lisansı sunmuyor.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>{0} artık ücretsiz Personal lisansı sunmuyor. Mevcut lisans süresi dolana kadar geçerlidir.</value></data>
@@ -7532,6 +7534,11 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Diller</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Diğer</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Kişisel kullanım için ücretsiz</value></data>
+  <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Ücretsiz temel düzey</value></data>
+  <data name="PluginStoreLevelsText" xml:space="preserve"><value>Ücretsiz lisans temel düzeyi içerir; gelişmiş düzey, onu içeren bir lisans gerektirir.</value></data>
+  <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Temel düzey</value></data>
+  <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Gelişmiş düzey</value></data>
+  <data name="CloudEditionPersonalPaidText" xml:space="preserve"><value>Personal: tek bir kişi için, yalnızca ticari olmayan kullanım, bir koltukla.</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Ücretli · {0, plural, one {# günlük} other {# günlük}} deneme</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Ücretli · kişisel kullanım için ücretsiz</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Güncelleme mevcut (yüklü sürüm: {0})</value></data>
@@ -7589,6 +7596,7 @@
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Ücretsiz · ContextIndex Cloud bu eklenti için ücretsiz lisans sunmuyor</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>{0} artık ücretsiz eklenti lisansı almıyor. Mevcut lisans süresi dolana kadar geçerlidir.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} yüklü bir ücretsiz eklenti değil: ücretsiz eklenti lisansı yalnızca burada yüklü ücretsiz eklentiler içindir.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>{0} zaten ücretsiz lisanstan daha fazlasını kapsayan bir lisansa sahip (örneğin bir deneme): ücretsiz lisans istenmedi, bu nedenle o lisans kalıyor.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Ücretsiz lisans alındı ve bu bilgisayar için etkinleştirildi.</value></data>
   <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>ContextIndex Cloud reddetti ({0})</value></data>
   <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>bu kurulumdaki hiçbir hesabın koltuk için bir e-posta adresi yok</value></data>
@@ -8227,4 +8235,29 @@
   <data name="AgentProblem_index_failed" xml:space="preserve"><value>Son dizinlemesi başarısız olan klasörler: {0}.</value></data>
   <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Son 7 günde reddedilen veya iptal edilen eşitleme oturumları: {0}.</value></data>
   <data name="AgentProblem_never_synced" xml:space="preserve"><value>Cihaz henüz hiç eşitleme tamamlamadı.</value></data>
+  <data name="FreeLicenseDeclarationWho" xml:space="preserve"><value>ContextIndex'i şu sıfatla kullanıyorum</value></data>
+  <data name="FreeLicenseDeclarationPerson" xml:space="preserve"><value>Bireysel kişi</value></data>
+  <data name="FreeLicenseDeclarationOrganisation" xml:space="preserve"><value>Şirket veya kuruluş</value></data>
+  <data name="FreeLicenseDeclarationPurpose" xml:space="preserve"><value>Bireysel kişi olarak kullanım amacım</value></data>
+  <data name="FreeLicenseDeclarationPrivate" xml:space="preserve"><value>Özel amaçlar</value></data>
+  <data name="FreeLicenseDeclarationProject" xml:space="preserve"><value>Bir proje (iş, müşteri veya ticari faaliyet)</value></data>
+  <data name="FreeLicenseDeclarationHint" xml:space="preserve"><value>ContextIndex Cloud bu beyanı ücretsiz lisanslarla ve lisans koşullarının sürümüyle birlikte kaydeder. Beyan, ücretsiz lisansların izin verdiklerini değiştirmez. Doğru yanıt verin ve artık doğru olmadığında düzeltin.</value></data>
+  <data name="FreeLicenseDeclarationAgain" xml:space="preserve"><value>Lisans koşulları değişti (sürüm {0}): ContextIndex'i kimin kullandığını yeniden onaylayın.</value></data>
+  <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>ContextIndex'i kim kullanıyor?</value></data>
+  <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Ücretsiz lisans beyanı: {0} (lisans koşulları {1}), {2} tarafından {3} tarihinde yapıldı.</value></data>
+  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Ücretsiz lisans beyanı: henüz yapılmadı. Siz beyanı yapana kadar ContextIndex yeni bir ücretsiz lisans istemez; daha önce istenen ücretsiz lisanslar o zamana kadar yenilenir ve "beyan edilmedi" olarak kaydedilir.</value></data>
+  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>{1} ücretsiz lisansın {0} tanesiyle gönderildi; diğerleri bu sunucu çevrimiçi olduğu sürece bununla yeniden istenir.</value></data>
+  <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Beyanı yap</value></data>
+  <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="FreeLicenseDeclarationSave" xml:space="preserve"><value>Beyanı kaydet</value></data>
+  <data name="FreeLicenseDeclarationSaved" xml:space="preserve"><value>Beyan kaydedildi. Sonraki ücretsiz lisans istekleriyle gönderilir.</value></data>
+  <data name="FreeLicenseUsePersonPrivate" xml:space="preserve"><value>bireysel kişi, özel amaçlar için</value></data>
+  <data name="FreeLicenseUsePersonProject" xml:space="preserve"><value>bireysel kişi, bir proje için (iş, müşteri veya ticari faaliyet)</value></data>
+  <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>şirket veya kuruluş</value></data>
+  <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>ContextIndex'i kimin kullandığını seçin: person-private, person-project veya organisation.</value></data>
+  <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>ücretsiz lisans beyanı henüz yapılmadı; beyanı ContextIndex Cloud sayfasında yapın</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Bu kurulumda {0} ücretsiz lisans var, ancak henüz ücretsiz lisans beyanı yok. ContextIndex'i bir özel kişinin mi yoksa bir kuruluşun mu kullandığını bir kez belirtin; beyan yalnızca kaydedilir ve ücretsiz lisansların izin verdiği hiçbir şeyi değiştirmez.</value></data>
+  <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>ContextIndex'i kimin kullandığını belirtin</value></data>
+  <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Ücretsiz lisans beyanı eksik</value></data>
+  <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Ücretsiz bir lisans istenmeden önce ContextIndex'i kimin kullandığını belirtin: use = person-private, person-project veya organisation (ya da beyanı ContextIndex Cloud sayfasında yapın). Hiçbir şey gönderilmedi.</value></data>
 </root>

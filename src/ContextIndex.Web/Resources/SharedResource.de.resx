@@ -590,6 +590,7 @@
   <data name="DeleteProjectHint" xml:space="preserve"><value>Entfernt die Projektkonfiguration und die indizierten Daten. Quellordner und Repositorys sind für ContextIndex schreibgeschützt und werden nie verändert oder gelöscht.</value></data>
   <data name="DeleteProjectNamed" xml:space="preserve"><value>Projekt {0} löschen</value></data>
   <data name="DeleteUserConfirm" xml:space="preserve"><value>Benutzer „{0}“ löschen? Seine API-Schlüssel werden widerrufen.</value></data>
+  <data name="DeleteUserChatConversations" xml:space="preserve"><value>Seine Chat-Unterhaltungen werden mit dem Konto gelöscht: {0, plural, one {# Unterhaltung} other {# Unterhaltungen}}.</value></data>
   <data name="DependencyGraphOf" xml:space="preserve"><value>Abhängigkeitsgraph von {0}</value></data>
   <data name="DeploymentMode" xml:space="preserve"><value>Betriebsmodus</value></data>
   <data name="Depth" xml:space="preserve"><value>Tiefe</value></data>
@@ -7090,6 +7091,7 @@
   <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>Die Verknüpfung mit einem ContextIndex-Cloud-Konto ist im Moment nicht verfügbar.</value></data>
   <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>Es läuft keine Verknüpfung; starte zuerst die Verknüpfung.</value></data>
   <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>Bestätige, dass du {0} ausschliesslich für nicht-kommerzielle Zwecke nutzt: Die kostenlose Personal-Lizenz deckt nur die nicht-kommerzielle Nutzung durch Einzelpersonen ab.</value></data>
+  <data name="Svc_CloudPersonalNonCommercialRequired" xml:space="preserve"><value>Bestätige, dass du {0} ausschliesslich für nicht-kommerzielle Zwecke nutzt: Die Personal-Edition deckt nur die nicht-kommerzielle Nutzung durch eine Person ab.</value></data>
   <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Diese Installation ist mit keinem ContextIndex-Cloud-Konto verknüpft; verknüpfe sie zuerst.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>{0} bietet keine kostenlose Personal-Lizenz an.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>{0} bietet keine kostenlose Personal-Lizenz mehr an. Die aktuelle Lizenz gilt bis zu ihrem Ablauf.</value></data>
@@ -7532,6 +7534,11 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Sprachen</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Andere</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Kostenlos für private Nutzung</value></data>
+  <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Kostenlose Basisstufe</value></data>
+  <data name="PluginStoreLevelsText" xml:space="preserve"><value>Die kostenlose Lizenz umfasst die Basisstufe; die erweiterte Stufe braucht eine Lizenz, die sie umfasst.</value></data>
+  <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Basisstufe</value></data>
+  <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Erweiterte Stufe</value></data>
+  <data name="CloudEditionPersonalPaidText" xml:space="preserve"><value>Personal: für eine Person, nur für nicht-kommerzielle Nutzung, mit einem Platz.</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Kostenpflichtig · {0, plural, one {# Tag} other {# Tage}} Testphase</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Kostenpflichtig · kostenlos für private Nutzung</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Update verfügbar (installiert: {0})</value></data>
@@ -7589,6 +7596,7 @@
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Kostenlos · ContextIndex Cloud bietet für dieses Plugin keine kostenlose Lizenz an</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>{0} bekommt keine Lizenz für kostenlose Plugins mehr. Die aktuelle Lizenz gilt bis zu ihrem Ablauf.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} ist kein installiertes kostenloses Plugin: Die Lizenz für kostenlose Plugins gibt es nur für kostenlose Plugins, die hier installiert sind.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>{0} hat bereits eine Lizenz, die mehr abdeckt als die kostenlose Lizenz (zum Beispiel eine Testphase): Die kostenlose Lizenz wurde nicht angefordert, damit diese Lizenz bleibt.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Die kostenlose Lizenz wurde geholt und für diesen Computer aktiviert.</value></data>
   <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>die ContextIndex Cloud hat sie abgelehnt ({0})</value></data>
   <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>kein Konto dieser Installation hat eine E-Mail-Adresse für den Platz</value></data>
@@ -8227,4 +8235,29 @@
   <data name="AgentProblem_index_failed" xml:space="preserve"><value>Ordner, deren letzte Indexierung fehlgeschlagen ist: {0}.</value></data>
   <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Abgewiesene oder abgebrochene Synchronisierungen in den letzten 7 Tagen: {0}.</value></data>
   <data name="AgentProblem_never_synced" xml:space="preserve"><value>Das Gerät hat noch nie eine Synchronisierung abgeschlossen.</value></data>
+  <data name="FreeLicenseDeclarationWho" xml:space="preserve"><value>Ich nutze ContextIndex als</value></data>
+  <data name="FreeLicenseDeclarationPerson" xml:space="preserve"><value>Privatperson</value></data>
+  <data name="FreeLicenseDeclarationOrganisation" xml:space="preserve"><value>Unternehmen oder Organisation</value></data>
+  <data name="FreeLicenseDeclarationPurpose" xml:space="preserve"><value>Als Privatperson nutze ich es</value></data>
+  <data name="FreeLicenseDeclarationPrivate" xml:space="preserve"><value>Für private Zwecke</value></data>
+  <data name="FreeLicenseDeclarationProject" xml:space="preserve"><value>Für ein Projekt (Arbeit, Kunde oder Geschäft)</value></data>
+  <data name="FreeLicenseDeclarationHint" xml:space="preserve"><value>Die ContextIndex Cloud speichert diese Angabe mit den kostenlosen Lizenzen und der Version der Lizenzbedingungen. Die Angabe ändert nichts daran, was die kostenlosen Lizenzen erlauben. Antworte wahrheitsgemäss und korrigiere die Angabe, wenn sie nicht mehr zutrifft.</value></data>
+  <data name="FreeLicenseDeclarationAgain" xml:space="preserve"><value>Die Lizenzbedingungen haben sich geändert (Version {0}): Bestätige erneut, wer ContextIndex nutzt.</value></data>
+  <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>Wer nutzt ContextIndex?</value></data>
+  <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Angabe für die kostenlosen Lizenzen: {0} (Lizenzbedingungen {1}), gemacht von {2} am {3}.</value></data>
+  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Angabe für die kostenlosen Lizenzen: noch nicht gemacht. ContextIndex fordert keine neue kostenlose Lizenz an, bis du sie machst; vorher angeforderte kostenlose Lizenzen werden bis dahin verlängert und als „nicht angegeben“ gespeichert.</value></data>
+  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>Mit {0} von {1} kostenlosen Lizenzen gesendet; die übrigen werden damit erneut angefordert, solange dieser Server online ist.</value></data>
+  <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Angabe machen</value></data>
+  <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Ändern</value></data>
+  <data name="FreeLicenseDeclarationSave" xml:space="preserve"><value>Angabe speichern</value></data>
+  <data name="FreeLicenseDeclarationSaved" xml:space="preserve"><value>Die Angabe wurde gespeichert und wird mit den nächsten Anfragen nach kostenlosen Lizenzen gesendet.</value></data>
+  <data name="FreeLicenseUsePersonPrivate" xml:space="preserve"><value>Privatperson, für private Zwecke</value></data>
+  <data name="FreeLicenseUsePersonProject" xml:space="preserve"><value>Privatperson, für ein Projekt (Arbeit, Kunde oder Geschäft)</value></data>
+  <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>Unternehmen oder Organisation</value></data>
+  <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>Wähle, wer ContextIndex nutzt: person-private, person-project oder organisation.</value></data>
+  <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>die Angabe für die kostenlosen Lizenzen fehlt noch; mach sie auf der Seite ContextIndex Cloud</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Diese Installation hat {0} kostenlose Lizenz(en), aber noch keine Angabe für die kostenlosen Lizenzen. Gib einmal an, ob eine Privatperson oder eine Organisation ContextIndex nutzt; die Angabe wird nur gespeichert und ändert nichts daran, was die kostenlosen Lizenzen erlauben.</value></data>
+  <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Gib an, wer ContextIndex nutzt</value></data>
+  <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Angabe für die kostenlosen Lizenzen fehlt</value></data>
+  <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Gib an, wer ContextIndex nutzt, bevor eine kostenlose Lizenz angefordert wird: use = person-private, person-project oder organisation (oder mach die Angabe auf der Seite ContextIndex Cloud). Es wurde nichts gesendet.</value></data>
 </root>

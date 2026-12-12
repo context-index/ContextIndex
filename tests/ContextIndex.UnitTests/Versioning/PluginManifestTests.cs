@@ -204,4 +204,28 @@ public sealed class PluginManifestTests
         var problem = PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse(host), development, PluginSdk.ApiVersion);
         Assert.True(compatible == (problem is null), problem ?? "compatible");
     }
+
+    [Theory]
+    [InlineData("0.9.0-beta.6", null, "paid", true)]
+    [InlineData("0.9.0-rc.1", "0.9.0-rc.1", "paid", true)]
+    [InlineData("0.9.1", null, "paid", true)]
+    [InlineData("1.0.0", "1.0.0", "paid", true)]
+    [InlineData("0.9.0-beta.5", null, "paid", false)]
+    [InlineData("0.9.0", null, "paid", false)] // the line bound 0.9.0 still accepts 0.9.0-beta.5, which refuses the member
+    [InlineData("0.8.0", null, "paid", false)]
+    [InlineData("0.9.0-beta.6", "0.9.0-beta.5", "paid", false)]
+    [InlineData("0.9.0-beta.6", null, "free", false)]
+    public void A_basic_level_needs_a_paid_model_and_hosts_that_read_the_member(string min, string? builtFor, string model, bool valid)
+    {
+        var manifest = Parse(Valid.Replace("\"host\": { \"minVersion\": \"1.0.0\", \"maxVersion\": \"2.0.0\" },",
+            $"\"host\": {{ \"minVersion\": \"{min}\" }},{(builtFor is null ? "" : $" \"hostVersion\": \"{builtFor}\",")} \"pricing\": {{ \"model\": \"{model}\", \"basicLevel\": true }},",
+            StringComparison.Ordinal));
+        Assert.True(manifest.Pricing!.BasicLevel);
+        var errors = PluginManifestReader.Validate(manifest);
+        Assert.True(valid == (errors.Count == 0), string.Join(" ", errors));
+        if (valid)
+            Assert.NotNull(PluginManifestReader.CheckCompatibility(manifest, SemanticVersion.Parse("0.9.0-beta.5"), false, PluginSdk.ApiVersion));
+        // Without the member the same range stays valid (scenario A and plain paid plugins are unchanged).
+        Assert.Empty(PluginManifestReader.Validate(manifest with { Pricing = manifest.Pricing with { BasicLevel = false, Model = "paid" } }));
+    }
 }

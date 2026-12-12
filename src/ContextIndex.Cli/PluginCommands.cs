@@ -55,6 +55,14 @@ public static class PluginCommands
                 Console.WriteLine(result.Message);
                 foreach (var warning in result.Warnings) Console.Error.WriteLine("warning: " + warning);
                 Console.WriteLine("Approve it under Administration → Plugins; it runs only after the approval.");
+                if (result.FreeLicense == "statement-required")
+                {
+                    // Owner answer 22: no free licence without the free-licence declaration; local mode cannot ask the server's administrators.
+                    Console.Error.WriteLine("The free licence was not requested: no free-licence declaration is stored. Make it with " +
+                                            "'contextindex cloud free-license-declare --use person-private|person-project|organisation' (or on the ContextIndex Cloud page); " +
+                                            "the licence is then requested automatically. Nothing was sent to the ContextIndex Cloud.");
+                    return 2;
+                }
                 return 0;
             }
             case "uninstall":

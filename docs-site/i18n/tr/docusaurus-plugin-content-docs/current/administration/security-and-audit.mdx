@@ -511,6 +511,7 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `chat.conversation-updated` | Bir konuşmanın ayarları değiştirildi (model, projeler, web araması, akıl yürütme, seçenekler: eski → yeni; yeni bir başlık için yalnızca değiştiği kaydedilir). |
 | `chat.conversation-deleted` | Bir konuşma silindi. |
 | `chat.conversations-deleted` | Bir kullanıcı tüm konuşmalarını sildi. |
+| `chat.account-conversations-deleted` | Bir kullanıcı hesabı silindi ve konuşmaları da mesajları ve hafıza notlarıyla birlikte silindi (yalnızca sayı). |
 | `chat.conversations-expired` | Günlük bakım, bir yöneticinin seçtiği saklama süresinden daha uzun süredir etkinlik olmayan konuşmaları sildi (isteğe bağlı, iki kez onaylanır; yalnızca sayı). |
 | `chat.question-asked` | Bir soru gönderildi veya bir yanıt yeniden oluşturuldu (model, metin yok). |
 | `chat.answer-stopped` | Oluşturulmakta olan bir yanıt durduruldu. |
@@ -637,6 +638,7 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `cloud.free-license.requested` | ContextIndex Cloud'dan ticari olmayan kullanım onayıyla (koşulların sürümü) ücretsiz bir Personal lisansı istendi, kuruldu ve koltuğu etkinleştirildi (eski → yeni lisans, bitiş, yenileme) ya da bulut reddetti (kod). |
 | `cloud.free-license.renewed` | Ücretsiz bir Personal lisansı çevrimiçiyken otomatik olarak yenilendi (eski → yeni lisans ve bitiş) ya da yenileme başarısız oldu (bağlantı yok, yeniden onay gerekiyor). |
 | `cloud.free-plugin-license.requested` | Ücretsiz bir eklentinin ücretsiz eklenti lisansı (ticari kullanım dahil, onay gerekmeden) ContextIndex Cloud'dan istendi - kurulumda veya başlangıçta otomatik olarak ya da bir yönetici tarafından -, kuruldu ve koltuğu etkinleştirildi (eski → yeni lisans ve tür, bitiş, çevrimdışı ek süre, yenileme) ya da bulut reddetti (kod). |
+| `cloud.free-license-declaration.changed` | Bu kurulumun ücretsiz lisans beyanı yapıldı veya değiştirildi (ContextIndex'i kim kullanıyor: özel amaçlarla veya bir proje için bireysel kişi ya da şirket veya kuruluş; lisans koşullarının sürümüyle; eski → yeni). Ücretsiz lisanslarla birlikte kaydedilir ve onların izin verdiği hiçbir şeyi değiştirmez. |
 | `cloud.free-plugin-license.renewed` | Ücretsiz bir eklentinin ücretsiz eklenti lisansı çevrimiçiyken otomatik olarak yenilendi (eski → yeni lisans ve bitiş) ya da yenileme başarısız oldu (bağlantı yok). |
 | `cloud.package.installed` | Eklentinin tam olarak bu ContextIndex sürümüne ait paketi ContextIndex Cloud mağazasından indirildi (indirme oturumu, imzalı katalogla karşılaştırılarak denetlenen parçalar) ve kuruldu (yine de onay gerekir) ya da oturum, indirme, denetim veya kurulum başarısız oldu. |
 | `cloud.licenses-synced` | Bağlı ContextIndex Cloud hesabının lisansları alındı ve kuruldu veya yenilendi (sayılar ve lisans başına sonuç) ya da alma başarısız oldu. |

@@ -10,7 +10,7 @@ description: "Η άδεια χρήσης και η Σύμβαση εκχώρησ
 Αυτή η σελίδα απευθύνεται σε όλους όσοι τροποποιούν το ContextIndex και στους συντηρητές που εκδίδουν τις εκδόσεις του. Τα δεσμευτικά κείμενα βρίσκονται στο αποθετήριο:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) και
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Όπου αυτή η
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). Όπου αυτή η
 σελίδα διαφέρει από αυτά τα αρχεία, υπερισχύουν τα αρχεία.
 
 ## Άδεια χρήσης και συμφωνία συνεισφέροντος {#license-and-contributor-agreement}
@@ -49,7 +49,7 @@ pull request:
 2. Ο δημιουργός διαβάζει το `CONTRIBUTOR_ASSIGNMENT.md` και δημοσιεύει **ακριβώς** αυτή την πρόταση ως ξεχωριστό σχόλιο στο pull request:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    Δεν επιτρέπεται να προστεθεί, να αφαιρεθεί ή να αλλάξει τίποτα, ούτε λέξη ούτε χαρακτήρας· τα κενά και οι κενές γραμμές γύρω από
@@ -66,6 +66,11 @@ pull request:
 συνήθως αρκεί για μεταγενέστερα pull request, αλλά κάθε pull request πρέπει να περνά τον έλεγχο. Η ροή εργασίας απαιτεί το μυστικό
 `PERSONAL_ACCESS_TOKEN` (ένα token λεπτομερούς ελέγχου πρόσβασης, περιορισμένο στο αποθετήριο υπογραφών, *Contents: read and write*) και εκτελείται με το GitHub
 Actions.
+
+Οι προηγούμενες εκδόσεις της συμφωνίας παραμένουν στο αποθετήριο αυτούσιες, byte προς byte (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`), και
+οι εγγραφές αποδοχής τους στον δικό τους φάκελο υπογραφών. Από την CCA 1.1 (12 Δεκεμβρίου 2026· αναφέρει την CISAL 1.1 αντί για την 1.0 και
+δεν αλλάζει τίποτε άλλο), ο έλεγχος δέχεται μόνο την πρόταση της τρέχουσας έκδοσης: ένας συγγραφέας που αποδέχθηκε την 1.0 αποδέχεται την
+1.1 μία φορά.
 
 ## Ροή εργασίας {#workflow}
 

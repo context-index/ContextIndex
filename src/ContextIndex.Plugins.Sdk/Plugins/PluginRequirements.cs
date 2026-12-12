@@ -22,7 +22,27 @@ public sealed record PluginHardwareRequirement(string? Kind, IReadOnlyList<strin
 /// <summary>Whether a plugin is free (manifest and catalog <c>pricing</c>).</summary>
 /// <param name="Model"><see cref="PluginPricingModels"/>.</param>
 /// <param name="MayBecomePaid">A free plugin with free-plugin terms: installing it requires accepting <c>FreePluginTerms</c>.</param>
-public sealed record PluginPricing(string? Model, bool MayBecomePaid);
+public sealed record PluginPricing(string? Model, bool MayBecomePaid)
+{
+    /// <summary>
+    /// The plugin has a basic level (manifest <c>pricing.basicLevel</c>, with model <c>paid</c>): its code checks its licence's features
+    /// (<c>PluginLicenseStatus.HasFeature</c>) for every function beyond the basic level, so a licence that carries only the basic level's
+    /// features (the free licence the catalog offers for such a plugin) enables the basic level only. Hosts before 0.9.0-beta.6 refuse a
+    /// manifest with the member (they reject unknown members), so it requires <c>host.minVersion</c> 0.9.0-beta.6 or later (manifest
+    /// validation checks it). A released plugin may declare it only in a version that checks the features, with a minimum version so that
+    /// no older version runs with such a licence.
+    /// </summary>
+    public bool BasicLevel { get; init; }
+
+    /// <summary>The first host version that reads <see cref="BasicLevel"/>.</summary>
+    public const string BasicLevelMinHostVersion = "0.9.0-beta.6";
+
+    /// <summary>
+    /// The plugin needs the free licence the catalog offers: a free plugin always; a paid plugin with a basic level when the catalog offers
+    /// the free licence of that level.
+    /// </summary>
+    public bool UsesFreeLicence(bool catalogOffersBasicLevel) => Model == PluginPricingModels.Free || (Model == PluginPricingModels.Paid && BasicLevel && catalogOffersBasicLevel);
+}
 
 public static class PluginPricingModels
 {

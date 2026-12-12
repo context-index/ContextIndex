@@ -33,7 +33,7 @@ The CCA cannot transfer rights a Contributor does not own or control. If any req
 2. Fork the repository and work on a focused branch.
 3. Make your change, add appropriate tests, and preserve relevant copyright and third-party notices.
 4. Open a Pull Request using the supplied template, explaining the change, verification, and authorship/provenance concerns.
-5. When the [CCA workflow](.github/workflows/cla.yml) asks you to sign, read the linked agreement and post the exact acceptance sentence from its comment on the pull request. The sentence identifies the version and SHA-256 of the text you accept.
+5. When the [CCA workflow](.github/workflows/cla.yml) asks you to sign, read the linked agreement and post the exact acceptance sentence from its comment on the pull request. The sentence identifies the version and SHA-256 of the text you accept. Earlier versions of the agreement are kept unchanged in [docs/legal](docs/legal/).
 6. Respond to any questions about employers, organizations, co-authors, imported commits, or third-party material. All relevant rights holders must be covered.
 7. Wait for code review, automated checks (including the CCA check), and authorized maintainer approval. Only authorized maintainers may incorporate changes.
 

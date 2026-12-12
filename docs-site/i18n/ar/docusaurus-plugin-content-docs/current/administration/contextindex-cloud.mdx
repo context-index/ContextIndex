@@ -89,6 +89,32 @@ import Screenshot from '@site/src/components/Screenshot';
   alt="تنزيل مكوّن إضافي مجاني: شروط المكوّنات الإضافية المجانية مع رابط شروط الترخيص المنشورة، ومربع التأكيد"
 />
 
+### تصريح الترخيص المجاني {#free-licence-declaration}
+
+قبل أن يطلب ContextIndex أول ترخيص مجاني للخادم، يجيب أحد المسؤولين عن السؤال <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">من يستخدم ContextIndex؟</span>: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">فردًا</span> أو <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">شركة أو جهة</span>، وإن كان فردًا: <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">لأغراض خاصة</span> أو <span class="ci-ui" data-key="FreeLicenseDeclarationProject">لمشروع (عمل أو عميل أو نشاط تجاري)</span>. والإجابتان مطلوبتان. وتطرح نوافذ تنزيل المكوّن الإضافي المجاني وتثبيته ونافذة ترخيص Personal المجاني هذين السؤالين ما دام التصريح غير مقدَّم، ويبقى زر التأكيد معطّلًا حتى تُجاب.
+
+يُسجَّل التصريح **فقط**: تحفظه ContextIndex Cloud مع كل ترخيص مجاني ومع رقم إصدار شروط الترخيص التي قُدِّم لها. ولا يغيّر ما تسمح به التراخيص المجانية، إذ تبقى مجانية لأي استخدام. ويسأل ContextIndex مرة واحدة لكل تثبيت، ثم من جديد عند تغيّر شروط الترخيص، ويرسل التصريح مع كل طلب ترخيص مجاني، بما في ذلك التجديدات. ولا تؤدي إجابتك أبدًا إلى رفض ترخيص مجاني أو إيقافه. أما التراخيص المجانية التي طلبها إصدار من ContextIndex أقدم من 0.9.0-beta.6 فتُجدَّد كما كانت وتُسجَّل «لم يُصرَّح» حتى يقدّم أحد المسؤولين التصريح، وفي أثناء ذلك يتلقى المسؤولون الإشعار <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">تصريح الترخيص المجاني غير مقدَّم</span> (`plugin.free_license_statement`، مرة واحدة لكل إصدار من شروط الترخيص) مع رابط إلى التصريح. وكل طريقة لطلب ترخيص مجاني تجمع التصريح أولًا: إذ يطرح CLI السؤالين في الطرفية قبل `cloud free-license` أو `cloud free-plugin-license` أو تثبيت مكوّن إضافي مجاني، أو يقبل `--use person-private` أو `person-project` أو `organisation`، ومن دون طرفية ومن دون `--use` يتوقف برمز الخروج 2 ولا يرسل شيئًا. ويرفض HTTP API طلب ترخيص مجاني دون `use` (400 مع الحقل `use`) ما دام لا يوجد تصريح محفوظ لشروط الترخيص الحالية. وما دام لا يوجد تصريح محفوظ، لا يطلب ContextIndex تلقائيًا أي ترخيص مجاني جديد، وتحتوي بطاقة المكوّن الإضافي على رابط إلى التصريح.
+
+في قسم **ContextIndex Cloud** يعرض التنبيه الظاهر فوق التراخيص المجانية التصريحَ ورقم إصدار شروط الترخيص ومن قدّمه ومتى، ويفتح الزر <span class="ci-ui" data-key="FreeLicenseDeclarationChange">تغيير</span> الأسئلة من جديد. ويُسجَّل كل تغيير في سجل التدقيق (`cloud.free-license-declaration.changed`، القيمة القديمة ← الجديدة)، وتُطلب التراخيص المجانية مجددًا معه ما دام الخادم متصلًا بالإنترنت. أجب بصدق، وصحّح التصريح حين لا يعود دقيقًا. ولا تحصي إحصاءات الاستخدام إلا عدد التصريحات من كل نوع.
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="تصريح الترخيص المجاني فوق التراخيص المجانية: لم يُقدَّم بعد، مع زر تقديمه"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="نافذة تصريح الترخيص المجاني: فرد لمشروع"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="الإشعار في الجرس: تراخيص مجانية من دون تصريح، مع رابط إلى التصريح"
+/>
+
 ## التثبيت والتجديد التلقائيان
 
 عندما يكون الخادم مرتبطًا، يجلب تراخيص الحساب **يوميًا** (وكل ساعة ما دام الترخيص في أيامه السبعة الأخيرة أو في فترة السماح): تُثبَّت
@@ -155,6 +181,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | المتجر | `GET /api/v1/admin/cloud/store`، `POST /api/v1/admin/cloud/store/refresh` | `cloud store`، `cloud store-refresh` |
 | الترخيص المجاني | `GET /api/v1/admin/cloud/terms`، `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`، `cloud free-license` |
 | ترخيص المكوّنات الإضافية المجانية (يُطلب تلقائيًا) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| تصريح الترخيص المجاني | `GET /api/v1/admin/cloud/free-license-declaration`، `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`، `cloud free-license-declare` |
 | التنزيل والتثبيت (لهذا الإصدار تحديدًا) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
 | الإصدارات المطابقة بعد التحديث | `GET /api/v1/admin/plugins/host-version`، `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`، `plugins host-version-update --consent` |
 | تراخيص الحساب | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |
