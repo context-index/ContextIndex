@@ -14,7 +14,7 @@ Os endpoints do grupo *Users and access*. Como ler esta página: [Referência da
 | [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Conceder (ou alterar) uma permissão de projeto a um utilizador, uma função ou um grupo do fornecedor de identidade (auditado nível antigo → novo). | Administrador |
 | [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | Um utilizador (por id ou nome de utilizador) com funções, bloqueio, códigos de recuperação e o número dos seus métodos de início de sessão. | Administrador |
 | [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Alterar o nome a apresentar, o e-mail, a função ou o estado de ativação de um utilizador (os valores omitidos mantêm-se; auditado antigo → novo). | Administrador |
-| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Eliminar um utilizador, as respetivas chaves de API e permissões concedidas (não a sua própria conta; auditado). | Administrador |
+| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Eliminar um utilizador, as respetivas chaves de API, permissões concedidas e conversas do chat (não a sua própria conta; auditado). | Administrador |
 | [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Definir uma nova palavra-passe para um utilizador local (desbloqueia a conta, termina as suas sessões; novos códigos de recuperação no próximo início de sessão; auditado). | Administrador |
 | [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Remover um bloqueio de início de sessão (auditado). | Administrador |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Invalidar os códigos de recuperação de um utilizador local; o utilizador vê um novo conjunto no próximo início de sessão (auditado). | Administrador |
@@ -231,7 +231,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
 
-Eliminar um utilizador, as respetivas chaves de API e permissões concedidas (não a sua própria conta; auditado).
+Eliminar um utilizador, as respetivas chaves de API, permissões concedidas e conversas do chat (não a sua própria conta; auditado).
 
 | | |
 |---|---|

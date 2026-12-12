@@ -203,6 +203,8 @@ O botão com um caixote do lixo pergunta <span class="ci-ui">Eliminar o utilizad
 do utilizador, remove as suas permissões de projeto próprias e confirma com <span class="ci-ui">Utilizador … eliminado.</span> As entradas de auditoria do
 utilizador mantêm-se. Para preservar o histórico de uma conta e apenas impedir a sua utilização, desative-a.
 
+A pergunta indica também quantas conversas do chat o utilizador tem (<span class="ci-ui" data-key="DeleteUserChatConversations">As respetivas conversas do chat são eliminadas com a conta: … conversas.</span>): eliminar a conta elimina-as todas com as respetivas mensagens, evidências, citações e notas de memória, bem como a memória de chat do próprio utilizador. O registo de auditoria regista `chat.account-conversations-deleted` apenas com o número. Desativar uma conta não elimina nada. A CLI (`users delete`) faz a mesma pergunta com o número; através da API HTTP, `GET /api/v1/admin/chat/users/{user}` devolve-o.
+
 ## Permissões de projeto {#project-permissions}
 
 Uma **concessão** (uma permissão de projeto) dá a um **titular** acesso a um projeto, ou a todos os projetos com `*`, com um **nível**:

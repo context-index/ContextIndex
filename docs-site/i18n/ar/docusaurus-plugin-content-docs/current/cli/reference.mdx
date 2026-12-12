@@ -110,7 +110,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`users show`](#users-show) | محلي أو بعيد | مستخدم واحد (المعرّف أو اسم المستخدم) مع عدد طرق تسجيل الدخول لديه. |
 | [`users create`](#users-create) | محلي أو بعيد | إنشاء مستخدم محلي بدور محدد (كلمة المرور: عبر مطالبة إدخال أو CONTEXTINDEX_USER_PASSWORD). |
 | [`users update`](#users-update) | محلي أو بعيد | تغيير الاسم المعروض لمستخدم أو بريده الإلكتروني أو دوره أو حالة تفعيله. |
-| [`users delete`](#users-delete) | محلي أو بعيد | حذف مستخدم مع مفاتيح API الخاصة به ومنح الأذونات. |
+| [`users delete`](#users-delete) | محلي أو بعيد | حذف مستخدم مع مفاتيح API الخاصة به ومنح الأذونات ومحادثاته (ويذكر السؤال عددها). |
 | [`users reset-password`](#users-reset-password) | محلي أو بعيد | إعادة تعيين كلمة مرور مستخدم (يرفع قفل الحساب وينهي جلساته؛ وتُنشأ رموز استرداد جديدة عند تسجيل الدخول التالي). |
 | [`users unlock`](#users-unlock) | محلي أو بعيد | رفع قفل تسجيل الدخول. |
 | [`users reset-sign-in-methods`](#users-reset-sign-in-methods) | محلي أو بعيد | إزالة العوامل الثانية ومفاتيح المرور لمستخدم، وإنهاء جلساته. |
@@ -2315,7 +2315,7 @@ contextindex users update <user> [--display-name <name>] [--email <address>] [--
 
 ### `contextindex users delete` {#users-delete}
 
-حذف مستخدم مع مفاتيح API الخاصة به ومنح الأذونات.
+حذف مستخدم مع مفاتيح API الخاصة به ومنح الأذونات ومحادثاته (ويذكر السؤال عددها).
 
 ```text
 contextindex users delete <user>

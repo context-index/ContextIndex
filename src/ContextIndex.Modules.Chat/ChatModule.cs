@@ -35,6 +35,9 @@ public static class ChatModule
         services.TryAddScoped<EvidenceRetriever>();
         services.TryAddScoped<ChatService>();
         services.TryAddScoped<ChatRetentionService>();
+        // Deleting a user account deletes the user's conversations with it.
+        services.TryAddScoped<ChatAccountDeletion>();
+        services.AddScoped<ContextIndex.Core.Security.IUserDeletionParticipant>(sp => sp.GetRequiredService<ChatAccountDeletion>());
         services.TryAddScoped<ProjectKnowledgeTools>();
         services.TryAddScoped<ChatAnalyticsService>();
         return services;

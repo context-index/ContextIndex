@@ -110,7 +110,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`users show`](#users-show) | Lokal oder remote | Ein Benutzer (ID oder Benutzername) mit der Anzahl seiner Anmeldemethoden. |
 | [`users create`](#users-create) | Lokal oder remote | Einen lokalen Benutzer mit einer Rolle erstellen (Passwort: Eingabeaufforderung oder CONTEXTINDEX_USER_PASSWORD). |
 | [`users update`](#users-update) | Lokal oder remote | Anzeigename, E-Mail, Rolle oder Aktivierungsstatus eines Benutzers ändern. |
-| [`users delete`](#users-delete) | Lokal oder remote | Einen Benutzer mit seinen API-Schlüsseln und Berechtigungen löschen. |
+| [`users delete`](#users-delete) | Lokal oder remote | Einen Benutzer mit seinen API-Schlüsseln, Berechtigungen und Chat-Unterhaltungen löschen (die Rückfrage nennt ihre Anzahl). |
 | [`users reset-password`](#users-reset-password) | Lokal oder remote | Das Passwort eines Benutzers zurücksetzen (entsperrt das Konto, beendet seine Sitzungen; neue Wiederherstellungscodes bei der nächsten Anmeldung). |
 | [`users unlock`](#users-unlock) | Lokal oder remote | Eine Anmeldesperre aufheben. |
 | [`users reset-sign-in-methods`](#users-reset-sign-in-methods) | Lokal oder remote | Die zweiten Faktoren und Passkeys eines Benutzers entfernen und seine Sitzungen beenden. |
@@ -2315,7 +2315,7 @@ contextindex users update <user> [--display-name <name>] [--email <address>] [--
 
 ### `contextindex users delete` {#users-delete}
 
-Einen Benutzer mit seinen API-Schlüsseln und Berechtigungen löschen.
+Einen Benutzer mit seinen API-Schlüsseln, Berechtigungen und Chat-Unterhaltungen löschen (die Rückfrage nennt ihre Anzahl).
 
 ```text
 contextindex users delete <user>

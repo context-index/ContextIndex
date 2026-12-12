@@ -110,7 +110,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`users show`](#users-show) | Local ou distant | Un utilisateur (identifiant ou nom d'utilisateur) avec le nombre de ses méthodes de connexion. |
 | [`users create`](#users-create) | Local ou distant | Créer un utilisateur local avec un rôle (mot de passe : invite de saisie ou CONTEXTINDEX_USER_PASSWORD). |
 | [`users update`](#users-update) | Local ou distant | Modifier le nom d'affichage, l'e-mail, le rôle ou l'état d'activation d'un utilisateur. |
-| [`users delete`](#users-delete) | Local ou distant | Supprimer un utilisateur avec ses clés d'API et ses autorisations accordées. |
+| [`users delete`](#users-delete) | Local ou distant | Supprimer un utilisateur avec ses clés d'API, ses autorisations accordées et ses conversations du chat (la question indique leur nombre). |
 | [`users reset-password`](#users-reset-password) | Local ou distant | Réinitialiser le mot de passe d'un utilisateur (déverrouille le compte, met fin à ses sessions ; nouveaux codes de récupération à la prochaine connexion). |
 | [`users unlock`](#users-unlock) | Local ou distant | Lever un verrouillage de connexion. |
 | [`users reset-sign-in-methods`](#users-reset-sign-in-methods) | Local ou distant | Supprimer les seconds facteurs et les clés d'accès (passkeys) d'un utilisateur et mettre fin à ses sessions. |
@@ -2315,7 +2315,7 @@ contextindex users update <user> [--display-name <name>] [--email <address>] [--
 
 ### `contextindex users delete` {#users-delete}
 
-Supprimer un utilisateur avec ses clés d'API et ses autorisations accordées.
+Supprimer un utilisateur avec ses clés d'API, ses autorisations accordées et ses conversations du chat (la question indique leur nombre).
 
 ```text
 contextindex users delete <user>

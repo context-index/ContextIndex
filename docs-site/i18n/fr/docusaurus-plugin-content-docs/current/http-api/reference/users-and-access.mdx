@@ -14,7 +14,7 @@ Les points de terminaison du groupe *Users and access*. Comment lire cette page�
 | [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Accorder (ou modifier) une autorisation sur un projet à un utilisateur, un rôle ou un groupe du fournisseur d'identité (audité ancien → nouveau niveau). | Administrateur |
 | [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | Un utilisateur (par id ou nom d'utilisateur) avec ses rôles, son verrouillage, ses codes de récupération et le nombre de ses méthodes de connexion. | Administrateur |
 | [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Modifier le nom d'affichage, l'e-mail, le rôle ou l'état d'activation d'un utilisateur (les valeurs omises restent inchangées ; audité ancien → nouveau). | Administrateur |
-| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Supprimer un utilisateur, ses clés d'API et ses autorisations accordées (pas votre propre compte ; audité). | Administrateur |
+| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Supprimer un utilisateur, ses clés d'API, ses autorisations accordées et ses conversations du chat (pas votre propre compte ; audité). | Administrateur |
 | [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Définir un nouveau mot de passe pour un utilisateur local (déverrouille le compte, met fin à ses sessions ; nouveaux codes de récupération à la prochaine connexion ; audité). | Administrateur |
 | [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Lever un verrouillage de connexion (audité). | Administrateur |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Invalider les codes de récupération d'un utilisateur local ; l'utilisateur voit une nouvelle série à la prochaine connexion (audité). | Administrateur |
@@ -231,7 +231,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
 
-Supprimer un utilisateur, ses clés d'API et ses autorisations accordées (pas votre propre compte ; audité).
+Supprimer un utilisateur, ses clés d'API, ses autorisations accordées et ses conversations du chat (pas votre propre compte ; audité).
 
 | | |
 |---|---|

@@ -16,6 +16,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherschätzungen, Kompatibilität), installierte Modelle, Downloads, Laufzeitzustand und Einstellungen. | Administrator |
+| [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text): Das Löschen des Kontos löscht sie mit. | Administrator |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Gemeinsame Laufzeit: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter. | Administrator |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | GPU erneut versuchen: einen gemerkten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, Gerät verloren) und die Vulkan-Geräte erneut prüfen; das nächste Laden eines Modells plant neu (auditiert). | Administrator |
 | [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true. | Administrator |
@@ -69,6 +70,40 @@ Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherschätz
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/users/{user}` {#get-admin-chat-users-user}
+
+Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text): Das Löschen des Kontos löscht sie mit.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUserData`](#schema-chatuserdata) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
@@ -1584,6 +1619,13 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `webSearches` | Ganzzahl (int64) | nein |  |
 | `reasoningAnswers` | Ganzzahl (int64) | nein |  |
 | `users` | Ganzzahl (int32) | nein |  |
+
+### `ChatUserData` {#schema-chatuserdata}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `userId` | Zeichenfolge | ja |  |
+| `conversations` | Ganzzahl (int32) | ja |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 
