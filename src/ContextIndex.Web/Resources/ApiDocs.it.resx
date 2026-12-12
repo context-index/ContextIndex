@@ -1598,6 +1598,7 @@ dichiarazioni sono un livello di approvazione e di policy, non una sandbox.</val
   <data name="The_plugin_has_a_358179fd" xml:space="preserve"><value>Il plugin ha un livello base (manifest `pricing.basicLevel`, con modello `paid`): il suo codice verifica le funzionalità della sua licenza
 (`PluginLicenseStatus.HasFeature`) per ogni funzione oltre il livello base, quindi una licenza che contiene solo le funzionalità del livello base
 (la licenza gratuita che il catalogo offre per un plugin di questo tipo) abilita solo il livello base. Gli host precedenti a 0.9.0-beta.6 rifiutano un
-manifest con il membro (rifiutano i membri sconosciuti), quindi richiede `host.minVersion` 0.9.0-beta.6 o successiva (la convalida del manifest lo verifica). Un plugin pubblicato può dichiararlo solo in una versione che verifica le funzionalità, con una
+manifest con il membro (rifiutano i membri sconosciuti), quindi richiede `host.minVersion` 0.9.0-beta.6 o successiva (la convalida
+del manifest lo verifica). Un plugin pubblicato può dichiararlo solo in una versione che verifica le funzionalità, con una
 versione minima, così che nessuna versione precedente venga eseguita con una licenza di questo tipo.</value></data>
 </root>

@@ -1598,6 +1598,7 @@ declaraciones son una capa de aprobación y de políticas, no un entorno aislado
   <data name="The_plugin_has_a_358179fd" xml:space="preserve"><value>El plugin tiene un nivel básico (manifiesto `pricing.basicLevel`, con modelo `paid`): su código comprueba las funciones de su licencia
 (`PluginLicenseStatus.HasFeature`) para cada función que va más allá del nivel básico, de modo que una licencia que solo incluye las funciones del nivel básico
 (la licencia gratuita que el catálogo ofrece para un plugin así) habilita solo el nivel básico. Los hosts anteriores a 0.9.0-beta.6 rechazan un
-manifiesto con el miembro (rechazan los miembros desconocidos), por lo que requiere `host.minVersion` 0.9.0-beta.6 o posterior (la validación del manifiesto lo comprueba). Un plugin publicado solo puede declararlo en una versión que compruebe las funciones, con una
+manifiesto con el miembro (rechazan los miembros desconocidos), por lo que requiere `host.minVersion` 0.9.0-beta.6 o posterior (la
+validación del manifiesto lo comprueba). Un plugin publicado solo puede declararlo en una versión que compruebe las funciones, con una
 versión mínima para que ninguna versión anterior se ejecute con una licencia así.</value></data>
 </root>
