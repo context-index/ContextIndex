@@ -145,6 +145,29 @@ Une fois par jour, le serveur demande au cloud les plugins publiés depuis la de
 défaut). Activez-la ou désactivez-la et choisissez ses canaux dans les [paramètres de notification](./notifications) comme pour tout autre type ;
 elle n'y est listée que tant que le commutateur de publication est activé.
 
+## Quand la licence d'un plugin gratuit change {#licensing-changes}
+
+ContextIndex Cloud annonce un changement de licence d'un plugin gratuit au moins **30 jours** à l'avance. Jusqu'à la date annoncée, la
+licence de plugin gratuit du plugin est renouvelée comme d'habitude ; à partir de cette date, elle ne l'est plus. Les licences délivrées
+avant la date restent valables jusqu'à leur expiration (au plus les jours de la licence plus les 7 jours de la période de grâce) ; ensuite,
+le plugin se met en pause. ContextIndex lui-même et vos données ne sont pas concernés.
+
+Comment vous en êtes informé :
+
+- **Dans l'application :** une fois par jour, le serveur lit le catalogue (il le télécharge à nouveau lorsqu'il date de plus d'un jour).
+  Une installation qui détient la licence de plugin gratuit d'un tel plugin reçoit la notification
+  <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Changement de licence d'un plugin gratuit</span> (`plugin.licensing_change` ; administrateurs,
+  dans l'application par défaut) la première fois, puis à nouveau 7 jours avant la date. L'entrée du plugin dans la boutique, sa vue de
+  détail et sa note de licence gratuite dans cette section affichent la date (UTC).
+- **Par e-mail :** le cloud écrit aussi aux comptes ContextIndex Cloud liés qui ont renouvelé une licence gratuite du plugin au cours des
+  45 derniers jours, lors de l'annonce puis 7 jours avant la date (en anglais ; chacun de ces e-mails contient un lien de désabonnement en
+  un clic). Les installations sans compte lié ne reçoivent que l'avis dans l'application.
+- **Quand le changement ne s'applique plus** (la date est retirée avant d'être atteinte), la notification l'indique une fois et la licence
+  gratuite continue d'être renouvelée. Si une date est de nouveau annoncée plus tard, elle arrive avec un nouveau préavis d'au moins 30 jours.
+
+Activez ou désactivez la notification et choisissez ses canaux dans les [paramètres de notification](./notifications) ; elle n'y est listée
+que tant que le commutateur de publication est activé.
+
 ## Statistiques d'utilisation lors de la reconnexion
 
 Lorsque le serveur joint à nouveau le cloud après avoir été hors ligne (par exemple le renouvellement d'une licence gratuite après un mois sans
