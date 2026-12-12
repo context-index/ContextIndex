@@ -137,9 +137,11 @@ public static class SystemCommands
             });
         yield return new("plugins list", "", "List plugin packages with status and publisher verification.", CliModes.Both, [], "GET /api/v1/admin/plugins", [], PluginsListAsync);
         yield return new("plugins install", "<package.cipkg>", "Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval).",
-            CliModes.Both, [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms (needed for a free plugin that has them): " + ExtensionPointCommands.FreeTermsText)],
+            CliModes.Both, [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms (needed for a free plugin that has them): " + ExtensionPointCommands.FreeTermsText),
+                FreeLicenseStatement.Option],
             "POST /api/v1/admin/plugins/packages",
-            ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected", "plugin.free-terms.accepted"], PluginsInstallAsync);
+            ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected", "plugin.free-terms.accepted"], PluginsInstallAsync,
+            Details: FreeLicenseStatement.Details);
         yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
             ["plugin.package.uninstalled"], PluginsUninstallAsync, Confirm: true);
         yield return new("plugins approve", "<plugin-id>", "Approve an installed plugin.", CliModes.Remote,
@@ -288,9 +290,13 @@ public static class SystemCommands
     private static async Task<int> PluginsInstallAsync(CliContext c)
     {
         if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "install"));
-        return await UploadAsync(c, HttpMethod.Post, RemoteApi.Query("api/v1/admin/plugins/packages", ("fileName", Path.GetFileName(c.Argument(0, "package"))),
+        if (c.Has("use")) await FreeLicenseStatement.EnsureAsync(c);
+        var result = await UploadNodeAsync(c, HttpMethod.Post, RemoteApi.Query("api/v1/admin/plugins/packages", ("fileName", Path.GetFileName(c.Argument(0, "package"))),
                 ("acceptFreeTerms", c.Has("accept-free-terms") ? ExtensionPointCommands.FreeTermsVersion : null)),
             c.Argument(0, "package"));
+        // A free plugin whose free licence the server held back (no free-licence declaration): asked here, or stopped without a terminal.
+        await FreeLicenseStatement.AfterInstallAsync(c, result);
+        return 0;
     }
 
     private static async Task<int> PluginsUninstallAsync(CliContext c)
@@ -351,14 +357,22 @@ public static class SystemCommands
 
     private static async Task<int> UploadAsync(CliContext c, HttpMethod method, string path, string file)
     {
+        await UploadNodeAsync(c, method, path, file);
+        return 0;
+    }
+
+    /// <summary>Uploads a file, prints the answer and returns it.</summary>
+    private static async Task<JsonNode?> UploadNodeAsync(CliContext c, HttpMethod method, string path, string file)
+    {
         if (!File.Exists(file)) throw new CliException($"'{file}' does not exist.");
         await using var stream = File.OpenRead(file);
         var content = new StreamContent(stream);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         using var response = await c.Remote.SendRawAsync(method, path, content);
         var text = await response.Content.ReadAsStringAsync();
-        c.PrintNode(text.Length == 0 ? null : JsonNode.Parse(text));
-        return 0;
+        var node = text.Length == 0 ? null : JsonNode.Parse(text);
+        c.PrintNode(node);
+        return node;
     }
 
     private static async Task<int> ConnectorSaveAsync(CliContext c)

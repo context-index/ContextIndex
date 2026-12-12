@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-426 commands in 52 groups.
+428 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -433,6 +433,8 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`cloud terms`](#cloud-terms) | Remote | The current licence terms (version and link) that the non-commercial confirmation refers to. |
 | [`cloud free-license`](#cloud-free-license) | Remote | Request the free Personal licence of a plugin (non-commercial use only) and activate its seat online. |
 | [`cloud free-plugin-license`](#cloud-free-plugin-license) | Remote | Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online. |
+| [`cloud free-license-declaration`](#cloud-free-license-declaration) | Remote | The free-licence declaration of this installation (who uses ContextIndex) and whether it must be made again. |
+| [`cloud free-license-declare`](#cloud-free-license-declare) | Remote | Make or change the free-licence declaration: who uses ContextIndex (recorded with the free licences; it changes nothing they allow). |
 | [`cloud artifacts`](#cloud-artifacts) | Remote | The downloads of a plugin: its package of this ContextIndex version, index bundles, models and other files. |
 | [`cloud downloads`](#cloud-downloads) | Remote | The downloads of the server with their progress. |
 | [`cloud download`](#cloud-download) | Remote | Start a download; the server downloads and verifies the parts in the background. |
@@ -5946,8 +5948,10 @@ contextindex plugins list
 
 Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval).
 
+Before ContextIndex requests a free licence, it needs to know who uses it: a private person (for private purposes or for a project) or a company or organisation. It is asked once per licence-terms version, only recorded with the free licences and changes nothing they allow. Without a terminal, pass --use; otherwise the command stops (exit code 2) and no licence is requested.
+
 ```text
-contextindex plugins install <package.cipkg> [--accept-free-terms]
+contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -5959,6 +5963,7 @@ contextindex plugins install <package.cipkg> [--accept-free-terms]
 | Option | Description |
 |---|---|
 | `--accept-free-terms` | Accept the free-plugin terms (needed for a free plugin that has them): This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin. |
+| `--use <person-private\|person-project\|organisation>` | Who uses ContextIndex (the free-licence declaration, required once per licence-terms version before a free licence is requested): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation. Without it the tool asks on the terminal. |
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
@@ -6512,7 +6517,7 @@ Download a plugin of the verified catalog, check its SHA-256 and install it (app
 A free plugin with free-plugin terms is installed only with --accept-free-terms. This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin.
 
 ```text
-contextindex plugins catalog-install <plugin-id> [--accept-free-terms]
+contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -6524,6 +6529,7 @@ contextindex plugins catalog-install <plugin-id> [--accept-free-terms]
 | Option | Description |
 |---|---|
 | `--accept-free-terms` | Accept the free-plugin terms: This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin. |
+| `--use <person-private\|person-project\|organisation>` | Who uses ContextIndex (the free-licence declaration, required once per licence-terms version before a free licence is requested): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation. Without it the tool asks on the terminal. |
 
 ### `contextindex plugins favorites` {#plugins-favorites}
 
@@ -6610,7 +6616,7 @@ Download the plugin versions released with this ContextIndex from the cloud stor
 The packages are checked against the signed cloud catalog of this version and installed like uploads; the running versions stay active until you approve the new ones.
 
 ```text
-contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms]
+contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -6624,6 +6630,7 @@ contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-f
 | `--consent` | I agree to download the matching plugin packages from the ContextIndex Cloud. |
 | `--plugin <id>` | Only this plugin (repeatable; default: every plugin not tested with this version that the store offers). (repeatable) |
 | `--accept-free-terms` | Accept the free-plugin terms: This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin. |
+| `--use <person-private\|person-project\|organisation>` | Who uses ContextIndex (the free-licence declaration, required once per licence-terms version before a free licence is requested): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation. Without it the tool asks on the terminal. |
 
 ## `database` {#database}
 
@@ -7675,36 +7682,76 @@ Request the free Personal licence of a plugin (non-commercial use only) and acti
 The free licence renews automatically every 30 days while the server is online. It needs an internet connection from time to time: if the server stays offline, the plugin stops new work when the licence expires; its data stays. The non-commercial use is confirmed again once a year.
 
 ```text
-contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version <version>] [--email <e-mail>]
+contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version <version>] [--email <e-mail>] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
 |---|---|
 | Mode | Remote |
 | HTTP API | `POST /api/v1/admin/cloud/store/{pluginId}/free-license` |
-| Audited | `cloud.free-license.requested` |
+| Audited | `cloud.free-license.requested`<br/>`cloud.free-license-declaration.changed` |
 
 | Option | Description |
 |---|---|
 | `--non-commercial` | I use the plugin for non-commercial purposes only (this licence does not cover commercial use). |
 | `--terms-version <version>` | The version of the licence terms you read (contextindex cloud terms). |
 | `--email <e-mail>` | Optional: the e-mail the licence belongs to (not needed). |
+| `--use <person-private\|person-project\|organisation>` | Who uses ContextIndex (the free-licence declaration, required once per licence-terms version before a free licence is requested): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation. Without it the tool asks on the terminal. |
 
 ### `contextindex cloud free-plugin-license` {#cloud-free-plugin-license}
 
 Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.
 
-ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days.
+ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. The declaration is only recorded with the licence; it does not change what the free licence allows.
 
 ```text
-contextindex cloud free-plugin-license <plugin-id>
+contextindex cloud free-plugin-license <plugin-id> [--use <person-private|person-project|organisation>]
 ```
 
 | | |
 |---|---|
 | Mode | Remote |
 | HTTP API | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` |
-| Audited | `cloud.free-plugin-license.requested` |
+| Audited | `cloud.free-plugin-license.requested`<br/>`cloud.free-license-declaration.changed` |
+
+| Option | Description |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | Who uses ContextIndex (the free-licence declaration, required once per licence-terms version before a free licence is requested): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation. Without it the tool asks on the terminal. |
+
+### `contextindex cloud free-license-declaration` {#cloud-free-license-declaration}
+
+The free-licence declaration of this installation (who uses ContextIndex) and whether it must be made again.
+
+```text
+contextindex cloud free-license-declaration
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/cloud/free-license-declaration` |
+| Audited | None |
+
+### `contextindex cloud free-license-declare` {#cloud-free-license-declare}
+
+Make or change the free-licence declaration: who uses ContextIndex (recorded with the free licences; it changes nothing they allow).
+
+ContextIndex asks for the declaration once per installation, before the first free licence, and again when the licence terms change. It is sent with every free licence request, renewals included.
+
+```text
+contextindex cloud free-license-declare [--use <person-private|person-project|organisation>] [--terms-version <version>]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `PUT /api/v1/admin/cloud/free-license-declaration` |
+| Audited | `cloud.free-license-declaration.changed` |
+
+| Option | Description |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | A private person for private purposes, a private person for a project (work, client or business), or a company or organisation. |
+| `--terms-version <version>` | The version of the licence terms you read (contextindex cloud terms); default the current version. |
 
 ### `contextindex cloud artifacts` {#cloud-artifacts}
 
@@ -7776,8 +7823,10 @@ contextindex cloud download-cancel <id>
 
 Install a downloaded plugin package (the same checks as an upload).
 
+Before ContextIndex requests a free licence, it needs to know who uses it: a private person (for private purposes or for a project) or a company or organisation. It is asked once per licence-terms version, only recorded with the free licences and changes nothing they allow. Without a terminal, pass --use; otherwise the command stops (exit code 2) and no licence is requested.
+
 ```text
-contextindex cloud download-install <id>
+contextindex cloud download-install <id> [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7786,6 +7835,10 @@ contextindex cloud download-install <id>
 | HTTP API | `POST /api/v1/admin/cloud/downloads/{id}/install` |
 | Audited | `plugin.package.installed` |
 
+| Option | Description |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | Who uses ContextIndex (the free-licence declaration, required once per licence-terms version before a free licence is requested): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation. Without it the tool asks on the terminal. |
+
 ### `contextindex cloud install` {#cloud-install}
 
 Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards).
@@ -7793,7 +7846,7 @@ Download the plugin's package for exactly this ContextIndex version from the clo
 Needs a linked account. A plugin that is not compatible with this ContextIndex is refused with the reason the store shows ("This plugin is not compatible: your ContextIndex version is X, the plugin requires version Y" and what to do).
 
 ```text
-contextindex cloud install <plugin-id> [--accept-free-terms]
+contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7805,6 +7858,7 @@ contextindex cloud install <plugin-id> [--accept-free-terms]
 | Option | Description |
 |---|---|
 | `--accept-free-terms` | Accept the free-plugin terms: This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin. |
+| `--use <person-private\|person-project\|organisation>` | Who uses ContextIndex (the free-licence declaration, required once per licence-terms version before a free licence is requested): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation. Without it the tool asks on the terminal. |
 
 ### `contextindex cloud licenses-sync` {#cloud-licenses-sync}
 

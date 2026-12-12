@@ -91,6 +91,32 @@ Der Store zeigt ein kostenloses Plugin als <span class="ci-ui" data-key="PluginC
   alt="Download eines kostenlosen Plugins: die Bedingungen für kostenlose Plugins mit dem Link auf die veröffentlichten Lizenzbedingungen und die Bestätigung"
 />
 
+### Die Angabe für die kostenlosen Lizenzen {#free-licence-declaration}
+
+Bevor ContextIndex die erste kostenlose Lizenz des Servers anfordert, beantwortet ein Administrator <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">Wer nutzt ContextIndex?</span>: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">Privatperson</span> oder <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">Unternehmen oder Organisation</span>, und als Privatperson <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">Für private Zwecke</span> oder <span class="ci-ui" data-key="FreeLicenseDeclarationProject">Für ein Projekt (Arbeit, Kunde oder Geschäft)</span>. Beide Antworten sind Pflicht. Die Dialoge zum Herunterladen und Installieren eines kostenlosen Plugins und der Dialog der kostenlosen Personal-Lizenz stellen die Fragen, solange die Angabe fehlt; die Bestätigungsschaltfläche bleibt deaktiviert, bis sie beantwortet sind.
+
+Die Angabe wird **nur gespeichert**: Die ContextIndex Cloud speichert sie mit jeder kostenlosen Lizenz und der Version der Lizenzbedingungen, für die sie gemacht wurde. Die Angabe ändert nichts daran, was die kostenlosen Lizenzen erlauben; sie bleiben für jede Nutzung kostenlos. ContextIndex fragt einmal pro Installation und erneut, wenn sich die Lizenzbedingungen ändern, und sendet die Angabe mit jeder Anfrage nach einer kostenlosen Lizenz, auch bei Verlängerungen. Was du antwortest, führt nie dazu, dass eine kostenlose Lizenz verweigert oder gestoppt wird. Kostenlose Lizenzen, die eine ContextIndex-Version vor 0.9.0-beta.6 angefordert hat, werden wie bisher verlängert und als „nicht angegeben“ gespeichert, bis ein Administrator die Angabe macht; bis dahin erhalten die Administratoren die Benachrichtigung <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Angabe für die kostenlosen Lizenzen fehlt</span> (`plugin.free_license_statement`, einmal pro Version der Lizenzbedingungen) mit einem Link zur Angabe. Jeder Weg, eine kostenlose Lizenz anzufordern, holt zuerst die Angabe ein. Die CLI stellt die beiden Fragen im Terminal, bevor `cloud free-license`, `cloud free-plugin-license` oder die Installation eines kostenlosen Plugins eine Lizenz anfordert, oder nimmt `--use person-private`, `person-project` oder `organisation` entgegen; ohne Terminal und ohne `--use` bricht sie mit dem Exit-Code 2 ab und sendet nichts. Die HTTP-API lehnt eine Anfrage nach einer kostenlosen Lizenz ohne `use` ab (400 mit dem Feld `use`), solange für die aktuellen Lizenzbedingungen keine Angabe gespeichert ist. Solange keine Angabe gespeichert ist, fordert ContextIndex automatisch keine neue kostenlose Lizenz an; die Karte des Plugins verlinkt auf die Angabe.
+
+Im Abschnitt **ContextIndex Cloud** zeigt der Hinweis über den kostenlosen Lizenzen die Angabe, die Version der Lizenzbedingungen, wer sie gemacht hat und wann; <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Ändern</span> öffnet die Fragen erneut. Eine Änderung wird protokolliert (`cloud.free-license-declaration.changed`, alt → neu), und die kostenlosen Lizenzen werden damit erneut angefordert, solange der Server online ist. Antworte wahrheitsgemäss und korrigiere die Angabe, wenn sie nicht mehr zutrifft. Die Nutzungsstatistik zählt nur, wie viele Angaben jeder Art gemacht wurden.
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="Die Angabe für die kostenlosen Lizenzen über den kostenlosen Lizenzen: noch nicht gemacht, mit der Schaltfläche, um sie zu machen"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="Der Dialog der Angabe für die kostenlosen Lizenzen: Privatperson, für ein Projekt"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="Die Benachrichtigung in der Glocke: kostenlose Lizenzen ohne Angabe, mit dem Link zur Angabe"
+/>
+
 ## Automatische Installation und Verlängerung
 
 Ist der Server verknüpft, ruft er die Lizenzen des Kontos **täglich** ab (und stündlich, solange eine Lizenz in ihren letzten 7 Tagen oder in
@@ -161,6 +187,7 @@ eingeschaltet ist**.
 | Store | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
 | Kostenlose Lizenz | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
 | Lizenz für kostenlose Plugins (automatisch angefordert) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Angabe für die kostenlosen Lizenzen | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
 | Herunterladen und installieren (genau diese Version) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
 | Passende Versionen nach einem Update | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
 | Kontolizenzen | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |

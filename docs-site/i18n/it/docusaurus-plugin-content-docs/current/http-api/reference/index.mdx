@@ -100,7 +100,7 @@ e altri strumenti possono leggerle:
 | [Monitoraggio](./reference/monitoring) | 12 | Sessione |
 | [Le mie notifiche](./reference/my-notifications) | 10 | Sessione |
 | [Account](./reference/account) | 3 | Lettura, Sessione |
-| [Amministrazione](./reference/administration) | 171 | Amministratore |
+| [Amministrazione](./reference/administration) | 173 | Amministratore |
 | [Utenti e accesso](./reference/users-and-access) | 11 | Amministratore |
 | [Metodi di accesso](./reference/sign-in-methods) | 5 | Amministratore |
 | [Amministrazione della chat](./reference/chat-administration) | 27 | Amministratore |
@@ -113,7 +113,7 @@ e altri strumenti possono leggerle:
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-422 endpoint in 24 gruppi.
+424 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -348,6 +348,8 @@ e altri strumenti possono leggerle:
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Le condizioni di licenza attuali (versione e link), mostrate con la conferma di uso non commerciale di una licenza Personal gratuita. | Amministrazione | Amministratore |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](./reference/administration#post-admin-cloud-store-pluginid-free-license) | Richiede la licenza Personal gratuita di un plugin (solo uso non commerciale; nessun account necessario) e ne attiva online la postazione. | Amministrazione | Amministratore |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](./reference/administration#post-admin-cloud-free-plugin-licenses-pluginid) | Richiede ora la licenza gratuita di un plugin gratuito installato (uso commerciale incluso, senza conferma) e attiva la sua postazione online. | Amministrazione | Amministratore |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](./reference/administration#get-admin-cloud-free-license-declaration) | La dichiarazione per le licenze gratuite di questa installazione: chi usa ContextIndex (un privato per scopi privati o per un progetto, oppure un'azienda o un'organizzazione). | Amministrazione | Amministratore |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](./reference/administration#put-admin-cloud-free-license-declaration) | Fai o modifica la dichiarazione per le licenze gratuite: use = person-private, person-project o organisation, per le condizioni di licenza mostrate (termsVersion, per impostazione predefinita la versione attuale). | Amministrazione | Amministratore |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](./reference/administration#post-admin-cloud-store-pluginid-install) | Scaricare dallo store cloud il pacchetto del plugin per esattamente questa versione di ContextIndex e installarlo (approvarlo in seguito). | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/cloud/artifacts`](./reference/administration#get-admin-cloud-artifacts) | I download di un plugin: il suo pacchetto esattamente di questa versione di ContextIndex, pacchetti di indice, modelli e altri file. | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/cloud/downloads`](./reference/administration#get-admin-cloud-downloads) | I download di questo server con il loro avanzamento (in corso, interrotto, completato, non riuscito). | Amministrazione | Amministratore |

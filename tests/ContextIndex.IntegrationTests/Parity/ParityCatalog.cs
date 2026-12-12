@@ -644,6 +644,11 @@ public static class ParityCatalog
         R("Administration", "PluginLicensePanel", "Free-plugin licence of an installed free plugin: requested automatically on install and at the start, renewed while online, " +
             "or requested now with Get the free licence (commercial use included, no confirmation)", true, "CloudService.RequestFreePluginLicenseAsync",
             "POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}", "cloud free-plugin-license", Admin, "cloud.free-plugin-license.requested", "none"),
+        R("Administration", "PluginCloudSection", "Free-licence declaration: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation), " +
+            "asked before the first free licence (store install, ContextIndex Cloud) and again when the licence terms change; shown and changed on the ContextIndex Cloud page", true,
+            "CloudService.GetFreeLicenseDeclarationAsync / SetFreeLicenseDeclarationAsync",
+            "GET /api/v1/admin/cloud/free-license-declaration, PUT /api/v1/admin/cloud/free-license-declaration", "cloud free-license-declaration, cloud free-license-declare", Admin,
+            "cloud.free-license-declaration.changed", "none"),
         R("Administration", "PluginCloudSection", "Start a trial (the cloud's length; hardware hashes only)", true, "CloudService.StartTrialAsync",
             "POST /api/v1/admin/cloud/store/{pluginId}/trial", "cloud trial", Admin, "cloud.trial.started", "none"),
         R("Administration", "PluginCloudSection", "Check the linked account's licences now (install, renew, activate the seats)", true, "CloudService.SyncLicensesAsync",

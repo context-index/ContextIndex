@@ -101,7 +101,7 @@ and other tools can read them too:
 | [Monitoring](./reference/monitoring) | 12 | Session |
 | [My notifications](./reference/my-notifications) | 10 | Session |
 | [Account](./reference/account) | 3 | Read, Session |
-| [Administration](./reference/administration) | 171 | Administrator |
+| [Administration](./reference/administration) | 173 | Administrator |
 | [Users and access](./reference/users-and-access) | 11 | Administrator |
 | [Sign-in methods](./reference/sign-in-methods) | 5 | Administrator |
 | [Chat administration](./reference/chat-administration) | 27 | Administrator |
@@ -114,7 +114,7 @@ and other tools can read them too:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-422 endpoints in 24 groups.
+424 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -349,6 +349,8 @@ and other tools can read them too:
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | The current licence terms (version and link), shown with the non-commercial confirmation of a free Personal licence. | Administration | Administrator |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](./reference/administration#post-admin-cloud-store-pluginid-free-license) | Request the free Personal licence of a plugin (non-commercial use only; no account needed) and activate its seat online. | Administration | Administrator |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](./reference/administration#post-admin-cloud-free-plugin-licenses-pluginid) | Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online. | Administration | Administrator |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](./reference/administration#get-admin-cloud-free-license-declaration) | The free-licence declaration of this installation: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation). | Administration | Administrator |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](./reference/administration#put-admin-cloud-free-license-declaration) | Make or change the free-licence declaration: use = person-private, person-project or organisation, for the licence terms shown (termsVersion, default the current version). | Administration | Administrator |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](./reference/administration#post-admin-cloud-store-pluginid-install) | Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards). | Administration | Administrator |
 | [`GET /api/v1/admin/cloud/artifacts`](./reference/administration#get-admin-cloud-artifacts) | The downloads of a plugin: its package of exactly this ContextIndex version, index bundles, models and other files. | Administration | Administrator |
 | [`GET /api/v1/admin/cloud/downloads`](./reference/administration#get-admin-cloud-downloads) | The downloads of this server with their progress (running, interrupted, completed, failed). | Administration | Administrator |
