@@ -81,13 +81,13 @@ public static class CloudEndpoints
             .WithSummary("Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.")
             .WithDescription("ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. " +
                              "A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. " +
-                             "The first free licence needs the free-licence declaration: send it in the optional body {use, termsVersion} or make it before (PUT free-license-declaration).")
+                             "Send the free-licence declaration in the optional body {use, termsVersion} or make it before (PUT free-license-declaration); without it the request is recorded as not stated.")
             .Produces<CloudLicenseResult>();
         cloud.MapGet("/free-license-declaration", async (HttpContext http, CloudService service) =>
                 Results.Ok(await service.GetFreeLicenseDeclarationAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("The free-licence declaration of this installation: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation).")
-            .WithDescription("required=true: it must be made (again) before the next free licence is requested - none was made, or the licence terms changed since. " +
-                             "The declaration is recorded with the free licences; it does not change what they allow.")
+            .WithDescription("required=true: the user interface asks for it (again) before it requests the next free licence - none was made, or the licence terms changed since. " +
+                             "The declaration is recorded with the free licences; it does not change what they allow. A request without it is recorded as not stated.")
             .Produces<CloudFreeLicenseDeclaration>();
         cloud.MapPut("/free-license-declaration", async (HttpContext http, CloudService service, CloudFreeLicenseDeclarationRequest request) =>
                 Results.Ok(await service.SetFreeLicenseDeclarationAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))

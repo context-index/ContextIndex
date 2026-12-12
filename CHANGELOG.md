@@ -16,12 +16,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Added
 
-- **Free-licence declaration:** before ContextIndex requests the first free licence, an administrator states who uses ContextIndex: a
+- **Free-licence declaration:** before the user interface requests the first free licence, an administrator states who uses ContextIndex: a
   private person (for private purposes or for a project: work, a client or a business) or a company or organisation. The store's install
   dialogs and the free Personal licence ask it once per installation and again when the licence terms change; the ContextIndex Cloud page
   shows it and lets you change it (audited `cloud.free-license-declaration.changed`, old → new). It is sent with every free licence
   request, renewals included, and the ContextIndex Cloud records it with the licence and the licence-terms version. It changes nothing the
-  free licences allow. Licences requested by older versions are recorded as "not stated" until the statement is made. HTTP API
+  free licences allow and never blocks one: licences requested without it (automatically, by older versions, or through the API or CLI
+  without `use`) are recorded as "not stated" until the statement is made. HTTP API
   `GET`/`PUT /api/v1/admin/cloud/free-license-declaration` (and an optional body of `POST .../free-plugin-licenses/{pluginId}`), CLI
   `cloud free-license-declaration`, `cloud free-license-declare --use` and `cloud free-plugin-license --use`.
 

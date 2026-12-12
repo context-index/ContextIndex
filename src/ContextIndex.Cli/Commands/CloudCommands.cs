@@ -62,7 +62,7 @@ public static class CloudCommands
             "POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}", ["cloud.free-plugin-license.requested"],
             c => $"{Base}/free-plugin-licenses/{E(c.Argument(0, "plugin id"))}",
             c => c.Value("use") is { } use ? new JsonObject { ["use"] = use } : null,
-            [CliOption.Text("use", "person-private|person-project|organisation", "Who uses ContextIndex (the free-licence declaration; needed before the first free licence): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation.")],
+            [CliOption.Text("use", "person-private|person-project|organisation", "Who uses ContextIndex (the free-licence declaration; without it the request is recorded as not stated): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation.")],
             details: "ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. " +
                      "A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. " +
                      "The declaration is only recorded with the licence; it does not change what the free licence allows.");
