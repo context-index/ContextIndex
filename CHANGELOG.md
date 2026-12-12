@@ -20,6 +20,14 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   catalog (`licensingModel`) instead of assuming one model for every plugin. A plugin without a free Personal licence no longer shows
   the free-licence offer, the free licence's renewal period can differ per plugin, and a plugin with a basic and an advanced level
   shows which level the installed licence grants. Catalogs without these settings keep the previous behaviour.
+- **Announced licensing changes of free plugins:** when the ContextIndex Cloud announces that a free plugin's free licence is renewed
+  only until a date (at least 30 days ahead), administrators of an installation that holds the plugin's free licence get the new
+  notification *Licensing change of a free plugin* (`plugin.licensing_change`, in-app by default) at first sight and again 7 days
+  before the date, and a notice when the change no longer applies. The store entry, the store's detail view and the free-licence note
+  show the date (UTC). The maintenance pass refreshes the catalog once a day while a free-plugin licence is held.
+- **Free Personal licences are no longer renewed over a trial or a bought licence:** the automatic renewal of a free Personal
+  licence now skips (and forgets) it when a usable trial or paid licence of the plugin was installed since, like the free-plugin
+  licence already did.
 
 ### Fixed
 

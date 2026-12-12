@@ -2,10 +2,14 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.IntegrationTests.Chat;
 using ContextIndex.IntegrationTests.Plugins;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Plugins.Licensing;
@@ -29,7 +33,8 @@ public sealed class FreePluginLicenceTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private static readonly PublisherKeyPair Publisher = PublisherKeys.Generate();
 
-    private static Task<Setup> CreateAsync(bool enabled = true, bool personal = true) => CloudServiceTests.CreateAsync(enabled: enabled,
+    private static Task<Setup> CreateAsync(bool enabled = true, bool personal = true, Action<IServiceCollection>? configure = null) =>
+        CloudServiceTests.CreateAsync(enabled: enabled, configure: configure,
         settings: new Dictionary<string, string?>
         {
             ["ContextIndex:Plugins:Enabled"] = "true",
@@ -110,6 +115,56 @@ public sealed class FreePluginLicenceTests
         Assert.True(runtime.RequiresLicense(Id));
         Assert.Equal(PluginLicenseStates.Valid, runtime.HostLicenseStatus(Id)!.State);
         Assert.Null(runtime.LicenseRefusal(Id));
+    }
+
+    [Fact]
+    public async Task An_announced_licensing_change_is_notified_then_reminded_and_a_withdrawn_one_says_it_no_longer_applies()
+    {
+        var publisher = new CapturingPublisher();
+        await using var setup = await CreateAsync(configure: s => s.AddSingleton<INotificationPublisher>(publisher));
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await InstallAsync(setup);
+        Assert.Equal(CloudFreeLicenseKinds.Free, (await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct))).License!.Kind);
+        List<NotificationEvent> Notices() => publisher.Events.Where(e => e.Type == NotificationEventTypes.PluginLicensingChange).ToList();
+
+        // No date: nothing is raised.
+        Assert.Equal(0, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).LicensingChanges);
+
+        // The cloud announces the date (at least 30 days ahead); the next day's pass fetches the catalog again and raises the announcement once.
+        var date = new DateTimeOffset(setup.Time.Now.UtcDateTime.Date.AddDays(40), TimeSpan.Zero);
+        var day = date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        setup.Cloud.LicensingModels[Id] = new { scenario = "A", personal = "none", seatModel = "device", licensingChangesAt = date };
+        setup.Time.Now += TimeSpan.FromHours(25);
+        Assert.Equal(1, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).LicensingChanges);
+        var announcement = Assert.Single(Notices());
+        Assert.Equal(NotificationSeverity.Info, announcement.Severity);
+        Assert.Equal(["Free lines", day, ServiceMessages.Format(ServiceMessages.CloudLicensingChangeAnnounced, "Free lines", day)], announcement.Arguments);
+        Assert.Equal(PluginStoreLinks.Installed(Id), announcement.Link);
+        Assert.Equal(0, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).LicensingChanges);
+        // The store shows the date (the badge, the detail callout and the free-licence callout read it from here).
+        var item = (await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins.Single(p => p.Id == Id);
+        Assert.Equal(date, item.LicensingModel!.LicensingChangesAt);
+
+        // The free licence keeps being renewed until the date; 7 days before it the reminder follows, once.
+        while (setup.Time.Now < date.AddDays(-5))
+        {
+            setup.Time.Now += TimeSpan.FromDays(5);
+            await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        }
+        Assert.Equal([LicensingChangeStages.Announcement, LicensingChangeStages.Reminder], Notices().Select(n => n.Data!["stage"]));
+        Assert.Equal(NotificationSeverity.Warning, Notices()[1].Severity);
+        Assert.Equal(PluginLicenseStates.Valid, (await setup.LicenseAsync(Id)).HostState);
+
+        // The date is cleared before it is reached (cancelled, or held while sales are closed): the change no longer applies, said once.
+        setup.Cloud.LicensingModels[Id] = new { scenario = "A", personal = "none", seatModel = "device" };
+        setup.Time.Now += TimeSpan.FromHours(25);
+        Assert.Equal(1, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).LicensingChanges);
+        var withdrawn = Notices()[2];
+        Assert.Equal(LicensingChangeStages.Withdrawn, withdrawn.Data!["stage"]);
+        Assert.Equal(ServiceMessages.Format(ServiceMessages.CloudLicensingChangeWithdrawn, "Free lines", day), withdrawn.Body);
+        setup.Time.Now += TimeSpan.FromHours(25);
+        Assert.Equal(0, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).LicensingChanges);
+        Assert.Equal(3, Notices().Count);
     }
 
     [Fact]

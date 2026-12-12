@@ -1,6 +1,6 @@
 {
   "$comment": "Allow-list of the feature usage counts (usage report schema 2, section features). Keys are category:name. Tests check that every page route, MCP tool, API route group and CLI command of this build is listed, and nothing else of those. The receiver (contextindex-stats/receiver/src/feature-usage-keys.json) is not a copy: it keeps every key of this list, the same settings, and the keys retired here (older clients still send them); counts of keys missing there are dropped. version is the receiver list version this list was last synced with. FeatureUsageTests pins (version, number of keys, SHA-256) of this list and of the receiver's list; when it fails, its comment lists the sync steps.",
-  "version": 3,
+  "version": 4,
   "keys": {
     "page": [
       "/",
@@ -165,6 +165,9 @@
       "commerce.free-license.refused.trials-closed",
       "commerce.free-license.renewal-failed",
       "commerce.free-license.renewed",
+      "commerce.licensing-change.notified.announcement",
+      "commerce.licensing-change.notified.reminder",
+      "commerce.licensing-change.notified.withdrawn",
       "commerce.licenses.failed",
       "commerce.licenses.installed",
       "commerce.licenses.renewed",
@@ -819,6 +822,7 @@
       "plugin-store.action.update",
       "plugin-store.card.opened",
       "plugin-store.card.opened.levels",
+      "plugin-store.card.opened.licensing-change",
       "plugins.teaser.shown",
       "plugins.teaser.opened",
       "plugins.teaser.store-clicked",

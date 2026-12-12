@@ -939,7 +939,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     /// One pass of the background service (system actor): requests and renews the free-plugin licences of the installed free plugins
     /// (<see cref="MaintainFreePluginsAsync"/>), renews the free Personal licences that are due (after <c>renewAfter</c>, at the latest
     /// 7 days before the expiry), fetches the account's licences once a day or when one is in its last 7 days or in grace, and refreshes the
-    /// status daily. Offline everything is skipped quietly; the plugin keeps working until its licence (plus grace) ends.
+    /// status daily, and raises the notices of announced licensing changes of the free plugins
+    /// (<see cref="NotifyLicensingChangesAsync"/>). Offline everything is skipped quietly; the plugin keeps working until its licence (plus grace) ends.
     /// </summary>
     public async Task<CloudMaintenance> RunMaintenanceAsync(CancellationToken cancellationToken)
     {
@@ -994,7 +995,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         }
         if (state.Linked) await ResumeDownloadsAsync(cancellationToken);
         var newPlugins = await AnnounceNewPluginsAsync(state, now, cancellationToken);
-        return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins);
+        var licensingChanges = await NotifyLicensingChangesAsync(now, cancellationToken);
+        return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins, licensingChanges);
     }
 
     private async Task<bool> LicenseSyncDueAsync(CloudConnectionState state, DateTimeOffset now, CancellationToken cancellationToken)

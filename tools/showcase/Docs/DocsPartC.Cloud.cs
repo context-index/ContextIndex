@@ -30,6 +30,9 @@ public sealed partial class DocsPartC
         (AccelerationPlugin("contextindex.nvidia-acceleration", "NVIDIA acceleration", "Runs local embedding and chat models on NVIDIA GPUs."), 988_183),
     ];
 
+    /// <summary>The announced date of the licensing-change captures (a calendar day in UTC, as the cloud's catalog carries it).</summary>
+    private static readonly DateTimeOffset LicensingChangeDate = new(2027, 3, 1, 0, 0, 0, TimeSpan.Zero);
+
     private static FakeCloud.Plugin AccelerationPlugin(string id, string name, string description) => new(id, name, TrialDays: null, Description: description,
         FreePlugin: true, Premium: false, StoreCategory: "acceleration", Capabilities: ["execution-providers"]);
 
@@ -141,6 +144,37 @@ public sealed partial class DocsPartC
                     });
                     await page.Locator("[data-ui-id='admin.plugins.cloud.store.install.cancel']").ClickAsync();
                     await page.Locator(install).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+                });
+
+                // An announced licensing change of a free plugin (catalog licensingChangesAt): the store entry's badge and the store detail's
+                // notice. The date is set for these captures only and cleared again, so the other store screenshots show no date.
+                await GuardAsync($"plugins/cloud-licensing-change [{variant}]", async () =>
+                {
+                    cloud.LicensingModels["contextindex.dark-mode"] = new { scenario = "A", personal = "none", seatModel = "device", licensingChangesAt = LicensingChangeDate };
+                    try
+                    {
+                        await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
+                        const string badge = "[data-ui-id='admin.plugins.cloud.store.licensing-change'][data-ui-key='contextindex.dark-mode']";
+                        await page.Locator(badge).WaitForAsync(new() { Timeout = 30_000 });
+                        await SettleAsync(page, 300);
+                        await DetailAsync(page, variant, "plugins/cloud-licensing-change",
+                            "tr:has([data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='contextindex.dark-mode'])", new Regions { { "badge", badge } });
+                        await page.Locator($"{StoreSection} [data-ui-id='admin.plugins.store.card'][data-ui-key='contextindex.dark-mode'] [data-testid=plugin-store-card-open]").ClickAsync();
+                        const string detail = "dialog[data-testid=plugin-store-detail]";
+                        await page.Locator($"{detail} [data-ui-id='admin.plugins.store.detail.licensing-change']").WaitForAsync(new() { Timeout = 30_000 });
+                        await SettleAsync(page, 300);
+                        await DetailAsync(page, variant, "plugins/store-detail-licensing-change", detail, new Regions
+                        {
+                            { "notice", "[data-ui-id='admin.plugins.store.detail.licensing-change']" },
+                        });
+                        await page.GetByTestId("plugin-store-detail-close").ClickAsync();
+                    }
+                    finally
+                    {
+                        cloud.LicensingModels.Remove("contextindex.dark-mode");
+                        await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
+                        await page.Locator("[data-ui-id='admin.plugins.cloud.store.licensing-change']").WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 30_000 });
+                    }
                 });
             });
             shots.Save();
