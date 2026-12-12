@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 4653 |
-| outdated | 3843 |
+| valid | 4311 |
+| outdated | 4185 |
 | missing | 198 |
 | failed | 0 |
 
@@ -24,29 +24,29 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 18/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
-| `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/chat-defaults` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/chat-defaults` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/device-pool` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 45 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/device-pool-selection` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 54 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 74 | 176 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 18/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
-| `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 18/18 |  |
-| `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 0/18 |  |
+| `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 18/18 |  |
-| `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 18/18 |  |
+| `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 0/18 |  |
 | `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 107 | 306 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/tab-find` | page | `/admin/ai-models?tab=find` | AiModelsPage | 107 | 244 | models | 0/18 |  |
 | `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 107 | 241 | models | 0/18 |  |
@@ -54,8 +54,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 107 | 423 | models | 0/18 |  |
 | `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 18/18 |  |
-| `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 0/18 | user-guide/local-ai-models.mdx |
 
 ### api-access
 
@@ -1245,12 +1245,31 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
+| `ai-models/catalog-activate` | all | outdated | changed: code |
+| `ai-models/catalog-entry` | all | outdated | changed: code |
+| `ai-models/catalog-vision` | all | outdated | changed: code |
+| `ai-models/chat-defaults` | all | outdated | changed: code |
+| `ai-models/device-pool-save-bar` | all | outdated | changed: code |
+| `ai-models/endpoints` | all | outdated | changed: code |
+| `ai-models/energy-schedules` | all | outdated | changed: code |
 | `ai-models/events` | all | outdated | changed: style |
-| `ai-models/status` | all | outdated | changed: style |
-| `ai-models/tab-find` | all | outdated | changed: style |
-| `ai-models/tab-installed` | all | outdated | changed: style |
-| `ai-models/tab-loaded` | all | outdated | changed: style |
-| `ai-models/tab-settings` | all | outdated | changed: style |
+| `ai-models/hf-license` | all | outdated | changed: code |
+| `ai-models/hf-search` | all | outdated | changed: code |
+| `ai-models/installed-licences` | all | outdated | changed: code |
+| `ai-models/license-dialog` | all | outdated | changed: code |
+| `ai-models/memory-settings` | all | outdated | changed: code |
+| `ai-models/offline` | all | outdated | changed: code |
+| `ai-models/project-models` | all | outdated | changed: code |
+| `ai-models/remote-consent` | all | outdated | changed: code |
+| `ai-models/search-filters` | all | outdated | changed: code |
+| `ai-models/settings-save-bar` | all | outdated | changed: code |
+| `ai-models/status` | all | outdated | changed: code, style |
+| `ai-models/tab-find` | all | outdated | changed: code, style |
+| `ai-models/tab-installed` | all | outdated | changed: code, style |
+| `ai-models/tab-loaded` | all | outdated | changed: code, style |
+| `ai-models/tab-settings` | all | outdated | changed: code, style, text |
+| `ai-models/web-consent` | all | outdated | changed: code |
+| `ai-models/web-search` | all | outdated | changed: code |
 | `api-access/page` | all | outdated | changed: style |
 | `api-analytics/page` | all | outdated | changed: style |
 | `api-docs/page` | all | outdated | changed: code, data, capture, compose |

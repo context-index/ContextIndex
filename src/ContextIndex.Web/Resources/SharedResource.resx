@@ -2802,8 +2802,10 @@
   <data name="AiTimeout" xml:space="preserve"><value>Generation timeout</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Unload after idle time</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = keep loaded</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Delete conversations after (days)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Days without activity; 0 = keep until deleted by the user.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Delete inactive conversations after</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Never (the default) keeps every conversation until its user deletes it. Otherwise conversations without activity for this long are deleted permanently every day, with their messages and memory notes.</value></data>
+  <data name="AiRetentionConfirmTitle" xml:space="preserve"><value>Delete conversations automatically</value></data>
+  <data name="AiRetentionConfirm" xml:space="preserve"><value>Conversations without activity for {0, plural, one {# day} other {# days}} will be deleted permanently every day, with their messages and memory notes; their users are not asked. The change and every cleanup are recorded in the audit log. Delete them automatically?</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Relationship expansion</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Also give the model the passages that define entities named in the question and the entities they relate to (verified and documented relations, bounded).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Model per project</value></data>
@@ -2844,6 +2846,7 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Only endpoints on this machine (loopback) are allowed. Allow remote endpoints with an explicit consent first.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Remote endpoints must use HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Allowing remote endpoints requires confirming that questions and source excerpts will be sent to them.</value></data>
+  <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Deleting conversations automatically needs a second confirmation: conversations without activity for this long are deleted permanently every day, with their messages and memory notes.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>The AI chat is disabled. An administrator can enable it under Administration &gt; Local AI models.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>The AI chat is disabled by the server configuration (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>No chat model is selected. An administrator can install a model and choose a default under Administration &gt; Local AI models.</value></data>

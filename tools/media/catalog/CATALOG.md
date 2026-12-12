@@ -637,7 +637,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Remove `admin.ai-models.settings.project-models.remove` (action): 7 / 0 / 0 — **changed**
       - Relationship expansion `admin.ai-models.settings.relationship-expansion` (setting): 6 / 0 / 0 — **changed**
       - Reset `admin.ai-models.settings.reset` (action): 1 / 0 / 0 — **changed**
-      - Delete conversations after (days) `admin.ai-models.settings.retention-days` (setting): 6 / 0 / 0 — **changed**
+      - Delete inactive conversations after `admin.ai-models.settings.retention-days` (setting): 6 / 0 / 0
       - Model runtime `admin.ai-models.settings.runtime` (section): 1 / 0 / 0
         - Load models automatically when needed `admin.ai-models.settings.runtime.auto-load` (setting): 6 / 0 / 0 — **changed**
         - Unload idle models to make room `admin.ai-models.settings.runtime.make-room` (setting): 6 / 0 / 0 — **changed**
@@ -41840,7 +41840,7 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (34)
+### Pages whose features changed since the page was last edited (37)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
@@ -41855,6 +41855,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/notifications` (8): admin.notifications.channels.email.enabled: sources, settings; admin.notifications.channels.email.from-address: sources, settings; admin.notifications.channels.email.host: sources, settings; admin.notifications.channels.email.port: sources, settings; admin.notifications.channels.email.security: sources, settings; admin.notifications.channels.email.user-name: sources, settings; admin.updates: sources, settings; indexing.diagnostics: sources, strings
 - `administration/plugins` (4): admin.plugins.install: sources, settings; admin.updates: sources, settings; config.support: sources, settings; config.support.enabled: sources, settings
 - `administration/single-sign-on` (2): account.setup.database.postgres-form.password: sources, strings; admin.diagnostics.system: sources, settings
+- `administration/updates` (1): admin.ai-models.settings.retention-days: sources, strings, settings
 - `cli/plugins` (2): config.plugins: sources, settings; config.plugins.enabled: sources, settings
 - `http-api/errors` (2): config.plugins: sources, settings; config.plugins.package-install-available: sources, settings
 - `http-api/versioning` (1): config.plugins: sources, settings
@@ -41863,23 +41864,25 @@ English strings or settings of a feature the page describes changed after the pa
 - `plugins/index` (1): admin.plugins.store: sources, strings
 - `troubleshooting/postgresql-connection` (2): account.setup.connector-checks: sources, strings; account.setup.database.postgres-form.result: sources, strings
 - `troubleshooting/sign-in-problems` (1): account.setup.database.postgres-form.password: sources, strings
-- `user-guide/api-access` (1): developers.credentials: sources, strings
+- `user-guide/api-access` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
+- `user-guide/api-analytics` (1): admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/client-agent` (5): account.agent.approve.approve: sources, strings; account.agent.approve.confirm: sources, strings; account.agent.approve.deny: sources, strings; account.agent.connect.approve-link: sources, strings; account.agent.download.settings-file.download: sources, strings
 - `user-guide/indexing-jobs` (1): developers.credentials: sources, strings
 - `user-guide/interface` (2): admin.oauth-clients: sources, strings; developers.credentials: sources, strings
-- `user-guide/local-ai-models` (2): admin.ai-models.status.gpu.backend: sources, strings; indexing.diagnostics: sources, strings
 - `user-guide/mcp-analytics` (1): developers.credentials: sources, strings
 - `user-guide/model-performance` (1): admin.diagnostics.system: sources, settings
 - `user-guide/models-and-embeddings` (12): admin.ai-models.settings.accelerators.activate: sources, strings; admin.ai-models.settings.accelerators.hidden: sources, strings; admin.ai-models.settings.accelerators.install: sources, strings; admin.ai-models.settings.accelerators.never: sources, strings; admin.ai-models.settings.accelerators.not-now: sources, strings; admin.ai-models.settings.accelerators.reset: sources, strings; admin.models.hardware-tab.accelerators.activate: sources, strings; admin.models.hardware-tab.accelerators.hidden: sources, strings; admin.models.hardware-tab.accelerators.install: sources, strings; admin.models.hardware-tab.accelerators.never: sources, strings; admin.models.hardware-tab.accelerators.not-now: sources, strings; admin.models.hardware-tab.accelerators.reset: sources, strings
 - `user-guide/my-notifications` (1): admin.updates: sources, settings
+- `user-guide/my-usage` (1): admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/operations-dashboard` (1): admin.diagnostics.system: sources, settings
-- `user-guide/projects` (1): admin.diagnostics.system: sources, settings
+- `user-guide/projects` (2): admin.ai-models.settings.retention-days: sources, strings, settings; admin.diagnostics.system: sources, settings
+- `user-guide/search-quality` (1): admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/signing-in` (2): account.setup.administrator.help: sources, strings; account.setup.database.postgres-form.password: sources, strings
 - `user-guide/support` (4): config.support: sources, settings; config.support.enabled: sources, settings; support: sources, settings; support.disabled: sources, settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
-- `user-guide/token-analytics` (1): developers.credentials: sources, strings
+- `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (118)
+### Pages with changed source files only (115)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -41904,12 +41907,12 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugins`: 235 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
-- `administration/security-and-audit`: 43 feature(s)
 - `administration/security-hardening`: 37 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
+- `administration/usage-statistics`: 4 feature(s)
 - `administration/users-and-access`: 78 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)
@@ -41919,7 +41922,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/models`: 2 feature(s)
 - `cli/plugins`: 2 feature(s)
 - `cli/projects`: 4 feature(s)
-- `cli/reference`: 2 feature(s)
 - `cli/remote-mode`: 2 feature(s)
 - `cli/service`: 2 feature(s)
 - `cli/users`: 8 feature(s)
@@ -41968,7 +41970,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
-- `user-guide/ai-chat`: 208 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
@@ -41982,7 +41983,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 336 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 288 feature(s)
@@ -42042,7 +42042,7 @@ None: every English page has a page in every language.
 | `administration/settings` | 108 | 28 |
 | `administration/sign-in-methods` | 51 | 9 |
 | `administration/single-sign-on` | 25 | 43 |
-| `administration/updates` | 128 | 32 |
+| `administration/updates` | 129 | 32 |
 | `administration/usage-statistics` | 51 | 16 |
 | `administration/users-and-access` | 78 | 15 |
 | `administration/vector-search` | 0 | 0 |
@@ -42145,8 +42145,8 @@ None: every English page has a page in every language.
 | `troubleshooting/sign-in-problems` | 80 | 86 |
 | `troubleshooting/startup-problems` | 10 | 0 |
 | `user-guide/ai-chat` | 208 | 44 |
-| `user-guide/api-access` | 31 | 12 |
-| `user-guide/api-analytics` | 102 | 42 |
+| `user-guide/api-access` | 32 | 12 |
+| `user-guide/api-analytics` | 103 | 42 |
 | `user-guide/api-docs` | 2 | 0 |
 | `user-guide/attachments` | 39 | 20 |
 | `user-guide/chat-analytics` | 43 | 14 |
@@ -42164,15 +42164,15 @@ None: every English page has a page in every language.
 | `user-guide/model-performance` | 62 | 11 |
 | `user-guide/models-and-embeddings` | 300 | 89 |
 | `user-guide/my-notifications` | 124 | 15 |
-| `user-guide/my-usage` | 84 | 37 |
+| `user-guide/my-usage` | 85 | 37 |
 | `user-guide/operations-dashboard` | 97 | 21 |
 | `user-guide/overview` | 115 | 13 |
-| `user-guide/projects` | 487 | 69 |
+| `user-guide/projects` | 488 | 69 |
 | `user-guide/release-notes` | 19 | 11 |
 | `user-guide/reports` | 45 | 21 |
 | `user-guide/search` | 105 | 36 |
-| `user-guide/search-quality` | 72 | 15 |
+| `user-guide/search-quality` | 73 | 15 |
 | `user-guide/signing-in` | 137 | 90 |
 | `user-guide/support` | 12 | 6 |
 | `user-guide/system-monitor` | 135 | 19 |
-| `user-guide/token-analytics` | 62 | 8 |
+| `user-guide/token-analytics` | 63 | 8 |
