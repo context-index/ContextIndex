@@ -418,12 +418,18 @@
                     <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.history-turns" TValue="int" Label="@L["AiHistoryTurns"]" Value="draft.HistoryTurns" ValueChanged="v => draft = draft with { HistoryTurns = v }" Min="0" Max="20" Error="@ErrorFor("HistoryTurns")" />
                     <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.context-length" TValue="int" Label="@L["AiContextLength"]" Value="draft.ContextLength" ValueChanged="v => draft = draft with { ContextLength = v }" Min="1024" Max="131072" Step="1024" HelperText="@L["AiContextLengthHint"]" Error="@ErrorFor("ContextLength")" />
                     <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.threads" TValue="int" Label="@L["AiThreads"]" Value="draft.Threads" ValueChanged="v => draft = draft with { Threads = v }" Min="0" Max="256" HelperText="@L["AiThreadsHint", ContextIndex.Infrastructure.LlamaCpp.LlamaCppChatBackend.DefaultThreads()]" Error="@ErrorFor("Threads")" />
-                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.retention-days" TValue="int" Label="@L["AiRetentionDays"]" Value="draft.RetentionDays" ValueChanged="v => draft = draft with { RetentionDays = v }" Min="0" Max="3650" HelperText="@L["AiRetentionHint"]" Error="@ErrorFor("RetentionDays")" />
+                    <Select data-ui-id="admin.ai-models.settings.retention-days" TValue="int" Label="@L["AiRetentionDays"]" Value="draft.RetentionDays" ValueChanged="v => draft = draft with { RetentionDays = v }"
+                            HelperText="@L["AiRetentionHint"]" Error="@ErrorFor("RetentionDays")" data-testid="ai-retention">
+                        @foreach (var days in RetentionChoices(ChatSettings.RetentionChoices, draft.RetentionDays))
+                        {
+                            <SelectOption Value="@days">@RetentionLabel(days)</SelectOption>
+                        }
+                    </Select>
                     <Select data-ui-id="admin.ai-models.settings.event-retention" TValue="int" Label="@L["AiEventRetention"]" Value="draft.ModelEventRetentionDays" ValueChanged="v => draft = draft with { ModelEventRetentionDays = v }"
                             HelperText="@L["AiEventRetentionHint"]" Error="@ErrorFor("ModelEventRetentionDays")" data-testid="ai-event-retention">
-                        @foreach (var days in EventRetentionChoices)
+                        @foreach (var days in RetentionChoices(ChatSettings.ModelEventRetentionChoices, draft.ModelEventRetentionDays))
                         {
-                            <SelectOption Value="@days">@EventRetentionLabel(days)</SelectOption>
+                            <SelectOption Value="@days">@RetentionLabel(days)</SelectOption>
                         }
                     </Select>
                 </div>
@@ -1148,12 +1154,13 @@
 
     // ------------------------------------------------------------------ one model's own settings (editor dialog)
 
-    /// <summary>"Delete model events older than": the offered choices, and a stored value that is not one of them (set through the API).</summary>
-    private IReadOnlyList<int> EventRetentionChoices =>
-        ChatSettings.ModelEventRetentionChoices.Contains(draft.ModelEventRetentionDays) ? ChatSettings.ModelEventRetentionChoices
-            : [.. ChatSettings.ModelEventRetentionChoices, draft.ModelEventRetentionDays];
+    /// <summary>
+    /// "Delete inactive conversations after" and "Delete model events older than": the offered choices, and a stored value that is not one of
+    /// them (set through the API or the CLI).
+    /// </summary>
+    private static IReadOnlyList<int> RetentionChoices(IReadOnlyList<int> choices, int current) => choices.Contains(current) ? choices : [.. choices, current];
 
-    private string EventRetentionLabel(int days) => days switch
+    private string RetentionLabel(int days) => days switch
     {
         0 => L["AiEventKeepNever"],
         30 => L["AiEventKeep1Month"],
@@ -1191,10 +1198,17 @@
     private async Task<bool> SaveAsync(ChatSettings next, string message)
     {
         var saved = false;
+        // The second confirmation: turning on the automatic deletion of conversations, or shortening it.
+        var confirmCleanup = ChatSettings.NeedsCleanupConfirmation(settings, next);
+        if (confirmCleanup && !await Confirm.AskAsync(L["AiRetentionConfirmTitle"], L["AiRetentionConfirm", next.RetentionDays], L["AiRetentionConfirmTitle"], L["Cancel"]))
+            return false;
         if (await TryAsync(async () =>
             {
                 settings = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SaveSettingsAsync(scope,
-                    new SaveChatSettingsRequest { Settings = next, RemoteEndpointsConsent = remoteConsentGiven, WebSearchConsent = webConsentGiven }, ct));
+                    new SaveChatSettingsRequest
+                    {
+                        Settings = next, RemoteEndpointsConsent = remoteConsentGiven, WebSearchConsent = webConsentGiven, ConfirmConversationCleanup = confirmCleanup,
+                    }, ct));
                 draft = settings;
             }, message))
         {

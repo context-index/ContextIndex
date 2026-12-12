@@ -124,6 +124,11 @@ public sealed record SaveChatSettingsRequest
     public bool RemoteEndpointsConsent { get; init; }
     /// <summary>The administrator confirms that the questions of users who switch on web search are sent to the search provider.</summary>
     public bool WebSearchConsent { get; init; }
+    /// <summary>
+    /// The second confirmation for turning on or shortening the automatic deletion of conversations (<see cref="ChatSettings.RetentionDays"/>,
+    /// <see cref="ChatSettings.NeedsCleanupConfirmation"/>): conversations without activity for that long are deleted permanently every day.
+    /// </summary>
+    public bool ConfirmConversationCleanup { get; init; }
 }
 
 /// <summary>Administration of the chat models and settings (administrators only; callers check the permission, this service re-checks it).</summary>
@@ -448,6 +453,9 @@ public sealed class ChatAdministrationService(
             OpenAiCompatible = request.Settings.OpenAiCompatible with { HasApiKey = false },
         };
         next.Validate();
+        // The second confirmation of the dialog: turning on the automatic deletion of conversations, or shortening it.
+        if (!request.ConfirmConversationCleanup && ChatSettings.NeedsCleanupConfirmation(previous, request.Settings))
+            throw new ValidationException(new Dictionary<string, string[]> { [nameof(ChatSettings.RetentionDays)] = [ServiceMessages.ChatConversationCleanupConfirmation] });
         ValidateMemory(next);
         await ValidatePlacementAsync(next, previous, cancellationToken);
         await settings.SaveAsync(next, scope.DisplayName, scope.UserId, cancellationToken);
