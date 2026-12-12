@@ -476,16 +476,20 @@ public sealed class FreePluginLicenceTests
 
         if (byHand)
         {
-            // a paid licence uploaded by hand and its seat activated
+            // a paid licence uploaded by hand: the administrator releases the free licence's seat, uploads the file and activates its seat
+            setup.Cloud.AccountEmail = CloudServiceTests.Admin; // the licence of this installation's administrator
             var paid = setup.Cloud.IssueAccountLicense(LevelId);
             await using var scope = setup.Env.Services.CreateAsyncScope();
             var licenses = scope.ServiceProvider.GetRequiredService<PluginLicenseService>();
+            await licenses.DeactivateSeatAsync(TestEnvironment.Admin, LevelId, new SeatDeactivationBody(null, "replaced by hand", true), Ct);
             await licenses.UploadAsync(TestEnvironment.Admin, LevelId, paid, "professional.cilic", Ct);
-            await licenses.ActivateOnlineAsync(TestEnvironment.Admin, LevelId, new SeatActivationBody(setup.Cloud.AccountEmail), Ct);
+            await licenses.ActivateOnlineAsync(TestEnvironment.Admin, LevelId, new SeatActivationBody(CloudServiceTests.Admin), Ct);
         }
         else
         {
-            await setup.RunAsync(s => s.StartTrialAsync(TestEnvironment.Admin, LevelId, new CloudTrialRequest(), Ct));
+            // the free licence's seat is released for the trial's (one seat per plugin per device)
+            var started = await setup.RunAsync(s => s.StartTrialAsync(TestEnvironment.Admin, LevelId, new CloudTrialRequest(), Ct));
+            Assert.StartsWith("seat ", started.Activation, StringComparison.Ordinal);
         }
         var better = await setup.LicenseAsync(LevelId);
         Assert.NotEqual(basic.LicenseId, better.LicenseId);
