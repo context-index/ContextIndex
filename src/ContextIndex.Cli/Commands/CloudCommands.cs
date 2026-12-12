@@ -40,30 +40,37 @@ public static class CloudCommands
             "POST /api/v1/admin/cloud/store/refresh", ["cloud.catalog-refreshed"], _ => Base + "/store/refresh");
         yield return Get("cloud terms", "", "The current licence terms (version and link) that the non-commercial confirmation refers to.", "GET /api/v1/admin/cloud/terms",
             _ => Base + "/terms");
-        yield return Send("cloud free-license", "<plugin-id>", "Request the free Personal licence of a plugin (non-commercial use only) and activate its seat online.",
-            "POST /api/v1/admin/cloud/store/{pluginId}/free-license", ["cloud.free-license.requested"],
-            c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/free-license",
-            c =>
+        yield return new CliCommand("cloud free-license", "<plugin-id>", "Request the free Personal licence of a plugin (non-commercial use only) and activate its seat online.",
+            CliModes.Remote,
+            [CliOption.Flag("non-commercial", "I use the plugin for non-commercial purposes only (this licence does not cover commercial use)."),
+             CliOption.Text("terms-version", "version", "The version of the licence terms you read (contextindex cloud terms)."),
+             CliOption.Text("email", "e-mail", "Optional: the e-mail the licence belongs to (not needed)."), FreeLicenseStatement.Option],
+            "POST /api/v1/admin/cloud/store/{pluginId}/free-license", ["cloud.free-license.requested", "cloud.free-license-declaration.changed"], async c =>
             {
+                var pluginId = c.Argument(0, "plugin id");
                 if (!c.Has("non-commercial")) throw new CliException("The free Personal licence is for non-commercial use only: confirm it with --non-commercial.");
-                return new JsonObject
+                var body = new JsonObject
                 {
                     ["nonCommercial"] = true,
                     ["termsVersion"] = c.Value("terms-version") ?? throw new CliException("Give the version of the licence terms you read with --terms-version (contextindex cloud terms)."),
                     ["email"] = c.Value("email"),
                 };
+                await FreeLicenseStatement.EnsureAsync(c);
+                c.PrintNode(await c.Remote.SendAsync(HttpMethod.Post, $"{Base}/store/{E(pluginId)}/free-license", body));
+                return 0;
             },
-            [CliOption.Flag("non-commercial", "I use the plugin for non-commercial purposes only (this licence does not cover commercial use)."),
-             CliOption.Text("terms-version", "version", "The version of the licence terms you read (contextindex cloud terms)."),
-             CliOption.Text("email", "e-mail", "Optional: the e-mail the licence belongs to (not needed).")],
-            details: "The free licence renews automatically every 30 days while the server is online. It needs an internet connection from time to time: " +
+            Details: "The free licence renews automatically every 30 days while the server is online. It needs an internet connection from time to time: " +
                      "if the server stays offline, the plugin stops new work when the licence expires; its data stays. The non-commercial use is confirmed again once a year.");
-        yield return Send("cloud free-plugin-license", "<plugin-id>", "Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.",
-            "POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}", ["cloud.free-plugin-license.requested"],
-            c => $"{Base}/free-plugin-licenses/{E(c.Argument(0, "plugin id"))}",
-            c => c.Value("use") is { } use ? new JsonObject { ["use"] = use } : null,
-            [CliOption.Text("use", "person-private|person-project|organisation", "Who uses ContextIndex (the free-licence declaration; without it the request is recorded as not stated): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation.")],
-            details: "ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. " +
+        yield return new CliCommand("cloud free-plugin-license", "<plugin-id>", "Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.",
+            CliModes.Remote, [FreeLicenseStatement.Option],
+            "POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}", ["cloud.free-plugin-license.requested", "cloud.free-license-declaration.changed"], async c =>
+            {
+                var pluginId = c.Argument(0, "plugin id");
+                await FreeLicenseStatement.EnsureAsync(c);
+                c.PrintNode(await c.Remote.SendAsync(HttpMethod.Post, $"{Base}/free-plugin-licenses/{E(pluginId)}", null));
+                return 0;
+            },
+            Details: "ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. " +
                      "A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. " +
                      "The declaration is only recorded with the licence; it does not change what the free licence allows.");
         yield return Get("cloud free-license-declaration", "", "The free-licence declaration of this installation (who uses ContextIndex) and whether it must be made again.",
@@ -134,9 +141,9 @@ public static class CloudCommands
             details: "Parts resume with HTTP Range after an interruption; expired links are renewed.");
         yield return Send("cloud download-cancel", "<id>", "Cancel a download or remove a finished one from the list (its files are deleted).", "DELETE /api/v1/admin/cloud/downloads/{id}",
             ["cloud.download.cancelled"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}");
-        yield return Send("cloud download-install", "<id>", "Install a downloaded plugin package (the same checks as an upload).", "POST /api/v1/admin/cloud/downloads/{id}/install",
+        yield return FreeLicenseStatement.Install("cloud download-install", "<id>", "Install a downloaded plugin package (the same checks as an upload).", "POST /api/v1/admin/cloud/downloads/{id}/install",
             ["plugin.package.installed"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}/install");
-        yield return Send("cloud install", "<plugin-id>", "Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards).",
+        yield return FreeLicenseStatement.Install("cloud install", "<plugin-id>", "Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards).",
             "POST /api/v1/admin/cloud/store/{pluginId}/install", ["cloud.package.installed"], c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/install",
             c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? ExtensionPointCommands.FreeTermsVersion : null },
             [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + ExtensionPointCommands.FreeTermsText)],

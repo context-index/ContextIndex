@@ -32,11 +32,15 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         EnsureEnabled();
         if (string.IsNullOrWhiteSpace(pluginId) || !InstalledFreePlugins().Contains(pluginId))
             throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudFreePluginLicenseNotFree, Clip(pluginId, 100) ?? ""));
+        await EnsureStatementAsync(scope, pluginId, "cloud.free-plugin-license.requested", "free-plugin licence", cancellationToken);
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         return await FreePluginLicenseCoreAsync(scope, pluginId, await SeatEmailOrNullAsync(scope, state, cancellationToken), "administrator", cancellationToken);
     }
 
-    /// <summary>The automatic request after an administrator installed a free plugin (no extra click); a failure is retried by the maintenance pass.</summary>
+    /// <summary>
+    /// The automatic request after an administrator installed a free plugin (no extra click); a failure is retried by the maintenance pass.
+    /// Without a free-licence statement nothing is requested (<see cref="StatementRequired"/>; the CLI then asks for it).
+    /// </summary>
     public async Task<string> RequestAfterInstallAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
     {
         if (!Enabled) return "off";
@@ -45,6 +49,11 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             var state = await store.ReadConnectionAsync(db, cancellationToken);
             if (state.FreeLicenses.TryGetValue(pluginId, out var held) && held.Kind == CloudFreeLicenseKinds.Free && held.ExpiresAt > Now && held.LastError is null)
                 return "held";
+            if (state.FreeLicenseDeclaration is null)
+            {
+                await HoldBackAsync(scope, state, pluginId, "install", cancellationToken);
+                return StatementRequired;
+            }
             await FreePluginLicenseCoreAsync(scope, pluginId, await SeatEmailOrNullAsync(scope, state, cancellationToken), "install", cancellationToken);
             return "issued";
         }
@@ -83,15 +92,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         var instance = await identity.GetAsync(cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
         var action = trigger == "renewal" ? "cloud.free-plugin-license.renewed" : "cloud.free-plugin-license.requested";
-        NoteUndeclared(state, pluginId, trigger);
-        var how = trigger switch
-        {
-            "install" => "requested automatically after the install",
-            "start" => "requested automatically (installed before, first pass while online)",
-            "upgrade" => "requested automatically in place of the Personal licence",
-            "renewal" => "renewed automatically while online",
-            _ => "requested by an administrator",
-        };
+        var how = How(trigger);
         var result = await client.PostAsync<CloudFreeLicense>("api/v1/free-plugin-licenses", new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, declaration = DeclarationPayload(state) },
             token, cancellationToken);
         var now = Now;
@@ -170,6 +171,15 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             issued.Renewed, activation, installed);
     }
 
+    private static string How(string trigger) => trigger switch
+    {
+        "install" => "requested automatically after the install",
+        "start" => "requested automatically (installed before, first pass while online)",
+        "upgrade" => "requested automatically in place of the Personal licence",
+        "renewal" => "renewed automatically while online",
+        _ => "requested by an administrator",
+    };
+
     private async Task RememberAttemptAsync(string pluginId, string error, string trigger, CancellationToken cancellationToken)
     {
         var now = Now;
@@ -205,11 +215,17 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             }
             else
             {
-                if (state.FreePluginAttempts.TryGetValue(pluginId, out var attempt) && now - attempt.At < retryAfter) continue;
+                if (state.FreePluginAttempts.TryGetValue(pluginId, out var attempt) && attempt.Error != StatementRequired && now - attempt.At < retryAfter) continue;
                 // A licence installed by hand (for example a paid one) that is usable: nothing to request.
                 if (held is null && (await licenses.GetAsync(pluginId, cancellationToken)) is { Installed: true } info
                     && (info.HostState is { } host ? PluginLicenseStates.IsUsable(host) : info.Status?.IsUsable == true)) continue;
                 trigger = held is null ? "start" : "upgrade";
+                // A NEW free licence needs the free-licence statement (owner answer 22); renewals above go on without it.
+                if (state.FreeLicenseDeclaration is null)
+                {
+                    await HoldBackAsync(SystemScope, state, pluginId, trigger, cancellationToken);
+                    continue;
+                }
             }
             try
             {

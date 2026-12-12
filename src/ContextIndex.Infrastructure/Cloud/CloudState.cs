@@ -149,11 +149,17 @@ public sealed record CloudConnectionState
     public DateTimeOffset? NewPluginsCheckedAt { get; init; }
     /// <summary>
     /// The free-licence declaration of this installation (person or company, private use or project; owner decisions 2026-12-12): sent with
-    /// every free licence request, renewals included; null = not made yet (requests go without it and are recorded as not stated).
+    /// every free licence request, renewals included; null = not made yet (no NEW free licence is requested; renewals of licences requested
+    /// before go without it and are recorded as not stated).
     /// </summary>
     public CloudFreeLicenseDeclarationState? FreeLicenseDeclaration { get; init; }
     /// <summary>The licence-terms version the cloud reported as current with the last free licence (asks for the declaration again when it changes).</summary>
     public string? DeclarationTermsVersionNow { get; init; }
+    /// <summary>
+    /// The licence-terms version the notification "state who uses ContextIndex" was sent for (free licences but no statement, after an update
+    /// from 0.9.0-beta.5; once per licence-terms version, "" when none are known).
+    /// </summary>
+    public string? DeclarationNotifiedFor { get; init; }
 
     [JsonIgnore] public bool Linked => ProtectedToken is not null;
 }

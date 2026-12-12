@@ -3,9 +3,12 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Text.Json;
+using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Usage;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.IntegrationTests.Chat;
+using ContextIndex.Modules.Notifications;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Tests.Shared;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,9 +18,11 @@ namespace ContextIndex.IntegrationTests.Cloud;
 
 /// <summary>
 /// The free-licence declaration (owner decisions 2026-12-12, card hO6yXA): who uses ContextIndex (a private person for private purposes or for a
-/// project, or a company or organisation). It is only recorded: requests without it are never refused and the cloud records them as not stated;
-/// once made it is sent with every free licence request (renewals included), a change is audited old → new and the licences are requested
-/// again with it; it is asked again when the licence terms change; the usage statistics count the classes only.
+/// project, or a company or organisation). Owner answer 22: every path collects it - an administrator's request without it is refused (400,
+/// use) and nothing is sent; the automatic paths never request a NEW free licence without it, while licences requested before it existed are
+/// renewed and recorded as not stated. Once made it is sent with every free licence request (renewals included), a change is audited
+/// old → new and the licences are requested again with it; it is asked again when the licence terms change. Owner answer 23: an installation
+/// with free licences but no declaration notifies its administrators once per licence-terms version. The usage statistics count the classes only.
 /// </summary>
 public sealed partial class FreePluginLicenceTests
 {
@@ -41,35 +46,64 @@ public sealed partial class FreePluginLicenceTests
         setup.RunAsync(s => s.GetFreeLicenseDeclarationAsync(TestEnvironment.Admin, Ct));
 
     [Fact]
-    public async Task Declaration_missing_the_free_licence_is_requested_as_usual_and_recorded_as_not_stated()
+    public async Task Declaration_missing_no_new_free_licence_is_requested_and_an_administrators_request_is_refused()
     {
-        await using var setup = await CreateAsync();
+        await using var setup = await CreateAsync(declared: false);
         var view = await DeclarationAsync(setup);
         Assert.True(view.Enabled);
         Assert.Null(view.Use);
         Assert.True(view.Required);
 
-        // The automatic request after the install: never refused, sent without the member (like 0.9.0-beta.5), the cloud records "not stated".
-        await InstallAsync(setup);
-        Assert.Null(SentUse(Assert.Single(setup.Cloud.Calls, c => c.Path == FreePluginPath)));
-        Assert.Equal("not-stated", Assert.Single(setup.Cloud.Declarations).Value.Use);
-        var audit = Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested"));
-        Assert.True(audit.Success);
-        Assert.Contains("declaration: not stated", audit.Details!, StringComparison.Ordinal);
-        Assert.Contains("feature:commerce.free-license-declaration.not-stated", Usage(setup).Keys);
+        // The automatic request after the install is held back: nothing is sent, the install result says why (the CLI then asks), the card shows it.
+        var installed = await InstallAsync(setup);
+        Assert.Equal(CloudService.StatementRequired, installed.FreeLicense);
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == FreePluginPath);
+        var held = Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested"));
+        Assert.False(held.Success);
+        Assert.Contains("not requested; no free-licence statement was made yet", held.Details!, StringComparison.Ordinal);
+        Assert.Contains("feature:commerce.free-license-declaration.held-back", Usage(setup).Keys);
+        var status = await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct));
+        Assert.Equal(CloudService.StatementRequired, status.Attempt!.Error);
 
-        // Through the HTTP API or the CLI without use: requested as well.
-        var result = await setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, null, Ct));
+        // The maintenance pass does not request it either, and does not audit it again.
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == FreePluginPath);
+        Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested"));
+
+        // The HTTP API and the CLI without use: refused with the field use (400), nothing sent, audited and counted.
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, null, Ct)));
+        Assert.True(refused.Errors.ContainsKey("use"));
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == FreePluginPath);
+        var audit = (await setup.AuditAsync("cloud.free-plugin-license.requested"))[^1];
+        Assert.False(audit.Success);
+        Assert.Contains("Nothing was sent to the ContextIndex Cloud", audit.Details!, StringComparison.Ordinal);
+        Assert.Contains("feature:commerce.free-license-declaration.refused", Usage(setup).Keys);
+
+        // With use in the request: made, then requested with it.
+        var result = await setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, new CloudFreeLicenseDeclarationRequest("person-private"), Ct));
         Assert.NotNull(result.LicenseId);
-        Assert.Null(LastSentUse(setup));
-        Assert.Empty(await setup.AuditAsync("cloud.free-license-declaration.changed"));
-        Assert.True((await DeclarationAsync(setup)).Required);
+        Assert.Equal("person-private", LastSentUse(setup));
+        Assert.Null((await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct))).Attempt);
+    }
+
+    [Fact]
+    public async Task Declaration_made_after_the_install_lets_the_next_pass_request_the_held_back_licence()
+    {
+        await using var setup = await CreateAsync(declared: false);
+        await InstallAsync(setup);
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == FreePluginPath);
+
+        await DeclareAsync(setup, "organisation");
+        Assert.Equal(1, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).FreeRenewed);
+        Assert.Equal("organisation", LastSentUse(setup));
+        Assert.Equal(PluginLicenseStates.Valid, (await setup.LicenseAsync(Id)).HostState);
     }
 
     [Fact]
     public async Task Declaration_is_stored_once_sent_with_every_request_and_a_change_is_audited_and_sent_again()
     {
-        await using var setup = await CreateAsync();
+        await using var setup = await CreateAsync(declared: false);
         await InstallAsync(setup);
         var terms = setup.Cloud.TermsVersion;
 
@@ -86,7 +120,7 @@ public sealed partial class FreePluginLicenceTests
         var made = Assert.Single(await setup.AuditAsync("cloud.free-license-declaration.changed"));
         Assert.Contains($"not stated → person-project (licence terms {terms})", made.Details!, StringComparison.Ordinal);
         Assert.Contains("feature:commerce.free-license-declaration.person-project", Usage(setup).Keys);
-        Assert.Contains($"declaration: not stated → person-project (licence terms {terms})",
+        Assert.Contains($"declaration: person-project (licence terms {terms})",
             (await setup.AuditAsync("cloud.free-plugin-license.requested"))[^1].Details!, StringComparison.Ordinal);
 
         // The same statement again changes nothing (no audit).
@@ -117,9 +151,9 @@ public sealed partial class FreePluginLicenceTests
     }
 
     [Fact]
-    public async Task Declaration_is_asked_again_for_new_licence_terms_without_stopping_any_free_licence()
+    public async Task Declaration_is_asked_again_for_new_licence_terms_automatic_requests_keep_the_stored_one()
     {
-        await using var setup = await CreateAsync();
+        await using var setup = await CreateAsync(declared: false);
         await DeclareAsync(setup, "person-private");
         Assert.False((await DeclarationAsync(setup)).Required);
 
@@ -129,16 +163,98 @@ public sealed partial class FreePluginLicenceTests
         Assert.Equal("2026-12-beta.2", view.CurrentTermsVersion);
         Assert.Equal("person-private", view.Use);
 
-        // Still requested, with the old statement, until it is made again.
+        // The automatic request uses the stored statement until it is made again.
         await InstallAsync(setup);
         Assert.Equal("person-private", LastSentUse(setup));
         Assert.Contains("made for older licence terms; the current version is 2026-12-beta.2",
             Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested")).Details!, StringComparison.Ordinal);
         Assert.Equal(PluginLicenseStates.Valid, (await setup.LicenseAsync(Id)).HostState);
 
+        // An administrator's request needs it for the current licence terms.
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, null, Ct)));
+        Assert.True(refused.Errors.ContainsKey("use"));
+        Assert.Contains("made for older licence terms (current: 2026-12-beta.2)", (await setup.AuditAsync("cloud.free-plugin-license.requested"))[^1].Details!, StringComparison.Ordinal);
+
         view = await DeclareAsync(setup, "person-private", "2026-12-beta.2");
         Assert.False(view.Required);
         Assert.Equal("2026-12-beta.2", view.TermsVersion);
+        await setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, null, Ct));
+    }
+
+    [Fact]
+    public async Task Declaration_missing_after_beta5_renewals_go_on_as_not_stated_and_administrators_are_notified_once_per_terms_version()
+    {
+        var publisher = new CapturingPublisher();
+        await using var setup = await CreateAsync(declared: false, configure: s => s.AddSingleton<INotificationPublisher>(publisher));
+        // An installation of 0.9.0-beta.5: its free licence was requested before the declaration existed.
+        await setup.DeclareStoredAsync();
+        await InstallAsync(setup);
+        await StoreAsync(setup, s => s with
+        {
+            FreeLicenseDeclaration = null,
+            FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses.Select(f => KeyValuePair.Create(f.Key, f.Value with { DeclarationSent = null })),
+                StringComparer.Ordinal),
+        });
+        setup.Cloud.Declarations.Clear();
+
+        // The renewal goes on without the member; the cloud records "not stated".
+        setup.Time.Now = setup.Time.Now.AddDays(8);
+        Assert.Equal(1, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).FreeRenewed);
+        Assert.Null(LastSentUse(setup));
+        Assert.Equal("not-stated", Assert.Single(setup.Cloud.Declarations).Value.Use);
+        Assert.Contains("declaration: not stated", Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.renewed")).Details!, StringComparison.Ordinal);
+
+        // The administrators are told once (link to the declaration on the ContextIndex Cloud page) ...
+        var type = NotificationCatalog.Find(NotificationEventTypes.FreeLicenseStatementMissing);
+        Assert.NotNull(type);
+        Assert.True(type.Commerce);
+        Assert.True(type.AdministratorsOnly);
+        var notification = Assert.Single(publisher.Events, e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing);
+        Assert.Equal(CloudService.StatementLink, notification.Link);
+        Assert.Equal(NotificationSeverity.Warning, notification.Severity);
+        Assert.Equal("1", notification.Arguments[0]);
+        Assert.Contains("feature:commerce.free-license-declaration.notified", Usage(setup).Keys);
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Single(publisher.Events, e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing);
+
+        // ... and again for new licence terms; never once the declaration is made.
+        await StoreAsync(setup, s => s with { DeclarationTermsVersionNow = "2026-12-beta.2" });
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(2, publisher.Events.Count(e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing));
+        await DeclareAsync(setup, "person-private");
+        await StoreAsync(setup, s => s with { DeclarationTermsVersionNow = "2027-01-beta.3" });
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(2, publisher.Events.Count(e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing));
+    }
+
+    [Fact]
+    public async Task Declaration_is_required_and_sent_with_the_personal_licence_request_too()
+    {
+        await using var setup = await CreateAsync(declared: false);
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        var refused = await Assert.ThrowsAsync<ValidationException>(() =>
+            setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, PluginId, new CloudFreeLicenseRequest(true, setup.Cloud.TermsVersion), Ct)));
+        Assert.True(refused.Errors.ContainsKey("use"));
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == "/api/v1/free-licenses");
+        Assert.False(Assert.Single(await setup.AuditAsync("cloud.free-license.requested")).Success);
+
+        // use in the request makes the declaration for the licence terms shown.
+        await setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, PluginId,
+            new CloudFreeLicenseRequest(true, setup.Cloud.TermsVersion, Use: CloudFreeLicenseUses.Organisation), Ct));
+        Assert.Equal("organisation", SentUse(Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-licenses")));
+        Assert.Contains("declaration: organisation (licence terms",
+            (await setup.AuditAsync("cloud.free-license.requested"))[^1].Details!, StringComparison.Ordinal);
+        Assert.Equal(setup.Cloud.TermsVersion, (await DeclarationAsync(setup)).TermsVersion);
+    }
+
+    private static async Task StoreAsync(Setup setup, Func<CloudConnectionState, CloudConnectionState> change)
+    {
+        await using var scope = setup.Env.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<CloudStateStore>()
+            .UpdateConnectionAsync(scope.ServiceProvider.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>(), "test", change, Ct);
     }
 
     [Fact]
@@ -153,18 +269,6 @@ public sealed partial class FreePluginLicenceTests
 
         await using var off = await CreateAsync(enabled: false);
         Assert.Equal(CloudFreeLicenseDeclaration.Off, await DeclarationAsync(off));
-    }
-
-    [Fact]
-    public async Task Declaration_is_sent_with_the_personal_licence_request_too()
-    {
-        await using var setup = await CreateAsync();
-        await DeclareAsync(setup, "organisation");
-        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
-        await setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, PluginId, new CloudFreeLicenseRequest(true, setup.Cloud.TermsVersion), Ct));
-        Assert.Equal("organisation", SentUse(Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-licenses")));
-        Assert.Contains("declaration: organisation (licence terms",
-            Assert.Single(await setup.AuditAsync("cloud.free-license.requested")).Details!, StringComparison.Ordinal);
     }
 
     [Fact]

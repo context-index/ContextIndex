@@ -11,7 +11,7 @@
    and the free licences are requested again with it while online. Recorded only: it changes nothing the free licences allow. *@
 @if (declaration is { Enabled: true } d)
 {
-    <Callout Tone="@(d.Required ? Tone.Warning : Tone.Info)" Dense="true" Icon="@Icons.Info" data-testid="plugin-cloud-declaration" data-ui-id="admin.plugins.cloud.declaration">
+    <Callout Tone="@(d.Required ? Tone.Warning : Tone.Info)" Dense="true" Icon="@Icons.Info" id="plugin-cloud-declaration" data-testid="plugin-cloud-declaration" data-ui-id="admin.plugins.cloud.declaration">
         <ChildContent>
             @if (d.Use is { } shown)
             {

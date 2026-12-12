@@ -5339,7 +5339,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Request the free Personal licence of a plugin (non-commercial use only; no account needed) and activate its seat online.
 
-nonCommercial must be true and termsVersion the version of the licence terms that were shown. The licence renews automatically every 30 days while this server is online; offline the plugin stops new work when it expires, its data stays.
+nonCommercial must be true and termsVersion the version of the licence terms that were shown. The licence renews automatically every 30 days while this server is online; offline the plugin stops new work when it expires, its data stays. use (person-private, person-project or organisation) makes the free-licence declaration; without it, and without one stored for the current licence terms, the request is refused (400, use) and nothing is sent to the ContextIndex Cloud.
 
 | | |
 |---|---|
@@ -5366,7 +5366,8 @@ Example (Non-commercial use confirmed for the shown terms):
 ```json
 {
   "nonCommercial": true,
-  "termsVersion": "2026-11"
+  "termsVersion": "2026-11",
+  "use": "person-private"
 }
 ```
 
@@ -5389,7 +5390,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"nonCommercial":true,"termsVersion":"2026-11"}' \
+  -d '{"nonCommercial":true,"termsVersion":"2026-11","use":"person-private"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/store/acme.search-boost/free-license"
 ```
 
@@ -5397,7 +5398,7 @@ curl -X POST \
 
 Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.
 
-ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. Send the free-licence declaration in the optional body \{use, termsVersion\} or make it before (PUT free-license-declaration); without it the request is recorded as not stated.
+ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. Send the free-licence declaration in the optional body \{use, termsVersion\} or make it before (PUT free-license-declaration); without it, and without one stored for the current licence terms, the request is refused (400, use) and nothing is sent to the ContextIndex Cloud.
 
 | | |
 |---|---|
@@ -5455,7 +5456,7 @@ curl -X POST \
 
 The free-licence declaration of this installation: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation).
 
-required=true: the user interface asks for it (again) before it requests the next free licence - none was made, or the licence terms changed since. The declaration is recorded with the free licences; it does not change what they allow. A request without it is recorded as not stated.
+required=true: none was made, or the licence terms changed since. Until it is made, a free licence request without use is refused (400) and no new free licence is requested automatically; licences requested before are renewed. The declaration is recorded with the free licences; it does not change what they allow.
 
 | | |
 |---|---|
@@ -7877,6 +7878,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `nonCommercial` | boolean | yes |  |
 | `termsVersion` | string, nullable | yes |  |
 | `email` | string, nullable | no |  |
+| `use` | string, nullable | no |  |
 
 ### `CloudLicenseResult` {#schema-cloudlicenseresult}
 
@@ -10182,6 +10184,7 @@ A device a plugin needs.
 | `approvalRequired` | boolean | yes |  |
 | `message` | string | yes |  |
 | `warnings` | array of string | yes |  |
+| `freeLicense` | string, nullable | no |  |
 
 ### `PluginLicenseAccountChoice` {#schema-pluginlicenseaccountchoice}
 

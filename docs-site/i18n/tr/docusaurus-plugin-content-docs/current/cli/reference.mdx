@@ -5948,8 +5948,10 @@ contextindex plugins list
 
 Bir eklenti paketini kurar veya günceller (yükleme gibi doğrulanır ve imzası denetlenir; yalnızca onaydan sonra çalışır).
 
+ContextIndex ücretsiz bir lisans istemeden önce onu kimin kullandığını bilmesi gerekir: bir bireysel kişi (özel amaçlarla veya bir proje için) ya da bir şirket veya kuruluş. Bu, lisans koşullarının her sürümü için bir kez sorulur; yalnızca ücretsiz lisanslarla birlikte kaydedilir ve onların izin verdiği hiçbir şeyi değiştirmez. Terminal yoksa --use verin; aksi halde komut durur (çıkış kodu 2) ve hiçbir lisans istenmez.
+
 ```text
-contextindex plugins install <package.cipkg> [--accept-free-terms]
+contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -5961,6 +5963,7 @@ contextindex plugins install <package.cipkg> [--accept-free-terms]
 | Seçenek | Açıklama |
 |---|---|
 | `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et (bu koşulları olan ücretsiz bir eklenti için gerekir): Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
@@ -6514,7 +6517,7 @@ Doğrulanmış katalogdaki bir eklentiyi indir, SHA-256 değerini denetle ve kur
 Ücretsiz eklenti koşulları olan ücretsiz bir eklenti yalnızca --accept-free-terms ile kurulur. Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler.
 
 ```text
-contextindex plugins catalog-install <plugin-id> [--accept-free-terms]
+contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -6526,6 +6529,7 @@ contextindex plugins catalog-install <plugin-id> [--accept-free-terms]
 | Seçenek | Açıklama |
 |---|---|
 | `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex plugins favorites` {#plugins-favorites}
 
@@ -6612,7 +6616,7 @@ Bu ContextIndex ile yayımlanan eklenti sürümlerini bulut mağazasından indir
 Paketler bu sürümün imzalı bulut kataloğuyla karşılaştırılarak denetlenir ve yüklemeler gibi kurulur; yenilerini onaylayana kadar çalışan sürümler etkin kalır.
 
 ```text
-contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms]
+contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -6626,6 +6630,7 @@ contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-f
 | `--consent` | Eşleşen eklenti paketlerinin ContextIndex Cloud'dan indirilmesini kabul ediyorum. |
 | `--plugin <id>` | Yalnızca bu eklenti (tekrarlanabilir; varsayılan: bu sürümle test edilmemiş ve mağazanın bir sürüm sunduğu tüm eklentiler). (tekrarlanabilir) |
 | `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ## `database` {#database}
 
@@ -7677,20 +7682,21 @@ Bir eklentinin ücretsiz Personal lisansını ister (yalnızca ticari olmayan ku
 Ücretsiz lisans, sunucu çevrimiçi olduğu sürece her 30 günde bir otomatik olarak yenilenir. Zaman zaman internet bağlantısı gerektirir: sunucu çevrimdışı kalırsa lisansın süresi dolduğunda eklenti yeni iş yapmayı durdurur; verileri korunur. Ticari olmayan kullanım yılda bir kez yeniden onaylanır.
 
 ```text
-contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version <version>] [--email <e-mail>]
+contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version <version>] [--email <e-mail>] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
 |---|---|
 | Mod | Uzak |
 | HTTP API | `POST /api/v1/admin/cloud/store/{pluginId}/free-license` |
-| Denetim kaydı | `cloud.free-license.requested` |
+| Denetim kaydı | `cloud.free-license.requested`<br/>`cloud.free-license-declaration.changed` |
 
 | Seçenek | Açıklama |
 |---|---|
 | `--non-commercial` | Eklentiyi yalnızca ticari olmayan amaçlarla kullanıyorum (bu lisans ticari kullanımı kapsamaz). |
 | `--terms-version <version>` | Okuduğunuz lisans koşullarının sürümü (contextindex cloud terms). |
 | `--email <e-mail>` | İsteğe bağlı: lisansın ait olduğu e-posta (gerekli değil). |
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex cloud free-plugin-license` {#cloud-free-plugin-license}
 
@@ -7706,11 +7712,11 @@ contextindex cloud free-plugin-license <plugin-id> [--use <person-private|person
 |---|---|
 | Mod | Uzak |
 | HTTP API | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` |
-| Denetim kaydı | `cloud.free-plugin-license.requested` |
+| Denetim kaydı | `cloud.free-plugin-license.requested`<br/>`cloud.free-license-declaration.changed` |
 
 | Seçenek | Açıklama |
 |---|---|
-| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; olmadan istek beyan edilmedi olarak kaydedilir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. |
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex cloud free-license-declaration` {#cloud-free-license-declaration}
 
@@ -7817,8 +7823,10 @@ contextindex cloud download-cancel <id>
 
 İndirilmiş bir eklenti paketini kurar (karşıya yüklemedeki denetimlerin aynısı).
 
+ContextIndex ücretsiz bir lisans istemeden önce onu kimin kullandığını bilmesi gerekir: bir bireysel kişi (özel amaçlarla veya bir proje için) ya da bir şirket veya kuruluş. Bu, lisans koşullarının her sürümü için bir kez sorulur; yalnızca ücretsiz lisanslarla birlikte kaydedilir ve onların izin verdiği hiçbir şeyi değiştirmez. Terminal yoksa --use verin; aksi halde komut durur (çıkış kodu 2) ve hiçbir lisans istenmez.
+
 ```text
-contextindex cloud download-install <id>
+contextindex cloud download-install <id> [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7827,6 +7835,10 @@ contextindex cloud download-install <id>
 | HTTP API | `POST /api/v1/admin/cloud/downloads/{id}/install` |
 | Denetim kaydı | `plugin.package.installed` |
 
+| Seçenek | Açıklama |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
+
 ### `contextindex cloud install` {#cloud-install}
 
 Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onaylayın).
@@ -7834,7 +7846,7 @@ Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasın
 Bağlı bir hesap gerektirir. Bu ContextIndex ile uyumlu olmayan bir eklenti, mağazanın gösterdiği nedenle reddedilir ("Bu eklenti uyumlu değil: ContextIndex sürümünüz X, eklenti Y sürümünü gerektiriyor" ve yapılması gereken).
 
 ```text
-contextindex cloud install <plugin-id> [--accept-free-terms]
+contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7846,6 +7858,7 @@ contextindex cloud install <plugin-id> [--accept-free-terms]
 | Seçenek | Açıklama |
 |---|---|
 | `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex cloud licenses-sync` {#cloud-licenses-sync}
 

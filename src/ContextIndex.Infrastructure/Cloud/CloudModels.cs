@@ -213,7 +213,8 @@ public sealed record CloudTerms(string Version, string? Title, string? Url, stri
 /// <param name="NonCommercial">The administrator confirmed "I use the plugin for non-commercial purposes only" (required).</param>
 /// <param name="TermsVersion">The version of the licence terms that were shown (<see cref="CloudTerms.Version"/>).</param>
 /// <param name="Email">Optional: an e-mail the licence belongs to (otherwise the installation; never needed for the free licence).</param>
-public sealed record CloudFreeLicenseRequest(bool NonCommercial, string? TermsVersion, string? Email = null);
+/// <param name="Use">The free-licence statement (<see cref="CloudFreeLicenseUses"/>), required unless one is stored for the current licence terms.</param>
+public sealed record CloudFreeLicenseRequest(bool NonCommercial, string? TermsVersion, string? Email = null, string? Use = null);
 
 /// <summary>Body of a trial request; the e-mail is needed only when this installation is not linked to an account.</summary>
 public sealed record CloudTrialRequest(string? Email = null);

@@ -104,6 +104,31 @@ public sealed partial class DocsPartC
             shots.Save();
         }
 
+        // The notification "State who uses ContextIndex" in the bell (owner answer 23): raised once per licence-terms version for an installation
+        // updated from 0.9.0-beta.5 that holds free licences without the declaration. Captured when the host shows it; otherwise the previous
+        // capture is kept (a fresh host has no free licences from before the declaration).
+        foreach (var variant in DocsVariant.All)
+        {
+            await SignInTryAsync("Free-licence declaration notification", variant, async () =>
+            {
+                var page = await CloudPageAsync(browser, target, variant, state, section);
+                await page.Locator("[data-testid=notification-bell]").ClickAsync();
+                const string item = "[data-testid=notification-item][data-ui-id='layout.top-bar.notifications.panel.free-licence-declaration']";
+                try
+                {
+                    await page.Locator(item).First.WaitForAsync(new() { Timeout = 10_000 });
+                    await SettleAsync(page, 300);
+                    await DetailAsync(page, variant, "plugins/free-licence-declaration-notification", item, pad: PanelPad);
+                }
+                catch (TimeoutException)
+                {
+                    log($"    plugins/free-licence-declaration-notification [{variant}]: no such notification in the bell; the previous capture is kept");
+                }
+                await page.Context.CloseAsync();
+            });
+            shots.Save();
+        }
+
         // The downloads dialog of a plugin: its files with kind, version and size, and Download.
         foreach (var variant in DocsVariant.All)
         {

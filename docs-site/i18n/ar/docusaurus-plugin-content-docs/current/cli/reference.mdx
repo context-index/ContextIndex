@@ -5948,8 +5948,10 @@ contextindex plugins list
 
 تثبيت حزمة مكوّن إضافي أو تحديثها (يُتحقَّق منها ومن توقيعها كما في الرفع؛ ولا تعمل إلا بعد اعتمادها).
 
+قبل أن يطلب ContextIndex ترخيصًا مجانيًا، يحتاج إلى معرفة من يستخدمه: فرد (لأغراض خاصة أو لمشروع) أو شركة أو جهة. يُطلب هذا مرة واحدة لكل إصدار من شروط الترخيص، ويُسجَّل فقط مع التراخيص المجانية ولا يغيّر شيئًا مما تسمح به. دون طرفية، مرِّر --use؛ وإلا يتوقف الأمر (رمز الخروج 2) ولا يُطلب أي ترخيص.
+
 ```text
-contextindex plugins install <package.cipkg> [--accept-free-terms]
+contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -5961,6 +5963,7 @@ contextindex plugins install <package.cipkg> [--accept-free-terms]
 | الخيار | الوصف |
 |---|---|
 | `--accept-free-terms` | قبول شروط المكوّنات الإضافية المجانية (مطلوب للمكوّن الإضافي المجاني الخاضع لهذه الشروط): هذا المكوّن الإضافي مجاني. وهو يحتاج إلى ترخيص مجاني لهذا الحاسوب يطلبه ContextIndex ويجدّده تلقائيًا ما دمت تستخدم المكوّن الإضافي. |
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب مرة واحدة لكل إصدار من شروط الترخيص قبل طلب ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. ودونه تسأل الأداة في الطرفية. |
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
@@ -6514,7 +6517,7 @@ contextindex plugins catalog-plugins
 لا يُثبَّت المكوّن الإضافي المجاني الخاضع لشروط المكوّنات الإضافية المجانية إلا مع --accept-free-terms. هذا المكوّن الإضافي مجاني. وهو يحتاج إلى ترخيص مجاني لهذا الحاسوب يطلبه ContextIndex ويجدّده تلقائيًا ما دمت تستخدم المكوّن الإضافي.
 
 ```text
-contextindex plugins catalog-install <plugin-id> [--accept-free-terms]
+contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -6526,6 +6529,7 @@ contextindex plugins catalog-install <plugin-id> [--accept-free-terms]
 | الخيار | الوصف |
 |---|---|
 | `--accept-free-terms` | قبول شروط المكوّنات الإضافية المجانية: هذا المكوّن الإضافي مجاني. وهو يحتاج إلى ترخيص مجاني لهذا الحاسوب يطلبه ContextIndex ويجدّده تلقائيًا ما دمت تستخدم المكوّن الإضافي. |
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب مرة واحدة لكل إصدار من شروط الترخيص قبل طلب ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. ودونه تسأل الأداة في الطرفية. |
 
 ### `contextindex plugins favorites` {#plugins-favorites}
 
@@ -6612,7 +6616,7 @@ contextindex plugins host-version-acknowledge [--plugin <id>]
 يُتحقَّق من الحزم وفق كتالوج السحابة الموقَّع لهذا الإصدار وتُثبَّت كما تُثبَّت الملفات المرفوعة؛ وتبقى الإصدارات العاملة نشطة حتى تعتمد الإصدارات الجديدة.
 
 ```text
-contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms]
+contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -6626,6 +6630,7 @@ contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-f
 | `--consent` | أوافق على تنزيل حزم المكوّنات الإضافية المطابقة من ContextIndex Cloud. |
 | `--plugin <id>` | هذا المكوّن الإضافي فقط (قابل للتكرار؛ الافتراضي: جميع المكوّنات الإضافية غير المختبَرة مع هذا الإصدار التي يعرض المتجر إصدارًا لها). (قابل للتكرار) |
 | `--accept-free-terms` | قبول شروط المكوّنات الإضافية المجانية: هذا المكوّن الإضافي مجاني. وهو يحتاج إلى ترخيص مجاني لهذا الحاسوب يطلبه ContextIndex ويجدّده تلقائيًا ما دمت تستخدم المكوّن الإضافي. |
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب مرة واحدة لكل إصدار من شروط الترخيص قبل طلب ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. ودونه تسأل الأداة في الطرفية. |
 
 ## `database` {#database}
 
@@ -7677,20 +7682,21 @@ contextindex cloud terms
 يتجدد الترخيص المجاني تلقائيًا كل 30 يومًا ما دام الخادم متصلًا بالإنترنت. ويحتاج إلى اتصال بالإنترنت من حين لآخر: إذا بقي الخادم دون اتصال، يتوقف المكوّن الإضافي عن العمل الجديد عند انتهاء صلاحية الترخيص، وتبقى بياناته. ويُؤكَّد الاستخدام غير التجاري مجددًا مرة كل عام.
 
 ```text
-contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version <version>] [--email <e-mail>]
+contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version <version>] [--email <e-mail>] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
 |---|---|
 | الوضع | بعيد |
 | HTTP API | `POST /api/v1/admin/cloud/store/{pluginId}/free-license` |
-| سجل التدقيق | `cloud.free-license.requested` |
+| سجل التدقيق | `cloud.free-license.requested`<br/>`cloud.free-license-declaration.changed` |
 
 | الخيار | الوصف |
 |---|---|
 | `--non-commercial` | أستخدم المكوّن الإضافي لأغراض غير تجارية فقط (لا يشمل هذا الترخيص الاستخدام التجاري). |
 | `--terms-version <version>` | إصدار شروط الترخيص التي قرأتها (contextindex cloud terms). |
 | `--email <e-mail>` | اختياري: البريد الإلكتروني الذي يخصه الترخيص (غير مطلوب). |
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب مرة واحدة لكل إصدار من شروط الترخيص قبل طلب ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. ودونه تسأل الأداة في الطرفية. |
 
 ### `contextindex cloud free-plugin-license` {#cloud-free-plugin-license}
 
@@ -7706,11 +7712,11 @@ contextindex cloud free-plugin-license <plugin-id> [--use <person-private|person
 |---|---|
 | الوضع | بعيد |
 | HTTP API | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` |
-| سجل التدقيق | `cloud.free-plugin-license.requested` |
+| سجل التدقيق | `cloud.free-plugin-license.requested`<br/>`cloud.free-license-declaration.changed` |
 
 | الخيار | الوصف |
 |---|---|
-| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، ودونه يُسجَّل الطلب «لم يُصرَّح»): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. |
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب مرة واحدة لكل إصدار من شروط الترخيص قبل طلب ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. ودونه تسأل الأداة في الطرفية. |
 
 ### `contextindex cloud free-license-declaration` {#cloud-free-license-declaration}
 
@@ -7817,8 +7823,10 @@ contextindex cloud download-cancel <id>
 
 تثبيت حزمة مكوّن إضافي جرى تنزيلها (بالفحوص نفسها المطبَّقة عند الرفع).
 
+قبل أن يطلب ContextIndex ترخيصًا مجانيًا، يحتاج إلى معرفة من يستخدمه: فرد (لأغراض خاصة أو لمشروع) أو شركة أو جهة. يُطلب هذا مرة واحدة لكل إصدار من شروط الترخيص، ويُسجَّل فقط مع التراخيص المجانية ولا يغيّر شيئًا مما تسمح به. دون طرفية، مرِّر --use؛ وإلا يتوقف الأمر (رمز الخروج 2) ولا يُطلب أي ترخيص.
+
 ```text
-contextindex cloud download-install <id>
+contextindex cloud download-install <id> [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7827,6 +7835,10 @@ contextindex cloud download-install <id>
 | HTTP API | `POST /api/v1/admin/cloud/downloads/{id}/install` |
 | سجل التدقيق | `plugin.package.installed` |
 
+| الخيار | الوصف |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب مرة واحدة لكل إصدار من شروط الترخيص قبل طلب ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. ودونه تسأل الأداة في الطرفية. |
+
 ### `contextindex cloud install` {#cloud-install}
 
 تنزيل حزمة المكوّن الإضافي الخاصة بهذا الإصدار من ContextIndex تحديدًا من متجر السحابة وتثبيتها (واعتمده بعد ذلك).
@@ -7834,7 +7846,7 @@ contextindex cloud download-install <id>
 يتطلب حسابًا مرتبطًا. يُرفض المكوّن الإضافي غير المتوافق مع هذا الإصدار من ContextIndex مع السبب الذي يعرضه المتجر ("هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو X، والمكوّن الإضافي يتطلب الإصدار Y" وما ينبغي فعله).
 
 ```text
-contextindex cloud install <plugin-id> [--accept-free-terms]
+contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7846,6 +7858,7 @@ contextindex cloud install <plugin-id> [--accept-free-terms]
 | الخيار | الوصف |
 |---|---|
 | `--accept-free-terms` | قبول شروط المكوّنات الإضافية المجانية: هذا المكوّن الإضافي مجاني. وهو يحتاج إلى ترخيص مجاني لهذا الحاسوب يطلبه ContextIndex ويجدّده تلقائيًا ما دمت تستخدم المكوّن الإضافي. |
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب مرة واحدة لكل إصدار من شروط الترخيص قبل طلب ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. ودونه تسأل الأداة في الطرفية. |
 
 ### `contextindex cloud licenses-sync` {#cloud-licenses-sync}
 

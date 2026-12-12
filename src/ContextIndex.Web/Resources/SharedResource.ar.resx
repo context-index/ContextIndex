@@ -8234,7 +8234,7 @@
   <data name="FreeLicenseDeclarationAgain" xml:space="preserve"><value>تغيّرت شروط الترخيص (رقم الإصدار {0}): أكِّد مجددًا من يستخدم ContextIndex.</value></data>
   <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>من يستخدم ContextIndex؟</value></data>
   <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>تصريح الترخيص المجاني: {0} (شروط الترخيص {1})، صرّح به {2} في {3}.</value></data>
-  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>تصريح الترخيص المجاني: لم يُقدَّم بعد. يطلبه ContextIndex قبل أول ترخيص مجاني، وتُسجَّل التراخيص المجانية التي طُلبت قبله «لم يُصرَّح» حتى تقدّمه.</value></data>
+  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>تصريح الترخيص المجاني: لم يُقدَّم بعد. لا يطلب ContextIndex أي ترخيص مجاني جديد حتى تقدّمه، وتُجدَّد التراخيص المجانية التي طُلبت قبله وتُسجَّل «لم يُصرَّح» حتى ذلك الحين.</value></data>
   <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>أُرسل مع {0} من أصل {1} من التراخيص المجانية، وتُطلب البقية مجددًا معه ما دام هذا الخادم متصلًا بالإنترنت.</value></data>
   <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>قدِّم التصريح</value></data>
   <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>تغيير</value></data>
@@ -8244,4 +8244,9 @@
   <data name="FreeLicenseUsePersonProject" xml:space="preserve"><value>فرد لمشروع (عمل أو عميل أو نشاط تجاري)</value></data>
   <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>شركة أو جهة</value></data>
   <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>اختر من يستخدم ContextIndex: person-private أو person-project أو organisation.</value></data>
+  <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>لم يُقدَّم تصريح الترخيص المجاني بعد؛ قدِّمه في صفحة ContextIndex Cloud</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>يحمل هذا التثبيت {0} من التراخيص المجانية، لكن لم يُقدَّم تصريح الترخيص المجاني بعد. صرِّح مرة واحدة بما إذا كان ContextIndex يستخدمه شخص بصفة خاصة أم مؤسسة؛ يُسجَّل التصريح فقط ولا يغيّر شيئًا مما تسمح به التراخيص المجانية.</value></data>
+  <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>صرِّح بمن يستخدم ContextIndex</value></data>
+  <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>تصريح الترخيص المجاني غير مقدَّم</value></data>
+  <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>صرِّح بمن يستخدم ContextIndex قبل طلب ترخيص مجاني: use = person-private أو person-project أو organisation (أو قدِّم التصريح في صفحة ContextIndex Cloud). لم يُرسَل أي شيء.</value></data>
 </root>
