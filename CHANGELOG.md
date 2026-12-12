@@ -21,6 +21,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   builds with the CPU runtime (ONNX Runtime's internal `ORT_RUNNING_UNIT_TESTS` switch). **The default Windows build (DirectML,
   ONNX Runtime 1.24.4) is only partly covered:** it has no such switch, so its start-up event is still written to Windows event tracing
   (runtime version, CPU, memory); later events are switched off. No elevated event trace has been recorded.
+- **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the
+  sanctions source links under it open SECO's English pages (sanctions overview, search for sanctioned persons and entities) instead
+  of German ones; the list of ordinances in force exists only in German, French and Italian and keeps its German link, now marked
+  "(in German)". No term changes; the version stays 1.1.
 - **Usage statistics, feature usage:** opening the last sent report and selecting a sent report on the usage statistics page are counted
   again (`feature:usage-statistics.last-sent.view`, `feature:usage-statistics.sent-report.select`); a merge had dropped both keys from
   the allow-list, so their counts were discarded. The allow-list is now version 2, and tests pin it and the receiver's list (version,
