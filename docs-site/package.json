@@ -38,10 +38,11 @@
     "development": ["last 3 chrome version", "last 3 firefox version", "last 5 safari version"]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=20.19.0"
   },
   "overrides": {
     "cross-spawn": "7.1.2",
+    "css-what": "8.1.0",
     "serialize-javascript": "7.1.5",
     "tinypool": "2.1.2",
     "uuid": "11.1.1",
