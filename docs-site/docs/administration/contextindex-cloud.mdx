@@ -140,29 +140,6 @@ Once a day the server asks the cloud for plugins published since the last check 
 on or off and choose its channels in the [notification settings](./notifications) like every other type; it is listed there only while the
 release switch is on.
 
-## When a free plugin's licensing changes {#licensing-changes}
-
-The ContextIndex Cloud announces a change of a free plugin's licensing at least **30 days** ahead. Until the announced date the plugin's
-free-plugin licence is renewed as usual; from that date it is no longer renewed. Licences issued before the date run until they expire
-(at most the licence's days plus the 7 days of the grace period); then the plugin pauses. ContextIndex itself and your data are not
-affected.
-
-How you are told:
-
-- **In the app:** once a day the server reads the catalog (it fetches it again when it is older than a day). An installation that holds
-  the free-plugin licence of such a plugin gets the notification
-  <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Licensing change of a free plugin</span> (`plugin.licensing_change`;
-  administrators, in-app by default) at first sight and again 7 days before the date. The plugin's entry in the store, its detail view
-  and its free-licence note in this section show the date (UTC).
-- **By e-mail:** the cloud also e-mails the linked ContextIndex Cloud accounts that renewed a free licence of the plugin in the last
-  45 days, at the announcement and 7 days before (in English; every such e-mail has a one-click unsubscribe link). Installations
-  without a linked account get the in-app notice only.
-- **When the change no longer applies** (the date is withdrawn before it is reached), the notification says so once, and the free
-  licence keeps being renewed. If a date is announced again later, it comes with a new notice of at least 30 days.
-
-Turn the notification on or off and choose its channels in the [notification settings](./notifications); it is listed there only while
-the release switch is on.
-
 ## Usage statistics on reconnect
 
 When the server reaches the cloud again after being offline (for example a free-licence renewal after a month without internet), it also

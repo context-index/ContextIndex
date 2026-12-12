@@ -141,29 +141,6 @@ Sunucu günde bir kez buluttan son denetimden bu yana yayımlanan eklentileri is
 olarak uygulama içi). Diğer tüm türler gibi [bildirim ayarlarında](./notifications) açıp kapatın ve kanallarını seçin; orada yalnızca yayın
 anahtarı açıkken listelenir.
 
-## Ücretsiz bir eklentinin lisansı değiştiğinde {#licensing-changes}
-
-ContextIndex Cloud, ücretsiz bir eklentinin lisansındaki bir değişikliği en az **30 gün** önceden duyurur. Duyurulan tarihe kadar
-eklentinin ücretsiz eklenti lisansı her zamanki gibi yenilenir; bu tarihten itibaren artık yenilenmez. Tarihten önce verilen lisanslar
-süreleri dolana kadar geçerlidir (en fazla lisansın gün sayısı ile 7 günlük ek süre); ardından eklenti duraklatılır. ContextIndex'in
-kendisi ve verileriniz bundan etkilenmez.
-
-Nasıl bilgilendirilirsiniz:
-
-- **Uygulamada:** Sunucu kataloğu günde bir kez okur (katalog bir günden eskiyse yeniden indirir). Böyle bir eklentinin ücretsiz
-  eklenti lisansına sahip olan bir kurulum, tarihi ilk gördüğünde ve tarihten 7 gün önce yeniden
-  <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Ücretsiz bir eklentinin lisans değişikliği</span> bildirimini alır (`plugin.licensing_change`;
-  yöneticiler, varsayılan olarak uygulama içi). Eklentinin mağazadaki girdisi, ayrıntı görünümü ve bu bölümdeki ücretsiz lisans notu
-  tarihi (UTC) gösterir.
-- **E-posta ile:** Bulut ayrıca son 45 gün içinde eklentinin ücretsiz lisansını yenilemiş bağlı ContextIndex Cloud hesaplarına, duyuru
-  sırasında ve tarihten 7 gün önce e-posta gönderir (İngilizce; bu e-postaların her birinde tek tıkla abonelikten çıkma bağlantısı
-  bulunur). Bağlı hesabı olmayan kurulumlar yalnızca uygulama içi bildirimi alır.
-- **Değişiklik artık geçerli olmadığında** (tarih, ulaşılmadan geri çekildiğinde), bildirim bunu bir kez söyler ve ücretsiz lisans
-  yenilenmeye devam eder. Daha sonra yeniden bir tarih duyurulursa, en az 30 günlük yeni bir bildirimle gelir.
-
-Diğer tüm türler gibi bildirimi [bildirim ayarlarında](./notifications) açıp kapatın ve kanallarını seçin; orada yalnızca yayın anahtarı
-açıkken listelenir.
-
 ## Yeniden bağlanınca kullanım istatistikleri
 
 Sunucu çevrimdışı kaldıktan sonra buluta yeniden ulaştığında (örneğin internetsiz geçen bir aydan sonra ücretsiz lisans yenilemesi), bekleyen

@@ -146,29 +146,6 @@ Uma vez por dia, o servidor pergunta à nuvem pelos plugins publicados desde a �
 Ative-a ou desative-a e escolha os respetivos canais nas [definições de notificações](./notifications), como para qualquer outro tipo; só é
 listada aí enquanto o interruptor de lançamento estiver ativado.
 
-## Quando a licença de um plugin gratuito muda {#licensing-changes}
-
-A ContextIndex Cloud anuncia uma alteração da licença de um plugin gratuito com pelo menos **30 dias** de antecedência. Até à data
-anunciada, a licença de plugin gratuito do plugin é renovada como habitualmente; a partir dessa data deixa de ser renovada. As licenças
-emitidas antes da data mantêm-se válidas até expirarem (no máximo os dias da licença mais os 7 dias do período de tolerância); depois, o
-plugin fica em pausa. O próprio ContextIndex e os seus dados não são afetados.
-
-Como é informado:
-
-- **Na aplicação:** uma vez por dia, o servidor lê o catálogo (volta a obtê-lo quando tem mais de um dia). Uma instalação que tenha a
-  licença de plugin gratuito de um plugin destes recebe a notificação
-  <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Alteração da licença de um plugin gratuito</span> (`plugin.licensing_change`;
-  administradores, na aplicação por predefinição) da primeira vez e novamente 7 dias antes da data. A entrada do plugin na loja, a
-  respetiva vista de detalhe e a nota da licença gratuita nesta secção mostram a data (UTC).
-- **Por e-mail:** a nuvem também escreve às contas ContextIndex Cloud associadas que renovaram uma licença gratuita do plugin nos últimos
-  45 dias, no anúncio e 7 dias antes da data (em inglês; cada um destes e-mails tem uma ligação para cancelar a subscrição com um clique).
-  As instalações sem conta associada recebem apenas o aviso na aplicação.
-- **Quando a alteração já não se aplica** (a data é retirada antes de ser atingida), a notificação indica-o uma vez e a licença gratuita
-  continua a ser renovada. Se mais tarde for anunciada novamente uma data, chega com um novo aviso de pelo menos 30 dias.
-
-Ative ou desative a notificação e escolha os respetivos canais nas [definições de notificações](./notifications); só é listada aí
-enquanto o interruptor de lançamento estiver ativado.
-
 ## Estatísticas de utilização ao voltar a ligar
 
 Quando o servidor volta a contactar a nuvem depois de ter estado offline (por exemplo, a renovação de uma licença gratuita após um mês sem

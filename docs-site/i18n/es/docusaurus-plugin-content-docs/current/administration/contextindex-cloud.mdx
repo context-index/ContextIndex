@@ -145,29 +145,6 @@ Una vez al día, el servidor pregunta a la nube por los plugins publicados desde
 predeterminada). Actívela o desactívela y elija sus canales en la [configuración de notificaciones](./notifications), como cualquier otro tipo;
 solo aparece allí mientras el interruptor de publicación está activado.
 
-## Cuando cambia la licencia de un plugin gratuito {#licensing-changes}
-
-ContextIndex Cloud anuncia un cambio en la licencia de un plugin gratuito con al menos **30 días** de antelación. Hasta la fecha anunciada,
-la licencia de plugin gratuito del plugin se renueva como siempre; a partir de esa fecha ya no se renueva. Las licencias emitidas antes de
-la fecha siguen vigentes hasta que caducan (como mucho, los días de la licencia más los 7 días del periodo de gracia); después, el plugin
-se pausa. Ni ContextIndex ni sus datos se ven afectados.
-
-Cómo se le informa:
-
-- **En la aplicación:** una vez al día, el servidor lee el catálogo (lo vuelve a descargar cuando tiene más de un día). Una instalación que
-  tiene la licencia de plugin gratuito de un plugin así recibe la notificación
-  <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Cambio de licencia de un plugin gratuito</span> (`plugin.licensing_change`; administradores,
-  en la aplicación de forma predeterminada) la primera vez y de nuevo 7 días antes de la fecha. La entrada del plugin en la tienda, su vista
-  de detalle y su nota de licencia gratuita en esta sección muestran la fecha (UTC).
-- **Por correo electrónico:** la nube también escribe a las cuentas de ContextIndex Cloud vinculadas que renovaron una licencia gratuita del
-  plugin en los últimos 45 días, al anunciarlo y 7 días antes de la fecha (en inglés; cada uno de esos correos tiene un enlace para darse de
-  baja con un clic). Las instalaciones sin cuenta vinculada solo reciben el aviso en la aplicación.
-- **Cuando el cambio ya no se aplica** (la fecha se retira antes de llegar), la notificación lo indica una vez y la licencia gratuita se
-  sigue renovando. Si más adelante se anuncia de nuevo una fecha, llega con un nuevo aviso de al menos 30 días.
-
-Active o desactive la notificación y elija sus canales en la [configuración de notificaciones](./notifications); solo aparece allí mientras
-el interruptor de publicación está activado.
-
 ## Estadísticas de uso al volver a conectarse
 
 Cuando el servidor vuelve a contactar con la nube después de haber estado sin conexión (por ejemplo, la renovación de una licencia gratuita
