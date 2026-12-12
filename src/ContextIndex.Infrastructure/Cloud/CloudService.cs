@@ -579,8 +579,10 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var instance = await identity.GetAsync(cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
         var action = automatic ? "cloud.free-license.renewed" : "cloud.free-license.requested";
+        if (!automatic) await EnsureDeclaredAsync(scope, state, pluginId, "administrator", action, cancellationToken);
         var result = await client.PostAsync<CloudFreeLicense>("api/v1/free-licenses",
-            new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, nonCommercial = true, termsVersion, email = token is null ? email : null }, token, cancellationToken);
+            new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, nonCommercial = true, termsVersion, email = token is null ? email : null,
+                declaration = DeclarationPayload(state) }, token, cancellationToken);
         var now = Now;
         await RecordContactAsync(result, cancellationToken, s =>
         {
@@ -614,11 +616,14 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             PluginId = pluginId, SubscriptionId = issued.SubscriptionId, LicenseId = issued.LicenseId, ExpiresAt = issued.ExpiresAt,
             RenewAfter = issued.RenewAfter ?? (payload is { ExpiresAt: { } expires } ? payload.IssuedAt + (expires - payload.IssuedAt) / 2 : null),
             ConfirmedAt = nonCommercial?.ConfirmedAt, TermsVersion = nonCommercial?.TermsVersion ?? termsVersion, ReconfirmAfter = nonCommercial?.ReconfirmAfter,
-            SeatEmail = seatEmail, LastRenewalAt = now, LastAttemptAt = now,
+            SeatEmail = seatEmail, LastRenewalAt = now, LastAttemptAt = now, DeclarationSent = state.FreeLicenseDeclaration?.Key,
         };
         var previous = state.FreeLicenses.GetValueOrDefault(pluginId);
-        await store.UpdateConnectionAsync(db, scope.DisplayName, s =>
-            s with { FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses, StringComparer.Ordinal) { [pluginId] = record } }, cancellationToken);
+        await store.UpdateConnectionAsync(db, scope.DisplayName, s => s with
+        {
+            DeclarationTermsVersionNow = issued.Declaration?.CurrentTermsVersion ?? s.DeclarationTermsVersionNow,
+            FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses, StringComparer.Ordinal) { [pluginId] = record },
+        }, cancellationToken);
         Count(issued.Renewed ? "commerce.free-license.renewed" : "commerce.free-license.issued");
         if (!automatic) Count("commerce.free-license.non-commercial-confirmed");
         await AuditAsync(scope, action, pluginId, true,
@@ -626,7 +631,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             $"{(previous is null ? "none" : $"{previous.LicenseId} until {previous.ExpiresAt:u}")} → {issued.LicenseId} until {issued.ExpiresAt:u}" +
             (record.RenewAfter is { } renew ? $", renewed automatically after {renew:u} while online" : "") +
             $"; non-commercial use confirmed at {(record.ConfirmedAt ?? now):u} for the licence terms {record.TermsVersion}" +
-            (record.ReconfirmAfter is { } again ? $", next confirmation after {again:u}" : "") + $"; seat: {activation}", cancellationToken);
+            (record.ReconfirmAfter is { } again ? $", next confirmation after {again:u}" : "") + DeclarationAudit(state, previous, issued.Declaration) +
+            $"; seat: {activation}", cancellationToken);
         return new CloudLicenseResult(pluginId, issued.LicenseId, issued.SubscriptionId, issued.Edition ?? LicenseEditions.Personal, issued.ExpiresAt, record.RenewAfter,
             issued.Renewed, activation, installed);
     }

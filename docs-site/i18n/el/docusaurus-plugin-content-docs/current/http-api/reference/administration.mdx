@@ -134,6 +134,8 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Οι τρέχοντες όροι άδειας χρήσης (έκδοση και σύνδεσμος), που εμφανίζονται με την επιβεβαίωση μη εμπορικής χρήσης μιας δωρεάν άδειας Personal. | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](#post-admin-cloud-store-pluginid-free-license) | Ζητά τη δωρεάν άδεια Personal ενός προσθέτου (μόνο για μη εμπορική χρήση· δεν απαιτείται λογαριασμός) και ενεργοποιεί τη θέση της online. | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](#post-admin-cloud-free-plugin-licenses-pluginid) | Ζητά τώρα τη δωρεάν άδεια ενός εγκατεστημένου δωρεάν προσθέτου (περιλαμβάνεται η εμπορική χρήση, χωρίς επιβεβαίωση) και ενεργοποιεί τη θέση της online. | Διαχειριστής |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](#get-admin-cloud-free-license-declaration) | Η δήλωση για τις δωρεάν άδειες αυτής της εγκατάστασης: ποιος χρησιμοποιεί το ContextIndex (ιδιώτης για προσωπικούς σκοπούς ή για ένα έργο, ή εταιρεία ή οργανισμός). | Διαχειριστής |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](#put-admin-cloud-free-license-declaration) | Κάντε ή αλλάξτε τη δήλωση για τις δωρεάν άδειες: use = person-private, person-project ή organisation, για τους όρους άδειας χρήσης που εμφανίζονται (termsVersion, προεπιλογή η τρέχουσα έκδοση). | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](#post-admin-cloud-store-pluginid-install) | Κατεβάζει από το κατάστημα cloud το πακέτο του προσθέτου για ακριβώς αυτή την έκδοση του ContextIndex και το εγκαθιστά (εγκρίνετέ το στη συνέχεια). | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/artifacts`](#get-admin-cloud-artifacts) | Οι λήψεις ενός προσθέτου: το πακέτο του για ακριβώς αυτή την έκδοση του ContextIndex, πακέτα ευρετηρίου, μοντέλα και άλλα αρχεία. | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/downloads`](#get-admin-cloud-downloads) | Οι λήψεις αυτού του διακομιστή με την πρόοδό τους (σε εξέλιξη, διακόπηκε, ολοκληρώθηκε, απέτυχε). | Διαχειριστής |
@@ -5395,7 +5397,7 @@ curl -X POST \
 
 Ζητά τώρα τη δωρεάν άδεια ενός εγκατεστημένου δωρεάν προσθέτου (περιλαμβάνεται η εμπορική χρήση, χωρίς επιβεβαίωση) και ενεργοποιεί τη θέση της online.
 
-Το ContextIndex ζητά αυτή την άδεια αυτόματα όταν εγκαθίσταται ένα δωρεάν πρόσθετο και την ανανεώνει όσο ο διακομιστής είναι συνδεδεμένος. Ένα δωρεάν πρόσθετο χωρίς έγκυρη άδεια φορτώνεται αλλά παραμένει ανενεργό· μετά την ενεργοποίηση η άδεια λειτουργεί και εκτός σύνδεσης μέχρι τη λήξη της συν τις ημέρες χάριτος.
+Το ContextIndex ζητά αυτή την άδεια αυτόματα όταν εγκαθίσταται ένα δωρεάν πρόσθετο και την ανανεώνει όσο ο διακομιστής είναι συνδεδεμένος. Ένα δωρεάν πρόσθετο χωρίς έγκυρη άδεια φορτώνεται αλλά παραμένει ανενεργό· μετά την ενεργοποίηση η άδεια λειτουργεί και εκτός σύνδεσης μέχρι τη λήξη της συν τις ημέρες χάριτος. Η πρώτη δωρεάν άδεια χρειάζεται τη δήλωση για τις δωρεάν άδειες: στείλτε τη στο προαιρετικό σώμα \{use, termsVersion\} ή κάντε τη πριν (PUT free-license-declaration).
 
 | | |
 |---|---|
@@ -5410,6 +5412,12 @@ curl -X POST \
 |---|---|---|---|---|---|
 | `pluginId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό προσθέτου (id στο manifest του προσθέτου). |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (προαιρετικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest), με δυνατότητα null |
 
 **Αποκρίσεις**
 
@@ -5429,7 +5437,88 @@ curl -X POST \
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
+```
+
+## `GET /api/v1/admin/cloud/free-license-declaration` {#get-admin-cloud-free-license-declaration}
+
+Η δήλωση για τις δωρεάν άδειες αυτής της εγκατάστασης: ποιος χρησιμοποιεί το ContextIndex (ιδιώτης για προσωπικούς σκοπούς ή για ένα έργο, ή εταιρεία ή οργανισμός).
+
+required=true: πρέπει να γίνει (ξανά) πριν ζητηθεί η επόμενη δωρεάν άδεια - δεν έγινε καμία, ή οι όροι άδειας χρήσης άλλαξαν από τότε. Η δήλωση καταγράφεται μαζί με τις δωρεάν άδειες· δεν αλλάζει όσα επιτρέπουν.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [Διαχείριση πρόσθετων](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
+```
+
+## `PUT /api/v1/admin/cloud/free-license-declaration` {#put-admin-cloud-free-license-declaration}
+
+Κάντε ή αλλάξτε τη δήλωση για τις δωρεάν άδειες: use = person-private, person-project ή organisation, για τους όρους άδειας χρήσης που εμφανίζονται (termsVersion, προεπιλογή η τρέχουσα έκδοση).
+
+Αποστέλλεται στο ContextIndex Cloud με κάθε αίτημα δωρεάν άδειας, μαζί και τις ανανεώσεις· οι δωρεάν άδειες αυτής της εγκατάστασης ζητούνται ξανά με αυτήν στον επόμενο κύκλο συντήρησης, όσο ο διακομιστής είναι συνδεδεμένος. Απλώς καταγράφεται: τα δωρεάν πρόσθετα παραμένουν δωρεάν για κάθε χρήση.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [Διαχείριση πρόσθετων](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 
 ## `POST /api/v1/admin/cloud/store/{pluginId}/install` {#post-admin-cloud-store-pluginid-install}
@@ -7721,6 +7810,27 @@ curl -X DELETE \
 |---|---|---|---|
 | `artifactId` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 | `pluginId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `CloudFreeLicenseDeclaration` {#schema-cloudfreelicensedeclaration}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `enabled` | λογική τιμή | ναι |  |
+| `use` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `termsVersion` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `declaredAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `declaredBy` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `currentTermsVersion` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `required` | λογική τιμή | ναι |  |
+| `licenses` | ακέραιος (int32) | ναι |  |
+| `licensesSent` | ακέραιος (int32) | ναι |  |
+
+### `CloudFreeLicenseDeclarationRequest` {#schema-cloudfreelicensedeclarationrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `use` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `termsVersion` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `CloudFreeLicenseInfo` {#schema-cloudfreelicenseinfo}
 

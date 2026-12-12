@@ -134,6 +134,8 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | شروط الترخيص الحالية (الإصدار والرابط)، وتُعرض مع تأكيد الاستخدام غير التجاري لترخيص Personal المجاني. | مسؤول |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](#post-admin-cloud-store-pluginid-free-license) | طلب ترخيص Personal المجاني لمكوّن إضافي (للاستخدام غير التجاري فقط؛ دون الحاجة إلى حساب) وتفعيل مقعده عبر الإنترنت. | مسؤول |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](#post-admin-cloud-free-plugin-licenses-pluginid) | اطلب الآن الترخيص المجاني لمكوّن إضافي مجاني مثبّت (يشمل الاستخدام التجاري، دون تأكيد) وفعّل مقعده عبر الإنترنت. | مسؤول |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](#get-admin-cloud-free-license-declaration) | تصريح الترخيص المجاني لهذا التثبيت: من يستخدم ContextIndex (شخص بصفته الخاصة لأغراض خاصة أو لمشروع، أو شركة أو مؤسسة). | مسؤول |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](#put-admin-cloud-free-license-declaration) | قدّم تصريح الترخيص المجاني أو غيّره: use = person-private أو person-project أو organisation، لشروط الترخيص المعروضة (termsVersion، والافتراضي هو الإصدار الحالي). | مسؤول |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](#post-admin-cloud-store-pluginid-install) | تنزيل حزمة المكوّن الإضافي الخاصة بهذا الإصدار من ContextIndex تحديدًا من متجر السحابة وتثبيتها (واعتمده بعد ذلك). | مسؤول |
 | [`GET /api/v1/admin/cloud/artifacts`](#get-admin-cloud-artifacts) | تنزيلات مكوّن إضافي: حزمته لرقم الإصدار هذا تحديدًا من ContextIndex، وحزم الفهارس، والنماذج، والملفات الأخرى. | مسؤول |
 | [`GET /api/v1/admin/cloud/downloads`](#get-admin-cloud-downloads) | تنزيلات هذا الخادم مع تقدّمها (جارٍ، منقطع، مكتمل، فاشل). | مسؤول |
@@ -5395,7 +5397,7 @@ curl -X POST \
 
 اطلب الآن الترخيص المجاني لمكوّن إضافي مجاني مثبّت (يشمل الاستخدام التجاري، دون تأكيد) وفعّل مقعده عبر الإنترنت.
 
-يطلب ContextIndex هذا الترخيص تلقائيًا عند تثبيت مكوّن إضافي مجاني، ويجدّده ما دام الخادم متصلًا بالإنترنت. يُحمَّل المكوّن الإضافي المجاني الذي لا يملك ترخيصًا صالحًا لكنه يظل غير نشط؛ وبعد التفعيل يعمل الترخيص أيضًا دون اتصال حتى انتهاء صلاحيته مضافًا إليها أيام فترة السماح.
+يطلب ContextIndex هذا الترخيص تلقائيًا عند تثبيت مكوّن إضافي مجاني، ويجدّده ما دام الخادم متصلًا بالإنترنت. يُحمَّل المكوّن الإضافي المجاني الذي لا يملك ترخيصًا صالحًا لكنه يظل غير نشط؛ وبعد التفعيل يعمل الترخيص أيضًا دون اتصال حتى انتهاء صلاحيته مضافًا إليها أيام فترة السماح. يتطلب أول ترخيص مجاني تصريح الترخيص المجاني: أرسله في المتن الاختياري \{use, termsVersion\} أو قدّمه مسبقًا (PUT free-license-declaration).
 
 | | |
 |---|---|
@@ -5410,6 +5412,12 @@ curl -X POST \
 |---|---|---|---|---|---|
 | `pluginId` | المسار | سلسلة نصية | نعم |  | معرّف المكوّن الإضافي (قيمة id في بيان المكوّن الإضافي). |
 | `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (اختياري)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest)، يقبل null |
 
 **الاستجابات**
 
@@ -5429,7 +5437,88 @@ curl -X POST \
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
+```
+
+## `GET /api/v1/admin/cloud/free-license-declaration` {#get-admin-cloud-free-license-declaration}
+
+تصريح الترخيص المجاني لهذا التثبيت: من يستخدم ContextIndex (شخص بصفته الخاصة لأغراض خاصة أو لمشروع، أو شركة أو مؤسسة).
+
+required=true: يجب تقديمه (مجددًا) قبل طلب الترخيص المجاني التالي - لم يُقدَّم أي تصريح، أو تغيّرت شروط الترخيص منذ ذلك الحين. يُسجَّل التصريح مع التراخيص المجانية؛ ولا يغيّر ما تسمح به.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [إدارة المكوّنات الإضافية](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
+```
+
+## `PUT /api/v1/admin/cloud/free-license-declaration` {#put-admin-cloud-free-license-declaration}
+
+قدّم تصريح الترخيص المجاني أو غيّره: use = person-private أو person-project أو organisation، لشروط الترخيص المعروضة (termsVersion، والافتراضي هو الإصدار الحالي).
+
+يُرسَل إلى ContextIndex Cloud مع كل طلب ترخيص مجاني، بما في ذلك التجديدات؛ وتُطلب التراخيص المجانية لهذا التثبيت مجددًا معه في دورة الصيانة التالية ما دام الخادم متصلًا. وهو يُسجَّل فقط: تبقى المكوّنات الإضافية المجانية مجانية لأي استخدام.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [إدارة المكوّنات الإضافية](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 
 ## `POST /api/v1/admin/cloud/store/{pluginId}/install` {#post-admin-cloud-store-pluginid-install}
@@ -7721,6 +7810,27 @@ curl -X DELETE \
 |---|---|---|---|
 | `artifactId` | سلسلة نصية، يقبل null | نعم |  |
 | `pluginId` | سلسلة نصية، يقبل null | لا |  |
+
+### `CloudFreeLicenseDeclaration` {#schema-cloudfreelicensedeclaration}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | قيمة منطقية | نعم |  |
+| `use` | سلسلة نصية، يقبل null | نعم |  |
+| `termsVersion` | سلسلة نصية، يقبل null | نعم |  |
+| `declaredAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `declaredBy` | سلسلة نصية، يقبل null | نعم |  |
+| `currentTermsVersion` | سلسلة نصية، يقبل null | نعم |  |
+| `required` | قيمة منطقية | نعم |  |
+| `licenses` | عدد صحيح (int32) | نعم |  |
+| `licensesSent` | عدد صحيح (int32) | نعم |  |
+
+### `CloudFreeLicenseDeclarationRequest` {#schema-cloudfreelicensedeclarationrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `use` | سلسلة نصية، يقبل null | نعم |  |
+| `termsVersion` | سلسلة نصية، يقبل null | لا |  |
 
 ### `CloudFreeLicenseInfo` {#schema-cloudfreelicenseinfo}
 

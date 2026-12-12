@@ -8224,4 +8224,25 @@
   <data name="AgentProblem_index_failed" xml:space="preserve"><value>Dossiers dont la dernière indexation a échoué : {0}.</value></data>
   <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Sessions de synchronisation refusées ou interrompues ces 7 derniers jours : {0}.</value></data>
   <data name="AgentProblem_never_synced" xml:space="preserve"><value>L'appareil n'a encore jamais terminé de synchronisation.</value></data>
+  <data name="FreeLicenseDeclarationWho" xml:space="preserve"><value>J'utilise ContextIndex en tant que</value></data>
+  <data name="FreeLicenseDeclarationPerson" xml:space="preserve"><value>Particulier</value></data>
+  <data name="FreeLicenseDeclarationOrganisation" xml:space="preserve"><value>Entreprise ou organisation</value></data>
+  <data name="FreeLicenseDeclarationPurpose" xml:space="preserve"><value>En tant que particulier, je l'utilise</value></data>
+  <data name="FreeLicenseDeclarationPrivate" xml:space="preserve"><value>À des fins privées</value></data>
+  <data name="FreeLicenseDeclarationProject" xml:space="preserve"><value>Pour un projet (travail, client ou activité commerciale)</value></data>
+  <data name="FreeLicenseDeclarationHint" xml:space="preserve"><value>ContextIndex Cloud enregistre cette déclaration avec les licences gratuites et la version des conditions de licence. Elle ne change rien à ce que permettent les licences gratuites. Répondez sincèrement et corrigez-la lorsqu'elle n'est plus exacte.</value></data>
+  <data name="FreeLicenseDeclarationAgain" xml:space="preserve"><value>Les conditions de licence ont changé (version {0}) : confirmez à nouveau qui utilise ContextIndex.</value></data>
+  <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>Qui utilise ContextIndex ?</value></data>
+  <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Déclaration pour les licences gratuites : {0} (conditions de licence {1}), faite par {2} le {3}.</value></data>
+  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Déclaration pour les licences gratuites : pas encore faite. ContextIndex la demande avant la première licence gratuite ; les licences gratuites demandées avant sont enregistrées comme « non déclaré » jusqu'à ce que vous la fassiez.</value></data>
+  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>Envoyée avec {0} licences gratuites sur {1} ; les autres sont redemandées avec elle tant que ce serveur est en ligne.</value></data>
+  <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Faire la déclaration</value></data>
+  <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Modifier</value></data>
+  <data name="FreeLicenseDeclarationSave" xml:space="preserve"><value>Enregistrer la déclaration</value></data>
+  <data name="FreeLicenseDeclarationSaved" xml:space="preserve"><value>La déclaration a été enregistrée. Elle est envoyée avec les prochaines demandes de licences gratuites.</value></data>
+  <data name="FreeLicenseUsePersonPrivate" xml:space="preserve"><value>particulier, à des fins privées</value></data>
+  <data name="FreeLicenseUsePersonProject" xml:space="preserve"><value>particulier, pour un projet (travail, client ou activité commerciale)</value></data>
+  <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>entreprise ou organisation</value></data>
+  <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Avant que ContextIndex ne demande la première licence gratuite, indiquez qui utilise ContextIndex : un particulier (à titre privé ou pour un projet) ou une entreprise ou organisation. La déclaration est seulement enregistrée ; elle ne change rien à ce que permet la licence gratuite.</value></data>
+  <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>Choisissez qui utilise ContextIndex : person-private, person-project ou organisation.</value></data>
 </root>

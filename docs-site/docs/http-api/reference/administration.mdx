@@ -134,6 +134,8 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | The current licence terms (version and link), shown with the non-commercial confirmation of a free Personal licence. | Administrator |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](#post-admin-cloud-store-pluginid-free-license) | Request the free Personal licence of a plugin (non-commercial use only; no account needed) and activate its seat online. | Administrator |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](#post-admin-cloud-free-plugin-licenses-pluginid) | Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online. | Administrator |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](#get-admin-cloud-free-license-declaration) | The free-licence declaration of this installation: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation). | Administrator |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](#put-admin-cloud-free-license-declaration) | Make or change the free-licence declaration: use = person-private, person-project or organisation, for the licence terms shown (termsVersion, default the current version). | Administrator |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](#post-admin-cloud-store-pluginid-install) | Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards). | Administrator |
 | [`GET /api/v1/admin/cloud/artifacts`](#get-admin-cloud-artifacts) | The downloads of a plugin: its package of exactly this ContextIndex version, index bundles, models and other files. | Administrator |
 | [`GET /api/v1/admin/cloud/downloads`](#get-admin-cloud-downloads) | The downloads of this server with their progress (running, interrupted, completed, failed). | Administrator |
@@ -5395,7 +5397,7 @@ curl -X POST \
 
 Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.
 
-ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days.
+ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. The first free licence needs the free-licence declaration: send it in the optional body \{use, termsVersion\} or make it before (PUT free-license-declaration).
 
 | | |
 |---|---|
@@ -5410,6 +5412,12 @@ ContextIndex requests this licence automatically when a free plugin is installed
 |---|---|---|---|---|---|
 | `pluginId` | path | string | yes |  | Plugin id (id in the plugin manifest). |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (optional)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest), nullable |
 
 **Responses**
 
@@ -5429,7 +5437,88 @@ ContextIndex requests this licence automatically when a free plugin is installed
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
+```
+
+## `GET /api/v1/admin/cloud/free-license-declaration` {#get-admin-cloud-free-license-declaration}
+
+The free-licence declaration of this installation: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation).
+
+required=true: it must be made (again) before the next free licence is requested - none was made, or the licence terms changed since. The declaration is recorded with the free licences; it does not change what they allow.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [Plugin administration](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
+```
+
+## `PUT /api/v1/admin/cloud/free-license-declaration` {#put-admin-cloud-free-license-declaration}
+
+Make or change the free-licence declaration: use = person-private, person-project or organisation, for the licence terms shown (termsVersion, default the current version).
+
+Sent to the ContextIndex Cloud with every free licence request, renewals included; the free licences of this installation are requested again with it at the next maintenance pass while online. It is only recorded: free plugins stay free for any use.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [Plugin administration](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 
 ## `POST /api/v1/admin/cloud/store/{pluginId}/install` {#post-admin-cloud-store-pluginid-install}
@@ -7721,6 +7810,27 @@ The JSON objects of the requests and responses on this page. Property names are 
 |---|---|---|---|
 | `artifactId` | string, nullable | yes |  |
 | `pluginId` | string, nullable | no |  |
+
+### `CloudFreeLicenseDeclaration` {#schema-cloudfreelicensedeclaration}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes |  |
+| `use` | string, nullable | yes |  |
+| `termsVersion` | string, nullable | yes |  |
+| `declaredAt` | string (date-time), nullable | yes |  |
+| `declaredBy` | string, nullable | yes |  |
+| `currentTermsVersion` | string, nullable | yes |  |
+| `required` | boolean | yes |  |
+| `licenses` | integer (int32) | yes |  |
+| `licensesSent` | integer (int32) | yes |  |
+
+### `CloudFreeLicenseDeclarationRequest` {#schema-cloudfreelicensedeclarationrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `use` | string, nullable | yes |  |
+| `termsVersion` | string, nullable | no |  |
 
 ### `CloudFreeLicenseInfo` {#schema-cloudfreelicenseinfo}
 
