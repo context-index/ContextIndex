@@ -1609,7 +1609,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Cancel `admin.plugins.cloud.purchase-pending.cancel` (action): 7 / 0 / 0 — **changed**
           - Open checkout `admin.plugins.cloud.purchase-pending.checkout` (action): 6 / 0 / 0 — **changed**
         - Recover with a licence key `admin.plugins.cloud.recover` (action): 6 / 0 / 0 — **changed**
-          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 6 / 0 / 0
+          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.recover.cancel` (action): 7 / 0 / 0 — **changed**
             - Recover with a licence key `admin.plugins.cloud.recover.confirm` (action): 6 / 0 / 0 — **changed**
             - E-mail used at checkout `admin.plugins.cloud.recover.email` (setting): 6 / 0 / 0 — **changed**
@@ -1629,7 +1629,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Unsaved changes `admin.plugins.cloud.save-bar.changed` (element): 2 / 0 / 0 — **changed**
         - Discard changes `admin.plugins.cloud.save-bar.discard` (action): 2 / 0 / 0 — **changed**
         - Review validation errors `admin.plugins.cloud.save-bar.errors` (action): 1 / 0 / 0 — **changed**
-      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 7 / 0 / 0
+      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 7 / 0 / 0 — **changed**
         - Buy `admin.plugins.cloud.store.buy` (action): 6 / 0 / 0 — **changed**
           - Buy a plugin `admin.plugins.cloud.purchase.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.purchase.cancel` (action): 7 / 0 / 0 — **changed**
@@ -1645,20 +1645,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Tax note `admin.plugins.cloud.purchase.tax-note` (element): 6 / 0 / 0 — **changed**
             - Users `admin.plugins.cloud.purchase.user-seats` (setting): 6 / 0 / 0 — **changed**
         - Not compatible (store) `admin.plugins.cloud.store.compatibility` (element): 6 / 0 / 0 — **changed**
-        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0
+        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0 — **changed**
           - Downloads of a plugin `admin.plugins.cloud.artifacts.dialog` (dialog): 8 / 0 / 0 — **changed**
             - Close `admin.plugins.cloud.artifacts.close` (action): 7 / 0 / 0 — **changed**
-            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0
+            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0 — **changed**
               - Download `admin.plugins.cloud.artifacts.download` (action): 8 / 0 / 0 — **changed**
               - Test badge `admin.plugins.cloud.artifacts.entry.test` (element): 7 / 0 / 0 — **changed**
-        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 6 / 0 / 0
+        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 6 / 0 / 0 — **changed**
           - Free Personal licence `admin.plugins.cloud.free-license.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.free-license.cancel` (action): 7 / 0 / 0 — **changed**
             - Get the free licence `admin.plugins.cloud.free-license.confirm` (action): 6 / 0 / 0 — **changed**
             - I use the plugin for non-commercial purposes only `admin.plugins.cloud.free-license.non-commercial` (setting): 6 / 0 / 0 — **changed**
             - Licence terms `admin.plugins.cloud.free-license.terms` (action): 6 / 0 / 0 — **changed**
         - Download `admin.plugins.cloud.store.install` (action): 7 / 0 / 0 — **changed**
-          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 6 / 0 / 0
+          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Accept the free-plugin terms `admin.plugins.cloud.store.install.accept-free-terms` (setting): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.store.install.cancel` (action): 7 / 0 / 0 — **changed**
             - Download (confirm) `admin.plugins.cloud.store.install.confirm` (action): 7 / 0 / 0 — **changed**
@@ -1670,10 +1670,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Try `admin.plugins.cloud.trial.confirm` (action): 6 / 0 / 0 — **changed**
             - Your e-mail `admin.plugins.cloud.trial.email` (setting): 6 / 0 / 0 — **changed**
       - Check the catalog `admin.plugins.cloud.store.refresh` (action): 6 / 0 / 0 — **changed**
-      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 6 / 0 / 0
-        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 6 / 0 / 0
-          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 6 / 0 / 0
-            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 6 / 0 / 0
+      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 6 / 0 / 0 — **changed**
+        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 6 / 0 / 0 — **changed**
+          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 6 / 0 / 0 — **changed**
+            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 6 / 0 / 0 — **changed**
               - Cancel `admin.plugins.cloud.refund.cancel` (action): 7 / 0 / 0 — **changed**
               - Request a refund `admin.plugins.cloud.refund.confirm` (action): 6 / 0 / 0 — **changed**
               - Reason (optional) `admin.plugins.cloud.refund.reason` (setting): 6 / 0 / 0 — **changed**
@@ -1731,7 +1731,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Free-plugin terms of an upload `admin.plugins.install.free-terms` (element): 7 / 0 / 0 — **changed**
         - Accept the free-plugin terms `admin.plugins.install.free-terms.accept` (setting): 7 / 0 / 0 — **changed**
         - Install with the terms accepted `admin.plugins.install.free-terms.install` (action): 7 / 0 / 0 — **changed**
-        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0
+        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0 — **changed**
       - Installation id `admin.plugins.install.instance-id` (element): 0 / 0 / 0
       - Internet required for activation (warning) `admin.plugins.install.internet-required` (element): 6 / 0 / 0 — **changed**
       - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0
@@ -1762,7 +1762,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Download and install `admin.plugins.catalog.install.confirm` (action): 5 / 0 / 0 — **changed**
             - Install error `admin.plugins.catalog.install.error` (element): 7 / 0 / 0 — **changed**
               - Refresh catalog `admin.plugins.catalog.install.error.refresh` (action): 7 / 0 / 0 — **changed**
-            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0
+            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0 — **changed**
             - Catalog loaded again `admin.plugins.catalog.install.refreshed` (element): 5 / 0 / 0 — **changed**
         - Catalog set by the configuration `admin.plugins.catalog.locked` (element): 6 / 0 / 0 — **changed**
         - Open the plugin store `admin.plugins.catalog.open-store` (action): 9 / 0 / 0 — **changed**
@@ -1831,13 +1831,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Plugin details `admin.plugins.store.detail` (dialog): 8 / 0 / 0 — **changed**
       - Actions `admin.plugins.store.detail.actions` (element): 7 / 0 / 0 — **changed**
       - Store detail.approve `admin.plugins.store.detail.approve` (section): 7 / 0 / 0 — **changed**
-      - Buy `admin.plugins.store.detail.buy` (action): 7 / 0 / 0
+      - Buy `admin.plugins.store.detail.buy` (action): 7 / 0 / 0 — **changed**
       - Close `admin.plugins.store.detail.close` (action): 7 / 0 / 0 — **changed**
       - Description `admin.plugins.store.detail.description` (element): 8 / 0 / 0 — **changed**
-      - Download `admin.plugins.store.detail.download` (action): 9 / 0 / 0
-      - Downloads `admin.plugins.store.detail.downloads` (action): 8 / 0 / 0
+      - Download `admin.plugins.store.detail.download` (action): 9 / 0 / 0 — **changed**
+      - Downloads `admin.plugins.store.detail.downloads` (action): 8 / 0 / 0 — **changed**
       - Facts `admin.plugins.store.detail.facts` (element): 8 / 0 / 0 — **changed**
-      - Get the free licence `admin.plugins.store.detail.free-license` (action): 8 / 0 / 0
+      - Get the free licence `admin.plugins.store.detail.free-license` (action): 8 / 0 / 0 — **changed**
       - Screenshots `admin.plugins.store.detail.gallery` (element): 6 / 0 / 0 — **changed**
         - Next screenshot `admin.plugins.store.detail.gallery.next` (action): 6 / 0 / 0 — **changed**
         - Previous screenshot `admin.plugins.store.detail.gallery.previous` (action): 6 / 0 / 0 — **changed**
@@ -1853,7 +1853,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Requirements and compatibility `admin.plugins.store.detail.requirements` (element): 8 / 0 / 0 — **changed**
       - Test badge `admin.plugins.store.detail.test` (element): 7 / 0 / 0 — **changed**
       - Tested with this version `admin.plugins.store.detail.tested` (element): 3 / 0 / 0 — **changed**
-      - Try `admin.plugins.store.detail.trial` (action): 8 / 0 / 0
+      - Try `admin.plugins.store.detail.trial` (action): 8 / 0 / 0 — **changed**
       - Not tested with this version `admin.plugins.store.detail.untested` (element): 6 / 0 / 0 — **changed**
       - Details `admin.plugins.store.detail.website` (action): 7 / 0 / 0 — **changed**
     - Nothing to show (empty state) `admin.plugins.store.empty` (element): 7 / 0 / 0 — **changed**
@@ -2202,7 +2202,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Rename conversation `chat.header.rename` (action): 0 / 0 / 0 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 0 / 0 / 0 — **changed**
     - New conversation `chat.header.title` (element): 4 / 0 / 0 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0 — **changed**
   - The chat could not be loaded. `chat.load-error` (element): 0 / 0 / 0 — **changed**
   - Loading `chat.loading` (element): 3 / 0 / 0 — **changed**
   - Conversation `chat.log` (section): 0 / 0 / 0 — **changed**
@@ -2217,7 +2217,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 0
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 0 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
@@ -2233,8 +2233,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
       - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
     - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0
       - Allow for this conversation `chat.log.consent.allow` (action): 0 / 0 / 0 — **changed**
@@ -2267,7 +2267,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export as .md `chat.memory-drawer.conversation.export` (action): 0 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 0 / 0 / 0 — **changed**
       - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
     - All my conversations `chat.memory-drawer.user` (section): 0 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0
       - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0
@@ -2278,7 +2278,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0
     - This model runs on another machine `chat.notices.remote-model` (element): 0 / 0 / 0
     - Resource warning `chat.notices.resource-warning` (element): 3 / 0 / 0
-    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0
+    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0 — **changed**
   - Options `chat.options-drawer` (dialog): 0 / 0 / 0
     - Evidence budget (tokens) `chat.options-drawer.context-budget` (setting): 0 / 0 / 0 — **changed**
     - Context window of the model: {0} tokens (prompt and answer). `chat.options-drawer.context-window` (element): 0 / 0 / 0 — **changed**
@@ -41927,7 +41927,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
 - `administration/plugin-data`: 18 feature(s)
-- `administration/plugin-store`: 65 feature(s)
+- `administration/plugin-store`: 64 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
 - `administration/plugins`: 234 feature(s)
 - `administration/resource-limits`: 41 feature(s)
@@ -42061,7 +42061,7 @@ None: every English page has a page in every language.
 | `administration/observability` | 87 | 14 |
 | `administration/password-recovery` | 19 | 0 |
 | `administration/plugin-data` | 18 | 6 |
-| `administration/plugin-store` | 65 | 28 |
+| `administration/plugin-store` | 64 | 28 |
 | `administration/plugin-ui` | 13 | 21 |
 | `administration/plugins` | 239 | 75 |
 | `administration/resource-limits` | 41 | 3 |
