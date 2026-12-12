@@ -428,9 +428,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - GPU acceleration `admin.ai-models.hardware.acceleration` (section): 16 / 0 / 0 — **changed**
         - Execution provider of a GPU `admin.ai-models.hardware.acceleration.device.provider` (setting): 14 / 0 / 0 — **changed**
         - No acceleration pack `admin.ai-models.hardware.acceleration.none` (element): 14 / 0 / 0 — **changed**
-        - Acceleration pack `admin.ai-models.hardware.acceleration.pack` (element): 20 / 0 / 0
+        - Acceleration pack `admin.ai-models.hardware.acceleration.pack` (element): 20 / 0 / 0 — **changed**
           - Install a component `admin.ai-models.hardware.acceleration.component.install` (action): 12 / 0 / 0 — **changed**
-            - Install a component `admin.ai-models.hardware.acceleration.component.install.dialog` (dialog): 13 / 0 / 0
+            - Install a component `admin.ai-models.hardware.acceleration.component.install.dialog` (dialog): 13 / 0 / 0 — **changed**
               - Accept the licence terms `admin.ai-models.hardware.acceleration.component.install.accept` (setting): 12 / 0 / 0 — **changed**
               - Cancel `admin.ai-models.hardware.acceleration.component.install.cancel` (action): 16 / 0 / 0 — **changed**
               - Install `admin.ai-models.hardware.acceleration.component.install.confirm` (action): 12 / 0 / 0 — **changed**
@@ -961,7 +961,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Automatic device throughput `admin.models.hardware-tab.calibration` (element): 12 / 0 / 0 — **changed**
       - Default for all models `admin.models.hardware-tab.default` (setting): 4 / 0 / 0 — **changed**
       - Default for all models `admin.models.hardware-tab.device-select` (behavior): 0 / 0 / 0 — **changed**
-      - DirectML `admin.models.hardware-tab.directml` (section): 0 / 0 / 0
+      - DirectML `admin.models.hardware-tab.directml` (section): 0 / 0 / 0 — **changed**
         - The redistributable cannot be installed here `admin.models.hardware-tab.directml.cannot-install` (element): 0 / 0 / 0
         - Discard download `admin.models.hardware-tab.directml.discard` (action): 0 / 0 / 0
         - Download DirectML… `admin.models.hardware-tab.directml.download` (action): 0 / 0 / 0 — **changed**
@@ -2804,7 +2804,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
-    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
+    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0 — **changed**
     - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
     - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
@@ -2919,7 +2919,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Confirm `layout.confirm-dialog.result` (behavior): 0 / 0 / 0
   - Keyword-only results `layout.degraded-mode-notice` (element): 0 / 0 / 0
   - An unhandled error has occurred. `layout.error-banner` (element): 0 / 0 / 0 — **changed**
-  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0 — **changed**
+  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0
   - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0
   - Made with love in Switzerland `layout.made-in-switzerland` (element): 0 / 0 / 0 — **changed**
   - Not found `layout.not-found` (element): 0 / 0 / 0

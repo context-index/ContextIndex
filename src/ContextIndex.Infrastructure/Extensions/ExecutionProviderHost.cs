@@ -963,7 +963,7 @@ public sealed class ExecutionProviderHost
 
     private static string OrtVersion()
     {
-        try { return OrtEnv.Instance().GetVersionString(); }
+        try { return OnnxTelemetry.DisableEvents().GetVersionString(); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { return typeof(InferenceSession).Assembly.GetName().Version?.ToString() ?? "unknown"; }
     }
 
