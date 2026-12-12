@@ -510,6 +510,10 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         // While sales are closed nothing hints at a level that needs a licence (no-sales wording): the basic level is just free.
         var closed = Grid([listing], salesOpen: false);
         Assert.Equal("Free", Dom.One(closed, "[data-testid=plugin-store-price]").TextContent.Trim());
+        // the ContextIndex Cloud section's table too (N4): "Free" while sales are closed, the level only while they are open
+        Assert.Equal("PluginCatalogFree", PluginCloudSection.FreeLabelKey(cloud, salesOpen: false));
+        Assert.Equal("PluginStorePriceFreeBasic", PluginCloudSection.FreeLabelKey(cloud, salesOpen: true));
+        Assert.Equal("PluginCatalogFree", PluginCloudSection.FreeLabelKey(Cloud("contextindex.npu-acceleration", "NPU acceleration") with { FreeLicenseAvailable = true }, salesOpen: true));
         var closedDetail = Detail(listing);
         Assert.Empty(closedDetail.FindAll("[data-ui-id='admin.plugins.store.detail.levels']"));
         Assert.DoesNotContain("advanced level", closedDetail.Markup, StringComparison.Ordinal);

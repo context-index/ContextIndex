@@ -720,6 +720,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         }
         var file = Decode(trial.File);
         var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"trial-{pluginId}.cilic", seatEmail, null, cancellationToken);
+        // The trial replaced a held free-plugin licence (scenario G: the basic level): that licence is no longer renewed over the trial.
+        await DropFreeLicenceStateAsync(pluginId, cancellationToken);
         Count("commerce.trial.started");
         if (plugin.Category == "ui") Count("commerce.trial.started.ui");
         await AuditAsync(scope, "cloud.trial.started", pluginId, true,

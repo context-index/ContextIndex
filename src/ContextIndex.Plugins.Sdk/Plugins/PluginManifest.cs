@@ -217,6 +217,14 @@ public static partial class PluginManifestReader
         errors.AddRange(PluginPlatformCompatibility.Validate(manifest.Requirements));
         if (manifest.Pricing is { } pricing && !PluginPricingModels.All.Contains(pricing.Model ?? "", StringComparer.Ordinal))
             errors.Add($"pricing.model must be one of {string.Join(", ", PluginPricingModels.All)}.");
+        if (manifest.Pricing is { BasicLevel: true } leveled)
+        {
+            if (leveled.Model != PluginPricingModels.Paid) errors.Add("pricing.basicLevel needs pricing.model paid.");
+            if (SemanticVersion.TryParse(manifest.Host?.MinVersion, out var lowest) && !OnlyHostsFrom(lowest, SemanticVersion.Parse(PluginPricing.BasicLevelMinHostVersion)))
+                errors.Add($"pricing.basicLevel needs host.minVersion {PluginPricing.BasicLevelMinHostVersion} or later: older hosts refuse a manifest with the member.");
+            if (SemanticVersion.TryParse(manifest.HostVersion, out var packageHost) && packageHost < SemanticVersion.Parse(PluginPricing.BasicLevelMinHostVersion))
+                errors.Add($"pricing.basicLevel needs hostVersion {PluginPricing.BasicLevelMinHostVersion} or later: the package is listed for the host it was built for.");
+        }
         if (manifest.Permissions is { } permissions)
         {
             if (manifest.PluginApiMinorVersion < PluginApiRevisions.Permissions)
@@ -231,6 +239,14 @@ public static partial class PluginManifestReader
         }
         return errors;
     }
+
+    /// <summary>
+    /// Whether the lower host bound <paramref name="min"/> refuses every host older than <paramref name="floor"/> (a prerelease): a bound
+    /// without prerelease identifiers accepts the prereleases of its line (<see cref="CheckCompatibility(PluginManifest, SemanticVersion, bool, int)"/>),
+    /// so <c>0.9.0</c> still accepts <c>0.9.0-beta.5</c> and only a later line or a prerelease bound from the floor on qualifies.
+    /// </summary>
+    private static bool OnlyHostsFrom(SemanticVersion min, SemanticVersion floor) =>
+        min.IsPrerelease ? min >= floor : SemanticVersion.Parse($"{min.Major}.{min.Minor}.{min.Patch}") > SemanticVersion.Parse($"{floor.Major}.{floor.Minor}.{floor.Patch}");
 
     /// <summary>
     /// Whether a host can load the plugin (docs/PLUGINS.md, "Host version range"). The host range names release lines: a
