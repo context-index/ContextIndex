@@ -1045,7 +1045,8 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>Eine Anmeldesperre aufheben (auditiert).</value></data>
   <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>Einen lokalen Benutzer mit einer Rolle erstellen (auditiert).</value></data>
   <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben.</value></data>
-  <data name="Delete_a_user_their_975eb519" xml:space="preserve"><value>Einen Benutzer, seine API-Schlüssel und Berechtigungen löschen (nicht das eigene Konto; auditiert).</value></data>
+  <data name="Delete_a_user_their_5db0094d" xml:space="preserve"><value>Einen Benutzer, seine API-Schlüssel, Berechtigungen und Chat-Unterhaltungen löschen (nicht das eigene Konto; auditiert).</value></data>
+  <data name="How_many_conversations_a_f2a89680" xml:space="preserve"><value>Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text): Das Löschen des Kontos löscht sie mit.</value></data>
   <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>Ein Embedding-Profil löschen; seine Projekte verwenden das Standardprofil, seine Hardwareauswahl wird verworfen (auditiert). Gespeicherte Vektoren bleiben erhalten, bis die Wartung nicht mehr verwendete entfernt.</value></data>
   <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>Einen Testsatz mit dem Anbieter des Profils einbetten und das Ergebnis sowie die Vektorlänge melden (lädt ein lokales Modell; auditiert).</value></data>
   <data name="Every_embedding_profile_with_4249b0a6" xml:space="preserve"><value>Jedes Embedding-Profil mit seinen Projekten, Chunks und den Chunks, denen die Vektoren seines Modells noch fehlen (der Embedding-Fortschritt).</value></data>

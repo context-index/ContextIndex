@@ -216,6 +216,8 @@ The trash button asks <span class="ci-ui">Delete the user "…"? Their API keys 
 keys, removes the user's own project permissions and confirms with <span class="ci-ui">User … deleted.</span> Audit entries of the
 user stay. To keep the history of an account and only stop it, disable it instead.
 
+The question also names how many chat conversations the user has (<span class="ci-ui" data-key="DeleteUserChatConversations">Their chat conversations are deleted with the account: … conversations.</span>): deleting the account deletes all of them with their messages, evidence, citations and memory notes, and the user's own chat memory. The audit log records `chat.account-conversations-deleted` with the number only. Disabling an account deletes nothing. The CLI (`users delete`) asks the same question with the number; over the HTTP API, `GET /api/v1/admin/chat/users/{user}` returns it.
+
 ## Project permissions {#project-permissions}
 
 A **grant** (a project permission) gives one **principal** access to one project, or to all projects with `*`, at one **level**:

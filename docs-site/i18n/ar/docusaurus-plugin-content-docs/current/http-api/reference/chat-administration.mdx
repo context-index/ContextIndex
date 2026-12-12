@@ -16,6 +16,7 @@ toc_max_heading_level: 2
 | نقطة النهاية | الملخص | الوصول |
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | الكتالوج (المستودعات المثبَّتة على إصدار محدد، والمراجعات، وSHA-256، والتراخيص، وتقديرات الذاكرة، والتوافق)، والنماذج المثبَّتة، والتنزيلات، وصحة بيئة التشغيل، والإعدادات. | مسؤول |
+| [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | عدد محادثات المستخدم (العدد فقط، دون العناوين أو النصوص): حذف الحساب يحذفها معه. | مسؤول |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | بيئة التشغيل المشتركة: عمليات التوليد الجارية والمنتظرة في قائمة الانتظار، والنموذج المحمَّل، والمكتبة الأصلية، وآخر إنتاجية، والأخطاء لكل مزوّد. | مسؤول |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | إعادة محاولة GPU: نسيان إخفاق GPU محفوظ (فشل التهيئة، أو فشل الاختبار الذاتي أو بطؤه، أو فقدان الجهاز) وفحص أجهزة Vulkan مجددًا؛ ويعيد التحميل التالي للنموذج التخطيط (يُسجَّل في سجل التدقيق). | مسؤول |
 | [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | تفعيل المحادثة؛ والنماذج الافتراضية والمفعَّلة والخاصة بكل مشروع؛ والقيم الافتراضية للتوليد وحدود كل محادثة، وإعدادات السياق، وCPU/GPU، والتزامن، وقائمة الانتظار، والمهلة، والاحتفاظ، والذاكرة، والبحث على الويب، ونقاط النهاية (يُسجَّل في سجل التدقيق). يتطلب السماح بنقاط النهاية البعيدة remoteEndpointsConsent=true؛ ويتطلب تفعيل البحث على الويب webSearchConsent=true. | مسؤول |
@@ -69,6 +70,40 @@ toc_max_heading_level: 2
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/users/{user}` {#get-admin-chat-users-user}
+
+عدد محادثات المستخدم (العدد فقط، دون العناوين أو النصوص): حذف الحساب يحذفها معه.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `user` | المسار | سلسلة نصية | نعم |  |  |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatUserData`](#schema-chatuserdata) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
@@ -1584,6 +1619,13 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `webSearches` | عدد صحيح (int64) | لا |  |
 | `reasoningAnswers` | عدد صحيح (int64) | لا |  |
 | `users` | عدد صحيح (int32) | لا |  |
+
+### `ChatUserData` {#schema-chatuserdata}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `userId` | سلسلة نصية | نعم |  |
+| `conversations` | عدد صحيح (int32) | نعم |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 

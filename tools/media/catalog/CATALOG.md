@@ -41852,7 +41852,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/database-connections` (1): account.setup.database.postgres-form.password: sources, strings
 - `administration/diagnostics` (5): admin.diagnostics.system: sources, settings; admin.updates: sources, settings; admin.updates.installed: sources, strings; config.plugins: sources, settings; config.plugins.enabled: sources, settings
 - `administration/index` (2): config.database: sources, settings; config.database.provider: sources, settings
-- `administration/notifications` (8): admin.notifications.channels.email.enabled: sources, settings; admin.notifications.channels.email.from-address: sources, settings; admin.notifications.channels.email.host: sources, settings; admin.notifications.channels.email.port: sources, settings; admin.notifications.channels.email.security: sources, settings; admin.notifications.channels.email.user-name: sources, settings; admin.updates: sources, settings; indexing.diagnostics: sources, strings
+- `administration/notifications` (9): admin.notifications.channels.email.enabled: sources, settings; admin.notifications.channels.email.from-address: sources, settings; admin.notifications.channels.email.host: sources, settings; admin.notifications.channels.email.port: sources, settings; admin.notifications.channels.email.security: sources, settings; admin.notifications.channels.email.user-name: sources, settings; admin.updates: sources, settings; admin.users.accounts.delete: sources, strings; indexing.diagnostics: sources, strings
 - `administration/plugins` (4): admin.plugins.install: sources, settings; admin.updates: sources, settings; config.support: sources, settings; config.support.enabled: sources, settings
 - `administration/single-sign-on` (2): account.setup.database.postgres-form.password: sources, strings; admin.diagnostics.system: sources, settings
 - `administration/updates` (1): admin.ai-models.settings.retention-days: sources, strings, settings
@@ -41872,7 +41872,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/mcp-analytics` (1): developers.credentials: sources, strings
 - `user-guide/model-performance` (1): admin.diagnostics.system: sources, settings
 - `user-guide/models-and-embeddings` (12): admin.ai-models.settings.accelerators.activate: sources, strings; admin.ai-models.settings.accelerators.hidden: sources, strings; admin.ai-models.settings.accelerators.install: sources, strings; admin.ai-models.settings.accelerators.never: sources, strings; admin.ai-models.settings.accelerators.not-now: sources, strings; admin.ai-models.settings.accelerators.reset: sources, strings; admin.models.hardware-tab.accelerators.activate: sources, strings; admin.models.hardware-tab.accelerators.hidden: sources, strings; admin.models.hardware-tab.accelerators.install: sources, strings; admin.models.hardware-tab.accelerators.never: sources, strings; admin.models.hardware-tab.accelerators.not-now: sources, strings; admin.models.hardware-tab.accelerators.reset: sources, strings
-- `user-guide/my-notifications` (1): admin.updates: sources, settings
+- `user-guide/my-notifications` (2): admin.updates: sources, settings; admin.users.accounts.delete: sources, strings
 - `user-guide/my-usage` (1): admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/operations-dashboard` (1): admin.diagnostics.system: sources, settings
 - `user-guide/projects` (2): admin.ai-models.settings.retention-days: sources, strings, settings; admin.diagnostics.system: sources, settings
@@ -41882,7 +41882,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (116)
+### Pages with changed source files only (115)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -41897,7 +41897,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 48 feature(s)
 - `administration/monitoring`: 71 feature(s)
-- `administration/notifications`: 248 feature(s)
+- `administration/notifications`: 247 feature(s)
 - `administration/oauth-clients`: 45 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
@@ -41912,7 +41912,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
-- `administration/users-and-access`: 78 feature(s)
+- `administration/usage-statistics`: 4 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)
 - `cli/install`: 2 feature(s)
@@ -41939,7 +41939,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/errors`: 11 feature(s)
 - `http-api/index`: 4 feature(s)
 - `http-api/reference/administration`: 7 feature(s)
-- `http-api/reference/index`: 2 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
 - `installation/client-agent`: 4 feature(s)
@@ -41970,7 +41969,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
-- `user-guide/ai-chat`: 38 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
@@ -41984,10 +41982,11 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
+- `user-guide/local-ai-models`: 1 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 288 feature(s)
-- `user-guide/my-notifications`: 123 feature(s)
+- `user-guide/my-notifications`: 122 feature(s)
 - `user-guide/my-usage`: 84 feature(s)
 - `user-guide/operations-dashboard`: 96 feature(s)
 - `user-guide/overview`: 115 feature(s)

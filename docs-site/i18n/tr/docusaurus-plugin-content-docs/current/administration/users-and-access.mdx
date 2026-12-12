@@ -211,6 +211,8 @@ komutunu çalıştırın ([CLI](../cli/users#reset-sign-in-methods)).
 anahtarlarını iptal eder, kullanıcının kendi proje izinlerini kaldırır ve <span class="ci-ui">Kullanıcı silindi: ….</span> mesajıyla onaylanır. Kullanıcının
 denetim kayıtları korunur. Bir hesabın geçmişini koruyup yalnızca kullanımını durdurmak için hesabı devre dışı bırakın.
 
+Soru, kullanıcının kaç sohbet konuşması olduğunu da belirtir (<span class="ci-ui" data-key="DeleteUserChatConversations">Sohbet konuşmaları hesapla birlikte silinir: … konuşma.</span>): hesabı silmek, konuşmaların tümünü mesajları, kanıtları, alıntıları ve hafıza notlarıyla birlikte, ayrıca kullanıcının kendi sohbet hafızasını siler. Denetim günlüğü `chat.account-conversations-deleted` kaydını yalnızca sayıyla tutar. Bir hesabı devre dışı bırakmak hiçbir şeyi silmez. CLI (`users delete`) aynı soruyu sayıyla sorar; HTTP API üzerinden `GET /api/v1/admin/chat/users/{user}` sayıyı döndürür.
+
 ## Proje izinleri {#project-permissions}
 
 Bir **izin** (proje izni), bir **sorumluya** tek bir projeye veya `*` ile tüm projelere belirli bir **düzeyde** erişim verir:

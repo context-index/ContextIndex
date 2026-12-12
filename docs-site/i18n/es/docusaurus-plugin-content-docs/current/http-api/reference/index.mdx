@@ -103,7 +103,7 @@ y otras herramientas también puedan leerlas:
 | [Administración](./reference/administration) | 171 | Administrador |
 | [Usuarios y acceso](./reference/users-and-access) | 11 | Administrador |
 | [Métodos de inicio de sesión](./reference/sign-in-methods) | 5 | Administrador |
-| [Administración del chat](./reference/chat-administration) | 27 | Administrador |
+| [Administración del chat](./reference/chat-administration) | 28 | Administrador |
 | [Administración de la supervisión](./reference/monitoring-administration) | 26 | Administrador |
 | [Administración de notificaciones](./reference/notification-administration) | 14 | Administrador |
 | [Conectores de bases de datos](./reference/database-connectors) | 7 | Administrador |
@@ -113,7 +113,7 @@ y otras herramientas también puedan leerlas:
 | [Observabilidad](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Lectura, Sesión |
 
-422 endpoints en 24 grupos.
+423 endpoints en 24 grupos.
 
 ## Todos los endpoints {#all-endpoints}
 
@@ -407,7 +407,7 @@ y otras herramientas también puedan leerlas:
 | [`POST /api/v1/admin/permissions`](./reference/users-and-access#post-admin-permissions) | Conceder (o cambiar) un permiso de proyecto a un usuario, un rol o un grupo del proveedor de identidad (auditado nivel anterior → nuevo). | Usuarios y acceso | Administrador |
 | [`GET /api/v1/admin/users/{user}`](./reference/users-and-access#get-admin-users-user) | Un usuario (por id o nombre de usuario) con roles, bloqueo, códigos de recuperación y el número de sus métodos de inicio de sesión. | Usuarios y acceso | Administrador |
 | [`PUT /api/v1/admin/users/{user}`](./reference/users-and-access#put-admin-users-user) | Cambiar el nombre para mostrar, el correo electrónico, el rol o el estado de habilitación de un usuario (los valores omitidos se mantienen; auditado valor anterior → nuevo). | Usuarios y acceso | Administrador |
-| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Eliminar un usuario, sus claves de API y sus concesiones de permisos (no su propia cuenta; auditado). | Usuarios y acceso | Administrador |
+| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Eliminar un usuario, sus claves de API, sus concesiones de permisos y sus conversaciones del chat (no su propia cuenta; auditado). | Usuarios y acceso | Administrador |
 | [`POST /api/v1/admin/users/{user}/password`](./reference/users-and-access#post-admin-users-user-password) | Establecer una nueva contraseña para un usuario local (desbloquea la cuenta y cierra sus sesiones; nuevos códigos de recuperación en el siguiente inicio de sesión; auditado). | Usuarios y acceso | Administrador |
 | [`POST /api/v1/admin/users/{user}/unlock`](./reference/users-and-access#post-admin-users-user-unlock) | Eliminar un bloqueo de inicio de sesión (auditado). | Usuarios y acceso | Administrador |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](./reference/users-and-access#post-admin-users-user-recovery-codes) | Invalidar los códigos de recuperación de un usuario local; el usuario ve un nuevo conjunto en el siguiente inicio de sesión (auditado). | Usuarios y acceso | Administrador |
@@ -420,6 +420,7 @@ y otras herramientas también puedan leerlas:
 | [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](./reference/sign-in-methods#delete-admin-sign-in-policy-secrets-name) | Quitar un secreto del proveedor de SMS (auditado). | Métodos de inicio de sesión | Administrador |
 | [`POST /api/v1/admin/sign-in-policy/sms-test`](./reference/sign-in-methods#post-admin-sign-in-policy-sms-test) | Enviar un SMS de prueba con la configuración guardada del proveedor y registrar el resultado (la condición para permitir los códigos por SMS; auditado, con el número enmascarado). | Métodos de inicio de sesión | Administrador |
 | [`GET /api/v1/admin/chat/models`](./reference/chat-administration#get-admin-chat-models) | Catálogo (repositorios fijados, revisiones, SHA-256, licencias, estimaciones de memoria, compatibilidad), modelos instalados, descargas, estado del entorno de ejecución y configuración. | Administración del chat | Administrador |
+| [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | Cuántas conversaciones tiene un usuario (solo el número, nunca títulos ni texto): eliminar la cuenta las elimina con ella. | Administración del chat | Administrador |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | Entorno de ejecución compartido: generaciones en curso y en cola, modelo cargado, biblioteca nativa, último rendimiento y errores por proveedor. | Administración del chat | Administrador |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | Reintentar la GPU: olvidar un fallo de GPU recordado (inicialización fallida, autoprueba fallida o más lenta, dispositivo perdido) y volver a sondear los dispositivos Vulkan; la siguiente carga de modelo vuelve a planificar (auditado). | Administración del chat | Administrador |
 | [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Habilitar el chat; modelos predeterminado, activados y por proyecto; valores predeterminados de generación y límites por conversación, contexto, CPU/GPU, simultaneidad, cola, tiempo de espera, retención, memoria, búsqueda web y configuración de endpoints (auditado). Permitir endpoints remotos requiere remoteEndpointsConsent=true; habilitar la búsqueda web requiere webSearchConsent=true. | Administración del chat | Administrador |

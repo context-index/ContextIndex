@@ -216,6 +216,8 @@ El botón con una papelera pregunta <span class="ci-ui">¿Eliminar el usuario «
 API del usuario, quita sus permisos de proyecto propios y muestra la confirmación <span class="ci-ui">Usuario … eliminado.</span> Las entradas de auditoría del
 usuario se conservan. Para conservar el historial de una cuenta y solo impedir su uso, deshabilítela.
 
+La pregunta también indica cuántas conversaciones del chat tiene el usuario (<span class="ci-ui" data-key="DeleteUserChatConversations">Sus conversaciones del chat se eliminan con la cuenta: … conversaciones.</span>): eliminar la cuenta las elimina todas con sus mensajes, evidencias, citas y notas de memoria, además de la memoria de chat propia del usuario. El registro de auditoría guarda `chat.account-conversations-deleted` solo con el número. Deshabilitar una cuenta no elimina nada. La CLI (`users delete`) hace la misma pregunta con el número; mediante la API HTTP, `GET /api/v1/admin/chat/users/{user}` lo devuelve.
+
 ## Permisos de proyecto {#project-permissions}
 
 Una **concesión** (un permiso de proyecto) da a una **entidad de seguridad** acceso a un proyecto, o a todos los proyectos con `*`, con un **nivel**:

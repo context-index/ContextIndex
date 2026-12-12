@@ -240,6 +240,7 @@ public static partial class AuditActions
         new("chat.conversation-updated", "A conversation's settings were changed (model, projects, web search, reasoning, options: old → new; a new title only as changed)."),
         new("chat.conversation-deleted", "A conversation was deleted."),
         new("chat.conversations-deleted", "A user deleted all their conversations."),
+        new("chat.account-conversations-deleted", "A user account was deleted and its conversations with it, with their messages and memory notes (the number only)."),
         new("chat.conversations-expired", "The daily maintenance deleted conversations without activity for longer than the retention an administrator chose (opt-in, confirmed twice; the number only)."),
         new("chat.question-asked", "A question was sent or an answer regenerated (model, no text)."),
         new("chat.answer-stopped", "A running answer was stopped."),

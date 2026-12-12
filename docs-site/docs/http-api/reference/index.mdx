@@ -104,7 +104,7 @@ and other tools can read them too:
 | [Administration](./reference/administration) | 171 | Administrator |
 | [Users and access](./reference/users-and-access) | 11 | Administrator |
 | [Sign-in methods](./reference/sign-in-methods) | 5 | Administrator |
-| [Chat administration](./reference/chat-administration) | 27 | Administrator |
+| [Chat administration](./reference/chat-administration) | 28 | Administrator |
 | [Monitoring administration](./reference/monitoring-administration) | 26 | Administrator |
 | [Notification administration](./reference/notification-administration) | 14 | Administrator |
 | [Database connectors](./reference/database-connectors) | 7 | Administrator |
@@ -114,7 +114,7 @@ and other tools can read them too:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-422 endpoints in 24 groups.
+423 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -408,7 +408,7 @@ and other tools can read them too:
 | [`POST /api/v1/admin/permissions`](./reference/users-and-access#post-admin-permissions) | Grant (or change) a project permission to a user, a role or an identity-provider group (audited old → new level). | Users and access | Administrator |
 | [`GET /api/v1/admin/users/{user}`](./reference/users-and-access#get-admin-users-user) | One user (by id or user name) with roles, lockout, recovery codes and the counts of their sign-in methods. | Users and access | Administrator |
 | [`PUT /api/v1/admin/users/{user}`](./reference/users-and-access#put-admin-users-user) | Change a user's display name, e-mail, role or enabled state (omitted values stay; audited old → new). | Users and access | Administrator |
-| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Delete a user, their API keys and permission grants (not your own account; audited). | Users and access | Administrator |
+| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Delete a user, their API keys, permission grants and chat conversations (not your own account; audited). | Users and access | Administrator |
 | [`POST /api/v1/admin/users/{user}/password`](./reference/users-and-access#post-admin-users-user-password) | Set a new password for a local user (unlocks the account, ends its sessions; new recovery codes at the next sign-in; audited). | Users and access | Administrator |
 | [`POST /api/v1/admin/users/{user}/unlock`](./reference/users-and-access#post-admin-users-user-unlock) | Clear a sign-in lockout (audited). | Users and access | Administrator |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](./reference/users-and-access#post-admin-users-user-recovery-codes) | Invalidate a local user's recovery codes; the user sees a new set at the next sign-in (audited). | Users and access | Administrator |
@@ -421,6 +421,7 @@ and other tools can read them too:
 | [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](./reference/sign-in-methods#delete-admin-sign-in-policy-secrets-name) | Remove an SMS provider secret (audited). | Sign-in methods | Administrator |
 | [`POST /api/v1/admin/sign-in-policy/sms-test`](./reference/sign-in-methods#post-admin-sign-in-policy-sms-test) | Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked). | Sign-in methods | Administrator |
 | [`GET /api/v1/admin/chat/models`](./reference/chat-administration#get-admin-chat-models) | Catalog (pinned repositories, revisions, SHA-256, licenses, memory estimates, compatibility), installed models, downloads, runtime health and settings. | Chat administration | Administrator |
+| [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | How many conversations a user has (the number only, never titles or text): deleting the account deletes them with it. | Chat administration | Administrator |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | Shared runtime: running and queued generations, loaded model, native library, last throughput and errors per provider. | Chat administration | Administrator |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | Retry GPU: forget a remembered GPU failure (failed initialization, failed or slower self-test, device lost) and probe the Vulkan devices again; the next model load plans again (audited). | Chat administration | Administrator |
 | [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Enable the chat; default, activated and per-project models; generation defaults and per-conversation limits, context, CPU/GPU, concurrency, queue, timeout, retention, memory, web search and endpoint settings (audited). Allowing remote endpoints requires remoteEndpointsConsent=true; enabling web search requires webSearchConsent=true. | Chat administration | Administrator |

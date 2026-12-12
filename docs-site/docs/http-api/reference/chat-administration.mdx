@@ -16,6 +16,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | Endpoint | Summary | Access |
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catalog (pinned repositories, revisions, SHA-256, licenses, memory estimates, compatibility), installed models, downloads, runtime health and settings. | Administrator |
+| [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | How many conversations a user has (the number only, never titles or text): deleting the account deletes them with it. | Administrator |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Shared runtime: running and queued generations, loaded model, native library, last throughput and errors per provider. | Administrator |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Retry GPU: forget a remembered GPU failure (failed initialization, failed or slower self-test, device lost) and probe the Vulkan devices again; the next model load plans again (audited). | Administrator |
 | [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Enable the chat; default, activated and per-project models; generation defaults and per-conversation limits, context, CPU/GPU, concurrency, queue, timeout, retention, memory, web search and endpoint settings (audited). Allowing remote endpoints requires remoteEndpointsConsent=true; enabling web search requires webSearchConsent=true. | Administrator |
@@ -69,6 +70,40 @@ Catalog (pinned repositories, revisions, SHA-256, licenses, memory estimates, co
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/users/{user}` {#get-admin-chat-users-user}
+
+How many conversations a user has (the number only, never titles or text): deleting the account deletes them with it.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `user` | path | string | yes |  |  |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUserData`](#schema-chatuserdata) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
@@ -1584,6 +1619,13 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `webSearches` | integer (int64) | no |  |
 | `reasoningAnswers` | integer (int64) | no |  |
 | `users` | integer (int32) | no |  |
+
+### `ChatUserData` {#schema-chatuserdata}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `userId` | string | yes |  |
+| `conversations` | integer (int32) | yes |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 

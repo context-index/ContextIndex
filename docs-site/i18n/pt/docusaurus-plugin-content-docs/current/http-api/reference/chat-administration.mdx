@@ -16,6 +16,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | Endpoint | Resumo | Acesso |
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de memória, compatibilidade), modelos instalados, transferências, estado do runtime e definições. | Administrador |
+| [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Quantas conversas tem um utilizador (apenas o número, nunca títulos nem texto): eliminar a conta elimina-as com ela. | Administrador |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Runtime partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor. | Administrador |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Tentar novamente a GPU: esquecer uma falha de GPU memorizada (inicialização falhada, autoteste falhado ou mais lento, dispositivo perdido) e voltar a sondar os dispositivos Vulkan; o próximo carregamento de modelo volta a planear (auditado). | Administrador |
 | [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; ativar a pesquisa na web requer webSearchConsent=true. | Administrador |
@@ -69,6 +70,40 @@ Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/users/{user}` {#get-admin-chat-users-user}
+
+Quantas conversas tem um utilizador (apenas o número, nunca títulos nem texto): eliminar a conta elimina-as com ela.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `user` | caminho | cadeia de caracteres | sim |  |  |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUserData`](#schema-chatuserdata) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
@@ -1584,6 +1619,13 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `webSearches` | inteiro (int64) | não |  |
 | `reasoningAnswers` | inteiro (int64) | não |  |
 | `users` | inteiro (int32) | não |  |
+
+### `ChatUserData` {#schema-chatuserdata}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `userId` | cadeia de caracteres | sim |  |
+| `conversations` | inteiro (int32) | sim |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 

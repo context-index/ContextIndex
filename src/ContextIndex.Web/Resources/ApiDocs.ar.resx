@@ -1045,7 +1045,8 @@
   <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>رفع قفل تسجيل الدخول (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>إنشاء مستخدم محلي بدور محدد (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>إنشاء مفتاح API (للقراءة فقط افتراضيًا؛ والنطاقان write وadmin). يُعاد السر مرة واحدة.</value></data>
-  <data name="Delete_a_user_their_975eb519" xml:space="preserve"><value>حذف مستخدم ومفاتيح API الخاصة به ومنح الأذونات (لا يشمل حسابك أنت؛ يُسجَّل في سجل التدقيق).</value></data>
+  <data name="Delete_a_user_their_5db0094d" xml:space="preserve"><value>حذف مستخدم ومفاتيح API الخاصة به ومنح الأذونات ومحادثاته (لا يشمل حسابك أنت؛ يُسجَّل في سجل التدقيق).</value></data>
+  <data name="How_many_conversations_a_f2a89680" xml:space="preserve"><value>عدد محادثات المستخدم (العدد فقط، دون العناوين أو النصوص): حذف الحساب يحذفها معه.</value></data>
   <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>حذف ملف تعريف تضمين؛ وتستخدم مشاريعه ملف التعريف الافتراضي، ويُنسى اختيار العتاد الخاص به (يُسجَّل في سجل التدقيق). تبقى المتجهات المخزَّنة حتى تزيل الصيانة غير المستخدم منها.</value></data>
   <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>تضمين جملة تجريبية باستخدام موفّر ملف التعريف، والإبلاغ عن النتيجة وطول المتجه (يحمّل نموذجًا محليًا؛ يُسجَّل في سجل التدقيق).</value></data>
   <data name="Every_embedding_profile_with_4249b0a6" xml:space="preserve"><value>كل ملفات تعريف التضمين مع مشاريعها ومقاطعها، والمقاطع التي لا تزال تفتقر إلى متجهات نموذجها (تقدّم التضمين).</value></data>

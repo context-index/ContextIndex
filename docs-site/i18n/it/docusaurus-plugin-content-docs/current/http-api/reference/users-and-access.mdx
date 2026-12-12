@@ -14,7 +14,7 @@ Gli endpoint del gruppo *Users and access*. Come leggere questa pagina: [Riferim
 | [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Concedere (o modificare) un permesso di progetto a un utente, a un ruolo o a un gruppo del provider di identità (registrato nell'audit con livello vecchio → nuovo). | Amministratore |
 | [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | Un utente (per id o nome utente) con ruoli, blocco, codici di recupero e il numero dei suoi metodi di accesso. | Amministratore |
 | [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Modificare il nome visualizzato, l'e-mail, il ruolo o lo stato di abilitazione di un utente (i valori omessi restano invariati; registrato nell'audit con vecchio → nuovo). | Amministratore |
-| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Eliminare un utente, le sue chiavi API e le sue concessioni di permessi (non il proprio account; registrato nell'audit). | Amministratore |
+| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Eliminare un utente, le sue chiavi API, le sue concessioni di permessi e le sue conversazioni della chat (non il proprio account; registrato nell'audit). | Amministratore |
 | [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Impostare una nuova password per un utente locale (sblocca l'account, ne termina le sessioni; nuovi codici di recupero al prossimo accesso; registrato nell'audit). | Amministratore |
 | [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Rimuovere un blocco di accesso (registrato nell'audit). | Amministratore |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Invalidare i codici di recupero di un utente locale; l'utente vede un nuovo set al prossimo accesso (registrato nell'audit). | Amministratore |
@@ -231,7 +231,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
 
-Eliminare un utente, le sue chiavi API e le sue concessioni di permessi (non il proprio account; registrato nell'audit).
+Eliminare un utente, le sue chiavi API, le sue concessioni di permessi e le sue conversazioni della chat (non il proprio account; registrato nell'audit).
 
 | | |
 |---|---|

@@ -16,6 +16,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | Uç nokta | Özet | Erişim |
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminleri, uyumluluk), kurulu modeller, indirmeler, çalışma zamanı durumu ve ayarlar. | Yönetici |
+| [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Bir kullanıcının kaç konuşması olduğu (yalnızca sayı, asla başlık veya metin değil): hesabı silmek onları da siler. | Yönetici |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü model, yerel (native) kitaplık, sağlayıcı başına son işlem hızı ve hatalar. | Yönetici |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | GPU'yu yeniden dene: hatırlanan bir GPU hatasını unut (başarısız başlatma, başarısız veya daha yavaş öz test, kaybolan cihaz) ve Vulkan cihazlarını yeniden yokla; bir sonraki model yüklemesi yeniden planlanır (denetim kaydına alınır). | Yönetici |
 | [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller; üretim varsayılanları ve konuşma başına sınırlar, bağlam, CPU/GPU, eşzamanlılık, kuyruk, zaman aşımı, saklama, hafıza, web araması ve uç nokta ayarları (denetim kaydına alınır). Uzak uç noktalara izin vermek remoteEndpointsConsent=true gerektirir; web aramasını etkinleştirmek webSearchConsent=true gerektirir. | Yönetici |
@@ -69,6 +70,40 @@ Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminler
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/users/{user}` {#get-admin-chat-users-user}
+
+Bir kullanıcının kaç konuşması olduğu (yalnızca sayı, asla başlık veya metin değil): hesabı silmek onları da siler.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | yol | dize | evet |  |  |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUserData`](#schema-chatuserdata) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
@@ -1584,6 +1619,13 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `webSearches` | tam sayı (int64) | hayır |  |
 | `reasoningAnswers` | tam sayı (int64) | hayır |  |
 | `users` | tam sayı (int32) | hayır |  |
+
+### `ChatUserData` {#schema-chatuserdata}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `userId` | dize | evet |  |
+| `conversations` | tam sayı (int32) | evet |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 
