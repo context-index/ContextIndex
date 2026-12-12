@@ -100,7 +100,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [İzleme](./reference/monitoring) | 12 | Oturum |
 | [Bildirimlerim](./reference/my-notifications) | 10 | Oturum |
 | [Hesap](./reference/account) | 3 | Okuma, Oturum |
-| [Yönetim](./reference/administration) | 171 | Yönetici |
+| [Yönetim](./reference/administration) | 173 | Yönetici |
 | [Kullanıcılar ve erişim](./reference/users-and-access) | 11 | Yönetici |
 | [Oturum açma yöntemleri](./reference/sign-in-methods) | 5 | Yönetici |
 | [Sohbet yönetimi](./reference/chat-administration) | 27 | Yönetici |
@@ -113,7 +113,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 422 uç nokta.
+24 grupta 424 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -348,6 +348,8 @@ ve diğer araçlar da bunları okuyabilir:
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Ücretsiz bir Personal lisansının ticari olmayan kullanım onayıyla birlikte gösterilen güncel lisans koşulları (sürüm ve bağlantı). | Yönetim | Yönetici |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](./reference/administration#post-admin-cloud-store-pluginid-free-license) | Bir eklentinin ücretsiz Personal lisansını iste (yalnızca ticari olmayan kullanım; hesap gerekmez) ve koltuğunu çevrimiçi etkinleştir. | Yönetim | Yönetici |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](./reference/administration#post-admin-cloud-free-plugin-licenses-pluginid) | Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir. | Yönetim | Yönetici |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](./reference/administration#get-admin-cloud-free-license-declaration) | Bu kurulumun ücretsiz lisans beyanı: ContextIndex'i kimin kullandığı (özel amaçlar veya bir proje için bir birey ya da bir şirket veya kuruluş). | Yönetim | Yönetici |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](./reference/administration#put-admin-cloud-free-license-declaration) | Ücretsiz lisans beyanını yapın veya değiştirin: use = person-private, person-project veya organisation; gösterilen lisans koşulları için (termsVersion, varsayılan olarak geçerli sürüm). | Yönetim | Yönetici |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](./reference/administration#post-admin-cloud-store-pluginid-install) | Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onaylayın). | Yönetim | Yönetici |
 | [`GET /api/v1/admin/cloud/artifacts`](./reference/administration#get-admin-cloud-artifacts) | Bir eklentinin indirmeleri: tam olarak bu ContextIndex sürümüne ait paketi, dizin paketleri, modeller ve diğer dosyalar. | Yönetim | Yönetici |
 | [`GET /api/v1/admin/cloud/downloads`](./reference/administration#get-admin-cloud-downloads) | Bu sunucunun indirmeleri ilerlemeleriyle birlikte (sürüyor, kesintiye uğradı, tamamlandı, başarısız oldu). | Yönetim | Yönetici |

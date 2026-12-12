@@ -126,7 +126,7 @@ public static class ExtensionPointCommands
             "GET /api/v1/admin/plugins/catalog/plugins", _ => "api/v1/admin/plugins/catalog/plugins",
             ["entry.id", "entry.version", "compatibility.code", "platform.compatible", "installable", "installedVersion"],
             details: "Incompatible plugins are listed with compatibility.message (the reason and what to do), never hidden; their install stays blocked.");
-        yield return Send("plugins catalog-install", "<plugin-id>", "Download a plugin of the verified catalog, check its SHA-256 and install it (approve it afterwards).",
+        yield return FreeLicenseStatement.Install("plugins catalog-install", "<plugin-id>", "Download a plugin of the verified catalog, check its SHA-256 and install it (approve it afterwards).",
             "POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install", ["plugin.catalog.installed", "plugin.free-terms.accepted", "plugin.catalog.stale-retry"],
             c => $"api/v1/admin/plugins/catalog/plugins/{E(c.Argument(0, "plugin id"))}/install",
             c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? FreeTermsVersion : null },
@@ -159,7 +159,7 @@ public static class ExtensionPointCommands
             },
             [CliOption.Text("plugin", "id", "Only this plugin (repeatable; default: every untested plugin not acknowledged yet).", repeatable: true)],
             details: "The notice stops asking until ContextIndex or the plugin version changes; the update stays offered.");
-        yield return Send("plugins host-version-update", "", "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).",
+        yield return FreeLicenseStatement.Install("plugins host-version-update", "", "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).",
             "POST /api/v1/admin/plugins/host-version/update", ["plugin.host-version.updated", "cloud.package.installed"], _ => "api/v1/admin/plugins/host-version/update",
             c =>
             {

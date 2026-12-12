@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Plugins;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -42,6 +43,8 @@ public static class PluginCommands
             case "install":
             {
                 if (parsed.Arguments.Count < 2) return Fail(Usage);
+                var use = parsed.Value("use")?.Trim().ToLowerInvariant();
+                if (use is not null && !CloudFreeLicenseUses.IsValid(use)) return Fail("--use must be person-private, person-project or organisation.");
                 var file = Path.GetFullPath(parsed.Arguments[1]);
                 if (!File.Exists(file)) return Fail($"'{file}' does not exist.");
                 await using var stream = File.OpenRead(file);
@@ -55,6 +58,27 @@ public static class PluginCommands
                 Console.WriteLine(result.Message);
                 foreach (var warning in result.Warnings) Console.Error.WriteLine("warning: " + warning);
                 Console.WriteLine("Approve it under Administration → Plugins; it runs only after the approval.");
+                // Held back now, or before (the same package installed again with --use, as the message below suggests).
+                var heldBack = result.FreeLicense == CloudService.StatementRequired
+                               || use is not null && result.Outcome == "unchanged" && result.PluginId is { Length: > 0 } installedId
+                               && (await scope.ServiceProvider.GetRequiredService<CloudService>().GetFreeLicenseStatusAsync(Scope, installedId, CancellationToken.None))
+                                   .Attempt?.Error == CloudService.StatementRequired;
+                if (heldBack)
+                {
+                    // Owner answers 2 and 22: no free licence without the free-licence declaration for the current licence terms. --use makes it here
+                    // (audited), then the licence is requested with it; without --use the tool stops (exit code 2) and nothing is sent.
+                    if (use is null)
+                    {
+                        Console.Error.WriteLine("The free licence was not requested: no free-licence declaration is stored for the current licence terms. Repeat with " +
+                                                "--use person-private|person-project|organisation (or make it on the ContextIndex Cloud page); the licence is then " +
+                                                "requested automatically. Nothing was sent to the ContextIndex Cloud.");
+                        return 2;
+                    }
+                    var cloud = scope.ServiceProvider.GetRequiredService<CloudService>();
+                    var licence = await cloud.RequestFreePluginLicenseAsync(Scope, result.PluginId, new CloudFreeLicenseDeclarationRequest(use), CancellationToken.None);
+                    Console.Error.WriteLine($"Free-licence declaration saved: {use}.");
+                    Console.WriteLine($"Free licence of {result.PluginId}: {licence.LicenseId ?? "requested"}.");
+                }
                 return 0;
             }
             case "uninstall":

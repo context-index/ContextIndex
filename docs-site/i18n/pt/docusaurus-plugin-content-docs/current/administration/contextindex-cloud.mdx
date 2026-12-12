@@ -92,6 +92,32 @@ A loja mostra um plugin gratuito como <span class="ci-ui" data-key="PluginCatalo
   alt="Transferência de um plugin gratuito: os termos de plugin gratuito com a ligação para os termos de licença publicados e a confirmação"
 />
 
+### A declaração para as licenças gratuitas {#free-licence-declaration}
+
+Antes de o ContextIndex pedir a primeira licença gratuita do servidor, um administrador responde a <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">Quem utiliza o ContextIndex?</span>: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">Particular</span> ou <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">Empresa ou organização</span> e, para um particular, <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">Para fins privados</span> ou <span class="ci-ui" data-key="FreeLicenseDeclarationProject">Para um projeto (trabalho, um cliente ou um negócio)</span>. Ambas as respostas são obrigatórias. As caixas de diálogo de transferência e instalação de cada plugin gratuito e a caixa de diálogo da licença Personal gratuita fazem as perguntas enquanto não houver nenhuma declaração guardada para os termos de licença atuais; o botão de confirmação fica desativado até serem respondidas. Quando adiciona o pacote de um plugin gratuito em Administração → Plugins, a área de carregamento faz as perguntas e depois pede a licença gratuita do plugin (<span class="ci-ui" data-key="FreeLicenseDeclarationSaveAndRequest">Guardar e pedir a licença gratuita</span>).
+
+A declaração é **apenas registada**: o ContextIndex Cloud guarda-a com cada licença gratuita e com a versão dos termos de licença para a qual foi feita. Não altera o que as licenças gratuitas permitem; continuam gratuitas para qualquer utilização. O ContextIndex pergunta uma vez por instalação e novamente quando os termos de licença mudam, e envia a declaração com cada pedido de licença gratuita, incluindo as renovações. A sua resposta nunca leva à recusa ou à paragem de uma licença gratuita. As licenças gratuitas pedidas por uma versão do ContextIndex anterior à 0.9.0-beta.6 são renovadas como antes e ficam registadas como «não declarado» até um administrador fazer a declaração; entretanto, os administradores recebem a notificação <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Falta a declaração para as licenças gratuitas</span> (`plugin.free_license_statement`, uma vez por versão dos termos de licença) com uma ligação para a declaração. Todas as formas de pedir uma licença gratuita recolhem primeiro a declaração. A CLI faz as duas perguntas no terminal antes de `cloud free-license`, `cloud free-plugin-license` ou da instalação de um plugin gratuito, ou aceita `--use person-private`, `person-project` ou `organisation`; sem terminal e sem `--use`, para com o código de saída 2 e não envia nada. A API HTTP recusa um pedido de licença gratuita sem `use` (400 com o campo `use`) enquanto não houver nenhuma declaração guardada para os termos de licença atuais. Enquanto não houver nenhuma declaração guardada para os termos de licença atuais, o ContextIndex não pede nenhuma licença gratuita nova (`plugins install` sem `--server` também aceita `--use`); as licenças gratuitas pedidas antes são renovadas com a declaração guardada. O cartão do plugin tem uma ligação para a declaração, e a notificação referida acima também chega uma vez quando os termos de licença mudam depois da declaração.
+
+Na secção **ContextIndex Cloud**, o aviso acima das licenças gratuitas mostra a declaração, a versão dos termos de licença, quem a fez e quando; <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Alterar</span> volta a abrir as perguntas. Cada alteração fica registada na auditoria (`cloud.free-license-declaration.changed`, antigo → novo) e as licenças gratuitas voltam a ser pedidas com ela enquanto o servidor estiver online. Responda com verdade e corrija a declaração quando deixar de estar correta. As estatísticas de utilização contam apenas números: `commerce.free-license-declaration.person-private`, `.person-project` e `.organisation` (declarações feitas por tipo), `.changed` (alterações), `.refused` (pedidos recusados por falta de declaração), `.held-back` (licenças gratuitas não pedidas por falta de declaração) e `.notified` (notificações enviadas).
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="A declaração para as licenças gratuitas acima das licenças gratuitas: ainda não feita, com o botão para a fazer"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="A caixa de diálogo da declaração para as licenças gratuitas: particular, para um projeto"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="A notificação no sino: licenças gratuitas sem declaração, com a ligação para a declaração"
+/>
+
 ## Instalação e renovação automáticas
 
 Quando o servidor está vinculado, obtém as licenças da conta **diariamente** (e de hora a hora enquanto uma licença estiver nos últimos 7 dias
@@ -162,6 +188,7 @@ utilização estiverem ativadas**.
 | Loja | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
 | Licença gratuita | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
 | Licença de plugin gratuito (pedida automaticamente) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Declaração para as licenças gratuitas | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
 | Transferir e instalar (esta versão exata) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
 | Versões correspondentes após uma atualização | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
 | Licenças da conta | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |

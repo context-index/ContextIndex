@@ -12,4 +12,31 @@ public partial class PluginCloudSection
         this.licenseEmail = this.overview?.LicenseEmail;
     }
 
+    // The free-licence declaration (owner decisions 2026-12-12): shown and changed on this page, asked by the dialogs that lead to the first free
+    // licence (FreeLicenseDeclarationGate) and saved before the licence is requested.
+    private FreeLicenseDeclarationPanel? declarationPanel;
+    private FreeLicenseDeclarationGate? freeDeclaration, installDeclaration;
+
+    /// <summary>
+    /// The fields whose validation messages the free Personal licence dialog shows; <c>use</c>: the request was refused for want of the
+    /// free-licence declaration (for example when it changed in another session meanwhile).
+    /// </summary>
+    internal static readonly string[] FreeLicenseErrorFields = ["nonCommercial", "termsVersion", "use", "email", "pluginId", "licenseEmail", "cloud", "license"];
+
+    private async Task DeclarationChangedAsync() => await this.LoadAsync(refresh: false);
+
+    private async Task DeclareThenRequestFreeAsync()
+    {
+        if (this.freeDeclaration is { } gate && !await gate.SaveAsync()) return;
+        await this.RequestFreeAsync();
+        if (this.declarationPanel is { } panel) await panel.LoadAsync();
+    }
+
+    private async Task DeclareThenInstallAsync()
+    {
+        if (this.installItem?.FreeLicenseAvailable == true && this.installDeclaration is { } gate && !await gate.SaveAsync()) return;
+        await this.InstallAsync();
+        if (this.declarationPanel is { } panel) await panel.LoadAsync();
+    }
+
 }

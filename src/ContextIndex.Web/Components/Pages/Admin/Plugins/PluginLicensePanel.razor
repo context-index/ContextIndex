@@ -282,7 +282,8 @@
             if (freeStatus.Offered == false) return ("not-offered", StatusKind.Neutral, L["PluginFreeLicenseNotOffered"], null);
             // The automatic request after the install or at the start failed: the plugin is inactive until it has its licence.
             return freeStatus.Attempt is { } attempt
-                ? ("request-failed", StatusKind.Warning, L["PluginFreeLicenseRequestFailed", Reason(attempt.Error, request: true)], "get")
+                ? ("request-failed", StatusKind.Warning, L["PluginFreeLicenseRequestFailed", Reason(attempt.Error, request: true)],
+                    attempt.Error == CloudService.StatementRequired ? "statement" : "get")
                 : ("missing", StatusKind.Warning, L["PluginFreeLicenseMissing"], "get");
         }
     }
@@ -292,6 +293,7 @@
     {
         "unreachable" => L["PluginFreeLicenseReason_unreachable"].Value,
         "no-seat-email" => L["PluginFreeLicenseReason_no-seat-email"].Value,
+        CloudService.StatementRequired => L["PluginFreeLicenseReason_statement-required"].Value,
         _ => L[request ? "PluginFreeLicenseReason_request-refused" : "PluginFreeLicenseReason_refused", code].Value,
     };
 
@@ -316,6 +318,12 @@
         {
             <button type="button" class="ci-link ci-link-button ci-xs" @onclick="GetFreeLicenseAsync" disabled="@busy" data-testid="plugin-license-free-get"
                     data-ui-id="admin.plugins.assemblies.card.license.free.get">@L["CloudGetFree"]</button>
+        }
+        else if (free.Action == "statement")
+        {
+            @* No free-licence declaration yet (owner answer 22): ContextIndex requests no new free licence until it is made on the ContextIndex Cloud page. *@
+            <a class="ci-link ci-xs" href="@CloudService.StatementLink" data-testid="plugin-license-free-statement"
+               data-ui-id="admin.plugins.assemblies.card.license.free.statement">@L["FreeLicenseDeclarationMake"]</a>
         }
         else if (free.Action == "confirm")
         {
