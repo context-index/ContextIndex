@@ -121,9 +121,11 @@ utilisateur affecté. Saisissez les propriétés dans *Arguments de ligne de com
 
 | Champ | Valeur |
 |---|---|
-| Commande d'installation | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Commande d'installation (application x64) | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Commande d'installation (application ARM64) | `msiexec /i contextindex-agent-<version>-win-arm64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
 | Commande de désinstallation | `msiexec /x {product code} /qn` (Intune la renseigne à partir du paquet) |
 | Comportement d'installation | *Système* pour `ALLUSERS=1` ; *Utilisateur* pour une installation par utilisateur (alors sans `ALLUSERS`) |
+| Configuration requise | *Architecture du système d'exploitation* : x64 pour l'application x64, ARM64 pour l'application ARM64 (une application Win32 par paquet) |
 | Règle de détection | Code de produit MSI, ou le fichier `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 Placez `contextindex-agent.json` dans le même dossier que le `.msi` avant de l'empaqueter, si vous verrouillez les paramètres de cette
@@ -159,5 +161,5 @@ la page d'administration de l'agent client, y compris les appareils inscrits par
   utilisateurs. Révoquez-les dans l'administration, ou laissez la durée d'inactivité de la stratégie (90 jours par défaut) les révoquer.
 - Une mise à niveau par ordinateur arrête les agents en cours d'exécution des utilisateurs ; ils redémarrent à la prochaine ouverture de
   session (une mise à niveau par utilisateur redémarre l'agent immédiatement).
-- Le paquet est destiné à Windows x64 ; Windows on ARM l'exécute par émulation. Les ordinateurs macOS et Linux utilisent les archives et
+- Il existe un paquet pour Windows x64 et un autre pour Windows on ARM (ARM64, sans émulation). Les ordinateurs macOS et Linux utilisent les archives et
   `contextindex-agent autostart install` ([Exécution en arrière-plan](./client-agent#background)).
