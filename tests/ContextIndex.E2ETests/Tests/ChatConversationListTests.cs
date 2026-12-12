@@ -26,6 +26,8 @@ public sealed class ChatConversationListTests(ChatServerFixture fixture, Playwri
     public override async ValueTask InitializeAsync()
     {
         await base.InitializeAsync();
+        // The retention note shows only when an administrator turned on the automatic deletion (off by default).
+        await ChatServerFixture.EnableAsync(Server, true, s => s with { RetentionDays = 90 });
         await Server.WithScopeAsync(async sp =>
         {
             var db = sp.GetRequiredService<ContextIndexDbContext>();
