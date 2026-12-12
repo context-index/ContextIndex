@@ -105,14 +105,14 @@ systems or munitions, or to develop or improve harmful or prohibited substances,
 or nuclear substances and narcotics. You must not use ContextIndex to create, develop, improve, process or distribute pornographic or
 sexual content, or for any other purpose unlawful under applicable law.
 
-2.9 **Breach and effect.** Breach of section 2.7 or 2.8 is a material breach under section 17.1. Your rights under this License
+2.9 **Breach and effect.** Breach of Section 2.7 or 2.8 is a material breach under Section 17.1. Your rights under this License
 terminate automatically and You must immediately cease using the Covered Software. Section 17.2 applies only to a first curable
 violation and cannot reinstate rights while You remain ineligible or the prohibited use continues. Section 17.3 and mandatory law
-remain applicable. Separate written permissions under section 19 do not waive sections 2.7 and 2.8.
+remain applicable. Separate written permissions under Section 19 do not waive Sections 2.7 and 2.8.
 
-[SECO sanctions overview (legacy address)](https://www.seco.admin.ch/de/sanktionen) ·
-[SECO ordinances currently in force](https://www.seco.admin.ch/de/sanktionsverordnungen) ·
-[SECO search for sanctioned persons and entities](https://www.seco.admin.ch/de/suche-nach-sanktionsadressaten) ·
+[SECO sanctions overview](https://www.seco.admin.ch/en/sanctions-en) ·
+[SECO ordinances currently in force (in German)](https://www.seco.admin.ch/de/sanktionsverordnungen) ·
+[SECO search for sanctioned persons and entities](https://www.seco.admin.ch/en/searching-for-subjects-sanctions) ·
 [Federal Act on the Implementation of International Sanctions (Embargo Act), SR 946.231](https://www.fedlex.admin.ch/eli/cc/2002/564/en)
 
 ## 3. No Sale and No Paid Hosting

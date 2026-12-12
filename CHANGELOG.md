@@ -16,6 +16,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the
+  sanctions source links under it open SECO's English pages (sanctions overview, search for sanctioned persons and entities) instead
+  of German ones; the list of ordinances in force exists only in German, French and Italian and keeps its German link, now marked
+  "(in German)". No term changes; the version stays 1.1.
 - **Usage statistics, feature usage:** opening the last sent report and selecting a sent report on the usage statistics page are counted
   again (`feature:usage-statistics.last-sent.view`, `feature:usage-statistics.sent-report.select`); a merge had dropped both keys from
   the allow-list, so their counts were discarded. The allow-list is now version 2, and tests pin it and the receiver's list (version,
