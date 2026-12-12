@@ -89,6 +89,32 @@ The store shows a free plugin as <span class="ci-ui" data-key="PluginCatalogFree
   alt="Downloading a free plugin: the free-plugin terms with the link to the published licence terms, and the confirmation"
 />
 
+### The free-licence declaration {#free-licence-declaration}
+
+Before ContextIndex requests the first free licence of the server, an administrator answers <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">Who uses ContextIndex?</span>: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">A private person</span> or <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">A company or organisation</span>, and for a private person <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">For private purposes</span> or <span class="ci-ui" data-key="FreeLicenseDeclarationProject">For a project (work, a client or a business)</span>. Both answers are required. The download and install dialogs of a free plugin and the dialog of the free Personal licence ask the questions while the statement is missing; the confirm button stays disabled until they are answered.
+
+The statement is **only recorded**: the ContextIndex Cloud stores it with each free licence and the version of the licence terms it was made for. It does not change what the free licences allow; they stay free for any use. ContextIndex asks once per installation and again when the licence terms change, and sends the statement with every free licence request, renewals included. What you answer never leads to a refused or stopped free licence. Free licences that a ContextIndex version before 0.9.0-beta.6 requested are renewed as before and recorded as "not stated" until an administrator makes the statement; meanwhile the administrators get the notification <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Free-licence declaration missing</span> (`plugin.free_license_statement`, once per licence-terms version) with a link to the statement. Every way of requesting a free licence collects the statement first. The CLI asks the two questions on the terminal before `cloud free-license`, `cloud free-plugin-license` or the install of a free plugin, or takes `--use person-private`, `person-project` or `organisation`; without a terminal and without `--use` it stops with exit code 2 and sends nothing. The HTTP API refuses a free licence request without `use` (400 with the field `use`) while no statement is stored for the current licence terms. Until a statement is stored, ContextIndex requests no new free licence automatically; the plugin's card links to the statement.
+
+In the **ContextIndex Cloud** section, the notice above the free licences shows the statement, the licence-terms version, who made it and when; <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Change</span> opens the questions again. A change is audited (`cloud.free-license-declaration.changed`, old → new) and the free licences are requested again with it while the server is online. Answer truthfully and correct the statement when it is no longer accurate. The usage statistics count only how many statements of each kind were made.
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="The free-licence declaration above the free licences: not made yet, with the button to make it"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="The dialog of the free-licence declaration: a private person, for a project"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="The notification in the bell: free licences without the free-licence declaration, with a link to it"
+/>
+
 ## Automatic install and renewal
 
 When the server is linked, it fetches the account's licences **daily** (and every hour while a licence is in its last 7 days or in its grace
@@ -155,6 +181,7 @@ sends the pending [anonymous usage statistics](./usage-statistics) at once - **o
 | Store | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
 | Free licence | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
 | Free-plugin licence (requested automatically) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Free-licence declaration | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
 | Download and install (this exact version) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
 | Matching versions after an update | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
 | Account licences | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |

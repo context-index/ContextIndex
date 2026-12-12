@@ -90,6 +90,32 @@ Mağaza ücretsiz bir eklentiyi <span class="ci-ui" data-key="PluginCatalogFree"
   alt="Ücretsiz bir eklentiyi indirme: yayımlanmış lisans koşullarına bağlantı içeren ücretsiz eklenti koşulları ve onay"
 />
 
+### Ücretsiz lisans beyanı {#free-licence-declaration}
+
+ContextIndex sunucunun ilk ücretsiz lisansını istemeden önce bir yönetici <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">ContextIndex'i kim kullanıyor?</span> sorusunu yanıtlar: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">Bireysel kişi</span> veya <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">Şirket veya kuruluş</span>; bireysel kişi için ayrıca <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">Özel amaçlar</span> veya <span class="ci-ui" data-key="FreeLicenseDeclarationProject">Bir proje (iş, müşteri veya ticari faaliyet)</span>. İki yanıt da zorunludur. Ücretsiz bir eklentinin indirme ve kurulum iletişim kutuları ile ücretsiz Personal lisansının iletişim kutusu, beyan eksik olduğu sürece bu soruları sorar; onay düğmesi sorular yanıtlanana kadar devre dışı kalır.
+
+Beyan **yalnızca kaydedilir**: ContextIndex Cloud onu her ücretsiz lisansla ve yapıldığı lisans koşulları sürümüyle birlikte saklar. Ücretsiz lisansların izin verdiklerini değiştirmez; lisanslar her kullanım için ücretsiz kalır. ContextIndex kurulum başına bir kez ve lisans koşulları değiştiğinde yeniden sorar; beyanı yenilemeler dahil her ücretsiz lisans isteğiyle gönderir. Verdiğiniz yanıt hiçbir zaman bir ücretsiz lisansın reddedilmesine veya durdurulmasına yol açmaz. 0.9.0-beta.6 öncesi bir ContextIndex sürümünün istediği ücretsiz lisanslar eskisi gibi yenilenir ve bir yönetici beyanı yapana kadar "beyan edilmedi" olarak kaydedilir; bu sürede yöneticiler beyana bağlantı içeren <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Ücretsiz lisans beyanı eksik</span> bildirimini alır (`plugin.free_license_statement`, lisans koşulları sürümü başına bir kez). Ücretsiz lisans istemenin her yolu önce beyanı alır. CLI, `cloud free-license`, `cloud free-plugin-license` veya ücretsiz bir eklentinin kurulumundan önce iki soruyu terminalde sorar ya da `--use person-private`, `person-project` veya `organisation` kabul eder; terminal ve `--use` olmadan çıkış kodu 2 ile durur ve hiçbir şey göndermez. HTTP API, geçerli lisans koşulları için kayıtlı bir beyan olmadığı sürece `use` içermeyen bir ücretsiz lisans isteğini reddeder (`use` alanıyla 400). Kayıtlı bir beyan olmadığı sürece ContextIndex otomatik olarak yeni bir ücretsiz lisans istemez; eklentinin kartı beyana bağlantı verir.
+
+**ContextIndex Cloud** bölümünde, ücretsiz lisansların üstündeki bildirim beyanı, lisans koşulları sürümünü, beyanı kimin ve ne zaman yaptığını gösterir; <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Değiştir</span> soruları yeniden açar. Her değişiklik denetim kaydına yazılır (`cloud.free-license-declaration.changed`, eski → yeni) ve sunucu çevrimiçi olduğu sürece ücretsiz lisanslar bu beyanla yeniden istenir. Doğru yanıt verin ve beyan artık doğru olmadığında düzeltin. Kullanım istatistikleri yalnızca her türden kaç beyan yapıldığını sayar.
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="Ücretsiz lisansların üstündeki ücretsiz lisans beyanı: henüz yapılmadı, beyanı yapma düğmesiyle"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="Ücretsiz lisans beyanı iletişim kutusu: bireysel kişi, bir proje için"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="Zildeki bildirim: beyanı olmayan ücretsiz lisanslar, beyana bağlantıyla"
+/>
+
 ## Otomatik kurulum ve yenileme
 
 Sunucu bağlıyken hesabın lisanslarını **her gün** getirir (bir lisans son 7 gününde veya ek süresindeyken her saat): yeni lisanslar
@@ -156,6 +182,7 @@ Sunucu çevrimdışı kaldıktan sonra buluta yeniden ulaştığında (örneğin
 | Mağaza | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
 | Ücretsiz lisans | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
 | Ücretsiz eklenti lisansı (otomatik olarak istenir) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Ücretsiz lisans beyanı | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
 | İndir ve kur (tam olarak bu sürüm) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
 | Güncellemeden sonra eşleşen sürümler | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
 | Hesap lisansları | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |

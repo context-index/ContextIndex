@@ -8247,4 +8247,29 @@
   <data name="AgentProblem_index_failed" xml:space="preserve"><value>The last index run of {0} folder(s) failed.</value></data>
   <data name="AgentProblem_sync_errors" xml:space="preserve"><value>{0} sync session(s) were refused or aborted in the last 7 days.</value></data>
   <data name="AgentProblem_never_synced" xml:space="preserve"><value>The device has never completed a sync.</value></data>
+  <data name="FreeLicenseDeclarationWho" xml:space="preserve"><value>I use ContextIndex as</value></data>
+  <data name="FreeLicenseDeclarationPerson" xml:space="preserve"><value>A private person</value></data>
+  <data name="FreeLicenseDeclarationOrganisation" xml:space="preserve"><value>A company or organisation</value></data>
+  <data name="FreeLicenseDeclarationPurpose" xml:space="preserve"><value>As a private person, I use it</value></data>
+  <data name="FreeLicenseDeclarationPrivate" xml:space="preserve"><value>For private purposes</value></data>
+  <data name="FreeLicenseDeclarationProject" xml:space="preserve"><value>For a project (work, a client or a business)</value></data>
+  <data name="FreeLicenseDeclarationHint" xml:space="preserve"><value>ContextIndex Cloud records this statement with the free licences and the version of the licence terms. It does not change what the free licences allow. Answer truthfully and correct it when it is no longer accurate.</value></data>
+  <data name="FreeLicenseDeclarationAgain" xml:space="preserve"><value>The licence terms changed (version {0}): confirm again who uses ContextIndex.</value></data>
+  <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>Who uses ContextIndex?</value></data>
+  <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Free-licence declaration: {0} (licence terms {1}), stated by {2} on {3}.</value></data>
+  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Free-licence declaration: not made yet. ContextIndex requests no new free licence until you make it; free licences requested before are renewed and recorded as "not stated" until then.</value></data>
+  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>Sent with {0} of {1} free licences; the others are requested again with it while this server is online.</value></data>
+  <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Make the statement</value></data>
+  <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Change</value></data>
+  <data name="FreeLicenseDeclarationSave" xml:space="preserve"><value>Save statement</value></data>
+  <data name="FreeLicenseDeclarationSaved" xml:space="preserve"><value>The statement was saved. It is sent with the next free licence requests.</value></data>
+  <data name="FreeLicenseUsePersonPrivate" xml:space="preserve"><value>a private person, for private purposes</value></data>
+  <data name="FreeLicenseUsePersonProject" xml:space="preserve"><value>a private person, for a project (work, a client or a business)</value></data>
+  <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>a company or organisation</value></data>
+  <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>Choose who uses ContextIndex: person-private, person-project or organisation.</value></data>
+  <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>no free-licence declaration was made yet; make it on the ContextIndex Cloud page</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>This installation holds {0} free licence(s) but no free-licence declaration yet. State once whether a private person or an organisation uses ContextIndex; it is only recorded and changes nothing the free licences allow.</value></data>
+  <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>State who uses ContextIndex</value></data>
+  <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Free-licence declaration missing</value></data>
+  <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>State who uses ContextIndex before a free licence is requested: use = person-private, person-project or organisation (or make the declaration on the ContextIndex Cloud page). Nothing was sent.</value></data>
 </root>

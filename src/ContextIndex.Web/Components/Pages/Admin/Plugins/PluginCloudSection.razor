@@ -110,6 +110,7 @@
                     {
                         <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-error">@cloudError</Callout>
                     }
+                    <FreeLicenseDeclarationPanel @ref="declarationPanel" OnChanged="DeclarationChangedAsync" />
                     @foreach (var free in o.FreeLicenses)
                     {
                         <Callout Tone="@(free.LastError is not null || free.ConfirmationRequired || free.BecamePaid ? Tone.Warning : Tone.Info)" Dense="true" Icon="@Icons.Globe"
@@ -440,6 +441,7 @@
                 }
                 <Checkbox @bind-Value="nonCommercial" Label="@L["CloudNonCommercialConfirm", freeName ?? ""]" Disabled="@(terms is null)"
                           data-testid="plugin-cloud-non-commercial" data-ui-id="admin.plugins.cloud.free-license.non-commercial" />
+                <FreeLicenseDeclarationGate @ref="freeDeclaration" UiId="admin.plugins.cloud.free-license.declaration" Disabled="busy" ReadyChanged="StateHasChanged" />
                 @foreach (var field in new[] { "nonCommercial", "termsVersion", "email", "pluginId", "licenseEmail", "cloud", "license" })
                 {
                     @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-free-error">@error</Callout> }
@@ -448,7 +450,7 @@
         </ChildContent>
         <Footer>
             <Button Variant="ButtonVariant.Secondary" OnClick="() => freeOpen = false" data-ui-id="admin.plugins.cloud.free-license.cancel">@L["Cancel"]</Button>
-            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" Loading="busy" Disabled="@(!nonCommercial || terms is null)" OnClick="RequestFreeAsync"
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" Loading="busy" Disabled="@(!nonCommercial || terms is null || freeDeclaration?.Ready == false)" OnClick="DeclareThenRequestFreeAsync"
                     data-testid="plugin-cloud-free-confirm" data-ui-id="admin.plugins.cloud.free-license.confirm">@L["CloudGetFree"]</Button>
         </Footer>
     </Dialog>
@@ -463,6 +465,10 @@
                     <FreePluginTermsNotice UiId="admin.plugins.cloud.store.install.licence-terms" @bind-LicenseTermsVersion="installLicenseTerms" />
                     <Checkbox @bind-Value="installTerms" Label="@L["FreePluginTermsAccept"]" data-testid="plugin-cloud-install-free-terms"
                               data-ui-id="admin.plugins.cloud.store.install.accept-free-terms" />
+                    @if (item.FreeLicenseAvailable)
+                    {
+                        <FreeLicenseDeclarationGate @ref="installDeclaration" UiId="admin.plugins.cloud.store.install.declaration" Disabled="busy" ReadyChanged="StateHasChanged" />
+                    }
                     @foreach (var field in new[] { "pluginId", "cloud", "package", "acceptFreeTerms" })
                     {
                         @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-install-error">@error</Callout> }
@@ -472,7 +478,8 @@
         </ChildContent>
         <Footer>
             <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.cloud.store.install.cancel">@L["Cancel"]</Button>
-            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" OnClick="InstallAsync" data-testid="plugin-cloud-install-confirm"
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(installItem?.FreeLicenseAvailable == true && installDeclaration?.Ready == false)"
+                    OnClick="DeclareThenInstallAsync" data-testid="plugin-cloud-install-confirm"
                     data-ui-id="admin.plugins.cloud.store.install.confirm">@L["CloudStoreDownload"]</Button>
         </Footer>
     </Dialog>

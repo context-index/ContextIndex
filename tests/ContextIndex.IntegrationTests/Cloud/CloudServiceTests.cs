@@ -79,6 +79,20 @@ public sealed class CloudServiceTests
                 .OrderBy(a => a.Id).ToListAsync(Ct);
         }
 
+        /// <summary>
+        /// Stores a free-licence declaration for the cloud's current licence terms straight in the state (no audit, no count): since owner
+        /// answer 22 no NEW free licence is requested without it, and most tests are about something else.
+        /// </summary>
+        public async Task DeclareStoredAsync(string use = CloudFreeLicenseUses.Organisation)
+        {
+            await using var scope = Env.Services.CreateAsyncScope();
+            var store = scope.ServiceProvider.GetRequiredService<CloudStateStore>();
+            await store.UpdateConnectionAsync(scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>(), "test", s => s with
+            {
+                FreeLicenseDeclaration = new CloudFreeLicenseDeclarationState { Use = use, TermsVersion = Cloud.TermsVersion, DeclaredAt = Time.Now, DeclaredBy = "test" },
+            }, Ct);
+        }
+
         public async Task<string> SettingAsync(string key)
         {
             await using var scope = Env.Services.CreateAsyncScope();
@@ -86,8 +100,10 @@ public sealed class CloudServiceTests
         }
     }
 
+    /// <param name="declared">A free-licence declaration is stored for the current licence terms (the state of every installation that requested a
+    /// free licence since 0.9.0-beta.6); false: none, like an installation updated from 0.9.0-beta.5.</param>
     internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true, Action<IServiceCollection>? configure = null, bool attested = false,
-        IReadOnlyDictionary<string, string?>? settings = null, Action<FakeCloud>? catalog = null, string? environmentName = null)
+        IReadOnlyDictionary<string, string?>? settings = null, Action<FakeCloud>? catalog = null, string? environmentName = null, bool declared = true)
     {
         var time = new ManualTime(DateTimeOffset.UtcNow);
         var cloud = new FakeCloud(CloudClient.HostVersion, time);
@@ -122,7 +138,9 @@ public sealed class CloudServiceTests
             await users.AddToRoleAsync(user, Roles.Administrator);
             return 0;
         });
-        return new Setup(env, cloud, time);
+        var setup = new Setup(env, cloud, time);
+        if (enabled && declared) await setup.DeclareStoredAsync();
+        return setup;
     }
 
     private static CloudFreeLicenseRequest Confirmed(FakeCloud cloud) => new(true, cloud.TermsVersion);

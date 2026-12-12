@@ -127,6 +127,11 @@ public sealed class FakeCloud : HttpMessageHandler
     public bool TermsPublished { get; set; } = true;
     public string AccountEmail { get; set; } = "owner@example.org";
     /// <summary>
+    /// The free-licence declaration recorded per free licence (contract §8b; plugin id | instance id → use and terms version): recorded only, a
+    /// request without the member keeps an earlier statement or records <c>not-stated</c>.
+    /// </summary>
+    public Dictionary<string, (string Use, string? TermsVersion)> Declarations { get; } = new(StringComparer.Ordinal);
+    /// <summary>
     /// The account's store favourites (the proposed <c>GET</c>/<c>PUT /api/v1/account/favourites</c>); not offered by the real cloud yet, so off by
     /// default (404 like an unknown route).
     /// </summary>
@@ -705,6 +710,16 @@ public sealed class FakeCloud : HttpMessageHandler
 
     // ------------------------------------------------------------------------------------------------ free licences and trials
 
+    /// <summary>Records the request's <c>declaration</c> member (contract §8b) and returns the answer member.</summary>
+    private object RecordDeclaration(JsonNode json, string key)
+    {
+        if (json["declaration"] is JsonObject declared && declared["use"]?.GetValue<string>() is { } use)
+            Declarations[key] = (use, declared["termsVersion"]?.GetValue<string>() ?? TermsVersion);
+        else if (!Declarations.ContainsKey(key)) Declarations[key] = ("not-stated", null);
+        var (recorded, terms) = Declarations[key];
+        return new { use = recorded, termsVersion = terms, declaredAt = Now, current = recorded != "not-stated" && terms == TermsVersion, currentTermsVersion = TermsVersion };
+    }
+
     private HttpResponseMessage FreeLicense(byte[] body, bool authorized)
     {
         var json = JsonNode.Parse(body)!;
@@ -748,6 +763,7 @@ public sealed class FakeCloud : HttpMessageHandler
             licenseId = payload.LicenseId, subscriptionId = subscription, edition = "Personal", expiresAt = payload.ExpiresAt, renewAfter = now.AddDays(FreeLicenseDays / 2.0),
             renewed = existing is not null,
             nonCommercial = new { confirmedAt = record.ConfirmedAt, termsVersion = record.TermsVersion, reconfirmAfter = record.ReconfirmAfter },
+            declaration = RecordDeclaration(json, key),
             renewal = new { automatic = true, needsInternet = true }, file = Convert.ToBase64String(license),
         }, existing is null ? 201 : 200);
     }
@@ -786,7 +802,7 @@ public sealed class FakeCloud : HttpMessageHandler
         {
             licenseId = payload.LicenseId, subscriptionId = subscription, edition = "Free", kind = "free", commercialUse = true, expiresAt = payload.ExpiresAt,
             renewAfter = now.AddDays(FreePluginLicenseDays / 2.0), graceDays = FreePluginGraceDays, renewed = existing is not null, previousKind,
-            renewal = new { automatic = true, needsInternet = true }, file = Convert.ToBase64String(license),
+            declaration = RecordDeclaration(json, key), renewal = new { automatic = true, needsInternet = true }, file = Convert.ToBase64String(license),
         }, existing is null ? 201 : 200);
     }
 

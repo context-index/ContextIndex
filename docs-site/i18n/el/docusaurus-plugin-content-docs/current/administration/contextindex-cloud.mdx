@@ -93,6 +93,32 @@ import Screenshot from '@site/src/components/Screenshot';
   alt="Λήψη δωρεάν προσθέτου: οι όροι δωρεάν προσθέτων με τον σύνδεσμο προς τους δημοσιευμένους όρους άδειας και η επιβεβαίωση"
 />
 
+### Η δήλωση για τις δωρεάν άδειες {#free-licence-declaration}
+
+Πριν το ContextIndex ζητήσει την πρώτη δωρεάν άδεια του διακομιστή, ένας διαχειριστής απαντά στο <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">Ποιος χρησιμοποιεί το ContextIndex;</span>: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">Ιδιώτης</span> ή <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">Εταιρεία ή οργανισμός</span>, και για ιδιώτη <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">Για ιδιωτικούς σκοπούς</span> ή <span class="ci-ui" data-key="FreeLicenseDeclarationProject">Για ένα έργο (εργασία, πελάτη ή επιχείρηση)</span>. Και οι δύο απαντήσεις είναι υποχρεωτικές. Τα παράθυρα λήψης και εγκατάστασης ενός δωρεάν προσθέτου και το παράθυρο της δωρεάν άδειας Personal κάνουν τις ερωτήσεις όσο λείπει η δήλωση· το κουμπί επιβεβαίωσης μένει ανενεργό μέχρι να απαντηθούν.
+
+Η δήλωση **απλώς καταγράφεται**: το ContextIndex Cloud την αποθηκεύει με κάθε δωρεάν άδεια και με την έκδοση των όρων άδειας χρήσης για την οποία έγινε. Δεν αλλάζει όσα επιτρέπουν οι δωρεάν άδειες· παραμένουν δωρεάν για κάθε χρήση. Το ContextIndex ρωτά μία φορά ανά εγκατάσταση και ξανά όταν αλλάζουν οι όροι άδειας χρήσης, και στέλνει τη δήλωση με κάθε αίτημα δωρεάν άδειας, και με τις ανανεώσεις. Η απάντησή σας δεν οδηγεί ποτέ σε απόρριψη ή διακοπή μιας δωρεάν άδειας. Οι δωρεάν άδειες που ζήτησε μια έκδοση του ContextIndex πριν από την 0.9.0-beta.6 ανανεώνονται όπως πριν και καταγράφονται ως «χωρίς δήλωση» μέχρι ένας διαχειριστής να κάνει τη δήλωση· στο μεταξύ οι διαχειριστές λαμβάνουν την ειδοποίηση <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Λείπει η δήλωση για τις δωρεάν άδειες</span> (`plugin.free_license_statement`, μία φορά ανά έκδοση των όρων άδειας χρήσης) με σύνδεσμο προς τη δήλωση. Κάθε τρόπος αίτησης δωρεάν άδειας συλλέγει πρώτα τη δήλωση. Το CLI κάνει τις δύο ερωτήσεις στο τερματικό πριν από τα `cloud free-license`, `cloud free-plugin-license` ή την εγκατάσταση ενός δωρεάν πρόσθετου, ή δέχεται `--use person-private`, `person-project` ή `organisation`· χωρίς τερματικό και χωρίς `--use` σταματά με κωδικό εξόδου 2 και δεν στέλνει τίποτα. Το HTTP API απορρίπτει ένα αίτημα δωρεάν άδειας χωρίς `use` (400 με το πεδίο `use`) όσο δεν είναι αποθηκευμένη δήλωση για τους τρέχοντες όρους άδειας χρήσης. Όσο δεν είναι αποθηκευμένη δήλωση, το ContextIndex δεν ζητά αυτόματα καμία νέα δωρεάν άδεια· η κάρτα του πρόσθετου παραπέμπει στη δήλωση.
+
+Στην ενότητα **ContextIndex Cloud**, η ειδοποίηση πάνω από τις δωρεάν άδειες δείχνει τη δήλωση, την έκδοση των όρων άδειας χρήσης, ποιος την έκανε και πότε· το <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Αλλαγή</span> ανοίγει ξανά τις ερωτήσεις. Κάθε αλλαγή καταγράφεται στο αρχείο ελέγχου (`cloud.free-license-declaration.changed`, παλιό → νέο) και οι δωρεάν άδειες ζητούνται ξανά με αυτή όσο ο διακομιστής είναι online. Απαντήστε με ειλικρίνεια και διορθώστε τη δήλωση όταν δεν ισχύει πλέον. Τα στατιστικά χρήσης μετρούν μόνο πόσες δηλώσεις κάθε είδους έγιναν.
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="Η δήλωση για τις δωρεάν άδειες πάνω από τις δωρεάν άδειες: δεν έχει γίνει ακόμη, με το κουμπί για να γίνει"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="Το παράθυρο της δήλωσης για τις δωρεάν άδειες: ιδιώτης, για ένα έργο"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="Η ειδοποίηση στο καμπανάκι: δωρεάν άδειες χωρίς δήλωση, με σύνδεσμο προς τη δήλωση"
+/>
+
 ## Αυτόματη εγκατάσταση και ανανέωση
 
 Όταν ο διακομιστής είναι συνδεδεμένος, ανακτά τις άδειες του λογαριασμού **καθημερινά** (και κάθε ώρα όσο μια άδεια βρίσκεται στις
@@ -163,6 +189,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | Κατάστημα | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
 | Δωρεάν άδεια | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
 | Άδεια δωρεάν προσθέτων (ζητείται αυτόματα) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Δήλωση για τις δωρεάν άδειες | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
 | Λήψη και εγκατάσταση (ακριβώς αυτή η έκδοση) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
 | Αντίστοιχες εκδόσεις μετά από μια ενημέρωση | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
 | Άδειες λογαριασμού | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |

@@ -194,6 +194,11 @@ public static class NotificationEventTypes
     public const string PluginLicenseProblem = "plugin.license_problem";
     /// <summary>A new plugin became available in the ContextIndex Cloud store (only with the release switch on; administrators).</summary>
     public const string PluginNew = "plugin.new";
+    /// <summary>
+    /// Free licences but no free-licence statement (an installation updated from 0.9.0-beta.5; once per licence-terms version; administrators;
+    /// only with the release switch on).
+    /// </summary>
+    public const string FreeLicenseStatementMissing = "plugin.free_license_statement";
 
     // ---------------------------------------------------------------- security
     public const string SignInLockout = "security.lockout";
