@@ -719,6 +719,9 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             throw TrialFailure(result, name);
         }
         var file = Decode(trial.File);
+        // One seat per plugin per device: a free licence installed here (scenario G: the basic level) releases its seat for the trial.
+        if (await InstalledPayloadAsync(pluginId, cancellationToken) is { IsFreeOfCharge: true, IsTrial: false } free)
+            await ReleaseSeatAsync(scope, pluginId, "replaced by the trial licence " + trial.LicenseId + " (was " + free.LicenseId + ")", cancellationToken);
         var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"trial-{pluginId}.cilic", seatEmail, null, cancellationToken);
         // The trial replaced a held free-plugin licence (scenario G: the basic level): that licence is no longer renewed over the trial.
         await DropFreeLicenceStateAsync(pluginId, cancellationToken);
@@ -906,7 +909,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         }
         catch (Exception ex) when (ex is ValidationException or NotFoundException)
         {
-            logger.LogInformation("Releasing the seat of {PluginId} before the paid licence failed: {Message}", pluginId, ex.Message);
+            logger.LogInformation("Releasing the seat of {PluginId} before the new licence failed: {Message}", pluginId, ex.Message);
         }
     }
 
