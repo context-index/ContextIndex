@@ -117,6 +117,30 @@ Dans la section **ContextIndex Cloud**, l’avis au-dessus des licences gratuite
   alt="La notification dans la cloche : des licences gratuites sans déclaration, avec le lien vers la déclaration"
 />
 
+### Avis de licence {#licensing-notices}
+
+Le ContextIndex Cloud peut annoncer que la licence d'un plugin gratuit change à une date fixée. Tant que le changement est annoncé, le catalogue signé contient la date (`licensingModel.licensingChangesAt`, un jour civil en UTC) et ContextIndex affiche l'avis <span class="ci-msg" data-key="Svc_CloudLicensingChangeAnnounced">La licence gratuite de … est renouvelée jusqu'au …. Les licences délivrées auparavant restent valables jusqu'à leur expiration ; ensuite, le plugin se met en pause. ContextIndex continue de fonctionner.</span> à trois endroits : en info-bulle du badge <span class="ci-ui" data-key="CloudFreeUntilBadge">Gratuit jusqu'au …</span> à côté du plugin dans la boutique cloud, dans la [vue détaillée](./plugin-store#store-detail) du plugin dans la boutique et à côté de la licence gratuite du plugin dans cette section. Jusqu'à cette date, rien ne change : la licence gratuite est renouvelée comme avant.
+
+Une fois par jour, tant que le serveur détient la licence gratuite d'un plugin installé dont la date est annoncée, les administrateurs reçoivent la notification <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Avis de licence pour un plugin</span> (`plugin.licensing_change`, dans l'application par défaut, avec un lien vers le plugin) : une fois quand la date apparaît pour la première fois, une fois encore, comme avertissement, quand il reste 7 jours ou moins, et une fois quand la date est retirée du catalogue avant d'être atteinte (le changement annoncé ne s'applique plus ; la licence gratuite est toujours renouvelée). Une date déplacée est annoncée à nouveau. Activez ou désactivez la notification et choisissez ses canaux dans les [paramètres de notification](./notifications) ; elle n'y est listée que tant que le commutateur de publication est activé. Les statistiques d’utilisation ne comptent que des nombres : `commerce.licensing-change.notified.announcement`, `.reminder` et `.withdrawn` (notifications envoyées par type) et `plugin-store.card.opened.licensing-change` (vues détaillées ouvertes avec un avis).
+
+<Screenshot
+  name="plugins/cloud-licensing-change"
+  pending
+  alt="Un plugin gratuit dans la boutique cloud avec le badge d'un changement de licence annoncé"
+/>
+
+<Screenshot
+  name="plugins/store-detail-licensing-change"
+  pending
+  alt="La vue détaillée d'un plugin gratuit dans la boutique avec l'avis d'un changement de licence annoncé"
+/>
+
+## Paramètres de licence par plugin {#licensing-settings}
+
+La boutique lit les paramètres de licence de chaque plugin dans le catalogue signé (`licensingModel`) : si une licence Personal gratuite est proposée, combien de temps une licence gratuite court avant d'être renouvelée, et si le plugin a un niveau de base et un niveau avancé. Un plugin sans licence Personal gratuite n'en propose pas. Pour un plugin à niveaux, la boutique cloud et la vue détaillée de la boutique affichent le niveau qu'accorde la licence installée, <span class="ci-ui" data-key="CloudLicenseLevelBasic">Niveau de base</span> ou <span class="ci-ui" data-key="CloudLicenseLevelAdvanced">Niveau avancé</span>, et la vue détaillée explique : <span class="ci-ui" data-key="PluginStoreLevelsText">La licence gratuite comprend le niveau de base ; le niveau avancé nécessite une licence qui le comprend.</span> Un catalogue sans ces paramètres conserve le comportement précédent.
+
+Une licence Personal gratuite n'est pas renouvelée par-dessus une autre licence : lorsqu'une licence d'essai utilisable ou une autre licence du même plugin a été installée depuis, le renouvellement automatique ignore la licence Personal gratuite et l'oublie, comme il le fait déjà pour la licence de plugin gratuit.
+
 ## Installation et renouvellement automatiques
 
 Lorsque le serveur est lié, il récupère les licences du compte **chaque jour** (et toutes les heures lorsqu'une licence est dans ses 7 derniers jours

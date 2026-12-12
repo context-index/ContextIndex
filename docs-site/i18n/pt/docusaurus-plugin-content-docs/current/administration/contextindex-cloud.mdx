@@ -118,6 +118,30 @@ Na secção **ContextIndex Cloud**, o aviso acima das licenças gratuitas mostra
   alt="A notificação no sino: licenças gratuitas sem declaração, com a ligação para a declaração"
 />
 
+### Avisos de licenciamento {#licensing-notices}
+
+O ContextIndex Cloud pode anunciar que o licenciamento de um plugin gratuito muda numa data definida. Enquanto a alteração estiver anunciada, o catálogo assinado contém a data (`licensingModel.licensingChangesAt`, um dia de calendário em UTC) e o ContextIndex mostra o aviso <span class="ci-msg" data-key="Svc_CloudLicensingChangeAnnounced">A licença gratuita de … é renovada até …. As licenças emitidas antes mantêm-se válidas até expirarem; depois, o plugin fica em pausa. O ContextIndex continua a funcionar.</span> em três sítios: como dica do distintivo <span class="ci-ui" data-key="CloudFreeUntilBadge">Gratuito até …</span> junto ao plugin na loja da nuvem, na [vista de detalhe](./plugin-store#store-detail) do plugin na loja e junto à licença gratuita do plugin nesta secção. Até essa data nada muda: a licença gratuita é renovada como antes.
+
+Uma vez por dia, enquanto o servidor tiver a licença gratuita de um plugin instalado com uma data anunciada, os administradores recebem a notificação <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Aviso de licença de um plugin</span> (`plugin.licensing_change`, na aplicação por predefinição, com uma ligação para o plugin): uma vez quando a data aparece pela primeira vez, outra vez como aviso quando faltam 7 dias ou menos, e uma vez quando a data é retirada do catálogo antes de ser atingida (a alteração anunciada deixa de se aplicar; a licença gratuita continua a ser renovada). Uma data alterada é anunciada de novo. Ative ou desative a notificação e escolha os respetivos canais nas [definições de notificações](./notifications); só é listada aí enquanto o interruptor de lançamento estiver ativado. As estatísticas de utilização contam apenas números: `commerce.licensing-change.notified.announcement`, `.reminder` e `.withdrawn` (notificações enviadas por tipo) e `plugin-store.card.opened.licensing-change` (vistas de detalhe abertas com um aviso).
+
+<Screenshot
+  name="plugins/cloud-licensing-change"
+  pending
+  alt="Um plugin gratuito na loja da nuvem com o distintivo de uma alteração de licenciamento anunciada"
+/>
+
+<Screenshot
+  name="plugins/store-detail-licensing-change"
+  pending
+  alt="A vista de detalhe de um plugin gratuito na loja com o aviso de uma alteração de licenciamento anunciada"
+/>
+
+## Definições de licenciamento por plugin {#licensing-settings}
+
+A loja lê as definições de licenciamento de cada plugin a partir do catálogo assinado (`licensingModel`): se é oferecida uma licença Personal gratuita, quanto tempo dura uma licença gratuita antes de ser renovada e se o plugin tem um nível básico e um nível avançado. Um plugin sem licença Personal gratuita não a oferece. Num plugin com níveis, a loja da nuvem e a vista de detalhe da loja mostram o nível que a licença instalada concede, <span class="ci-ui" data-key="CloudLicenseLevelBasic">Nível básico</span> ou <span class="ci-ui" data-key="CloudLicenseLevelAdvanced">Nível avançado</span>, e a vista de detalhe explica: <span class="ci-ui" data-key="PluginStoreLevelsText">A licença gratuita inclui o nível básico; o nível avançado precisa de uma licença que o inclua.</span> Um catálogo sem estas definições mantém o comportamento anterior.
+
+Uma licença Personal gratuita não é renovada por cima de outra licença: quando, entretanto, foi instalada uma licença experimental utilizável ou outra licença do mesmo plugin, a renovação automática ignora a licença Personal gratuita e esquece-a, tal como já faz com a licença de plugins gratuitos.
+
 ## Instalação e renovação automáticas
 
 Quando o servidor está vinculado, obtém as licenças da conta **diariamente** (e de hora a hora enquanto uma licença estiver nos últimos 7 dias
