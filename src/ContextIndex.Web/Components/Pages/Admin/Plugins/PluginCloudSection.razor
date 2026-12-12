@@ -344,8 +344,9 @@
                         <td class="ci-small" data-testid="plugin-cloud-prices">
                             @if (context.FreeLicenseAvailable)
                             {
-                                @* A plugin with a free basic level and an advanced level (licensing settings per plugin, 2026-12-11) says which level is free. *@
-                                <div><Badge Tone="Tone.Success" data-testid="plugin-cloud-free-plugin">@L[context.LicensingModel is { HasLevels: true } ? "PluginStorePriceFreeBasic" : "PluginCatalogFree"]</Badge></div>
+                                @* A plugin with a free basic level and an advanced level (licensing settings per plugin, 2026-12-11) says which level is free,
+                                   only while sales are open (like the store card and detail page); while they are closed it is "Free". *@
+                                <div><Badge Tone="Tone.Success" data-testid="plugin-cloud-free-plugin">@L[FreeLabelKey(context, SalesOpen)]</Badge></div>
                             }
                             @if (context.PersonalAvailable)
                             {
@@ -711,6 +712,13 @@
 
     private CloudOverview? overview;
     private CloudStore? store;
+
+    /// <summary>Sales are open (the cloud's sales switch, as the store page reads it): only then are paid-scenario labels shown.</summary>
+    private bool SalesOpen => store?.Commerce?.SalesOpen == true;
+
+    /// <summary>The label of a free licence: "Free basic level" for a plugin with levels while sales are open, else "Free".</summary>
+    internal static string FreeLabelKey(CloudStoreItem item, bool salesOpen) =>
+        item.LicensingModel is { HasLevels: true } && salesOpen ? "PluginStorePriceFreeBasic" : "PluginCatalogFree";
     private CloudTerms? terms;
     private CloudStoreItem? trialItem;
     private CloudStoreItem? installItem;

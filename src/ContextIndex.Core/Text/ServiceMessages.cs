@@ -617,6 +617,7 @@ public static class ServiceMessages
     public const string CloudPluginBecamePaid = "{0} no longer offers a free Personal licence. The current licence runs until it expires.";
     public const string CloudPersonalUnavailable = "{0} offers no free Personal licence.";
     public const string CloudFreePluginLicenseNotFree = "{0} is not an installed free plugin: the free-plugin licence is only for free plugins installed here.";
+    public const string CloudFreePluginLicenseNotNeeded = "{0} already has a licence that covers more than the free licence (for example a trial): the free licence was not requested, so that licence stays.";
     public const string CloudFreePluginBecamePaid = "{0} no longer gets a free-plugin licence. The current licence runs until it expires.";
     public const string CloudTrialUnavailable = "{0} offers no trial.";
     public const string CloudTrialsClosed = "Trials are not available.";

@@ -402,7 +402,7 @@ public sealed class FreePluginLicenceTests
 
     private const string LevelId = "acme.level-lines";
 
-    private static Task<Setup> LevelSetupAsync() => CloudServiceTests.CreateAsync(
+    private static Task<Setup> LevelSetupAsync(int? trialDays = null) => CloudServiceTests.CreateAsync(
         settings: new Dictionary<string, string?>
         {
             ["ContextIndex:Plugins:Enabled"] = "true",
@@ -413,7 +413,7 @@ public sealed class FreePluginLicenceTests
         },
         catalog: cloud =>
         {
-            cloud.Plugins.Add(new FakeCloud.Plugin(LevelId, "Level lines", Personal: false, TrialDays: null));
+            cloud.Plugins.Add(new FakeCloud.Plugin(LevelId, "Level lines", Personal: false, TrialDays: trialDays));
             cloud.BasicLevels[LevelId] = ["basic-lines"];
             cloud.LicensingModels[LevelId] = new { scenario = "G", personal = "none", seatModel = "device", levels = new { basic = new[] { "basic-lines" }, advanced = new[] { "advanced-lines" } } };
         }, environmentName: "Development");
@@ -423,7 +423,7 @@ public sealed class FreePluginLicenceTests
         var package = TestPackages.LinesPackage(LevelId, Host, "l:", new PackageSigningKey(Publisher.PrivateKeyPem, "Acme Ltd"), manifest: $$"""
             {
               "schemaVersion": 1, "id": "{{LevelId}}", "name": "Level lines", "version": "{{Host}}", "hostVersion": "{{Host}}", "publisher": { "name": "Acme Ltd" }, "license": "MIT",
-              "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.0.1" }, "capabilities": [ "content-analyzer" ],
+              "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "{{PluginPricing.BasicLevelMinHostVersion}}" }, "capabilities": [ "content-analyzer" ],
               "activation": { "requiresRestart": false }, "pricing": { "model": "paid", "basicLevel": {{(basicLevel ? "true" : "false")}} }
             }
             """);
@@ -460,5 +460,49 @@ public sealed class FreePluginLicenceTests
         Assert.False((await setup.LicenseAsync(LevelId)).Installed);
         Assert.DoesNotContain(LevelId, await setup.RunAsync(s => s.InstalledFreePluginsAsync(Ct)));
         await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, LevelId, Ct)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_trial_or_a_licence_installed_by_hand_is_never_replaced_by_the_basic_level_licence(bool byHand)
+    {
+        await using var setup = await LevelSetupAsync(trialDays: 14);
+        setup.Cloud.TrialsOpen = true;
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await InstallLevelAsync(setup, basicLevel: true);
+        var basic = await setup.LicenseAsync(LevelId);
+        Assert.Equal(["basic-lines"], basic.Features);
+
+        if (byHand)
+        {
+            // a paid licence uploaded by hand and its seat activated
+            var paid = setup.Cloud.IssueAccountLicense(LevelId);
+            await using var scope = setup.Env.Services.CreateAsyncScope();
+            var licenses = scope.ServiceProvider.GetRequiredService<PluginLicenseService>();
+            await licenses.UploadAsync(TestEnvironment.Admin, LevelId, paid, "professional.cilic", Ct);
+            await licenses.ActivateOnlineAsync(TestEnvironment.Admin, LevelId, new SeatActivationBody(setup.Cloud.AccountEmail), Ct);
+        }
+        else
+        {
+            await setup.RunAsync(s => s.StartTrialAsync(TestEnvironment.Admin, LevelId, new CloudTrialRequest(), Ct));
+        }
+        var better = await setup.LicenseAsync(LevelId);
+        Assert.NotEqual(basic.LicenseId, better.LicenseId);
+        Assert.Equal(PluginLicenseStates.Valid, better.HostState);
+
+        // After the free licence's renewal date the maintenance pass keeps the better licence and forgets the free one.
+        setup.Time.Now = setup.Time.Now.AddDays(8);
+        var pass = await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(0, pass.FreeRenewed);
+        Assert.Equal(better.LicenseId, (await setup.LicenseAsync(LevelId)).LicenseId);
+        Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-plugin-licenses");
+        Assert.Null((await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, LevelId, Ct))).License);
+        Assert.Equal(0, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).FreeRenewed);
+
+        // "Get the free licence" does not replace it either.
+        await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, LevelId, Ct)));
+        Assert.Equal(better.LicenseId, (await setup.LicenseAsync(LevelId)).LicenseId);
+        Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-plugin-licenses");
     }
 }

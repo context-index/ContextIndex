@@ -95,9 +95,16 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
     private async Task<CloudLicenseResult> FreePluginLicenseCoreAsync(AccessScope scope, string pluginId, string? seatEmail, string trigger, CancellationToken cancellationToken)
     {
         var state = await store.ReadConnectionAsync(db, cancellationToken);
+        var action = trigger == "renewal" ? "cloud.free-plugin-license.renewed" : "cloud.free-plugin-license.requested";
+        // The free licence never replaces a better one (a trial, a paid licence): the free-licence state is dropped instead.
+        if (await BetterLicenceInstalledAsync(pluginId, state.FreeLicenses.GetValueOrDefault(pluginId), cancellationToken) is { } better)
+        {
+            await DropFreeLicenceStateAsync(pluginId, cancellationToken);
+            await AuditAsync(scope, action, pluginId, false, $"free-plugin licence of {pluginId} ({trigger}): not requested; the {better} stays installed", cancellationToken);
+            throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudFreePluginLicenseNotNeeded, pluginId));
+        }
         var instance = await identity.GetAsync(cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
-        var action = trigger == "renewal" ? "cloud.free-plugin-license.renewed" : "cloud.free-plugin-license.requested";
         var how = trigger switch
         {
             "install" => "requested automatically after the install",
@@ -183,6 +190,27 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             issued.Renewed, activation, installed);
     }
 
+    /// <summary>
+    /// The installed licence the free licence must not replace, described for the audit; null when the free licence may be installed: no
+    /// usable licence, the held free one itself, or another free-of-charge licence (a free Personal licence, turned into the free-plugin
+    /// licence). A usable trial or paid licence (Personal Plus included) is better: a scenario G free licence carries the basic level only.
+    /// </summary>
+    private async Task<string?> BetterLicenceInstalledAsync(string pluginId, CloudFreeLicenseState? held, CancellationToken cancellationToken)
+    {
+        if ((await licenses.GetAsync(pluginId, cancellationToken)) is not { Installed: true } info) return null;
+        if (!(info.HostState is { } host ? PluginLicenseStates.IsUsable(host) : info.Status?.IsUsable == true)) return null;
+        if (held is { Kind: CloudFreeLicenseKinds.Free } && info.LicenseId is { } id && string.Equals(id, held.LicenseId, StringComparison.Ordinal)) return null;
+        if (await InstalledPayloadAsync(pluginId, cancellationToken) is not { } payload) return null;
+        if (payload.IsFreeOfCharge && !payload.IsTrial) return null;
+        return (payload.IsTrial ? "trial licence " : "licence ") + payload.LicenseId;
+    }
+
+    /// <summary>Forgets the held free-plugin licence of a plugin (a trial or another licence replaced it): no renewal of it any more.</summary>
+    private Task DropFreeLicenceStateAsync(string pluginId, CancellationToken cancellationToken) =>
+        store.UpdateConnectionAsync(db, "system", s => s.FreeLicenses.TryGetValue(pluginId, out var free) && free.Kind == CloudFreeLicenseKinds.Free
+            ? s with { FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses.Where(f => f.Key != pluginId), StringComparer.Ordinal) }
+            : s, cancellationToken);
+
     private async Task RememberAttemptAsync(string pluginId, string error, string trigger, CancellationToken cancellationToken)
     {
         var now = Now;
@@ -212,6 +240,13 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
                 var due = held.RenewAfter is { } after ? now >= after : now >= held.ExpiresAt - RenewalMargin;
                 if (!due || held.BecamePaid) continue;
                 if (held.LastAttemptAt is { } last && held.LastError is not null && now - last < retryAfter) continue;
+                // A trial or another licence installed since (by hand, or a bought one): the free licence is not renewed over it.
+                if (await BetterLicenceInstalledAsync(pluginId, held, cancellationToken) is { } better)
+                {
+                    await DropFreeLicenceStateAsync(pluginId, cancellationToken);
+                    logger.LogInformation("The free licence of {PluginId} is not renewed: the {Licence} is installed", pluginId, better);
+                    continue;
+                }
                 trigger = "renewal";
             }
             else
@@ -220,6 +255,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
                 // A licence installed by hand (for example a paid one) that is usable: nothing to request.
                 if (held is null && (await licenses.GetAsync(pluginId, cancellationToken)) is { Installed: true } info
                     && (info.HostState is { } host ? PluginLicenseStates.IsUsable(host) : info.Status?.IsUsable == true)) continue;
+                if (held is not null && await BetterLicenceInstalledAsync(pluginId, held, cancellationToken) is not null) continue;
                 trigger = held is null ? "start" : "upgrade";
             }
             try
