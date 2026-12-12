@@ -83,7 +83,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         var instance = await identity.GetAsync(cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
         var action = trigger == "renewal" ? "cloud.free-plugin-license.renewed" : "cloud.free-plugin-license.requested";
-        await EnsureDeclaredAsync(scope, state, pluginId, trigger, action, cancellationToken);
+        NoteUndeclared(state, pluginId, trigger);
         var how = trigger switch
         {
             "install" => "requested automatically after the install",

@@ -75,20 +75,15 @@ public sealed partial class CloudService
         state.FreeLicenseDeclaration is { } declaration ? new { use = declaration.Use, termsVersion = declaration.TermsVersion } : null;
 
     /// <summary>
-    /// The first free licence of a plugin needs the declaration: requested by an administrator, after an install or at the start (a free plugin
-    /// without a licence). Renewals and a Personal licence turned into a free-plugin licence never do (older installations keep working and are
-    /// recorded as not stated until an administrator makes the statement).
+    /// Counts a first free licence of a plugin requested without the declaration (by an administrator through the HTTP API or the CLI, after an
+    /// install or at the start). It is never refused for that: the request goes without the field and the cloud records it as not stated, like
+    /// the request of an older installation; the user interface asks for the statement before it requests a free licence. Renewals are not counted.
     /// </summary>
-    private async Task EnsureDeclaredAsync(AccessScope scope, CloudConnectionState state, string pluginId, string trigger, string action, CancellationToken cancellationToken)
+    private void NoteUndeclared(CloudConnectionState state, string pluginId, string trigger)
     {
         if (state.FreeLicenseDeclaration is not null) return;
-        var first = trigger == "administrator" || (trigger is "install" or "start" && !state.FreeLicenses.ContainsKey(pluginId));
-        if (!first) return;
-        Count("commerce.free-license-declaration.required");
-        if (trigger != "administrator") await RememberAttemptAsync(pluginId, "declaration-required", trigger, cancellationToken);
-        if (trigger is "administrator" or "install")
-            await AuditAsync(scope, action, pluginId, false, $"free licence of {pluginId}: not requested; the free-licence declaration (person or company, private use or project) was not made yet", cancellationToken);
-        throw ValidationException.For("declaration", ServiceMessages.CloudDeclarationRequired);
+        if (trigger == "administrator" || (trigger is "install" or "start" && !state.FreeLicenses.ContainsKey(pluginId)))
+            Count("commerce.free-license-declaration.not-stated");
     }
 
     /// <summary>The audit text of the declaration sent with a licence request (old → new when it changed since the licence's last request).</summary>
