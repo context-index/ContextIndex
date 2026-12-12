@@ -177,7 +177,8 @@ public static partial class DocumentBuilder
     }
 
     /// <summary>
-    /// Full-text search input: title, heading path and text, plus split identifiers so that "CustomerId" is found by "customer".
+    /// Full-text search input: title, heading path and text, plus split identifiers so that "CustomerId" is found by "customer";
+    /// without Arabic marks and tatweel (<see cref="KeywordText"/>, like the query terms).
     /// </summary>
     public static string BuildSearchText(string title, string? headingPath, string text, string? path)
     {
@@ -195,7 +196,7 @@ public static partial class DocumentBuilder
             if (split.Contains(' ', StringComparison.Ordinal) && extra.Count < 2000) extra.Add(split);
         }
         if (extra.Count > 0) sb.Append('\n').AppendJoin(' ', extra);
-        return sb.ToString();
+        return KeywordText.Normalize(sb.ToString());
     }
 
     private static bool HasInnerBoundary(string identifier)

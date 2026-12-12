@@ -63,7 +63,8 @@ le evidenze della Chat IA:
 1. **Il recupero per parole chiave** trova i passaggi che contengono le parole della query e li ordina con BM25: le parole rare pesano più di quelle comuni,
    le parole ripetute più di una singola occorrenza e i passaggi lunghi non vengono favoriti per la loro lunghezza. SQLite usa il proprio indice full-text (FTS5),
    PostgreSQL la propria ricerca full-text con lo stesso tipo di ponderazione. Anche gli identificatori vengono suddivisi nelle loro parti, quindi una query per
-   `CustomerId` trova anche passaggi sull'ID del cliente.
+   `CustomerId` trova anche passaggi sull'ID del cliente. Le parole arabe vengono trovate con o senza i loro segni diacritici (tashkil)
+   e il tatweel: `كتب` trova anche `كَتَبَ` e `كتـــب`; le forme delle lettere come `أ` e `ا` restano distinte.
 2. **Il recupero semantico** (Ibrida e Semantica) genera l'embedding della query con il modello di embedding dei progetti e trova i passaggi il cui
    significato è più vicino (similarità del coseno tra i vettori), in qualsiasi lingua conosciuta dal modello. I progetti con modelli di embedding diversi vengono
    cercati separatamente per modello.

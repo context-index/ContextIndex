@@ -63,6 +63,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   builds with the CPU runtime (ONNX Runtime's internal `ORT_RUNNING_UNIT_TESTS` switch). **The default Windows build (DirectML,
   ONNX Runtime 1.24.4) is only partly covered:** it has no such switch, so its start-up event is still written to Windows event tracing
   (runtime version, CPU, memory); later events are switched off. No elevated event trace has been recorded.
+- **Keyword search in Arabic:** a word is found whether the text or the query carries its diacritics (tashkeel: harakat, tanween,
+  shadda, sukun, the superscript alef) and tatweel, on SQLite and PostgreSQL: `كتب`, `كَتَبَ` and `كتـــب` find each other. The
+  full-text tokenizer split a word with marks into single letters, so it was found neither with nor without them. A hamza or madda
+  written as a separate mark is joined to its letter (`ا` + `ٔ` = `أ`). Letter forms stay distinct (`أ` `إ` `آ` `ا`, `ى` `ي`, `ة` `ه`),
+  and text in other scripts is indexed as before. Result excerpts start at the matching line also when only one side carries marks.
+  Existing indexes are brought up to date by their next indexing run, which analyzes every file again once (the analyzer fingerprint
+  changed); stored embeddings are kept, as the embedded text is unchanged.
 - **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the
   sanctions source links under it open SECO's English pages (sanctions overview, search for sanctioned persons and entities) instead
   of German ones; the list of ordinances in force exists only in German, French and Italian and keeps its German link, now marked

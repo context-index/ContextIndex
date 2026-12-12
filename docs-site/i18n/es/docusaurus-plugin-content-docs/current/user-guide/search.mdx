@@ -63,7 +63,8 @@ las evidencias del chat de IA:
 1. La **recuperación por palabras clave** encuentra los pasajes que contienen palabras de la consulta y los ordena mediante BM25: las palabras poco frecuentes tienen más peso que las comunes,
    las palabras repetidas tienen más peso que una sola mención y los pasajes largos no reciben preferencia por su longitud. SQLite utiliza su índice de texto completo (FTS5),
    y PostgreSQL, su búsqueda de texto completo con el mismo tipo de ponderación. Los identificadores también se dividen en sus componentes, por lo que una consulta de
-   `CustomerId` también encuentra pasajes sobre el identificador del cliente.
+   `CustomerId` también encuentra pasajes sobre el identificador del cliente. Las palabras árabes se encuentran con o sin sus signos
+   diacríticos (tashkil) y el tatweel: `كتب` también encuentra `كَتَبَ` y `كتـــب`; las formas de letra como `أ` y `ا` siguen siendo distintas.
 2. La **recuperación semántica** (Híbrida y Semántica) genera el embedding de la consulta con el modelo de embeddings de los proyectos y encuentra los pasajes cuyo
    significado es más cercano (similitud del coseno entre los vectores), en cualquier idioma que conozca el modelo. Los proyectos con distintos modelos de embeddings se
    consultan por modelo.
