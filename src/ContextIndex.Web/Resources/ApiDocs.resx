@@ -1596,4 +1596,9 @@ declarations are an approval and policy layer, not a sandbox.</value></data>
   <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Suspend a user's personal area: no sync and no new synced folder until it is resumed (its content stays searchable by its owner).</value></data>
   <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion).</value></data>
   <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>The policy's quota again</value></data>
+  <data name="The_plugin_has_a_5b5ea409" xml:space="preserve"><value>The plugin has a basic level (manifest `pricing.basicLevel`, with model `paid`): its code checks its licence's features
+(`PluginLicenseStatus.HasFeature`) for every function beyond the basic level, so a licence that carries only the basic level's
+features (the free licence the catalog offers for such a plugin) enables the basic level only. Hosts before 0.9.0-beta.6 ignore the
+member and treat the plugin as a plain paid one. A released plugin may declare it only in a version that checks the features, with a
+minimum version so that no older version runs with such a licence.</value></data>
 </root>
