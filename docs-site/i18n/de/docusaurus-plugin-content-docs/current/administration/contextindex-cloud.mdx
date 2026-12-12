@@ -145,6 +145,29 @@ Benachrichtigung <span class="ci-ui" data-key="NtfType_plugin_new">Neues Plugin 
 standardmässig in der App). Schalte sie in den [Benachrichtigungseinstellungen](./notifications) wie jeden anderen Typ ein oder aus und
 wähle ihre Kanäle; sie wird dort nur aufgeführt, solange der Release-Schalter eingeschaltet ist.
 
+## Wenn sich die Lizenzierung eines kostenlosen Plugins ändert {#licensing-changes}
+
+Die ContextIndex Cloud kündigt eine Änderung der Lizenzierung eines kostenlosen Plugins mindestens **30 Tage** im Voraus an. Bis zum
+angekündigten Datum wird die Lizenz für kostenlose Plugins wie gewohnt verlängert, ab diesem Datum nicht mehr. Lizenzen, die vor dem
+Datum ausgestellt wurden, gelten bis zu ihrem Ablauf (höchstens die Tage der Lizenz plus die 7 Tage der Kulanzzeit); danach pausiert das
+Plugin. ContextIndex selbst und deine Daten sind nicht betroffen.
+
+So erfährst du davon:
+
+- **In der App:** Einmal am Tag liest der Server den Katalog (er holt ihn neu, wenn er älter als einen Tag ist). Eine Installation, die
+  die Lizenz für kostenlose Plugins eines solchen Plugins hat, erhält beim ersten Mal und erneut 7 Tage vor dem Datum die Benachrichtigung
+  <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Lizenzänderung eines kostenlosen Plugins</span> (`plugin.licensing_change`;
+  Administratoren, standardmässig in der App). Der Eintrag des Plugins im Store, seine Detailansicht und sein Hinweis zur kostenlosen
+  Lizenz in diesem Abschnitt zeigen das Datum (UTC).
+- **Per E-Mail:** Die Cloud schreibt ausserdem den verknüpften ContextIndex-Cloud-Konten, die in den letzten 45 Tagen eine kostenlose
+  Lizenz des Plugins verlängert haben, bei der Ankündigung und 7 Tage vor dem Datum (auf Englisch; jede dieser E-Mails enthält einen
+  Link zum Abbestellen mit einem Klick). Installationen ohne verknüpftes Konto erhalten nur den Hinweis in der App.
+- **Wenn die Änderung entfällt** (das Datum wird vor dem Erreichen zurückgezogen), sagt die Benachrichtigung das einmal, und die
+  kostenlose Lizenz wird weiter verlängert. Wird später erneut ein Datum angekündigt, kommt es wieder mit mindestens 30 Tagen Vorlauf.
+
+Schalte die Benachrichtigung in den [Benachrichtigungseinstellungen](./notifications) ein oder aus und wähle ihre Kanäle; sie wird dort
+nur aufgeführt, solange der Release-Schalter eingeschaltet ist.
+
 ## Nutzungsstatistik bei erneuter Verbindung
 
 Erreicht der Server die Cloud nach einer Offline-Zeit wieder (zum Beispiel bei der Verlängerung einer kostenlosen Lizenz nach einem Monat

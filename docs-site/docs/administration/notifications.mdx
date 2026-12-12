@@ -371,6 +371,7 @@ only: other users neither see nor receive the type. Mandatory: recipients cannot
 | Updates | New plugin in the store (`plugin.new`): once per plugin, from the [ContextIndex Cloud](./contextindex-cloud#new-plugins-in-the-store); listed only while the release switch is on | Info | yes | In-app |
 | Licenses | Plugin license expires soon (`plugin.license_expiring`): at the configured warning period, 7 days and 1 day before | Info, Warning | yes | In-app, E-mail |
 | Licenses | Plugin license problem (`plugin.license_problem`): grace period, expired, seat not activated, e-mail mismatch, clock turned back, invalid signature; at most daily per state | Warning, Critical | yes | In-app, E-mail |
+| Licenses | Licensing change of a free plugin (`plugin.licensing_change`): the free licence of an installed free plugin is renewed only until an announced date; at first sight, 7 days before, and once when the change no longer applies; from the [ContextIndex Cloud](./contextindex-cloud#licensing-changes); listed only while the release switch is on | Info, Warning | yes | In-app |
 | Security | Sign-in lockout (`security.lockout`) | Warning | yes | In-app, E-mail |
 | Security | New API key created (`security.api_key_created`) | Info | yes | In-app |
 | Security | Administrative change (`security.admin_change`) | Info | yes | In-app |

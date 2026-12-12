@@ -143,6 +143,29 @@ Una volta al giorno il server chiede al cloud i plugin pubblicati dall'ultima ve
 predefinita). Attivala o disattivala e scegline i canali nelle [impostazioni delle notifiche](./notifications) come per ogni altro tipo; viene
 elencata lì solo mentre l'interruttore di rilascio è attivo.
 
+## Quando cambia la licenza di un plugin gratuito {#licensing-changes}
+
+ContextIndex Cloud annuncia una modifica della licenza di un plugin gratuito con almeno **30 giorni** di anticipo. Fino alla data
+annunciata la licenza per plugin gratuiti del plugin viene rinnovata come sempre; da quella data non viene più rinnovata. Le licenze
+emesse prima della data restano valide fino alla scadenza (al massimo i giorni della licenza più i 7 giorni del periodo di tolleranza);
+poi il plugin va in pausa. ContextIndex stesso e i tuoi dati non sono interessati.
+
+Come vieni informato:
+
+- **Nell'app:** una volta al giorno il server legge il catalogo (lo scarica di nuovo quando ha più di un giorno). Un'installazione che ha
+  la licenza per plugin gratuiti di un plugin di questo tipo riceve la notifica
+  <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Modifica della licenza di un plugin gratuito</span> (`plugin.licensing_change`;
+  amministratori, nell'app per impostazione predefinita) la prima volta e di nuovo 7 giorni prima della data. La voce del plugin nello
+  store, la sua vista di dettaglio e la sua nota sulla licenza gratuita in questa sezione mostrano la data (UTC).
+- **Via e-mail:** il cloud scrive inoltre agli account ContextIndex Cloud collegati che hanno rinnovato una licenza gratuita del plugin
+  negli ultimi 45 giorni, all'annuncio e 7 giorni prima della data (in inglese; ognuna di queste e-mail contiene un link per annullare
+  l'iscrizione con un clic). Le installazioni senza account collegato ricevono solo l'avviso nell'app.
+- **Quando la modifica non si applica più** (la data viene ritirata prima di essere raggiunta), la notifica lo dice una volta e la licenza
+  gratuita continua a essere rinnovata. Se in seguito viene annunciata di nuovo una data, arriva con un nuovo preavviso di almeno 30 giorni.
+
+Attiva o disattiva la notifica e scegline i canali nelle [impostazioni delle notifiche](./notifications); viene elencata lì solo mentre
+l'interruttore di rilascio è attivo.
+
 ## Statistiche d'uso alla riconnessione
 
 Quando il server raggiunge di nuovo il cloud dopo essere stato offline (ad esempio il rinnovo di una licenza gratuita dopo un mese senza Internet),
