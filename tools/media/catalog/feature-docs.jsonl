@@ -7900,7 +7900,7 @@
 {"feature": "layout.toasts.link", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve","screenshot client-agents/account-page"]}
 {"feature": "layout.toasts.link", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar", "page": "administration/client-agents", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.update-turn-off"]}
-{"feature": "layout.top-bar", "page": "administration/contextindex-cloud", "rules": ["child layout.top-bar.resource-indicator.contribution.settings","child layout.top-bar.resource-indicator.contribution.settings.cancel","child layout.top-bar.theme.switch.dark-mode-dialog"]}
+{"feature": "layout.top-bar", "page": "administration/contextindex-cloud", "rules": ["child layout.top-bar.notifications.panel.free-licence-declaration","child layout.top-bar.resource-indicator.contribution.settings","child layout.top-bar.resource-indicator.contribution.settings.cancel"]}
 {"feature": "layout.top-bar", "page": "administration/database", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/database-connections", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar", "page": "administration/deployment-modes", "rules": ["child layout.top-bar.search.groups.projects","child layout.top-bar.search.groups.users"]}
@@ -8054,6 +8054,7 @@
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/page"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/client-agents", "rules": ["child layout.top-bar.notifications.panel.update-turn-off"]}
+{"feature": "layout.top-bar.notifications.panel", "page": "administration/contextindex-cloud", "rules": ["child layout.top-bar.notifications.panel.free-licence-declaration"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/database-connections", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/diagnostics", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/notifications", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
@@ -8083,6 +8084,7 @@
 {"feature": "layout.top-bar.notifications.panel.acknowledge", "page": "user-guide/interface", "rules": ["quote Acknowledge","screenshot interface/notifications"]}
 {"feature": "layout.top-bar.notifications.panel.empty", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.empty", "page": "user-guide/interface", "rules": ["quote NoNotifications","quote NoNotificationsHint"]}
+{"feature": "layout.top-bar.notifications.panel.free-licence-declaration", "page": "administration/contextindex-cloud", "rules": ["quote NtfType_plugin_free_license_statement"]}
 {"feature": "layout.top-bar.notifications.panel.item", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.item", "page": "user-guide/interface", "rules": ["quote NotificationTransient","quote NtfPersonalItem","quote Resolved","screenshot interface/notifications"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "administration/diagnostics", "rules": ["quote NavIndexingJobs"]}
