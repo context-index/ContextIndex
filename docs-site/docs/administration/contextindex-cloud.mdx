@@ -115,6 +115,30 @@ In the **ContextIndex Cloud** section, the notice above the free licences shows 
   alt="The notification in the bell: free licences without the free-licence declaration, with a link to it"
 />
 
+### Licensing notices {#licensing-notices}
+
+The ContextIndex Cloud can announce that the licensing of a free plugin changes on a set date. While the change is announced, the signed catalog carries the date (`licensingModel.licensingChangesAt`, a calendar day in UTC), and ContextIndex shows the notice <span class="ci-msg" data-key="Svc_CloudLicensingChangeAnnounced">The free licence of … is renewed until …. Licences issued before run until they expire; then the plugin pauses. ContextIndex keeps working.</span> in three places: as the tooltip of the badge <span class="ci-ui" data-key="CloudFreeUntilBadge">Free until …</span> next to the plugin in the cloud store, in the plugin's [detail view](./plugin-store#store-detail) in the store, and next to the plugin's free licence in this section. Until that date nothing changes: the free licence is renewed as before.
+
+Once a day, while the server holds the free licence of an installed plugin with an announced date, the administrators get the notification <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Licensing notice for a plugin</span> (`plugin.licensing_change`, in-app by default, with a link to the plugin): once when the date is first seen, once more as a warning when 7 days or fewer are left, and once when the date is removed from the catalog before it is reached (the announced change no longer applies; the free licence is still renewed). A moved date is announced again. Turn the notification on or off and choose its channels in the [notification settings](./notifications); it is listed there only while the release switch is on. The usage statistics count only numbers: `commerce.licensing-change.notified.announcement`, `.reminder` and `.withdrawn` (notifications sent per kind) and `plugin-store.card.opened.licensing-change` (detail views opened with a notice).
+
+<Screenshot
+  name="plugins/cloud-licensing-change"
+  pending
+  alt="A free plugin in the cloud store with the badge of an announced licensing change"
+/>
+
+<Screenshot
+  name="plugins/store-detail-licensing-change"
+  pending
+  alt="The detail view of a free plugin in the store with the notice of an announced licensing change"
+/>
+
+## Licensing settings per plugin {#licensing-settings}
+
+The store reads each plugin's licensing settings from the signed catalog (`licensingModel`): whether a free Personal licence is offered, how long a free licence runs before it is renewed, and whether the plugin has a basic and an advanced level. A plugin without a free Personal licence does not offer one. For a plugin with levels, the cloud store and the store's detail view show the level the installed licence grants, <span class="ci-ui" data-key="CloudLicenseLevelBasic">Basic level</span> or <span class="ci-ui" data-key="CloudLicenseLevelAdvanced">Advanced level</span>, and the detail view explains: <span class="ci-ui" data-key="PluginStoreLevelsText">The free licence includes the basic level; the advanced level needs a licence that includes it.</span> A catalog without these settings keeps the previous behaviour.
+
+A free Personal licence is not renewed over another licence: when a usable trial or another licence of the same plugin was installed since, the automatic renewal skips the free Personal licence and forgets it, as it already does for the free-plugin licence.
+
 ## Automatic install and renewal
 
 When the server is linked, it fetches the account's licences **daily** (and every hour while a licence is in its last 7 days or in its grace

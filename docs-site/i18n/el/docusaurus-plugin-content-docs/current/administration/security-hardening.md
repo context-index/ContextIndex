@@ -101,6 +101,7 @@ description: Λίστα ελέγχου για τη λειτουργία του C
   τιμή) και τα `ContextIndex:Models:DownloadBaseUrl` και `ContextIndex:Chat:DownloadBaseUrl` να παραπέμπουν σε εσωτερικό κατοπτρικό αντίγραφο.
 - Περιορίστε τις λήψεις μοντέλων σε συστήματα που εμπιστεύεστε (`ContextIndex:Chat:AllowedDownloadHosts`).
 - Χρησιμοποιήστε τελικά σημεία HTTPS για τα webhooks και TLS για το SMTP ([Ειδοποιήσεις](./notifications)).
+- Το ONNX Runtime, που εκτελεί τα τοπικά μοντέλα ενσωμάτωσης, συλλέγει από προεπιλογή στις επίσημες εκδόσεις του δεδομένα χρήσης για τη Microsoft. Το ContextIndex το απενεργοποιεί πριν ξεκινήσει το ONNX Runtime σε Linux και macOS και στις εκδόσεις Windows με το runtime CPU. Η προεπιλεγμένη έκδοση Windows (DirectML) δεν έχει τέτοιο διακόπτη: το συμβάν εκκίνησής της (έκδοση runtime, CPU, μνήμη) εξακολουθεί να γράφεται στην ανίχνευση συμβάντων των Windows· τα επόμενα συμβάντα είναι απενεργοποιημένα.
 
 ### Πρόσθετα {#plugins}
 

@@ -42284,7 +42284,7 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (36)
+### Pages whose features changed since the page was last edited (35)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
@@ -42295,7 +42295,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/database-connections` (1): account.setup.database.postgres-form.password: sources, strings
 - `administration/diagnostics` (5): admin.diagnostics.system: sources, settings; admin.updates: sources, settings; admin.updates.installed: sources, strings; config.plugins: sources, settings; config.plugins.enabled: sources, settings
 - `administration/index` (2): config.database: sources, settings; config.database.provider: sources, settings
-- `administration/notifications` (1): admin.users.accounts.delete: sources, strings
 - `administration/plugins` (5): admin.plugins.cloud.purchase.edition: sources, strings; admin.plugins.install: sources, settings; admin.updates: sources, settings; config.support: sources, settings; config.support.enabled: sources, settings
 - `administration/single-sign-on` (2): account.setup.database.postgres-form.password: sources, strings; admin.diagnostics.system: sources, settings
 - `administration/updates` (1): admin.ai-models.settings.retention-days: sources, strings, settings
@@ -42325,12 +42324,11 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (115)
+### Pages with changed source files only (111)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
 - `administration/configuration-reference`: 136 feature(s)
-- `administration/contextindex-cloud`: 39 feature(s)
 - `administration/data-directory`: 14 feature(s)
 - `administration/database`: 36 feature(s)
 - `administration/database-connections`: 94 feature(s)
@@ -42340,18 +42338,15 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 48 feature(s)
 - `administration/monitoring`: 71 feature(s)
-- `administration/notifications`: 28 feature(s)
 - `administration/oauth-clients`: 46 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
 - `administration/plugin-data`: 18 feature(s)
-- `administration/plugin-store`: 46 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
 - `administration/plugins`: 235 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
 - `administration/security-and-audit`: 5 feature(s)
-- `administration/security-hardening`: 37 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
@@ -42457,7 +42452,7 @@ None: every English page has a page in every language.
 | `administration/amd-acceleration` | 0 | 0 |
 | `administration/client-agents` | 8 | 144 |
 | `administration/configuration-reference` | 140 | 0 |
-| `administration/contextindex-cloud` | 70 | 95 |
+| `administration/contextindex-cloud` | 76 | 127 |
 | `administration/dark-mode` | 0 | 0 |
 | `administration/data-directory` | 15 | 0 |
 | `administration/database` | 37 | 9 |
