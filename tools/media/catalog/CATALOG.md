@@ -2919,7 +2919,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Confirm `layout.confirm-dialog.result` (behavior): 0 / 0 / 0
   - Keyword-only results `layout.degraded-mode-notice` (element): 0 / 0 / 0
   - An unhandled error has occurred. `layout.error-banner` (element): 0 / 0 / 0 — **changed**
-  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0 — **changed**
+  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0
   - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0
   - Made with love in Switzerland `layout.made-in-switzerland` (element): 0 / 0 / 0 — **changed**
   - Not found `layout.not-found` (element): 0 / 0 / 0
@@ -41879,7 +41879,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (1): developers.credentials: sources, strings
 
-### Pages with changed source files only (119)
+### Pages with changed source files only (118)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
