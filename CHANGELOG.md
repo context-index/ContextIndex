@@ -16,6 +16,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the
+  sanctions source links under it open SECO's English pages (sanctions overview, search for sanctioned persons and entities) instead
+  of German ones; the list of ordinances in force exists only in German, French and Italian and keeps its German link, now marked
+  "(in German)". No term changes; the version stays 1.1.
 - **MCP documentation follows the server:** the tool reference lists all 21 built-in tools (also `get_build_state`,
   `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`) instead of a fixed count of 16 or 17, and describes the
   `cite_sources` prompt, the resource template of cited passages and the citations in tool results, which the pages said did not exist.
