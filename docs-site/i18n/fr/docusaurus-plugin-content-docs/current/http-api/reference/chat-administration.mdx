@@ -86,7 +86,7 @@ Combien de conversations un utilisateur possède (le nombre seulement, jamais le
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `user` | chemin | chaîne | oui |  |  |
+| `user` | chemin | chaîne | oui |  | L'utilisateur : id ou nom d'utilisateur. |
 
 **Réponses**
 
@@ -103,7 +103,7 @@ Combien de conversations un utilisateur possède (le nombre seulement, jamais le
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}

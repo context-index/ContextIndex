@@ -86,7 +86,7 @@ Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text):
 
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `user` | Pfad | Zeichenfolge | ja |  |  |
+| `user` | Pfad | Zeichenfolge | ja |  | Der Benutzer: ID oder Benutzername. |
 
 **Antworten**
 
@@ -103,7 +103,7 @@ Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text):
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}

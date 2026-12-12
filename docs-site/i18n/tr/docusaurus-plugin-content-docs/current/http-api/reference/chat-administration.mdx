@@ -86,7 +86,7 @@ Bir kullanıcının kaç konuşması olduğu (yalnızca sayı, asla başlık vey
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `user` | yol | dize | evet |  |  |
+| `user` | yol | dize | evet |  | Kullanıcı: kimlik veya kullanıcı adı. |
 
 **Yanıtlar**
 
@@ -103,7 +103,7 @@ Bir kullanıcının kaç konuşması olduğu (yalnızca sayı, asla başlık vey
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
