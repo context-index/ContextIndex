@@ -148,6 +148,10 @@ public sealed record CloudConnectionState
     /// <summary>The last successful check for new plugins (<c>GET /api/v1/catalog/new?since=</c>); null = never (the first check only sets the mark).</summary>
     public DateTimeOffset? NewPluginsCheckedAt { get; init; }
     /// <summary>
+    /// The announced licensing changes this installation was told about (plugin id → the announced date and the last stage raised, notification
+    /// <c>plugin.licensing_change</c>): a date that disappears from the catalog before it is reached raises the "no longer applies" notice.
+    /// </summary>
+    public Dictionary<string, CloudLicensingChangeNotified> LicensingChangesNotified { get; init; } = new(StringComparer.Ordinal);
     /// The free-licence declaration of this installation (person or company, private use or project; owner decisions 2026-12-12): sent with
     /// every free licence request, renewals included; null = not made yet (no NEW free licence is requested; renewals of licences requested
     /// before go without it and are recorded as not stated).
@@ -336,3 +340,6 @@ public static class CloudFreeLicenseKinds
 
 /// <summary>A failed automatic request of a free plugin's first free-plugin licence (retried at the next maintenance pass after the interval).</summary>
 public sealed record CloudFreePluginAttempt(DateTimeOffset At, string Error, string Trigger);
+
+/// <summary>An announced licensing change this installation was told about: the date and the last stage raised (<see cref="LicensingChangeStages"/>).</summary>
+public sealed record CloudLicensingChangeNotified(DateTimeOffset Date, string Stage);
