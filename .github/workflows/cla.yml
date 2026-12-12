@@ -7,6 +7,9 @@
 # the record (GitHub user and id, pull request, comment id and time) is written to the maintainers' private repository. The sentence names the agreement version and the SHA-256 of
 # CONTRIBUTOR_ASSIGNMENT.md (LF line endings), so each record is bound to the exact text; RepositoryHygieneTests fail when the file
 # changes without this hash and version being updated (a changed agreement needs a new version and a new signatures folder).
+# Earlier versions stay byte-identical under docs/legal/ (CONTRIBUTOR_ASSIGNMENT-<version>.md) with their acceptance records in
+# signatures/cca-<version>/: the action reads one signatures file, so an acceptance of an earlier version does not pass the check
+# for a pull request checked after the switch; its author accepts the current version once.
 #
 # Secret PERSONAL_ACCESS_TOKEN: fine-grained token limited to the signature repository with Contents read and
 # write. The check cannot see co-authors or employers: maintainers verify those by hand before merging (CCA Section 9).
@@ -35,7 +38,7 @@ jobs:
       github.event_name == 'pull_request_target' ||
       (github.event.issue.pull_request &&
        (startsWith(github.event.comment.body, 'recheck') ||
-        contains(github.event.comment.body, 'I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.')))
+        contains(github.event.comment.body, 'I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.')))
     steps:
       - name: Contributor Copyright Assignment Agreement
         uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
@@ -44,7 +47,7 @@ jobs:
           PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
         with:
           path-to-document: https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md
-          path-to-signatures: signatures/cca-1.0/cla.json
+          path-to-signatures: signatures/cca-1.1/cla.json
           branch: main
           remote-organization-name: context-index
           remote-repository-name: contextindex-cla-signatures
@@ -52,12 +55,12 @@ jobs:
           lock-pullrequest-aftermerge: true
           custom-notsigned-prcomment: >-
             Thank you for your contribution. Before it can be incorporated, every author of this pull request must accept the
-            [ContextIndex Contributor Copyright Assignment Agreement 1.0](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md)
+            [ContextIndex Contributor Copyright Assignment Agreement 1.1](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md)
             (see [CONTRIBUTING.md](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md)). Read it, then post the
             sentence below as a separate comment, exactly as written: a comment that adds, removes or changes any word or character
             is not accepted (spaces and empty lines around the sentence do not matter), and an edited comment does not count, so
             post a new one. If an employer, client or co-author owns rights in this work, tell us before you sign.
-          custom-pr-sign-comment: I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
-          custom-allsigned-prcomment: All authors of this pull request have accepted the ContextIndex Contributor Copyright Assignment Agreement 1.0. Maintainers still verify co-authors and employer rights before merging.
-          signed-commit-message: "CCA 1.0 accepted by $contributorName in $owner/$repo"
-          create-file-commit-message: "CCA 1.0 acceptance records"
+          custom-pr-sign-comment: I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
+          custom-allsigned-prcomment: All authors of this pull request have accepted the ContextIndex Contributor Copyright Assignment Agreement 1.1. Maintainers still verify co-authors and employer rights before merging.
+          signed-commit-message: "CCA 1.1 accepted by $contributorName in $owner/$repo"
+          create-file-commit-message: "CCA 1.1 acceptance records"
