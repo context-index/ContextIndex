@@ -7923,6 +7923,21 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `logo` | [`PluginCatalogImage`](#schema-plugincatalogimage), admite null | no |  |
 | `screenshots` | matriz de [`PluginCatalogImage`](#schema-plugincatalogimage) | no |  |
 | `imageHost` | cadena, admite null | no |  |
+| `licensingModel` | [`CloudStoreLicensing`](#schema-cloudstorelicensing), admite null | no |  |
+| `licenseLevel` | cadena, admite null | no |  |
+
+### `CloudStoreLicensing` {#schema-cloudstorelicensing}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `scenario` | cadena | sí |  |
+| `personal` | cadena | sí |  |
+| `seatModel` | cadena | sí |  |
+| `freeLicenseDays` | entero (int32), admite null | sí |  |
+| `licensingChangesAt` | cadena (date-time), admite null | sí |  |
+| `basicFeatures` | matriz de cadenas, admite null | sí |  |
+| `advancedFeatures` | matriz de cadenas, admite null | sí |  |
+| `hasLevels` | booleano | no |  |
 
 ### `CloudTerms` {#schema-cloudterms}
 

@@ -7090,6 +7090,7 @@
   <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>Bir ContextIndex Cloud hesabına bağlama şu anda kullanılamıyor.</value></data>
   <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>Süren bir bağlama yok; önce bağlamayı başlatın.</value></data>
   <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>{0} eklentisini yalnızca ticari olmayan amaçlarla kullandığınızı onaylayın: ücretsiz Personal lisansı yalnızca bireylerin ticari olmayan kullanımını kapsar.</value></data>
+  <data name="Svc_CloudPersonalNonCommercialRequired" xml:space="preserve"><value>{0} uygulamasını yalnızca ticari olmayan amaçlarla kullandığınızı onaylayın: Personal sürümü yalnızca tek bir kişinin ticari olmayan kullanımını kapsar.</value></data>
   <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Bu kurulum bir ContextIndex Cloud hesabına bağlı değil; önce bağlayın.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>{0} ücretsiz Personal lisansı sunmuyor.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>{0} artık ücretsiz Personal lisansı sunmuyor. Mevcut lisans süresi dolana kadar geçerlidir.</value></data>
@@ -7532,6 +7533,11 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Diller</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Diğer</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Kişisel kullanım için ücretsiz</value></data>
+  <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Ücretsiz temel düzey</value></data>
+  <data name="PluginStoreLevelsText" xml:space="preserve"><value>Ücretsiz lisans temel düzeyi içerir; gelişmiş düzey, onu içeren bir lisans gerektirir.</value></data>
+  <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Temel düzey</value></data>
+  <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Gelişmiş düzey</value></data>
+  <data name="CloudEditionPersonalPaidText" xml:space="preserve"><value>Personal: tek bir kişi için, yalnızca ticari olmayan kullanım, bir koltukla.</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Ücretli · {0, plural, one {# günlük} other {# günlük}} deneme</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Ücretli · kişisel kullanım için ücretsiz</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Güncelleme mevcut (yüklü sürüm: {0})</value></data>
@@ -7589,6 +7595,7 @@
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Ücretsiz · ContextIndex Cloud bu eklenti için ücretsiz lisans sunmuyor</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>{0} artık ücretsiz eklenti lisansı almıyor. Mevcut lisans süresi dolana kadar geçerlidir.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} yüklü bir ücretsiz eklenti değil: ücretsiz eklenti lisansı yalnızca burada yüklü ücretsiz eklentiler içindir.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>{0} zaten ücretsiz lisanstan daha fazlasını kapsayan bir lisansa sahip (örneğin bir deneme): ücretsiz lisans istenmedi, bu nedenle o lisans kalıyor.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Ücretsiz lisans alındı ve bu bilgisayar için etkinleştirildi.</value></data>
   <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>ContextIndex Cloud reddetti ({0})</value></data>
   <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>bu kurulumdaki hiçbir hesabın koltuk için bir e-posta adresi yok</value></data>

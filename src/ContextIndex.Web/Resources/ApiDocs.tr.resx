@@ -1596,4 +1596,10 @@ bildirimler bir onay ve politika katmanıdır, bir korumalı alan (sandbox) değ
   <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (sahibi içeriğinde arama yapmaya devam edebilir).</value></data>
   <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği).</value></data>
   <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>Yeniden ilkedeki kota</value></data>
+  <data name="The_plugin_has_a_358179fd" xml:space="preserve"><value>Eklentinin bir temel düzeyi vardır (manifest `pricing.basicLevel`, `paid` modeliyle): kodu, temel düzeyin ötesindeki her işlev için lisansının özelliklerini
+(`PluginLicenseStatus.HasFeature`) denetler; böylece yalnızca temel düzeyin özelliklerini içeren bir lisans
+(kataloğun böyle bir eklenti için sunduğu ücretsiz lisans) yalnızca temel düzeyi etkinleştirir. 0.9.0-beta.6 öncesi ana makineler bu
+üyeyi içeren bir manifesti reddeder (bilinmeyen üyeleri reddederler), bu nedenle `host.minVersion` değerinin 0.9.0-beta.6 veya sonrası
+olmasını gerektirir (manifest doğrulaması bunu denetler). Yayımlanmış bir eklenti bunu yalnızca özellikleri denetleyen bir sürümde,
+daha eski hiçbir sürümün böyle bir lisansla çalışmaması için bir en düşük sürümle birlikte bildirebilir.</value></data>
 </root>

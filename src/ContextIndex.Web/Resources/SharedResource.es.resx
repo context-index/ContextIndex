@@ -7090,6 +7090,7 @@
   <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>La vinculación con una cuenta de ContextIndex Cloud no está disponible en este momento.</value></data>
   <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>No hay ninguna vinculación en curso; inicie primero la vinculación.</value></data>
   <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>Confirme que usa {0} exclusivamente con fines no comerciales: la licencia Personal gratuita solo cubre el uso no comercial por parte de particulares.</value></data>
+  <data name="Svc_CloudPersonalNonCommercialRequired" xml:space="preserve"><value>Confirma que usas {0} solo con fines no comerciales: la edición Personal cubre únicamente el uso no comercial por parte de una persona.</value></data>
   <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Esta instalación no está vinculada a ninguna cuenta de ContextIndex Cloud; vincúlela primero.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>{0} no ofrece ninguna licencia Personal gratuita.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>{0} ya no ofrece una licencia Personal gratuita. La licencia actual sigue vigente hasta que caduque.</value></data>
@@ -7532,6 +7533,11 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Idiomas</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Otros</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Gratuito para uso personal</value></data>
+  <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Nivel básico gratuito</value></data>
+  <data name="PluginStoreLevelsText" xml:space="preserve"><value>La licencia gratuita incluye el nivel básico; el nivel avanzado necesita una licencia que lo incluya.</value></data>
+  <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Nivel básico</value></data>
+  <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Nivel avanzado</value></data>
+  <data name="CloudEditionPersonalPaidText" xml:space="preserve"><value>Personal: para una persona, solo para uso no comercial, con un puesto.</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>De pago · prueba de {0, plural, one {# día} other {# días}}</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>De pago · gratuito para uso personal</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Actualización disponible (versión instalada: {0})</value></data>
@@ -7589,6 +7595,7 @@
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Gratuito · ContextIndex Cloud no ofrece una licencia gratuita para este plugin</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>{0} ya no recibe la licencia de plugins gratuitos. La licencia actual sigue vigente hasta que caduque.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} no es un plugin gratuito instalado: la licencia de plugins gratuitos es solo para plugins gratuitos instalados aquí.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>{0} ya tiene una licencia que cubre más que la licencia gratuita (por ejemplo, una prueba): la licencia gratuita no se ha solicitado, así que esa licencia se mantiene.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Se obtuvo la licencia gratuita y se activó para este equipo.</value></data>
   <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>ContextIndex Cloud la rechazó ({0})</value></data>
   <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>ninguna cuenta de esta instalación tiene una dirección de correo electrónico para el puesto</value></data>

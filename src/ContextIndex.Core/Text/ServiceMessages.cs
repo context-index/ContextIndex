@@ -610,6 +610,7 @@ public static class ServiceMessages
     public const string CloudCatalogWrongVersion = "The cloud catalog is for ContextIndex {0}, not for this version {1}.";
     public const string CloudPluginNotListed = "The cloud catalog lists no plugin '{0}' for ContextIndex {1}; check the catalog first.";
     public const string CloudNonCommercialRequired = "Confirm that you use {0} for non-commercial purposes only: the free Personal licence covers non-commercial use by individuals only.";
+    public const string CloudPersonalNonCommercialRequired = "Confirm that you use {0} for non-commercial purposes only: the Personal edition covers non-commercial use by one person only.";
     public const string CloudReconfirmRequired = "Confirm again that you use {0} for non-commercial purposes only (once a year, licence terms {1}).";
     public const string CloudTermsVersionRequired = "Read the licence terms and confirm them (the version of the terms that were shown is missing).";
     public const string CloudTermsOutdated = "The licence terms changed (version {0}); read them and confirm again.";
@@ -617,6 +618,7 @@ public static class ServiceMessages
     public const string CloudPluginBecamePaid = "{0} no longer offers a free Personal licence. The current licence runs until it expires.";
     public const string CloudPersonalUnavailable = "{0} offers no free Personal licence.";
     public const string CloudFreePluginLicenseNotFree = "{0} is not an installed free plugin: the free-plugin licence is only for free plugins installed here.";
+    public const string CloudFreePluginLicenseNotNeeded = "{0} already has a licence that covers more than the free licence (for example a trial): the free licence was not requested, so that licence stays.";
     public const string CloudFreePluginBecamePaid = "{0} no longer gets a free-plugin licence. The current licence runs until it expires.";
     public const string CloudTrialUnavailable = "{0} offers no trial.";
     public const string CloudTrialsClosed = "Trials are not available.";

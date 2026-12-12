@@ -30,7 +30,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
     {
         PluginAccess.EnsureAdministrator(scope);
         EnsureEnabled();
-        if (string.IsNullOrWhiteSpace(pluginId) || !InstalledFreePlugins().Contains(pluginId))
+        if (string.IsNullOrWhiteSpace(pluginId) || !(await InstalledFreePluginsAsync(cancellationToken)).Contains(pluginId))
             throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudFreePluginLicenseNotFree, Clip(pluginId, 100) ?? ""));
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         return await FreePluginLicenseCoreAsync(scope, pluginId, await SeatEmailOrNullAsync(scope, state, cancellationToken), "administrator", cancellationToken);
@@ -42,6 +42,8 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         if (!Enabled) return "off";
         try
         {
+            // A paid plugin with a basic level gets the free licence only when the catalog offers that level for it.
+            if (!(await InstalledFreePluginsAsync(cancellationToken)).Contains(pluginId)) return "not-offered";
             var state = await store.ReadConnectionAsync(db, cancellationToken);
             if (state.FreeLicenses.TryGetValue(pluginId, out var held) && held.Kind == CloudFreeLicenseKinds.Free && held.ExpiresAt > Now && held.LastError is null)
                 return "held";
@@ -59,30 +61,50 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
     }
 
     /// <summary>
-    /// The ids of the installed free plugins (manifest <c>pricing.model</c> <c>free</c>), approved or not: the plugins that need a free-plugin
-    /// licence. Empty when plugins are off or the directory cannot be read.
+    /// The ids of the installed plugins that need the free licence, approved or not: the free plugins (manifest <c>pricing.model</c>
+    /// <c>free</c>) and the paid plugins with a basic level (<c>pricing.basicLevel</c>) whose catalog entry offers the free licence of that level
+    /// (<see cref="CloudCatalogLicensingModel.Levels"/>). A plugin without the manifest declaration never gets it: its code does not check the
+    /// licence's features. Empty when plugins are off or the directory cannot be read.
     /// </summary>
-    internal IReadOnlySet<string> InstalledFreePlugins()
+    internal async Task<IReadOnlySet<string>> InstalledFreePluginsAsync(CancellationToken cancellationToken)
     {
         if (services.GetService<PluginRuntime>() is not { Options.Enabled: true } runtime) return new HashSet<string>(StringComparer.Ordinal);
+        List<(string Id, PluginPricing Pricing)> manifests;
         try
         {
-            return runtime.Scan().Packages.Where(p => p.Manifest is { Id.Length: > 0, Pricing.Model: PluginPricingModels.Free }).Select(p => p.Manifest!.Id!)
-                .ToHashSet(StringComparer.Ordinal);
+            manifests = runtime.Scan().Packages.Where(p => p.Manifest is { Id.Length: > 0, Pricing: not null }).Select(p => (p.Manifest!.Id!, p.Manifest.Pricing!)).ToList();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             logger.LogInformation("The plugins directory could not be read for the free licences: {Message}", ex.Message);
             return new HashSet<string>(StringComparer.Ordinal);
         }
+        var levels = manifests.Any(m => m.Pricing.BasicLevel) ? await BasicLevelOffersAsync(cancellationToken) : new HashSet<string>(StringComparer.Ordinal);
+        return manifests.Where(m => m.Pricing.UsesFreeLicence(levels.Contains(m.Id))).Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>The plugins whose catalog entry (of this version) offers the free licence of a basic level.</summary>
+    private async Task<HashSet<string>> BasicLevelOffersAsync(CancellationToken cancellationToken)
+    {
+        var catalog = await VisibleCatalogAsync(cancellationToken);
+        if (catalog.HostVersion != CloudClient.HostVersion) return new HashSet<string>(StringComparer.Ordinal);
+        return catalog.Plugins.Where(p => p.Id is { Length: > 0 } && p.State != "retired" && p.FreeLicense?.Available == true && LicensingOf(p) is { HasLevels: true })
+            .Select(p => p.Id!).ToHashSet(StringComparer.Ordinal);
     }
 
     private async Task<CloudLicenseResult> FreePluginLicenseCoreAsync(AccessScope scope, string pluginId, string? seatEmail, string trigger, CancellationToken cancellationToken)
     {
         var state = await store.ReadConnectionAsync(db, cancellationToken);
+        var action = trigger == "renewal" ? "cloud.free-plugin-license.renewed" : "cloud.free-plugin-license.requested";
+        // The free licence never replaces a better one (a trial, a paid licence): the free-licence state is dropped instead.
+        if (await BetterLicenceInstalledAsync(pluginId, state.FreeLicenses.GetValueOrDefault(pluginId), cancellationToken) is { } better)
+        {
+            await DropFreeLicenceStateAsync(pluginId, cancellationToken);
+            await AuditAsync(scope, action, pluginId, false, $"free-plugin licence of {pluginId} ({trigger}): not requested; the {better} stays installed", cancellationToken);
+            throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudFreePluginLicenseNotNeeded, pluginId));
+        }
         var instance = await identity.GetAsync(cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
-        var action = trigger == "renewal" ? "cloud.free-plugin-license.renewed" : "cloud.free-plugin-license.requested";
         var how = trigger switch
         {
             "install" => "requested automatically after the install",
@@ -168,6 +190,27 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             issued.Renewed, activation, installed);
     }
 
+    /// <summary>
+    /// The installed licence the free licence must not replace, described for the audit; null when the free licence may be installed: no
+    /// usable licence, the held free one itself, or another free-of-charge licence (a free Personal licence, turned into the free-plugin
+    /// licence). A usable trial or paid licence (Personal Plus included) is better: a scenario G free licence carries the basic level only.
+    /// </summary>
+    private async Task<string?> BetterLicenceInstalledAsync(string pluginId, CloudFreeLicenseState? held, CancellationToken cancellationToken)
+    {
+        if ((await licenses.GetAsync(pluginId, cancellationToken)) is not { Installed: true } info) return null;
+        if (!(info.HostState is { } host ? PluginLicenseStates.IsUsable(host) : info.Status?.IsUsable == true)) return null;
+        if (held is { Kind: CloudFreeLicenseKinds.Free } && info.LicenseId is { } id && string.Equals(id, held.LicenseId, StringComparison.Ordinal)) return null;
+        if (await InstalledPayloadAsync(pluginId, cancellationToken) is not { } payload) return null;
+        if (payload.IsFreeOfCharge && !payload.IsTrial) return null;
+        return (payload.IsTrial ? "trial licence " : "licence ") + payload.LicenseId;
+    }
+
+    /// <summary>Forgets the held free-plugin licence of a plugin (a trial or another licence replaced it): no renewal of it any more.</summary>
+    private Task DropFreeLicenceStateAsync(string pluginId, CancellationToken cancellationToken) =>
+        store.UpdateConnectionAsync(db, "system", s => s.FreeLicenses.TryGetValue(pluginId, out var free) && free.Kind == CloudFreeLicenseKinds.Free
+            ? s with { FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses.Where(f => f.Key != pluginId), StringComparer.Ordinal) }
+            : s, cancellationToken);
+
     private async Task RememberAttemptAsync(string pluginId, string error, string trigger, CancellationToken cancellationToken)
     {
         var now = Now;
@@ -184,7 +227,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
     /// </summary>
     private async Task<(int Done, int Failed)> MaintainFreePluginsAsync(CloudConnectionState state, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var installed = InstalledFreePlugins();
+        var installed = await InstalledFreePluginsAsync(cancellationToken);
         if (installed.Count == 0) return (0, 0);
         var retryAfter = TimeSpan.FromMinutes(Math.Clamp(Settings.CheckIntervalMinutes, 5, 1440));
         int done = 0, failed = 0;
@@ -197,6 +240,13 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
                 var due = held.RenewAfter is { } after ? now >= after : now >= held.ExpiresAt - RenewalMargin;
                 if (!due || held.BecamePaid) continue;
                 if (held.LastAttemptAt is { } last && held.LastError is not null && now - last < retryAfter) continue;
+                // A trial or another licence installed since (by hand, or a bought one): the free licence is not renewed over it.
+                if (await BetterLicenceInstalledAsync(pluginId, held, cancellationToken) is { } better)
+                {
+                    await DropFreeLicenceStateAsync(pluginId, cancellationToken);
+                    logger.LogInformation("The free licence of {PluginId} is not renewed: the {Licence} is installed", pluginId, better);
+                    continue;
+                }
                 trigger = "renewal";
             }
             else
@@ -205,6 +255,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
                 // A licence installed by hand (for example a paid one) that is usable: nothing to request.
                 if (held is null && (await licenses.GetAsync(pluginId, cancellationToken)) is { Installed: true } info
                     && (info.HostState is { } host ? PluginLicenseStates.IsUsable(host) : info.Status?.IsUsable == true)) continue;
+                if (held is not null && await BetterLicenceInstalledAsync(pluginId, held, cancellationToken) is not null) continue;
                 trigger = held is null ? "start" : "upgrade";
             }
             try

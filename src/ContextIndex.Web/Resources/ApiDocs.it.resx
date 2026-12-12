@@ -1596,4 +1596,10 @@ dichiarazioni sono un livello di approvazione e di policy, non una sandbox.</val
   <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Sospendere l'area personale di un utente: nessuna sincronizzazione e nessuna nuova cartella sincronizzata finché non viene riattivata (il proprietario può ancora cercare nei suoi contenuti).</value></data>
   <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>Il proprietario dell'area personale: id o nome utente (l'id di un utente eliminato la cui area attende la sua eliminazione).</value></data>
   <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>Di nuovo la quota del criterio</value></data>
+  <data name="The_plugin_has_a_358179fd" xml:space="preserve"><value>Il plugin ha un livello base (manifest `pricing.basicLevel`, con modello `paid`): il suo codice verifica le funzionalità della sua licenza
+(`PluginLicenseStatus.HasFeature`) per ogni funzione oltre il livello base, quindi una licenza che contiene solo le funzionalità del livello base
+(la licenza gratuita che il catalogo offre per un plugin di questo tipo) abilita solo il livello base. Gli host precedenti a 0.9.0-beta.6 rifiutano un
+manifest con il membro (rifiutano i membri sconosciuti), quindi richiede `host.minVersion` 0.9.0-beta.6 o successiva (la convalida
+del manifest lo verifica). Un plugin pubblicato può dichiararlo solo in una versione che verifica le funzionalità, con una
+versione minima, così che nessuna versione precedente venga eseguita con una licenza di questo tipo.</value></data>
 </root>

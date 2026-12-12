@@ -7090,6 +7090,7 @@
   <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>Η σύνδεση με λογαριασμό ContextIndex Cloud δεν είναι διαθέσιμη αυτή τη στιγμή.</value></data>
   <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>Δεν υπάρχει σύνδεση σε εξέλιξη· ξεκινήστε πρώτα τη σύνδεση.</value></data>
   <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>Επιβεβαιώστε ότι χρησιμοποιείτε το {0} μόνο για μη εμπορικούς σκοπούς: η δωρεάν άδεια Personal καλύπτει μόνο τη μη εμπορική χρήση από ιδιώτες.</value></data>
+  <data name="Svc_CloudPersonalNonCommercialRequired" xml:space="preserve"><value>Επιβεβαιώστε ότι χρησιμοποιείτε το {0} μόνο για μη εμπορικούς σκοπούς: η έκδοση Personal καλύπτει μόνο τη μη εμπορική χρήση από ένα άτομο.</value></data>
   <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Αυτή η εγκατάσταση δεν είναι συνδεδεμένη με λογαριασμό ContextIndex Cloud· συνδέστε την πρώτα.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>Το {0} δεν προσφέρει δωρεάν άδεια Personal.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>Το {0} δεν προσφέρει πλέον δωρεάν άδεια Personal. Η τρέχουσα άδεια ισχύει μέχρι να λήξει.</value></data>
@@ -7532,6 +7533,11 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Γλώσσες</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Άλλα</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Δωρεάν για προσωπική χρήση</value></data>
+  <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Δωρεάν βασικό επίπεδο</value></data>
+  <data name="PluginStoreLevelsText" xml:space="preserve"><value>Η δωρεάν άδεια περιλαμβάνει το βασικό επίπεδο· το προηγμένο επίπεδο χρειάζεται άδεια που το περιλαμβάνει.</value></data>
+  <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Βασικό επίπεδο</value></data>
+  <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Προηγμένο επίπεδο</value></data>
+  <data name="CloudEditionPersonalPaidText" xml:space="preserve"><value>Personal: για ένα άτομο, μόνο για μη εμπορική χρήση, με μία θέση.</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Επί πληρωμή · δοκιμή {0, plural, one {# ημέρας} other {# ημερών}}</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Επί πληρωμή · δωρεάν για προσωπική χρήση</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Διαθέσιμη ενημέρωση (εγκατεστημένη έκδοση: {0})</value></data>
@@ -7589,6 +7595,7 @@
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Δωρεάν · το ContextIndex Cloud δεν προσφέρει δωρεάν άδεια για αυτό το πρόσθετο</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>Το {0} δεν λαμβάνει πλέον άδεια δωρεάν προσθέτων. Η τρέχουσα άδεια ισχύει μέχρι να λήξει.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>Το {0} δεν είναι εγκατεστημένο δωρεάν πρόσθετο: η άδεια δωρεάν προσθέτων ισχύει μόνο για δωρεάν πρόσθετα που είναι εγκατεστημένα εδώ.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>Το {0} έχει ήδη άδεια που καλύπτει περισσότερα από τη δωρεάν άδεια (για παράδειγμα δοκιμαστική περίοδο): η δωρεάν άδεια δεν ζητήθηκε, ώστε να παραμείνει αυτή η άδεια.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Η δωρεάν άδεια αποκτήθηκε και ενεργοποιήθηκε για αυτόν τον υπολογιστή.</value></data>
   <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>το ContextIndex Cloud την απέρριψε ({0})</value></data>
   <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>κανένας λογαριασμός αυτής της εγκατάστασης δεν έχει διεύθυνση e-mail για τη θέση</value></data>

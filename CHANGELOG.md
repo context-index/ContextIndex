@@ -24,6 +24,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   90 days included, is kept). Turning the deletion on, or shortening it, needs a second confirmation (a dialog;
   `confirmConversationCleanup=true` in the API, a question or `--yes` in `chat settings set`), and every run that deleted conversations is
   audited (`chat.conversations-expired`, with the number only).
+- **Plugin licensing settings from the signed catalog:** the plugin store reads each plugin's licensing settings from the signed
+  catalog (`licensingModel`) instead of assuming one model for every plugin. A plugin without a free Personal licence no longer shows
+  the free-licence offer, the free licence's renewal period can differ per plugin, and a plugin with a basic and an advanced level
+  shows which level the installed licence grants. Catalogs without these settings keep the previous behaviour.
 
 ### Fixed
 

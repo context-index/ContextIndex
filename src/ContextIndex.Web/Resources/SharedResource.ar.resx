@@ -7090,6 +7090,7 @@
   <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>الربط بحساب في ContextIndex Cloud غير متاح حاليًا.</value></data>
   <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>لا يوجد ربط قيد التنفيذ؛ ابدأ الربط أولًا.</value></data>
   <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>أكِّد أنك تستخدم {0} لأغراض غير تجارية فقط: يقتصر ترخيص Personal المجاني على الاستخدام غير التجاري من قِبل الأفراد.</value></data>
+  <data name="Svc_CloudPersonalNonCommercialRequired" xml:space="preserve"><value>أكِّد أنك تستخدم {0} لأغراض غير تجارية فقط: يقتصر إصدار Personal على الاستخدام غير التجاري من قِبل شخص واحد.</value></data>
   <data name="Svc_CloudNotLinked" xml:space="preserve"><value>هذا التثبيت غير مرتبط بحساب في ContextIndex Cloud؛ اربطه أولًا.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>لا يقدّم {0} ترخيص Personal مجانيًا.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>لم يعد {0} يقدّم ترخيص Personal مجانيًا. يستمر الترخيص الحالي حتى انتهاء صلاحيته.</value></data>
@@ -7532,6 +7533,11 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>اللغات</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>أخرى</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>مجاني للاستخدام الشخصي</value></data>
+  <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>مستوى أساسي مجاني</value></data>
+  <data name="PluginStoreLevelsText" xml:space="preserve"><value>يتضمن الترخيص المجاني المستوى الأساسي، أما المستوى المتقدم فيتطلب ترخيصًا يشمله.</value></data>
+  <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>المستوى الأساسي</value></data>
+  <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>المستوى المتقدم</value></data>
+  <data name="CloudEditionPersonalPaidText" xml:space="preserve"><value>Personal: لشخص واحد، للاستخدام غير التجاري فقط، مع مقعد واحد.</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>مدفوع · فترة تجريبية مدتها {0, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>مدفوع · مجاني للاستخدام الشخصي</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>يتوفر تحديث (الإصدار المثبَّت: {0})</value></data>
@@ -7589,6 +7595,7 @@
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>مجاني · لا تقدّم خدمة ContextIndex Cloud ترخيصًا مجانيًا لهذا المكوّن الإضافي</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>لم يعد {0} يحصل على ترخيص المكوّنات الإضافية المجانية. يستمر الترخيص الحالي حتى انتهاء صلاحيته.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} ليس مكوّنًا إضافيًا مجانيًا مثبّتًا: ترخيص المكوّنات الإضافية المجانية مخصّص فقط للمكوّنات الإضافية المجانية المثبّتة هنا.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>لدى {0} بالفعل ترخيص يغطي أكثر من الترخيص المجاني (مثل فترة تجريبية): لم يُطلب الترخيص المجاني، لذا يبقى ذلك الترخيص.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>تم الحصول على الترخيص المجاني وتفعيله لهذا الحاسوب.</value></data>
   <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>رفضته خدمة ContextIndex Cloud ({0})</value></data>
   <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>لا يوجد في هذا التثبيت حساب ببريد إلكتروني يمكن تفعيل المقعد له</value></data>

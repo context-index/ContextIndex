@@ -61,6 +61,12 @@ public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, C
     /// <summary>A free Personal licence (non-commercial use) can be requested.</summary>
     public bool PersonalFree => Cloud?.PersonalAvailable == true;
 
+    /// <summary>
+    /// The plugin has a free basic level (the free licence carries its features) and an advanced level (licensing settings per plugin,
+    /// catalog <c>licensingModel.levels</c>).
+    /// </summary>
+    public bool HasFreeLevel => Cloud is { FreeLicenseAvailable: true, LicensingModel.HasLevels: true };
+
     public PluginInfo? InstalledPlugin { get; init; }
 
     public string? InstalledVersion => this.InstalledPlugin?.Version ?? Catalog?.InstalledVersion ?? Cloud?.InstalledVersion;

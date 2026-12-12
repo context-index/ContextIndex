@@ -1596,4 +1596,10 @@ Deklarationen sind eine Freigabe- und Richtlinienebene, keine Sandbox.</value></
   <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und kein neuer synchronisierter Ordner, bis er wieder entsperrt wird (sein Inhalt bleibt für seinen Besitzer durchsuchbar).</value></data>
   <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet).</value></data>
   <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>Wieder das Kontingent der Richtlinie</value></data>
+  <data name="The_plugin_has_a_358179fd" xml:space="preserve"><value>Das Plugin hat eine Grundstufe (Manifest `pricing.basicLevel`, mit Modell `paid`): Sein Code prüft die Funktionen seiner Lizenz
+(`PluginLicenseStatus.HasFeature`) für jede Funktion über die Grundstufe hinaus, sodass eine Lizenz, die nur die Funktionen der Grundstufe
+enthält (die kostenlose Lizenz, die der Katalog für ein solches Plugin anbietet), nur die Grundstufe freischaltet. Hosts vor 0.9.0-beta.6
+lehnen ein Manifest mit dem Feld ab (sie lehnen unbekannte Felder ab), daher verlangt es `host.minVersion` 0.9.0-beta.6
+oder neuer (die Manifestprüfung kontrolliert das). Ein veröffentlichtes Plugin darf es nur in einer Version
+angeben, die die Funktionen prüft, mit einer Mindestversion, damit keine ältere Version mit einer solchen Lizenz läuft.</value></data>
 </root>
