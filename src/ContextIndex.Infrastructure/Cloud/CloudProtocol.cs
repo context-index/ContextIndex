@@ -200,6 +200,8 @@ public sealed record CloudFreeLicense
     public int? GraceDays { get; init; }
     /// <summary>The free-plugin licence: the kind of the installation's record before (<c>personal</c> when a Personal licence was turned into it).</summary>
     public string? PreviousKind { get; init; }
+    /// <summary>The free-licence declaration the cloud recorded with the licence (contract §8b); null from a cloud before it.</summary>
+    public CloudDeclarationAnswer? Declaration { get; init; }
 }
 
 public sealed record CloudNonCommercial(DateTimeOffset ConfirmedAt, string TermsVersion, DateTimeOffset ReconfirmAfter);

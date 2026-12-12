@@ -263,10 +263,12 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository sources are not available.");
-        var docs = Path.Combine(root!, "docs-site", "docs");
+        var site = Path.Combine(root!, "docs-site");
+        var docs = Path.Combine(site, "docs");
         var reference = Path.Combine(docs, "http-api", "reference") + Path.DirectorySeparatorChar;
+        // The generated release-notes page (not committed) quotes old changelog lines, with routes renamed since: skipped (GeneratedDocsPages).
         var markdown = string.Join('\n', Directory.EnumerateFiles(docs, "*.md*", SearchOption.AllDirectories)
-            .Where(f => !f.StartsWith(reference, StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).Select(File.ReadAllText));
+            .Where(f => !f.StartsWith(reference, StringComparison.OrdinalIgnoreCase) && !GeneratedDocsPages.IsGenerated(site, f)).Order(StringComparer.Ordinal).Select(File.ReadAllText));
         var documented = new HashSet<string>(StringComparer.Ordinal);
         foreach (Match match in DocumentedRoute().Matches(markdown))
         {

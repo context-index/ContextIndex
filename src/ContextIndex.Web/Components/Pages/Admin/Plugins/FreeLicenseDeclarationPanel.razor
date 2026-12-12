@@ -1,0 +1,99 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Cloud
+
+@* The free-licence declaration on the ContextIndex Cloud page, above the free licences (owner decisions 2026-12-12): who uses ContextIndex,
+   for which licence-terms version, by whom and when, how many free licences carry it; a warning when it was never made or the licence terms
+   changed since; Change (or Make the statement) opens a dialog with the two questions. Saving is audited (cloud.free-license-declaration.changed)
+   and the free licences are requested again with it while online. Recorded only: it changes nothing the free licences allow. *@
+@if (declaration is { Enabled: true } d)
+{
+    <Callout Tone="@(d.Required ? Tone.Warning : Tone.Info)" Dense="true" Icon="@Icons.Info" id="plugin-cloud-declaration" data-testid="plugin-cloud-declaration" data-ui-id="admin.plugins.cloud.declaration">
+        <ChildContent>
+            @if (d.Use is { } shown)
+            {
+                <span data-testid="plugin-cloud-declaration-state">@L["FreeLicenseDeclarationState", Label(shown), d.TermsVersion ?? "–", d.DeclaredBy ?? "–", d.DeclaredAt is { } at ? Ui.Date(at) : "–"]</span>
+                @if (d.Required && d.CurrentTermsVersion is { } terms)
+                {
+                    <span data-testid="plugin-cloud-declaration-again">@L["FreeLicenseDeclarationAgain", terms]</span>
+                }
+                else if (d.Licenses > 0)
+                {
+                    <span class="ci-muted">@L["FreeLicenseDeclarationSent", d.LicensesSent, d.Licenses]</span>
+                }
+            }
+            else
+            {
+                <span data-testid="plugin-cloud-declaration-none">@L["FreeLicenseDeclarationNone"]</span>
+            }
+        </ChildContent>
+        <Actions>
+            <Button Size="ControlSize.Small" Variant="@(d.Required ? ButtonVariant.Primary : ButtonVariant.Secondary)" OnClick="OpenAsync" Disabled="busy"
+                    data-testid="plugin-cloud-declaration-change" data-ui-id="admin.plugins.cloud.declaration.change">@(d.Use is null ? L["FreeLicenseDeclarationMake"] : L["FreeLicenseDeclarationChange"])</Button>
+        </Actions>
+    </Callout>
+
+    <Dialog @bind-Open="open" Title="@L["FreeLicenseDeclarationTitle"]" Size="DialogSize.Medium" Icon="@Icons.Info" TestId="plugin-cloud-declaration-dialog">
+        <ChildContent>
+            <div class="ci-stack" data-ui-id="admin.plugins.cloud.declaration.dialog">
+                <FreeLicenseDeclarationFields UiId="admin.plugins.cloud.declaration.fields" TestId="plugin-cloud-declaration-fields" @bind-Use="use" Disabled="busy" />
+                @if (ErrorFor("use") is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-declaration-error">@error</Callout> }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => open = false" data-ui-id="admin.plugins.cloud.declaration.cancel">@L["Cancel"]</Button>
+            <Button Variant="ButtonVariant.Primary" Loading="busy" Disabled="@(!CloudFreeLicenseUses.IsValid(use))" OnClick="SaveAsync"
+                    data-testid="plugin-cloud-declaration-save" data-ui-id="admin.plugins.cloud.declaration.save">@L["FreeLicenseDeclarationSave"]</Button>
+        </Footer>
+    </Dialog>
+}
+
+@code {
+    /// <summary>Raised after the declaration was saved (the Cloud section reloads its free licences).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private CloudFreeLicenseDeclaration? declaration;
+    private string? use;
+    private bool open, busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    /// <summary>Reads the declaration again (after a licence request or a refresh of the Cloud section).</summary>
+    public async Task LoadAsync()
+    {
+        await TryAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetFreeLicenseDeclarationAsync(scope, ct)));
+        StateHasChanged();
+    }
+
+    private string Label(string value) => value switch
+    {
+        CloudFreeLicenseUses.PersonPrivate => L["FreeLicenseUsePersonPrivate"],
+        CloudFreeLicenseUses.PersonProject => L["FreeLicenseUsePersonProject"],
+        CloudFreeLicenseUses.Organisation => L["FreeLicenseUseOrganisation"],
+        _ => value,
+    };
+
+    private Task OpenAsync()
+    {
+        FieldErrors.Clear();
+        use = declaration?.Use;
+        open = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        var request = new CloudFreeLicenseDeclarationRequest(use, declaration?.CurrentTermsVersion);
+        if (await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SetFreeLicenseDeclarationAsync(scope, request, ct))))
+        {
+            open = false;
+            Toast.Success(L["FreeLicenseDeclarationSaved"]);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+}

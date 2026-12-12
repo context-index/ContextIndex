@@ -143,6 +143,8 @@
                     <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="free-plugin-terms-accept"
                               data-ui-id="admin.plugins.catalog.install.accept-free-terms" />
                     @if (ErrorFor("acceptFreeTerms") is { } termsError) { <p class="ci-error ci-small">@termsError</p> }
+                    @* The free-licence declaration before the first free licence (nothing is shown when it was made for the current terms). *@
+                    <FreeLicenseDeclarationGate @ref="installDeclaration" UiId="admin.plugins.catalog.install.declaration" Disabled="busy" ReadyChanged="StateHasChanged" />
                 }
                 @if (ErrorFor("pluginId") is { } installError)
                 {
@@ -167,7 +169,7 @@
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.catalog.install.cancel">@L["Cancel"]</Button>
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(installing?.Entry.FreeTermsRequired == true && !termsAccepted)"
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(installing?.Entry.FreeTermsRequired == true && (!termsAccepted || installDeclaration?.Ready == false))"
                 OnClick="InstallAsync" data-testid="plugin-catalog-install-confirm" data-ui-id="admin.plugins.catalog.install.confirm">@L["PluginCatalogInstallButton"]</Button>
     </Footer>
 </Dialog>
@@ -196,6 +198,7 @@
     private readonly Dictionary<string, string> logos = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<int, string> screenshots = [];
     private PluginStoreDetail? detailDrawer;
+    private FreeLicenseDeclarationGate? installDeclaration;
     private IReadOnlyDictionary<string, PluginInfo> installedPlugins = new Dictionary<string, PluginInfo>(StringComparer.Ordinal);
     private bool loading = true, busy, detailOpen, installOpen, termsAccepted, incompatibleOpen, emptyCounted;
     /// <summary>The version of the licence terms the free-plugin terms link (recorded with the acceptance), null when none are linked.</summary>
@@ -464,6 +467,7 @@
     private async Task InstallAsync()
     {
         if (installing is not { } item) return;
+        if (item.Entry.FreeTermsRequired && installDeclaration is { } declaration && !await declaration.SaveAsync()) return;
         busy = true;
         FieldErrors.Clear();
         var accepted = item.Entry.FreeTermsRequired && termsAccepted;

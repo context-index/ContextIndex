@@ -77,7 +77,7 @@ internal static class WebGpuRuntime
         try
         {
             Register();
-            var env = OrtEnv.Instance();
+            var env = OnnxTelemetry.DisableEvents();
             var device = env.GetEpDevices().Single(d => d.EpName == WebGpuEp.GetEpName() &&
                 d.HardwareDevice.Type == OrtHardwareDeviceType.GPU && d.HardwareDevice.VendorId == gpu.VendorId &&
                 d.HardwareDevice.DeviceId == gpu.DeviceId);
@@ -110,6 +110,7 @@ internal static class WebGpuRuntime
         lock (GraphLock) graph = e5Graph ??= new WebGpuE5Graph(weights).Build();
         options.GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL;
         options.AddSessionConfigEntry("session.model_external_initializers_file_folder_path", Path.GetDirectoryName(Path.GetFullPath(modelPath))!);
+        OnnxTelemetry.DisableEvents();
         return new InferenceSession(graph, options);
     }
 

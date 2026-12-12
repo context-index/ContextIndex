@@ -191,6 +191,8 @@ public static class NotificationCatalog
         new(NotificationEventTypes.PluginLicensingChange, NotificationGroups.Licenses, NotificationSeverity.Info, true, InApp, ScopeSystem, Commerce: true),
         // New plugins in the ContextIndex Cloud store (GET /api/v1/catalog/new; only with the release switch on)
         new(NotificationEventTypes.PluginNew, NotificationGroups.Updates, NotificationSeverity.Info, true, InApp, ScopeSystem, Commerce: true),
+        // Free licences without the free-licence statement (after an update from 0.9.0-beta.5; once per licence-terms version)
+        new(NotificationEventTypes.FreeLicenseStatementMissing, NotificationGroups.Licenses, NotificationSeverity.Warning, true, InApp, ScopeSystem, Commerce: true),
         // Security
         new(NotificationEventTypes.SignInLockout, NotificationGroups.Security, NotificationSeverity.Warning, true, InAppEmail, ScopeUser),
         new(NotificationEventTypes.ApiKeyCreated, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),

@@ -63,7 +63,8 @@ les preuves du chat IA :
 1. **Recherche par mots-clés** : elle trouve les passages contenant des mots de la requête et les classe selon BM25 : les mots rares pèsent davantage que les mots courants,
    les mots répétés davantage qu'une mention unique, et les passages longs ne sont pas favorisés par leur longueur. SQLite utilise son index de recherche plein texte (FTS5),
    PostgreSQL sa recherche plein texte avec le même type de pondération. Les identifiants sont également décomposés en leurs éléments : une recherche de
-   `CustomerId` trouve donc aussi les passages concernant l'identifiant du client.
+   `CustomerId` trouve donc aussi les passages concernant l'identifiant du client. Les mots arabes sont trouvés avec ou sans leurs
+   signes diacritiques (tachkil) et le tatweel : `كتب` trouve aussi `كَتَبَ` et `كتـــب` ; les formes de lettres comme `أ` et `ا` restent distinctes.
 2. **Recherche sémantique** (Hybride et Sémantique) : elle convertit la requête en embedding avec le modèle d'embedding des projets et trouve les passages dont
    le sens est le plus proche (similarité cosinus des vecteurs), dans toute langue connue du modèle. Les projets utilisant des modèles d'embedding différents sont
    interrogés par modèle.

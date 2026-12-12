@@ -16,8 +16,9 @@ public static partial class ExcerptBuilder
     [GeneratedRegex(@"[\p{L}\p{N}_]{2,}")]
     private static partial Regex TermRegex();
 
+    /// <summary>The query's words, compared with the lines without Arabic marks and tatweel like keyword search (<see cref="KeywordText"/>).</summary>
     public static IReadOnlyList<string> Terms(string query) =>
-        TermRegex().Matches(query).Select(m => m.Value.ToLowerInvariant()).Distinct(StringComparer.Ordinal).Take(16).ToList();
+        TermRegex().Matches(KeywordText.Normalize(query)).Select(m => m.Value.ToLowerInvariant()).Distinct(StringComparer.Ordinal).Take(16).ToList();
 
     /// <summary>Returns the excerpt text and its 1-based line range inside the document.</summary>
     public static (string Text, int StartLine, int EndLine) Build(string chunkText, int chunkStartLine, IReadOnlyList<string> terms)
@@ -30,7 +31,7 @@ public static partial class ExcerptBuilder
         {
             for (var i = 0; i < lines.Length; i++)
             {
-                var lower = lines[i].ToLowerInvariant();
+                var lower = KeywordText.Normalize(lines[i]).ToLowerInvariant();
                 var score = 0;
                 foreach (var term in terms) if (lower.Contains(term, StringComparison.Ordinal)) score++;
                 if (score > bestScore) { bestScore = score; best = i; }

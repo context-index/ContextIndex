@@ -94,6 +94,27 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
     }
 
     [Fact]
+    public async Task Users_delete_names_the_chat_conversations_and_deletes_them_with_the_account()
+    {
+        var id = await fixture.CreateUserAsync("dora-cli", Roles.Reader);
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Chat.Conversations.IChatDb>();
+            db.ChatConversations.Add(new ContextIndex.Modules.Chat.Conversations.ChatConversation { UserId = id, Title = "Orders" });
+            await db.SaveChangesAsync();
+        }
+        // No terminal and no --yes: the question names the conversation and nothing is deleted.
+        var refused = await RemoteAsync("users", "delete", "dora-cli");
+        Assert.NotEqual(0, refused.ExitCode);
+        Assert.Contains("1 chat conversation(s)", refused.Error, StringComparison.Ordinal);
+        var deleted = await RemoteAsync("users", "delete", "dora-cli", "--yes");
+        Assert.True(deleted.ExitCode == 0, deleted.Error);
+        using (var scope = fixture.Services.CreateScope())
+            Assert.False(await scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Chat.Conversations.IChatDb>().ChatConversations
+                .AnyAsync(c => c.UserId == id));
+    }
+
+    [Fact]
     public async Task Turning_on_the_automatic_deletion_of_conversations_asks_once_more_like_the_dialog()
     {
         try

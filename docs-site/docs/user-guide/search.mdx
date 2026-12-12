@@ -63,7 +63,8 @@ the evidence of the AI chat:
 1. **Keyword retrieval** finds the passages that contain words of the query, ranked by BM25: rare words weigh more than common ones,
    repeated words more than a single mention, and long passages are not favoured for their length. SQLite uses its full-text index (FTS5),
    PostgreSQL its full-text search with the same kind of weighting. Identifiers are also split into their parts, so a query for
-   `CustomerId` also finds passages about the customer id.
+   `CustomerId` also finds passages about the customer id. Arabic words are found with or without their diacritics (tashkeel) and
+   tatweel: `كتب` also finds `كَتَبَ` and `كتـــب`; letter forms such as `أ` and `ا` stay distinct.
 2. **Semantic retrieval** (Hybrid and Semantic) embeds the query with the embedding model of the projects and finds the passages whose
    meaning is closest (cosine similarity of the vectors), in any language the model knows. Projects with different embedding models are
    searched per model.

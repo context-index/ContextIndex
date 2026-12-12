@@ -27,14 +27,14 @@ namespace ContextIndex.IntegrationTests.Cloud;
 /// its expiry plus grace (the rules of paid licences), free plugins installed before get their licence at the next pass, a Personal licence is
 /// turned into a free-plugin licence, and an older cloud without the endpoint leaves a valid Personal licence working.
 /// </summary>
-public sealed class FreePluginLicenceTests
+public sealed partial class FreePluginLicenceTests
 {
     private const string Id = "acme.free-lines";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private static readonly PublisherKeyPair Publisher = PublisherKeys.Generate();
 
-    private static Task<Setup> CreateAsync(bool enabled = true, bool personal = true, Action<IServiceCollection>? configure = null) =>
-        CloudServiceTests.CreateAsync(enabled: enabled, configure: configure,
+    private static Task<Setup> CreateAsync(bool enabled = true, bool personal = true, bool declared = true, Action<IServiceCollection>? configure = null) =>
+        CloudServiceTests.CreateAsync(enabled: enabled, declared: declared, configure: configure,
         settings: new Dictionary<string, string?>
         {
             ["ContextIndex:Plugins:Enabled"] = "true",
@@ -56,10 +56,10 @@ public sealed class FreePluginLicenceTests
         }
         """);
 
-    private static async Task InstallAsync(Setup setup)
+    private static async Task<PluginInstallResult> InstallAsync(Setup setup)
     {
         await using var scope = setup.Env.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(TestEnvironment.Admin, new MemoryStream(Package()), "free-lines.cipkg", Ct);
+        return await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(TestEnvironment.Admin, new MemoryStream(Package()), "free-lines.cipkg", Ct);
     }
 
     private static PluginRuntime Runtime(Setup setup) => setup.Env.Services.GetRequiredService<PluginRuntime>();

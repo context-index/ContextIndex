@@ -16,15 +16,57 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Changed
 
-- **Plugin licensing settings from the signed catalog:** the plugin store reads each plugin's licensing settings from the signed
-  catalog (`licensingModel`) instead of assuming one model for every plugin. A plugin without a free Personal licence no longer shows
-  the free-licence offer, the free licence's renewal period can differ per plugin, and a plugin with a basic and an advanced level
-  shows which level the installed licence grants. Catalogs without these settings keep the previous behaviour.
 - **Licensing notices for plugins:** ContextIndex can show licensing notices for installed plugins from the ContextIndex Cloud
   (notification type `plugin.licensing_change`, in-app by default).
 - **Free Personal licences are no longer renewed over a trial or a bought licence:** the automatic renewal of a free Personal
   licence now skips (and forgets) it when a usable trial or paid licence of the plugin was installed since, like the free-plugin
   licence already did.
+
+## [0.9.0-beta.6] - 2026-12-12
+
+### Highlights
+
+- **Licensing settings per plugin:** the plugin store takes each plugin's licensing settings from the signed catalog: whether a free
+  Personal licence is offered, how long a free licence runs before it is renewed, and, for a plugin with a basic and an advanced level,
+  which level the installed licence grants.
+- **Free-licence declaration:** before ContextIndex requests a free licence, an administrator states once who uses it (a private
+  person, privately or for a project, or a company or organisation). The statement is asked again only when the licence terms change,
+  and it changes nothing the free licences allow.
+- **Contributor agreement 1.1:** contributions are accepted under the Contributor Copyright Assignment Agreement 1.1, which names
+  CISAL 1.1; authors who accepted 1.0 accept 1.1 once.
+- **Arabic keyword search ignores diacritics:** a word is found whether the text or the query carries tashkeel or tatweel. **After the
+  update, every project's next indexing run parses and chunks every file again once** (roughly a full indexing run without the
+  embedding step; stored embeddings are kept). Projects without automatic runs need one run started by hand; until then, older text
+  with Arabic diacritics stays unfindable by keyword.
+- **Chat conversations:** they are kept until their user deletes them (automatic deletion only when an administrator sets a period),
+  and deleting a user account deletes that user's conversations.
+- **ONNX Runtime telemetry off:** ContextIndex switches off the usage data the official ONNX Runtime builds collect for Microsoft
+  (on Windows with the default DirectML build only partly: its start-up event is still written).
+
+### Added
+
+- **Free-licence declaration:** before ContextIndex requests a free licence, an administrator states who uses it: a private person (for
+  private purposes or for a project: work, a client or a business) or a company or organisation. It is asked once per installation and
+  again when the licence terms change, on every path: the store's install dialogs and the free Personal licence ask it; the CLI asks the
+  two questions on the terminal before `cloud free-license`, `cloud free-plugin-license` and the install of a free plugin (or takes
+  `--use person-private|person-project|organisation`; without a terminal and without `--use` it stops with exit code 2 and sends
+  nothing); the HTTP API refuses a free licence request without `use` while none is stored for the current licence terms (400, field
+  `use`); the automatic paths use the stored statement and request no new free licence without one. The ContextIndex Cloud page shows
+  it and lets you change it (audited `cloud.free-license-declaration.changed`, old → new). It is sent with every free licence request,
+  renewals included, and the ContextIndex Cloud records it with the licence and the licence-terms version. It changes nothing the free
+  licences allow. Free licences requested by 0.9.0-beta.5 or older are renewed as before and recorded as "not stated" until the
+  statement is made; their administrators get the notification `plugin.free_license_statement` once per licence-terms version, with a
+  link to the statement. HTTP API `GET`/`PUT /api/v1/admin/cloud/free-license-declaration` (and `use` in the bodies of
+  `POST .../free-plugin-licenses/{pluginId}` and `POST .../store/{pluginId}/free-license`), CLI `cloud free-license-declaration`,
+  `cloud free-license-declare --use` and `--use` on the free licence and plugin install commands.
+
+### Changed
+
+- **Contributor agreement: CCA 1.1.** The Contributor Copyright Assignment Agreement 1.1 of 12 December 2026 (`CONTRIBUTOR_ASSIGNMENT.md`)
+  names CISAL 1.1 as the related project license; no other wording changed. The CCA check asks for the 1.1 acceptance sentence (new
+  SHA-256) and stores the records in a new signatures folder (`signatures/cca-1.1`); authors who accepted 1.0 accept 1.1 once. The 1.0
+  text is kept byte for byte in `docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`, and `RepositoryHygieneTests` checks that it still has the
+  hash its acceptance records name. Documentation: [Contributing](docs-site/docs/developer-guide/contributing.md#the-cca-check).
 - **Chat conversations are kept until their user deletes them.** The daily maintenance deleted conversations without activity after
   90 days by default; now nothing is deleted automatically unless an administrator chooses a period in *AI models → Settings*
   (*Delete inactive conversations after*: Never, the default, or 1 month to 2 years; `retentionDays` in the API and the CLI, 0 = never).
@@ -33,9 +75,30 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   90 days included, is kept). Turning the deletion on, or shortening it, needs a second confirmation (a dialog;
   `confirmConversationCleanup=true` in the API, a question or `--yes` in `chat settings set`), and every run that deleted conversations is
   audited (`chat.conversations-expired`, with the number only).
+- **Plugin licensing settings from the signed catalog:** the plugin store reads each plugin's licensing settings from the signed
+  catalog (`licensingModel`) instead of assuming one model for every plugin. A plugin without a free Personal licence no longer shows
+  the free-licence offer, the free licence's renewal period can differ per plugin, and a plugin with a basic and an advanced level
+  shows which level the installed licence grants. Catalogs without these settings keep the previous behaviour.
+- **Deleting a user account deletes the user's chat conversations.** Until now they stayed in the database without anyone who could
+  open them. Every account deletion (dashboard, `DELETE /api/v1/admin/users/{user}`, `users delete`) now deletes the user's conversations
+  with their messages, evidence, citations and memory notes, and the user's own chat memory; running answers are stopped first. The
+  delete confirmation names how many conversations there are (`GET /api/v1/admin/chat/users/{user}` returns the number; the CLI asks
+  with it), and the audit log records `chat.account-conversations-deleted` with the number only. Disabling an account deletes nothing.
 
 ### Fixed
 
+- **ONNX Runtime telemetry:** the official ONNX Runtime builds that run the local embedding models collect usage data for Microsoft by
+  default. ContextIndex now switches it off before ONNX Runtime starts on Linux and macOS (`ORT_DISABLE_TELEMETRY=1`) and in Windows
+  builds with the CPU runtime (ONNX Runtime's internal `ORT_RUNNING_UNIT_TESTS` switch). **The default Windows build (DirectML,
+  ONNX Runtime 1.24.4) is only partly covered:** it has no such switch, so its start-up event is still written to Windows event tracing
+  (runtime version, CPU, memory); later events are switched off. No elevated event trace has been recorded.
+- **Keyword search in Arabic:** a word is found whether the text or the query carries its diacritics (tashkeel: harakat, tanween,
+  shadda, sukun, the superscript alef) and tatweel, on SQLite and PostgreSQL: `كتب`, `كَتَبَ` and `كتـــب` find each other. The
+  full-text tokenizer split a word with marks into single letters, so it was found neither with nor without them. A hamza or madda
+  written as a separate mark is joined to its letter (`ا` + `ٔ` = `أ`). Letter forms stay distinct (`أ` `إ` `آ` `ا`, `ى` `ي`, `ة` `ه`),
+  and text in other scripts is indexed as before. Result excerpts start at the matching line also when only one side carries marks.
+  Existing indexes are brought up to date by their next indexing run, which analyzes every file again once (the analyzer fingerprint
+  changed); stored embeddings are kept, as the embedded text is unchanged.
 - **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the
   sanctions source links under it open SECO's English pages (sanctions overview, search for sanctioned persons and entities) instead
   of German ones; the list of ordinances in force exists only in German, French and Italian and keeps its German link, now marked
