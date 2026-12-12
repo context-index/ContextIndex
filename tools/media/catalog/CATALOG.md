@@ -1372,42 +1372,42 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Event types and defaults `admin.notifications.event-types.type-matrix` (section): 8 / 0 / 0 — **changed**
         - Administrators only `admin.notifications.event-types.type-matrix.administrators-only` (setting): 8 / 0 / 0 — **changed**
         - Model download failed `admin.notifications.event-types.type-matrix.ai-model-download-failed` (behavior): 0 / 0 / 0 — **changed**
-        - Model download finished `admin.notifications.event-types.type-matrix.ai-model-download-finished` (behavior): 0 / 0 / 0 — **changed**
-        - AI model unloaded to save energy `admin.notifications.event-types.type-matrix.ai-model-energy-save-unload` (behavior): 0 / 0 / 0 — **changed**
-        - AI model failed to load `admin.notifications.event-types.type-matrix.ai-model-load-failed` (behavior): 0 / 0 / 0 — **changed**
-        - AI model loaded `admin.notifications.event-types.type-matrix.ai-model-loaded` (behavior): 0 / 0 / 0 — **changed**
-        - AI model out of memory `admin.notifications.event-types.type-matrix.ai-model-out-of-memory` (behavior): 0 / 0 / 0 — **changed**
-        - AI model unloaded `admin.notifications.event-types.type-matrix.ai-model-unloaded` (behavior): 0 / 0 / 0 — **changed**
-        - HTTP API error spike `admin.notifications.event-types.type-matrix.api-error-spike` (behavior): 0 / 0 / 0 — **changed**
-        - Database unreachable `admin.notifications.event-types.type-matrix.database-unreachable` (behavior): 0 / 0 / 0 — **changed**
+        - Model download finished `admin.notifications.event-types.type-matrix.ai-model-download-finished` (behavior): 0 / 0 / 0
+        - AI model unloaded to save energy `admin.notifications.event-types.type-matrix.ai-model-energy-save-unload` (behavior): 0 / 0 / 0
+        - AI model failed to load `admin.notifications.event-types.type-matrix.ai-model-load-failed` (behavior): 0 / 0 / 0
+        - AI model loaded `admin.notifications.event-types.type-matrix.ai-model-loaded` (behavior): 0 / 0 / 0
+        - AI model out of memory `admin.notifications.event-types.type-matrix.ai-model-out-of-memory` (behavior): 0 / 0 / 0
+        - AI model unloaded `admin.notifications.event-types.type-matrix.ai-model-unloaded` (behavior): 0 / 0 / 0
+        - HTTP API error spike `admin.notifications.event-types.type-matrix.api-error-spike` (behavior): 0 / 0 / 0
+        - Database unreachable `admin.notifications.event-types.type-matrix.database-unreachable` (behavior): 0 / 0 / 0
         - Default channels `admin.notifications.event-types.type-matrix.default-channels` (setting): 8 / 0 / 0 — **changed**
-        - Embedding model unavailable `admin.notifications.event-types.type-matrix.embedding-unavailable` (behavior): 0 / 0 / 0 — **changed**
-        - Stale index `admin.notifications.event-types.type-matrix.index-stale` (behavior): 0 / 0 / 0 — **changed**
-        - Indexing failed `admin.notifications.event-types.type-matrix.indexing-failed` (behavior): 0 / 0 / 0 — **changed**
-        - Files failed to index `admin.notifications.event-types.type-matrix.indexing-file-errors` (behavior): 0 / 0 / 0 — **changed**
-        - Watching for changes failed `admin.notifications.event-types.type-matrix.indexing-watch-failed` (behavior): 0 / 0 / 0 — **changed**
+        - Embedding model unavailable `admin.notifications.event-types.type-matrix.embedding-unavailable` (behavior): 0 / 0 / 0
+        - Stale index `admin.notifications.event-types.type-matrix.index-stale` (behavior): 0 / 0 / 0
+        - Indexing failed `admin.notifications.event-types.type-matrix.indexing-failed` (behavior): 0 / 0 / 0
+        - Files failed to index `admin.notifications.event-types.type-matrix.indexing-file-errors` (behavior): 0 / 0 / 0
+        - Watching for changes failed `admin.notifications.event-types.type-matrix.indexing-watch-failed` (behavior): 0 / 0 / 0
         - Mandatory `admin.notifications.event-types.type-matrix.mandatory` (setting): 8 / 0 / 0 — **changed**
-        - Rejected MCP requests `admin.notifications.event-types.type-matrix.mcp-auth-failures` (behavior): 0 / 0 / 0 — **changed**
+        - Rejected MCP requests `admin.notifications.event-types.type-matrix.mcp-auth-failures` (behavior): 0 / 0 / 0
         - Notification type of a plugin (matrix) `admin.notifications.event-types.type-matrix.plugin-type` (element): 13 / 0 / 0 — **changed**
           - Not available now (plugin, matrix) `admin.notifications.event-types.type-matrix.plugin-type.unavailable` (element): 7 / 0 / 0 — **changed**
-        - High CPU use `admin.notifications.event-types.type-matrix.resource-cpu` (behavior): 0 / 0 / 0 — **changed**
-        - Low disk space `admin.notifications.event-types.type-matrix.resource-disk` (behavior): 0 / 0 / 0 — **changed**
-        - Disk busy `admin.notifications.event-types.type-matrix.resource-disk-active` (behavior): 0 / 0 / 0 — **changed**
-        - GPU memory almost full `admin.notifications.event-types.type-matrix.resource-gpu-memory` (behavior): 0 / 0 / 0 — **changed**
-        - High memory use `admin.notifications.event-types.type-matrix.resource-memory` (behavior): 0 / 0 / 0 — **changed**
-        - Network errors `admin.notifications.event-types.type-matrix.resource-network-errors` (behavior): 0 / 0 / 0 — **changed**
-        - High temperature `admin.notifications.event-types.type-matrix.resource-temperature` (behavior): 0 / 0 / 0 — **changed**
-        - Administrative change `admin.notifications.event-types.type-matrix.security-admin-change` (behavior): 0 / 0 / 0 — **changed**
-        - New API key created `admin.notifications.event-types.type-matrix.security-api-key-created` (behavior): 0 / 0 / 0 — **changed**
-        - Sign-in lockout `admin.notifications.event-types.type-matrix.security-lockout` (behavior): 0 / 0 / 0 — **changed**
-        - Project database change failed `admin.notifications.event-types.type-matrix.storage-change-failed` (behavior): 0 / 0 / 0 — **changed**
-        - PostgreSQL connection check failed `admin.notifications.event-types.type-matrix.storage-connector-check-failed` (behavior): 0 / 0 / 0 — **changed**
-        - Large SQLite project `admin.notifications.event-types.type-matrix.storage-large-sqlite` (behavior): 0 / 0 / 0 — **changed**
-        - Recovered after an unexpected stop `admin.notifications.event-types.type-matrix.system-crash-recovered` (behavior): 0 / 0 / 0 — **changed**
-        - Service started `admin.notifications.event-types.type-matrix.system-started` (behavior): 0 / 0 / 0 — **changed**
-        - Service stopping `admin.notifications.event-types.type-matrix.system-stopping` (behavior): 0 / 0 / 0 — **changed**
-        - New version available `admin.notifications.event-types.type-matrix.update-available` (behavior): 0 / 0 / 0 — **changed**
-        - Rate limits reached `admin.notifications.event-types.type-matrix.usage-rate-limited` (behavior): 0 / 0 / 0 — **changed**
+        - High CPU use `admin.notifications.event-types.type-matrix.resource-cpu` (behavior): 0 / 0 / 0
+        - Low disk space `admin.notifications.event-types.type-matrix.resource-disk` (behavior): 0 / 0 / 0
+        - Disk busy `admin.notifications.event-types.type-matrix.resource-disk-active` (behavior): 0 / 0 / 0
+        - GPU memory almost full `admin.notifications.event-types.type-matrix.resource-gpu-memory` (behavior): 0 / 0 / 0
+        - High memory use `admin.notifications.event-types.type-matrix.resource-memory` (behavior): 0 / 0 / 0
+        - Network errors `admin.notifications.event-types.type-matrix.resource-network-errors` (behavior): 0 / 0 / 0
+        - High temperature `admin.notifications.event-types.type-matrix.resource-temperature` (behavior): 0 / 0 / 0
+        - Administrative change `admin.notifications.event-types.type-matrix.security-admin-change` (behavior): 0 / 0 / 0
+        - New API key created `admin.notifications.event-types.type-matrix.security-api-key-created` (behavior): 0 / 0 / 0
+        - Sign-in lockout `admin.notifications.event-types.type-matrix.security-lockout` (behavior): 0 / 0 / 0
+        - Project database change failed `admin.notifications.event-types.type-matrix.storage-change-failed` (behavior): 0 / 0 / 0
+        - PostgreSQL connection check failed `admin.notifications.event-types.type-matrix.storage-connector-check-failed` (behavior): 0 / 0 / 0
+        - Large SQLite project `admin.notifications.event-types.type-matrix.storage-large-sqlite` (behavior): 0 / 0 / 0
+        - Recovered after an unexpected stop `admin.notifications.event-types.type-matrix.system-crash-recovered` (behavior): 0 / 0 / 0
+        - Service started `admin.notifications.event-types.type-matrix.system-started` (behavior): 0 / 0 / 0
+        - Service stopping `admin.notifications.event-types.type-matrix.system-stopping` (behavior): 0 / 0 / 0
+        - New version available `admin.notifications.event-types.type-matrix.update-available` (behavior): 0 / 0 / 0
+        - Rate limits reached `admin.notifications.event-types.type-matrix.usage-rate-limited` (behavior): 0 / 0 / 0
     - The notification settings could not be loaded. `admin.notifications.load-error` (element): 0 / 0 / 0 — **changed**
     - Loading `admin.notifications.loading` (element): 9 / 0 / 0 — **changed**
     - Development mail capture `admin.notifications.mail-capture` (section): 6 / 0 / 0 — **changed**
@@ -1610,7 +1610,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Cancel `admin.plugins.cloud.purchase-pending.cancel` (action): 10 / 0 / 0 — **changed**
           - Open checkout `admin.plugins.cloud.purchase-pending.checkout` (action): 9 / 0 / 0 — **changed**
         - Recover with a licence key `admin.plugins.cloud.recover` (action): 9 / 0 / 0 — **changed**
-          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 9 / 0 / 0 — **changed**
+          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 9 / 0 / 0
             - Cancel `admin.plugins.cloud.recover.cancel` (action): 10 / 0 / 0 — **changed**
             - Recover with a licence key `admin.plugins.cloud.recover.confirm` (action): 9 / 0 / 0 — **changed**
             - E-mail used at checkout `admin.plugins.cloud.recover.email` (setting): 9 / 0 / 0 — **changed**
@@ -1630,7 +1630,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Unsaved changes `admin.plugins.cloud.save-bar.changed` (element): 3 / 0 / 0 — **changed**
         - Discard changes `admin.plugins.cloud.save-bar.discard` (action): 3 / 0 / 0 — **changed**
         - Review validation errors `admin.plugins.cloud.save-bar.errors` (action): 2 / 0 / 0 — **changed**
-      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 10 / 0 / 0 — **changed**
+      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 10 / 0 / 0
         - Buy `admin.plugins.cloud.store.buy` (action): 9 / 0 / 0 — **changed**
           - Buy a plugin `admin.plugins.cloud.purchase.dialog` (dialog): 9 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.purchase.cancel` (action): 10 / 0 / 0 — **changed**
@@ -1646,20 +1646,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Tax note `admin.plugins.cloud.purchase.tax-note` (element): 9 / 0 / 0 — **changed**
             - Users `admin.plugins.cloud.purchase.user-seats` (setting): 9 / 0 / 0 — **changed**
         - Not compatible (store) `admin.plugins.cloud.store.compatibility` (element): 9 / 0 / 0 — **changed**
-        - Downloads `admin.plugins.cloud.store.downloads` (action): 9 / 0 / 0 — **changed**
+        - Downloads `admin.plugins.cloud.store.downloads` (action): 9 / 0 / 0
           - Downloads of a plugin `admin.plugins.cloud.artifacts.dialog` (dialog): 11 / 0 / 0 — **changed**
             - Close `admin.plugins.cloud.artifacts.close` (action): 10 / 0 / 0 — **changed**
-            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 11 / 0 / 0 — **changed**
+            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 11 / 0 / 0
               - Download `admin.plugins.cloud.artifacts.download` (action): 11 / 0 / 0 — **changed**
               - Test badge `admin.plugins.cloud.artifacts.entry.test` (element): 10 / 0 / 0 — **changed**
-        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 9 / 0 / 0 — **changed**
+        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 9 / 0 / 0
           - Free Personal licence `admin.plugins.cloud.free-license.dialog` (dialog): 9 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.free-license.cancel` (action): 10 / 0 / 0 — **changed**
             - Get the free licence `admin.plugins.cloud.free-license.confirm` (action): 9 / 0 / 0 — **changed**
             - I use the plugin for non-commercial purposes only `admin.plugins.cloud.free-license.non-commercial` (setting): 9 / 0 / 0 — **changed**
             - Licence terms `admin.plugins.cloud.free-license.terms` (action): 9 / 0 / 0 — **changed**
         - Download `admin.plugins.cloud.store.install` (action): 10 / 0 / 0 — **changed**
-          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 9 / 0 / 0 — **changed**
+          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 9 / 0 / 0
             - Accept the free-plugin terms `admin.plugins.cloud.store.install.accept-free-terms` (setting): 9 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.store.install.cancel` (action): 10 / 0 / 0 — **changed**
             - Download (confirm) `admin.plugins.cloud.store.install.confirm` (action): 10 / 0 / 0 — **changed**
@@ -1672,10 +1672,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Try `admin.plugins.cloud.trial.confirm` (action): 9 / 0 / 0 — **changed**
             - Your e-mail `admin.plugins.cloud.trial.email` (setting): 9 / 0 / 0 — **changed**
       - Check the catalog `admin.plugins.cloud.store.refresh` (action): 9 / 0 / 0 — **changed**
-      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 9 / 0 / 0 — **changed**
-        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 9 / 0 / 0 — **changed**
-          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 9 / 0 / 0 — **changed**
-            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 9 / 0 / 0 — **changed**
+      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 9 / 0 / 0
+        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 9 / 0 / 0
+          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 9 / 0 / 0
+            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 9 / 0 / 0
               - Cancel `admin.plugins.cloud.refund.cancel` (action): 10 / 0 / 0 — **changed**
               - Request a refund `admin.plugins.cloud.refund.confirm` (action): 9 / 0 / 0 — **changed**
               - Reason (optional) `admin.plugins.cloud.refund.reason` (setting): 9 / 0 / 0 — **changed**
@@ -1733,11 +1733,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Free-plugin terms of an upload `admin.plugins.install.free-terms` (element): 7 / 0 / 0 — **changed**
         - Accept the free-plugin terms `admin.plugins.install.free-terms.accept` (setting): 7 / 0 / 0 — **changed**
         - Install with the terms accepted `admin.plugins.install.free-terms.install` (action): 7 / 0 / 0 — **changed**
-        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0 — **changed**
+        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0
       - Installation id `admin.plugins.install.instance-id` (element): 0 / 0 / 0
       - Internet required for activation (warning) `admin.plugins.install.internet-required` (element): 6 / 0 / 0 — **changed**
-      - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0 — **changed**
-        - Upload errors `admin.plugins.install.upload.errors` (element): 0 / 0 / 0 — **changed**
+      - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0
+        - Upload errors `admin.plugins.install.upload.errors` (element): 0 / 0 / 0
     - Installed `admin.plugins.installed` (section): 8 / 0 / 0 — **changed**
       - Open the plugin store `admin.plugins.installed.browse` (action): 7 / 0 / 0 — **changed**
       - Built-in component `admin.plugins.installed.built-in` (element): 9 / 0 / 0 — **changed**
@@ -1764,7 +1764,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Download and install `admin.plugins.catalog.install.confirm` (action): 5 / 0 / 0 — **changed**
             - Install error `admin.plugins.catalog.install.error` (element): 7 / 0 / 0 — **changed**
               - Refresh catalog `admin.plugins.catalog.install.error.refresh` (action): 7 / 0 / 0 — **changed**
-            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0 — **changed**
+            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0
             - Catalog loaded again `admin.plugins.catalog.install.refreshed` (element): 5 / 0 / 0 — **changed**
         - Catalog set by the configuration `admin.plugins.catalog.locked` (element): 6 / 0 / 0 — **changed**
         - Open the plugin store `admin.plugins.catalog.open-store` (action): 9 / 0 / 0 — **changed**
@@ -1833,13 +1833,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Plugin details `admin.plugins.store.detail` (dialog): 9 / 0 / 0 — **changed**
       - Actions `admin.plugins.store.detail.actions` (element): 8 / 0 / 0 — **changed**
       - Store detail.approve `admin.plugins.store.detail.approve` (section): 8 / 0 / 0 — **changed**
-      - Buy `admin.plugins.store.detail.buy` (action): 9 / 0 / 0 — **changed**
+      - Buy `admin.plugins.store.detail.buy` (action): 9 / 0 / 0
       - Close `admin.plugins.store.detail.close` (action): 8 / 0 / 0 — **changed**
       - Description `admin.plugins.store.detail.description` (element): 9 / 0 / 0 — **changed**
-      - Download `admin.plugins.store.detail.download` (action): 11 / 0 / 0 — **changed**
-      - Downloads `admin.plugins.store.detail.downloads` (action): 10 / 0 / 0 — **changed**
+      - Download `admin.plugins.store.detail.download` (action): 11 / 0 / 0
+      - Downloads `admin.plugins.store.detail.downloads` (action): 10 / 0 / 0
       - Facts `admin.plugins.store.detail.facts` (element): 9 / 0 / 0 — **changed**
-      - Get the free licence `admin.plugins.store.detail.free-license` (action): 10 / 0 / 0 — **changed**
+      - Get the free licence `admin.plugins.store.detail.free-license` (action): 10 / 0 / 0
       - Screenshots `admin.plugins.store.detail.gallery` (element): 7 / 0 / 0 — **changed**
         - Next screenshot `admin.plugins.store.detail.gallery.next` (action): 7 / 0 / 0 — **changed**
         - Previous screenshot `admin.plugins.store.detail.gallery.previous` (action): 7 / 0 / 0 — **changed**
@@ -1856,7 +1856,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Requirements and compatibility `admin.plugins.store.detail.requirements` (element): 9 / 0 / 0 — **changed**
       - Test badge `admin.plugins.store.detail.test` (element): 8 / 0 / 0 — **changed**
       - Tested with this version `admin.plugins.store.detail.tested` (element): 4 / 0 / 0 — **changed**
-      - Try `admin.plugins.store.detail.trial` (action): 10 / 0 / 0 — **changed**
+      - Try `admin.plugins.store.detail.trial` (action): 10 / 0 / 0
       - Not tested with this version `admin.plugins.store.detail.untested` (element): 7 / 0 / 0 — **changed**
       - Details `admin.plugins.store.detail.website` (action): 8 / 0 / 0 — **changed**
     - Nothing to show (empty state) `admin.plugins.store.empty` (element): 7 / 0 / 0 — **changed**
@@ -2205,7 +2205,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Rename conversation `chat.header.rename` (action): 0 / 0 / 0 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 0 / 0 / 0 — **changed**
     - New conversation `chat.header.title` (element): 4 / 0 / 0 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0 — **changed**
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0
   - The chat could not be loaded. `chat.load-error` (element): 0 / 0 / 0 — **changed**
   - Loading `chat.loading` (element): 3 / 0 / 0 — **changed**
   - Conversation `chat.log` (section): 0 / 0 / 0 — **changed**
@@ -2220,7 +2220,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 0
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 0 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
@@ -2236,8 +2236,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
       - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
     - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0
       - Allow for this conversation `chat.log.consent.allow` (action): 0 / 0 / 0 — **changed**
@@ -2270,7 +2270,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export as .md `chat.memory-drawer.conversation.export` (action): 0 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 0 / 0 / 0 — **changed**
       - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
     - All my conversations `chat.memory-drawer.user` (section): 0 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0
       - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0
@@ -2281,7 +2281,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0
     - This model runs on another machine `chat.notices.remote-model` (element): 0 / 0 / 0
     - Resource warning `chat.notices.resource-warning` (element): 3 / 0 / 0
-    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0 — **changed**
+    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0
   - Options `chat.options-drawer` (dialog): 0 / 0 / 0
     - Evidence budget (tokens) `chat.options-drawer.context-budget` (setting): 0 / 0 / 0 — **changed**
     - Context window of the model: {0} tokens (prompt and answer). `chat.options-drawer.context-window` (element): 0 / 0 / 0 — **changed**
@@ -2429,7 +2429,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0
     - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0
     - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0
-    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0
     - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0
     - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0
     - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0
@@ -42216,14 +42216,12 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 48 feature(s)
 - `administration/monitoring`: 71 feature(s)
-- `administration/notifications`: 20 feature(s)
 - `administration/oauth-clients`: 45 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
 - `administration/plugin-data`: 18 feature(s)
 - `administration/plugin-store`: 64 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
-- `administration/plugins`: 18 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
 - `administration/security-hardening`: 37 feature(s)
@@ -42289,6 +42287,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
+- `user-guide/ai-chat`: 47 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
@@ -42302,6 +42301,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
+- `user-guide/local-ai-models`: 9 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 288 feature(s)
