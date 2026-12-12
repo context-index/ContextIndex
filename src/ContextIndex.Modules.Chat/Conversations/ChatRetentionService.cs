@@ -8,8 +8,9 @@ using Microsoft.Extensions.Logging;
 namespace ContextIndex.Modules.Chat.Conversations;
 
 /// <summary>
-/// Deletes conversations that were not updated within <see cref="ChatSettings.RetentionDays"/> and the model runtime's events older than
-/// <see cref="ChatSettings.ModelEventRetentionDays"/> (never by default) - run by the daily maintenance.
+/// Deletes conversations that were not updated within <see cref="ChatSettings.RetentionDays"/> (never by default: a conversation is kept until
+/// its user deletes it) and the model runtime's events older than <see cref="ChatSettings.ModelEventRetentionDays"/> (never by default) - run by
+/// the daily maintenance.
 /// </summary>
 public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings, ILogger<ChatRetentionService> logger)
 {

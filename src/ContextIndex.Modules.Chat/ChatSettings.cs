@@ -93,8 +93,15 @@ public sealed record ChatSettings
     /// <summary>Parallel chats per model, loaded models, memory budget, automatic loading and energy saving.</summary>
     public ChatRuntimeSettings Runtime { get; init; } = new();
 
-    /// <summary>Conversations not updated for this many days are deleted; 0 = keep until deleted by the user.</summary>
-    public int RetentionDays { get; init; } = 90;
+    /// <summary>
+    /// 0 (the default, owner decision 2026-12-12): a conversation is kept until its user deletes it. Above 0, an explicit choice of an
+    /// administrator: the daily maintenance permanently deletes conversations not updated for this many days, with their messages and memory
+    /// notes. Settings stored before keep their value (in 0.9.0-beta.5 and earlier the default was 90, written with every save).
+    /// </summary>
+    public int RetentionDays { get; init; }
+
+    /// <summary>The choices of <see cref="RetentionDays"/> in the settings (0: never, the default).</summary>
+    public static readonly IReadOnlyList<int> RetentionChoices = [0, 30, 90, 180, 365, 730];
 
     /// <summary>
     /// The model runtime's events (load, unload, failure, fallback, energy saving) older than this many days are deleted by the daily

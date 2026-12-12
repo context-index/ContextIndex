@@ -769,7 +769,7 @@ Die Grenzen dürfen nicht unter den Standardwerten der Unterhaltungen liegen, so
 | <span class="ci-ui" data-key="AiUserMemory">Gedächtnis für alle Unterhaltungen eines Benutzers erlauben</span> | aus | Jeder Benutzer darf persönliche Notizen führen, die dem Modell in allen seinen Unterhaltungen mitgegeben werden. |
 | <span class="ci-ui" data-key="AiMemoryBudget">Gedächtnisbudget (Tokens pro Frage)</span> | 600 | Tokens an Notizen, die das Modell je Frage erhält, 64 bis 8192. |
 | <span class="ci-ui" data-key="AiRelationshipExpansion">Beziehungserweiterung</span> | ein | Das Modell erhält auch die Passagen, die in der Frage genannte Entitäten und die mit ihnen verbundenen Entitäten definieren. |
-| <span class="ci-ui" data-key="AiRetentionDays">Unterhaltungen löschen nach (Tagen)</span> | 90 | Unterhaltungen ohne Aktivität in so vielen Tagen (0 bis 3650) löscht die tägliche Wartung; bei 0 bleiben sie, bis der Benutzer sie löscht. |
+| <span class="ci-ui" data-key="AiRetentionDays">Inaktive Unterhaltungen löschen nach</span> | <span class="ci-ui" data-key="AiEventKeepNever">Nie</span> | Nie behält jede Unterhaltung, bis ihr Benutzer sie löscht. Mit 1 Monat, 3 Monaten, 6 Monaten, 1 Jahr oder 2 Jahren löscht die tägliche Wartung Unterhaltungen, die so lange ohne Aktivität sind, endgültig, mit ihren Nachrichten und Gedächtnisnotizen; ein über die API oder die CLI gesetzter Wert (1 bis 3650 Tage) erscheint in Tagen. Eine Installation, die ihre Chat-Einstellungen mit 0.9.0-beta.5 oder früher gespeichert hat, behält den gespeicherten Wert, meist 90 Tage: Wähle Nie, damit die Unterhaltungen bleiben. |
 
 ### Zeitpläne zum Energiesparen {#energy-schedules}
 

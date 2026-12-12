@@ -2802,8 +2802,8 @@
   <data name="AiTimeout" xml:space="preserve"><value>Generation timeout</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Unload after idle time</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = keep loaded</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Delete conversations after (days)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Days without activity; 0 = keep until deleted by the user.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Delete inactive conversations after</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Never (the default) keeps every conversation until its user deletes it. Otherwise conversations without activity for this long are deleted permanently every day, with their messages and memory notes.</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Relationship expansion</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Also give the model the passages that define entities named in the question and the entities they relate to (verified and documented relations, bounded).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Model per project</value></data>

@@ -2789,8 +2789,8 @@
   <data name="AiTimeout" xml:space="preserve"><value>Tempo limite de geração</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Descarregar após tempo de inatividade</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = manter carregado</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Eliminar conversas após (dias)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Dias sem atividade; 0 = manter até serem eliminadas pelo utilizador.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Eliminar conversas inativas após</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Nunca (predefinição) mantém cada conversa até o respetivo utilizador a eliminar. Caso contrário, as conversas sem atividade durante esse tempo são eliminadas definitivamente todos os dias, com as respetivas mensagens e notas de memória.</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Expansão por relações</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Fornecer também ao modelo as passagens que definem as entidades referidas na pergunta e as entidades com que se relacionam (relações verificadas e documentadas, limitadas).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Modelo por projeto</value></data>
