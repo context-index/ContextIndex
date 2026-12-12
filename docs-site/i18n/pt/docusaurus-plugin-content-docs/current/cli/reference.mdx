@@ -230,7 +230,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`chat models device`](#chat-models-device) | Remoto | Fixa um modelo de chat num dispositivo (auto, cpu ou gpu:&lt;id>). |
 | [`chat models gpu-retry`](#chat-models-gpu-retry) | Remoto | Tenta novamente a GPU após uma falha. |
 | [`chat settings show`](#chat-settings-show) | Remoto | As definições do chat (modelos, geração, runtime, posicionamento, endpoints, pesquisa na web). |
-| [`chat settings set`](#chat-settings-set) | Remoto | Altera as definições do chat (--set name=value ou --file); consentimentos como sinalizadores, tal como nas caixas de diálogo. |
+| [`chat settings set`](#chat-settings-set) | Remoto | Altera as definições do chat (--set name=value ou --file); consentimentos como sinalizadores, tal como nas caixas de diálogo; ativar ou encurtar a eliminação automática das conversas (retentionDays) pede nova confirmação. |
 | [`chat secrets list`](#chat-secrets-list) | Remoto | Que segredos do chat estão guardados (nunca os seus valores). |
 | [`chat secrets set`](#chat-secrets-set) | Remoto | Guarda um segredo do chat (huggingface-token ou openai-api-key; valor: pedido interativo ou CONTEXTINDEX_SECRET). |
 | [`chat secrets remove`](#chat-secrets-remove) | Remoto | Remove um segredo do chat. |
@@ -4279,7 +4279,7 @@ contextindex chat settings show
 
 ### `contextindex chat settings set` {#chat-settings-set}
 
-Altera as definições do chat (--set name=value ou --file); consentimentos como sinalizadores, tal como nas caixas de diálogo.
+Altera as definições do chat (--set name=value ou --file); consentimentos como sinalizadores, tal como nas caixas de diálogo; ativar ou encurtar a eliminação automática das conversas (retentionDays) pede nova confirmação.
 
 ```text
 contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]

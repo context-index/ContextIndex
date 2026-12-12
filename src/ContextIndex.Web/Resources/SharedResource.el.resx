@@ -2789,8 +2789,10 @@
   <data name="AiTimeout" xml:space="preserve"><value>Χρονικό όριο παραγωγής</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Αποφόρτωση μετά από χρόνο αδράνειας</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = να παραμένει φορτωμένο</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Διαγραφή συνομιλιών μετά από (ημέρες)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Ημέρες χωρίς δραστηριότητα· 0 = διατήρηση μέχρι να διαγραφούν από τον χρήστη.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Διαγραφή ανενεργών συνομιλιών μετά από</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Το «Ποτέ» (προεπιλογή) διατηρεί κάθε συνομιλία μέχρι να τη διαγράψει ο χρήστης της. Διαφορετικά, οι συνομιλίες χωρίς δραστηριότητα για αυτό το διάστημα διαγράφονται οριστικά κάθε μέρα, μαζί με τα μηνύματα και τις σημειώσεις μνήμης τους.</value></data>
+  <data name="AiRetentionConfirmTitle" xml:space="preserve"><value>Αυτόματη διαγραφή συνομιλιών</value></data>
+  <data name="AiRetentionConfirm" xml:space="preserve"><value>Οι συνομιλίες χωρίς δραστηριότητα για {0, plural, one {# ημέρα} other {# ημέρες}} θα διαγράφονται οριστικά κάθε μέρα, μαζί με τα μηνύματα και τις σημειώσεις μνήμης τους· οι χρήστες τους δεν ερωτώνται. Η αλλαγή και κάθε εκκαθάριση καταγράφονται στο αρχείο ελέγχου. Να διαγράφονται αυτόματα;</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Επέκταση μέσω σχέσεων</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Δίνονται επίσης στο μοντέλο τα αποσπάσματα που ορίζουν οντότητες που αναφέρονται στην ερώτηση και τις οντότητες με τις οποίες σχετίζονται (επαληθευμένες και τεκμηριωμένες σχέσεις, με όριο).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Μοντέλο ανά έργο</value></data>
@@ -2831,6 +2833,7 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Επιτρέπονται μόνο τελικά σημεία σε αυτόν τον υπολογιστή (loopback). Επιτρέψτε πρώτα τα απομακρυσμένα τελικά σημεία με ρητή συναίνεση.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Τα απομακρυσμένα τελικά σημεία πρέπει να χρησιμοποιούν HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Για να επιτραπούν απομακρυσμένα τελικά σημεία πρέπει να επιβεβαιώσετε ότι θα τους αποστέλλονται ερωτήσεις και αποσπάσματα πηγών.</value></data>
+  <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Η αυτόματη διαγραφή συνομιλιών απαιτεί δεύτερη επιβεβαίωση: οι συνομιλίες χωρίς δραστηριότητα για αυτό το διάστημα διαγράφονται οριστικά κάθε μέρα, μαζί με τα μηνύματα και τις σημειώσεις μνήμης τους.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>Η συνομιλία AI είναι απενεργοποιημένη. Ένας διαχειριστής μπορεί να την ενεργοποιήσει στη Διαχείριση &gt; Τοπικά μοντέλα AI.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Η συνομιλία AI είναι απενεργοποιημένη από τη διαμόρφωση του διακομιστή (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>Δεν έχει επιλεγεί μοντέλο συνομιλίας. Ένας διαχειριστής μπορεί να εγκαταστήσει ένα μοντέλο και να επιλέξει προεπιλογή στη Διαχείριση &gt; Τοπικά μοντέλα AI.</value></data>

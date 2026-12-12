@@ -31,6 +31,17 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   `POST .../free-plugin-licenses/{pluginId}` and `POST .../store/{pluginId}/free-license`), CLI `cloud free-license-declaration`,
   `cloud free-license-declare --use` and `--use` on the free licence and plugin install commands.
 
+### Changed
+
+- **Chat conversations are kept until their user deletes them.** The daily maintenance deleted conversations without activity after
+  90 days by default; now nothing is deleted automatically unless an administrator chooses a period in *AI models → Settings*
+  (*Delete inactive conversations after*: Never, the default, or 1 month to 2 years; `retentionDays` in the API and the CLI, 0 = never).
+  The chat page shows the retention note only while such a period is set. Settings saved with 0.9.0-beta.5 or earlier stored the old
+  default of 90 days with every save: the upgrade turns that 90 into Never (any other value stays, and a period chosen after the upgrade,
+  90 days included, is kept). Turning the deletion on, or shortening it, needs a second confirmation (a dialog;
+  `confirmConversationCleanup=true` in the API, a question or `--yes` in `chat settings set`), and every run that deleted conversations is
+  audited (`chat.conversations-expired`, with the number only).
+
 ### Fixed
 
 - **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the

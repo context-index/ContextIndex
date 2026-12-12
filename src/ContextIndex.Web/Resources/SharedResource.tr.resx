@@ -2789,8 +2789,10 @@
   <data name="AiTimeout" xml:space="preserve"><value>Üretim zaman aşımı</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Boşta kalma süresinden sonra bellekten kaldır</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = yüklü tut</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Konuşmaları şu süreden sonra sil (gün)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Etkinlik olmayan gün sayısı; 0 = kullanıcı silene kadar sakla.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Etkin olmayan konuşmaları şu süreden sonra sil</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Asla (varsayılan), her konuşmayı kullanıcısı silene kadar saklar. Aksi halde bu süre boyunca etkinlik olmayan konuşmalar, mesajları ve hafıza notlarıyla birlikte her gün kalıcı olarak silinir.</value></data>
+  <data name="AiRetentionConfirmTitle" xml:space="preserve"><value>Konuşmaları otomatik sil</value></data>
+  <data name="AiRetentionConfirm" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}} boyunca etkinlik olmayan konuşmalar, mesajları ve hafıza notlarıyla birlikte her gün kalıcı olarak silinecek; kullanıcılarına sorulmaz. Bu değişiklik ve her temizlik denetim günlüğüne kaydedilir. Otomatik olarak silinsin mi?</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>İlişki genişletme</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Modele, soruda adı geçen varlıkları tanımlayan pasajları ve bunların ilişkili olduğu varlıkları da ver (doğrulanmış ve belgelenmiş ilişkiler, sınırlı).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Proje başına model</value></data>
@@ -2831,6 +2833,7 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Yalnızca bu makinedeki (geri döngü) uç noktalara izin verilir. Önce açık bir onayla uzak uç noktalara izin verin.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Uzak uç noktalar HTTPS kullanmalıdır.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Uzak uç noktalara izin vermek, soruların ve kaynak alıntılarının bunlara gönderileceğinin onaylanmasını gerektirir.</value></data>
+  <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Konuşmaları otomatik silmek ikinci bir onay gerektirir: bu süre boyunca etkinlik olmayan konuşmalar, mesajları ve hafıza notlarıyla birlikte her gün kalıcı olarak silinir.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>Yapay zekâ sohbeti devre dışı. Bir yönetici bunu Yönetim &gt; Yerel yapay zekâ modelleri altında etkinleştirebilir.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Yapay zekâ sohbeti sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>Sohbet modeli seçilmedi. Bir yönetici Yönetim &gt; Yerel yapay zekâ modelleri altında bir model yükleyip varsayılanı seçebilir.</value></data>

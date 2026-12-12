@@ -230,7 +230,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`chat models device`](#chat-models-device) | بعيد | تثبيت نموذج محادثة على جهاز (auto أو cpu أو gpu:&lt;id>). |
 | [`chat models gpu-retry`](#chat-models-gpu-retry) | بعيد | إعادة محاولة استخدام GPU بعد إخفاق. |
 | [`chat settings show`](#chat-settings-show) | بعيد | إعدادات المحادثة (النماذج والتوليد وبيئة التشغيل والتوزيع ونقاط النهاية والبحث على الويب). |
-| [`chat settings set`](#chat-settings-set) | بعيد | تغيير إعدادات المحادثة (--set name=value أو --file)؛ وتُعطى الموافقات في صورة رايات، كما في مربعات الحوار. |
+| [`chat settings set`](#chat-settings-set) | بعيد | تغيير إعدادات المحادثة (--set name=value أو --file)؛ وتُعطى الموافقات في صورة رايات، كما في مربعات الحوار؛ ويُطلب تأكيد إضافي عند تفعيل الحذف التلقائي للمحادثات أو تقصير مدته (retentionDays). |
 | [`chat secrets list`](#chat-secrets-list) | بعيد | أسرار المحادثة المخزَّنة (دون قيمها أبدًا). |
 | [`chat secrets set`](#chat-secrets-set) | بعيد | تخزين سر للمحادثة (huggingface-token أو openai-api-key؛ القيمة: عبر مطالبة إدخال أو CONTEXTINDEX_SECRET). |
 | [`chat secrets remove`](#chat-secrets-remove) | بعيد | إزالة سر للمحادثة. |
@@ -4279,7 +4279,7 @@ contextindex chat settings show
 
 ### `contextindex chat settings set` {#chat-settings-set}
 
-تغيير إعدادات المحادثة (--set name=value أو --file)؛ وتُعطى الموافقات في صورة رايات، كما في مربعات الحوار.
+تغيير إعدادات المحادثة (--set name=value أو --file)؛ وتُعطى الموافقات في صورة رايات، كما في مربعات الحوار؛ ويُطلب تأكيد إضافي عند تفعيل الحذف التلقائي للمحادثات أو تقصير مدته (retentionDays).
 
 ```text
 contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]

@@ -112,6 +112,8 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
                 : !settings.WebSearch.Enabled ? settings.WebSearch with { ConsentBy = null, ConsentAt = null }
                 : settings.WebSearch with { ConsentBy = previous.WebSearch.ConsentBy, ConsentAt = previous.WebSearch.ConsentAt },
         };
+        // What is saved is what the administrator chose: a later read must not upgrade it again (a 90-day retention chosen now stays).
+        settings = settings with { DefaultsRevision = ChatSettings.CurrentDefaultsRevision };
         var json = JsonSerializer.Serialize(settings, Json);
         if (row is null) db.Settings.Add(new SettingEntry { Key = Key, Value = json, UpdatedBy = actor });
         else
@@ -150,7 +152,10 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
     /// <summary>Discards the cache (tests, external changes).</summary>
     public void Invalidate() => cached = null;
 
-    internal static ChatSettings Read(string? json)
+    /// <summary>The stored settings with the defaults changed since they were saved (<see cref="ChatSettings.UpgradeDefaults"/>).</summary>
+    internal static ChatSettings Read(string? json) => ReadStored(json).UpgradeDefaults();
+
+    private static ChatSettings ReadStored(string? json)
     {
         if (string.IsNullOrEmpty(json)) return new ChatSettings();
         try

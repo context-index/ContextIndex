@@ -388,6 +388,7 @@ Status now: 213 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 - `project.storage.changed`: Written by the background job of a database change.
 - `maintenance.retention-completed`: Written by the daily maintenance.
 - `audit.purged`: Written by the daily maintenance (audit retention of settings set).
+- `chat.conversations-expired`: Written by the daily maintenance (conversation retention of the chat settings set).
 - `database.schema-upgraded`: Written at startup or by migrate.
 - `backup.created`: Written by backup, migrate and the upgrade at startup.
 - `embedding-hardware.calibrated`: System throughput measurement on first automatic model load.

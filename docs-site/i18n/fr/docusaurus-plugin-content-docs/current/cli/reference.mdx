@@ -230,7 +230,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`chat models device`](#chat-models-device) | Distant | Épingler un modèle de chat à un appareil (auto, cpu ou gpu:&lt;id>). |
 | [`chat models gpu-retry`](#chat-models-gpu-retry) | Distant | Réessayer le GPU après un échec. |
 | [`chat settings show`](#chat-settings-show) | Distant | Les paramètres du chat (modèles, génération, runtime, placement, points de terminaison, recherche web). |
-| [`chat settings set`](#chat-settings-set) | Distant | Modifier les paramètres du chat (--set name=value ou --file) ; les consentements sous forme d'indicateurs, comme dans les boîtes de dialogue. |
+| [`chat settings set`](#chat-settings-set) | Distant | Modifier les paramètres du chat (--set name=value ou --file) ; les consentements sous forme d'indicateurs, comme dans les boîtes de dialogue ; activer ou raccourcir la suppression automatique des conversations (retentionDays) demande une confirmation supplémentaire. |
 | [`chat secrets list`](#chat-secrets-list) | Distant | Les secrets du chat enregistrés (jamais leurs valeurs). |
 | [`chat secrets set`](#chat-secrets-set) | Distant | Enregistrer un secret du chat (huggingface-token ou openai-api-key ; valeur : invite de saisie ou CONTEXTINDEX_SECRET). |
 | [`chat secrets remove`](#chat-secrets-remove) | Distant | Supprimer un secret du chat. |
@@ -4279,7 +4279,7 @@ contextindex chat settings show
 
 ### `contextindex chat settings set` {#chat-settings-set}
 
-Modifier les paramètres du chat (--set name=value ou --file) ; les consentements sous forme d'indicateurs, comme dans les boîtes de dialogue.
+Modifier les paramètres du chat (--set name=value ou --file) ; les consentements sous forme d'indicateurs, comme dans les boîtes de dialogue ; activer ou raccourcir la suppression automatique des conversations (retentionDays) demande une confirmation supplémentaire.
 
 ```text
 contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
