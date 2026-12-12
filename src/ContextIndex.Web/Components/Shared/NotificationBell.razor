@@ -50,7 +50,7 @@
                     <ul class="ci-notifications" role="list" data-testid="notification-list">
                         @foreach (var item in list.Items)
                         {
-                            <li class="ci-notification @(item.ResolvedAt is null ? "" : "ci-notification-resolved")" data-testid="notification-item" data-kind="@item.Kind">
+                            <li class="ci-notification @(item.ResolvedAt is null ? "" : "ci-notification-resolved")" data-testid="notification-item" data-kind="@item.Kind" data-ui-id="@UiIdOf(item)">
                                 <div class="ci-cluster ci-cluster-between">
                                     <StatusChip Kind="@(item.ResolvedAt is null ? MonitoringUi.SeverityKind(item.Severity) : StatusKind.Success)"
                                                 Label="@(item.ResolvedAt is null ? MonitoringUi.SeverityName(L, item.Severity) : L["Resolved"].Value)" />
@@ -276,6 +276,13 @@
         turningOff = false;
         await RefreshAsync();
     }
+
+    /// <summary>The catalog id of a notification kind that has its own entry (and capture); null for the others.</summary>
+    private static string? UiIdOf(NotificationItem item) => item.Kind switch
+    {
+        ContextIndex.Core.Notifications.NotificationEventTypes.FreeLicenseStatementMissing => "layout.top-bar.notifications.panel.free-licence-declaration",
+        _ => null,
+    };
 
     private (string Href, string Text)? LinkOf(NotificationItem item) => item.Kind switch
     {

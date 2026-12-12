@@ -228,11 +228,14 @@ public static class KnowledgeRows
             DocumentTitle, Numbering, Title, (int)Level, (int)StartLine, (int)EndLine);
     }
 
-    /// <summary>Builds full-text query terms: words of the query plus split identifiers ("CustomerId" → customer, id).</summary>
+    /// <summary>
+    /// Builds full-text query terms: words of the query plus split identifiers ("CustomerId" → customer, id), without Arabic marks
+    /// and tatweel like the indexed text (<see cref="Core.Text.KeywordText"/>).
+    /// </summary>
     public static IReadOnlyList<string> QueryTerms(string query)
     {
         var terms = new List<string>();
-        foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(query, @"[\p{L}\p{N}_]+"))
+        foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(Core.Text.KeywordText.Normalize(query), @"[\p{L}\p{N}_]+"))
         {
             var raw = match.Value;
             if (raw.Length >= 2) terms.Add(raw.ToLowerInvariant());

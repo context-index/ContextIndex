@@ -10,7 +10,7 @@ description: "Die Lizenz und das Contributor Copyright Assignment Agreement, die
 Diese Seite richtet sich an alle, die ContextIndex ändern, und an die Maintainer, die Releases veröffentlichen. Die verbindlichen Texte befinden sich im Repository:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) und
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Bei Abweichungen zwischen dieser
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). Bei Abweichungen zwischen dieser
 Seite und diesen Dateien haben die Dateien Vorrang.
 
 ## Lizenz und Vereinbarung für Beitragende {#license-and-contributor-agreement}
@@ -49,7 +49,7 @@ Pull Request aus:
 2. Der Autor liest `CONTRIBUTOR_ASSIGNMENT.md` und postet **genau** diesen Satz als eigenen Kommentar im Pull Request:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    Nichts darf hinzugefügt, entfernt oder geändert werden, kein Wort und kein Zeichen; Leerzeichen und Leerzeilen um den Satz herum
@@ -66,6 +66,10 @@ andernfalls schlägt `RepositoryHygieneTests.The_cca_workflow_names_the_version_
 reicht normalerweise für spätere Pull Requests aus, aber jeder Pull Request muss die Prüfung bestehen. Der Workflow benötigt das Secret
 `PERSONAL_ACCESS_TOKEN` (ein auf das Signaturen-Repository beschränktes, fein abgestuftes Token mit *Contents: read and write*) und läuft mit GitHub
 Actions.
+
+Frühere Versionen der Vereinbarung bleiben byte-genau im Repository (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`), ihre Akzeptanznachweise in
+einem eigenen Ordner für die Signaturen. Seit CCA 1.1 (12. Dezember 2026; sie nennt CISAL 1.1 statt 1.0 und ändert sonst nichts) akzeptiert
+die Prüfung nur den Satz der aktuellen Version: Wer 1.0 akzeptiert hat, akzeptiert 1.1 einmal.
 
 ## Workflow {#workflow}
 

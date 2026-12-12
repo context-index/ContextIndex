@@ -16,6 +16,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catalogue (dépôts épinglés, révisions, SHA-256, licences, estimations de mémoire, compatibilité), modèles installés, téléchargements, état du runtime et paramètres. | Administrateur |
+| [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Combien de conversations un utilisateur possède (le nombre seulement, jamais les titres ni le texte) : supprimer le compte les supprime avec lui. | Administrateur |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Runtime partagé : générations en cours et en file d'attente, modèle chargé, bibliothèque native, dernier débit et erreurs par fournisseur. | Administrateur |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Réessayer le GPU : oublier un échec GPU mémorisé (échec d'initialisation, autotest en échec ou plus lent, appareil perdu) et sonder à nouveau les appareils Vulkan ; le prochain chargement de modèle refait la planification (audité). | Administrateur |
 | [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Activer le chat ; modèles par défaut, activés et par projet ; valeurs de génération par défaut et limites par conversation, contexte, CPU/GPU, concurrence, file d'attente, délai d'expiration, rétention, mémoire, recherche web et paramètres des points de terminaison (audité). Autoriser des points de terminaison distants nécessite remoteEndpointsConsent=true ; activer la recherche web nécessite webSearchConsent=true. | Administrateur |
@@ -69,6 +70,40 @@ Catalogue (dépôts épinglés, révisions, SHA-256, licences, estimations de m�
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/users/{user}` {#get-admin-chat-users-user}
+
+Combien de conversations un utilisateur possède (le nombre seulement, jamais les titres ni le texte) : supprimer le compte les supprime avec lui.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `user` | chemin | chaîne | oui |  | L'utilisateur : id ou nom d'utilisateur. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatUserData`](#schema-chatuserdata) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
@@ -1584,6 +1619,13 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `webSearches` | entier (int64) | non |  |
 | `reasoningAnswers` | entier (int64) | non |  |
 | `users` | entier (int32) | non |  |
+
+### `ChatUserData` {#schema-chatuserdata}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `userId` | chaîne | oui |  |
+| `conversations` | entier (int32) | oui |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 

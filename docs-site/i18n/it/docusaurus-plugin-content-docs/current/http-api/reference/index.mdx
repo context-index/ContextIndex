@@ -100,10 +100,10 @@ e altri strumenti possono leggerle:
 | [Monitoraggio](./reference/monitoring) | 12 | Sessione |
 | [Le mie notifiche](./reference/my-notifications) | 10 | Sessione |
 | [Account](./reference/account) | 3 | Lettura, Sessione |
-| [Amministrazione](./reference/administration) | 171 | Amministratore |
+| [Amministrazione](./reference/administration) | 173 | Amministratore |
 | [Utenti e accesso](./reference/users-and-access) | 11 | Amministratore |
 | [Metodi di accesso](./reference/sign-in-methods) | 5 | Amministratore |
-| [Amministrazione della chat](./reference/chat-administration) | 27 | Amministratore |
+| [Amministrazione della chat](./reference/chat-administration) | 28 | Amministratore |
 | [Amministrazione del monitoraggio](./reference/monitoring-administration) | 26 | Amministratore |
 | [Amministrazione delle notifiche](./reference/notification-administration) | 14 | Amministratore |
 | [Connettori di database](./reference/database-connectors) | 7 | Amministratore |
@@ -113,7 +113,7 @@ e altri strumenti possono leggerle:
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-422 endpoint in 24 gruppi.
+425 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -348,6 +348,8 @@ e altri strumenti possono leggerle:
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Le condizioni di licenza attuali (versione e link), mostrate con la conferma di uso non commerciale di una licenza Personal gratuita. | Amministrazione | Amministratore |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](./reference/administration#post-admin-cloud-store-pluginid-free-license) | Richiede la licenza Personal gratuita di un plugin (solo uso non commerciale; nessun account necessario) e ne attiva online la postazione. | Amministrazione | Amministratore |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](./reference/administration#post-admin-cloud-free-plugin-licenses-pluginid) | Richiede ora la licenza gratuita di un plugin gratuito installato (uso commerciale incluso, senza conferma) e attiva la sua postazione online. | Amministrazione | Amministratore |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](./reference/administration#get-admin-cloud-free-license-declaration) | La dichiarazione per le licenze gratuite di questa installazione: chi usa ContextIndex (un privato per scopi privati o per un progetto, oppure un'azienda o un'organizzazione). | Amministrazione | Amministratore |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](./reference/administration#put-admin-cloud-free-license-declaration) | Fai o modifica la dichiarazione per le licenze gratuite: use = person-private, person-project o organisation, per le condizioni di licenza mostrate (termsVersion, per impostazione predefinita la versione attuale). | Amministrazione | Amministratore |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](./reference/administration#post-admin-cloud-store-pluginid-install) | Scaricare dallo store cloud il pacchetto del plugin per esattamente questa versione di ContextIndex e installarlo (approvarlo in seguito). | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/cloud/artifacts`](./reference/administration#get-admin-cloud-artifacts) | I download di un plugin: il suo pacchetto esattamente di questa versione di ContextIndex, pacchetti di indice, modelli e altri file. | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/cloud/downloads`](./reference/administration#get-admin-cloud-downloads) | I download di questo server con il loro avanzamento (in corso, interrotto, completato, non riuscito). | Amministrazione | Amministratore |
@@ -407,7 +409,7 @@ e altri strumenti possono leggerle:
 | [`POST /api/v1/admin/permissions`](./reference/users-and-access#post-admin-permissions) | Concedere (o modificare) un permesso di progetto a un utente, a un ruolo o a un gruppo del provider di identità (registrato nell'audit con livello vecchio → nuovo). | Utenti e accesso | Amministratore |
 | [`GET /api/v1/admin/users/{user}`](./reference/users-and-access#get-admin-users-user) | Un utente (per id o nome utente) con ruoli, blocco, codici di recupero e il numero dei suoi metodi di accesso. | Utenti e accesso | Amministratore |
 | [`PUT /api/v1/admin/users/{user}`](./reference/users-and-access#put-admin-users-user) | Modificare il nome visualizzato, l'e-mail, il ruolo o lo stato di abilitazione di un utente (i valori omessi restano invariati; registrato nell'audit con vecchio → nuovo). | Utenti e accesso | Amministratore |
-| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Eliminare un utente, le sue chiavi API e le sue concessioni di permessi (non il proprio account; registrato nell'audit). | Utenti e accesso | Amministratore |
+| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Eliminare un utente, le sue chiavi API, le sue concessioni di permessi e le sue conversazioni della chat (non il proprio account; registrato nell'audit). | Utenti e accesso | Amministratore |
 | [`POST /api/v1/admin/users/{user}/password`](./reference/users-and-access#post-admin-users-user-password) | Impostare una nuova password per un utente locale (sblocca l'account, ne termina le sessioni; nuovi codici di recupero al prossimo accesso; registrato nell'audit). | Utenti e accesso | Amministratore |
 | [`POST /api/v1/admin/users/{user}/unlock`](./reference/users-and-access#post-admin-users-user-unlock) | Rimuovere un blocco di accesso (registrato nell'audit). | Utenti e accesso | Amministratore |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](./reference/users-and-access#post-admin-users-user-recovery-codes) | Invalidare i codici di recupero di un utente locale; l'utente vede un nuovo set al prossimo accesso (registrato nell'audit). | Utenti e accesso | Amministratore |
@@ -420,6 +422,7 @@ e altri strumenti possono leggerle:
 | [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](./reference/sign-in-methods#delete-admin-sign-in-policy-secrets-name) | Rimuovere un segreto del provider SMS (registrato nell'audit). | Metodi di accesso | Amministratore |
 | [`POST /api/v1/admin/sign-in-policy/sms-test`](./reference/sign-in-methods#post-admin-sign-in-policy-sms-test) | Inviare un SMS di prova con le impostazioni del provider salvate e registrarne il risultato (la condizione per consentire i codici SMS; registrato nell'audit, numero mascherato). | Metodi di accesso | Amministratore |
 | [`GET /api/v1/admin/chat/models`](./reference/chat-administration#get-admin-chat-models) | Catalogo (repository fissati, revisioni, SHA-256, licenze, stime della memoria, compatibilità), modelli installati, download, stato del runtime e impostazioni. | Amministrazione della chat | Amministratore |
+| [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | Quante conversazioni ha un utente (solo il numero, mai titoli o testo): eliminare l'account le elimina insieme a esso. | Amministrazione della chat | Amministratore |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | Runtime condiviso: generazioni in esecuzione e in coda, modello caricato, libreria nativa, ultimo throughput ed errori per provider. | Amministrazione della chat | Amministratore |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | Riprova la GPU: dimenticare un errore della GPU memorizzato (inizializzazione non riuscita, autotest non riuscito o più lento, dispositivo perso) e sondare di nuovo i dispositivi Vulkan; il successivo caricamento di un modello ripianifica (registrato nell'audit). | Amministrazione della chat | Amministratore |
 | [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Attivare la chat; modelli predefinito, attivati e per progetto; valori predefiniti di generazione e limiti per conversazione, contesto, CPU/GPU, concorrenza, coda, timeout, conservazione, memoria, ricerca web e impostazioni degli endpoint (registrato nell'audit). Consentire endpoint remoti richiede remoteEndpointsConsent=true; attivare la ricerca web richiede webSearchConsent=true. | Amministrazione della chat | Amministratore |

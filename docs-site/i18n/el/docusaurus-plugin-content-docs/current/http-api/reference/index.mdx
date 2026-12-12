@@ -100,10 +100,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρακολούθηση](./reference/monitoring) | 12 | Συνεδρία |
 | [Οι ειδοποιήσεις μου](./reference/my-notifications) | 10 | Συνεδρία |
 | [Λογαριασμός](./reference/account) | 3 | Ανάγνωση, Συνεδρία |
-| [Διαχείριση](./reference/administration) | 171 | Διαχειριστής |
+| [Διαχείριση](./reference/administration) | 173 | Διαχειριστής |
 | [Χρήστες και πρόσβαση](./reference/users-and-access) | 11 | Διαχειριστής |
 | [Μέθοδοι σύνδεσης](./reference/sign-in-methods) | 5 | Διαχειριστής |
-| [Διαχείριση συνομιλιών](./reference/chat-administration) | 27 | Διαχειριστής |
+| [Διαχείριση συνομιλιών](./reference/chat-administration) | 28 | Διαχειριστής |
 | [Διαχείριση παρακολούθησης](./reference/monitoring-administration) | 26 | Διαχειριστής |
 | [Διαχείριση ειδοποιήσεων](./reference/notification-administration) | 14 | Διαχειριστής |
 | [Σύνδεσμοι βάσεων δεδομένων](./reference/database-connectors) | 7 | Διαχειριστής |
@@ -113,7 +113,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-422 τελικά σημεία σε 24 ομάδες.
+425 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -348,6 +348,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Οι τρέχοντες όροι άδειας χρήσης (έκδοση και σύνδεσμος), που εμφανίζονται με την επιβεβαίωση μη εμπορικής χρήσης μιας δωρεάν άδειας Personal. | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](./reference/administration#post-admin-cloud-store-pluginid-free-license) | Ζητά τη δωρεάν άδεια Personal ενός προσθέτου (μόνο για μη εμπορική χρήση· δεν απαιτείται λογαριασμός) και ενεργοποιεί τη θέση της online. | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](./reference/administration#post-admin-cloud-free-plugin-licenses-pluginid) | Ζητά τώρα τη δωρεάν άδεια ενός εγκατεστημένου δωρεάν προσθέτου (περιλαμβάνεται η εμπορική χρήση, χωρίς επιβεβαίωση) και ενεργοποιεί τη θέση της online. | Διαχείριση | Διαχειριστής |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](./reference/administration#get-admin-cloud-free-license-declaration) | Η δήλωση για τις δωρεάν άδειες αυτής της εγκατάστασης: ποιος χρησιμοποιεί το ContextIndex (ιδιώτης για προσωπικούς σκοπούς ή για ένα έργο, ή εταιρεία ή οργανισμός). | Διαχείριση | Διαχειριστής |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](./reference/administration#put-admin-cloud-free-license-declaration) | Κάντε ή αλλάξτε τη δήλωση για τις δωρεάν άδειες: use = person-private, person-project ή organisation, για τους όρους άδειας χρήσης που εμφανίζονται (termsVersion, προεπιλογή η τρέχουσα έκδοση). | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](./reference/administration#post-admin-cloud-store-pluginid-install) | Κατεβάζει από το κατάστημα cloud το πακέτο του προσθέτου για ακριβώς αυτή την έκδοση του ContextIndex και το εγκαθιστά (εγκρίνετέ το στη συνέχεια). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/artifacts`](./reference/administration#get-admin-cloud-artifacts) | Οι λήψεις ενός προσθέτου: το πακέτο του για ακριβώς αυτή την έκδοση του ContextIndex, πακέτα ευρετηρίου, μοντέλα και άλλα αρχεία. | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/downloads`](./reference/administration#get-admin-cloud-downloads) | Οι λήψεις αυτού του διακομιστή με την πρόοδό τους (σε εξέλιξη, διακόπηκε, ολοκληρώθηκε, απέτυχε). | Διαχείριση | Διαχειριστής |
@@ -407,7 +409,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`POST /api/v1/admin/permissions`](./reference/users-and-access#post-admin-permissions) | Παραχώρηση (ή αλλαγή) ενός δικαιώματος έργου σε χρήστη, ρόλο ή ομάδα του παρόχου ταυτότητας (με καταγραφή ελέγχου παλιό → νέο επίπεδο). | Χρήστες και πρόσβαση | Διαχειριστής |
 | [`GET /api/v1/admin/users/{user}`](./reference/users-and-access#get-admin-users-user) | Ένας χρήστης (βάσει id ή ονόματος χρήστη) με ρόλους, κλείδωμα, κωδικούς ανάκτησης και το πλήθος των μεθόδων σύνδεσής του. | Χρήστες και πρόσβαση | Διαχειριστής |
 | [`PUT /api/v1/admin/users/{user}`](./reference/users-and-access#put-admin-users-user) | Αλλαγή του εμφανιζόμενου ονόματος, του e-mail, του ρόλου ή της ενεργοποίησης ενός χρήστη (οι τιμές που παραλείπονται δεν αλλάζουν· με καταγραφή ελέγχου παλιό → νέο). | Χρήστες και πρόσβαση | Διαχειριστής |
-| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Διαγραφή ενός χρήστη, των κλειδιών API και των παραχωρήσεων δικαιωμάτων του (όχι του δικού σας λογαριασμού· με καταγραφή ελέγχου). | Χρήστες και πρόσβαση | Διαχειριστής |
+| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Διαγραφή ενός χρήστη, των κλειδιών API, των παραχωρήσεων δικαιωμάτων και των συνομιλιών του (όχι του δικού σας λογαριασμού· με καταγραφή ελέγχου). | Χρήστες και πρόσβαση | Διαχειριστής |
 | [`POST /api/v1/admin/users/{user}/password`](./reference/users-and-access#post-admin-users-user-password) | Ορισμός νέου κωδικού πρόσβασης για έναν τοπικό χρήστη (ξεκλειδώνει τον λογαριασμό, τερματίζει τις συνεδρίες του· νέοι κωδικοί ανάκτησης στην επόμενη σύνδεση· με καταγραφή ελέγχου). | Χρήστες και πρόσβαση | Διαχειριστής |
 | [`POST /api/v1/admin/users/{user}/unlock`](./reference/users-and-access#post-admin-users-user-unlock) | Άρση ενός κλειδώματος σύνδεσης (με καταγραφή ελέγχου). | Χρήστες και πρόσβαση | Διαχειριστής |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](./reference/users-and-access#post-admin-users-user-recovery-codes) | Ακύρωση των κωδικών ανάκτησης ενός τοπικού χρήστη· ο χρήστης βλέπει νέο σύνολο στην επόμενη σύνδεση (με καταγραφή ελέγχου). | Χρήστες και πρόσβαση | Διαχειριστής |
@@ -420,6 +422,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](./reference/sign-in-methods#delete-admin-sign-in-policy-secrets-name) | Αφαίρεση ενός μυστικού του παρόχου SMS (με καταγραφή ελέγχου). | Μέθοδοι σύνδεσης | Διαχειριστής |
 | [`POST /api/v1/admin/sign-in-policy/sms-test`](./reference/sign-in-methods#post-admin-sign-in-policy-sms-test) | Αποστολή δοκιμαστικού SMS με τις αποθηκευμένες ρυθμίσεις του παρόχου και καταγραφή του αποτελέσματος (η προϋπόθεση για να επιτραπούν οι κωδικοί SMS· με καταγραφή ελέγχου, με συγκαλυμμένο αριθμό). | Μέθοδοι σύνδεσης | Διαχειριστής |
 | [`GET /api/v1/admin/chat/models`](./reference/chat-administration#get-admin-chat-models) | Κατάλογος (καρφιτσωμένα αποθετήρια, αναθεωρήσεις, SHA-256, άδειες, εκτιμήσεις μνήμης, συμβατότητα), εγκατεστημένα μοντέλα, λήψεις, υγεία του περιβάλλοντος εκτέλεσης και ρυθμίσεις. | Διαχείριση συνομιλιών | Διαχειριστής |
+| [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | Πόσες συνομιλίες έχει ένας χρήστης (μόνο ο αριθμός, ποτέ τίτλοι ή κείμενο): η διαγραφή του λογαριασμού τις διαγράφει μαζί του. | Διαχείριση συνομιλιών | Διαχειριστής |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | Κοινόχρηστο περιβάλλον εκτέλεσης: παραγωγές σε εξέλιξη και σε αναμονή, φορτωμένο μοντέλο, εγγενής βιβλιοθήκη, τελευταία ρυθμαπόδοση και σφάλματα ανά πάροχο. | Διαχείριση συνομιλιών | Διαχειριστής |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | Νέα προσπάθεια GPU: παράβλεψη μιας αποθηκευμένης αποτυχίας GPU (αποτυχημένη αρχικοποίηση, αποτυχημένος ή πιο αργός αυτοέλεγχος, απώλεια συσκευής) και νέος έλεγχος των συσκευών Vulkan· η επόμενη φόρτωση μοντέλου σχεδιάζεται ξανά (με καταγραφή ελέγχου). | Διαχείριση συνομιλιών | Διαχειριστής |
 | [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, περιβάλλον, CPU/GPU, ταυτοχρονισμός, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true. | Διαχείριση συνομιλιών | Διαχειριστής |

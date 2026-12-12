@@ -128,6 +128,10 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         var confirm = Page.Locator("[data-ui-id='admin.plugins.cloud.free-license.confirm']");
         await Expect(confirm).ToBeDisabledAsync();
         await Page.Locator("input[data-ui-id='admin.plugins.cloud.free-license.non-commercial']").CheckAsync();
+        // The free-licence declaration (who uses ContextIndex) is required before the first free licence; it is only recorded.
+        await Expect(confirm).ToBeDisabledAsync();
+        await Page.Locator("input[data-ui-id='admin.plugins.cloud.free-license.declaration.who'][data-ui-key='person']").CheckAsync();
+        await Page.Locator("input[data-ui-id='admin.plugins.cloud.free-license.declaration.purpose'][data-ui-key='private']").CheckAsync();
         await confirm.ClickAsync();
         var free = cloud.Locator("[data-ui-id='admin.plugins.cloud.free-license'][data-ui-key='contextindex.npu-acceleration']");
         await Expect(free).ToContainTextAsync("renews automatically", new() { Timeout = 15_000 });

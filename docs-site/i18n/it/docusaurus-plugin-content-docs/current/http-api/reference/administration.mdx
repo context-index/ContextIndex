@@ -134,6 +134,8 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Le condizioni di licenza attuali (versione e link), mostrate con la conferma di uso non commerciale di una licenza Personal gratuita. | Amministratore |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](#post-admin-cloud-store-pluginid-free-license) | Richiede la licenza Personal gratuita di un plugin (solo uso non commerciale; nessun account necessario) e ne attiva online la postazione. | Amministratore |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](#post-admin-cloud-free-plugin-licenses-pluginid) | Richiede ora la licenza gratuita di un plugin gratuito installato (uso commerciale incluso, senza conferma) e attiva la sua postazione online. | Amministratore |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](#get-admin-cloud-free-license-declaration) | La dichiarazione per le licenze gratuite di questa installazione: chi usa ContextIndex (un privato per scopi privati o per un progetto, oppure un'azienda o un'organizzazione). | Amministratore |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](#put-admin-cloud-free-license-declaration) | Fai o modifica la dichiarazione per le licenze gratuite: use = person-private, person-project o organisation, per le condizioni di licenza mostrate (termsVersion, per impostazione predefinita la versione attuale). | Amministratore |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](#post-admin-cloud-store-pluginid-install) | Scaricare dallo store cloud il pacchetto del plugin per esattamente questa versione di ContextIndex e installarlo (approvarlo in seguito). | Amministratore |
 | [`GET /api/v1/admin/cloud/artifacts`](#get-admin-cloud-artifacts) | I download di un plugin: il suo pacchetto esattamente di questa versione di ContextIndex, pacchetti di indice, modelli e altri file. | Amministratore |
 | [`GET /api/v1/admin/cloud/downloads`](#get-admin-cloud-downloads) | I download di questo server con il loro avanzamento (in corso, interrotto, completato, non riuscito). | Amministratore |
@@ -5337,7 +5339,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Richiede la licenza Personal gratuita di un plugin (solo uso non commerciale; nessun account necessario) e ne attiva online la postazione.
 
-nonCommercial deve essere true e termsVersion la versione delle condizioni di licenza mostrate. La licenza si rinnova automaticamente ogni 30 giorni finché questo server è online; offline, alla scadenza il plugin smette di svolgere nuovo lavoro, i suoi dati restano.
+nonCommercial deve essere true e termsVersion la versione delle condizioni di licenza mostrate. La licenza si rinnova automaticamente ogni 30 giorni finché questo server è online; offline, alla scadenza il plugin smette di svolgere nuovo lavoro, i suoi dati restano. use (person-private, person-project o organisation) fa la dichiarazione per le licenze gratuite; senza di essa, e senza una dichiarazione salvata per le condizioni di licenza attuali, la richiesta viene rifiutata (400, use) e nulla viene inviato a ContextIndex Cloud.
 
 | | |
 |---|---|
@@ -5364,6 +5366,65 @@ Esempio (Uso non commerciale confermato per le condizioni mostrate):
 ```json
 {
   "nonCommercial": true,
+  "termsVersion": "2026-11",
+  "use": "person-private"
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudLicenseResult`](#schema-cloudlicenseresult) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `409` | Conflitto | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"nonCommercial":true,"termsVersion":"2026-11","use":"person-private"}' \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/store/acme.search-boost/free-license"
+```
+
+## `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` {#post-admin-cloud-free-plugin-licenses-pluginid}
+
+Richiede ora la licenza gratuita di un plugin gratuito installato (uso commerciale incluso, senza conferma) e attiva la sua postazione online.
+
+ContextIndex richiede questa licenza automaticamente quando viene installato un plugin gratuito e la rinnova finché il server è online. Un plugin gratuito senza una licenza valida viene caricato ma resta inattivo; una volta attivata, la licenza funziona anche offline fino alla scadenza più i giorni di tolleranza. Invia la dichiarazione per le licenze gratuite nel corpo facoltativo \{use, termsVersion\} o falla prima (PUT free-license-declaration); senza di essa, e senza una dichiarazione salvata per le condizioni di licenza attuali, la richiesta viene rifiutata (400, use) e nulla viene inviato a ContextIndex Cloud.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di frequenza | [Amministrazione dei plugin](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `pluginId` | percorso | stringa | sì |  | Id del plugin (id nel manifest del plugin). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
+
+**Corpo della richiesta** (facoltativo)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest), ammette null |
+
+Esempio (Persona privata, per un progetto (lavoro, un cliente o un'attività)):
+
+```json
+{
+  "use": "person-project",
   "termsVersion": "2026-11"
 }
 ```
@@ -5387,15 +5448,46 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"nonCommercial":true,"termsVersion":"2026-11"}' \
-  "http://127.0.0.1:5184/api/v1/admin/cloud/store/acme.search-boost/free-license"
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
 ```
 
-## `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` {#post-admin-cloud-free-plugin-licenses-pluginid}
+## `GET /api/v1/admin/cloud/free-license-declaration` {#get-admin-cloud-free-license-declaration}
 
-Richiede ora la licenza gratuita di un plugin gratuito installato (uso commerciale incluso, senza conferma) e attiva la sua postazione online.
+La dichiarazione per le licenze gratuite di questa installazione: chi usa ContextIndex (un privato per scopi privati o per un progetto, oppure un'azienda o un'organizzazione).
 
-ContextIndex richiede questa licenza automaticamente quando viene installato un plugin gratuito e la rinnova finché il server è online. Un plugin gratuito senza una licenza valida viene caricato ma resta inattivo; una volta attivata, la licenza funziona anche offline fino alla scadenza più i giorni di tolleranza.
+required=true: non ne è stata fatta nessuna, oppure le condizioni di licenza sono cambiate da allora. Finché non viene fatta, una richiesta di licenza gratuita senza use viene rifiutata (400) e nessuna nuova licenza gratuita viene richiesta automaticamente; le licenze richieste prima vengono rinnovate. La dichiarazione viene registrata con le licenze gratuite; non cambia ciò che consentono.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
+| Limite di frequenza | [Amministrazione dei plugin](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `409` | Conflitto | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
+```
+
+## `PUT /api/v1/admin/cloud/free-license-declaration` {#put-admin-cloud-free-license-declaration}
+
+Fai o modifica la dichiarazione per le licenze gratuite: use = person-private, person-project o organisation, per le condizioni di licenza mostrate (termsVersion, per impostazione predefinita la versione attuale).
+
+Inviata a ContextIndex Cloud con ogni richiesta di licenza gratuita, rinnovi compresi; le licenze gratuite di questa installazione vengono richieste di nuovo con essa al successivo passaggio di manutenzione finché il server è online. Viene solo registrata: i plugin gratuiti restano gratuiti per qualsiasi uso.
 
 | | |
 |---|---|
@@ -5408,14 +5500,28 @@ ContextIndex richiede questa licenza automaticamente quando viene installato un 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `pluginId` | percorso | stringa | sì |  | Id del plugin (id nel manifest del plugin). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
+
+Esempio (Persona privata, per un progetto (lavoro, un cliente o un'attività)):
+
+```json
+{
+  "use": "person-project",
+  "termsVersion": "2026-11"
+}
+```
 
 **Risposte**
 
 | Stato | Significato | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: [`CloudLicenseResult`](#schema-cloudlicenseresult) |
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
 | `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
@@ -5426,10 +5532,12 @@ ContextIndex richiede questa licenza automaticamente quando viene installato un 
 **Esempio**
 
 ```bash
-curl -X POST \
+curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
+  -H "Content-Type: application/json" \
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 
 ## `POST /api/v1/admin/cloud/store/{pluginId}/install` {#post-admin-cloud-store-pluginid-install}
@@ -7722,6 +7830,27 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `artifactId` | stringa, ammette null | sì |  |
 | `pluginId` | stringa, ammette null | no |  |
 
+### `CloudFreeLicenseDeclaration` {#schema-cloudfreelicensedeclaration}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `enabled` | booleano | sì |  |
+| `use` | stringa, ammette null | sì |  |
+| `termsVersion` | stringa, ammette null | sì |  |
+| `declaredAt` | stringa (date-time), ammette null | sì |  |
+| `declaredBy` | stringa, ammette null | sì |  |
+| `currentTermsVersion` | stringa, ammette null | sì |  |
+| `required` | booleano | sì |  |
+| `licenses` | intero (int32) | sì |  |
+| `licensesSent` | intero (int32) | sì |  |
+
+### `CloudFreeLicenseDeclarationRequest` {#schema-cloudfreelicensedeclarationrequest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `use` | stringa, ammette null | sì |  |
+| `termsVersion` | stringa, ammette null | no |  |
+
 ### `CloudFreeLicenseInfo` {#schema-cloudfreelicenseinfo}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
@@ -7749,6 +7878,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `nonCommercial` | booleano | sì |  |
 | `termsVersion` | stringa, ammette null | sì |  |
 | `email` | stringa, ammette null | no |  |
+| `use` | stringa, ammette null | no |  |
 
 ### `CloudLicenseResult` {#schema-cloudlicenseresult}
 
@@ -10069,6 +10199,7 @@ Un dispositivo di cui un plugin ha bisogno.
 | `approvalRequired` | booleano | sì |  |
 | `message` | stringa | sì |  |
 | `warnings` | array di stringhe | sì |  |
+| `freeLicense` | stringa, ammette null | no |  |
 
 ### `PluginLicenseAccountChoice` {#schema-pluginlicenseaccountchoice}
 

@@ -199,6 +199,10 @@ public static class NotificationEventTypes
     /// until then (at first sight, again 7 days before), or the announced change no longer applies (administrators).
     /// </summary>
     public const string PluginLicensingChange = "plugin.licensing_change";
+    /// Free licences but no free-licence statement (an installation updated from 0.9.0-beta.5; once per licence-terms version; administrators;
+    /// only with the release switch on).
+    /// </summary>
+    public const string FreeLicenseStatementMissing = "plugin.free_license_statement";
 
     // ---------------------------------------------------------------- security
     public const string SignInLockout = "security.lockout";

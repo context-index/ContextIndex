@@ -36,8 +36,8 @@ public static class UserCommands
             CliOption.Text("display-name", "name", "The name shown."), CliOption.Text("email", "address", "The e-mail address (\"\" removes it)."),
             CliOption.Text("role", "role", "Administrator, Maintainer or Reader."), CliOption.Text("enabled", "true|false", "Enable or disable the account."),
         ], "PUT /api/v1/admin/users/{user}", ["user.updated"], UpdateAsync);
-        yield return new("users delete", "<user>", "Delete a user with their API keys and permission grants.", CliModes.Both, [], "DELETE /api/v1/admin/users/{user}",
-            ["user.deleted"], DeleteAsync, Confirm: true);
+        yield return new("users delete", "<user>", "Delete a user with their API keys, permission grants and chat conversations (the question names how many).",
+            CliModes.Both, [], "DELETE /api/v1/admin/users/{user}", ["user.deleted"], DeleteAsync, Confirm: true);
         yield return new("users reset-password", "<user>", "Reset a user's password (unlocks the account, ends its sessions; new recovery codes at the next sign-in).",
             CliModes.Both, [], "POST /api/v1/admin/users/{user}/password", ["user.password-reset"], ResetPasswordAsync,
             Details: "The new password comes from CONTEXTINDEX_ADMIN_PASSWORD or a prompt.");
@@ -173,13 +173,22 @@ public static class UserCommands
     private static async Task<int> DeleteAsync(CliContext c)
     {
         var user = c.Argument(0, "user");
-        c.Confirm($"Delete user '{user}' with their API keys and permission grants?");
+        // Like the dialog: the question names how many conversations are deleted with the account.
+        int conversations;
+        string? id = null;
+        if (c.IsRemote) conversations = (await c.Remote.GetAsync($"api/v1/admin/chat/users/{E(user)}"))?["conversations"]?.GetValue<int>() ?? 0;
+        else
+        {
+            id = await AccountCommands.ResolveUserIdAsync(c, user);
+            using var scope = c.CreateScope();
+            conversations = (await scope.ServiceProvider.GetRequiredService<Modules.Chat.Conversations.ChatAccountDeletion>().GetAsync(Admin, id, default)).Conversations;
+        }
+        c.Confirm($"Delete user '{user}' with their API keys, permission grants and {conversations} chat conversation(s)?");
         if (c.IsRemote) await c.Remote.DeleteAsync($"api/v1/admin/users/{E(user)}");
         else
         {
-            var id = await AccountCommands.ResolveUserIdAsync(c, user);
             using var scope = c.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<UserService>().DeleteAsync(Admin, id, default);
+            await scope.ServiceProvider.GetRequiredService<UserService>().DeleteAsync(Admin, id!, default);
         }
         c.Line($"User '{user}' deleted.");
         return 0;

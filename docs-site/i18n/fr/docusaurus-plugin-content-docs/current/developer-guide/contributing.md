@@ -10,7 +10,7 @@ description: "La licence et le Contributor Copyright Assignment Agreement, le co
 Cette page s'adresse à toutes les personnes qui modifient ContextIndex et aux mainteneurs qui en publient les versions. Les textes faisant foi se trouvent dans le dépôt :
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) et
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). En cas de divergence entre cette
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). En cas de divergence entre cette
 page et ces fichiers, les fichiers prévalent.
 
 ## Licence et accord de contribution {#license-and-contributor-agreement}
@@ -49,7 +49,7 @@ pull request :
 2. L'auteur lit `CONTRIBUTOR_ASSIGNMENT.md` et publie **exactement** cette phrase dans un commentaire distinct de la pull request :
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    Rien ne peut être ajouté, supprimé ni modifié, pas un mot ni un caractère ; les espaces et les lignes vides autour de la phrase ne
@@ -66,6 +66,11 @@ au texte exact. Toute modification de l'accord nécessite une nouvelle version, 
 suffit normalement pour les pull requests suivantes, mais chaque pull request doit réussir le contrôle. Le workflow nécessite le secret
 `PERSONAL_ACCESS_TOKEN` (un jeton à autorisations fines limité au dépôt de signatures, *Contenu : lecture et écriture*) et s'exécute avec GitHub
 Actions.
+
+Les versions antérieures de l'accord restent dans le dépôt à l'identique, octet pour octet (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`), et
+leurs enregistrements d'acceptation dans leur propre dossier de signatures. Depuis le CCA 1.1 (12 décembre 2026 ; il mentionne la CISAL 1.1
+au lieu de la 1.0 et ne change rien d'autre), le contrôle n'accepte que la phrase de la version en vigueur : un auteur qui a accepté la 1.0
+accepte une fois la 1.1.
 
 ## Processus de contribution {#workflow}
 

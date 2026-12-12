@@ -100,10 +100,10 @@ ve diğer araçlar da bunları okuyabilir:
 | [İzleme](./reference/monitoring) | 12 | Oturum |
 | [Bildirimlerim](./reference/my-notifications) | 10 | Oturum |
 | [Hesap](./reference/account) | 3 | Okuma, Oturum |
-| [Yönetim](./reference/administration) | 171 | Yönetici |
+| [Yönetim](./reference/administration) | 173 | Yönetici |
 | [Kullanıcılar ve erişim](./reference/users-and-access) | 11 | Yönetici |
 | [Oturum açma yöntemleri](./reference/sign-in-methods) | 5 | Yönetici |
-| [Sohbet yönetimi](./reference/chat-administration) | 27 | Yönetici |
+| [Sohbet yönetimi](./reference/chat-administration) | 28 | Yönetici |
 | [İzleme yönetimi](./reference/monitoring-administration) | 26 | Yönetici |
 | [Bildirim yönetimi](./reference/notification-administration) | 14 | Yönetici |
 | [Veritabanı bağlayıcıları](./reference/database-connectors) | 7 | Yönetici |
@@ -113,7 +113,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 422 uç nokta.
+24 grupta 425 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -348,6 +348,8 @@ ve diğer araçlar da bunları okuyabilir:
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Ücretsiz bir Personal lisansının ticari olmayan kullanım onayıyla birlikte gösterilen güncel lisans koşulları (sürüm ve bağlantı). | Yönetim | Yönetici |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](./reference/administration#post-admin-cloud-store-pluginid-free-license) | Bir eklentinin ücretsiz Personal lisansını iste (yalnızca ticari olmayan kullanım; hesap gerekmez) ve koltuğunu çevrimiçi etkinleştir. | Yönetim | Yönetici |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](./reference/administration#post-admin-cloud-free-plugin-licenses-pluginid) | Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir. | Yönetim | Yönetici |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](./reference/administration#get-admin-cloud-free-license-declaration) | Bu kurulumun ücretsiz lisans beyanı: ContextIndex'i kimin kullandığı (özel amaçlar veya bir proje için bir birey ya da bir şirket veya kuruluş). | Yönetim | Yönetici |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](./reference/administration#put-admin-cloud-free-license-declaration) | Ücretsiz lisans beyanını yapın veya değiştirin: use = person-private, person-project veya organisation; gösterilen lisans koşulları için (termsVersion, varsayılan olarak geçerli sürüm). | Yönetim | Yönetici |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](./reference/administration#post-admin-cloud-store-pluginid-install) | Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onaylayın). | Yönetim | Yönetici |
 | [`GET /api/v1/admin/cloud/artifacts`](./reference/administration#get-admin-cloud-artifacts) | Bir eklentinin indirmeleri: tam olarak bu ContextIndex sürümüne ait paketi, dizin paketleri, modeller ve diğer dosyalar. | Yönetim | Yönetici |
 | [`GET /api/v1/admin/cloud/downloads`](./reference/administration#get-admin-cloud-downloads) | Bu sunucunun indirmeleri ilerlemeleriyle birlikte (sürüyor, kesintiye uğradı, tamamlandı, başarısız oldu). | Yönetim | Yönetici |
@@ -407,7 +409,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [`POST /api/v1/admin/permissions`](./reference/users-and-access#post-admin-permissions) | Bir kullanıcıya, role veya kimlik sağlayıcısı grubuna proje izni ver (veya izni değiştir) (eski → yeni düzey olarak denetim kaydına alınır). | Kullanıcılar ve erişim | Yönetici |
 | [`GET /api/v1/admin/users/{user}`](./reference/users-and-access#get-admin-users-user) | Tek bir kullanıcı (kimlik veya kullanıcı adıyla); rolleri, kilit durumu, kurtarma kodları ve oturum açma yöntemlerinin sayılarıyla birlikte. | Kullanıcılar ve erişim | Yönetici |
 | [`PUT /api/v1/admin/users/{user}`](./reference/users-and-access#put-admin-users-user) | Bir kullanıcının görünen adını, e-postasını, rolünü veya etkinlik durumunu değiştir (belirtilmeyen değerler korunur; eski → yeni olarak denetim kaydına alınır). | Kullanıcılar ve erişim | Yönetici |
-| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Bir kullanıcıyı, API anahtarlarını ve izin atamalarını sil (kendi hesabınız hariç; denetim kaydına alınır). | Kullanıcılar ve erişim | Yönetici |
+| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Bir kullanıcıyı, API anahtarlarını, izin atamalarını ve sohbet konuşmalarını sil (kendi hesabınız hariç; denetim kaydına alınır). | Kullanıcılar ve erişim | Yönetici |
 | [`POST /api/v1/admin/users/{user}/password`](./reference/users-and-access#post-admin-users-user-password) | Yerel bir kullanıcı için yeni parola belirle (hesabın kilidini açar, oturumlarını sonlandırır; sonraki oturum açmada yeni kurtarma kodları; denetim kaydına alınır). | Kullanıcılar ve erişim | Yönetici |
 | [`POST /api/v1/admin/users/{user}/unlock`](./reference/users-and-access#post-admin-users-user-unlock) | Oturum açma kilidini kaldır (denetim kaydına alınır). | Kullanıcılar ve erişim | Yönetici |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](./reference/users-and-access#post-admin-users-user-recovery-codes) | Yerel bir kullanıcının kurtarma kodlarını geçersiz kıl; kullanıcı sonraki oturum açmada yeni bir kod seti görür (denetim kaydına alınır). | Kullanıcılar ve erişim | Yönetici |
@@ -420,6 +422,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](./reference/sign-in-methods#delete-admin-sign-in-policy-secrets-name) | Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır). | Oturum açma yöntemleri | Yönetici |
 | [`POST /api/v1/admin/sign-in-policy/sms-test`](./reference/sign-in-methods#post-admin-sign-in-policy-sms-test) | Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönder ve sonucu kaydet (SMS kodlarına izin vermenin koşulu; numara maskelenerek denetim kaydına alınır). | Oturum açma yöntemleri | Yönetici |
 | [`GET /api/v1/admin/chat/models`](./reference/chat-administration#get-admin-chat-models) | Katalog (sabitlenmiş depolar, revizyonlar, SHA-256, lisanslar, bellek tahminleri, uyumluluk), kurulu modeller, indirmeler, çalışma zamanı durumu ve ayarlar. | Sohbet yönetimi | Yönetici |
+| [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | Bir kullanıcının kaç konuşması olduğu (yalnızca sayı, asla başlık veya metin değil): hesabı silmek onları da siler. | Sohbet yönetimi | Yönetici |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü model, yerel (native) kitaplık, sağlayıcı başına son işlem hızı ve hatalar. | Sohbet yönetimi | Yönetici |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | GPU'yu yeniden dene: hatırlanan bir GPU hatasını unut (başarısız başlatma, başarısız veya daha yavaş öz test, kaybolan cihaz) ve Vulkan cihazlarını yeniden yokla; bir sonraki model yüklemesi yeniden planlanır (denetim kaydına alınır). | Sohbet yönetimi | Yönetici |
 | [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller; üretim varsayılanları ve konuşma başına sınırlar, bağlam, CPU/GPU, eşzamanlılık, kuyruk, zaman aşımı, saklama, hafıza, web araması ve uç nokta ayarları (denetim kaydına alınır). Uzak uç noktalara izin vermek remoteEndpointsConsent=true gerektirir; web aramasını etkinleştirmek webSearchConsent=true gerektirir. | Sohbet yönetimi | Yönetici |
