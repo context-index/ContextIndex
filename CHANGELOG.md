@@ -30,6 +30,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   Size: the version and license links in the sidebar, location and entity links in narrow tables and the explanation button (i) are 24 pixels
   apart or high; for 2.5.7 Dragging Movements: the zoom buttons of the graph explorer bring the selected node to the middle, so moving
   the view needs no dragging.
+- **Documentation menu on phones:** the menu no longer shows Docusaurus' own theme toggle next to the logo. It changed the theme
+  without the choice shared with the other contextindex.ch sites; the theme menu of the top bar is the only theme control again.
 
 ## [0.9.0-beta.5] - 2026-12-12
 
