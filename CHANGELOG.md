@@ -16,6 +16,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **ONNX Runtime telemetry is off:** the official ONNX Runtime builds that run the local embedding models upload usage data to
+  Microsoft by default. ContextIndex now sets `ORT_DISABLE_TELEMETRY=1` before ONNX Runtime starts, on every host.
 - **Usage statistics, feature usage:** opening the last sent report and selecting a sent report on the usage statistics page are counted
   again (`feature:usage-statistics.last-sent.view`, `feature:usage-statistics.sent-report.select`); a merge had dropped both keys from
   the allow-list, so their counts were discarded. The allow-list is now version 2, and tests pin it and the receiver's list (version,
