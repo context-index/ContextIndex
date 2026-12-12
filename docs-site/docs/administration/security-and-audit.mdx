@@ -511,6 +511,7 @@ reads (exports and downloads).
 | `chat.conversation-updated` | A conversation's settings were changed (model, projects, web search, reasoning, options: old → new; a new title only as changed). |
 | `chat.conversation-deleted` | A conversation was deleted. |
 | `chat.conversations-deleted` | A user deleted all their conversations. |
+| `chat.conversations-expired` | The daily maintenance deleted conversations without activity for longer than the retention an administrator chose (opt-in, confirmed twice; the number only). |
 | `chat.question-asked` | A question was sent or an answer regenerated (model, no text). |
 | `chat.answer-stopped` | A running answer was stopped. |
 | `chat.consent-granted` | A user allowed the chat to search additional projects (always or once). |

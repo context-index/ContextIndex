@@ -134,16 +134,11 @@ public static class ChatCommands
         yield return Api.Send("chat models gpu-retry", "", "Retry the GPU after a failure.", "POST /api/v1/admin/chat/gpu/retry", ["chat.gpu-retried"], _ => "api/v1/admin/chat/gpu/retry");
         yield return new("chat settings show", "", "The chat settings (models, generation, runtime, placement, endpoints, web search).", CliModes.Remote, [],
             "GET /api/v1/admin/chat/models", [], async c => { c.PrintNode((await c.Remote.GetAsync("api/v1/admin/chat/models"))?["settings"]); return 0; });
-        yield return new("chat settings set", "", "Change chat settings (--set name=value or --file); consents as flags, like the dialogs.", CliModes.Remote,
+        yield return new("chat settings set", "", "Change chat settings (--set name=value or --file); consents as flags, like the dialogs; turning on or " +
+            "shortening the automatic deletion of conversations (retentionDays) asks once more.", CliModes.Remote,
             [.. SetOptions, CliOption.Flag("consent-remote-endpoints", "Consent to send questions and excerpts to model endpoints on other machines."),
              CliOption.Flag("consent-web-search", "Consent to send questions to the web search provider.")],
-            "PUT /api/v1/admin/chat/settings", ["chat.settings-changed", "chat.remote-endpoints-consented", "chat.web-search-consented"],
-            c => AccountCommands.SetAsync<Modules.Chat.ChatSettings>(c, "api/v1/admin/chat/models", n => n?["settings"], "api/v1/admin/chat/settings", wrap: next =>
-            {
-                next["remoteEndpointsConsent"] = c.Has("consent-remote-endpoints");
-                next["webSearchConsent"] = c.Has("consent-web-search");
-                return next;
-            }));
+            "PUT /api/v1/admin/chat/settings", ["chat.settings-changed", "chat.remote-endpoints-consented", "chat.web-search-consented"], SettingsSetAsync);
         yield return Api.Get("chat secrets list", "", "Which chat secrets are stored (never their values).", "GET /api/v1/admin/chat/secrets", _ => "api/v1/admin/chat/secrets");
         yield return Api.Send("chat secrets set", "<name>", "Store a chat secret (huggingface-token or openai-api-key; value: prompt or CONTEXTINDEX_SECRET).",
             "PUT /api/v1/admin/chat/secrets/{name}", ["chat.secret-stored"], c => $"api/v1/admin/chat/secrets/{E(c.Argument(0, "secret name"))}",
@@ -192,6 +187,32 @@ public static class ChatCommands
     };
 
     /// <summary>Streams an answer: token events are printed as they come, the end and errors on their own line (--json: one event per line).</summary>
+    /// <summary>
+    /// <c>chat settings set</c>: the consents of the dialogs as flags, and the second confirmation of the page when the change turns on the
+    /// automatic deletion of conversations or shortens it (asked, or <c>--yes</c>).
+    /// </summary>
+    private static Task<int> SettingsSetAsync(CliContext c)
+    {
+        var before = 0;
+        return AccountCommands.SetAsync<Modules.Chat.ChatSettings>(c, "api/v1/admin/chat/models", n =>
+        {
+            var settings = n?["settings"];
+            before = settings?["retentionDays"]?.GetValue<int>() ?? 0;
+            return settings;
+        }, "api/v1/admin/chat/settings", wrap: next =>
+        {
+            var after = next["retentionDays"]?.GetValue<int>() ?? 0;
+            var confirmCleanup = after > 0 && (before <= 0 || after < before);
+            if (confirmCleanup)
+                c.Confirm($"Conversations without activity for {after} days will be deleted permanently every day, with their messages and memory notes. Continue?");
+            return new JsonObject
+            {
+                ["settings"] = next.DeepClone(), ["remoteEndpointsConsent"] = c.Has("consent-remote-endpoints"), ["webSearchConsent"] = c.Has("consent-web-search"),
+                ["confirmConversationCleanup"] = confirmCleanup,
+            };
+        });
+    }
+
     private static async Task<int> AskAsync(CliContext c)
     {
         var conversation = c.Argument(0, "conversation id");

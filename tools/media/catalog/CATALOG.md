@@ -41882,7 +41882,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (118)
+### Pages with changed source files only (117)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -41907,7 +41907,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugins`: 235 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
-- `administration/security-and-audit`: 43 feature(s)
 - `administration/security-hardening`: 37 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
@@ -41923,7 +41922,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/models`: 2 feature(s)
 - `cli/plugins`: 2 feature(s)
 - `cli/projects`: 4 feature(s)
-- `cli/reference`: 2 feature(s)
 - `cli/remote-mode`: 2 feature(s)
 - `cli/service`: 2 feature(s)
 - `cli/users`: 8 feature(s)
@@ -41973,6 +41971,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
+- `user-guide/ai-chat`: 38 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)

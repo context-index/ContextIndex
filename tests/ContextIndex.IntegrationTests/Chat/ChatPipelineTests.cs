@@ -405,10 +405,20 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
         try
         {
             await Factory.ConfigureChatAsync(s => s with { RetentionDays = 90 });
-            Assert.True(await retention.PurgeAsync(DateTimeOffset.UtcNow, CancellationToken.None) >= 1);
+            var deleted = await retention.PurgeAsync(DateTimeOffset.UtcNow, CancellationToken.None);
+            Assert.True(deleted >= 1);
             Assert.False(await db.ChatConversations.AnyAsync(c => c.Id == old.Conversation.Id));
             Assert.False(await db.ChatMessages.AnyAsync(m => m.ConversationId == old.Conversation.Id));
             Assert.True(await db.ChatConversations.AnyAsync(c => c.Id == recent.Conversation.Id));
+            // Audited by the system with the number only (no title, user or text).
+            var audit = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents.AsNoTracking();
+            var expired = await audit.Where(a => a.Action == "chat.conversations-expired").OrderBy(a => a.Id).LastAsync();
+            Assert.Equal(("system", "chat"), (expired.Actor, expired.Target));
+            Assert.StartsWith($"deleted: {deleted}; not updated since: ", expired.Details, StringComparison.Ordinal);
+            Assert.EndsWith("; RetentionDays: 90", expired.Details, StringComparison.Ordinal);
+            // Nothing left to delete: no further audit event.
+            Assert.Equal(0, await retention.PurgeAsync(DateTimeOffset.UtcNow, CancellationToken.None));
+            Assert.Equal(1, await audit.CountAsync(a => a.Action == "chat.conversations-expired" && a.Id >= expired.Id));
         }
         finally
         {
@@ -417,12 +427,56 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
     }
 
     [Fact]
-    public void Stored_chat_settings_keep_their_retention_and_settings_without_one_keep_conversations()
+    public void Settings_saved_before_the_upgrade_turn_the_old_default_of_90_days_into_never_and_keep_any_other_choice()
     {
-        // Saved by 0.9.0-beta.5 or earlier: every save wrote the old default 90, which still applies (nobody's data is changed).
-        Assert.Equal(90, ChatSettingsStore.Read("""{"enabled":true,"retentionDays":90,"runtime":{}}""").RetentionDays);
+        // Saved by 0.9.0-beta.5 or earlier (no defaults revision): every save wrote the old default 90, which was nobody's choice.
+        var upgraded = ChatSettingsStore.Read("""{"enabled":true,"retentionDays":90,"runtime":{}}""");
+        Assert.Equal((0, ChatSettings.CurrentDefaultsRevision), (upgraded.RetentionDays, upgraded.DefaultsRevision));
+        Assert.True(upgraded.Enabled);
+        Assert.Equal(30, ChatSettingsStore.Read("""{"enabled":true,"retentionDays":30,"runtime":{}}""").RetentionDays);
+        // Saved after the upgrade: 90 days is an administrator's choice and stays.
+        Assert.Equal(90, ChatSettingsStore.Read("""{"enabled":true,"retentionDays":90,"defaultsRevision":1,"runtime":{}}""").RetentionDays);
         Assert.Equal(0, ChatSettingsStore.Read("""{"enabled":true,"runtime":{}}""").RetentionDays);
         Assert.Equal(0, ChatSettingsStore.Read(null).RetentionDays);
+        Assert.Same(upgraded, upgraded.UpgradeDefaults());
+    }
+
+    [Fact]
+    public async Task Turning_the_automatic_deletion_on_or_shortening_it_needs_a_second_confirmation_and_a_chosen_90_days_stay()
+    {
+        var store = Factory.Services.GetRequiredService<ChatSettingsStore>();
+        var current = await store.GetAsync();
+        using var admin = await Factory.LoginAsync("admin", WebTestFactory.AdminPassword);
+        Task<HttpResponseMessage> PutAsync(int days, bool confirm) => admin.PutAsJsonAsync("/api/v1/admin/chat/settings",
+            new { settings = current with { RetentionDays = days }, confirmConversationCleanup = confirm }, ChatTestFactory.JsonOptions);
+        try
+        {
+            // Turning it on without the second confirmation: refused on the field, nothing saved.
+            var unconfirmed = await PutAsync(90, false);
+            Assert.Equal(HttpStatusCode.BadRequest, unconfirmed.StatusCode);
+            Assert.Contains("RetentionDays", await unconfirmed.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+            store.Invalidate();
+            Assert.Equal(0, (await store.GetAsync()).RetentionDays);
+
+            Assert.Equal(HttpStatusCode.OK, (await PutAsync(90, true)).StatusCode);
+            // Longer deletes less (no confirmation); shorter needs it again; Never never does.
+            Assert.Equal(HttpStatusCode.OK, (await PutAsync(365, false)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await PutAsync(90, false)).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await PutAsync(90, true)).StatusCode);
+
+            // A 90 chosen now is stored with the current defaults revision: read again (cache dropped), it stays.
+            store.Invalidate();
+            Assert.Equal(90, (await store.GetAsync()).RetentionDays);
+            using var scope = Factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ContextIndexDbContext>();
+            Assert.Contains("\"defaultsRevision\":1", (await db.Settings.AsNoTracking().SingleAsync(s => s.Key == ChatSettingsStore.Key)).Value, StringComparison.Ordinal);
+            Assert.True(await db.AuditEvents.AnyAsync(a => a.Action == "chat.settings-changed" && a.Details!.Contains("retentionDays: 0 -> 90")));
+            Assert.Equal(HttpStatusCode.OK, (await PutAsync(0, false)).StatusCode);
+        }
+        finally
+        {
+            await Factory.ConfigureChatAsync();
+        }
     }
 
     [Fact]

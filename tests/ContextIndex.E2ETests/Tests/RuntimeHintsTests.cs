@@ -387,4 +387,37 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the events page scrolls sideways at 390 px");
         await AssertHealthyAsync();
     }
+
+    [Fact]
+    public async Task Turning_on_the_automatic_deletion_of_conversations_asks_once_more_and_cancel_keeps_them()
+    {
+        await ResetAsync();
+        try
+        {
+            await GotoAsync("/admin/ai-models?tab=settings");
+            var retention = Page.GetByTestId("ai-retention");
+            await Expect(retention).ToHaveValueAsync("0");
+            await retention.SelectOptionAsync("90");
+            await Page.GetByTestId("ai-settings-save").ClickAsync();
+            var dialog = Page.GetByTestId("confirm-dialog");
+            await Expect(dialog).ToContainTextAsync("Delete conversations automatically");
+            await Expect(dialog).ToContainTextAsync("Conversations without activity for 90 days will be deleted permanently every day");
+            // Cancel: nothing is saved, the conversations stay.
+            await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+            await Expect(dialog).ToBeHiddenAsync();
+            Assert.Equal(0, (await Fixture.SettingsAsync()).RetentionDays);
+            // Confirmed: saved.
+            await Page.GetByTestId("ai-settings-save").ClickAsync();
+            await dialog.GetByRole(AriaRole.Button, new() { Name = "Delete conversations automatically" }).ClickAsync();
+            await Expect(dialog).ToBeHiddenAsync();
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while ((await Fixture.SettingsAsync()).RetentionDays != 90 && DateTime.UtcNow < deadline) await Task.Delay(200);
+            Assert.Equal(90, (await Fixture.SettingsAsync()).RetentionDays);
+            await AssertHealthyAsync();
+        }
+        finally
+        {
+            await ResetAsync();
+        }
+    }
 }

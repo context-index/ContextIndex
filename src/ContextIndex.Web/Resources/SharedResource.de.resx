@@ -2791,6 +2791,8 @@
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = geladen lassen</value></data>
   <data name="AiRetentionDays" xml:space="preserve"><value>Inaktive Unterhaltungen löschen nach</value></data>
   <data name="AiRetentionHint" xml:space="preserve"><value>Nie (Standard) behält jede Unterhaltung, bis ihr Benutzer sie löscht. Sonst werden Unterhaltungen, die so lange ohne Aktivität sind, täglich endgültig gelöscht, mit ihren Nachrichten und Gedächtnisnotizen.</value></data>
+  <data name="AiRetentionConfirmTitle" xml:space="preserve"><value>Unterhaltungen automatisch löschen</value></data>
+  <data name="AiRetentionConfirm" xml:space="preserve"><value>Unterhaltungen, die {0, plural, one {# Tag} other {# Tage}} ohne Aktivität sind, werden täglich endgültig gelöscht, mit ihren Nachrichten und Gedächtnisnotizen; ihre Benutzer werden nicht gefragt. Die Änderung und jede Bereinigung werden im Audit-Protokoll festgehalten. Willst du sie automatisch löschen?</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Beziehungserweiterung</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Dem Modell auch die Stellen vorlegen, die in der Frage genannte Entitäten und ihre direkten Beziehungsziele definieren (belegte und dokumentierte Beziehungen, begrenzt).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Modell pro Projekt</value></data>
@@ -2831,6 +2833,7 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Nur Endpunkte auf diesem Rechner (Loopback) sind erlaubt. Erlaube entfernte Endpunkte zuerst mit einer ausdrücklichen Zustimmung.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Entfernte Endpunkte müssen HTTPS verwenden.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Entfernte Endpunkte zu erlauben erfordert die Bestätigung, dass Fragen und Quellauszüge an sie gesendet werden.</value></data>
+  <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Unterhaltungen automatisch zu löschen braucht eine zweite Bestätigung: Unterhaltungen, die so lange ohne Aktivität sind, werden täglich endgültig gelöscht, mit ihren Nachrichten und Gedächtnisnotizen.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>Der KI-Chat ist ausgeschaltet. Ein Administrator kann ihn unter Administration &gt; Lokale KI-Modelle einschalten.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Der KI-Chat ist durch die Serverkonfiguration ausgeschaltet (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>Kein Chat-Modell ausgewählt. Ein Administrator kann unter Administration &gt; Lokale KI-Modelle ein Modell installieren und als Standard wählen.</value></data>
