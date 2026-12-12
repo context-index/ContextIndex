@@ -564,6 +564,10 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             throw ValidationException.For("termsVersion", ServiceMessages.CloudTermsVersionRequired);
         var email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim();
         if (email is not null && (email.Length > 254 || !email.Contains('@', StringComparison.Ordinal))) throw ValidationException.For("email", ServiceMessages.CloudTrialEmailRequired);
+        // The free-licence statement: made with the request (use) or before, for the current licence terms (owner answer 22).
+        if (request.Use is not null)
+            await SetFreeLicenseDeclarationAsync(scope, new CloudFreeLicenseDeclarationRequest(request.Use, request.TermsVersion.Trim()), cancellationToken);
+        await EnsureStatementAsync(scope, pluginId, "cloud.free-license.requested", "free Personal licence", cancellationToken);
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
         var result = await FreeLicenseCoreAsync(scope, plugin, request.TermsVersion.Trim(), email, seatEmail, automatic: false, cancellationToken);
@@ -579,7 +583,6 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var instance = await identity.GetAsync(cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
         var action = automatic ? "cloud.free-license.renewed" : "cloud.free-license.requested";
-        if (!automatic) NoteUndeclared(state, pluginId, "administrator");
         var result = await client.PostAsync<CloudFreeLicense>("api/v1/free-licenses",
             new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, nonCommercial = true, termsVersion, email = token is null ? email : null,
                 declaration = DeclarationPayload(state) }, token, cancellationToken);
@@ -967,6 +970,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         }
         if (state.Linked) await ResumeDownloadsAsync(cancellationToken);
         var newPlugins = await AnnounceNewPluginsAsync(state, now, cancellationToken);
+        await NotifyStatementMissingAsync(cancellationToken);
         return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins);
     }
 

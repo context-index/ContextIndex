@@ -8234,7 +8234,7 @@
   <data name="FreeLicenseDeclarationAgain" xml:space="preserve"><value>Os termos de licença mudaram (versão {0}): confirme novamente quem utiliza o ContextIndex.</value></data>
   <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>Quem utiliza o ContextIndex?</value></data>
   <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Declaração para as licenças gratuitas: {0} (termos de licença {1}), feita por {2} em {3}.</value></data>
-  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Declaração para as licenças gratuitas: ainda não foi feita. O ContextIndex pede-a antes da primeira licença gratuita; as licenças gratuitas pedidas antes ficam registadas como «não declarado» até a fazer.</value></data>
+  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Declaração para as licenças gratuitas: ainda não foi feita. O ContextIndex não pede nenhuma licença gratuita nova até a fazer; as licenças gratuitas pedidas antes são renovadas e ficam registadas como «não declarado» até lá.</value></data>
   <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>Enviada com {0} de {1} licenças gratuitas; as restantes voltam a ser pedidas com ela enquanto este servidor estiver online.</value></data>
   <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Fazer a declaração</value></data>
   <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Alterar</value></data>
@@ -8244,4 +8244,9 @@
   <data name="FreeLicenseUsePersonProject" xml:space="preserve"><value>particular, para um projeto (trabalho, um cliente ou um negócio)</value></data>
   <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>empresa ou organização</value></data>
   <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>Escolha quem utiliza o ContextIndex: person-private, person-project ou organisation.</value></data>
+  <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>a declaração para as licenças gratuitas ainda não foi feita; faça-a na página ContextIndex Cloud</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Esta instalação tem {0} licença(s) gratuita(s), mas ainda nenhuma declaração para as licenças gratuitas. Indique uma vez se o ContextIndex é utilizado por um particular ou por uma organização; fica apenas registada e não altera nada do que as licenças gratuitas permitem.</value></data>
+  <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Indique quem utiliza o ContextIndex</value></data>
+  <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Falta a declaração para as licenças gratuitas</value></data>
+  <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Indique quem utiliza o ContextIndex antes de pedir uma licença gratuita: use = person-private, person-project ou organisation (ou faça a declaração na página ContextIndex Cloud). Nada foi enviado.</value></data>
 </root>

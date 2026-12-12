@@ -5339,7 +5339,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Bir eklentinin ücretsiz Personal lisansını iste (yalnızca ticari olmayan kullanım; hesap gerekmez) ve koltuğunu çevrimiçi etkinleştir.
 
-nonCommercial true olmalı, termsVersion ise gösterilen lisans koşullarının sürümü olmalıdır. Lisans, bu sunucu çevrimiçi olduğu sürece her 30 günde bir otomatik olarak yenilenir; çevrimdışıyken süresi dolduğunda eklenti yeni iş yapmayı durdurur, verileri korunur.
+nonCommercial true olmalı, termsVersion ise gösterilen lisans koşullarının sürümü olmalıdır. Lisans, bu sunucu çevrimiçi olduğu sürece her 30 günde bir otomatik olarak yenilenir; çevrimdışıyken süresi dolduğunda eklenti yeni iş yapmayı durdurur, verileri korunur. use (person-private, person-project veya organisation) ücretsiz lisans beyanını yapar; beyan olmadan ve geçerli lisans koşulları için kaydedilmiş bir beyan yoksa istek reddedilir (400, use) ve ContextIndex Cloud'a hiçbir şey gönderilmez.
 
 | | |
 |---|---|
@@ -5366,7 +5366,8 @@ nonCommercial true olmalı, termsVersion ise gösterilen lisans koşullarının 
 ```json
 {
   "nonCommercial": true,
-  "termsVersion": "2026-11"
+  "termsVersion": "2026-11",
+  "use": "person-private"
 }
 ```
 
@@ -5389,7 +5390,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"nonCommercial":true,"termsVersion":"2026-11"}' \
+  -d '{"nonCommercial":true,"termsVersion":"2026-11","use":"person-private"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/store/acme.search-boost/free-license"
 ```
 
@@ -5397,7 +5398,7 @@ curl -X POST \
 
 Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir.
 
-ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak ister ve sunucu çevrimiçi olduğu sürece yeniler. Geçerli lisansı olmayan ücretsiz bir eklenti yüklenir ancak etkin olmaz; etkinleştirildikten sonra lisans, süresi ve ek süre günleri dolana kadar çevrimdışı da çalışır. Ücretsiz lisans beyanını isteğe bağlı \{use, termsVersion\} gövdesinde gönderin veya önceden yapın (PUT free-license-declaration); beyan olmadan istek "beyan edilmedi" olarak kaydedilir.
+ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak ister ve sunucu çevrimiçi olduğu sürece yeniler. Geçerli lisansı olmayan ücretsiz bir eklenti yüklenir ancak etkin olmaz; etkinleştirildikten sonra lisans, süresi ve ek süre günleri dolana kadar çevrimdışı da çalışır. Ücretsiz lisans beyanını isteğe bağlı \{use, termsVersion\} gövdesinde gönderin veya önceden yapın (PUT free-license-declaration); beyan olmadan ve geçerli lisans koşulları için kaydedilmiş bir beyan yoksa istek reddedilir (400, use) ve ContextIndex Cloud'a hiçbir şey gönderilmez.
 
 | | |
 |---|---|
@@ -5455,7 +5456,7 @@ curl -X POST \
 
 Bu kurulumun ücretsiz lisans beyanı: ContextIndex'i kimin kullandığı (özel amaçlar veya bir proje için bir birey ya da bir şirket veya kuruluş).
 
-required=true: kullanıcı arayüzü bir sonraki ücretsiz lisansı istemeden önce beyanı (yeniden) ister - hiç beyan yapılmadı veya lisans koşulları o zamandan beri değişti. Beyan ücretsiz lisanslarla birlikte kaydedilir; onların izin verdiklerini değiştirmez. Beyansız bir istek "beyan edilmedi" olarak kaydedilir.
+required=true: hiç beyan yapılmadı veya lisans koşulları o zamandan beri değişti. Beyan yapılana kadar use içermeyen bir ücretsiz lisans isteği reddedilir (400) ve otomatik olarak yeni bir ücretsiz lisans istenmez; daha önce istenen lisanslar yenilenir. Beyan ücretsiz lisanslarla birlikte kaydedilir; onların izin verdiklerini değiştirmez.
 
 | | |
 |---|---|
@@ -7877,6 +7878,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `nonCommercial` | mantıksal | evet |  |
 | `termsVersion` | dize, null olabilir | evet |  |
 | `email` | dize, null olabilir | hayır |  |
+| `use` | dize, null olabilir | hayır |  |
 
 ### `CloudLicenseResult` {#schema-cloudlicenseresult}
 
@@ -10182,6 +10184,7 @@ Bir eklentinin gerektirdiği bir cihaz.
 | `approvalRequired` | mantıksal | evet |  |
 | `message` | dize | evet |  |
 | `warnings` | dize dizisi | evet |  |
+| `freeLicense` | dize, null olabilir | hayır |  |
 
 ### `PluginLicenseAccountChoice` {#schema-pluginlicenseaccountchoice}
 

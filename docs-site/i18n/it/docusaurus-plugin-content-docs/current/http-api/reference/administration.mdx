@@ -5339,7 +5339,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Richiede la licenza Personal gratuita di un plugin (solo uso non commerciale; nessun account necessario) e ne attiva online la postazione.
 
-nonCommercial deve essere true e termsVersion la versione delle condizioni di licenza mostrate. La licenza si rinnova automaticamente ogni 30 giorni finché questo server è online; offline, alla scadenza il plugin smette di svolgere nuovo lavoro, i suoi dati restano.
+nonCommercial deve essere true e termsVersion la versione delle condizioni di licenza mostrate. La licenza si rinnova automaticamente ogni 30 giorni finché questo server è online; offline, alla scadenza il plugin smette di svolgere nuovo lavoro, i suoi dati restano. use (person-private, person-project o organisation) fa la dichiarazione per le licenze gratuite; senza di essa, e senza una dichiarazione salvata per le condizioni di licenza attuali, la richiesta viene rifiutata (400, use) e nulla viene inviato a ContextIndex Cloud.
 
 | | |
 |---|---|
@@ -5366,7 +5366,8 @@ Esempio (Uso non commerciale confermato per le condizioni mostrate):
 ```json
 {
   "nonCommercial": true,
-  "termsVersion": "2026-11"
+  "termsVersion": "2026-11",
+  "use": "person-private"
 }
 ```
 
@@ -5389,7 +5390,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"nonCommercial":true,"termsVersion":"2026-11"}' \
+  -d '{"nonCommercial":true,"termsVersion":"2026-11","use":"person-private"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/store/acme.search-boost/free-license"
 ```
 
@@ -5397,7 +5398,7 @@ curl -X POST \
 
 Richiede ora la licenza gratuita di un plugin gratuito installato (uso commerciale incluso, senza conferma) e attiva la sua postazione online.
 
-ContextIndex richiede questa licenza automaticamente quando viene installato un plugin gratuito e la rinnova finché il server è online. Un plugin gratuito senza una licenza valida viene caricato ma resta inattivo; una volta attivata, la licenza funziona anche offline fino alla scadenza più i giorni di tolleranza. Invia la dichiarazione per le licenze gratuite nel corpo facoltativo \{use, termsVersion\} o falla prima (PUT free-license-declaration); senza di essa la richiesta viene registrata come «non dichiarato».
+ContextIndex richiede questa licenza automaticamente quando viene installato un plugin gratuito e la rinnova finché il server è online. Un plugin gratuito senza una licenza valida viene caricato ma resta inattivo; una volta attivata, la licenza funziona anche offline fino alla scadenza più i giorni di tolleranza. Invia la dichiarazione per le licenze gratuite nel corpo facoltativo \{use, termsVersion\} o falla prima (PUT free-license-declaration); senza di essa, e senza una dichiarazione salvata per le condizioni di licenza attuali, la richiesta viene rifiutata (400, use) e nulla viene inviato a ContextIndex Cloud.
 
 | | |
 |---|---|
@@ -5455,7 +5456,7 @@ curl -X POST \
 
 La dichiarazione per le licenze gratuite di questa installazione: chi usa ContextIndex (un privato per scopi privati o per un progetto, oppure un'azienda o un'organizzazione).
 
-required=true: l'interfaccia utente la chiede (di nuovo) prima di richiedere la prossima licenza gratuita - non ne è stata fatta nessuna, oppure le condizioni di licenza sono cambiate da allora. La dichiarazione viene registrata con le licenze gratuite; non cambia ciò che consentono. Una richiesta senza di essa viene registrata come «non dichiarato».
+required=true: non ne è stata fatta nessuna, oppure le condizioni di licenza sono cambiate da allora. Finché non viene fatta, una richiesta di licenza gratuita senza use viene rifiutata (400) e nessuna nuova licenza gratuita viene richiesta automaticamente; le licenze richieste prima vengono rinnovate. La dichiarazione viene registrata con le licenze gratuite; non cambia ciò che consentono.
 
 | | |
 |---|---|
@@ -7877,6 +7878,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `nonCommercial` | booleano | sì |  |
 | `termsVersion` | stringa, ammette null | sì |  |
 | `email` | stringa, ammette null | no |  |
+| `use` | stringa, ammette null | no |  |
 
 ### `CloudLicenseResult` {#schema-cloudlicenseresult}
 
@@ -10182,6 +10184,7 @@ Un dispositivo di cui un plugin ha bisogno.
 | `approvalRequired` | booleano | sì |  |
 | `message` | stringa | sì |  |
 | `warnings` | array di stringhe | sì |  |
+| `freeLicense` | stringa, ammette null | no |  |
 
 ### `PluginLicenseAccountChoice` {#schema-pluginlicenseaccountchoice}
 

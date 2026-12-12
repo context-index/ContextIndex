@@ -8234,7 +8234,7 @@
   <data name="FreeLicenseDeclarationAgain" xml:space="preserve"><value>Οι όροι άδειας χρήσης άλλαξαν (έκδοση {0}): επιβεβαιώστε ξανά ποιος χρησιμοποιεί το ContextIndex.</value></data>
   <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>Ποιος χρησιμοποιεί το ContextIndex;</value></data>
   <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Δήλωση για τις δωρεάν άδειες: {0} (όροι άδειας χρήσης {1}), από {2} στις {3}.</value></data>
-  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Δήλωση για τις δωρεάν άδειες: δεν έχει γίνει ακόμη. Το ContextIndex τη ζητά πριν από την πρώτη δωρεάν άδεια· οι δωρεάν άδειες που ζητήθηκαν νωρίτερα καταγράφονται ως «χωρίς δήλωση» μέχρι να την κάνετε.</value></data>
+  <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Δήλωση για τις δωρεάν άδειες: δεν έχει γίνει ακόμη. Το ContextIndex δεν ζητά καμία νέα δωρεάν άδεια μέχρι να την κάνετε· οι δωρεάν άδειες που ζητήθηκαν νωρίτερα ανανεώνονται και καταγράφονται ως «χωρίς δήλωση» μέχρι τότε.</value></data>
   <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>Στάλθηκε με {0} από {1} δωρεάν άδειες· οι υπόλοιπες ζητούνται ξανά με αυτή όσο αυτός ο διακομιστής είναι online.</value></data>
   <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Κάντε τη δήλωση</value></data>
   <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Αλλαγή</value></data>
@@ -8244,4 +8244,9 @@
   <data name="FreeLicenseUsePersonProject" xml:space="preserve"><value>ιδιώτης, για ένα έργο (εργασία, πελάτη ή επιχείρηση)</value></data>
   <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>εταιρεία ή οργανισμός</value></data>
   <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>Επιλέξτε ποιος χρησιμοποιεί το ContextIndex: person-private, person-project ή organisation.</value></data>
+  <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>δεν έχει γίνει ακόμη η δήλωση για τις δωρεάν άδειες· κάντε τη στη σελίδα ContextIndex Cloud</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Αυτή η εγκατάσταση έχει {0} δωρεάν άδεια(-ες) αλλά καμία δήλωση για τις δωρεάν άδειες ακόμη. Δηλώστε μία φορά αν το ContextIndex το χρησιμοποιεί ιδιώτης ή οργανισμός· η δήλωση απλώς καταγράφεται και δεν αλλάζει τίποτα από όσα επιτρέπουν οι δωρεάν άδειες.</value></data>
+  <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex</value></data>
+  <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Λείπει η δήλωση για τις δωρεάν άδειες</value></data>
+  <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex πριν ζητηθεί δωρεάν άδεια: use = person-private, person-project ή organisation (ή κάντε τη δήλωση στη σελίδα ContextIndex Cloud). Δεν στάλθηκε τίποτα.</value></data>
 </root>

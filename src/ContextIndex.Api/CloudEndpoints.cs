@@ -73,7 +73,9 @@ public static class CloudEndpoints
             .Audited("cloud.free-license.requested")
             .WithSummary("Request the free Personal licence of a plugin (non-commercial use only; no account needed) and activate its seat online.")
             .WithDescription("nonCommercial must be true and termsVersion the version of the licence terms that were shown. The licence renews automatically " +
-                             "every 30 days while this server is online; offline the plugin stops new work when it expires, its data stays.")
+                             "every 30 days while this server is online; offline the plugin stops new work when it expires, its data stays. " +
+                             "use (person-private, person-project or organisation) makes the free-licence declaration; without it, and without one stored for the " +
+                             "current licence terms, the request is refused (400, use) and nothing is sent to the ContextIndex Cloud.")
             .Produces<CloudLicenseResult>();
         cloud.MapPost("/free-plugin-licenses/{pluginId}", async (HttpContext http, CloudService service, string pluginId, CloudFreeLicenseDeclarationRequest? declaration) =>
                 Results.Ok(await service.RequestFreePluginLicenseAsync(await http.GetAccessScopeAsync(), pluginId, declaration, http.RequestAborted)))
@@ -81,13 +83,15 @@ public static class CloudEndpoints
             .WithSummary("Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.")
             .WithDescription("ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. " +
                              "A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. " +
-                             "Send the free-licence declaration in the optional body {use, termsVersion} or make it before (PUT free-license-declaration); without it the request is recorded as not stated.")
+                             "Send the free-licence declaration in the optional body {use, termsVersion} or make it before (PUT free-license-declaration); without it, and without one " +
+                             "stored for the current licence terms, the request is refused (400, use) and nothing is sent to the ContextIndex Cloud.")
             .Produces<CloudLicenseResult>();
         cloud.MapGet("/free-license-declaration", async (HttpContext http, CloudService service) =>
                 Results.Ok(await service.GetFreeLicenseDeclarationAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("The free-licence declaration of this installation: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation).")
-            .WithDescription("required=true: the user interface asks for it (again) before it requests the next free licence - none was made, or the licence terms changed since. " +
-                             "The declaration is recorded with the free licences; it does not change what they allow. A request without it is recorded as not stated.")
+            .WithDescription("required=true: none was made, or the licence terms changed since. Until it is made, a free licence request without use is refused (400) and " +
+                             "no new free licence is requested automatically; licences requested before are renewed. The declaration is recorded with the free licences; " +
+                             "it does not change what they allow.")
             .Produces<CloudFreeLicenseDeclaration>();
         cloud.MapPut("/free-license-declaration", async (HttpContext http, CloudService service, CloudFreeLicenseDeclarationRequest request) =>
                 Results.Ok(await service.SetFreeLicenseDeclarationAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
@@ -195,7 +199,7 @@ public static class CloudEndpoints
             new("default", "The acting administrator", new CloudSettingsRequest(null)),
         ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseRequest),
-            [new("confirm", "Non-commercial use confirmed for the shown terms", new CloudFreeLicenseRequest(true, "2026-11"))]);
+            [new("confirm", "Non-commercial use confirmed for the shown terms", new CloudFreeLicenseRequest(true, "2026-11", Use: CloudFreeLicenseUses.PersonPrivate))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseDeclarationRequest),
         [
             new("person-project", "A private person, for a project (work, a client or a business)", new CloudFreeLicenseDeclarationRequest(CloudFreeLicenseUses.PersonProject, "2026-11")),
