@@ -14,6 +14,27 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.6] - 2026-12-12
+
+### Highlights
+
+- **Licensing settings per plugin:** the plugin store takes each plugin's licensing settings from the signed catalog: whether a free
+  Personal licence is offered, how long a free licence runs before it is renewed, and, for a plugin with a basic and an advanced level,
+  which level the installed licence grants.
+- **Free-licence declaration:** before ContextIndex requests a free licence, an administrator states once who uses it (a private
+  person, privately or for a project, or a company or organisation). The statement is asked again only when the licence terms change,
+  and it changes nothing the free licences allow.
+- **Contributor agreement 1.1:** contributions are accepted under the Contributor Copyright Assignment Agreement 1.1, which names
+  CISAL 1.1; authors who accepted 1.0 accept 1.1 once.
+- **Arabic keyword search ignores diacritics:** a word is found whether the text or the query carries tashkeel or tatweel. **After the
+  update, every project's next indexing run parses and chunks every file again once** (roughly a full indexing run without the
+  embedding step; stored embeddings are kept). Projects without automatic runs need one run started by hand; until then, older text
+  with Arabic diacritics stays unfindable by keyword.
+- **Chat conversations:** they are kept until their user deletes them (automatic deletion only when an administrator sets a period),
+  and deleting a user account deletes that user's conversations.
+- **ONNX Runtime telemetry off:** ContextIndex switches off the usage data the official ONNX Runtime builds collect for Microsoft
+  (on Windows with the default DirectML build only partly: its start-up event is still written).
+
 ### Added
 
 - **Free-licence declaration:** before ContextIndex requests a free licence, an administrator states who uses it: a private person (for
