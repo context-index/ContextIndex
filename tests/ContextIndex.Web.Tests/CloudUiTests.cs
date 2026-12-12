@@ -175,4 +175,35 @@ public sealed class CloudUiTests : IAsyncDisposable, ICloudOverviewReader
         Assert.Empty(Dom.All(cut, "[data-ui-id='admin.plugins.assemblies.card.license.user-seats']"));
         Assert.Empty(Dom.All(cut, "[data-testid=plugin-license-auto-renewal]"));
     }
+
+    [Fact]
+    public async Task The_free_licence_declaration_asks_the_purpose_only_for_a_person_and_reports_the_class()
+    {
+        string? reported = "unset";
+        var cut = context.Render<FreeLicenseDeclarationFields>(p => p.Add(c => c.UiId, "test.declaration")
+            .Add(c => c.UseChanged, (string? use) => reported = use));
+        Assert.Single(cut.FindAll("fieldset"));
+        Assert.Equal(["person", "organisation"], cut.FindAll("input[data-ui-id='test.declaration.who']").Select(i => i.GetAttribute("data-ui-key")));
+
+        // A person: the purpose is asked (required, so not answered yet = no class), then the class of both answers.
+        await cut.Find("input[data-ui-key='person']").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "on" });
+        Assert.Null(reported);
+        Assert.Equal(2, cut.FindAll("fieldset").Count);
+        await cut.Find("input[data-ui-id='test.declaration.purpose'][data-ui-key='project']").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "on" });
+        Assert.Equal(CloudFreeLicenseUses.PersonProject, reported);
+
+        // A company or organisation: no purpose question.
+        await cut.Find("input[data-ui-key='organisation']").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "on" });
+        Assert.Equal(CloudFreeLicenseUses.Organisation, reported);
+        Assert.Single(cut.FindAll("fieldset"));
+    }
+
+    [Fact]
+    public void The_free_licence_declaration_shows_the_stored_answer()
+    {
+        var cut = context.Render<FreeLicenseDeclarationFields>(p => p.Add(c => c.UiId, "test.declaration").Add(c => c.Use, CloudFreeLicenseUses.PersonPrivate));
+        Assert.True(cut.Find("input[data-ui-key='person']").HasAttribute("checked"));
+        Assert.True(cut.Find("input[data-ui-key='private']").HasAttribute("checked"));
+        Assert.False(cut.Find("input[data-ui-key='project']").HasAttribute("checked"));
+    }
 }

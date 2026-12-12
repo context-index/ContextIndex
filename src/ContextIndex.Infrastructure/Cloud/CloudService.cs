@@ -444,14 +444,18 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var business = p.Audience == "business";
             // A free plugin gets the free-plugin licence automatically on install: never the Personal licence, even when the catalog lists one.
             var freePlugin = !retired && p.FreeLicense?.Available == true;
+            // The plugin's licensing settings (2026-12-11): only what the entry offers is shown (an older cloud sends none: the members above decide).
+            var licensing = LicensingOf(p);
+            var personalMode = licensing?.Personal;
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
                 Math.Max(1, x.Seats), Math.Max(1, x.MaxQuantity),
                 x.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(x.Currency ?? "chf").ToLowerInvariant()] = x.Amount }, x.SaleAmounts, x.SaleEndsAt,
-                Clip(x.PlanId, 100), x.TaxExclusive ?? pricesExcludeTax, CloudBillingPeriod.Count(x.IntervalCount)))
-                .Where(x => !(business && x.Edition == LicenseEditions.Professional)).ToList();
+                Clip(x.PlanId, 100), x.TaxExclusive ?? pricesExcludeTax, CloudBillingPeriod.Count(x.IntervalCount), x.TrialDays is > 0 and <= 365 ? x.TrialDays : null))
+                .Where(x => !(business && x.Edition is LicenseEditions.Professional or LicenseEditions.Personal))
+                .Where(x => x.Edition != LicenseEditions.Personal || personalMode == "paid").ToList();
             return new CloudStoreItem(p.Id!, Clip(p.Name, 200)!, Clip(p.Version, 64) ?? "", Clip(p.Description, 2000), Clip(p.Publisher, 200), HttpsOrNull(p.Url),
                 HttpsOrNull(p.StoreUrl), p.Category == "ui" ? "ui" : "feature", business ? "business" : "all", p.Licensing == "device+users" ? "device+users" : "device", retired,
-                !retired && !business && p.Personal?.Available == true && !freePlugin, p.Personal?.LicenseDays,
+                !retired && !business && p.Personal?.Available == true && !freePlugin && personalMode is null or "free", p.Personal?.LicenseDays,
                 !retired && p.Trial?.Available == true && (p.IsTest || commerce?.TrialsOpen != false), p.Trial?.Days,
                 !retired && p.ForSale && (p.IsTest || commerce?.SalesOpen != false), prices, p.Package?.SizeBytes is > 0 ? p.Package.SizeBytes : null,
                 installed.GetValueOrDefault(p.Id!),
@@ -471,9 +475,25 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 Logo = Extensions.PluginCatalogImages.Parse(p.Logo),
                 Screenshots = Extensions.PluginCatalogImages.ParseScreenshots(p.Screenshots, Extensions.PluginCatalogImages.Parse(p.Logo) is not null),
                 ImageHost = Uri.TryCreate(client.BaseUri.ToString(), UriKind.Absolute, out var cloudUri) ? cloudUri.IdnHost : null,
+                LicensingModel = licensing,
+                LicenseLevel = info is { Installed: true } ? CloudLicenseLevels.Of(info.Features, licensing) : null,
             };
         }).ToList();
         return new CloudStore(version, catalog.HostVersion == version ? catalog.CatalogVersion : null, catalog.FetchedAt, catalog.Fingerprint, catalog.Error, commerce, items);
+    }
+
+    /// <summary>The catalog's licensing settings of a plugin, checked and clipped (unknown values become their safe default); null from an older cloud.</summary>
+    internal static CloudStoreLicensing? LicensingOf(CloudCatalogPlugin plugin)
+    {
+        if (plugin.LicensingModel is not { } model) return null;
+        static IReadOnlyList<string>? Features(List<string>? list) =>
+            list?.Where(f => f is { Length: > 0 and <= 100 }).Distinct(StringComparer.Ordinal).Take(100).ToList();
+        var scenario = model.Scenario is { Length: 1 } s && s[0] is >= 'A' and <= 'G' ? s : "A";
+        var personal = model.Personal is "none" or "free" or "paid" ? model.Personal : "none";
+        var basic = model.Levels is null ? null : Features(model.Levels.Basic) ?? [];
+        var advanced = model.Levels is null ? null : Features(model.Levels.Advanced) ?? [];
+        return new CloudStoreLicensing(scenario, personal, model.SeatModel == "user" ? "user" : "device", model.FreeLicenseDays is > 0 and <= 365 ? model.FreeLicenseDays : null,
+            model.LicensingChangesAt, basic, advanced);
     }
 
     private Dictionary<string, string> InstalledVersions()
@@ -564,6 +584,10 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             throw ValidationException.For("termsVersion", ServiceMessages.CloudTermsVersionRequired);
         var email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim();
         if (email is not null && (email.Length > 254 || !email.Contains('@', StringComparison.Ordinal))) throw ValidationException.For("email", ServiceMessages.CloudTrialEmailRequired);
+        // The free-licence statement: made with the request (use) or before, for the current licence terms (owner answer 22).
+        if (request.Use is not null)
+            await SetFreeLicenseDeclarationAsync(scope, new CloudFreeLicenseDeclarationRequest(request.Use, request.TermsVersion.Trim()), cancellationToken);
+        await EnsureStatementAsync(scope, pluginId, "cloud.free-license.requested", "free Personal licence", cancellationToken);
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
         var result = await FreeLicenseCoreAsync(scope, plugin, request.TermsVersion.Trim(), email, seatEmail, automatic: false, cancellationToken);
@@ -580,7 +604,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var token = store.Unprotect(state.ProtectedToken);
         var action = automatic ? "cloud.free-license.renewed" : "cloud.free-license.requested";
         var result = await client.PostAsync<CloudFreeLicense>("api/v1/free-licenses",
-            new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, nonCommercial = true, termsVersion, email = token is null ? email : null }, token, cancellationToken);
+            new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, nonCommercial = true, termsVersion, email = token is null ? email : null,
+                declaration = DeclarationPayload(state) }, token, cancellationToken);
         var now = Now;
         await RecordContactAsync(result, cancellationToken, s =>
         {
@@ -614,11 +639,14 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             PluginId = pluginId, SubscriptionId = issued.SubscriptionId, LicenseId = issued.LicenseId, ExpiresAt = issued.ExpiresAt,
             RenewAfter = issued.RenewAfter ?? (payload is { ExpiresAt: { } expires } ? payload.IssuedAt + (expires - payload.IssuedAt) / 2 : null),
             ConfirmedAt = nonCommercial?.ConfirmedAt, TermsVersion = nonCommercial?.TermsVersion ?? termsVersion, ReconfirmAfter = nonCommercial?.ReconfirmAfter,
-            SeatEmail = seatEmail, LastRenewalAt = now, LastAttemptAt = now,
+            SeatEmail = seatEmail, LastRenewalAt = now, LastAttemptAt = now, DeclarationSent = state.FreeLicenseDeclaration?.Key,
         };
         var previous = state.FreeLicenses.GetValueOrDefault(pluginId);
-        await store.UpdateConnectionAsync(db, scope.DisplayName, s =>
-            s with { FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses, StringComparer.Ordinal) { [pluginId] = record } }, cancellationToken);
+        await store.UpdateConnectionAsync(db, scope.DisplayName, s => s with
+        {
+            DeclarationTermsVersionNow = issued.Declaration?.CurrentTermsVersion ?? s.DeclarationTermsVersionNow,
+            FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses, StringComparer.Ordinal) { [pluginId] = record },
+        }, cancellationToken);
         Count(issued.Renewed ? "commerce.free-license.renewed" : "commerce.free-license.issued");
         if (!automatic) Count("commerce.free-license.non-commercial-confirmed");
         await AuditAsync(scope, action, pluginId, true,
@@ -626,7 +654,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             $"{(previous is null ? "none" : $"{previous.LicenseId} until {previous.ExpiresAt:u}")} → {issued.LicenseId} until {issued.ExpiresAt:u}" +
             (record.RenewAfter is { } renew ? $", renewed automatically after {renew:u} while online" : "") +
             $"; non-commercial use confirmed at {(record.ConfirmedAt ?? now):u} for the licence terms {record.TermsVersion}" +
-            (record.ReconfirmAfter is { } again ? $", next confirmation after {again:u}" : "") + $"; seat: {activation}", cancellationToken);
+            (record.ReconfirmAfter is { } again ? $", next confirmation after {again:u}" : "") + DeclarationAudit(state, previous, issued.Declaration) +
+            $"; seat: {activation}", cancellationToken);
         return new CloudLicenseResult(pluginId, issued.LicenseId, issued.SubscriptionId, issued.Edition ?? LicenseEditions.Personal, issued.ExpiresAt, record.RenewAfter,
             issued.Renewed, activation, installed);
     }
@@ -699,7 +728,12 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             throw TrialFailure(result, name);
         }
         var file = Decode(trial.File);
+        // One seat per plugin per device: a free licence installed here (scenario G: the basic level) releases its seat for the trial.
+        if (await InstalledPayloadAsync(pluginId, cancellationToken) is { IsFreeOfCharge: true, IsTrial: false } free)
+            await ReleaseSeatAsync(scope, pluginId, "replaced by the trial licence " + trial.LicenseId + " (was " + free.LicenseId + ")", cancellationToken);
         var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"trial-{pluginId}.cilic", seatEmail, null, cancellationToken);
+        // The trial replaced a held free-plugin licence (scenario G: the basic level): that licence is no longer renewed over the trial.
+        await DropFreeLicenceStateAsync(pluginId, cancellationToken);
         Count("commerce.trial.started");
         if (plugin.Category == "ui") Count("commerce.trial.started.ui");
         await AuditAsync(scope, "cloud.trial.started", pluginId, true,
@@ -884,7 +918,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         }
         catch (Exception ex) when (ex is ValidationException or NotFoundException)
         {
-            logger.LogInformation("Releasing the seat of {PluginId} before the paid licence failed: {Message}", pluginId, ex.Message);
+            logger.LogInformation("Releasing the seat of {PluginId} before the new licence failed: {Message}", pluginId, ex.Message);
         }
     }
 
@@ -961,6 +995,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         }
         if (state.Linked) await ResumeDownloadsAsync(cancellationToken);
         var newPlugins = await AnnounceNewPluginsAsync(state, now, cancellationToken);
+        await NotifyStatementMissingAsync(cancellationToken);
         return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins);
     }
 

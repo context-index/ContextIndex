@@ -90,7 +90,7 @@ public static class EmbeddingGpuSupport
     {
         try
         {
-            return OrtEnv.Instance().GetAvailableProviders();
+            return OnnxTelemetry.DisableEvents().GetAvailableProviders();
         }
         catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or TypeInitializationException)
         {

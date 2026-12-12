@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Resources;
 using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Chat.Runtime;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -122,12 +123,12 @@ public sealed class OrtEpRegistry : IOrtEpRegistry
         lock (RegisterGate)
         {
             if (Registered.ContainsKey(name)) return;
-            OrtEnv.Instance().RegisterExecutionProviderLibrary(name, libraryPath);
+            OnnxTelemetry.DisableEvents().RegisterExecutionProviderLibrary(name, libraryPath);
             Registered[name] = libraryPath;
         }
     }
 
-    public IReadOnlyList<OrtEpDeviceInfo> Devices() => OrtEnv.Instance().GetEpDevices()
+    public IReadOnlyList<OrtEpDeviceInfo> Devices() => OnnxTelemetry.DisableEvents().GetEpDevices()
         .Select(d => new OrtEpDeviceInfo(d.EpName, d.EpVendor, d.HardwareDevice.Type.ToString(), d.HardwareDevice.VendorId, d.HardwareDevice.DeviceId,
             d.HardwareDevice.Metadata.Entries.GetValueOrDefault("Description"),
             d.HardwareDevice.Metadata.Entries.Concat(d.EpMetadata.Entries).GroupBy(e => e.Key).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal)))
@@ -135,17 +136,17 @@ public sealed class OrtEpRegistry : IOrtEpRegistry
 
     public void Append(SessionOptions options, string provider, uint vendorId, uint deviceId, IReadOnlyDictionary<string, string> providerOptions)
     {
-        var device = OrtEnv.Instance().GetEpDevices().FirstOrDefault(d => d.EpName == provider && d.HardwareDevice.Type == OrtHardwareDeviceType.NPU
+        var device = OnnxTelemetry.DisableEvents().GetEpDevices().FirstOrDefault(d => d.EpName == provider && d.HardwareDevice.Type == OrtHardwareDeviceType.NPU
                                                                          && d.HardwareDevice.VendorId == vendorId && d.HardwareDevice.DeviceId == deviceId)
                      ?? throw new InvalidOperationException($"{provider} has no NPU {vendorId:x4}:{deviceId:x4} in this process.");
-        options.AppendExecutionProvider(OrtEnv.Instance(), [device], providerOptions.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
+        options.AppendExecutionProvider(OnnxTelemetry.DisableEvents(), [device], providerOptions.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
     }
 
-    public string Version => OrtEnv.Instance().GetVersionString();
+    public string Version => OnnxTelemetry.DisableEvents().GetVersionString();
 
     public void AppendGpu(SessionOptions options, string provider, uint vendorId, uint deviceId, string? luid, IReadOnlyDictionary<string, string> providerOptions)
     {
-        var candidates = OrtEnv.Instance().GetEpDevices().Where(d => d.EpName == provider && d.HardwareDevice.Type == OrtHardwareDeviceType.GPU
+        var candidates = OnnxTelemetry.DisableEvents().GetEpDevices().Where(d => d.EpName == provider && d.HardwareDevice.Type == OrtHardwareDeviceType.GPU
                                                                     && d.HardwareDevice.VendorId == vendorId && (deviceId == 0 || d.HardwareDevice.DeviceId == deviceId)).ToList();
         // ONNX Runtime reports the LUID in decimal; the host's devices carry DeviceIdentity.Luid ("0x00000000_0x00016cc4").
         var device = (luid is not null && candidates.Count > 1
@@ -154,7 +155,7 @@ public sealed class OrtEpRegistry : IOrtEpRegistry
                          : null)
                      ?? candidates.FirstOrDefault()
                      ?? throw new InvalidOperationException($"{provider} has no GPU {vendorId:x4}:{deviceId:x4} in this process.");
-        options.AppendExecutionProvider(OrtEnv.Instance(), [device], providerOptions.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
+        options.AppendExecutionProvider(OnnxTelemetry.DisableEvents(), [device], providerOptions.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
     }
 }
 

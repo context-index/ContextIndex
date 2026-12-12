@@ -52,7 +52,14 @@ public sealed record PluginInstallResult(
     PluginPackageVerificationInfo Verification,
     bool ApprovalRequired,
     string Message,
-    IReadOnlyList<string> Warnings);
+    IReadOnlyList<string> Warnings)
+{
+    /// <summary>
+    /// A free plugin: the outcome of the automatic request of its free licence (<c>issued</c>, <c>held</c>, <c>failed</c>, <c>off</c>, or
+    /// <c>statement-required</c> when no free-licence declaration is stored and nothing was requested); null for other plugins.
+    /// </summary>
+    public string? FreeLicense { get; init; }
+}
 
 /// <summary>
 /// Installs, updates and removes plugin packages (<c>.cipkg</c>) at runtime. A package is validated completely before anything in
@@ -262,12 +269,15 @@ public sealed class PluginPackageInstaller(
             (previousVersion is null ? "" : $"replaces {previousVersion}; ") +
             $"publisher: {verification.State}" + (verification.Publisher is null ? "" : $" '{verification.Publisher}'") + (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})") +
             "; awaiting approval", cancellationToken);
-        // A free plugin needs a free licence for this computer: requested automatically now (no extra click); a failure is retried later.
-        if (manifest.Pricing?.Model == PluginPricingModels.Free && services?.GetService(typeof(IFreePluginLicenseRequester)) is IFreePluginLicenseRequester requester)
+        // A free plugin needs a free licence for this computer: requested automatically now (no extra click); a failure is retried later. A
+        // paid plugin with a basic level too, when the catalog offers that level's free licence (the requester checks the catalog).
+        string? freeLicense = null;
+        if (manifest.Pricing?.UsesFreeLicence(catalogOffersBasicLevel: true) == true && services?.GetService(typeof(IFreePluginLicenseRequester)) is IFreePluginLicenseRequester requester)
         {
-            try { await requester.RequestAfterInstallAsync(scope, pluginId, cancellationToken); }
+            try { freeLicense = await requester.RequestAfterInstallAsync(scope, pluginId, cancellationToken); }
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
             {
+                freeLicense = "failed";
                 logger.LogWarning(ex, "Requesting the free licence of {Plugin} after the install failed; it is retried automatically", pluginId);
             }
         }
@@ -277,7 +287,7 @@ public sealed class PluginPackageInstaller(
                 : $"Version {manifest.Version} replaced version {previousVersion}. Review and approve it to activate it."
             : $"{manifest.Name} {manifest.Version} was installed. Review and approve it to activate it.";
         return new PluginInstallResult(outcome, pluginId, manifest.Version!, previousVersion, pluginId, package?.RelativePath ?? relative,
-            package?.Sha256, package?.ManifestSha256, verification, ApprovalRequired: true, message, warnings);
+            package?.Sha256, package?.ManifestSha256, verification, ApprovalRequired: true, message, warnings) { FreeLicense = freeLicense };
     }
 
     /// <summary>

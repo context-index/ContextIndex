@@ -10,7 +10,7 @@ description: "The license and the Contributor Copyright Assignment Agreement, th
 This page is for everyone who changes ContextIndex and for the maintainers who release it. The binding texts are in the repository:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) and
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Where this
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). Where this
 page and those files differ, the files win.
 
 ## License and contributor agreement {#license-and-contributor-agreement}
@@ -49,7 +49,7 @@ pull request:
 2. The author reads `CONTRIBUTOR_ASSIGNMENT.md` and posts **exactly** this sentence as a separate comment on the pull request:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    Nothing may be added, removed or changed, not a word and not a character; spaces and empty lines around the sentence do not
@@ -66,6 +66,10 @@ the exact text. A changed agreement needs a new version, a new hash in the workf
 is normally enough for later pull requests, but every pull request must pass the check. The workflow needs the secret
 `PERSONAL_ACCESS_TOKEN` (a fine-grained token limited to the signatures repository, *Contents: read and write*), and it runs with GitHub
 Actions.
+
+Earlier versions of the agreement stay in the repository byte for byte (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`), and their acceptance
+records stay in their own signatures folder. Since CCA 1.1 (12 December 2026; it names CISAL 1.1 instead of 1.0 and changes nothing else),
+the check accepts only the sentence of the current version: an author who accepted 1.0 accepts 1.1 once.
 
 ## Workflow {#workflow}
 

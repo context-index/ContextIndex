@@ -104,7 +104,7 @@ public static class IdentityEndpoints
                 await users.DeleteAsync(await http.GetAccessScopeAsync(), await ResolveUserIdAsync(manager, user), http.RequestAborted);
                 return Results.NoContent();
             })
-            .Audited("user.deleted").WithSummary("Delete a user, their API keys and permission grants (not your own account; audited).")
+            .Audited("user.deleted").WithSummary("Delete a user, their API keys, permission grants and chat conversations (not your own account; audited).")
             .Produces(StatusCodes.Status204NoContent);
 
         admin.MapPost("/users/{user}/password", async (HttpContext http, UserService users, UserManager<ApplicationUser> manager, string user,

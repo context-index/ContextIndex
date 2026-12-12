@@ -427,6 +427,57 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
     }
 
     [Fact]
+    public async Task Deleting_a_user_account_deletes_its_conversations_memory_and_chat_preferences_and_disabling_deletes_nothing()
+    {
+        var carolId = await Factory.CreateUserAsync("carol-leaves", Roles.Reader);
+        var carol = await fixture.ScopeAsync(carolId);
+        var first = await fixture.CreateAsync(carol);
+        await fixture.CreateAsync(carol);
+        var kept = await fixture.CreateAsync(await fixture.ScopeAsync(fixture.AliceId));
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IChatDb>();
+            var row = await db.ChatConversations.SingleAsync(c => c.Id == first.Conversation.Id);
+            row.Memory = "Carol prefers SQL Server.";
+            db.ChatMessages.Add(new ChatMessage { ConversationId = row.Id, Role = ChatRoles.User, Content = "How are orders closed?" });
+            // The user's own chat memory (the row exists since the first conversation).
+            var preferences = await db.ChatUserSettings.FirstOrDefaultAsync(u => u.UserId == carolId);
+            if (preferences is null) db.ChatUserSettings.Add(preferences = new ChatUserSettings { UserId = carolId });
+            preferences.MemoryEnabled = true;
+            preferences.Memory = "Carol's notes";
+            await db.SaveChangesAsync();
+        }
+        using var admin = await Factory.LoginAsync("admin", WebTestFactory.AdminPassword);
+        async Task<int> ConversationsAsync() =>
+            (await admin.GetFromJsonAsync<ChatUserData>("/api/v1/admin/chat/users/carol-leaves", ChatTestFactory.JsonOptions))!.Conversations;
+
+        // The number the delete confirmation names: administrators only, never titles or text.
+        Assert.Equal(2, await ConversationsAsync());
+        using (var reader = await Factory.LoginAsync("alice", WebTestFactory.UserPassword))
+            Assert.Equal(HttpStatusCode.Forbidden, (await reader.GetAsync("/api/v1/admin/chat/users/carol-leaves")).StatusCode);
+
+        // Disabling the account deletes nothing.
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/users/carol-leaves", new { enabled = false })).StatusCode);
+        Assert.Equal(2, await ConversationsAsync());
+
+        // Deleting it deletes the conversations with their messages and memory notes, and the user's chat memory; other users keep theirs.
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync("/api/v1/admin/users/carol-leaves")).StatusCode);
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IChatDb>();
+            Assert.False(await db.ChatConversations.AnyAsync(c => c.UserId == carolId));
+            Assert.False(await db.ChatMessages.AnyAsync(m => m.ConversationId == first.Conversation.Id));
+            Assert.False(await db.ChatUserSettings.AnyAsync(u => u.UserId == carolId));
+            Assert.True(await db.ChatConversations.AnyAsync(c => c.Id == kept.Conversation.Id));
+            var audit = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents.AsNoTracking();
+            var chat = await audit.SingleAsync(a => a.Action == "chat.account-conversations-deleted" && a.Target == carolId);
+            Assert.Equal("conversations: 2", chat.Details);
+            Assert.Contains("2 chat conversation(s) deleted", (await audit.SingleAsync(a => a.Action == "user.deleted" && a.Target == "carol-leaves")).Details,
+                StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void Settings_saved_before_the_upgrade_turn_the_old_default_of_90_days_into_never_and_keep_any_other_choice()
     {
         // Saved by 0.9.0-beta.5 or earlier (no defaults revision): every save wrote the old default 90, which was nobody's choice.

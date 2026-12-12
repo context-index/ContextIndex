@@ -216,6 +216,8 @@ Le bouton en forme de corbeille demande <span class="ci-ui">Supprimer l'utilisat
 de l'utilisateur, retire ses propres autorisations de projet et est confirmée par <span class="ci-ui">Utilisateur … supprimé.</span> Les entrées du journal d'audit de
 l'utilisateur sont conservées. Pour conserver l'historique d'un compte et seulement le bloquer, désactivez-le.
 
+La question indique aussi combien de conversations du chat l'utilisateur possède (<span class="ci-ui" data-key="DeleteUserChatConversations">Ses conversations du chat sont supprimées avec le compte : … conversations.</span>) : supprimer le compte les supprime toutes avec leurs messages, preuves, citations et notes de mémoire, ainsi que la mémoire de chat propre à l'utilisateur. Le journal d'audit consigne `chat.account-conversations-deleted` avec le nombre seulement. Désactiver un compte ne supprime rien. La CLI (`users delete`) pose la même question avec le nombre ; via l'API HTTP, `GET /api/v1/admin/chat/users/{user}` le renvoie.
+
 ## Autorisations de projet {#project-permissions}
 
 Une **attribution** (une autorisation de projet) donne à un **principal** l'accès à un projet, ou à tous les projets avec `*`, à un **niveau** donné :

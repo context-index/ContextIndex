@@ -144,7 +144,8 @@
                             }
                         }
                         <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" OnClick="() => DeleteAsync(context)" Danger="true"
-                                   Disabled="@(context.Id == CurrentScope?.UserId)" AriaLabel="@L["DeleteNamed", context.UserName]" />
+                                   Disabled="@(context.Id == CurrentScope?.UserId)" AriaLabel="@L["DeleteNamed", context.UserName]"
+                                   data-ui-id="admin.users.accounts.delete" data-ui-key="@context.UserName" />
                     </RowActions>
                 </td>
             </RowTemplate>
@@ -467,7 +468,12 @@
 
     private async Task DeleteAsync(UserSummary user)
     {
-        if (!await Confirm.AskAsync(L["Delete"], L["DeleteUserConfirm", user.UserName], L["Delete"], L["Cancel"])) return;
+        // The confirmation names how many conversations are deleted with the account (the number only).
+        var conversations = 0;
+        if (!await TryAsync(async () => conversations = (await QueryAsync((sp, scope, ct) =>
+                sp.Get<ContextIndex.Modules.Chat.Conversations.ChatAccountDeletion>().GetAsync(scope, user.Id, ct))).Conversations)) return;
+        if (!await Confirm.AskAsync(L["Delete"], L["DeleteUserConfirm", user.UserName] + " " + L["DeleteUserChatConversations", conversations], L["Delete"],
+                L["Cancel"])) return;
         if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<UserService>().DeleteAsync(scope, user.Id, ct)), L["UserDeleted", user.UserName]))
             await LoadAsync();
     }

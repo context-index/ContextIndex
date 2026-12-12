@@ -28,6 +28,7 @@
     <!-- Pending translations (AGENTS.md): missing translations are reported, CONTEXTINDEX_STRICT_TRANSLATIONS=1 makes them fail. -->
     <Compile Include="../Shared/PendingTranslations.cs" Link="Shared/PendingTranslations.cs" />
     <Compile Include="../Shared/AttachmentFixtures.cs" Link="Shared/AttachmentFixtures.cs" />
+    <Compile Include="../Shared/GeneratedDocsPages.cs" Link="Shared/GeneratedDocsPages.cs" />
     <!-- The dark theme stand-in of the Dark Mode plugin: its contrast is checked like the light tokens. -->
     <Compile Include="../../tools/showcase/Docs/DocsDarkModePlugin.cs" Link="StandIns/DocsDarkModePlugin.cs" />
     <!-- Its Register method uses the plugin UI stand-in (the same three files as the E2E tests link). -->

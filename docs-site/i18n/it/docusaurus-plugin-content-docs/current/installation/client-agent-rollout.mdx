@@ -120,9 +120,11 @@ ha effetto nel contesto del dispositivo; gli utenti si registrano da soli.
 
 | Campo | Valore |
 |---|---|
-| Comando di installazione | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Comando di installazione (app x64) | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Comando di installazione (app ARM64) | `msiexec /i contextindex-agent-<version>-win-arm64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
 | Comando di disinstallazione | `msiexec /x {product code} /qn` (Intune lo compila a partire dal pacchetto) |
 | Comportamento di installazione | *Sistema* per `ALLUSERS=1`; *Utente* per un'installazione per utente (in tal caso senza `ALLUSERS`) |
+| Requisiti | *Architettura del sistema operativo*: x64 per l'app x64, ARM64 per l'app ARM64 (un'app Win32 per pacchetto) |
 | Regola di rilevamento | Codice prodotto MSI, oppure il file `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 Se blocchi le impostazioni in questo modo, metti `contextindex-agent.json` nella stessa cartella del `.msi` prima di impacchettarlo. Per
@@ -158,5 +160,5 @@ di audit `agent.device-enrolled`).
   nell'amministrazione, oppure lascia che li revochi il periodo di inattività del criterio (90 giorni per impostazione predefinita).
 - Un aggiornamento per macchina arresta gli agenti in esecuzione degli utenti, che si riavviano al successivo accesso (un aggiornamento
   per utente riavvia subito l'agente).
-- Il pacchetto è per Windows x64; Windows su ARM lo esegue tramite emulazione. I computer macOS e Linux usano gli archivi e
+- Esiste un pacchetto per Windows x64 e uno per Windows su ARM (ARM64, senza emulazione). I computer macOS e Linux usano gli archivi e
   `contextindex-agent autostart install` ([Eseguire in background](./client-agent#background)).

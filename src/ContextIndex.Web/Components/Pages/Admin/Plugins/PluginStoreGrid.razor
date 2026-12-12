@@ -249,6 +249,7 @@
     private async Task OpenAsync(PluginStoreListing listing)
     {
         CountFeature("plugin-store.card.opened");
+        if (listing.HasFreeLevel) CountFeature("plugin-store.card.opened.levels");
         await OnOpen.InvokeAsync(listing);
     }
 }

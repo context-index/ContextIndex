@@ -237,6 +237,12 @@ public static class ChatEndpoints
             .WithSummary("Catalog (pinned repositories, revisions, SHA-256, licenses, memory estimates, compatibility), installed models, downloads, runtime health and settings.")
             .Produces<ChatModelsOverview>();
 
+        admin.MapGet("/users/{user}", async (HttpContext http, Modules.Chat.Conversations.ChatAccountDeletion service,
+                Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> manager, string user) =>
+                Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), await IdentityEndpoints.ResolveUserIdAsync(manager, user), http.RequestAborted)))
+            .WithSummary("How many conversations a user has (the number only, never titles or text): deleting the account deletes them with it.")
+            .Produces<Modules.Chat.Conversations.ChatUserData>();
+
         admin.MapGet("/health", async (HttpContext http, ChatAdministrationService service) =>
                 Results.Ok(await service.GetHealthAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Shared runtime: running and queued generations, loaded model, native library, last throughput and errors per provider.")

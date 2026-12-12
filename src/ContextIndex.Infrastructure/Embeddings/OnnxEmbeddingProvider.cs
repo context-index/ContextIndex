@@ -1315,6 +1315,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             };
             try
             {
+                OnnxTelemetry.DisableEvents();
                 return new InferenceSession(modelPath, cpuOptions);
             }
             catch (OnnxRuntimeException ex) when (level == GraphOptimizationLevel.ORT_ENABLE_ALL)
@@ -1444,9 +1445,12 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// <summary>Creates <paramref name="count"/> sessions on one GPU and verifies them with one inference; null (with the reason) when that fails.</summary>
     private InferenceSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, int count, out string? reason, out string? packProvider)
     {
-        InferenceSession OpenSession(string path, SessionOptions options, bool useBuiltIn) =>
-            useBuiltIn && gpu.Backend == EmbeddingGpuBackend.WebGPU && profile.Model == ModelCatalog.Fp16ModelId
+        InferenceSession OpenSession(string path, SessionOptions options, bool useBuiltIn)
+        {
+            OnnxTelemetry.DisableEvents();
+            return useBuiltIn && gpu.Backend == EmbeddingGpuBackend.WebGPU && profile.Model == ModelCatalog.Fp16ModelId
                 ? WebGpuRuntime.OpenE5Session(path, options) : new InferenceSession(path, options);
+        }
 
         packProvider = null;
         var created = new List<InferenceSession>();

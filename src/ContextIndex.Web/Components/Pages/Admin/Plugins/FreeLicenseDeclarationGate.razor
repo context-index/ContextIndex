@@ -1,0 +1,60 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Cloud
+
+@* The free-licence declaration in a dialog that leads to a free licence (the store install of a free plugin, the free Personal licence): asked
+   when it was never made or the licence terms changed since (CloudService.GetFreeLicenseDeclarationAsync: required); otherwise nothing is
+   shown. The dialog keeps its confirm button disabled until Ready and calls SaveAsync before it installs or requests the licence. The cloud
+   switched off or unreachable: nothing is asked here (the first free licence then asks on the ContextIndex Cloud page). *@
+@if (declaration is { Enabled: true, Required: true } d)
+{
+    <div class="ci-stack" data-testid="free-license-declaration-gate">
+        @if (d.Use is not null && d.CurrentTermsVersion is { } terms)
+        {
+            <Callout Tone="Tone.Info" Dense="true" data-testid="free-license-declaration-again">@L["FreeLicenseDeclarationAgain", terms]</Callout>
+        }
+        <FreeLicenseDeclarationFields UiId="@UiId" TestId="free-license-declaration-fields" Use="@use" UseChanged="UseChanged" Disabled="Disabled" />
+        @if (ErrorFor("use") is { } error) { <Callout Tone="Tone.Error" Dense="true">@error</Callout> }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Raised when <see cref="Ready"/> may have changed (the dialog re-renders its confirm button).</summary>
+    [Parameter] public EventCallback ReadyChanged { get; set; }
+
+    private CloudFreeLicenseDeclaration? declaration;
+    private string? use;
+
+    /// <summary>Nothing is to be asked, or both questions are answered.</summary>
+    public bool Ready => declaration is not { Enabled: true, Required: true } || CloudFreeLicenseUses.IsValid(use);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetFreeLicenseDeclarationAsync(scope, ct)));
+        use = declaration?.Use;
+        await ReadyChanged.InvokeAsync();
+    }
+
+    private async Task UseChanged(string? value)
+    {
+        use = value;
+        await ReadyChanged.InvokeAsync();
+    }
+
+    /// <summary>Saves the answer when one was asked (audited); false when it could not be saved (the error is shown here).</summary>
+    public async Task<bool> SaveAsync()
+    {
+        if (declaration is not { Enabled: true, Required: true } shown) return true;
+        if (!CloudFreeLicenseUses.IsValid(use)) return false;
+        var request = new CloudFreeLicenseDeclarationRequest(use, shown.CurrentTermsVersion);
+        FieldErrors.Clear();
+        var saved = await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SetFreeLicenseDeclarationAsync(scope, request, ct)));
+        StateHasChanged();
+        return saved;
+    }
+}

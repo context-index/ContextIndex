@@ -188,6 +188,7 @@ public static class NpuPreparationWorker
     /// <summary>The CPU reference session; fp16 graphs whose layer-norm fusion fails on the CPU (ONNX Runtime 1.24) load with basic optimizations.</summary>
     private static InferenceSession CpuSession(string modelPath)
     {
+        OnnxTelemetry.DisableEvents();
         try
         {
             return new InferenceSession(modelPath);

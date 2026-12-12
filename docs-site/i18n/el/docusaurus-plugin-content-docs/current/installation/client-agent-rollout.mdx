@@ -123,9 +123,11 @@ contextindex agents codes create --user jane --purpose installer
 
 | Πεδίο | Τιμή |
 |---|---|
-| Install command | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Install command (εφαρμογή x64) | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Install command (εφαρμογή ARM64) | `msiexec /i contextindex-agent-<version>-win-arm64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
 | Uninstall command | `msiexec /x {product code} /qn` (το Intune το συμπληρώνει από το πακέτο) |
 | Install behavior | *System* για `ALLUSERS=1`· *User* για εγκατάσταση ανά χρήστη (τότε χωρίς `ALLUSERS`) |
+| Requirements | *Operating system architecture*: x64 για την εφαρμογή x64, ARM64 για την εφαρμογή ARM64 (μία εφαρμογή Win32 ανά πακέτο) |
 | Detection rule | Κωδικός προϊόντος MSI ή το αρχείο `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 Τοποθετήστε το `contextindex-agent.json` στον ίδιο φάκελο με το `.msi` πριν από τη συσκευασία, αν κλειδώνετε τις ρυθμίσεις με αυτόν
@@ -161,5 +163,5 @@ contextindex-agent status                         # εγγραφή, φάκελο
   Ανακαλέστε τις στη διαχείριση ή αφήστε την περίοδο αδράνειας της πολιτικής (90 ημέρες από προεπιλογή) να τις ανακαλέσει.
 - Μια αναβάθμιση ανά υπολογιστή σταματά τους πράκτορες που εκτελούνται για τους χρήστες· ξεκινούν ξανά στην επόμενη σύνδεση (μια
   αναβάθμιση ανά χρήστη ξεκινά ξανά τον πράκτορα αμέσως).
-- Το πακέτο προορίζεται για Windows x64· τα Windows on ARM το εκτελούν μέσω προσομοίωσης. Οι υπολογιστές macOS και Linux χρησιμοποιούν
+- Υπάρχει ένα πακέτο για Windows x64 και ένα για Windows on ARM (ARM64, χωρίς προσομοίωση). Οι υπολογιστές macOS και Linux χρησιμοποιούν
   τα συμπιεσμένα αρχεία και το `contextindex-agent autostart install` ([Εκτέλεση στο παρασκήνιο](./client-agent#background)).

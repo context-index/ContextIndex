@@ -91,6 +91,32 @@ La boutique affiche un plugin gratuit comme <span class="ci-ui" data-key="Plugin
   alt="Téléchargement d’un plugin gratuit : les conditions de plugin gratuit avec le lien vers les conditions de licence publiées, et la confirmation"
 />
 
+### La déclaration pour les licences gratuites {#free-licence-declaration}
+
+Avant que ContextIndex ne demande la première licence gratuite du serveur, un administrateur répond à <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">Qui utilise ContextIndex ?</span> : <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">Particulier</span> ou <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">Entreprise ou organisation</span>, et pour un particulier <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">À des fins privées</span> ou <span class="ci-ui" data-key="FreeLicenseDeclarationProject">Pour un projet (travail, client ou activité commerciale)</span>. Les deux réponses sont obligatoires. Les dialogues de téléchargement et d’installation d’un plugin gratuit et le dialogue de la licence Personal gratuite posent les questions tant que la déclaration manque ; le bouton de confirmation reste désactivé jusqu’à ce qu’elles aient une réponse.
+
+La déclaration est **seulement enregistrée** : ContextIndex Cloud la conserve avec chaque licence gratuite et la version des conditions de licence pour laquelle elle a été faite. Elle ne change rien à ce que permettent les licences gratuites ; elles restent gratuites pour tout usage. ContextIndex la demande une fois par installation et de nouveau quand les conditions de licence changent, et l’envoie avec chaque demande de licence gratuite, renouvellements compris. Votre réponse n’entraîne jamais le refus ou l’arrêt d’une licence gratuite. Les licences gratuites demandées par une version de ContextIndex antérieure à 0.9.0-beta.6 sont renouvelées comme avant et enregistrées comme « non déclaré » jusqu’à ce qu’un administrateur fasse la déclaration ; en attendant, les administrateurs reçoivent la notification <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Déclaration pour les licences gratuites manquante</span> (`plugin.free_license_statement`, une fois par version des conditions de licence) avec un lien vers la déclaration. Chaque façon de demander une licence gratuite recueille d’abord la déclaration. La CLI pose les deux questions dans le terminal avant `cloud free-license`, `cloud free-plugin-license` ou l’installation d’un plugin gratuit, ou accepte `--use person-private`, `person-project` ou `organisation` ; sans terminal et sans `--use`, elle s’arrête avec le code de sortie 2 et n’envoie rien. L’API HTTP refuse une demande de licence gratuite sans `use` (400 avec le champ `use`) tant qu’aucune déclaration n’est enregistrée pour les conditions de licence actuelles. Tant qu’aucune déclaration n’est enregistrée, ContextIndex ne demande automatiquement aucune nouvelle licence gratuite ; la carte du plugin renvoie à la déclaration.
+
+Dans la section **ContextIndex Cloud**, l’avis au-dessus des licences gratuites affiche la déclaration, la version des conditions de licence, qui l’a faite et quand ; <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Modifier</span> rouvre les questions. Chaque modification est journalisée (`cloud.free-license-declaration.changed`, ancien → nouveau) et les licences gratuites sont redemandées avec elle tant que le serveur est en ligne. Répondez sincèrement et corrigez la déclaration lorsqu’elle n’est plus exacte. Les statistiques d’utilisation comptent seulement combien de déclarations de chaque type ont été faites.
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="La déclaration pour les licences gratuites au-dessus des licences gratuites : pas encore faite, avec le bouton pour la faire"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="Le dialogue de la déclaration pour les licences gratuites : particulier, pour un projet"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="La notification dans la cloche : des licences gratuites sans déclaration, avec le lien vers la déclaration"
+/>
+
 ## Installation et renouvellement automatiques
 
 Lorsque le serveur est lié, il récupère les licences du compte **chaque jour** (et toutes les heures lorsqu'une licence est dans ses 7 derniers jours
@@ -161,6 +187,7 @@ d'utilisation sont activées**.
 | Boutique | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
 | Licence gratuite | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
 | Licence de plugin gratuit (demandée automatiquement) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Déclaration pour les licences gratuites | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
 | Télécharger et installer (cette version précise) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
 | Versions correspondantes après une mise à jour | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
 | Licences du compte | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |
