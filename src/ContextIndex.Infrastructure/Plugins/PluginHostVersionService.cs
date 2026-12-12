@@ -40,7 +40,11 @@ public sealed record PluginHostVersionUpdateRequest(bool Consent, IReadOnlyList<
     string? LicenseTermsVersion = null);
 
 /// <param name="Outcome"><c>updated</c>, <c>installed</c>, <c>unchanged</c> or <c>failed</c>.</param>
-public sealed record PluginHostVersionUpdateItem(string PluginId, string? FromVersion, string? ToVersion, string Outcome, string Message);
+public sealed record PluginHostVersionUpdateItem(string PluginId, string? FromVersion, string? ToVersion, string Outcome, string Message)
+{
+    /// <summary>A free plugin: the outcome of the request of its free licence (<see cref="PluginInstallResult.FreeLicense"/>); null for other plugins.</summary>
+    public string? FreeLicense { get; init; }
+}
 
 public sealed record PluginHostVersionUpdateResult(string HostVersion, int Updated, int Failed, IReadOnlyList<PluginHostVersionUpdateItem> Items);
 
@@ -177,7 +181,8 @@ public sealed class PluginHostVersionService(PluginAdministrationService plugins
             {
                 var installed = await downloads.InstallAsync(scope, plugin.PluginId, new CloudPackageInstallRequest(request.AcceptFreeTerms, request.TermsVersion, request.LicenseTermsVersion), cancellationToken,
                     reason: "host-version");
-                results.Add(new PluginHostVersionUpdateItem(plugin.PluginId, plugin.InstalledVersion, installed.Version, installed.Outcome, installed.Message));
+                results.Add(new PluginHostVersionUpdateItem(plugin.PluginId, plugin.InstalledVersion, installed.Version, installed.Outcome, installed.Message)
+                    { FreeLicense = installed.FreeLicense });
             }
             catch (Exception ex) when (ex is ValidationException or InvalidOperationException or NotFoundException)
             {

@@ -61,7 +61,7 @@ public static class FreeLicenseStatement
         var pending = Pending(result).Distinct(StringComparer.Ordinal).ToList();
         if (pending.Count == 0) return;
         if (c.Value("use") is null && c.InputRedirected)
-            throw new CliException($"Installed, but the free licence of {string.Join(", ", pending)} was not requested: no free-licence declaration is stored. " +
+            throw new CliException($"Installed, but the free licence of {string.Join(", ", pending)} was not requested: no free-licence declaration is stored for the current licence terms. " +
                                    "Repeat with --use person-private, person-project or organisation, or run 'contextindex cloud free-plugin-license <plugin-id> --use ...' " +
                                    "(no terminal to ask on). Nothing was sent to the ContextIndex Cloud.");
         await EnsureAsync(c);
@@ -89,24 +89,27 @@ public static class FreeLicenseStatement
             return 0;
         }, Details: details ?? Details);
 
-    /// <summary>The plugin ids of install results (an object, an array or an object's arrays) with <c>freeLicense</c> = <c>statement-required</c>.</summary>
-    internal static IEnumerable<string> Pending(JsonNode? node)
+    /// <summary>
+    /// The plugin ids of install results with <c>freeLicense</c> = <c>statement-required</c>, at any depth (an install result, an array of them,
+    /// or results nested in objects and arrays such as the <c>items</c> of <c>plugins host-version-update</c>).
+    /// </summary>
+    public static IEnumerable<string> Pending(JsonNode? node)
     {
         switch (node)
         {
-            case JsonObject item when item["freeLicense"]?.GetValueKind() == System.Text.Json.JsonValueKind.String
-                                      && item["freeLicense"]!.GetValue<string>() == "statement-required" && item["pluginId"]?.GetValue<string>() is { Length: > 0 } id:
+            case JsonObject item when item["freeLicense"] is JsonValue free && free.GetValueKind() == System.Text.Json.JsonValueKind.String
+                                      && free.GetValue<string>() == "statement-required"
+                                      && item["pluginId"] is JsonValue plugin && plugin.GetValueKind() == System.Text.Json.JsonValueKind.String
+                                      && plugin.GetValue<string>() is { Length: > 0 } id:
                 yield return id;
                 break;
             case JsonObject item:
                 foreach (var (_, value) in item)
-                    if (value is JsonArray array)
-                        foreach (var entry in array)
-                            foreach (var found in Pending(entry as JsonObject)) yield return found;
+                    foreach (var found in Pending(value)) yield return found;
                 break;
             case JsonArray array:
                 foreach (var entry in array)
-                    foreach (var found in Pending(entry as JsonObject)) yield return found;
+                    foreach (var found in Pending(entry)) yield return found;
                 break;
         }
     }

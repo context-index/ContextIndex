@@ -22,7 +22,7 @@
                 }
                 else if (d.Licenses > 0)
                 {
-                    <span class="ci-muted">@L["FreeLicenseDeclarationSent", d.LicensesSent, d.Licenses]</span>
+                    <span class="ci-muted" data-testid="plugin-cloud-declaration-sent">@(d.LicensesSent >= d.Licenses ? L["FreeLicenseDeclarationSentAll", d.Licenses] : L["FreeLicenseDeclarationSent", d.LicensesSent, d.Licenses])</span>
                 }
             }
             else
@@ -64,7 +64,7 @@
     /// <summary>Reads the declaration again (after a licence request or a refresh of the Cloud section).</summary>
     public async Task LoadAsync()
     {
-        await TryAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetFreeLicenseDeclarationAsync(scope, ct)));
+        await TryAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<ICloudFreeLicenseDeclarations>().GetFreeLicenseDeclarationAsync(scope, ct)));
         StateHasChanged();
     }
 
@@ -88,7 +88,7 @@
     {
         busy = true;
         var request = new CloudFreeLicenseDeclarationRequest(use, declaration?.CurrentTermsVersion);
-        if (await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SetFreeLicenseDeclarationAsync(scope, request, ct))))
+        if (await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<ICloudFreeLicenseDeclarations>().SetFreeLicenseDeclarationAsync(scope, request, ct))))
         {
             open = false;
             Toast.Success(L["FreeLicenseDeclarationSaved"]);
