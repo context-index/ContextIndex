@@ -17,6 +17,17 @@ public interface ICloudFreeLicenseReader
     Task<CloudFreeLicenseStatus> GetFreeLicenseStatusAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// The free-licence declaration of this installation (<see cref="CloudService.GetFreeLicenseDeclarationAsync"/>,
+/// <see cref="CloudService.SetFreeLicenseDeclarationAsync"/>) and the free-plugin licence request that follows it (the dialogs that ask for it).
+/// </summary>
+public interface ICloudFreeLicenseDeclarations
+{
+    Task<CloudFreeLicenseDeclaration> GetFreeLicenseDeclarationAsync(AccessScope scope, CancellationToken cancellationToken);
+    Task<CloudFreeLicenseDeclaration> SetFreeLicenseDeclarationAsync(AccessScope scope, CloudFreeLicenseDeclarationRequest request, CancellationToken cancellationToken);
+    Task<CloudLicenseResult> RequestFreePluginLicenseAsync(AccessScope scope, string pluginId, CloudFreeLicenseDeclarationRequest? declaration, CancellationToken cancellationToken);
+}
+
 /// <summary>The licence terms the cloud has published now (<see cref="CloudService.FindTermsAsync"/>); null when there are none or the cloud is off or unreachable.</summary>
 public interface ICloudTermsReader
 {

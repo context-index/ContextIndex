@@ -6,7 +6,9 @@
 @using ContextIndex.Infrastructure.Plugins
 
 @* Upload of a plugin package (.cipkg): drag & drop or file picker, streamed to the installer with a determinate progress bar. A free plugin
-   with free-plugin terms is refused until the administrator confirms the free-plugin terms shown here; the same file is then sent again. *@
+   with free-plugin terms is refused until the administrator confirms the free-plugin terms shown here; the same file is then sent again. A free
+   plugin whose free licence the server held back (no free-licence declaration for the current licence terms) asks for the declaration here
+   and then requests the licence (FreeLicenseStatementPrompt). *@
 <div class="ci-pkg-upload @(dragging ? "ci-pkg-upload-drag" : "") @(busy ? "ci-pkg-upload-busy" : "")" data-testid="plugin-upload">
     <div class="ci-pkg-drop">
         <span class="ci-pkg-drop-icon" aria-hidden="true"><Icon Path="@Icons.Upload" Size="22" /></span>
@@ -50,6 +52,11 @@
                 </div>
             </div>
         }
+        else if (heldBack is { } held)
+        {
+            <FreeLicenseStatementPrompt PluginId="@held.PluginId" UiId="admin.plugins.install.free-license-statement"
+                                        OnRequested="() => heldBack = null" />
+        }
     </div>
 </div>
 
@@ -70,11 +77,14 @@
     private bool termsAccepted;
     /// <summary>The version of the licence terms the free-plugin terms link, null when none are linked.</summary>
     private string? licenseTerms;
+    /// <summary>The installed free plugin whose free licence was held back for want of the free-licence declaration (asked here).</summary>
+    private PluginInstallResult? heldBack;
 
     private async Task UploadAsync(InputFileChangeEventArgs e)
     {
         pending = null;
         termsAccepted = false;
+        heldBack = null;
         await SendAsync(e.File, null);
     }
 
@@ -116,6 +126,7 @@
         pending = result is null && ErrorFor("acceptFreeTerms") is not null ? file : null;
         if (result is not null)
         {
+            heldBack = result.FreeLicense == ContextIndex.Infrastructure.Cloud.CloudService.StatementRequired ? result : null;
             Toast.Success(result.Outcome switch
             {
                 "updated" => L["PluginUploadUpdated", result.PluginId, result.Version],

@@ -128,7 +128,12 @@
                                     @if (free.PromotionCode is { } promo) { <span>@L["CloudPromotionCode", promo]</span> }
                                     @if (free.StoreUrl is { } store) { <a href="@store" target="_blank" rel="noopener noreferrer">@L["CloudStorePage"]</a> }
                                 }
-                                else if (free.ConfirmationRequired || free.ReconfirmSoon)
+                                else if (free.Kind == CloudFreeLicenseKinds.Free && LicensingChangeOf(store, free.PluginId) is { } change)
+                                {
+                                    <span data-testid="plugin-cloud-free-licensing-change" data-ui-id="admin.plugins.cloud.free-license.licensing-change"
+                                          data-ui-key="@free.PluginId">@L["Svc_CloudLicensingChangeAnnounced", change.Name, UtcDay(change.At)]</span>
+                                }
+                                @if (!free.BecamePaid && (free.ConfirmationRequired || free.ReconfirmSoon))
                                 {
                                     <span data-testid="plugin-cloud-reconfirm">@L["CloudReconfirmText", free.ReconfirmAfter is { } again ? Ui.Date(again) : "–"]</span>
                                 }
@@ -348,6 +353,13 @@
                                 @* A plugin with a free basic level and an advanced level (licensing settings per plugin, 2026-12-11) says which level is free,
                                    only while sales are open (like the store card and detail page); while they are closed it is "Free". *@
                                 <div><Badge Tone="Tone.Success" data-testid="plugin-cloud-free-plugin">@L[FreeLabelKey(context, SalesOpen)]</Badge></div>
+                                @* An announced licensing change (catalog licensingChangesAt, published only while it is announced): neutral wording. *@
+                                @if (context.LicensingModel?.LicensingChangesAt is { } changesAt)
+                                {
+                                    <div><Badge Tone="Tone.Warning" Title="@L["Svc_CloudLicensingChangeAnnounced", context.Name, UtcDay(changesAt)]"
+                                                data-testid="plugin-cloud-licensing-change" data-ui-id="admin.plugins.cloud.store.licensing-change"
+                                                data-ui-key="@context.Id">@L["CloudFreeUntilBadge", UtcDay(changesAt)]</Badge></div>
+                                }
                             }
                             @if (context.PersonalAvailable)
                             {
@@ -442,7 +454,7 @@
                 <Checkbox @bind-Value="nonCommercial" Label="@L["CloudNonCommercialConfirm", freeName ?? ""]" Disabled="@(terms is null)"
                           data-testid="plugin-cloud-non-commercial" data-ui-id="admin.plugins.cloud.free-license.non-commercial" />
                 <FreeLicenseDeclarationGate @ref="freeDeclaration" UiId="admin.plugins.cloud.free-license.declaration" Disabled="busy" ReadyChanged="StateHasChanged" />
-                @foreach (var field in new[] { "nonCommercial", "termsVersion", "email", "pluginId", "licenseEmail", "cloud", "license" })
+                @foreach (var field in FreeLicenseErrorFields)
                 {
                     @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-free-error">@error</Callout> }
                 }
@@ -719,6 +731,13 @@
 
     private CloudOverview? overview;
     private CloudStore? store;
+
+    /// <summary>The announced licensing change of a plugin (catalog <c>licensingChangesAt</c> of its store entry), or null when none is announced.</summary>
+    internal static (string Name, DateTimeOffset At)? LicensingChangeOf(CloudStore? store, string pluginId) =>
+        store?.Plugins.FirstOrDefault(p => p.Id == pluginId) is { FreeLicenseAvailable: true, LicensingModel.LicensingChangesAt: { } at } item ? (item.Name, at) : null;
+
+    /// <summary>A calendar day announced in UTC (the date of a licensing change), without a time and not shifted to local time.</summary>
+    internal static string UtcDay(DateTimeOffset value) => value.UtcDateTime.ToString("d", CultureInfo.CurrentCulture);
 
     /// <summary>Sales are open (the cloud's sales switch, as the store page reads it): only then are paid-scenario labels shown.</summary>
     private bool SalesOpen => store?.Commerce?.SalesOpen == true;

@@ -46,9 +46,11 @@ public sealed partial class CloudService
         EnsureEnabled();
         var use = request.Use?.Trim().ToLowerInvariant();
         if (!CloudFreeLicenseUses.IsValid(use)) throw ValidationException.For("use", ServiceMessages.CloudDeclarationUseInvalid);
-        var current = (await FindTermsAsync(scope, cancellationToken))?.Version;
+        var stored = await store.ReadConnectionAsync(db, cancellationToken);
+        // Offline: the version the cloud reported with the last free licence.
+        var current = (await FindTermsAsync(scope, cancellationToken))?.Version ?? stored.DeclarationTermsVersionNow;
         var termsVersion = Clip(request.TermsVersion?.Trim(), 40) is { Length: > 0 } shown ? shown : current;
-        var before = (await store.ReadConnectionAsync(db, cancellationToken)).FreeLicenseDeclaration;
+        var before = stored.FreeLicenseDeclaration;
         var unchanged = before is not null && before.Use == use && before.TermsVersion == termsVersion;
         var record = unchanged ? before! : new CloudFreeLicenseDeclarationState { Use = use!, TermsVersion = termsVersion, DeclaredAt = Now, DeclaredBy = scope.DisplayName };
         // Free plugins held back for want of a statement are requested at the next maintenance pass (no wait for the retry interval).
@@ -65,16 +67,20 @@ public sealed partial class CloudService
                 $"free-licence declaration: {DescribeDeclaration(before)} → {DescribeDeclaration(record)}; recorded with the free licences only (it changes nothing " +
                 $"they allow), sent to the ContextIndex Cloud with the next free licence request of each plugin, renewals included", cancellationToken);
         }
-        return DeclarationView(state, current ?? state.DeclarationTermsVersionNow);
+        return DeclarationView(state, current);
     }
 
     /// <summary>
     /// Makes the declaration when the request carries one, then requests the free-plugin licence (API and CLI: one call). Refused (400,
-    /// <c>use</c>) when neither the request carries it nor one is stored for the current licence terms.
+    /// <c>use</c>) when neither the request carries it nor one is stored for the current licence terms. The plugin is checked first: an
+    /// invalid plugin id stores nothing.
     /// </summary>
     public async Task<CloudLicenseResult> RequestFreePluginLicenseAsync(AccessScope scope, string pluginId, CloudFreeLicenseDeclarationRequest? declaration,
         CancellationToken cancellationToken)
     {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        await EnsureInstalledFreeAsync(pluginId, cancellationToken);
         if (declaration is { Use: not null }) await SetFreeLicenseDeclarationAsync(scope, declaration, cancellationToken);
         return await RequestFreePluginLicenseAsync(scope, pluginId, cancellationToken);
     }
@@ -90,9 +96,8 @@ public sealed partial class CloudService
     {
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var current = (await FindTermsAsync(scope, cancellationToken))?.Version ?? state.DeclarationTermsVersionNow;
-        if (!DeclarationView(state, current).Required) return;
+        if (MissingStatement(state, current) is not { } missing) return;
         Count("commerce.free-license-declaration.refused");
-        var missing = state.FreeLicenseDeclaration is null ? "no free-licence statement was made" : $"the free-licence statement was made for older licence terms (current: {current})";
         await AuditAsync(scope, action, Clip(pluginId, 100) ?? "", false, $"{what} of {Clip(pluginId, 100)}: not requested; {missing}. Nothing was sent to the ContextIndex Cloud; " +
                                                                           "state who uses ContextIndex with use (HTTP API), --use (CLI) or on the ContextIndex Cloud page", cancellationToken);
         throw ValidationException.For("use", ServiceMessages.CloudDeclarationRequired);
@@ -103,25 +108,40 @@ public sealed partial class CloudService
     /// without a statement: not sent (owner answer 22). Recorded as the plugin's attempt (shown on its card) and audited once per plugin; the
     /// next maintenance pass after the statement requests it.
     /// </summary>
-    private async Task HoldBackAsync(AccessScope scope, CloudConnectionState state, string pluginId, string trigger, CancellationToken cancellationToken)
+    private async Task HoldBackAsync(AccessScope scope, CloudConnectionState state, string pluginId, string trigger, string missing, CancellationToken cancellationToken)
     {
         if (state.FreePluginAttempts.TryGetValue(pluginId, out var last) && last.Error == StatementRequired) return;
         await RememberAttemptAsync(pluginId, StatementRequired, trigger, cancellationToken);
         Count("commerce.free-license-declaration.held-back");
         await AuditAsync(scope, "cloud.free-plugin-license.requested", pluginId, false,
-            $"free-plugin licence of {pluginId} ({How(trigger)}): not requested; no free-licence statement was made yet. It is requested automatically once an " +
+            $"free-plugin licence of {pluginId} ({How(trigger)}): not requested; {missing}. It is requested automatically once an " +
             "administrator states who uses ContextIndex (ContextIndex Cloud page, --use or PUT free-license-declaration)", cancellationToken);
     }
 
+    /// <summary>The licence terms the cloud has published now; offline the version it reported with the last free licence.</summary>
+    private async Task<string?> CurrentTermsVersionAsync(CloudConnectionState state, CancellationToken cancellationToken) =>
+        (await FindTermsAsync(SystemScope, cancellationToken))?.Version ?? state.DeclarationTermsVersionNow;
+
     /// <summary>
-    /// Owner answer 23: an installation updated from 0.9.0-beta.5 holds free licences but no statement. The administrators get the notification
-    /// <c>plugin.free_license_statement</c> once per licence-terms version, with a link to the statement on the ContextIndex Cloud page.
+    /// Why no NEW free licence may be requested (owner answers 2 and 22): no statement, or one made for older licence terms than
+    /// <paramref name="current"/>; null when the stored statement is for the current terms.
+    /// </summary>
+    private static string? MissingStatement(CloudConnectionState state, string? current) =>
+        state.FreeLicenseDeclaration is null ? "no free-licence statement was made yet"
+        : DeclarationView(state, current).Required ? $"the free-licence statement was made for older licence terms (current: {current})"
+        : null;
+
+    /// <summary>
+    /// Owner answers 2 and 23: an installation holds free licences but no statement for the current licence terms (updated from 0.9.0-beta.5,
+    /// or the licence terms changed since the statement). The administrators get the notification <c>plugin.free_license_statement</c> once per
+    /// licence-terms version, with a link to the statement on the ContextIndex Cloud page.
     /// </summary>
     private async Task NotifyStatementMissingAsync(CancellationToken cancellationToken)
     {
         var state = await store.ReadConnectionAsync(db, cancellationToken);
-        if (state.FreeLicenseDeclaration is not null || state.FreeLicenses.Count == 0) return;
+        if (state.FreeLicenses.Count == 0) return;
         var terms = state.DeclarationTermsVersionNow ?? (await FindTermsAsync(SystemScope, cancellationToken))?.Version ?? "";
+        if (state.FreeLicenseDeclaration is { } made && (terms.Length == 0 || made.TermsVersion == terms)) return;
         if (state.DeclarationNotifiedFor == terms) return;
         if (services.GetService<INotificationPublisher>() is { } publisher)
         {
@@ -131,8 +151,8 @@ public sealed partial class CloudService
                 Type = NotificationEventTypes.FreeLicenseStatementMissing,
                 Severity = NotificationSeverity.Warning,
                 Title = "State who uses ContextIndex",
-                Body = $"This installation holds {count} free licence(s) but no free-licence declaration yet. State once whether a private person or an organisation " +
-                       "uses ContextIndex; it is only recorded and changes nothing the free licences allow.",
+                Body = $"This installation holds {count} free licence(s) but no free-licence declaration for the current licence terms yet. State whether a private " +
+                       "person or an organisation uses ContextIndex; it is only recorded and changes nothing the free licences allow.",
                 Arguments = [count, terms],
                 Link = StatementLink,
                 DedupKey = $"{NotificationEventTypes.FreeLicenseStatementMissing}|{terms}",
@@ -173,7 +193,9 @@ public sealed partial class CloudService
     {
         var declaration = state.FreeLicenseDeclaration;
         var required = declaration is null || (currentTerms is not null && declaration.TermsVersion != currentTerms);
+        // The free licences still kept (one that became paid is not requested again); how many were last requested with the current statement.
+        var kept = state.FreeLicenses.Values.Where(f => !f.BecamePaid).ToList();
         return new CloudFreeLicenseDeclaration(true, declaration?.Use, declaration?.TermsVersion, declaration?.DeclaredAt, declaration?.DeclaredBy, currentTerms, required,
-            state.FreeLicenses.Count, declaration is null ? 0 : state.FreeLicenses.Values.Count(f => f.DeclarationSent == declaration.Key));
+            kept.Count, declaration is null ? 0 : kept.Count(f => f.DeclarationSent == declaration.Key));
     }
 }
