@@ -5419,6 +5419,15 @@ O ContextIndex pede esta licença automaticamente quando um plugin gratuito é i
 |---|---|
 | `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest), anulável |
 
+Exemplo (Particular, para um projeto (trabalho, um cliente ou um negócio)):
+
+```json
+{
+  "use": "person-project",
+  "termsVersion": "2026-11"
+}
+```
+
 **Respostas**
 
 | Estado | Significado | Corpo |
@@ -5438,7 +5447,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
 ```
 
@@ -5498,6 +5507,15 @@ Enviada ao ContextIndex Cloud com cada pedido de licença gratuita, renovações
 |---|---|
 | `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
 
+Exemplo (Particular, para um projeto (trabalho, um cliente ou um negócio)):
+
+```json
+{
+  "use": "person-project",
+  "termsVersion": "2026-11"
+}
+```
+
 **Respostas**
 
 | Estado | Significado | Corpo |
@@ -5517,7 +5535,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"use":"person-project","termsVersion":"2026-11"}' \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 
