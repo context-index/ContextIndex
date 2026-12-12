@@ -35,7 +35,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetFreeLicenseDeclarationAsync(scope, ct)));
+        await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<ICloudFreeLicenseDeclarations>().GetFreeLicenseDeclarationAsync(scope, ct)));
         use = declaration?.Use;
         await ReadyChanged.InvokeAsync();
     }
@@ -53,7 +53,7 @@
         if (!CloudFreeLicenseUses.IsValid(use)) return false;
         var request = new CloudFreeLicenseDeclarationRequest(use, shown.CurrentTermsVersion);
         FieldErrors.Clear();
-        var saved = await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SetFreeLicenseDeclarationAsync(scope, request, ct)));
+        var saved = await TryInlineAsync(async () => declaration = await QueryAdminAsync((sp, scope, ct) => sp.Get<ICloudFreeLicenseDeclarations>().SetFreeLicenseDeclarationAsync(scope, request, ct)));
         StateHasChanged();
         return saved;
     }

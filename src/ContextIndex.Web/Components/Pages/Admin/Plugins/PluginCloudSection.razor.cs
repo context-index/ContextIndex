@@ -17,6 +17,12 @@ public partial class PluginCloudSection
     private FreeLicenseDeclarationPanel? declarationPanel;
     private FreeLicenseDeclarationGate? freeDeclaration, installDeclaration;
 
+    /// <summary>
+    /// The fields whose validation messages the free Personal licence dialog shows; <c>use</c>: the request was refused for want of the
+    /// free-licence declaration (for example when it changed in another session meanwhile).
+    /// </summary>
+    internal static readonly string[] FreeLicenseErrorFields = ["nonCommercial", "termsVersion", "use", "email", "pluginId", "licenseEmail", "cloud", "license"];
+
     private async Task DeclarationChangedAsync() => await this.LoadAsync(refresh: false);
 
     private async Task DeclareThenRequestFreeAsync()
