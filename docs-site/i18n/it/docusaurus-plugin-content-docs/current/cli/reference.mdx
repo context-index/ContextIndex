@@ -230,7 +230,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`chat models device`](#chat-models-device) | Remota | Assegna un modello di chat a un dispositivo (auto, cpu o gpu:&lt;id>). |
 | [`chat models gpu-retry`](#chat-models-gpu-retry) | Remota | Riprova la GPU dopo un errore. |
 | [`chat settings show`](#chat-settings-show) | Remota | Le impostazioni della chat (modelli, generazione, runtime, posizionamento, endpoint, ricerca web). |
-| [`chat settings set`](#chat-settings-set) | Remota | Modifica le impostazioni della chat (--set name=value o --file); i consensi come flag, come nelle finestre di dialogo. |
+| [`chat settings set`](#chat-settings-set) | Remota | Modifica le impostazioni della chat (--set name=value o --file); i consensi come flag, come nelle finestre di dialogo; per attivare o accorciare l'eliminazione automatica delle conversazioni (retentionDays) viene chiesta un'ulteriore conferma. |
 | [`chat secrets list`](#chat-secrets-list) | Remota | Quali segreti della chat sono memorizzati (mai i loro valori). |
 | [`chat secrets set`](#chat-secrets-set) | Remota | Memorizza un segreto della chat (huggingface-token o openai-api-key; valore: richiesta interattiva o CONTEXTINDEX_SECRET). |
 | [`chat secrets remove`](#chat-secrets-remove) | Remota | Rimuove un segreto della chat. |
@@ -4277,7 +4277,7 @@ contextindex chat settings show
 
 ### `contextindex chat settings set` {#chat-settings-set}
 
-Modifica le impostazioni della chat (--set name=value o --file); i consensi come flag, come nelle finestre di dialogo.
+Modifica le impostazioni della chat (--set name=value o --file); i consensi come flag, come nelle finestre di dialogo; per attivare o accorciare l'eliminazione automatica delle conversazioni (retentionDays) viene chiesta un'ulteriore conferma.
 
 ```text
 contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
