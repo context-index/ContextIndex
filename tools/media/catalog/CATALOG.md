@@ -42018,7 +42018,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `installation/backup-and-restore`: 6 feature(s)
 - `installation/client-agent`: 4 feature(s)
 - `installation/client-agent-macos-linux`: 2 feature(s)
-- `installation/client-agent-rollout`: 2 feature(s)
 - `installation/docker`: 25 feature(s)
 - `installation/index`: 2 feature(s)
 - `installation/linux`: 9 feature(s)
