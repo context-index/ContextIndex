@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 230 | 114 | 18 | 10 |
-| Now | 230 | 216 | 218 | 213 |
+| Before | 231 | 114 | 18 | 10 |
+| Now | 231 | 217 | 219 | 214 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 212 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 434 (16 local only, 323 remote only, 95 both).
+Status now: 213 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 436 (16 local only, 325 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -169,6 +169,7 @@ Status now: 212 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | PluginCloudSection | Cloud store: the signed catalog of exactly this version (cloud key), check it | W | CloudService.GetStoreAsync / RefreshCatalogAsync | `GET /api/v1/admin/cloud/store`<br/>`POST /api/v1/admin/cloud/store/refresh` | `cloud store`<br/>`cloud store-refresh` | administrator | `cloud.catalog-refreshed` | ✅ | none |
 | PluginCloudSection | Free Personal licence: licence terms, non-commercial confirmation, install and seat activation, yearly re-confirmation | W | CloudService.GetTermsAsync / RequestFreeLicenseAsync | `GET /api/v1/admin/cloud/terms`<br/>`POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`<br/>`cloud free-license` | administrator | `cloud.free-license.requested` | ✅ | none |
 | PluginLicensePanel | Free-plugin licence of an installed free plugin: requested automatically on install and at the start, renewed while online, or requested now with Get the free licence (commercial use included, no confirmation) | W | CloudService.RequestFreePluginLicenseAsync | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` | administrator | `cloud.free-plugin-license.requested` | ✅ | none |
+| PluginCloudSection | Free-licence declaration: who uses ContextIndex (a private person for private purposes or for a project, or a company or organisation), asked before the first free licence (store install, ContextIndex Cloud) and again when the licence terms change; shown and changed on the ContextIndex Cloud page | W | CloudService.GetFreeLicenseDeclarationAsync / SetFreeLicenseDeclarationAsync | `GET /api/v1/admin/cloud/free-license-declaration`<br/>`PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`<br/>`cloud free-license-declare` | administrator | `cloud.free-license-declaration.changed` | ✅ | none |
 | PluginCloudSection | Check the linked account's licences now (install, renew, activate the seats) | W | CloudService.SyncLicensesAsync | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` | administrator | `cloud.licenses-synced` | ✅ | none |
 | PluginCloudSection, PluginIncompatibleDialog | Download and install a plugin of the cloud store (the package of exactly this version; an incompatible plugin is listed with its reason, its download and free licence stay blocked) | W | CloudPackageDownloads.InstallAsync | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` | administrator | `cloud.package.installed`<br/>`plugin.compatibility.blocked` | ✅ | none |
 | PluginHostVersionSection | First-party plugins and this ContextIndex version: tested, untested or not compatible, the version released with it offered | R | PluginHostVersionService.GetAsync | `GET /api/v1/admin/plugins/host-version` | `plugins host-version` | administrator | – | ✅ | none |

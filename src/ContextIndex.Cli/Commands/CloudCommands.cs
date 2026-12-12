@@ -61,8 +61,24 @@ public static class CloudCommands
         yield return Send("cloud free-plugin-license", "<plugin-id>", "Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.",
             "POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}", ["cloud.free-plugin-license.requested"],
             c => $"{Base}/free-plugin-licenses/{E(c.Argument(0, "plugin id"))}",
+            c => c.Value("use") is { } use ? new JsonObject { ["use"] = use } : null,
+            [CliOption.Text("use", "person-private|person-project|organisation", "Who uses ContextIndex (the free-licence declaration; needed before the first free licence): a private person for private purposes, a private person for a project (work, client or business), or a company or organisation.")],
             details: "ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. " +
-                     "A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days.");
+                     "A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. " +
+                     "The declaration is only recorded with the licence; it does not change what the free licence allows.");
+        yield return Get("cloud free-license-declaration", "", "The free-licence declaration of this installation (who uses ContextIndex) and whether it must be made again.",
+            "GET /api/v1/admin/cloud/free-license-declaration", _ => Base + "/free-license-declaration");
+        yield return Send("cloud free-license-declare", "", "Make or change the free-licence declaration: who uses ContextIndex (recorded with the free licences; it changes nothing they allow).",
+            "PUT /api/v1/admin/cloud/free-license-declaration", ["cloud.free-license-declaration.changed"], _ => Base + "/free-license-declaration",
+            c => new JsonObject
+            {
+                ["use"] = c.Value("use") ?? throw new CliException("Give who uses ContextIndex with --use person-private, person-project or organisation."),
+                ["termsVersion"] = c.Value("terms-version"),
+            },
+            [CliOption.Text("use", "person-private|person-project|organisation", "A private person for private purposes, a private person for a project (work, client or business), or a company or organisation."),
+             CliOption.Text("terms-version", "version", "The version of the licence terms you read (contextindex cloud terms); default the current version.")],
+            details: "ContextIndex asks for the declaration once per installation, before the first free licence, and again when the licence terms change. " +
+                     "It is sent with every free licence request, renewals included.");
         yield return Send("cloud trial", "<plugin-id>", "Start a trial of a plugin (its length is the cloud's) and activate its seat online.",
             "POST /api/v1/admin/cloud/store/{pluginId}/trial", ["cloud.trial.started"], c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/trial",
             c => new JsonObject { ["email"] = c.Value("email") }, [CliOption.Text("email", "e-mail", "The administrator's e-mail (only when the server is not linked).")],

@@ -617,6 +617,8 @@ public static class ServiceMessages
     public const string CloudPersonalUnavailable = "{0} offers no free Personal licence.";
     public const string CloudFreePluginLicenseNotFree = "{0} is not an installed free plugin: the free-plugin licence is only for free plugins installed here.";
     public const string CloudFreePluginBecamePaid = "{0} no longer gets a free-plugin licence. The current licence runs until it expires.";
+    public const string CloudDeclarationRequired = "Before ContextIndex requests the first free licence, state who uses ContextIndex: a private person (privately or for a project) or a company or organisation. The statement is only recorded; it does not change what the free licence allows.";
+    public const string CloudDeclarationUseInvalid = "Choose who uses ContextIndex: person-private, person-project or organisation.";
     public const string CloudTrialUnavailable = "{0} offers no trial.";
     public const string CloudTrialsClosed = "Trials are not available.";
     public const string CloudTrialAlreadyUsed = "This computer, this account or this installation already had a trial of {0}.";

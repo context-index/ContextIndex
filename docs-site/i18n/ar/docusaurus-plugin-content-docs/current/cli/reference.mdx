@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-426 من الأوامر في 52 من المجموعات.
+428 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -433,6 +433,8 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`cloud terms`](#cloud-terms) | بعيد | شروط الترخيص الحالية (الإصدار والرابط) التي يشير إليها تأكيد الاستخدام غير التجاري. |
 | [`cloud free-license`](#cloud-free-license) | بعيد | طلب ترخيص Personal المجاني لمكوّن إضافي (للاستخدام غير التجاري فقط) وتفعيل مقعده عبر الإنترنت. |
 | [`cloud free-plugin-license`](#cloud-free-plugin-license) | بعيد | طلب الترخيص المجاني لمكوّن إضافي مجاني مثبّت الآن (يشمل الاستخدام التجاري، دون تأكيد) وتفعيل مقعده عبر الإنترنت. |
+| [`cloud free-license-declaration`](#cloud-free-license-declaration) | بعيد | تصريح الترخيص المجاني لهذا التثبيت (من يستخدم ContextIndex)، وهل يجب تقديمه من جديد. |
+| [`cloud free-license-declare`](#cloud-free-license-declare) | بعيد | قدِّم تصريح الترخيص المجاني أو غيّره: من يستخدم ContextIndex (يُسجَّل مع التراخيص المجانية، ولا يغيّر شيئًا مما تسمح به). |
 | [`cloud artifacts`](#cloud-artifacts) | بعيد | تنزيلات مكوّن إضافي: حزمته لهذا الإصدار من ContextIndex، وحزم الفهارس، والنماذج، والملفات الأخرى. |
 | [`cloud downloads`](#cloud-downloads) | بعيد | تنزيلات الخادم مع تقدّمها. |
 | [`cloud download`](#cloud-download) | بعيد | بدء تنزيل؛ ينزّل الخادم الأجزاء ويتحقق منها في الخلفية. |
@@ -7694,10 +7696,10 @@ contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version 
 
 طلب الترخيص المجاني لمكوّن إضافي مجاني مثبّت الآن (يشمل الاستخدام التجاري، دون تأكيد) وتفعيل مقعده عبر الإنترنت.
 
-يطلب ContextIndex هذا الترخيص تلقائيًا عند تثبيت مكوّن إضافي مجاني، ويجدّده ما دام الخادم متصلًا بالإنترنت. يُحمَّل المكوّن الإضافي المجاني الذي لا يملك ترخيصًا صالحًا لكنه يظل غير نشط؛ وبعد التفعيل يعمل الترخيص أيضًا دون اتصال حتى انتهاء صلاحيته مضافًا إليها أيام فترة السماح.
+يطلب ContextIndex هذا الترخيص تلقائيًا عند تثبيت مكوّن إضافي مجاني، ويجدّده ما دام الخادم متصلًا بالإنترنت. يُحمَّل المكوّن الإضافي المجاني الذي لا يملك ترخيصًا صالحًا لكنه يظل غير نشط؛ وبعد التفعيل يعمل الترخيص أيضًا دون اتصال حتى انتهاء صلاحيته مضافًا إليها أيام فترة السماح. ويُسجَّل التصريح مع الترخيص فقط، ولا يغيّر ما يسمح به الترخيص المجاني.
 
 ```text
-contextindex cloud free-plugin-license <plugin-id>
+contextindex cloud free-plugin-license <plugin-id> [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7705,6 +7707,45 @@ contextindex cloud free-plugin-license <plugin-id>
 | الوضع | بعيد |
 | HTTP API | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` |
 | سجل التدقيق | `cloud.free-plugin-license.requested` |
+
+| الخيار | الوصف |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | من يستخدم ContextIndex (تصريح الترخيص المجاني، وهو مطلوب قبل أول ترخيص مجاني): فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. |
+
+### `contextindex cloud free-license-declaration` {#cloud-free-license-declaration}
+
+تصريح الترخيص المجاني لهذا التثبيت (من يستخدم ContextIndex)، وهل يجب تقديمه من جديد.
+
+```text
+contextindex cloud free-license-declaration
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/admin/cloud/free-license-declaration` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex cloud free-license-declare` {#cloud-free-license-declare}
+
+قدِّم تصريح الترخيص المجاني أو غيّره: من يستخدم ContextIndex (يُسجَّل مع التراخيص المجانية، ولا يغيّر شيئًا مما تسمح به).
+
+يطلب ContextIndex التصريح مرة واحدة لكل تثبيت قبل أول ترخيص مجاني، ثم من جديد عند تغيّر شروط الترخيص. ويُرسَل مع كل طلب ترخيص مجاني، بما في ذلك التجديدات.
+
+```text
+contextindex cloud free-license-declare [--use <person-private|person-project|organisation>] [--terms-version <version>]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `PUT /api/v1/admin/cloud/free-license-declaration` |
+| سجل التدقيق | `cloud.free-license-declaration.changed` |
+
+| الخيار | الوصف |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | فرد لأغراض خاصة، أو فرد لمشروع (عمل أو عميل أو نشاط تجاري)، أو شركة أو جهة. |
+| `--terms-version <version>` | إصدار شروط الترخيص التي قرأتها (contextindex cloud terms)؛ والافتراضي هو الإصدار الحالي. |
 
 ### `contextindex cloud artifacts` {#cloud-artifacts}
 

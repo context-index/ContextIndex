@@ -52,6 +52,8 @@ public sealed record CloudFreeLicenseState
     public bool BecamePaid { get; init; }
     public string? StoreUrl { get; init; }
     public string? PromotionCode { get; init; }
+    /// <summary>The free-licence declaration (use and terms version) this licence was last requested with; null = none (not stated).</summary>
+    public string? DeclarationSent { get; init; }
 }
 
 /// <summary>An in-app purchase waiting for the payment in Stripe Checkout (the poll token is encrypted).</summary>
@@ -145,6 +147,13 @@ public sealed record CloudConnectionState
     public Dictionary<string, CloudBillingState> Billing { get; init; } = new(StringComparer.Ordinal);
     /// <summary>The last successful check for new plugins (<c>GET /api/v1/catalog/new?since=</c>); null = never (the first check only sets the mark).</summary>
     public DateTimeOffset? NewPluginsCheckedAt { get; init; }
+    /// <summary>
+    /// The free-licence declaration of this installation (person or company, private use or project; owner decisions 2026-12-12): sent with
+    /// every free licence request, renewals included; null = not made yet (the first free licence needs it).
+    /// </summary>
+    public CloudFreeLicenseDeclarationState? FreeLicenseDeclaration { get; init; }
+    /// <summary>The licence-terms version the cloud reported as current with the last free licence (asks for the declaration again when it changes).</summary>
+    public string? DeclarationTermsVersionNow { get; init; }
 
     [JsonIgnore] public bool Linked => ProtectedToken is not null;
 }

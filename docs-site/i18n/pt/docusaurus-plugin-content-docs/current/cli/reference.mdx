@@ -11,7 +11,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 
 **Local**: neste processo, sobre o diretório de dados (sem servidor nem chave de API). **Remoto**: a HTTP API de um servidor em execução (`--server` ou `CONTEXTINDEX_SERVER` e uma chave de API). Todos os comandos aceitam também `--json` (saída JSON), `--help` e, no modo local, `--data`; os comandos remotos aceitam `--server` e `--api-key-file`; os comandos que alteram algo aceitam `--yes` (confirmar sem perguntar).
 
-426 comandos em 52 grupos.
+428 comandos em 52 grupos.
 
 | Comando | Modo | Resumo |
 |---|---|---|
@@ -433,6 +433,8 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`cloud terms`](#cloud-terms) | Remoto | Os termos de licença atuais (versão e ligação) a que a confirmação de utilização não comercial se refere. |
 | [`cloud free-license`](#cloud-free-license) | Remoto | Pedir a licença Personal gratuita de um plugin (apenas para utilização não comercial) e ativar o respetivo lugar online. |
 | [`cloud free-plugin-license`](#cloud-free-plugin-license) | Remoto | Pedir agora a licença gratuita de um plugin gratuito instalado (uso comercial incluído, sem confirmação) e ativar o respetivo lugar online. |
+| [`cloud free-license-declaration`](#cloud-free-license-declaration) | Remoto | A declaração para as licenças gratuitas desta instalação (quem utiliza o ContextIndex) e se tem de ser feita novamente. |
+| [`cloud free-license-declare`](#cloud-free-license-declare) | Remoto | Faça ou altere a declaração para as licenças gratuitas: quem utiliza o ContextIndex (registada com as licenças gratuitas; não altera nada do que permitem). |
 | [`cloud artifacts`](#cloud-artifacts) | Remoto | As transferências de um plugin: o respetivo pacote desta versão do ContextIndex, pacotes de índice, modelos e outros ficheiros. |
 | [`cloud downloads`](#cloud-downloads) | Remoto | As transferências do servidor com o respetivo progresso. |
 | [`cloud download`](#cloud-download) | Remoto | Iniciar uma transferência; o servidor transfere e verifica as partes em segundo plano. |
@@ -7694,10 +7696,10 @@ contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version 
 
 Pedir agora a licença gratuita de um plugin gratuito instalado (uso comercial incluído, sem confirmação) e ativar o respetivo lugar online.
 
-O ContextIndex pede esta licença automaticamente quando um plugin gratuito é instalado e renova-a enquanto o servidor estiver online. Um plugin gratuito sem uma licença válida é carregado, mas fica inativo; depois de ativada, a licença também funciona offline até expirar, mais os dias de tolerância.
+O ContextIndex pede esta licença automaticamente quando um plugin gratuito é instalado e renova-a enquanto o servidor estiver online. Um plugin gratuito sem uma licença válida é carregado, mas fica inativo; depois de ativada, a licença também funciona offline até expirar, mais os dias de tolerância. A declaração é apenas registada com a licença; não altera o que a licença gratuita permite.
 
 ```text
-contextindex cloud free-plugin-license <plugin-id>
+contextindex cloud free-plugin-license <plugin-id> [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7705,6 +7707,45 @@ contextindex cloud free-plugin-license <plugin-id>
 | Modo | Remoto |
 | HTTP API | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` |
 | Auditado | `cloud.free-plugin-license.requested` |
+
+| Opção | Descrição |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | Quem utiliza o ContextIndex (a declaração para as licenças gratuitas; necessária antes da primeira licença gratuita): um particular para fins privados, um particular para um projeto (trabalho, cliente ou negócio), ou uma empresa ou organização. |
+
+### `contextindex cloud free-license-declaration` {#cloud-free-license-declaration}
+
+A declaração para as licenças gratuitas desta instalação (quem utiliza o ContextIndex) e se tem de ser feita novamente.
+
+```text
+contextindex cloud free-license-declaration
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `GET /api/v1/admin/cloud/free-license-declaration` |
+| Auditado | Nenhum |
+
+### `contextindex cloud free-license-declare` {#cloud-free-license-declare}
+
+Faça ou altere a declaração para as licenças gratuitas: quem utiliza o ContextIndex (registada com as licenças gratuitas; não altera nada do que permitem).
+
+O ContextIndex pede a declaração uma vez por instalação, antes da primeira licença gratuita, e novamente quando os termos de licença mudam. É enviada com cada pedido de licença gratuita, incluindo as renovações.
+
+```text
+contextindex cloud free-license-declare [--use <person-private|person-project|organisation>] [--terms-version <version>]
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `PUT /api/v1/admin/cloud/free-license-declaration` |
+| Auditado | `cloud.free-license-declaration.changed` |
+
+| Opção | Descrição |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | Um particular para fins privados, um particular para um projeto (trabalho, cliente ou negócio), ou uma empresa ou organização. |
+| `--terms-version <version>` | A versão dos termos de licença que leu (contextindex cloud terms); por omissão, a versão atual. |
 
 ### `contextindex cloud artifacts` {#cloud-artifacts}
 

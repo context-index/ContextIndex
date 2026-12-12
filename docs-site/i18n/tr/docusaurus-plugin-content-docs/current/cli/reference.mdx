@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 426 komut.
+52 grupta 428 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -433,6 +433,8 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`cloud terms`](#cloud-terms) | Uzak | Ticari olmayan kullanım onayının dayandığı güncel lisans koşulları (sürüm ve bağlantı). |
 | [`cloud free-license`](#cloud-free-license) | Uzak | Bir eklentinin ücretsiz Personal lisansını ister (yalnızca ticari olmayan kullanım) ve koltuğunu çevrimiçi etkinleştirir. |
 | [`cloud free-plugin-license`](#cloud-free-plugin-license) | Uzak | Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir. |
+| [`cloud free-license-declaration`](#cloud-free-license-declaration) | Uzak | Bu kurulumun ücretsiz lisans beyanı (ContextIndex'i kimin kullandığı) ve yeniden yapılması gerekip gerekmediği. |
+| [`cloud free-license-declare`](#cloud-free-license-declare) | Uzak | Ücretsiz lisans beyanını yapın veya değiştirin: ContextIndex'i kim kullanıyor (ücretsiz lisanslarla birlikte kaydedilir; izin verdikleri hiçbir şeyi değiştirmez). |
 | [`cloud artifacts`](#cloud-artifacts) | Uzak | Bir eklentinin indirmeleri: bu ContextIndex sürümüne ait paketi, dizin paketleri, modeller ve diğer dosyalar. |
 | [`cloud downloads`](#cloud-downloads) | Uzak | Sunucunun indirmeleri ilerlemeleriyle birlikte. |
 | [`cloud download`](#cloud-download) | Uzak | Bir indirme başlatır; sunucu parçaları arka planda indirir ve doğrular. |
@@ -7694,10 +7696,10 @@ contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version 
 
 Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir.
 
-ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak ister ve sunucu çevrimiçi olduğu sürece yeniler. Geçerli lisansı olmayan ücretsiz bir eklenti yüklenir ancak etkin olmaz; etkinleştirildikten sonra lisans, süresi ve ek süre günleri dolana kadar çevrimdışı da çalışır.
+ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak ister ve sunucu çevrimiçi olduğu sürece yeniler. Geçerli lisansı olmayan ücretsiz bir eklenti yüklenir ancak etkin olmaz; etkinleştirildikten sonra lisans, süresi ve ek süre günleri dolana kadar çevrimdışı da çalışır. Beyan yalnızca lisansla birlikte kaydedilir; ücretsiz lisansın izin verdiklerini değiştirmez.
 
 ```text
-contextindex cloud free-plugin-license <plugin-id>
+contextindex cloud free-plugin-license <plugin-id> [--use <person-private|person-project|organisation>]
 ```
 
 | | |
@@ -7705,6 +7707,45 @@ contextindex cloud free-plugin-license <plugin-id>
 | Mod | Uzak |
 | HTTP API | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` |
 | Denetim kaydı | `cloud.free-plugin-license.requested` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ilk ücretsiz lisanstan önce gerekir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. |
+
+### `contextindex cloud free-license-declaration` {#cloud-free-license-declaration}
+
+Bu kurulumun ücretsiz lisans beyanı (ContextIndex'i kimin kullandığı) ve yeniden yapılması gerekip gerekmediği.
+
+```text
+contextindex cloud free-license-declaration
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/cloud/free-license-declaration` |
+| Denetim kaydı | Yok |
+
+### `contextindex cloud free-license-declare` {#cloud-free-license-declare}
+
+Ücretsiz lisans beyanını yapın veya değiştirin: ContextIndex'i kim kullanıyor (ücretsiz lisanslarla birlikte kaydedilir; izin verdikleri hiçbir şeyi değiştirmez).
+
+ContextIndex beyanı kurulum başına bir kez, ilk ücretsiz lisanstan önce ve lisans koşulları değiştiğinde yeniden ister. Beyan, yenilemeler dahil her ücretsiz lisans isteğiyle gönderilir.
+
+```text
+contextindex cloud free-license-declare [--use <person-private|person-project|organisation>] [--terms-version <version>]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `PUT /api/v1/admin/cloud/free-license-declaration` |
+| Denetim kaydı | `cloud.free-license-declaration.changed` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--use <person-private\|person-project\|organisation>` | Özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. |
+| `--terms-version <version>` | Okuduğunuz lisans koşullarının sürümü (contextindex cloud terms); varsayılan olarak geçerli sürüm. |
 
 ### `contextindex cloud artifacts` {#cloud-artifacts}
 

@@ -100,7 +100,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρακολούθηση](./reference/monitoring) | 12 | Συνεδρία |
 | [Οι ειδοποιήσεις μου](./reference/my-notifications) | 10 | Συνεδρία |
 | [Λογαριασμός](./reference/account) | 3 | Ανάγνωση, Συνεδρία |
-| [Διαχείριση](./reference/administration) | 171 | Διαχειριστής |
+| [Διαχείριση](./reference/administration) | 173 | Διαχειριστής |
 | [Χρήστες και πρόσβαση](./reference/users-and-access) | 11 | Διαχειριστής |
 | [Μέθοδοι σύνδεσης](./reference/sign-in-methods) | 5 | Διαχειριστής |
 | [Διαχείριση συνομιλιών](./reference/chat-administration) | 27 | Διαχειριστής |
@@ -113,7 +113,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-422 τελικά σημεία σε 24 ομάδες.
+424 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -348,6 +348,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Οι τρέχοντες όροι άδειας χρήσης (έκδοση και σύνδεσμος), που εμφανίζονται με την επιβεβαίωση μη εμπορικής χρήσης μιας δωρεάν άδειας Personal. | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](./reference/administration#post-admin-cloud-store-pluginid-free-license) | Ζητά τη δωρεάν άδεια Personal ενός προσθέτου (μόνο για μη εμπορική χρήση· δεν απαιτείται λογαριασμός) και ενεργοποιεί τη θέση της online. | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](./reference/administration#post-admin-cloud-free-plugin-licenses-pluginid) | Ζητά τώρα τη δωρεάν άδεια ενός εγκατεστημένου δωρεάν προσθέτου (περιλαμβάνεται η εμπορική χρήση, χωρίς επιβεβαίωση) και ενεργοποιεί τη θέση της online. | Διαχείριση | Διαχειριστής |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](./reference/administration#get-admin-cloud-free-license-declaration) | Η δήλωση για τις δωρεάν άδειες αυτής της εγκατάστασης: ποιος χρησιμοποιεί το ContextIndex (ιδιώτης για προσωπικούς σκοπούς ή για ένα έργο, ή εταιρεία ή οργανισμός). | Διαχείριση | Διαχειριστής |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](./reference/administration#put-admin-cloud-free-license-declaration) | Κάντε ή αλλάξτε τη δήλωση για τις δωρεάν άδειες: use = person-private, person-project ή organisation, για τους όρους άδειας χρήσης που εμφανίζονται (termsVersion, προεπιλογή η τρέχουσα έκδοση). | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](./reference/administration#post-admin-cloud-store-pluginid-install) | Κατεβάζει από το κατάστημα cloud το πακέτο του προσθέτου για ακριβώς αυτή την έκδοση του ContextIndex και το εγκαθιστά (εγκρίνετέ το στη συνέχεια). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/artifacts`](./reference/administration#get-admin-cloud-artifacts) | Οι λήψεις ενός προσθέτου: το πακέτο του για ακριβώς αυτή την έκδοση του ContextIndex, πακέτα ευρετηρίου, μοντέλα και άλλα αρχεία. | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/downloads`](./reference/administration#get-admin-cloud-downloads) | Οι λήψεις αυτού του διακομιστή με την πρόοδό τους (σε εξέλιξη, διακόπηκε, ολοκληρώθηκε, απέτυχε). | Διαχείριση | Διαχειριστής |

@@ -83,6 +83,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         var instance = await identity.GetAsync(cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
         var action = trigger == "renewal" ? "cloud.free-plugin-license.renewed" : "cloud.free-plugin-license.requested";
+        await EnsureDeclaredAsync(scope, state, pluginId, trigger, action, cancellationToken);
         var how = trigger switch
         {
             "install" => "requested automatically after the install",
@@ -91,7 +92,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             "renewal" => "renewed automatically while online",
             _ => "requested by an administrator",
         };
-        var result = await client.PostAsync<CloudFreeLicense>("api/v1/free-plugin-licenses", new { pluginId, buildAttestation = build?.Attestation, instanceId = instance },
+        var result = await client.PostAsync<CloudFreeLicense>("api/v1/free-plugin-licenses", new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, declaration = DeclarationPayload(state) },
             token, cancellationToken);
         var now = Now;
         var previous = state.FreeLicenses.GetValueOrDefault(pluginId);
@@ -148,10 +149,11 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         {
             Kind = CloudFreeLicenseKinds.Free, PluginId = pluginId, SubscriptionId = issued.SubscriptionId, LicenseId = issued.LicenseId, ExpiresAt = issued.ExpiresAt,
             RenewAfter = issued.RenewAfter ?? (payload is { ExpiresAt: { } expires } ? payload.IssuedAt + (expires - payload.IssuedAt) / 2 : null),
-            SeatEmail = seatEmail, LastRenewalAt = now, LastAttemptAt = now,
+            SeatEmail = seatEmail, LastRenewalAt = now, LastAttemptAt = now, DeclarationSent = state.FreeLicenseDeclaration?.Key,
         };
         await store.UpdateConnectionAsync(db, scope.DisplayName, s => s with
         {
+            DeclarationTermsVersionNow = issued.Declaration?.CurrentTermsVersion ?? s.DeclarationTermsVersionNow,
             FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses, StringComparer.Ordinal) { [pluginId] = record },
             FreePluginAttempts = new Dictionary<string, CloudFreePluginAttempt>(s.FreePluginAttempts.Where(a => a.Key != pluginId), StringComparer.Ordinal),
         }, cancellationToken);
@@ -163,7 +165,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             $"{(previous is null ? "none" : $"{previous.Kind} {previous.LicenseId} until {previous.ExpiresAt:u}")} → free {issued.LicenseId} until {issued.ExpiresAt:u}" +
             $" (offline {grace} more day(s))" + (record.RenewAfter is { } renew ? $", renewed automatically after {renew:u} while online" : "") +
             (issued.PreviousKind is { } kind && kind != CloudFreeLicenseKinds.Free ? $"; the cloud turned the {kind} licence into the free-plugin licence" : "") +
-            $"; seat: {activation}", cancellationToken);
+            DeclarationAudit(state, previous, issued.Declaration) + $"; seat: {activation}", cancellationToken);
         return new CloudLicenseResult(pluginId, issued.LicenseId, issued.SubscriptionId, issued.Edition ?? LicenseEditions.Free, issued.ExpiresAt, record.RenewAfter,
             issued.Renewed, activation, installed);
     }
@@ -194,7 +196,9 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             string trigger;
             if (held is { Kind: CloudFreeLicenseKinds.Free })
             {
-                var due = held.RenewAfter is { } after ? now >= after : now >= held.ExpiresAt - RenewalMargin;
+                // Due, or the free-licence declaration changed since its last request (the cloud records the new one).
+                var due = (held.RenewAfter is { } after ? now >= after : now >= held.ExpiresAt - RenewalMargin)
+                          || state.FreeLicenseDeclaration is { } declared && held.DeclarationSent != declared.Key;
                 if (!due || held.BecamePaid) continue;
                 if (held.LastAttemptAt is { } last && held.LastError is not null && now - last < retryAfter) continue;
                 trigger = "renewal";

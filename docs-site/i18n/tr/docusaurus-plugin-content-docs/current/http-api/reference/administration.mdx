@@ -134,6 +134,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Ücretsiz bir Personal lisansının ticari olmayan kullanım onayıyla birlikte gösterilen güncel lisans koşulları (sürüm ve bağlantı). | Yönetici |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](#post-admin-cloud-store-pluginid-free-license) | Bir eklentinin ücretsiz Personal lisansını iste (yalnızca ticari olmayan kullanım; hesap gerekmez) ve koltuğunu çevrimiçi etkinleştir. | Yönetici |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](#post-admin-cloud-free-plugin-licenses-pluginid) | Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir. | Yönetici |
+| [`GET /api/v1/admin/cloud/free-license-declaration`](#get-admin-cloud-free-license-declaration) | Bu kurulumun ücretsiz lisans beyanı: ContextIndex'i kimin kullandığı (özel amaçlar veya bir proje için bir birey ya da bir şirket veya kuruluş). | Yönetici |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](#put-admin-cloud-free-license-declaration) | Ücretsiz lisans beyanını yapın veya değiştirin: use = person-private, person-project veya organisation; gösterilen lisans koşulları için (termsVersion, varsayılan olarak geçerli sürüm). | Yönetici |
 | [`POST /api/v1/admin/cloud/store/{pluginId}/install`](#post-admin-cloud-store-pluginid-install) | Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onaylayın). | Yönetici |
 | [`GET /api/v1/admin/cloud/artifacts`](#get-admin-cloud-artifacts) | Bir eklentinin indirmeleri: tam olarak bu ContextIndex sürümüne ait paketi, dizin paketleri, modeller ve diğer dosyalar. | Yönetici |
 | [`GET /api/v1/admin/cloud/downloads`](#get-admin-cloud-downloads) | Bu sunucunun indirmeleri ilerlemeleriyle birlikte (sürüyor, kesintiye uğradı, tamamlandı, başarısız oldu). | Yönetici |
@@ -5395,7 +5397,7 @@ curl -X POST \
 
 Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir.
 
-ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak ister ve sunucu çevrimiçi olduğu sürece yeniler. Geçerli lisansı olmayan ücretsiz bir eklenti yüklenir ancak etkin olmaz; etkinleştirildikten sonra lisans, süresi ve ek süre günleri dolana kadar çevrimdışı da çalışır.
+ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak ister ve sunucu çevrimiçi olduğu sürece yeniler. Geçerli lisansı olmayan ücretsiz bir eklenti yüklenir ancak etkin olmaz; etkinleştirildikten sonra lisans, süresi ve ek süre günleri dolana kadar çevrimdışı da çalışır. İlk ücretsiz lisans, ücretsiz lisans beyanını gerektirir: beyanı isteğe bağlı \{use, termsVersion\} gövdesinde gönderin veya önceden yapın (PUT free-license-declaration).
 
 | | |
 |---|---|
@@ -5410,6 +5412,12 @@ ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak 
 |---|---|---|---|---|---|
 | `pluginId` | yol | dize | evet |  | Eklenti kimliği (eklenti manifestindeki id). |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (isteğe bağlı)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest), null olabilir |
 
 **Yanıtlar**
 
@@ -5429,7 +5437,88 @@ ContextIndex, ücretsiz bir eklenti yüklendiğinde bu lisansı otomatik olarak 
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
   "http://127.0.0.1:5184/api/v1/admin/cloud/free-plugin-licenses/acme.search-boost"
+```
+
+## `GET /api/v1/admin/cloud/free-license-declaration` {#get-admin-cloud-free-license-declaration}
+
+Bu kurulumun ücretsiz lisans beyanı: ContextIndex'i kimin kullandığı (özel amaçlar veya bir proje için bir birey ya da bir şirket veya kuruluş).
+
+required=true: bir sonraki ücretsiz lisans istenmeden önce (yeniden) yapılmalıdır - hiç beyan yapılmadı veya lisans koşulları o zamandan beri değişti. Beyan ücretsiz lisanslarla birlikte kaydedilir; onların izin verdiklerini değiştirmez.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [Eklenti yönetimi](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
+```
+
+## `PUT /api/v1/admin/cloud/free-license-declaration` {#put-admin-cloud-free-license-declaration}
+
+Ücretsiz lisans beyanını yapın veya değiştirin: use = person-private, person-project veya organisation; gösterilen lisans koşulları için (termsVersion, varsayılan olarak geçerli sürüm).
+
+Yenilemeler dahil her ücretsiz lisans isteğiyle ContextIndex Cloud'a gönderilir; bu kurulumun ücretsiz lisansları, sunucu çevrimiçi olduğu sürece bir sonraki bakım turunda bu beyanla yeniden istenir. Yalnızca kaydedilir: ücretsiz eklentiler her kullanım için ücretsiz kalır.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [Eklenti yönetimi](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`CloudFreeLicenseDeclarationRequest`](#schema-cloudfreelicensedeclarationrequest) |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`CloudFreeLicenseDeclaration`](#schema-cloudfreelicensedeclaration) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/cloud/free-license-declaration"
 ```
 
 ## `POST /api/v1/admin/cloud/store/{pluginId}/install` {#post-admin-cloud-store-pluginid-install}
@@ -7721,6 +7810,27 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 |---|---|---|---|
 | `artifactId` | dize, null olabilir | evet |  |
 | `pluginId` | dize, null olabilir | hayır |  |
+
+### `CloudFreeLicenseDeclaration` {#schema-cloudfreelicensedeclaration}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `enabled` | mantıksal | evet |  |
+| `use` | dize, null olabilir | evet |  |
+| `termsVersion` | dize, null olabilir | evet |  |
+| `declaredAt` | dize (date-time), null olabilir | evet |  |
+| `declaredBy` | dize, null olabilir | evet |  |
+| `currentTermsVersion` | dize, null olabilir | evet |  |
+| `required` | mantıksal | evet |  |
+| `licenses` | tam sayı (int32) | evet |  |
+| `licensesSent` | tam sayı (int32) | evet |  |
+
+### `CloudFreeLicenseDeclarationRequest` {#schema-cloudfreelicensedeclarationrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `use` | dize, null olabilir | evet |  |
+| `termsVersion` | dize, null olabilir | hayır |  |
 
 ### `CloudFreeLicenseInfo` {#schema-cloudfreelicenseinfo}
 
