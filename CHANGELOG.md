@@ -16,8 +16,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
-- **ONNX Runtime telemetry is off:** the official ONNX Runtime builds that run the local embedding models upload usage data to
-  Microsoft by default. ContextIndex now sets `ORT_DISABLE_TELEMETRY=1` before ONNX Runtime starts, on every host.
+- **ONNX Runtime telemetry:** the official ONNX Runtime builds that run the local embedding models collect usage data for Microsoft by
+  default. ContextIndex now switches it off before ONNX Runtime starts on Linux and macOS (`ORT_DISABLE_TELEMETRY=1`) and in Windows
+  builds with the CPU runtime (ONNX Runtime's internal `ORT_RUNNING_UNIT_TESTS` switch). **The default Windows build (DirectML,
+  ONNX Runtime 1.24.4) is only partly covered:** it has no such switch, so its start-up event is still written to Windows event tracing
+  (runtime version, CPU, memory); later events are switched off. No elevated event trace has been recorded.
 - **Usage statistics, feature usage:** opening the last sent report and selecting a sent report on the usage statistics page are counted
   again (`feature:usage-statistics.last-sent.view`, `feature:usage-statistics.sent-report.select`); a merge had dropped both keys from
   the allow-list, so their counts were discarded. The allow-list is now version 2, and tests pin it and the receiver's list (version,
