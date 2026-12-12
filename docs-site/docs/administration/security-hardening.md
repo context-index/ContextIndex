@@ -101,6 +101,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
   value), and `ContextIndex:Models:DownloadBaseUrl` and `ContextIndex:Chat:DownloadBaseUrl` pointing at an internal mirror.
 - Restrict model downloads to hosts you trust (`ContextIndex:Chat:AllowedDownloadHosts`).
 - Use HTTPS endpoints for webhooks and TLS for SMTP ([Notifications](./notifications)).
+- ONNX Runtime, which runs the local embedding models, collects usage data for Microsoft by default in its official builds. ContextIndex switches this off before ONNX Runtime starts on Linux and macOS and in Windows builds with the CPU runtime. The default Windows build (DirectML) has no such switch: its start-up event (runtime version, CPU, memory) is still written to Windows event tracing; later events are switched off.
 
 ### Plugins {#plugins}
 
