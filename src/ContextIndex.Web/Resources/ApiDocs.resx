@@ -1069,7 +1069,8 @@ server and answered with a generic **500**.</value></data>
   <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>Clear a sign-in lockout (audited).</value></data>
   <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>Create a local user with a role (audited).</value></data>
   <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>Create an API key (read-only by default; scopes write and admin). The secret is returned once.</value></data>
-  <data name="Delete_a_user_their_975eb519" xml:space="preserve"><value>Delete a user, their API keys and permission grants (not your own account; audited).</value></data>
+  <data name="Delete_a_user_their_5db0094d" xml:space="preserve"><value>Delete a user, their API keys, permission grants and chat conversations (not your own account; audited).</value></data>
+  <data name="How_many_conversations_a_f2a89680" xml:space="preserve"><value>How many conversations a user has (the number only, never titles or text): deleting the account deletes them with it.</value></data>
   <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>Delete an embedding profile; its projects use the default profile, its hardware choice is forgotten (audited). Stored vectors stay until maintenance removes unused ones.</value></data>
   <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>Embed a test sentence with the profile's provider and report the outcome and the vector length (loads a local model; audited).</value></data>
   <data name="Every_embedding_profile_with_4249b0a6" xml:space="preserve"><value>Every embedding profile with its projects, chunks and the chunks still lacking vectors of its model (the embedding progress).</value></data>

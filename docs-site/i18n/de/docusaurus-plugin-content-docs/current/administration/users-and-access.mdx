@@ -203,6 +203,8 @@ Die Schaltfläche mit dem Papierkorb fragt <span class="ci-ui">Benutzer „…�
 des Benutzers, entfernt seine eigenen Projektberechtigungen und wird mit <span class="ci-ui">Benutzer … gelöscht.</span> bestätigt. Die Audit-Protokolleinträge des
 Benutzers bleiben bestehen. Um den Verlauf eines Kontos zu erhalten und das Konto nur stillzulegen, deaktiviere es stattdessen.
 
+Die Rückfrage nennt auch, wie viele Chat-Unterhaltungen der Benutzer hat (<span class="ci-ui" data-key="DeleteUserChatConversations">Seine Chat-Unterhaltungen werden mit dem Konto gelöscht: … Unterhaltungen.</span>): Das Löschen des Kontos löscht sie alle mit ihren Nachrichten, Belegen, Zitaten und Gedächtnisnotizen, dazu das eigene Chat-Gedächtnis des Benutzers. Das Audit-Protokoll hält `chat.account-conversations-deleted` nur mit der Anzahl fest. Das Deaktivieren eines Kontos löscht nichts. Die CLI (`users delete`) stellt dieselbe Frage mit der Anzahl; über die HTTP-API liefert `GET /api/v1/admin/chat/users/{user}` sie.
+
 ## Projektberechtigungen {#project-permissions}
 
 Eine **Freigabe** (eine Projektberechtigung) gibt einem **Berechtigten** Zugriff auf ein Projekt oder mit `*` auf alle Projekte auf einer **Stufe**:

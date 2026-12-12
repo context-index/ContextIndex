@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 4311 |
-| outdated | 4185 |
+| valid | 4221 |
+| outdated | 4275 |
 | missing | 198 |
 | failed | 0 |
 
@@ -759,12 +759,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 18/18 | administration/users-and-access.mdx |
-| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 18/18 | administration/users-and-access.mdx |
-| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 0/18 | administration/users-and-access.mdx |
 | `users/page` | page | `/admin/users` | UsersPage | 76 | 229 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 18/18 | administration/users-and-access.mdx |
-| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 0/18 | administration/users-and-access.mdx |
 
 ## Screenshots by component
 
@@ -1488,4 +1488,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `updates/tab-current` | all | outdated | changed: code, style, text, data, capture, compose |
 | `updates/tab-history` | all | outdated | changed: code, style, data, capture, compose |
 | `usage-statistics/page` | all | outdated | changed: style |
-| `users/page` | all | outdated | changed: style |
+| `users/accounts` | all | outdated | changed: code |
+| `users/edit-user` | all | outdated | changed: code |
+| `users/new-user` | all | outdated | changed: code |
+| `users/page` | all | outdated | changed: code, style |
+| `users/permissions` | all | outdated | changed: code |
+| `users/sign-in-methods` | all | outdated | changed: code |

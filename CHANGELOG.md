@@ -24,6 +24,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   90 days included, is kept). Turning the deletion on, or shortening it, needs a second confirmation (a dialog;
   `confirmConversationCleanup=true` in the API, a question or `--yes` in `chat settings set`), and every run that deleted conversations is
   audited (`chat.conversations-expired`, with the number only).
+- **Deleting a user account deletes the user's chat conversations.** Until now they stayed in the database without anyone who could
+  open them. Every account deletion (dashboard, `DELETE /api/v1/admin/users/{user}`, `users delete`) now deletes the user's conversations
+  with their messages, evidence, citations and memory notes, and the user's own chat memory; running answers are stopped first. The
+  delete confirmation names how many conversations there are (`GET /api/v1/admin/chat/users/{user}` returns the number; the CLI asks
+  with it), and the audit log records `chat.account-conversations-deleted` with the number only. Disabling an account deletes nothing.
 
 ### Fixed
 

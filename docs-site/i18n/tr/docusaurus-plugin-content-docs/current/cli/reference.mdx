@@ -110,7 +110,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`users show`](#users-show) | Yerel veya uzak | Tek bir kullanıcı (kimlik veya kullanıcı adı); oturum açma yöntemlerinin sayılarıyla birlikte. |
 | [`users create`](#users-create) | Yerel veya uzak | Rolü olan bir yerel kullanıcı oluşturur (parola: istem veya CONTEXTINDEX_USER_PASSWORD). |
 | [`users update`](#users-update) | Yerel veya uzak | Bir kullanıcının görünen adını, e-postasını, rolünü veya etkinlik durumunu değiştirir. |
-| [`users delete`](#users-delete) | Yerel veya uzak | Bir kullanıcıyı API anahtarları ve izin atamalarıyla birlikte siler. |
+| [`users delete`](#users-delete) | Yerel veya uzak | Bir kullanıcıyı API anahtarları, izin atamaları ve sohbet konuşmalarıyla birlikte siler (soru, kaç konuşma olduğunu belirtir). |
 | [`users reset-password`](#users-reset-password) | Yerel veya uzak | Bir kullanıcının parolasını sıfırlar (hesabın kilidini açar, oturumlarını sonlandırır; sonraki oturum açmada yeni kurtarma kodları). |
 | [`users unlock`](#users-unlock) | Yerel veya uzak | Oturum açma kilidini kaldırır. |
 | [`users reset-sign-in-methods`](#users-reset-sign-in-methods) | Yerel veya uzak | Bir kullanıcının ikinci faktörlerini ve geçiş anahtarlarını kaldırır ve oturumlarını sonlandırır. |
@@ -2313,7 +2313,7 @@ contextindex users update <user> [--display-name <name>] [--email <address>] [--
 
 ### `contextindex users delete` {#users-delete}
 
-Bir kullanıcıyı API anahtarları ve izin atamalarıyla birlikte siler.
+Bir kullanıcıyı API anahtarları, izin atamaları ve sohbet konuşmalarıyla birlikte siler (soru, kaç konuşma olduğunu belirtir).
 
 ```text
 contextindex users delete <user>

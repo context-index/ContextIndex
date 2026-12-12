@@ -1045,7 +1045,8 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>Oturum açma kilidini kaldır (denetim kaydına alınır).</value></data>
   <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>Bir rolle yerel kullanıcı oluştur (denetim kaydına alınır).</value></data>
   <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>Bir API anahtarı oluştur (varsayılan olarak salt okunur; write ve admin kapsamları). Gizli değer bir kez döndürülür.</value></data>
-  <data name="Delete_a_user_their_975eb519" xml:space="preserve"><value>Bir kullanıcıyı, API anahtarlarını ve izin atamalarını sil (kendi hesabınız hariç; denetim kaydına alınır).</value></data>
+  <data name="Delete_a_user_their_5db0094d" xml:space="preserve"><value>Bir kullanıcıyı, API anahtarlarını, izin atamalarını ve sohbet konuşmalarını sil (kendi hesabınız hariç; denetim kaydına alınır).</value></data>
+  <data name="How_many_conversations_a_f2a89680" xml:space="preserve"><value>Bir kullanıcının kaç konuşması olduğu (yalnızca sayı, asla başlık veya metin değil): hesabı silmek onları da siler.</value></data>
   <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>Bir embedding profilini sil; projeleri varsayılan profili kullanır, donanım seçimi unutulur (denetim kaydına alınır). Saklanan vektörler, bakım kullanılmayanları kaldırana kadar kalır.</value></data>
   <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>Profilin sağlayıcısıyla bir test cümlesinin embedding'ini oluştur ve sonucu ile vektör uzunluğunu bildir (yerel bir modeli yükler; denetim kaydına alınır).</value></data>
   <data name="Every_embedding_profile_with_4249b0a6" xml:space="preserve"><value>Her embedding profili; projeleri, parçaları ve modelinin vektörleri henüz eksik olan parçalarıyla birlikte (embedding ilerlemesi).</value></data>

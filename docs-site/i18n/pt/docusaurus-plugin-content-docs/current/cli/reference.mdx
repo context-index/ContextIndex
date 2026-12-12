@@ -110,7 +110,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`users show`](#users-show) | Local ou remoto | Um utilizador (id ou nome de utilizador) com o número dos seus métodos de início de sessão. |
 | [`users create`](#users-create) | Local ou remoto | Cria um utilizador local com uma função (palavra-passe: pedido interativo ou CONTEXTINDEX_USER_PASSWORD). |
 | [`users update`](#users-update) | Local ou remoto | Altera o nome a apresentar, o e-mail, a função ou o estado de ativação de um utilizador. |
-| [`users delete`](#users-delete) | Local ou remoto | Elimina um utilizador com as respetivas chaves de API e permissões concedidas. |
+| [`users delete`](#users-delete) | Local ou remoto | Elimina um utilizador com as respetivas chaves de API, permissões concedidas e conversas do chat (a pergunta indica quantas são). |
 | [`users reset-password`](#users-reset-password) | Local ou remoto | Repõe a palavra-passe de um utilizador (desbloqueia a conta, termina as suas sessões; novos códigos de recuperação no próximo início de sessão). |
 | [`users unlock`](#users-unlock) | Local ou remoto | Remove um bloqueio de início de sessão. |
 | [`users reset-sign-in-methods`](#users-reset-sign-in-methods) | Local ou remoto | Remove os segundos fatores e as chaves de acesso de um utilizador e termina as suas sessões. |
@@ -2313,7 +2313,7 @@ contextindex users update <user> [--display-name <name>] [--email <address>] [--
 
 ### `contextindex users delete` {#users-delete}
 
-Elimina um utilizador com as respetivas chaves de API e permissões concedidas.
+Elimina um utilizador com as respetivas chaves de API, permissões concedidas e conversas do chat (a pergunta indica quantas são).
 
 ```text
 contextindex users delete <user>
