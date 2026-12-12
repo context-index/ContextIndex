@@ -42136,6 +42136,7 @@ None: every English page has a page in every language.
 | `plugins/index` | 5 | 0 |
 | `plugins/intel-acceleration` | 2 | 0 |
 | `plugins/nvidia-acceleration` | 2 | 0 |
+| `release-notes` | 46 | 0 |
 | `troubleshooting/gpu-not-used` | 32 | 7 |
 | `troubleshooting/index` | 0 | 0 |
 | `troubleshooting/indexing-problems` | 79 | 0 |
