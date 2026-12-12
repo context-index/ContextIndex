@@ -5,6 +5,7 @@
 // The theme choice shared with the other contextindex.ch sites (src/components/themeChoice.ts). Run: npm test in docs-site/
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {
   isSharedHost,
@@ -156,4 +157,16 @@ test('blocked storage never throws; the choice from the address waits for the th
   const {fromLink, replaced} = runInline('https://context-index.github.io/ContextIndex/?ci-theme=dark', {storage: blocked});
   assert.equal(fromLink, 'dark');
   assert.deepEqual(replaced, ['/ContextIndex/']);
+});
+
+test('the menu on narrow screens hides Docusaurus\' own theme toggle, which would bypass the shared choice', () => {
+  // The rule keeps only the logo and the close button of the menu's header row (the toggle's classes are hashed CSS module names).
+  const css = readFileSync(new URL('../src/css/custom.css', import.meta.url), 'utf8');
+  assert.match(css, /\.ci-mobile-nav \.navbar-sidebar__brand > :not\(\.navbar__brand, \.navbar-sidebar__close\) \{\s*display: none;/);
+  // The installed Docusaurus still renders that row as logo (navbar__brand), toggle and close button (navbar-sidebar__close).
+  const theme = new URL('../node_modules/@docusaurus/theme-classic/lib/theme/Navbar/', import.meta.url);
+  const header = readFileSync(new URL('MobileSidebar/Header/index.js', theme), 'utf8');
+  assert.match(header, /className="navbar-sidebar__brand">\s*<NavbarLogo \/>\s*<NavbarColorModeToggle [^>]*\/>\s*<CloseButton \/>/);
+  assert.match(header, /className="clean-btn navbar-sidebar__close"/);
+  assert.match(readFileSync(new URL('Logo/index.js', theme), 'utf8'), /className="navbar__brand"/);
 });
