@@ -10,7 +10,7 @@ description: "La licencia y el Acuerdo de cesión de derechos de autor del colab
 Esta página está dirigida a todas las personas que modifican ContextIndex y a los responsables de su mantenimiento que publican sus versiones. Los textos vinculantes se encuentran en el repositorio:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) y
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Si esta
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). Si esta
 página y esos archivos difieren, prevalecen los archivos.
 
 ## Licencia y acuerdo de contribución {#license-and-contributor-agreement}
@@ -49,7 +49,7 @@ pull request:
 2. El autor lee `CONTRIBUTOR_ASSIGNMENT.md` y publica **exactamente** esta frase como un comentario aparte en la pull request:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    No se puede añadir, quitar ni cambiar nada, ni una palabra ni un carácter; los espacios y las líneas vacías alrededor de la frase no
@@ -66,6 +66,10 @@ texto exacto. Si se modifica el acuerdo, se necesita una nueva versión, un nuev
 suele bastar para las pull requests posteriores, pero todas las pull requests deben superar la comprobación. El flujo de trabajo necesita el secreto
 `PERSONAL_ACCESS_TOKEN` (un token de permisos detallados limitado al repositorio de firmas, *Contenido: lectura y escritura*) y se ejecuta con GitHub
 Actions.
+
+Las versiones anteriores del acuerdo se conservan en el repositorio byte a byte (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`), y sus
+registros de aceptación, en su propia carpeta de firmas. Desde el CCA 1.1 (12 de diciembre de 2026; menciona la CISAL 1.1 en lugar de la 1.0
+y no cambia nada más), la comprobación solo acepta la frase de la versión vigente: un autor que aceptó la 1.0 acepta la 1.1 una vez.
 
 ## Flujo de trabajo {#workflow}
 

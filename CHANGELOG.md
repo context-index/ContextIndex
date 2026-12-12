@@ -33,6 +33,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Changed
 
+- **Contributor agreement: CCA 1.1.** The Contributor Copyright Assignment Agreement 1.1 of 12 December 2026 (`CONTRIBUTOR_ASSIGNMENT.md`)
+  names CISAL 1.1 as the related project license; no other wording changed. The CCA check asks for the 1.1 acceptance sentence (new
+  SHA-256) and stores the records in a new signatures folder (`signatures/cca-1.1`); authors who accepted 1.0 accept 1.1 once. The 1.0
+  text is kept byte for byte in `docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`, and `RepositoryHygieneTests` checks that it still has the
+  hash its acceptance records name. Documentation: [Contributing](docs-site/docs/developer-guide/contributing.md#the-cca-check).
 - **Chat conversations are kept until their user deletes them.** The daily maintenance deleted conversations without activity after
   90 days by default; now nothing is deleted automatically unless an administrator chooses a period in *AI models → Settings*
   (*Delete inactive conversations after*: Never, the default, or 1 month to 2 years; `retentionDays` in the API and the CLI, 0 = never).
