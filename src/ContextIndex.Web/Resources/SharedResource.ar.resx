@@ -2789,8 +2789,8 @@
   <data name="AiTimeout" xml:space="preserve"><value>مهلة التوليد</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>إلغاء التحميل بعد مدة الخمول</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = إبقاؤه محمَّلًا</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>حذف المحادثات بعد (بالأيام)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>أيام دون نشاط؛ 0 = الاحتفاظ حتى يحذفها المستخدم.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>حذف المحادثات غير النشطة بعد</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>الخيار «أبدًا» (الافتراضي) يُبقي كل محادثة محفوظة إلى أن يحذفها المستخدم صاحبها. أما غير ذلك فتُحذف يوميًا وبصورة نهائية المحادثات التي لم يطرأ عليها أي نشاط طوال هذه المدة، مع رسائلها وملاحظات ذاكرتها.</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>التوسيع عبر العلاقات</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>قدّم للنموذج أيضًا المقاطع النصية التي تعرّف الكيانات المذكورة في السؤال والكيانات المرتبطة بها (علاقات متحقَّق منها وموثَّقة، ضمن حدود).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>نموذج لكل مشروع</value></data>

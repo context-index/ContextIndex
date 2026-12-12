@@ -2789,8 +2789,8 @@
   <data name="AiTimeout" xml:space="preserve"><value>Zeitlimit der Generierung</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Entladen nach Leerlauf</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = geladen lassen</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Unterhaltungen löschen nach (Tagen)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Tage ohne Aktivität; 0 = behalten, bis der Benutzer löscht.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Inaktive Unterhaltungen löschen nach</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Nie (Standard) behält jede Unterhaltung, bis ihr Benutzer sie löscht. Sonst werden Unterhaltungen, die so lange ohne Aktivität sind, täglich endgültig gelöscht, mit ihren Nachrichten und Gedächtnisnotizen.</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Beziehungserweiterung</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Dem Modell auch die Stellen vorlegen, die in der Frage genannte Entitäten und ihre direkten Beziehungsziele definieren (belegte und dokumentierte Beziehungen, begrenzt).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Modell pro Projekt</value></data>

@@ -7,6 +7,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Chat;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Runtime;
@@ -381,24 +382,47 @@ public sealed class ChatPipelineTests(ChatFixture fixture) : IClassFixture<ChatF
     }
 
     [Fact]
-    public async Task Retention_deletes_conversations_without_activity()
+    public async Task Conversations_are_kept_until_the_user_deletes_them_unless_an_administrator_turns_on_the_automatic_deletion()
     {
         var alice = await fixture.ScopeAsync(fixture.AliceId);
         var old = await fixture.CreateAsync(alice);
         var recent = await fixture.CreateAsync(alice);
-        using (var scope = Factory.Services.CreateScope())
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IChatDb>();
+        var row = await db.ChatConversations.SingleAsync(c => c.Id == old.Conversation.Id);
+        row.UpdatedAt = DateTimeOffset.UtcNow.AddDays(-4000);
+        db.ChatMessages.Add(new ChatMessage { ConversationId = row.Id, Role = ChatRoles.User, Content = "old" });
+        await db.SaveChangesAsync();
+        var retention = scope.ServiceProvider.GetRequiredService<ChatRetentionService>();
+
+        // The default (owner decision 2026-12-12): nothing is deleted automatically, however old.
+        Assert.Equal(0, new ChatSettings().RetentionDays);
+        Assert.Equal(0, await retention.PurgeAsync(DateTimeOffset.UtcNow, CancellationToken.None));
+        Assert.True(await db.ChatConversations.AnyAsync(c => c.Id == old.Conversation.Id));
+        Assert.True(await db.ChatMessages.AnyAsync(m => m.ConversationId == old.Conversation.Id));
+
+        // An administrator's explicit choice: conversations without activity for that long go, with their messages and memory notes.
+        try
         {
-            var db = scope.ServiceProvider.GetRequiredService<IChatDb>();
-            var row = await db.ChatConversations.SingleAsync(c => c.Id == old.Conversation.Id);
-            row.UpdatedAt = DateTimeOffset.UtcNow.AddDays(-120);
-            db.ChatMessages.Add(new ChatMessage { ConversationId = row.Id, Role = ChatRoles.User, Content = "old" });
-            await db.SaveChangesAsync();
-            var deleted = await scope.ServiceProvider.GetRequiredService<ChatRetentionService>().PurgeAsync(DateTimeOffset.UtcNow, CancellationToken.None);
-            Assert.True(deleted >= 1);
+            await Factory.ConfigureChatAsync(s => s with { RetentionDays = 90 });
+            Assert.True(await retention.PurgeAsync(DateTimeOffset.UtcNow, CancellationToken.None) >= 1);
             Assert.False(await db.ChatConversations.AnyAsync(c => c.Id == old.Conversation.Id));
             Assert.False(await db.ChatMessages.AnyAsync(m => m.ConversationId == old.Conversation.Id));
             Assert.True(await db.ChatConversations.AnyAsync(c => c.Id == recent.Conversation.Id));
         }
+        finally
+        {
+            await Factory.ConfigureChatAsync();
+        }
+    }
+
+    [Fact]
+    public void Stored_chat_settings_keep_their_retention_and_settings_without_one_keep_conversations()
+    {
+        // Saved by 0.9.0-beta.5 or earlier: every save wrote the old default 90, which still applies (nobody's data is changed).
+        Assert.Equal(90, ChatSettingsStore.Read("""{"enabled":true,"retentionDays":90,"runtime":{}}""").RetentionDays);
+        Assert.Equal(0, ChatSettingsStore.Read("""{"enabled":true,"runtime":{}}""").RetentionDays);
+        Assert.Equal(0, ChatSettingsStore.Read(null).RetentionDays);
     }
 
     [Fact]

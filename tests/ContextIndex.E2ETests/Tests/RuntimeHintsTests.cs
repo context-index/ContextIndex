@@ -350,6 +350,10 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         var retention = Page.GetByTestId("ai-event-retention");
         await Expect(retention).ToHaveValueAsync("0");
         await Expect(retention.Locator("option:checked")).ToHaveTextAsync("Never");
+        // "Delete inactive conversations after": Never by default (a conversation is kept until its user deletes it).
+        var conversations = Page.GetByTestId("ai-retention");
+        await Expect(conversations).ToHaveValueAsync("0");
+        await Expect(conversations.Locator("option:checked")).ToHaveTextAsync("Never");
 
         // The full list: stored in the database, only this model's events, newest first.
         await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();

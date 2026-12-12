@@ -765,7 +765,7 @@ Los límites no pueden ser inferiores a los valores predeterminados de las conve
 | <span class="ci-ui" data-key="AiUserMemory">Permitir memoria para todas las conversaciones de un usuario</span> | desactivado | Cada usuario puede guardar notas personales que se entregan al modelo en todas sus conversaciones. |
 | <span class="ci-ui" data-key="AiMemoryBudget">Presupuesto de memoria (tokens por pregunta)</span> | 600 | Tokens de notas que recibe el modelo por pregunta, de 64 a 8192. |
 | <span class="ci-ui" data-key="AiRelationshipExpansion">Ampliación por relaciones</span> | activado | El modelo recibe también los pasajes que definen las entidades nombradas en la pregunta y las entidades relacionadas con ellas. |
-| <span class="ci-ui" data-key="AiRetentionDays">Eliminar conversaciones tras (días)</span> | 90 | El mantenimiento diario elimina las conversaciones sin actividad durante estos días (de 0 a 3650); con 0 se conservan hasta que el usuario las elimine. |
+| <span class="ci-ui" data-key="AiRetentionDays">Eliminar conversaciones inactivas tras</span> | <span class="ci-ui" data-key="AiEventKeepNever">Nunca</span> | Nunca conserva cada conversación hasta que su usuario la elimine. Con 1 mes, 3 meses, 6 meses, 1 año o 2 años, el mantenimiento diario elimina definitivamente las conversaciones sin actividad durante ese tiempo, con sus mensajes y notas de memoria; un valor establecido mediante la API o la CLI (de 1 a 3650 días) se muestra en días. Una instalación que guardó su configuración del chat con la 0.9.0-beta.5 o anterior conserva el valor guardado, normalmente 90 días: elija Nunca para conservar las conversaciones. |
 
 ### Programaciones de ahorro de energía {#energy-schedules}
 

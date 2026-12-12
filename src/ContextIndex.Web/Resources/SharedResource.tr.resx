@@ -2789,8 +2789,8 @@
   <data name="AiTimeout" xml:space="preserve"><value>Üretim zaman aşımı</value></data>
   <data name="AiIdleUnload" xml:space="preserve"><value>Boşta kalma süresinden sonra bellekten kaldır</value></data>
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = yüklü tut</value></data>
-  <data name="AiRetentionDays" xml:space="preserve"><value>Konuşmaları şu süreden sonra sil (gün)</value></data>
-  <data name="AiRetentionHint" xml:space="preserve"><value>Etkinlik olmayan gün sayısı; 0 = kullanıcı silene kadar sakla.</value></data>
+  <data name="AiRetentionDays" xml:space="preserve"><value>Etkin olmayan konuşmaları şu süreden sonra sil</value></data>
+  <data name="AiRetentionHint" xml:space="preserve"><value>Asla (varsayılan), her konuşmayı kullanıcısı silene kadar saklar. Aksi halde bu süre boyunca etkinlik olmayan konuşmalar, mesajları ve hafıza notlarıyla birlikte her gün kalıcı olarak silinir.</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>İlişki genişletme</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Modele, soruda adı geçen varlıkları tanımlayan pasajları ve bunların ilişkili olduğu varlıkları da ver (doğrulanmış ve belgelenmiş ilişkiler, sınırlı).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Proje başına model</value></data>

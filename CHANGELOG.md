@@ -14,6 +14,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Chat conversations are kept until their user deletes them.** The daily maintenance deleted conversations without activity after
+  90 days by default; now nothing is deleted automatically unless an administrator chooses a period in *AI models → Settings*
+  (*Delete inactive conversations after*: Never, the default, or 1 month to 2 years; `retentionDays` in the API and the CLI, 0 = never).
+  The chat page shows the retention note only while such a period is set. Settings saved with 0.9.0-beta.5 or earlier keep their stored
+  value, normally 90 days, so those installations keep deleting until an administrator chooses Never; no stored setting or conversation
+  is changed by the update.
+
 ### Fixed
 
 - **MCP documentation follows the server:** the tool reference lists all 21 built-in tools (also `get_build_state`,
