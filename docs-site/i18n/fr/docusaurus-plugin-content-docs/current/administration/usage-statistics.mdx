@@ -213,6 +213,7 @@ liste d'autorisation intégrée sont comptées (au maximum 4 096 clés, chacune
 #### Toutes les clés pouvant être envoyées {#every-feature-key}
 
 La liste d'autorisation se trouve dans `src/ContextIndex.Core/Usage/feature-usage-keys.json` dans le code source ; le récepteur ignore les comptages des clés qu'il ne connaît pas.
+Le récepteur accepte chaque clé de cette liste et conserve les clés que les versions ultérieures ne comptent plus, afin que les installations plus anciennes gardent leurs comptages ; un test fige les deux listes par version, nombre de clés et SHA-256.
 Rien d'autre n'est jamais compté. Des tests vérifient que chaque route de page, outil MCP, groupe de routes de l'API et commande CLI du build y figure.
 
 | Catégorie | Compté lorsque | Noms |
