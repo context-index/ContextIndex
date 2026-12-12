@@ -344,7 +344,9 @@
                         <td class="ci-small" data-testid="plugin-cloud-prices">
                             @if (context.FreeLicenseAvailable)
                             {
-                                <div><Badge Tone="Tone.Success" data-testid="plugin-cloud-free-plugin">@L["PluginCatalogFree"]</Badge></div>
+                                @* A plugin with a free basic level and an advanced level (licensing settings per plugin, 2026-12-11) says which level is free,
+                                   only while sales are open (like the store card and detail page); while they are closed it is "Free". *@
+                                <div><Badge Tone="Tone.Success" data-testid="plugin-cloud-free-plugin">@L[FreeLabelKey(context, SalesOpen)]</Badge></div>
                             }
                             @if (context.PersonalAvailable)
                             {
@@ -362,6 +364,11 @@
                             @if (context.LicenseState is { } state)
                             {
                                 <span>@(context.LicenseEdition ?? "–")</span> <span class="ci-xs ci-muted">@L["PluginLicenseState_" + state]</span>
+                                @if (context.LicenseLevel is { } level)
+                                {
+                                    <div><Badge Tone="@(level == CloudLicenseLevels.Advanced ? Tone.Info : Tone.Neutral)" data-testid="plugin-cloud-licence-level" data-level="@level"
+                                                data-ui-id="admin.plugins.cloud.store.licence-level" data-ui-key="@context.Id">@L[level == CloudLicenseLevels.Advanced ? "CloudLicenseLevelAdvanced" : "CloudLicenseLevelBasic"]</Badge></div>
+                                }
                                 @if (context.LicenseExpiresAt is { } until) { <div class="ci-xs ci-muted">@L["CloudLicenceUntil", Ui.Date(until)]</div> }
                             }
                             else
@@ -513,7 +520,7 @@
                             </Actions>
                         </Callout>
                     }
-                    @if (item.LicenseState is not null && item.LicenseEdition is "Professional" or "Business")
+                    @if (item.LicenseState is not null && item.LicenseEdition is "Professional" or "Business" or "Personal Plus")
                     {
                         <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-cloud-buy-device-warning">@L["CloudDeviceAlreadyLicensed", item.Name]</Callout>
                     }
@@ -527,8 +534,13 @@
                         <SegmentedControl TValue="string" Label="@L["CloudBillingPeriod"]" Options="periods" @bind-Value="buyPeriod" data-testid="plugin-cloud-buy-period"
                                           data-ui-id="admin.plugins.cloud.purchase.period" />
                     }
-                    <p class="ci-xs ci-muted ci-m0">@L[buyEdition == "Professional" ? "CloudEditionProfessionalText" : ManagedPayments ? "CloudEditionBusinessTextManaged" : "CloudEditionBusinessText"]</p>
-                    @if (buyEdition != "Professional")
+                    <p class="ci-xs ci-muted ci-m0">@L[buyEdition == "Professional" ? "CloudEditionProfessionalText" : buyEdition == "Personal" ? "CloudEditionPersonalPaidText" : ManagedPayments ? "CloudEditionBusinessTextManaged" : "CloudEditionBusinessText"]</p>
+                    @if (buyEdition == "Personal")
+                    {
+                        <Checkbox @bind-Value="buyNonCommercial" Label="@L["CloudNonCommercialConfirm", item.Name]" data-testid="plugin-cloud-buy-non-commercial"
+                                  data-ui-id="admin.plugins.cloud.purchase.non-commercial" />
+                    }
+                    @if (buyEdition is not "Professional" and not "Personal")
                     {
                         <NumberField TValue="int?" Label="@L["CloudSeats"]" @bind-Value="buySeats" Min="1" Max="@MaxSeats(item).ToString(CultureInfo.InvariantCulture)" Step="1"
                                      Id="plugin-cloud-buy-seats" Error="@ErrorFor("seats")" data-testid="plugin-cloud-buy-seats" data-ui-id="admin.plugins.cloud.purchase.seats" />
@@ -547,7 +559,7 @@
                     </Select>
                     @if (BuyPrice(item) is { } price)
                     {
-                        <p class="ci-small ci-m0" data-testid="plugin-cloud-buy-total">@L["CloudPurchaseTotal", CloudPriceText.Format(L, price, buyEdition == "Professional" ? 1 : Math.Max(1, buySeats ?? 1))]</p>
+                        <p class="ci-small ci-m0" data-testid="plugin-cloud-buy-total">@L["CloudPurchaseTotal", CloudPriceText.Format(L, price, buyEdition is "Professional" or "Personal" ? 1 : Math.Max(1, buySeats ?? 1))]</p>
                         @if (CloudPriceText.Note(L, ManagedPayments, price.TaxExclusive) is { } taxNote)
                         {
                             <p class="ci-xs ci-muted ci-m0" data-testid="plugin-cloud-buy-tax-note" data-ui-id="admin.plugins.cloud.purchase.tax-note">@taxNote</p>
@@ -557,7 +569,7 @@
                                MaxLength="254" Error="@ErrorFor("email")" data-testid="plugin-cloud-buy-email" data-ui-id="admin.plugins.cloud.purchase.email" />
                     <Checkbox @bind-Value="buyEmailConfirmed" Label="@L["CloudPurchaseEmailConfirm"]" data-testid="plugin-cloud-buy-email-confirm"
                               data-ui-id="admin.plugins.cloud.purchase.email-confirm" />
-                    @foreach (var field in new[] { "pluginId", "edition", "cloud", "purchase" })
+                    @foreach (var field in new[] { "pluginId", "edition", "nonCommercial", "cloud", "purchase" })
                     {
                         @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-buy-error">@error</Callout> }
                     }
@@ -566,7 +578,7 @@
         </ChildContent>
         <Footer>
             <Button Variant="ButtonVariant.Secondary" OnClick="() => buyOpen = false" data-ui-id="admin.plugins.cloud.purchase.cancel">@L["Cancel"]</Button>
-            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" Loading="busy" Disabled="@(!buyEmailConfirmed || string.IsNullOrWhiteSpace(buyEmail))" OnClick="StartBuyAsync"
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" Loading="busy" Disabled="@(!buyEmailConfirmed || string.IsNullOrWhiteSpace(buyEmail) || (buyEdition == "Personal" && !buyNonCommercial))" OnClick="StartBuyAsync"
                     data-testid="plugin-cloud-buy-confirm" data-ui-id="admin.plugins.cloud.purchase.confirm">@L["CloudCheckout"]</Button>
         </Footer>
     </Dialog>
@@ -700,6 +712,13 @@
 
     private CloudOverview? overview;
     private CloudStore? store;
+
+    /// <summary>Sales are open (the cloud's sales switch, as the store page reads it): only then are paid-scenario labels shown.</summary>
+    private bool SalesOpen => store?.Commerce?.SalesOpen == true;
+
+    /// <summary>The label of a free licence: "Free basic level" for a plugin with levels while sales are open, else "Free".</summary>
+    internal static string FreeLabelKey(CloudStoreItem item, bool salesOpen) =>
+        item.LicensingModel is { HasLevels: true } && salesOpen ? "PluginStorePriceFreeBasic" : "PluginCatalogFree";
     private CloudTerms? terms;
     private CloudStoreItem? trialItem;
     private CloudStoreItem? installItem;
@@ -713,7 +732,7 @@
     private CloudStoreItem? buyItem;
     private string? buyEdition = "Business", buyPeriod, buyCurrency = "", buyEmail, recoverKey, recoverEmail;
     private int? buySeats = 1, buyUserSeats;
-    private bool buyOpen, buyEmailConfirmed, recoverOpen, purchasePolling, refundOpen;
+    private bool buyOpen, buyEmailConfirmed, buyNonCommercial, recoverOpen, purchasePolling, refundOpen;
     private CloudSubscriptions? subscriptions;
     private CloudSubscriptionInfo? refundItem;
     private string? refundReason;
@@ -916,8 +935,8 @@
     }
 
     private IReadOnlyList<UiOption<string>> EditionOptions(CloudStoreItem item) =>
-        item.Prices.Where(p => p.SeatType == "device" && p.Edition is "Business" or "Professional").Select(p => p.Edition).Distinct()
-            .OrderBy(e => e == "Business" ? 0 : 1).Select(e => new UiOption<string>(e, e)).ToList();
+        item.Prices.Where(p => p.SeatType == "device" && p.Edition is "Business" or "Professional" or "Personal").Select(p => p.Edition).Distinct()
+            .OrderBy(e => e switch { "Business" => 0, "Professional" => 1, _ => 2 }).Select(e => new UiOption<string>(e, e)).ToList();
 
     /// <summary>The device prices of the chosen edition, shortest billing period first (monthly, every 3 months, every 6 months, yearly).</summary>
     private List<CloudStorePrice> EditionPrices(CloudStoreItem item) =>
@@ -954,6 +973,7 @@
         buyCurrency = "";
         buyEmail = overview?.SuggestedEmail ?? overview?.LicenseEmail;
         buyEmailConfirmed = false;
+        buyNonCommercial = false;
         buyOpen = true;
     }
 
@@ -969,9 +989,9 @@
         busy = true;
         FieldErrors.Clear();
         var period = BuyPrice(item);
-        var request = new CloudPurchaseRequest(buyEdition, buyEdition == "Professional" ? 1 : buySeats ?? 1, item.Licensing == "device+users" ? buyUserSeats : null,
+        var request = new CloudPurchaseRequest(buyEdition, buyEdition is "Professional" or "Personal" ? 1 : buySeats ?? 1, item.Licensing == "device+users" ? buyUserSeats : null,
             string.IsNullOrEmpty(buyCurrency) ? null : buyCurrency, buyEmail, buyEmailConfirmed, CloudBillingPeriod.Interval(period?.Interval),
-            period?.Interval is { Length: > 0 } ? CloudBillingPeriod.Count(period.IntervalCount) : null);
+            period?.Interval is { Length: > 0 } ? CloudBillingPeriod.Count(period.IntervalCount) : null, NonCommercial: buyEdition == "Personal" && buyNonCommercial);
         CloudPurchaseResult? result = null;
         if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().StartPurchaseAsync(scope, item.Id, request, ct))))
         {

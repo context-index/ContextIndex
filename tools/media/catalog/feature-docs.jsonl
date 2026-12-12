@@ -4034,12 +4034,12 @@
 {"feature": "admin.plugins.catalog.save-bar.errors", "page": "administration/plugins", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.plugins.catalog.url", "page": "administration/plugin-store", "rules": ["screenshot plugins/store-empty"]}
 {"feature": "admin.plugins.catalog.url", "page": "administration/plugins", "rules": ["screenshot plugins/catalog-source"]}
-{"feature": "admin.plugins.cloud", "page": "administration/contextindex-cloud", "rules": ["quote CloudTitle","quote PluginCatalogFree","screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud", "page": "administration/contextindex-cloud", "rules": ["quote CloudTitle","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud", "page": "administration/diagnostics", "rules": ["child admin.plugins.cloud.purchase.user-seats"]}
 {"feature": "admin.plugins.cloud", "page": "administration/monitoring", "rules": ["child admin.plugins.cloud.save-bar.discard","child admin.plugins.cloud.save-bar.errors"]}
 {"feature": "admin.plugins.cloud", "page": "administration/oauth-clients", "rules": ["child admin.plugins.cloud.downloads.remove","child admin.plugins.cloud.free-license.cancel","child admin.plugins.cloud.pending.cancel"]}
 {"feature": "admin.plugins.cloud", "page": "administration/observability", "rules": ["child admin.plugins.cloud.save-bar.discard"]}
-{"feature": "admin.plugins.cloud", "page": "administration/plugin-store", "rules": ["quote PluginCatalogFree"]}
+{"feature": "admin.plugins.cloud", "page": "administration/plugin-store", "rules": ["child admin.plugins.cloud.downloads","child admin.plugins.cloud.downloads.entry","child admin.plugins.cloud.store.compatibility"]}
 {"feature": "admin.plugins.cloud", "page": "administration/plugins", "rules": ["quote Plugin"]}
 {"feature": "admin.plugins.cloud", "page": "administration/settings", "rules": ["child admin.plugins.cloud.save-bar.discard"]}
 {"feature": "admin.plugins.cloud", "page": "administration/sign-in-methods", "rules": ["child admin.plugins.cloud.save-bar","child admin.plugins.cloud.save-bar.changed","child admin.plugins.cloud.save-bar.discard"]}
@@ -4179,6 +4179,7 @@
 {"feature": "admin.plugins.cloud.purchase.email", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.purchase.email-confirm", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.purchase.link", "page": "administration/contextindex-cloud", "rules": ["quote CloudLink","screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.purchase.non-commercial", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.purchase.period", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.purchase.seats", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.purchase.tax-note", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
@@ -4284,6 +4285,7 @@
 {"feature": "admin.plugins.cloud.store.install.dialog", "page": "user-guide/projects", "rules": ["child admin.plugins.cloud.store.install.cancel"]}
 {"feature": "admin.plugins.cloud.store.install.licence-terms", "page": "administration/contextindex-cloud", "rules": ["quote FreePluginLicenceTermsLink","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.install.licence-terms", "page": "administration/plugins", "rules": ["quote FreePluginLicenceTermsLink"]}
+{"feature": "admin.plugins.cloud.store.licence-level", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.refresh", "page": "administration/contextindex-cloud", "rules": ["quote CloudStoreRefresh","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.trial", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.subscriptions", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}

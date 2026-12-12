@@ -7923,6 +7923,21 @@ curl -X DELETE \
 | `logo` | [`PluginCatalogImage`](#schema-plugincatalogimage), με δυνατότητα null | όχι |  |
 | `screenshots` | πίνακας από [`PluginCatalogImage`](#schema-plugincatalogimage) | όχι |  |
 | `imageHost` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `licensingModel` | [`CloudStoreLicensing`](#schema-cloudstorelicensing), με δυνατότητα null | όχι |  |
+| `licenseLevel` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `CloudStoreLicensing` {#schema-cloudstorelicensing}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `scenario` | συμβολοσειρά | ναι |  |
+| `personal` | συμβολοσειρά | ναι |  |
+| `seatModel` | συμβολοσειρά | ναι |  |
+| `freeLicenseDays` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `licensingChangesAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `basicFeatures` | πίνακας συμβολοσειρών, με δυνατότητα null | ναι |  |
+| `advancedFeatures` | πίνακας συμβολοσειρών, με δυνατότητα null | ναι |  |
+| `hasLevels` | λογική τιμή | όχι |  |
 
 ### `CloudTerms` {#schema-cloudterms}
 

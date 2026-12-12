@@ -7923,6 +7923,21 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `logo` | [`PluginCatalogImage`](#schema-plugincatalogimage), nullable | no |  |
 | `screenshots` | array of [`PluginCatalogImage`](#schema-plugincatalogimage) | no |  |
 | `imageHost` | string, nullable | no |  |
+| `licensingModel` | [`CloudStoreLicensing`](#schema-cloudstorelicensing), nullable | no |  |
+| `licenseLevel` | string, nullable | no |  |
+
+### `CloudStoreLicensing` {#schema-cloudstorelicensing}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `scenario` | string | yes |  |
+| `personal` | string | yes |  |
+| `seatModel` | string | yes |  |
+| `freeLicenseDays` | integer (int32), nullable | yes |  |
+| `licensingChangesAt` | string (date-time), nullable | yes |  |
+| `basicFeatures` | array of string, nullable | yes |  |
+| `advancedFeatures` | array of string, nullable | yes |  |
+| `hasLevels` | boolean | no |  |
 
 ### `CloudTerms` {#schema-cloudterms}
 

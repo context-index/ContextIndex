@@ -7923,6 +7923,21 @@ curl -X DELETE \
 | `logo` | [`PluginCatalogImage`](#schema-plugincatalogimage)، يقبل null | لا |  |
 | `screenshots` | مصفوفة من [`PluginCatalogImage`](#schema-plugincatalogimage) | لا |  |
 | `imageHost` | سلسلة نصية، يقبل null | لا |  |
+| `licensingModel` | [`CloudStoreLicensing`](#schema-cloudstorelicensing)، يقبل null | لا |  |
+| `licenseLevel` | سلسلة نصية، يقبل null | لا |  |
+
+### `CloudStoreLicensing` {#schema-cloudstorelicensing}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `scenario` | سلسلة نصية | نعم |  |
+| `personal` | سلسلة نصية | نعم |  |
+| `seatModel` | سلسلة نصية | نعم |  |
+| `freeLicenseDays` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `licensingChangesAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `basicFeatures` | مصفوفة من السلاسل النصية، يقبل null | نعم |  |
+| `advancedFeatures` | مصفوفة من السلاسل النصية، يقبل null | نعم |  |
+| `hasLevels` | قيمة منطقية | لا |  |
 
 ### `CloudTerms` {#schema-cloudterms}
 

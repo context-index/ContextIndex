@@ -7923,6 +7923,21 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `logo` | [`PluginCatalogImage`](#schema-plugincatalogimage), anulável | não |  |
 | `screenshots` | array de [`PluginCatalogImage`](#schema-plugincatalogimage) | não |  |
 | `imageHost` | cadeia de caracteres, anulável | não |  |
+| `licensingModel` | [`CloudStoreLicensing`](#schema-cloudstorelicensing), anulável | não |  |
+| `licenseLevel` | cadeia de caracteres, anulável | não |  |
+
+### `CloudStoreLicensing` {#schema-cloudstorelicensing}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `scenario` | cadeia de caracteres | sim |  |
+| `personal` | cadeia de caracteres | sim |  |
+| `seatModel` | cadeia de caracteres | sim |  |
+| `freeLicenseDays` | inteiro (int32), anulável | sim |  |
+| `licensingChangesAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `basicFeatures` | array de cadeias de caracteres, anulável | sim |  |
+| `advancedFeatures` | array de cadeias de caracteres, anulável | sim |  |
+| `hasLevels` | booleano | não |  |
 
 ### `CloudTerms` {#schema-cloudterms}
 

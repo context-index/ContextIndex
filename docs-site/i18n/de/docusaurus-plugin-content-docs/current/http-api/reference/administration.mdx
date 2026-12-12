@@ -7923,6 +7923,21 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `logo` | [`PluginCatalogImage`](#schema-plugincatalogimage), null zulässig | nein |  |
 | `screenshots` | Array von [`PluginCatalogImage`](#schema-plugincatalogimage) | nein |  |
 | `imageHost` | Zeichenfolge, null zulässig | nein |  |
+| `licensingModel` | [`CloudStoreLicensing`](#schema-cloudstorelicensing), null zulässig | nein |  |
+| `licenseLevel` | Zeichenfolge, null zulässig | nein |  |
+
+### `CloudStoreLicensing` {#schema-cloudstorelicensing}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `scenario` | Zeichenfolge | ja |  |
+| `personal` | Zeichenfolge | ja |  |
+| `seatModel` | Zeichenfolge | ja |  |
+| `freeLicenseDays` | Ganzzahl (int32), null zulässig | ja |  |
+| `licensingChangesAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `basicFeatures` | Array von Zeichenfolgen, null zulässig | ja |  |
+| `advancedFeatures` | Array von Zeichenfolgen, null zulässig | ja |  |
+| `hasLevels` | boolesch | nein |  |
 
 ### `CloudTerms` {#schema-cloudterms}
 
