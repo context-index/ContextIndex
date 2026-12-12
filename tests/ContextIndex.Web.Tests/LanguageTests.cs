@@ -216,7 +216,10 @@ public sealed partial class LanguageTests : IAsyncDisposable
         var cliTexts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(cli))!;
         foreach (var (english, text) in cliTexts) GermanStyle($"CLI '{english[..Math.Min(50, english.Length)]}'", text, findings);
         var pages = 0;
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "docs-site", "i18n", "de"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        // The generated release-notes page (not committed) quotes the changelog verbatim: skipped (GeneratedDocsPages).
+        var site = Path.Combine(root, "docs-site");
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(site, "i18n", "de"), "*", SearchOption.AllDirectories)
+            .Where(f => !GeneratedDocsPages.IsGenerated(site, f)).Order(StringComparer.Ordinal))
         {
             var shown = Path.GetRelativePath(root, file).Replace('\\', '/');
             if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))

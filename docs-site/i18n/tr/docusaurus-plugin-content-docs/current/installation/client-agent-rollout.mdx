@@ -118,9 +118,11 @@ kullanıcılar kendileri kaydolur.
 
 | Alan | Değer |
 |---|---|
-| Yükleme komutu | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Yükleme komutu (x64 uygulaması) | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Yükleme komutu (ARM64 uygulaması) | `msiexec /i contextindex-agent-<version>-win-arm64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
 | Kaldırma komutu | `msiexec /x {product code} /qn` (Intune bunu paketten doldurur) |
 | Yükleme davranışı | `ALLUSERS=1` için *Sistem*; kullanıcı başına kurulum için *Kullanıcı* (bu durumda `ALLUSERS` olmadan) |
+| Gereksinimler | *İşletim sistemi mimarisi*: x64 uygulaması için x64, ARM64 uygulaması için ARM64 (paket başına bir Win32 uygulaması) |
 | Algılama kuralı | MSI ürün kodu veya `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` dosyası |
 
 Ayarları bu yolla kilitliyorsanız, paketlemeden önce `contextindex-agent.json` dosyasını `.msi` ile aynı klasöre koyun. Yönetim
@@ -156,5 +158,5 @@ bir yükleyici tarafından kaydedilenler de dahil olmak üzere tüm cihazları l
   Cihazları yönetim sayfasında iptal edin veya ilkedeki etkinsizlik süresinin (varsayılan 90 gün) onları iptal etmesini bekleyin.
 - Makine başına bir yükseltme, kullanıcıların çalışan araçlarını durdurur; araçlar bir sonraki oturum açışta yeniden başlar (kullanıcı
   başına bir yükseltme aracı hemen yeniden başlatır).
-- Paket x64 Windows içindir; ARM üzerinde Windows onu öykünmeyle çalıştırır. macOS ve Linux bilgisayarlar arşivleri ve
+- x64 Windows için bir paket ve ARM üzerinde Windows için bir paket vardır (ARM64, öykünme olmadan). macOS ve Linux bilgisayarlar arşivleri ve
   `contextindex-agent autostart install` komutunu kullanır ([Arka planda çalıştırma](./client-agent#background)).
