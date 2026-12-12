@@ -50,6 +50,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   catalog (`licensingModel`) instead of assuming one model for every plugin. A plugin without a free Personal licence no longer shows
   the free-licence offer, the free licence's renewal period can differ per plugin, and a plugin with a basic and an advanced level
   shows which level the installed licence grants. Catalogs without these settings keep the previous behaviour.
+- **Deleting a user account deletes the user's chat conversations.** Until now they stayed in the database without anyone who could
+  open them. Every account deletion (dashboard, `DELETE /api/v1/admin/users/{user}`, `users delete`) now deletes the user's conversations
+  with their messages, evidence, citations and memory notes, and the user's own chat memory; running answers are stopped first. The
+  delete confirmation names how many conversations there are (`GET /api/v1/admin/chat/users/{user}` returns the number; the CLI asks
+  with it), and the audit log records `chat.account-conversations-deleted` with the number only. Disabling an account deletes nothing.
 
 ### Fixed
 

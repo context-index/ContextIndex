@@ -1055,7 +1055,7 @@ public static partial class ApiParameterCatalog
 
         new()
         {
-            Name = "user", In = "path", Routes = ["api/v1/admin/users/{user}*"], Description = "The user: id or user name.",
+            Name = "user", In = "path", Routes = ["api/v1/admin/users/{user}*", "api/v1/admin/chat/users/{user}"], Description = "The user: id or user name.",
             Examples = [new("name", "A user name", "alice"), new("id", "A user id", GuidExample)],
         },
         new()

@@ -110,7 +110,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`users show`](#users-show) | Local or remote | One user (id or user name) with the counts of their sign-in methods. |
 | [`users create`](#users-create) | Local or remote | Create a local user with a role (password: prompt or CONTEXTINDEX_USER_PASSWORD). |
 | [`users update`](#users-update) | Local or remote | Change a user's display name, e-mail, role or enabled state. |
-| [`users delete`](#users-delete) | Local or remote | Delete a user with their API keys and permission grants. |
+| [`users delete`](#users-delete) | Local or remote | Delete a user with their API keys, permission grants and chat conversations (the question names how many). |
 | [`users reset-password`](#users-reset-password) | Local or remote | Reset a user's password (unlocks the account, ends its sessions; new recovery codes at the next sign-in). |
 | [`users unlock`](#users-unlock) | Local or remote | Clear a sign-in lockout. |
 | [`users reset-sign-in-methods`](#users-reset-sign-in-methods) | Local or remote | Remove a user's second factors and passkeys and end their sessions. |
@@ -2315,7 +2315,7 @@ contextindex users update <user> [--display-name <name>] [--email <address>] [--
 
 ### `contextindex users delete` {#users-delete}
 
-Delete a user with their API keys and permission grants.
+Delete a user with their API keys, permission grants and chat conversations (the question names how many).
 
 ```text
 contextindex users delete <user>

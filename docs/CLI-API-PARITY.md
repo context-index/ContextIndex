@@ -97,7 +97,7 @@ Status now: 213 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | UsersPage | A user's details and sign-in method counts | R | UserService.ListAsync, SignInMethodService.CountsAsync / ListForUserAsync | `GET /api/v1/admin/users/{user}`<br/>`GET /api/v1/admin/users/{user}/sign-in-methods` | `users show`<br/>`users sign-in-methods` | administrator | – | ✅ | none |
 | UsersPage | Create a user | W | UserService.CreateAsync | `POST /api/v1/admin/users` | `users create` | administrator | `user.created` | ✅ | none |
 | UsersPage | Edit a user (name, e-mail, role, enabled) | W | UserService.UpdateAsync | `PUT /api/v1/admin/users/{user}` | `users update` | administrator | `user.updated` | ✅ | none |
-| UsersPage | Delete a user | W | UserService.DeleteAsync | `DELETE /api/v1/admin/users/{user}` | `users delete` | administrator | `user.deleted` | ✅ | none |
+| UsersPage | Delete a user (the confirmation names how many chat conversations are deleted with the account) | W | UserService.DeleteAsync / ChatAccountDeletion.GetAsync | `DELETE /api/v1/admin/users/{user}`<br/>`GET /api/v1/admin/chat/users/{user}` | `users delete` | administrator | `user.deleted` | ✅ | none |
 | UsersPage | Reset a password | W | UserService.ResetPasswordAsync | `POST /api/v1/admin/users/{user}/password` | `users reset-password`<br/>`reset-password` | administrator | `user.password-reset` | ✅ | cli |
 | UsersPage | Unlock | W | UserService.UnlockAsync | `POST /api/v1/admin/users/{user}/unlock` | `users unlock`<br/>`unlock` | administrator | `user.unlocked` | ✅ | cli |
 | UsersPage | Regenerate a user's recovery codes | W | PasswordRecoveryService.RegenerateForUserAsync | `POST /api/v1/admin/users/{user}/recovery-codes` | `users regenerate-recovery-codes` | administrator | `user.recovery-codes-regenerated`<br/>`user.recovery-codes-invalidated` | ✅ | none |
@@ -388,6 +388,7 @@ Status now: 213 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 - `project.storage.changed`: Written by the background job of a database change.
 - `maintenance.retention-completed`: Written by the daily maintenance.
 - `audit.purged`: Written by the daily maintenance (audit retention of settings set).
+- `chat.account-conversations-deleted`: Written when an administrator deletes a user who has conversations (with user.deleted): they are deleted with the account.
 - `chat.conversations-expired`: Written by the daily maintenance (conversation retention of the chat settings set).
 - `database.schema-upgraded`: Written at startup or by migrate.
 - `backup.created`: Written by backup, migrate and the upgrade at startup.

@@ -204,6 +204,8 @@ Il pulsante con il cestino chiede <span class="ci-ui">Eliminare l'utente «…»
 dell'utente, rimuove i permessi sui progetti assegnati direttamente all'utente ed è confermata dal messaggio <span class="ci-ui">Utente … eliminato.</span> Le voci del registro di audit relative
 all'utente rimangono. Per conservare la cronologia di un account e impedirne soltanto l'uso, disattivalo.
 
+La domanda indica anche quante conversazioni della chat ha l'utente (<span class="ci-ui" data-key="DeleteUserChatConversations">Le sue conversazioni della chat vengono eliminate con l'account: … conversazioni.</span>): eliminare l'account le elimina tutte con i loro messaggi, prove, citazioni e note di memoria, oltre alla memoria della chat propria dell'utente. Il registro di audit registra `chat.account-conversations-deleted` solo con il numero. Disattivare un account non elimina nulla. La CLI (`users delete`) pone la stessa domanda con il numero; tramite l'API HTTP lo restituisce `GET /api/v1/admin/chat/users/{user}`.
+
 ## Permessi sui progetti {#project-permissions}
 
 Una **concessione** (un permesso su un progetto) dà a un **soggetto** accesso a un progetto, o a tutti i progetti con `*`, con un determinato **livello**:

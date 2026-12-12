@@ -16,6 +16,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | Endpoint | Resumen | Acceso |
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catálogo (repositorios fijados, revisiones, SHA-256, licencias, estimaciones de memoria, compatibilidad), modelos instalados, descargas, estado del entorno de ejecución y configuración. | Administrador |
+| [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Cuántas conversaciones tiene un usuario (solo el número, nunca títulos ni texto): eliminar la cuenta las elimina con ella. | Administrador |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Entorno de ejecución compartido: generaciones en curso y en cola, modelo cargado, biblioteca nativa, último rendimiento y errores por proveedor. | Administrador |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Reintentar la GPU: olvidar un fallo de GPU recordado (inicialización fallida, autoprueba fallida o más lenta, dispositivo perdido) y volver a sondear los dispositivos Vulkan; la siguiente carga de modelo vuelve a planificar (auditado). | Administrador |
 | [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Habilitar el chat; modelos predeterminado, activados y por proyecto; valores predeterminados de generación y límites por conversación, contexto, CPU/GPU, simultaneidad, cola, tiempo de espera, retención, memoria, búsqueda web y configuración de endpoints (auditado). Permitir endpoints remotos requiere remoteEndpointsConsent=true; habilitar la búsqueda web requiere webSearchConsent=true. | Administrador |
@@ -69,6 +70,40 @@ Catálogo (repositorios fijados, revisiones, SHA-256, licencias, estimaciones de
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
+```
+
+## `GET /api/v1/admin/chat/users/{user}` {#get-admin-chat-users-user}
+
+Cuántas conversaciones tiene un usuario (solo el número, nunca títulos ni texto): eliminar la cuenta las elimina con ella.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUserData`](#schema-chatuserdata) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
@@ -1584,6 +1619,13 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `webSearches` | entero (int64) | no |  |
 | `reasoningAnswers` | entero (int64) | no |  |
 | `users` | entero (int32) | no |  |
+
+### `ChatUserData` {#schema-chatuserdata}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `userId` | cadena | sí |  |
+| `conversations` | entero (int32) | sí |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 
