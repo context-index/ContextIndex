@@ -118,9 +118,11 @@ im Gerätekontext keine Wirkung; die Benutzer registrieren sich selbst.
 
 | Feld | Wert |
 |---|---|
-| Installationsbefehl | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Installationsbefehl (x64-App) | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Installationsbefehl (ARM64-App) | `msiexec /i contextindex-agent-<version>-win-arm64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
 | Deinstallationsbefehl | `msiexec /x {product code} /qn` (Intune trägt ihn aus dem Paket ein) |
 | Installationsverhalten | *System* für `ALLUSERS=1`; *Benutzer* für eine Installation pro Benutzer (dann ohne `ALLUSERS`) |
+| Anforderungen | *Betriebssystemarchitektur*: x64 für die x64-App, ARM64 für die ARM64-App (eine Win32-App pro Paket) |
 | Erkennungsregel | MSI-Produktcode oder die Datei `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 Lege `contextindex-agent.json` vor dem Verpacken in denselben Ordner wie die `.msi`, wenn du die Einstellungen auf diesem Weg sperrst. Um
@@ -156,5 +158,5 @@ Administrationsseite des Client-Agents auf, auch die von einem Installer registr
   Administration, oder lass sie nach der Inaktivitätsfrist der Richtlinie (standardmässig 90 Tage) widerrufen.
 - Ein Upgrade pro Computer beendet die laufenden Agents der Benutzer; sie starten bei der nächsten Anmeldung wieder (ein Upgrade pro
   Benutzer startet den Agent sofort wieder).
-- Das Paket ist für Windows x64; Windows auf ARM führt es per Emulation aus. macOS- und Linux-Computer verwenden die Archive und
+- Es gibt ein Paket für Windows x64 und eines für Windows auf ARM (ARM64, ohne Emulation). macOS- und Linux-Computer verwenden die Archive und
   `contextindex-agent autostart install` ([Im Hintergrund ausführen](./client-agent#background)).

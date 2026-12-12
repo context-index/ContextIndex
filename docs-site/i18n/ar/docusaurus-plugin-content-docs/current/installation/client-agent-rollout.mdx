@@ -114,9 +114,11 @@ contextindex agents codes create --user jane --purpose installer
 
 | الحقل | القيمة |
 |---|---|
-| Install command | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Install command (تطبيق x64) | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Install command (تطبيق ARM64) | `msiexec /i contextindex-agent-<version>-win-arm64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
 | Uninstall command | `msiexec /x {product code} /qn` (يملؤه Intune من الحزمة) |
 | Install behavior | *System* مع `ALLUSERS=1`؛ و*User* للتثبيت لكل مستخدم (وعندئذٍ دون `ALLUSERS`) |
+| Requirements | *Operating system architecture*: x64 لتطبيق x64، وARM64 لتطبيق ARM64 (تطبيق Win32 منفصل لكل حزمة) |
 | Detection rule | رمز منتج MSI، أو الملف `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 ضع `contextindex-agent.json` في مجلد ملف `.msi` نفسه قبل تغليفه، إذا كنت تقفل الإعدادات بهذه الطريقة. ولاستخدام القالب الإداري،
@@ -150,5 +152,5 @@ contextindex-agent status                         # التسجيل، والمج�
   السياسة (90 يومًا افتراضيًا) تبطلها.
 - توقف الترقية لكل حاسوب وكلاء المستخدمين العاملة؛ فتبدأ من جديد عند تسجيل الدخول التالي (أما الترقية لكل مستخدم فتعيد تشغيل
   الوكيل فورًا).
-- الحزمة مخصصة لـ Windows على x64؛ ويشغّلها Windows لمعالجات ARM عبر المحاكاة. أما حواسيب macOS وLinux فتستخدم الأرشيفات والأمر
+- تتوفر حزمة لـ Windows على x64 وأخرى لـ Windows لمعالجات ARM (ARM64، دون محاكاة). أما حواسيب macOS وLinux فتستخدم الأرشيفات والأمر
   `contextindex-agent autostart install` ([التشغيل في الخلفية](./client-agent#background)).

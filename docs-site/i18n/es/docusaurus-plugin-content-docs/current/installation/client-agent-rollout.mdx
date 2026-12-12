@@ -120,9 +120,11 @@ asignado. Introduzca las propiedades en *Argumentos de la línea de comandos*, p
 
 | Campo | Valor |
 |---|---|
-| Comando de instalación | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Comando de instalación (aplicación x64) | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Comando de instalación (aplicación ARM64) | `msiexec /i contextindex-agent-<version>-win-arm64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
 | Comando de desinstalación | `msiexec /x {product code} /qn` (Intune lo rellena a partir del paquete) |
 | Comportamiento de instalación | *Sistema* para `ALLUSERS=1`; *Usuario* para una instalación por usuario (en ese caso, sin `ALLUSERS`) |
+| Requisitos | *Arquitectura del sistema operativo*: x64 para la aplicación x64, ARM64 para la aplicación ARM64 (una aplicación Win32 por paquete) |
 | Regla de detección | Código de producto MSI, o el archivo `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 Si bloquea la configuración de esa forma, coloque `contextindex-agent.json` en la misma carpeta que el `.msi` antes de empaquetarlo. Para
@@ -158,5 +160,5 @@ entrada de auditoría `agent.device-enrolled`).
   Revóquelos en la administración, o deje que los revoque el período de inactividad de la directiva (90 días de forma predeterminada).
 - Una actualización por equipo detiene los agentes en ejecución de los usuarios; vuelven a iniciarse en el siguiente inicio de sesión
   (una actualización por usuario vuelve a iniciar el agente de inmediato).
-- El paquete es para Windows x64; Windows sobre ARM lo ejecuta mediante emulación. Los ordenadores con macOS y Linux usan los archivos
+- Hay un paquete para Windows x64 y otro para Windows sobre ARM (ARM64, sin emulación). Los ordenadores con macOS y Linux usan los archivos
   comprimidos y `contextindex-agent autostart install` ([Ejecutar en segundo plano](./client-agent#background)).
