@@ -14,8 +14,28 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Contributor agreement: CCA 1.1.** The Contributor Copyright Assignment Agreement 1.1 of 12 December 2026 (`CONTRIBUTOR_ASSIGNMENT.md`)
+  names CISAL 1.1 as the related project license; no other wording changed. The CCA check asks for the 1.1 acceptance sentence (new
+  SHA-256) and stores the records in a new signatures folder (`signatures/cca-1.1`); authors who accepted 1.0 accept 1.1 once. The 1.0
+  text is kept byte for byte in `docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`, and `RepositoryHygieneTests` checks that it still has the
+  hash its acceptance records name. Documentation: [Contributing](docs-site/docs/developer-guide/contributing.md#the-cca-check).
+- **Chat conversations are kept until their user deletes them.** The daily maintenance deleted conversations without activity after
+  90 days by default; now nothing is deleted automatically unless an administrator chooses a period in *AI models → Settings*
+  (*Delete inactive conversations after*: Never, the default, or 1 month to 2 years; `retentionDays` in the API and the CLI, 0 = never).
+  The chat page shows the retention note only while such a period is set. Settings saved with 0.9.0-beta.5 or earlier stored the old
+  default of 90 days with every save: the upgrade turns that 90 into Never (any other value stays, and a period chosen after the upgrade,
+  90 days included, is kept). Turning the deletion on, or shortening it, needs a second confirmation (a dialog;
+  `confirmConversationCleanup=true` in the API, a question or `--yes` in `chat settings set`), and every run that deleted conversations is
+  audited (`chat.conversations-expired`, with the number only).
+
 ### Fixed
 
+- **Licence text, editorial:** CISAL 1.1 Section 2.9 writes "Section" with a capital letter like the rest of the licence, and the
+  sanctions source links under it open SECO's English pages (sanctions overview, search for sanctioned persons and entities) instead
+  of German ones; the list of ordinances in force exists only in German, French and Italian and keeps its German link, now marked
+  "(in German)". No term changes; the version stays 1.1.
 - **Usage statistics, feature usage:** opening the last sent report and selecting a sent report on the usage statistics page are counted
   again (`feature:usage-statistics.last-sent.view`, `feature:usage-statistics.sent-report.select`); a merge had dropped both keys from
   the allow-list, so their counts were discarded. The allow-list is now version 2, and tests pin it and the receiver's list (version,
@@ -123,11 +143,6 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   `LicenseRef-ContextIndex-SAL-1.0`). The new sections 2.6–2.9 add eligibility (persons and entities subject to Swiss sanctions, residents
   of countries under Swiss sanctions measures) and prohibited purposes (weapons, weapon systems and munitions; harmful or prohibited
   substances incl. narcotics; pornographic or sexual content; unlawful purposes). Releases before 0.9.0-beta.5 remain under CISAL 1.0.
-- **Contributor agreement: CCA 1.1.** The Contributor Copyright Assignment Agreement 1.1 of 12 December 2026 (`CONTRIBUTOR_ASSIGNMENT.md`)
-  names CISAL 1.1 as the related project license; no other wording changed. The CCA check asks for the 1.1 acceptance sentence (new
-  SHA-256) and stores the records in a new signatures folder (`signatures/cca-1.1`); authors who accepted 1.0 accept 1.1 once. The 1.0
-  text is kept byte for byte in `docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`, and `RepositoryHygieneTests` checks that it still has the
-  hash its acceptance records name. Documentation: [Contributing](docs-site/docs/developer-guide/contributing.md#the-cca-check).
 - **Client agent enrollment:** `contextindex-agent enroll <server>` without a code now starts the browser approval at an interactive
   terminal; with redirected input (scripts) and no `--browser`, the code is still read from standard input, and `--code`,
   `CONTEXTINDEX_AGENT_ENROLL_CODE`, `--installer` and `--link` work as before.
