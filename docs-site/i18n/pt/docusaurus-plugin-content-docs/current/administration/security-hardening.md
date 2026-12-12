@@ -101,6 +101,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
   valor vazio), e `ContextIndex:Models:DownloadBaseUrl` e `ContextIndex:Chat:DownloadBaseUrl` a apontar para um espelho interno.
 - Restrinja as transferências de modelos a anfitriões em que confia (`ContextIndex:Chat:AllowedDownloadHosts`).
 - Utilize endpoints HTTPS para webhooks e TLS para SMTP ([Notificações](./notifications)).
+- O ONNX Runtime, que executa os modelos de embedding locais, recolhe por predefinição, nas suas compilações oficiais, dados de utilização para a Microsoft. O ContextIndex desativa esta recolha antes de o ONNX Runtime arrancar em Linux e macOS e nas compilações para Windows com o runtime de CPU. A compilação predefinida para Windows (DirectML) não tem esse interruptor: o seu evento de arranque (versão do runtime, CPU, memória) continua a ser escrito no rastreio de eventos do Windows; os eventos seguintes estão desativados.
 
 ### Plugins {#plugins}
 
