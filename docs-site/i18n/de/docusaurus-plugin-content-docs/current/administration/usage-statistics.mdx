@@ -220,6 +220,7 @@ Zulassungsliste (höchstens 4,096 Schlüssel, jeweils auf 1,000,000,000 begrenzt
 #### Alle Schlüssel, die gesendet werden können {#every-feature-key}
 
 Die Zulassungsliste liegt im Quellcode unter `src/ContextIndex.Core/Usage/feature-usage-keys.json`; der Empfänger verwirft Zählungen von Schlüsseln, die er nicht kennt.
+Der Empfänger nimmt jeden Schlüssel dieser Liste an und behält die Schlüssel, die spätere Versionen nicht mehr zählen, damit ältere Installationen ihre Zählungen behalten; ein Test hält beide Listen über Version, Anzahl der Schlüssel und SHA-256 fest.
 Darüber hinaus wird nie etwas gezählt. Tests prüfen, ob jede Seitenroute, jedes MCP-Tool, jede API-Routengruppe und jeder CLI-Befehl des Builds darin enthalten ist.
 
 | Kategorie | Wird gezählt, wenn | Namen |

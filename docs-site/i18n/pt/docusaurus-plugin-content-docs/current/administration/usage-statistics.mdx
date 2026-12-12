@@ -208,6 +208,7 @@ lista de permissões integrada (no máximo 4 096 chaves, cada uma limitada a 1 0
 #### Todas as chaves que podem ser enviadas {#every-feature-key}
 
 A lista de permissões encontra-se em `src/ContextIndex.Core/Usage/feature-usage-keys.json` no código-fonte; o recetor descarta as contagens das chaves que não conhece.
+O recetor aceita todas as chaves desta lista e mantém as chaves que versões posteriores deixam de contar, para que as instalações mais antigas mantenham as suas contagens; um teste fixa ambas as listas por versão, número de chaves e SHA-256.
 Nunca é contado mais nada. Os testes verificam se todas as rotas de páginas, ferramentas MCP, grupos de rotas da API e comandos da CLI da compilação constam dessa lista.
 
 | Categoria | Quando é contado | Nomes |

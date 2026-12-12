@@ -222,6 +222,7 @@ anahtarlar sayılır (en fazla 4.096 anahtar; her biri en fazla 1.000.000.000 il
 #### Gönderilebilecek tüm anahtarlar {#every-feature-key}
 
 İzin listesi, kaynak koddaki `src/ContextIndex.Core/Usage/feature-usage-keys.json` dosyasıdır; alıcı, tanımadığı anahtarların sayımlarını atar.
+Alıcı bu listedeki her anahtarı kabul eder ve sonraki sürümlerin artık saymadığı anahtarları da tutar; böylece eski kurulumlar sayımlarını korur. Bir test, iki listeyi sürüm, anahtar sayısı ve SHA-256 ile sabitler.
 Bunun dışında hiçbir şey sayılmaz. Testler, derlemedeki her sayfa rotasının, MCP aracının, API rota grubunun ve CLI komutunun bu listede olduğunu denetler.
 
 | Kategori | Ne zaman sayılır | Adlar |
