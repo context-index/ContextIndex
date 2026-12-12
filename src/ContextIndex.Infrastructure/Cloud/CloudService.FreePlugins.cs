@@ -215,9 +215,12 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         return (payload.IsTrial ? "trial licence " : "licence ") + payload.LicenseId;
     }
 
-    /// <summary>Forgets the held free-plugin licence of a plugin (a trial or another licence replaced it): no renewal of it any more.</summary>
-    private Task DropFreeLicenceStateAsync(string pluginId, CancellationToken cancellationToken) =>
-        store.UpdateConnectionAsync(db, "system", s => s.FreeLicenses.TryGetValue(pluginId, out var free) && free.Kind == CloudFreeLicenseKinds.Free
+    /// <summary>
+    /// Forgets the held free licence of a plugin of the given kind (default: the free-plugin licence) when a trial or another licence replaced
+    /// it: no renewal of it any more.
+    /// </summary>
+    private Task DropFreeLicenceStateAsync(string pluginId, CancellationToken cancellationToken, string kind = CloudFreeLicenseKinds.Free) =>
+        store.UpdateConnectionAsync(db, "system", s => s.FreeLicenses.TryGetValue(pluginId, out var free) && free.Kind == kind
             ? s with { FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses.Where(f => f.Key != pluginId), StringComparer.Ordinal) }
             : s, cancellationToken);
 

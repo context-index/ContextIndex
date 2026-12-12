@@ -79,6 +79,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   with their messages, evidence, citations and memory notes, and the user's own chat memory; running answers are stopped first. The
   delete confirmation names how many conversations there are (`GET /api/v1/admin/chat/users/{user}` returns the number; the CLI asks
   with it), and the audit log records `chat.account-conversations-deleted` with the number only. Disabling an account deletes nothing.
+- **Licensing notices for plugins:** ContextIndex can show licensing notices for installed plugins from the ContextIndex Cloud
+  (notification type `plugin.licensing_change`, in-app by default).
+- **Free Personal licences are no longer renewed over a trial or a bought licence:** the automatic renewal of a free Personal
+  licence now skips (and forgets) it when a usable trial or paid licence of the plugin was installed since, like the free-plugin
+  licence already did.
 
 ### Fixed
 

@@ -7225,6 +7225,9 @@
   <data name="CloudUserSeats" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="CloudUserSeatsHint" xml:space="preserve"><value>يُرخَّص {0} لكل جهاز ولكل مستخدم؛ والمقصود هنا عدد الأشخاص الذين يستخدمونه.</value></data>
   <data name="NtfBody_plugin_new" xml:space="preserve"><value>{0} متاح الآن في متجر ContextIndex Cloud. {1}</value></data>
+  <data name="NtfType_plugin_licensing_change" xml:space="preserve"><value>إشعار ترخيص لمكوّن إضافي</value></data>
+  <data name="NtfTitle_plugin_licensing_change" xml:space="preserve"><value>تغيير ترخيص {0} في {1}</value></data>
+  <data name="NtfBody_plugin_licensing_change" xml:space="preserve"><value>{2}</value></data>
   <data name="NtfTitle_plugin_new" xml:space="preserve"><value>جديد في المتجر: {0}</value></data>
   <data name="NtfType_plugin_new" xml:space="preserve"><value>مكوّن إضافي جديد في المتجر</value></data>
   <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>اختر CHF أو USD، أو اترك تحديد العملة لصفحة الدفع.</value></data>
@@ -7535,6 +7538,7 @@
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>أخرى</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>مجاني للاستخدام الشخصي</value></data>
   <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>مستوى أساسي مجاني</value></data>
+  <data name="CloudFreeUntilBadge" xml:space="preserve"><value>مجاني حتى {0}</value></data>
   <data name="PluginStoreLevelsText" xml:space="preserve"><value>يتضمن الترخيص المجاني المستوى الأساسي، أما المستوى المتقدم فيتطلب ترخيصًا يشمله.</value></data>
   <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>المستوى الأساسي</value></data>
   <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>المستوى المتقدم</value></data>
@@ -7595,6 +7599,9 @@
   <data name="PluginFreeLicenseOff" xml:space="preserve"><value>مجاني · لا يتوفر ترخيص مجاني ما دامت خدمة ContextIndex Cloud متوقفة</value></data>
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>مجاني · لا تقدّم خدمة ContextIndex Cloud ترخيصًا مجانيًا لهذا المكوّن الإضافي</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>لم يعد {0} يحصل على ترخيص المكوّنات الإضافية المجانية. يستمر الترخيص الحالي حتى انتهاء صلاحيته.</value></data>
+  <data name="Svc_CloudLicensingChangeAnnounced" xml:space="preserve"><value>يُجدَّد الترخيص المجاني لـ {0} حتى {1}. تبقى التراخيص الصادرة قبل ذلك سارية حتى انتهاء صلاحيتها، ثم يتوقف المكوّن مؤقتًا. ويواصل ContextIndex العمل.</value></data>
+  <data name="Svc_CloudLicensingChangeReminder" xml:space="preserve"><value>لا يُجدَّد الترخيص المجاني لـ {0} إلا حتى {1} (يتبقى {2} يوم (أيام)). تبقى التراخيص الصادرة قبل ذلك سارية حتى انتهاء صلاحيتها، ثم يتوقف المكوّن مؤقتًا. ويواصل ContextIndex العمل.</value></data>
+  <data name="Svc_CloudLicensingChangeWithdrawn" xml:space="preserve"><value>لم يعد تغيير الترخيص المُعلَن لـ {0} في {1} ساريًا: ما زال ترخيصه المجاني يُجدَّد.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} ليس مكوّنًا إضافيًا مجانيًا مثبّتًا: ترخيص المكوّنات الإضافية المجانية مخصّص فقط للمكوّنات الإضافية المجانية المثبّتة هنا.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>لدى {0} بالفعل ترخيص يغطي أكثر من الترخيص المجاني (مثل فترة تجريبية): لم يُطلب الترخيص المجاني، لذا يبقى ذلك الترخيص.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>تم الحصول على الترخيص المجاني وتفعيله لهذا الحاسوب.</value></data>
