@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 4653 |
-| outdated | 3843 |
+| valid | 4491 |
+| outdated | 4005 |
 | missing | 198 |
 | failed | 0 |
 
@@ -469,10 +469,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 18/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 30 | 25 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 30 | 207 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 30 | 6 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 51 | 7 | admin | 18/18 |  |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 30 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 30 | 207 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 30 | 6 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 51 | 7 | admin | 0/18 |  |
 | `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 18/18 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 18/18 | administration/plugin-data.mdx |
@@ -507,16 +507,16 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/permission-endpoint` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 20 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 45 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/settings` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 131 | admin | 18/18 |  |
-| `plugins/store` | detail |  | PluginStoreBrowse | 38 | 78 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 51 | 6 | admin | 18/18 |  |
+| `plugins/store` | detail |  | PluginStoreBrowse | 38 | 78 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 51 | 6 | admin | 0/18 |  |
 | `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 20 | 74 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 38 | 38 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 38 | 34 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 38 | 38 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 38 | 34 | admin | 0/18 | administration/plugin-store.mdx |
 | `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 18/18 |  |
 | `plugins/store-test-detail` | detail |  | PluginStoreDetail | 20 | 57 | admin | 18/18 |  |
 | `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 20 | 128 | admin | 18/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
-| `plugins/test-index-download` | detail |  | PluginCloudSection | 30 | 11 | admin | 18/18 |  |
+| `plugins/test-index-download` | detail |  | PluginCloudSection | 30 | 11 | admin | 0/18 |  |
 | `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 10 | 8 | admin | 18/18 | administration/plugins.mdx |
 
 ### profile
@@ -1383,11 +1383,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugin-ui/settings` | all | outdated | changed: code, data, capture, compose |
 | `plugin-ui/theme-switch` | all | outdated | changed: style |
 | `plugin-ui/top-bar` | all | outdated | changed: style |
+| `plugins/cloud-artifacts` | all | outdated | changed: code, style, capture |
+| `plugins/cloud-install-free-terms` | all | outdated | changed: code, style, text |
+| `plugins/cloud-pending` | all | outdated | changed: code, style, capture |
+| `plugins/cloud-settings-save-bar` | all | outdated | changed: code, style |
 | `plugins/features` | all | outdated | changed: style |
 | `plugins/features-phone` | all | outdated | changed: style |
 | `plugins/features-search` | all | outdated | changed: style |
 | `plugins/features-search-phone` | all | outdated | changed: style |
 | `plugins/page` | all | outdated | changed: style |
+| `plugins/store` | all | outdated | changed: code, style |
+| `plugins/store-cloud-link` | all | outdated | changed: code, style |
+| `plugins/store-empty` | all | outdated | changed: code, style |
+| `plugins/store-offline` | all | outdated | changed: code, style |
+| `plugins/test-index-download` | all | outdated | changed: code, style |
 | `profile/account` | all | outdated | changed: code, data, capture, compose |
 | `profile/password-fields` | all | outdated | changed: code, data, capture, compose |
 | `profile/recovery-codes` | all | outdated | changed: code, data, capture, compose |
