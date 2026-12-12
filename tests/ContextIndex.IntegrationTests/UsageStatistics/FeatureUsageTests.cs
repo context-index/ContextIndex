@@ -115,7 +115,7 @@ public sealed partial class FeatureUsageTests
         "cli:plugins.publishers.remote",
         // the host version lockstep of plugins (retired 2026-12-03)
         "feature:plugin-compatibility.blocked.host-version-mismatch", "feature:plugin-compatibility.dialog.host-version-mismatch",
-        // the Qdrant offer: synced to the receiver from a branch (2026-11-28) that never reached main
+        // keys synced to the receiver from a branch (2026-11-28) that never reached main
         "feature:plugins.upsell.qdrant.clicked", "feature:plugins.upsell.qdrant.comparison-shown", "feature:plugins.upsell.qdrant.dismissed",
         "feature:plugins.upsell.qdrant.opened", "feature:plugins.upsell.qdrant.shown",
     ];
