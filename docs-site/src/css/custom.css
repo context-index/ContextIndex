@@ -418,8 +418,10 @@ html[lang] {
   color: var(--ci-text-2);
 }
 
-/* The theme menu has its place in the top bar; the menu on narrow screens does not repeat Docusaurus' toggle. */
-.ci-mobile-nav .navbar-sidebar__brand [class*='colorModeToggle'] {
+/* The theme menu has its place in the top bar; the menu on narrow screens does not repeat Docusaurus' toggle, which would change the
+   theme without the shared choice. Its classes are hashed CSS module names (toggle_<hash>), so the row keeps only the logo and the
+   close button. */
+.ci-mobile-nav .navbar-sidebar__brand > :not(.navbar__brand, .navbar-sidebar__close) {
   display: none;
 }
 
