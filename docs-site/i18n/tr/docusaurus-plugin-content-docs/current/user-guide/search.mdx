@@ -63,7 +63,8 @@ Her mod, arama sayfası, genel arama, HTTP API, MCP ve yapay zekâ sohbetinin ka
 1. **Anahtar kelimeyle getirme**, sorgunun sözcüklerini içeren pasajları bulur ve BM25 ile sıralar: nadir sözcükler yaygın olanlardan,
    tekrarlanan sözcükler tek bir kullanımdan daha fazla ağırlık taşır; uzun pasajlara uzunlukları nedeniyle öncelik verilmez. SQLite tam metin dizinini (FTS5),
    PostgreSQL ise aynı tür ağırlıklandırmayla tam metin aramasını kullanır. Tanımlayıcılar da bileşenlerine ayrılır; böylece
-   `CustomerId` sorgusu, müşteri kimliğiyle ilgili pasajları da bulur.
+   `CustomerId` sorgusu, müşteri kimliğiyle ilgili pasajları da bulur. Arapça sözcükler harekeli ya da harekesiz, tatvilli ya da
+   tatvilsiz yazılmış olsun bulunur: `كتب` sorgusu `كَتَبَ` ve `كتـــب` sözcüklerini de bulur; `أ` ve `ا` gibi harf biçimleri ise ayrı kalır.
 2. **Anlamsal getirme** (Hibrit ve Anlamsal), projelerin embedding modeliyle sorgunun embedding'ini oluşturur ve modelin bildiği herhangi
    bir dilde, anlamı en yakın olan pasajları bulur (vektörlerin kosinüs benzerliği). Farklı embedding modelleri kullanan projelerde
    arama, model bazında yapılır.
