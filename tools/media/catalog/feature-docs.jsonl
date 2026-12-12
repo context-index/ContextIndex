@@ -4513,9 +4513,14 @@
 {"feature": "admin.plugins.incompatible", "page": "administration/plugins", "rules": ["quote Close"]}
 {"feature": "admin.plugins.incompatible.close", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.incompatible.close", "page": "administration/plugins", "rules": ["quote Close"]}
-{"feature": "admin.plugins.install", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.install.free-terms.licence-terms"]}
+{"feature": "admin.plugins.install", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.install.free-license-statement","child admin.plugins.install.free-license-statement.declaration","child admin.plugins.install.free-license-statement.declaration.purpose"]}
 {"feature": "admin.plugins.install", "page": "administration/plugins", "rules": ["quote PluginInstallUnavailableText","quote PluginInstallUnavailableTitle","quote PluginReleasePage","screenshot plugins/install"]}
 {"feature": "admin.plugins.install", "page": "administration/usage-statistics", "rules": ["child admin.plugins.install.instance-id"]}
+{"feature": "admin.plugins.install.free-license-statement", "page": "administration/contextindex-cloud", "rules": ["quote FreeLicenseDeclarationSaveAndRequest"]}
+{"feature": "admin.plugins.install.free-license-statement.declaration", "page": "administration/contextindex-cloud", "rules": ["quote FreeLicenseDeclarationOrganisation","quote FreeLicenseDeclarationPerson","quote FreeLicenseDeclarationPrivate"]}
+{"feature": "admin.plugins.install.free-license-statement.declaration.purpose", "page": "administration/contextindex-cloud", "rules": ["quote FreeLicenseDeclarationPrivate","quote FreeLicenseDeclarationProject"]}
+{"feature": "admin.plugins.install.free-license-statement.declaration.who", "page": "administration/contextindex-cloud", "rules": ["quote FreeLicenseDeclarationOrganisation","quote FreeLicenseDeclarationPerson"]}
+{"feature": "admin.plugins.install.free-license-statement.request", "page": "administration/contextindex-cloud", "rules": ["quote FreeLicenseDeclarationSaveAndRequest"]}
 {"feature": "admin.plugins.install.free-terms", "page": "administration/plugins", "rules": ["quote FreePluginTermsText","screenshot plugins/install","screenshot plugins/upload-free-terms"]}
 {"feature": "admin.plugins.install.free-terms.accept", "page": "administration/plugins", "rules": ["quote FreePluginTermsAccept","screenshot plugins/install","screenshot plugins/upload-free-terms"]}
 {"feature": "admin.plugins.install.free-terms.install", "page": "administration/plugins", "rules": ["quote PluginUploadInstallAccepted","screenshot plugins/install","screenshot plugins/upload-free-terms"]}

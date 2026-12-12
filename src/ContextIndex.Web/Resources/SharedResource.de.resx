@@ -8238,7 +8238,10 @@
   <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>Wer nutzt ContextIndex?</value></data>
   <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Angabe für die kostenlosen Lizenzen: {0} (Lizenzbedingungen {1}), gemacht von {2} am {3}.</value></data>
   <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Angabe für die kostenlosen Lizenzen: noch nicht gemacht. ContextIndex fordert keine neue kostenlose Lizenz an, bis du sie machst; vorher angeforderte kostenlose Lizenzen werden bis dahin verlängert und als „nicht angegeben“ gespeichert.</value></data>
-  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>Mit {0} von {1} kostenlosen Lizenzen gesendet; die übrigen werden damit erneut angefordert, solange dieser Server online ist.</value></data>
+  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>Mit {0} von {1} kostenlosen Lizenzen gesendet. Die übrigen erhalten sie mit ihrer nächsten Anforderung: Lizenzen kostenloser Plugins bei der nächsten Prüfung, solange dieser Server online ist, Personal-Lizenzen bei ihrer nächsten Verlängerung.</value></data>
+  <data name="FreeLicenseDeclarationSaveAndRequest" xml:space="preserve"><value>Speichern und kostenlose Lizenz anfordern</value></data>
+  <data name="FreeLicenseDeclarationHeldBack" xml:space="preserve"><value>Die kostenlose Lizenz von {0} wurde noch nicht angefordert: Gib zuerst an, wer ContextIndex nutzt.</value></data>
+  <data name="FreeLicenseDeclarationSentAll" xml:space="preserve"><value>Mit allen {0} kostenlosen Lizenzen gesendet.</value></data>
   <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Angabe machen</value></data>
   <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Ändern</value></data>
   <data name="FreeLicenseDeclarationSave" xml:space="preserve"><value>Angabe speichern</value></data>
@@ -8248,7 +8251,7 @@
   <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>Unternehmen oder Organisation</value></data>
   <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>Wähle, wer ContextIndex nutzt: person-private, person-project oder organisation.</value></data>
   <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>die Angabe für die kostenlosen Lizenzen fehlt noch; mach sie auf der Seite ContextIndex Cloud</value></data>
-  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Diese Installation hat {0} kostenlose Lizenz(en), aber noch keine Angabe für die kostenlosen Lizenzen. Gib einmal an, ob eine Privatperson oder eine Organisation ContextIndex nutzt; die Angabe wird nur gespeichert und ändert nichts daran, was die kostenlosen Lizenzen erlauben.</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Diese Installation hat {0} kostenlose Lizenz(en), aber noch keine Angabe für die kostenlosen Lizenzen zu den aktuellen Lizenzbedingungen. Gib an, ob eine Privatperson oder eine Organisation ContextIndex nutzt; die Angabe wird nur gespeichert und ändert nichts daran, was die kostenlosen Lizenzen erlauben.</value></data>
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Gib an, wer ContextIndex nutzt</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Angabe für die kostenlosen Lizenzen fehlt</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Gib an, wer ContextIndex nutzt, bevor eine kostenlose Lizenz angefordert wird: use = person-private, person-project oder organisation (oder mach die Angabe auf der Seite ContextIndex Cloud). Es wurde nichts gesendet.</value></data>

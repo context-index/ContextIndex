@@ -435,7 +435,7 @@
                 <Checkbox @bind-Value="nonCommercial" Label="@L["CloudNonCommercialConfirm", freeName ?? ""]" Disabled="@(terms is null)"
                           data-testid="plugin-cloud-non-commercial" data-ui-id="admin.plugins.cloud.free-license.non-commercial" />
                 <FreeLicenseDeclarationGate @ref="freeDeclaration" UiId="admin.plugins.cloud.free-license.declaration" Disabled="busy" ReadyChanged="StateHasChanged" />
-                @foreach (var field in new[] { "nonCommercial", "termsVersion", "email", "pluginId", "licenseEmail", "cloud", "license" })
+                @foreach (var field in FreeLicenseErrorFields)
                 {
                     @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-free-error">@error</Callout> }
                 }

@@ -143,7 +143,10 @@
                     <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="free-plugin-terms-accept"
                               data-ui-id="admin.plugins.catalog.install.accept-free-terms" />
                     @if (ErrorFor("acceptFreeTerms") is { } termsError) { <p class="ci-error ci-small">@termsError</p> }
-                    @* The free-licence declaration before the first free licence (nothing is shown when it was made for the current terms). *@
+                }
+                @if (AsksDeclaration(item.Entry))
+                {
+                    @* Every free plugin: the free-licence declaration before its free licence (nothing is shown when it was made for the current terms). *@
                     <FreeLicenseDeclarationGate @ref="installDeclaration" UiId="admin.plugins.catalog.install.declaration" Disabled="busy" ReadyChanged="StateHasChanged" />
                 }
                 @if (ErrorFor("pluginId") is { } installError)
@@ -169,7 +172,7 @@
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.catalog.install.cancel">@L["Cancel"]</Button>
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(installing?.Entry.FreeTermsRequired == true && (!termsAccepted || installDeclaration?.Ready == false))"
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(installing is { } shown && (shown.Entry.FreeTermsRequired && !termsAccepted || AsksDeclaration(shown.Entry) && installDeclaration?.Ready == false))"
                 OnClick="InstallAsync" data-testid="plugin-catalog-install-confirm" data-ui-id="admin.plugins.catalog.install.confirm">@L["PluginCatalogInstallButton"]</Button>
     </Footer>
 </Dialog>
@@ -439,6 +442,12 @@
     /// <summary>A plugin was installed, approved or removed (here, on another page, through the API): the installed versions and hints update.</summary>
     protected override Task OnPluginsChangedAsync() => LoadAsync();
 
+    /// <summary>
+    /// The install dialog asks for the free-licence declaration for every free plugin (its free licence is requested right after the install),
+    /// not only for those with free-plugin terms.
+    /// </summary>
+    internal static bool AsksDeclaration(PluginCatalogEntry entry) => entry.Pricing?.Model == PluginPricingModels.Free;
+
     private void OpenInstall(PluginCatalogItem item)
     {
         FieldErrors.Clear();
@@ -467,7 +476,7 @@
     private async Task InstallAsync()
     {
         if (installing is not { } item) return;
-        if (item.Entry.FreeTermsRequired && installDeclaration is { } declaration && !await declaration.SaveAsync()) return;
+        if (AsksDeclaration(item.Entry) && installDeclaration is { } declaration && !await declaration.SaveAsync()) return;
         busy = true;
         FieldErrors.Clear();
         var accepted = item.Entry.FreeTermsRequired && termsAccepted;

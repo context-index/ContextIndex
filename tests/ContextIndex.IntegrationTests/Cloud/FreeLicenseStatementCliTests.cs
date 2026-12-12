@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ContextIndex.Cli.Commands;
 using ContextIndex.Cli.Framework;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Cloud;
@@ -108,6 +109,25 @@ public sealed class FreeLicenseStatementCliTests(FreeLicenseStatementCliTests.Fa
     }
 
     private int FreePluginCalls => factory.Cloud.Calls.Count(c => c.Path == FreePluginPath);
+
+    [Fact]
+    public void The_held_back_plugins_are_found_at_any_depth_of_an_install_answer()
+    {
+        // plugins host-version-update: the install results are items of the answer; other commands may nest them in objects.
+        var answer = JsonNode.Parse("""
+            {
+              "hostVersion": "0.9.0", "updated": 2, "failed": 0,
+              "items": [
+                { "pluginId": "acme.one", "outcome": "updated", "freeLicense": "statement-required" },
+                { "pluginId": "acme.two", "outcome": "updated", "freeLicense": "issued" }
+              ],
+              "result": { "install": { "pluginId": "acme.three", "freeLicense": "statement-required" } },
+              "other": { "pluginId": 7, "freeLicense": "statement-required" }
+            }
+            """);
+        Assert.Equal(["acme.one", "acme.three"], FreeLicenseStatement.Pending(answer).ToArray());
+        Assert.Empty(FreeLicenseStatement.Pending(JsonNode.Parse("""{ "pluginId": "acme.one", "freeLicense": null }""")));
+    }
 
     [Fact]
     public async Task Without_the_declaration_the_API_refuses_and_the_CLI_asks_or_stops()
