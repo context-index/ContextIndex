@@ -116,6 +116,30 @@ Beyan **yalnızca kaydedilir**: ContextIndex Cloud onu her ücretsiz lisansla ve
   alt="Zildeki bildirim: beyanı olmayan ücretsiz lisanslar, beyana bağlantıyla"
 />
 
+### Lisans bildirimleri {#licensing-notices}
+
+ContextIndex Cloud, ücretsiz bir eklentinin lisanslamasının belirli bir tarihte değişeceğini duyurabilir. Değişiklik duyurulduğu sürece imzalı katalog bu tarihi içerir (`licensingModel.licensingChangesAt`, UTC'de bir takvim günü) ve ContextIndex <span class="ci-msg" data-key="Svc_CloudLicensingChangeAnnounced">… için ücretsiz lisans … tarihine kadar yenilenir. Daha önce verilen lisanslar süreleri dolana kadar geçerlidir; ardından eklenti duraklatılır. ContextIndex çalışmaya devam eder.</span> notunu üç yerde gösterir: bulut mağazasında eklentinin yanındaki <span class="ci-ui" data-key="CloudFreeUntilBadge">… tarihine kadar ücretsiz</span> rozetinin araç ipucu olarak, mağazada eklentinin [ayrıntı görünümünde](./plugin-store#store-detail) ve bu bölümde eklentinin ücretsiz lisansının yanında. Bu tarihe kadar hiçbir şey değişmez: ücretsiz lisans eskisi gibi yenilenir.
+
+Sunucu, duyurulmuş bir tarihi olan kurulu bir eklentinin ücretsiz lisansını tuttuğu sürece yöneticiler günde bir kez <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Bir eklenti için lisans bildirimi</span> bildirimini alır (`plugin.licensing_change`, varsayılan olarak uygulama içi, eklentiye giden bir bağlantıyla): tarih ilk görüldüğünde bir kez, 7 gün veya daha az kaldığında uyarı olarak bir kez daha ve tarih, ulaşılmadan katalogdan kaldırıldığında bir kez (duyurulan değişiklik artık geçerli değildir; ücretsiz lisans yenilenmeye devam eder). Değiştirilen bir tarih yeniden duyurulur. Bildirimi [bildirim ayarlarında](./notifications) açıp kapatın ve kanallarını seçin; orada yalnızca yayın anahtarı açıkken listelenir. Kullanım istatistikleri yalnızca sayıları sayar: `commerce.licensing-change.notified.announcement`, `.reminder` ve `.withdrawn` (türe göre gönderilen bildirimler) ve `plugin-store.card.opened.licensing-change` (bir notla açılan ayrıntı görünümleri).
+
+<Screenshot
+  name="plugins/cloud-licensing-change"
+  pending
+  alt="Bulut mağazasında duyurulmuş bir lisanslama değişikliğinin rozetiyle ücretsiz bir eklenti"
+/>
+
+<Screenshot
+  name="plugins/store-detail-licensing-change"
+  pending
+  alt="Mağazada duyurulmuş bir lisanslama değişikliği notuyla ücretsiz bir eklentinin ayrıntı görünümü"
+/>
+
+## Eklenti başına lisans ayarları {#licensing-settings}
+
+Mağaza her eklentinin lisans ayarlarını imzalı katalogdan okur (`licensingModel`): ücretsiz bir Personal lisansı sunulup sunulmadığını, ücretsiz bir lisansın yenilenmeden önce ne kadar süre geçerli olduğunu ve eklentinin bir temel düzeyi ile bir gelişmiş düzeyi olup olmadığını. Ücretsiz Personal lisansı olmayan bir eklenti bunu sunmaz. Düzeyleri olan bir eklentide bulut mağazası ve mağazanın ayrıntı görünümü, kurulu lisansın verdiği düzeyi gösterir: <span class="ci-ui" data-key="CloudLicenseLevelBasic">Temel düzey</span> veya <span class="ci-ui" data-key="CloudLicenseLevelAdvanced">Gelişmiş düzey</span>; ayrıntı görünümü ayrıca şunu açıklar: <span class="ci-ui" data-key="PluginStoreLevelsText">Ücretsiz lisans temel düzeyi içerir; gelişmiş düzey, onu içeren bir lisans gerektirir.</span> Bu ayarları içermeyen bir katalog önceki davranışı korur.
+
+Ücretsiz bir Personal lisansı başka bir lisansın üzerine yenilenmez: o zamandan beri aynı eklentinin kullanılabilir bir deneme lisansı veya başka bir lisansı kurulduysa, otomatik yenileme ücretsiz Personal lisansını atlar ve unutur; ücretsiz eklenti lisansında da zaten böyle yapar.
+
 ## Otomatik kurulum ve yenileme
 
 Sunucu bağlıyken hesabın lisanslarını **her gün** getirir (bir lisans son 7 gününde veya ek süresindeyken her saat): yeni lisanslar

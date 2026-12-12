@@ -98,6 +98,7 @@ description: قائمة تحقق لتشغيل ContextIndex خادمًا لفري
   فارغة)، ووجّه `ContextIndex:Models:DownloadBaseUrl` و`ContextIndex:Chat:DownloadBaseUrl` إلى نسخة مرآة داخلية.
 - اقصر تنزيل النماذج على المضيفين الذين تثق بهم (`ContextIndex:Chat:AllowedDownloadHosts`).
 - استخدم نقاط نهاية HTTPS لخطافات الويب وTLS لاتصالات SMTP ([الإشعارات](./notifications)).
+- يجمع ONNX Runtime، الذي يشغّل نماذج التضمين المحلية، في بُناه الرسمية بيانات استخدام لصالح Microsoft افتراضيًا. ويوقف ContextIndex ذلك قبل بدء ONNX Runtime على Linux وmacOS وفي بُنى Windows التي تستخدم بيئة تشغيل المعالج المركزي (CPU). أما بنية Windows الافتراضية (DirectML) فليس فيها مفتاح كهذا: إذ لا يزال حدث بدء تشغيلها (رقم إصدار بيئة التشغيل والمعالج والذاكرة) يُكتب في تتبّع أحداث Windows، أما الأحداث اللاحقة فمتوقفة.
 
 ### المكوّنات الإضافية {#plugins}
 

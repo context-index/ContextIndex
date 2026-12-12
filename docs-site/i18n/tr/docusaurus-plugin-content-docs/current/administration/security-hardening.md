@@ -101,6 +101,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
   değere ayarlanmış) ve `ContextIndex:Models:DownloadBaseUrl` ile `ContextIndex:Chat:DownloadBaseUrl` dahili bir yansıyı işaret ediyor olmalıdır.
 - Model indirmelerini güvendiğiniz ana bilgisayarlarla sınırlandırın (`ContextIndex:Chat:AllowedDownloadHosts`).
 - Webhook'lar için HTTPS uç noktaları, SMTP için TLS kullanın ([Bildirimler](./notifications)).
+- Yerel embedding modellerini çalıştıran ONNX Runtime, resmî derlemelerinde varsayılan olarak Microsoft için kullanım verileri toplar. ContextIndex bunu Linux ve macOS'ta ve CPU çalışma zamanlı Windows derlemelerinde ONNX Runtime başlamadan önce kapatır. Varsayılan Windows derlemesinde (DirectML) böyle bir anahtar yoktur: başlangıç olayı (çalışma zamanı sürümü, CPU, bellek) hâlâ Windows olay izlemeye yazılır; sonraki olaylar kapalıdır.
 
 ### Eklentiler {#plugins}
 
