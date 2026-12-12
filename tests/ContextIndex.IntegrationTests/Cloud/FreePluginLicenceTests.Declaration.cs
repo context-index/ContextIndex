@@ -151,11 +151,13 @@ public sealed partial class FreePluginLicenceTests
     }
 
     [Fact]
-    public async Task Declaration_is_asked_again_for_new_licence_terms_automatic_requests_keep_the_stored_one()
+    public async Task Declaration_is_asked_again_for_new_licence_terms_new_licences_wait_for_it_renewals_keep_the_stored_one()
     {
         await using var setup = await CreateAsync(declared: false);
         await DeclareAsync(setup, "person-private");
         Assert.False((await DeclarationAsync(setup)).Required);
+        await InstallAsync(setup);
+        Assert.Equal("person-private", LastSentUse(setup));
 
         setup.Cloud.TermsVersion = "2026-12-beta.2";
         var view = await DeclarationAsync(setup);
@@ -163,22 +165,106 @@ public sealed partial class FreePluginLicenceTests
         Assert.Equal("2026-12-beta.2", view.CurrentTermsVersion);
         Assert.Equal("person-private", view.Use);
 
-        // The automatic request uses the stored statement until it is made again.
-        await InstallAsync(setup);
+        // The renewal of the licence requested before goes on with the stored statement (the audit says it was made for older terms).
+        setup.Time.Now = setup.Time.Now.AddDays(8);
+        Assert.Equal(1, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).FreeRenewed);
         Assert.Equal("person-private", LastSentUse(setup));
         Assert.Contains("made for older licence terms; the current version is 2026-12-beta.2",
-            Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested")).Details!, StringComparison.Ordinal);
+            Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.renewed")).Details!, StringComparison.Ordinal);
         Assert.Equal(PluginLicenseStates.Valid, (await setup.LicenseAsync(Id)).HostState);
+
+        // A NEW free licence (here: the plugin installed again without its licence record) waits for the statement for the new terms: the
+        // install says statement-required (the CLI and the upload dialog ask) and nothing is sent.
+        await StoreAsync(setup, s => s with { FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(StringComparer.Ordinal) });
+        var calls = setup.Cloud.Calls.Count(c => c.Path == FreePluginPath);
+        Assert.Equal(CloudService.StatementRequired, (await InstallAsync(setup)).FreeLicense);
+        Assert.Contains("not requested; the free-licence statement was made for older licence terms (current: 2026-12-beta.2)",
+            (await setup.AuditAsync("cloud.free-plugin-license.requested"))[^1].Details!, StringComparison.Ordinal);
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(calls, setup.Cloud.Calls.Count(c => c.Path == FreePluginPath));
 
         // An administrator's request needs it for the current licence terms.
         var refused = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, null, Ct)));
         Assert.True(refused.Errors.ContainsKey("use"));
         Assert.Contains("made for older licence terms (current: 2026-12-beta.2)", (await setup.AuditAsync("cloud.free-plugin-license.requested"))[^1].Details!, StringComparison.Ordinal);
+        Assert.Equal(calls, setup.Cloud.Calls.Count(c => c.Path == FreePluginPath));
 
+        // Made again for the new terms: requested with it.
         view = await DeclareAsync(setup, "person-private", "2026-12-beta.2");
         Assert.False(view.Required);
         Assert.Equal("2026-12-beta.2", view.TermsVersion);
         await setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, null, Ct));
+        Assert.Equal(("person-private", (string?)"2026-12-beta.2"), Assert.Single(setup.Cloud.Declarations).Value);
+    }
+
+    [Fact]
+    public async Task Declaration_offline_is_made_for_the_last_reported_terms_and_an_invalid_plugin_stores_nothing()
+    {
+        await using var setup = await CreateAsync(declared: false);
+        await InstallAsync(setup);
+
+        // The plugin id is checked before the statement is saved.
+        var unknown = await Assert.ThrowsAsync<ValidationException>(() =>
+            setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, "acme.not-installed", new CloudFreeLicenseDeclarationRequest("organisation"), Ct)));
+        Assert.True(unknown.Errors.ContainsKey("pluginId"));
+        Assert.Null((await DeclarationAsync(setup)).Use);
+        Assert.Empty(await setup.AuditAsync("cloud.free-license-declaration.changed"));
+
+        // Offline, without termsVersion: the version the cloud reported with the last free licence.
+        await StoreAsync(setup, s => s with { DeclarationTermsVersionNow = "2026-12-beta.2" });
+        setup.Cloud.Offline = true;
+        var view = await DeclareAsync(setup, "organisation");
+        Assert.Equal("2026-12-beta.2", view.TermsVersion);
+        Assert.False(view.Required);
+    }
+
+    [Fact]
+    public async Task Declaration_on_the_local_command_line_install_is_made_with_use_and_the_held_back_licence_is_requested()
+    {
+        await using var setup = await CreateAsync(declared: false);
+        var file = Path.Combine(Path.GetTempPath(), "ci-statement-" + Guid.NewGuid().ToString("N") + ".cipkg");
+        await File.WriteAllBytesAsync(file, Package(), Ct);
+        try
+        {
+            // Without --use: stopped (exit code 2), nothing sent.
+            Assert.Equal(2, await ContextIndex.Cli.PluginCommands.RunAsync(setup.Env.Services, new ContextIndex.Cli.ParsedCommand("plugins", ["install", file], [], null)));
+            Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == FreePluginPath);
+            // An invalid class is refused before anything is installed or sent.
+            Assert.Equal(2, await ContextIndex.Cli.PluginCommands.RunAsync(setup.Env.Services,
+                new ContextIndex.Cli.ParsedCommand("plugins", ["install", file], [("use", "company")], null)));
+            Assert.Null((await DeclarationAsync(setup)).Use);
+
+            // With --use (no server): the declaration is made, then the licence is requested with it.
+            Assert.Equal(0, await ContextIndex.Cli.PluginCommands.RunAsync(setup.Env.Services,
+                new ContextIndex.Cli.ParsedCommand("plugins", ["install", file], [("use", "person-project")], null)));
+            Assert.Equal("person-project", LastSentUse(setup));
+            Assert.Equal("person-project", (await DeclarationAsync(setup)).Use);
+            Assert.Equal(PluginLicenseStates.Valid, (await setup.LicenseAsync(Id)).HostState);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public async Task Declaration_counts_the_kept_free_licences_that_carry_it()
+    {
+        await using var setup = await CreateAsync(declared: false);
+        await InstallAsync(setup);
+        await setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, new CloudFreeLicenseDeclarationRequest("organisation"), Ct));
+        var view = await DeclarationAsync(setup);
+        Assert.Equal((1, 1), (view.Licenses, view.LicensesSent));
+
+        // A licence of a plugin that became paid is not requested again: it is not counted.
+        await StoreAsync(setup, s => s with
+        {
+            FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses.Select(f => KeyValuePair.Create(f.Key, f.Value with { BecamePaid = true })),
+                StringComparer.Ordinal),
+        });
+        view = await DeclarationAsync(setup);
+        Assert.Equal((0, 0), (view.Licenses, view.LicensesSent));
     }
 
     [Fact]
@@ -218,16 +304,27 @@ public sealed partial class FreePluginLicenceTests
         await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
         Assert.Single(publisher.Events, e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing);
 
-        // ... and again for new licence terms; never once the declaration is made.
+        // ... and again for new licence terms; not while the declaration is made for the current terms.
+        setup.Cloud.TermsVersion = "2026-12-beta.2";
         await StoreAsync(setup, s => s with { DeclarationTermsVersionNow = "2026-12-beta.2" });
         setup.Time.Now = setup.Time.Now.AddHours(2);
         await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
         Assert.Equal(2, publisher.Events.Count(e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing));
-        await DeclareAsync(setup, "person-private");
-        await StoreAsync(setup, s => s with { DeclarationTermsVersionNow = "2027-01-beta.3" });
+        await DeclareAsync(setup, "person-private", "2026-12-beta.2");
         setup.Time.Now = setup.Time.Now.AddHours(2);
         await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
         Assert.Equal(2, publisher.Events.Count(e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing));
+
+        // A statement made for older licence terms (owner rule 2): notified once for the new version too.
+        setup.Cloud.TermsVersion = "2027-01-beta.3";
+        await StoreAsync(setup, s => s with { DeclarationTermsVersionNow = "2027-01-beta.3" });
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(3, publisher.Events.Count(e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing));
+        Assert.Equal("2027-01-beta.3", publisher.Events.Last(e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing).Arguments[1]);
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(3, publisher.Events.Count(e => e.Type == NotificationEventTypes.FreeLicenseStatementMissing));
     }
 
     [Fact]

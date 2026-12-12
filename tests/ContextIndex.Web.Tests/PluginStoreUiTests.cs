@@ -536,6 +536,15 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.Empty(single.FindAll("[data-ui-id='admin.plugins.store.detail.licence-level']"));
     }
 
+    [Fact]
+    public void The_install_dialog_asks_the_free_licence_declaration_for_every_free_plugin()
+    {
+        Assert.True(PluginStoreBrowse.AsksDeclaration(Catalog("acme.free", "Free", pricing: new PluginPricing(PluginPricingModels.Free, false)).Entry));
+        Assert.True(PluginStoreBrowse.AsksDeclaration(Catalog("acme.later", "Later", pricing: new PluginPricing(PluginPricingModels.Free, true)).Entry));
+        Assert.False(PluginStoreBrowse.AsksDeclaration(Catalog("acme.paid", "Paid", pricing: new PluginPricing("paid", false)).Entry));
+        Assert.False(PluginStoreBrowse.AsksDeclaration(Catalog("acme.none", "None").Entry));
+    }
+
     private sealed class Terms(CloudTerms? terms) : ICloudTermsReader
     {
         public Task<CloudTerms?> FindTermsAsync(AccessScope scope, CancellationToken cancellationToken) => Task.FromResult(terms);

@@ -30,16 +30,23 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
     {
         PluginAccess.EnsureAdministrator(scope);
         EnsureEnabled();
-        if (string.IsNullOrWhiteSpace(pluginId) || !(await InstalledFreePluginsAsync(cancellationToken)).Contains(pluginId))
-            throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudFreePluginLicenseNotFree, Clip(pluginId, 100) ?? ""));
+        await EnsureInstalledFreeAsync(pluginId, cancellationToken);
         await EnsureStatementAsync(scope, pluginId, "cloud.free-plugin-license.requested", "free-plugin licence", cancellationToken);
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         return await FreePluginLicenseCoreAsync(scope, pluginId, await SeatEmailOrNullAsync(scope, state, cancellationToken), "administrator", cancellationToken);
     }
 
+    /// <summary>An installed free plugin, else a validation error on <c>pluginId</c>.</summary>
+    private async Task EnsureInstalledFreeAsync(string? pluginId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(pluginId) || !(await InstalledFreePluginsAsync(cancellationToken)).Contains(pluginId))
+            throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudFreePluginLicenseNotFree, Clip(pluginId, 100) ?? ""));
+    }
+
     /// <summary>
     /// The automatic request after an administrator installed a free plugin (no extra click); a failure is retried by the maintenance pass.
-    /// Without a free-licence statement nothing is requested (<see cref="StatementRequired"/>; the CLI then asks for it).
+    /// Without a free-licence statement for the current licence terms nothing is requested (<see cref="StatementRequired"/>; the CLI and the
+    /// upload dialog then ask for it).
     /// </summary>
     public async Task<string> RequestAfterInstallAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
     {
@@ -51,9 +58,9 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             var state = await store.ReadConnectionAsync(db, cancellationToken);
             if (state.FreeLicenses.TryGetValue(pluginId, out var held) && held.Kind == CloudFreeLicenseKinds.Free && held.ExpiresAt > Now && held.LastError is null)
                 return "held";
-            if (state.FreeLicenseDeclaration is null)
+            if (MissingStatement(state, await CurrentTermsVersionAsync(state, cancellationToken)) is { } missing)
             {
-                await HoldBackAsync(scope, state, pluginId, "install", cancellationToken);
+                await HoldBackAsync(scope, state, pluginId, "install", missing, cancellationToken);
                 return StatementRequired;
             }
             await FreePluginLicenseCoreAsync(scope, pluginId, await SeatEmailOrNullAsync(scope, state, cancellationToken), "install", cancellationToken);
@@ -243,6 +250,9 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         if (installed.Count == 0) return (0, 0);
         var retryAfter = TimeSpan.FromMinutes(Math.Clamp(Settings.CheckIntervalMinutes, 5, 1440));
         int done = 0, failed = 0;
+        // Why a NEW free licence may not be requested (no statement for the current licence terms); looked up once, when needed.
+        string? missing = null;
+        var missingKnown = false;
         foreach (var pluginId in installed.OrderBy(id => id, StringComparer.Ordinal))
         {
             state.FreeLicenses.TryGetValue(pluginId, out var held);
@@ -271,10 +281,16 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
                     && (info.HostState is { } host ? PluginLicenseStates.IsUsable(host) : info.Status?.IsUsable == true)) continue;
                 if (held is not null && await BetterLicenceInstalledAsync(pluginId, held, cancellationToken) is not null) continue;
                 trigger = held is null ? "start" : "upgrade";
-                // A NEW free licence needs the free-licence statement (owner answer 22); renewals above go on without it.
-                if (state.FreeLicenseDeclaration is null)
+                // A NEW free licence needs the free-licence statement for the current licence terms (owner answers 2 and 22); renewals above
+                // go on without it (or with the statement made for older terms).
+                if (!missingKnown)
                 {
-                    await HoldBackAsync(SystemScope, state, pluginId, trigger, cancellationToken);
+                    missing = MissingStatement(state, await CurrentTermsVersionAsync(state, cancellationToken));
+                    missingKnown = true;
+                }
+                if (missing is not null)
+                {
+                    await HoldBackAsync(SystemScope, state, pluginId, trigger, missing, cancellationToken);
                     continue;
                 }
             }

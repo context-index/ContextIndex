@@ -35,7 +35,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// </summary>
 public sealed partial class CloudService(ContextIndexDbContext db, CloudStateStore store, CloudClient client, CloudConnectivity connectivity, ContextIndexOptions options,
     InstanceIdentity identity, PluginLicenseService licenses, ILicenseAccountProvider accounts, IServiceProvider services, IAuditLog audit,
-    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader, ICloudFreeLicenseReader, ICloudTermsReader
+    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader, ICloudFreeLicenseReader, ICloudTermsReader, ICloudFreeLicenseDeclarations
 {
     /// <summary>The actor of the background service's renewals.</summary>
     public static readonly AccessScope SystemScope = new()

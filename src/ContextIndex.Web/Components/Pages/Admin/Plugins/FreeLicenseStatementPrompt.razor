@@ -1,0 +1,48 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Cloud
+
+@* After an install whose free licence the server held back (freeLicense = statement-required: no free-licence declaration for the current
+   licence terms; owner answers 2 and 22): the two questions, then "Save and request the free licence" saves the statement (audited) and
+   requests the plugin's free licence with it. Used by the package upload; the store dialogs ask before the install (FreeLicenseDeclarationGate). *@
+<div class="ci-stack ci-stack-sm" data-testid="free-license-statement-prompt" data-ui-id="@UiId">
+    <Callout Tone="Tone.Warning" Dense="true">@L["FreeLicenseDeclarationHeldBack", PluginName ?? PluginId]</Callout>
+    <FreeLicenseDeclarationGate @ref="gate" UiId="@(UiId + ".declaration")" Disabled="busy" ReadyChanged="StateHasChanged" />
+    @foreach (var error in FieldErrors.Values.SelectMany(m => m).Distinct())
+    {
+        <Callout Tone="Tone.Error" Dense="true" data-testid="free-license-statement-error">@error</Callout>
+    }
+    <div>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Key" Loading="busy" Disabled="@(gate?.Ready != true)" OnClick="RequestAsync"
+                data-testid="free-license-statement-request" data-ui-id="@(UiId + ".request")">@L["FreeLicenseDeclarationSaveAndRequest"]</Button>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+    [Parameter] public string? PluginName { get; set; }
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    /// <summary>Raised after the free licence was obtained.</summary>
+    [Parameter] public EventCallback OnRequested { get; set; }
+
+    private FreeLicenseDeclarationGate? gate;
+    private bool busy;
+
+    private async Task RequestAsync()
+    {
+        if (gate is null) return;
+        busy = true;
+        FieldErrors.Clear();
+        var id = PluginId;
+        if (await gate.SaveAsync()
+            && await TryInlineAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ICloudFreeLicenseDeclarations>().RequestFreePluginLicenseAsync(scope, id, null, ct)),
+                L["PluginFreeLicenseObtained"]))
+        {
+            await OnRequested.InvokeAsync();
+        }
+        busy = false;
+    }
+}

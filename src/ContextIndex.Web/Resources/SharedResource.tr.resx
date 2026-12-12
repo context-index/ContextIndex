@@ -8246,7 +8246,10 @@
   <data name="FreeLicenseDeclarationTitle" xml:space="preserve"><value>ContextIndex'i kim kullanıyor?</value></data>
   <data name="FreeLicenseDeclarationState" xml:space="preserve"><value>Ücretsiz lisans beyanı: {0} (lisans koşulları {1}), {2} tarafından {3} tarihinde yapıldı.</value></data>
   <data name="FreeLicenseDeclarationNone" xml:space="preserve"><value>Ücretsiz lisans beyanı: henüz yapılmadı. Siz beyanı yapana kadar ContextIndex yeni bir ücretsiz lisans istemez; daha önce istenen ücretsiz lisanslar o zamana kadar yenilenir ve "beyan edilmedi" olarak kaydedilir.</value></data>
-  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>{1} ücretsiz lisansın {0} tanesiyle gönderildi; diğerleri bu sunucu çevrimiçi olduğu sürece bununla yeniden istenir.</value></data>
+  <data name="FreeLicenseDeclarationSent" xml:space="preserve"><value>{1} ücretsiz lisansın {0} tanesiyle gönderildi. Diğerleri bir sonraki isteklerinde alır: ücretsiz eklenti lisansları bu sunucu çevrimiçi olduğu sürece bir sonraki denetimde, Personal lisansları bir sonraki yenilemelerinde.</value></data>
+  <data name="FreeLicenseDeclarationSaveAndRequest" xml:space="preserve"><value>Kaydet ve ücretsiz lisansı iste</value></data>
+  <data name="FreeLicenseDeclarationHeldBack" xml:space="preserve"><value>{0} için ücretsiz lisans henüz istenmedi: önce ContextIndex'i kimin kullandığını belirtin.</value></data>
+  <data name="FreeLicenseDeclarationSentAll" xml:space="preserve"><value>{0} ücretsiz lisansın tümüyle gönderildi.</value></data>
   <data name="FreeLicenseDeclarationMake" xml:space="preserve"><value>Beyanı yap</value></data>
   <data name="FreeLicenseDeclarationChange" xml:space="preserve"><value>Değiştir</value></data>
   <data name="FreeLicenseDeclarationSave" xml:space="preserve"><value>Beyanı kaydet</value></data>
@@ -8256,7 +8259,7 @@
   <data name="FreeLicenseUseOrganisation" xml:space="preserve"><value>şirket veya kuruluş</value></data>
   <data name="Svc_CloudDeclarationUseInvalid" xml:space="preserve"><value>ContextIndex'i kimin kullandığını seçin: person-private, person-project veya organisation.</value></data>
   <data name="PluginFreeLicenseReason_statement-required" xml:space="preserve"><value>ücretsiz lisans beyanı henüz yapılmadı; beyanı ContextIndex Cloud sayfasında yapın</value></data>
-  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Bu kurulumda {0} ücretsiz lisans var, ancak henüz ücretsiz lisans beyanı yok. ContextIndex'i bir özel kişinin mi yoksa bir kuruluşun mu kullandığını bir kez belirtin; beyan yalnızca kaydedilir ve ücretsiz lisansların izin verdiği hiçbir şeyi değiştirmez.</value></data>
+  <data name="NtfBody_plugin_free_license_statement" xml:space="preserve"><value>Bu kurulumda {0} ücretsiz lisans var, ancak geçerli lisans koşulları için henüz ücretsiz lisans beyanı yok. ContextIndex'i bir özel kişinin mi yoksa bir kuruluşun mu kullandığını belirtin; beyan yalnızca kaydedilir ve ücretsiz lisansların izin verdiği hiçbir şeyi değiştirmez.</value></data>
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>ContextIndex'i kimin kullandığını belirtin</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Ücretsiz lisans beyanı eksik</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Ücretsiz bir lisans istenmeden önce ContextIndex'i kimin kullandığını belirtin: use = person-private, person-project veya organisation (ya da beyanı ContextIndex Cloud sayfasında yapın). Hiçbir şey gönderilmedi.</value></data>
