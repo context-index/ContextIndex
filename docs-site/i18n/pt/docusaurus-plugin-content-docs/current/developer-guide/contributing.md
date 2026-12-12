@@ -10,7 +10,7 @@ description: "A licença e o Acordo de Cessão de Direitos de Autor do Colaborad
 Esta página destina-se a todos os que alteram o ContextIndex e aos responsáveis pela manutenção que publicam as suas versões. Os textos vinculativos encontram-se no repositório:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) e
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Em caso de divergência entre esta
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). Em caso de divergência entre esta
 página e esses ficheiros, prevalecem os ficheiros.
 
 ## Licença e acordo de colaboração {#license-and-contributor-agreement}
@@ -49,7 +49,7 @@ pull request:
 2. O autor lê `CONTRIBUTOR_ASSIGNMENT.md` e publica **exatamente** esta frase num comentário separado no pull request:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    Nada pode ser acrescentado, removido ou alterado, nem uma palavra nem um carácter; os espaços e as linhas vazias à volta da frase não
@@ -66,6 +66,10 @@ caso contrário, `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_
 é normalmente suficiente para pull requests posteriores, mas cada pull request tem de passar a verificação. O fluxo de trabalho exige o segredo
 `PERSONAL_ACCESS_TOKEN` (um token com permissões granulares limitado ao repositório de assinaturas, *Contents: read and write*) e é executado com o GitHub
 Actions.
+
+As versões anteriores do acordo permanecem no repositório idênticas byte a byte (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`) e os respetivos
+registos de aceitação na sua própria pasta de assinaturas. Desde o CCA 1.1 (12 de dezembro de 2026; refere a CISAL 1.1 em vez da 1.0 e não
+altera mais nada), a verificação só aceita a frase da versão em vigor: um autor que aceitou a 1.0 aceita a 1.1 uma vez.
 
 ## Fluxo de trabalho {#workflow}
 

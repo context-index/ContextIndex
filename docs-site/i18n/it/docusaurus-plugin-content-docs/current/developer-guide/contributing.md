@@ -10,7 +10,7 @@ description: "La licenza e l'Accordo di cessione dei diritti d'autore del collab
 Questa pagina è rivolta a chiunque modifichi ContextIndex e ai manutentori che ne pubblicano i rilasci. I testi vincolanti si trovano nel repository:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) e
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). In caso di divergenze tra questa
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). In caso di divergenze tra questa
 pagina e tali file, prevalgono i file.
 
 ## Licenza e accordo per i collaboratori {#license-and-contributor-agreement}
@@ -49,7 +49,7 @@ pull request:
 2. L'autore legge `CONTRIBUTOR_ASSIGNMENT.md` e pubblica nella pull request, come commento separato, **esattamente** questa frase:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    Non si può aggiungere, togliere o modificare nulla, né una parola né un carattere; gli spazi e le righe vuote intorno alla frase non
@@ -66,6 +66,11 @@ in caso contrario, `RepositoryHygieneTests.The_cca_workflow_names_the_version_an
 è normalmente sufficiente per le pull request successive, ma ogni pull request deve superare il controllo. Il flusso di lavoro richiede il segreto
 `PERSONAL_ACCESS_TOKEN` (un token con autorizzazioni granulari limitato al repository delle firme, *Contenuti: lettura e scrittura*) e viene eseguito con GitHub
 Actions.
+
+Le versioni precedenti dell'accordo restano nel repository identiche byte per byte (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`) e le
+relative registrazioni di accettazione nella propria cartella per le firme. Dal CCA 1.1 (12 dicembre 2026; cita la CISAL 1.1 invece della
+1.0 e non cambia nient'altro), il controllo accetta solo la frase della versione corrente: un autore che ha accettato la 1.0 accetta la 1.1
+una volta.
 
 ## Flusso di lavoro {#workflow}
 

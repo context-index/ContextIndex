@@ -10,7 +10,7 @@ description: "Lisans ve Katkıda Bulunan Telif Hakkı Devir Sözleşmesi, CCA de
 Bu sayfa, ContextIndex'te değişiklik yapan herkes ve sürümleri yayımlayan bakım sorumluları içindir. Bağlayıcı metinler depoda bulunur:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
 [`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) ve
-[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Bu sayfa ile bu
+[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). Bu sayfa ile bu
 dosyalar arasında farklılık olması durumunda dosyalar esas alınır.
 
 ## Lisans ve katkıda bulunan sözleşmesi {#license-and-contributor-agreement}
@@ -48,7 +48,7 @@ ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul e
 2. Yazar, `CONTRIBUTOR_ASSIGNMENT.md` dosyasını okur ve çekme isteğine **tam olarak** şu cümleyi ayrı bir yorum olarak gönderir:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    Hiçbir şey eklenemez, çıkarılamaz veya değiştirilemez; tek bir sözcük de tek bir karakter de. Cümlenin çevresindeki boşluklar ve boş
@@ -65,6 +65,10 @@ aksi takdirde `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_has
 normalde sonraki çekme istekleri için yeterlidir; ancak her çekme isteği denetimden geçmelidir. İş akışı,
 `PERSONAL_ACCESS_TOKEN` gizli değerini (imza deposuyla sınırlı, *Contents: read and write* yetkisine sahip ayrıntılı bir token) gerektirir ve
 GitHub Actions ile çalışır.
+
+Sözleşmenin önceki sürümleri depoda bayt bayt aynı biçimde kalır (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`); kabul kayıtları da kendi imza
+klasörlerinde saklanır. CCA 1.1'den (12 Aralık 2026; 1.0 yerine CISAL 1.1'e atıfta bulunur ve başka hiçbir şeyi değiştirmez) bu yana denetim
+yalnızca güncel sürümün cümlesini kabul eder: 1.0'ı kabul etmiş bir yazar 1.1'i bir kez kabul eder.
 
 ## İş akışı {#workflow}
 

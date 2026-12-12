@@ -162,6 +162,22 @@ public sealed class RepositoryHygieneTests
         Assert.Matches(@"uses: contributor-assistant/github-action@[0-9a-f]{40} ", workflow);
     }
 
+    /// <summary>
+    /// Earlier versions of the agreement stay byte-identical under docs/legal/: their acceptance records (signatures/cca-&lt;version&gt;/)
+    /// name the version and this SHA-256, so the archived text must keep hashing to it.
+    /// </summary>
+    [Theory]
+    [InlineData("1.0", "af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89")]
+    public void Earlier_cca_versions_are_kept_with_the_hash_their_records_name(string version, string hash)
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot()!;
+        var archived = File.ReadAllText(Path.Combine(root, "docs", "legal", $"CONTRIBUTOR_ASSIGNMENT-{version}.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Equal(hash, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(archived))));
+        Assert.Equal(version, Regex.Match(archived, @"\*\*Version:\*\* (\d+\.\d+)").Groups[1].Value);
+        var current = File.ReadAllText(Path.Combine(root, "CONTRIBUTOR_ASSIGNMENT.md"));
+        Assert.NotEqual(version, Regex.Match(current, @"\*\*Version:\*\* (\d+\.\d+)").Groups[1].Value);
+    }
+
     private static int CountOf(string text, string value)
     {
         var count = 0;

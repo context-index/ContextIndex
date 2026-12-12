@@ -119,6 +119,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   `LicenseRef-ContextIndex-SAL-1.0`). The new sections 2.6–2.9 add eligibility (persons and entities subject to Swiss sanctions, residents
   of countries under Swiss sanctions measures) and prohibited purposes (weapons, weapon systems and munitions; harmful or prohibited
   substances incl. narcotics; pornographic or sexual content; unlawful purposes). Releases before 0.9.0-beta.5 remain under CISAL 1.0.
+- **Contributor agreement: CCA 1.1.** The Contributor Copyright Assignment Agreement 1.1 of 12 December 2026 (`CONTRIBUTOR_ASSIGNMENT.md`)
+  names CISAL 1.1 as the related project license; no other wording changed. The CCA check asks for the 1.1 acceptance sentence (new
+  SHA-256) and stores the records in a new signatures folder (`signatures/cca-1.1`); authors who accepted 1.0 accept 1.1 once. The 1.0
+  text is kept byte for byte in `docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`, and `RepositoryHygieneTests` checks that it still has the
+  hash its acceptance records name. Documentation: [Contributing](docs-site/docs/developer-guide/contributing.md#the-cca-check).
 - **Client agent enrollment:** `contextindex-agent enroll <server>` without a code now starts the browser approval at an interactive
   terminal; with redirected input (scripts) and no `--browser`, the code is still read from standard input, and `--code`,
   `CONTEXTINDEX_AGENT_ENROLL_CODE`, `--installer` and `--link` work as before.

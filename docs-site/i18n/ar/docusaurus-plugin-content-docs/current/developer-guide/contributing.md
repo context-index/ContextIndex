@@ -10,7 +10,7 @@ description: "الترخيص واتفاقية التنازل عن حقوق ال�
 هذه الصفحة لكل من يُجري تغييرات على ContextIndex، وللقائمين على صيانته الذين يُصدرونه. النصوص الملزمة موجودة في المستودع:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md)،
 و[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1)،
-و[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). عند وجود اختلاف بين هذه الصفحة وتلك الملفات، تكون الأولوية للملفات.
+و[`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.1). عند وجود اختلاف بين هذه الصفحة وتلك الملفات، تكون الأولوية للملفات.
 
 ## الترخيص واتفاقية المساهم {#license-and-contributor-agreement}
 
@@ -39,7 +39,7 @@ description: "الترخيص واتفاقية التنازل عن حقوق ال�
 2. يقرأ المؤلف `CONTRIBUTOR_ASSIGNMENT.md` وينشر هذه الجملة **بالضبط** في تعليق مستقل على طلب السحب:
 
    ```text
-   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
+   I have read the ContextIndex Contributor Copyright Assignment Agreement 1.1 (SHA-256 dbf04868a9cf25adb72479828ce6fdf6c74916a618e527e36a75d8309db666ab) and I hereby accept it.
    ```
 
    لا يجوز إضافة أي شيء أو حذفه أو تغييره، ولو كلمة أو حرفًا واحدًا؛ أما المسافات والأسطر الفارغة حول الجملة فلا تؤثر. ولا يُعدّ تعليق مثل
@@ -49,6 +49,8 @@ description: "الترخيص واتفاقية التنازل عن حقوق ال�
 4. عندما يقبل جميع المؤلفين الاتفاقية، يؤكد الروبوت ذلك. ويظل على القائمين على الصيانة التحقّق يدويًا من المؤلفين المشاركين وحقوق جهات العمل قبل الدمج (القسم 9 من CCA)؛ إذ لا يستطيع الفحص رصدها. يُقفَل طلب السحب بعد الدمج.
 
 تحدّد الجملة إصدار الاتفاقية وقيمة SHA-256 لملف `CONTRIBUTOR_ASSIGNMENT.md` بنهايات أسطر LF، بحيث يرتبط كل سجل بالنص المحدد بدقة. يتطلب تغيير الاتفاقية إصدارًا جديدًا، وقيمة تجزئة جديدة في سير العمل، ومجلد توقيعات جديدًا؛ وإلا يفشل `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_hash_of_the_agreement`. يكفي عادةً قبول إصدار لم يتغير مرة واحدة لطلبات السحب اللاحقة، لكن يجب أن يجتاز كل طلب سحب الفحص. يحتاج سير العمل إلى السر `PERSONAL_ACCESS_TOKEN`، وهو رمز وصول دقيق الأذونات يقتصر على مستودع التوقيعات بصلاحية *Contents: read and write*، ويعمل عبر GitHub Actions.
+
+تبقى الإصدارات السابقة من الاتفاقية في المستودع مطابقةً للأصل بايتًا بايتًا (`docs/legal/CONTRIBUTOR_ASSIGNMENT-1.0.md`)، وتبقى سجلات قبولها في مجلد التوقيعات الخاص بها. ومنذ CCA 1.1 (12 ديسمبر 2026؛ وهو يذكر CISAL 1.1 بدلًا من 1.0 ولا يغيّر شيئًا آخر)، لا يقبل الفحص إلا جملة الإصدار الحالي: فالمؤلف الذي قبِل الإصدار 1.0 يقبل الإصدار 1.1 مرة واحدة.
 
 ## سير العمل {#workflow}
 
