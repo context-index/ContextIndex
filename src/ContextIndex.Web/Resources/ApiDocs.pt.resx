@@ -1595,4 +1595,9 @@ declarações são uma camada de aprovação e de políticas, não uma sandbox.<
   <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (o proprietário continua a poder pesquisar o seu conteúdo).</value></data>
   <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação).</value></data>
   <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>Novamente a quota da política</value></data>
+  <data name="The_plugin_has_a_5b5ea409" xml:space="preserve"><value>O plugin tem um nível básico (manifesto `pricing.basicLevel`, com o modelo `paid`): o código dele verifica as funcionalidades da sua licença
+(`PluginLicenseStatus.HasFeature`) para cada função além do nível básico, de modo que uma licença que contém apenas as funcionalidades do nível básico
+(a licença gratuita que o catálogo oferece para um plugin assim) ativa apenas o nível básico. Hosts anteriores a 0.9.0-beta.6 ignoram o
+membro e tratam o plugin como um plugin pago comum. Um plugin publicado só pode declará-lo numa versão que verifique as funcionalidades, com uma
+versão mínima, para que nenhuma versão mais antiga seja executada com uma licença assim.</value></data>
 </root>

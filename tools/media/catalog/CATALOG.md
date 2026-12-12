@@ -1609,7 +1609,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Cancel `admin.plugins.cloud.purchase-pending.cancel` (action): 7 / 0 / 0 — **changed**
           - Open checkout `admin.plugins.cloud.purchase-pending.checkout` (action): 6 / 0 / 0 — **changed**
         - Recover with a licence key `admin.plugins.cloud.recover` (action): 6 / 0 / 0 — **changed**
-          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 6 / 0 / 0 — **changed**
+          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 6 / 0 / 0
             - Cancel `admin.plugins.cloud.recover.cancel` (action): 7 / 0 / 0 — **changed**
             - Recover with a licence key `admin.plugins.cloud.recover.confirm` (action): 6 / 0 / 0 — **changed**
             - E-mail used at checkout `admin.plugins.cloud.recover.email` (setting): 6 / 0 / 0 — **changed**
@@ -1629,7 +1629,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Unsaved changes `admin.plugins.cloud.save-bar.changed` (element): 2 / 0 / 0 — **changed**
         - Discard changes `admin.plugins.cloud.save-bar.discard` (action): 2 / 0 / 0 — **changed**
         - Review validation errors `admin.plugins.cloud.save-bar.errors` (action): 1 / 0 / 0 — **changed**
-      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 7 / 0 / 0 — **changed**
+      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 7 / 0 / 0
         - Buy `admin.plugins.cloud.store.buy` (action): 6 / 0 / 0 — **changed**
           - Buy a plugin `admin.plugins.cloud.purchase.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.purchase.cancel` (action): 7 / 0 / 0 — **changed**
@@ -1645,20 +1645,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Tax note `admin.plugins.cloud.purchase.tax-note` (element): 6 / 0 / 0 — **changed**
             - Users `admin.plugins.cloud.purchase.user-seats` (setting): 6 / 0 / 0 — **changed**
         - Not compatible (store) `admin.plugins.cloud.store.compatibility` (element): 6 / 0 / 0 — **changed**
-        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0 — **changed**
+        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0
           - Downloads of a plugin `admin.plugins.cloud.artifacts.dialog` (dialog): 8 / 0 / 0 — **changed**
             - Close `admin.plugins.cloud.artifacts.close` (action): 7 / 0 / 0 — **changed**
-            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0 — **changed**
+            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0
               - Download `admin.plugins.cloud.artifacts.download` (action): 8 / 0 / 0 — **changed**
               - Test badge `admin.plugins.cloud.artifacts.entry.test` (element): 7 / 0 / 0 — **changed**
-        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 6 / 0 / 0 — **changed**
+        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 6 / 0 / 0
           - Free Personal licence `admin.plugins.cloud.free-license.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.free-license.cancel` (action): 7 / 0 / 0 — **changed**
             - Get the free licence `admin.plugins.cloud.free-license.confirm` (action): 6 / 0 / 0 — **changed**
             - I use the plugin for non-commercial purposes only `admin.plugins.cloud.free-license.non-commercial` (setting): 6 / 0 / 0 — **changed**
             - Licence terms `admin.plugins.cloud.free-license.terms` (action): 6 / 0 / 0 — **changed**
         - Download `admin.plugins.cloud.store.install` (action): 7 / 0 / 0 — **changed**
-          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 6 / 0 / 0 — **changed**
+          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 6 / 0 / 0
             - Accept the free-plugin terms `admin.plugins.cloud.store.install.accept-free-terms` (setting): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.store.install.cancel` (action): 7 / 0 / 0 — **changed**
             - Download (confirm) `admin.plugins.cloud.store.install.confirm` (action): 7 / 0 / 0 — **changed**
@@ -1670,10 +1670,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Try `admin.plugins.cloud.trial.confirm` (action): 6 / 0 / 0 — **changed**
             - Your e-mail `admin.plugins.cloud.trial.email` (setting): 6 / 0 / 0 — **changed**
       - Check the catalog `admin.plugins.cloud.store.refresh` (action): 6 / 0 / 0 — **changed**
-      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 6 / 0 / 0 — **changed**
-        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 6 / 0 / 0 — **changed**
-          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 6 / 0 / 0 — **changed**
-            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 6 / 0 / 0 — **changed**
+      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 6 / 0 / 0
+        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 6 / 0 / 0
+          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 6 / 0 / 0
+            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 6 / 0 / 0
               - Cancel `admin.plugins.cloud.refund.cancel` (action): 7 / 0 / 0 — **changed**
               - Request a refund `admin.plugins.cloud.refund.confirm` (action): 6 / 0 / 0 — **changed**
               - Reason (optional) `admin.plugins.cloud.refund.reason` (setting): 6 / 0 / 0 — **changed**
@@ -1731,11 +1731,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Free-plugin terms of an upload `admin.plugins.install.free-terms` (element): 7 / 0 / 0 — **changed**
         - Accept the free-plugin terms `admin.plugins.install.free-terms.accept` (setting): 7 / 0 / 0 — **changed**
         - Install with the terms accepted `admin.plugins.install.free-terms.install` (action): 7 / 0 / 0 — **changed**
-        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0 — **changed**
+        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0
       - Installation id `admin.plugins.install.instance-id` (element): 0 / 0 / 0
       - Internet required for activation (warning) `admin.plugins.install.internet-required` (element): 6 / 0 / 0 — **changed**
-      - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0 — **changed**
-        - Upload errors `admin.plugins.install.upload.errors` (element): 0 / 0 / 0 — **changed**
+      - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0
+        - Upload errors `admin.plugins.install.upload.errors` (element): 0 / 0 / 0
     - Installed `admin.plugins.installed` (section): 8 / 0 / 0 — **changed**
       - Open the plugin store `admin.plugins.installed.browse` (action): 7 / 0 / 0 — **changed**
       - Built-in component `admin.plugins.installed.built-in` (element): 9 / 0 / 0 — **changed**
@@ -1762,7 +1762,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Download and install `admin.plugins.catalog.install.confirm` (action): 5 / 0 / 0 — **changed**
             - Install error `admin.plugins.catalog.install.error` (element): 7 / 0 / 0 — **changed**
               - Refresh catalog `admin.plugins.catalog.install.error.refresh` (action): 7 / 0 / 0 — **changed**
-            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0 — **changed**
+            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0
             - Catalog loaded again `admin.plugins.catalog.install.refreshed` (element): 5 / 0 / 0 — **changed**
         - Catalog set by the configuration `admin.plugins.catalog.locked` (element): 6 / 0 / 0 — **changed**
         - Open the plugin store `admin.plugins.catalog.open-store` (action): 9 / 0 / 0 — **changed**
@@ -1831,13 +1831,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Plugin details `admin.plugins.store.detail` (dialog): 8 / 0 / 0 — **changed**
       - Actions `admin.plugins.store.detail.actions` (element): 7 / 0 / 0 — **changed**
       - Store detail.approve `admin.plugins.store.detail.approve` (section): 7 / 0 / 0 — **changed**
-      - Buy `admin.plugins.store.detail.buy` (action): 7 / 0 / 0 — **changed**
+      - Buy `admin.plugins.store.detail.buy` (action): 7 / 0 / 0
       - Close `admin.plugins.store.detail.close` (action): 7 / 0 / 0 — **changed**
       - Description `admin.plugins.store.detail.description` (element): 8 / 0 / 0 — **changed**
-      - Download `admin.plugins.store.detail.download` (action): 9 / 0 / 0 — **changed**
-      - Downloads `admin.plugins.store.detail.downloads` (action): 8 / 0 / 0 — **changed**
+      - Download `admin.plugins.store.detail.download` (action): 9 / 0 / 0
+      - Downloads `admin.plugins.store.detail.downloads` (action): 8 / 0 / 0
       - Facts `admin.plugins.store.detail.facts` (element): 8 / 0 / 0 — **changed**
-      - Get the free licence `admin.plugins.store.detail.free-license` (action): 8 / 0 / 0 — **changed**
+      - Get the free licence `admin.plugins.store.detail.free-license` (action): 8 / 0 / 0
       - Screenshots `admin.plugins.store.detail.gallery` (element): 6 / 0 / 0 — **changed**
         - Next screenshot `admin.plugins.store.detail.gallery.next` (action): 6 / 0 / 0 — **changed**
         - Previous screenshot `admin.plugins.store.detail.gallery.previous` (action): 6 / 0 / 0 — **changed**
@@ -1853,7 +1853,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Requirements and compatibility `admin.plugins.store.detail.requirements` (element): 8 / 0 / 0 — **changed**
       - Test badge `admin.plugins.store.detail.test` (element): 7 / 0 / 0 — **changed**
       - Tested with this version `admin.plugins.store.detail.tested` (element): 3 / 0 / 0 — **changed**
-      - Try `admin.plugins.store.detail.trial` (action): 8 / 0 / 0 — **changed**
+      - Try `admin.plugins.store.detail.trial` (action): 8 / 0 / 0
       - Not tested with this version `admin.plugins.store.detail.untested` (element): 6 / 0 / 0 — **changed**
       - Details `admin.plugins.store.detail.website` (action): 7 / 0 / 0 — **changed**
     - Nothing to show (empty state) `admin.plugins.store.empty` (element): 7 / 0 / 0 — **changed**
@@ -2426,7 +2426,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0
     - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0
     - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0
-    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0
     - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0
     - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0
     - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0
