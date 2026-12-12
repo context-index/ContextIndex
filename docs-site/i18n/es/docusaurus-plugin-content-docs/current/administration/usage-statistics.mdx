@@ -216,6 +216,7 @@ lista integrada de claves permitidas (como máximo 4096 claves, cada una limitad
 #### Todas las claves que se pueden enviar {#every-feature-key}
 
 La lista de claves permitidas se encuentra en `src/ContextIndex.Core/Usage/feature-usage-keys.json` en el código fuente; el receptor descarta los recuentos de claves que no conoce.
+El receptor acepta todas las claves de esta lista y conserva las que las versiones posteriores dejan de contar, para que las instalaciones anteriores conserven sus recuentos; una prueba fija ambas listas por versión, número de claves y SHA-256.
 Nunca se cuenta nada más. Las pruebas comprueban que todas las rutas de página, herramientas MCP, grupos de rutas de API y comandos de CLI de la compilación estén en ella.
 
 | Categoría | Se cuenta cuando | Nombres |
