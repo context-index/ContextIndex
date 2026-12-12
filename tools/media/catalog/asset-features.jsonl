@@ -4517,6 +4517,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.usage-statistics.preview.plugin-sharing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5751,6 +5752,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.usage-statistics.preview.plugin-sharing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7583,6 +7585,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.usage-statistics.preview.plugin-sharing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9306,6 +9309,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.usage-statistics.preview.plugin-sharing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14585,6 +14589,7 @@
 {"asset": "screenshot:search/reranked", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.usage-statistics.preview.plugin-sharing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17356,6 +17361,7 @@
 {"asset": "screenshot:usage-statistics/status", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/status", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/accounts", "feature": "admin.users", "relation": "shows", "origin": "auto", "rule": "route /admin/users"}
+{"asset": "screenshot:users/accounts", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/accounts", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/accounts", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/accounts", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17364,6 +17370,7 @@
 {"asset": "screenshot:users/accounts", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/edit-user", "feature": "admin.users", "relation": "shows", "origin": "auto", "rule": "route /admin/users"}
 {"asset": "screenshot:users/edit-user", "feature": "admin.users.accounts", "relation": "shows", "origin": "auto", "rule": "string UserName"}
+{"asset": "screenshot:users/edit-user", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/edit-user", "feature": "admin.users.accounts.edit", "relation": "shows", "origin": "auto", "rule": "string EditNamed"}
 {"asset": "screenshot:users/edit-user", "feature": "admin.users.accounts.role", "relation": "shows", "origin": "auto", "rule": "string Role"}
 {"asset": "screenshot:users/edit-user", "feature": "admin.users.accounts.status", "relation": "shows", "origin": "auto", "rule": "string Active"}
@@ -17381,6 +17388,7 @@
 {"asset": "screenshot:users/edit-user", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/new-user", "feature": "admin.users", "relation": "shows", "origin": "auto", "rule": "route /admin/users"}
 {"asset": "screenshot:users/new-user", "feature": "admin.users.accounts", "relation": "shows", "origin": "auto", "rule": "string UserName"}
+{"asset": "screenshot:users/new-user", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/new-user", "feature": "admin.users.accounts.role", "relation": "shows", "origin": "auto", "rule": "string Role"}
 {"asset": "screenshot:users/new-user", "feature": "admin.users.new-user", "relation": "shows", "origin": "auto", "rule": "string NewUser"}
 {"asset": "screenshot:users/new-user", "feature": "admin.users.permissions.principal", "relation": "shows", "origin": "auto", "rule": "string PrincipalRole"}
@@ -17424,6 +17432,7 @@
 {"asset": "screenshot:users/permissions", "feature": "admin.users", "relation": "shows", "origin": "auto", "rule": "route /admin/users"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users.accounts", "relation": "shows", "origin": "auto", "rule": "string Role"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users.accounts.actions", "relation": "shows", "origin": "auto", "rule": "string Actions"}
+{"asset": "screenshot:users/permissions", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users.accounts.role", "relation": "shows", "origin": "auto", "rule": "string Role"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users.permissions", "relation": "shows", "origin": "auto", "rule": "string ProjectPermissions"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users.permissions.grant", "relation": "shows", "origin": "auto", "rule": "string Grant"}
@@ -17442,6 +17451,7 @@
 {"asset": "screenshot:users/permissions", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/permissions", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/sign-in-methods", "feature": "admin.users", "relation": "shows", "origin": "auto", "rule": "route /admin/users"}
+{"asset": "screenshot:users/sign-in-methods", "feature": "admin.users.accounts.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/sign-in-methods", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/sign-in-methods", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/sign-in-methods", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
