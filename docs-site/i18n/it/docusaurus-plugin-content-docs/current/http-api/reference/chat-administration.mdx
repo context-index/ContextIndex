@@ -86,7 +86,7 @@ Quante conversazioni ha un utente (solo il numero, mai titoli o testo): eliminar
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `user` | percorso | stringa | sì |  |  |
+| `user` | percorso | stringa | sì |  | L'utente: id o nome utente. |
 
 **Risposte**
 
@@ -103,7 +103,7 @@ Quante conversazioni ha un utente (solo il numero, mai titoli o testo): eliminar
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}

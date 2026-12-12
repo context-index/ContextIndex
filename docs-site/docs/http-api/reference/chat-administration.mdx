@@ -86,7 +86,7 @@ How many conversations a user has (the number only, never titles or text): delet
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `user` | path | string | yes |  |  |
+| `user` | path | string | yes |  | The user: id or user name. |
 
 **Responses**
 
@@ -103,7 +103,7 @@ How many conversations a user has (the number only, never titles or text): delet
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/chat/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/chat/users/alice"
 ```
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
