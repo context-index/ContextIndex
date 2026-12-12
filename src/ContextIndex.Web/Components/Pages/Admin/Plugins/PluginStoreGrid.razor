@@ -7,7 +7,7 @@
 @* The store's browse grid (like the Hugging Face search of the model pages): a search box, the category chips (only categories that have
    plugins, with their counts), the price chips (free; paid only while the ContextIndex Cloud has sales open) and "Compatible with this computer", the count, and the cards nine at a time
    with "Show more". Filtering is local (the listings are already loaded); nothing is contacted. Counted: plugin-store.search.used (once per
-   search), plugin-store.filter.<category|price|compatible>, plugin-store.card.opened, plugin-store.more. *@
+   search), plugin-store.filter.<category|price|compatible>, plugin-store.card.opened (.levels, .licensing-change), plugin-store.more. *@
 <div class="ci-store" data-testid="plugin-store-browse" data-ui-id="admin.plugins.store.browse">
     <div class="ci-store-toolbar">
         <div class="ci-store-search" role="search" aria-label="@L["PluginStoreSearchLabel"]">
@@ -250,6 +250,7 @@
     {
         CountFeature("plugin-store.card.opened");
         if (listing.HasFreeLevel) CountFeature("plugin-store.card.opened.levels");
+        if (listing.Cloud is { FreeLicenseAvailable: true, LicensingModel.LicensingChangesAt: not null }) CountFeature("plugin-store.card.opened.licensing-change");
         await OnOpen.InvokeAsync(listing);
     }
 }

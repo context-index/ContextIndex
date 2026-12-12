@@ -283,7 +283,8 @@ public sealed record CloudSeatChoice(string PluginId, string SubscriptionId, IRe
 
 /// <summary>What one maintenance pass of the background service did.</summary>
 /// <param name="NewPlugins">New plugins of the store announced with the notification <c>plugin.new</c> by this pass.</param>
-public sealed record CloudMaintenance(int FreeRenewed, int FreeFailed, bool LicensesSynced, bool StatusRefreshed, int NewPlugins = 0);
+/// <param name="LicensingChanges">Notices of announced licensing changes of free plugins raised by this pass (<c>plugin.licensing_change</c>).</param>
+public sealed record CloudMaintenance(int FreeRenewed, int FreeFailed, bool LicensesSynced, bool StatusRefreshed, int NewPlugins = 0, int LicensingChanges = 0);
 
 /// <summary>A paid subscription of this server (a ContextIndex Cloud licence that is not Personal or a trial).</summary>
 /// <param name="GraceEndsAt">The licence keeps working until then while the renewal is fetched (expiry + grace days).</param>
