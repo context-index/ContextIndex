@@ -12,9 +12,9 @@ namespace ContextIndex.Core.Usage;
 
 /// <summary>
 /// The allow-list of the feature usage counts of the anonymous usage statistics (report schema 2, section <c>features</c>). A key is
-/// <c>category:name</c>; categories and names come from <c>feature-usage-keys.json</c> next to this file (an embedded resource, copied
-/// verbatim into the receiver), never from user input: page keys are route templates (<c>/projects/{id}</c>), never addresses with ids.
-/// Anything not on the list is not counted.
+/// <c>category:name</c>; categories and names come from <c>feature-usage-keys.json</c> next to this file (an embedded resource), never
+/// from user input: page keys are route templates (<c>/projects/{id}</c>), never addresses with ids. Anything not on the list is not
+/// counted. The receiver's list keeps every key of this one, the same settings, and the keys retired here; FeatureUsageTests pins both.
 /// </summary>
 public static partial class FeatureUsageKeys
 {

@@ -70,13 +70,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Language `account.auth-layout.language-switch` (action): 0 / 0 / 0 — **changed**
     - Theme toggle `account.auth-layout.theme-toggle` (action): 22 / 0 / 0 — **changed**
   - Authorize application `account.consent` (page): 2 / 0 / 0 — **changed**
-    - Allow read-only access `account.consent.approve` (action): 0 / 0 / 0 — **changed**
-    - Deny `account.consent.deny` (action): 0 / 0 / 0 — **changed**
-    - Self-registered application `account.consent.dynamic-warning` (element): 0 / 0 / 0 — **changed**
+    - Allow read-only access `account.consent.approve` (action): 0 / 0 / 0
+    - Deny `account.consent.deny` (action): 0 / 0 / 0
+    - Self-registered application `account.consent.dynamic-warning` (element): 0 / 0 / 0
     - Write access warning `account.consent.mcp-write` (element): 14 / 0 / 0 — **changed**
     - Read-only access `account.consent.read-only` (element): 0 / 0 / 0
-    - Authorization request `account.consent.request` (element): 0 / 0 / 0 — **changed**
-    - Requested scopes `account.consent.scopes` (element): 0 / 0 / 0 — **changed**
+    - Authorization request `account.consent.request` (element): 0 / 0 / 0
+    - Requested scopes `account.consent.scopes` (element): 0 / 0 / 0
   - Access denied `account.denied` (page): 0 / 0 / 0
     - Access denied `account.denied.message` (element): 0 / 0 / 0
   - Forgot password? `account.forgot-password` (page): 1 / 0 / 0 — **changed**
@@ -983,7 +983,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Unload when idle `admin.models.hardware-tab.idle-unload` (setting): 5 / 0 / 0 — **changed**
         - Unloaded after {0} min idle `admin.models.hardware-tab.idle-unload.automatic-unload` (behavior): 0 / 0 / 0
         - Unloaded to free the GPU for {0} `admin.models.hardware-tab.idle-unload.gpu-sharing` (behavior): 0 / 0 / 0
-        - GPU sharing with the chat models is off `admin.models.hardware-tab.idle-unload.gpu-sharing-off` (element): 0 / 0 / 0 — **changed**
+        - GPU sharing with the chat models is off `admin.models.hardware-tab.idle-unload.gpu-sharing-off` (element): 0 / 0 / 0
       - Live usage `admin.models.hardware-tab.live-usage` (section): 2 / 0 / 0
         - Live usage `admin.models.hardware-tab.live-usage.clock` (behavior): 0 / 0 / 0
         - Live usage `admin.models.hardware-tab.live-usage.overall` (element): 0 / 0 / 0
@@ -1437,7 +1437,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Microsoft Teams hint `admin.notifications.webhook-dialog.teams-hint` (element): 1 / 0 / 0 — **changed**
       - Webhook URL `admin.notifications.webhook-dialog.url` (setting): 6 / 0 / 0 — **changed**
   - OAuth clients `admin.oauth-clients` (page): 4 / 0 / 0 — **changed**
-    - Connecting MCP clients `admin.oauth-clients.connection` (section): 2 / 0 / 0 — **changed**
+    - Connecting MCP clients `admin.oauth-clients.connection` (section): 2 / 0 / 0
     - OAuth is disabled `admin.oauth-clients.disabled` (element): 0 / 0 / 0 — **changed**
     - Register client `admin.oauth-clients.form` (section): 2 / 0 / 0 — **changed**
       - Client ID `admin.oauth-clients.form.client-id` (setting): 2 / 0 / 0 — **changed**
@@ -1742,7 +1742,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Open the next action `admin.plugins.installed.next-action` (action): 5 / 0 / 0 — **changed**
       - Sort installed packages `admin.plugins.installed.sort` (setting): 12 / 0 / 0 — **changed**
       - Upload package `admin.plugins.installed.upload` (action): 8 / 0 / 0 — **changed**
-    - Hash-bound loading `admin.plugins.loader-safety` (behavior): 0 / 0 / 0 — **changed**
+    - Hash-bound loading `admin.plugins.loader-safety` (behavior): 0 / 0 / 0
     - Model-placement plugins `admin.plugins.open-core-gpu` (behavior): 0 / 0 / 0 — **changed**
     - Re-index all projects `admin.plugins.reindex-all` (action): 1 / 0 / 0 — **changed**
     - The analyzers changed. Re-index the projects so that existing files are analyzed with the current plugins. `admin.plugins.reindex-hint` (element): 1 / 0 / 0 — **changed**
@@ -2337,46 +2337,46 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Answer from `chat.welcome.mode-cards` (element): 2 / 0 / 0
     - Suggestions `chat.welcome.suggestions` (action): 1 / 0 / 0 — **changed**
     - Set up web search `chat.welcome.web-setup-card` (element): 2 / 0 / 0
-- Settings `config` (section): 0 / 0 / 0 — **changed**
+- Settings `config` (section): 0 / 0 / 0
   - Configuration: chat `config.chat` (section): 0 / 0 / 0 — **changed**
-    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0 — **changed**
-    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0 — **changed**
-    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0 — **changed**
-    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0 — **changed**
-    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0 — **changed**
-    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0 — **changed**
-    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0 — **changed**
-  - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0 — **changed**
+    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0
+    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0
+    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0
+    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0
+    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0
+    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0
+    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0
+  - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0
+    - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0
     - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0
   - Configuration: database `config.database` (section): 0 / 0 / 0 — **changed**
-    - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0 — **changed**
-    - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0 — **changed**
-    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0 — **changed**
-    - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0 — **changed**
-    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0 — **changed**
+    - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0
+    - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0
+    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0
+    - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0
+    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0
   - Configuration: documentation `config.documentation` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Documentation:BaseUrl `config.documentation.base-url` (setting): 2 / 0 / 0 — **changed**
   - Configuration: embeddings `config.embeddings` (section): 0 / 0 / 0 — **changed**
-    - Configuration: embeddings `config.embeddings.acceleration` (setting): 0 / 0 / 0 — **changed**
-    - Configuration: embeddings `config.embeddings.device-id` (setting): 0 / 0 / 0 — **changed**
-    - Configuration: embeddings `config.embeddings.directml-feed` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.acceleration` (setting): 0 / 0 / 0
+    - Configuration: embeddings `config.embeddings.device-id` (setting): 0 / 0 / 0
+    - Configuration: embeddings `config.embeddings.directml-feed` (setting): 0 / 0 / 0
     - Configuration: embeddings `config.embeddings.hardware-store` (behavior): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.idle-unload-minutes` (setting): 0 / 0 / 0 — **changed**
-    - Configuration: embeddings `config.embeddings.share-gpu-with-chat` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.idle-unload-minutes` (setting): 0 / 0 / 0
+    - Configuration: embeddings `config.embeddings.share-gpu-with-chat` (setting): 0 / 0 / 0
   - Configuration: general `config.general` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:AllowInsecureHttp `config.general.allow-insecure-http` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:AllowedSourceRoots `config.general.allowed-source-roots` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:DataDirectory `config.general.data-directory` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:DataDirectory `config.general.data-directory` (setting): 0 / 0 / 0
     - ContextIndex:DeploymentMode `config.general.deployment-mode` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:DeploymentMode `config.general.findings` (behavior): 0 / 0 / 0
-    - ContextIndex:PublicBaseUrl `config.general.public-base-url` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:PublicBaseUrl `config.general.public-base-url` (setting): 0 / 0 / 0
   - Configuration: git `config.git` (section): 0 / 0 / 0 — **changed**
-    - AllowedRemoteHosts `config.git.allowed-remote-hosts` (setting): 0 / 0 / 0 — **changed**
-    - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 0 — **changed**
+    - AllowedRemoteHosts `config.git.allowed-remote-hosts` (setting): 0 / 0 / 0
+    - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 0
   - Configuration: models `config.models` (section): 0 / 0 / 0 — **changed**
     - Configuration: models `config.models.cli` (behavior): 0 / 0 / 0
-    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0
   - Configuration: monitoring `config.monitoring` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds `config.monitoring.adapter-interval` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns `config.monitoring.budget-concurrent-runs` (setting): 0 / 0 / 0
@@ -2397,62 +2397,62 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Notifications: DispatchIntervalSeconds `config.notifications.dispatch-interval` (setting): 0 / 0 / 0
     - Notifications: Enabled `config.notifications.enabled` (setting): 0 / 0 / 0
     - Notifications: TelegramApiBaseUrl `config.notifications.telegram-api-base-url` (setting): 0 / 0 / 0
-  - Configuration: oauth `config.oauth` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: oauth `config.oauth` (section): 0 / 0 / 0
+    - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 0
+    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0
+    - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 0
   - Configuration: oidc `config.oidc` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0
   - Configuration: passkeys `config.passkeys` (section): 0 / 0 / 0 — **changed**
     - Where passkeys work `config.passkeys.environment` (behavior): 0 / 0 / 0
-    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Passkeys:ServerDomain `config.passkeys.server-domain` (setting): 0 / 0 / 0 — **changed**
-  - Configuration: plugins `config.plugins` (section): 0 / 0 / 0 — **changed**
-    - Plugins: ApprovedSha256 `config.plugins.approved-sha256` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Directory `config.plugins.directory` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Enabled `config.plugins.enabled` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 0
+    - ContextIndex:Passkeys:ServerDomain `config.passkeys.server-domain` (setting): 0 / 0 / 0
+  - Configuration: plugins `config.plugins` (section): 0 / 0 / 0
+    - Plugins: ApprovedSha256 `config.plugins.approved-sha256` (setting): 0 / 0 / 0
+    - Plugins: Directory `config.plugins.directory` (setting): 0 / 0 / 0
+    - Plugins: Enabled `config.plugins.enabled` (setting): 0 / 0 / 0
     - Plugins: Licensing:AllowOfflineActivation `config.plugins.licensing.allow-offline-activation` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Signing:TrustedPublisherKeys `config.plugins.trusted-publisher-keys` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0
+    - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0
+    - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0
+    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0
+    - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0
+    - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0
+    - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0
+    - Plugins: Signing:TrustedPublisherKeys `config.plugins.trusted-publisher-keys` (setting): 0 / 0 / 0
   - Configuration: remote-mcp `config.remote-mcp` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:RemoteMcp:AllowDynamicClientRegistration `config.remote-mcp.dynamic-registration` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:RemoteMcp:AllowDynamicClientRegistration `config.remote-mcp.dynamic-registration` (setting): 0 / 0 / 0
     - ContextIndex:RemoteMcp:Enabled `config.remote-mcp.enabled` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0 — **changed**
-  - Configuration: search `config.search` (section): 0 / 0 / 0 — **changed**
-    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0 — **changed**
-      - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0 — **changed**
+    - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0
+  - Configuration: search `config.search` (section): 0 / 0 / 0
+    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0
+      - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
-      - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0 — **changed**
-      - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0 — **changed**
+      - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
+      - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0
   - Configuration: setup `config.setup` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0
   - Configuration: storage `config.storage` (section): 0 / 0 / 0 — **changed**
     - AllowSharedStorage `config.storage.allow-shared-storage` (setting): 1 / 0 / 0 — **changed**
-    - CatalogRefreshSeconds `config.storage.catalog-refresh-seconds` (setting): 0 / 0 / 0 — **changed**
+    - CatalogRefreshSeconds `config.storage.catalog-refresh-seconds` (setting): 0 / 0 / 0
     - ConnectorCheckIntervalMinutes `config.storage.connector-check-interval` (setting): 0 / 0 / 0 — **changed**
-    - FederatedQueryConcurrency `config.storage.federated-query-concurrency` (setting): 0 / 0 / 0 — **changed**
-    - IdleCloseMinutes `config.storage.idle-close-minutes` (setting): 0 / 0 / 0 — **changed**
-    - LargeSqliteProjectChunks `config.storage.large-sqlite-project-chunks` (setting): 0 / 0 / 0 — **changed**
-    - LargeSqliteProjectSizeMb `config.storage.large-sqlite-project-size-mb` (setting): 0 / 0 / 0 — **changed**
-    - MaxOpenDatabases `config.storage.max-open-databases` (setting): 0 / 0 / 0 — **changed**
-    - PostgresMaxOpenDatabases `config.storage.postgres-max-open-databases` (setting): 0 / 0 / 0 — **changed**
-    - PostgresMaxPoolSizePerDatabase `config.storage.postgres-max-pool-size` (setting): 0 / 0 / 0 — **changed**
-    - ProjectQueryTimeoutSeconds `config.storage.project-query-timeout` (setting): 0 / 0 / 0 — **changed**
-    - SqliteDirectory `config.storage.sqlite-directory` (setting): 0 / 0 / 0 — **changed**
-    - VectorCacheIdleMinutes `config.storage.vector-cache-idle-minutes` (setting): 0 / 0 / 0 — **changed**
+    - FederatedQueryConcurrency `config.storage.federated-query-concurrency` (setting): 0 / 0 / 0
+    - IdleCloseMinutes `config.storage.idle-close-minutes` (setting): 0 / 0 / 0
+    - LargeSqliteProjectChunks `config.storage.large-sqlite-project-chunks` (setting): 0 / 0 / 0
+    - LargeSqliteProjectSizeMb `config.storage.large-sqlite-project-size-mb` (setting): 0 / 0 / 0
+    - MaxOpenDatabases `config.storage.max-open-databases` (setting): 0 / 0 / 0
+    - PostgresMaxOpenDatabases `config.storage.postgres-max-open-databases` (setting): 0 / 0 / 0
+    - PostgresMaxPoolSizePerDatabase `config.storage.postgres-max-pool-size` (setting): 0 / 0 / 0
+    - ProjectQueryTimeoutSeconds `config.storage.project-query-timeout` (setting): 0 / 0 / 0
+    - SqliteDirectory `config.storage.sqlite-directory` (setting): 0 / 0 / 0
+    - VectorCacheIdleMinutes `config.storage.vector-cache-idle-minutes` (setting): 0 / 0 / 0
   - Configuration: support `config.support` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Support:BuyMeACoffee `config.support.buy-me-a-coffee` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Support:Enabled `config.support.enabled` (setting): 9 / 0 / 0 — **changed**
@@ -2462,7 +2462,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:Support:Sponsors `config.support.sponsors` (setting): 0 / 0 / 0
     - ContextIndex:Support:Stripe `config.support.stripe` (setting): 0 / 0 / 0
     - ContextIndex:Support `config.support.validation` (behavior): 0 / 0 / 0
-  - Configuration: updates `config.updates` (section): 0 / 0 / 0 — **changed**
+  - Configuration: updates `config.updates` (section): 0 / 0 / 0
     - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0
     - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0
     - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0
@@ -2477,7 +2477,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Runtime switches `config.usage-statistics.runtime-switches` (behavior): 0 / 0 / 0
     - ContextIndex:UsageStatistics:UnsentRetentionDays `config.usage-statistics.unsent-retention` (setting): 0 / 0 / 0
 - Integrations & MCP `developers` (page, /developers): 15 / 0 / 0 — **changed**
-  - Your credentials `developers.credentials` (section): 1 / 0 / 0 — **changed**
+  - Your credentials `developers.credentials` (section): 1 / 0 / 0
   - HTTP API examples `developers.examples` (section): 1 / 0 / 0 — **changed**
   - HTTP API `developers.http-api` (section): 3 / 0 / 0 — **changed**
   - Local · stdio `developers.local` (section): 6 / 0 / 0 — **changed**
@@ -2648,17 +2648,17 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Graph explorer behaviour `graph.behavior` (section): 0 / 0 / 0
     - Graphs for agents and scripts `graph.behavior.agent-equivalents` (behavior): 0 / 0 / 0
     - Graph limits `graph.behavior.limits` (behavior): 0 / 0 / 0
-    - Narrow screens `graph.behavior.responsive` (behavior): 0 / 0 / 0 — **changed**
+    - Narrow screens `graph.behavior.responsive` (behavior): 0 / 0 / 0
     - Shareable graph URL `graph.behavior.url` (behavior): 0 / 0 / 0
   - Graph canvas `graph.canvas` (section): 1 / 0 / 0 — **changed**
     - Edge labels `graph.canvas.edge-labels` (element): 0 / 0 / 0
-    - Fit to view `graph.canvas.fit` (action): 0 / 0 / 0 — **changed**
-    - Keyboard `graph.canvas.keyboard` (behavior): 0 / 0 / 0 — **changed**
-    - Node and edge styles `graph.canvas.node-styles` (element): 0 / 0 / 0 — **changed**
-    - Mouse and touch `graph.canvas.pointer` (behavior): 0 / 0 / 0 — **changed**
-    - Re-layout `graph.canvas.relayout` (action): 0 / 0 / 0 — **changed**
+    - Fit to view `graph.canvas.fit` (action): 0 / 0 / 0
+    - Keyboard `graph.canvas.keyboard` (behavior): 0 / 0 / 0
+    - Node and edge styles `graph.canvas.node-styles` (element): 0 / 0 / 0
+    - Mouse and touch `graph.canvas.pointer` (behavior): 0 / 0 / 0
+    - Re-layout `graph.canvas.relayout` (action): 0 / 0 / 0
     - The graph canvas could not be started in this browser; use the table view. `graph.canvas.unavailable` (element): 0 / 0 / 0
-    - Zoom `graph.canvas.zoom` (action): 0 / 0 / 0 — **changed**
+    - Zoom `graph.canvas.zoom` (action): 0 / 0 / 0
   - Graph completeness `graph.completeness` (element): 0 / 0 / 0
   - Cross-project map `graph.cross-project` (section): 1 / 0 / 0
   - Graph error `graph.error` (element): 0 / 0 / 0 — **changed**
@@ -2711,7 +2711,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Legend `graph.workbench.legend` (element): 0 / 0 / 0
     - Mermaid export `graph.workbench.mermaid-dialog` (dialog): 1 / 0 / 0 — **changed**
     - Mermaid export `graph.workbench.mermaid-export` (action): 0 / 0 / 0
-    - Graph view `graph.workbench.mode` (element): 0 / 0 / 0 — **changed**
+    - Graph view `graph.workbench.mode` (element): 0 / 0 / 0
     - Projects `graph.workbench.project-filter` (element): 0 / 0 / 0
     - Show relationships `graph.workbench.show-relationships` (element): 0 / 0 / 0
 - Overview `home` (page, /): 32 / 0 / 0 — **changed**
@@ -2919,7 +2919,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Confirm `layout.confirm-dialog.result` (behavior): 0 / 0 / 0
   - Keyword-only results `layout.degraded-mode-notice` (element): 0 / 0 / 0
   - An unhandled error has occurred. `layout.error-banner` (element): 0 / 0 / 0 — **changed**
-  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0
+  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0 — **changed**
   - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0
   - Made with love in Switzerland `layout.made-in-switzerland` (element): 0 / 0 / 0 — **changed**
   - Not found `layout.not-found` (element): 0 / 0 / 0
@@ -2955,7 +2955,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - OAuth clients `layout.sidebar.developers.oauth-clients` (element): 0 / 0 / 0
       - Plugins `layout.sidebar.developers.plugins` (element): 0 / 0 / 0
     - Local instance `layout.sidebar.instance-card` (element): 0 / 0 / 0
-      - License `layout.sidebar.instance-card.license` (action): 0 / 0 / 0 — **changed**
+      - License `layout.sidebar.instance-card.license` (action): 0 / 0 / 0
       - Remote MCP endpoint enabled `layout.sidebar.instance-card.remote-mcp` (element): 0 / 0 / 0
       - stdio · local CLI `layout.sidebar.instance-card.transports` (element): 0 / 0 / 0
       - Version {0}, open the release notes `layout.sidebar.instance-card.version` (action): 0 / 0 / 0
@@ -41879,7 +41879,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (1): developers.credentials: sources, strings
 
-### Pages with changed source files only (120)
+### Pages with changed source files only (119)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -41910,7 +41910,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
-- `administration/usage-statistics`: 51 feature(s)
 - `administration/users-and-access`: 78 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)
