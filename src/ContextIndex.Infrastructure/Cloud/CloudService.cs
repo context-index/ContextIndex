@@ -958,6 +958,14 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var due = free.RenewAfter is { } after ? now >= after : now >= free.ExpiresAt - RenewalMargin;
             if (!due || free.BecamePaid || free.ConfirmationRequired && free.LastAttemptAt is { } tried && now - tried < LicenseSyncInterval) continue;
             if (free.LastAttemptAt is { } last && free.LastError is not null && now - last < TimeSpan.FromMinutes(Math.Clamp(Settings.CheckIntervalMinutes, 5, 1440))) continue;
+            // A trial or a bought licence installed since (scenario C: a paid plugin with a free Personal licence): the free Personal licence is
+            // not renewed over it and is forgotten, like the free-plugin licence (MaintainFreePluginsAsync).
+            if (await BetterLicenceInstalledAsync(free.PluginId, free, cancellationToken) is { } better)
+            {
+                await DropFreeLicenceStateAsync(free.PluginId, cancellationToken, free.Kind);
+                logger.LogInformation("The free licence of {PluginId} is not renewed: the {Licence} is installed", free.PluginId, better);
+                continue;
+            }
             try
             {
                 var plugin = new CloudCatalogPlugin { Id = free.PluginId, Name = free.PluginId };
