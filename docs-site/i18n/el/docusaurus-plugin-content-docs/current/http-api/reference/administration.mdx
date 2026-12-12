@@ -5397,7 +5397,7 @@ curl -X POST \
 
 Ζητά τώρα τη δωρεάν άδεια ενός εγκατεστημένου δωρεάν προσθέτου (περιλαμβάνεται η εμπορική χρήση, χωρίς επιβεβαίωση) και ενεργοποιεί τη θέση της online.
 
-ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. Send the free-licence declaration in the optional body \{use, termsVersion\} or make it before (PUT free-license-declaration); without it the request is recorded as not stated.
+Το ContextIndex ζητά αυτή την άδεια αυτόματα όταν εγκαθίσταται ένα δωρεάν πρόσθετο και την ανανεώνει όσο ο διακομιστής είναι συνδεδεμένος. Ένα δωρεάν πρόσθετο χωρίς έγκυρη άδεια φορτώνεται αλλά παραμένει ανενεργό· μετά την ενεργοποίηση η άδεια λειτουργεί και εκτός σύνδεσης μέχρι τη λήξη της συν τις ημέρες χάριτος. Στείλτε τη δήλωση για τις δωρεάν άδειες στο προαιρετικό σώμα \{use, termsVersion\} ή κάντε τη πριν (PUT free-license-declaration)· χωρίς αυτήν το αίτημα καταγράφεται ως «χωρίς δήλωση».
 
 | | |
 |---|---|
@@ -5446,7 +5446,7 @@ curl -X POST \
 
 Η δήλωση για τις δωρεάν άδειες αυτής της εγκατάστασης: ποιος χρησιμοποιεί το ContextIndex (ιδιώτης για προσωπικούς σκοπούς ή για ένα έργο, ή εταιρεία ή οργανισμός).
 
-required=true: the user interface asks for it (again) before it requests the next free licence - none was made, or the licence terms changed since. The declaration is recorded with the free licences; it does not change what they allow. A request without it is recorded as not stated.
+required=true: το περιβάλλον χρήστη τη ζητά (ξανά) πριν ζητήσει την επόμενη δωρεάν άδεια - δεν έγινε καμία, ή οι όροι άδειας χρήσης άλλαξαν από τότε. Η δήλωση καταγράφεται μαζί με τις δωρεάν άδειες· δεν αλλάζει όσα επιτρέπουν. Ένα αίτημα χωρίς αυτήν καταγράφεται ως «χωρίς δήλωση».
 
 | | |
 |---|---|

@@ -5397,7 +5397,7 @@ curl -X POST \
 
 Demande maintenant la licence gratuite d'un plugin gratuit installé (usage commercial inclus, sans confirmation) et active son poste en ligne.
 
-ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. Send the free-licence declaration in the optional body \{use, termsVersion\} or make it before (PUT free-license-declaration); without it the request is recorded as not stated.
+ContextIndex demande cette licence automatiquement lorsqu'un plugin gratuit est installé et la renouvelle tant que le serveur est en ligne. Un plugin gratuit sans licence valide est chargé mais reste inactif ; une fois activée, la licence fonctionne aussi hors ligne jusqu'à son expiration plus les jours de grâce. Envoyez la déclaration pour les licences gratuites dans le corps facultatif \{use, termsVersion\} ou faites-la avant (PUT free-license-declaration) ; sans elle, la demande est enregistrée comme « non déclaré ».
 
 | | |
 |---|---|
@@ -5446,7 +5446,7 @@ curl -X POST \
 
 La déclaration pour les licences gratuites de cette installation : qui utilise ContextIndex (un particulier à des fins privées ou pour un projet, ou une entreprise ou organisation).
 
-required=true: the user interface asks for it (again) before it requests the next free licence - none was made, or the licence terms changed since. The declaration is recorded with the free licences; it does not change what they allow. A request without it is recorded as not stated.
+required=true : l'interface utilisateur la demande (à nouveau) avant de demander la prochaine licence gratuite - aucune n'a été faite, ou les conditions de licence ont changé depuis. La déclaration est enregistrée avec les licences gratuites ; elle ne change rien à ce qu'elles permettent. Une demande sans elle est enregistrée comme « non déclaré ».
 
 | | |
 |---|---|
