@@ -495,6 +495,41 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.DoesNotContain("personal use", detail.Markup, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("en", "The free licence of Free lines is renewed until 3/1/2027. Licences issued before run until they expire; then the plugin pauses. ContextIndex keeps working.", "Free until 3/1/2027")]
+    [InlineData("ar", "يُجدَّد الترخيص المجاني لـ Free lines حتى", "مجاني حتى")]
+    public void An_announced_licensing_change_of_a_free_plugin_is_shown_with_its_utc_date_in_neutral_words(string culture, string callout, string badge)
+    {
+        UseCulture(culture);
+        // The catalog date (licensingChangesAt) is a calendar day in UTC: shown without a time and never shifted to local time.
+        var date = new DateTimeOffset(2027, 3, 1, 0, 0, 0, TimeSpan.Zero);
+        var cloud = Cloud("acme.free-lines", "Free lines", forSale: false, trialDays: null) with
+        {
+            FreeLicenseAvailable = true, LicensingModel = new CloudStoreLicensing("A", "none", "device", 14, date, null, null),
+        };
+        var listing = new PluginStoreListing(cloud.Id, null, cloud);
+
+        var detail = Detail(listing);
+        var text = Dom.One(detail, "[data-ui-id='admin.plugins.store.detail.licensing-change']").TextContent.Trim();
+        Assert.StartsWith(callout, text, StringComparison.Ordinal);
+        Assert.DoesNotMatch("(?i)price|buy|purchase|offer|discount", text);
+        Assert.Empty(Dom.All(detail, "[data-ui-id='admin.plugins.store.detail.licensing-change'] a"));
+        Assert.Contains(badge, context.Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<ContextIndex.Web.SharedResource>>()
+            ["CloudFreeUntilBadge", PluginCloudSection.UtcDay(date)].Value, StringComparison.Ordinal);
+
+        // The cloud section's badge and free-licence callout read the same store entry; only a free plugin with a date has one.
+        var store = new CloudStore("test", "1", date, null, null, null, [cloud, Cloud("acme.paid", "Paid")]);
+        Assert.Equal(("Free lines", date), PluginCloudSection.LicensingChangeOf(store, "acme.free-lines"));
+        Assert.Null(PluginCloudSection.LicensingChangeOf(store, "acme.paid"));
+        Assert.Null(PluginCloudSection.LicensingChangeOf(null, "acme.free-lines"));
+
+        // Opening its card is counted; without a date (cancelled, or sales closed) nothing is shown.
+        Dom.One(Grid([listing]), "[data-plugin='acme.free-lines'] [data-ui-id='admin.plugins.store.card.open']").Click();
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.card.opened.licensing-change"));
+        var none = listing with { Cloud = cloud with { LicensingModel = cloud.LicensingModel! with { LicensingChangesAt = null } } };
+        Assert.Empty(Dom.All(Detail(none), "[data-ui-id='admin.plugins.store.detail.licensing-change']"));
+    }
+
     [Fact]
     public void A_plugin_with_a_free_basic_level_says_so_while_sales_are_open_and_shows_the_level_of_the_installed_licence()
     {

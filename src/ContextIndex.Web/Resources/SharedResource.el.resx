@@ -7225,6 +7225,9 @@
   <data name="CloudUserSeats" xml:space="preserve"><value>Χρήστες</value></data>
   <data name="CloudUserSeatsHint" xml:space="preserve"><value>Το {0} αδειοδοτείται ανά συσκευή και ανά χρήστη: ο αριθμός των ατόμων που το χρησιμοποιούν.</value></data>
   <data name="NtfBody_plugin_new" xml:space="preserve"><value>Το {0} είναι πλέον διαθέσιμο στο κατάστημα του ContextIndex Cloud. {1}</value></data>
+  <data name="NtfType_plugin_licensing_change" xml:space="preserve"><value>Ειδοποίηση άδειας για ένα πρόσθετο</value></data>
+  <data name="NtfTitle_plugin_licensing_change" xml:space="preserve"><value>Αλλαγή στην άδεια του {0} στις {1}</value></data>
+  <data name="NtfBody_plugin_licensing_change" xml:space="preserve"><value>{2}</value></data>
   <data name="NtfTitle_plugin_new" xml:space="preserve"><value>Νέο στο κατάστημα: {0}</value></data>
   <data name="NtfType_plugin_new" xml:space="preserve"><value>Νέο πρόσθετο στο κατάστημα</value></data>
   <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>Επιλέξτε CHF ή USD ή αφήστε την επιλογή του νομίσματος στη σελίδα πληρωμής.</value></data>
@@ -7535,6 +7538,7 @@
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Άλλα</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Δωρεάν για προσωπική χρήση</value></data>
   <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Δωρεάν βασικό επίπεδο</value></data>
+  <data name="CloudFreeUntilBadge" xml:space="preserve"><value>Δωρεάν έως {0}</value></data>
   <data name="PluginStoreLevelsText" xml:space="preserve"><value>Η δωρεάν άδεια περιλαμβάνει το βασικό επίπεδο· το προηγμένο επίπεδο χρειάζεται άδεια που το περιλαμβάνει.</value></data>
   <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Βασικό επίπεδο</value></data>
   <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Προηγμένο επίπεδο</value></data>
@@ -7595,6 +7599,9 @@
   <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Δωρεάν · χωρίς δωρεάν άδεια όσο το ContextIndex Cloud είναι απενεργοποιημένο</value></data>
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Δωρεάν · το ContextIndex Cloud δεν προσφέρει δωρεάν άδεια για αυτό το πρόσθετο</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>Το {0} δεν λαμβάνει πλέον άδεια δωρεάν προσθέτων. Η τρέχουσα άδεια ισχύει μέχρι να λήξει.</value></data>
+  <data name="Svc_CloudLicensingChangeAnnounced" xml:space="preserve"><value>Η δωρεάν άδεια του {0} ανανεώνεται έως τις {1}. Οι άδειες που εκδόθηκαν πριν ισχύουν μέχρι να λήξουν· έπειτα το πρόσθετο τίθεται σε παύση. Το ContextIndex συνεχίζει να λειτουργεί.</value></data>
+  <data name="Svc_CloudLicensingChangeReminder" xml:space="preserve"><value>Η δωρεάν άδεια του {0} ανανεώνεται μόνο έως τις {1} (απομένουν {2} ημέρα(ες)). Οι άδειες που εκδόθηκαν πριν ισχύουν μέχρι να λήξουν· έπειτα το πρόσθετο τίθεται σε παύση. Το ContextIndex συνεχίζει να λειτουργεί.</value></data>
+  <data name="Svc_CloudLicensingChangeWithdrawn" xml:space="preserve"><value>Η ανακοινωμένη αλλαγή στην άδεια του {0} στις {1} δεν ισχύει πλέον: η δωρεάν άδειά του εξακολουθεί να ανανεώνεται.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>Το {0} δεν είναι εγκατεστημένο δωρεάν πρόσθετο: η άδεια δωρεάν προσθέτων ισχύει μόνο για δωρεάν πρόσθετα που είναι εγκατεστημένα εδώ.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>Το {0} έχει ήδη άδεια που καλύπτει περισσότερα από τη δωρεάν άδεια (για παράδειγμα δοκιμαστική περίοδο): η δωρεάν άδεια δεν ζητήθηκε, ώστε να παραμείνει αυτή η άδεια.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Η δωρεάν άδεια αποκτήθηκε και ενεργοποιήθηκε για αυτόν τον υπολογιστή.</value></data>

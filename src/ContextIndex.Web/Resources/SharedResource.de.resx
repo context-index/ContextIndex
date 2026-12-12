@@ -7225,6 +7225,9 @@
   <data name="CloudUserSeats" xml:space="preserve"><value>Benutzer</value></data>
   <data name="CloudUserSeatsHint" xml:space="preserve"><value>{0} wird pro Gerät und pro Benutzer lizenziert: die Anzahl der Personen, die es nutzen.</value></data>
   <data name="NtfBody_plugin_new" xml:space="preserve"><value>{0} ist jetzt im Store der ContextIndex Cloud verfügbar. {1}</value></data>
+  <data name="NtfType_plugin_licensing_change" xml:space="preserve"><value>Lizenzhinweis zu einem Plugin</value></data>
+  <data name="NtfTitle_plugin_licensing_change" xml:space="preserve"><value>Lizenzänderung von {0} am {1}</value></data>
+  <data name="NtfBody_plugin_licensing_change" xml:space="preserve"><value>{2}</value></data>
   <data name="NtfTitle_plugin_new" xml:space="preserve"><value>Neu im Store: {0}</value></data>
   <data name="NtfType_plugin_new" xml:space="preserve"><value>Neues Plugin im Store</value></data>
   <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>Wähle CHF oder USD, oder überlass die Wahl der Währung der Bezahlseite.</value></data>
@@ -7535,6 +7538,7 @@
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Andere</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Kostenlos für private Nutzung</value></data>
   <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Kostenlose Basisstufe</value></data>
+  <data name="CloudFreeUntilBadge" xml:space="preserve"><value>Kostenlos bis {0}</value></data>
   <data name="PluginStoreLevelsText" xml:space="preserve"><value>Die kostenlose Lizenz umfasst die Basisstufe; die erweiterte Stufe braucht eine Lizenz, die sie umfasst.</value></data>
   <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Basisstufe</value></data>
   <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Erweiterte Stufe</value></data>
@@ -7595,6 +7599,9 @@
   <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Kostenlos · keine kostenlose Lizenz, solange ContextIndex Cloud ausgeschaltet ist</value></data>
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Kostenlos · ContextIndex Cloud bietet für dieses Plugin keine kostenlose Lizenz an</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>{0} bekommt keine Lizenz für kostenlose Plugins mehr. Die aktuelle Lizenz gilt bis zu ihrem Ablauf.</value></data>
+  <data name="Svc_CloudLicensingChangeAnnounced" xml:space="preserve"><value>Die kostenlose Lizenz von {0} wird bis {1} verlängert. Zuvor ausgestellte Lizenzen gelten bis zu ihrem Ablauf; danach pausiert das Plugin. ContextIndex läuft weiter.</value></data>
+  <data name="Svc_CloudLicensingChangeReminder" xml:space="preserve"><value>Die kostenlose Lizenz von {0} wird nur noch bis {1} verlängert (noch {2} Tag(e)). Zuvor ausgestellte Lizenzen gelten bis zu ihrem Ablauf; danach pausiert das Plugin. ContextIndex läuft weiter.</value></data>
+  <data name="Svc_CloudLicensingChangeWithdrawn" xml:space="preserve"><value>Die angekündigte Lizenzänderung von {0} am {1} entfällt: Die kostenlose Lizenz wird weiterhin verlängert.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} ist kein installiertes kostenloses Plugin: Die Lizenz für kostenlose Plugins gibt es nur für kostenlose Plugins, die hier installiert sind.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>{0} hat bereits eine Lizenz, die mehr abdeckt als die kostenlose Lizenz (zum Beispiel eine Testphase): Die kostenlose Lizenz wurde nicht angefordert, damit diese Lizenz bleibt.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Die kostenlose Lizenz wurde geholt und für diesen Computer aktiviert.</value></data>

@@ -620,6 +620,9 @@ public static class ServiceMessages
     public const string CloudFreePluginLicenseNotFree = "{0} is not an installed free plugin: the free-plugin licence is only for free plugins installed here.";
     public const string CloudFreePluginLicenseNotNeeded = "{0} already has a licence that covers more than the free licence (for example a trial): the free licence was not requested, so that licence stays.";
     public const string CloudFreePluginBecamePaid = "{0} no longer gets a free-plugin licence. The current licence runs until it expires.";
+    public const string CloudLicensingChangeAnnounced = "The free licence of {0} is renewed until {1}. Licences issued before run until they expire; then the plugin pauses. ContextIndex keeps working.";
+    public const string CloudLicensingChangeReminder = "The free licence of {0} is renewed only until {1} ({2} day(s) left). Licences issued before run until they expire; then the plugin pauses. ContextIndex keeps working.";
+    public const string CloudLicensingChangeWithdrawn = "The announced licensing change of {0} on {1} no longer applies: its free licence is still renewed.";
     public const string CloudDeclarationUseInvalid = "Choose who uses ContextIndex: person-private, person-project or organisation.";
     public const string CloudDeclarationRequired = "State who uses ContextIndex before a free licence is requested: use = person-private, person-project or organisation (or make the declaration on the ContextIndex Cloud page). Nothing was sent.";
     public const string CloudTrialUnavailable = "{0} offers no trial.";

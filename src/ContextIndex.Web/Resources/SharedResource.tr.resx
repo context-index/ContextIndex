@@ -7225,6 +7225,9 @@
   <data name="CloudUserSeats" xml:space="preserve"><value>Kullanıcılar</value></data>
   <data name="CloudUserSeatsHint" xml:space="preserve"><value>{0} cihaz başına ve kullanıcı başına lisanslanır: onu kullanan kişi sayısı.</value></data>
   <data name="NtfBody_plugin_new" xml:space="preserve"><value>{0} artık ContextIndex Cloud mağazasında kullanılabilir. {1}</value></data>
+  <data name="NtfType_plugin_licensing_change" xml:space="preserve"><value>Bir eklenti için lisans bildirimi</value></data>
+  <data name="NtfTitle_plugin_licensing_change" xml:space="preserve"><value>{0} için {1} tarihinde lisans değişikliği</value></data>
+  <data name="NtfBody_plugin_licensing_change" xml:space="preserve"><value>{2}</value></data>
   <data name="NtfTitle_plugin_new" xml:space="preserve"><value>Mağazada yeni: {0}</value></data>
   <data name="NtfType_plugin_new" xml:space="preserve"><value>Mağazada yeni eklenti</value></data>
   <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>CHF veya USD seçin ya da para birimini ödeme sayfasına bırakın.</value></data>
@@ -7535,6 +7538,7 @@
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Diğer</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Kişisel kullanım için ücretsiz</value></data>
   <data name="PluginStorePriceFreeBasic" xml:space="preserve"><value>Ücretsiz temel düzey</value></data>
+  <data name="CloudFreeUntilBadge" xml:space="preserve"><value>{0} tarihine kadar ücretsiz</value></data>
   <data name="PluginStoreLevelsText" xml:space="preserve"><value>Ücretsiz lisans temel düzeyi içerir; gelişmiş düzey, onu içeren bir lisans gerektirir.</value></data>
   <data name="CloudLicenseLevelBasic" xml:space="preserve"><value>Temel düzey</value></data>
   <data name="CloudLicenseLevelAdvanced" xml:space="preserve"><value>Gelişmiş düzey</value></data>
@@ -7595,6 +7599,9 @@
   <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Ücretsiz · ContextIndex Cloud kapalıyken ücretsiz lisans yok</value></data>
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Ücretsiz · ContextIndex Cloud bu eklenti için ücretsiz lisans sunmuyor</value></data>
   <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>{0} artık ücretsiz eklenti lisansı almıyor. Mevcut lisans süresi dolana kadar geçerlidir.</value></data>
+  <data name="Svc_CloudLicensingChangeAnnounced" xml:space="preserve"><value>{0} için ücretsiz lisans {1} tarihine kadar yenilenir. Daha önce verilen lisanslar süreleri dolana kadar geçerlidir; ardından eklenti duraklatılır. ContextIndex çalışmaya devam eder.</value></data>
+  <data name="Svc_CloudLicensingChangeReminder" xml:space="preserve"><value>{0} için ücretsiz lisans yalnızca {1} tarihine kadar yenilenir ({2} gün kaldı). Daha önce verilen lisanslar süreleri dolana kadar geçerlidir; ardından eklenti duraklatılır. ContextIndex çalışmaya devam eder.</value></data>
+  <data name="Svc_CloudLicensingChangeWithdrawn" xml:space="preserve"><value>{0} için {1} tarihinde duyurulan lisans değişikliği artık geçerli değil: ücretsiz lisansı yenilenmeye devam ediyor.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} yüklü bir ücretsiz eklenti değil: ücretsiz eklenti lisansı yalnızca burada yüklü ücretsiz eklentiler içindir.</value></data>
   <data name="Svc_CloudFreePluginLicenseNotNeeded" xml:space="preserve"><value>{0} zaten ücretsiz lisanstan daha fazlasını kapsayan bir lisansa sahip (örneğin bir deneme): ücretsiz lisans istenmedi, bu nedenle o lisans kalıyor.</value></data>
   <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Ücretsiz lisans alındı ve bu bilgisayar için etkinleştirildi.</value></data>
