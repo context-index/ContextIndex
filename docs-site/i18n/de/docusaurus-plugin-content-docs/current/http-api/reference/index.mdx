@@ -103,7 +103,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Administration](./reference/administration) | 173 | Administrator |
 | [Benutzer und Zugriff](./reference/users-and-access) | 11 | Administrator |
 | [Anmeldemethoden](./reference/sign-in-methods) | 5 | Administrator |
-| [Chat-Administration](./reference/chat-administration) | 27 | Administrator |
+| [Chat-Administration](./reference/chat-administration) | 28 | Administrator |
 | [Administration der Überwachung](./reference/monitoring-administration) | 26 | Administrator |
 | [Administration der Benachrichtigungen](./reference/notification-administration) | 14 | Administrator |
 | [Datenbank-Konnektoren](./reference/database-connectors) | 7 | Administrator |
@@ -113,7 +113,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-424 Endpunkte in 24 Gruppen.
+425 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -409,7 +409,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`POST /api/v1/admin/permissions`](./reference/users-and-access#post-admin-permissions) | Einem Benutzer, einer Rolle oder einer Gruppe des Identitätsanbieters eine Projektberechtigung erteilen oder sie ändern (auditiert alte → neue Stufe). | Benutzer und Zugriff | Administrator |
 | [`GET /api/v1/admin/users/{user}`](./reference/users-and-access#get-admin-users-user) | Ein Benutzer (nach ID oder Benutzername) mit Rollen, Sperre, Wiederherstellungscodes und der Anzahl seiner Anmeldemethoden. | Benutzer und Zugriff | Administrator |
 | [`PUT /api/v1/admin/users/{user}`](./reference/users-and-access#put-admin-users-user) | Anzeigename, E-Mail, Rolle oder Aktivierungsstatus eines Benutzers ändern (ausgelassene Werte bleiben erhalten; auditiert alt → neu). | Benutzer und Zugriff | Administrator |
-| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Einen Benutzer, seine API-Schlüssel und Berechtigungen löschen (nicht das eigene Konto; auditiert). | Benutzer und Zugriff | Administrator |
+| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | Einen Benutzer, seine API-Schlüssel, Berechtigungen und Chat-Unterhaltungen löschen (nicht das eigene Konto; auditiert). | Benutzer und Zugriff | Administrator |
 | [`POST /api/v1/admin/users/{user}/password`](./reference/users-and-access#post-admin-users-user-password) | Ein neues Passwort für einen lokalen Benutzer festlegen (entsperrt das Konto, beendet seine Sitzungen; neue Wiederherstellungscodes bei der nächsten Anmeldung; auditiert). | Benutzer und Zugriff | Administrator |
 | [`POST /api/v1/admin/users/{user}/unlock`](./reference/users-and-access#post-admin-users-user-unlock) | Eine Anmeldesperre aufheben (auditiert). | Benutzer und Zugriff | Administrator |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](./reference/users-and-access#post-admin-users-user-recovery-codes) | Die Wiederherstellungscodes eines lokalen Benutzers ungültig machen; der Benutzer sieht bei der nächsten Anmeldung einen neuen Satz (auditiert). | Benutzer und Zugriff | Administrator |
@@ -422,6 +422,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](./reference/sign-in-methods#delete-admin-sign-in-policy-secrets-name) | Ein Geheimnis des SMS-Anbieters entfernen (auditiert). | Anmeldemethoden | Administrator |
 | [`POST /api/v1/admin/sign-in-policy/sms-test`](./reference/sign-in-methods#post-admin-sign-in-policy-sms-test) | Eine Test-SMS mit den gespeicherten Anbietereinstellungen senden und das Ergebnis speichern (die Voraussetzung, um SMS-Codes zu erlauben; auditiert, Nummer maskiert). | Anmeldemethoden | Administrator |
 | [`GET /api/v1/admin/chat/models`](./reference/chat-administration#get-admin-chat-models) | Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherschätzungen, Kompatibilität), installierte Modelle, Downloads, Laufzeitzustand und Einstellungen. | Chat-Administration | Administrator |
+| [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text): Das Löschen des Kontos löscht sie mit. | Chat-Administration | Administrator |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | Gemeinsame Laufzeit: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter. | Chat-Administration | Administrator |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | GPU erneut versuchen: einen gemerkten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, Gerät verloren) und die Vulkan-Geräte erneut prüfen; das nächste Laden eines Modells plant neu (auditiert). | Chat-Administration | Administrator |
 | [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true. | Chat-Administration | Administrator |

@@ -87,7 +87,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [الإدارة](./reference/administration) | 173 | مسؤول |
 | [المستخدمون والوصول](./reference/users-and-access) | 11 | مسؤول |
 | [طرق تسجيل الدخول](./reference/sign-in-methods) | 5 | مسؤول |
-| [إدارة المحادثة](./reference/chat-administration) | 27 | مسؤول |
+| [إدارة المحادثة](./reference/chat-administration) | 28 | مسؤول |
 | [إدارة المراقبة](./reference/monitoring-administration) | 26 | مسؤول |
 | [إدارة الإشعارات](./reference/notification-administration) | 14 | مسؤول |
 | [موصلات قواعد البيانات](./reference/database-connectors) | 7 | مسؤول |
@@ -97,7 +97,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
-424 نقطة نهاية في 24 مجموعة.
+425 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -393,7 +393,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`POST /api/v1/admin/permissions`](./reference/users-and-access#post-admin-permissions) | منح إذن مشروع (أو تغييره) لمستخدم أو دور أو مجموعة من موفّر الهوية (يُسجَّل في سجل التدقيق المستوى القديم ← الجديد). | المستخدمون والوصول | مسؤول |
 | [`GET /api/v1/admin/users/{user}`](./reference/users-and-access#get-admin-users-user) | مستخدم واحد (بالمعرّف أو اسم المستخدم) مع أدواره وحالة القفل ورموز الاسترداد وعدد طرق تسجيل الدخول لديه. | المستخدمون والوصول | مسؤول |
 | [`PUT /api/v1/admin/users/{user}`](./reference/users-and-access#put-admin-users-user) | تغيير الاسم المعروض لمستخدم أو بريده الإلكتروني أو دوره أو حالة تفعيله (تبقى القيم المحذوفة من الطلب كما هي؛ ويُسجَّل في سجل التدقيق القديم ← الجديد). | المستخدمون والوصول | مسؤول |
-| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | حذف مستخدم ومفاتيح API الخاصة به ومنح الأذونات (لا يشمل حسابك أنت؛ يُسجَّل في سجل التدقيق). | المستخدمون والوصول | مسؤول |
+| [`DELETE /api/v1/admin/users/{user}`](./reference/users-and-access#delete-admin-users-user) | حذف مستخدم ومفاتيح API الخاصة به ومنح الأذونات ومحادثاته (لا يشمل حسابك أنت؛ يُسجَّل في سجل التدقيق). | المستخدمون والوصول | مسؤول |
 | [`POST /api/v1/admin/users/{user}/password`](./reference/users-and-access#post-admin-users-user-password) | تعيين كلمة مرور جديدة لمستخدم محلي (يرفع قفل الحساب وينهي جلساته؛ وتُنشأ رموز استرداد جديدة عند تسجيل الدخول التالي؛ يُسجَّل في سجل التدقيق). | المستخدمون والوصول | مسؤول |
 | [`POST /api/v1/admin/users/{user}/unlock`](./reference/users-and-access#post-admin-users-user-unlock) | رفع قفل تسجيل الدخول (يُسجَّل في سجل التدقيق). | المستخدمون والوصول | مسؤول |
 | [`POST /api/v1/admin/users/{user}/recovery-codes`](./reference/users-and-access#post-admin-users-user-recovery-codes) | إبطال رموز الاسترداد لمستخدم محلي؛ ويرى المستخدم مجموعة جديدة عند تسجيل الدخول التالي (يُسجَّل في سجل التدقيق). | المستخدمون والوصول | مسؤول |
@@ -406,6 +406,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](./reference/sign-in-methods#delete-admin-sign-in-policy-secrets-name) | إزالة سر موفّر SMS (يُسجَّل في سجل التدقيق). | طرق تسجيل الدخول | مسؤول |
 | [`POST /api/v1/admin/sign-in-policy/sms-test`](./reference/sign-in-methods#post-admin-sign-in-policy-sms-test) | إرسال رسالة SMS تجريبية بإعدادات الموفّر المحفوظة وتسجيل النتيجة (شرط السماح برموز SMS؛ يُسجَّل في سجل التدقيق مع إخفاء الرقم). | طرق تسجيل الدخول | مسؤول |
 | [`GET /api/v1/admin/chat/models`](./reference/chat-administration#get-admin-chat-models) | الكتالوج (المستودعات المثبَّتة على إصدار محدد، والمراجعات، وSHA-256، والتراخيص، وتقديرات الذاكرة، والتوافق)، والنماذج المثبَّتة، والتنزيلات، وصحة بيئة التشغيل، والإعدادات. | إدارة المحادثة | مسؤول |
+| [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | عدد محادثات المستخدم (العدد فقط، دون العناوين أو النصوص): حذف الحساب يحذفها معه. | إدارة المحادثة | مسؤول |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | بيئة التشغيل المشتركة: عمليات التوليد الجارية والمنتظرة في قائمة الانتظار، والنموذج المحمَّل، والمكتبة الأصلية، وآخر إنتاجية، والأخطاء لكل مزوّد. | إدارة المحادثة | مسؤول |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | إعادة محاولة GPU: نسيان إخفاق GPU محفوظ (فشل التهيئة، أو فشل الاختبار الذاتي أو بطؤه، أو فقدان الجهاز) وفحص أجهزة Vulkan مجددًا؛ ويعيد التحميل التالي للنموذج التخطيط (يُسجَّل في سجل التدقيق). | إدارة المحادثة | مسؤول |
 | [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | تفعيل المحادثة؛ والنماذج الافتراضية والمفعَّلة والخاصة بكل مشروع؛ والقيم الافتراضية للتوليد وحدود كل محادثة، وإعدادات السياق، وCPU/GPU، والتزامن، وقائمة الانتظار، والمهلة، والاحتفاظ، والذاكرة، والبحث على الويب، ونقاط النهاية (يُسجَّل في سجل التدقيق). يتطلب السماح بنقاط النهاية البعيدة remoteEndpointsConsent=true؛ ويتطلب تفعيل البحث على الويب webSearchConsent=true. | إدارة المحادثة | مسؤول |
