@@ -435,6 +435,7 @@ public static class ServiceMessages
     public const string ChatEndpointNotLocal = "Only endpoints on this machine (loopback) are allowed. Allow remote endpoints with an explicit consent first.";
     public const string ChatEndpointRemoteHttps = "Remote endpoints must use HTTPS.";
     public const string ChatRemoteConsentRequired = "Allowing remote endpoints requires confirming that questions and source excerpts will be sent to them.";
+    public const string ChatConversationCleanupConfirmation = "Deleting conversations automatically needs a second confirmation: conversations without activity for this long are deleted permanently every day, with their messages and memory notes.";
     public const string ChatDisabled = "The AI chat is disabled. An administrator can enable it under Administration > Local AI models.";
     public const string ChatDisabledByConfiguration = "The AI chat is disabled by the server configuration (ContextIndex:Chat:Allowed=false).";
     public const string ChatNoModel = "No chat model is selected. An administrator can install a model and choose a default under Administration > Local AI models.";

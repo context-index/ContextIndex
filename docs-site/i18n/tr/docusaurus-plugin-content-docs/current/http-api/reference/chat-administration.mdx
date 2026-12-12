@@ -140,6 +140,8 @@ curl -X POST \
 
 Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller; üretim varsayılanları ve konuşma başına sınırlar, bağlam, CPU/GPU, eşzamanlılık, kuyruk, zaman aşımı, saklama, hafıza, web araması ve uç nokta ayarları (denetim kaydına alınır). Uzak uç noktalara izin vermek remoteEndpointsConsent=true gerektirir; web aramasını etkinleştirmek webSearchConsent=true gerektirir.
 
+settings.retentionDays: 0 (varsayılan) konuşmaları kullanıcıları silene kadar saklar. Otomatik silmeyi açmak veya süresini kısaltmak ikinci onay olan confirmConversationCleanup=true gerektirir (olmadan: RetentionDays için 400); değişiklik ve her temizlik denetim kaydına alınır.
+
 | | |
 |---|---|
 | Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
@@ -219,7 +221,8 @@ Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller
       "schedules": [],
       "models": {}
     },
-    "retentionDays": 90,
+    "retentionDays": 0,
+    "defaultsRevision": 0,
     "modelEventRetentionDays": 0,
     "ollama": {
       "enabled": false,
@@ -236,7 +239,8 @@ Sohbeti etkinleştir; varsayılan, etkinleştirilmiş ve proje bazında modeller
     "allowRemoteEndpoints": false
   },
   "remoteEndpointsConsent": false,
-  "webSearchConsent": false
+  "webSearchConsent": false,
+  "confirmConversationCleanup": false
 }
 ```
 
@@ -258,7 +262,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
+  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
   "http://127.0.0.1:5184/api/v1/admin/chat/settings"
 ```
 
@@ -1519,6 +1523,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `generationTimeoutSeconds` | tam sayı (int32) | hayır |  |
 | `runtime` | [`ChatRuntimeSettings`](#schema-chatruntimesettings) | hayır |  |
 | `retentionDays` | tam sayı (int32) | hayır |  |
+| `defaultsRevision` | tam sayı (int32) | hayır |  |
 | `modelEventRetentionDays` | tam sayı (int32) | hayır |  |
 | `ollama` | [`EndpointSettings`](#schema-endpointsettings) | hayır |  |
 | `openAiCompatible` | [`EndpointSettings`](#schema-endpointsettings) | hayır |  |
@@ -2100,6 +2105,7 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirli
 | `settings` | [`ChatSettings`](#schema-chatsettings) | evet |  |
 | `remoteEndpointsConsent` | mantıksal | hayır |  |
 | `webSearchConsent` | mantıksal | hayır |  |
+| `confirmConversationCleanup` | mantıksal | hayır |  |
 
 ### `SecretRequest` {#schema-secretrequest}
 
