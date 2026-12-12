@@ -1198,10 +1198,17 @@
     private async Task<bool> SaveAsync(ChatSettings next, string message)
     {
         var saved = false;
+        // The second confirmation: turning on the automatic deletion of conversations, or shortening it.
+        var confirmCleanup = ChatSettings.NeedsCleanupConfirmation(settings, next);
+        if (confirmCleanup && !await Confirm.AskAsync(L["AiRetentionConfirmTitle"], L["AiRetentionConfirm", next.RetentionDays], L["AiRetentionConfirmTitle"], L["Cancel"]))
+            return false;
         if (await TryAsync(async () =>
             {
                 settings = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SaveSettingsAsync(scope,
-                    new SaveChatSettingsRequest { Settings = next, RemoteEndpointsConsent = remoteConsentGiven, WebSearchConsent = webConsentGiven }, ct));
+                    new SaveChatSettingsRequest
+                    {
+                        Settings = next, RemoteEndpointsConsent = remoteConsentGiven, WebSearchConsent = webConsentGiven, ConfirmConversationCleanup = confirmCleanup,
+                    }, ct));
                 draft = settings;
             }, message))
         {

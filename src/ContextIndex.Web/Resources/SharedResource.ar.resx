@@ -2791,6 +2791,8 @@
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = إبقاؤه محمَّلًا</value></data>
   <data name="AiRetentionDays" xml:space="preserve"><value>حذف المحادثات غير النشطة بعد</value></data>
   <data name="AiRetentionHint" xml:space="preserve"><value>الخيار «أبدًا» (الافتراضي) يُبقي كل محادثة محفوظة إلى أن يحذفها المستخدم صاحبها. أما غير ذلك فتُحذف يوميًا وبصورة نهائية المحادثات التي لم يطرأ عليها أي نشاط طوال هذه المدة، مع رسائلها وملاحظات ذاكرتها.</value></data>
+  <data name="AiRetentionConfirmTitle" xml:space="preserve"><value>حذف المحادثات تلقائيًا</value></data>
+  <data name="AiRetentionConfirm" xml:space="preserve"><value>ستُحذف نهائيًا كل يوم المحادثات التي لم يطرأ عليها نشاط لمدة {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، مع رسائلها وملاحظات ذاكرتها، دون أن يُسأل أصحابها. يُسجَّل هذا التغيير وكل عملية تنظيف في سجل التدقيق. هل تريد حذفها تلقائيًا؟</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>التوسيع عبر العلاقات</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>قدّم للنموذج أيضًا المقاطع النصية التي تعرّف الكيانات المذكورة في السؤال والكيانات المرتبطة بها (علاقات متحقَّق منها وموثَّقة، ضمن حدود).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>نموذج لكل مشروع</value></data>
@@ -2831,6 +2833,7 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>لا يُسمح إلا بنقاط النهاية على هذا الجهاز (loopback). للسماح بنقاط النهاية البعيدة، امنح موافقة صريحة أولًا.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>يجب أن تستخدم نقاط النهاية البعيدة HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>يتطلب السماح بنقاط النهاية البعيدة تأكيدك أن الأسئلة ومقتطفات المصادر ستُرسل إليها.</value></data>
+  <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف المحادثات تلقائيًا تأكيدًا ثانيًا: تُحذف نهائيًا كل يوم المحادثات التي لم يطرأ عليها نشاط طوال هذه المدة، مع رسائلها وملاحظات ذاكرتها.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>محادثة الذكاء الاصطناعي معطَّلة. يمكن لأحد المسؤولين تفعيلها ضمن الإدارة &gt; نماذج الذكاء الاصطناعي المحلية.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>محادثة الذكاء الاصطناعي معطَّلة في إعدادات الخادم (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>لم يُحدَّد أي نموذج محادثة. يمكن لأحد المسؤولين تثبيت نموذج واختيار نموذج افتراضي ضمن الإدارة &gt; نماذج الذكاء الاصطناعي المحلية.</value></data>

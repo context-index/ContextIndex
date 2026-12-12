@@ -230,7 +230,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`chat models device`](#chat-models-device) | Uzak | Bir sohbet modelini bir cihaza sabitler (auto, cpu veya gpu:&lt;id>). |
 | [`chat models gpu-retry`](#chat-models-gpu-retry) | Uzak | Bir hatadan sonra GPU'yu yeniden dener. |
 | [`chat settings show`](#chat-settings-show) | Uzak | Sohbet ayarları (modeller, üretim, çalışma zamanı, yerleşim, uç noktalar, web araması). |
-| [`chat settings set`](#chat-settings-set) | Uzak | Sohbet ayarlarını değiştirir (--set name=value veya --file); onaylar, iletişim kutularında olduğu gibi bayraklarla verilir. |
+| [`chat settings set`](#chat-settings-set) | Uzak | Sohbet ayarlarını değiştirir (--set name=value veya --file); onaylar, iletişim kutularında olduğu gibi bayraklarla verilir; konuşmaların otomatik silinmesini açmak veya süresini kısaltmak (retentionDays) bir kez daha onay ister. |
 | [`chat secrets list`](#chat-secrets-list) | Uzak | Hangi sohbet gizli değerlerinin saklandığı (değerleri asla gösterilmez). |
 | [`chat secrets set`](#chat-secrets-set) | Uzak | Bir sohbet gizli değerini saklar (huggingface-token veya openai-api-key; değer: istem veya CONTEXTINDEX_SECRET). |
 | [`chat secrets remove`](#chat-secrets-remove) | Uzak | Bir sohbet gizli değerini kaldırır. |
@@ -4277,7 +4277,7 @@ contextindex chat settings show
 
 ### `contextindex chat settings set` {#chat-settings-set}
 
-Sohbet ayarlarını değiştirir (--set name=value veya --file); onaylar, iletişim kutularında olduğu gibi bayraklarla verilir.
+Sohbet ayarlarını değiştirir (--set name=value veya --file); onaylar, iletişim kutularında olduğu gibi bayraklarla verilir; konuşmaların otomatik silinmesini açmak veya süresini kısaltmak (retentionDays) bir kez daha onay ister.
 
 ```text
 contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]

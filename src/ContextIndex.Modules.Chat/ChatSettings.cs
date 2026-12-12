@@ -95,13 +95,43 @@ public sealed record ChatSettings
 
     /// <summary>
     /// 0 (the default, owner decision 2026-12-12): a conversation is kept until its user deletes it. Above 0, an explicit choice of an
-    /// administrator: the daily maintenance permanently deletes conversations not updated for this many days, with their messages and memory
-    /// notes. Settings stored before keep their value (in 0.9.0-beta.5 and earlier the default was 90, written with every save).
+    /// administrator, confirmed a second time: the daily maintenance permanently deletes conversations not updated for this many days, with
+    /// their messages and memory notes. A stored 90 from before defaults revision 1 becomes 0 (<see cref="UpgradeDefaults"/>).
     /// </summary>
     public int RetentionDays { get; init; }
 
     /// <summary>The choices of <see cref="RetentionDays"/> in the settings (0: never, the default).</summary>
     public static readonly IReadOnlyList<int> RetentionChoices = [0, 30, 90, 180, 365, 730];
+
+    /// <summary>
+    /// True when <paramref name="after"/> turns the automatic deletion of conversations on or shortens it compared with the stored
+    /// <paramref name="before"/>: such a change needs a second confirmation (the dialog, <c>confirmConversationCleanup</c> in the API and CLI).
+    /// </summary>
+    public static bool NeedsCleanupConfirmation(ChatSettings before, ChatSettings after) =>
+        after.RetentionDays > 0 && (before.RetentionDays <= 0 || after.RetentionDays < before.RetentionDays);
+
+    /// <summary>
+    /// Revision of the built-in defaults the stored settings were last upgraded to (<see cref="UpgradeDefaults"/>); 0 for settings saved by
+    /// 0.9.0-beta.5 or earlier. Every save stores <see cref="CurrentDefaultsRevision"/>, so a value chosen after the upgrade is kept.
+    /// </summary>
+    public int DefaultsRevision { get; init; }
+
+    /// <summary>Current revision of the built-in defaults.</summary>
+    public const int CurrentDefaultsRevision = 1;
+
+    /// <summary>The conversation retention every save wrote before defaults revision 1: the old default, not an administrator's choice.</summary>
+    public const int LegacyRetentionDays = 90;
+
+    /// <summary>
+    /// Settings stored by an earlier version get the defaults changed since. Revision 1 (owner decision 2026-12-12): a stored conversation
+    /// retention of 90 days, the old default written with every save, becomes 0 (kept until the user deletes them); any other value stays.
+    /// Idempotent.
+    /// </summary>
+    public ChatSettings UpgradeDefaults() => DefaultsRevision >= CurrentDefaultsRevision ? this : this with
+    {
+        RetentionDays = RetentionDays == LegacyRetentionDays ? 0 : RetentionDays,
+        DefaultsRevision = CurrentDefaultsRevision,
+    };
 
     /// <summary>
     /// The model runtime's events (load, unload, failure, fallback, energy saving) older than this many days are deleted by the daily

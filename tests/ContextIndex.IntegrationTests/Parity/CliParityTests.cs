@@ -94,6 +94,31 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
     }
 
     [Fact]
+    public async Task Turning_on_the_automatic_deletion_of_conversations_asks_once_more_like_the_dialog()
+    {
+        try
+        {
+            // No terminal to ask on and no --yes: refused, nothing saved.
+            var refused = await RemoteAsync("chat", "settings", "set", "--set", "retentionDays=90");
+            Assert.NotEqual(0, refused.ExitCode);
+            Assert.Contains("--yes", refused.Error, StringComparison.Ordinal);
+            Assert.Equal(0, (int)JsonNode.Parse((await RemoteAsync("chat", "settings", "show", "--json")).Output)!["retentionDays"]!);
+
+            var saved = await RemoteAsync("chat", "settings", "set", "--set", "retentionDays=90", "--yes");
+            Assert.True(saved.ExitCode == 0, saved.Error);
+            Assert.Equal(90, (int)JsonNode.Parse((await RemoteAsync("chat", "settings", "show", "--json")).Output)!["retentionDays"]!);
+            // A longer period deletes less: no second question.
+            var longer = await RemoteAsync("chat", "settings", "set", "--set", "retentionDays=365");
+            Assert.True(longer.ExitCode == 0, longer.Error);
+        }
+        finally
+        {
+            var never = await RemoteAsync("chat", "settings", "set", "--set", "retentionDays=0");
+            Assert.True(never.ExitCode == 0, never.Error);
+        }
+    }
+
+    [Fact]
     public async Task First_time_settings_accept_omitted_properties_and_reject_misspellings()
     {
         var saved = await RemoteAsync("notifications", "set", "--set", "Email.HOST=smtp.example.org",

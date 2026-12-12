@@ -1871,7 +1871,7 @@
 {"feature": "admin.ai-models.settings.retention-days", "page": "administration/updates", "rules": ["quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/api-access", "rules": ["quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/api-analytics", "rules": ["quote AiEventKeep1Year"]}
-{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/local-ai-models", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever","quote AiRetentionDays"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/local-ai-models", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever","quote AiRetentionConfirmTitle"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/my-usage", "rules": ["quote AiEventKeep1Year"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/projects", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/search-quality", "rules": ["quote AiEventKeep1Year"]}

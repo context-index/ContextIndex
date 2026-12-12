@@ -2791,6 +2791,8 @@
   <data name="AiZeroKeeps" xml:space="preserve"><value>0 = mantieni caricato</value></data>
   <data name="AiRetentionDays" xml:space="preserve"><value>Elimina le conversazioni inattive dopo</value></data>
   <data name="AiRetentionHint" xml:space="preserve"><value>Mai (predefinito) conserva ogni conversazione finché il suo utente non la elimina. Altrimenti le conversazioni senza attività da così tanto tempo vengono eliminate definitivamente ogni giorno, con i loro messaggi e le note di memoria.</value></data>
+  <data name="AiRetentionConfirmTitle" xml:space="preserve"><value>Eliminare automaticamente le conversazioni</value></data>
+  <data name="AiRetentionConfirm" xml:space="preserve"><value>Le conversazioni senza attività da {0, plural, one {# giorno} other {# giorni}} verranno eliminate definitivamente ogni giorno, con i loro messaggi e le note di memoria; ai loro utenti non viene chiesto nulla. La modifica e ogni pulizia vengono registrate nel registro di audit. Eliminarle automaticamente?</value></data>
   <data name="AiRelationshipExpansion" xml:space="preserve"><value>Espansione tramite relazioni</value></data>
   <data name="AiRelationshipExpansionHint" xml:space="preserve"><value>Fornisce al modello anche i passaggi che definiscono le entità nominate nella domanda e le entità a cui sono correlate (relazioni verificate e documentate, in modo limitato).</value></data>
   <data name="AiProjectModels" xml:space="preserve"><value>Modello per progetto</value></data>
@@ -2831,6 +2833,7 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Sono consentiti solo endpoint su questa macchina (loopback). Consentire prima gli endpoint remoti con un consenso esplicito.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Gli endpoint remoti devono usare HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Per consentire endpoint remoti occorre confermare che domande ed estratti delle sorgenti verranno inviati a essi.</value></data>
+  <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>L'eliminazione automatica delle conversazioni richiede una seconda conferma: le conversazioni senza attività da così tanto tempo vengono eliminate definitivamente ogni giorno, con i loro messaggi e le note di memoria.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>La chat IA è disattivata. Un amministratore può attivarla in Amministrazione &gt; Modelli IA locali.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>La chat IA è disattivata dalla configurazione del server (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>Non è selezionato alcun modello di chat. Un amministratore può installare un modello e sceglierne uno predefinito in Amministrazione &gt; Modelli IA locali.</value></data>
