@@ -199,6 +199,13 @@
                     <div><dt>@L["Plugin"]</dt><dd class="ci-mono ci-break">@item.Id</dd></div>
                 </dl>
 
+                @* An announced licensing change of a free plugin (catalog licensingChangesAt, published only while it is announced): neutral wording. *@
+                @if (item.Cloud is { FreeLicenseAvailable: true, LicensingModel.LicensingChangesAt: { } changesAt })
+                {
+                    <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info" data-testid="plugin-store-detail-licensing-change"
+                             data-ui-id="admin.plugins.store.detail.licensing-change">@L["Svc_CloudLicensingChangeAnnounced", item.Name, PluginCloudSection.UtcDay(changesAt)]</Callout>
+                }
+
                 <section class="ci-stack-xs" aria-labelledby="@requirementsId" data-testid="plugin-store-detail-requirements" data-ui-id="admin.plugins.store.detail.requirements">
                     <h3 id="@requirementsId" class="ci-store-detail-h">@L["PluginStoreRequirements"]</h3>
                     @if (!item.Compatible)

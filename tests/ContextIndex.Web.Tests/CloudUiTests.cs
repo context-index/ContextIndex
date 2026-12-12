@@ -206,4 +206,64 @@ public sealed class CloudUiTests : IAsyncDisposable, ICloudOverviewReader
         Assert.True(cut.Find("input[data-ui-key='private']").HasAttribute("checked"));
         Assert.False(cut.Find("input[data-ui-key='project']").HasAttribute("checked"));
     }
+
+    /// <summary>The declaration and the free-plugin licence request as the dialogs see them.</summary>
+    private sealed class Declarations(bool required) : ICloudFreeLicenseDeclarations
+    {
+        public List<string> Calls { get; } = [];
+
+        public Task<CloudFreeLicenseDeclaration> GetFreeLicenseDeclarationAsync(AccessScope scope, CancellationToken cancellationToken) =>
+            Task.FromResult(new CloudFreeLicenseDeclaration(true, required ? null : CloudFreeLicenseUses.Organisation, "2026-11", null, null, "2026-11", required, 0, 0));
+
+        public Task<CloudFreeLicenseDeclaration> SetFreeLicenseDeclarationAsync(AccessScope scope, CloudFreeLicenseDeclarationRequest request, CancellationToken cancellationToken)
+        {
+            Calls.Add($"set {request.Use} {request.TermsVersion}");
+            required = false;
+            return GetFreeLicenseDeclarationAsync(scope, cancellationToken);
+        }
+
+        public Task<CloudLicenseResult> RequestFreePluginLicenseAsync(AccessScope scope, string pluginId, CloudFreeLicenseDeclarationRequest? declaration,
+            CancellationToken cancellationToken)
+        {
+            Calls.Add($"request {pluginId} {declaration?.Use ?? "-"}");
+            return Task.FromResult(new CloudLicenseResult(pluginId, "LIC-F", "sub_1", "Free", null, null, false, "activated",
+                new PluginLicenseInfo(true, true, null, null, null, null, null, null, null, null, [], null, null)));
+        }
+    }
+
+    [Fact]
+    public async Task An_upload_whose_free_licence_was_held_back_asks_the_declaration_then_requests_the_licence()
+    {
+        var declarations = new Declarations(required: true);
+        context.Services.AddSingleton<ICloudFreeLicenseDeclarations>(declarations);
+        context.Services.AddSingleton<FeatureUsageCounters>();
+        var requested = false;
+        var cut = context.Render<FreeLicenseStatementPrompt>(p => p.Add(c => c.PluginId, "acme.free").Add(c => c.UiId, "admin.plugins.install.free-license-statement")
+            .Add(c => c.OnRequested, () => requested = true));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("input[data-ui-id='admin.plugins.install.free-license-statement.declaration.who']")));
+        Assert.Contains("The free licence of acme.free was not requested yet", cut.Markup, StringComparison.Ordinal);
+        var button = cut.Find("[data-testid=free-license-statement-request]");
+        Assert.True(button.HasAttribute("disabled"));
+
+        await cut.Find("input[data-ui-key='organisation']").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "on" });
+        Assert.False(cut.Find("[data-testid=free-license-statement-request]").HasAttribute("disabled"));
+        await cut.Find("[data-testid=free-license-statement-request]").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        cut.WaitForAssertion(() => Assert.True(requested));
+        Assert.Equal(["set organisation 2026-11", "request acme.free -"], declarations.Calls);
+    }
+
+    [Fact]
+    public void The_declaration_gate_asks_nothing_when_the_statement_is_made_for_the_current_terms()
+    {
+        context.Services.AddSingleton<ICloudFreeLicenseDeclarations>(new Declarations(required: false));
+        var cut = context.Render<FreeLicenseDeclarationGate>(p => p.Add(c => c.UiId, "test.gate"));
+        cut.WaitForAssertion(() => Assert.True(cut.Instance.Ready));
+        Assert.Empty(cut.FindAll("[data-testid=free-license-declaration-gate]"));
+    }
+
+    [Fact]
+    public void The_free_personal_licence_dialog_shows_a_refusal_for_want_of_the_declaration()
+    {
+        Assert.Contains("use", PluginCloudSection.FreeLicenseErrorFields);
+    }
 }

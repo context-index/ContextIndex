@@ -48,7 +48,8 @@ public sealed record CloudFreeLicenseDeclarationState
 /// <param name="CurrentTermsVersion">The licence terms the ContextIndex Cloud has published now (null when unknown).</param>
 /// <param name="Required">The statement must be made (again) before the next free licence is requested in the user interface: none was made,
 /// or the licence terms changed since.</param>
-/// <param name="LicensesSent">How many free licences of this installation were last requested with the current statement, of <paramref name="Licenses"/>.</param>
+/// <param name="Licenses">The free licences of this installation (free-plugin and Personal) that are still kept (not those of a plugin that became paid).</param>
+/// <param name="LicensesSent">How many of <paramref name="Licenses"/> were last requested with the current statement.</param>
 public sealed record CloudFreeLicenseDeclaration(bool Enabled, string? Use, string? TermsVersion, DateTimeOffset? DeclaredAt, string? DeclaredBy, string? CurrentTermsVersion,
     bool Required, int Licenses, int LicensesSent)
 {

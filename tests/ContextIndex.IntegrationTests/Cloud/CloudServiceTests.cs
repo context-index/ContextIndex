@@ -408,6 +408,30 @@ public sealed class CloudServiceTests
     }
 
     [Fact]
+    public async Task A_free_personal_licence_is_never_renewed_over_a_trial_installed_since()
+    {
+        // Scenario C (a paid plugin with a free Personal licence): the administrator starts a trial over the held free Personal licence.
+        await using var setup = await CreateAsync();
+        setup.Cloud.Plugins[0] = setup.Cloud.Plugins[0] with { TrialDays = 30 };
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, PluginId, Confirmed(setup.Cloud), Ct));
+        var trial = await setup.RunAsync(s => s.StartTrialAsync(TestEnvironment.Admin, PluginId, new CloudTrialRequest(), Ct));
+        Assert.Equal(trial.LicenseId, (await setup.LicenseAsync()).LicenseId);
+        var requests = setup.Cloud.Calls.Count(c => c.Path == "/api/v1/free-licenses");
+
+        // After the free licence's renewal date the maintenance pass keeps the trial and forgets the free Personal licence.
+        setup.Time.Now += TimeSpan.FromDays(17);
+        var pass = await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal((0, 0), (pass.FreeRenewed, pass.FreeFailed));
+        var installed = await setup.LicenseAsync();
+        Assert.Equal(trial.LicenseId, installed.LicenseId);
+        Assert.Equal(PluginLicenseStates.Valid, installed.HostState);
+        Assert.Equal(requests, setup.Cloud.Calls.Count(c => c.Path == "/api/v1/free-licenses"));
+        Assert.Empty((await setup.RunAsync(s => s.GetAsync(TestEnvironment.Admin, false, Ct))).FreeLicenses);
+        Assert.Equal(0, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).FreeRenewed);
+    }
+
+    [Fact]
     public async Task The_yearly_reconfirmation_and_a_plugin_that_became_paid_are_recorded_for_the_administrator()
     {
         await using var setup = await CreateAsync();
