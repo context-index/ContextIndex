@@ -5397,7 +5397,7 @@ curl -X POST \
 
 Fordert jetzt die kostenlose Lizenz eines installierten kostenlosen Plugins an (kommerzielle Nutzung inbegriffen, keine Bestätigung) und aktiviert ihren Platz online.
 
-ContextIndex fordert diese Lizenz automatisch an, wenn ein kostenloses Plugin installiert wird, und verlängert sie, solange der Server online ist. Ein kostenloses Plugin ohne gültige Lizenz wird geladen, bleibt aber inaktiv; nach der Aktivierung funktioniert die Lizenz auch offline bis zu ihrem Ablauf plus die Tage der Kulanzzeit. Für die erste kostenlose Lizenz ist die Angabe für die kostenlosen Lizenzen nötig: Sende sie im optionalen Body \{use, termsVersion\} oder mache sie vorher (PUT free-license-declaration).
+ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days. Send the free-licence declaration in the optional body \{use, termsVersion\} or make it before (PUT free-license-declaration); without it the request is recorded as not stated.
 
 | | |
 |---|---|
@@ -5446,7 +5446,7 @@ curl -X POST \
 
 Die Angabe für die kostenlosen Lizenzen dieser Installation: wer ContextIndex nutzt (eine Privatperson für private Zwecke oder für ein Projekt oder ein Unternehmen bzw. eine Organisation).
 
-required=true: Sie muss (erneut) gemacht werden, bevor die nächste kostenlose Lizenz angefordert wird - es wurde noch keine gemacht, oder die Lizenzbedingungen haben sich seitdem geändert. Die Angabe wird mit den kostenlosen Lizenzen gespeichert; sie ändert nichts daran, was diese erlauben.
+required=true: the user interface asks for it (again) before it requests the next free licence - none was made, or the licence terms changed since. The declaration is recorded with the free licences; it does not change what they allow. A request without it is recorded as not stated.
 
 | | |
 |---|---|

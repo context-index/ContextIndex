@@ -149,7 +149,7 @@ public sealed record CloudConnectionState
     public DateTimeOffset? NewPluginsCheckedAt { get; init; }
     /// <summary>
     /// The free-licence declaration of this installation (person or company, private use or project; owner decisions 2026-12-12): sent with
-    /// every free licence request, renewals included; null = not made yet (the first free licence needs it).
+    /// every free licence request, renewals included; null = not made yet (requests go without it and are recorded as not stated).
     /// </summary>
     public CloudFreeLicenseDeclarationState? FreeLicenseDeclaration { get; init; }
     /// <summary>The licence-terms version the cloud reported as current with the last free licence (asks for the declaration again when it changes).</summary>
