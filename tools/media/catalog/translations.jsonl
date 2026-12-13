@@ -2787,6 +2787,7 @@
 {"key": "ChatDeleteMessage", "en": "'{0}' and all its messages, evidence and citations are deleted permanently.", "hashes": {"ar":"c9390331","de":"fe72229c","el":"ac15f363","es":"bd6bfbda","fr":"812db008","it":"d35b86e8","pt":"3c545169","tr":"dff3b4ce"}}
 {"key": "ChatDeleteTitle", "en": "Delete this conversation?", "hashes": {"ar":"12eb0d4b","de":"c9d2da6a","el":"8fce239f","es":"b20d955e","fr":"9c02aa7e","it":"c8462983","pt":"847eba7b","tr":"0c9cc8fd"}}
 {"key": "ChatDeleted", "en": "Deleted.", "hashes": {"ar":"17c1206c","de":"520269fe","el":"e7f283d0","es":"cd178118","fr":"046f142a","it":"ffd69140","pt":"cd178118","tr":"34deae47"}}
+{"key": "ChatDocumentationPages", "en": "Documentation pages", "hashes": {"ar":"938ff37f","de":"1d095f14","el":"371d2b19","es":"ed146f6f","fr":"7e63b27d","it":"70e6eef6","pt":"4aa6daf1","tr":"3de60362"}}
 {"key": "ChatDone", "en": "Done", "hashes": {"ar":"3ef541b9","de":"25d52d7e","el":"d09d47e0","es":"b5fa51d5","fr":"f28acc85","it":"05981f39","pt":"2801cb53","tr":"79c4b04b"}}
 {"key": "ChatEmptyHint", "en": "Answers are based only on the indexed sources of the selected projects and cite them as [S1], [S2], ... Every citation is checked against the retrieved evidence.", "hashes": {"ar":"92daec92","de":"a264f5c1","el":"9809e681","es":"d3a177b4","fr":"93aa7417","it":"4e1d95a9","pt":"cb3d747a","tr":"a0a15951"}}
 {"key": "ChatEmptyTitle", "en": "Ask about your code and documentation", "hashes": {"ar":"59c51238","de":"08c8bef1","el":"4a57eec2","es":"cdf2f63d","fr":"e9bdfb0b","it":"90e410b7","pt":"af87fe95","tr":"59cce477"}}
@@ -2885,6 +2886,8 @@
 {"key": "ChatOptionsSaved", "en": "Options saved for this conversation.", "hashes": {"ar":"002c59b7","de":"1c64aaf7","el":"a23c0abb","es":"1e7f284b","fr":"06ca5795","it":"868aa957","pt":"052da388","tr":"9e52593f"}}
 {"key": "ChatOriginData", "en": "Project data", "hashes": {"ar":"888abcd2","de":"b7fdfdbf","el":"c9fe5aa7","es":"5eb2acb9","fr":"820a5baa","it":"388c767c","pt":"97f9cbcb","tr":"10f8ffcb"}}
 {"key": "ChatOriginDataHint", "en": "Exact numbers and lists that read-only tools looked up in the index of your projects", "hashes": {"ar":"e33ff0a7","de":"afebf2a1","el":"521b28fc","es":"f1c7e74e","fr":"9e185118","it":"2b45218b","pt":"7139b61e","tr":"89a66b84"}}
+{"key": "ChatOriginDocumentation", "en": "Documentation", "hashes": {"ar":"e3b066ec","de":"c2ec0b49","el":"d4ddf2fb","es":"e0d07848","fr":"c205924d","it":"33a0a7ac","pt":"cbee450f","tr":"29f0d90c"}}
+{"key": "ChatOriginDocumentationHint", "en": "Pages of ContextIndex's own documentation, included in the installed version", "hashes": {"ar":"4cdd6011","de":"d83d6fc8","el":"91e320f0","es":"8c067eda","fr":"3d99db34","it":"df3efb56","pt":"047a9873","tr":"547578eb"}}
 {"key": "ChatOriginMemory", "en": "Memory", "hashes": {"ar":"0760bf59","de":"06ced26b","el":"d68b3f81","es":"03163333","fr":"90c30abc","it":"03163333","pt":"fcd95b14","tr":"26dade3a"}}
 {"key": "ChatOriginMemoryHint", "en": "From your memory notes", "hashes": {"ar":"2110f3cd","de":"c7f56aa5","el":"e8d95b81","es":"d676a76f","fr":"6184a0c6","it":"1480355f","pt":"8f175cea","tr":"390097ad"}}
 {"key": "ChatOriginMixedHint", "en": "From several kinds of sources", "hashes": {"ar":"2525ee7a","de":"926e667c","el":"0a1d234c","es":"601fea55","fr":"e1134487","it":"e1767b3f","pt":"b25bd2eb","tr":"8696b040"}}
@@ -2941,6 +2944,7 @@
 {"key": "ChatSource", "en": "Source", "hashes": {"ar":"64660bb8","de":"0378894a","el":"795a1e3f","es":"167a940c","fr":"0e570ca6","it":"a449426d","pt":"7b9afa8b","tr":"2f0db590"}}
 {"key": "ChatSourcesButton", "en": "Sources ({0})", "hashes": {"ar":"71044338","de":"62062adc","el":"ff82470a","es":"c53179f9","fr":"27a69ab5","it":"b11f804b","pt":"0c5c0b9e","tr":"6f329d41"}}
 {"key": "ChatSourcesCount", "en": "Sources: {0} cited of {1} retrieved", "hashes": {"ar":"b634f354","de":"30920224","el":"968a832b","es":"6a1c849e","fr":"a5d54007","it":"c8a6e638","pt":"2754c48a","tr":"d53ead97"}}
+{"key": "ChatSourcesDocumentation", "en": "Documentation ({0})", "hashes": {"ar":"256fa518","de":"c0095318","el":"5c936176","es":"e936b691","fr":"184b4f71","it":"43a9e672","pt":"41c2a30d","tr":"ca55a5a0"}}
 {"key": "ChatSourcesMemory", "en": "Memory", "hashes": {"ar":"0760bf59","de":"06ced26b","el":"d68b3f81","es":"03163333","fr":"90c30abc","it":"03163333","pt":"fcd95b14","tr":"26dade3a"}}
 {"key": "ChatSourcesProjectData", "en": "Project data ({0})", "hashes": {"ar":"8bd9cb97","de":"0c946d3f","el":"d16f6d8e","es":"8ac2e909","fr":"256ac1be","it":"916a0898","pt":"3b4fdf21","tr":"f441ef97"}}
 {"key": "ChatSourcesProjects", "en": "Projects ({0})", "hashes": {"ar":"86acc105","de":"b712f6f9","el":"22018bbc","es":"de8d790a","fr":"6421e010","it":"2803fd20","pt":"cccd9502","tr":"566226cb"}}
@@ -2988,6 +2992,8 @@
 {"key": "ChatToolByQuestion", "en": "Looked up for your question", "hashes": {"ar":"149b050b","de":"d0b71ee3","el":"a48c6286","es":"ced476fd","fr":"f0c92670","it":"e0871a87","pt":"1b8707c9","tr":"74805820"}}
 {"key": "ChatToolCalls", "en": "Project data looked up", "hashes": {"ar":"ac5ed48e","de":"0deb800b","el":"a54acbe4","es":"8624a500","fr":"d293ceb7","it":"32535fe4","pt":"452330bc","tr":"2f40e5eb"}}
 {"key": "ChatToolContext", "en": "Projects in scope", "hashes": {"ar":"6f47c82b","de":"c2740637","el":"9b41ac3a","es":"b77e2b63","fr":"09e37725","it":"ace8972d","pt":"af2d71d0","tr":"68f64e0c"}}
+{"key": "ChatToolDocumentation", "en": "Looked up the documentation", "hashes": {"ar":"e3075897","de":"d43a7be1","el":"8e630185","es":"32a0eb54","fr":"625e20e1","it":"3edebfc8","pt":"fd3f8750","tr":"c4931eac"}}
+{"key": "ChatToolDocumentationFor", "en": "Looked up the documentation: {0}", "hashes": {"ar":"010f4db8","de":"40e226c7","el":"44cdc9ac","es":"f1656d0c","fr":"708e4121","it":"78f1d6e9","pt":"c85d26c5","tr":"dbd61c6f"}}
 {"key": "ChatToolEntities", "en": "Looked up {0} in {1}", "hashes": {"ar":"433f74bb","de":"873a2f85","el":"80b83cd4","es":"cc46ce7a","fr":"242e26b7","it":"3a3b75ae","pt":"ec7fb7a3","tr":"931a410a"}}
 {"key": "ChatToolEntitiesAll", "en": "Looked up {0} in all projects", "hashes": {"ar":"3d0e2abd","de":"a03e7828","el":"ddd836f0","es":"59e51cf9","fr":"d9759ecb","it":"17e43b46","pt":"d2a0be7c","tr":"8de2752d"}}
 {"key": "ChatToolFailed", "en": "failed", "hashes": {"ar":"2519fef4","de":"e650a8f7","el":"aebffd61","es":"37ef5401","fr":"35392127","it":"69e23f5e","pt":"365a4301","tr":"937ddf0b"}}
@@ -9858,6 +9864,7 @@
 {"key": "Tool_get_token_usage_summary", "en": "Tokens the index returned and saved, per day and channel.", "hashes": {"ar":"dfce4214","de":"000367fb","el":"8c2b6d0d","es":"7caa2973","fr":"55201d03","it":"fefc2417","pt":"3369ebde","tr":"9eede2cd"}}
 {"key": "Tool_list_plugin_data", "en": "What plugins stored in their data store, per plugin or entry by entry (read-only).", "hashes": {"ar":"afd33f43","de":"1750e7f3","el":"f12185d9","es":"b9d6879d","fr":"4a479284","it":"71fa748e","pt":"1e7d118f","tr":"83aadf4d"}}
 {"key": "Tool_list_ui_contributions", "en": "The user interface plugins add: pages, sections, cards, top-bar items, settings and themes.", "hashes": {"ar":"93b6e5fd","de":"3daf874e","el":"474af6b9","es":"e0312c74","fr":"12aa375d","it":"78502010","pt":"69677184","tr":"cb8cfdc4"}}
+{"key": "Tool_search_documentation", "en": "Search ContextIndex's own documentation: its pages, settings and features, with links to the pages.", "hashes": {"ar":"524cac1b","de":"621f4c5e","el":"1679048e","es":"489c6d8d","fr":"71d69548","it":"fdc50cb8","pt":"5a61ced7","tr":"c4a943f3"}}
 {"key": "Tool_search_knowledge", "en": "Hybrid/keyword/semantic search with excerpts, paths and line numbers.", "hashes": {"ar":"a4817c3c","de":"0e083ac8","el":"5e5e81ea","es":"92228b1f","fr":"e3438ea4","it":"fc012e65","pt":"a7693448","tr":"a4f76fcf"}}
 {"key": "Tool_trace_dependencies", "en": "Multi-level downstream/upstream dependency traversal.", "hashes": {"ar":"fbea6c31","de":"16b06a1d","el":"ea114770","es":"0f84c936","fr":"6612d066","it":"c96a65a1","pt":"71379616","tr":"a72f2bd5"}}
 {"key": "TopBarHelp", "en": "Help: documentation for this page", "hashes": {"ar":"9424da43","de":"4a1be2f8","el":"96d8672d","es":"d71c5dee","fr":"7e4cb1cb","it":"6a50ef7d","pt":"ccded6a3","tr":"e8428006"}}

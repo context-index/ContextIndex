@@ -6,10 +6,12 @@ using ContextIndex.Core.Storage;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Modules.Chat.Tools;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ContextIndex.Infrastructure.Sqlite;
 
@@ -42,10 +44,12 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
     public IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize) =>
         new SqliteKnowledgeStore(connectionString);
 
-    /// <summary>SQLite is built in and managed; it has no external connector.</summary>
-    public void AddProviderServices(IServiceCollection services)
-    {
-    }
+    /// <summary>
+    /// SQLite is built in and managed; it has no external connector. Registers the in-memory search of the embedded documentation: every
+    /// host (web, command line, stdio MCP) gets it, also when projects are stored in PostgreSQL.
+    /// </summary>
+    public void AddProviderServices(IServiceCollection services) =>
+        services.TryAddSingleton<IDocumentationSearch, Documentation.ProductDocumentation>();
 
     public string? DatabaseFile(string connectionString)
     {

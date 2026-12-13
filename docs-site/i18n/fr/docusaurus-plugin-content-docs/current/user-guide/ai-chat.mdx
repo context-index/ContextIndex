@@ -327,7 +327,7 @@ par défaut) en plus de la longueur de la réponse.
    du projet indexé), <span class="ci-ui" data-key="AiRtModelColumn">Modèle</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Connaissances du modèle, non vérifiées par une source</span>), le domaine
    web ou <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Origine :</span> les origines de l'ensemble de la réponse : les projets, les domaines web, <span class="ci-ui" data-key="ChatOriginData">Données du projet</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Notes de version</span>, <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span> et <span class="ci-ui" data-key="ChatOriginModelLong">Connaissances du modèle (non vérifiées)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Notes de version</span>, <span class="ci-ui" data-key="ChatOriginDocumentation">Documentation</span>, <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span> et <span class="ci-ui" data-key="ChatOriginModelLong">Connaissances du modèle (non vérifiées)</span>.
 4. Les **cartes des sources**, affichées avec <span class="ci-ui" data-key="ChatSourcesButton">Sources (…)</span> : une par source avec son identifiant, le fichier et le projet ainsi que les lignes.
    Les sources que la réponse n'a pas citées sont estompées. Une carte ouvre les [sources](#citations-and-sources) sur la source correspondante.
 5. <span class="ci-ui" data-key="ChatSourcesButton">Sources (…)</span> affiche ou masque les cartes.
@@ -363,7 +363,17 @@ d'appeler des outils (<span class="ci-ui" data-key="ModelPickerTools">Peut utili
 exemple <span class="ci-ui">Statistiques de … consultées</span>, <span class="ci-ui">Vos projets ont été listés (…)</span>, <span class="ci-ui">… consultés
 dans …</span>, <span class="ci-ui">Fichiers « … » recherchés dans …</span>, <span class="ci-ui">… lu dans …</span>, <span class="ci-ui">Structure de
 … consultée</span> ou <span class="ci-ui" data-key="ChatToolReleaseNotes">Notes de version consultées</span> ; <span class="ci-ui">· en échec</span> en cas d'échec. Un clic affiche
-les données exactes. Les questions sur ContextIndex lui-même utilisent les notes de version de la version installée.
+les données exactes. Les questions sur ContextIndex lui-même utilisent [sa documentation](#documentation) ; les questions sur les nouveautés utilisent les notes de version de la version installée.
+
+### Questions sur ContextIndex {#documentation}
+
+Une question sur ContextIndex ou son tableau de bord (*comment ajouter un projet dans le tableau de bord ?*, *où est le moniteur système ?*) reçoit d'abord une réponse tirée de **cette documentation**. Elle est incluse dans la version installée, dans les neuf langues : rien n'est à ajouter ni à indexer, et la recherche des pages ne demande ni modèle d'embedding ni réseau. Cela fonctionne dans tous les modes, aussi en <span class="ci-ui" data-key="ChatModeGeneral">Général</span>, et pour chaque utilisateur connecté. Les questions sur votre propre code et vos documents n'en sont jamais tirées.
+
+- Une ligne au-dessus de la réponse indique <span class="ci-ui" data-key="ChatToolDocumentation">Documentation consultée</span>, et la réponse est marquée <span class="ci-ui" data-key="ChatOriginDocumentation">Documentation</span>.
+- Sous la réponse, <span class="ci-ui" data-key="ChatDocumentationPages">Pages de la documentation</span> renvoie aux pages du site de documentation dans votre langue.
+- Quand les pages ne traitent pas la question, l'assistant le dit au lieu d'inventer une page ou une fonctionnalité.
+
+Une question est reconnue au nom du produit, à des mots comme *tableau de bord* ou *page des paramètres*, ou au nom d'une page ou d'un paramètre du tableau de bord. Si la vôtre ne l'est pas, citez ContextIndex. Les agents de code interrogent les mêmes pages avec l'outil MCP [`search_documentation`](../mcp/tools.md#search_documentation). Les questions sur les nouveautés reçoivent une réponse tirée des notes de version.
 
 ## Citations et sources {#citations-and-sources}
 
@@ -383,7 +393,7 @@ Un clic sur une citation ouvre dans le panneau l'extrait de cette source (<span 
 />
 
 1. Les groupes : <span class="ci-ui">Données du projet (…)</span>, <span class="ci-ui">Projets (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="ChatSourcesMemory">Mémoire</span> (ou <span class="ci-ui">Notes de version (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Mémoire</span> (ou <span class="ci-ui">Notes de version (…)</span>, <span class="ci-ui" data-key="ChatSourcesDocumentation">Documentation (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Preuves dans le prompt</span> : la part du budget de preuves utilisée par les passages, en jetons.
 3. La source sélectionnée : son identifiant (`P1`, `W1` pour le web, `D1` pour les données du projet), le projet, la façon dont elle a été trouvée (<span class="ci-ui" data-key="ModeKeyword">Mots-clés</span>,
    <span class="ci-ui" data-key="ModeSemantic">Sémantique</span>, <span class="ci-ui" data-key="ModeHybrid">Hybride</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Relation</span>), <span class="ci-ui" data-key="ChatNotCited">non

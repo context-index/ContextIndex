@@ -5273,6 +5273,7 @@
 {"feature": "chat", "page": "user-guide/release-notes", "rules": ["child chat.answer-pipeline.release-notes","child chat.log.answer.attribution","child chat.log.answer.body.origin-chips"]}
 {"feature": "chat", "page": "user-guide/search", "rules": ["child chat.composer","child chat.composer.scope","child chat.composer.scope-toggle"]}
 {"feature": "chat", "page": "user-guide/system-monitor", "rules": ["child chat.options-drawer.temperature"]}
+{"feature": "chat.answer-pipeline.documentation", "page": "user-guide/ai-chat", "rules": ["quote ChatOriginDocumentation","quote ChatSourcesDocumentation","quote ChatToolDocumentation"]}
 {"feature": "chat.answer-pipeline.release-notes", "page": "administration/updates", "rules": ["quote ChatOriginReleaseNotes"]}
 {"feature": "chat.answer-pipeline.release-notes", "page": "http-api/versioning", "rules": ["quote ChatOriginReleaseNotes"]}
 {"feature": "chat.answer-pipeline.release-notes", "page": "user-guide/ai-chat", "rules": ["quote ChatOriginReleaseNotes"]}
@@ -5400,7 +5401,7 @@
 {"feature": "chat.log.answer.attachments.card.open", "page": "user-guide/attachments", "rules": ["quote AttachmentOpen"]}
 {"feature": "chat.log.answer.attribution", "page": "administration/updates", "rules": ["quote ChatOriginReleaseNotes"]}
 {"feature": "chat.log.answer.attribution", "page": "http-api/versioning", "rules": ["quote ChatOriginReleaseNotes"]}
-{"feature": "chat.log.answer.attribution", "page": "user-guide/ai-chat", "rules": ["quote ChatFrom","quote ChatOriginData","quote ChatOriginMemory"]}
+{"feature": "chat.log.answer.attribution", "page": "user-guide/ai-chat", "rules": ["quote ChatFrom","quote ChatOriginData","quote ChatOriginDocumentation"]}
 {"feature": "chat.log.answer.attribution", "page": "user-guide/interface", "rules": ["quote ChatOriginReleaseNotes"]}
 {"feature": "chat.log.answer.attribution", "page": "user-guide/release-notes", "rules": ["quote ChatOriginReleaseNotes"]}
 {"feature": "chat.log.answer.body", "page": "user-guide/ai-chat", "rules": ["screenshot chat/warmup"]}
@@ -5412,6 +5413,7 @@
 {"feature": "chat.log.answer.body.origin-chips", "page": "user-guide/interface", "rules": ["quote ChatOriginReleaseNotes"]}
 {"feature": "chat.log.answer.body.origin-chips", "page": "user-guide/release-notes", "rules": ["quote ChatOriginReleaseNotes"]}
 {"feature": "chat.log.answer.copy", "page": "user-guide/ai-chat", "rules": ["quote ChatCopyAnswer"]}
+{"feature": "chat.log.answer.documentation", "page": "user-guide/ai-chat", "rules": ["quote ChatDocumentationPages","screenshot chat/answer","screenshot chat/header","screenshot chat/memory"]}
 {"feature": "chat.log.answer.error", "page": "user-guide/ai-chat", "rules": ["screenshot chat/warmup"]}
 {"feature": "chat.log.answer.feedback", "page": "user-guide/ai-chat", "rules": ["quote ChatFeedbackDown","quote ChatFeedbackThanks","quote ChatFeedbackUp"]}
 {"feature": "chat.log.answer.header", "page": "user-guide/ai-chat", "rules": ["quote ChatAssistant","screenshot chat/warmup"]}
@@ -5441,7 +5443,7 @@
 {"feature": "chat.log.answer.status", "page": "user-guide/ai-chat", "rules": ["quote ChatStatusInterrupted","quote ChatStatusNoEvidence"]}
 {"feature": "chat.log.answer.status", "page": "user-guide/indexing-jobs", "rules": ["quote ChatStatusInterrupted"]}
 {"feature": "chat.log.answer.status", "page": "user-guide/projects", "rules": ["quote ChatStatusInterrupted"]}
-{"feature": "chat.log.answer.tool-calls", "page": "user-guide/ai-chat", "rules": ["quote ChatToolReleaseNotes","screenshot chat/warmup"]}
+{"feature": "chat.log.answer.tool-calls", "page": "user-guide/ai-chat", "rules": ["quote ChatToolDocumentation","quote ChatToolReleaseNotes","screenshot chat/warmup"]}
 {"feature": "chat.log.answer.tool-calls", "page": "user-guide/indexing-jobs", "rules": ["quote ChatToolFailed"]}
 {"feature": "chat.log.answer.web-json-disabled", "page": "user-guide/ai-chat", "rules": ["quote ChatWebJsonDisabledNote","quote ChatWebJsonDisabledTitle","quote ChatWebSetup"]}
 {"feature": "chat.log.auto-scroll", "page": "user-guide/ai-chat", "rules": ["screenshot chat/background","screenshot chat/unseen","screenshot chat/warmup"]}
@@ -5674,6 +5676,7 @@
 {"feature": "config", "page": "mcp/clickable-citations", "rules": ["child config.general","child config.general.findings","child config.general.public-base-url"]}
 {"feature": "config", "page": "mcp/connect-a-client", "rules": ["child config.database","child config.database.connection-string","child config.database.provider"]}
 {"feature": "config", "page": "mcp/remote-mcp", "rules": ["child config.general","child config.general.allow-insecure-http","child config.general.findings"]}
+{"feature": "config", "page": "mcp/tools", "rules": ["child config.documentation","child config.documentation.base-url"]}
 {"feature": "config", "page": "troubleshooting/gpu-not-used", "rules": ["child config.embeddings","child config.embeddings.acceleration","child config.embeddings.device-id"]}
 {"feature": "config", "page": "troubleshooting/indexing-problems", "rules": ["child config.general","child config.general.data-directory","child config.general.findings"]}
 {"feature": "config", "page": "troubleshooting/mcp-connection", "rules": ["child config.database","child config.database.connection-string","child config.database.provider"]}
@@ -5796,8 +5799,10 @@
 {"feature": "config.database.provider", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:Database:Provider"]}
 {"feature": "config.database.provider", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:Database:Provider"]}
 {"feature": "config.documentation", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
+{"feature": "config.documentation", "page": "mcp/tools", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation", "page": "user-guide/interface", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation.base-url", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
+{"feature": "config.documentation.base-url", "page": "mcp/tools", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation.base-url", "page": "user-guide/interface", "rules": ["screenshot interface/user-menu","setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.embeddings", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Embeddings:Acceleration","setting ContextIndex:Embeddings:DeviceId","setting ContextIndex:Embeddings:DirectMlFeed"]}
 {"feature": "config.embeddings", "page": "developer-guide/contributing", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
