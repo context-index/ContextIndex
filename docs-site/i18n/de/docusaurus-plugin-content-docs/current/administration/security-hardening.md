@@ -101,6 +101,7 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
   Wert setzen) und `ContextIndex:Models:DownloadBaseUrl` sowie `ContextIndex:Chat:DownloadBaseUrl` auf einen internen Spiegel verweisen lassen.
 - Beschränke Modelldownloads auf Hosts, denen du vertraust (`ContextIndex:Chat:AllowedDownloadHosts`).
 - Verwende HTTPS-Endpunkte für Webhooks und TLS für SMTP ([Benachrichtigungen](./notifications)).
+- ONNX Runtime, das die lokalen Embedding-Modelle ausführt, sammelt in seinen offiziellen Builds standardmässig Nutzungsdaten für Microsoft. ContextIndex schaltet das ab, bevor ONNX Runtime startet: unter Linux und macOS und in Windows-Builds mit der CPU-Laufzeit. Der Standard-Build für Windows (DirectML) hat keinen solchen Schalter: Sein Startereignis (Laufzeitversion, CPU, Arbeitsspeicher) wird weiterhin in die Windows-Ereignisablaufverfolgung geschrieben; spätere Ereignisse sind abgeschaltet.
 
 ### Plugins {#plugins}
 
