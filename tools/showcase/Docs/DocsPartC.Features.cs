@@ -253,7 +253,7 @@ public sealed partial class DocsPartC
 
     private async Task CaptureCatalogCompatibilityAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/admin/models");
+        await GotoAsync(page, "/admin/models?tab=models");
         var card = $"[data-testid=model-entry][data-model='{FeaturesCatalogModel}']";
         await page.Locator($"{card} [data-testid=model-compatibility]").WaitForAsync(new() { Timeout = 60_000 });
         await SettleAsync(page);
@@ -271,7 +271,7 @@ public sealed partial class DocsPartC
 
     private async Task CaptureHuggingFaceAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/admin/models");
+        await GotoAsync(page, "/admin/models?tab=models");
         var section = page.Locator("[data-testid=hf-emb]");
         await section.WaitForAsync(new() { Timeout = 60_000 });
 
