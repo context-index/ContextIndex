@@ -102,6 +102,9 @@ public sealed partial class DocsPartC
 
         // The packages on this server (P2-05): imported like an offline site does (small stand-in files; the hashes match SHA256SUMS.txt).
         var packages = target.Services.GetRequiredService<ClientAgentPackageService>();
+        // A development build's version carries its commit as build metadata (0.9.0-dev+<commit>), which no package file name may hold: the
+        // docs host offers the packages of the version without it, as a release does.
+        packages.Version = packages.Version.Split('+')[0];
         await using (var import = packages.BeginImport())
         {
             var sums = new System.Text.StringBuilder();
