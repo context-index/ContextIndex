@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 4041 |
-| outdated | 4455 |
+| valid | 4783 |
+| outdated | 3699 |
 | missing | 288 |
-| failed | 0 |
+| failed | 14 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -94,27 +94,27 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/background` | detail | `/chat` | ChatPage | 58 | 10 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/composer` | detail | `/chat/{…}` | ChatPage | 58 | 50 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/header` | detail | `/chat/{…}` | ChatPage | 58 | 3 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/memory` | detail | `/chat/{…}` | ChatPage | 58 | 37 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 58 | 53 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/options` | detail | `/chat/{…}` | ChatPage | 58 | 29 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/page` | page | `/chat` | ChatPage | 101 | 213 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/background` | detail | `/chat` | ChatPage | 58 | 10 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/composer` | detail | `/chat/{…}` | ChatPage | 58 | 50 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/header` | detail | `/chat/{…}` | ChatPage | 58 | 3 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/memory` | detail | `/chat/{…}` | ChatPage | 58 | 37 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 58 | 53 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/options` | detail | `/chat/{…}` | ChatPage | 58 | 29 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/page` | page | `/chat` | ChatPage | 101 | 213 | workspace | 18/18 | user-guide/ai-chat.mdx |
 | `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 16 | workspace | 18/18 | user-guide/ai-chat.mdx |
 | `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 14 | workspace | 18/18 | user-guide/ai-chat.mdx |
 | `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 18/18 |  |
-| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/scope` | detail | `/chat/{…}` | ChatPage | 58 | 22 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 58 | 7 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/sources` | detail | `/chat/{…}` | ChatPage | 58 | 34 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/stop` | detail | `/chat/{…}` | ChatPage | 58 | 41 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 58 | 51 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/unseen` | detail | `/chat` | ChatPage | 58 | 8 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/scope` | detail | `/chat/{…}` | ChatPage | 58 | 22 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 58 | 7 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/sources` | detail | `/chat/{…}` | ChatPage | 58 | 34 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/stop` | detail | `/chat/{…}` | ChatPage | 58 | 41 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 58 | 51 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/unseen` | detail | `/chat` | ChatPage | 58 | 8 | workspace | 18/18 | user-guide/ai-chat.mdx |
 | `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 58 | 39 | models | 18/18 | user-guide/ai-chat.mdx |
-| `chat/welcome` | page | `/chat` | ChatPage | 101 | 218 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/welcome` | page | `/chat` | ChatPage | 101 | 218 | workspace | 18/18 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
@@ -232,41 +232,41 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `explorer/entity` | page | `/explore/entity` | EntityPage | 90 | 203 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/entity-tab-diagram` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 48 | 45 | workspace | 0/18 |  |
-| `explorer/entity-tab-impact` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 50 | workspace | 0/18 |  |
-| `explorer/entity-tab-overview` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 13 | workspace | 0/18 |  |
-| `explorer/entity-tab-relationships` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 46 | workspace | 0/18 |  |
-| `explorer/entity-tab-trace` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 77 | workspace | 0/18 |  |
-| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 71 | 170 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/page` | page | `/explore` | ExplorePage | 78 | 201 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/table` | page | `/explore/table` | TablePage | 81 | 176 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/table-tab-columns` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 22 | workspace | 0/18 |  |
-| `explorer/table-tab-definitions` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 21 | workspace | 0/18 |  |
-| `explorer/table-tab-relationships` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 37 | workspace | 0/18 |  |
+| `explorer/entity` | page | `/explore/entity` | EntityPage | 90 | 203 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/entity-tab-diagram` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 48 | 45 | workspace | 18/18 |  |
+| `explorer/entity-tab-impact` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 50 | workspace | 18/18 |  |
+| `explorer/entity-tab-overview` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 13 | workspace | 18/18 |  |
+| `explorer/entity-tab-relationships` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 46 | workspace | 18/18 |  |
+| `explorer/entity-tab-trace` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 77 | workspace | 18/18 |  |
+| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 71 | 170 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/page` | page | `/explore` | ExplorePage | 78 | 201 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/table` | page | `/explore/table` | TablePage | 81 | 176 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/table-tab-columns` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 22 | workspace | 17/18 |  |
+| `explorer/table-tab-definitions` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 21 | workspace | 17/18 |  |
+| `explorer/table-tab-relationships` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 37 | workspace | 17/18 |  |
 
 ### graph
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 90 | 202 | workspace | 0/18 | user-guide/graph-explorer.mdx |
+| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 90 | 202 | workspace | 18/18 | user-guide/graph-explorer.mdx |
 | `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 5 | workspace | 18/18 | user-guide/graph-explorer.mdx |
-| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 90 | 204 | workspace | 0/18 |  |
-| `graph/evidence` | detail |  | GraphExplorerView | 36 | 13 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/files` | page | `/graph/files` | GraphExplorerPage | 90 | 219 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 90 | 225 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/landing` | page | `/graph` | GraphExplorerPage | 90 | 170 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 9 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/reset-expansions` | detail |  | GraphExplorerPage | 45 | 29 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 90 | 254 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 17 | workspace | 0/18 | user-guide/graph-explorer.mdx |
+| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 90 | 204 | workspace | 18/18 |  |
+| `graph/evidence` | detail |  | GraphExplorerView | 36 | 13 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/files` | page | `/graph/files` | GraphExplorerPage | 90 | 219 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 90 | 225 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/landing` | page | `/graph` | GraphExplorerPage | 90 | 170 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 9 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/reset-expansions` | detail |  | GraphExplorerPage | 45 | 29 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 90 | 254 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 17 | workspace | 18/18 | user-guide/graph-explorer.mdx |
 
 ### impact
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `impact/page` | page | `/impact` | ImpactPage | 86 | 215 | workspace | 0/18 | user-guide/impact-analysis.mdx |
-| `impact/report` | detail | `/impact?key=` | ImpactReportView | 25 | 35 | workspace | 0/18 | user-guide/impact-analysis.mdx |
+| `impact/page` | page | `/impact` | ImpactPage | 86 | 215 | workspace | 12/18 | user-guide/impact-analysis.mdx |
+| `impact/report` | detail | `/impact?key=` | ImpactReportView | 25 | 35 | workspace | 13/18 | user-guide/impact-analysis.mdx |
 
 ### indexing
 
@@ -730,7 +730,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 65 | troubleshooting | 18/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 18/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 19 | troubleshooting | 18/18 | troubleshooting/gpu-not-used.mdx |
-| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 84 | 28 | troubleshooting | 0/18 | troubleshooting/sign-in-problems.mdx |
+| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 84 | 28 | troubleshooting | 18/18 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
 
@@ -1274,23 +1274,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `api-docs/page` | all | outdated | changed: code, data, capture, compose |
 | `audit/page` | all | outdated | changed: code, style |
 | `chat-analytics/page` | all | outdated | changed: code, style |
-| `chat/answer` | all | outdated | changed: code |
-| `chat/background` | all | outdated | changed: code |
-| `chat/composer` | all | outdated | changed: code |
-| `chat/consent` | all | outdated | changed: code |
-| `chat/header` | all | outdated | changed: code |
-| `chat/memory` | all | outdated | changed: code |
-| `chat/model-issue` | all | outdated | changed: code |
-| `chat/options` | all | outdated | changed: code |
-| `chat/page` | all | outdated | changed: code, style |
-| `chat/queued` | all | outdated | changed: code |
-| `chat/scope` | all | outdated | changed: code |
-| `chat/sidebar` | all | outdated | changed: code |
-| `chat/sources` | all | outdated | changed: code |
-| `chat/stop` | all | outdated | changed: code |
-| `chat/think-hint` | all | outdated | changed: code |
-| `chat/unseen` | all | outdated | changed: code |
-| `chat/welcome` | all | outdated | changed: code, style |
 | `client-agents/account-approve` | all | missing | not generated yet |
 | `client-agents/account-code` | all | missing | not generated yet |
 | `client-agents/account-page` | all | missing | not generated yet |
@@ -1332,30 +1315,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `embeddings/tab-vector-spaces` | all | outdated | changed: code, style |
 | `embeddings/use-model` | all | outdated | changed: style |
 | `embeddings/vulkan-driver` | all | outdated | changed: code, style, text, data, capture, compose |
-| `explorer/entity` | all | outdated | changed: code, style |
-| `explorer/entity-tab-diagram` | all | outdated | changed: style |
-| `explorer/entity-tab-impact` | all | outdated | changed: style |
-| `explorer/entity-tab-overview` | all | outdated | changed: style |
-| `explorer/entity-tab-relationships` | all | outdated | changed: style |
-| `explorer/entity-tab-trace` | all | outdated | changed: style |
-| `explorer/hierarchy` | all | outdated | changed: code, style |
-| `explorer/page` | all | outdated | changed: code, style |
-| `explorer/table` | all | outdated | changed: code, style |
-| `explorer/table-tab-columns` | all | outdated | changed: style |
-| `explorer/table-tab-definitions` | all | outdated | changed: style |
-| `explorer/table-tab-relationships` | all | outdated | changed: style |
-| `graph/architecture` | all | outdated | changed: code, style |
-| `graph/cross-project` | all | outdated | changed: code, style |
-| `graph/evidence` | all | outdated | changed: style |
-| `graph/files` | all | outdated | changed: code, style |
-| `graph/knowledge` | all | outdated | changed: code, style |
-| `graph/landing` | all | outdated | changed: code, style |
-| `graph/mermaid` | all | outdated | changed: style |
-| `graph/reset-expansions` | all | outdated | changed: style |
-| `graph/table` | all | outdated | changed: code, style |
-| `graph/toolbar` | all | outdated | changed: style |
-| `impact/page` | all | outdated | changed: code, style |
-| `impact/report` | all | outdated | changed: style |
+| `explorer/table-tab-columns` | tr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `explorer/table-tab-definitions` | tr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `explorer/table-tab-relationships` | tr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `impact/page` | ar.dark, ar.light, de.light, el.dark, en.dark, fr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `impact/report` | ar.dark, ar.light, el.dark, en.dark, fr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `indexing/all-running` | all | outdated | changed: style |
 | `indexing/diagnostics` | all | outdated | changed: style |
 | `indexing/now` | all | outdated | changed: style |
@@ -1499,7 +1463,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `support/page` | all | outdated | changed: code, style |
 | `system-monitor/page` | all | outdated | changed: code, style |
 | `token-analytics/page` | all | outdated | changed: code, style |
-| `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, data, capture, compose |
 | `updates/container` | all | outdated | changed: code, data, capture, compose |
 | `updates/install` | all | outdated | changed: code, data, capture, compose |
 | `updates/notification-turn-off` | all | missing | not generated yet |
