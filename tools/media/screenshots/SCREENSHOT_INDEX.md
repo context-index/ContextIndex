@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 6151 |
-| outdated | 2223 |
-| missing | 216 |
-| failed | 194 |
+| valid | 6187 |
+| outdated | 2209 |
+| missing | 214 |
+| failed | 174 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -202,21 +202,21 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 374 | 6403 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 374 | 6403 | admin | 0/18 |  |
-| `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 374 | 6403 | admin | 2/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 374 | 6403 | admin | 2/18 |  |
+| `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 115 | 329 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-installed` | detail | `/admin/models` | HfEmbeddingSection | 29 | 71 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-search` | detail | `/admin/models` | HfEmbeddingSection | 29 | 51 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-unusable` | detail | `/admin/models` | HfEmbeddingSection | 29 | 74 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 115 | 329 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-installed` | detail | `/admin/models` | HfEmbeddingSection | 29 | 71 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-search` | detail | `/admin/models` | HfEmbeddingSection | 29 | 51 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-unusable` | detail | `/admin/models` | HfEmbeddingSection | 29 | 74 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 2/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 374 | 6403 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 374 | 6403 | admin | 2/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -226,7 +226,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 374 | 6403 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 374 | 6403 | admin | 2/18 |  |
 
 ### explorer
 
@@ -272,7 +272,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 0/18 | user-guide/indexing-jobs.mdx |
+| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 2/18 | user-guide/indexing-jobs.mdx |
 | `indexing/diagnostics` | detail | `/indexing?project=eshop` | IndexingPage | 43 | 21 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 | `indexing/now` | detail |  | IndexingPage | 43 | 305 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 | `indexing/page` | page | `/indexing` | IndexingPage | 86 | 360 | admin | 18/18 | user-guide/indexing-jobs.mdx |
@@ -469,12 +469,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 18/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 2/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 2/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 2/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 18/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 2/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 7 | admin | 18/18 |  |
 | `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 18/18 | administration/plugin-data.mdx |
@@ -492,7 +492,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 200 | admin | 18/18 |  |
 | `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 91 | admin | 18/18 |  |
 | `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 2/18 | administration/contextindex-cloud.mdx |
 | `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 18/18 |  |
 | `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 18/18 | administration/plugins.mdx |
@@ -1275,24 +1275,24 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `developers/page` | all | outdated | changed: code, style |
 | `developers/tab-remote` | all | outdated | changed: text |
 | `diagnostics/page` | all | outdated | changed: code, style |
-| `embeddings/accelerators` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/calibration` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/catalog-compatibility` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hardware` | all | outdated | changed: capture |
-| `embeddings/hf-check-incompatible` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-check-ok` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-installed` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-search` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-unusable` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/live-usage` | all | outdated | changed: capture |
-| `embeddings/nvidia-vulkan` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/vulkan-driver` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/accelerators` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/calibration` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/catalog-compatibility` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/hardware` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
+| `embeddings/hf-check-incompatible` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/hf-check-ok` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/hf-installed` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/hf-search` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/hf-unusable` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/live-usage` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
+| `embeddings/nvidia-vulkan` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `embeddings/vulkan-driver` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `explorer/table-tab-columns` | tr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `explorer/table-tab-definitions` | tr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `explorer/table-tab-relationships` | tr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `impact/page` | ar.dark, ar.light, de.light, el.dark, en.dark, fr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `impact/report` | ar.dark, ar.light, el.dark, en.dark, fr.dark | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `indexing/all-running` | all | outdated | changed: capture |
+| `indexing/all-running` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
 | `interface/collapsed` | all | outdated | changed: code, style |
 | `interface/notifications` | all | outdated | changed: code |
 | `interface/search` | all | outdated | changed: code, style |
@@ -1328,11 +1328,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `observability/tab-status` | all | outdated | changed: code, style |
 | `operations/page` | all | outdated | changed: code, style |
 | `overview/page` | all | outdated | changed: code, style |
-| `plugins/cloud-artifacts` | all | outdated | changed: capture |
-| `plugins/cloud-free-licence-declaration` | all | outdated | changed: capture |
-| `plugins/cloud-free-licence-declaration-dialog` | all | outdated | changed: capture |
-| `plugins/cloud-pending` | all | outdated | changed: capture |
-| `plugins/free-licence-declaration-notification` | all | missing | not generated yet |
+| `plugins/cloud-artifacts` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
+| `plugins/cloud-free-licence-declaration` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
+| `plugins/cloud-free-licence-declaration-dialog` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
+| `plugins/cloud-pending` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
+| `plugins/free-licence-declaration-notification` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
 | `profile/account` | all | outdated | changed: code, data, capture, compose |
 | `profile/password-fields` | all | outdated | changed: code, data, capture, compose |
 | `profile/recovery-codes` | all | outdated | changed: code, data, capture, compose |
