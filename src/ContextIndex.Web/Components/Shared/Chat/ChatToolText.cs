@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Modules.Chat;
+using ContextIndex.Web.Components.UI;
 using Microsoft.Extensions.Localization;
 
 namespace ContextIndex.Web.Components.Shared.Chat;
@@ -10,6 +11,12 @@ namespace ContextIndex.Web.Components.Shared.Chat;
 /// <summary>Localized one-line descriptions of the read-only project tool calls ("Looked up statistics for Shop").</summary>
 public static class ChatToolText
 {
+    /// <summary>Where looked-up data comes from: the release notes, the documentation, else project data (resource keys and icon).</summary>
+    public static (string LabelKey, string HintKey, string Icon) Origin(IReadOnlyList<ChatProjectData> data) =>
+        data.Count > 0 && data.All(d => d.Tool == ChatTools.ReleaseNotes) ? ("ChatOriginReleaseNotes", "ChatOriginReleaseNotesHint", Icons.Megaphone)
+        : data.Count > 0 && data.All(d => d.Tool == ChatTools.Documentation) ? ("ChatOriginDocumentation", "ChatOriginDocumentationHint", Icons.Help)
+        : ("ChatOriginData", "ChatOriginDataHint", Icons.Database);
+
     public static string Label(IStringLocalizer localizer, ChatProjectData call, string projectName)
     {
         var project = string.IsNullOrWhiteSpace(call.ProjectId) ? null : projectName;
@@ -23,6 +30,7 @@ public static class ChatToolText
             ChatTools.ReadFile => project is null ? localizer["ChatToolReadAll", subject] : localizer["ChatToolRead", subject, project],
             ChatTools.ProjectStructure => localizer["ChatToolStructure", project ?? "?"],
             ChatTools.ReleaseNotes => subject.Length == 0 ? localizer["ChatToolReleaseNotes"] : localizer["ChatToolReleaseNotesFor", subject],
+            ChatTools.Documentation => subject.Length == 0 ? localizer["ChatToolDocumentation"] : localizer["ChatToolDocumentationFor", subject],
             _ => localizer["ChatToolUnknown", call.Tool],
         };
     }

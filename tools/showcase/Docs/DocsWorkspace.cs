@@ -1586,6 +1586,24 @@ public sealed partial class DocsScenario
                 try { await admin.LoadAsync(scope, secondRef, CancellationToken.None); }
                 catch (Exception ex) { log($"    reloading {secondRef}: {ex.Message}"); }
             }
+
+            // A question about the dashboard: answered from the product documentation, with links to its pages.
+            await TryShotAsync("chat/documentation", variant, async () =>
+            {
+                var id = await host.WithScopeAsync(async sp => (await sp.GetRequiredService<ChatService>().CreateAsync(scope,
+                    new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None)).Conversation.Id);
+                await GotoAsync(page, $"/chat/{id}");
+                await page.GetByTestId("chat-input").FillAsync("How do I add a project in the dashboard?");
+                await page.GetByTestId("chat-send").ClickAsync();
+                await page.Locator("[data-testid=chat-answer][data-status=complete]").Last.WaitForAsync(new() { Timeout = (CaptureGenerationSeconds + 60) * 1000 });
+                await page.WaitForTimeoutAsync(800);
+                await shots.DetailAsync(page, variant, "chat/documentation", "[data-testid=chat-answer]", await PresentAsync(page, new Regions
+                {
+                    { "tools", "[data-testid=chat-tool-calls]" },
+                    { "from", "[data-testid=chat-attribution-summary]" },
+                    { "pages", "[data-ui-id='chat.log.answer.documentation']" },
+                }, "[data-testid=chat-answer]"));
+            });
             await DeleteConversationsAsync(host, scope, keep);
         }
         await ChatPickerVisionShotsAsync(browser, host, admin, scope, state, conversations.Gin);

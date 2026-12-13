@@ -4470,6 +4470,12 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Notes de version consultées</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Notes de version consultées : {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notes de version ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>Documentation</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Pages de la documentation de ContextIndex incluse dans la version installée</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Documentation ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>Documentation consultée</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>Documentation consultée : {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>Pages de la documentation</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>Choisir un modèle</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Suit le modèle par défaut</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Chargé sur {0}</value></data>
@@ -7344,6 +7350,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Thème</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>L'interface utilisateur ajoutée par les plugins : pages, sections, cartes, éléments de la barre supérieure, paramètres et thèmes.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>Rechercher dans la documentation de ContextIndex : pages, paramètres et fonctionnalités, avec des liens vers les pages.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>Analyse des jetons</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Combien de contexte l'index a renvoyé aux clients IA, et combien de jetons ils auraient lus sans lui. Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Appels</value></data>

@@ -339,7 +339,7 @@ Die Modelle der Screenshots (Granite 3.3 2B, Qwen2.5 0.5B) denken nicht; Qwen3-M
    dem indizierten Projekt), <span class="ci-ui" data-key="AiRtModelColumn">Modell</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Modellwissen, nicht anhand einer Quelle geprüft</span>), die Web-Domain
    oder <span class="ci-ui" data-key="ChatOriginMemory">Gedächtnis</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Aus:</span> die Herkunft der gesamten Antwort: die Projekte, Web-Domains, <span class="ci-ui" data-key="ChatOriginData">Projektdaten</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span>, <span class="ci-ui" data-key="ChatOriginMemory">Gedächtnis</span> und <span class="ci-ui" data-key="ChatOriginModelLong">Modellwissen (nicht geprüft)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span>, <span class="ci-ui" data-key="ChatOriginDocumentation">Dokumentation</span>, <span class="ci-ui" data-key="ChatOriginMemory">Gedächtnis</span> und <span class="ci-ui" data-key="ChatOriginModelLong">Modellwissen (nicht geprüft)</span>.
 4. Die **Quellenkarten**, die du mit <span class="ci-ui" data-key="ChatSourcesButton">Quellen (…)</span> einblendest: eine pro Quelle mit ihrer Kennung, der Datei und dem Projekt samt Zeilenangaben.
    Quellen, die die Antwort nicht zitiert hat, sind abgeblendet. Eine Karte öffnet die [Quellen](#citations-and-sources) bei dieser Quelle.
 5. <span class="ci-ui" data-key="ChatSourcesButton">Quellen (…)</span> blendet die Karten ein oder aus.
@@ -375,7 +375,17 @@ Tools aufrufen können (<span class="ci-ui" data-key="ModelPickerTools">Kann Pro
 Beispiel <span class="ci-ui">Statistik für … nachgeschlagen</span>, <span class="ci-ui">Deine Projekte aufgelistet (…)</span>, <span class="ci-ui">… in …
 nachgeschlagen</span>, <span class="ci-ui">Dateien „…“ in … gesucht</span>, <span class="ci-ui">… in … gelesen</span>, <span class="ci-ui">Struktur von …
 nachgeschlagen</span> oder <span class="ci-ui" data-key="ChatToolReleaseNotes">Versionshinweise nachgeschlagen</span>; bei einem Fehlschlag <span class="ci-ui">· fehlgeschlagen</span>. Ein Klick zeigt
-die genauen Daten. Fragen zu ContextIndex selbst verwenden die Versionshinweise der installierten Version.
+die genauen Daten. Fragen zu ContextIndex selbst verwenden [seine Dokumentation](#documentation); Fragen nach Neuerungen verwenden die Versionshinweise der installierten Version.
+
+### Fragen zu ContextIndex {#documentation}
+
+Eine Frage zu ContextIndex oder seinem Dashboard (*Wie füge ich im Dashboard ein Projekt hinzu?*, *Wo finde ich den Systemmonitor?*) wird zuerst aus **dieser Dokumentation** beantwortet. Diese ist in der installierten Version in allen neun Sprachen enthalten: Du musst nichts hinzufügen oder indexieren, und zum Finden der Seiten braucht es weder ein Embedding-Modell noch ein Netzwerk. Das funktioniert in jedem Modus, auch in <span class="ci-ui" data-key="ChatModeGeneral">Allgemein</span>, und für alle angemeldeten Benutzer. Fragen zu deinem eigenen Code und deinen Dokumenten werden nie daraus beantwortet.
+
+- Eine Zeile über der Antwort meldet <span class="ci-ui" data-key="ChatToolDocumentation">In der Dokumentation nachgeschlagen</span>, und die Antwort ist mit <span class="ci-ui" data-key="ChatOriginDocumentation">Dokumentation</span> gekennzeichnet.
+- Unter der Antwort verlinkt <span class="ci-ui" data-key="ChatDocumentationPages">Seiten der Dokumentation</span> die Seiten der Dokumentationswebsite in deiner Sprache.
+- Behandeln die Seiten die Frage nicht, sagt der Assistent das, statt eine Seite oder Funktion zu erfinden.
+
+Erkannt wird eine Frage am Produktnamen, an Wörtern wie *Dashboard* oder *Einstellungsseite* oder am Namen einer Seite oder Einstellung des Dashboards. Wird deine nicht erkannt, nenne ContextIndex darin. Coding-Agenten durchsuchen dieselben Seiten mit dem MCP-Tool [`search_documentation`](../mcp/tools.md#search_documentation). Fragen nach Neuerungen werden stattdessen aus den Versionshinweisen beantwortet.
 
 ## Zitate und Quellen {#citations-and-sources}
 
@@ -395,7 +405,7 @@ Ein Klick auf ein Zitat öffnet den Auszug dieser Quelle (<span class="ci-ui" da
 />
 
 1. Die Gruppen: <span class="ci-ui">Projektdaten (…)</span>, <span class="ci-ui">Projekte (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="ChatSourcesMemory">Gedächtnis</span> (oder <span class="ci-ui">Versionshinweise (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Gedächtnis</span> (oder <span class="ci-ui">Versionshinweise (…)</span>, <span class="ci-ui" data-key="ChatSourcesDocumentation">Dokumentation (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Belege im Prompt</span>: wie viel des Beleg-Budgets die Passagen verwendet haben, in Tokens.
 3. Die ausgewählte Quelle: ihre Kennung (`P1`, `W1` für Web, `D1` für Projektdaten), das Projekt, wie sie gefunden wurde (<span class="ci-ui" data-key="ModeKeyword">Stichwort</span>,
    <span class="ci-ui" data-key="ModeSemantic">Semantisch</span>, <span class="ci-ui" data-key="ModeHybrid">Hybrid</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Beziehung</span>), <span class="ci-ui" data-key="ChatNotCited">nicht

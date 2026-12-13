@@ -1615,6 +1615,7 @@
 {"asset": "screenshot:chat-analytics/totals", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/answer", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/answer", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/answer", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/background", "feature": "chat", "relation": "shows", "origin": "auto", "rule": "route /chat"}
 {"asset": "screenshot:chat/background", "feature": "chat.background-answers", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat/background", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -1647,6 +1648,8 @@
 {"asset": "screenshot:chat/composer", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/composer", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/consent", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/documentation", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/documentation", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1654,6 +1657,7 @@
 {"asset": "screenshot:chat/header", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1674,6 +1678,7 @@
 {"asset": "screenshot:chat/memory", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1694,6 +1699,7 @@
 {"asset": "screenshot:chat/model-issue", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1714,6 +1720,7 @@
 {"asset": "screenshot:chat/options", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1781,6 +1788,7 @@
 {"asset": "screenshot:chat/picker-vision", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/queued", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/queued", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/queued", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1788,6 +1796,7 @@
 {"asset": "screenshot:chat/scope", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1815,6 +1824,7 @@
 {"asset": "screenshot:chat/sources", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4525,6 +4535,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5763,6 +5774,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7599,6 +7611,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9326,6 +9339,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14953,6 +14967,7 @@
 {"asset": "screenshot:search/reranked", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "chat.log.answer.documentation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

@@ -20,6 +20,7 @@ Cuando un analizador indica un proyecto vinculado, `get_entity_relationships` in
 
 | Herramienta | Respuestas | Pregunta habitual |
 |---|---|---|
+| [`search_documentation`](#search_documentation) | Secciones de la documentación de ContextIndex, con enlaces a las páginas | «¿Cómo añado un proyecto en el panel de control?» |
 | [`search_knowledge`](#search_knowledge) | Pasajes de documentación y código, con citas | «¿Dónde se cambia el estado del pedido?» |
 | [`get_document`](#get_document) | El texto de un documento, por intervalos de líneas | «Muestre las líneas 40–80 de schema.sql.» |
 | [`get_json_value`](#get_json_value) | Un valor de un documento JSON mediante JSON Pointer, sin leer el archivo | «¿Cuál es el resultado del caso 12 en evidence.json?» |
@@ -183,6 +184,21 @@ conocimientos revisados pasan `approvedOnly=true` y/o `committedOnly=true`.
 
 Los valores superiores a un máximo se reducen hasta ese máximo (sin error); los valores inferiores a 1 se elevan a 1. Los ajustes pertenecen a la configuración del sistema de los
 administradores (consulte [Configuración](../administration/settings.mdx)).
+
+## search_documentation {#search_documentation}
+
+> Search ContextIndex's own documentation (the version of this server): how ContextIndex and its dashboard work, their
+> pages, settings and features, installation, MCP, API and CLI. Use it first for every question about ContextIndex
+> itself and give the page url with the answer; when no result covers the question, say that the documentation does not
+> cover it instead of guessing. It never searches the user's projects (use search_knowledge for those).
+
+| Argumento | Tipo | Predeterminado | Reglas |
+|---|---|---|---|
+| `query` | string | **obligatorio** | Las palabras que se buscan. El nombre del producto y las palabras interrogativas se ignoran. |
+| `language` | string | `en` | `en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el` o `ar`. Un código desconocido significa inglés; si un idioma no tiene coincidencias, se responde con las páginas en inglés. |
+| `limit` | integer | `5` | Se limita a 1–10. |
+
+**Resultado.** `query`, `results[]` (`title`, `url`, `text`) y, cuando nada coincide, `note`. Las páginas son la documentación de la versión del servidor, incluida en él: no se lee ningún proyecto y no se necesita ni un modelo ni la red. `url` apunta al sitio de documentación (`ContextIndex:Documentation:BaseUrl`) y está vacío cuando los enlaces a la documentación están desactivados.
 
 ## search_knowledge {#search_knowledge}
 

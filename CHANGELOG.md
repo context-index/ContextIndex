@@ -14,6 +14,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Chat with the documentation:** every release includes ContextIndex's own documentation as a ready search source. A question about
+  ContextIndex or its dashboard is answered from it first, with links to the pages, in the nine UI languages (English where a page is
+  missing); when the documentation does not cover it, the assistant says so. Nothing has to be added or indexed, and no embedding model
+  or network is needed. Questions about your own code are never answered from it.
+- **MCP tool `search_documentation`:** coding agents search the same pages; the server instructions tell them to use it first for
+  questions about ContextIndex.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

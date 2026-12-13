@@ -57,6 +57,8 @@ public sealed class ChatService(
     WebSearchService? webSearch = null,
     ProjectKnowledgeTools? tools = null,
     IReleaseNotesSource? releaseNotes = null,
+    IDocumentationSearch? documentation = null,
+    IDashboardNames? dashboardNames = null,
     ChatAnswerManager? answers = null,
     ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null,
     IAuditLog? audit = null,
@@ -747,6 +749,30 @@ public sealed class ChatService(
             IReadOnlyList<ProjectInScope> inScope = [];
             var plan = ToolPlan.None;
             var toolsEnabled = projectSearch && settings.ProjectTools && tools is not null && projects.Count > 0;
+
+            // Documentation: a question about ContextIndex or its dashboard gets the product documentation as its first source, in every
+            // mode (public: no project is read). Never for other questions; "what's new" is the release notes' question (below).
+            var notesQuery = releaseNotes is null || languageSwitch ? null : ReleaseNotesTool.Plan(question, releaseNotes);
+            var documented = false;
+            if (documentation is not null && !languageSwitch && notesQuery is null && DocumentationTool.Asks(question, language, dashboardNames))
+            {
+                var stopwatchDocumentation = Stopwatch.StartNew();
+                ToolResult? found = null;
+                try { found = DocumentationTool.Execute(documentation, question, language); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "The documentation search for conversation {Conversation} failed", conversationId);
+                }
+                if (found is not null)
+                {
+                    documented = true;
+                    var documentationData = ToData(found with { DurationMs = (int)stopwatchDocumentation.ElapsedMilliseconds }, projectData.Count + 1,
+                        ChatToolTriggers.Question, count);
+                    projectData.Add(documentationData);
+                    yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = documentationData };
+                }
+            }
+
             if (toolsEnabled)
             {
                 try
@@ -784,10 +810,10 @@ public sealed class ChatService(
 
             // Release notes: "what's new in this version?" is answered from the installed build's changelog in every mode (public to every
             // signed-in user: no project is read, no permission needed). Highlights of the installed version first.
-            if (releaseNotes is not null && !languageSwitch && ReleaseNotesTool.Plan(question, releaseNotes) is { } notesQuery)
+            if (notesQuery is not null)
             {
                 var stopwatchNotes = Stopwatch.StartNew();
-                var notes = ReleaseNotesTool.Execute(releaseNotes, notesQuery) with
+                var notes = ReleaseNotesTool.Execute(releaseNotes!, notesQuery) with
                 {
                     Arguments = JsonSerializer.Serialize(new { version = notesQuery.Version, topics = notesQuery.Topics }, Json),
                     DurationMs = (int)stopwatchNotes.ElapsedMilliseconds,
@@ -855,14 +881,17 @@ public sealed class ChatService(
                          + (capabilities.ReasoningSwitch ? showReasoning ? " /think" : " /no_think" : "");
             var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;
             var accessDeclined = !projectSearch && !languageSwitch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
-            IReadOnlyList<ChatToolDefinition>? offered = offerTools ? releaseNotes is null ? ProjectKnowledgeTools.Definitions : [.. ProjectKnowledgeTools.Definitions, ReleaseNotesTool.Definition] : null;
+            IReadOnlyList<ChatToolDefinition>? offered = offerTools
+                ? [.. ProjectKnowledgeTools.Definitions, .. releaseNotes is null ? [] : new[] { ReleaseNotesTool.Definition },
+                    .. documentation is null ? [] : new[] { DocumentationTool.Definition }]
+                : null;
             var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offered, projectSearch,
                 web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings, accessDeclined, languageSwitch);
             // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
             // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models (thinking mode: its own).
             var ownTemperature = Options(conversation).Temperature is not null;
             var temperature = !ownTemperature && showReasoning && catalogEntry?.ReasoningTemperature is { } reasoningTemperature ? reasoningTemperature
-                : !anySources && !ownTemperature && catalogEntry?.ChatTemperature is { } chatTemperature ? chatTemperature : effective.Temperature!.Value;
+                : !anySources && !documented && !ownTemperature && catalogEntry?.ChatTemperature is { } chatTemperature ? chatTemperature : effective.Temperature!.Value;
             var topP = showReasoning ? catalogEntry?.ReasoningTopP ?? catalogEntry?.TopP : catalogEntry?.TopP;
             var stats = new GenerationStats();
             var channel = Channel.CreateUnbounded<ChatStreamEvent>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
@@ -943,6 +972,7 @@ public sealed class ChatService(
                             var result = name is null
                                 ? new ToolResult("invalid", "Error: the tool call is not valid JSON of the form {\"name\": ..., \"arguments\": {...}}.") { Error = "invalid tool call" }
                                 : name == ChatTools.ReleaseNotes && releaseNotes is not null ? ReleaseNotesTool.Execute(releaseNotes, arguments)
+                                : name == ChatTools.Documentation && documentation is not null ? DocumentationTool.Execute(documentation, arguments, language)
                                 : await tools!.ExecuteAsync(scope, inScope, name, arguments, settings.ProjectToolsReadDisk, generation.Token);
                             var data = ToData(result, projectData.Count + 1, ChatToolTriggers.Model, count);
                             projectData.Add(data);
@@ -1204,9 +1234,11 @@ public sealed class ChatService(
             var messages = PromptBuilder.Build(question, language,
                 new PromptSources(evidence, web, projectSearch, webSearch)
                 {
-                    Memory = memory, Data = projectData.Where(d => d.Tool != ChatTools.ReleaseNotes).ToList(), Tools = tools, AccessDeclined = accessDeclined,
+                    Memory = memory, Data = projectData.Where(d => d.Tool is not (ChatTools.ReleaseNotes or ChatTools.Documentation)).ToList(), Tools = tools,
+                    AccessDeclined = accessDeclined,
                     LanguageSwitch = languageSwitch,
                     ReleaseNotes = projectData.Where(d => d.Tool == ChatTools.ReleaseNotes).ToList(),
+                    Documentation = projectData.Where(d => d.Tool == ChatTools.Documentation).ToList(),
                 },
                 history, suffix);
             var tokens = messages.Sum(m => count(m.Content) + 8);

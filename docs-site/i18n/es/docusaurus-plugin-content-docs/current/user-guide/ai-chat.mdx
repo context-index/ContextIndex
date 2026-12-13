@@ -327,7 +327,7 @@ de forma predeterminada), además de la longitud de la respuesta.
    del proyecto indexado), <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Conocimiento del modelo, no verificado con ninguna fuente</span>), el dominio
    web o <span class="ci-ui" data-key="ChatOriginMemory">Memoria</span>.
 3. <span class="ci-ui" data-key="ChatFrom">De:</span> las procedencias de la respuesta completa: los proyectos, los dominios web, <span class="ci-ui" data-key="ChatOriginData">Datos del proyecto</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de la versión</span>, <span class="ci-ui" data-key="ChatOriginMemory">Memoria</span> y <span class="ci-ui" data-key="ChatOriginModelLong">Conocimiento del modelo (no verificado)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de la versión</span>, <span class="ci-ui" data-key="ChatOriginDocumentation">Documentación</span>, <span class="ci-ui" data-key="ChatOriginMemory">Memoria</span> y <span class="ci-ui" data-key="ChatOriginModelLong">Conocimiento del modelo (no verificado)</span>.
 4. Las **tarjetas de fuentes**, que se muestran con <span class="ci-ui" data-key="ChatSourcesButton">Fuentes (…)</span>: una por fuente con su identificador, el archivo y el proyecto con las líneas.
    Las fuentes que la respuesta no ha citado aparecen atenuadas. Una tarjeta abre los [orígenes](#citations-and-sources) en esa fuente.
 5. <span class="ci-ui" data-key="ChatSourcesButton">Fuentes (…)</span> muestra u oculta las tarjetas.
@@ -359,7 +359,17 @@ Para preguntas sobre datos concretos de sus proyectos (*¿cuántas clases hay en
 *muestre docs/setup.md*), ContextIndex consulta los datos con **herramientas de solo lectura** antes de que el modelo responda, con todos los modelos. Los modelos que pueden
 llamar a herramientas (<span class="ci-ui" data-key="ModelPickerTools">Puede usar los datos del proyecto</span>) también pueden solicitarlas. Encima de la respuesta, una línea por consulta indica qué se ha hecho, por
 ejemplo, <span class="ci-ui">Se consultaron las estadísticas de …</span>, <span class="ci-ui">Se listaron sus proyectos (…)</span>, <span class="ci-ui">Se consultaron … en …</span>, <span class="ci-ui">Se buscaron archivos «…» en …</span>, <span class="ci-ui">Se leyó … en …</span>, <span class="ci-ui">Se consultó la estructura de …</span> o <span class="ci-ui" data-key="ChatToolReleaseNotes">Se consultaron las notas de la versión</span>; <span class="ci-ui">· con errores</span> cuando falla. Haga clic para ver
-los datos exactos. Las preguntas sobre el propio ContextIndex utilizan las notas de la versión instalada.
+los datos exactos. Las preguntas sobre el propio ContextIndex utilizan [su documentación](#documentation); las preguntas sobre las novedades utilizan las notas de la versión instalada.
+
+### Preguntas sobre ContextIndex {#documentation}
+
+Una pregunta sobre ContextIndex o su panel de control (*¿cómo añado un proyecto en el panel de control?*, *¿dónde está el monitor del sistema?*) se responde primero con **esta documentación**. Está incluida en la versión instalada, en los nueve idiomas: no hay que añadir ni indexar nada, y para encontrar las páginas no se necesita ningún modelo de embeddings ni red. Funciona en todos los modos, también en <span class="ci-ui" data-key="ChatModeGeneral">General</span>, y para cualquier usuario con sesión iniciada. Las preguntas sobre su propio código y sus documentos nunca se responden con ella.
+
+- Una línea sobre la respuesta indica <span class="ci-ui" data-key="ChatToolDocumentation">Se consultó la documentación</span>, y la respuesta se marca como <span class="ci-ui" data-key="ChatOriginDocumentation">Documentación</span>.
+- Debajo de la respuesta, <span class="ci-ui" data-key="ChatDocumentationPages">Páginas de la documentación</span> enlaza las páginas del sitio de documentación en su idioma.
+- Cuando las páginas no tratan la pregunta, el asistente lo dice en lugar de inventar una página o una función.
+
+La pregunta se reconoce por el nombre del producto, por palabras como *panel de control* o *página de ajustes*, o por el nombre de una página o un ajuste del panel. Si la suya no se reconoce, mencione ContextIndex. Los agentes de programación consultan las mismas páginas con la herramienta MCP [`search_documentation`](../mcp/tools.md#search_documentation). Las preguntas sobre las novedades se responden con las notas de la versión.
 
 ## Citas y orígenes {#citations-and-sources}
 
@@ -379,7 +389,7 @@ Un clic en una cita abre en el panel el extracto de esa fuente (<span class="ci-
 />
 
 1. Los grupos: <span class="ci-ui">Datos del proyecto (…)</span>, <span class="ci-ui">Proyectos (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="ChatSourcesMemory">Memoria</span> (o <span class="ci-ui">Notas de la versión (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Memoria</span> (o <span class="ci-ui">Notas de la versión (…)</span>, <span class="ci-ui" data-key="ChatSourcesDocumentation">Documentación (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Evidencias en el prompt</span>: cuánto presupuesto de evidencias han utilizado los pasajes, en tokens.
 3. La fuente seleccionada: su identificador (`P1`, `W1` para la web, `D1` para los datos del proyecto), el proyecto, cómo se encontró (<span class="ci-ui" data-key="ModeKeyword">Palabras clave</span>,
    <span class="ci-ui" data-key="ModeSemantic">Semántica</span>, <span class="ci-ui" data-key="ModeHybrid">Híbrida</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Relación</span>), <span class="ci-ui" data-key="ChatNotCited">no citado</span>, <span class="ci-ui" data-key="ChatRedacted">Enmascarado</span> (<span class="ci-ui" data-key="ChatRedactedHint">Los valores con aspecto de secreto se sustituyeron antes de proporcionar el pasaje al modelo.</span>), <span class="ci-ui" data-key="ChatTruncated">Acortado</span>, <span class="ci-ui" data-key="Uncommitted">sin confirmar</span>; la referencia de la fuente, el extracto con números de

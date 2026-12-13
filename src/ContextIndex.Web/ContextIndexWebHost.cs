@@ -273,6 +273,8 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<ContextIndex.Web.Chat.ChatActivityState>();
         // The chat answers "what's new in this version?" from the same catalog (public to every signed-in user).
         builder.Services.AddSingleton<ContextIndex.Modules.Chat.Tools.IReleaseNotesSource>(sp => sp.GetRequiredService<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>());
+        // The chat recognizes questions about the dashboard by its page and setting names, and answers them from the documentation.
+        builder.Services.AddSingleton<ContextIndex.Modules.Chat.Tools.IDashboardNames, ContextIndex.Web.Chat.DashboardNames>();
         builder.Services.AddSingleton<ContextIndex.Web.ReleaseNotes.INewerReleaseSource, ContextIndex.Web.ReleaseNotes.UpdateServiceNewerReleaseSource>();
         builder.Services.AddOpenApi(o =>
         {
