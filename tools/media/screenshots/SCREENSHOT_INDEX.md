@@ -6,9 +6,9 @@
 
 | Status | Variants |
 |---|---|
-| valid | 6187 |
-| outdated | 2209 |
-| missing | 214 |
+| valid | 6865 |
+| outdated | 1681 |
+| missing | 64 |
 | failed | 174 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -63,7 +63,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `api-access/create` | detail | `/account/api-keys` | ApiKeysPage | 33 | 36 | admin | 18/18 | user-guide/api-access.mdx |
 | `api-access/list` | detail | `/account/api-keys` | ApiKeysPage | 33 | 46 | admin | 18/18 | user-guide/api-access.mdx |
-| `api-access/page` | page | `/account/api-keys` | ApiKeysPage | 74 | 209 | admin | 0/18 | user-guide/api-access.mdx |
+| `api-access/page` | page | `/account/api-keys` | ApiKeysPage | 74 | 209 | admin | 18/18 | user-guide/api-access.mdx |
 | `api-access/secret` | detail | `/account/api-keys` | ApiKeysPage | 33 | 9 | admin | 18/18 | user-guide/api-access.mdx |
 
 ### api-analytics
@@ -129,16 +129,16 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `client-agents/account-approve` | page |  | Home | 78 | 530 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 37 | 139 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 487 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 88 | 635 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 88 | 635 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 49 | 294 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 88 | 635 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 88 | 635 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 88 | 635 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 49 | 294 | admin | 0/18 |  |
+| `client-agents/account-approve` | page |  | Home | 78 | 530 | admin | 14/18 | user-guide/client-agent.mdx |
+| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 37 | 139 | admin | 14/18 | user-guide/client-agent.mdx |
+| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 487 | admin | 14/18 | user-guide/client-agent.mdx |
+| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 88 | 635 | admin | 14/18 | administration/client-agents.mdx |
+| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 88 | 635 | admin | 14/18 | administration/client-agents.mdx |
+| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 49 | 294 | admin | 14/18 | administration/client-agents.mdx |
+| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 88 | 635 | admin | 12/18 | administration/client-agents.mdx |
+| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 88 | 635 | admin | 14/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 88 | 635 | admin | 14/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 49 | 294 | admin | 14/18 |  |
 
 ### dark-mode
 
@@ -182,15 +182,15 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `developers/credentials` | detail | `/developers?tab=local` | McpCredentialsPanel | 13 | 24 | admin | 0/18 | user-guide/integrations.mdx |
+| `developers/credentials` | detail | `/developers?tab=local` | McpCredentialsPanel | 13 | 24 | admin | 18/18 | user-guide/integrations.mdx |
 | `developers/http-api` | detail | `/developers?tab=local` | DevelopersPage | 27 | 17 | admin | 18/18 | user-guide/integrations.mdx |
 | `developers/local` | detail | `/developers?tab=local` | DevelopersPage | 27 | 48 | admin | 18/18 | user-guide/integrations.mdx |
-| `developers/page` | page | `/developers` | DevelopersPage | 75 | 224 | admin | 0/18 | user-guide/integrations.mdx |
+| `developers/page` | page | `/developers` | DevelopersPage | 75 | 224 | admin | 18/18 | user-guide/integrations.mdx |
 | `developers/remote` | detail | `/developers?tab=local` | DevelopersPage | 40 | 35 | admin | 18/18 | user-guide/integrations.mdx |
 | `developers/tab-api` | detail | `/developers?tab=local` | DevelopersPage | 27 | 20 | admin | 18/18 |  |
 | `developers/tab-cli` | detail | `/developers?tab=local` | DevelopersPage | 27 | 31 | admin | 18/18 |  |
 | `developers/tab-local` | detail | `/developers?tab=local` | DevelopersPage | 27 | 76 | admin | 18/18 |  |
-| `developers/tab-remote` | detail | `/developers?tab=local` | DevelopersPage | 40 | 84 | admin | 0/18 |  |
+| `developers/tab-remote` | detail | `/developers?tab=local` | DevelopersPage | 40 | 84 | admin | 18/18 |  |
 
 ### diagnostics
 
@@ -393,12 +393,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 13 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 67 | 21 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 67 | 25 | admin | 0/18 | administration/oauth-clients.mdx |
+| `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 13 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 67 | 21 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 67 | 25 | admin | 18/18 | administration/oauth-clients.mdx |
 | `oauth-clients/form` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 14 | admin | 18/18 | administration/oauth-clients.mdx |
 | `oauth-clients/list` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 6 | admin | 18/18 | administration/oauth-clients.mdx |
-| `oauth-clients/page` | page | `/admin/oauth-clients` | OAuthClientsPage | 71 | 171 | admin | 0/18 | administration/oauth-clients.mdx |
+| `oauth-clients/page` | page | `/admin/oauth-clients` | OAuthClientsPage | 71 | 171 | admin | 18/18 | administration/oauth-clients.mdx |
 
 ### observability
 
@@ -528,12 +528,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `profile/account` | detail | `/account/profile` | ProfilePage | 51 | 17 | admin | 0/18 | user-guide/signing-in.mdx |
+| `profile/account` | detail | `/account/profile` | ProfilePage | 51 | 17 | admin | 18/18 | user-guide/signing-in.mdx |
 | `profile/citation-links` | detail | `/account/profile` | CitationLinkSettings | 14 | 2 | admin | 18/18 | mcp/clickable-citations.md |
-| `profile/password-fields` | detail | `/account/profile` | ProfilePage | 51 | 11 | admin | 0/18 |  |
-| `profile/recovery-codes` | detail | `/account/profile` | ProfilePage | 51 | 16 | admin | 0/18 | user-guide/signing-in.mdx |
-| `profile/rename-method` | detail | `/account/profile` | SignInMethodsSection | 35 | 8 | admin | 0/18 | user-guide/signing-in.mdx |
-| `profile/security` | detail | `/account/profile` | SignInMethodsSection | 35 | 35 | admin | 0/18 | user-guide/signing-in.mdx |
+| `profile/password-fields` | detail | `/account/profile` | ProfilePage | 51 | 11 | admin | 18/18 |  |
+| `profile/recovery-codes` | detail | `/account/profile` | ProfilePage | 51 | 16 | admin | 18/18 | user-guide/signing-in.mdx |
+| `profile/rename-method` | detail | `/account/profile` | SignInMethodsSection | 35 | 8 | admin | 18/18 | user-guide/signing-in.mdx |
+| `profile/security` | detail | `/account/profile` | SignInMethodsSection | 35 | 35 | admin | 18/18 | user-guide/signing-in.mdx |
 
 ### projects
 
@@ -662,21 +662,21 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 83 | 22 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/page` | page | `/account/login` | Login | 34 | 29 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 85 | 30 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 35 | 33 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 84 | 22 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 83 | 15 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 69 | 15 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 82 | 37 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 36 | 47 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 83 | 22 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/page` | page | `/account/login` | Login | 34 | 29 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 85 | 30 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 35 | 33 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 84 | 22 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 83 | 15 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 69 | 15 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 82 | 37 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 36 | 47 | admin | 18/18 | user-guide/signing-in.mdx |
 
 ### sign-in-methods
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sign-in-methods/page` | page | `/admin/sign-in` | SignInPolicyPage | 72 | 200 | admin | 0/18 | administration/sign-in-methods.mdx |
+| `sign-in-methods/page` | page | `/admin/sign-in` | SignInPolicyPage | 72 | 200 | admin | 18/18 | administration/sign-in-methods.mdx |
 | `sign-in-methods/save-bar` | detail | `/admin/sign-in` | SignInPolicyPage | 24 | 7 | admin | 18/18 |  |
 | `sign-in-methods/sms` | detail | `/admin/sign-in` | SignInPolicyPage | 24 | 27 | admin | 18/18 | administration/sign-in-methods.mdx |
 
@@ -684,7 +684,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sso/login` | page | `/account/login` | Login | 34 | 24 | admin | 0/18 | administration/single-sign-on.mdx |
+| `sso/login` | page | `/account/login` | Login | 34 | 24 | admin | 18/18 | administration/single-sign-on.mdx |
 
 ### support
 
@@ -764,12 +764,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/page` | page | `/admin/users` | UsersPage | 76 | 229 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/page` | page | `/admin/users` | UsersPage | 76 | 229 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 18/18 | administration/users-and-access.mdx |
 
 ## Screenshots by component
 
@@ -1254,26 +1254,22 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `api-access/page` | all | outdated | changed: code, style |
 | `api-analytics/page` | all | outdated | changed: code, style |
 | `api-docs/page` | all | outdated | changed: code, data, capture, compose |
 | `audit/page` | all | outdated | changed: code, style |
 | `chat-analytics/page` | all | outdated | changed: code, style |
-| `client-agents/account-approve` | all | missing | not generated yet |
-| `client-agents/account-code` | all | missing | not generated yet |
-| `client-agents/account-page` | all | missing | not generated yet |
-| `client-agents/admin-areas` | all | missing | not generated yet |
-| `client-agents/admin-devices` | all | missing | not generated yet |
-| `client-agents/admin-diagnostics` | all | missing | not generated yet |
-| `client-agents/admin-downloads` | all | missing | not generated yet |
-| `client-agents/admin-notice` | all | missing | not generated yet |
-| `client-agents/admin-policy` | all | missing | not generated yet |
-| `client-agents/admin-policy-notifications` | all | missing | not generated yet |
+| `client-agents/account-approve` | de.dark, de.light, en.dark, en.light | missing | not generated yet |
+| `client-agents/account-code` | de.dark, de.light, en.dark, en.light | missing | not generated yet |
+| `client-agents/account-page` | de.dark, de.light, en.dark, en.light | missing | not generated yet |
+| `client-agents/admin-areas` | de.dark, de.light, en.dark, en.light | missing | not generated yet |
+| `client-agents/admin-devices` | de.dark, de.light, en.dark, en.light | missing | not generated yet |
+| `client-agents/admin-diagnostics` | de.dark, de.light, en.dark, en.light | missing | not generated yet |
+| `client-agents/admin-downloads` | de.dark, de.light, el.dark, el.light, en.dark, en.light | missing | not generated yet |
+| `client-agents/admin-notice` | de.dark, de.light, en.dark, en.light | outdated | changed: capture |
+| `client-agents/admin-policy` | de.dark, de.light, en.dark, en.light | outdated | changed: capture |
+| `client-agents/admin-policy-notifications` | de.dark, de.light, en.dark, en.light | outdated | changed: capture |
 | `database-connections/page` | all | outdated | changed: code, style |
 | `database/page` | all | outdated | changed: code, style |
-| `developers/credentials` | all | outdated | changed: text |
-| `developers/page` | all | outdated | changed: code, style |
-| `developers/tab-remote` | all | outdated | changed: text |
 | `diagnostics/page` | all | outdated | changed: code, style |
 | `embeddings/accelerators` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `embeddings/calibration` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
@@ -1317,10 +1313,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `notifications/tab-log` | all | outdated | changed: code, style |
 | `notifications/tab-templates` | all | outdated | changed: code, style, text, data, capture, compose |
 | `notifications/tab-types` | all | outdated | changed: code, style, data, capture, compose |
-| `oauth-clients/connection` | all | outdated | changed: text |
-| `oauth-clients/consent` | all | outdated | changed: code, style |
-| `oauth-clients/consent-dynamic` | all | outdated | changed: code, style |
-| `oauth-clients/page` | all | outdated | changed: code, style, text |
 | `observability/page` | all | outdated | changed: code, style |
 | `observability/tab-export` | all | outdated | changed: code, style |
 | `observability/tab-exported` | all | outdated | changed: code, style |
@@ -1333,11 +1325,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/cloud-free-licence-declaration-dialog` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
 | `plugins/cloud-pending` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
 | `plugins/free-licence-declaration-notification` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
-| `profile/account` | all | outdated | changed: code, data, capture, compose |
-| `profile/password-fields` | all | outdated | changed: code, data, capture, compose |
-| `profile/recovery-codes` | all | outdated | changed: code, data, capture, compose |
-| `profile/rename-method` | all | outdated | changed: code, data, capture, compose |
-| `profile/security` | all | outdated | changed: code, data, capture, compose |
 | `projects/detail` | all | outdated | changed: code, style |
 | `projects/links` | all | outdated | changed: style |
 | `projects/list` | all | outdated | changed: code, style |
@@ -1373,17 +1360,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `settings/tab-indexing-search` | all | outdated | changed: code, style |
 | `settings/tab-privacy-retention` | all | outdated | changed: code, style |
 | `setup/postgres-refused` | all | outdated | changed: code, data, capture, compose |
-| `sign-in-methods/page` | all | outdated | changed: code, style |
-| `sign-in/forgot-password` | all | outdated | changed: code, style, data, capture, compose |
-| `sign-in/page` | all | outdated | changed: code, data, capture, compose |
-| `sign-in/recover` | all | outdated | changed: code, style, data, capture, compose |
-| `sign-in/recovery-codes` | all | outdated | changed: code, data, capture, compose |
-| `sign-in/reset-password` | all | outdated | changed: code, style, data, capture, compose |
-| `sign-in/sign-in-link` | all | outdated | changed: code, style, data, capture, compose |
-| `sign-in/sign-in-link-confirm` | all | outdated | changed: code, style |
-| `sign-in/two-factor` | all | outdated | changed: code, style, data, capture, compose |
-| `sign-in/two-factor-setup` | all | outdated | changed: code, data, capture, compose |
-| `sso/login` | all | outdated | changed: code, data, capture, compose |
 | `support/page` | all | outdated | changed: code, style |
 | `system-monitor/page` | all | outdated | changed: code, style |
 | `token-analytics/page` | all | outdated | changed: code, style |
@@ -1399,9 +1375,3 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `updates/tab-current` | all | outdated | changed: code, style, text, data, capture, compose |
 | `updates/tab-history` | all | outdated | changed: code, style, data, capture, compose |
 | `usage-statistics/page` | all | outdated | changed: code, style |
-| `users/accounts` | all | outdated | changed: code |
-| `users/edit-user` | all | outdated | changed: code |
-| `users/new-user` | all | outdated | changed: code |
-| `users/page` | all | outdated | changed: code, style |
-| `users/permissions` | all | outdated | changed: code |
-| `users/sign-in-methods` | all | outdated | changed: code |
