@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-491 screenshots, 8784 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `6000fc50`.
+491 screenshots, 8784 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `5cd9e39e`.
 
 | Status | Variants |
 |---|---|
-| valid | 4783 |
-| outdated | 3699 |
-| missing | 288 |
+| valid | 5647 |
+| outdated | 2907 |
+| missing | 216 |
 | failed | 14 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -146,8 +146,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `dark-mode/dialog-done` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 9/9 |  |
 | `dark-mode/dialog-ready` | detail | `/` | DarkModePluginDialog | 11 | 48 | admin | 9/9 |  |
-| `dark-mode/overview` | page | `/` | Home | 78 | 274 | admin | 0/18 | plugins/dark-mode.mdx |
-| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 64 | 2 | admin | 0/18 | plugins/dark-mode.mdx |
+| `dark-mode/overview` | page | `/` | Home | 78 | 274 | admin | 18/18 | plugins/dark-mode.mdx |
+| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 64 | 2 | admin | 18/18 | plugins/dark-mode.mdx |
 
 ### database
 
@@ -435,7 +435,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 0/18 |  |
+| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 18/18 |  |
 
 ### plugin-ui
 
@@ -448,10 +448,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugin-ui/home-section` | detail | `/` | Home | 35 | 3 | admin | 18/18 | administration/plugin-ui.mdx |
 | `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 5 | admin | 18/18 | user-guide/my-notifications.mdx |
 | `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 6 | 12 | admin | 18/18 | administration/notifications.mdx |
-| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 70 | 156 | admin | 0/18 | administration/plugin-ui.mdx |
-| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 51 | 14 | admin | 0/18 | administration/plugin-ui.mdx |
-| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 64 | 2 | admin | 0/18 | administration/plugin-ui.mdx |
-| `plugin-ui/top-bar` | detail | `/` | TopBar | 64 | 13 | admin | 0/18 | administration/plugin-ui.mdx |
+| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 70 | 156 | admin | 18/18 | administration/plugin-ui.mdx |
+| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 51 | 14 | admin | 18/18 | administration/plugin-ui.mdx |
+| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 64 | 2 | admin | 18/18 | administration/plugin-ui.mdx |
+| `plugin-ui/top-bar` | detail | `/` | TopBar | 64 | 13 | admin | 18/18 | administration/plugin-ui.mdx |
 
 ### plugins
 
@@ -459,70 +459,70 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `plugins/acceleration` | detail | `/admin/ai-models#hardware` | PluginAccelerationSection | 20 | 43 | admin | 18/18 | user-guide/local-ai-models.mdx |
 | `plugins/analyzers` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 37 | admin | 18/18 | administration/settings.mdx |
-| `plugins/approval-help` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 15 | admin | 0/18 |  |
-| `plugins/approval-records` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 19 | admin | 0/18 |  |
+| `plugins/approval-help` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 15 | admin | 18/18 |  |
+| `plugins/approval-records` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 19 | admin | 18/18 |  |
 | `plugins/approval-review` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 38 | admin | 18/18 |  |
 | `plugins/approve-pending` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 18/18 |  |
 | `plugins/approve-permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 51 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/approve-verified` | detail | `/admin/plugins/sample-proto` | PluginApprovePanel | 15 | 38 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/attention` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 18/18 |  |
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 18/18 |  |
-| `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 0/18 |  |
+| `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 0/18 |  |
-| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 7 | admin | 0/18 |  |
-| `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 7 | admin | 18/18 |  |
+| `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 18/18 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 18/18 | administration/plugin-data.mdx |
 | `plugins/data-quota-dialog` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 27 | admin | 18/18 | administration/plugin-data.mdx |
-| `plugins/detail` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 87 | admin | 0/18 |  |
-| `plugins/detail-usage-sharing` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 14 | admin | 0/18 |  |
-| `plugins/detail-where` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 2 | admin | 0/18 |  |
+| `plugins/detail` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 87 | admin | 18/18 |  |
+| `plugins/detail-usage-sharing` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 14 | admin | 18/18 |  |
+| `plugins/detail-where` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 2 | admin | 18/18 |  |
 | `plugins/extension-points-pending` | detail | `/admin/plugins/features?point=vector-search` | ExtensionPointCard | 12 | 9 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 252 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 40 | 16 | admin | 0/18 |  |
-| `plugins/features-no-match` | detail | `/admin/plugins/features` | PluginExtensionPointsSection | 40 | 27 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 91 | admin | 0/18 |  |
+| `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 252 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 40 | 16 | admin | 18/18 |  |
+| `plugins/features-no-match` | detail | `/admin/plugins/features` | PluginExtensionPointsSection | 40 | 27 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 91 | admin | 18/18 |  |
 | `plugins/features-review` | detail | `/admin/plugins/features?point=vector-search` | PluginApprovePanel | 15 | 51 | admin | 18/18 |  |
-| `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 200 | admin | 0/18 |  |
-| `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 91 | admin | 0/18 |  |
-| `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 200 | admin | 18/18 |  |
+| `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 91 | admin | 18/18 |  |
+| `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 18/18 |  |
-| `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/installed-built-in` | detail | `/admin/plugins` | PluginInstalledList | 30 | 92 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/installed-details` | detail | `/admin/plugins/example.search-connector?tab=technical` | PluginInstalledDetails | 19 | 21 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/installed-details` | detail | `/admin/plugins/example.search-connector?tab=technical` | PluginInstalledDetails | 19 | 21 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 87 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/installed-menu` | detail | `/admin/plugins` | PluginInstalledList | 30 | 9 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/installed-test-detail` | detail | `/admin/plugins/sample-proto` | PluginDetailPage | 50 | 92 | admin | 0/18 |  |
+| `plugins/installed-test-detail` | detail | `/admin/plugins/sample-proto` | PluginDetailPage | 50 | 92 | admin | 18/18 |  |
 | `plugins/installed-test-package` | detail | `/admin/plugins` | PluginInstalledList | 30 | 21 | admin | 18/18 |  |
 | `plugins/languages` | detail | `/admin/settings#supported-languages` | CodeExtensionRegistries | 20 | 49 | admin | 18/18 | administration/settings.mdx |
-| `plugins/license-settings-account` | detail | `/admin/plugins/settings` | PluginLicensesSection | 27 | 26 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/license-settings-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 0/18 |  |
-| `plugins/loading` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 17 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/overview` | detail | `/admin/plugins` | PluginsPage | 52 | 88 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/page` | page | `/admin/plugins` | PluginsPage | 91 | 269 | admin | 0/18 |  |
+| `plugins/license-settings-account` | detail | `/admin/plugins/settings` | PluginLicensesSection | 27 | 26 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/license-settings-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
+| `plugins/loading` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 17 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/overview` | detail | `/admin/plugins` | PluginsPage | 52 | 88 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/page` | page | `/admin/plugins` | PluginsPage | 91 | 269 | admin | 18/18 |  |
 | `plugins/permission-endpoint` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 20 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 45 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/settings` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 131 | admin | 0/18 |  |
-| `plugins/store` | detail |  | PluginStoreBrowse | 50 | 78 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 6 | admin | 0/18 |  |
-| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 74 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 315 | admin | 0/18 |  |
-| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 38 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 34 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 0/18 |  |
-| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 42 | 57 | admin | 0/18 |  |
-| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 315 | admin | 0/18 |  |
+| `plugins/settings` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 131 | admin | 18/18 |  |
+| `plugins/store` | detail |  | PluginStoreBrowse | 50 | 78 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 6 | admin | 18/18 |  |
+| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 74 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 315 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 38 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 34 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 18/18 |  |
+| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 42 | 57 | admin | 18/18 |  |
+| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 315 | admin | 18/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
-| `plugins/test-index-download` | detail |  | PluginCloudSection | 34 | 11 | admin | 0/18 |  |
-| `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/test-index-download` | detail |  | PluginCloudSection | 34 | 11 | admin | 18/18 |  |
+| `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 18/18 | administration/plugins.mdx |
 
 ### profile
 
@@ -1284,8 +1284,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `client-agents/admin-notice` | all | missing | not generated yet |
 | `client-agents/admin-policy` | all | missing | not generated yet |
 | `client-agents/admin-policy-notifications` | all | missing | not generated yet |
-| `dark-mode/overview` | all | outdated | changed: code, style |
-| `dark-mode/theme-switch` | all | outdated | changed: code, style |
 | `database-connections/page` | all | outdated | changed: code, style |
 | `database/page` | all | outdated | changed: code, style |
 | `developers/credentials` | all | outdated | changed: text |
@@ -1362,53 +1360,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `observability/tab-status` | all | outdated | changed: code, style |
 | `operations/page` | all | outdated | changed: code, style |
 | `overview/page` | all | outdated | changed: code, style |
-| `plugin-store/card-states` | all | outdated | changed: code |
-| `plugin-ui/page` | all | outdated | changed: code, style |
-| `plugin-ui/settings` | all | outdated | changed: code, data, capture, compose |
-| `plugin-ui/theme-switch` | all | outdated | changed: code, style |
-| `plugin-ui/top-bar` | all | outdated | changed: code, style |
-| `plugins/approval-help` | all | outdated | changed: code |
-| `plugins/approval-records` | all | outdated | changed: code |
-| `plugins/catalog-save-bar` | all | outdated | changed: code |
-| `plugins/cloud-artifacts` | all | outdated | changed: code, style, capture |
-| `plugins/cloud-free-licence-declaration` | all | missing | not generated yet |
-| `plugins/cloud-free-licence-declaration-dialog` | all | missing | not generated yet |
-| `plugins/cloud-install-free-terms` | all | outdated | changed: code, style, text, capture |
-| `plugins/cloud-licensing-change` | all | missing | not generated yet |
-| `plugins/cloud-pending` | all | outdated | changed: code, style, capture |
-| `plugins/cloud-settings-save-bar` | all | outdated | changed: code, style, capture |
-| `plugins/credential-remove` | all | outdated | changed: code |
-| `plugins/detail` | all | outdated | changed: code |
-| `plugins/detail-usage-sharing` | all | outdated | changed: code |
-| `plugins/detail-where` | all | outdated | changed: code |
-| `plugins/features` | all | outdated | changed: code, style |
-| `plugins/features-licence` | all | outdated | changed: code |
-| `plugins/features-no-match` | all | outdated | changed: code |
-| `plugins/features-phone` | all | outdated | changed: code, style |
-| `plugins/features-search` | all | outdated | changed: code, style |
-| `plugins/features-search-phone` | all | outdated | changed: code, style |
-| `plugins/free-licence` | all | outdated | changed: code |
 | `plugins/free-licence-declaration-notification` | all | missing | not generated yet |
-| `plugins/install` | all | outdated | changed: code, style, text |
-| `plugins/installed-details` | all | outdated | changed: code |
-| `plugins/installed-test-detail` | all | outdated | changed: code |
-| `plugins/license-settings-account` | all | outdated | changed: code |
-| `plugins/license-settings-save-bar` | all | outdated | changed: code |
-| `plugins/loading` | all | outdated | changed: code |
-| `plugins/overview` | all | outdated | changed: code, style |
-| `plugins/page` | all | outdated | changed: code, style |
-| `plugins/settings` | all | outdated | changed: code |
-| `plugins/store` | all | outdated | changed: code, style |
-| `plugins/store-cloud-link` | all | outdated | changed: code, style, capture |
-| `plugins/store-detail` | all | outdated | changed: code, style |
-| `plugins/store-detail-licensing-change` | all | missing | not generated yet |
-| `plugins/store-empty` | all | outdated | changed: code, style |
-| `plugins/store-offline` | all | outdated | changed: code, style |
-| `plugins/store-test-card` | all | outdated | changed: code |
-| `plugins/store-test-detail` | all | outdated | changed: code, style |
-| `plugins/store-untested` | all | outdated | changed: code, style, text |
-| `plugins/test-index-download` | all | outdated | changed: code, style |
-| `plugins/upload-free-terms` | all | outdated | changed: code, style |
 | `profile/account` | all | outdated | changed: code, data, capture, compose |
 | `profile/password-fields` | all | outdated | changed: code, data, capture, compose |
 | `profile/recovery-codes` | all | outdated | changed: code, data, capture, compose |
