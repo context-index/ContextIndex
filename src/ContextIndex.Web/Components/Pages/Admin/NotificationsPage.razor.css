@@ -20,8 +20,10 @@
 .ci-ntf ::deep .ci-ntf-matrix td .ci-field { margin: 0; }
 .ci-ntf ::deep .ci-ntf-group th { background: var(--ci-surface-3); color: var(--ci-text-strong); font-size: var(--ci-text-sm); font-weight: 600; }
 .ci-ntf ::deep .ci-ntf-type { display: block; }
-.ci-ntf ::deep .ci-ntf-type-id { display: block; font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
-.ci-ntf ::deep .ci-ntf-col { justify-content: center; white-space: nowrap; }
+.ci-ntf ::deep .ci-ntf-type-id { display: block; font-size: var(--ci-text-xs); color: var(--ci-text-muted); overflow-wrap: anywhere; }
+/* Channel headers wrap between words when the columns are squeezed (responsive tables): a long channel name ("Correo electrónico")
+   must not widen the matrix past its box. */
+.ci-ntf ::deep .ci-ntf-col { justify-content: center; text-align: center; }
 .ci-ntf ::deep .ci-ntf-filters { margin-block-end: var(--ci-space-3); padding: var(--ci-space-3) var(--ci-space-4) 0; }
 .ci-ntf ::deep .ci-ntf-counts { padding: 0 var(--ci-space-4) var(--ci-space-3); }
 .ci-ntf ::deep .ci-ntf-types { border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); padding: var(--ci-space-3); margin: var(--ci-space-3) 0 0; min-width: 0; }
