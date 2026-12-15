@@ -49,14 +49,8 @@ public sealed class ScreenshotRegistry
         return Infrastructure.JsonFormat.Write(JsonSerializer.SerializeToNode(this, Json));
     }
 
-    public void Save(string path)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        // Written to a temporary file first: an interrupted run never leaves a half-written registry.
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, ToJson());
-        File.Move(temp, path, overwrite: true);
-    }
+    /// <summary>Atomic and flushed: an interrupted run, a crash or a blue screen never leaves a half-written registry.</summary>
+    public void Save(string path) => Infrastructure.AtomicFile.WriteAllText(path, ToJson());
 }
 
 public sealed class LanguageInfo
