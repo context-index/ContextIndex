@@ -121,6 +121,12 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     /// <summary>Runs the generator (arguments) and returns its exit code; replaced in tests.</summary>
     public Func<IReadOnlyList<string>, int>? Generator { get; init; }
 
+    /// <summary>
+    /// The generator's exit code when it refused some captures (a marked region not on its picture, a table cut off at the side) and
+    /// composed all the others: only the variants without an image fail, the others are taken as after a successful run.
+    /// </summary>
+    public const int RefusedCapturesExitCode = 4;
+
     public IReadOnlyList<VariantOutcome> Run(RegenerationPlan plan, ScreenshotRegistry registry, ShotSet current)
     {
         var outcomes = new List<VariantOutcome>();
@@ -141,12 +147,21 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
                 "--docs-format", config.Screenshots.Format,
             };
             if (PostgresAdmin is not null && run.Action != "recompose") args.AddRange(["--postgres-admin", PostgresAdmin]);
+            // A recapture starts without the captures of earlier runs (<work>/docs-captures/<name>.<lang>.<theme>.png): a capture that
+            // is refused or times out then has no file, so the composition writes no image for it and only that variant fails, instead
+            // of the old capture being composed as if it were new.
+            if (run.Action == "recapture")
+                foreach (var variant in plan.Variants.Where(v => run.Names.Contains(v.Id) && run.Languages.Contains(v.Language) && run.Themes.Contains(v.Theme) && v.Action == run.Action))
+                {
+                    var capture = Path.Combine(WorkDirectory, "docs-captures", $"{variant.Id}.{variant.Language}.{variant.Theme}.png".Replace('/', Path.DirectorySeparatorChar));
+                    if (File.Exists(capture)) File.Delete(capture);
+                }
             log($"generator: {string.Join(' ', PostgresAdmin is null ? args : args.Select(a => a == PostgresAdmin ? "<postgres-admin>" : a))}");
             var exit = (Generator ?? RunShowcase)(args);
             var compare = LoadCompare(Path.Combine(stagedImages, "compare.json"));
             var ofRun = new List<VariantOutcome>();
             foreach (var variant in plan.Variants.Where(v => run.Names.Contains(v.Id) && run.Languages.Contains(v.Language) && run.Themes.Contains(v.Theme) && v.Action == run.Action))
-                ofRun.Add(exit != 0
+                ofRun.Add(exit != 0 && exit != RefusedCapturesExitCode
                     ? new VariantOutcome(variant, VariantOutcome.Failed, $"generator exited with {exit}")
                     : Swap(variant, registry, current, stagedImages, compare));
             outcomes.AddRange(ofRun);
