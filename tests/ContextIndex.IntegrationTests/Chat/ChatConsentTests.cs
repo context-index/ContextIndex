@@ -370,6 +370,13 @@ public sealed class ChatConsentTests(AssistantFixture fixture) : IClassFixture<A
     [InlineData("mostra os meus projetos", true)]
     [InlineData("projelerimi listele", true)]
     [InlineData("δείξε τα έργα μου", true)]
+    // The consent question of the documentation screenshots in every language (tools/showcase/Docs/DocsWorkspace.cs): the access request must appear.
+    [InlineData("ما هي مشاريعي؟", true)]
+    [InlineData("¿Cuáles son mis proyectos?", true)]
+    [InlineData("Quali sono i miei progetti?", true)]
+    [InlineData("Quais são os meus projetos?", true)]
+    [InlineData("Projelerim neler?", true)]
+    [InlineData("Ποια είναι τα έργα μου;", true)]
     [InlineData("how do I add tests to my project?", false)]
     [InlineData("what is a project file?", false)]
     [InlineData("show my projects in Jira", false)]
