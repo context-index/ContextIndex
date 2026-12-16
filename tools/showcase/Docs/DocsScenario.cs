@@ -85,7 +85,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        await using var browser = await playwright.Chromium.LaunchAsync(Capture.LaunchOptions());
+        await Capture.ReportRendererAsync(browser, log);
 
         try
         {

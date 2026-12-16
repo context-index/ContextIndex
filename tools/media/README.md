@@ -24,6 +24,7 @@ Every command that writes something has `--dry-run`.
 | One screenshot / all screenshots of a component | `media regenerate --id overview/page …` / `media regenerate --component TopBar [--primary] …` |
 | One language / one theme | add `--lang ar` / `--theme dark` to any selection |
 | Everything (never the default) | `media regenerate --force-all --work <dir> --cache <dir>` |
+| Capture on the GPU instead of in software | add `--render-mode gpu` to any selection (see *Render mode*) |
 | Everything that depends on a file | `media find-by-source src/ContextIndex.Web/Components/UI/TopBar.razor` |
 | The full dependencies of one screenshot | `media deps overview/page` |
 | Registry consistency | `media validate [--published]` |
@@ -243,6 +244,26 @@ then are the batch's temporary files deleted. A stop therefore repeats at most t
 
 Limit: a generator process that is killed loses the captures of its current batch (it saves its capture manifest only when it ends), so
 that batch is taken again; raising that needs a change to the capture engine, which marks every screenshot outdated.
+
+#### Render mode
+
+`--render-mode software|gpu` says how the generator's Chromium draws. **`software`** is the default and the deterministic baseline.
+**`gpu`** runs the full Chromium build (channel `chromium`) on ANGLE with GPU rasterization: Direct3D 11 on Windows, Vulkan without a
+window surface on Linux (**not tested on Linux**); other platforms are refused. A GPU run never falls back silently: when Chromium's
+GPU report (the data behind `chrome://gpu`) says software or says nothing, the generator stops and the variants fail. GPU pixels depend on the hardware and the driver, so two machines
+need not produce identical images.
+
+- The mode is set on the generator's process (`CONTEXTINDEX_SHOWCASE_BROWSER_ARGS`, `_BROWSER_CHANNEL`, `_REQUIRE_GPU`); a software
+  run removes these variables, also when the shell has them.
+- The registry records `renderer: "gpu"` per image it replaced; an entry without it is software. A **preserved** image (no meaningful
+  visual change) stays the old file and keeps its renderer.
+- `media status` counts the images per renderer and lists screenshots that mix them; `media validate` **warns** about each such
+  screenshot. A warning, not an error: regenerating one language or theme on the GPU is a normal ticket step and must not break the build.
+- A run in another render mode is a new run: an unfinished run of the other mode is not continued (`--resume` and `--retry-failed`
+  stop and name the mode to use).
+- With `--compose-only` use the mode the captures were taken in; the recorded renderer is the mode of the composing run.
+
+To compare the two without touching anything published, give each run its own tag: `--render-mode gpu --output-dir <dir> --tag gpu`.
 
 **Binding existing images without a new capture** (`media confirm`, owner decision 2026-12-05). The documentation shows only `valid`
 variants; an `outdated` one appears as "An updated screenshot is being prepared". When a change cannot alter the picture (the capture

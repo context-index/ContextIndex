@@ -81,6 +81,7 @@ CREATE TABLE asset_variants (
     height      REAL,
     same_as     TEXT,                                -- screenshots: a byte-identical variant of the same screenshot
     location    TEXT,                                -- videos: where the rendered file is published
+    renderer    TEXT,                                -- screenshots: how the image was captured (gpu; NULL = software)
     PRIMARY KEY (asset_id, variant)
 );
 -- Which features an asset shows (a screenshot, a video scene) or explains (a tutorial step).
