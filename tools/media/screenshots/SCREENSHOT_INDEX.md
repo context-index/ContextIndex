@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 7024 |
-| outdated | 1760 |
+| valid | 7344 |
+| outdated | 1440 |
 | missing | 0 |
 | failed | 0 |
 
@@ -94,27 +94,27 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/background` | detail | `/chat` | ChatPage | 58 | 10 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/composer` | detail | `/chat/{…}` | ChatPage | 58 | 50 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/header` | detail | `/chat/{…}` | ChatPage | 58 | 3 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/memory` | detail | `/chat/{…}` | ChatPage | 58 | 37 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 58 | 53 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/options` | detail | `/chat/{…}` | ChatPage | 58 | 29 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/page` | page | `/chat` | ChatPage | 101 | 213 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 16 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 14 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 2/18 |  |
-| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/scope` | detail | `/chat/{…}` | ChatPage | 58 | 22 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 58 | 7 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/sources` | detail | `/chat/{…}` | ChatPage | 58 | 34 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/stop` | detail | `/chat/{…}` | ChatPage | 58 | 41 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 58 | 51 | workspace | 2/18 | user-guide/ai-chat.mdx |
-| `chat/unseen` | detail | `/chat` | ChatPage | 58 | 8 | workspace | 2/18 | user-guide/ai-chat.mdx |
+| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/background` | detail | `/chat` | ChatPage | 58 | 10 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/composer` | detail | `/chat/{…}` | ChatPage | 58 | 50 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/header` | detail | `/chat/{…}` | ChatPage | 58 | 3 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/memory` | detail | `/chat/{…}` | ChatPage | 58 | 37 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 58 | 53 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/options` | detail | `/chat/{…}` | ChatPage | 58 | 29 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/page` | page | `/chat` | ChatPage | 101 | 213 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 16 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 14 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 18/18 |  |
+| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/scope` | detail | `/chat/{…}` | ChatPage | 58 | 22 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 58 | 7 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/sources` | detail | `/chat/{…}` | ChatPage | 58 | 34 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/stop` | detail | `/chat/{…}` | ChatPage | 58 | 41 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 58 | 51 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/unseen` | detail | `/chat` | ChatPage | 58 | 8 | workspace | 18/18 | user-guide/ai-chat.mdx |
 | `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 58 | 39 | models | 18/18 | user-guide/ai-chat.mdx |
-| `chat/welcome` | page | `/chat` | ChatPage | 101 | 218 | workspace | 2/18 | user-guide/ai-chat.mdx |
+| `chat/welcome` | page | `/chat` | ChatPage | 101 | 218 | workspace | 18/18 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
@@ -1254,26 +1254,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `chat/answer` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/background` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/composer` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/consent` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/header` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/memory` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/model-issue` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/options` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/page` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/picker` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/picker-busy` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/picker-vision` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/queued` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/scope` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/sidebar` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/sources` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/stop` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/think-hint` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/unseen` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
-| `chat/welcome` | de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: capture |
 | `explorer/entity` | all | outdated | changed: capture |
 | `explorer/entity-tab-diagram` | all | outdated | changed: capture |
 | `explorer/entity-tab-impact` | all | outdated | changed: capture |
