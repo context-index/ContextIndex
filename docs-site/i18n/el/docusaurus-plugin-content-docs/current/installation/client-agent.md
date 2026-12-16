@@ -220,6 +220,47 @@ contextindex-agent autostart uninstall         # σταματά τον πράκ�
 `sudo`): μια προγραμματισμένη εργασία για την ομάδα Χρήστες, ένας LaunchAgent στο `/Library/LaunchAgents`, μια μονάδα στο
 `/etc/systemd/user`. Ξεκινά στην επόμενη σύνδεση κάθε χρήστη, ως αυτός ο χρήστης.
 
+## Ρύθμιση των εργαλείων ΤΝ σας {#ai-tools}
+
+Ο πράκτορας μπορεί να προσθέσει τον διακομιστή MCP του ContextIndex της εταιρείας σας στα εργαλεία ΤΝ του υπολογιστή σας, ώστε να
+αναζητούν στη γνώση του διακομιστή με τον λογαριασμό σας. Δεν αλλάζει τίποτα μέχρι να εκτελέσετε `tools setup`:
+
+```bash
+contextindex-agent tools list                    # τα εργαλεία που βρέθηκαν και αν έχουν την καταχώριση
+contextindex-agent tools setup all --dry-run     # δείχνει τα αρχεία που θα άλλαζαν, δεν γράφει τίποτα
+contextindex-agent tools setup all               # κάθε εργαλείο που βρέθηκε· ή ένα: claude, vscode, cursor
+contextindex-agent tools remove all              # αφαιρεί ξανά την καταχώριση
+```
+
+| Εργαλείο | Αρχείο |
+|---|---|
+| Claude Code | `~/.claude.json` (αν έχει οριστεί το `CLAUDE_CONFIG_DIR`: το `.claude.json` σε αυτόν τον φάκελο) |
+| VS Code (προεπιλεγμένο προφίλ) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Προστίθεται, αλλάζει ή αφαιρείται μόνο η καταχώριση με όνομα `contextindex`· οι άλλοι διακομιστές και οι ρυθμίσεις παραμένουν και
+το προηγούμενο αρχείο διατηρείται δίπλα του ως `<file>.contextindex-backup-<time>`. Ένα αρχείο που δεν είναι καθαρό JSON
+(συμπεριλαμβανομένων των σχολίων) μένει ανέπαφο· τότε προσθέστε τον διακομιστή με το χέρι
+([Σύνδεση πράκτορα προγραμματισμού](../mcp/connect-a-client)). Ένας διακομιστής με όνομα `contextindex` που δείχνει αλλού μένει όπως είναι, εκτός
+αν προσθέσετε `--replace`.
+
+Τα εργαλεία δεν λαμβάνουν το διακριτικό συσκευής του πράκτορα, το οποίο μόνο συγχρονίζει. Συνδέονται μόνα τους. Χωρίς `--auth` ο
+πράκτορας ρωτά τον διακομιστή: OAuth όταν οι εφαρμογές μπορούν να εγγράφονται μόνες τους (ή με `--client-id`), διαφορετικά κλειδί API.
+
+- **OAuth** (`--auth oauth`): η καταχώριση περιέχει μόνο τη διεύθυνση. Το εργαλείο ανοίγει το πρόγραμμα περιήγησης όταν συνδέεται για
+  πρώτη φορά (στο Claude Code: `/mcp`) και επιτρέπετε την πρόσβαση ανάγνωσης. Ο διακομιστής πρέπει να επιτρέπει στις εφαρμογές να
+  εγγράφονται μόνες τους (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), ή ένας διαχειριστής καταχωρίζει έναν πελάτη και δίνετε το αναγνωριστικό του με `--client-id`.
+- **Κλειδί API** (`--auth api-key`): στο αρχείο δεν γράφεται κανένα κλειδί. Δημιουργήστε ένα κλειδί με πρόσβαση <span class="ci-ui" data-key="ApiKeyAccessRead">Μόνο ανάγνωση</span>
+  στο <span class="ci-ui" data-key="NavDevelopers">Προγραμματιστές</span> → <span class="ci-ui" data-key="NavApiAccess">Πρόσβαση API</span>. Το VS Code το ζητά μία φορά και το φυλάσσει στον χώρο αποθήκευσης μυστικών του. Το
+  Claude Code και το Cursor το διαβάζουν από τη μεταβλητή περιβάλλοντος `CONTEXTINDEX_API_KEY` του χρήστη σας: ορίστε την και
+  επανεκκινήστε το εργαλείο.
+
+Οι διαχειριστές που καταχωρίζουν έναν πελάτη και για τα τρία εργαλεία στο [<span class="ci-ui" data-key="OAuthClients">Πελάτες OAuth</span>](../administration/oauth-clients)
+εισάγουν αυτά τα URI ανακατεύθυνσης: `http://localhost/callback`, `http://127.0.0.1/`,
+`https://vscode.dev/redirect` και `http://localhost:8787/callback`.
+
+Η `logout` δεν αγγίζει αυτά τα αρχεία· χρησιμοποιήστε `tools remove`.
+
 ## Αφαίρεση φακέλου ή υπολογιστή {#remove}
 
 ```bash
