@@ -224,7 +224,8 @@ public static class ChatModelCatalog
             ContextLength = 131072, Languages = GraniteLanguages,
             Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-4.0-micro/blob/main/LICENSE",
-            Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.05,
+            Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.1,
+            PromptSuffix = " Write the whole answer in {language}, even when the sources are in English. Give 3 to 5 short points, about 80 to 150 words in total (not longer, not shorter). Use only the files, functions and code that appear in the sources and cite them like [P1]; leave out anything the sources do not show. Start with one direct sentence, never repeat a sentence, do not apologise, and end with a complete sentence.",
         },
         new()
         {
@@ -235,7 +236,11 @@ public static class ChatModelCatalog
             ContextLength = 131072, Languages = GraniteLanguages,
             Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct/blob/main/LICENSE",
-            Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.05,
+            Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05,
+            // The 2B model repeats itself in languages it saw less (Greek: a loop) and rambles in others (Turkish): a slightly stronger repetition
+            // penalty and explicit answer rules appended to the question: the reply language by name ({language}), length, and only what the sources show.
+            RepeatPenalty = 1.1,
+            PromptSuffix = " Write the whole answer in {language}, even when the sources are in English. Give 3 to 5 short points, about 80 to 150 words in total (not longer, not shorter). Use only the files, functions and code that appear in the sources and cite them like [P1]; leave out anything the sources do not show. Start with one direct sentence, never repeat a sentence, do not apologise, and end with a complete sentence.",
         },
         new()
         {
