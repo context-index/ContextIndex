@@ -40,6 +40,10 @@ public static partial class RegistryValidator
             if (shot.Capture.Dynamic) Warn($"{shot.Id}: the capture name is not a literal of its capture call ({shot.Capture.File}:{shot.Capture.Line}); its capture fingerprint covers the whole method");
             foreach (var (language, theme) in RegistryBuilder.NeededVariants(registry, shot))
                 if (!shot.Variants.ContainsKey(language + "." + theme)) Error($"{shot.Id}: variant {language}.{theme} is not registered");
+            // A warning, not an error: regenerating one language or theme with --render-mode gpu is allowed and leaves the set mixed.
+            var renderers = RenderModes.Count(shot.Variants.Values);
+            if (renderers.Count > 1)
+                Warn($"{shot.Id}: images mix renderers ({string.Join(", ", renderers.Select(r => $"{r.Value} {r.Key}"))}): regenerate every variant with one --render-mode");
             foreach (var (key, variant) in shot.Variants)
             {
                 var (language, theme) = RegistryBuilder.Split(key);

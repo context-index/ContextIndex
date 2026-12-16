@@ -81,6 +81,8 @@ internal static class ResumeFakes
         public HashSet<string> Refuse { get; } = [];
         /// <summary>On a failing invocation: the captures it took before it failed.</summary>
         public HashSet<string> TakenBeforeFailure { get; } = [];
+        /// <summary>Changed pixels of 100,000 against the previous image; 0: no visual change.</summary>
+        public long Different { get; init; } = 5000;
         public Func<int, int> ExitFor { get; set; } = _ => 0;
         public Action<int>? Before { get; set; }
 
@@ -115,7 +117,7 @@ internal static class ResumeFakes
                         var path = Path.Combine(staged, file);
                         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                         File.WriteAllText(path, $"image {name} {language}.{theme} v2 (invocation {n})");
-                        compare[file] = new(true, true, 5000, 100_000);
+                        compare[file] = new(true, true, Different, 100_000);
                     }
             if (!composes) File.WriteAllText(Path.Combine(work, "docs-captures", "manifest.json"), "{}");
             else File.WriteAllText(Path.Combine(staged, "compare.json"), JsonSerializer.Serialize(compare, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
@@ -739,6 +741,55 @@ public sealed class ResumableRegenerationTests : IDisposable
     }
 
     [Fact]
+    public void A_gpu_run_records_its_renderer_on_replaced_images_only()
+    {
+        var registry = PublishedRegistry();
+        Run(registry, new ResumeFakes.FakeGenerator { Different = 0 }, new RunJournal(new FileJournalStore(JournalFile)), renderMode: RenderModes.Gpu);
+        // Preserved images are still the software files.
+        Assert.All(registry.Shots.SelectMany(s => s.Variants.Values), v => Assert.Null(v.Renderer));
+        Assert.DoesNotContain("\"renderer\"", registry.ToJson());
+
+        Run(registry, new ResumeFakes.FakeGenerator(), new RunJournal(new FileJournalStore(JournalFile)), renderMode: RenderModes.Gpu);
+        var saved = ScreenshotRegistry.Load(RegistryFile);
+        Assert.Equal(6, saved.Shots.SelectMany(s => s.Variants.Values).Count(v => v.Renderer == RenderModes.Gpu));
+
+        Run(saved, new ResumeFakes.FakeGenerator(), new RunJournal(new FileJournalStore(JournalFile)));
+        Assert.DoesNotContain("\"renderer\"", ScreenshotRegistry.Load(RegistryFile).ToJson());
+    }
+
+    [Fact]
+    public void An_unfinished_run_of_another_render_mode_is_not_continued()
+    {
+        var registry = PublishedRegistry();
+        var first = new ResumeFakes.FakeGenerator { Before = n => { if (n == 2) throw new ResumeFakes.SimulatedStop(); } };
+        Assert.Throws<ResumeFakes.SimulatedStop>(() => { Run(registry, first, new RunJournal(new FileJournalStore(JournalFile))); });
+
+        foreach (var options in new[] { new ResumeOptions { Require = true }, new ResumeOptions { RetryFailed = true } })
+        {
+            var error = Assert.Throws<InvalidOperationException>(() => Run(ScreenshotRegistry.Load(RegistryFile), new ResumeFakes.FakeGenerator(),
+                new RunJournal(new FileJournalStore(JournalFile)), options, renderMode: RenderModes.Gpu));
+            Assert.Contains("--render-mode software", error.Message);
+        }
+
+        var gpu = new ResumeFakes.FakeGenerator();
+        var outcomes = Run(ScreenshotRegistry.Load(RegistryFile), gpu, new RunJournal(new FileJournalStore(JournalFile)), renderMode: RenderModes.Gpu);
+        Assert.Equal(6, gpu.Covered.Count);
+        Assert.DoesNotContain(outcomes, o => o.Result == VariantOutcome.AlreadyDone);
+        Assert.Equal(RenderModes.Gpu, new RunJournal(new FileJournalStore(JournalFile)).Renderer);
+    }
+
+    [Fact]
+    public void A_gpu_run_that_stopped_is_continued_in_gpu_mode()
+    {
+        var registry = PublishedRegistry();
+        var first = new ResumeFakes.FakeGenerator { Before = n => { if (n == 2) throw new ResumeFakes.SimulatedStop(); } };
+        Assert.Throws<ResumeFakes.SimulatedStop>(() => { Run(registry, first, new RunJournal(new FileJournalStore(JournalFile)), renderMode: RenderModes.Gpu); });
+        var second = new ResumeFakes.FakeGenerator();
+        Run(ScreenshotRegistry.Load(RegistryFile), second, new RunJournal(new FileJournalStore(JournalFile)), new ResumeOptions { Require = true }, renderMode: RenderModes.Gpu);
+        Assert.Equal(4, second.Covered.Count);
+    }
+
+    [Fact]
     public void Another_run_on_the_same_work_folder_is_refused()
     {
         using var held = RunLock.Acquire(LockFile);
@@ -802,7 +853,7 @@ public sealed class ResumableRegenerationTests : IDisposable
         registry.Shots.SelectMany(s => s.Variants.Select(v => (s.Id, v.Key, v.Value.Sha256))).ToDictionary(t => (t.Id, t.Key), t => t.Sha256);
 
     private IReadOnlyList<VariantOutcome> Run(ScreenshotRegistry registry, ResumeFakes.FakeGenerator generator, IRunJournal journal, ResumeOptions? resume = null,
-        DiskGuard? guard = null, bool keepCaptures = false, TimeProvider? clock = null, string? aside = null)
+        DiskGuard? guard = null, bool keepCaptures = false, TimeProvider? clock = null, string? aside = null, string renderMode = RenderModes.Software)
     {
         var plan = RegenerationPlanner.Plan(registry, AllVariants.Select(Parse), Config());
         var regenerator = new ScreenshotRegenerator(Config(), temp, _ => { })
@@ -813,6 +864,7 @@ public sealed class ResumableRegenerationTests : IDisposable
             TargetDirectory = Target,
             MetadataFile = Path.Combine(temp, "screenshots.json"),
             Generator = generator.Invoke,
+            RenderMode = renderMode,
             Journal = journal,
             Resume = resume ?? new ResumeOptions(),
             LockFile = LockFile,
