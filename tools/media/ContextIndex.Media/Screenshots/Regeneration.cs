@@ -14,6 +14,10 @@ namespace ContextIndex.Media.Screenshots;
 public sealed record PlannedVariant(string Id, string Language, string Theme, string Action, string Reason)
 {
     public string Key => Language + "." + Theme;
+
+    /// <summary>The raw capture the generator takes for this variant: <c>&lt;work&gt;/docs-captures/&lt;name&gt;.&lt;lang&gt;.&lt;theme&gt;.png</c>.</summary>
+    public string CapturePath(string workDirectory) =>
+        Path.Combine(workDirectory, "docs-captures", $"{Id}.{Language}.{Theme}.png".Replace('/', Path.DirectorySeparatorChar));
 }
 
 /// <summary>One run of the screenshot generator (tools/showcase) for a set of screenshots of one capture step.</summary>
@@ -91,20 +95,31 @@ public static class RegenerationPlanner
     }
 }
 
+
 /// <summary>What happened to one planned variant.</summary>
 public sealed record VariantOutcome(PlannedVariant Variant, string Result, string? Detail)
 {
     public const string Regenerated = "regenerated";
     public const string Preserved = "preserved";
     public const string Failed = "failed";
+    /// <summary>Done in the earlier run this run continues (the journal): not repeated.</summary>
+    public const string AlreadyDone = "already done";
+    /// <summary>Not attempted: the run stopped before it (free disk space below the limit); a resumed run does it.</summary>
+    public const string Stopped = "stopped";
 }
 
 /// <summary>
 /// Runs the plan: every generator run writes into a staging folder (never into the published images); the previous image of every
-/// planned variant is taken from the screenshot branch for the comparison. A run that fails leaves every image and checksum as it was
-/// and marks its variants failed. After a successful run, each variant whose new image shows no meaningful visual change keeps its old
-/// file (and checksum); the others are copied into the target checkout (write to a temporary file, then rename). The registry gets the
-/// new fingerprints, checksums, dates and commit; the site metadata gets the sizes and marks of the regenerated variants.
+/// variant of the run is taken from the screenshot branch for the comparison. A run that fails leaves every image and checksum as it
+/// was and marks its variants failed. After a successful run, each variant whose new image shows no meaningful visual change keeps its
+/// old file (and checksum); the others are copied into the target checkout (write to a temporary file, then rename). The registry gets
+/// the new fingerprints, checksums, dates and commit; the site metadata gets the sizes and marks of the regenerated variants.
+/// <para>
+/// With a <see cref="Journal"/> the run survives a stop: each generator run is a batch that is committed (images, site metadata,
+/// registry, journal) before the next one starts, a failure of one variant or one generator run is recorded and the others go on, and
+/// the next start continues with what is not done (<see cref="ResumeSelection"/>). Temporary files are deleted as soon as a batch is
+/// committed (<see cref="RunCleanup"/>) and the <see cref="DiskGuard"/> stops the run before the disk is full.
+/// </para>
 /// </summary>
 public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryRoot, Action<string> log)
 {
@@ -121,57 +136,266 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     /// <summary>Runs the generator (arguments) and returns its exit code; replaced in tests.</summary>
     public Func<IReadOnlyList<string>, int>? Generator { get; init; }
 
+    /// <summary>The record of the run; null: the run is not resumable (the staging folder is deleted at the start, as before).</summary>
+    public IRunJournal? Journal { get; init; }
+    /// <summary>What to do with the journal of an earlier run (<c>--resume</c>, <c>--restart</c>, <c>--retry-failed</c>).</summary>
+    public ResumeOptions Resume { get; init; } = new();
+    /// <summary>The lock file that keeps two runs off one work folder; null: no lock.</summary>
+    public string? LockFile { get; init; }
+    /// <summary>Writes the registry; called after every committed generator run, so a stop loses no finished variant. Null: not saved.</summary>
+    public Action<ScreenshotRegistry>? SaveRegistry { get; init; }
+    public DiskGuard? DiskGuard { get; init; }
+    /// <summary>Keep the raw captures of committed variants (they are the input of <c>--compose-only</c>); by default they are deleted.</summary>
+    public bool KeepCaptures { get; init; }
+    /// <summary>Do not build tools/showcase: the caller built it (once per chain instead of once per run).</summary>
+    public bool SkipBuild { get; init; }
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+    /// <summary>
+    /// Keep the results aside (<c>--output-dir</c> with <see cref="Tag"/>): each finished image is copied to
+    /// <c>&lt;id with / as -&gt;.&lt;lang&gt;.&lt;theme&gt;.&lt;tag&gt;.&lt;extension&gt;</c> in this folder, and the published images, the registry and
+    /// the site metadata are not touched. The journal is the caller's (a separate one per tag), so the real run is not disturbed.
+    /// </summary>
+    public string? OutputDirectory { get; init; }
+    public string Tag { get; init; } = "";
+
+    private bool Aside => OutputDirectory is not null;
+
+    private string OutputPath(PlannedVariant variant, string imageFile) =>
+        Path.Combine(OutputDirectory!, $"{variant.Id.Replace('/', '-')}.{variant.Language}.{variant.Theme}.{Tag}{Path.GetExtension(imageFile)}");
+
+    /// <summary>
+    /// The generator's exit code when it refused some captures (a marked region not on its picture, a table cut off at the side) and
+    /// composed all the others: only the variants without an image fail, the others are taken as after a successful run.
+    /// </summary>
+    public const int RefusedCapturesExitCode = 4;
+
+    private int? showcaseBuildExit;
+
+    private sealed record RunContext(ScreenshotRegistry Registry, ShotSet Current, RunCleanup Cleanup, string Staging)
+    {
+        public string StagedImages => Path.Combine(Staging, "screenshots");
+        public string StagedSite => Path.Combine(Staging, "site");
+        public string Previous => Path.Combine(Staging, "previous");
+        public string StagedMetadata => Path.Combine(StagedSite, "src", "data", "screenshots.json");
+    }
+
     public IReadOnlyList<VariantOutcome> Run(RegenerationPlan plan, ScreenshotRegistry registry, ShotSet current)
     {
-        var outcomes = new List<VariantOutcome>();
+        using var runLock = LockFile is null ? null : RunLock.Acquire(LockFile);
         var staging = Path.GetFullPath(StagingDirectory);
-        if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
-        var previous = Path.Combine(staging, "previous");
-        var stagedImages = Path.Combine(staging, "screenshots");
-        var stagedSite = Path.Combine(staging, "site");
-        Directory.CreateDirectory(Path.Combine(stagedSite, "src", "data"));
-        if (File.Exists(MetadataFile)) File.Copy(MetadataFile, Path.Combine(stagedSite, "src", "data", "screenshots.json"));
-        ExtractPrevious(plan.Variants, registry, previous);
+        var context = new RunContext(registry, current, new RunCleanup(WorkDirectory, staging, TargetDirectory, KeepCaptures, log), staging);
+        var outcomes = new List<VariantOutcome>();
+        var (selected, continued) = ContinueEarlierRun(plan, context, outcomes);
+        if (!continued && Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+        context.Cleanup.OwnTemporaryFiles();
+        Directory.CreateDirectory(Path.GetDirectoryName(context.StagedMetadata)!);
+        if (File.Exists(MetadataFile)) File.Copy(MetadataFile, context.StagedMetadata, overwrite: true);
 
-        foreach (var run in plan.Runs)
+        var runPlan = selected.Count == plan.Variants.Count ? plan : RegenerationPlanner.Plan(registry, selected, config);
+        Journal?.BeginRun(selected.Count);
+        foreach (var run in runPlan.Runs)
         {
-            var args = new List<string>(run.Arguments())
+            if (!HasRoom(context))
             {
-                "--work", WorkDirectory, "--cache", CacheDirectory, "--screenshots", stagedImages, "--site", stagedSite, "--compare-with", previous,
-                "--docs-format", config.Screenshots.Format,
-            };
-            if (PostgresAdmin is not null && run.Action != "recompose") args.AddRange(["--postgres-admin", PostgresAdmin]);
-            log($"generator: {string.Join(' ', PostgresAdmin is null ? args : args.Select(a => a == PostgresAdmin ? "<postgres-admin>" : a))}");
-            var exit = (Generator ?? RunShowcase)(args);
-            var compare = LoadCompare(Path.Combine(stagedImages, "compare.json"));
-            var ofRun = new List<VariantOutcome>();
-            foreach (var variant in plan.Variants.Where(v => run.Names.Contains(v.Id) && run.Languages.Contains(v.Language) && run.Themes.Contains(v.Theme) && v.Action == run.Action))
-                ofRun.Add(exit != 0
-                    ? new VariantOutcome(variant, VariantOutcome.Failed, $"generator exited with {exit}")
-                    : Swap(variant, registry, current, stagedImages, compare));
-            outcomes.AddRange(ofRun);
-            // The metadata of this run's variants right after it: a later run of other themes rewrites the staged metadata of the same
-            // screenshots for its own themes only (a light-only run after the Dark Mode page's light and dark run).
-            MergeMetadata(ofRun.Where(o => o.Result != VariantOutcome.Failed).Select(o => o.Variant).ToList(), Path.Combine(stagedSite, "src", "data", "screenshots.json"));
-        }
-        foreach (var variant in plan.Variants.Where(v => outcomes.All(o => o.Variant != v)))
-            outcomes.Add(new VariantOutcome(variant, VariantOutcome.Failed, "not covered by a generator run (unknown capture step)"));
-
-        foreach (var outcome in outcomes.Where(o => o.Result == VariantOutcome.Failed))
-            if (registry.Find(outcome.Variant.Id)?.Variants.GetValueOrDefault(outcome.Variant.Key) is { } entry)
-            {
-                entry.Status = Statuses.Failed;
-                entry.Reason = "last generation failed: " + outcome.Detail;
+                outcomes.AddRange(StopRun(selected, outcomes, context));
+                return outcomes;
             }
+            outcomes.AddRange(RunOne(run, runPlan, context));
+        }
+
+        var uncovered = Remaining(selected, outcomes)
+            .Select(v => new VariantOutcome(v, VariantOutcome.Failed, "not covered by a generator run (unknown capture step)")).ToList();
+        foreach (var outcome in uncovered) MarkFailed(registry, outcome);
+        var now = Clock.GetUtcNow();
+        Journal?.Record(uncovered.Select(o => ToRecord(o, current, now, now)).ToList());
+        outcomes.AddRange(uncovered);
+        Journal?.EndRun();
+        context.Cleanup.RunFinished();
         return outcomes;
     }
 
-    private VariantOutcome Swap(PlannedVariant variant, ScreenshotRegistry registry, ShotSet current, string stagedImages, IReadOnlyDictionary<string, CompareEntry> compare)
+    /// <summary>With a journal of an unfinished run (or <c>--retry-failed</c>): which planned variants are still to do; the others get their outcome from the journal.</summary>
+    private (IReadOnlyList<PlannedVariant> ToRun, bool Continued) ContinueEarlierRun(RegenerationPlan plan, RunContext context, List<VariantOutcome> outcomes)
+    {
+        if (Journal is null) return (plan.Variants, false);
+        if (Resume.Restart) Journal.Discard();
+        if (Resume.Require && !Journal.IsUnfinished)
+            throw new InvalidOperationException("--resume: there is no unfinished run in this work folder (start it without --resume)");
+        if (Resume.RetryFailed && !Journal.Exists)
+            throw new InvalidOperationException("--retry-failed: there is no run journal in this work folder, so nothing is known to have failed");
+        if (!Journal.IsUnfinished && !Resume.RetryFailed)
+        {
+            Journal.Discard();
+            return (plan.Variants, false);
+        }
+        var decision = ResumeSelection.Decide(plan.Variants, Journal, v => SourceHash(context.Current, v), v => IsPublished(context, v), Resume.RetryFailed);
+        outcomes.AddRange(decision.Done.Select(v => new VariantOutcome(v, VariantOutcome.AlreadyDone, "done in the earlier run")));
+        foreach (var (variant, entry) in decision.Failed)
+        {
+            var outcome = new VariantOutcome(variant, VariantOutcome.Failed, $"failed in the earlier run: {entry.Error} (--retry-failed repeats it)");
+            MarkFailed(context.Registry, outcome);
+            outcomes.Add(outcome);
+        }
+        log($"continuing the earlier run: {decision.Done.Count} done, {decision.Failed.Count} failed (not repeated), {decision.ToRun.Count} to do");
+        return (decision.ToRun, true);
+    }
+
+    private static string SourceHash(ShotSet current, PlannedVariant variant) => current.Fingerprint(variant.Id, variant.Language, variant.Theme).ToString();
+
+    /// <summary>The registry says the variant is current for these sources and its image is in the target checkout.</summary>
+    private bool IsPublished(RunContext context, PlannedVariant variant)
+    {
+        if (Aside) return context.Registry.Find(variant.Id)?.Variants.GetValueOrDefault(variant.Key) is { } kept && File.Exists(OutputPath(variant, kept.File));
+        return context.Registry.Find(variant.Id)?.Variants.GetValueOrDefault(variant.Key) is { Status: Statuses.Valid } entry
+               && entry.Fingerprint == SourceHash(context.Current, variant)
+               && File.Exists(Path.Combine(TargetDirectory, entry.File.Replace('/', Path.DirectorySeparatorChar)));
+    }
+
+    private bool HasRoom(RunContext context) => DiskGuard is null || DiskGuard.EnsureRoom(context.Cleanup.OwnTemporaryFiles);
+
+    /// <summary>The disk is too full to go on: the variants not yet done are recorded as not attempted, the journal stays unfinished.</summary>
+    private List<VariantOutcome> StopRun(IReadOnlyList<PlannedVariant> selected, List<VariantOutcome> outcomes, RunContext context)
+    {
+        var stopped = Remaining(selected, outcomes)
+            .Select(v => new VariantOutcome(v, VariantOutcome.Stopped, "stopped: free disk space below the limit; free some space and run again with --resume")).ToList();
+        Journal?.Record(stopped.Select(o => new VariantRecord(o.Variant, SourceHash(context.Current, o.Variant), JournalStatus.Skipped, null, o.Detail)).ToList());
+        log($"stopping: {stopped.Count} variant(s) not attempted; the journal keeps the run resumable (--resume)");
+        return stopped;
+    }
+
+    private static List<PlannedVariant> Remaining(IReadOnlyList<PlannedVariant> selected, List<VariantOutcome> outcomes)
+    {
+        var handled = outcomes.Select(o => (o.Variant.Id, o.Variant.Key)).ToHashSet();
+        return selected.Where(v => !handled.Contains((v.Id, v.Key))).ToList();
+    }
+
+    private static bool Covers(GeneratorRun run, PlannedVariant v) =>
+        run.Names.Contains(v.Id) && run.Languages.Contains(v.Language) && run.Themes.Contains(v.Theme) && v.Action == run.Action;
+
+    /// <summary>One generator run and everything that follows it: its variants published, recorded and cleaned up.</summary>
+    private List<VariantOutcome> RunOne(GeneratorRun run, RegenerationPlan plan, RunContext context)
+    {
+        var variants = plan.Variants.Where(v => Covers(run, v)).ToList();
+        var runStarted = Clock.GetUtcNow();
+        ExtractPrevious(variants, context.Registry, context.Previous);
+        // A recapture starts without the captures of earlier runs (<work>/docs-captures/<name>.<lang>.<theme>.png): a capture that
+        // is refused or times out then has no file, so the composition writes no image for it and only that variant fails, instead
+        // of the old capture being composed as if it were new.
+        if (run.Action == "recapture")
+            foreach (var variant in variants)
+                if (File.Exists(variant.CapturePath(WorkDirectory))) File.Delete(variant.CapturePath(WorkDirectory));
+        context.Cleanup.ForgetComparison();
+        var args = GeneratorArguments(run, context);
+        log($"generator: {string.Join(' ', PostgresAdmin is null ? args : args.Select(a => a == PostgresAdmin ? "<postgres-admin>" : a))}");
+        var started = Clock.GetUtcNow().UtcDateTime;
+        var (exit, error) = Generate(args);
+        string? notTaken = null;
+        if (exit is not (0 or RefusedCapturesExitCode) && run.Action == "recapture"
+            && CaptureSalvage.ManifestSavedSince(Path.Combine(WorkDirectory, "docs-captures"), started))
+        {
+            // The generator failed after it took some captures and saved their manifest: compose those; only the others fail.
+            log($"the generator exited with {exit}; composing the captures it took");
+            if (Generate(GeneratorArguments(run with { Action = "recompose" }, context)).Exit is 0 or RefusedCapturesExitCode)
+            {
+                notTaken = $"the generator exited with {exit} before it took this capture";
+                exit = RefusedCapturesExitCode;
+            }
+        }
+        context.Cleanup.PruneStepData();
+
+        var compare = LoadCompare(Path.Combine(context.StagedImages, "compare.json"));
+        var ofRun = variants.Select(variant => exit is not (0 or RefusedCapturesExitCode)
+            ? new VariantOutcome(variant, VariantOutcome.Failed, error ?? $"generator exited with {exit}")
+            : SwapSafely(variant, context, compare, notTaken)).ToList();
+        Commit(ofRun, context, runStarted);
+        return ofRun;
+    }
+
+    private List<string> GeneratorArguments(GeneratorRun run, RunContext context)
+    {
+        var args = new List<string>(run.Arguments())
+        {
+            "--work", WorkDirectory, "--cache", CacheDirectory, "--screenshots", context.StagedImages, "--site", context.StagedSite, "--compare-with", context.Previous,
+            "--docs-format", config.Screenshots.Format,
+        };
+        if (PostgresAdmin is not null && run.Action != "recompose") args.AddRange(["--postgres-admin", PostgresAdmin]);
+        return args;
+    }
+
+    /// <summary>Runs the generator; a generator that cannot even start fails its run, not the whole command.</summary>
+    private (int Exit, string? Error) Generate(IReadOnlyList<string> args)
+    {
+        try
+        {
+            return ((Generator ?? RunShowcase)(args), null);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            log($"the generator could not run: {ex.Message}");
+            return (-1, $"the generator could not run: {ex.Message}");
+        }
+    }
+
+    /// <summary>A variant that cannot be published (a file in use, a full disk) fails alone.</summary>
+    private VariantOutcome SwapSafely(PlannedVariant variant, RunContext context, IReadOnlyDictionary<string, CompareEntry> compare, string? notTaken)
+    {
+        try
+        {
+            return Swap(variant, context.Registry, context.Current, context.StagedImages, compare, notTaken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return new VariantOutcome(variant, VariantOutcome.Failed, $"publishing the image failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Makes a generator run's outcomes durable, in this order: the site metadata, the registry (failed variants marked), the journal, and
+    /// last the deletion of the temporary files. A stop at any point repeats at most this one run.
+    /// </summary>
+    private void Commit(List<VariantOutcome> ofRun, RunContext context, DateTimeOffset runStarted)
+    {
+        if (!Aside)
+        {
+            // The metadata of this run's variants right after it: a later run of other themes rewrites the staged metadata of the same
+            // screenshots for its own themes only (a light-only run after the Dark Mode page's light and dark run).
+            MergeMetadata(ofRun.Where(o => o.Result != VariantOutcome.Failed).Select(o => o.Variant).ToList(), context.StagedMetadata);
+            foreach (var outcome in ofRun.Where(o => o.Result == VariantOutcome.Failed)) MarkFailed(context.Registry, outcome);
+            SaveRegistry?.Invoke(context.Registry);
+        }
+        var runEnded = Clock.GetUtcNow();
+        Journal?.Record(ofRun.Select(o => ToRecord(o, context.Current, runStarted, runEnded)).ToList());
+        // A failed variant keeps its capture: a retry that only composes again needs it.
+        foreach (var outcome in ofRun.Where(o => o.Result != VariantOutcome.Failed))
+            if (context.Registry.Find(outcome.Variant.Id)?.Variants.GetValueOrDefault(outcome.Variant.Key) is { } entry)
+                context.Cleanup.VariantCommitted(outcome.Variant, entry.File);
+    }
+
+    private static VariantRecord ToRecord(VariantOutcome outcome, ShotSet current, DateTimeOffset started, DateTimeOffset ended) =>
+        outcome.Result == VariantOutcome.Failed
+            ? new VariantRecord(outcome.Variant, SourceHash(current, outcome.Variant), JournalStatus.Failed, null, outcome.Detail, started, ended)
+            : new VariantRecord(outcome.Variant, SourceHash(current, outcome.Variant), JournalStatus.Ok, outcome.Result, null, started, ended);
+
+    private void MarkFailed(ScreenshotRegistry registry, VariantOutcome outcome)
+    {
+        if (Aside) return;
+        if (registry.Find(outcome.Variant.Id)?.Variants.GetValueOrDefault(outcome.Variant.Key) is not { } entry) return;
+        entry.Status = Statuses.Failed;
+        entry.Reason = "last generation failed: " + outcome.Detail;
+    }
+
+    private VariantOutcome Swap(PlannedVariant variant, ScreenshotRegistry registry, ShotSet current, string stagedImages, IReadOnlyDictionary<string, CompareEntry> compare,
+        string? notTaken)
     {
         var shot = registry.Find(variant.Id);
         if (shot?.Variants.GetValueOrDefault(variant.Key) is not { } entry) return new(variant, VariantOutcome.Failed, "not in the registry");
         var staged = Path.Combine(stagedImages, entry.File.Replace('/', Path.DirectorySeparatorChar));
-        if (!File.Exists(staged)) return new(variant, VariantOutcome.Failed, "the generator wrote no image (refused capture, see its log)");
+        if (!File.Exists(staged)) return new(variant, VariantOutcome.Failed, notTaken ?? "the generator wrote no image (refused capture, see its log)");
+        if (Aside)
+        {
+            AtomicFile.Copy(staged, OutputPath(variant, entry.File));
+            return new(variant, VariantOutcome.Regenerated, $"copied to {OutputDirectory}");
+        }
         var target = Path.Combine(TargetDirectory, entry.File.Replace('/', Path.DirectorySeparatorChar));
         var same = compare.TryGetValue(entry.File, out var c) && c.Previous && c.SameSize && (double)c.Different / Math.Max(1, c.Pixels) <= config.DifferentPixelRatio;
         string result;
@@ -182,21 +406,17 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
         else if (same && entry.Sha256 is not null && !File.Exists(target))
         {
             // The target checkout lacks the file but the published image is unchanged: restore the published one, not the new encoding.
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(Path.Combine(Path.GetDirectoryName(stagedImages)!, "previous", entry.File.Replace('/', Path.DirectorySeparatorChar)), target, overwrite: true);
+            AtomicFile.Copy(Path.Combine(Path.GetDirectoryName(stagedImages)!, "previous", entry.File.Replace('/', Path.DirectorySeparatorChar)), target);
             result = VariantOutcome.Preserved;
         }
         else
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            var temp = target + ".tmp";
-            File.Copy(staged, temp, overwrite: true);
-            File.Move(temp, target, overwrite: true);
+            AtomicFile.Copy(staged, target);
             entry.Sha256 = Hashing.Sha256File(target);
             entry.Bytes = new FileInfo(target).Length;
             result = VariantOutcome.Regenerated;
         }
-        entry.Fingerprint = current.Fingerprint(variant.Id, variant.Language, variant.Theme).ToString();
+        entry.Fingerprint = SourceHash(current, variant);
         entry.Generated = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         entry.Commit = Git.CurrentCommit(repositoryRoot)?[..12];
         entry.Status = Statuses.Valid;
@@ -231,17 +451,30 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     private int RunShowcase(IReadOnlyList<string> args)
     {
         var dll = Path.Combine(repositoryRoot, "tools", "showcase", "bin", "Release", "net11.0", "contextindex-showcase.dll");
-        // Always (incremental): a generator left over from an older checkout captured the old product (and the old release notes).
-        log("building tools/showcase (Release)");
-        var build = Process.Start(new ProcessStartInfo("dotnet", ["build", Path.Combine(repositoryRoot, "tools", "showcase"), "-c", "Release", "-v", "q", "-nologo"]) { UseShellExecute = false });
-        build!.WaitForExit();
-        if (build.ExitCode != 0) return build.ExitCode;
+        // Once per process, and not at all with --no-build (the caller built it once for a whole chain). An incremental build, but a
+        // generator left over from an older checkout captured the old product (and the old release notes).
+        if (SkipBuild)
+        {
+            if (!File.Exists(dll)) throw new InvalidOperationException($"--no-build: {dll} does not exist; build tools/showcase (Release) first");
+        }
+        else if ((showcaseBuildExit ??= BuildShowcase()) != 0)
+        {
+            return showcaseBuildExit.Value;
+        }
         var info = new ProcessStartInfo("dotnet") { UseShellExecute = false, WorkingDirectory = repositoryRoot };
         info.ArgumentList.Add(dll);
         foreach (var a in args) info.ArgumentList.Add(a);
         using var process = Process.Start(info)!;
         process.WaitForExit();
         return process.ExitCode;
+    }
+
+    private int BuildShowcase()
+    {
+        log("building tools/showcase (Release)");
+        var build = Process.Start(new ProcessStartInfo("dotnet", ["build", Path.Combine(repositoryRoot, "tools", "showcase"), "-c", "Release", "-v", "q", "-nologo"]) { UseShellExecute = false });
+        build!.WaitForExit();
+        return build.ExitCode;
     }
 
     private void MergeMetadata(IReadOnlyList<PlannedVariant> variants, string staged)
@@ -259,8 +492,7 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
             byTheme[v.Theme] = entry.DeepClone();
         }
         var sorted = new JsonObject(current.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(MetadataFile))!);
-        File.WriteAllText(MetadataFile, sorted.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        AtomicFile.WriteAllText(MetadataFile, sorted.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
     }
 
     public sealed record CompareEntry(bool Previous, bool SameSize, long Different, long Pixels);

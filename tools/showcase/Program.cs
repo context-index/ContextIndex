@@ -26,10 +26,30 @@ namespace ContextIndex.Showcase
             Log($"Work directory: {options.WorkDirectory}");
             Directory.CreateDirectory(options.WorkDirectory);
 
-            await new Docs.DocsScenario(options, Log).RunAsync();
+            try
+            {
+                await new Docs.DocsScenario(options, Log).RunAsync();
+            }
+            catch (InvalidOperationException refused) when (!options.ComposeOnly && !options.CheckMarkers && IsRefusal(refused))
+            {
+                // Every step ran and the capture manifest is saved; only the refused captures (a marked region not on its picture, a
+                // table cut off at the side) are wrong. The others are composed, and the exit code tells the media tool to fail only
+                // the screenshots without an image (it removes the old captures before a recapture, so a refused one has none).
+                Log(refused.Message);
+                await new Docs.DocsComposer(options, Path.Combine(options.WorkDirectory, "docs-captures"), Log).RunAsync();
+                Log($"Done with refused captures (exit code {ContextIndex.Media.Screenshots.ScreenshotRegenerator.RefusedCapturesExitCode})");
+                return ContextIndex.Media.Screenshots.ScreenshotRegenerator.RefusedCapturesExitCode;
+            }
             Log("Done");
             return 0;
         }
+
+        /// <summary>
+        /// The error DocsScenario.RunAsync raises after all steps when captures were refused ("<n> capture(s) refused:"), before it composes.
+        /// Recognised here, outside the capture code, so that handling it does not change the fingerprint of any screenshot.
+        /// </summary>
+        internal static bool IsRefusal(InvalidOperationException ex) =>
+            System.Text.RegularExpressions.Regex.IsMatch(ex.Message, @"^\d+ capture\(s\) refused:");
     }
 
     public sealed record ShowcaseOptions
