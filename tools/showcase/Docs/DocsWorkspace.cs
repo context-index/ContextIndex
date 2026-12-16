@@ -1406,6 +1406,13 @@ public sealed partial class DocsScenario
                 await page.WaitForTimeoutAsync(600);
                 try
                 {
+                    // Longer languages (German) push the second item below the window: grow it until the marked item is on the picture.
+                    var second = page.Locator(".ci-chat-source-item.is-selected + .ci-chat-source-item");
+                    if (await second.CountAsync() > 0 && await second.First.BoundingBoxAsync() is { } box && box.Y + box.Height + 16 > DocsShots.ViewportHeight)
+                    {
+                        await page.SetViewportSizeAsync(DocsShots.ViewportWidth, (int)Math.Ceiling(box.Y + box.Height) + 16);
+                        await page.WaitForTimeoutAsync(400);
+                    }
                     await shots.DetailAsync(page, variant, "chat/sources", "[data-testid=chat-evidence]", await PresentAsync(page, new Regions
                     {
                         { "group", ".ci-chat-source-group-title" },
