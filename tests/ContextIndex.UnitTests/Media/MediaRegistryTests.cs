@@ -179,6 +179,30 @@ public sealed class MediaRegistryTests : IDisposable
     }
 
     [Fact]
+    public void A_refused_capture_fails_alone()
+    {
+        // The generator refused one capture (a table cut off at the side) and composed the others (exit 4): only the variant without
+        // an image fails; the other one is taken as after a successful run.
+        var (registry, regenerator, target) = Setup(exit: ScreenshotRegenerator.RefusedCapturesExitCode, changed: ["overview/stats.en.dark"], refused: ["overview/stats.en.light"]);
+        var oldLight = registry.Find("overview/stats")!.Variants["en.light"].Sha256;
+        // The capture of an earlier run is removed before the recapture: it is never composed in place of the refused one.
+        var oldCapture = Path.Combine(temp, "work", "docs-captures", "overview", "stats.en.light.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(oldCapture)!);
+        File.WriteAllText(oldCapture, "capture of an earlier run");
+        var plan = RegenerationPlanner.Plan(registry, [new("overview/stats", "en", "dark", "recapture", "r"), new("overview/stats", "en", "light", "recapture", "r")], Config());
+        var outcomes = regenerator.Run(plan, registry, new ShotSet(Model(repo, registry), registry));
+        Assert.False(File.Exists(oldCapture));
+        Assert.Equal(VariantOutcome.Regenerated, outcomes.Single(o => o.Variant.Key == "en.dark").Result);
+        var light = outcomes.Single(o => o.Variant.Key == "en.light");
+        Assert.Equal(VariantOutcome.Failed, light.Result);
+        Assert.Contains("refused capture", light.Detail);
+        Assert.Equal(Statuses.Valid, registry.Find("overview/stats")!.Variants["en.dark"].Status);
+        Assert.Equal(Statuses.Failed, registry.Find("overview/stats")!.Variants["en.light"].Status);
+        Assert.Equal(oldLight, registry.Find("overview/stats")!.Variants["en.light"].Sha256);
+        Assert.Equal(oldLight, Hashing.Sha256File(Path.Combine(target, "img/docs/overview/stats.en.light.webp")));
+    }
+
+    [Fact]
     public void The_dry_run_plan_is_what_a_real_run_regenerates()
     {
         var (registry, regenerator, _) = Setup(exit: 0, changed: ["overview/stats.ar.dark", "overview/page.ar.light"]);
@@ -219,9 +243,10 @@ public sealed class MediaRegistryTests : IDisposable
     /// <summary>
     /// A registry generated from the fixture, a target checkout with an image per variant, the screenshot branch replaced by that
     /// checkout, and a fake generator that writes every planned image into the staging folder (the <paramref name="changed"/> ones with
-    /// new content) and a compare.json like the real composer, then exits with <paramref name="exit"/>.
+    /// new content) and a compare.json like the real composer, then exits with <paramref name="exit"/>. The <paramref name="refused"/>
+    /// captures get no image.
     /// </summary>
-    private (ScreenshotRegistry, ScreenshotRegenerator, string) Setup(int exit, string[] changed)
+    private (ScreenshotRegistry, ScreenshotRegenerator, string) Setup(int exit, string[] changed, string[]? refused = null)
     {
         var registry = Registry(repo);
         Generate(registry, repo);
@@ -253,6 +278,7 @@ public sealed class MediaRegistryTests : IDisposable
                     foreach (var language in languages)
                         foreach (var theme in themes)
                         {
+                            if (refused?.Contains($"{name}.{language}.{theme}") == true) continue;
                             var file = $"img/docs/{name}.{language}.{theme}.webp";
                             var isChanged = changed.Contains($"{name}.{language}.{theme}");
                             var path = Path.Combine(staged, file);
@@ -260,7 +286,7 @@ public sealed class MediaRegistryTests : IDisposable
                             File.WriteAllText(path, $"image {name} {language}.{theme} {(isChanged ? "v2" : "v1 re-encoded")}");
                             compare[file] = new(true, true, isChanged ? 5000 : 0, 100_000);
                         }
-                if (exit == 0)
+                if (exit is 0 or ScreenshotRegenerator.RefusedCapturesExitCode)
                     File.WriteAllText(Path.Combine(staged, "compare.json"), System.Text.Json.JsonSerializer.Serialize(compare, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
                 return exit;
             },
