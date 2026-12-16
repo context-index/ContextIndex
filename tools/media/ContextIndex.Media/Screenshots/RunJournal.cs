@@ -28,6 +28,8 @@ public sealed record JournalEntry
     public DateTimeOffset At { get; init; }
     /// <summary>Run start: how many variants the run planned.</summary>
     public int? Planned { get; init; }
+    /// <summary>Run start: the render mode of the run (<see cref="RenderModes"/>); null: software.</summary>
+    public string? Renderer { get; init; }
     public string? Id { get; init; }
     public string? Language { get; init; }
     public string? Theme { get; init; }
@@ -97,6 +99,9 @@ public interface IRunJournal
     /// <summary>When the first run record was written; null without one.</summary>
     DateTimeOffset? StartedAt { get; }
 
+    /// <summary>The render mode of the last run (<see cref="RenderModes"/>).</summary>
+    string Renderer { get; }
+
     /// <summary>The latest entry of every variant that has one.</summary>
     IReadOnlyCollection<JournalEntry> Latest { get; }
 
@@ -105,7 +110,7 @@ public interface IRunJournal
 
     JournalEntry? LatestOf(string id, string language, string theme);
 
-    void BeginRun(int planned);
+    void BeginRun(int planned, string renderer = RenderModes.Software);
 
     /// <summary>Writes the outcomes of a batch of variants in one atomic step.</summary>
     void Record(IReadOnlyList<VariantRecord> records);
@@ -143,6 +148,8 @@ public sealed class RunJournal : IRunJournal
 
     public IReadOnlyCollection<JournalEntry> Latest => latest.Values;
 
+    public string Renderer => entries.LastOrDefault(e => e.Kind == JournalEntry.RunStart)?.Renderer ?? RenderModes.Software;
+
     public RunTiming? LastRun
     {
         get
@@ -168,9 +175,9 @@ public sealed class RunJournal : IRunJournal
 
     public JournalEntry? LatestOf(string id, string language, string theme) => latest.GetValueOrDefault((id, $"{language}.{theme}"));
 
-    public void BeginRun(int planned)
+    public void BeginRun(int planned, string renderer = RenderModes.Software)
     {
-        Add(new JournalEntry { Kind = JournalEntry.RunStart, At = Now(), Planned = planned });
+        Add(new JournalEntry { Kind = JournalEntry.RunStart, At = Now(), Planned = planned, Renderer = RenderModes.Recorded(renderer) });
         Persist();
     }
 
