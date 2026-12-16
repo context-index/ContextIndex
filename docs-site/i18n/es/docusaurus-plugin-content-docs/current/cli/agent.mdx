@@ -7,7 +7,7 @@ description: "Todos los comandos de contextindex-agent, el agente cliente que si
 
 Esta página se genera a partir de las definiciones de comandos del agente, por lo que siempre coincide con `contextindex-agent --help` y `contextindex-agent <command> --help`. El agente se ejecuta para un usuario del sistema operativo, se comunica por HTTPS con los endpoints `/api/agent/v1` del servidor con su propio token de dispositivo y solo sube los archivos que el servidor indexaría.
 
-12 comandos. Todos los comandos aceptan `--json` (salida JSON) y `--help`; los comandos que piden confirmación antes de una acción destructiva aceptan `--yes`.
+13 comandos. Todos los comandos aceptan `--json` (salida JSON) y `--help`; los comandos que piden confirmación antes de una acción destructiva aceptan `--yes`.
 
 | Comando | Resumen |
 |---|---|
@@ -23,6 +23,7 @@ Esta página se genera a partir de las definiciones de comandos del agente, por 
 | [`logout`](#logout) | Revoca este dispositivo en el servidor y elimina el token de dispositivo y el estado local de este usuario del sistema operativo. |
 | [`configure`](#configure) | Muestra la configuración efectiva y su procedencia, o cambia la configuración de este usuario del sistema operativo o del equipo. |
 | [`autostart`](#autostart) | Inicia el agente en segundo plano en cada inicio de sesión de este usuario del sistema (o de todos los usuarios), quita ese inicio o lo muestra. |
+| [`tools`](#tools) | Configurar el servidor MCP de ContextIndex de la empresa en Claude Code, VS Code y Cursor de este usuario del sistema operativo, mostrar esa configuración o quitarla. |
 
 ## Configuración {#settings}
 
@@ -290,3 +291,28 @@ contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
 |---|---|
 | `--all-users` | Para todos los usuarios de este equipo en lugar de solo este usuario del sistema (requiere un símbolo del sistema con privilegios elevados o root). |
 | `--start` | Con install: inicia también el agente ahora (solo este usuario del sistema). |
+
+## `contextindex-agent tools` {#tools}
+
+Configurar el servidor MCP de ContextIndex de la empresa en Claude Code, VS Code y Cursor de este usuario del sistema operativo, mostrar esa configuración o quitarla.
+
+La herramienta es claude, vscode, cursor o all (todas las herramientas encontradas para este usuario del sistema operativo). Sin este comando no se escribe nada. En el archivo de configuración de usuario de la herramienta solo se añade, cambia o quita la entrada llamada contextindex; los demás servidores y ajustes se conservan, el archivo anterior se guarda como copia de seguridad y un archivo que no sea JSON puro (incluidos los comentarios) no se toca. No se escribe ninguna contraseña, token de dispositivo ni clave de API: con OAuth la herramienta inicia tu sesión a través del navegador; con api-key la entrada solo indica de dónde lee la herramienta tu clave de API de solo lectura.
+
+```text
+contextindex-agent tools <list|setup|remove> [tool] [--dry-run] [--auth <oauth|api-key>] [--client-id <id>] [--replace] [--server <url>] [--proxy <url>] [--extra-root-certificate <file>]
+```
+
+| | |
+|---|---|
+| API del servidor | `GET /.well-known/oauth-authorization-server` |
+| Auditado en el servidor | Ninguno |
+
+| Opción | Descripción |
+|---|---|
+| `--dry-run` | Con setup o remove: muestra qué archivos cambiarían y cómo, sin escribir nada. |
+| `--auth <oauth\|api-key>` | Con setup: cómo inicia sesión la herramienta (valor predeterminado: oauth cuando el servidor permite que las aplicaciones se registren solas; si no, api-key). |
+| `--client-id <id>` | Con setup y OAuth: el ID de cliente que registró tu administrador, para un servidor sin autorregistro. |
+| `--replace` | Con setup: sobrescribe un servidor llamado contextindex que apunta a otro sitio. |
+| `--server <url>` | La dirección del servidor (valor predeterminado: el servidor en el que está inscrito este equipo; si no, el configurado). |
+| `--proxy <url>` | Usa este proxy HTTP en esta ejecución en lugar del configurado (predeterminado: el proxy del sistema). |
+| `--extra-root-certificate <file>` | Confía en este certificado raíz PEM o DER en esta ejecución, además de en los del sistema. |

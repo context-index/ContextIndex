@@ -213,6 +213,45 @@ Yöneticiler bunu `--all-users` ile bilgisayarın tüm kullanıcıları için ay
 Kullanıcılar grubu için zamanlanmış bir görev, `/Library/LaunchAgents` içinde bir LaunchAgent, `/etc/systemd/user` içinde bir birim.
 Araç, her kullanıcının bir sonraki oturum açışında o kullanıcı olarak başlar.
 
+## Yapay zekâ araçlarınızı kurma {#ai-tools}
+
+Aracı, şirketinizin ContextIndex MCP sunucusunu bilgisayarınızdaki yapay zekâ araçlarına ekleyebilir; böylece bu araçlar sunucudaki
+bilgide sizin hesabınızla arama yapar. `tools setup` komutunu çalıştırana kadar hiçbir şeyi değiştirmez:
+
+```bash
+contextindex-agent tools list                    # bulunan araçlar ve girdinin olup olmadığı
+contextindex-agent tools setup all --dry-run     # değişecek dosyaları gösterir, hiçbir şey yazmaz
+contextindex-agent tools setup all               # bulunan tüm araçlar; ya da tek biri: claude, vscode, cursor
+contextindex-agent tools remove all              # girdiyi yeniden kaldırır
+```
+
+| Araç | Dosya |
+|---|---|
+| Claude Code | `~/.claude.json` (`CLAUDE_CONFIG_DIR` ayarlıysa: o klasördeki `.claude.json`) |
+| VS Code (varsayılan profil) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Yalnızca `contextindex` adlı girdi eklenir, değiştirilir veya kaldırılır; diğer sunucular ve ayarlar kalır, önceki dosya yanında
+`<file>.contextindex-backup-<time>` olarak saklanır. Düz JSON olmayan (yorum içerenler dahil) bir dosyaya dokunulmaz; bu durumda
+sunucuyu elle ekleyin ([Bir kodlama ajanını bağlama](../mcp/connect-a-client)). Başka bir yeri gösteren `contextindex` adlı sunucu,
+`--replace` eklemediğiniz sürece olduğu gibi bırakılır.
+
+Araçlar, yalnızca eşitleme yapabilen aracı cihaz belirtecini almaz; kendileri oturum açar. `--auth` olmadan aracı sunucuya sorar:
+uygulamalar kendilerini kaydedebiliyorsa (veya `--client-id` verilirse) OAuth, aksi halde API anahtarı.
+
+- **OAuth** (`--auth oauth`): girdi yalnızca adresi içerir. Araç ilk bağlandığında tarayıcıyı açar (Claude Code'da: `/mcp`) ve okuma
+  erişimine izin verirsiniz. Sunucu, uygulamaların kendilerini kaydetmesine izin vermelidir
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`); ya da bir yönetici bir istemci kaydeder ve siz kimliğini `--client-id` ile verirsiniz.
+- **API anahtarı** (`--auth api-key`): dosyaya anahtar yazılmaz. <span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> → <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> altında erişimi
+  <span class="ci-ui" data-key="ApiKeyAccessRead">Salt okunur</span> olan bir anahtar oluşturun. VS Code onu bir kez sorar ve gizli bilgi deposunda tutar. Claude Code ve Cursor ise
+  anahtarı kullanıcınızın `CONTEXTINDEX_API_KEY` ortam değişkeninden okur: değişkeni ayarlayıp aracı yeniden başlatın.
+
+[<span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span>](../administration/oauth-clients) altında üç araç için tek bir istemci kaydeden
+yöneticiler şu yönlendirme URI'lerini girer: `http://localhost/callback`, `http://127.0.0.1/`,
+`https://vscode.dev/redirect` ve `http://localhost:8787/callback`.
+
+`logout` bu dosyalara dokunmaz; `tools remove` kullanın.
+
 ## Bir klasörü veya bilgisayarı kaldırma {#remove}
 
 ```bash

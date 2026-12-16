@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Client agent sets up AI tools:** `contextindex-agent tools setup` adds the company server's MCP entry to Claude Code, VS Code and
+  Cursor of the OS user, `tools list` shows it and `tools remove` takes it out again. Opt-in, with a dry run; other servers stay, the
+  previous file is backed up, and no password, device token or API key is written (OAuth sign-in, or a reference to your own read-only
+  API key).
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

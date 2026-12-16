@@ -216,6 +216,46 @@ Los administradores pueden configurarlo para todos los usuarios del ordenador co
 elevados o `sudo`): una tarea programada para el grupo Usuarios, un LaunchAgent en `/Library/LaunchAgents`, una unidad en
 `/etc/systemd/user`. Se inicia en el siguiente inicio de sesión de cada usuario, como ese usuario.
 
+## Configurar sus herramientas de IA {#ai-tools}
+
+El agente puede añadir el servidor MCP de ContextIndex de su empresa a las herramientas de IA de su ordenador, para que busquen en
+el conocimiento del servidor con su cuenta. No cambia nada hasta que ejecute `tools setup`:
+
+```bash
+contextindex-agent tools list                    # las herramientas encontradas y si tienen la entrada
+contextindex-agent tools setup all --dry-run     # muestra los archivos que cambiarían, no escribe nada
+contextindex-agent tools setup all               # todas las herramientas encontradas; o una: claude, vscode, cursor
+contextindex-agent tools remove all              # vuelve a quitar la entrada
+```
+
+| Herramienta | Archivo |
+|---|---|
+| Claude Code | `~/.claude.json` (si `CLAUDE_CONFIG_DIR` está definida: `.claude.json` en esa carpeta) |
+| VS Code (perfil predeterminado) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Solo se añade, cambia o quita la entrada llamada `contextindex`; los demás servidores y ajustes se conservan, y el archivo anterior
+se guarda a su lado como `<file>.contextindex-backup-<time>`. Un archivo que no sea JSON puro (incluidos los comentarios) no se
+toca; en ese caso añada el servidor a mano ([Conectar un agente de programación](../mcp/connect-a-client)). Un servidor llamado `contextindex` que
+apunta a otro sitio se deja como está, salvo que añada `--replace`.
+
+Las herramientas no reciben el token de dispositivo del agente, que solo sirve para sincronizar. Inician sesión por su cuenta. Sin
+`--auth` el agente pregunta al servidor: OAuth cuando las aplicaciones pueden registrarse solas (o con `--client-id`); si no, una
+clave de API.
+
+- **OAuth** (`--auth oauth`): la entrada solo contiene la dirección. La herramienta abre el navegador cuando se conecta por primera
+  vez (en Claude Code: `/mcp`) y usted permite el acceso de lectura. El servidor debe permitir que las aplicaciones se registren
+  solas (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), o un administrador registra un cliente y usted indica su ID con `--client-id`.
+- **Clave de API** (`--auth api-key`): no se escribe ninguna clave en el archivo. Cree una clave con el acceso <span class="ci-ui" data-key="ApiKeyAccessRead">Solo lectura</span> en
+  <span class="ci-ui" data-key="NavDevelopers">Desarrolladores</span> → <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span>. VS Code la pide una vez y la guarda en su almacén de secretos. Claude Code y Cursor
+  la leen de la variable de entorno `CONTEXTINDEX_API_KEY` de su usuario: defínala y reinicie la herramienta.
+
+Los administradores que registran un cliente para las tres herramientas en [<span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span>](../administration/oauth-clients)
+introducen estos URI de redirección: `http://localhost/callback`, `http://127.0.0.1/`, `https://vscode.dev/redirect`
+y `http://localhost:8787/callback`.
+
+`logout` no toca estos archivos; use `tools remove`.
+
 ## Quitar una carpeta o el ordenador {#remove}
 
 ```bash

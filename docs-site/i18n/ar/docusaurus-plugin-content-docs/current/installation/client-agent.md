@@ -208,6 +208,45 @@ contextindex-agent autostart uninstall         # يوقف الوكيل ويزي�
 لمجموعة «المستخدمون»، وعنصر LaunchAgent في `/Library/LaunchAgents`، ووحدة في `/etc/systemd/user`. ويبدأ عند تسجيل الدخول التالي
 لكل مستخدم، باسم ذلك المستخدم.
 
+## إعداد أدوات الذكاء الاصطناعي {#ai-tools}
+
+يستطيع الوكيل إضافة خادم `MCP` الخاص بـ `ContextIndex` في شركتك إلى أدوات الذكاء الاصطناعي على حاسوبك، لتبحث في معرفة الخادم
+بحسابك. ولا يغيّر شيئًا حتى تنفّذ `tools setup`:
+
+```bash
+contextindex-agent tools list                    # الأدوات التي عُثر عليها، وهل فيها الإدخال
+contextindex-agent tools setup all --dry-run     # يعرض الملفات التي ستتغير دون كتابة أي شيء
+contextindex-agent tools setup all               # كل أداة عُثر عليها؛ أو أداة واحدة: claude أو vscode أو cursor
+contextindex-agent tools remove all              # يزيل الإدخال من جديد
+```
+
+| الأداة | الملف |
+|---|---|
+| Claude Code | `~/.claude.json` (عند ضبط `CLAUDE_CONFIG_DIR`: الملف `.claude.json` في ذلك المجلد) |
+| VS Code (ملف التعريف الافتراضي) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+لا يُضاف أو يُغيَّر أو يُزال إلا الإدخال المسمى `contextindex`؛ وتبقى الخوادم والإعدادات الأخرى، ويُحتفظ بالملف السابق بجانبه
+باسم `<file>.contextindex-backup-<time>`. أما الملف الذي ليس بصيغة `JSON` خالصة (ويشمل ذلك الملفات التي تحوي تعليقات) فيُترك
+دون تعديل؛ أضف الخادم يدويًا في هذه الحالة ([ربط وكيل برمجة](../mcp/connect-a-client)). ويُترك الخادم المسمى `contextindex` الذي يشير
+إلى عنوان آخر كما هو ما لم تُضف `--replace`.
+
+لا تحصل الأدوات على رمز الجهاز الخاص بالوكيل، فهو للمزامنة فقط، بل تسجّل دخولها بنفسها. ودون `--auth` يسأل الوكيل الخادم:
+`OAuth` عندما يُسمح للتطبيقات بتسجيل نفسها (أو مع `--client-id`)، وإلا مفتاح `API`.
+
+- **`OAuth`** (`--auth oauth`): لا يحتوي الإدخال إلا على العنوان. تفتح الأداة المتصفح عند اتصالها أول مرة (في `Claude Code`:
+  `/mcp`)، وتسمح أنت بالوصول للقراءة. يجب أن يسمح الخادم للتطبيقات بتسجيل نفسها
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`)، أو أن يسجّل المسؤول عميلًا فتمرر معرّفه عبر `--client-id`.
+- **مفتاح `API`** (`--auth api-key`): لا يُكتب أي مفتاح في الملف. أنشئ مفتاحًا بصلاحية <span class="ci-ui" data-key="ApiKeyAccessRead">قراءة فقط</span> ضمن
+  <span class="ci-ui" data-key="NavDevelopers">المطورون</span> ← <span class="ci-ui" data-key="NavApiAccess">الوصول عبر API</span>. يطلبه `VS Code` مرة واحدة ويحفظه في مخزن الأسرار لديه. أما `Claude Code`
+  و`Cursor` فيقرآنه من متغير البيئة `CONTEXTINDEX_API_KEY` لمستخدمك: اضبطه ثم أعد تشغيل الأداة.
+
+المسؤولون الذين يسجّلون عميلًا واحدًا للأدوات الثلاث ضمن [<span class="ci-ui" data-key="OAuthClients">عملاء OAuth</span>](../administration/oauth-clients)
+يُدخلون عناوين إعادة التوجيه هذه: `http://localhost/callback` و`http://127.0.0.1/` و`https://vscode.dev/redirect`
+و`http://localhost:8787/callback`.
+
+لا يمس الأمر `logout` هذه الملفات؛ استخدم `tools remove`.
+
 ## إزالة مجلد أو الحاسوب {#remove}
 
 ```bash
