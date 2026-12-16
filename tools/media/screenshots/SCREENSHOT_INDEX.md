@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 8470 |
-| outdated | 288 |
-| missing | 4 |
-| failed | 22 |
+| valid | 8782 |
+| outdated | 0 |
+| missing | 2 |
+| failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -136,9 +136,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
 | `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 49 | 294 | admin | 18/18 | administration/client-agents.mdx |
 | `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 88 | 635 | admin | 16/18 | administration/client-agents.mdx |
-| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 88 | 635 | admin | 14/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 88 | 635 | admin | 14/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 49 | 294 | admin | 14/18 |  |
+| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 49 | 294 | admin | 18/18 |  |
 
 ### dark-mode
 
@@ -202,21 +202,21 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 374 | 6403 | admin | 14/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 374 | 6403 | admin | 14/18 |  |
-| `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
+| `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 115 | 329 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-installed` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 71 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-search` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 51 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-unusable` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 74 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 115 | 329 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-installed` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 71 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-search` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 51 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-unusable` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 74 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 16/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 374 | 6403 | admin | 14/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -226,7 +226,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 374 | 6403 | admin | 14/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
 
 ### explorer
 
@@ -272,7 +272,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 16/18 | user-guide/indexing-jobs.mdx |
+| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 | `indexing/diagnostics` | detail | `/indexing?project=eshop` | IndexingPage | 43 | 21 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 | `indexing/now` | detail |  | IndexingPage | 43 | 305 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 | `indexing/page` | page | `/indexing` | IndexingPage | 86 | 360 | admin | 18/18 | user-guide/indexing-jobs.mdx |
@@ -371,23 +371,23 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `notifications/channel-rules` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 43 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/channel-save-bar` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 7 | admin | 0/18 |  |
-| `notifications/delivery` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 24 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/email` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 47 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/channel-rules` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 43 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/channel-save-bar` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 7 | admin | 18/18 |  |
+| `notifications/delivery` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 24 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/email` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 47 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/email-layout` | detail |  |  | 2 | 21 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/log` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 122 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/log` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 122 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/mail-capture` | detail | `/admin/notifications` | DevelopmentMailNotice | 5 | 2 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 85 | 302 | admin | 8/18 | administration/notifications.mdx |
-| `notifications/rules-save-bar` | detail | `/admin/notifications?tab=channels` | NotificationsPage | 43 | 7 | admin | 0/18 |  |
-| `notifications/tab-channels` | page | `/admin/notifications?tab=channels` | NotificationsPage | 85 | 312 | admin | 8/18 |  |
-| `notifications/tab-log` | page | `/admin/notifications?tab=log` | NotificationsPage | 85 | 273 | admin | 8/18 |  |
-| `notifications/tab-templates` | page | `/admin/notifications?tab=templates` | NotificationsPage | 85 | 305 | admin | 8/18 |  |
-| `notifications/tab-types` | page | `/admin/notifications?tab=types` | NotificationsPage | 85 | 340 | admin | 0/18 |  |
-| `notifications/telegram` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 27 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 85 | 302 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/rules-save-bar` | detail | `/admin/notifications?tab=channels` | NotificationsPage | 43 | 7 | admin | 18/18 |  |
+| `notifications/tab-channels` | page | `/admin/notifications?tab=channels` | NotificationsPage | 85 | 312 | admin | 18/18 |  |
+| `notifications/tab-log` | page | `/admin/notifications?tab=log` | NotificationsPage | 85 | 273 | admin | 18/18 |  |
+| `notifications/tab-templates` | page | `/admin/notifications?tab=templates` | NotificationsPage | 85 | 305 | admin | 18/18 |  |
+| `notifications/tab-types` | page | `/admin/notifications?tab=types` | NotificationsPage | 85 | 340 | admin | 18/18 |  |
+| `notifications/telegram` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 27 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/types` | detail | `/admin/notifications?tab=types` | NotificationTypeMatrix | 6 | 174 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/webhook-editor` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 176 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/webhooks` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 68 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/webhook-editor` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 176 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/webhooks` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 68 | admin | 18/18 | administration/notifications.mdx |
 
 ### oauth-clients
 
@@ -469,12 +469,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 18/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 16/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 16/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 16/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 18/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 234 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 16/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 18/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 7 | admin | 18/18 |  |
 | `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 18/18 | administration/plugin-data.mdx |
@@ -492,7 +492,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 200 | admin | 18/18 |  |
 | `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 86 | 91 | admin | 18/18 |  |
 | `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 16/18 | administration/contextindex-cloud.mdx |
+| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 18/18 | administration/contextindex-cloud.mdx |
 | `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 18/18 |  |
 | `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 18/18 | administration/plugins.mdx |
@@ -600,7 +600,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 374 | 6403 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 374 | 6403 | workspace | 18/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -650,7 +650,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 194 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 1 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 98 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 98 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 194 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 35 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/token` | detail | `/account/setup` | SetupWizard | 27 | 15 | setup | 18/18 | getting-started/first-run-setup.mdx |
@@ -1255,46 +1255,3 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
 | `client-agents/admin-downloads` | el.dark, el.light | missing | not generated yet |
-| `client-agents/admin-notice` | de.dark, de.light, en.dark, en.light | outdated | changed: capture |
-| `client-agents/admin-policy` | de.dark, de.light, en.dark, en.light | outdated | changed: capture |
-| `client-agents/admin-policy-notifications` | de.dark, de.light, en.dark, en.light | outdated | changed: capture |
-| `embeddings/accelerators` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/accelerators` | en.dark, en.light | outdated | changed: style |
-| `embeddings/calibration` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/calibration` | en.dark, en.light | outdated | changed: style |
-| `embeddings/catalog-compatibility` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hardware` | el.dark, el.light | outdated | changed: capture |
-| `embeddings/hf-check-incompatible` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-check-ok` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-installed` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-search` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/hf-unusable` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/live-usage` | el.dark, el.light | outdated | changed: capture |
-| `embeddings/nvidia-vulkan` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/nvidia-vulkan` | en.dark, en.light | outdated | changed: style |
-| `embeddings/vulkan-driver` | el.dark, el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `embeddings/vulkan-driver` | en.dark, en.light | outdated | changed: style |
-| `indexing/all-running` | el.dark, el.light | outdated | changed: capture |
-| `notifications/channel-rules` | all | outdated | changed: style |
-| `notifications/channel-save-bar` | all | outdated | changed: style |
-| `notifications/delivery` | all | outdated | changed: style |
-| `notifications/email` | all | outdated | changed: style |
-| `notifications/log` | all | outdated | changed: style |
-| `notifications/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, tr.dark, tr.light | outdated | changed: style |
-| `notifications/rules-save-bar` | all | outdated | changed: style |
-| `notifications/tab-channels` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, tr.dark, tr.light | outdated | changed: style |
-| `notifications/tab-log` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, tr.dark, tr.light | outdated | changed: style |
-| `notifications/tab-templates` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, tr.dark, tr.light | outdated | changed: style |
-| `notifications/tab-types` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, tr.dark, tr.light | outdated | changed: style |
-| `notifications/tab-types` | el.dark, el.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code, style, data, capture, compose |
-| `notifications/tab-types` | es.dark, es.light | failed | last generation failed: generator exited with -532462766 |
-| `notifications/telegram` | all | outdated | changed: style |
-| `notifications/webhook-editor` | all | outdated | changed: style |
-| `notifications/webhooks` | all | outdated | changed: style |
-| `plugins/cloud-artifacts` | el.dark, el.light | outdated | changed: capture |
-| `plugins/cloud-free-licence-declaration` | el.dark, el.light | outdated | changed: capture |
-| `plugins/cloud-free-licence-declaration-dialog` | el.dark, el.light | outdated | changed: capture |
-| `plugins/cloud-pending` | el.dark, el.light | outdated | changed: capture |
-| `plugins/free-licence-declaration-notification` | el.dark, el.light | missing | not generated yet |
-| `search/reranked` | all | outdated | changed: style |
-| `setup/postgres-refused` | all | outdated | changed: code, data, capture, compose |
