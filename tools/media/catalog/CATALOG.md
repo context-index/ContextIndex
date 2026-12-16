@@ -2172,14 +2172,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - How an answer is made `chat.answer-pipeline` (behavior): 0 / 0 / 0 — **changed**
     - Citation checking `chat.answer-pipeline.citation-validation` (behavior): 0 / 0 / 0 — **changed**
     - Fitting the context window `chat.answer-pipeline.context-fit` (behavior): 0 / 0 / 0 — **changed**
-    - Model selection and fallback `chat.answer-pipeline.model-fallback` (behavior): 0 / 0 / 0
+    - Model selection and fallback `chat.answer-pipeline.model-fallback` (behavior): 0 / 0 / 0 — **changed**
     - Read-only project tools `chat.answer-pipeline.project-tools` (behavior): 0 / 0 / 0 — **changed**
     - Queue and limits `chat.answer-pipeline.queue` (behavior): 0 / 0 / 0 — **changed**
-    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0
-    - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0
-    - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0
-    - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0
-  - Audit events `chat.audit` (behavior): 0 / 0 / 0
+    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0 — **changed**
+    - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0 — **changed**
+    - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0 — **changed**
+    - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0 — **changed**
+  - Audit events `chat.audit` (behavior): 0 / 0 / 0 — **changed**
   - Answers continue in the background `chat.background-answers` (behavior): 3 / 0 / 0 — **changed**
   - Composer `chat.composer` (section): 19 / 0 / 0 — **changed**
     - Composer footer `chat.composer.footer` (element): 2 / 0 / 0 — **changed**
@@ -2190,20 +2190,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Enter sends, Shift+Enter adds a line. `chat.composer.input.keyboard` (behavior): 2 / 0 / 0 — **changed**
     - General `chat.composer.mode-general` (setting): 2 / 0 / 0 — **changed**
     - My projects `chat.composer.mode-projects` (setting): 2 / 0 / 0 — **changed**
-    - Web `chat.composer.mode-web` (setting): 2 / 0 / 0
+    - Web `chat.composer.mode-web` (setting): 2 / 0 / 0 — **changed**
       - Web search is on: your question is sent to {0} ({1}). `chat.composer.mode-web.privacy-notice` (element): 0 / 0 / 0 — **changed**
       - Set up web search `chat.composer.mode-web.setup` (action): 2 / 0 / 0
-    - Model `chat.composer.model-picker` (setting): 3 / 0 / 0
+    - Model `chat.composer.model-picker` (setting): 3 / 0 / 0 — **changed**
       - Capability icons `chat.composer.model-picker.capabilities` (element): 0 / 0 / 0 — **changed**
       - Default `chat.composer.model-picker.default-row` (element): 1 / 0 / 0 — **changed**
       - Reads images `chat.composer.model-picker.filter-reads-images` (action): 14 / 0 / 0
       - Free now: {0} `chat.composer.model-picker.free-now` (action): 1 / 0 / 0 — **changed**
       - Keyboard `chat.composer.model-picker.keyboard` (behavior): 1 / 0 / 0 — **changed**
       - Choose a model `chat.composer.model-picker.list` (dialog): 1 / 0 / 0 — **changed**
-      - Live model states `chat.composer.model-picker.live` (behavior): 3 / 0 / 0
+      - Live model states `chat.composer.model-picker.live` (behavior): 3 / 0 / 0 — **changed**
       - Bottom sheet on phones `chat.composer.model-picker.phone-sheet` (behavior): 0 / 0 / 0
-      - Chat slots `chat.composer.model-picker.slots` (element): 0 / 0 / 0
-      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0
+      - Chat slots `chat.composer.model-picker.slots` (element): 0 / 0 / 0 — **changed**
+      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0 — **changed**
       - Model button `chat.composer.model-picker.trigger` (element): 0 / 0 / 0 — **changed**
     - Search in `chat.composer.scope` (section): 0 / 0 / 0 — **changed**
       - {0} readable projects; access is checked for every question. `chat.composer.scope.all-hint` (element): 0 / 0 / 0 — **changed**
@@ -2234,35 +2234,35 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Conversation `chat.log` (section): 0 / 0 / 0 — **changed**
     - Answer `chat.log.answer` (section): 2 / 0 / 0 — **changed**
       - Attachments of the sources `chat.log.answer.attachments` (section): 13 / 0 / 0 — **changed**
-        - Attachment card `chat.log.answer.attachments.card` (element): 1 / 0 / 0
+        - Attachment card `chat.log.answer.attachments.card` (element): 1 / 0 / 0 — **changed**
           - Download `chat.log.answer.attachments.card.download` (action): 0 / 0 / 0 — **changed**
           - Open `chat.log.answer.attachments.card.open` (action): 0 / 0 / 0
       - From: `chat.log.answer.attribution` (element): 0 / 0 / 0 — **changed**
-      - Answer text `chat.log.answer.body` (element): 1 / 0 / 0
+      - Answer text `chat.log.answer.body` (element): 1 / 0 / 0 — **changed**
         - Citation `chat.log.answer.body.citation` (action): 0 / 0 / 0 — **changed**
         - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 0
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 0 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
-      - Unverified citations: {0}. `chat.log.answer.invalid-citations` (element): 0 / 0 / 0
+      - Unverified citations: {0}. `chat.log.answer.invalid-citations` (element): 0 / 0 / 0 — **changed**
       - Remember this? `chat.log.answer.memory-proposal` (element): 0 / 0 / 0 — **changed**
         - Add to memory `chat.log.answer.memory-proposal.accept` (action): 0 / 0 / 0 — **changed**
         - Dismiss `chat.log.answer.memory-proposal.dismiss` (action): 0 / 0 / 0 — **changed**
       - Answer metrics `chat.log.answer.metrics` (element): 1 / 0 / 0 — **changed**
       - Nothing relevant was found in the selected projects `chat.log.answer.no-project-evidence` (element): 0 / 0 / 0 — **changed**
-      - Thinking `chat.log.answer.reasoning` (element): 0 / 0 / 0
+      - Thinking `chat.log.answer.reasoning` (element): 0 / 0 / 0 — **changed**
       - Regenerate `chat.log.answer.regenerate` (action): 1 / 0 / 0 — **changed**
-      - Source cards `chat.log.answer.source-cards` (element): 0 / 0 / 0
+      - Source cards `chat.log.answer.source-cards` (element): 0 / 0 / 0 — **changed**
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
-      - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
-      - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
+      - Answer status `chat.log.answer.status` (element): 0 / 0 / 0 — **changed**
+      - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0 — **changed**
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
-    - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0
+    - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0 — **changed**
       - Allow for this conversation `chat.log.consent.allow` (action): 0 / 0 / 0 — **changed**
       - Allow once `chat.log.consent.allow-once` (action): 0 / 0 / 0 — **changed**
       - Cancel `chat.log.consent.cancel` (action): 0 / 0 / 0 — **changed**
@@ -2270,45 +2270,45 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - You don't have access to any project yet `chat.log.consent.no-projects` (element): 0 / 0 / 0
         - Answer without projects `chat.log.consent.no-projects.answer-without` (action): 0 / 0 / 0 — **changed**
       - Decision `chat.log.consent.outcome` (element): 0 / 0 / 0
-      - All your projects ({0}) `chat.log.consent.projects` (element): 0 / 0 / 0
+      - All your projects ({0}) `chat.log.consent.projects` (element): 0 / 0 / 0 — **changed**
       - Reason `chat.log.consent.reason` (element): 0 / 0 / 0
       - Nothing is changed. Secret files are never read. `chat.log.consent.safe` (element): 0 / 0 / 0
       - What I'll read `chat.log.consent.what` (element): 0 / 0 / 0
-    - Model cannot answer now `chat.log.model-issue` (element): 0 / 0 / 0
+    - Model cannot answer now `chat.log.model-issue` (element): 0 / 0 / 0 — **changed**
       - There was no room for this model. `chat.log.model-issue.make-room` (element): 0 / 0 / 0
       - Use {0} `chat.log.model-issue.use-model` (action): 0 / 0 / 0 — **changed**
     - You `chat.log.question` (element): 1 / 0 / 0 — **changed**
-    - Answer being written `chat.log.streaming` (section): 3 / 0 / 0
+    - Answer being written `chat.log.streaming` (section): 3 / 0 / 0 — **changed**
       - Answer animations `chat.log.streaming.animations` (behavior): 1 / 0 / 0 — **changed**
       - Answer ready in {0} `chat.log.streaming.announce` (behavior): 0 / 0 / 0 — **changed**
       - Model load progress `chat.log.streaming.load-progress` (element): 3 / 0 / 0
-      - Answer phase `chat.log.streaming.phase` (element): 1 / 0 / 0
+      - Answer phase `chat.log.streaming.phase` (element): 1 / 0 / 0 — **changed**
       - This model answers one chat at a time. `chat.log.streaming.queue-hint` (element): 0 / 0 / 0
       - Sources fly in `chat.log.streaming.sources-fly-in` (element): 0 / 0 / 0 — **changed**
-  - Memory `chat.memory-drawer` (dialog): 1 / 0 / 0
-    - Memory budget `chat.memory-drawer.budget` (behavior): 0 / 0 / 0
+  - Memory `chat.memory-drawer` (dialog): 1 / 0 / 0 — **changed**
+    - Memory budget `chat.memory-drawer.budget` (behavior): 0 / 0 / 0 — **changed**
     - This conversation `chat.memory-drawer.conversation` (section): 0 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.conversation.clear` (action): 0 / 0 / 0 — **changed**
       - Use these notes in answers `chat.memory-drawer.conversation.enabled` (setting): 0 / 0 / 0 — **changed**
       - Export as .md `chat.memory-drawer.conversation.export` (action): 0 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 0 / 0 / 0 — **changed**
-      - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
+      - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
     - All my conversations `chat.memory-drawer.user` (section): 0 / 0 / 0 — **changed**
-      - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0
-      - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0
+      - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0 — **changed**
+      - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0 — **changed**
       - Export as .md `chat.memory-drawer.user.export` (action): 0 / 0 / 0 — **changed**
-      - Save `chat.memory-drawer.user.save` (action): 0 / 0 / 0
+      - Save `chat.memory-drawer.user.save` (action): 0 / 0 / 0 — **changed**
   - Several tabs and devices `chat.multi-tab` (behavior): 3 / 0 / 0 — **changed**
   - Chat notices `chat.notices` (section): 3 / 0 / 0 — **changed**
-    - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0
+    - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0 — **changed**
     - This model runs on another machine `chat.notices.remote-model` (element): 0 / 0 / 0
     - Resource warning `chat.notices.resource-warning` (element): 3 / 0 / 0
-    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0
-  - Options `chat.options-drawer` (dialog): 0 / 0 / 0
+    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0 — **changed**
+  - Options `chat.options-drawer` (dialog): 0 / 0 / 0 — **changed**
     - Evidence budget (tokens) `chat.options-drawer.context-budget` (setting): 0 / 0 / 0 — **changed**
     - Context window of the model: {0} tokens (prompt and answer). `chat.options-drawer.context-window` (element): 0 / 0 / 0 — **changed**
-    - Earlier turns in the prompt `chat.options-drawer.history` (setting): 0 / 0 / 0
+    - Earlier turns in the prompt `chat.options-drawer.history` (setting): 0 / 0 / 0 — **changed**
     - Evidence passages `chat.options-drawer.max-evidence` (setting): 0 / 0 / 0 — **changed**
     - Maximum answer length (tokens) `chat.options-drawer.max-output` (setting): 0 / 0 / 0 — **changed**
     - Reset all to defaults `chat.options-drawer.reset-all` (action): 0 / 0 / 0 — **changed**
@@ -2317,28 +2317,28 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Temperature `chat.options-drawer.temperature` (setting): 0 / 0 / 0 — **changed**
     - Think `chat.options-drawer.think` (setting): 2 / 0 / 0
   - Phone layout `chat.phone-layout` (behavior): 3 / 0 / 0 — **changed**
-  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0
+  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0 — **changed**
   - Conversation retention `chat.retention` (behavior): 0 / 0 / 0
   - Conversations `chat.sidebar` (section): 16 / 0 / 0 — **changed**
     - Conversation `chat.sidebar.conversation` (element): 16 / 0 / 0 — **changed**
       - Delete conversation `chat.sidebar.conversation.delete` (action): 12 / 0 / 0 — **changed**
         - Delete this conversation? `chat.sidebar.conversation.delete.confirm` (dialog): 0 / 0 / 0 — **changed**
-      - Open conversation `chat.sidebar.conversation.open` (action): 3 / 0 / 0
-      - Rename conversation `chat.sidebar.conversation.rename` (action): 12 / 0 / 0
+      - Open conversation `chat.sidebar.conversation.open` (action): 3 / 0 / 0 — **changed**
+      - Rename conversation `chat.sidebar.conversation.rename` (action): 12 / 0 / 0 — **changed**
       - Conversation state `chat.sidebar.conversation.state` (element): 3 / 0 / 0 — **changed**
         - Answering… `chat.sidebar.conversation.state.answering` (element): 0 / 0 / 0
         - Answer failed `chat.sidebar.conversation.state.failed` (element): 0 / 0 / 0
         - Answer interrupted `chat.sidebar.conversation.state.interrupted` (element): 0 / 0 / 0
         - Waiting for a free slot (position {0}) `chat.sidebar.conversation.state.queued` (element): 0 / 0 / 0
         - Stopped `chat.sidebar.conversation.state.stopped` (element): 0 / 0 / 0
-        - New answer `chat.sidebar.conversation.state.unseen` (element): 0 / 0 / 0
+        - New answer `chat.sidebar.conversation.state.unseen` (element): 0 / 0 / 0 — **changed**
     - Delete all conversations `chat.sidebar.delete-all` (action): 16 / 0 / 0 — **changed**
       - Delete all conversations? `chat.sidebar.delete-all.confirm` (dialog): 4 / 0 / 0 — **changed**
     - Conversations `chat.sidebar.drawer` (dialog): 0 / 0 / 0 — **changed**
     - No conversations yet. Ask a question to start one. `chat.sidebar.empty` (element): 0 / 0 / 0 — **changed**
     - Today / Yesterday / Previous 7 days / Older `chat.sidebar.groups` (element): 16 / 0 / 0 — **changed**
     - Live conversation states `chat.sidebar.live-states` (behavior): 3 / 0 / 0
-    - New chat `chat.sidebar.new` (action): 4 / 0 / 0
+    - New chat `chat.sidebar.new` (action): 4 / 0 / 0 — **changed**
     - Conversations without activity for {0} days are deleted automatically. `chat.sidebar.retention-note` (element): 16 / 0 / 0 — **changed**
     - Search chats `chat.sidebar.search` (element): 4 / 0 / 0 — **changed**
       - No chats match your search. `chat.sidebar.search.no-matches` (element): 0 / 0 / 0 — **changed**
@@ -2359,9 +2359,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Open `chat.sources-drawer.projects.references.card.open` (action): 0 / 0 / 0
     - Show excerpt `chat.sources-drawer.show-excerpt` (action): 0 / 0 / 0
     - Web ({0}) `chat.sources-drawer.web` (section): 0 / 0 / 0
-  - Automatic title `chat.title-auto` (behavior): 3 / 0 / 0
+  - Automatic title `chat.title-auto` (behavior): 3 / 0 / 0 — **changed**
   - Unseen answers badge `chat.unseen-badge` (behavior): 0 / 0 / 0 — **changed**
-  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0
+  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0 — **changed**
   - What can I help with? `chat.welcome` (section): 1 / 0 / 0 — **changed**
     - Intro text `chat.welcome.intro` (element): 1 / 0 / 0 — **changed**
     - Answer from `chat.welcome.mode-cards` (element): 2 / 0 / 0
@@ -42324,7 +42324,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (111)
+### Pages with changed source files only (113)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -42338,6 +42338,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 48 feature(s)
 - `administration/monitoring`: 71 feature(s)
+- `administration/notifications`: 7 feature(s)
 - `administration/oauth-clients`: 46 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
@@ -42347,6 +42348,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
 - `administration/security-and-audit`: 5 feature(s)
+- `administration/security-hardening`: 1 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
@@ -42406,7 +42408,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
-- `user-guide/ai-chat`: 16 feature(s)
+- `user-guide/ai-chat`: 81 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
@@ -42420,7 +42422,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 23 feature(s)
+- `user-guide/local-ai-models`: 31 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 289 feature(s)
@@ -42431,7 +42433,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects`: 487 feature(s)
 - `user-guide/release-notes`: 19 feature(s)
 - `user-guide/reports`: 45 feature(s)
-- `user-guide/search`: 1 feature(s)
+- `user-guide/search`: 3 feature(s)
 - `user-guide/search-quality`: 72 feature(s)
 - `user-guide/signing-in`: 135 feature(s)
 - `user-guide/support`: 8 feature(s)
