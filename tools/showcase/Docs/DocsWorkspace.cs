@@ -28,9 +28,30 @@ public sealed partial class DocsScenario
     public static readonly string[] WorkspaceGroups =
         ["interface/", "overview/", "projects/", "search/", "explorer/", "impact/", "graph/", "chat/", "release-notes/", "support/"];
 
-    private const string GinQuestion = "How does Gin match a request path to a route with path parameters? Cite the files.";
-    private const string GeneralQuestion = "Explain async and await in C# in three sentences.";
-    private const string ConsentQuestion = "Which projects do I have?";
+    /// <summary>The three questions of the chat screenshots: the Gin question (project search), a general one, and one about the user's projects (the access request).</summary>
+    internal sealed record ChatQuestions(string Gin, string General, string Consent);
+
+    /// <summary>
+    /// The questions in the language of the screenshot, so that the model answers in that language (the answer follows the language of the
+    /// question). The consent question uses the wording that ProjectQuestionRouter.AsksAboutOwnProjects recognizes in every language
+    /// (a possessive plural or "which projects do I have"), or the access request would not appear. The model decides how well it answers
+    /// in a language: look at the answers of el and tr before publishing them.
+    /// </summary>
+    internal static readonly IReadOnlyDictionary<string, ChatQuestions> LocalizedChatQuestions = new Dictionary<string, ChatQuestions>
+    {
+        ["en"] = new("How does Gin match a request path to a route with path parameters? Cite the files.", "Explain async and await in C# in three sentences.", "Which projects do I have?"),
+        ["de"] = new("Wie ordnet Gin einen Anfragepfad einer Route mit Pfadparametern zu? Nenne die Dateien.", "Erkläre async und await in C# in drei Sätzen.", "Welche Projekte habe ich?"),
+        ["fr"] = new("Comment Gin associe-t-il le chemin d'une requête à une route avec des paramètres de chemin ? Cite les fichiers.", "Explique async et await en C# en trois phrases.", "Quels projets ai-je ?"),
+        ["es"] = new("¿Cómo asocia Gin la ruta de una petición con una ruta que tiene parámetros de ruta? Cita los archivos.", "Explica async y await en C# en tres frases.", "¿Cuáles son mis proyectos?"),
+        ["it"] = new("Come fa Gin ad associare il percorso di una richiesta a una route con parametri di percorso? Cita i file.", "Spiega async e await in C# in tre frasi.", "Quali sono i miei progetti?"),
+        ["pt"] = new("Como é que o Gin associa o caminho de um pedido a uma rota com parâmetros de caminho? Indique os ficheiros.", "Explique async e await em C# em três frases.", "Quais são os meus projetos?"),
+        ["tr"] = new("Gin, bir istek yolunu yol parametreleri içeren bir rotayla nasıl eşleştirir? Dosyaları belirt.", "C#'ta async ve await'i üç cümleyle açıkla.", "Projelerim neler?"),
+        ["el"] = new("Πώς το Gin αντιστοιχίζει τη διαδρομή ενός αιτήματος σε ένα route με παραμέτρους διαδρομής; Ανάφερε τα αρχεία.", "Εξήγησε το async και το await στη C# με τρεις προτάσεις.", "Ποια είναι τα έργα μου;"),
+        ["ar"] = new("كيف يطابق Gin مسار الطلب مع مسار يحتوي على معاملات مسار؟ اذكر الملفات.", "اشرح async وawait في C# في ثلاث جمل.", "ما هي مشاريعي؟"),
+    };
+
+    private static ChatQuestions QuestionsFor(string language) => LocalizedChatQuestions.GetValueOrDefault(language) ?? LocalizedChatQuestions["en"];
+
     private const int CaptureGenerationSeconds = 900;
 
     private bool Wants(string group) =>
@@ -149,19 +170,22 @@ public sealed partial class DocsScenario
         foreach (var model in models) await admin.LoadAsync(scope, "local:" + model, CancellationToken.None);
         await DeleteConversationsAsync(host, scope, new HashSet<Guid>());
 
-        return await host.WithScopeAsync(async sp =>
-        {
-            var chat = sp.GetRequiredService<ChatService>();
-            await chat.DeleteAllAsync(scope, CancellationToken.None);
-            var gin = await chat.CreateAsync(scope, new CreateConversationRequest
-            {
-                ScopeMode = ChatScopeModes.Project, ProjectIds = ["gin"], ProjectSearch = true,
-            }, CancellationToken.None);
-            var general = await chat.CreateAsync(scope, new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None);
-            var consent = await chat.CreateAsync(scope, new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None);
-            return new WorkspaceConversations(gin.Conversation.Id, general.Conversation.Id, consent.Conversation.Id);
-        });
+        return await CreateConversationsAsync(host, scope);
     }
+
+    /// <summary>Replaces every conversation with the three empty ones (also used for each language of the chat captures: they are asked in that language).</summary>
+    private static Task<WorkspaceConversations> CreateConversationsAsync(DemoHost host, AccessScope scope) => host.WithScopeAsync(async sp =>
+    {
+        var chat = sp.GetRequiredService<ChatService>();
+        await chat.DeleteAllAsync(scope, CancellationToken.None);
+        var gin = await chat.CreateAsync(scope, new CreateConversationRequest
+        {
+            ScopeMode = ChatScopeModes.Project, ProjectIds = ["gin"], ProjectSearch = true,
+        }, CancellationToken.None);
+        var general = await chat.CreateAsync(scope, new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None);
+        var consent = await chat.CreateAsync(scope, new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None);
+        return new WorkspaceConversations(gin.Conversation.Id, general.Conversation.Id, consent.Conversation.Id);
+    });
 
     /// <summary>Real usage of the example projects: REST searches and MCP tool calls with an API key (usage tab, search latency).</summary>
     private async Task GenerateUsageAsync(DemoHost host, AccessScope scope)
@@ -1249,23 +1273,35 @@ public sealed partial class DocsScenario
     // ------------------------------------------------------------------ AI chat
 
     private async Task ChatShotsAsync(IBrowser browser, DemoHost host, AccessScope scope, string state, IReadOnlyList<string> models,
-        WorkspaceConversations conversations)
+        WorkspaceConversations initialConversations)
     {
         var admin = host.Services.GetRequiredService<ChatAdministrationService>();
         var defaultRef = "local:" + models[0];
         var secondRef = models.Count > 1 ? "local:" + models[1] : null;
 
-        await host.WithScopeAsync(sp => sp.GetRequiredService<ChatService>().UpdateMemoryAsync(scope, conversations.Gin, new UpdateMemoryRequest
-        {
-            Enabled = true,
-            Memory = "- I work on the Gin router; prefer short answers with Go examples.\n- Always name the file and the function.",
-        }, CancellationToken.None));
+        // The three conversations are asked in the real UI in the language of each variant (the answer follows the language of the question).
+        // The variants run language by language: the first language uses the conversations of the preparation, every next one gets new ones
+        // (the earlier ones are deleted: the conversation list shows three conversations, as in a real installation).
+        var conversations = initialConversations;
+        var keep = new HashSet<Guid>();
+        string? askedIn = null;
 
-        // The three conversations, asked once in the real UI (English).
-        await using (var context = await NewContextAsync(browser, host, DocsVariant.English, state))
+        async Task AskInLanguageAsync(DocsVariant variant)
         {
-            var page = await context.NewPageAsync();
-            foreach (var (id, question) in new[] { (conversations.Gin, GinQuestion), (conversations.General, GeneralQuestion), (conversations.Consent, ConsentQuestion) })
+            if (askedIn == variant.Language) return;
+            if (askedIn is not null) conversations = await CreateConversationsAsync(host, scope);
+            askedIn = variant.Language;
+            var questions = QuestionsFor(variant.Language);
+
+            await host.WithScopeAsync(sp => sp.GetRequiredService<ChatService>().UpdateMemoryAsync(scope, conversations.Gin, new UpdateMemoryRequest
+            {
+                Enabled = true,
+                Memory = "- I work on the Gin router; prefer short answers with Go examples.\n- Always name the file and the function.",
+            }, CancellationToken.None));
+
+            await using var asking = await NewContextAsync(browser, host, variant, state);
+            var page = await asking.NewPageAsync();
+            foreach (var (id, question) in new[] { (conversations.Gin, questions.Gin), (conversations.General, questions.General), (conversations.Consent, questions.Consent) })
             {
                 await GotoAsync(page, $"/chat/{id}");
                 await page.GetByTestId("chat-input").FillAsync(question);
@@ -1276,11 +1312,13 @@ public sealed partial class DocsScenario
                 await page.Locator(result).Last.WaitForAsync(new() { Timeout = (CaptureGenerationSeconds + 60) * 1000 });
                 await page.WaitForTimeoutAsync(800);
             }
+            keep.Clear();
+            keep.UnionWith([conversations.Gin, conversations.General, conversations.Consent]);
         }
-        var keep = new HashSet<Guid> { conversations.Gin, conversations.General, conversations.Consent };
 
         foreach (var variant in DocsVariant.All)
         {
+            await AskInLanguageAsync(variant);
             await using var context = await NewContextAsync(browser, host, variant, state);
             var page = await context.NewPageAsync();
 
