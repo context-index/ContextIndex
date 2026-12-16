@@ -39,15 +39,15 @@ public sealed partial class DocsScenario
     /// </summary>
     internal static readonly IReadOnlyDictionary<string, ChatQuestions> LocalizedChatQuestions = new Dictionary<string, ChatQuestions>
     {
-        ["en"] = new("How does Gin match a request path to a route with path parameters? Cite the files.", "Explain async and await in C# in three sentences.", "Which projects do I have?"),
-        ["de"] = new("Wie ordnet Gin einen Anfragepfad einer Route mit Pfadparametern zu? Nenne die Dateien.", "Erkläre async und await in C# in drei Sätzen.", "Welche Projekte habe ich?"),
-        ["fr"] = new("Comment Gin associe-t-il le chemin d'une requête à une route avec des paramètres de chemin ? Cite les fichiers.", "Explique async et await en C# en trois phrases.", "Quels projets ai-je ?"),
-        ["es"] = new("¿Cómo asocia Gin la ruta de una petición con una ruta que tiene parámetros de ruta? Cita los archivos.", "Explica async y await en C# en tres frases.", "¿Cuáles son mis proyectos?"),
-        ["it"] = new("Come fa Gin ad associare il percorso di una richiesta a una route con parametri di percorso? Cita i file.", "Spiega async e await in C# in tre frasi.", "Quali sono i miei progetti?"),
-        ["pt"] = new("Como é que o Gin associa o caminho de um pedido a uma rota com parâmetros de caminho? Indique os ficheiros.", "Explique async e await em C# em três frases.", "Quais são os meus projetos?"),
-        ["tr"] = new("Gin, bir istek yolunu yol parametreleri içeren bir rotayla nasıl eşleştirir? Dosyaları belirt.", "C#'ta async ve await'i üç cümleyle açıkla.", "Projelerim neler?"),
-        ["el"] = new("Πώς το Gin αντιστοιχίζει τη διαδρομή ενός αιτήματος σε ένα route με παραμέτρους διαδρομής; Ανάφερε τα αρχεία.", "Εξήγησε το async και το await στη C# με τρεις προτάσεις.", "Ποια είναι τα έργα μου;"),
-        ["ar"] = new("كيف يطابق Gin مسار الطلب مع مسار يحتوي على معاملات مسار؟ اذكر الملفات.", "اشرح async وawait في C# في ثلاث جمل.", "ما هي مشاريعي؟"),
+        ["en"] = new("How does Gin match a request path to a route with path parameters such as /user/:name? Cite the files.", "Explain async and await in C# in three sentences.", "Which projects do I have?"),
+        ["de"] = new("Wie ordnet Gin einen Anfragepfad einer Route mit Pfadparametern wie /user/:name zu? Nenne die Dateien.", "Erkläre async und await in C# in drei Sätzen.", "Welche Projekte habe ich?"),
+        ["fr"] = new("Comment Gin associe-t-il le chemin d'une requête à une route avec des paramètres de chemin, comme /user/:name ? Cite les fichiers.", "Explique async et await en C# en trois phrases.", "Quels projets ai-je ?"),
+        ["es"] = new("¿Cómo asocia Gin la ruta de una petición con una ruta que tiene parámetros de ruta, como /user/:name? Cita los archivos.", "Explica async y await en C# en tres frases.", "¿Cuáles son mis proyectos?"),
+        ["it"] = new("Come fa Gin ad associare il percorso di una richiesta a una route con parametri di percorso, come /user/:name? Cita i file.", "Spiega async e await in C# in tre frasi.", "Quali sono i miei progetti?"),
+        ["pt"] = new("Como é que o Gin associa o caminho de um pedido a uma rota com parâmetros de caminho, como /user/:name? Indique os ficheiros.", "Explique async e await em C# em três frases.", "Quais são os meus projetos?"),
+        ["tr"] = new("Gin, bir istek yolunu /user/:name gibi yol parametreleri içeren bir rotayla nasıl eşleştirir? Dosyaları belirt.", "C#'ta async ve await'i üç cümleyle açıkla.", "Projelerim neler?"),
+        ["el"] = new("Πώς το Gin αντιστοιχίζει τη διαδρομή ενός αιτήματος σε ένα route με παραμέτρους διαδρομής, όπως /user/:name; Ανάφερε τα αρχεία.", "Εξήγησε το async και το await στη C# με τρεις προτάσεις.", "Ποια είναι τα έργα μου;"),
+        ["ar"] = new("كيف يطابق Gin مسار الطلب مع مسار يحتوي على معاملات مثل /user/:name؟ اذكر الملفات.", "اشرح async وawait في C# في ثلاث جمل.", "ما هي مشاريعي؟"),
     };
 
     private static ChatQuestions QuestionsFor(string language) => LocalizedChatQuestions.GetValueOrDefault(language) ?? LocalizedChatQuestions["en"];
