@@ -47,7 +47,8 @@ public sealed partial class DocsScenario
         ["pt"] = new("Como é que o Gin associa o caminho de um pedido a uma rota com parâmetros de caminho, como /user/:name? Indique os ficheiros.", "Explique async e await em C# em três frases.", "Quais são os meus projetos?"),
         ["tr"] = new("Gin, bir istek yolunu /user/:name gibi yol parametreleri içeren bir rotayla nasıl eşleştirir? Dosyaları belirt.", "C#'ta async ve await'i üç cümleyle açıkla.", "Projelerim neler?"),
         ["el"] = new("Πώς το Gin αντιστοιχίζει τη διαδρομή ενός αιτήματος σε ένα route με παραμέτρους διαδρομής, όπως /user/:name; Ανάφερε τα αρχεία.", "Εξήγησε το async και το await στη C# με τρεις προτάσεις.", "Ποια είναι τα έργα μου;"),
-        ["ar"] = new("كيف يطابق Gin مسار الطلب مع مسار يحتوي على معاملات مثل /user/:name؟ اذكر الملفات.", "اشرح async وawait في C# في ثلاث جمل.", "ما هي مشاريعي؟"),
+        // No leading slash in Arabic: in right-to-left text it is drawn at the far end of the path.
+        ["ar"] = new("كيف يطابق Gin مسار الطلب مع مسار يحتوي على معاملات مثل user/:name؟ اذكر الملفات.","اشرح async وawait في C# في ثلاث جمل.", "ما هي مشاريعي؟"),
     };
 
     private static ChatQuestions QuestionsFor(string language) => LocalizedChatQuestions.GetValueOrDefault(language) ?? LocalizedChatQuestions["en"];
