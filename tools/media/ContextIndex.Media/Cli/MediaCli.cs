@@ -123,6 +123,7 @@ public sealed partial class MediaCli
                          [--lang l,..] [--theme t,..] [--dry-run] --work dir --cache dir [--target dir] [--metadata file]
                          [--postgres-admin "<connection string>"] (the setup step's PostgreSQL screenshots)
                          [--compose-only] (compose again from the captures in the work folder)
+                         [--render-mode software|gpu] (default software; gpu fails when Chromium cannot draw on the GPU)
                          [--resume | --restart | --retry-failed] (a stopped run continues where it stopped by itself; --resume insists on
                            an unfinished run and, alone, selects every outdated and missing variant; --restart forgets the run journal in
                            <work>/media-run; --retry-failed repeats only the variants the journal records as failed)
@@ -250,6 +251,10 @@ public sealed partial class MediaCli
         var videos = VideoRegistry.Load(VideoRegistryPath);
         new VideoAnalyzer(files, videos, registry, model.Resx).UpdateStatus();
         PrintStatusCounts(registry);
+        var renderers = RenderModes.Count(Select(registry).Select(v => v.Entry));
+        if (renderers.Count > 0) output("renderers: " + string.Join(", ", renderers.Select(r => $"{r.Value} {r.Key}")));
+        foreach (var shot in Select(registry).Select(v => v.Shot).Distinct().Where(s => RenderModes.Count(s.Variants.Values).Count > 1))
+            output($"  mixed renderers: {shot.Id} ({string.Join(", ", RenderModes.Count(shot.Variants.Values).Select(r => $"{r.Value} {r.Key}"))})");
         var selected = Select(registry).Where(v => v.Entry.Status != Statuses.Valid).ToList();
         foreach (var group in selected.GroupBy(v => (v.Shot.Id, v.Entry.Status, v.Entry.Reason)).OrderBy(g => g.Key.Id, StringComparer.Ordinal).Take(Has("--all") ? int.MaxValue : 60))
             output($"  {group.Key.Status,-8} {group.Key.Id} [{Keys(registry, group.Select(g => g.Key))}] {group.Key.Reason}");
@@ -472,8 +477,12 @@ public sealed partial class MediaCli
         // --compose-only: compose every selected variant again from the captures already in the work folder (for example after a run whose
         // captures were taken but whose generator stopped before composing them); a variant without a capture there fails.
         if (Has("--compose-only")) variants = variants.Select(v => v with { Action = "recompose" }).ToList();
+        var renderMode = RenderModes.Parse(Value("--render-mode"));
+        // Fails here, not per generator run, on a platform without a GPU mode.
+        RenderModes.GeneratorEnvironment(renderMode, OperatingSystem.IsWindows(), OperatingSystem.IsLinux());
         var plan = RegenerationPlanner.Plan(registry, variants, config);
         PrintPlan(plan);
+        if (renderMode != RenderModes.Software) output($"render mode: {renderMode}");
         if (plan.Variants.Count == 0)
         {
             output("nothing to regenerate");
@@ -503,6 +512,7 @@ public sealed partial class MediaCli
             DiskGuard = new DiskGuard(new DriveDiskSpace(), [workPath, root], minimumFree, TimeSpan.FromMinutes(Number("--disk-wait-minutes", 30)), output),
             KeepCaptures = Has("--keep-captures"),
             SkipBuild = Has("--no-build"),
+            RenderMode = renderMode,
         };
         var outcomes = regenerator.Run(plan, registry, set);
         foreach (var group in outcomes.GroupBy(o => o.Result))

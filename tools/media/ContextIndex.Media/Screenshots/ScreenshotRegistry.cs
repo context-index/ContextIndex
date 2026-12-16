@@ -183,6 +183,8 @@ public sealed class VariantEntry
     public string? Reason { get; set; }
     /// <summary>Another variant of this screenshot whose image is byte-identical (a candidate for a language-independent asset).</summary>
     public string? SameAs { get; set; }
+    /// <summary>How the published image was captured (<see cref="RenderModes"/>); null: software.</summary>
+    public string? Renderer { get; set; }
 }
 
 public static class Statuses
