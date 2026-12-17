@@ -809,11 +809,11 @@
 {"feature": "admin.client-agents.tab.overview", "fingerprint": "994b3278390e.079739bf98d3.s2e3b0c44298fc.3fe144d94389", "status": "changed", "reason": "changed: sources", "checked_commit": "cba1a26bf58d"}
 {"feature": "admin.client-agents.tab.policy", "fingerprint": "994b3278390e.6396d898f110.s2e3b0c44298fc.e30179de6505", "status": "changed", "reason": "changed: sources", "checked_commit": "cba1a26bf58d"}
 {"feature": "admin.client-agents.tab.usage", "fingerprint": "994b3278390e.2d24ed16c1cc.s2e3b0c44298fc.e666f81214f1", "status": "unchanged", "reason": "first check", "checked_commit": "cba1a26bf58d"}
-{"feature": "admin.client-agents.usage", "fingerprint": "22c214ceb9c1.2d24ed16c1cc.s2e3b0c44298fc.19cacb222499", "status": "unchanged", "reason": "first check", "checked_commit": "cba1a26bf58d"}
-{"feature": "admin.client-agents.usage.period", "fingerprint": "22c214ceb9c1.2b52c4ba222d.s2e3b0c44298fc.ab911923e4b0", "status": "unchanged", "reason": "first check", "checked_commit": "cba1a26bf58d"}
-{"feature": "admin.client-agents.usage.teams", "fingerprint": "22c214ceb9c1.b63fa93f41ca.s2e3b0c44298fc.fea601798f8b", "status": "unchanged", "reason": "first check", "checked_commit": "cba1a26bf58d"}
+{"feature": "admin.client-agents.usage", "fingerprint": "2020c966ae8f.2d24ed16c1cc.s2e3b0c44298fc.19cacb222499", "status": "changed", "reason": "changed: sources", "checked_commit": "713d429ad627"}
+{"feature": "admin.client-agents.usage.period", "fingerprint": "2020c966ae8f.2b52c4ba222d.s2e3b0c44298fc.ab911923e4b0", "status": "changed", "reason": "changed: sources", "checked_commit": "713d429ad627"}
+{"feature": "admin.client-agents.usage.teams", "fingerprint": "2020c966ae8f.b63fa93f41ca.s2e3b0c44298fc.fea601798f8b", "status": "changed", "reason": "changed: sources", "checked_commit": "713d429ad627"}
 {"feature": "admin.client-agents.usage.total", "fingerprint": "e5f3664649da.ed6dc0cb2229.s2e3b0c44298fc.be943b83a4c5", "status": "unchanged", "reason": "first check", "checked_commit": "cba1a26bf58d"}
-{"feature": "admin.client-agents.usage.users", "fingerprint": "22c214ceb9c1.24a066773e7d.s2e3b0c44298fc.ec3d44105125", "status": "unchanged", "reason": "first check", "checked_commit": "cba1a26bf58d"}
+{"feature": "admin.client-agents.usage.users", "fingerprint": "2020c966ae8f.24a066773e7d.s2e3b0c44298fc.ec3d44105125", "status": "changed", "reason": "changed: sources", "checked_commit": "713d429ad627"}
 {"feature": "admin.database", "fingerprint": "163390428f91.3c7c53187a05.s2de687d01043b.058c1161ab33", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.database-connections", "fingerprint": "ee986d2e912a.d9455e70678a.s21e591fedf518.9d71f87a7e3e", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.database-connections.connection-usage", "fingerprint": "6c18db7b9631.c2ee5df9a31d.s2e3b0c44298fc.a44c32cc3e8c", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
