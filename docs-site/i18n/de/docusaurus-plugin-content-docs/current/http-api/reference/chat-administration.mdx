@@ -1394,6 +1394,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `reasoningSwitch` | boolesch | nein |  |
 | `tools` | boolesch | nein |  |
 | `vision` | boolesch, null zulässig | nein |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), null zulässig | nein |  |
+| `downloadBytes` | Ganzzahl (int64) | nein |  |
 | `reasoningTemperature` | Zahl (double), null zulässig | nein |  |
 | `reasoningTopP` | Zahl (double), null zulässig | nein |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | nein |  |
@@ -1407,6 +1409,14 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `notes` | Zeichenfolge, null zulässig | nein |  |
 | `ref` | Zeichenfolge | nein |  |
 | `repositoryId` | Zeichenfolge | nein |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `fileName` | Zeichenfolge | ja |  |
+| `sha256` | Zeichenfolge | ja |  |
+| `sizeBytes` | Ganzzahl (int64) | ja |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ Ein typisiertes Einstellungsfeld, das eine Strategie zu den Laufzeiteinstellunge
 | `useMirror` | boolesch | nein |  |
 | `licenseAcceptedBy` | Zeichenfolge, null zulässig | nein |  |
 | `licenseAcceptedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), null zulässig | nein |  |
+| `totalBytes` | Ganzzahl (int64) | nein |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 
