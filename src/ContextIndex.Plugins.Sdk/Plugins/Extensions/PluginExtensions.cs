@@ -89,11 +89,14 @@ public static class PluginApiRevisions
     public const int UsageMeters = 6;
 
     /// <summary>
-    /// The newest revision this SDK offers, 1.9 (<see cref="ClientSyncGitMode"/>; 1.8 added <see cref="LinkedProjectKeyLookup"/> and
-    /// <see cref="ProjectLinks"/>; 1.7 added <see cref="ExplicitRelationTargetProject"/>, <see cref="ConditionalDataDelete"/> and
-    /// <see cref="UiLiveProjectState"/>).
+    /// The newest revision this SDK offers, 1.10 (<see cref="ChatAttachments"/>; 1.9 added <see cref="ClientSyncGitMode"/>; 1.8 added
+    /// <see cref="LinkedProjectKeyLookup"/> and <see cref="ProjectLinks"/>; 1.7 added <see cref="ExplicitRelationTargetProject"/>,
+    /// <see cref="ConditionalDataDelete"/> and <see cref="UiLiveProjectState"/>).
     /// </summary>
-    public const int Current = ClientSyncGitMode;
+    public const int Current = ChatAttachments;
+
+    /// <summary>1.10: the <c>chat-attachments</c> extension point (<see cref="IChatAttachmentHandler"/>: images and files in the AI chat).</summary>
+    public const int ChatAttachments = 10;
 
     /// <summary>
     /// 1.9: the Git mode <see cref="ContextIndex.Core.Projects.GitMode.ClientSync"/> (a folder of a personal project whose files a client agent
@@ -294,6 +297,13 @@ public static partial class PluginExtensionPoints
         {
             Revision = PluginApiRevisions.NotificationTypes,
             AnyLicenseFeature = true,
+        },
+        // One plugin with both features, or one plugin each: the host also asks each handler for the licence feature of its kind.
+        new(ChatAttachments, typeof(IChatAttachmentHandler), 1, ExtensionCardinality.Multiple, false, ChatImagesFeature,
+            "The chat takes text only: the composer's Add image and Add file buttons name the plugin that is needed.")
+        {
+            Revision = PluginApiRevisions.ChatAttachments,
+            AlternativeLicenseFeatures = [ChatFilesFeature],
         },
     ];
 

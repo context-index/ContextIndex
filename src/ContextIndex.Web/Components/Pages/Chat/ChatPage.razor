@@ -9,6 +9,7 @@
 @implements IAsyncDisposable
 @using ContextIndex.Core.Projects
 @using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Attachments
 @using ContextIndex.Modules.Chat.Conversations
 @using ContextIndex.Web.Components.Shared.Chat
 @inject IJSRuntime JS
@@ -189,6 +190,15 @@
                                                 }
                                             </div>
                                             <div class="ci-chat-bubble"><p dir="@TextDirection.Of(message.Content)">@message.Content</p></div>
+                                            @if (chatFiles.Any(f => f.MessageId == message.Id))
+                                            {
+                                                <div class="ci-chat-sent-files" data-testid="chat-question-attachments">
+                                                    @foreach (var file in chatFiles.Where(f => f.MessageId == message.Id))
+                                                    {
+                                                        <Badge Icon="@(file.Kind == ContextIndex.Core.Plugins.ChatAttachmentKinds.Image ? Icons.Image : Icons.File)"><bdi>@file.Name</bdi></Badge>
+                                                    }
+                                                </div>
+                                            }
                                         </div>
                                     </div>
                                 }
@@ -303,6 +313,8 @@
                                              ThinkOn="ThinkOn" Disabled="@(status.Enabled != true || generating)" Class="ci-chat-model-select" />
 
                         </div>
+                        <ChatAttachmentBar ConversationId="details?.Conversation.Id" LastQuestionId="LastQuestionId" Disabled="@(generating || !status.Enabled)"
+                                           EnsureConversation="ConversationForAttachmentAsync" Changed="files => chatFiles = files" />
                         <div class="ci-chat-composer-box">
                             <label for="chat-question" class="visually-hidden">@L["ChatQuestion"]</label>
                             @* Read-only until the page is interactive: the prerendered composer is replaced when the circuit takes over, so text typed
@@ -543,6 +555,10 @@
 
     /// <summary>An access request can be decided only while it is the conversation's last message.</summary>
     private long LastMessageId => messages.LastOrDefault()?.Id ?? 0;
+    private long LastQuestionId => messages.LastOrDefault(m => m.Role == ChatRoles.User)?.Id ?? 0;
+
+    /// <summary>The conversation's images and files (read by the attachment bar of the composer).</summary>
+    private IReadOnlyList<ChatAttachment> chatFiles = [];
 
     /// <summary>A decision on an access request is being applied.</summary>
     private bool consentBusy;
@@ -1112,6 +1128,17 @@
         });
     }
 
+    /// <summary>A first attachment in a new conversation creates it, like a first question.</summary>
+    private async Task<Guid?> ConversationForAttachmentAsync()
+    {
+        if (!await EnsureConversationAsync() || details is null) return null;
+        var id = details.Conversation.Id;
+        if (!Navigation.Uri.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase))
+            Navigation.NavigateTo($"/chat/{id}", new NavigationOptions { ReplaceHistoryEntry = true });
+        StateHasChanged();
+        return id;
+    }
+
     private async Task AskSuggestionAsync(string text)
     {
         question = text;
@@ -1160,6 +1187,8 @@
         if (!ok || started is null)
         {
             messages.RemoveAll(m => m.Id == -1);
+            // A refused question (for example images for a model that reads none) goes back into the composer.
+            if (!again && details?.Conversation.Id == id && string.IsNullOrEmpty(question)) question = text;
             if (details?.Conversation.Id == id)
             {
                 if (again) await LoadConversationAsync();
@@ -1443,6 +1472,7 @@
             text.Append("## ").Append(message.Role == ChatRoles.User ? L["ChatYou"].Value : L["ChatAssistant"].Value);
             if (message.Role == ChatRoles.Assistant && ModelNameOf(message.Model) is { } name) text.Append(" (").Append(name).Append(')');
             text.Append("\n\n").Append(message.Content.Trim()).Append("\n\n");
+            foreach (var file in chatFiles.Where(f => f.MessageId == message.Id)) text.Append("- ").Append(file.Name).Append('\n');
             var sources = message.Evidence.Select(e => $"- [{e.Id}] {e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}")
                 .Concat(message.WebSources.Select(w => $"- [{w.Id}] {w.Url}")).ToList();
             if (sources.Count > 0) text.Append(L["ChatSourcesTitle"].Value).Append(":\n").AppendJoin("\n", sources).Append("\n\n");

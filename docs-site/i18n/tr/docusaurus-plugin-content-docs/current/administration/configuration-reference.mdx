@@ -197,6 +197,9 @@ Yapay zekâ sohbetinin politikası; bununla ilgili diğer her şey (modeller, en
 | `ContextIndex:Chat:DownloadBaseUrl` | metin | (yok) | Katalogdaki sohbet modelleri için Hugging Face uyumlu bir yansı. Ayarlandığında yalnızca katalog modelleri (sabitlenmiş sağlama toplamları) indirilebilir. Şifrelenmemiş HTTP yalnızca geri döngü yansıları için kullanılabilir. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | metin listesi | (yok) | İndirmelerin ve yönlendirmelerinin kullanabileceği ana bilgisayarlar: tam adlar veya `*.domain`; yalnızca HTTPS; genel erişime açık olmayan adresler her zaman reddedilir. Boşsa: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | tam sayı | 42949672960 | İndirilebilecek en büyük model dosyası (bayt; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | metin | (yok) | Sohbet sorularına eklenen resim ve dosyaların klasörü. Ayarlanmazsa: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | tam sayı | 20971520 | Eklenebilecek en büyük resim veya dosya (bayt; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | tam sayı | 524288000 | Bir kullanıcının eklerinin diskte kaplayabileceği alan (bayt; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | mantıksal | `true` | `false`, web aramasını sohbetten tamamen kaldırır; yöneticiler etkinleştiremez. |
 
 ## Ek sohbet kataloğu girdileri {#chat-catalog}

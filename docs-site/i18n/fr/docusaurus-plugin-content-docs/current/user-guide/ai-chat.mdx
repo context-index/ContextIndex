@@ -301,6 +301,20 @@ Pour un modèle qui ne peut pas réfléchir, Réfléchir apparaît grisé. Appuy
 Les modèles des captures d'écran (Granite 3.3 2B, Qwen2.5 0.5B) ne réfléchissent pas ; les modèles Qwen3 le font. La réflexion utilise jusqu'à un budget de raisonnement (2048 jetons
 par défaut) en plus de la longueur de la réponse.
 
+### Fichiers et images {#attachments}
+
+<span class="ci-ui" data-key="ChatAddImage">Ajouter une image</span> et <span class="ci-ui" data-key="ChatAddFile">Ajouter un fichier</span>, au-dessus du champ de la question, joignent des images et des documents à votre prochaine question. Vous pouvez aussi les coller dans le champ de la question (Ctrl+V) ou les glisser-déposer sur le chat.
+
+Les pièces jointes nécessitent le plugin **Chat attachments**, installé et actif. Sans lui, les deux boutons ouvrent une boîte de dialogue qui le nomme ; les administrateurs peuvent y ouvrir la boutique de plugins.
+
+<Screenshot name="chat/attachment-plugin" alt="La boîte de dialogue qui nomme le plugin nécessaire aux pièces jointes" pending />
+
+- Le plugin actif décide quels types de fichiers sont acceptés. Le type d'un fichier est vérifié d'après son contenu, et pas seulement d'après son nom.
+- Jusqu'à 5 pièces jointes par question. Un fichier peut peser au plus 20 Mo et l'ensemble des pièces jointes d'un utilisateur au plus 500 Mo ; l'exploitant peut modifier ces deux limites dans la [configuration](../administration/configuration-reference).
+- Le modèle reçoit le texte lu dans un document, ou l'image elle-même. Ce qui ne tient pas dans la fenêtre de contexte est laissé de côté, et la réponse le signale.
+- Les images nécessitent un modèle d'un point d'accès de modèles (Ollama ou un serveur compatible avec OpenAI) capable de lire des images. Les modèles locaux n'acceptent que du texte.
+- Les pièces jointes sont enregistrées sur le serveur ContextIndex, vous seul pouvez les utiliser et elles sont supprimées avec leur conversation. Une pièce jointe pas encore envoyée se retire à côté de son nom.
+
 ## Lire une réponse {#reading-an-answer}
 
 <Screenshot

@@ -197,6 +197,9 @@ Criteri della Chat IA; tutti gli altri aspetti (modelli, risparmio energetico, G
 | `ContextIndex:Chat:DownloadBaseUrl` | testo | (nessuno) | Un mirror compatibile con Hugging Face per i modelli di chat del catalogo. Se impostato, è possibile scaricare solo i modelli del catalogo (con checksum prefissati). HTTP non crittografato è consentito solo per i mirror di loopback. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | elenco di testi | (nessuno) | Host consentiti per i download e i relativi reindirizzamenti: nomi esatti o `*.domain`; solo HTTPS; gli indirizzi non pubblici vengono sempre rifiutati. Vuoto: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | intero | 42949672960 | Dimensione massima del file di modello scaricabile (byte; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | testo | (nessuno) | Cartella delle immagini e dei file allegati alle domande della chat. Se non impostata: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | intero | 20971520 | Dimensione massima di un'immagine o di un file che si può allegare (byte; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | intero | 524288000 | Spazio su disco che gli allegati di un utente possono occupare (byte; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | booleano | `true` | `false` rimuove completamente la ricerca web dalla chat; gli amministratori non possono abilitarla. |
 
 ## Voci aggiuntive del catalogo della chat {#chat-catalog}

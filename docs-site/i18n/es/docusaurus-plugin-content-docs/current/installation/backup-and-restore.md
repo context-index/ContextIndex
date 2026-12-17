@@ -19,6 +19,7 @@ claves de API, configuración, definiciones de proyectos, registro de auditoría
 | Anillo de claves | `<data>/keys/` | **sí**. Permite descifrar `database.json`, las contraseñas guardadas de las bases de datos, las claves de firma de OAuth y las cookies de inicio de sesión. |
 | Selección de base de datos | `<data>/database.json` (cadena de conexión cifrada) | **sí** |
 | Modelos de embeddings y de chat | `<data>/models`, `<data>/chat-models` | no: se pueden descargar de nuevo |
+| Adjuntos del chat | `<data>/chat-attachments` | no: copia tú la carpeta si tienes que conservarlos |
 | Plugins, réplicas de Git, informes | `<data>/plugins`, `git-mirrors`, `reports` | no: se pueden volver a generar |
 | Datos de los plugins (reloj de licencia y otros valores de los plugins; hay una segunda copia en la base de datos de gestión) | `<data>/plugin-data` | no |
 | Registros ([almacén de registros](../administration/observability#local-log-store)) | `<data>/logs`, o la carpeta elegida en Observabilidad | no: cópielos usted si debe conservarlos |
