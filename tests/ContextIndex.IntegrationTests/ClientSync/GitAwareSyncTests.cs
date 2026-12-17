@@ -10,6 +10,7 @@ using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Connectors;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.IntegrationTests.Git;
+using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
