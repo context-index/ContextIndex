@@ -268,6 +268,8 @@ public sealed class ChatModelDownloadService(
         return found;
     }
 
+    internal bool IsRunning(string modelId) => running.ContainsKey(modelId);
+
     /// <summary>Runs one download to completion (also used directly by tests).</summary>
     internal async Task RunAsync(ResolvedChatDownload resolved, string actor, string? actorId, CancellationTokenSource cts)
     {
@@ -302,7 +304,7 @@ public sealed class ChatModelDownloadService(
             await InstallAsync(resolved, staging, partial, projectorPartial);
             // Audited before the state is published: whoever sees "completed" (the page, a test) finds the audit entry as well.
             await AuditAsync(actor, actorId, "chat.model-installed", resolved.ModelId, $"{resolved.FileName} sha256 {hash}", true);
-            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.TotalBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
+            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.TotalBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow }, cts);
             logger.LogInformation("Chat model {Model} installed ({Bytes} bytes, sha256 {Hash})", resolved.ModelId, resolved.SizeBytes, hash);
             ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("chat", success: true);
             await NotifyAsync(n => n.DownloadFinishedAsync(resolved.DisplayName, resolved.TotalBytes, actorId, CancellationToken.None), resolved.ModelId);
@@ -310,7 +312,7 @@ public sealed class ChatModelDownloadService(
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
             var bytes = PartialBytes(staging, resolved);
-            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Paused, BytesReceived = bytes, Resumable = true, UpdatedAt = DateTimeOffset.UtcNow });
+            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Paused, BytesReceived = bytes, Resumable = true, UpdatedAt = DateTimeOffset.UtcNow }, cts);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException
                                        or InvalidOperationException or TaskCanceledException)
@@ -322,7 +324,7 @@ public sealed class ChatModelDownloadService(
             Set(progress[resolved.ModelId] with
             {
                 State = ChatDownloadStates.Failed, Error = ex.Message, BytesReceived = bytes, Resumable = bytes > 0, UpdatedAt = DateTimeOffset.UtcNow,
-            });
+            }, cts);
             // Our own messages (HTTP status, checksum, not a GGUF file) are safe to send; file system errors may name local paths.
             var reason = ex is HttpRequestException or InvalidDataException or TimeoutException or TaskCanceledException ? ex.Message
                 : "The file could not be written or moved into place; see the server log.";
@@ -330,7 +332,7 @@ public sealed class ChatModelDownloadService(
         }
         finally
         {
-            running.TryRemove(resolved.ModelId, out _);
+            running.TryRemove(KeyValuePair.Create(resolved.ModelId, cts)); // only its own entry: a retry may already run
             cts.Dispose();
         }
     }
@@ -665,9 +667,11 @@ public sealed class ChatModelDownloadService(
         }
     }
 
-    private void Set(ChatDownloadProgress value)
+    /// <summary>With <paramref name="ended"/>, the run leaves the running set before anyone hears its final state: a retry is accepted at once.</summary>
+    private void Set(ChatDownloadProgress value, CancellationTokenSource? ended = null)
     {
         progress[value.ModelId] = value;
+        if (ended is not null) running.TryRemove(KeyValuePair.Create(value.ModelId, ended));
         Changed?.Invoke(value);
     }
 

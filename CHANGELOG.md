@@ -85,6 +85,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   reversed and Arabic as presentation forms, so no query found it. Such lines are now put into logical order glyph by glyph (ligatures
   included), presentation forms become ordinary letters and no space is left before an offset vowel mark; lines without right-to-left
   text are unchanged. The PDF analyzer's version is now 1.1.0, which has indexed PDF files analyzed again.
+### Fixed
+
+- A model download that just finished or failed can be started again at once; before, a retry in that moment was refused
+  with "already running".
 
 ## [0.9.0-beta.6] - 2026-12-12
 

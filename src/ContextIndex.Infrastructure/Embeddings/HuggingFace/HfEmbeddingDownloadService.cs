@@ -315,6 +315,8 @@ public sealed class HfEmbeddingDownloadService(
         return found;
     }
 
+    internal bool IsRunning(string modelId) => running.ContainsKey(modelId);
+
     /// <summary>Runs one download to completion (also used directly by tests).</summary>
     internal async Task RunAsync(ResolvedHfEmbeddingDownload resolved, string actor, string? actorId, CancellationTokenSource cts)
     {
@@ -358,7 +360,7 @@ public sealed class HfEmbeddingDownloadService(
             }
             await AuditAsync(actor, actorId, "model.hf-installed", resolved.ModelId,
                 $"{resolved.Repository}@{resolved.Revision}/{resolved.OnnxPath}: {resolved.TotalBytes} bytes, checksums verified, trial inference {test.Dimensions} dimensions ({test.Execution})", true);
-            Set(progress[resolved.ModelId] with { State = HfEmbeddingDownloadStates.Completed, BytesReceived = resolved.TotalBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
+            Set(progress[resolved.ModelId] with { State = HfEmbeddingDownloadStates.Completed, BytesReceived = resolved.TotalBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow }, cts);
             logger.LogInformation("Embedding model {Model} installed from Hugging Face ({Repository}@{Revision}/{File})", resolved.ModelId, resolved.Repository, resolved.Revision, resolved.OnnxPath);
             ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: true);
             if (events is not null) await events.PublishAsync(new ModelInstalled(resolved.ModelId), CancellationToken.None);
@@ -369,7 +371,7 @@ public sealed class HfEmbeddingDownloadService(
             Set(progress[resolved.ModelId] with
             {
                 State = HfEmbeddingDownloadStates.Paused, BytesReceived = StagedBytes(staging, resolved), Resumable = true, UpdatedAt = DateTimeOffset.UtcNow,
-            });
+            }, cts);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException
                                        or InvalidOperationException or TaskCanceledException or JsonException)
@@ -378,7 +380,7 @@ public sealed class HfEmbeddingDownloadService(
             logger.LogWarning("Embedding model download {Model} failed: {Error}", resolved.ModelId, ex.Message);
             ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: false);
             await AuditAsync(actor, actorId, "model.hf-download-failed", resolved.ModelId, ex.Message, false);
-            Set(progress[resolved.ModelId] with { State = HfEmbeddingDownloadStates.Failed, Error = ex.Message, BytesReceived = bytes, Resumable = bytes > 0, UpdatedAt = DateTimeOffset.UtcNow });
+            Set(progress[resolved.ModelId] with { State = HfEmbeddingDownloadStates.Failed, Error = ex.Message, BytesReceived = bytes, Resumable = bytes > 0, UpdatedAt = DateTimeOffset.UtcNow }, cts);
             // Our own messages (HTTP status, checksum, size, trial inference) are safe to send; file system errors may name local paths.
             var reason = ex is HttpRequestException or InvalidDataException or TimeoutException or TaskCanceledException ? ex.Message
                 : "The files could not be written or moved into place; see the server log.";
@@ -386,7 +388,7 @@ public sealed class HfEmbeddingDownloadService(
         }
         finally
         {
-            running.TryRemove(resolved.ModelId, out _);
+            running.TryRemove(KeyValuePair.Create(resolved.ModelId, cts)); // only its own entry: a retry may already run
             cts.Dispose();
         }
     }
@@ -759,9 +761,11 @@ public sealed class HfEmbeddingDownloadService(
         }
     }
 
-    private void Set(HfEmbeddingDownloadProgress value)
+    /// <summary>With <paramref name="ended"/>, the run leaves the running set before anyone hears its final state: a retry is accepted at once.</summary>
+    private void Set(HfEmbeddingDownloadProgress value, CancellationTokenSource? ended = null)
     {
         progress[value.ModelId] = value;
+        if (ended is not null) running.TryRemove(KeyValuePair.Create(value.ModelId, ended));
         Changed?.Invoke(value);
     }
 
