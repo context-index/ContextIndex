@@ -433,7 +433,9 @@
             m.Id == recommendation.Embedding ? recommendation.EmbeddingReason : null, L[ModelAdvice.AdviceKey(m)].Value)).ToList();
         var chat = view.Chat.Select(m => ModelOption(m.Id, m.DisplayName, m.SizeBytes, m.License, view.Installed.Contains(m.Id),
             m.Id == recommendation.Chat ? recommendation.ChatReason : null, L.Localize(m.Description))).ToList();
-        <section class="ci-stack" data-testid="setup-models" data-ui-id="account.setup.models" aria-labelledby="setup-step-title">
+        @* An <article>, not the <section> of the other steps: the enhanced navigation's DOM merge would reuse their checked check boxes as
+           radios here, which leaves no embedding model checked. A different element is replaced instead. *@
+        <article class="ci-stack" data-testid="setup-models" data-ui-id="account.setup.models" aria-labelledby="setup-step-title">
             @StepHeading(L["SetupStepModels"])
             <p class="ci-text-2">@L["SetupModelsIntro"]</p>
             <ErrorSummary Issues="ModelIssues" Static="true" Id="@SummaryId" data-ui-id="account.setup.error" />
@@ -485,7 +487,7 @@
                     <Button Variant="ButtonVariant.Ghost" Href="@StepHref(2)" data-testid="setup-models-back" data-ui-id="account.setup.models.back">@L["Back"]</Button>
                 </div>
             </form>
-        </section>
+        </article>
     };
 
     // ------------------------------------------------------------------ 5. administrator
