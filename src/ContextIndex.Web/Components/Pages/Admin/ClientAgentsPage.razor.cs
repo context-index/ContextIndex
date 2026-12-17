@@ -80,6 +80,7 @@ public partial class ClientAgentsPage
         new("overview", "AgentTabOverview") { Icon = Icons.Overview },
         new("devices", "AgentTabDevices") { Icon = Icons.Server },
         new("areas", "AgentTabAreas") { Icon = Icons.Users },
+        new("usage", "AgentTabUsage") { Icon = Icons.Activity },
         new("policy", "AgentTabPolicy") { Icon = Icons.Sliders },
         new("downloads", "AgentTabDownloads") { Icon = Icons.Download },
     ];
@@ -88,6 +89,8 @@ public partial class ClientAgentsPage
     private PolicyForm? form;
     private string? savedForm;
     private bool showRevoked;
+    // The usage report is read (and counted) when its tab is opened, not with the page.
+    private bool usageViewed;
     private bool saving;
     private bool dismissing;
     private string? deviceFilter;
@@ -148,6 +151,8 @@ public partial class ClientAgentsPage
         if (Prerendering) return;
         await LoadAsync(resetForm: true);
     }
+
+    private void TabViewed(string key) => usageViewed |= key == "usage";
 
     private async Task LoadAsync(bool resetForm)
     {

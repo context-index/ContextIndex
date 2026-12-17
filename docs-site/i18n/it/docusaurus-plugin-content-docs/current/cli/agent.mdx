@@ -7,7 +7,7 @@ description: "Tutti i comandi di contextindex-agent, l'agente client che sincron
 
 Questa pagina è generata dalle definizioni dei comandi dell'agente, quindi corrisponde sempre a `contextindex-agent --help` e `contextindex-agent <command> --help`. L'agente viene eseguito per un utente del sistema operativo, comunica via HTTPS con gli endpoint `/api/agent/v1` del server con il proprio token del dispositivo e carica solo i file che il server indicizzerebbe.
 
-13 comandi. Ogni comando accetta `--json` (output JSON) e `--help`; i comandi che chiedono conferma prima di un'azione distruttiva accettano `--yes`.
+14 comandi. Ogni comando accetta `--json` (output JSON) e `--help`; i comandi che chiedono conferma prima di un'azione distruttiva accettano `--yes`.
 
 | Comando | Riepilogo |
 |---|---|
@@ -20,6 +20,7 @@ Questa pagina è generata dalle definizioni dei comandi dell'agente, quindi corr
 | [`run`](#run) | Esegue in primo piano: sorveglia le cartelle sincronizzate, sincronizza le modifiche quando si sono stabilizzate, ripete periodicamente la scansione e invia un heartbeat; si interrompe con Ctrl+C. |
 | [`pause`](#pause) | Sospende la sincronizzazione di tutte le cartelle sincronizzate (o di una); le modifiche vengono recepite dopo resume. |
 | [`resume`](#resume) | Riprende la sincronizzazione delle cartelle sospese. |
+| [`tray`](#tray) | Mostrare l'icona di stato dell'agente nell'area di notifica, nella barra dei menu o nel pannello di questo desktop. |
 | [`logout`](#logout) | Revoca questo dispositivo sul server ed elimina il token del dispositivo e lo stato locale di questo utente del sistema operativo. |
 | [`configure`](#configure) | Mostra le impostazioni effettive e la loro origine, oppure modifica le impostazioni di questo utente del sistema operativo o del computer. |
 | [`autostart`](#autostart) | Avvia l'agente in background a ogni accesso di questo utente del sistema (o di tutti gli utenti), rimuove questo avvio o lo mostra. |
@@ -218,6 +219,21 @@ Riprende la sincronizzazione delle cartelle sospese.
 
 ```text
 contextindex-agent resume [dir]
+```
+
+| | |
+|---|---|
+| API del server | Nessuno |
+| Audit sul server | Nessuno |
+
+## `contextindex-agent tray` {#tray}
+
+Mostrare l'icona di stato dell'agente nell'area di notifica, nella barra dei menu o nel pannello di questo desktop.
+
+Il menu mostra il server, l'account, le cartelle sincronizzate, le modifiche in attesa e l'ultima sincronizzazione, e consente di connettersi (con l'approvazione nel browser), mettere in pausa e riprendere, aprire la dashboard e nascondere l'icona. 'run --background' la avvia da sé su un desktop; CONTEXTINDEX_AGENT_TRAY=0 la disattiva. Senza un desktop il comando termina con il codice di uscita 1 e l'agente funziona come prima. Linux richiede GTK 3 e libayatana-appindicator3 della distribuzione; GNOME mostra l'icona con la sua estensione AppIndicator.
+
+```text
+contextindex-agent tray
 ```
 
 | | |

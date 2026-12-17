@@ -8270,4 +8270,22 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Indica chi usa ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Manca la dichiarazione per le licenze gratuite</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Indica chi usa ContextIndex prima di richiedere una licenza gratuita: use = person-private, person-project o organisation (oppure fai la dichiarazione nella pagina ContextIndex Cloud). Non è stato inviato nulla.</value></data>
+  <data name="AgentUsageTitle" xml:space="preserve"><value>Il tuo utilizzo</value></data>
+  <data name="AgentUsageHint" xml:space="preserve"><value>Cosa hanno sincronizzato i tuoi computer e cosa ha indicizzato il server in questo periodo. Solo numeri.</value></data>
+  <data name="AgentTabUsage" xml:space="preserve"><value>Utilizzo</value></data>
+  <data name="AgentUsageTeamsTitle" xml:space="preserve"><value>Utilizzo per team</value></data>
+  <data name="AgentUsageTeamsHint" xml:space="preserve"><value>Un team è un gruppo del provider di identità, come registrato all'accesso dei suoi utenti. Un utente di più gruppi conta in ciascuno.</value></data>
+  <data name="AgentUsageNoTeams" xml:space="preserve"><value>Nessun team</value></data>
+  <data name="AgentUsageNoTeamsHint" xml:space="preserve"><value>I team compaiono quando utenti con gruppi del provider di identità accedono e collegano un computer.</value></data>
+  <data name="AgentUsageUsersTitle" xml:space="preserve"><value>Utilizzo per utente</value></data>
+  <data name="AgentUsageUsersHint" xml:space="preserve"><value>Solo numeri: mai nomi di cartelle, percorsi o contenuti.</value></data>
+  <data name="AgentUsageNoUsers" xml:space="preserve"><value>Ancora nessun utilizzo</value></data>
+  <data name="AgentUsageNoUsersHint" xml:space="preserve"><value>L'utilizzo compare dopo che gli utenti collegano un computer.</value></data>
+  <data name="AgentUsageSyncs" xml:space="preserve"><value>Sincronizzazioni</value></data>
+  <data name="AgentUsageFailedSyncs" xml:space="preserve"><value>Sincronizzazioni non riuscite</value></data>
+  <data name="AgentUsageFilesSynced" xml:space="preserve"><value>File sincronizzati</value></data>
+  <data name="AgentUsageUploaded" xml:space="preserve"><value>Caricati</value></data>
+  <data name="AgentUsageIndexRuns" xml:space="preserve"><value>Esecuzioni di indicizzazione</value></data>
+  <data name="AgentUsageIndexingTime" xml:space="preserve"><value>Tempo di indicizzazione</value></data>
+  <data name="AgentUsageTeam" xml:space="preserve"><value>Team</value></data>
 </root>

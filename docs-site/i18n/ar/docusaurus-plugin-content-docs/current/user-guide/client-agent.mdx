@@ -119,3 +119,18 @@ Windows، و`.pkg` على macOS) أو الأرشيف، مع قيمة SHA-256 و�
 
 من سطر الأوامر: `contextindex agents devices list` و`contextindex agents devices rename <id> --name <name>`
 و`contextindex agents devices revoke <id>` ([مرجع CLI](../cli/reference)).
+
+## الاستخدام {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="بطاقة الاستخدام في صفحة وكيل العميل مع الفترة والإجماليات"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+يعرض قسم <span class="ci-ui" data-key="AgentUsageTitle">استخدامك</span> ما قامت به حواسيبك في آخر 7 أو 30 أو 90 يومًا: عمليات المزامنة والمزامنات الفاشلة،
+والملفات المتزامنة، والبايتات المرفوعة، وعمليات فهرسة مشاريعك الشخصية ومدتها. أرقام فقط. من سطر الأوامر:
+`contextindex agents usage show --days 90`.

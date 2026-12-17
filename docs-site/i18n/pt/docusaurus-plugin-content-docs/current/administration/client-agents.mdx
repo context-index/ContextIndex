@@ -18,8 +18,7 @@ Os utilizadores ligam os seus computadores na sua própria página ([Agente clie
 
 ## A página de administração {#the-administration-page}
 
-Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> na barra lateral em Administração (endereço `/admin/client-agents`). Tem quatro separadores: a vista geral, todos
-os dispositivos, as áreas pessoais e a política.
+Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> na barra lateral em Administração (endereço `/admin/client-agents`). Os separadores são a vista geral, todos os dispositivos, as áreas pessoais, os relatórios de utilização, a política e as transferências do agente.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,7 +34,7 @@ os dispositivos, as áreas pessoais e a política.
    ligações para a política e para esta documentação. Cada administrador fecha-o para si próprio com <span class="ci-ui" data-key="AgentNoticeDismiss">Ignorar</span> (auditado
    como `agent.notice-dismissed`); deixa de ser apresentado quando a funcionalidade está ligada. Todos os administradores recebem também
    uma notificação única quando a funcionalidade fica disponível.
-2. **Os separadores**: vista geral, dispositivos, áreas pessoais e política.
+2. **Os separadores**: vista geral, dispositivos, áreas pessoais, utilização, política e transferências.
 3. **A vista geral**: dispositivos ativos, dispositivos ativos nas últimas 24 horas, utilizadores, pastas sincronizadas, armazenamento e
    pastas com problemas (quota excedida, sincronização completa necessária, suspensas), nunca nomes, caminhos ou conteúdo.
 
@@ -308,6 +307,35 @@ números, nunca um caminho ou conteúdo.
    suas contagens; depois, as pastas com o seu estado, geração, ficheiros e última execução de indexação.
 
 Na linha de comandos: `contextindex agents diagnostics device <id>` e `agents diagnostics user <user>`.
+
+## Relatórios de utilização {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="O separador Utilização: o período, o total, a utilização por equipa e a utilização por utilizador"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+O separador <span class="ci-ui" data-key="AgentTabUsage">Utilização</span> relata o agente cliente por utilizador e por equipa nos últimos 7, 30 ou 90 dias:
+dispositivos, projetos pessoais, pastas sincronizadas, ficheiros e armazenamento, e as sincronizações, sincronizações falhadas, ficheiros
+sincronizados, bytes enviados, execuções de indexação e tempo de indexação do período, com um total.
+
+- Uma equipa é um grupo do seu fornecedor de identidade, tal como registado quando os seus utilizadores iniciam sessão. Um utilizador de
+  vários grupos conta em cada um, pelo que as equipas podem somar mais do que o total. Sem grupos do fornecedor de identidade não há
+  equipas.
+- Só os administradores veem outros utilizadores. Cada utilizador vê os seus próprios números na sua página <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span>.
+- O relatório contém apenas contagens, tamanhos e tempos, nunca nomes de pastas, caminhos ou conteúdo. Um período nunca recua além da
+  retenção dos dados de utilização; as sessões de sincronização terminadas mais antigas são eliminadas (os últimos 7 dias são sempre
+  mantidos para o diagnóstico).
+- A leitura do relatório não é auditada, tal como o diagnóstico; as estatísticas de utilização anónimas contam que foi aberto.
+
+Na linha de comandos: `contextindex agents usage show --all --days 90`. API HTTP: `GET /api/v1/admin/client-agents/usage?days=90` e
+`GET /api/v1/account/agent/usage` para os números do próprio utilizador.
 
 ## Auditoria e estatísticas de utilização
 

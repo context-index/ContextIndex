@@ -17,6 +17,7 @@ agent's own protocol under `/api/agent/v1` (enrollment, handshake, token rotatio
 | [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | Your client agent devices: name, platform, agent version, last seen, how they were enrolled (revoked ones with includeRevoked=true). | Session |
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | Rename one of your client agent devices (audited old → new). | Session |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Revoke one of your client agent devices: its device token stops working with its next request. | Session |
+| [`GET /api/v1/account/agent/usage`](#get-account-agent-usage) | Your client agent usage over the last days (default 30, at most the usage retention): computers, folders, storage, syncs, uploads and indexing time. | Session |
 | [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | The waiting connect request of a client agent with this user code: device name, platform, agent version and address (browser sessions only). | Session |
 | [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Approve a client agent's connect request: the agent becomes your device and receives its device token once (browser sessions only). | Session |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Deny a client agent's connect request: the agent stops waiting and gets no device token (browser sessions only). | Session |
@@ -24,6 +25,7 @@ agent's own protocol under `/api/agent/v1` (enrollment, handshake, token rotatio
 | [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Download a client agent package (or SHA256SUMS.txt) from this server's mirror; the package is the release's file, never modified. | Session |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Every user's client agent devices (metadata only: owner, name, platform, agent version, enrolled, last seen, revoked). | Administrator |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Revoke any user's client agent device: its device token stops working with its next request. | Administrator |
+| [`GET /api/v1/admin/client-agents/usage`](#get-admin-client-agents-usage) | Client agent usage per user and per team (identity-provider group) over the last days, with the total; numbers only, no folder names or content. | Administrator |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates. | Administrator |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Replace the client agent policy (validated; field errors name the property to change; audited old → new). | Administrator |
 | [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | The client agent packages on this server: version, source (fetched or imported), owner signature verified, files with SHA-256, fetch progress. | Administrator |
@@ -254,6 +256,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/account/agent/usage` {#get-account-agent-usage}
+
+Your client agent usage over the last days (default 30, at most the usage retention): computers, folders, storage, syncs, uploads and indexing time.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `days` | query | integer (int32) | no | `30` | Number of days back from now.<br/>Range: 1 to 3660. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentOwnUsage`](#schema-clientagentownusage) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/usage"
 ```
 
 ## `GET /api/v1/account/agent/connect/{userCode}` {#get-account-agent-connect-usercode}
@@ -501,6 +537,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/usage` {#get-admin-client-agents-usage}
+
+Client agent usage per user and per team (identity-provider group) over the last days, with the total; numbers only, no folder names or content.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `days` | query | integer (int32) | no | `30` | Number of days back from now.<br/>Range: 1 to 3660. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentUsageReport`](#schema-clientagentusagereport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/usage"
 ```
 
 ## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
@@ -1198,6 +1268,15 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 | `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), nullable | yes |  |
 | `lastRunFilesFailed` | integer (int32) | yes |  |
 
+### `ClientAgentOwnUsage` {#schema-clientagentownusage}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `days` | integer (int32) | yes |  |
+| `since` | string (date-time) | yes |  |
+| `quotaBytes` | integer (int64) | yes |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | yes |  |
+
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
 | Property | Type | Required | Description |
@@ -1258,6 +1337,41 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 | `lastCommittedAt` | string (date-time), nullable | yes |  |
 | `errors` | array of [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | yes |  |
 
+### `ClientAgentTeamUsage` {#schema-clientagentteamusage}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `team` | string | yes |  |
+| `users` | integer (int32) | yes |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | yes |  |
+
+### `ClientAgentUsageCounts` {#schema-clientagentusagecounts}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `devices` | integer (int32) | yes |  |
+| `projects` | integer (int32) | yes |  |
+| `folders` | integer (int32) | yes |  |
+| `files` | integer (int64) | yes |  |
+| `storedBytes` | integer (int64) | yes |  |
+| `syncs` | integer (int32) | yes |  |
+| `failedSyncs` | integer (int32) | yes |  |
+| `filesSynced` | integer (int64) | yes |  |
+| `uploadedBytes` | integer (int64) | yes |  |
+| `indexRuns` | integer (int32) | yes |  |
+| `indexingSeconds` | number (double) | yes |  |
+| `lastSyncAt` | string (date-time), nullable | yes |  |
+
+### `ClientAgentUsageReport` {#schema-clientagentusagereport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `days` | integer (int32) | yes |  |
+| `since` | string (date-time) | yes |  |
+| `users` | array of [`ClientAgentUserUsage`](#schema-clientagentuserusage) | yes |  |
+| `teams` | array of [`ClientAgentTeamUsage`](#schema-clientagentteamusage) | yes |  |
+| `total` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | yes |  |
+
 ### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
 
 | Property | Type | Required | Description |
@@ -1273,6 +1387,16 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 | `devices` | array of [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | yes |  |
 | `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | yes |  |
 | `problems` | array of [`ClientAgentProblem`](#schema-clientagentproblem) | yes |  |
+
+### `ClientAgentUserUsage` {#schema-clientagentuserusage}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `userId` | string | yes |  |
+| `name` | string, nullable | yes |  |
+| `teams` | array of string | yes |  |
+| `quotaBytes` | integer (int64) | yes |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | yes |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 

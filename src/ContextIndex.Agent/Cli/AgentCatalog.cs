@@ -83,6 +83,14 @@ public static class AgentCatalog
         new("resume", "[dir]",
             "Resume syncing of paused folders.",
             [], null, [], AgentCommands.ResumeAsync),
+        new("tray", "",
+            "Show the status icon of the agent in the notification area, menu bar or panel of this desktop.",
+            [],
+            null, [], Tray.TrayCommand.RunAsync,
+            Details: "The menu shows the server, account, synced folders, waiting changes and the last sync, and offers connect (the browser approval), " +
+                     "pause and resume, open the dashboard and hide the icon. 'run --background' starts it on a desktop by itself; " +
+                     "CONTEXTINDEX_AGENT_TRAY=0 turns it off. Without a desktop it ends with exit code 1 and the agent works as before. " +
+                     "Linux needs the distribution's GTK 3 and libayatana-appindicator3; GNOME shows the icon with its AppIndicator extension."),
         new("logout", "",
             "Revoke this device on the server and delete the device token and the local state of this OS user.",
             [ProxyOverride, CertificateOverride],

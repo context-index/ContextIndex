@@ -42,6 +42,10 @@ public static class ClientAgentUsage
     public const string DownloadArchive = "agent.download.archive";
     /// <summary>A device's agent ran from its background start (Scheduled Task, LaunchAgent, systemd user unit) for the first time.</summary>
     public const string AutostartInstalled = "agent.autostart.installed";
+    /// <summary>A device's tray icon (<c>contextindex-agent tray</c>) showed its status, once per device.</summary>
+    public const string TrayShown = "agent.tray.shown";
+    /// <summary>A usage report was read (a user's own, or the users and teams by an administrator).</summary>
+    public const string UsageViewed = "agent.usage.viewed";
     /// <summary><c>contextindex-agent tools setup</c> set up the company MCP server in this AI tool, once per device and tool.</summary>
     public const string AiToolClaude = "agent.ai-tool.claude";
     public const string AiToolVsCode = "agent.ai-tool.vscode";
@@ -91,6 +95,7 @@ public static class ClientAgentUsage
         DownloadLinuxRpm, DownloadSettingsFile, PackagesFetched, PackagesImported, ConnectApproved, ConnectDenied, AutostartInstalled, AreaSuspended, AreaResumed,
         AreaDeleted, AreaQuotaChanged, AreaDeletionScheduled, DiagnosticsViewed, NotifiedDeviceStale, NotifiedQuotaWarning, NotifiedQuotaExceeded, NotifiedSyncFailed,
         NotifiedRevokedDeviceCalling, NotifiedTokenReuse, AiToolClaude, AiToolVsCode, AiToolCursor,
+        TrayShown, UsageViewed,
     ];
 
     /// <summary>The meter of an AI tool the agent reports as set up, or null for a name the server does not know.</summary>

@@ -154,6 +154,23 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
             return Task.CompletedTask;
         }
 
+        /// <summary>Kept apart from <see cref="Calls"/>: the account page reads the own usage on every visit.</summary>
+        public List<string> UsageCalls { get; } = [];
+        public ClientAgentOwnUsage OwnUsage { get; set; } = new(30, new DateTimeOffset(2026, 11, 10, 0, 0, 0, TimeSpan.Zero), 0, ClientAgentUsageCounts.None);
+        public ClientAgentUsageReport Report { get; set; } = new(30, new DateTimeOffset(2026, 11, 10, 0, 0, 0, TimeSpan.Zero), [], [], ClientAgentUsageCounts.None);
+
+        public Task<ClientAgentOwnUsage> OwnUsageAsync(AccessScope caller, int? days, CancellationToken cancellationToken)
+        {
+            UsageCalls.Add("own:" + days);
+            return Task.FromResult(OwnUsage);
+        }
+
+        public Task<ClientAgentUsageReport> UsageReportAsync(AccessScope caller, int? days, CancellationToken cancellationToken)
+        {
+            UsageCalls.Add("report:" + days);
+            return Task.FromResult(Report);
+        }
+
         public ClientAgentDeviceDiagnostics? DeviceDiagnostics { get; set; }
         public ClientAgentUserDiagnostics? UserDiagnostics { get; set; }
 
@@ -354,6 +371,38 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
     }
 
     // ------------------------------------------------------------------------------------------------ /admin/client-agents
+
+    [Fact]
+    public void The_account_page_shows_the_own_usage_of_the_last_30_days()
+    {
+        dashboard.OwnUsage = dashboard.OwnUsage with { Usage = ClientAgentUsageCounts.None with { Syncs = 12, UploadedBytes = 2048, IndexingSeconds = 3725 } };
+
+        var cut = context.Render<ClientAgentPage>();
+
+        cut.WaitForAssertion(() => Assert.Contains("1:02:05", cut.Find("[data-ui-id='account.agent.usage.totals']").TextContent, StringComparison.Ordinal));
+        Assert.Equal(["own:30"], dashboard.UsageCalls);
+    }
+
+    [Fact]
+    public void The_usage_report_is_read_only_when_its_tab_is_opened()
+    {
+        var usage = ClientAgentUsageCounts.None with { Folders = 2, StoredBytes = 4096, Syncs = 3 };
+        dashboard.Report = dashboard.Report with
+        {
+            Users = [new ClientAgentUserUsage("u-alice", "Alice", ["engineering"], 1000, usage)],
+            Teams = [new ClientAgentTeamUsage("engineering", 1, usage)],
+            Total = usage,
+        };
+        var first = RenderAdmin();
+        first.WaitForAssertion(() => Assert.NotEmpty(first.FindAll("[data-ui-id='admin.client-agents.overview']")));
+        Assert.Empty(dashboard.UsageCalls);
+
+        var overview = RenderAdmin("usage");
+
+        overview.WaitForAssertion(() => Assert.Contains("engineering", overview.Find("[data-ui-id='admin.client-agents.usage.teams']").TextContent, StringComparison.Ordinal));
+        Assert.Contains("Alice", overview.Find("[data-ui-id='admin.client-agents.usage.users']").TextContent, StringComparison.Ordinal);
+        Assert.Equal(["report:30"], dashboard.UsageCalls);
+    }
 
     [Fact]
     public void While_the_feature_is_off_the_administrator_sees_the_notice_and_can_dismiss_it()

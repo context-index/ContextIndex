@@ -230,6 +230,23 @@ Gli amministratori possono configurarlo per tutti gli utenti del computer con `-
 un'attività pianificata per il gruppo Utenti, un LaunchAgent in `/Library/LaunchAgents`, un'unità in `/etc/systemd/user`. Si avvia al
 successivo accesso di ciascun utente, come quell'utente.
 
+## Icona nell'area di notifica {#tray-icon}
+
+Su un desktop l'agente in background mostra un'icona nell'area di notifica di Windows, nella barra dei menu di macOS o in un pannello di
+Linux. Il suo menu mostra il server, l'account, il numero di cartelle sincronizzate, le modifiche in attesa e l'ultima sincronizzazione,
+e offre **Connetti questo computer…** (l'[approvazione nel browser](#enroll-browser), quando è configurato un indirizzo del server),
+**Sospendi la sincronizzazione**, **Riprendi la sincronizzazione**, **Apri la dashboard** e **Nascondi questa icona** (fino al prossimo
+accesso). I testi seguono la lingua di visualizzazione del computer.
+
+```bash
+contextindex-agent tray   # mostra subito l'icona
+```
+
+- `run --background` avvia l'icona quando c'è un desktop. I server e le sessioni SSH funzionano come prima, senza icona.
+- Per disattivarla, imposta la variabile d'ambiente `CONTEXTINDEX_AGENT_TRAY` su `0`.
+- L'icona è un processo a sé: legge e scrive lo stato dell'agente come i comandi, e un guasto del desktop non ferma mai la
+  sincronizzazione.
+
 ## Configurare i tuoi strumenti di IA {#ai-tools}
 
 L'agente può aggiungere il server MCP di ContextIndex della tua azienda agli strumenti di IA del tuo computer, in modo che possano
