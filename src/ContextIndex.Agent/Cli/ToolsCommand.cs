@@ -77,6 +77,9 @@ internal static class ToolsCommand
                 result["backup"] = backup;
                 if (plan.Entry is not null) result["entry"] = plan.Entry.DeepClone();
                 if (plan.Change == AiToolChange.Foreign) exit = AgentExitCodes.Negative;
+                // For the usage meter: the next handshake with the enrolled server reports it, once per tool.
+                else if (action == "setup" && !dryRun && workspace.EnrolledServer == server && workspace.State.GetMeta(AgentMeta.AiTool + tool.Id) is null)
+                    workspace.State.SetMeta(AgentMeta.AiTool + tool.Id, "pending");
                 if (changed && !dryRun) workspace.Log.Info($"tools {action}: {tool.Id}: {plan.Change.ToString().ToLowerInvariant()} {tool.ConfigFile}.");
                 if (!context.Json) Describe(context, tool, plan, dryRun, backup);
             }

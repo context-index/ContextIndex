@@ -7,6 +7,7 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
+using ContextIndex.Agent.AiTools;
 using ContextIndex.Agent.Protocol;
 using ContextIndex.Agent.Scanning;
 using ContextIndex.Agent.State;
@@ -91,8 +92,9 @@ public sealed class SyncEngine
     public async Task<AgentHelloResponse> HelloAsync(CancellationToken cancellationToken = default)
     {
         var reportAutostart = Background && workspace.State.GetMeta(AgentMeta.AutostartReported) is null;
+        var aiTools = AiToolConfig.Ids.Where(id => workspace.State.GetMeta(AgentMeta.AiTool + id) == "pending").ToArray();
         var request = new AgentHelloRequest(AgentVersion.Current, Core.Versioning.ProductInfo.RuntimeIdentifier, Truncate(RuntimeInformation.OSDescription, 128),
-            workspace.DeviceName) { AutostartInstalled = reportAutostart };
+            workspace.DeviceName) { AutostartInstalled = reportAutostart, AiToolsSetUp = aiTools };
         var hello = await RetryAsync(() => api.HelloAsync(request, cancellationToken), cancellationToken);
         if (hello.MinimumAgentVersion is { } minimum && SemanticVersion.TryParse(minimum, out var required)
             && SemanticVersion.TryParse(AgentVersion.Current, out var current) && current.CompareTo(required) < 0)
@@ -115,6 +117,7 @@ public sealed class SyncEngine
         state.SetMeta(AgentMeta.LastHello, JsonSerializer.Serialize(hello with { RotateToken = null }, ClientAgentJsonContext.Default.AgentHelloResponse));
         state.SetMeta(AgentMeta.LastHelloAt, DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
         if (reportAutostart) state.SetMeta(AgentMeta.AutostartReported, "1");
+        foreach (var id in aiTools) state.SetMeta(AgentMeta.AiTool + id, "reported");
         if (api.ClockSkew is { } skew && skew.Duration() > TimeSpan.FromMinutes(5))
             workspace.Log.Warn($"The clock of this computer differs from the server's by {(int)skew.Duration().TotalMinutes} minutes; check the time settings.");
         Hello = hello;

@@ -238,6 +238,9 @@ public sealed record AgentHelloRequest(string AgentVersion, string Platform, str
     /// <summary>The agent runs from its background start (Scheduled Task, LaunchAgent, systemd user unit) and says so for the first time
     /// on this device: the server counts the meter <c>agent.autostart.installed</c> once per device.</summary>
     public bool AutostartInstalled { get; init; }
+    /// <summary>AI tools (<c>claude</c>, <c>vscode</c>, <c>cursor</c>) that <c>tools setup</c> set up on this device and that were not reported
+    /// yet: the server counts the meter <c>agent.ai-tool.&lt;tool&gt;</c> once per device and tool.</summary>
+    public IReadOnlyList<string>? AiToolsSetUp { get; init; }
 }
 
 /// <summary>The answer to <see cref="AgentHelloRequest"/>: the effective rules, limits, quota and the device's sources.</summary>

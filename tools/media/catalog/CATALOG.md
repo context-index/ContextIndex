@@ -42353,7 +42353,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
-- `administration/usage-statistics`: 4 feature(s)
 - `administration/users-and-access`: 1 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)
@@ -42381,8 +42380,9 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/index`: 4 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
-- `installation/client-agent`: 4 feature(s)
+- `installation/client-agent`: 2 feature(s)
 - `installation/client-agent-macos-linux`: 2 feature(s)
+- `installation/client-agent-rollout`: 1 feature(s)
 - `installation/docker`: 25 feature(s)
 - `installation/index`: 2 feature(s)
 - `installation/linux`: 9 feature(s)
@@ -42551,7 +42551,7 @@ None: every English page has a page in every language.
 | `http-api/reference/users-and-access` | 0 | 0 |
 | `http-api/versioning` | 7 | 0 |
 | `installation/backup-and-restore` | 6 | 0 |
-| `installation/client-agent` | 4 | 0 |
+| `installation/client-agent` | 13 | 0 |
 | `installation/client-agent-macos-linux` | 2 | 0 |
 | `installation/client-agent-rollout` | 2 | 0 |
 | `installation/docker` | 25 | 0 |
