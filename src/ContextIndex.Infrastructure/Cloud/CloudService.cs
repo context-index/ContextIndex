@@ -395,6 +395,18 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         return await StoreAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// The store as the store page opens it: the catalog is loaded first when none of this ContextIndex version is stored (a new installation,
+    /// after an update) or the stored one is older than <see cref="PluginCatalogService.StoreRefreshAge"/>. Without this a new installation
+    /// lists nothing until an administrator chooses <em>Check the catalog</em>.
+    /// </summary>
+    public async Task<CloudStore> OpenStoreAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        var current = await GetStoreAsync(scope, cancellationToken);
+        var fresh = current is { CatalogVersion: not null, FetchedAt: { } fetched } && Now - fetched <= Extensions.PluginCatalogService.StoreRefreshAge;
+        return fresh ? current : await RefreshCatalogAsync(scope, cancellationToken);
+    }
+
     // Only the public catalog is stored. An account view is verified for this read and discarded.
     internal async Task<CloudCatalogState> VisibleCatalogAsync(CancellationToken cancellationToken)
     {

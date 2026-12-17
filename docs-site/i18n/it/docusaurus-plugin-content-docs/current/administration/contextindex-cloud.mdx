@@ -48,6 +48,8 @@ Dalla CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `context
 
 ## Lo store cloud
 
+Lo store carica da sé questo catalogo all’apertura quando non ne è memorizzato alcuno di questa versione o quello memorizzato ha più di un’ora.
+
 <span class="ci-ui" data-key="CloudStoreRefresh">Verifica il catalogo</span> scarica il catalogo firmato **esattamente di questa versione di ContextIndex**
 (`/catalog/v1/hosts/<version>/index.json`) e ne verifica la firma con la **chiave di licenza** del cloud (`ContextIndex:Commerce:LicenseKeys`),
 non con le chiavi degli editori dei pacchetti di plugin. Un catalogo che non supera la verifica non viene mostrato; resta l'ultimo verificato. Ogni

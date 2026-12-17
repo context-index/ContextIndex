@@ -51,6 +51,22 @@ public sealed class CloudBillingPeriodTests
     }
 
     [Fact]
+    public async Task Opening_the_store_on_a_new_installation_loads_the_catalog_once()
+    {
+        await using var setup = await CreateAsync();
+        Assert.Empty((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins);
+
+        var opened = await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.NotEmpty(opened.Plugins);
+
+        // A second visit shortly afterwards shows the stored catalog without asking the cloud again.
+        setup.Cloud.Offline = true;
+        var again = await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Null(again.Error);
+        Assert.Equal(opened.FetchedAt, again.FetchedAt);
+    }
+
+    [Fact]
     public async Task The_store_reads_intervalCount_and_an_older_cloud_without_it_means_one()
     {
         await using var older = await ForSaleAsync(billingPeriods: false);

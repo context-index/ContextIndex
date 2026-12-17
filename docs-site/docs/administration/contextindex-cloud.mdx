@@ -48,6 +48,8 @@ From the CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `cont
 
 ## The cloud store
 
+The store loads this catalog itself when it opens and none of this version is stored or the stored one is older than an hour.
+
 <span class="ci-ui" data-key="CloudStoreRefresh">Check the catalog</span> downloads the signed catalog of **exactly this ContextIndex version**
 (`/catalog/v1/hosts/<version>/index.json`) and verifies its signature with the cloud's **licence key** (`ContextIndex:Commerce:LicenseKeys`),
 not with the plugin-package publisher keys. A catalog that does not verify is not shown; the last verified one stays. Each plugin shows

@@ -49,6 +49,8 @@ Desde la CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `cont
 
 ## La tienda de la nube
 
+La tienda carga este catálogo por sí sola al abrirse cuando no hay ninguno guardado de esta versión o el guardado tiene más de una hora.
+
 <span class="ci-ui" data-key="CloudStoreRefresh">Consultar el catálogo</span> descarga el catálogo firmado de **exactamente esta versión de ContextIndex**
 (`/catalog/v1/hosts/<version>/index.json`) y verifica su firma con la **clave de licencia** de la nube (`ContextIndex:Commerce:LicenseKeys`),
 no con las claves de editor de los paquetes de plugins. Un catálogo que no se verifica no se muestra; se mantiene el último verificado. Cada

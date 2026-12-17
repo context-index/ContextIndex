@@ -48,6 +48,8 @@ Ist der Server verknüpft, zeigt der Abschnitt das Konto und wer den Server wann
 
 ## Der Cloud-Store
 
+Der Store lädt diesen Katalog beim Öffnen selbst, wenn für diese Version noch keiner gespeichert ist oder der gespeicherte älter als eine Stunde ist.
+
 <span class="ci-ui" data-key="CloudStoreRefresh">Katalog prüfen</span> lädt den signierten Katalog **genau dieser ContextIndex-Version** herunter
 (`/catalog/v1/hosts/<version>/index.json`) und prüft seine Signatur mit dem **Lizenzschlüssel** der Cloud (`ContextIndex:Commerce:LicenseKeys`),
 nicht mit den Herausgeberschlüsseln der Plugin-Pakete. Ein Katalog, dessen Signatur nicht stimmt, wird nicht angezeigt; der zuletzt geprüfte

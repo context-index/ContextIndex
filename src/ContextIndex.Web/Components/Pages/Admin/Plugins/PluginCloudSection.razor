@@ -779,7 +779,7 @@
         await TryAsync(async () =>
         {
             overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, refresh, ct));
-            store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetStoreAsync(scope, ct));
+            store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().OpenStoreAsync(scope, ct));
             subscriptions = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetSubscriptionsAsync(scope, ct));
         });
         licenseEmail = overview?.LicenseEmail;

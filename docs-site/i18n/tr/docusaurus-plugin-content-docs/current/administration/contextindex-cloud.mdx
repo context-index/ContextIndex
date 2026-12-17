@@ -48,6 +48,8 @@ CLI'dan: `contextindex cloud link --wait`, `contextindex cloud show`, `contextin
 
 ## Bulut mağazası
 
+Mağaza, bu sürüme ait kayıtlı bir katalog yoksa veya kayıtlı olan bir saatten eskiyse kataloğu açılışta kendisi yükler.
+
 <span class="ci-ui" data-key="CloudStoreRefresh">Kataloğu denetle</span>, **tam olarak bu ContextIndex sürümünün** imzalı kataloğunu (`/catalog/v1/hosts/<version>/index.json`) indirir ve
 imzasını eklenti paketi yayıncı anahtarlarıyla değil, bulutun **lisans anahtarıyla** (`ContextIndex:Commerce:LicenseKeys`) doğrular.
 Doğrulanamayan bir katalog gösterilmez; son doğrulanan katalog kalır. Her eklenti, ücretsiz bir lisans sunulup sunulmadığını ve burada
