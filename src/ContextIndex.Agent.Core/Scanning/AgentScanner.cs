@@ -40,11 +40,6 @@ public sealed class AgentScanner
     private const int BinaryProbeBytes = 8000;
     private const int MaxAttempts = 3;
 
-    /// <summary>
-    /// The state meta key of the secret scan mode a folder's cached results were made with: per folder, so a folder scanned under another
-    /// mode never reuses its results (a missing key is a mismatch: every file is read again).
-    /// </summary>
-    internal static string SecretModeMetaKey(Guid rootId) => "scan.secret-mode." + rootId.ToString("D");
 
     /// <summary>Test hook: called after a file was hashed (count the reads).</summary>
     internal Action<string>? OnHashed { get; set; }
@@ -69,7 +64,6 @@ public sealed class AgentScanner
         }, cancellationToken);
 
         var secretMode = SecretScanModes.IsValid(rules.SecretScan) ? rules.SecretScan : SecretScanModes.Skip;
-        var reuseContentResults = state.GetMeta(SecretModeMetaKey(root.RootId)) == secretMode;
         var previous = state.LoadFiles(root.RootId);
         var records = new List<AgentFileState>();
         var files = new List<ScannedFile>();
@@ -109,7 +103,7 @@ public sealed class AgentScanner
             string? hash;
             string? reason;
             if (previous.TryGetValue(path, out var known) && known.Size == size && known.ModifiedTicks == ticks && known.DiskPath == disk
-                && known.Hash is not null && reuseContentResults && IsContentResult(known.SkipReason))
+                && known.Hash is not null && known.SecretMode == secretMode && IsContentResult(known.SkipReason))
             {
                 hash = known.Hash;
                 // The limit is applied again below; a full sync lets the server judge rejected files again.
@@ -122,7 +116,7 @@ public sealed class AgentScanner
                 if (warned) secretWarnings++;
                 OnHashed?.Invoke(path);
             }
-            records.Add(new AgentFileState(path, disk, size, ticks, hash, reason, null, true));
+            records.Add(new AgentFileState(path, disk, size, ticks, hash, reason, null, true, secretMode));
             if (reason is null && hash is not null) files.Add(new ScannedFile(path, disk, hash, size, new DateTimeOffset(ticks, TimeSpan.Zero)));
             else skipped.Add(new SkippedFile(path, reason ?? AgentSkipReasons.Changing));
         }
@@ -138,7 +132,7 @@ public sealed class AgentScanner
             skipped.AddRange(over.Select(o => new SkippedFile(o.Path, AgentSkipReasons.Limit)));
         }
 
-        if (state.RecordScan(root.RootId, records)) state.SetMeta(SecretModeMetaKey(root.RootId), secretMode);
+        state.RecordScan(root.RootId, records);
         return new AgentScanResult(files, skipped, warnings, hashed, secretWarnings);
     }
 
