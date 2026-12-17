@@ -174,6 +174,13 @@ projects (by default about a minute after the last sync), then you find it in se
 `contextindex-agent status` shows the server, your account, the device, every folder with its pending changes, skipped files and
 index state, and your storage. `contextindex-agent pause` and `resume` stop and restart syncing of a folder.
 
+**Without a connection** (no network, the VPN not connected, the server down or busy), `run` keeps watching your folders: it records
+the changed files on your computer (paths and hashes only, never content), and `status` shows them as queued, together with the time
+since when the server has not answered. A folder in this state is *waiting*, not in error. When the network changes (for example the
+VPN connects) the agent tries again at once; otherwise it retries after growing pauses of up to 15 minutes. Before it uploads anything
+again it fetches the server's current rules, so exclusions or a stricter secret scan set in the meantime also apply to the queued
+changes.
+
 What the agent never uploads, and reports instead:
 
 - **Files that look like they contain secrets** (keys, tokens, passwords in configuration files). Move the secret out of the

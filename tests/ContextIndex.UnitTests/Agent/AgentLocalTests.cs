@@ -130,6 +130,25 @@ public sealed class AgentLocalTests : IDisposable
     }
 
     [Fact]
+    public void A_cached_result_is_reused_only_under_the_secret_scan_mode_it_was_recorded_with_whatever_else_the_state_says()
+    {
+        Write("secret.md", "password = \"hunter2hunter2\"");
+        var (state, root) = NewRoot();
+        using (state)
+        {
+            var scanner = new AgentScanner();
+            Assert.Contains(scanner.Scan(root, Rules(SecretScanModes.Off), Limits, [], state).Files, f => f.Path == "secret.md");
+            // What two scans racing in two processes (or a marker written apart from the rows) can leave behind: a folder-level mark of
+            // "skip" over rows recorded under "off". The rows carry their own mode, so the file is read again and skipped.
+            state.SetMeta("scan.secret-mode", SecretScanModes.Skip);
+            state.SetMeta("scan.secret-mode." + root.RootId.ToString("D"), SecretScanModes.Skip);
+            var skipped = scanner.Scan(root, Rules(SecretScanModes.Skip), Limits, [], state);
+            Assert.DoesNotContain(skipped.Files, f => f.Path == "secret.md");
+            Assert.Contains(skipped.Skipped, s => s is { Path: "secret.md", Reason: AgentSkipReasons.Secret });
+        }
+    }
+
+    [Fact]
     public void Paths_are_reported_in_nfc_and_read_with_their_spelling_on_the_disk()
     {
         var decomposed = "Cafe\u0301.md";

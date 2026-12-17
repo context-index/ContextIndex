@@ -22,6 +22,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   limited in size and number, audited, and deleted with their conversation.
   Also over the API (`/api/v1/chat/conversations/{id}/attachments`) and the CLI (`chat attachments list|add|remove`).
 - Local chat models read attached images: the catalog has Qwen3-VL 2B and Qwen3-VL 8B (Apache-2.0), downloaded and verified with their image projector.
+### Changed
+
+- **Client agent offline queue:** while the server cannot be reached or is busy, `contextindex-agent run` records the changed files
+  locally (paths and hashes, no content) and `status` shows them as queued with the time since when the server has not answered; such a
+  folder is *waiting*, not in error. A network change (for example a VPN connecting) ends the wait at once, and the first attempt after
+  an outage fetches the server's current rules before anything is uploaded, so exclusions or a stricter secret scan set meanwhile apply
+  to the queued changes.
 
 ## [0.9.0-beta.6] - 2026-12-12
 
