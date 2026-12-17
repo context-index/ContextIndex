@@ -80,6 +80,8 @@ public sealed class TopBarActivityUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Equal("1", One(cut, "[data-testid=topbar-indexing-count]").TextContent));
 
         cut.Find("[data-testid=topbar-indexing]").Click();
+        // A click can wait for the dispatcher (a refresh is rendering): the open list is awaited.
+        cut.WaitForAssertion(() => One(cut, "[data-testid=topbar-indexing-run]"));
         var item = One(cut, "[data-testid=topbar-indexing-run]");
         Assert.Equal($"/indexing/runs/{run.RunId}", item.GetAttribute("href"));
         Assert.Contains("Alpha project", item.TextContent, StringComparison.Ordinal);
@@ -105,8 +107,11 @@ public sealed class TopBarActivityUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Equal("99+", One(cut, "[data-testid=topbar-indexing-count]").TextContent));
 
         cut.Find("[data-testid=topbar-indexing]").Click();
-        Assert.Equal(100, All(cut, "[data-testid=topbar-indexing-run]").Count);
-        Assert.Contains("101", cut.Find(".ci-menu-list > .ci-activity-note").TextContent, StringComparison.Ordinal);
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(100, All(cut, "[data-testid=topbar-indexing-run]").Count);
+            Assert.Contains("101", cut.Find(".ci-menu-list > .ci-activity-note").TextContent, StringComparison.Ordinal);
+        });
     }
 
     [Fact]
@@ -136,7 +141,7 @@ public sealed class TopBarActivityUiTests : IAsyncDisposable
         var cut = context.Render<ModelDownloadsMenu>();
         cut.WaitForAssertion(() => One(cut, "[data-testid=topbar-downloads]"));
         cut.Find("[data-testid=topbar-downloads]").Click();
-        Assert.Contains("No running or recent downloads.", cut.Markup, StringComparison.Ordinal);
+        cut.WaitForAssertion(() => Assert.Contains("No running or recent downloads.", cut.Markup, StringComparison.Ordinal));
 
         var model = ModelCatalog.Find(ModelCatalog.Qwen3EmbeddingId)!;
         var downloads = context.Services.GetRequiredService<ModelDownloadService>();
