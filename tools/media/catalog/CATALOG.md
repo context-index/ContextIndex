@@ -2462,7 +2462,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:RemoteMcp:Enabled `config.remote-mcp.enabled` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0
   - Configuration: search `config.search` (section): 0 / 0 / 0
-    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0
+    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0 — **changed**
       - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
       - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
@@ -42324,7 +42324,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (113)
+### Pages with changed source files only (112)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -42348,7 +42348,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
 - `administration/security-and-audit`: 5 feature(s)
-- `administration/security-hardening`: 1 feature(s)
+- `administration/security-hardening`: 2 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
@@ -42381,7 +42381,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/index`: 4 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
-- `installation/client-agent`: 4 feature(s)
 - `installation/client-agent-macos-linux`: 2 feature(s)
 - `installation/docker`: 25 feature(s)
 - `installation/index`: 2 feature(s)

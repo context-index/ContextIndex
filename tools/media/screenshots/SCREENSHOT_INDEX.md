@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 8784 |
-| outdated | 0 |
+| valid | 8748 |
+| outdated | 36 |
 | missing | 0 |
 | failed | 0 |
 
@@ -575,8 +575,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 18/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -1249,3 +1249,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginStoreBrowse | 10 |
 | Recover | 10 |
 | ResetPassword | 10 |
+
+## Not valid
+
+| Screenshot | Variants | Status | Reason |
+|---|---|---|---|
+| `release-notes/new-for-you` | all | outdated | changed: code |
+| `release-notes/page` | all | outdated | changed: code |
