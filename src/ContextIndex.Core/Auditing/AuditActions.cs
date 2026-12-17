@@ -49,6 +49,7 @@ public static partial class AuditActions
         new("setup.token-rejected", "A setup request with a missing, wrong or expired setup token was rejected."),
         new("setup.token-accepted", "The setup token was entered on the setup page and accepted; the browser keeps an encrypted proof until setup completes (the token is never recorded)."),
         new("setup.email-skipped", "The e-mail step of the first-run setup was skipped."),
+        new("setup.models-chosen", "The default embedding and chat models were chosen in the first-run setup and their licences accepted (model ids)."),
 
         // Users, roles, grants, API keys
         new("user.created", "A user was created (role)."),

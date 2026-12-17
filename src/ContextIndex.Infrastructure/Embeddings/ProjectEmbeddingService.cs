@@ -475,11 +475,11 @@ public sealed class ProjectEmbeddingService(
 
     private bool IsInstalled(EmbeddingProfile? profile) => profile is null || EmbeddingEstimates.Catalog(profile) is not { } model || downloads.GetState(model.Id).Installed;
 
-    private static bool UsesModel(EmbeddingProfile profile, CatalogModel model) =>
+    public static bool UsesModel(EmbeddingProfile profile, CatalogModel model) =>
         string.Equals(profile.Provider, "onnx", StringComparison.OrdinalIgnoreCase) && string.Equals(profile.Model, model.Id, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The catalog preset profile of a model (same id as "Use this model"; a free id if that one is taken by another model).</summary>
-    private static EmbeddingProfile PresetProfile(CatalogModel model, IReadOnlyList<EmbeddingProfile> all)
+    public static EmbeddingProfile PresetProfile(CatalogModel model, IReadOnlyList<EmbeddingProfile> all)
     {
         var id = ModelCatalog.SafeDirectoryName(model.Id);
         if (all.Any(p => p.Id == id && !UsesModel(p, model))) id += "-catalog";

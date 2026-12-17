@@ -52,8 +52,8 @@ public sealed class SetupWizardUiTests : IAsyncDisposable
         var cut = Render(new SetupWizardState { Token = ValidToken });
         Assert.Equal("token", cut.Find("[data-testid=setup-wizard]").GetAttribute("data-step"));
         var steps = cut.FindAll(".ci-stepper .ci-step");
-        Assert.Equal(4, steps.Count);
-        Assert.Equal(["token", "database", "usage", "administrator"], steps.Select(s => s.GetAttribute("data-ui-key")));
+        Assert.Equal(5, steps.Count);
+        Assert.Equal(["token", "database", "usage", "models", "administrator"], steps.Select(s => s.GetAttribute("data-ui-key")));
         Assert.Equal("step", steps[0].QuerySelector(".ci-step-btn")!.GetAttribute("aria-current"));
         // Later steps are not links before the token was accepted; their labels stay for screen readers.
         Assert.Empty(cut.FindAll(".ci-stepper a"));
@@ -99,7 +99,8 @@ public sealed class SetupWizardUiTests : IAsyncDisposable
     {
         var cut = Render(new SetupWizardState { Step = SetupSteps.Database, TokenProven = true, Token = ValidToken, ProviderName = "SQLite (local file)", PostgresAvailable = true });
         var links = cut.FindAll(".ci-stepper a.ci-step-btn");
-        Assert.Equal(["/account/setup?step=token", "/account/setup?step=usage", "/account/setup?step=administrator"], links.Select(a => a.GetAttribute("href")));
+        Assert.Equal(["/account/setup?step=token", "/account/setup?step=usage", "/account/setup?step=models", "/account/setup?step=administrator"],
+            links.Select(a => a.GetAttribute("href")));
         Assert.Contains("ci-step-done", cut.FindAll(".ci-stepper .ci-step")[0].ClassName, StringComparison.Ordinal);
         Assert.Equal("Users, settings and projects are stored in SQLite (local file).", cut.Find("[data-testid=setup-database-current]").TextContent);
         Assert.Equal("/account/setup?step=usage", cut.Find("[data-testid=setup-database-continue]").GetAttribute("href"));
@@ -208,6 +209,36 @@ public sealed class SetupWizardUiTests : IAsyncDisposable
         Assert.Single(cut.FindAll("input[type=hidden][name=usageStatistics][value=true]"));
         Assert.Empty(cut.FindAll("input[name=usageFeatureUsage]"));
         Assert.Equal("/account/setup", cut.Find("[data-testid=setup-administrator-form]").GetAttribute("action"));
+    }
+
+    [Fact]
+    public void The_models_step_preselects_the_recommendation_and_keeps_the_choice()
+    {
+        var hardware = new SetupHardware(32L << 30, 16, FreeDiskBytes: 1L << 40);
+        var recommendation = SetupModels.Recommend(hardware);
+        var view = new SetupModelsView(hardware, recommendation, SetupModels.EmbeddingChoices(hardware, recommendation.Embedding),
+            SetupModels.ChatChoices(hardware, recommendation.Chat, []), new HashSet<string>());
+        var cut = Render(new SetupWizardState { Step = SetupSteps.Models, TokenProven = true, Token = ValidToken, Models = view });
+        Assert.Equal(recommendation.Embedding, cut.Find("input[name=embeddingModel][checked]").GetAttribute("value"));
+        Assert.Equal(recommendation.Chat, cut.Find("input[name=chatModel][checked]").GetAttribute("value"));
+        Assert.Contains("Recommended", cut.Find("#embeddingModel .ci-radio-card-selected").TextContent, StringComparison.Ordinal);
+        Assert.False(cut.Find("#acceptModelLicenses").HasAttribute("checked"));
+        Assert.Equal("/account/setup/models", cut.Find("[data-testid=setup-models-form]").GetAttribute("action"));
+        Assert.Contains("32.0 GB", cut.Find("[data-testid=setup-models-hardware]").TextContent, StringComparison.Ordinal);
+        var ids = cut.FindAll("[data-ui-id]").Select(e => e.GetAttribute("data-ui-id")!).ToHashSet();
+        Assert.Superset(new HashSet<string> { "account.setup.models", "account.setup.models.hardware", "account.setup.models.embedding", "account.setup.models.chat",
+            "account.setup.models.accept", "account.setup.models.licenses", "account.setup.models.continue", "account.setup.models.back", "account.setup.version" }, ids);
+
+        // The choice is kept and posted with the account; a disabled chat offers the embedding model only.
+        var draft = new SetupDraft { Models = new SetupModelsDraft { Embedding = SetupModels.SmallestEmbedding, Chat = SetupModels.SmallestChat, LicensesAccepted = true } };
+        var back = Render(new SetupWizardState { Step = SetupSteps.Models, TokenProven = true, Draft = draft, Models = view with { Chat = [] } });
+        Assert.Equal(SetupModels.SmallestEmbedding, back.Find("input[name=embeddingModel][checked]").GetAttribute("value"));
+        Assert.Empty(back.FindAll("input[name=chatModel]"));
+        Assert.NotNull(back.Find("[data-testid=setup-models-chat-disabled]"));
+        Assert.True(back.Find("#acceptModelLicenses").HasAttribute("checked"));
+        var administrator = Render(new SetupWizardState { Step = SetupSteps.Administrator, TokenProven = true, Draft = draft });
+        Assert.Single(administrator.FindAll($"input[type=hidden][name=chatModel][value='{SetupModels.SmallestChat}']"));
+        Assert.Single(administrator.FindAll("input[type=hidden][name=acceptModelLicenses][value=true]"));
     }
 
     [Fact]
