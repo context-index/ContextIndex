@@ -57,6 +57,12 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   Cursor of the OS user, `tools list` shows it and `tools remove` takes it out again. Opt-in, with a dry run; other servers stay, the
   previous file is backed up, and no password, device token or API key is written (OAuth sign-in, or a reference to your own read-only
   API key).
+- **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`. `start-contextindex.ps1` (Windows)
+  or `start-contextindex.sh` (Linux, macOS) generates the database passwords into `.env`, starts ContextIndex of that version with
+  PostgreSQL, waits until it answers and opens it in the browser. Running it again keeps the passwords and the data.
+  On such a new installation every new project gets its own PostgreSQL database with no step under Administration: the first start
+  saves the bundled server as the database connection (runtime role without CREATEDB) and makes it the default for new projects
+  (audited). A later start never overwrites an administrator's choice; installations made without the start file are unchanged.
 
 ## [0.9.0-beta.6] - 2026-12-12
 

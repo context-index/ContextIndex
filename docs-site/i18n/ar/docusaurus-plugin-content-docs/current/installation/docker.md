@@ -18,8 +18,44 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 | `compose.postgres.yaml` | ملف يُطبّق فوق `compose.yaml`: يضيف PostgreSQL مع pgvector. |
 
 تربط ملفات PostgreSQL الإضافية برنامج التهيئة النصي `docker/postgres/initdb/10-contextindex.sh` من المستودع: أبقِ مجلد `docker/`
-بجوار ملفات Compose. أسهل طريقة لوضع جميع الملفات في أماكنها الصحيحة هي استخدام أرشيف المصدر للإصدار (أو
-استنساخ المستودع عند وسم الإصدار).
+بجوار ملفات Compose.
+يضم الأرشيف `contextindex-<version>-docker.zip` في الإصدار هذه الملفات في أماكنها الصحيحة، ومعها
+[ملفات التشغيل](#start-file)؛ ويمكن أيضًا استنساخ المستودع عند وسم الإصدار.
+
+## أسهل طريقة: ملف تشغيل واحد (PostgreSQL) {#start-file}
+
+تحتاج إلى Docker: ‏Docker Desktop على Windows وmacOS، أو Docker Engine مع إضافة Compose بالإصدار 2.17 أو أحدث على Linux.
+نزّل `contextindex-<version>-docker.zip` من الإصدار، وفك ضغطه، ثم شغّل ملف التشغيل داخل المجلد الناتج.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux وmacOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+ينفّذ ملف التشغيل ما يلي:
+
+1. يكتب ملف `.env` برقم الإصدار المنزَّل وبكلمات مرور عشوائية لقاعدة البيانات، ولا يستطيع قراءته إلا المستخدم الحالي؛ ولا يعرض كلمات المرور أبدًا؛
+2. ينزّل الصور ويشغّل ContextIndex مع PostgreSQL (‏`compose.release.yaml` مع `compose.release.postgres.yaml`)؛
+3. ينتظر حتى يستجيب ContextIndex، ثم يفتح **http://127.0.0.1:5184** ويعرض أوامر الحصول على
+   [رمز الإعداد](../getting-started/first-run-setup#the-setup-token) وأمر الإيقاف.
+
+يمكنك تشغيله مرة أخرى في أي وقت: يبقى ملف `.env` وتبقى البيانات. كلمات المرور في `.env` هي مفتاح قاعدة البيانات: إذا فُقد
+الملف يتوقف ملف التشغيل بدلًا من إنشاء كلمات مرور جديدة. إذا كان المنفذ 5184 مشغولًا، فاضبط `CONTEXTINDEX_PORT` في `.env`
+ثم شغّله مرة أخرى. وللترقية، انسخ `.env` إلى مجلد التنزيل الجديد واتبع [الترقية](./upgrading#docker).
+
+يحفظ PostgreSQL قاعدة بيانات الإدارة في ContextIndex، وكذلك قواعد بيانات المشاريع في التثبيت المنشأ بملف التشغيل: يحصل
+كل مشروع جديد على قاعدة بيانات خاصة به من دون أي خطوة إضافية. عند التشغيل الأول يُحفظ الخادم المرفق ضمن **الإدارة ← اتصالات
+قواعد البيانات** (الدور `contextindex` ينشئ قواعد البيانات، والدور `contextindex_runtime`، الذي لا يستطيع إنشاء أي منها، يقرأ
+فيها ويكتب)، ويصبح الخيار الافتراضي للمشاريع الجديدة. يمكنك تغيير ذلك هناك في أي وقت: لا يستبدل أي تشغيل لاحق ما اخترته، وتبقى
+المشاريع الموجودة في أماكنها. أما المجلد الذي كتبت ملف `.env` فيه بنفسك فلا يتغير فيه شيء؛ راجع
+[قواعد بيانات المشاريع على PostgreSQL](#project-databases-on-postgresql).
 
 ## البدء السريع {#quick-start}
 
@@ -180,7 +216,8 @@ CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser
 | `CONTEXTINDEX_DB_PASSWORD` | – (مطلوب) | كلمة مرور **دور التطبيق** الذي يتصل ContextIndex باستخدامه |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (مطلوب) | كلمة مرور المستخدم الفائق `postgres`، للإدارة فقط (`psql` و`pg_dump`)؛ لا يستخدمها ContextIndex أبدًا |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | اسم دور التطبيق |
-| `CONTEXTINDEX_DB_RUNTIME_USER`، `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | غير محددَين (معلّقان في الملف) | دور اختياري لوقت التشغيل من دون CREATEDB (راجع أدناه) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`، `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`، من دون كلمة مرور (ينشئها [ملف التشغيل](#start-file)) | دور اختياري لوقت التشغيل من دون CREATEDB، يُنشأ عند تحديد كلمة المرور (راجع أدناه) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` (يكتب [ملف التشغيل](#start-file) القيمة `true`) | `true`: عند التشغيل الأول يصبح الخادم المرفق قاعدة البيانات الافتراضية للمشاريع الجديدة |
 
 ### التشغيل {#start}
 
@@ -218,6 +255,8 @@ docker compose $F logs contextindex          # the setup token
 :::
 
 ### قواعد بيانات المشاريع على PostgreSQL {#project-databases-on-postgresql}
+
+في التثبيت الجديد المنشأ بواسطة [ملف التشغيل](#start-file) يكون هذا منجزًا مسبقًا.
 
 يضبط الملف الإضافي قاعدة بيانات **الإدارة** فقط. تحصل المشاريع الجديدة على قواعد بيانات SQLite في `/data` إلى أن تحفظ خادم PostgreSQL
 ضمن **الإدارة ← اتصالات قواعد البيانات**:

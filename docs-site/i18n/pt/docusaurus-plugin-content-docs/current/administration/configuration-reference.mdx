@@ -96,6 +96,13 @@ Cada projeto tem a sua própria base de dados: um ficheiro SQLite ou uma base de
 | `ContextIndex:Storage:FederatedQueryConcurrency` | inteiro | 32 | Bases de dados de projetos consultadas em paralelo por uma pesquisa entre projetos. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | inteiro | 30 | Limite de tempo de uma base de dados de projeto numa pesquisa entre projetos; os projetos mais lentos são assinalados como falhas parciais. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | inteiro | 15 | Quanto tempo a associação de projetos a bases de dados fica em cache (as alterações deste processo são aplicadas de imediato). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | booleano | `false` | Definida pelo [ficheiro de arranque do Docker](../installation/docker#start-file). `true` com uma base de dados de gestão PostgreSQL: o primeiro arranque guarda o servidor das chaves seguintes em [Ligações de base de dados](./database-connections) e torna-o a predefinição dos projetos novos. Depois de essa predefinição ser guardada, nada muda. |
+| `ContextIndex:Storage:BundledPostgres:Host` | texto | `postgres` | Nome do servidor PostgreSQL incluído, dentro da rede do Compose. |
+| `ContextIndex:Storage:BundledPostgres:Port` | inteiro | 5432 | Porta desse servidor. |
+| `ContextIndex:Storage:BundledPostgres:Username` | texto | `contextindex` | Função que cria as bases de dados dos projetos (precisa de CREATEDB). |
+| `ContextIndex:Storage:BundledPostgres:Password` | texto | (nenhum) | Palavra-passe dessa função. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | texto | `contextindex_runtime` | Função sem CREATEDB que lê e escreve nas bases de dados dos projetos; usada quando a sua palavra-passe está definida. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | texto | (nenhum) | Palavra-passe da função de execução. Não definida: a função que cria as bases de dados também as lê e escreve nelas. |
 
 ## Início de sessão, sessões, proxies e limites de pedidos {#security}
 
