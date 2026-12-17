@@ -38,7 +38,7 @@ Ein Ordner, der eine Git-Arbeitskopie mit einem Remote ist, hängt `gitBase=<com
 ohne Schema, Anmeldedaten und `.git` verglichen), den der Eigentümer des Ordners lesen darf, wählt der Server den ersten dieser Commits auf
 dem indizierten Branch dieses Ordners, sonst die Spitze des Branches, und nimmt jeden fehlenden Inhalt, dessen Pfad dieser Ordner indiziert
 und dessen Inhalt in diesem Commit den gemeldeten Hash hat (auch mit CRLF-Zeilenenden), aus seinem Bare-Mirror. `seeded` in der Antwort
-zählt sie: Sie stehen nicht in `missing`, zählen wie hochgeladener Inhalt zum Kontingent, und der Audit-Eintrag des Commits nennt sie.
+zählt sie; diese Inhalte stehen nicht in `missing`, zählen wie hochgeladener Inhalt zum Kontingent, und der Audit-Eintrag des Commits nennt sie.
 Inhalt über 16 MB und alles, wenn auf dem Server kein Git installiert ist, wird wie gewohnt hochgeladen.
 
 ### Packs und fortsetzbare Uploads {#packs-and-uploads}
