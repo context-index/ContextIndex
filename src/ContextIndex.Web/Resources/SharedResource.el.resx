@@ -8270,4 +8270,21 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Λείπει η δήλωση για τις δωρεάν άδειες</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex πριν ζητηθεί δωρεάν άδεια: use = person-private, person-project ή organisation (ή κάντε τη δήλωση στη σελίδα ContextIndex Cloud). Δεν στάλθηκε τίποτα.</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Επιλογή φακέλου</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Φάκελοι στον διακομιστή που επιτρέπεται να ευρετηριάσει το ContextIndex. Εμφανίζονται μόνο ονόματα φακέλων, ποτέ αρχεία.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Φάκελοι του υπολογιστή σου που είναι κοινόχρηστοι με το ContextIndex στο Docker. Εμφανίζονται μόνο ονόματα φακέλων, ποτέ αρχεία.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Επάνω</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Φάκελοι εκκίνησης</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Δεν υπάρχουν φάκελοι για επιλογή εδώ. Πληκτρολόγησε τη διαδρομή στο πεδίο.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Αυτός ο φάκελος δεν έχει υποφακέλους.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>Δεν επιτρέπεται</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>Η πολιτική πηγών αυτού του διακομιστή δεν δέχεται τον ίδιο τον φάκελο. Άνοιξε έναν από τους υποφακέλους του.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Εμφανίζονται μόνο οι πρώτοι {0} φάκελοι. Πληκτρολόγησε την υπόλοιπη διαδρομή στο πεδίο.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Λείπει κάποιος φάκελος; Εκτέλεσε ξανά το αρχείο εκκίνησης (start-contextindex) και πρόσθεσέ τον: το ContextIndex επανεκκινείται με τον νέο φάκελο και κρατά τα δεδομένα σου.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Πληκτρολόγησε μια απόλυτη διαδρομή φακέλου χωρίς '..', διαδρομή δικτύου ή διαδρομή συσκευής.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>Ο φάκελος δεν υπάρχει ή ο διακομιστής δεν μπορεί να τον διαβάσει.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Αυτός ο φάκελος βρίσκεται εκτός των φακέλων που επιτρέπεται να ευρετηριάσει αυτός ο διακομιστής.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Επιλογή αυτού του φακέλου</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>Το {0} είναι φάκελος του υπολογιστή σου που το ContextIndex στο Docker δεν μπορεί να δει. Εκτέλεσε ξανά το αρχείο εκκίνησης (start-contextindex) και πρόσθεσε αυτόν τον φάκελο ή έναν φάκελο πιο πάνω, ή προσάρτησέ τον στο αρχείο Compose· έπειτα επίλεξέ τον ξανά.</value></data>
 </root>

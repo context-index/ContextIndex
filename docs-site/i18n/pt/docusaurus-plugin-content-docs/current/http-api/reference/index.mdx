@@ -100,7 +100,7 @@ e outras ferramentas também as possam ler:
 | [Monitorização](./reference/monitoring) | 12 | Sessão |
 | [As minhas notificações](./reference/my-notifications) | 10 | Sessão |
 | [Conta](./reference/account) | 3 | Leitura, Sessão |
-| [Administração](./reference/administration) | 173 | Administrador |
+| [Administração](./reference/administration) | 174 | Administrador |
 | [Utilizadores e acesso](./reference/users-and-access) | 11 | Administrador |
 | [Métodos de início de sessão](./reference/sign-in-methods) | 5 | Administrador |
 | [Administração do chat](./reference/chat-administration) | 28 | Administrador |
@@ -113,7 +113,7 @@ e outras ferramentas também as possam ler:
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-425 endpoints em 24 grupos.
+426 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -271,6 +271,7 @@ e outras ferramentas também as possam ler:
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Concessões de permissões de projeto (utilizadores, funções, grupos). | Administração | Administrador |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Política efetiva das pastas de origem (raízes permitidas, diretório de dados negado, anfitriões remotos) e as pastas registadas que a violam, com a configuração que as corrige. | Administração | Administrador |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Verificar um caminho de pasta (ou um URL remoto com gitMode=RemoteMirror) em relação à política de origens, sem guardar nada. | Administração | Administrador |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Lista as pastas que um administrador pode escolher como pastas de origem, um nível de cada vez (apenas nomes de pastas, nunca ficheiros). | Administração | Administrador |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Registo de auditoria (mais recentes primeiro), filtrável por ator, ação, área, canal, alvo e hora. | Administração | Administrador |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Exportar o registo de auditoria em CSV (predefinição) ou JSON com os filtros de GET /admin/audit (mais recentes primeiro, no máximo 100 000 entradas; auditado). | Administração | Administrador |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Pesquisar no Hugging Face modelos de embeddings com exportação ONNX (feature-extraction e sentence-similarity; dois pedidos HTTPS de saída): filtros por língua, multilingue, licença permissiva, tamanho estimado e precisão; ordenação por transferências, gostos ou atualização. | Administração | Administrador |

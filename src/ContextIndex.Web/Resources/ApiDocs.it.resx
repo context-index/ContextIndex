@@ -1609,4 +1609,8 @@ del manifest lo verifica). Un plugin pubblicato può dichiararlo solo in una ver
 versione minima, così che nessuna versione precedente venga eseguita con una licenza di questo tipo.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Persona privata, per un progetto (lavoro, un cliente o un'attività)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Azienda o organizzazione</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>Un percorso dell'host in Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Elenca le cartelle che un amministratore può scegliere come cartelle sorgente, un livello alla volta (solo nomi di cartelle, mai file).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>La cartella di cui vengono elencate le sottocartelle (un percorso del server o il percorso dell'host di una cartella montata dall'host Docker); vuoto: le cartelle di partenza.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Senza path: le cartelle di partenza (le cartelle montate dall'host Docker, altrimenti le radici sorgente consentite, altrimenti le unità locali). Con path (un percorso del server o il percorso dell'host di una cartella montata): le sue sottocartelle. displayPath è il percorso dell'host in Docker; registra path. selectable: la policy delle sorgenti accetta la cartella. I collegamenti che escono dalla cartella di partenza, i percorsi di rete e le posizioni protette non vengono mai elencati. Le chiavi API di sola lettura vengono rifiutate.</value></data>
 </root>

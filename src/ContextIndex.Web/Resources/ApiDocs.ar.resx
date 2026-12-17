@@ -1609,4 +1609,8 @@ string? PluginNetworkPermission.Endpoint.</value></data>
 حد أدنى لرقم الإصدار حتى لا يعمل أي إصدار أقدم بمثل هذا الترخيص.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>فرد لمشروع (عمل أو عميل أو نشاط تجاري)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>شركة أو جهة</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>مسار على المضيف في Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>يسرد المجلدات التي يجوز للمسؤول اختيارها مجلدات مصادر، مستوى واحدًا في كل مرة (أسماء المجلدات فقط، ولا ملفات أبدًا).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>المجلد الذي تُسرد مجلداته الفرعية (مسار على الخادم، أو مسار المضيف لمجلد مربوط من مضيف Docker)؛ إذا كان فارغًا: مجلدات البداية.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>بدون path: مجلدات البداية (المجلدات المربوطة من مضيف Docker، وإلا جذور المصادر المسموح بها، وإلا الأقراص المحلية). مع path (مسار على الخادم، أو مسار المضيف لمجلد مربوط): مجلداته الفرعية. displayPath هو مسار المضيف في Docker؛ سجّل path. تعني selectable أن سياسة المصادر تقبل المجلد. لا تُسرد أبدًا الروابط التي تخرج من مجلد البداية ولا مسارات الشبكة ولا المواقع المحمية. تُرفض مفاتيح API المخصصة للقراءة فقط.</value></data>
 </root>

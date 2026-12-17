@@ -1609,4 +1609,8 @@ olmasını gerektirir (manifest doğrulaması bunu denetler). Yayımlanmış bir
 daha eski hiçbir sürümün böyle bir lisansla çalışmaması için bir en düşük sürümle birlikte bildirebilir.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Bireysel kişi, bir proje için (iş, müşteri veya ticari faaliyet)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Şirket veya kuruluş</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>Docker'da bir ana makine yolu</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Bir yöneticinin kaynak klasör olarak seçebileceği klasörleri her seferinde bir düzey listeler (yalnızca klasör adları, asla dosyalar).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>Alt klasörleri listelenen klasör (bir sunucu yolu veya Docker ana makinesinden bağlanmış bir klasörün ana makine yolu); boş: başlangıç klasörleri.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>path olmadan: başlangıç klasörleri (Docker ana makinesinden bağlanan klasörler, yoksa izin verilen kaynak kökleri, yoksa yerel sürücüler). path ile (bir sunucu yolu veya bağlanmış bir klasörün ana makine yolu): alt klasörleri. displayPath, Docker'daki ana makine yoludur; path değerini kaydedin. selectable: kaynak ilkesi klasörü kabul eder. Başlangıç klasöründen çıkan bağlantılar, ağ yolları ve korumalı konumlar asla listelenmez. Salt okunur API anahtarları reddedilir.</value></data>
 </root>

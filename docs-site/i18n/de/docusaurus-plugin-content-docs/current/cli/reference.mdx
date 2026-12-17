@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-428 Befehle in 52 Gruppen.
+429 Befehle in 52 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -353,6 +353,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`storage connections`](#storage-connections) | Lokal oder remote | Datenbank-Verbindungspools und Budgets. |
 | [`source-policy show`](#source-policy-show) | Remote | Die Quellordner-Richtlinie (erlaubte Stammordner, Remote-Hosts) und die Ordner, die gegen sie verstossen. |
 | [`source-policy check`](#source-policy-check) | Remote | Einen Ordnerpfad (oder --remote url) anhand der Quellrichtlinie prüfen, ohne zu speichern. |
+| [`source-policy folders`](#source-policy-folders) | Remote | Listet die Ordner, die du als Quellordner wählen kannst (ohne Pfad: die Startordner). |
 | [`support`](#support) | Lokal | Die Support-Links dieser Installation (Seite Hilfe & Support). |
 | [`plugins licenses`](#plugins-licenses) | Lokal oder remote | Installierte Plugin-Lizenzen mit ihrem Zustand (gültig, läuft bald ab, Kulanzzeit, Platz nicht aktiviert, Hardware geändert, …). |
 | [`plugins license`](#plugins-license) | Lokal oder remote | Eine Lizenz: Zustand, Kunde, Laufzeit, Plätze, Kontozuordnung und Hardwarebindung. |
@@ -6993,6 +6994,20 @@ contextindex source-policy check <path> [--remote <url>]
 | Option | Beschreibung |
 |---|---|
 | `--remote <url>` | Eine Remote-Repository-URL prüfen. |
+
+### `contextindex source-policy folders` {#source-policy-folders}
+
+Listet die Ordner, die du als Quellordner wählen kannst (ohne Pfad: die Startordner).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `GET /api/v1/admin/source-policy/folders` |
+| Auditiert | Keine |
 
 ## `support` {#support}
 

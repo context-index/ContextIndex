@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 231 | 114 | 18 | 10 |
-| Now | 231 | 217 | 219 | 214 |
+| Before | 232 | 115 | 18 | 10 |
+| Now | 232 | 218 | 220 | 215 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 213 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 436 (16 local only, 325 remote only, 95 both).
+Status now: 214 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 437 (16 local only, 326 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -118,6 +118,7 @@ Status now: 213 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | ProjectDetailPage | A project's configuration | R | ProjectService.GetAsync | `GET /api/v1/manage/projects`<br/>`GET /api/v1/manage/projects/{id}` | `projects show`<br/>`projects folders list`<br/>`projects links list` | reader of the project (paths: manager) | – | ✅ | api |
 | ProjectCreatePage | Create a project (folders with kind, schedule, storage, embedding model; SQLite fallback) | W | ProjectService.CreateAsync, ProjectEmbeddingService.ResolveSelectionAsync | `POST /api/v1/manage/projects` | `projects add` | administrator | `project.created`<br/>`project.storage.provisioned`<br/>`project.storage.fallback-confirmed`<br/>`project.storage.shared` | ✅: CLI: without kind= the folder's files decide (code, documentation, mixed). | api+cli |
 | ProjectCreatePage, FolderEditor | Check a folder path against the source policy | R | SourcePolicyService.CheckPath | `GET /api/v1/admin/source-policy/check` | `source-policy check` | administrator | – | ✅ | api |
+| ProjectCreatePage, FolderEditor, FolderBrowseDialog | Browse the folders that may be chosen as source folders | R | SourcePolicyService.BrowseFolders | `GET /api/v1/admin/source-policy/folders` | `source-policy folders` | administrator | – | ✅: Folder names only; read-only API keys are refused. | api |
 | ProjectDetailPage | Save name, description, enabled, schedule and interval | W | ProjectService.UpdateAsync | `PUT /api/v1/manage/projects/{id}` | `projects update`<br/>`projects enable`<br/>`projects disable` | project manager (Maintainer with a Manage grant, or administrator) | `project.updated` | ✅ | api |
 | ProjectDetailPage, EmbeddingModelPicker | Choose a project's embedding model | W | ProjectEmbeddingService.ResolveSelectionAsync, ProjectService.UpdateAsync | `PUT /api/v1/manage/projects/{id}` | `projects update` | project manager (Maintainer with a Manage grant, or administrator); catalog model: administrator | `project.updated`<br/>`project.embedding-changed`<br/>`embedding-profile.created` | ✅ | api |
 | ProjectDetailPage, FolderEditor | Add, edit and remove folders (path, kind, Git, scope, include extensions, excludes, .gitignore, size) | W | ProjectService.UpdateAsync | `PUT /api/v1/manage/projects/{id}` | `projects folders add`<br/>`projects folders update`<br/>`projects folders remove` | project manager (Maintainer with a Manage grant, or administrator); locations: administrator | `project.updated` | ✅ | api |

@@ -320,4 +320,31 @@ public sealed class SourcePolicyApiTests(SourcePolicyApiTests.Fixture fixture) :
         var key = fixture.CreateKeyClient(await fixture.CreateKeyAsync(readerId));
         Assert.NotEqual(HttpStatusCode.OK, (await key.GetAsync("/api/v1/admin/source-policy", TestContext.Current.CancellationToken)).StatusCode);
     }
+
+    [Fact]
+    public async Task Administrators_browse_folder_names_within_the_policy_others_are_denied()
+    {
+        var docs = Directory.CreateDirectory(Path.Combine(fixture.AllowedRoot, "browse-docs")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(fixture.AllowedRoot, "browse-file.md"), "# never listed", TestContext.Current.CancellationToken);
+        var admin = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+        var start = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/source-policy/folders", TestContext.Current.CancellationToken);
+        Assert.Equal([fixture.AllowedRoot], start.GetProperty("folders").EnumerateArray().Select(f => f.GetProperty("path").GetString()));
+        var listing = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/source-policy/folders?path=" + Uri.EscapeDataString(fixture.AllowedRoot),
+            TestContext.Current.CancellationToken);
+        var names = listing.GetProperty("folders").EnumerateArray().Select(f => f.GetProperty("name").GetString()).ToList();
+        Assert.Contains("browse-docs", names);
+        Assert.DoesNotContain("browse-file.md", names);
+        Assert.True(listing.GetProperty("selectable").GetBoolean());
+
+        var climb = await admin.GetAsync("/api/v1/admin/source-policy/folders?path=" + Uri.EscapeDataString(Path.Combine(docs, "..", "..")), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.BadRequest, climb.StatusCode);
+        var outside = await admin.GetAsync("/api/v1/admin/source-policy/folders?path=" + Uri.EscapeDataString(fixture.DataDirectory), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.NotFound, outside.StatusCode);
+
+        var readerId = await fixture.CreateUserAsync("browse-reader", Roles.Reader);
+        var reader = await fixture.LoginAsync("browse-reader", WebTestFactory.UserPassword);
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.GetAsync("/api/v1/admin/source-policy/folders", TestContext.Current.CancellationToken)).StatusCode);
+        var key = fixture.CreateKeyClient(await fixture.CreateKeyAsync(readerId));
+        Assert.NotEqual(HttpStatusCode.OK, (await key.GetAsync("/api/v1/admin/source-policy/folders", TestContext.Current.CancellationToken)).StatusCode);
+    }
 }

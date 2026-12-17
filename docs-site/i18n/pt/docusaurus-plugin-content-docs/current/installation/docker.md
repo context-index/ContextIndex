@@ -7,13 +7,28 @@ description: "Execute o ContextIndex num contentor: a imagem, os ficheiros Compo
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-A imagem do contentor executa o anfitrião web (interface, API, MCP remoto, indexação em segundo plano) e contém a CLI. O repositório tem quatro
+## Toda a pilha com um ficheiro de arranque {#the-full-stack}
+
+Um ficheiro de arranque executa tudo, sem ficheiros para editar:
+
+| Parte | O que obtém |
+|---|---|
+| ContextIndex | A imagem publicada da versão, reforçada (sistema de ficheiros raiz só de leitura, sem capabilities), apenas em **http://127.0.0.1:5184**. |
+| PostgreSQL com pgvector | Um contentor próprio, com palavras-passe aleatórias em `.env`; cada projeto novo recebe a sua própria base de dados. |
+| As suas pastas | No primeiro arranque, uma caixa de diálogo de pastas (Windows) ou uma pergunta (Linux, macOS): *Que pasta contém os seus projetos?* A pasta é montada **só de leitura**; execute novamente o ficheiro de arranque para adicionar outra. |
+| GPU | Com uma placa NVIDIA que funcione no Docker, a imagem `<version>-gpu-nvidia` com os mesmos dados; caso contrário, o CPU. |
+
+Execute `start-contextindex.ps1` (Windows) ou `start-contextindex.sh` (Linux, macOS) a partir de `contextindex-<version>-docker.zip` da
+versão: veja [A forma mais simples](#start-file).
+
+A imagem do contentor executa o anfitrião web (interface, API, MCP remoto, indexação em segundo plano) e contém a CLI. O repositório tem cinco
 ficheiros Compose:
 
 | Ficheiro | Utilização |
 |---|---|
 | `compose.release.yaml` | Uma imagem **publicada** com uma versão explícita, SQLite e segurança reforçada (sistema de ficheiros raiz só de leitura, sem capacidades). Para utilização diária. |
 | `compose.release.postgres.yaml` | Sobreposição para `compose.release.yaml`: PostgreSQL com pgvector, com uma função dedicada à aplicação. |
+| `compose.release.gpu.yaml` | Sobreposição para `compose.release.yaml`: a imagem de GPU NVIDIA `<version>-gpu-nvidia` com os **mesmos** volumes de dados e de modelos. O ficheiro de arranque adiciona-a sozinho. |
 | `compose.yaml` | A imagem **compilada a partir do código-fonte** (`docker/Dockerfile`), SQLite. Para desenvolvimento e testes. |
 | `compose.postgres.yaml` | Sobreposição para `compose.yaml`: PostgreSQL com pgvector. |
 
@@ -42,8 +57,15 @@ sh start-contextindex.sh
 O ficheiro de arranque:
 
 1. escreve `.env` com a versão da transferência e palavras-passe aleatórias da base de dados, legível apenas pelo seu utilizador; nunca as mostra;
-2. transfere as imagens e inicia o ContextIndex com PostgreSQL (`compose.release.yaml` com `compose.release.postgres.yaml`);
-3. aguarda até o ContextIndex responder, abre **http://127.0.0.1:5184** e mostra os comandos para o
+2. pergunta que pasta contém os seus projetos: no Windows abre-se uma caixa de diálogo de pastas (*Que pasta contém os seus projetos?*;
+   Cancelar ignora), no Linux e no macOS escreve o caminho (vazio ignora). Monta a pasta **só de leitura** em `/sources/<nome>`. Recusa uma
+   unidade inteira, as pastas do sistema operativo e uma pasta que contenha a pasta de arranque (com `.env`), e pergunta antes de partilhar
+   toda a sua pasta de utilizador;
+3. usa a GPU quando uma placa NVIDIA funciona no Docker (decide um breve contentor de teste): a imagem `<version>-gpu-nvidia` com
+   `compose.release.gpu.yaml` e os mesmos volumes de dados; caso contrário, ou se esse arranque falhar, o CPU. `CONTEXTINDEX_GPU=off` fica
+   no CPU;
+4. transfere as imagens e inicia o ContextIndex com PostgreSQL (`compose.release.yaml` com `compose.release.postgres.yaml`);
+5. aguarda até o ContextIndex responder, abre **http://127.0.0.1:5184** e mostra os comandos para o
    [token de configuração](../getting-started/first-run-setup#the-setup-token) e para parar.
 
 Pode executá-lo novamente em qualquer altura: mantém o `.env` e os seus dados. As palavras-passe do `.env` abrem a sua base de
@@ -58,6 +80,36 @@ servidor incluído é guardado em **Administração → Ligações de base de da
 aí quando quiser: um arranque posterior não substitui a sua escolha e os projetos existentes ficam onde estão. Uma pasta cujo `.env`
 tenha sido escrito por si não é alterada; consulte
 [Bases de dados de projetos no PostgreSQL](#project-databases-on-postgresql).
+
+**As suas pastas.** Cada arranque seguinte pergunta se quer adicionar outra pasta (Enter: não); com uma pasta nova, o contentor do
+ContextIndex é recriado e os volumes de dados mantêm-se. Sem consola (uma tarefa agendada, `-NonInteractive`) não pergunta nada;
+`CONTEXTINDEX_ADD_FOLDER=<caminho>` adiciona uma pasta a partir de um script. As pastas estão listadas em `host-folders.txt`, uma por linha
+(apague uma linha e execute novamente o ficheiro de arranque para remover uma); a partir dele, o ficheiro de arranque escreve
+`compose.host-folders.yaml`.
+
+No ContextIndex, <span class="ci-ui" data-key="FolderBrowse">Procurar</span> junto de cada campo de pasta (adicionar um projeto, origens de um projeto) abre <span class="ci-ui" data-key="FolderBrowseTitle">Escolher uma pasta</span>: as pastas que partilhou,
+com os seus caminhos no seu computador (`C:\Users\me\source\shop`), apenas nomes de pastas. Um caminho do seu computador que cole é
+traduzido para o seu caminho no contentor (`/sources/source/shop`). Para uma pasta que não partilhou aparece <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs é uma pasta do seu computador que o ContextIndex no Docker não consegue ver. Execute novamente o ficheiro de arranque (start-contextindex) e adicione esta pasta ou uma pasta acima dela, ou monte-a no seu ficheiro Compose; depois escolha-a novamente.</span> As pastas do Windows
+montadas no Docker não comunicam alterações de ficheiros, por isso os projetos no modo *Monitorizar* verificam-nas a cada minuto.
+
+:::warning
+`contextindex backup` não inclui os projetos guardados no PostgreSQL: faça a cópia de segurança deles com `pg_dump` ([Cópia de segurança e restauro](./backup-and-restore#docker)).
+:::
+
+:::info[Menos processadores ou nenhuma placa gráfica no Docker no Windows]
+
+O ContextIndex no Docker vê os processadores, a memória e a placa gráfica da máquina virtual Linux do Docker, não os do PC. Se mostrar
+menos processadores do que o PC tem, ou nenhuma placa gráfica, o limite é muito provavelmente do Docker:
+- **Processadores e memória** (Docker Desktop com WSL 2, a predefinição): defina-os em `%UserProfile%\.wslconfig`, secção `[wsl2]`,
+  chaves `processors=` e `memory=`; depois execute `wsl --shutdown` e inicie novamente o Docker Desktop. Sem esse ficheiro, o WSL 2 recebe
+  todos os processadores lógicos e metade da memória. Com o backend Hyper-V: Docker Desktop, **Settings → Resources → Advanced**.
+- **Placa gráfica:** o ficheiro de arranque usa sozinho uma placa NVIDIA quando funciona no Docker (um controlador NVIDIA atual, Docker
+  Desktop com WSL 2). O Docker Desktop só passa placas NVIDIA aos contentores; com uma placa gráfica AMD ou Intel, o contentor fica no CPU.
+- **Ou execute o ContextIndex diretamente no Windows**, onde vê todos os processadores e a placa gráfica: o arquivo iniciado no início de
+  sessão ([tarefa agendada](./windows#5-start-automatically-at-sign-in)) mantém a GPU para o chat de IA; o MSI instala um serviço do
+  Windows, que muitas vezes executa o chat de IA no CPU ([Executar como serviço do Windows](./windows#run-as-a-windows-service)).
+
+:::
 
 ## Início rápido {#quick-start}
 
@@ -95,6 +147,7 @@ Para a utilização diária, use [`compose.release.yaml`](#sqlite-composerelease
 |---|---|
 | Nome | `ghcr.io/context-index/contextindex`, tags `X.Y.Z` (e `X.Y` e `latest` para a versão estável mais recente; os ficheiros Compose nunca usam `latest`), `X.Y.Z-beta.N` para uma pré-versão, por exemplo `0.9.0-beta.4` |
 | Plataformas | `linux/amd64`, `linux/arm64` |
+| GPU NVIDIA | `X.Y.Z-gpu-nvidia` (`linux/amd64`): a mesma imagem para placas NVIDIA, assinada e atestada como as outras; o [ficheiro de arranque](#start-file) escolhe-a sozinho |
 | Base | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), fixada por digest |
 | Utilizador | o utilizador sem privilégios de root `app` (UID 1654) |
 | Porta | `8080` no contentor (`ASPNETCORE_URLS=http://+:8080`) |
@@ -107,6 +160,11 @@ Para a utilização diária, use [`compose.release.yaml`](#sqlite-composerelease
 Por predefinição, os embeddings e o chat local usam a CPU no contentor. Para uma GPU física AMD ou Intel, selecione o perfil `gpu-vulkan`. Para NVIDIA, use `gpu-nvidia` com o NVIDIA Container Toolkit e um controlador ICD Vulkan.
 
 Por predefinição, o NVIDIA Container Toolkit usa `compute,utility`. Assim, o `nvidia-smi` pode detetar a GPU mesmo que faltem o controlador Vulkan da NVIDIA e o respetivo manifesto (ICD). A conversa local e os embeddings com WebGPU precisam desse controlador. Ao criar o contentor, acrescenta `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` a `docker run`. No Kaggle ou num cluster Kubernetes que imponha estas capacidades, usa o pacote de aceleração NVIDIA (CUDA) quando estiver disponível.
+
+Com o [ficheiro de arranque](#start-file) nada disto é necessário: deteta uma placa NVIDIA que funcione no Docker e adiciona
+`compose.release.gpu.yaml` (imagem `<version>-gpu-nvidia`, todas as GPU, o controlador Vulkan). Mantém os volumes de dados e de modelos de
+`compose.release.yaml`, pelo que mudar entre o CPU e a GPU mantém tudo (`compose.gpu.yaml` compila a partir do código-fonte e tem volumes
+próprios).
 
 Verifique uma imagem publicada antes de a utilizar (opcional):
 
@@ -301,8 +359,9 @@ opções de reforço de segurança nem um volume separado para modelos; utilize-
   pasta da árvore de trabalho é lida como ficheiros simples (sem branches, commits ou indicadores de alterações sem commit). Execute o contentor com o
   UID do proprietário (`user: "1000:1000"` no serviço) ou, **apenas para repositórios fidedignos**, adicione
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ao `environment` do serviço. A imagem não o define.
-- O modo Monitorizar precisa de eventos do sistema de ficheiros do anfitrião. No Docker Desktop (Windows, macOS), os bind mounts podem não os fornecer de forma fiável; utilize
-  aí o modo *Intervalo*.
+- O modo Monitorizar precisa de eventos do sistema de ficheiros do anfitrião. As pastas de uma unidade do Windows montadas no Docker
+  Desktop não os enviam, por isso as pastas que o [ficheiro de arranque](#start-file) monta no Windows são verificadas a cada minuto no modo
+  *Monitorizar*. Para pastas que monte manualmente no Windows, e no macOS se as alterações não forem detetadas, use o modo *Intervalo*.
 
 ## Configuração {#configuration}
 
@@ -350,6 +409,8 @@ Na imagem oficial (`DOTNET_RUNNING_IN_CONTAINER=true`) o endereço do catálogo 
 | O ContextIndex aguarda por `postgres` indefinidamente | O script de inicialização falhou, pelo que a verificação de estado nunca é bem-sucedida. | `docker compose $F logs postgres`; corrija as variáveis; uma inicialização falhada deixa um volume incompleto, remova-o. |
 | Alterar `CONTEXTINDEX_DB_PASSWORD` impede o acesso do ContextIndex | A palavra-passe da função foi definida uma única vez na inicialização. | Altere-a também no PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (como `postgres`), depois reinicie. |
 | Uma pasta montada não é indexada | Não está montada, o caminho do contentor está incorreto ou não há permissão de leitura para o UID 1654. | Verifique os `volumes`, registe `/sources/...` e verifique as permissões. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs é uma pasta do seu computador que o ContextIndex no Docker não consegue ver. Execute novamente o ficheiro de arranque (start-contextindex) e adicione esta pasta ou uma pasta acima dela, ou monte-a no seu ficheiro Compose; depois escolha-a novamente.</span> | A pasta do seu computador não está montada no contentor. | Execute novamente o [ficheiro de arranque](#start-file) e adicione-a (ou uma pasta acima dela), ou monte-a no seu ficheiro Compose. |
+| `Not added: … holds this folder with the database passwords (.env)` ou `… is a whole drive` | O ficheiro de arranque recusa uma unidade, uma pasta do sistema operativo e uma pasta que contenha a pasta de arranque. | Escolha a pasta que contém os seus projetos. |
 | Faltam informações do Git num repositório | Verificação de propriedade do Git. | Consulte [Origens e Git](#sources-and-git). |
 | *400 Bad Request* | Acedeu através de outro nome de anfitrião no modo Local. | Utilize `http://127.0.0.1:5184` ou defina `AllowedHosts`. |
 

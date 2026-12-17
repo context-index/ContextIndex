@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-428 commands in 52 groups.
+429 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -353,6 +353,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`storage connections`](#storage-connections) | Local or remote | Database connection pools and budgets. |
 | [`source-policy show`](#source-policy-show) | Remote | The source-folder policy (allowed roots, remote hosts) and the folders that violate it. |
 | [`source-policy check`](#source-policy-check) | Remote | Check a folder path (or --remote url) against the source policy without saving. |
+| [`source-policy folders`](#source-policy-folders) | Remote | List the folders you may choose as source folders (no path: the starting folders). |
 | [`support`](#support) | Local | The support links of this installation (Help & support page). |
 | [`plugins licenses`](#plugins-licenses) | Local or remote | Installed plugin licenses with their state (valid, expiring soon, grace, seat not activated, hardware changed, ...). |
 | [`plugins license`](#plugins-license) | Local or remote | One license: state, customer, term, seats, account match and hardware binding. |
@@ -6993,6 +6994,20 @@ contextindex source-policy check <path> [--remote <url>]
 | Option | Description |
 |---|---|
 | `--remote <url>` | Check a remote repository URL. |
+
+### `contextindex source-policy folders` {#source-policy-folders}
+
+List the folders you may choose as source folders (no path: the starting folders).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| Audited | None |
 
 ## `support` {#support}
 

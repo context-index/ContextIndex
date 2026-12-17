@@ -8270,4 +8270,21 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Indica chi usa ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Manca la dichiarazione per le licenze gratuite</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Indica chi usa ContextIndex prima di richiedere una licenza gratuita: use = person-private, person-project o organisation (oppure fai la dichiarazione nella pagina ContextIndex Cloud). Non è stato inviato nulla.</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Sfoglia</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Scegli una cartella</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Cartelle del server che ContextIndex può indicizzare. Vengono mostrati solo i nomi delle cartelle, mai i file.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Cartelle del tuo computer condivise con ContextIndex in Docker. Vengono mostrati solo i nomi delle cartelle, mai i file.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Su</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Cartelle di partenza</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Qui non ci sono cartelle da scegliere. Digita invece il percorso nel campo.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Questa cartella non ha sottocartelle.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>Non consentita</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>La policy delle sorgenti di questo server non accetta questa cartella. Apri una delle sue sottocartelle.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Vengono mostrate solo le prime {0} cartelle. Digita il resto del percorso nel campo.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Manca una cartella? Esegui di nuovo il file di avvio (start-contextindex) e aggiungila: ContextIndex si riavvia con la nuova cartella e conserva i tuoi dati.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Inserisci un percorso di cartella assoluto senza '..', percorsi di rete o percorsi di dispositivo.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>La cartella non esiste o il server non può leggerla.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Questa cartella è al di fuori delle cartelle che questo server può indicizzare.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Scegli questa cartella</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} è una cartella del tuo computer che ContextIndex in Docker non può vedere. Esegui di nuovo il file di avvio (start-contextindex) e aggiungi questa cartella o una cartella superiore, oppure montala nel tuo file Compose; poi sceglila di nuovo.</value></data>
 </root>

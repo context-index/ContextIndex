@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-428 commandes dans 52 groupes.
+429 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -353,6 +353,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`storage connections`](#storage-connections) | Local ou distant | Pools de connexions aux bases de données et budgets. |
 | [`source-policy show`](#source-policy-show) | Distant | La politique des dossiers sources (racines autorisées, hôtes distants) et les dossiers qui l'enfreignent. |
 | [`source-policy check`](#source-policy-check) | Distant | Vérifier un chemin de dossier (ou --remote url) par rapport à la politique des sources sans enregistrer. |
+| [`source-policy folders`](#source-policy-folders) | Distant | Liste les dossiers que vous pouvez choisir comme dossiers sources (sans chemin : les dossiers de départ). |
 | [`support`](#support) | Local | Les liens d'assistance de cette installation (page Aide et assistance). |
 | [`plugins licenses`](#plugins-licenses) | Local ou distant | Licences de plugin installées avec leur état (valide, expire bientôt, période de grâce, poste non activé, matériel modifié, …). |
 | [`plugins license`](#plugins-license) | Local ou distant | Une licence : état, client, durée, postes, correspondance de compte et liaison matérielle. |
@@ -6993,6 +6994,20 @@ contextindex source-policy check <path> [--remote <url>]
 | Option | Description |
 |---|---|
 | `--remote <url>` | Vérifier l'URL d'un dépôt distant. |
+
+### `contextindex source-policy folders` {#source-policy-folders}
+
+Liste les dossiers que vous pouvez choisir comme dossiers sources (sans chemin : les dossiers de départ).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/admin/source-policy/folders` |
+| Audité | Aucun |
 
 ## `support` {#support}
 
