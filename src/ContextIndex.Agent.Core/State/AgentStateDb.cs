@@ -62,7 +62,10 @@ public static class AgentRootStates
 /// <param name="SkipReason">Why the file is not uploaded (<see cref="AgentSkipReasons"/>), or null.</param>
 /// <param name="SyncedHash">The hash the server's manifest has for the path, or null when the server does not have it.</param>
 /// <param name="Present">Whether the last scan found the file.</param>
-public sealed record AgentFileState(string Path, string DiskPath, long Size, long ModifiedTicks, string? Hash, string? SkipReason, string? SyncedHash, bool Present);
+/// <param name="SecretMode">The secret scan mode <paramref name="Hash"/> and <paramref name="SkipReason"/> were found with (null: unknown). Stored in
+/// the file's own row, so a result is never reused under another mode (no separate marker that could drift from the rows).</param>
+public sealed record AgentFileState(string Path, string DiskPath, long Size, long ModifiedTicks, string? Hash, string? SkipReason, string? SyncedHash, bool Present,
+    string? SecretMode = null);
 
 /// <summary>Why a file is not uploaded.</summary>
 public static class AgentSkipReasons
@@ -122,6 +125,10 @@ public sealed class AgentStateDb : IDisposable
                 PRIMARY KEY(root_id, path));
             CREATE TABLE IF NOT EXISTS uploads(hash TEXT PRIMARY KEY, upload_id TEXT NOT NULL, created_at TEXT NOT NULL);
             """);
+        // State databases of older agents: their rows have no mode, so every file is read again once.
+        using (var columns = db.Command("SELECT COUNT(*) FROM pragma_table_info('files') WHERE name = 'secret_mode'"))
+            if (Convert.ToInt64(columns.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 0)
+                db.Execute("ALTER TABLE files ADD COLUMN secret_mode TEXT NULL");
         if (!OperatingSystem.IsWindows() && File.Exists(path))
             File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
         return db;
@@ -181,7 +188,6 @@ public sealed class AgentStateDb : IDisposable
         using var scope = Begin();
         Execute("DELETE FROM files WHERE root_id = $r", ("$r", rootId.ToString("D")));
         Execute("DELETE FROM roots WHERE root_id = $r", ("$r", rootId.ToString("D")));
-        Execute("DELETE FROM meta WHERE key = $k", ("$k", Scanning.AgentScanner.SecretModeMetaKey(rootId)));
         scope.Commit();
     }
 
@@ -218,7 +224,7 @@ public sealed class AgentStateDb : IDisposable
     /// <summary>Everything known about the files of a folder, by manifest path (ordinal).</summary>
     public Dictionary<string, AgentFileState> LoadFiles(Guid rootId)
     {
-        using var command = Command("SELECT path, disk_path, size, mtime, hash, skip_reason, synced_hash, present FROM files WHERE root_id = $r",
+        using var command = Command("SELECT path, disk_path, size, mtime, hash, skip_reason, synced_hash, present, secret_mode FROM files WHERE root_id = $r",
             ("$r", rootId.ToString("D")));
         using var reader = command.ExecuteReader();
         var files = new Dictionary<string, AgentFileState>(StringComparer.Ordinal);
@@ -226,7 +232,7 @@ public sealed class AgentStateDb : IDisposable
         {
             var state = new AgentFileState(reader.GetString(0), reader.GetString(1), reader.GetInt64(2), reader.GetInt64(3),
                 reader.IsDBNull(4) ? null : reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5),
-                reader.IsDBNull(6) ? null : reader.GetString(6), reader.GetInt32(7) != 0);
+                reader.IsDBNull(6) ? null : reader.GetString(6), reader.GetInt32(7) != 0, reader.IsDBNull(8) ? null : reader.GetString(8));
             files[state.Path] = state;
         }
         return files;
@@ -245,10 +251,10 @@ public sealed class AgentStateDb : IDisposable
             if (exists.ExecuteScalar() is null) return false;
         Execute("UPDATE files SET present = 0 WHERE root_id = $r", ("$r", root));
         using (var upsert = Command("""
-            INSERT INTO files(root_id, path, disk_path, size, mtime, hash, skip_reason, synced_hash, present)
-            VALUES($r, $p, $d, $s, $m, $h, $k, NULL, 1)
+            INSERT INTO files(root_id, path, disk_path, size, mtime, hash, skip_reason, synced_hash, present, secret_mode)
+            VALUES($r, $p, $d, $s, $m, $h, $k, NULL, 1, $x)
             ON CONFLICT(root_id, path) DO UPDATE SET disk_path = excluded.disk_path, size = excluded.size, mtime = excluded.mtime,
-                hash = excluded.hash, skip_reason = excluded.skip_reason, present = 1
+                hash = excluded.hash, skip_reason = excluded.skip_reason, present = 1, secret_mode = excluded.secret_mode
             """))
         {
             var p = upsert.Parameters;
@@ -259,6 +265,7 @@ public sealed class AgentStateDb : IDisposable
             var mtime = p.Add("$m", SqliteType.Integer);
             var hash = p.Add("$h", SqliteType.Text);
             var reason = p.Add("$k", SqliteType.Text);
+            var mode = p.Add("$x", SqliteType.Text);
             foreach (var file in scanned)
             {
                 path.Value = file.Path;
@@ -267,6 +274,7 @@ public sealed class AgentStateDb : IDisposable
                 mtime.Value = file.ModifiedTicks;
                 hash.Value = (object?)file.Hash ?? DBNull.Value;
                 reason.Value = (object?)file.SkipReason ?? DBNull.Value;
+                mode.Value = (object?)file.SecretMode ?? DBNull.Value;
                 upsert.ExecuteNonQuery();
             }
         }
