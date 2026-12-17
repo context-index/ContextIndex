@@ -382,6 +382,10 @@ public sealed partial class DocsScenario
                 // The sidebar scrolls inside the window: a tall window shows all of it.
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, 2300);
                 await page.WaitForTimeoutAsync(600);
+                // Only the first section is open at first: the picture shows the entries of every section.
+                var closed = page.Locator("[data-ui-id='layout.sidebar'] details:not([open]) > [data-ui-id='layout.sidebar.section-toggle']");
+                while (await closed.CountAsync() > 0) await closed.First.ClickAsync();
+                await page.Mouse.MoveAsync(DocsShots.ViewportWidth - 1, 1);
                 await shots.DetailAsync(page, variant, "interface/sidenav", ".ci-shell-sidebar-inner", new Regions
             {
                 { "brand", "[data-testid=brand-home]" },
@@ -394,7 +398,12 @@ public sealed partial class DocsScenario
                 { "instance", "[data-testid=instance-card]" },
                 { "madein", "[data-testid=made-in-switzerland]" },
             });
+                // The other pictures show the sidebar as a new browser does.
+                await page.EvaluateAsync("() => Object.keys(localStorage).filter(k => k.startsWith('ci-nav-')).forEach(k => localStorage.removeItem(k))");
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
+                await GotoAsync(page, "/");
+                await page.Locator("[data-testid=kpis]").WaitForAsync();
+                await ShowIndicatorAsync(page);
                 await page.WaitForTimeoutAsync(400);
             });
 

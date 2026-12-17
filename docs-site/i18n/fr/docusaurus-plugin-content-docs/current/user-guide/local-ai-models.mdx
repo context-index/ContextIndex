@@ -44,14 +44,13 @@ qui explique pourquoi ContextIndex peut **décharger les modèles inactifs** pou
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Modèles chargés</span> : les [tuiles récapitulatives](#summary-tiles) et une [carte par modèle](#anatomy-of-a-model-card).
    Cette partie s'actualise toutes les 2 secondes tant que l'onglet du navigateur est visible, et immédiatement lorsqu'un modèle change d'état.
 
-La section s'intitule <span class="ci-ui" data-key="AiStatus">Statut</span>, avec la note <span class="ci-ui" data-key="AiStatusHint">Le chat est désactivé tant que vous ne l'activez pas. Tant qu'il
-est désactivé, aucun modèle ni aucun runtime natif n'est chargé ; le MCP et la recherche ne sont pas concernés.</span>
+La section s'intitule <span class="ci-ui" data-key="AiStatus">Statut</span>, avec la note <span class="ci-ui" data-key="AiStatusHint">Le chat est activé par défaut. Sans modèle de chat installé, et tant que le chat est désactivé, aucun modèle ni aucun runtime natif n'est chargé ; le MCP et la recherche ne sont pas concernés.</span>
 
 ### Activer le chat IA {#enable-the-ai-chat}
 
 | Élément | Fonction |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Activer le chat IA</span> | Active le chat IA pour tout le monde : <span class="ci-ui" data-key="AiEnableChatHint">Les utilisateurs connectés peuvent alors poser des questions sur les projets qu'ils peuvent lire.</span> Désactivé par défaut. Le désactiver décharge tous les modèles (chacun après la fin de ses réponses en cours). |
+| <span class="ci-ui" data-key="AiEnableChat">Activer le chat IA</span> | Active le chat IA pour tout le monde : <span class="ci-ui" data-key="AiEnableChatHint">Les utilisateurs connectés peuvent alors poser des questions sur les projets qu'ils peuvent lire.</span> Activé par défaut (un réglage enregistré est conservé). Le désactiver décharge tous les modèles (chacun après la fin de ses réponses en cours). |
 
 L'interrupteur est désactivé et une note indique <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">Le chat IA est désactivé par la configuration du serveur
 (ContextIndex:Chat:Allowed=false).</span> lorsque la configuration du serveur interdit le chat. Seule la configuration peut changer cela.

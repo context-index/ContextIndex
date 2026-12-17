@@ -146,6 +146,18 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         await WaitForInteractiveAsync();
     }
 
+    /// <summary>Opens every closed section of the sidebar: only the first one and the current page's start open.</summary>
+    protected async Task OpenNavSectionsAsync()
+    {
+        var closed = Page.Locator("details.ci-sidenav-section:not([open]) > summary");
+        await Expect(Page.Locator("details.ci-sidenav-section").First).ToBeVisibleAsync();
+        while (await closed.CountAsync() is var count && count > 0)
+        {
+            await closed.First.ClickAsync();
+            await Expect(closed).ToHaveCountAsync(count - 1);
+        }
+    }
+
     protected Task OpenTabAsync(string pageId, string tabId) =>
         OpenTabAsync(this.Page.Locator($"[data-ui-id='{pageId}.tab.{tabId}']"));
 

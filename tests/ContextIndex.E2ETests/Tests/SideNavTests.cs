@@ -54,6 +54,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         await Page.SetViewportSizeAsync(1440, 1000);
         await GotoAsync("/");
         Assert.Equal(AdminSections.Select(k => Text(k)), await Headings.AllTextContentsAsync());
+        await OpenNavSectionsAsync();
         var monitoring = Navigation.GetByRole(AriaRole.List, new() { Name = "Monitoring", Exact = true });
         Assert.Equal(["Indexing Jobs", "Operations dashboard", "System monitor", "MCP analytics", "AI chat analytics", "API analytics", "Token analytics", "Search quality",
             "Reports", "My usage", "My notifications"], (await monitoring.Locator(".ci-nav-label").AllTextContentsAsync()).Select(t => t.Trim()));
@@ -79,6 +80,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         await GotoAsync("/");
         Assert.Equal(ReaderSections.Select(k => Text(k)), await Headings.AllTextContentsAsync());
         await Expect(Navigation.GetByText(Text("NavAi"), new() { Exact = true })).ToHaveCountAsync(0);
+        await OpenNavSectionsAsync();
         var developers = Navigation.GetByRole(AriaRole.List, new() { Name = Text("NavDevelopers"), Exact = true });
         Assert.Equal(["Integrations & MCP", "API docs", "API Access"], (await developers.Locator(".ci-nav-label").AllTextContentsAsync()).Select(t => t.Trim()));
         await Expect(ApiDocsLink()).ToBeVisibleAsync();
@@ -90,6 +92,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
     {
         await Page.SetViewportSizeAsync(1440, 1000);
         await GotoAsync("/projects");
+        await OpenNavSectionsAsync();
         var link = ApiDocsLink();
         await Expect(link).ToHaveAttributeAsync("href", "/api/docs");
         await Expect(link).ToHaveAttributeAsync("target", "_blank");
@@ -140,6 +143,9 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(link).ToHaveAttributeAsync("title", $"{Text("NavApiDocs")} {Text("ChatOpensInNewTab")}");
         await Expect(link.Locator(".ci-nav-newtab")).ToBeHiddenAsync();
         await Page.GetByRole(AriaRole.Button, new() { Name = "Expand navigation" }).ClickAsync();
+        // Expanded again, the sections are as before: Developers is closed.
+        await Expect(link).ToHaveCountAsync(0);
+        await OpenNavSectionsAsync();
         await Expect(link.Locator(".ci-nav-newtab")).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
@@ -156,6 +162,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(developers).ToBeInViewportAsync();
         var styles = await SectionStylesAsync();
         Assert.All(styles.Skip(1), s => Assert.Equal("1px", s[1]));
+        await OpenNavSectionsAsync();
         var link = ApiDocsLink();
         await link.ScrollIntoViewIfNeededAsync();
         await Expect(link).ToBeInViewportAsync();
@@ -173,6 +180,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         await WaitForInteractiveAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         Assert.Equal(AdminSections.Select(k => Text(k, "ar")), await Headings.AllTextContentsAsync());
+        await OpenNavSectionsAsync();
         var link = ApiDocsLink("ar");
         await Expect(link).ToBeVisibleAsync();
         await Expect(link).ToHaveAttributeAsync("target", "_blank");
@@ -185,6 +193,49 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         Assert.True(mark!.X + mark.Width <= label!.X + 1, "The new-tab mark is not on the left of the label.");
         await Page.GotoAsync("/culture/set?culture=en&returnUrl=%2F");
         await AssertHealthyAsync();
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task Sections_toggle_with_the_keyboard_and_keep_their_state_across_navigation_and_reload(string code)
+    {
+        await Page.SetViewportSizeAsync(1440, 1000);
+        await GotoAsync($"/culture/set?culture={code}&returnUrl=%2F");
+        // Closed, its entries are out of the accessibility tree and the tab order.
+        var sections = Navigation.Locator("details.ci-sidenav-section");
+        var open = Navigation.Locator("details.ci-sidenav-section[open] > summary");
+        await Expect(open).ToHaveTextAsync([Text("NavWorkspace", code)]);
+        await Expect(ApiDocsLink(code)).ToHaveCountAsync(0);
+
+        var developers = Navigation.Locator("#nav-NavDevelopers");
+        await developers.FocusAsync();
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(ApiDocsLink(code)).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("Space");
+        await Expect(ApiDocsLink(code)).ToHaveCountAsync(0);
+        await Page.Keyboard.PressAsync("Space");
+        await Expect(ApiDocsLink(code)).ToBeVisibleAsync();
+
+        // In-app navigation: the same nodes, the target's section opens, nothing closes.
+        await developers.EvaluateAsync("summary => window.previousToggle = summary");
+        await Page.EvaluateAsync("Blazor.navigateTo('/admin/settings')");
+        await Expect(open).ToHaveTextAsync([Text("NavWorkspace", code), Text("NavDevelopers", code), Text("Administration", code)]);
+        Assert.True(await developers.EvaluateAsync<bool>("summary => summary === window.previousToggle"), "The sidebar was rebuilt.");
+
+        // A reload restores the choice and keeps the current page's section open.
+        await Navigation.Locator("#nav-NavWorkspace").ClickAsync();
+        // The toggle runs on the server: wait for it (and its stored choice) before reloading.
+        await Expect(open).ToHaveTextAsync([Text("NavDevelopers", code), Text("Administration", code)]);
+        await GotoAsync("/admin/settings");
+        await Expect(open).ToHaveTextAsync([Text("NavDevelopers", code), Text("Administration", code)]);
+
+        // The icon rail shows every entry.
+        await Page.Locator(".ci-topbar-collapse").ClickAsync();
+        await Expect(open).ToHaveCountAsync(await sections.CountAsync());
+        await Expect(ApiDocsLink(code)).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+        await Page.GotoAsync("/culture/set?culture=en&returnUrl=%2F");
     }
 
     /// <summary>Screenshots of the sidebar (light, dark, Arabic, collapsed, phone drawer) when CONTEXTINDEX_E2E_SCREENSHOTS is set.</summary>
