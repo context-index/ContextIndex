@@ -138,12 +138,20 @@ public sealed class ClientAgentPolicyService(IServiceScopeFactory scopes, TimePr
         AllowedRoles = Trim(policy.AllowedRoles),
         AllowedGroups = Trim(policy.AllowedGroups),
         AllowedUsers = Trim(policy.AllowedUsers),
+        GroupQuotaBytes = Trim(policy.GroupQuotaBytes),
         ExtraExcludePatterns = Trim(policy.ExtraExcludePatterns),
         PersonalIndexing = policy.PersonalIndexing ?? new ClientAgentPersonalIndexing(),
         MinimumAgentVersion = string.IsNullOrWhiteSpace(policy.MinimumAgentVersion) ? null : policy.MinimumAgentVersion.Trim(),
     };
 
     private static IReadOnlyList<string> Trim(IReadOnlyList<string>? values) => values is null ? [] : values.Select(v => v?.Trim() ?? "").ToList();
+
+    private static Dictionary<string, long> Trim(IReadOnlyDictionary<string, long>? quotas)
+    {
+        var trimmed = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var (group, bytes) in quotas ?? new Dictionary<string, long>()) trimmed[group.Trim()] = bytes;
+        return trimmed;
+    }
 
     /// <summary>The policy as JSON without the bookkeeping (who changed it when), for the audit description of a change.</summary>
     private static string Comparable(ClientAgentPolicy policy) => JsonSerializer.Serialize(policy with { ChangedAt = null, ChangedBy = null }, Json);

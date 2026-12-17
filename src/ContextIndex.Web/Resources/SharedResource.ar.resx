@@ -8180,6 +8180,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>استخدام حصة السياسة ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>الحصة</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>حُفظت حصة المستخدم {0}.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>حصة المجموعة {0}</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>حصة التخزين لكل مجموعة (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>سطر لكل مجموعة: المجموعة = الحجم بالميغابايت (MB). تُطبَّق أولًا الحصة الخاصة بالمستخدم، ثم أكبر حصة بين مجموعات موفر الهوية التي ينتمي إليها، ثم حصة التخزين لكل مستخدم.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>اكتب مجموعة واحدة في كل سطر بالصيغة: المجموعة = MB، ودون تكرار أي مجموعة.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>تعليق</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>تعليق المساحة الشخصية للمستخدم {0}</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>هل تريد تعليق المساحة الشخصية للمستخدم {0}؟ ستتوقف أجهزتها عن المزامنة فورًا، وتبقى المشاريع قابلة للبحث لمالكها. يمكنك استئناف المساحة لاحقًا.</value></data>

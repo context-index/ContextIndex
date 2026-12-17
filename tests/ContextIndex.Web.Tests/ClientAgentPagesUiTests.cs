@@ -410,13 +410,14 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         Assert.Equal("5120", cut.Find("#agent-policy-quota").GetAttribute("value"));
         Assert.Equal("50", cut.Find("#agent-policy-max-file").GetAttribute("value"));
         Assert.Equal("15", cut.Find("#agent-policy-code-minutes").GetAttribute("value"));
-        HasUiIds(cut, "admin.client-agents.policy", "admin.client-agents.policy.enabled", "admin.client-agents.policy.allowed-roles", "admin.client-agents.policy.quota",
+        HasUiIds(cut, "admin.client-agents.policy", "admin.client-agents.policy.enabled", "admin.client-agents.policy.allowed-roles", "admin.client-agents.policy.quota", "admin.client-agents.policy.group-quotas",
             "admin.client-agents.policy.max-devices", "admin.client-agents.policy.secret-scan", "admin.client-agents.policy.code-lifetime",
             "admin.client-agents.policy.personal-indexing.cpu");
         Assert.Empty(cut.FindAll("[data-testid='agent-policy-save']"));
 
         cut.Find("#agent-policy-enabled").Change(true);
         cut.Find("#agent-policy-groups").Input("developers\nqa");
+        cut.Find("#agent-policy-group-quotas").Input("developers = 20480");
         // Only a changed form shows the save bar (save, discard, the number of field errors).
         cut.WaitForElement("[data-testid='agent-policy-save']");
         HasUiIds(cut, "admin.client-agents.policy.save-bar", "admin.client-agents.policy.save", "admin.client-agents.policy.discard");
@@ -426,8 +427,22 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         Assert.True(dashboard.Saved!.Enabled);
         Assert.Equal(["developers", "qa"], dashboard.Saved.AllowedGroups);
         Assert.Equal(5 * ClientAgentPolicy.GiB, dashboard.Saved.QuotaBytesPerUser);
+        Assert.Equal(20 * ClientAgentPolicy.GiB, Assert.Single(dashboard.Saved.GroupQuotaBytes, q => q.Key == "developers").Value);
         // Saving switched the feature on: the notice is gone.
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-testid='agent-admin-notice']")));
+    }
+
+    [Fact]
+    public void A_group_quota_line_that_is_not_group_and_MB_is_not_saved()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true);
+        var cut = RenderAdmin("policy");
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-policy-form']")));
+        cut.Find("#agent-policy-group-quotas").Input("developers");
+        cut.WaitForElement("[data-testid='agent-policy-save']").Click();
+        cut.WaitForAssertion(() => Assert.Contains("group = MB, each group once", cut.Find("#agent-policy-group-quotas").Closest(".ci-field")!.TextContent,
+            StringComparison.Ordinal));
+        Assert.Null(dashboard.Saved);
     }
 
     [Fact]
@@ -563,6 +578,23 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Contains("Deleted on", cut.Find("[data-testid='agent-admin-areas']").TextContent, StringComparison.Ordinal));
         Assert.Empty(cut.FindAll("[data-testid='agent-area-resume']"));
         Assert.Empty(cut.FindAll("[data-testid='agent-area-suspend']"));
+    }
+
+    [Fact]
+    public void The_areas_say_where_each_quota_comes_from()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true) with
+        {
+            Areas =
+            [
+                Area("u-alice", "Alice") with { QuotaSource = ClientAgentQuotaSources.User },
+                Area("u-bob", "Bob") with { QuotaSource = ClientAgentQuotaSources.Group, QuotaGroup = "developers" },
+                Area("u-carol", "Carol"),
+            ],
+        };
+        var cut = RenderAdmin("areas");
+        cut.WaitForAssertion(() => Assert.Equal(["Own quota of this user", "Quota of the group developers", "Quota of the policy"],
+            cut.FindAll("[data-testid='agent-area-quota-source']").Select(e => e.TextContent.Trim())));
     }
 
     [Fact]
