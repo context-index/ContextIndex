@@ -209,6 +209,26 @@ public sealed class ChatDownloadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_download_can_be_retried_as_soon_as_its_failure_is_announced()
+    {
+        var stillRunning = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Downloads.Changed += p => { if (p.State == ChatDownloadStates.Failed) stillRunning.TrySetResult(Downloads.IsRunning(p.ModelId)); };
+        factory.Hub.CorruptContent = true;
+        try
+        {
+            await Downloads.StartAsync(Request, "admin", null, CancellationToken.None);
+            Assert.False(await stillRunning.Task.WaitAsync(TimeSpan.FromSeconds(30)));
+        }
+        finally
+        {
+            factory.Hub.CorruptContent = false;
+        }
+        var retry = await Downloads.StartAsync(Request, "admin", null, CancellationToken.None);
+        var done = await WaitAsync(retry.ModelId, ChatDownloadStates.Completed, ChatDownloadStates.Failed);
+        Assert.Equal(ChatDownloadStates.Completed, done.State);
+    }
+
+    [Fact]
     public async Task A_checksum_mismatch_discards_the_file()
     {
         factory.Hub.CorruptContent = true;
