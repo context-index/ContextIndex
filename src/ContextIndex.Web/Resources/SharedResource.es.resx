@@ -8275,8 +8275,8 @@
   <data name="ChatAttachmentRemove" xml:space="preserve"><value>Quitar el adjunto {0}</value></data>
   <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Las imágenes en el chat necesitan el plugin Chat attachments</value></data>
   <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Los archivos en el chat necesitan el plugin Chat attachments</value></data>
-  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Instala y activa el plugin Chat attachments y después enciéndelo en Administración &gt; Plugins &gt; Puntos de extensión.</value></data>
-  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Pide a un administrador que instale y encienda el plugin Chat attachments.</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Instale y active el plugin Chat attachments y después actívelo en Administración &gt; Plugins &gt; Puntos de extensión.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Pida a un administrador que instale y active el plugin Chat attachments.</value></data>
   <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Abrir la tienda de plugins</value></data>
   <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Adjuntos del chat</value></data>
   <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Integrado: el chat solo admite texto; «Añadir imagen» y «Añadir archivo» indican el plugin necesario.</value></data>
@@ -8284,10 +8284,10 @@
   <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Este tipo de archivo no se puede adjuntar.</value></data>
   <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Los adjuntos de este tipo necesitan el plugin Chat attachments.</value></data>
   <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>El archivo no se aceptó: {0}</value></data>
-  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>El plugin no pudo recibir el archivo. Inténtalo de nuevo o consulta a tu administrador.</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>El plugin no pudo recibir el archivo. Inténtelo de nuevo o consulte a su administrador.</value></data>
   <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Con una pregunta se pueden enviar como máximo {0} adjuntos.</value></data>
-  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Tus adjuntos superarían los {0} que puedes almacenar. Elimina las conversaciones que ya no necesites.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Sus adjuntos superarían los {0} que puede almacenar. Elimine las conversaciones que ya no necesite.</value></data>
   <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>No se encontró el adjunto.</value></data>
-  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>El modelo '{0}' no puede leer imágenes. Elige un modelo que lea imágenes o quita las imágenes.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>El modelo '{0}' no puede leer imágenes. Elija un modelo que lea imágenes o quite las imágenes.</value></data>
   <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Una imagen o un archivo adjunto no se usó en esta respuesta.</value></data>
 </root>
