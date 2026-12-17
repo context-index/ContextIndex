@@ -58,8 +58,8 @@ Die Startdatei:
 
 1. schreibt `.env` mit der Version des Downloads und zufälligen Datenbankpasswörtern, nur für deinen Benutzer lesbar; sie gibt sie nie aus;
 2. fragt, welcher Ordner deine Projekte enthält: Unter Windows öffnet sich ein Ordnerdialog (*Welcher Ordner enthält deine Projekte?*;
-   Abbrechen überspringt), unter Linux und macOS gibst du den Pfad ein (leer überspringt). Sie bindet den Ordner **nur lesend** unter
-   `/sources/<name>` ein. Sie lehnt ein ganzes Laufwerk, Ordner des Betriebssystems und einen Ordner ab, der den Startordner (mit `.env`)
+   Abbrechen überspringt), unter Linux und macOS gibst du den Pfad ein (leer überspringt). Dabei bindet sie den Ordner **nur lesend** unter
+   `/sources/<name>` ein. Die Startdatei lehnt ein ganzes Laufwerk, Ordner des Betriebssystems und einen Ordner ab, der den Startordner (mit `.env`)
    enthält, und fragt nach, bevor sie deinen ganzen Benutzerordner teilt;
 3. verwendet die GPU, wenn eine NVIDIA-Karte in Docker funktioniert (ein kurzer Testcontainer entscheidet): das Image
    `<version>-gpu-nvidia` mit `compose.release.gpu.yaml` und denselben Daten-Volumes; sonst, oder wenn dieser Start fehlschlägt, die CPU.
@@ -161,7 +161,7 @@ Im Standardcontainer laufen Embeddings und lokaler Chat auf der CPU. Für eine p
 
 Das NVIDIA Container Toolkit verwendet standardmässig `compute,utility`. Damit kann `nvidia-smi` die GPU anzeigen, auch wenn der NVIDIA-Vulkan-Treiber und sein Manifest (ICD) fehlen. Der lokale Chat und WebGPU-Embeddings benötigen diesen Treiber. Ergänze beim Erstellen des Containers den Befehl `docker run` um `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics`. Verwende auf Kaggle oder in einem Kubernetes-Cluster mit fest vorgegebenen Treiberfunktionen das NVIDIA-Beschleunigungspaket (CUDA), sofern es verfügbar ist.
 
-Mit der [Startdatei](#start-file) brauchst du nichts davon: Sie erkennt eine NVIDIA-Karte, die in Docker funktioniert, und fügt
+Mit der [Startdatei](#start-file) brauchst du nichts davon: Die Startdatei erkennt eine NVIDIA-Karte, die in Docker funktioniert, und fügt
 `compose.release.gpu.yaml` hinzu (Image `<version>-gpu-nvidia`, alle GPUs, der Vulkan-Treiber). Es behält die Daten- und Modell-Volumes
 von `compose.release.yaml`, sodass ein Wechsel zwischen CPU und GPU alles behält (`compose.gpu.yaml` baut aus dem Quellcode und hat eigene
 Volumes).
