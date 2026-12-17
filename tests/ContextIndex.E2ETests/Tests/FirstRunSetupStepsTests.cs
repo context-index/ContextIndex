@@ -122,10 +122,12 @@ public sealed class FirstRunSetupStepsTests(FirstRunContainerServerFixture fixtu
         await Page.GetByTestId("setup-postgres-back").ClickAsync();
         await ContinueToAdministratorAsync();
         await Page.GetByTestId("setup-administrator-back").ClickAsync();
+        await Expect(Page.GetByTestId("setup-models")).ToBeVisibleAsync();
+        await Page.GetByTestId("setup-models-back").ClickAsync();
         await Expect(Page.GetByTestId("setup-usage")).ToBeVisibleAsync();
         await Page.Locator("#usageFeatureUsage").UncheckAsync();
         await Page.GetByTestId("setup-usage-continue").ClickAsync();
-        await Expect(Page.GetByTestId("setup-administrator")).ToBeVisibleAsync();
+        await ChooseSetupModelsAsync();
         await Page.GetByLabel("Display name").FillAsync("The Owner");
         await SubmitAdministratorAsync("owner", AdminPasswordTyped, AdminPasswordTyped + "x");
         await Expect(Page.Locator("#setup-error")).ToBeFocusedAsync();
@@ -137,9 +139,12 @@ public sealed class FirstRunSetupStepsTests(FirstRunContainerServerFixture fixtu
         Assert.True(await SameWindowAsync());
         // The usage choice is kept when going back.
         await Page.GetByTestId("setup-administrator-back").ClickAsync();
+        await Page.GetByTestId("setup-models-back").ClickAsync();
         await Expect(Page.Locator("#usageFeatureUsage")).Not.ToBeCheckedAsync();
         await Expect(Page.Locator("#usageStatistics")).ToBeCheckedAsync();
         await Page.GetByTestId("setup-usage-continue").ClickAsync();
+        // The accepted models are kept too.
+        await ChooseSetupModelsAsync();
 
         await SubmitAdministratorAsync("owner", AppServer.AdminPassword);
         await CompleteSetupAfterAdministratorAsync();
@@ -213,6 +218,9 @@ public sealed class FirstRunSetupArabicTests(FirstRunArabicServerFixture fixture
         await Page.GetByTestId("setup-database-continue").ClickAsync();
         await Expect(Page.Locator("#setup-step-title")).ToHaveTextAsync(Arabic("SetupStepUsage"));
         await Page.GetByTestId("setup-usage-continue").ClickAsync();
+        await Expect(Page.Locator("#setup-step-title")).ToHaveTextAsync(Arabic("SetupStepModels"));
+        await ExpectNoHorizontalScrollAsync();
+        await ChooseSetupModelsAsync();
         await Expect(Page.Locator("#setup-step-title")).ToHaveTextAsync(Arabic("SetupAdministratorTitle"));
         await ExpectNoHorizontalScrollAsync();
         await Page.Locator("#password").FillAsync(AppServer.AdminPassword);

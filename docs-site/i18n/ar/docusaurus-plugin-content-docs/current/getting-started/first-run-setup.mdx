@@ -1,6 +1,6 @@
 ---
 title: إعداد التشغيل الأول
-description: رمز الإعداد، وقاعدة البيانات، وإحصاءات الاستخدام، وأول مسؤول، خطوة بخطوة، ثم رموز الاسترداد وخطوة البريد الإلكتروني الاختيارية. كل حقل وكل تحقق وكل رسالة في إعداد التشغيل الأول.
+description: رمز الإعداد، وقاعدة البيانات، وإحصاءات الاستخدام، والنماذج الافتراضية، وأول مسؤول، خطوة بخطوة، ثم رموز الاسترداد وخطوة البريد الإلكتروني الاختيارية. كل حقل وكل تحقق وكل رسالة في إعداد التشغيل الأول.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -14,7 +14,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. **صفحة الإعداد** (<span class="ci-ui" data-key="SetupTitle">مرحبًا بك في ContextIndex</span>)، وتعرض جزءًا واحدًا في كل مرة: **رمز الإعداد** الذي
    يُستخدم مرة واحدة من وحدة تحكم الخادم أو سجله، و**قاعدة البيانات** التي تخزّن المستخدمين والإعدادات والمشاريع، وخيار **إحصاءات
-   الاستخدام**، و**حساب المسؤول**.
+   الاستخدام**، و**النماذج** الافتراضية، و**حساب المسؤول**.
 2. **رموز الاسترداد** للمسؤول (<span class="ci-ui" data-key="SetupStepCodes">التشغيل الأول · الخطوة 2 من 3</span>).
 3. اختياريًا، إعداد **البريد الإلكتروني (SMTP)** مع رسالة اختبار (<span class="ci-ui" data-key="SetupStepEmail">التشغيل الأول · الخطوة 3 من 3 (اختيارية)</span>).
 
@@ -58,6 +58,7 @@ import Screenshot from '@site/src/components/Screenshot';
   (<span class="ci-ui" data-key="ValidationProblemsOne">مشكلة واحدة تحتاج إلى انتباهك</span>)، ويعرض كل حقل رسالته الخاصة.
   وتنتقل بؤرة التركيز إلى القائمة (فتقرؤها قارئات الشاشة)، وينقلك كل بند فيها إلى الحقل المعني. وتظهر نتيجة اختبار الاتصال مباشرةً
   أسفل زر الاختبار.
+- **رقم الإصدار ظاهر.** تعرض كل صفحة من صفحات الإعداد رقم إصدار ContextIndex في أسفلها.
 
 ## قبل أن تبدأ {#before-you-start}
 
@@ -445,7 +446,44 @@ connection could not be saved under Database connections; enter it there`)، ف�
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">العودة إلى الإعداد</span>. لا تتوفر المعاينة إلا ما دام الإعداد مطلوبًا؛ وبعده
    تعرضها صفحة الإدارة ← إحصاءات الاستخدام.
 
-### 4. المسؤول {#step-1--administrator}
+### 4. النماذج {#models-step}
+
+<span class="ci-ui" data-key="SetupModelsIntro">اختر النماذج المحلية التي يستخدمها ContextIndex افتراضيًا: نموذج للبحث (التضمين) ونموذج للمحادثة. النماذج الموصى بها لهذا الخادم محددة مسبقًا.</span>
+
+<Screenshot
+  name="setup/models"
+  pending
+  alt="جزء النماذج: عتاد هذا الخادم، ونموذج التضمين ونموذج المحادثة مع تحديد الموصى بهما، ومربع الموافقة على التراخيص، وزر المتابعة"
+  marks={[
+    {n: 1, region: 'hardware'},
+    {n: 2, region: 'embedding'},
+    {n: 3, region: 'chat'},
+    {n: 4, region: 'accept'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. العتاد الذي تعرّف عليه ContextIndex: الذاكرة، وخيوط المعالج، وبطاقة الرسوميات حين يستطيع استخدامها.
+2. <span class="ci-ui" data-key="EmbeddingModel">نموذج التضمين</span>: يُستخدم في البحث. يعرض كل خيار حجم التنزيل (أو أنه مثبَّت)، والترخيص، وما يصلح له النموذج؛ وتظهر على الخيار المحدد مسبقًا عبارة <span class="ci-ui" data-key="AiRecommended">موصى به</span> مع السبب.
+3. <span class="ci-ui" data-key="SetupModelsChat">نموذج المحادثة</span>: النموذج الافتراضي للمحادثة. تُستبعد النماذج التي لا تتسع لها ثلاثة أرباع الذاكرة. وإذا كانت المحادثة معطَّلة في إعدادات الخادم (`ContextIndex:Chat:Allowed=false`) فلا يُختار سوى نموذج التضمين.
+4. <span class="ci-ui" data-key="SetupModelsAccept">أوافق على تراخيص النماذج المختارة</span>: خانة إلزامية. ويعرض <span class="ci-ui" data-key="SetupModelsLicenses">تراخيص النماذج</span> رابط كل ترخيص.
+5. <span class="ci-ui" data-key="Continue">متابعة</span>: يُحفظ الاختيار ويُطبَّق عند إنشاء حساب المسؤول.
+
+يتوقف الاختيار المسبق على الخادم:
+
+| هذا الخادم | نموذج التضمين | نموذج المحادثة |
+|---|---|---|
+| عتاد غير معروف، أو ذاكرة أقل من 7 غيغابايت، أو أقل من 4 خيوط معالج | multilingual-e5-small (int8, نحو 130 MB) | Qwen2.5 0.5B Instruct (نحو 0.5 GB) |
+| بطاقة رسوميات مستقلة | multilingual-e5-small (fp16, نحو 240 MB) | Qwen3 8B إذا توفرت 7.5 غيغابايت من ذاكرة الرسوميات و15 غيغابايت من الذاكرة على الأقل، وإلا فكما في الصفوف التالية |
+| من دون بطاقة رسوميات، مع 30 غيغابايت من الذاكرة و16 خيط معالج على الأقل | Snowflake Arctic Embed L v2.0 (نحو 560 MB) | Qwen3 4B (نحو 2.3 GB) |
+| 15 غيغابايت من الذاكرة و8 خيوط معالج على الأقل | multilingual-e5-small (int8, نحو 130 MB) | Qwen3 4B (نحو 2.3 GB) |
+| أي خادم آخر | multilingual-e5-small (int8, نحو 130 MB) | Qwen3 1.7B (نحو 1.7 GB) |
+
+إذا لم تكفِ المساحة الحرة على القرص للنماذج الموصى بها، يُحدَّد مسبقًا أصغر نموذجين. ولا يُحدَّد مسبقًا أبدًا نموذج له شروط ترخيص خاصة (EmbeddingGemma).
+
+لا يُنزَّل شيء قبل إنشاء حساب المسؤول. بعد ذلك تصبح النماذج المختارة هي الافتراضية وتجري تنزيلاتها **في الخلفية**: يستمر الإعداد فورًا. تابِع التنزيلات، وأعِد المحاولة عند الفشل، من <span class="ci-ui" data-key="Administration">الإدارة</span> ← <span class="ci-ui" data-key="NavModels">النماذج والتضمينات</span> و<span class="ci-ui" data-key="NavAiModels">نماذج الذكاء الاصطناعي المحلية</span>؛ ويصلك إشعار عند انتهاء التنزيل أو فشله. **ومن دون اتصال بالإنترنت** يكتمل الإعداد مع ذلك؛ نزِّل النماذج لاحقًا من هاتين الصفحتين. أما الأمر `contextindex setup-admin` فلا يختار أي نموذج.
+
+### 5. المسؤول {#step-1--administrator}
 
 <span class="ci-ui" data-key="SetupIntro">أنشئ أول حساب مسؤول. يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل.</span>
 
@@ -467,7 +505,7 @@ connection could not be saved under Database connections; enter it there`)، ف�
 | 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | لا | `Administrator` | حتى 120 حرفًا، ويظهر في الواجهة وسجل التدقيق. وإذا تركته فارغًا يُستخدم اسم المستخدم. |
 | 3 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | نعم | – | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> حتى 256 حرفًا. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">تأكيد كلمة المرور</span> | نعم | – | كلمة المرور نفسها مرة أخرى. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span> | | | ينشئ الحساب بدور المسؤول مع خيار إحصاءات الاستخدام، ويسجّل دخولك، ويفتح [رموز الاسترداد](#step-2--recovery-codes). |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span> | | | ينشئ الحساب بدور المسؤول مع خيار إحصاءات الاستخدام والنماذج المختارة، ويسجّل دخولك، ويفتح [رموز الاسترداد](#step-2--recovery-codes). |
 
 وعند رفض النموذج يبقى اسم المستخدم والاسم المعروض، ويُفرَّغ حقلا كلمة المرور
 (<span class="ci-ui" data-key="SetupPasswordAgain">أدخل كلمة المرور مرة أخرى: لا تُرسل أبدًا إلى المتصفح.</span>):

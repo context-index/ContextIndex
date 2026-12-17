@@ -10,8 +10,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace ContextIndex.Web.Security;
 
 /// <summary>
-/// The steps of the first-run setup page (<c>/account/setup?step=…</c>), one at a time: the setup token, the database, the usage statistics
-/// and the administrator account. The token step's form checks the token once and leaves the encrypted proof in the browser
+/// The steps of the first-run setup page (<c>/account/setup?step=…</c>), one at a time: the setup token, the database, the usage statistics,
+/// the models (<see cref="SetupModels"/>) and the administrator account. The token step's form checks the token once and leaves the encrypted proof in the browser
 /// (<see cref="SetupTokenProof"/>); the later steps need that proof. Values entered in a step stay in the browser's draft
 /// (<see cref="SetupDrafts"/>).
 /// </summary>
@@ -20,10 +20,11 @@ public static class SetupSteps
     public const string Token = "token";
     public const string Database = "database";
     public const string Usage = "usage";
+    public const string Models = "models";
     public const string Administrator = "administrator";
 
     /// <summary>The steps in their order.</summary>
-    public static readonly IReadOnlyList<string> All = [Token, Database, Usage, Administrator];
+    public static readonly IReadOnlyList<string> All = [Token, Database, Usage, Models, Administrator];
 
     /// <summary>The step's index (0 for an unknown value).</summary>
     public static int IndexOf(string? step) => Math.Max(0, All.ToList().IndexOf(step ?? ""));
@@ -54,7 +55,7 @@ public static class SetupSteps
             if (await AccountEndpoints.RejectSetupTokenAsync(tokens.Verify(SetupTokenProof.Candidate(http, null)), audit, "usage statistics step") is { } tokenError)
                 return Results.LocalRedirect("/account/setup?error=" + tokenError);
             drafts.Update(http, d => d with { UsageStatistics = IsChecked(usageStatistics), FeatureUsage = IsChecked(usageFeatureUsage) });
-            return Results.LocalRedirect("/account/setup?step=" + Administrator);
+            return Results.LocalRedirect("/account/setup?step=" + Models);
         });
     }
 

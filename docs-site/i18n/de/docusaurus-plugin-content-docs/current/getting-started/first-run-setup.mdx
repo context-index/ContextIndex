@@ -1,6 +1,6 @@
 ---
 title: Ersteinrichtung
-description: Das Einrichtungs-Token, die Datenbank, die Nutzungsstatistik und der erste Administrator, Schritt für Schritt, danach die Wiederherstellungscodes und der optionale E-Mail-Schritt. Jedes Feld, jede Prüfung und jede Meldung der Ersteinrichtung.
+description: Das Einrichtungs-Token, die Datenbank, die Nutzungsstatistik, die Standardmodelle und der erste Administrator, Schritt für Schritt, danach die Wiederherstellungscodes und der optionale E-Mail-Schritt. Jedes Feld, jede Prüfung und jede Meldung der Ersteinrichtung.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -14,7 +14,7 @@ die **Einrichtungsseite** (`/account/setup`). Die Ersteinrichtung hat drei Schri
 
 1. Die **Einrichtungsseite** (<span class="ci-ui" data-key="SetupTitle">Willkommen bei ContextIndex</span>), ein Teil nach dem anderen: das einmalige
    **Einrichtungs-Token** aus der Konsole oder dem Protokoll des Servers, die **Datenbank**, die Benutzer, Einstellungen und Projekte speichert, die
-   Entscheidung zur **Nutzungsstatistik** und das **Administratorkonto**.
+   Entscheidung zur **Nutzungsstatistik**, die **Standardmodelle** und das **Administratorkonto**.
 2. Die **Wiederherstellungscodes** des Administrators (<span class="ci-ui" data-key="SetupStepCodes">Ersteinrichtung · Schritt 2 von 3</span>).
 3. Optional **E-Mail (SMTP)** mit einer Testnachricht (<span class="ci-ui" data-key="SetupStepEmail">Ersteinrichtung · Schritt 3 von 3 (optional)</span>).
 
@@ -61,6 +61,7 @@ Bei den meisten Installationen brauchst du nur das Token und ein Passwort: SQLit
   (<span class="ci-ui" data-key="ValidationProblemsOne">1 Problem muss behoben werden</span>), und jedes Feld zeigt seine eigene Meldung.
   Die Liste erhält den Fokus (Screenreader lesen sie vor); jeder Eintrag springt zu seinem Feld. Das Ergebnis eines Verbindungstests erscheint
   direkt unter der Test-Schaltfläche.
+- **Die Version wird angezeigt.** Jede Seite der Einrichtung zeigt unten die Version von ContextIndex.
 
 ## Bevor du beginnst {#before-you-start}
 
@@ -459,7 +460,44 @@ Die Vorschau ist das echte JSON des nächsten Berichts dieser Installation, bevo
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Zurück zur Einrichtung</span>. Die Vorschau gibt es nur, solange die Einrichtung nötig ist;
    danach zeigt sie Administration → Nutzungsstatistik.
 
-### 4. Administrator {#step-1--administrator}
+### 4. Modelle {#models-step}
+
+<span class="ci-ui" data-key="SetupModelsIntro">Wähle die lokalen Modelle, die ContextIndex standardmässig nutzt: eines für die Suche (Embeddings) und eines für den Chat. Die für diesen Server empfohlenen sind bereits ausgewählt.</span>
+
+<Screenshot
+  name="setup/models"
+  pending
+  alt="Der Teil Modelle: die Hardware dieses Servers, das Embedding-Modell und das Chat-Modell mit den empfohlenen vorausgewählt, das Kontrollkästchen für die Lizenzen und Weiter"
+  marks={[
+    {n: 1, region: 'hardware'},
+    {n: 2, region: 'embedding'},
+    {n: 3, region: 'chat'},
+    {n: 4, region: 'accept'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. Die erkannte Hardware: Arbeitsspeicher, Prozessor-Threads und, wenn ContextIndex eine nutzen kann, die Grafikkarte.
+2. <span class="ci-ui" data-key="EmbeddingModel">Embedding-Modell</span>: für die Suche. Jeder Eintrag zeigt die Downloadgrösse (oder dass das Modell installiert ist), die Lizenz und wofür sich das Modell eignet; beim vorausgewählten steht <span class="ci-ui" data-key="AiRecommended">Empfohlen</span> und warum.
+3. <span class="ci-ui" data-key="SetupModelsChat">Chat-Modell</span>: das Standardmodell des Chats. Modelle, die nicht in drei Viertel des Arbeitsspeichers passen, fehlen. Ist der Chat in der Konfiguration ausgeschaltet (`ContextIndex:Chat:Allowed=false`), wählst du nur das Embedding-Modell.
+4. <span class="ci-ui" data-key="SetupModelsAccept">Ich akzeptiere die Lizenzen der gewählten Modelle</span> ist Pflicht. <span class="ci-ui" data-key="SetupModelsLicenses">Lizenzen der Modelle</span> verlinkt jede Lizenz.
+5. <span class="ci-ui" data-key="Continue">Weiter</span>: Die Wahl wird gemerkt und beim Anlegen des Administrators angewendet.
+
+Was vorausgewählt ist, hängt vom Server ab:
+
+| Dieser Server | Embedding-Modell | Chat-Modell |
+|---|---|---|
+| Unbekannte Hardware, weniger als 7 GB Arbeitsspeicher oder weniger als 4 Prozessor-Threads | multilingual-e5-small (int8, etwa 130 MB) | Qwen2.5 0.5B Instruct (etwa 0.5 GB) |
+| Eine dedizierte Grafikkarte | multilingual-e5-small (fp16, etwa 240 MB) | Qwen3 8B bei mindestens 7,5 GB Videospeicher und 15 GB Arbeitsspeicher, sonst wie in den Zeilen darunter |
+| Keine Grafikkarte, mindestens 30 GB Arbeitsspeicher und 16 Prozessor-Threads | Snowflake Arctic Embed L v2.0 (etwa 560 MB) | Qwen3 4B (etwa 2.3 GB) |
+| Mindestens 15 GB Arbeitsspeicher und 8 Prozessor-Threads | multilingual-e5-small (int8, etwa 130 MB) | Qwen3 4B (etwa 2.3 GB) |
+| Jeder andere Server | multilingual-e5-small (int8, etwa 130 MB) | Qwen3 1.7B (etwa 1.7 GB) |
+
+Hat der Datenträger zu wenig freien Platz für die empfohlenen Modelle, sind die beiden kleinsten vorausgewählt. Ein Modell mit eigenen Lizenzbedingungen (EmbeddingGemma) wird nie vorausgewählt.
+
+Vor dem Anlegen des Administrators wird nichts heruntergeladen. Danach werden die gewählten Modelle zum Standard und ihre Downloads laufen **im Hintergrund**: Die Einrichtung geht sofort weiter. Verfolge sie, und wiederhole einen fehlgeschlagenen, unter <span class="ci-ui" data-key="Administration">Administration</span> → <span class="ci-ui" data-key="NavModels">Modelle & Embeddings</span> und <span class="ci-ui" data-key="NavAiModels">Lokale KI-Modelle</span>; ein beendeter oder fehlgeschlagener Download erzeugt auch eine Benachrichtigung. **Ohne Internetzugang** wird die Einrichtung trotzdem abgeschlossen; lade die Modelle dann später auf diesen Seiten herunter. Der Befehl `contextindex setup-admin` wählt keine Modelle.
+
+### 5. Administrator {#step-1--administrator}
 
 <span class="ci-ui" data-key="SetupIntro">Lege das erste Administratorkonto an. Das Passwort muss mindestens 12 Zeichen lang sein.</span>
 
@@ -481,7 +519,7 @@ Die Vorschau ist das echte JSON des nächsten Berichts dieser Installation, bevo
 | 2 | <span class="ci-ui" data-key="DisplayName">Anzeigename</span> | nein | `Administrator` | Bis zu 120 Zeichen. Wird in der Oberfläche und im Audit-Protokoll angezeigt. Leer: Der Benutzername wird verwendet. |
 | 3 | <span class="ci-ui" data-key="Password">Passwort</span> | ja | – | <span class="ci-ui" data-key="PasswordRules">Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</span> Bis zu 256 Zeichen. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Passwort bestätigen</span> | ja | – | Dasselbe Passwort erneut. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">Administrator anlegen</span> | | | Legt das Konto mit der Rolle Administrator und der gewählten Nutzungsstatistik an, meldet dich an und öffnet [die Wiederherstellungscodes](#step-2--recovery-codes). |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">Administrator anlegen</span> | | | Legt das Konto mit der Rolle Administrator, der gewählten Nutzungsstatistik und den gewählten Modellen an, meldet dich an und öffnet [die Wiederherstellungscodes](#step-2--recovery-codes). |
 
 Ein abgelehntes Formular behält den Benutzernamen und den Anzeigenamen; beide Passwortfelder sind leer
 (<span class="ci-ui" data-key="SetupPasswordAgain">Gib das Passwort erneut ein: Es wird nie an den Browser zurückgesendet.</span>):

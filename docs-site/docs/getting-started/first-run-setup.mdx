@@ -1,6 +1,6 @@
 ---
 title: First-run setup
-description: The setup token, the database, the usage statistics and the first administrator, step by step, then the recovery codes and the optional e-mail step. Every field, every check and every message of the first-run setup.
+description: The setup token, the database, the usage statistics, the default models and the first administrator, step by step, then the recovery codes and the optional e-mail step. Every field, every check and every message of the first-run setup.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -14,7 +14,7 @@ the **setup page** (`/account/setup`). The first run has three steps:
 
 1. The **setup page** (<span class="ci-ui" data-key="SetupTitle">Welcome to ContextIndex</span>), one part at a time: the one-time
    **setup token** from the server's console or log, the **database** that stores users, settings and projects, the **usage
-   statistics** choice, and the **administrator account**.
+   statistics** choice, the default **models**, and the **administrator account**.
 2. The administrator's **recovery codes** (<span class="ci-ui" data-key="SetupStepCodes">First run · step 2 of 3</span>).
 3. Optionally **e-mail (SMTP)** with a test message (<span class="ci-ui" data-key="SetupStepEmail">First run · step 3 of 3 (optional)</span>).
 
@@ -58,6 +58,7 @@ Most installations only need the token and a password: SQLite is the default and
   (<span class="ci-ui" data-key="ValidationProblemsOne">1 problem needs your attention</span>), and each field shows its own message.
   The list receives the focus (screen readers read it); each entry jumps to its field. The result of a connection test appears right
   below the test button.
+- **The version is shown.** Every page of the setup shows the version of ContextIndex at the bottom.
 
 ## Before you start {#before-you-start}
 
@@ -455,7 +456,44 @@ The preview is the real JSON of the next report of this installation, before any
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Back to the setup</span>. The preview exists only while the setup is required;
    afterwards Administration → Usage statistics shows it.
 
-### 4. Administrator {#step-1--administrator}
+### 4. Models {#models-step}
+
+<span class="ci-ui" data-key="SetupModelsIntro">Choose the local models ContextIndex uses by default: one for search (embeddings) and one for the chat. The recommended ones are already selected for this server.</span>
+
+<Screenshot
+  name="setup/models"
+  pending
+  alt="The models part: the hardware of this server, the embedding model and the chat model with the recommended ones selected, the license check box and Continue"
+  marks={[
+    {n: 1, region: 'hardware'},
+    {n: 2, region: 'embedding'},
+    {n: 3, region: 'chat'},
+    {n: 4, region: 'accept'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. The hardware ContextIndex detected: memory, processor threads and, when it can use one, the graphics card.
+2. <span class="ci-ui" data-key="EmbeddingModel">Embedding model</span>: used for search. Each entry shows the download size (or that it is installed), the license and what the model is good for; the preselected one says <span class="ci-ui" data-key="AiRecommended">Recommended</span> and why.
+3. <span class="ci-ui" data-key="SetupModelsChat">Chat model</span>: the default model of the chat. Models that do not fit into three quarters of the memory are left out. When the configuration disables the chat (`ContextIndex:Chat:Allowed=false`), only the embedding model is chosen.
+4. <span class="ci-ui" data-key="SetupModelsAccept">I accept the licenses of the chosen models</span> is required. <span class="ci-ui" data-key="SetupModelsLicenses">Model licenses</span> links to every license.
+5. <span class="ci-ui" data-key="Continue">Continue</span>: the choice is kept and applied when the administrator is created.
+
+What is preselected depends on the server:
+
+| This server | Embedding model | Chat model |
+|---|---|---|
+| Unknown hardware, less than 7 GB of memory or fewer than 4 processor threads | multilingual-e5-small (int8, about 130 MB) | Qwen2.5 0.5B Instruct (about 0.5 GB) |
+| A dedicated graphics card | multilingual-e5-small (fp16, about 240 MB) | Qwen3 8B with at least 7.5 GB of video memory and 15 GB of memory, otherwise as in the rows below |
+| No graphics card, at least 30 GB of memory and 16 processor threads | Snowflake Arctic Embed L v2.0 (about 560 MB) | Qwen3 4B (about 2.3 GB) |
+| At least 15 GB of memory and 8 processor threads | multilingual-e5-small (int8, about 130 MB) | Qwen3 4B (about 2.3 GB) |
+| Every other server | multilingual-e5-small (int8, about 130 MB) | Qwen3 1.7B (about 1.7 GB) |
+
+When the disk has too little free space for the recommended models, the two smallest are preselected. A model with its own license terms (EmbeddingGemma) is never preselected.
+
+Nothing is downloaded before the administrator exists. Then the chosen models become the defaults and their downloads run **in the background**: the setup continues at once. Follow them, and retry a failed one, under <span class="ci-ui" data-key="Administration">Administration</span> → <span class="ci-ui" data-key="NavModels">Models & Embeddings</span> and <span class="ci-ui" data-key="NavAiModels">Local AI models</span>; a finished or failed download also raises a notification. **Without internet access** the setup still finishes; download the models later on those pages. The command `contextindex setup-admin` chooses no models.
+
+### 5. Administrator {#step-1--administrator}
 
 <span class="ci-ui" data-key="SetupIntro">Create the first administrator account. The password must have at least 12 characters.</span>
 
@@ -477,7 +515,7 @@ The preview is the real JSON of the next report of this installation, before any
 | 2 | <span class="ci-ui" data-key="DisplayName">Display name</span> | no | `Administrator` | Up to 120 characters. Shown in the interface and the audit log. Empty: the user name is used. |
 | 3 | <span class="ci-ui" data-key="Password">Password</span> | yes | – | <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span> Up to 256 characters. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Confirm password</span> | yes | – | The same password again. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">Create administrator</span> | | | Creates the account with the Administrator role and the usage statistics choice, signs you in and opens [the recovery codes](#step-2--recovery-codes). |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">Create administrator</span> | | | Creates the account with the Administrator role, the usage statistics choice and the chosen models, signs you in and opens [the recovery codes](#step-2--recovery-codes). |
 
 A refused form keeps the user name and the display name; both password fields are empty
 (<span class="ci-ui" data-key="SetupPasswordAgain">Enter the password again: it is never sent back to the browser.</span>):

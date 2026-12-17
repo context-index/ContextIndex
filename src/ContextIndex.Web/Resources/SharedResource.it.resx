@@ -7921,6 +7921,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>Inserisci il token di configurazione monouso che ContextIndex ha mostrato nella console o nel log.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>Indica un server PostgreSQL con pgvector. Tutti i controlli devono riuscire prima che venga usato.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>Scegli se questa installazione condivide statistiche d'uso anonime.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>Modelli</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>Scegli i modelli locali che ContextIndex usa per impostazione predefinita: uno per la ricerca (embedding) e uno per la chat. Quelli consigliati per questo server sono già selezionati.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>Modello di chat</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>Questo server: {0} di memoria, {1} thread del processore.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>Scheda grafica: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>Non è stato possibile rilevare l'hardware di questo server.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>il più piccolo, perché l'hardware di questo server è limitato o sconosciuto</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>un buon equilibrio tra qualità e velocità su questo server</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>adatto alla scheda grafica di questo server</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>migliore qualità di ricerca: questo server ha memoria e thread del processore in abbondanza</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>il più piccolo, perché il disco ha poco spazio libero</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>I download partono quando viene creato l'amministratore e proseguono in background, quindi non devi aspettare. Senza accesso a internet la configurazione termina comunque: scarica i modelli più tardi da {0}, nelle pagine {1} e {2}.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>Accetto le licenze dei modelli scelti</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>Licenze dei modelli</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>Scegli un modello di embedding.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>Scegli un modello di chat.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>Accetta le licenze dei modelli scelti per continuare.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>All'interno di un container, localhost è il container stesso, non il tuo server di database. Inserisci il nome del servizio Compose (ad esempio postgres) o host.docker.internal.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>Per questa configurazione è conservata una password (cifrata, mai rinviata): lascia il campo vuoto per usarla.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>Mostra tutti i controlli</value></data>

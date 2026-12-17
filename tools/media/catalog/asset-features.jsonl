@@ -3874,6 +3874,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.profile.security.rename-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.profile.security.sms-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.profile.security.sms-phone", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.recovery-codes.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3907,7 +3908,14 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.database.restarting", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.email.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3918,6 +3926,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "account.usage.tokens", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5126,6 +5135,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "account.profile.security.rename-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.profile.security.sms-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.profile.security.sms-phone", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.recovery-codes.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5159,7 +5169,14 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.database.restarting", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.email.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5170,6 +5187,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "account.usage.tokens", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6976,6 +6994,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.profile.security.rename-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.profile.security.sms-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.profile.security.sms-phone", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.recovery-codes.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7009,7 +7028,14 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.database.restarting", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.email.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7020,6 +7046,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "account.usage.tokens", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8717,6 +8744,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.profile.security.rename-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.profile.security.sms-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.profile.security.sms-phone", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.recovery-codes.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8750,7 +8778,14 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.database.restarting", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.email.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8761,6 +8796,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "account.usage.tokens", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14471,6 +14507,7 @@
 {"asset": "screenshot:search/reranked", "feature": "account.profile.security.rename-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.profile.security.sms-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.profile.security.sms-phone", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.recovery-codes.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14504,7 +14541,14 @@
 {"asset": "screenshot:search/reranked", "feature": "account.setup.database.restarting", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.email.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14515,6 +14559,7 @@
 {"asset": "screenshot:search/reranked", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "account.usage.tokens", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16033,6 +16078,12 @@
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16044,6 +16095,7 @@
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.usage.choice", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16078,6 +16130,14 @@
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models.chat", "relation": "shows", "origin": "auto", "rule": "string SetupModelsChat"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models.embedding", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModel"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16089,6 +16149,7 @@
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.usage.choice", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
 {"asset": "screenshot:setup/administrator-error", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/administrator-error", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16123,6 +16184,12 @@
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/central-database", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/central-database", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/central-database", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/central-database", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/central-database", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/central-database", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16133,6 +16200,7 @@
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/central-database", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/central-database", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/checks-no-createdb", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "route /account/setup"}
 {"asset": "screenshot:setup/checks-no-createdb", "feature": "account.setup.connector-checks", "relation": "shows", "origin": "auto", "rule": "string ConnectorNotReady"}
 {"asset": "screenshot:setup/checks-no-pgvector", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "route /account/setup"}
@@ -16171,6 +16239,12 @@
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16181,6 +16255,7 @@
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/database-sqlite", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.auth-layout.theme-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16219,7 +16294,14 @@
 {"asset": "screenshot:setup/email", "feature": "account.setup.email.form", "relation": "shows", "origin": "auto", "rule": "string SetupStepEmail"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.email.form.test", "relation": "shows", "origin": "auto", "rule": "string SetupEmailTest"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.email.skip", "relation": "shows", "origin": "auto", "rule": "string SetupEmailSkip"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.email.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16230,6 +16312,61 @@
 {"asset": "screenshot:setup/email", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/email", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/email", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator.confirm-password", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator.create", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator.display-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator.help", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator.password", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.administrator.user-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.connector-checks", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.help", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.database-name", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.docker-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.help", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.host", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.host-notes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.host-notes.compose", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.host-notes.direct", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.host-notes.host-machine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.password", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.port", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.result", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.test", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.tls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.use", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.postgres-form.user", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.restarting", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models.chat", "relation": "shows", "origin": "auto", "rule": "string SetupModelsChat"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models.embedding", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModel"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.token.field", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.token.help", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.token.request", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.token.state", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.usage.choice", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/models", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.auth-layout.theme-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16265,6 +16402,12 @@
 {"asset": "screenshot:setup/page", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/page", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/page", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/page", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/page", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/page", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/page", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.only-once", "relation": "shows", "origin": "auto", "rule": "string SetupTitle"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16276,6 +16419,7 @@
 {"asset": "screenshot:setup/page", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/page", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/page", "feature": "admin.usage-statistics.setup-option", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16311,6 +16455,14 @@
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models.chat", "relation": "shows", "origin": "auto", "rule": "string SetupModelsChat"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models.embedding", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModel"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16322,6 +16474,7 @@
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.usage.choice", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
 {"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-docker-hint", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16356,6 +16509,12 @@
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-form", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-form", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-form", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-form", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-form", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-form", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16366,6 +16525,7 @@
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-form", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-form", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16400,6 +16560,12 @@
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16410,6 +16576,7 @@
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-invalid-name", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16444,6 +16611,12 @@
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16454,6 +16627,7 @@
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-refused", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16488,6 +16662,14 @@
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models.chat", "relation": "shows", "origin": "auto", "rule": "string SetupModelsChat"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models.embedding", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModel"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16499,6 +16681,7 @@
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.usage.choice", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
 {"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/postgres-test-failed", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.auth-layout.theme-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.recovery-codes", "relation": "shows", "origin": "auto", "rule": "route /account/recovery-codes"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.recovery-codes.continue", "relation": "shows", "origin": "auto", "rule": "string Continue"}
@@ -16508,6 +16691,7 @@
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.recovery-codes.saved-check", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesSavedCheck"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.recovery-codes.setup-step", "relation": "shows", "origin": "auto", "rule": "string SetupStepCodes"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.recovery-codes.sign-out", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesSignOutHint"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.recovery-codes.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16542,6 +16726,12 @@
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16552,6 +16742,7 @@
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/recovery-codes", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16586,6 +16777,12 @@
 {"asset": "screenshot:setup/token", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16596,6 +16793,7 @@
 {"asset": "screenshot:setup/token", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16630,6 +16828,14 @@
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models.chat", "relation": "shows", "origin": "auto", "rule": "string SetupModelsChat"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models.embedding", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModel"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16641,6 +16847,7 @@
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.usage.choice", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
 {"asset": "screenshot:setup/token-error", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/token-error", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16675,6 +16882,14 @@
 {"asset": "screenshot:setup/usage", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models.chat", "relation": "shows", "origin": "auto", "rule": "string SetupModelsChat"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models.embedding", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModel"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16686,6 +16901,7 @@
 {"asset": "screenshot:setup/usage", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.usage.choice", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
 {"asset": "screenshot:setup/usage", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:setup/usage", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage-statistics-preview", "feature": "account.auth-layout.theme-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:setup/usage-statistics-preview", "feature": "account.setup.usage-statistics", "relation": "shows", "origin": "manual"}
 {"asset": "screenshot:setup/usage-statistics-preview", "feature": "account.setup.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPreviewTitle"}
@@ -16762,6 +16978,12 @@
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16772,6 +16994,7 @@
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "config.support.enabled", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16865,6 +17088,12 @@
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/page", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/page", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/page", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/page", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/page", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/page", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16875,6 +17104,7 @@
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/page", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/page", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.auth-layout.busy-mark", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.auth-layout.theme-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.recover", "relation": "shows", "origin": "manual"}
@@ -16913,6 +17143,12 @@
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16923,6 +17159,7 @@
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "config.support.enabled", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16980,6 +17217,7 @@
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.recovery-codes.list", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesTitle"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.recovery-codes.saved-check", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesSavedCheck"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.recovery-codes.sign-out", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesSignOutHint"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.recovery-codes.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.administrator", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.administrator.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17014,6 +17252,12 @@
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17024,6 +17268,7 @@
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recovery-codes", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.auth-layout.busy-mark", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.auth-layout.theme-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.reset-password", "relation": "shows", "origin": "auto", "rule": "route /account/reset-password"}
@@ -17062,6 +17307,12 @@
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17072,6 +17323,7 @@
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "config.support.enabled", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17157,6 +17409,12 @@
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17167,6 +17425,7 @@
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.sign-in-link", "relation": "shows", "origin": "auto", "rule": "route /account/sign-in-link"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "account.sign-in-link.form", "relation": "shows", "origin": "manual"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "config.support.enabled", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -17306,6 +17565,12 @@
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17316,6 +17581,7 @@
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "account.two-factor.code-form", "relation": "shows", "origin": "manual"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "config.support.enabled", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17401,6 +17667,12 @@
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17411,6 +17683,7 @@
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.two-factor.setup", "relation": "shows", "origin": "auto", "rule": "route /account/two-factor/setup"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.two-factor.setup.authenticator", "relation": "shows", "origin": "auto", "rule": "string SignInKindAuthenticator"}
 {"asset": "screenshot:sign-in/two-factor-setup", "feature": "account.two-factor.setup.email", "relation": "shows", "origin": "auto", "rule": "string SignInKindEmail"}
@@ -17458,6 +17731,12 @@
 {"asset": "screenshot:sso/login", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sso/login", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sso/login", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sso/login", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sso/login", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sso/login", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sso/login", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sso/login", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sso/login", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sso/login", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sso/login", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sso/login", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17468,6 +17747,7 @@
 {"asset": "screenshot:sso/login", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sso/login", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sso/login", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sso/login", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:support/page", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:support/page", "feature": "layout.toasts", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:support/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17850,6 +18130,12 @@
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.database.use-postgres", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.database.use-sqlite", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.error", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.models.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.models.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.models.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.models.licenses", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.steps", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.token.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17860,6 +18146,7 @@
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.usage", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.usage.back", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.usage.continue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "account.setup.version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "config.support.enabled", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
