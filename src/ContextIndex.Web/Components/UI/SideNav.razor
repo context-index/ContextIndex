@@ -4,7 +4,8 @@
 @* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
 @inject IStringLocalizer<SharedResource> L
 @* Primary navigation: grouped sections (a section without visible entries is left out, heading included), active item with
-   aria-current="page", optional badges; entries outside the application open in a new tab. *@
+   aria-current="page", optional badges; entries outside the application open in a new tab. Sections are collapsible (SideNavSection): at
+   first only the first one is open, and the one with the current page. *@
 <div class="ci-sidenav @(Collapsed ? "ci-sidenav-collapsed" : "")">
     <div class="ci-sidenav-brand">
         @* Brand (docs/brand): mark and wordmark in the theme's brand colours; collapsed, the mark only (the link keeps its name). *@
@@ -21,12 +22,13 @@
         <div class="ci-sidenav-switcher">@Switcher</div>
     }
     <nav aria-label="@L["PrimaryNavigation"]" class="ci-sidenav-nav" data-testid="side-nav" @attributes="AdditionalAttributes">
+        @{ var first = true; }
         @foreach (var section in NavCatalog.Sections)
         {
             var entries = section.Entries.Where(e => (IsAdministrator || !e.AdminOnly) && Hidden?.Contains(e.Href) != true).ToList();
             if (entries.Count == 0) continue;
-            <div class="ci-sidenav-section">
-                <div class="ci-sidenav-heading" id="@($"nav-{section.LabelKey}")">@L[section.LabelKey]</div>
+            <SideNavSection @key="section.LabelKey" Key="@section.LabelKey" Label="@L[section.LabelKey]" Collapsed="Collapsed" DefaultOpen="first"
+                            ActiveEntry="@(path => NavCatalog.Find(path) is { } found && entries.Contains(found.Entry) ? found.Entry.Href : null)">
                 <ul role="list" aria-labelledby="@($"nav-{section.LabelKey}")">
                     @foreach (var entry in entries)
                     {
@@ -57,7 +59,8 @@
                         </li>
                     }
                 </ul>
-            </div>
+            </SideNavSection>
+            first = false;
         }
         @Extra
     </nav>

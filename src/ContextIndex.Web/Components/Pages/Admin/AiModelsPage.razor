@@ -58,7 +58,7 @@
         {
         <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" Id="runtime" data-testid="ai-status">
             <div class="ci-ai-status">
-                <Checkbox Switch="true" data-ui-id="admin.ai-models.status.enable-chat" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@settings.Enabled" ValueChanged="ToggleEnabledAsync"
+                <Checkbox Switch="true" data-ui-id="admin.ai-models.status.enable-chat" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@ChatOn" ValueChanged="ToggleEnabledAsync"
                           Disabled="@(!overview.AllowedByConfiguration)" data-testid="ai-enable" />
                 <dl class="ci-ai-facts">
                     <div class="ci-ai-fact-wide">
@@ -86,7 +86,7 @@
                     @if (settings.DefaultModel is { } defaultModel && !IsLoaded(defaultModel))
                     {
                         @* Shown only while the default model is not loaded (or loading); loaded models are ejected in the panel below. *@
-                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="LoadDefaultAsync" Loading="loading" Disabled="@(!settings.Enabled)"
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="LoadDefaultAsync" Loading="loading" Disabled="@(!ChatOn)"
                                 data-testid="ai-load">@L["AiLoadDefault"]</Button>
                     }
                     @if (runtimeStatus is { LoadedModels: > 1 })
@@ -221,7 +221,7 @@
                                         <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="() => EjectAsync((installed.Ref, false))"
                                                 Disabled="@(busyModel == installed.Ref)" data-testid="ai-eject">@L["AiRtEject"]</Button>
                                     }
-                                    else if (settings.Enabled)
+                                    else if (ChatOn)
                                     {
                                         <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Play" OnClick="() => ReloadModelAsync(installed.Ref)"
                                                 Disabled="@(busyModel == installed.Ref)" Loading="@(busyModel == installed.Ref)" data-testid="ai-load-model">@L["AiRtLoad"]</Button>
@@ -700,6 +700,8 @@
     private ChatModelsOverview? overview;
     private bool loadFailed;
     private ChatSettings settings = new();
+    /// <summary>The chat is on: enabled in the settings (the default) and allowed by the server's configuration.</summary>
+    private bool ChatOn => settings.Enabled && overview?.AllowedByConfiguration == true;
     private ChatSettings draft = new();
     private IReadOnlyList<Project> projects = [];
     private string? announcement;
