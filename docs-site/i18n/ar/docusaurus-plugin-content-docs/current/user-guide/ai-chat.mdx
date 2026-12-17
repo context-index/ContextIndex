@@ -126,10 +126,11 @@ class="ci-ui" data-key="ChatStateStopped">متوقف</span>.
    | <span class="ci-ui" data-key="ChatModeGeneral">عام</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">مساعد عادي: يجيب من المعرفة الذاتية للنموذج دون البحث في مشاريعك.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">مشاريعي</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">يبحث في الكود البرمجي والتوثيق المفهرسَين ويجيب مع ذكر المصادر، وتسدّ المعرفة العامة الثغرات.</span> يكون معطّلًا ما دمت لا تستطيع قراءة أي مشروع مفهرس: <span class="ci-ui" data-key="ChatModeProjectsEmpty">لا توجد بعد مشاريع مفهرسة يمكنك قراءتها.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">الويب</span> | <span class="ci-ui">يبحث أيضًا على الويب باستخدام …؛ يُرسَل سؤالك فقط، ولا يُرسَل محتوى المشاريع أبدًا.</span> يظهر فقط عندما يُعدّ المسؤول البحث على الويب. ويمكن الجمع بينه وبين «عام» أو «مشاريعي». |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">يجيب من توثيق ContextIndex فقط، مع روابط إلى صفحاته.</span> وضع قائم بذاته: اختياره يوقف «مشاريعي» و«الويب»، واختيار أيٍّ منهما ينهيه. انظر [الأسئلة عن ContextIndex](#documentation). |
 
    لا يمكن اختيار «عام» و«مشاريعي» معًا؛ ويُضاف «الويب» إلى أيٍّ منهما. يُحفَظ الاختيار لكل محادثة. وتبدأ المحادثات الجديدة
    بالإعداد الافتراضي الذي حدّده المسؤول (تفعيل «مشاريعي» أو تعطيله).
-2. **اقتراحات**: ما يصل إلى أربعة أسئلة نموذجية (مثل <span class="ci-ui">أعطني نظرة عامة على …</span>، <span class="ci-ui" data-key="ChatSuggestErrors">أين تُنفَّذ معالجة الأخطاء؟</span>، <span class="ci-ui" data-key="ChatSuggestAsync">اشرح async وawait في C#</span>). انقر على السؤال لطرحه.
+2. **اقتراحات**: ما يصل إلى أربعة أسئلة نموذجية (مثل <span class="ci-ui">أعطني نظرة عامة على …</span>، <span class="ci-ui" data-key="ChatSuggestErrors">أين تُنفَّذ معالجة الأخطاء؟</span>، <span class="ci-ui" data-key="ChatSuggestAsync">اشرح async وawait في C#</span>). انقر على السؤال لطرحه. عند اختيار <span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span> تكون الاقتراحات أسئلة عن ContextIndex (مثل <span class="ci-ui" data-key="ChatSuggestDocProject">كيف أضيف مشروعًا؟</span>).
 3. محرر الرسائل.
 
 يرى المسؤولون خيار <span class="ci-ui" data-key="ChatModeWeb">الويب</span> معطّلًا مع <span class="ci-ui" data-key="ChatWebSetup">إعداد البحث على الويب</span> ما دام البحث على الويب غير مُعدّ
@@ -322,7 +323,7 @@ class="ci-ui">لا يُرسَل محتوى المشاريع أبدًا.</span> �
    class="ci-ui" data-key="ChatStateStopped">متوقف</span>، أو <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span>، أو <span class="ci-ui" data-key="ChatStatusInterrupted">منقطعة</span>، أو <span class="ci-ui" data-key="ChatStatusNoEvidence">لا توجد أدلة</span>.
 2. الإجابة، منسَّقة (قوائم، وجداول، وكود برمجي مع تمييز الصياغة وزر <span class="ci-ui" data-key="ChatCopyCode">نسخ الكود</span> لكل كتلة). تربط **الاستشهادات** مثل `P2` بالمقطع الذي تستند إليه. عندما تجمع الإجابة بين مصادر مختلفة، تحمل كل فقرة تسمية صغيرة: المشروع (من المشروع المفهرس)، أو <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> (<span class="ci-ui" data-key="ChatOriginModelHint">معرفة النموذج، غير متحقَّق منها مقابل مصدر</span>)، أو نطاق الويب، أو <span class="ci-ui" data-key="ChatOriginMemory">الذاكرة</span>.
 3. <span class="ci-ui" data-key="ChatFrom">من:</span> مصادر الإجابة كاملةً: المشاريع، ونطاقات الويب، و<span class="ci-ui" data-key="ChatOriginData">بيانات المشروع</span>، و<span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">ملاحظات الإصدار</span>، و<span class="ci-ui" data-key="ChatOriginMemory">الذاكرة</span>، و<span class="ci-ui" data-key="ChatOriginModelLong">معرفة النموذج (غير متحقَّق منها)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">ملاحظات الإصدار</span>، و<span class="ci-ui" data-key="ChatOriginDocumentation">التوثيق</span>، و<span class="ci-ui" data-key="ChatOriginMemory">الذاكرة</span>، و<span class="ci-ui" data-key="ChatOriginModelLong">معرفة النموذج (غير متحقَّق منها)</span>.
 4. **بطاقات المصادر**، التي تظهر عبر <span class="ci-ui" data-key="ChatSourcesButton">المصادر (…)</span>: بطاقة لكل مصدر مع معرّفه، والملف والمشروع، وأرقام الأسطر.
    تظهر المصادر التي لم تستشهد بها الإجابة باهتةً. تفتح البطاقة [المصادر](#citations-and-sources) عند ذلك المصدر.
 5. يعرض <span class="ci-ui" data-key="ChatSourcesButton">المصادر (…)</span> البطاقات أو يخفيها.
@@ -351,7 +352,25 @@ class="ci-ui">لا يُرسَل محتوى المشاريع أبدًا.</span> �
 ### بيانات المشروع {#project-data}
 
 للأسئلة المتعلقة بحقائق عن مشاريعك (*كم عدد الأصناف في eShop؟*، *اعرض قائمة جداول PetClinic*، *أين يوجد OrderService.cs؟*،
-*اعرض docs/setup.md*)، يبحث ContextIndex عن الحقائق باستخدام **أدوات للقراءة فقط** قبل أن يجيب النموذج، وذلك مع كل نموذج. ويمكن للنماذج القادرة على استدعاء الأدوات (<span class="ci-ui" data-key="ModelPickerTools">يمكنه استخدام بيانات المشروع</span>) أن تطلب استخدامها أيضًا. يظهر فوق الإجابة سطر لكل عملية بحث يوضّح ما جرى، مثل <span class="ci-ui">جرى البحث في إحصاءات …</span>، أو <span class="ci-ui">سُردت مشاريعك (…)</span>، أو <span class="ci-ui">جرى البحث عن … في …</span>، أو <span class="ci-ui">جرى البحث في الملفات عن «…» في …</span>، أو <span class="ci-ui">قُرئ … في …</span>، أو <span class="ci-ui">جرى البحث في بنية …</span>، أو <span class="ci-ui" data-key="ChatToolReleaseNotes">جرى البحث في ملاحظات الإصدار</span>؛ ويظهر <span class="ci-ui">· فشل</span> عند فشل العملية. انقر لعرض البيانات الدقيقة. تستخدم الأسئلة المتعلقة بـContextIndex نفسه ملاحظات الإصدار المثبّت.
+*اعرض docs/setup.md*)، يبحث ContextIndex عن الحقائق باستخدام **أدوات للقراءة فقط** قبل أن يجيب النموذج، وذلك مع كل نموذج. ويمكن للنماذج القادرة على استدعاء الأدوات (<span class="ci-ui" data-key="ModelPickerTools">يمكنه استخدام بيانات المشروع</span>) أن تطلب استخدامها أيضًا. يظهر فوق الإجابة سطر لكل عملية بحث يوضّح ما جرى، مثل <span class="ci-ui">جرى البحث في إحصاءات …</span>، أو <span class="ci-ui">سُردت مشاريعك (…)</span>، أو <span class="ci-ui">جرى البحث عن … في …</span>، أو <span class="ci-ui">جرى البحث في الملفات عن «…» في …</span>، أو <span class="ci-ui">قُرئ … في …</span>، أو <span class="ci-ui">جرى البحث في بنية …</span>، أو <span class="ci-ui" data-key="ChatToolReleaseNotes">جرى البحث في ملاحظات الإصدار</span>؛ ويظهر <span class="ci-ui">· فشل</span> عند فشل العملية. انقر لعرض البيانات الدقيقة. تستخدم الأسئلة المتعلقة بـContextIndex نفسه [توثيقه](#documentation)، أما الأسئلة عن الجديد فتستخدم ملاحظات الإصدار المثبّت.
+
+### أسئلة عن ContextIndex {#documentation}
+
+السؤال عن ContextIndex أو عن لوحة التحكم فيه (*كيف أضيف مشروعًا في لوحة التحكم؟*، *أين مراقب النظام؟*) يُجاب عنه أولًا من **هذا التوثيق**. فالتوثيق مضمَّن في الإصدار المثبَّت باللغات التسع كلها: لا حاجة إلى إضافة شيء أو فهرسته، ولا يحتاج العثور على الصفحات إلى نموذج تضمين ولا إلى شبكة. ويعمل ذلك في كل الأوضاع، ومنها <span class="ci-ui" data-key="ChatModeGeneral">عام</span>، ولكل مستخدم سجّل الدخول. أما الأسئلة عن الكود البرمجي والمستندات الخاصة بك فلا يُجاب عنها منه أبدًا.
+
+- يظهر سطر فوق الإجابة بعبارة <span class="ci-ui" data-key="ChatToolDocumentation">جرى البحث في التوثيق</span>، وتوسَم الإجابة بعلامة <span class="ci-ui" data-key="ChatOriginDocumentation">التوثيق</span>.
+- وتحت الإجابة تظهر <span class="ci-ui" data-key="ChatDocumentationPages">صفحات التوثيق</span> مع روابط إلى موقع التوثيق بلغتك.
+- وحين لا تتناول الصفحات السؤال، يصرّح المساعد بذلك بدلًا من اختلاق صفحة أو ميزة.
+
+يُتعرَّف على السؤال من اسم المنتج، أو من ألفاظ مثل *لوحة التحكم* أو *صفحة الإعدادات*، أو من اسم صفحة أو إعداد في لوحة التحكم. وإن لم يُتعرَّف على سؤالك فاذكر فيه ContextIndex أو اختر <span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span>. ويبحث وكلاء البرمجة في الصفحات نفسها بأداة MCP المسماة [`search_documentation`](../mcp/tools.md#search_documentation). أما الأسئلة عن الجديد فيُجاب عنها من ملاحظات الإصدار.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span>** وضعٌ مستقل أيضًا: البطاقة في المحادثة الجديدة، أو الزر أسفل السؤال بجانب مصادر الإجابة الأخرى. في هذا الوضع يُجاب عن كل سؤال من التوثيق فقط: لا يجري البحث في المشاريع ولا على الويب، ولا يطلب المساعد الوصول إلى المشاريع، ولا تُستخدم ملاحظات الذاكرة. وإذا لم تكن في التوثيق صفحة عن السؤال حملت الإجابة التحذير <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">لا توجد في توثيق ContextIndex صفحة عن هذا السؤال.</span> ويُبحث عن سؤال المتابعة بكلماته هو، فاذكر الموضوع من جديد. من سطر الأوامر: `contextindex chat create --documentation-only true`؛ وعبر REST API: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="محادثة جديدة اختيرت فيها المساعدة حول ContextIndex، واقتراحاتها أسئلة عن ContextIndex"
+  pending
+/>
 
 ## الاستشهادات والمصادر {#citations-and-sources}
 
@@ -371,7 +390,7 @@ class="ci-ui">لا يُرسَل محتوى المشاريع أبدًا.</span> �
 />
 
 1. المجموعات: <span class="ci-ui">بيانات المشروع (…)</span>، <span class="ci-ui">المشاريع (…)</span>، <span class="ci-ui">الويب (…)</span>،
-   <span class="ci-ui" data-key="ChatSourcesMemory">الذاكرة</span> (أو <span class="ci-ui">ملاحظات الإصدار (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">الذاكرة</span> (أو <span class="ci-ui">ملاحظات الإصدار (…)</span>، و<span class="ci-ui" data-key="ChatSourcesDocumentation">التوثيق (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">الأدلة في الموجّه</span>: مقدار ما استخدمته المقاطع النصية من ميزانية الأدلة، بالوحدات النصية.
 3. المصدر المحدد: معرّفه (`P1`، و`W1` للويب، و`D1` لبيانات المشروع)، والمشروع، وكيفية العثور عليه (<span class="ci-ui" data-key="ModeKeyword">كلمات مفتاحية</span>،
    <span class="ci-ui" data-key="ModeSemantic">دلالي</span>، <span class="ci-ui" data-key="ModeHybrid">هجين</span>، <span class="ci-ui" data-key="ChatMatchRelationship">علاقة</span>)، و<span class="ci-ui" data-key="ChatNotCited">غير مستشهَد به</span>، و<span class="ci-ui" data-key="ChatRedacted">منقّح</span> (<span class="ci-ui" data-key="ChatRedactedHint">استُبدلت القيم التي تشبه الأسرار قبل تقديم المقطع النصي إلى النموذج.</span>)، و<span class="ci-ui" data-key="ChatTruncated">مختصر</span>، و<span class="ci-ui" data-key="Uncommitted">غير مودَع</span>؛ ومرجع المصدر، والمقتطف مع أرقام الأسطر،

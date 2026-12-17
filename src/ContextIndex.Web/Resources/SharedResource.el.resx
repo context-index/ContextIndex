@@ -3274,6 +3274,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Για να ενεργοποιηθεί η αναζήτηση στον ιστό πρέπει να επιβεβαιώσετε ότι οι ερωτήσεις των χρηστών που την ενεργοποιούν αποστέλλονται στον πάροχο αναζήτησης.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν έχει ενεργοποιηθεί από διαχειριστή.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Η αναζήτηση στον ιστό είναι ενεργή για αυτήν τη συνομιλία, αλλά ένας διαχειριστής την απενεργοποίησε· η απάντηση δεν χρησιμοποιεί τον ιστό.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>Η τεκμηρίωση του ContextIndex δεν έχει σελίδα για αυτή την ερώτηση.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>Η αναζήτηση στον ιστό απέτυχε: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν επέστρεψε αξιοποιήσιμα αποτελέσματα.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>Το μοντέλο '{0}' δεν είναι ενεργοποιημένο για τη συνομιλία.</value></data>
@@ -4470,6 +4471,21 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>Τεκμηρίωση</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>Βοήθεια για το ContextIndex</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>Απαντά μόνο από την τεκμηρίωση του ContextIndex, με συνδέσμους προς τις σελίδες της.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>Τεκμηρίωση ContextIndex</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>Ρωτήστε πώς λειτουργούν το ContextIndex και ο πίνακας ελέγχου του. Οι απαντήσεις προέρχονται μόνο από την τεκμηρίωση· δεν γίνεται αναζήτηση στα έργα σας ούτε στον ιστό.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>Ρωτήστε για το ContextIndex…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>Πώς προσθέτω ένα έργο;</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>Πώς συνδέω τον πράκτορα προγραμματισμού μου μέσω MCP;</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>Πώς κατεβάζω ένα τοπικό μοντέλο AI;</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>Πώς δημιουργώ αντίγραφο ασφαλείας του ContextIndex;</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Σελίδες από την τεκμηρίωση του ContextIndex που περιλαμβάνεται στην εγκατεστημένη έκδοση</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Τεκμηρίωση ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>Αναζητήθηκε η τεκμηρίωση</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>Αναζητήθηκε η τεκμηρίωση: {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>Σελίδες τεκμηρίωσης</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>Επιλέξτε μοντέλο</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Ακολουθεί το προεπιλεγμένο μοντέλο</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Φορτωμένο σε {0}</value></data>
@@ -7346,6 +7362,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Ρυθμίσεις</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Θέμα</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>Η διεπαφή χρήστη που προσθέτουν τα πρόσθετα: σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις και θέματα.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>Αναζήτηση στην τεκμηρίωση του ContextIndex: σελίδες, ρυθμίσεις και λειτουργίες, με συνδέσμους προς τις σελίδες.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>Αναλυτικά στοιχεία tokens</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Πόσο περιεχόμενο επέστρεψε το ευρετήριο στους πελάτες AI και πόσα tokens θα είχαν διαβάσει χωρίς αυτό. Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Κλήσεις</value></data>

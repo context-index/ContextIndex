@@ -58,6 +58,8 @@ public sealed class ChatService(
     WebSearchService? webSearch = null,
     ProjectKnowledgeTools? tools = null,
     IReleaseNotesSource? releaseNotes = null,
+    IDocumentationSearch? documentation = null,
+    IDashboardNames? dashboardNames = null,
     ChatAnswerManager? answers = null,
     ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null,
     IAuditLog? audit = null,
@@ -79,7 +81,7 @@ public sealed class ChatService(
     private static (string Name, object? Value)[] AuditState(ChatConversation c) =>
     [
         ("Model", c.Model ?? "(default)"), ("ScopeMode", c.ScopeMode), ("Projects", c.ProjectIdsJson), ("ProjectSearch", c.ProjectSearch),
-        ("WebSearch", c.WebSearch), ("ShowReasoning", c.ShowReasoning), ("Options", c.OptionsJson),
+        ("WebSearch", c.WebSearch), ("DocumentationOnly", c.DocumentationOnly), ("ShowReasoning", c.ShowReasoning), ("Options", c.OptionsJson),
     ];
 
     private static string? DescribeChange((string Name, object? Value)[] before, (string Name, object? Value)[] after) =>
@@ -307,7 +309,8 @@ public sealed class ChatService(
         var settings = await settingsStore.GetAsync(cancellationToken);
         var (mode, projects) = await ValidateScopeAsync(scope, request.ScopeMode, request.ProjectIds, cancellationToken);
         ValidateModel(request.Model, settings);
-        var web = request.WebSearch ?? (WebSearchAvailable(settings) && settings.DefaultWebSearch);
+        var documentationOnly = request.DocumentationOnly == true;
+        var web = !documentationOnly && (request.WebSearch ?? (WebSearchAvailable(settings) && settings.DefaultWebSearch));
         if (web && !WebSearchAvailable(settings)) throw ValidationException.For("WebSearch", ServiceMessages.ChatWebSearchDisabled);
         var title = string.IsNullOrWhiteSpace(request.Title) ? "" : ValidateTitle(request.Title);
         // "Think": the user's last choice, else the administrator's default.
@@ -317,7 +320,8 @@ public sealed class ChatService(
         {
             UserId = userId, Title = title, Model = NullIfEmpty(request.Model), ScopeMode = mode, ProjectIdsJson = JsonSerializer.Serialize(projects, Json),
             OptionsJson = request.Options is null ? null : JsonSerializer.Serialize(Clamp(request.Options, settings), Json),
-            ProjectSearch = request.ProjectSearch ?? (mode != ChatScopeModes.All || settings.DefaultProjectSearch), WebSearch = web,
+            ProjectSearch = !documentationOnly && (request.ProjectSearch ?? (mode != ChatScopeModes.All || settings.DefaultProjectSearch)), WebSearch = web,
+            DocumentationOnly = documentationOnly,
             ShowReasoning = request.ShowReasoning ?? preferredReasoning,
         };
         db.ChatConversations.Add(conversation);
@@ -370,6 +374,10 @@ public sealed class ChatService(
             if (web && !WebSearchAvailable(settings)) throw ValidationException.For("WebSearch", ServiceMessages.ChatWebSearchDisabled);
             conversation.WebSearch = web;
         }
+        // Documentation only is exclusive: turning a search on ends it, turning it on turns the searches off.
+        if (request.ProjectSearch == true || request.WebSearch == true) conversation.DocumentationOnly = false;
+        if (request.DocumentationOnly is { } only) conversation.DocumentationOnly = only;
+        if (conversation.DocumentationOnly) (conversation.ProjectSearch, conversation.WebSearch) = (false, false);
         if (request.Options is not null) conversation.OptionsJson = JsonSerializer.Serialize(Clamp(request.Options, settings), Json);
         if (request.ShowReasoning is { } showReasoning && showReasoning != conversation.ShowReasoning)
         {
@@ -646,6 +654,8 @@ public sealed class ChatService(
         // A message that is only a request for a reply language ("can you answer in Arabic?") is not a question: nothing is searched or
         // looked up for it, and the answer confirms the switch. Later answers follow it (ReplyLanguage.Resolve).
         var languageSwitch = ReplyLanguage.FindRequest(question) is { IsWholeMessage: true };
+        // "Help with ContextIndex": every question is answered from the product documentation only; no project, web page or note is read.
+        var documentationOnly = conversation.DocumentationOnly;
         var projectSearch = conversation.ProjectSearch;
         var web = WebSearchAvailable(settings) && conversation.WebSearch;
         if (conversation.WebSearch && !web && !languageSwitch) warnings.Add(ServiceMessages.ChatWebSearchSkipped);
@@ -653,7 +663,7 @@ public sealed class ChatService(
         IReadOnlyList<string> projects = projectSearch
             ? await projectScope.ResolveAsync(scope, conversation.ScopeMode == ChatScopeModes.All ? null : requested, false, cancellationToken)
             : [];
-        if (answeredConsent is { State: ChatConsentStates.AllowedOnce } once)
+        if (!documentationOnly && answeredConsent is { State: ChatConsentStates.AllowedOnce } once)
         {
             // Allowed once: this answer reads the chosen projects (the permissions are checked again now); the conversation keeps its scope.
             projects = once.AllProjects ? await projectScope.ResolveAsync(scope, null, false, cancellationToken)
@@ -709,7 +719,7 @@ public sealed class ChatService(
 
             // A question about the user's own projects in a conversation without project search: ask for access first. The model is not
             // asked, and nothing about the projects reaches it before the user allows it (the request lists the readable projects only).
-            if (!projectSearch && !languageSwitch && answeredConsent is null && ProjectQuestionRouter.AsksAboutOwnProjects(question))
+            if (!projectSearch && !documentationOnly && !languageSwitch && answeredConsent is null && ProjectQuestionRouter.AsksAboutOwnProjects(question))
             {
                 var card = await ConsentRequestAsync(scope, conversationId, ChatConsentReasons.Question, generation.Token);
                 await SaveConsentRequestAsync(conversation, card, replaced);
@@ -746,14 +756,48 @@ public sealed class ChatService(
 
             // Memory notes the user saved (conversation, and optionally all conversations).
             List<ChatMemorySource> memory = [];
-            try { memory = await MemoryForPromptAsync(conversation, settings, count, warnings, cancellationToken); }
-            catch (Exception ex) when (StoppedEarly(ex)) { }
+            if (!documentationOnly)
+            {
+                try { memory = await MemoryForPromptAsync(conversation, settings, count, warnings, cancellationToken); }
+                catch (Exception ex) when (StoppedEarly(ex)) { }
+            }
 
             // Read-only project tools: the projects in scope (always with project search), and the project data the question asks for.
             var projectData = new List<ChatProjectData>();
             IReadOnlyList<ProjectInScope> inScope = [];
             var plan = ToolPlan.None;
             var toolsEnabled = projectSearch && settings.ProjectTools && tools is not null && projects.Count > 0;
+
+            // Documentation: a question about ContextIndex or its dashboard gets the product documentation as its first source, in every
+            // mode (public: no project is read); in the documentation mode every question does. Never for other questions otherwise;
+            // "what's new" is the release notes' question (below).
+            var notesQuery = releaseNotes is null || languageSwitch ? null : ReleaseNotesTool.Plan(question, releaseNotes);
+            var documented = false;
+            var covered = notesQuery is not null;
+            if (documentation is not null && !languageSwitch && notesQuery is null
+                && (documentationOnly || DocumentationTool.Asks(question, language, dashboardNames)))
+            {
+                var stopwatchDocumentation = Stopwatch.StartNew();
+                ToolResult? found = null;
+                try { found = DocumentationTool.Execute(documentation, question, language); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "The documentation search for conversation {Conversation} failed", conversationId);
+                }
+                if (found is not null)
+                {
+                    documented = true;
+                    covered = found.ResultCount > 0;
+                    var documentationData = ToData(found with { DurationMs = (int)stopwatchDocumentation.ElapsedMilliseconds }, projectData.Count + 1,
+                        ChatToolTriggers.Question, count);
+                    projectData.Add(documentationData);
+                    yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = documentationData };
+                }
+            }
+
+            // Said by the application as well: a model may not say it, however clearly it is told to.
+            if (documentationOnly && !covered && !languageSwitch) warnings.Add(ServiceMessages.ChatDocumentationNotCovered);
+
             if (toolsEnabled)
             {
                 try
@@ -791,10 +835,10 @@ public sealed class ChatService(
 
             // Release notes: "what's new in this version?" is answered from the installed build's changelog in every mode (public to every
             // signed-in user: no project is read, no permission needed). Highlights of the installed version first.
-            if (releaseNotes is not null && !languageSwitch && ReleaseNotesTool.Plan(question, releaseNotes) is { } notesQuery)
+            if (notesQuery is not null)
             {
                 var stopwatchNotes = Stopwatch.StartNew();
-                var notes = ReleaseNotesTool.Execute(releaseNotes, notesQuery) with
+                var notes = ReleaseNotesTool.Execute(releaseNotes!, notesQuery) with
                 {
                     Arguments = JsonSerializer.Serialize(new { version = notesQuery.Version, topics = notesQuery.Topics }, Json),
                     DurationMs = (int)stopwatchNotes.ElapsedMilliseconds,
@@ -862,8 +906,11 @@ public sealed class ChatService(
                          // Hybrid reasoning models (Qwen3): thinking only when the conversation shows it; otherwise off for speed.
                          + (capabilities.ReasoningSwitch ? showReasoning ? " /think" : " /no_think" : "");
             var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;
-            var accessDeclined = !projectSearch && !languageSwitch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
-            IReadOnlyList<ChatToolDefinition>? offered = offerTools ? releaseNotes is null ? ProjectKnowledgeTools.Definitions : [.. ProjectKnowledgeTools.Definitions, ReleaseNotesTool.Definition] : null;
+            var accessDeclined = !projectSearch && !documentationOnly && !languageSwitch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
+            IReadOnlyList<ChatToolDefinition>? offered = offerTools
+                ? [.. ProjectKnowledgeTools.Definitions, .. releaseNotes is null ? [] : new[] { ReleaseNotesTool.Definition },
+                    .. documentation is null ? [] : new[] { DocumentationTool.Definition }]
+                : null;
             ChatAttachmentPrompt? attached = null;
             if (attachments is not null)
             {
@@ -876,13 +923,14 @@ public sealed class ChatService(
             }
             // The attachments take their room first: the history and the sources are fitted into what is left.
             var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offered, projectSearch,
-                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens + (attached?.Tokens ?? 0), count, warnings, accessDeclined, languageSwitch);
+                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens + (attached?.Tokens ?? 0), count, warnings, accessDeclined, languageSwitch,
+                documentationOnly);
             if (attached is not null) messages = attached.ApplyTo(messages);
             // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
             // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models (thinking mode: its own).
             var ownTemperature = Options(conversation).Temperature is not null;
             var temperature = !ownTemperature && showReasoning && catalogEntry?.ReasoningTemperature is { } reasoningTemperature ? reasoningTemperature
-                : !anySources && !ownTemperature && catalogEntry?.ChatTemperature is { } chatTemperature ? chatTemperature : effective.Temperature!.Value;
+                : !anySources && !documented && !documentationOnly && !ownTemperature && catalogEntry?.ChatTemperature is { } chatTemperature ? chatTemperature : effective.Temperature!.Value;
             var topP = showReasoning ? catalogEntry?.ReasoningTopP ?? catalogEntry?.TopP : catalogEntry?.TopP;
             var stats = new GenerationStats();
             var channel = Channel.CreateUnbounded<ChatStreamEvent>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
@@ -963,6 +1011,7 @@ public sealed class ChatService(
                             var result = name is null
                                 ? new ToolResult("invalid", "Error: the tool call is not valid JSON of the form {\"name\": ..., \"arguments\": {...}}.") { Error = "invalid tool call" }
                                 : name == ChatTools.ReleaseNotes && releaseNotes is not null ? ReleaseNotesTool.Execute(releaseNotes, arguments)
+                                : name == ChatTools.Documentation && documentation is not null ? DocumentationTool.Execute(documentation, arguments, language)
                                 : await tools!.ExecuteAsync(scope, inScope, name, arguments, settings.ProjectToolsReadDisk, generation.Token);
                             var data = ToData(result, projectData.Count + 1, ChatToolTriggers.Model, count);
                             projectData.Add(data);
@@ -1088,6 +1137,7 @@ public sealed class ChatService(
             {
                 UserId = conversation.UserId, ConversationId = conversationId, Model = modelText, Channel = scope.Channel is { Length: > 0 and <= 16 } channelName ? channelName : "ui",
                 Status = status, NewConversation = firstAnswer, Regenerated = request.Regenerate, ProjectSearch = projectSearch, Reasoning = showReasoning,
+                DocumentationOnly = documentationOnly,
                 PromptTokens = message.PromptTokens, CompletionTokens = message.CompletionTokens, DurationMs = message.DurationMs, FirstTokenMs = firstTokenMs,
                 ToolCalls = projectData.Count(d => d.Trigger != ChatToolTriggers.Context), WebSearches = web ? 1 : 0,
             });
@@ -1102,7 +1152,7 @@ public sealed class ChatService(
             // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.
             // Both signals are required (the question mentions projects, the answer's first sentences say "no access") to keep this rare.
             ChatMessageView? followUp = null;
-            if (status == ChatMessageStatus.Complete && !projectSearch && !languageSwitch && answeredConsent is null && ProjectQuestionRouter.MentionsProjects(question)
+            if (status == ChatMessageStatus.Complete && !projectSearch && !documentationOnly && !languageSwitch && answeredConsent is null && ProjectQuestionRouter.MentionsProjects(question)
                 && ProjectQuestionRouter.SaysNoProjectAccess(content))
             {
                 try
@@ -1216,7 +1266,8 @@ public sealed class ChatService(
     /// </summary>
     private static IReadOnlyList<ChatPromptMessage> FitPrompt(string question, string language, List<ChatEvidence> evidence, List<ChatWebSource> web,
         List<ChatMemorySource> memory, IReadOnlyList<ChatProjectData> projectData, IReadOnlyList<ChatToolDefinition>? tools, bool projectSearch, bool webSearch,
-        List<HistoryTurn> history, string? suffix, ChatSettings settings, int outputTokens, Func<string, int> count, List<string> warnings, bool accessDeclined, bool languageSwitch)
+        List<HistoryTurn> history, string? suffix, ChatSettings settings, int outputTokens, Func<string, int> count, List<string> warnings, bool accessDeclined, bool languageSwitch,
+        bool documentationOnly)
     {
         var limit = settings.ContextLength - outputTokens - 64;
         while (true)
@@ -1224,9 +1275,12 @@ public sealed class ChatService(
             var messages = PromptBuilder.Build(question, language,
                 new PromptSources(evidence, web, projectSearch, webSearch)
                 {
-                    Memory = memory, Data = projectData.Where(d => d.Tool != ChatTools.ReleaseNotes).ToList(), Tools = tools, AccessDeclined = accessDeclined,
+                    Memory = memory, Data = projectData.Where(d => d.Tool is not (ChatTools.ReleaseNotes or ChatTools.Documentation)).ToList(), Tools = tools,
+                    AccessDeclined = accessDeclined,
                     LanguageSwitch = languageSwitch,
+                    DocumentationOnly = documentationOnly,
                     ReleaseNotes = projectData.Where(d => d.Tool == ChatTools.ReleaseNotes).ToList(),
+                    Documentation = projectData.Where(d => d.Tool == ChatTools.Documentation).ToList(),
                 },
                 history, suffix);
             var tokens = messages.Sum(m => count(m.Content) + 8);
@@ -1323,6 +1377,7 @@ public sealed class ChatService(
                 conversation.ScopeMode = all ? ChatScopeModes.All : allowed.Count == 1 ? ChatScopeModes.Project : ChatScopeModes.Projects;
                 conversation.ProjectIdsJson = JsonSerializer.Serialize(all ? [] : allowed.ToList(), Json);
                 conversation.ProjectSearch = true;
+                conversation.DocumentationOnly = false;
             }
             consent = consent with
             {
@@ -1494,7 +1549,7 @@ public sealed class ChatService(
     private static ChatConversationSummary Summary(ChatConversation c, int count) => new(c.Id, c.Title, c.Model, c.ScopeMode,
         JsonSerializer.Deserialize<List<string>>(c.ProjectIdsJson, Json) ?? [], c.CreatedAt, c.UpdatedAt, count)
     {
-        ProjectSearch = c.ProjectSearch, WebSearch = c.WebSearch, MemoryEnabled = c.MemoryEnabled, ShowReasoning = c.ShowReasoning,
+        ProjectSearch = c.ProjectSearch, WebSearch = c.WebSearch, DocumentationOnly = c.DocumentationOnly, MemoryEnabled = c.MemoryEnabled, ShowReasoning = c.ShowReasoning,
         LastAnswerStatus = c.LastAnswerStatus, LastAnswerAt = c.LastAnswerAt,
         Unseen = c.LastAnswerAt is { } answered && (c.LastViewedAt is null || c.LastViewedAt < answered),
     };

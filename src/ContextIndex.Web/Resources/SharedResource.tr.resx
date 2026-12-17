@@ -3274,6 +3274,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Web aramasını etkinleştirmek, bunu açan kullanıcıların sorularının arama sağlayıcısına gönderileceğinin onaylanmasını gerektirir.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Web araması bir yönetici tarafından etkinleştirilmemiş.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Web araması bu konuşma için açık, ancak bir yönetici tarafından devre dışı bırakıldı; yanıt web'i kullanmıyor.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>ContextIndex dokümantasyonunda bu soruyla ilgili bir sayfa yok.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>Web araması başarısız oldu: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>Web araması kullanılabilir bir sonuç döndürmedi.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>'{0}' modeli sohbet için etkinleştirilmemiş.</value></data>
@@ -4470,6 +4471,21 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Sürüm notlarına bakıldı</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Sürüm notlarına bakıldı: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Sürüm notları ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>Dokümantasyon</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>ContextIndex yardımı</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>Yalnızca ContextIndex dokümantasyonundan, sayfalarının bağlantılarıyla yanıt verir.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>ContextIndex dokümantasyonu</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>ContextIndex'in ve panelinin nasıl çalıştığını sorun. Yanıtlar yalnızca dokümantasyondan gelir; projelerinizde ve web'de arama yapılmaz.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>ContextIndex hakkında sorun…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>Nasıl proje eklerim?</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>Kodlama ajanımı MCP üzerinden nasıl bağlarım?</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>Yerel bir yapay zekâ modelini nasıl indiririm?</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>ContextIndex'i nasıl yedeklerim?</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Yüklü sürümle birlikte gelen ContextIndex dokümantasyonundan sayfalar</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Dokümantasyon ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>Dokümantasyona bakıldı</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>Dokümantasyona bakıldı: {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>Dokümantasyon sayfaları</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>Model seçin</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Varsayılan modeli izler</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>{0} üzerinde yüklü</value></data>
@@ -7346,6 +7362,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>Eklentilerin eklediği kullanıcı arayüzü: sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayarlar ve temalar.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>ContextIndex dokümantasyonunda arama: sayfalar, ayarlar ve özellikler, sayfa bağlantılarıyla birlikte.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>Token analizi</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Dizinin yapay zekâ istemcilerine ne kadar bağlam döndürdüğü ve bu istemcilerin dizin olmadan kaç token okuyacağı. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Çağrılar</value></data>

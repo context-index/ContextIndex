@@ -134,11 +134,12 @@ class="ci-ui" data-key="ChatStateStopped">Διακόπηκε</span>.
    | <span class="ci-ui" data-key="ChatModeGeneral">Γενικά</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Ένας κανονικός βοηθός: απαντά από τη γνώση του ίδιου του μοντέλου, χωρίς αναζήτηση στα έργα σας.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">Τα έργα μου</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Αναζητά στον ευρετηριασμένο κώδικα και την τεκμηρίωσή σας και απαντά με παραπομπές· η γενική γνώση καλύπτει τα κενά.</span> Απενεργοποιημένο όσο δεν μπορείτε να διαβάσετε κανένα ευρετηριασμένο έργο: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Δεν υπάρχουν ακόμη ευρετηριασμένα έργα που μπορείτε να διαβάσετε.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">Ιστός</span> | <span class="ci-ui">Αναζητά επίσης στον ιστό με το …· αποστέλλεται μόνο η ερώτησή σας, ποτέ περιεχόμενο των έργων.</span> Μόνο όταν ένας διαχειριστής έχει ρυθμίσει την αναζήτηση στον ιστό. Μπορεί να συνδυαστεί με τα Γενικά ή Τα έργα μου. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">Βοήθεια για το ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Απαντά μόνο από την τεκμηρίωση του ContextIndex, με συνδέσμους προς τις σελίδες της.</span> Στέκεται μόνη της: η επιλογή της απενεργοποιεί τα έργα και τον ιστό, και η επιλογή ενός από αυτά την τερματίζει. Δείτε [Ερωτήσεις για το ContextIndex](#documentation). |
 
    Οι επιλογές Γενικά και Τα έργα μου αλληλοαποκλείονται· ο Ιστός προστίθεται σε οποιαδήποτε από τις δύο. Η επιλογή διατηρείται ανά συνομιλία. Οι νέες συνομιλίες ξεκινούν με
    την προεπιλογή του διαχειριστή (Τα έργα μου ενεργοποιημένο ή απενεργοποιημένο).
 2. **Προτάσεις**: έως τέσσερις ενδεικτικές ερωτήσεις (για παράδειγμα <span class="ci-ui">Δώσε μου μια επισκόπηση του …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Πού
-   υλοποιείται ο χειρισμός σφαλμάτων;</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Εξήγησε τα async και await στη C#</span>). Με ένα κλικ υποβάλλεται η ερώτηση.
+   υλοποιείται ο χειρισμός σφαλμάτων;</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Εξήγησε τα async και await στη C#</span>). Με ένα κλικ υποβάλλεται η ερώτηση. Όταν είναι επιλεγμένη η <span class="ci-ui" data-key="ChatModeDocumentation">Βοήθεια για το ContextIndex</span>, οι προτάσεις είναι ερωτήσεις για το ContextIndex (για παράδειγμα <span class="ci-ui" data-key="ChatSuggestDocProject">Πώς προσθέτω ένα έργο;</span>).
 3. Το πλαίσιο σύνταξης.
 
 Οι διαχειριστές βλέπουν την απενεργοποιημένη επιλογή <span class="ci-ui" data-key="ChatModeWeb">Ιστός</span> με τη <span class="ci-ui" data-key="ChatWebSetup">Ρύθμιση αναζήτησης στον ιστό</span> όσο η αναζήτηση στον ιστό δεν έχει ρυθμιστεί
@@ -352,7 +353,7 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
    το ευρετηριασμένο έργο), <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Γνώση του μοντέλου, μη επαληθευμένη έναντι πηγής</span>), τον τομέα του ιστότοπου
    ή <span class="ci-ui" data-key="ChatOriginMemory">Μνήμη</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Από:</span> οι προελεύσεις ολόκληρης της απάντησης: τα έργα, οι τομείς ιστότοπων, <span class="ci-ui" data-key="ChatOriginData">Δεδομένα έργου</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span>, <span class="ci-ui" data-key="ChatOriginMemory">Μνήμη</span> και <span class="ci-ui" data-key="ChatOriginModelLong">Γνώση του μοντέλου (μη επαληθευμένη)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span>, <span class="ci-ui" data-key="ChatOriginDocumentation">Τεκμηρίωση</span>, <span class="ci-ui" data-key="ChatOriginMemory">Μνήμη</span> και <span class="ci-ui" data-key="ChatOriginModelLong">Γνώση του μοντέλου (μη επαληθευμένη)</span>.
 4. Οι **κάρτες πηγών**, που εμφανίζονται με την επιλογή <span class="ci-ui" data-key="ChatSourcesButton">Πηγές (…)</span>: μία ανά πηγή με το αναγνωριστικό της, το αρχείο και το έργο με τις γραμμές.
    Οι πηγές στις οποίες δεν παραπέμπει η απάντηση εμφανίζονται αχνές. Μια κάρτα ανοίγει τις [πηγές](#citations-and-sources) στη συγκεκριμένη πηγή.
 5. Η επιλογή <span class="ci-ui" data-key="ChatSourcesButton">Πηγές (…)</span> εμφανίζει ή αποκρύπτει τις κάρτες.
@@ -385,7 +386,25 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 καλούν εργαλεία (<span class="ci-ui" data-key="ModelPickerTools">Πρόσβαση σε δεδομένα έργου</span>) μπορούν επίσης να τα ζητήσουν. Πάνω από την απάντηση, μια γραμμή ανά αναζήτηση αναφέρει τι έγινε, για
 παράδειγμα <span class="ci-ui">Αναζητήθηκαν στατιστικά για …</span>, <span class="ci-ui">Παρατέθηκαν τα έργα σας (…)</span>, <span class="ci-ui">Αναζητήθηκαν αρχεία «…» στο …</span>, <span class="ci-ui">Αναζητήθηκαν αρχεία «…» στο …</span>, <span class="ci-ui">Διαβάστηκε το … στο …</span>, <span class="ci-ui">Αναζητήθηκε η
 δομή του …</span> ή <span class="ci-ui" data-key="ChatToolReleaseNotes">Αναζητήθηκαν οι σημειώσεις έκδοσης</span>· <span class="ci-ui">· απέτυχε</span> όταν απέτυχε. Ένα κλικ εμφανίζει
-τα ακριβή δεδομένα. Οι ερωτήσεις για το ίδιο το ContextIndex χρησιμοποιούν τις σημειώσεις έκδοσης της εγκατεστημένης έκδοσης.
+τα ακριβή δεδομένα. Οι ερωτήσεις για το ίδιο το ContextIndex χρησιμοποιούν [την τεκμηρίωσή του](#documentation)· οι ερωτήσεις για τα νέα χρησιμοποιούν τις σημειώσεις έκδοσης της εγκατεστημένης έκδοσης.
+
+### Ερωτήσεις για το ContextIndex {#documentation}
+
+Μια ερώτηση για το ContextIndex ή τον πίνακα ελέγχου του (*πώς προσθέτω ένα έργο στον πίνακα ελέγχου;*, *πού είναι η παρακολούθηση συστήματος;*) απαντάται πρώτα από **αυτή την τεκμηρίωση**. Περιλαμβάνεται στην εγκατεστημένη έκδοση, και στις εννέα γλώσσες: δεν χρειάζεται να προσθέσετε ή να ευρετηριάσετε τίποτα, και για την εύρεση των σελίδων δεν απαιτείται μοντέλο ενσωμάτωσης ούτε δίκτυο. Λειτουργεί σε κάθε λειτουργία, και στα <span class="ci-ui" data-key="ChatModeGeneral">Γενικά</span>, και για κάθε συνδεδεμένο χρήστη. Οι ερωτήσεις για τον δικό σας κώδικα και τα έγγραφά σας δεν απαντώνται ποτέ από αυτήν.
+
+- Μια γραμμή πάνω από την απάντηση αναφέρει <span class="ci-ui" data-key="ChatToolDocumentation">Αναζητήθηκε η τεκμηρίωση</span>, και η απάντηση επισημαίνεται ως <span class="ci-ui" data-key="ChatOriginDocumentation">Τεκμηρίωση</span>.
+- Κάτω από την απάντηση, οι <span class="ci-ui" data-key="ChatDocumentationPages">Σελίδες τεκμηρίωσης</span> συνδέουν στις σελίδες του ιστότοπου τεκμηρίωσης στη γλώσσα σας.
+- Όταν οι σελίδες δεν καλύπτουν την ερώτηση, ο βοηθός το λέει αντί να επινοήσει μια σελίδα ή μια λειτουργία.
+
+Μια ερώτηση αναγνωρίζεται από το όνομα του προϊόντος, από λέξεις όπως *πίνακας ελέγχου* ή *σελίδα ρυθμίσεων*, ή από το όνομα μιας σελίδας ή ρύθμισης του πίνακα ελέγχου. Αν η δική σας δεν αναγνωριστεί, αναφέρετε το ContextIndex ή επιλέξτε <span class="ci-ui" data-key="ChatModeDocumentation">Βοήθεια για το ContextIndex</span>. Οι πράκτορες προγραμματισμού αναζητούν στις ίδιες σελίδες με το εργαλείο MCP [`search_documentation`](../mcp/tools.md#search_documentation). Οι ερωτήσεις για τα νέα απαντώνται από τις σημειώσεις έκδοσης.
+
+Η **<span class="ci-ui" data-key="ChatModeDocumentation">Βοήθεια για το ContextIndex</span>** είναι και αυτόνομη λειτουργία: η κάρτα σε μια νέα συνομιλία ή το κουμπί κάτω από την ερώτηση, δίπλα στις άλλες πηγές απαντήσεων. Σε αυτήν τη λειτουργία κάθε ερώτηση απαντάται μόνο από την τεκμηρίωση: δεν γίνεται αναζήτηση στα έργα σας ούτε στον ιστό, ο βοηθός δεν ζητά πρόσβαση σε έργα και οι σημειώσεις μνήμης δεν χρησιμοποιούνται. Όταν η τεκμηρίωση δεν έχει σελίδα για μια ερώτηση, η απάντηση φέρει την προειδοποίηση <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">Η τεκμηρίωση του ContextIndex δεν έχει σελίδα για αυτή την ερώτηση.</span> Μια συμπληρωματική ερώτηση αναζητείται με τις δικές της λέξεις, γι' αυτό αναφέρετε ξανά το θέμα. Από τη γραμμή εντολών: `contextindex chat create --documentation-only true`· μέσω του REST API: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="Μια νέα συνομιλία με επιλεγμένη τη βοήθεια για το ContextIndex και ερωτήσεις για το ContextIndex ως προτάσεις"
+  pending
+/>
 
 ## Παραπομπές και πηγές {#citations-and-sources}
 
@@ -405,7 +424,7 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 />
 
 1. Οι ομάδες: <span class="ci-ui">Δεδομένα έργου (…)</span>, <span class="ci-ui">Έργα (…)</span>, <span class="ci-ui">Ιστός (…)</span>,
-   <span class="ci-ui" data-key="ChatSourcesMemory">Μνήμη</span> (ή <span class="ci-ui">Σημειώσεις έκδοσης (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Μνήμη</span> (ή <span class="ci-ui">Σημειώσεις έκδοσης (…)</span>, <span class="ci-ui" data-key="ChatSourcesDocumentation">Τεκμηρίωση (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Τεκμήρια στην προτροπή</span>: πόσο από το όριο τεκμηρίων χρησιμοποίησαν τα αποσπάσματα, σε token.
 3. Η επιλεγμένη πηγή: το αναγνωριστικό της (`P1`, `W1` για τον ιστό, `D1` για τα δεδομένα έργου), το έργο, πώς βρέθηκε (<span class="ci-ui" data-key="ModeKeyword">Λέξεις-κλειδιά</span>,
    <span class="ci-ui" data-key="ModeSemantic">Σημασιολογική</span>, <span class="ci-ui" data-key="ModeHybrid">Υβριδική</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Σχέση</span>), <span class="ci-ui" data-key="ChatNotCited">χωρίς παραπομπή</span>, <span class="ci-ui" data-key="ChatRedacted">Αποκρύφτηκε</span> (<span class="ci-ui" data-key="ChatRedactedHint">Τιμές που μοιάζουν με μυστικά αντικαταστάθηκαν πριν δοθεί το απόσπασμα στο μοντέλο.</span>), <span class="ci-ui" data-key="ChatTruncated">Συντομεύτηκε</span>, <span class="ci-ui" data-key="Uncommitted">χωρίς commit</span>· η αναφορά της πηγής, το απόσπασμα με αριθμούς

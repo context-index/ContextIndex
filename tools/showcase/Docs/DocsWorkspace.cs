@@ -1576,6 +1576,22 @@ public sealed partial class DocsScenario
                 await RestoreWindowAsync(page, window);
             });
 
+            await TryShotAsync("chat/welcome-documentation", variant, async () =>
+            {
+                await GotoAsync(page, "/chat");
+                await page.Locator("[data-testid=chat-mode-card][data-mode=documentation]").ClickAsync();
+                await page.Locator("[data-testid=chat-toggle-documentation][aria-pressed=true]").WaitForAsync();
+                await SettleAsync(page, 500);
+                var window = await FitScrollBoxesAsync(page, ".ci-chat-suggestions", "chat/welcome-documentation");
+                await shots.PageAsync(page, variant, "chat/welcome-documentation", "/chat", await PresentAsync(page, new Regions
+                {
+                    { "modes", ".ci-chat-mode-cards" },
+                    { "suggestions", ".ci-chat-suggestions" },
+                    { "composer", "[data-testid=chat-composer]" },
+                }));
+                await RestoreWindowAsync(page, window);
+            });
+
             // A question that waits for a free chat slot (two long answers take both slots of the default model), the conversation list
             // while answers run in the background, and the picker of a busy model.
             await TryShotAsync("chat/queued", variant, async () =>
@@ -1685,6 +1701,24 @@ public sealed partial class DocsScenario
                 try { await admin.LoadAsync(scope, secondRef, CancellationToken.None); }
                 catch (Exception ex) { log($"    reloading {secondRef}: {ex.Message}"); }
             }
+
+            // A question about the dashboard: answered from the product documentation, with links to its pages.
+            await TryShotAsync("chat/documentation", variant, async () =>
+            {
+                var id = await host.WithScopeAsync(async sp => (await sp.GetRequiredService<ChatService>().CreateAsync(scope,
+                    new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None)).Conversation.Id);
+                await GotoAsync(page, $"/chat/{id}");
+                await page.GetByTestId("chat-input").FillAsync("How do I add a project in the dashboard?");
+                await page.GetByTestId("chat-send").ClickAsync();
+                await page.Locator("[data-testid=chat-answer][data-status=complete]").Last.WaitForAsync(new() { Timeout = (CaptureGenerationSeconds + 60) * 1000 });
+                await page.WaitForTimeoutAsync(800);
+                await shots.DetailAsync(page, variant, "chat/documentation", "[data-testid=chat-answer]", await PresentAsync(page, new Regions
+                {
+                    { "tools", "[data-testid=chat-tool-calls]" },
+                    { "from", "[data-testid=chat-attribution-summary]" },
+                    { "pages", "[data-ui-id='chat.log.answer.documentation']" },
+                }, "[data-testid=chat-answer]"));
+            });
             await DeleteConversationsAsync(host, scope, keep);
         }
         await ChatPickerVisionShotsAsync(browser, host, admin, scope, state, conversations.Gin);

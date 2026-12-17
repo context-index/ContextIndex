@@ -90,7 +90,7 @@ public static partial class UsageMetrics
     public const string ChatPromptTokens = "chat.prompt_tokens";
     /// <summary>Generation speed histogram: <c>le</c> (tokens per second: 5, 10, 20, 40, 80, inf), <c>model</c>.</summary>
     public const string ChatTokensPerSecond = "chat.tokens_per_second";
-    /// <summary>Tools used by answers: <c>kind</c> (project_tools: tool calls; web_search: searches; project_search: answers that searched projects).</summary>
+    /// <summary>Tools used by answers: <c>kind</c> (project_tools: tool calls; web_search: searches; project_search: answers that searched projects; documentation_mode: answers of the documentation mode).</summary>
     public const string ChatTools = "chat.tools";
     /// <summary>Local model loads: <c>model</c>, <c>device</c> (cpu, vulkan-nvidia, vulkan-amd, vulkan-intel, vulkan-other, vulkan-split, multi-instance).</summary>
     public const string ModelLoads = "ai.model_loads";
