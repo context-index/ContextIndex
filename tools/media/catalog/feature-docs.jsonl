@@ -5251,7 +5251,7 @@
 {"feature": "api.docs.access", "page": "user-guide/api-docs", "rules": ["quote NavApiDocs"]}
 {"feature": "chat", "page": "administration/configuration-reference", "rules": ["child chat.answer-pipeline.web-search"]}
 {"feature": "chat", "page": "administration/logs", "rules": ["child chat.composer","child chat.composer.send"]}
-{"feature": "chat", "page": "administration/notifications", "rules": ["child chat.composer","child chat.composer.mode-general","child chat.header.rename"]}
+{"feature": "chat", "page": "administration/notifications", "rules": ["child chat.composer","child chat.composer.attachments.add-file","child chat.composer.attachments.add-image"]}
 {"feature": "chat", "page": "administration/plugins", "rules": ["child chat.composer.model-picker.list","child chat.header.rename","child chat.log.answer.memory-proposal.dismiss"]}
 {"feature": "chat", "page": "administration/security-hardening", "rules": ["child chat.answer-pipeline.web-search"]}
 {"feature": "chat", "page": "administration/updates", "rules": ["child chat.answer-pipeline.release-notes","child chat.header.rename","child chat.log.answer.attribution"]}
@@ -5264,12 +5264,12 @@
 {"feature": "chat", "page": "user-guide/attachments", "rules": ["child chat.log.answer.attachments","child chat.log.answer.attachments.card.download","child chat.log.answer.attachments.card.open"]}
 {"feature": "chat", "page": "user-guide/chat-analytics", "rules": ["quote ChatConversations"]}
 {"feature": "chat", "page": "user-guide/indexing-jobs", "rules": ["child chat.log.answer.status","child chat.log.answer.tool-calls","child chat.sources-drawer.project-data"]}
-{"feature": "chat", "page": "user-guide/interface", "rules": ["child chat.answer-pipeline.release-notes","child chat.header.new","child chat.log.answer.attribution"]}
+{"feature": "chat", "page": "user-guide/interface", "rules": ["child chat.answer-pipeline.release-notes","child chat.composer.attachments.add-file","child chat.composer.attachments.add-image"]}
 {"feature": "chat", "page": "user-guide/knowledge-explorer", "rules": ["child chat.log.answer.source-cards","child chat.log.streaming.sources-fly-in","child chat.sources-drawer"]}
 {"feature": "chat", "page": "user-guide/local-ai-models", "rules": ["child chat.answer-pipeline.web-search","child chat.composer","child chat.composer.model-picker"]}
 {"feature": "chat", "page": "user-guide/my-usage", "rules": ["quote ChatConversations"]}
 {"feature": "chat", "page": "user-guide/overview", "rules": ["child chat.log.answer.source-cards","child chat.log.streaming.sources-fly-in","child chat.sources-drawer"]}
-{"feature": "chat", "page": "user-guide/projects", "rules": ["child chat.composer","child chat.composer.mode-web","child chat.header.rename"]}
+{"feature": "chat", "page": "user-guide/projects", "rules": ["child chat.composer","child chat.composer.attachments.add-file","child chat.composer.attachments.add-image"]}
 {"feature": "chat", "page": "user-guide/release-notes", "rules": ["child chat.answer-pipeline.release-notes","child chat.log.answer.attribution","child chat.log.answer.body.origin-chips"]}
 {"feature": "chat", "page": "user-guide/search", "rules": ["child chat.composer","child chat.composer.scope","child chat.composer.scope-toggle"]}
 {"feature": "chat", "page": "user-guide/system-monitor", "rules": ["child chat.options-drawer.temperature"]}
@@ -5282,14 +5282,30 @@
 {"feature": "chat.answer-pipeline.web-search", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Chat:WebSearchAllowed"]}
 {"feature": "chat.answer-pipeline.web-search", "page": "administration/security-hardening", "rules": ["setting ContextIndex:Chat:WebSearchAllowed"]}
 {"feature": "chat.answer-pipeline.web-search", "page": "user-guide/local-ai-models", "rules": ["setting ContextIndex:Chat:WebSearchAllowed"]}
+{"feature": "chat.attachments-plugin-dialog", "page": "user-guide/ai-chat", "rules": ["screenshot chat/attachment-plugin","screenshot chat/header","screenshot chat/memory"]}
+{"feature": "chat.attachments-plugin-dialog.store", "page": "user-guide/ai-chat", "rules": ["screenshot chat/attachment-plugin","screenshot chat/header","screenshot chat/memory"]}
 {"feature": "chat.background-answers", "page": "user-guide/ai-chat", "rules": ["screenshot chat/background","screenshot chat/unseen","screenshot chat/warmup"]}
 {"feature": "chat.composer", "page": "administration/logs", "rules": ["quote ChatSend"]}
 {"feature": "chat.composer", "page": "administration/notifications", "rules": ["quote ChatModeGeneral"]}
 {"feature": "chat.composer", "page": "administration/plugins", "rules": ["child chat.composer.model-picker.list"]}
 {"feature": "chat.composer", "page": "user-guide/ai-chat", "rules": ["quote ChatChooseProject","quote ChatComposerHint","quote ChatDone","screenshot chat/background","screenshot chat/composer","screenshot chat/header"]}
+{"feature": "chat.composer", "page": "user-guide/interface", "rules": ["child chat.composer.attachments.add-file","child chat.composer.attachments.add-image"]}
 {"feature": "chat.composer", "page": "user-guide/local-ai-models", "rules": ["quote Project"]}
 {"feature": "chat.composer", "page": "user-guide/projects", "rules": ["quote ChatModeWeb"]}
 {"feature": "chat.composer", "page": "user-guide/search", "rules": ["quote ChatScope"]}
+{"feature": "chat.composer.attachments", "page": "administration/notifications", "rules": ["child chat.composer.attachments.add-file","child chat.composer.attachments.add-image"]}
+{"feature": "chat.composer.attachments", "page": "user-guide/ai-chat", "rules": ["quote ChatAddFile","quote ChatAddImage","screenshot chat/attachment-plugin","screenshot chat/header","screenshot chat/memory"]}
+{"feature": "chat.composer.attachments", "page": "user-guide/interface", "rules": ["child chat.composer.attachments.add-file","child chat.composer.attachments.add-image"]}
+{"feature": "chat.composer.attachments", "page": "user-guide/projects", "rules": ["child chat.composer.attachments.add-file","child chat.composer.attachments.add-image"]}
+{"feature": "chat.composer.attachments.add-file", "page": "administration/notifications", "rules": ["quote Disabled"]}
+{"feature": "chat.composer.attachments.add-file", "page": "user-guide/ai-chat", "rules": ["quote ChatAddFile","screenshot chat/attachment-plugin","screenshot chat/header","screenshot chat/memory"]}
+{"feature": "chat.composer.attachments.add-file", "page": "user-guide/interface", "rules": ["quote Disabled"]}
+{"feature": "chat.composer.attachments.add-file", "page": "user-guide/projects", "rules": ["quote Disabled"]}
+{"feature": "chat.composer.attachments.add-image", "page": "administration/notifications", "rules": ["quote Disabled"]}
+{"feature": "chat.composer.attachments.add-image", "page": "user-guide/ai-chat", "rules": ["quote ChatAddImage","screenshot chat/attachment-plugin","screenshot chat/header","screenshot chat/memory"]}
+{"feature": "chat.composer.attachments.add-image", "page": "user-guide/interface", "rules": ["quote Disabled"]}
+{"feature": "chat.composer.attachments.add-image", "page": "user-guide/projects", "rules": ["quote Disabled"]}
+{"feature": "chat.composer.attachments.remove", "page": "user-guide/ai-chat", "rules": ["screenshot chat/attachment-plugin","screenshot chat/header","screenshot chat/memory"]}
 {"feature": "chat.composer.footer", "page": "user-guide/ai-chat", "rules": ["quote ChatComposerHint","screenshot chat/page","screenshot chat/welcome"]}
 {"feature": "chat.composer.footer.model-chip", "page": "user-guide/ai-chat", "rules": ["quote ChatStateAnswering","screenshot chat/composer","screenshot chat/header","screenshot chat/memory"]}
 {"feature": "chat.composer.footer.state-chip", "page": "user-guide/ai-chat", "rules": ["screenshot chat/background","screenshot chat/unseen","screenshot chat/warmup"]}
@@ -5697,7 +5713,7 @@
 {"feature": "config", "page": "user-guide/support", "rules": ["child config.support","child config.support.enabled"]}
 {"feature": "config", "page": "user-guide/system-monitor", "rules": ["child config.monitoring","child config.monitoring.adapter-interval","child config.monitoring.collect-gpu"]}
 {"feature": "config.chat", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Chat:AdditionalCatalog","setting ContextIndex:Chat:Allowed","setting ContextIndex:Chat:AllowedDownloadHosts"]}
-{"feature": "config.chat", "page": "administration/data-directory", "rules": ["setting ContextIndex:Chat:ModelsDirectory"]}
+{"feature": "config.chat", "page": "administration/data-directory", "rules": ["setting ContextIndex:Chat:AttachmentsDirectory","setting ContextIndex:Chat:ModelsDirectory"]}
 {"feature": "config.chat", "page": "administration/index", "rules": ["setting ContextIndex:Chat:Allowed"]}
 {"feature": "config.chat", "page": "administration/security-hardening", "rules": ["setting ContextIndex:Chat:AllowedDownloadHosts","setting ContextIndex:Chat:DownloadBaseUrl","setting ContextIndex:Chat:WebSearchAllowed"]}
 {"feature": "config.chat", "page": "installation/docker", "rules": ["setting ContextIndex:Chat:Allowed"]}
