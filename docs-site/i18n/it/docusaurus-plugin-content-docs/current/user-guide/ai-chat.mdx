@@ -315,7 +315,7 @@ Gli allegati richiedono il plugin **Chat attachments**, installato e attivo. Sen
 - È il plugin attivo a decidere quali tipi di file vengono accettati. Il tipo di un file viene controllato dal contenuto, non solo dal nome.
 - Fino a 5 allegati per domanda. Un file può essere al massimo di 20 MB e tutti gli allegati di un utente al massimo di 500 MB; chi gestisce il server può modificare entrambi i limiti nella [configurazione](../administration/configuration-reference).
 - Il modello riceve il testo letto da un documento, oppure l'immagine stessa. Ciò che non entra nella finestra di contesto viene tralasciato, e la risposta lo segnala.
-- Le immagini richiedono un modello di un endpoint di modelli (Ollama o un server compatibile con OpenAI) che legga le immagini. I modelli locali accettano solo testo.
+- Le immagini richiedono un modello che legga le immagini: un modello locale con il suo proiettore di immagini (i modelli Qwen3-VL del catalogo lo includono) oppure un modello di un server Ollama o compatibile con OpenAI. I modelli locali leggono PNG, JPEG, GIF e BMP.
 - Gli allegati sono salvati sul server ContextIndex, puoi usarli solo tu e vengono eliminati insieme alla loro conversazione. Un allegato non ancora inviato si rimuove accanto al suo nome.
 - Lo stesso si può fare con la [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) e la [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La domanda successiva invia gli allegati in attesa.
 

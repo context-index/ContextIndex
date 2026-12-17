@@ -84,6 +84,9 @@ public sealed record ResolvedChatDownload
     public bool UseMirror { get; init; }
     public string? LicenseAcceptedBy { get; init; }
     public DateTimeOffset? LicenseAcceptedAt { get; init; }
+    /// <summary>The image projector downloaded with the model (catalog models that read images).</summary>
+    public ChatCatalogProjector? Projector { get; init; }
+    public long TotalBytes => SizeBytes + (Projector?.SizeBytes ?? 0);
 }
 
 /// <summary>
@@ -136,8 +139,8 @@ public sealed class ChatModelDownloadService(
                 var partial = new FileInfo(Path.Combine(directory, resolved.FileName + ".partial"));
                 result[id] = new ChatDownloadProgress
                 {
-                    ModelId = id, DisplayName = resolved.DisplayName, State = ChatDownloadStates.Paused, BytesReceived = partial.Exists ? partial.Length : 0,
-                    TotalBytes = resolved.SizeBytes, Repository = resolved.Repository, FileName = resolved.FileName, Revision = resolved.Revision,
+                    ModelId = id, DisplayName = resolved.DisplayName, State = ChatDownloadStates.Paused, BytesReceived = PartialBytes(directory, resolved),
+                    TotalBytes = resolved.TotalBytes, Repository = resolved.Repository, FileName = resolved.FileName, Revision = resolved.Revision,
                     Sha256 = resolved.Sha256, Resumable = true, StartedAt = partial.Exists ? partial.CreationTimeUtc : DateTimeOffset.UtcNow,
                     UpdatedAt = partial.Exists ? partial.LastWriteTimeUtc : DateTimeOffset.UtcNow,
                 };
@@ -163,7 +166,7 @@ public sealed class ChatModelDownloadService(
                 ModelId = ChatModelCatalog.SafeId(model.Id), DisplayName = model.DisplayName, Source = ChatModelSources.Catalog, CatalogId = model.Id,
                 Repository = model.RepositoryId, Revision = model.Revision, RemotePath = model.FileName, FileName = Path.GetFileName(model.FileName),
                 Sha256 = model.Sha256.ToLowerInvariant(), SizeBytes = model.SizeBytes, License = model.License, LicenseUrl = model.LicenseUrl,
-                Quantization = model.Quantization, UseMirror = !string.IsNullOrWhiteSpace(Chat.DownloadBaseUrl),
+                Quantization = model.Quantization, UseMirror = !string.IsNullOrWhiteSpace(Chat.DownloadBaseUrl), Projector = Checked(model.Projector),
             };
         }
         if (!string.IsNullOrWhiteSpace(Chat.DownloadBaseUrl)) throw new InvalidOperationException(ServiceMessages.ChatDownloadMirrorCatalogOnly);
@@ -194,8 +197,25 @@ public sealed class ChatModelDownloadService(
             Repository = repository, Revision = info.Commit, RemotePath = path, FileName = name, Sha256 = file.Sha256, SizeBytes = file.SizeBytes,
             License = catalog?.License ?? info.License ?? "unknown (see the model card)", LicenseUrl = catalog?.LicenseUrl ?? $"https://huggingface.co/{repository}",
             Quantization = file.Quantization,
+            // The projector is pinned to the catalog's revision: only when the file was asked for at that revision.
+            Projector = catalog is not null && string.Equals(catalog.Revision, info.Commit, StringComparison.OrdinalIgnoreCase) ? Checked(catalog.Projector) : null,
         };
     }
+
+    /// <summary>An (operator) catalog entry's projector: a safe path, a full checksum, a projector's file name.</summary>
+    private static ChatCatalogProjector? Checked(ChatCatalogProjector? projector)
+    {
+        if (projector is null) return null;
+        HuggingFaceClient.ValidateRemotePath(projector.FileName);
+        if (!HuggingFaceClient.Sha256Pattern().IsMatch(projector.Sha256) || !ModelVision.IsProjectorFile(projector.FileName)
+            || projector.FileName != Path.GetFileName(projector.FileName) || projector.SizeBytes <= 0)
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelUnknown, projector.FileName));
+        return projector with { Sha256 = projector.Sha256.ToLowerInvariant() };
+    }
+
+    private static long PartialBytes(string staging, ResolvedChatDownload resolved) =>
+        new[] { resolved.FileName, resolved.Projector?.FileName }.OfType<string>().Select(name => new FileInfo(Path.Combine(staging, name + ".partial")))
+            .Sum(f => f.Exists ? f.Length : 0);
 
     /// <summary>Starts (or resumes) a download in the background. The license must have been accepted (audited).</summary>
     public async Task<ChatDownloadProgress> StartAsync(ChatModelDownloadRequest request, string actor, string? actorId, CancellationToken cancellationToken)
@@ -204,8 +224,8 @@ public sealed class ChatModelDownloadService(
         if (!request.LicenseAccepted)
             throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelLicenseNotAccepted, resolved.DisplayName, resolved.License));
         resolved = resolved with { LicenseAcceptedBy = actor, LicenseAcceptedAt = DateTimeOffset.UtcNow };
-        if (resolved.SizeBytes <= 0 || resolved.SizeBytes > Chat.MaxDownloadBytes)
-            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatDownloadTooLarge, resolved.SizeBytes, Chat.MaxDownloadBytes));
+        if (resolved.SizeBytes <= 0 || resolved.TotalBytes > Chat.MaxDownloadBytes)
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatDownloadTooLarge, resolved.TotalBytes, Chat.MaxDownloadBytes));
         if (running.Count >= MaxConcurrentDownloads && !running.ContainsKey(resolved.ModelId))
             throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatDownloadRunning, string.Join(", ", running.Keys)));
         var cts = new CancellationTokenSource();
@@ -216,10 +236,10 @@ public sealed class ChatModelDownloadService(
         }
         await AuditAsync(actor, actorId, "chat.model-license-accepted", resolved.ModelId, $"{resolved.DisplayName}: {resolved.License} ({resolved.LicenseUrl})", true);
         await AuditAsync(actor, actorId, "chat.model-download-started", resolved.ModelId,
-            $"{resolved.Repository}@{resolved.Revision[..12]}/{resolved.RemotePath} ({resolved.SizeBytes} bytes, sha256 {resolved.Sha256})", true);
+            $"{resolved.Repository}@{resolved.Revision[..12]}/{resolved.RemotePath} ({resolved.SizeBytes} bytes, sha256 {resolved.Sha256}){(resolved.Projector is { } p ? $", {p.FileName} ({p.SizeBytes} bytes, sha256 {p.Sha256})" : "")}", true);
         Set(new ChatDownloadProgress
         {
-            ModelId = resolved.ModelId, DisplayName = resolved.DisplayName, State = ChatDownloadStates.Downloading, TotalBytes = resolved.SizeBytes,
+            ModelId = resolved.ModelId, DisplayName = resolved.DisplayName, State = ChatDownloadStates.Downloading, TotalBytes = resolved.TotalBytes,
             Repository = resolved.Repository, FileName = resolved.FileName, Revision = resolved.Revision, Sha256 = resolved.Sha256, StartedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow,
         });
@@ -256,7 +276,7 @@ public sealed class ChatModelDownloadService(
         if (!progress.TryGetValue(resolved.ModelId, out var initial) || initial.State != ChatDownloadStates.Downloading)
             Set(new ChatDownloadProgress
             {
-                ModelId = resolved.ModelId, DisplayName = resolved.DisplayName, State = ChatDownloadStates.Downloading, TotalBytes = resolved.SizeBytes,
+                ModelId = resolved.ModelId, DisplayName = resolved.DisplayName, State = ChatDownloadStates.Downloading, TotalBytes = resolved.TotalBytes,
                 Repository = resolved.Repository, FileName = resolved.FileName, Revision = resolved.Revision, Sha256 = resolved.Sha256,
                 StartedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow,
             });
@@ -270,42 +290,32 @@ public sealed class ChatModelDownloadService(
                 if (File.Exists(Path.Combine(staging, previous.FileName + ".partial"))) File.Delete(Path.Combine(staging, previous.FileName + ".partial"));
             }
             await File.WriteAllTextAsync(Path.Combine(staging, "download.json"), JsonSerializer.Serialize(resolved, Json), CancellationToken.None);
-            var existing = File.Exists(partial) ? new FileInfo(partial).Length : 0;
-            if (existing > resolved.SizeBytes)
+            EnsureFreeSpace(store.ModelsDirectory, Math.Max(0, resolved.TotalBytes - PartialBytes(staging, resolved)));
+            var hash = await FetchAsync(resolved, partial, 0, cts.Token);
+            string? projectorPartial = null;
+            if (resolved.Projector is { } projector)
             {
-                File.Delete(partial);
-                existing = 0;
+                projectorPartial = Path.Combine(staging, projector.FileName + ".partial");
+                await FetchAsync(resolved with { FileName = projector.FileName, RemotePath = projector.FileName, Sha256 = projector.Sha256, SizeBytes = projector.SizeBytes },
+                    projectorPartial, resolved.SizeBytes, cts.Token);
             }
-            EnsureFreeSpace(store.ModelsDirectory, resolved.SizeBytes - existing);
-            var hash = await DownloadAsync(resolved, partial, existing, cts.Token);
-            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Verifying, BytesReceived = resolved.SizeBytes, UpdatedAt = DateTimeOffset.UtcNow });
-            if (!string.Equals(hash, resolved.Sha256, StringComparison.OrdinalIgnoreCase))
-            {
-                File.Delete(partial);
-                throw new InvalidDataException(ServiceMessages.Format(ServiceMessages.ChatDownloadChecksumMismatch, resolved.FileName, resolved.Sha256, hash));
-            }
-            if (!await HasGgufHeaderAsync(partial))
-            {
-                File.Delete(partial);
-                throw new InvalidDataException(ServiceMessages.ChatDownloadNotGgufContent);
-            }
-            await InstallAsync(resolved, staging, partial);
+            await InstallAsync(resolved, staging, partial, projectorPartial);
             // Audited before the state is published: whoever sees "completed" (the page, a test) finds the audit entry as well.
             await AuditAsync(actor, actorId, "chat.model-installed", resolved.ModelId, $"{resolved.FileName} sha256 {hash}", true);
-            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.SizeBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
+            Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.TotalBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
             logger.LogInformation("Chat model {Model} installed ({Bytes} bytes, sha256 {Hash})", resolved.ModelId, resolved.SizeBytes, hash);
             ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("chat", success: true);
-            await NotifyAsync(n => n.DownloadFinishedAsync(resolved.DisplayName, resolved.SizeBytes, actorId, CancellationToken.None), resolved.ModelId);
+            await NotifyAsync(n => n.DownloadFinishedAsync(resolved.DisplayName, resolved.TotalBytes, actorId, CancellationToken.None), resolved.ModelId);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
-            var bytes = File.Exists(partial) ? new FileInfo(partial).Length : 0;
+            var bytes = PartialBytes(staging, resolved);
             Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Paused, BytesReceived = bytes, Resumable = true, UpdatedAt = DateTimeOffset.UtcNow });
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException
                                        or InvalidOperationException or TaskCanceledException)
         {
-            var bytes = File.Exists(partial) ? new FileInfo(partial).Length : 0;
+            var bytes = PartialBytes(staging, resolved);
             logger.LogWarning("Chat model download {Model} failed: {Error}", resolved.ModelId, ex.Message);
             ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("chat", success: false);
             await AuditAsync(actor, actorId, "chat.model-download-failed", resolved.ModelId, ex.Message, false);
@@ -325,7 +335,31 @@ public sealed class ChatModelDownloadService(
         }
     }
 
-    private async Task<string> DownloadAsync(ResolvedChatDownload resolved, string partial, long existing, CancellationToken cancellationToken)
+    /// <summary>One file of a download (resumed when partly there) with its checksum and GGUF header verified; <paramref name="before"/>: bytes of
+    /// the files already fetched, for the progress.</summary>
+    private async Task<string> FetchAsync(ResolvedChatDownload file, string partial, long before, CancellationToken cancellationToken)
+    {
+        var existing = File.Exists(partial) ? new FileInfo(partial).Length : 0;
+        if (existing > file.SizeBytes)
+        {
+            File.Delete(partial);
+            existing = 0;
+        }
+        var hash = await DownloadAsync(file, partial, existing, before, cancellationToken);
+        Set(progress[file.ModelId] with { State = ChatDownloadStates.Verifying, BytesReceived = before + file.SizeBytes, UpdatedAt = DateTimeOffset.UtcNow });
+        var error = !string.Equals(hash, file.Sha256, StringComparison.OrdinalIgnoreCase)
+            ? ServiceMessages.Format(ServiceMessages.ChatDownloadChecksumMismatch, file.FileName, file.Sha256, hash)
+            : await HasGgufHeaderAsync(partial) ? null : ServiceMessages.ChatDownloadNotGgufContent;
+        if (error is not null)
+        {
+            File.Delete(partial);
+            throw new InvalidDataException(error);
+        }
+        Set(progress[file.ModelId] with { State = ChatDownloadStates.Downloading });
+        return hash;
+    }
+
+    private async Task<string> DownloadAsync(ResolvedChatDownload resolved, string partial, long existing, long before, CancellationToken cancellationToken)
     {
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         if (existing > 0)
@@ -335,6 +369,8 @@ public sealed class ChatModelDownloadService(
             int read;
             while ((read = await current.ReadAsync(buffer, cancellationToken)) > 0) sha.AppendData(buffer, 0, read);
         }
+        // Already complete (a resume after the model file, during the projector): nothing to request.
+        if (existing == resolved.SizeBytes) return Convert.ToHexStringLower(sha.GetHashAndReset());
         using var response = await SendAsync(resolved, existing, cancellationToken);
         var resumed = false;
         if (existing > 0 && response.StatusCode == HttpStatusCode.PartialContent)
@@ -353,7 +389,7 @@ public sealed class ChatModelDownloadService(
         var expectedLength = resolved.SizeBytes - existing;
         if (response.Content.Headers.ContentLength is { } length && length != expectedLength)
             throw new InvalidDataException(ServiceMessages.Format(ServiceMessages.ChatDownloadSizeMismatch, resolved.FileName, length + existing, resolved.SizeBytes));
-        Set(progress[resolved.ModelId] with { BytesReceived = existing, Resumed = resumed, UpdatedAt = DateTimeOffset.UtcNow });
+        Set(progress[resolved.ModelId] with { BytesReceived = before + existing, Resumed = resumed, UpdatedAt = DateTimeOffset.UtcNow });
         await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
         await using (var file = new FileStream(partial, resumed ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true))
         {
@@ -371,7 +407,7 @@ public sealed class ChatModelDownloadService(
                 if (DateTimeOffset.UtcNow - lastReport > TimeSpan.FromMilliseconds(250))
                 {
                     lastReport = DateTimeOffset.UtcNow;
-                    Set(progress[resolved.ModelId] with { BytesReceived = total, UpdatedAt = lastReport });
+                    Set(progress[resolved.ModelId] with { BytesReceived = before + total, UpdatedAt = lastReport });
                 }
             }
             await file.FlushAsync(cancellationToken);
@@ -457,13 +493,14 @@ public sealed class ChatModelDownloadService(
         return string.Equals(host, value, StringComparison.OrdinalIgnoreCase);
     });
 
-    private async Task InstallAsync(ResolvedChatDownload resolved, string staging, string partial)
+    private async Task InstallAsync(ResolvedChatDownload resolved, string staging, string partial, string? projectorPartial)
     {
         var target = store.DirectoryFor(resolved.ModelId);
         var install = Path.Combine(staging, "install");
         if (Directory.Exists(install)) Directory.Delete(install, recursive: true);
         Directory.CreateDirectory(install);
         File.Move(partial, Path.Combine(install, resolved.FileName));
+        if (projectorPartial is not null) File.Move(projectorPartial, Path.Combine(install, resolved.Projector!.FileName));
         var manifest = new ChatModelManifest
         {
             Id = resolved.ModelId, DisplayName = resolved.DisplayName, FileName = resolved.FileName, SizeBytes = resolved.SizeBytes, Source = resolved.Source,
@@ -537,6 +574,14 @@ public sealed class ChatModelDownloadService(
         {
             valid = string.Equals(expected, hash, StringComparison.OrdinalIgnoreCase);
             message = valid ? $"SHA-256 verified: {hash}." : $"Checksum mismatch: expected {expected}, found {hash}. Delete the model and download it again.";
+            if (valid && catalog?.Projector is { } projector && model.ProjectorFileName == projector.FileName)
+            {
+                await using var stream = new FileStream(Path.Combine(Path.GetDirectoryName(model.FilePath)!, projector.FileName), FileMode.Open, FileAccess.Read,
+                    FileShare.Read, 1 << 16, useAsync: true);
+                var found = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, cancellationToken));
+                valid = string.Equals(projector.Sha256, found, StringComparison.OrdinalIgnoreCase);
+                if (!valid) message = $"Checksum mismatch of the image projector: expected {projector.Sha256}, found {found}. Delete the model and download it again.";
+            }
         }
         else if (catalog is not null)
         {

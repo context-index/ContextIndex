@@ -49,6 +49,9 @@ public sealed class TokenClock : TimeProvider
 /// </summary>
 public sealed class FakeLlamaRuntime : ILlamaRuntime
 {
+    /// <summary>The last generation's prompt and options.</summary>
+    public (string Prompt, LlamaGenerateOptions Options)? LastGeneration { get; private set; }
+
     /// <summary>Pass to the backend (<c>time:</c>) to make the self-test's speed comparison deterministic.</summary>
     public TokenClock Clock { get; } = new();
     public bool VulkanBuildAvailable { get; set; } = true;
@@ -187,6 +190,7 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
                 runtime.Generations.Add(generate);
             }
             stats.PromptTokens = CountTokens(prompt);
+            runtime.LastGeneration = (prompt, generate);
             for (var i = 0; i < Math.Min(runtime.TokensPerAnswer, request.MaxOutputTokens); i++)
             {
                 var simulated = runtime.TokenDelayAt(generation, i, generate.Gpu);
@@ -782,6 +786,18 @@ public sealed class ChatGpuUnitTests : IDisposable
         Assert.Equal("cpu", stats.Accelerator);
         Assert.Equal(10, stats.CompletionTokens);
         Assert.Equal(GpuFallbackReasons.LoadFailed, backend.GetStatus().Acceleration!.Reason);
+    }
+
+    [Fact]
+    public async Task An_unreadable_image_is_no_gpu_failure()
+    {
+        var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
+        using var owner = backend;
+        await AskAsync(backend);
+        runtime.TokenFailure = (index, _) => index == 0 ? new ChatModelUnavailableException("unreadable image") : null;
+        var failure = await Assert.ThrowsAsync<ChatModelUnavailableException>(() => AskAsync(backend));
+        Assert.Equal("unreadable image", failure.Message);
+        Assert.True(backend.GetStatus().Acceleration!.UsesGpu);
     }
 
     [Fact]

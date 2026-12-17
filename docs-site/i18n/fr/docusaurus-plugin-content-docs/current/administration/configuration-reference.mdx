@@ -235,6 +235,9 @@ Entrées du catalogue gérées par l'opérateur, par exemple des modèles dispon
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | booléen | `false` | Le raisonnement est activé ou désactivé pour chaque requête dans le prompt (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | booléen | `false` | Appels de fonctions au format Hermes/Qwen (les outils de projet en lecture seule). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | booléen | (aucune) | Le modèle lit les images grâce à son fichier de projecteur multimodal (`mmproj`) : `true` ou `false`, selon la fiche du modèle ; non défini : inconnu. Une fois installé, le modèle lit les images dès que son fichier de projecteur se trouve à côté du fichier du modèle. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | texte | (aucune) | Le fichier du projecteur d’images (`mmproj`) dans le même dépôt et la même révision ; téléchargé avec le modèle pour qu’il lise les images. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | texte | (aucune) | SHA-256 du fichier du projecteur. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | entier | 0 | Taille du fichier du projecteur en octets. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | nombre | (aucune) | Échantillonnage pendant le raisonnement : température. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | nombre | (aucune) | Échantillonnage pendant le raisonnement : top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | booléen | `true` | Répète la règle de citation après la question. |

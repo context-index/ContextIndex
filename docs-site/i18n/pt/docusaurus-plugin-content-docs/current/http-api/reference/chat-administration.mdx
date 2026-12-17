@@ -1394,6 +1394,8 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `reasoningSwitch` | booleano | não |  |
 | `tools` | booleano | não |  |
 | `vision` | booleano, anulável | não |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), anulável | não |  |
+| `downloadBytes` | inteiro (int64) | não |  |
 | `reasoningTemperature` | número (double), anulável | não |  |
 | `reasoningTopP` | número (double), anulável | não |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | não |  |
@@ -1407,6 +1409,14 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `notes` | cadeia de caracteres, anulável | não |  |
 | `ref` | cadeia de caracteres | não |  |
 | `repositoryId` | cadeia de caracteres | não |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `fileName` | cadeia de caracteres | sim |  |
+| `sha256` | cadeia de caracteres | sim |  |
+| `sizeBytes` | inteiro (int64) | sim |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ Um campo de definições tipado com que uma estratégia contribui para as defini
 | `useMirror` | booleano | não |  |
 | `licenseAcceptedBy` | cadeia de caracteres, anulável | não |  |
 | `licenseAcceptedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), anulável | não |  |
+| `totalBytes` | inteiro (int64) | não |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 

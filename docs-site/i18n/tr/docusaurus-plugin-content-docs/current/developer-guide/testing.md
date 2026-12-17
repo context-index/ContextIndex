@@ -102,6 +102,7 @@ gerçek veri içeren bir veritabanına yönlendirmeyin.
 | `CONTEXTINDEX_TEST_GPU_PLACEMENT=1` | Model yerleşimi testlerini çalıştırır; `CONTEXTINDEX_TEST_SECOND_MODEL` ikinci modeli belirtir (varsayılan `qwen3-4b-q4km`). |
 | `CONTEXTINDEX_TEST_PINNED_MODELS_DIR` | Qwen3 4B ve Gemma 3 4B katalog dosyalarını içeren bir klasör: model başına cihaz sabitleme. |
 | `CONTEXTINDEX_TEST_PARALLEL_MODELS_DIR` | Qwen3 1.7B ve Gemma 3 4B katalog dosyalarını içeren bir klasör: iki model ve paralel sohbetler. |
+| `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | Qwen3-VL 2B katalog dosyalarını (model ve projektör) içeren bir klasör; `CONTEXTINDEX_TEST_VISION_IMAGE` (4417 sayısını gösteren bir PNG) ile birlikte: gerçek bir model ekli bir görseli okur. `CONTEXTINDEX_TEST_VISION_CPU=1` testi GPU olmadan çalıştırır. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | Model yükleme ilerlemesi testleri (sonuçlar için `CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS`). |
 
 Bu testler hiçbir şey indirmez: model dosyalarını belirtilen konuma kendiniz yerleştirin (örneğin CLI ile, [`contextindex models`](../cli/models.md) veya

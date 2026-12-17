@@ -1394,6 +1394,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `reasoningSwitch` | λογική τιμή | όχι |  |
 | `tools` | λογική τιμή | όχι |  |
 | `vision` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), με δυνατότητα null | όχι |  |
+| `downloadBytes` | ακέραιος (int64) | όχι |  |
 | `reasoningTemperature` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `reasoningTopP` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | όχι |  |
@@ -1407,6 +1409,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `notes` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `ref` | συμβολοσειρά | όχι |  |
 | `repositoryId` | συμβολοσειρά | όχι |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `fileName` | συμβολοσειρά | ναι |  |
+| `sha256` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | ναι |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `useMirror` | λογική τιμή | όχι |  |
 | `licenseAcceptedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `licenseAcceptedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), με δυνατότητα null | όχι |  |
+| `totalBytes` | ακέραιος (int64) | όχι |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 

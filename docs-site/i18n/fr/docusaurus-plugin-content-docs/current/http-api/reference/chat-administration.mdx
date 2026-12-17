@@ -1394,6 +1394,8 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `reasoningSwitch` | booléen | non |  |
 | `tools` | booléen | non |  |
 | `vision` | booléen, accepte null | non |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), accepte null | non |  |
+| `downloadBytes` | entier (int64) | non |  |
 | `reasoningTemperature` | nombre (double), accepte null | non |  |
 | `reasoningTopP` | nombre (double), accepte null | non |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | non |  |
@@ -1407,6 +1409,14 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `notes` | chaîne, accepte null | non |  |
 | `ref` | chaîne | non |  |
 | `repositoryId` | chaîne | non |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `fileName` | chaîne | oui |  |
+| `sha256` | chaîne | oui |  |
+| `sizeBytes` | entier (int64) | oui |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ Champ de paramètre typé qu'une stratégie ajoute aux paramètres d'exécution 
 | `useMirror` | booléen | non |  |
 | `licenseAcceptedBy` | chaîne, accepte null | non |  |
 | `licenseAcceptedAt` | chaîne (date-time), accepte null | non |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), accepte null | non |  |
+| `totalBytes` | entier (int64) | non |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 

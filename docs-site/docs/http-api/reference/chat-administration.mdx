@@ -1394,6 +1394,8 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `reasoningSwitch` | boolean | no |  |
 | `tools` | boolean | no |  |
 | `vision` | boolean, nullable | no |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), nullable | no |  |
+| `downloadBytes` | integer (int64) | no |  |
 | `reasoningTemperature` | number (double), nullable | no |  |
 | `reasoningTopP` | number (double), nullable | no |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | no |  |
@@ -1407,6 +1409,14 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `notes` | string, nullable | no |  |
 | `ref` | string | no |  |
 | `repositoryId` | string | no |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `fileName` | string | yes |  |
+| `sha256` | string | yes |  |
+| `sizeBytes` | integer (int64) | yes |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ A typed settings field a strategy contributes to the model's runtime settings; t
 | `useMirror` | boolean | no |  |
 | `licenseAcceptedBy` | string, nullable | no |  |
 | `licenseAcceptedAt` | string (date-time), nullable | no |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), nullable | no |  |
+| `totalBytes` | integer (int64) | no |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 

@@ -237,6 +237,9 @@ Vom Betreiber gepflegte Katalogeinträge, zum Beispiel intern gespiegelte Modell
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | boolesch | `false` | Das Nachdenken wird für jede Anfrage im Prompt umgeschaltet (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | boolesch | `false` | Funktionsaufrufe im Hermes/Qwen-Format (die schreibgeschützten Projekt-Tools). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | boolesch | (nicht gesetzt) | Das Modell liest Bilder über seine multimodale Projektordatei (`mmproj`): `true` oder `false`, wie es die Modellkarte angibt; nicht gesetzt: unbekannt. Installiert liest das Modell Bilder, sobald seine Projektordatei neben der Modelldatei liegt. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | Text | (nicht gesetzt) | Die Bildprojektor-Datei (`mmproj`) im selben Repository und in derselben Revision; wird mit dem Modell heruntergeladen, damit es Bilder liest. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | Text | (nicht gesetzt) | SHA-256 der Projektor-Datei. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | Ganzzahl | 0 | Grösse der Projektor-Datei in Bytes. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | Zahl | (nicht gesetzt) | Sampling beim Nachdenken: Temperatur. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | Zahl | (nicht gesetzt) | Sampling beim Nachdenken: Top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | boolesch | `true` | Wiederholt die Zitierregel nach der Frage. |
