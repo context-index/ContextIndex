@@ -49,6 +49,9 @@ public static class AiToolConfig
 {
     public const string EntryName = "contextindex";
 
+    /// <summary>The names of the tools on the command line.</summary>
+    public static readonly IReadOnlyList<string> Ids = ["claude", "vscode", "cursor"];
+
     /// <summary>The environment variable Claude Code and Cursor read the API key from.</summary>
     public const string ApiKeyVariable = "CONTEXTINDEX_API_KEY";
 

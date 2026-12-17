@@ -22,6 +22,9 @@ public static class AgentMeta
     public const string LastHelloAt = "last-hello-at";
     /// <summary>The background start was reported to the server once (meter <c>agent.autostart.installed</c>).</summary>
     public const string AutostartReported = "autostart-reported";
+    /// <summary>Prefix of one entry per AI tool that <c>tools setup</c> set up (meter <c>agent.ai-tool.&lt;tool&gt;</c>): <c>pending</c> until a
+    /// handshake reported it, then <c>reported</c>.</summary>
+    public const string AiTool = "ai-tool:";
 }
 
 /// <summary>What a command works with: the paths, the effective settings, the state database, the token store and the log.</summary>

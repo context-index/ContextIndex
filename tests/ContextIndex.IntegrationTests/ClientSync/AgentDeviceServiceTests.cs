@@ -57,11 +57,11 @@ public sealed class AgentDeviceServiceTests
         public Task<AgentAuthenticationResult> AuthenticateAsync(string token) => RunAsync(s => s.AuthenticateAsync(token, "10.0.0.5", CancellationToken.None));
 
         /// <summary>Authenticates and runs the handshake in one request scope, like the endpoint.</summary>
-        public Task<AgentHelloResponse> HelloAsync(string token, bool autostartInstalled = false) => RunAsync(async s =>
+        public Task<AgentHelloResponse> HelloAsync(string token, bool autostartInstalled = false, string[]? aiTools = null) => RunAsync(async s =>
         {
             var auth = await s.AuthenticateAsync(token, "10.0.0.5", CancellationToken.None);
             Assert.True(auth.Authentication is not null, auth.FailureReason);
-            return await s.HelloAsync(auth.Authentication!, new AgentHelloRequest("1.0.1", "win-x64", "Windows 11", "laptop") { AutostartInstalled = autostartInstalled },
+            return await s.HelloAsync(auth.Authentication!, new AgentHelloRequest("1.0.1", "win-x64", "Windows 11", "laptop") { AutostartInstalled = autostartInstalled, AiToolsSetUp = aiTools },
                 "10.0.0.5", CancellationToken.None);
         });
 
@@ -290,6 +290,9 @@ public sealed class AgentDeviceServiceTests
         await f.HelloAsync(enrolled.Token, autostartInstalled: true);
         await f.HelloAsync(enrolled.Token);
         Assert.Equal(1, f.Count(ClientAgentUsage.AutostartInstalled));
+        // The AI tools the agent reports as set up: each known one once per handshake, unknown names are ignored.
+        await f.HelloAsync(enrolled.Token, aiTools: ["claude", "claude", "cursor", "emacs"]);
+        Assert.Equal((1, 0, 1), (f.Count(ClientAgentUsage.AiToolClaude), f.Count(ClientAgentUsage.AiToolVsCode), f.Count(ClientAgentUsage.AiToolCursor)));
     }
 
     [Theory]

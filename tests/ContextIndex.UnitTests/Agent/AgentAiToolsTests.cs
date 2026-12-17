@@ -225,6 +225,28 @@ public sealed class AgentAiToolsTests : IDisposable
     }
 
     [Fact]
+    public async Task A_set_up_tool_is_reported_to_the_enrolled_server_once()
+    {
+        using var host = new AgentTestHost();
+        foreach (var name in new[] { "USERPROFILE", "HOME", "APPDATA" }) host.Variables[name] = Path.Combine(host.Home, "profile");
+        await host.EnrollAndAddAsync();
+        async Task RunOkAsync(params string[] args)
+        {
+            var run = await host.RunAsync(args);
+            Assert.True(run.Exit == 0, run.Error);
+        }
+        // A dry run and another server are not reported.
+        await RunOkAsync("tools", "setup", "cursor", "--auth", "oauth", "--dry-run");
+        await RunOkAsync("tools", "setup", "vscode", "--auth", "oauth", "--server", Server);
+        await RunOkAsync("tools", "setup", "claude", "--auth", "oauth");
+        await RunOkAsync("sync");
+        await RunOkAsync("tools", "setup", "claude", "--auth", "oauth");
+        await RunOkAsync("sync");
+
+        Assert.Equal(["claude"], host.Server.Hellos.SelectMany(h => h.AiToolsSetUp ?? []));
+    }
+
+    [Fact]
     public void A_file_changed_since_the_plan_is_not_overwritten_and_crlf_and_bom_survive()
     {
         var tool = Tool("claude");
