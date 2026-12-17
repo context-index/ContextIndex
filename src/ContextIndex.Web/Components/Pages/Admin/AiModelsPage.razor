@@ -161,7 +161,7 @@
                                 <div><dt>@L["AiProvider"]</dt><dd>@model.Provider@(model.QuantizedBy is { } by ? $" · {L["AiQuantizedBy", by]}" : "")</dd></div>
                                 <div><dt>@L["AiParameters"]</dt><dd>@model.Parameters</dd></div>
                                 <div><dt>@L["AiQuantization"]</dt><dd class="ci-mono">@model.Quantization</dd></div>
-                                <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(model.SizeBytes)</dd></div>
+                                <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(model.DownloadBytes)</dd></div>
                                 <div><dt>@L["AiEstimatedMemory"]</dt><dd>@L["AiEstimatedMemoryValue", Ui.Bytes(entry.EstimatedMemoryBytes), Math.Min(settings.ContextLength, model.ContextLength).ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
                                 <div><dt>@L["AiContextLength"]</dt><dd>@model.ContextLength.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</dd></div>
                                 <div><dt>@L["AiLanguages"]</dt><dd>@model.Languages</dd></div>
@@ -797,7 +797,7 @@
                     <div><dt>@L["AiRepository"]</dt><dd class="ci-mono">@resolved.Repository</dd></div>
                     <div><dt>@L["AiRevision"]</dt><dd class="ci-mono ci-break">@resolved.Revision</dd></div>
                     <div><dt>@L["AiFile"]</dt><dd class="ci-mono ci-break">@resolved.RemotePath</dd></div>
-                    <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(resolved.SizeBytes)</dd></div>
+                    <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(resolved.TotalBytes)</dd></div>
                     <div><dt>SHA-256</dt><dd class="ci-mono ci-break" data-testid="ai-license-sha">@resolved.Sha256</dd></div>
                     <div><dt>@L["AiLicense"]</dt><dd><a href="@resolved.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link" data-testid="ai-license-link">@resolved.License</a></dd></div>
                 </dl>

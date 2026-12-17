@@ -110,7 +110,7 @@ public sealed class ModelVisionTests : IDisposable
         Assert.Equal(new ModelVision(true, VisionSources.Catalog), ModelVision.OfCatalog(gemma));
         // Every built-in entry states it (true or false); only operator entries may leave it unknown.
         Assert.All(ChatModelCatalog.Models, m => Assert.NotNull(m.Vision));
-        Assert.Equal(new[] { "gemma-3-4b-it-q4km" }, ChatModelCatalog.Models.Where(m => m.Vision == true).Select(m => m.Id));
+        Assert.Equal(new[] { "gemma-3-4b-it-q4km", "qwen3-vl-2b-instruct-q4km", "qwen3-vl-8b-instruct-q4km" }, ChatModelCatalog.Models.Where(m => m.Vision == true).Select(m => m.Id));
         Assert.Equal(ModelVision.Unknown, ModelVision.OfCatalog(gemma with { Vision = null }));
 
         var installed = new InstalledChatModel

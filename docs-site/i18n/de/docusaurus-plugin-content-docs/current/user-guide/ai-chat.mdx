@@ -324,7 +324,7 @@ Anhänge brauchen das Plugin **Chat attachments**, installiert und aktiv. Ohne d
 - Welche Dateitypen angenommen werden, entscheidet das aktive Plugin. Der Typ einer Datei wird an ihrem Inhalt geprüft, nicht nur am Namen.
 - Bis zu 5 Anhänge je Frage. Eine Datei darf höchstens 20 MB gross sein, alle Anhänge eines Benutzers zusammen höchstens 500 MB; der Betreiber kann beides in der [Konfiguration](../administration/configuration-reference) ändern.
 - Das Modell bekommt den aus einem Dokument gelesenen Text oder das Bild selbst. Was nicht in das Kontextfenster passt, wird weggelassen, und die Antwort sagt das.
-- Bilder brauchen ein Modell an einem Modell-Endpunkt (Ollama oder ein OpenAI-kompatibler Server), das Bilder lesen kann. Lokale Modelle nehmen nur Text.
+- Bilder brauchen ein Modell, das Bilder lesen kann: ein lokales Modell mit seinem Bildprojektor (die Qwen3-VL-Modelle im Katalog bringen ihn mit) oder ein Modell eines Ollama- oder OpenAI-kompatiblen Servers. Lokale Modelle lesen PNG, JPEG, GIF und BMP.
 - Anhänge werden auf dem ContextIndex-Server gespeichert, nur du kannst sie verwenden, und sie werden zusammen mit ihrer Unterhaltung gelöscht. Einen noch nicht gesendeten Anhang entfernst du neben seinem Namen.
 - Dasselbe geht über die [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) und die [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. Die nächste Frage sendet die wartenden Anhänge mit.
 

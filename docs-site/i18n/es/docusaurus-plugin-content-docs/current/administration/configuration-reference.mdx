@@ -235,6 +235,9 @@ Entradas del catálogo mantenidas por el operador, por ejemplo, modelos replicad
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | booleano | `false` | El razonamiento se activa o desactiva para cada solicitud en el prompt (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | booleano | `false` | Llamadas a funciones en formato Hermes/Qwen (las herramientas de proyecto de solo lectura). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | booleano | (ninguno) | El modelo lee imágenes mediante su archivo de proyector multimodal (`mmproj`): `true` o `false`, según indique la ficha del modelo; sin definir: desconocido. Una vez instalado, el modelo lee imágenes en cuanto su archivo de proyector está junto al archivo del modelo. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | texto | (ninguno) | El archivo del proyector de imágenes (`mmproj`) en el mismo repositorio y revisión; se descarga con el modelo para que lea imágenes. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | texto | (ninguno) | SHA-256 del archivo del proyector. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | entero | 0 | Tamaño del archivo del proyector en bytes. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | número | (ninguno) | Muestreo durante el razonamiento: temperatura. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | número | (ninguno) | Muestreo durante el razonamiento: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | booleano | `true` | Repite la regla de citación después de la pregunta. |

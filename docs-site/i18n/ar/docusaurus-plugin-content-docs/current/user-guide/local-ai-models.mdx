@@ -576,7 +576,7 @@ import Screenshot from '@site/src/components/Screenshot';
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="الكتالوج بعد تصفيته على النماذج التي تقرأ الصور: عامل التصفية، والعدّاد، وGemma 3 مع شارة يقرأ الصور"
+  alt="الكتالوج بعد تصفيته على النماذج التي تقرأ الصور: عامل التصفية، والعدّاد، ونموذج مع شارة يقرأ الصور"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -599,7 +599,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | Ollama | قدرات النموذج من `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">يقبل الصور وفقًا لـ Ollama (قدرات النموذج).</span> |
 | نقطة نهاية متوافقة مع OpenAI | معلومات النموذج من `/v1/models` إن قدّمها الخادم (وسائط الإدخال، `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">يقبل الصور وفقًا لمعلومات النموذج التي تقدّمها نقطة النهاية.</span> |
 
-لا ينزّل الكتالوج إلا ملف النموذج. ويقرأ Gemma 3 الصور متى وُضع ملف الإسقاط الخاص به في مجلد النموذج: نزّل
+تُنزَّل نماذج Qwen3-VL في الكتالوج (2B للأجهزة الأصغر و8B للأجهزة الأكبر) مع ملف الإسقاط، فتقرأ الصور مباشرةً. أما في حالة Gemma 3 فلا ينزّل الكتالوج إلا ملف النموذج. ويقرأ Gemma 3 الصور متى وُضع ملف الإسقاط الخاص به في مجلد النموذج: نزّل
 `mmproj-model-f16.gguf` من مستودع النموذج على Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) وانسخه بجوار ملف النموذج. وإلى أن يتم ذلك تعرض
 البطاقة <span class="ci-ui" data-key="ModelVisionNeedsProjector">ملف الإسقاط غير موجود</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">لا يقرأ هذا النموذج الصور إلا بملف الإسقاط متعدد الوسائط (mmproj)، وهو غير مثبّت: ضعه بجوار ملف النموذج في مجلد النموذج.</span>
 
