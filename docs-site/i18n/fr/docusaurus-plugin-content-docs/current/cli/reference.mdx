@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-431 commandes dans 52 groupes.
+432 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -149,6 +149,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`agents areas resume`](#agents-areas-resume) | Distant | Réactiver un espace personnel suspendu (administrateurs). |
 | [`agents areas delete`](#agents-areas-delete) | Distant | Supprimer immédiatement l'espace personnel d'un utilisateur : ses projets personnels, ses dossiers synchronisés et le contenu envoyé (administrateurs). |
 | [`agents areas quota`](#agents-areas-quota) | Distant | Définir un quota de stockage propre à un utilisateur au lieu de celui de la stratégie (administrateurs). |
+| [`agents usage show`](#agents-usage-show) | Distant | Afficher l'utilisation de l'agent client des derniers jours (la vôtre ; avec --all par utilisateur et par équipe pour les administrateurs). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Distant | Diagnostics d'un appareil de l'agent client (administrateurs) : dernier contact, jeton, version, dossiers, sessions, problèmes. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Distant | Diagnostics de l'espace personnel et des appareils d'un utilisateur (administrateurs) : stratégie, quota, départ de l'utilisateur, sessions, problèmes. |
 | [`models list`](#models-list) | Local ou distant | Modèles d'embedding (catalogue intégré et Hugging Face) et leur état d'installation. |
@@ -2952,6 +2953,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | Le quota en MB. |
 | `--policy` | Utiliser à nouveau le quota par utilisateur de la stratégie. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+Afficher l'utilisation de l'agent client des derniers jours (la vôtre ; avec --all par utilisateur et par équipe pour les administrateurs).
+
+Uniquement des chiffres : ordinateurs, dossiers, stockage, synchronisations, envois et temps d'indexation ; jamais de noms de dossiers ni de contenu. Une équipe est un groupe du fournisseur d'identité ; un utilisateur de plusieurs groupes compte dans chacun.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Audité | Aucun |
+
+| Option | Description |
+|---|---|
+| `--all` | L'utilisation de tous les utilisateurs et de toutes les équipes (administrateurs). |
+| `--days <number>` | La durée de la période en jours (30 par défaut, au maximum la durée de conservation des données d'utilisation du serveur). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 

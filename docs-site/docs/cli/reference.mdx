@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-431 commands in 52 groups.
+432 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -149,6 +149,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`agents areas resume`](#agents-areas-resume) | Remote | Resume a suspended personal area (administrators). |
 | [`agents areas delete`](#agents-areas-delete) | Remote | Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators). |
 | [`agents areas quota`](#agents-areas-quota) | Remote | Set a user's own storage quota instead of the policy's (administrators). |
+| [`agents usage show`](#agents-usage-show) | Remote | Show the client agent usage of the last days (yours; --all per user and per team for administrators). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Remote | Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Remote | Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems. |
 | [`models list`](#models-list) | Local or remote | Embedding models (built-in catalog and Hugging Face) and whether they are installed. |
@@ -2952,6 +2953,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | The quota in MB. |
 | `--policy` | Use the policy's quota per user again. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+Show the client agent usage of the last days (yours; --all per user and per team for administrators).
+
+Numbers only: computers, folders, storage, syncs, uploads and indexing time; never folder names or content. A team is an identity-provider group; a user of several groups counts in each.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Audited | None |
+
+| Option | Description |
+|---|---|
+| `--all` | Every user's and team's usage (administrators). |
+| `--days <number>` | The length of the period in days (default 30, at most the server's usage retention). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 

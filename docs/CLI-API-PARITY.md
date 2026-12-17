@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 233 | 114 | 18 | 10 |
-| Now | 233 | 219 | 221 | 216 |
+| Before | 235 | 114 | 18 | 10 |
+| Now | 235 | 221 | 223 | 218 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 215 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 439 (16 local only, 328 remote only, 95 both).
+Status now: 217 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 440 (16 local only, 329 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -80,6 +80,8 @@ Status now: 215 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | ClientAgentsPage (administration, areas tab) | Diagnostics of a user's personal area and devices (metadata only) | R | ClientAgentDiagnosticsService.ForUserAsync | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` | `agents diagnostics user` | administrator | – | ✅ | none |
 | ClientAgentsPage (administration, overview) | Overview (counts and bytes only) | R | IClientAgentDashboard.GetAdminAsync | – | – | administrator | – | n/a: A summary of the page; the same numbers come from agents devices list and agents areas list. | none |
 | ClientAgentsPage (administration) | Dismiss the notice that explains the switched-off client agent | W | IClientAgentDashboard.DismissNoticeAsync | – | – | administrator | `agent.notice-dismissed` | n/a: A per-administrator display state of the page (the notification of the bell is acknowledged with alerts ack). | none |
+| ClientAgentPage (account, usage) | Own usage report (devices, folders, files, storage, syncs, indexing time) | R | IClientAgentDashboard.OwnUsageAsync (ClientAgentUsageReportService.ForCallerAsync) | `GET /api/v1/account/agent/usage` | `agents usage show` | signed-in user (own data) | – | ✅ | none |
+| ClientAgentsPage (administration, usage tab) | Usage report per user and per team | R | IClientAgentDashboard.UsageReportAsync (ClientAgentUsageReportService.ForAllAsync) | `GET /api/v1/admin/client-agents/usage` | `agents usage show` | administrator | – | ✅: `agents usage show --all`. | none |
 | ClientAgentPage | My synced folders and personal projects with their sync and index state | R | IClientAgentDashboard.GetAccountAsync | – | – | signed-in user (own data) | – | ⚠️ gap: The sources endpoints (GET /api/v1/account/agent/sources) and the agent's status command come with the sync protocol (P1-05, P1-06). | none |
 | ClientAgentConnectPage (account, /account/agent/connect) | Approve or deny a client agent's browser connect request | W | AgentConnectService.FindPendingAsync / ApproveAsync / DenyAsync | `GET /api/v1/account/agent/connect/{userCode}`<br/>`POST /api/v1/account/agent/connect/{userCode}/approve`<br/>`POST /api/v1/account/agent/connect/{userCode}/deny` | – | signed-in user (own data) | `agent.connect-approved`<br/>`agent.connect-denied` | 🔒 browser only: The approval is the device-authorization step: it must happen in a signed-in browser session (single sign-on, passkey, two-step verification); the agent side is contextindex-agent enroll without a code. | none |
 | ClientAgentPage (account, download section) | Download the client agent from this server (packages, SHA256SUMS.txt) | R | ClientAgentPackageService.Mirror / Open | `GET /api/v1/account/agent/downloads`<br/>`GET /api/v1/account/agent/downloads/{fileName}` | – | signed-in user (own data) | `agent.package-downloaded` | n/a: A file download: any HTTP client (curl with the session or an API key) fetches it; the CLI does not install the agent. | none |
