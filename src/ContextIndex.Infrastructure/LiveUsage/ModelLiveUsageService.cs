@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Embeddings;
@@ -113,6 +114,17 @@ public sealed record LiveUsageSnapshot
     /// <summary>Chat answers generating now and questions waiting (all models).</summary>
     public int ChatRunning { get; init; }
     public int ChatQueued { get; init; }
+
+    /// <summary>
+    /// The snapshot as <paramref name="caller"/> may see it: the project ids of the running runs only of projects the caller may read (other
+    /// users' personal projects stay hidden, also from administrators). The run counts and progress stay: they are the server's load. The
+    /// snapshot of <see cref="ModelLiveUsageService"/> is shared by all callers, so everything that hands it to a user goes through this.
+    /// </summary>
+    public LiveUsageSnapshot VisibleTo(AccessScope caller)
+    {
+        LiveIndexing Visible(LiveIndexing indexing) => indexing with { ProjectIds = [.. indexing.ProjectIds.Where(caller.CanRead)] };
+        return this with { Indexing = Visible(Indexing), Embeddings = [.. Embeddings.Select(e => e with { Indexing = Visible(e.Indexing) })] };
+    }
 
     public LiveEmbeddingUsage? Embedding(string profileId) => Embeddings.FirstOrDefault(e => e.ProfileId == profileId);
 
