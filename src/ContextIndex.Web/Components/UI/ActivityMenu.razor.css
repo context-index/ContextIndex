@@ -1,0 +1,48 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
+.ci-activity { position: relative; display: inline-flex; }
+.ci-activity ::deep .ci-activity-trigger {
+    justify-content: center;
+    width: var(--ci-control-h);
+    height: var(--ci-control-h);
+    color: var(--ci-text-2);
+    cursor: pointer;
+}
+.ci-activity ::deep .ci-activity-trigger:hover { background: var(--ci-hover); color: var(--ci-text-strong); }
+.ci-activity ::deep .ci-activity-trigger:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 1px; }
+.ci-activity-count {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: 1px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: var(--ci-radius-pill);
+    background: var(--ci-surface);
+    color: var(--ci-accent-text);
+    box-shadow: inset 0 0 0 1px var(--ci-accent-soft-border);
+    font-family: var(--ci-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+    pointer-events: none;
+}
+.ci-activity ::deep .ci-menu-list { width: min(340px, calc(100vw - 24px)); }
+/* A flex column: entries keep their height and the list scrolls. */
+.ci-activity ::deep .ci-menu-list > * { flex-shrink: 0; }
+.ci-activity ::deep .ci-activity-item { display: flex; flex-direction: column; gap: 4px; }
+.ci-activity ::deep .ci-activity-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-activity ::deep .ci-activity-meta { font-size: var(--ci-text-sm); color: var(--ci-text-muted); }
+.ci-activity ::deep .ci-activity-note { padding: 8px 10px; font-size: var(--ci-text-sm); color: var(--ci-text-muted); }
+/* Phones: the list spans the window below the top bar (its backdrop filter makes it the containing block of fixed elements). */
+@media (max-width: 719.98px) {
+    .ci-activity ::deep .ci-menu { position: static; }
+    .ci-activity ::deep .ci-menu-list { position: fixed; top: 100%; inset-inline: 12px; width: auto; max-width: none; }
+}
+/* Narrow desktops and below: the breadcrumb and the other tools need the room more than an icon with nothing to list. */
+@media (max-width: 1439.98px) {
+    .ci-activity-idle { display: none; }
+}

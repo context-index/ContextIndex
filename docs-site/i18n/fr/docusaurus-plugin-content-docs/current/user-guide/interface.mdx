@@ -36,6 +36,8 @@ Les rôles et l'accès aux projets se gèrent dans [Utilisateurs et accès](../a
 
 :::
 
+Sur les grands écrans, le contenu de la page est centré entre la barre latérale et le bord de la fenêtre.
+
 ## La barre latérale {#the-sidebar}
 
 <Screenshot
@@ -152,6 +154,13 @@ La barre supérieure reste en place lorsque vous faites défiler la page.
 Entre le thème et votre compte, le bouton avec le point d’interrogation ouvre l’[aide](#help) de la page où vous êtes.
 
 Entre les notifications et la langue, le cœur (<span class="ci-ui" data-key="TopBarSupport">Vous aimez ContextIndex ? Soutenez le projet</span>) ouvre [Soutenir ContextIndex](./support) ; il n’apparaît pas lorsque la page de soutien est désactivée.
+
+À côté des notifications, deux icônes montrent ce qui s'exécute en arrière-plan, chacune avec un compteur tant que quelque chose est en cours :
+
+- <span class="ci-ui" data-key="TopBarDownloads">Téléchargements de modèles</span> (administrateurs uniquement) : les téléchargements de modèles de chat et d'embeddings en cours et ceux terminés depuis moins d'un jour, avec leur progression. Un modèle de chat ouvre [Modèles d'IA locaux](./local-ai-models), un modèle d'embeddings [Modèles et embeddings](./models-and-embeddings).
+- <span class="ci-ui" data-key="TopBarIndexing">Exécutions d'indexation</span> : les exécutions qui indexent en ce moment les projets que vous pouvez lire, avec le nom du projet, l'étape et la progression (les 100 plus récentes). Une exécution ouvre sa [page](./indexing-jobs).
+
+Les deux se mettent à jour d'eux-mêmes. Dans les fenêtres de moins de 1440 pixels de large, une icône qui n'a rien à lister est masquée et, tant que l'une d'elles est affichée, l'indicateur de ressources se réduit à son icône.
 
 ### Le fil d'Ariane {#breadcrumbs}
 

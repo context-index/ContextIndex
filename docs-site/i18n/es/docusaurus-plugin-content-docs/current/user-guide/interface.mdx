@@ -36,6 +36,8 @@ Los roles y el acceso a los proyectos se gestionan en [Usuarios y acceso](../adm
 
 :::
 
+En pantallas anchas, el contenido de la página queda centrado entre la barra lateral y el borde de la ventana.
+
 ## La barra lateral {#the-sidebar}
 
 <Screenshot
@@ -152,6 +154,13 @@ La barra superior permanece fija mientras se desplaza por la página.
 Entre el tema y su cuenta, el botón con el signo de interrogación abre la [ayuda](#help) de la página en la que está.
 
 Entre las notificaciones y el idioma, el corazón (<span class="ci-ui" data-key="TopBarSupport">¿Le gusta ContextIndex? Apoye el proyecto</span>) abre [Apoyar ContextIndex](./support); no aparece si la página de apoyo está desactivada.
+
+Junto a las notificaciones, dos iconos muestran lo que se ejecuta en segundo plano, cada uno con un contador mientras haya algo en marcha:
+
+- <span class="ci-ui" data-key="TopBarDownloads">Descargas de modelos</span> (solo administradores): las descargas de modelos de chat y de embeddings en curso y las terminadas en el último día, con su progreso. Un modelo de chat abre [Modelos de IA locales](./local-ai-models); un modelo de embeddings, [Modelos y embeddings](./models-and-embeddings).
+- <span class="ci-ui" data-key="TopBarIndexing">Ejecuciones de indexación</span>: las ejecuciones que están indexando ahora los proyectos que puede leer, con nombre del proyecto, fase y progreso (las 100 más recientes). Una ejecución abre su [página](./indexing-jobs).
+
+Ambos se actualizan solos. En ventanas de menos de 1440 píxeles de ancho se oculta el icono que no tiene nada que listar y, mientras se muestra alguno, el indicador de recursos se reduce a su icono.
 
 ### Ruta de navegación {#breadcrumbs}
 

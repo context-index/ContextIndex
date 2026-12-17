@@ -303,6 +303,7 @@
                                data-ui-id="account.setup.database.postgres-form.user" />
                     @* The password is never sent back; a password entered before is kept (encrypted) on the server and used when this stays empty. *@
                     <TextField Id="pgPassword" Label="@L["Password"]" Type="password" Required="@(!keptPassword)" MaxLength="1024" AutoComplete="new-password"
+                               Placeholder="@(keptPassword ? L["PasswordStoredPlaceholder"].Value : null)"
                                HelperText="@(keptPassword ? L["SetupPasswordKept"].Value : null)" Error="@FieldError(issues, "pgPassword")" name="password"
                                data-ui-id="account.setup.database.postgres-form.password" />
                     <TextField Id="pgDatabase" Label="@L["DbManagementDatabaseName"]" Required="true" Mono="true" MaxLength="63" AutoComplete="off"

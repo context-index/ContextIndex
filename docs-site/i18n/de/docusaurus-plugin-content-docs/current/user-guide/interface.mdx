@@ -36,6 +36,8 @@ Rollen und Projektzugriff werden unter [Benutzer & Zugriff](../administration/us
 
 :::
 
+Auf breiten Bildschirmen steht der Seiteninhalt mittig zwischen Seitenleiste und Fensterrand.
+
 ## Die Seitenleiste {#the-sidebar}
 
 <Screenshot
@@ -152,6 +154,13 @@ Die Kopfleiste bleibt beim Scrollen der Seite an ihrem Platz.
 Zwischen dem Design und deinem Konto öffnet die Schaltfläche mit dem Fragezeichen die [Hilfe](#help) zur aktuellen Seite.
 
 Zwischen den Benachrichtigungen und der Sprache öffnet das Herz (<span class="ci-ui" data-key="TopBarSupport">Gefällt dir ContextIndex? Unterstütze das Projekt</span>) die Seite [ContextIndex unterstützen](./support); ist diese Seite abgeschaltet, fehlt das Herz.
+
+Neben den Benachrichtigungen zeigen zwei Symbole, was im Hintergrund läuft, jeweils mit einer Anzahl, solange etwas läuft:
+
+- <span class="ci-ui" data-key="TopBarDownloads">Modell-Downloads</span> (nur für Administratoren): die laufenden Downloads von Chat- und Embedding-Modellen und die innerhalb des letzten Tages beendeten, mit ihrem Fortschritt. Ein Chat-Modell öffnet [Lokale KI-Modelle](./local-ai-models), ein Embedding-Modell [Modelle & Embeddings](./models-and-embeddings).
+- <span class="ci-ui" data-key="TopBarIndexing">Indizierungsläufe</span>: die Läufe, die gerade in den Projekten indizieren, die du lesen darfst, mit Projektname, Phase und Fortschritt (die neuesten 100). Ein Lauf öffnet seine [Laufseite](./indexing-jobs).
+
+Beide aktualisieren sich von selbst. In Fenstern unter 1440 Pixeln Breite ist ein Symbol ohne Einträge ausgeblendet, und solange eines sichtbar ist, schrumpft die Ressourcenanzeige auf ihr Symbol.
 
 ### Navigationspfad {#breadcrumbs}
 
