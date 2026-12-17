@@ -180,6 +180,13 @@ une minute après la dernière synchronisation) ; vous le trouvez ensuite dans l
 ignorés et l'état de son index, ainsi que votre stockage. `contextindex-agent pause` et `resume` suspendent et reprennent la synchronisation
 d'un dossier.
 
+**Sans connexion** (pas de réseau, VPN non connecté, serveur arrêté ou occupé), `run` continue de surveiller vos dossiers : il enregistre
+sur votre ordinateur les fichiers modifiés (chemins et empreintes uniquement, jamais le contenu), et `status` les affiche comme
+modifications en file d'attente, avec l'heure depuis laquelle le serveur ne répond plus. Un dossier dans cet état est *en attente*, pas en
+erreur. Lorsque le réseau change (par exemple quand le VPN se connecte), l'agent réessaie aussitôt ; sinon, il réessaie après des pauses
+de plus en plus longues, jusqu'à 15 minutes. Avant de téléverser à nouveau quoi que ce soit, il récupère les règles actuelles du serveur,
+de sorte que les exclusions ou une analyse des secrets plus stricte définies entre-temps s'appliquent aussi aux modifications en attente.
+
 Ce que l'agent ne téléverse jamais et signale à la place :
 
 - **Les fichiers qui semblent contenir des secrets** (clés, jetons, mots de passe dans des fichiers de configuration). Déplacez le secret hors

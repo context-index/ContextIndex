@@ -216,6 +216,13 @@ public sealed class AgentSyncTests
         var status = await host.RunAsync("status");
         Assert.Equal(AgentExitCodes.Unreachable, status.Exit);
         Assert.Contains("NOT reachable", status.Output, StringComparison.Ordinal);
+        // Not reachable is no error: the folder waits, and status says since when.
+        Assert.Contains("Offline since", status.Output, StringComparison.Ordinal);
+        using (var workspace = host.Workspace())
+        {
+            Assert.Equal(AgentRootStates.Waiting, workspace.State.ListRoots().Single().State);
+            Assert.NotNull(workspace.State.GetMeta(AgentMeta.OfflineSince));
+        }
 
         host.Server.Offline = false;
         var bytes = host.Server.PackBytesReceived;
@@ -224,6 +231,88 @@ public sealed class AgentSyncTests
         Assert.Equal(["a.md", "b.md", "copy-of-a.md"], host.Source.Manifest.Keys.Order(StringComparer.Ordinal));
         // Only "bravo" travelled: the copy's content was already stored.
         Assert.Equal(PackFrame.HeaderBytes + "bravo".Length, host.Server.PackBytesReceived - bytes);
+        using (var workspace = host.Workspace())
+        {
+            Assert.Equal(AgentRootStates.Synced, workspace.State.ListRoots().Single().State);
+            Assert.Null(workspace.State.GetMeta(AgentMeta.OfflineSince));
+        }
+    }
+
+    [Fact]
+    public async Task Run_records_offline_changes_as_queued_and_sends_them_as_soon_as_the_network_changes()
+    {
+        using var host = new AgentTestHost();
+        host.Write("a.md", "alpha");
+        host.Variables["CONTEXTINDEX_AGENT_DEBOUNCE_SECONDS"] = "1";
+        await host.EnrollAndAddAsync();
+        Assert.Equal(0, (await host.RunAsync("sync")).Exit);
+        host.Server.Offline = true;
+        host.Write("b.md", "bravo");
+
+        using var workspace = host.Workspace();
+        using var api = workspace.CreateClient();
+        // Without the network notice the agent would wait an hour before it tries again.
+        using var runner = new AgentRunner(workspace, new SyncEngine(workspace, api))
+        {
+            Tick = TimeSpan.FromMilliseconds(50), BackoffFactory = () => new Backoff(TimeSpan.FromHours(1), TimeSpan.FromHours(1)),
+        };
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var run = runner.RunAsync(stop.Token);
+        using (var reader = host.Workspace())
+        {
+            var root = reader.State.ListRoots().Single().RootId;
+            await WaitAsync(() => reader.State.Counts(root).Pending == 1);
+            Assert.Equal(AgentRootStates.Waiting, reader.State.ListRoots().Single().State);
+            Assert.NotNull(reader.State.GetMeta(AgentMeta.NextAttemptAt));
+        }
+        var status = await host.RunAsync("status", "--json");
+        var json = System.Text.Json.Nodes.JsonNode.Parse(status.Output)!;
+        Assert.Equal(1, (int)json["queued"]!);
+        Assert.NotNull(json["offlineSince"]);
+        Assert.Equal(["a.md"], host.Source.Manifest.Keys);
+
+        host.Server.Offline = false;
+        runner.OnNetworkChanged();
+        await WaitAsync(() => host.Source.Manifest.Count == 2);
+        await stop.CancelAsync();
+        Assert.Equal(AgentExitCodes.Success, await run);
+        using var after = host.Workspace();
+        Assert.Null(after.State.GetMeta(AgentMeta.OfflineSince));
+        Assert.Null(after.State.GetMeta(AgentMeta.NextAttemptAt));
+        Assert.Equal(0, after.State.Counts(after.State.ListRoots().Single().RootId).Pending);
+    }
+
+    [Fact]
+    public async Task After_an_outage_the_agent_asks_for_the_current_rules_before_it_uploads_the_queued_changes()
+    {
+        using var host = new AgentTestHost();
+        host.Write("a.md", "alpha");
+        host.Variables["CONTEXTINDEX_AGENT_DEBOUNCE_SECONDS"] = "1";
+        await host.EnrollAndAddAsync();
+        using var workspace = host.Workspace();
+        using var api = workspace.CreateClient();
+        using var runner = new AgentRunner(workspace, new SyncEngine(workspace, api))
+        {
+            Tick = TimeSpan.FromMilliseconds(50), BackoffFactory = () => new Backoff(TimeSpan.FromHours(1), TimeSpan.FromHours(1)),
+        };
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var run = runner.RunAsync(stop.Token);
+        await WaitAsync(() => host.Server.Sources.Values.SingleOrDefault()?.Manifest.Count == 1);
+
+        host.Server.Offline = true;
+        host.Write("private.md", "bravo");
+        using (var reader = host.Workspace()) await WaitAsync(() => reader.State.GetMeta(AgentMeta.NextAttemptAt) is not null);
+        // Meanwhile the administrator excludes the file; the handshake of the last heartbeat does not know it yet.
+        host.Server.Rules = host.Server.Rules with { ExtraExcludePatterns = ["private.md"] };
+        var hellos = host.Server.Hellos.Count;
+
+        host.Server.Offline = false;
+        runner.OnNetworkChanged();
+        using (var reader = host.Workspace()) await WaitAsync(() => reader.State.GetMeta(AgentMeta.NextAttemptAt) is null);
+        await stop.CancelAsync();
+        Assert.Equal(AgentExitCodes.Success, await run);
+        Assert.True(host.Server.Hellos.Count > hellos);
+        Assert.Equal(["a.md"], host.Source.Manifest.Keys);
     }
 
     [Fact]

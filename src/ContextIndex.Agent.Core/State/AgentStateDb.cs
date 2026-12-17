@@ -42,6 +42,11 @@ public static class AgentRootStates
     public const string Synced = "synced";
     public const string Pending = "pending";
     public const string Error = "error";
+    /// <summary>
+    /// The server could not be reached or was busy: the folder's changes are queued here (paths and hashes, no content) and sent when it
+    /// answers again. Not an error.
+    /// </summary>
+    public const string Waiting = "waiting";
     /// <summary>Another device of the owner took the folder over; this agent stops syncing it.</summary>
     public const string TakenOver = "taken-over";
     /// <summary>The folder no longer exists on the disk.</summary>
