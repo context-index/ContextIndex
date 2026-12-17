@@ -26,6 +26,9 @@ public static class AgentMeta
     public const string OfflineSince = "offline-since";
     /// <summary>When the running agent tries the server again after a failure (only while it waits).</summary>
     public const string NextAttemptAt = "next-attempt-at";
+    /// <summary>Prefix of one entry per AI tool that <c>tools setup</c> set up (meter <c>agent.ai-tool.&lt;tool&gt;</c>): <c>pending</c> until a
+    /// handshake reported it, then <c>reported</c>.</summary>
+    public const string AiTool = "ai-tool:";
 }
 
 /// <summary>What a command works with: the paths, the effective settings, the state database, the token store and the log.</summary>
