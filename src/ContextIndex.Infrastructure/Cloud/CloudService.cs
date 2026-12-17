@@ -93,7 +93,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             state.CompletedPurchase is { } done
                 ? new CloudCompletedPurchase(done.PluginId, done.PluginName, done.Edition, done.Seats, done.CompletedAt, store.Unprotect(done.ProtectedLicenceKey), done.Licenses)
                 : null,
-            await SuggestedEmailAsync(state, cancellationToken), status is null || (status.AccountMode != "none" && status.PurchaseNeedsAccount));
+            await SuggestedEmailAsync(state, cancellationToken), status is null || (status.AccountMode != "none" && status.PurchaseNeedsAccount),
+            !state.CatalogAutoCheckOff);
     }
 
     private static DateTimeOffset? Max(DateTimeOffset? a, DateTimeOffset? b) => a is null ? b : b is null ? a : a > b ? a : b;
@@ -280,7 +281,10 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         return await OverviewAsync(cancellationToken);
     }
 
-    /// <summary>Sets the licence e-mail (an enabled account of this installation). Audited with the old and the new value.</summary>
+    /// <summary>
+    /// Sets the licence e-mail (an enabled account of this installation) and, when given, the automatic catalog check
+    /// (<see cref="CloudSettingsRequest.CatalogAutoCheck"/>). Audited with the old and the new values.
+    /// </summary>
     public async Task<CloudOverview> SetSettingsAsync(AccessScope scope, CloudSettingsRequest request, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
@@ -293,11 +297,14 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             if (!match.Matched) throw ValidationException.For("licenseEmail", ServiceMessages.Format(ServiceMessages.CloudLicenseEmailNoAccount, email, match.Reason));
         }
         var state = await store.ReadConnectionAsync(db, cancellationToken);
-        if (string.Equals(state.LicenseEmail, email, StringComparison.OrdinalIgnoreCase)) return await OverviewAsync(cancellationToken);
-        await store.UpdateConnectionAsync(db, scope.DisplayName, s => s with { LicenseEmail = email }, cancellationToken);
+        var autoCheck = request.CatalogAutoCheck ?? !state.CatalogAutoCheckOff;
+        var autoCheckChanged = autoCheck == state.CatalogAutoCheckOff;
+        if (string.Equals(state.LicenseEmail, email, StringComparison.OrdinalIgnoreCase) && !autoCheckChanged) return await OverviewAsync(cancellationToken);
+        await store.UpdateConnectionAsync(db, scope.DisplayName, s => s with { LicenseEmail = email, CatalogAutoCheckOff = !autoCheck }, cancellationToken);
         Count("commerce.settings-changed");
         await AuditAsync(scope, "cloud.settings-changed", "cloud settings", true,
-            AuditChanges.Describe(("licenseEmail", state.LicenseEmail, email)) ?? $"licence e-mail {state.LicenseEmail ?? "(acting administrator)"} → {email ?? "(acting administrator)"}",
+            AuditChanges.Describe(("licenseEmail", state.LicenseEmail, email), ("catalogAutoCheck", !state.CatalogAutoCheckOff, autoCheck))
+            ?? $"licence e-mail {state.LicenseEmail ?? "(acting administrator)"} → {email ?? "(acting administrator)"}",
             cancellationToken);
         return await OverviewAsync(cancellationToken);
     }
@@ -319,7 +326,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     /// <summary>
     /// The store when the plugin store opens: the signed catalog is fetched first (<see cref="RefreshCatalogAsync"/>) when none was fetched from
     /// this cloud for this version yet, or the last fetch is older than <see cref="Extensions.PluginCatalogService.StoreRefreshAge"/>; otherwise the
-    /// stored one (no request).
+    /// stored one (no request). With the automatic check switched off: always the stored one.
     /// </summary>
     public async Task<CloudStore> OpenStoreAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -330,11 +337,13 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     }
 
     /// <summary>
-    /// True when the catalog was never fetched, the last fetch is older than <paramref name="age"/>, or the last verified catalog is of another cloud
-    /// or another ContextIndex version (after an update). A failed fetch is not repeated before <paramref name="age"/> has passed.
+    /// True when the automatic check is on (<see cref="CloudSettingsRequest.CatalogAutoCheck"/>) and the catalog was never fetched, the last fetch
+    /// is older than <paramref name="age"/>, or the last verified catalog is of another cloud or another ContextIndex version (after an update).
+    /// A failed fetch is not repeated before <paramref name="age"/> has passed.
     /// </summary>
     private async Task<bool> CatalogDueAsync(TimeSpan age, CancellationToken cancellationToken)
     {
+        if ((await store.ReadConnectionAsync(db, cancellationToken)).CatalogAutoCheckOff) return false;
         var catalog = await store.ReadCatalogAsync(db, cancellationToken);
         return catalog.FetchedAt is not { } fetched || Now - fetched >= age
             || (catalog.Error is null && (catalog.Source != client.BaseUri.AbsoluteUri || catalog.HostVersion != CloudClient.HostVersion));
@@ -387,7 +396,10 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         else if (background)
         {
             Count("commerce.catalog.refreshed.failed");
-            logger.LogInformation("The periodic check of the ContextIndex Cloud catalog was skipped: {Error}", error);
+            // Only the kind of failure: the details (the reachability, the verification) are recorded by the connection state and shown when an
+            // administrator checks the catalog.
+            logger.LogInformation("The periodic check of the ContextIndex Cloud catalog was skipped: {Reason}",
+                index.Succeeded && signature.Succeeded ? "the catalog did not verify" : "the cloud could not be reached");
         }
         else
         {
@@ -998,7 +1010,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var now = Now;
         var statusRefreshed = false;
         if (state.StatusAt is null || now - state.StatusAt >= LicenseSyncInterval) statusRefreshed = await RefreshStatusAsync(cancellationToken);
-        // The periodic catalog check (daily; at once after an update to another version); offline it is skipped quietly.
+        // The periodic catalog check (daily; at once after an update to another version; not while the administrator switched it off);
+        // offline it is skipped quietly.
         if (await CatalogDueAsync(LicenseSyncInterval, cancellationToken))
         {
             try

@@ -427,7 +427,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`cloud link`](#cloud-link) | Uzak | Sunucuyu bir ContextIndex Cloud hesabına bağlar: tarayıcıda onaylanacak kodu gösterir (cihaz akışı). |
 | [`cloud link-poll`](#cloud-link-poll) | Uzak | Bağlamanın onaylanıp onaylanmadığını bir kez denetler (onaylandıysa örnek token'ı sunucuda şifrelenmiş olarak saklanır). |
 | [`cloud unlink`](#cloud-unlink) | Uzak | Sunucunun ContextIndex Cloud hesabıyla bağlantısını kaldırır (veya süren bir bağlamayı iptal eder); kurulu lisanslar korunur. |
-| [`cloud settings`](#cloud-settings) | Uzak | Lisans e-postasını ayarlar: kurulumda koltukların etkinleştirildiği hesap. |
+| [`cloud settings`](#cloud-settings) | Uzak | Lisans e-postasını (kurulumda koltukların etkinleştirildiği hesap) ve otomatik katalog denetimini ayarla. |
 | [`cloud store`](#cloud-store) | Uzak | Bulut mağazası: bu ContextIndex sürümünün doğrulanmış kataloğu ve burada kurulu ve lisanslı olanlar. |
 | [`cloud store-refresh`](#cloud-store-refresh) | Uzak | Bu ContextIndex sürümünün imzalı bulut kataloğunu getirir ve bulutun lisans anahtarıyla doğrular. |
 | [`cloud terms`](#cloud-terms) | Uzak | Ticari olmayan kullanım onayının dayandığı güncel lisans koşulları (sürüm ve bağlantı). |
@@ -7617,10 +7617,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-Lisans e-postasını ayarlar: kurulumda koltukların etkinleştirildiği hesap.
+Lisans e-postasını (kurulumda koltukların etkinleştirildiği hesap) ve otomatik katalog denetimini ayarla.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7632,6 +7632,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | Seçenek | Açıklama |
 |---|---|
 | `--license-email <e-mail>` | Etkin bir hesabın e-postası; işlemi yapan yöneticininkini kullanmak için boş bırakın. |
+| `--catalog-auto-check <on\|off>` | İmzalı kataloğu mağaza açıldığında ve günde bir kez (on, varsayılan) ya da yalnızca istek üzerine (off) denetle; --license-email verilmedikçe lisans e-postası korunur. |
 
 ### `contextindex cloud store` {#cloud-store}
 

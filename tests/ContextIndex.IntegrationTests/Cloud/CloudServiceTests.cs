@@ -333,6 +333,37 @@ public sealed class CloudServiceTests
         Assert.Equal("system", (await setup.AuditAsync("cloud.catalog-refreshed")).Last().Actor);
     }
 
+    /// <summary>The administrator can switch the automatic check off: no automatic request, Check the catalog still works; audited old → new.</summary>
+    [Fact]
+    public async Task The_automatic_catalog_check_can_be_switched_off()
+    {
+        await using var setup = await CreateAsync();
+        int Fetches() => setup.Cloud.Calls.Count(c => c.Path.EndsWith("/index.json", StringComparison.Ordinal));
+        Assert.True((await setup.RunAsync(s => s.GetAsync(TestEnvironment.Admin, false, Ct))).CatalogAutoCheck);
+
+        var off = await setup.RunAsync(s => s.SetSettingsAsync(TestEnvironment.Admin, new CloudSettingsRequest(Admin, false), Ct));
+        Assert.False(off.CatalogAutoCheck);
+        Assert.Equal(Admin, off.LicenseEmail);
+        var audit = Assert.Single(await setup.AuditAsync("cloud.settings-changed"));
+        Assert.Contains("catalogAutoCheck", audit.Details, StringComparison.Ordinal);
+        Assert.Matches("(?i)catalogAutoCheck: true → false", audit.Details);
+
+        Assert.Empty((await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct))).Plugins);
+        setup.Time.Now += TimeSpan.FromDays(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(0, Fetches());
+        Assert.Equal(3, (await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct))).Plugins.Count);
+        Assert.Equal(1, Fetches());
+
+        // Without catalogAutoCheck the value is kept; on again, the store checks when it opens.
+        Assert.False((await setup.RunAsync(s => s.SetSettingsAsync(TestEnvironment.Admin, new CloudSettingsRequest(null), Ct))).CatalogAutoCheck);
+        Assert.True((await setup.RunAsync(s => s.SetSettingsAsync(TestEnvironment.Admin, new CloudSettingsRequest(null, true), Ct))).CatalogAutoCheck);
+        setup.Time.Now += TimeSpan.FromHours(2);
+        await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(2, Fetches());
+        Assert.Equal(3, (await setup.AuditAsync("cloud.settings-changed")).Count);
+    }
+
     [Fact]
     public async Task A_catalog_refresh_before_any_status_never_leaves_a_partial_status_that_hides_linking()
     {
