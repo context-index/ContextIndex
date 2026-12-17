@@ -3736,7 +3736,7 @@ contextindex chat show <conversation>
 Bir konuşma oluşturur.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3753,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | Arama yaptığı bir proje (tekrarlanabilir). (tekrarlanabilir) |
 | `--project-search <true\|false>` | Projelerde arar. |
 | `--web-search <true\|false>` | Web'de arar. |
+| `--documentation-only <true\|false>` | Yalnızca ContextIndex belgelerine dayanarak yanıtla. |
 | `--show-reasoning <true\|false>` | Modelin akıl yürütmesini gösterir. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3761,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Bir konuşmayı yeniden adlandırır veya modelini, projelerini ve modlarını değiştirir.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3778,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | Arama yaptığı bir proje (tekrarlanabilir). (tekrarlanabilir) |
 | `--project-search <true\|false>` | Projelerde arar. |
 | `--web-search <true\|false>` | Web'de arar. |
+| `--documentation-only <true\|false>` | Yalnızca ContextIndex belgelerine dayanarak yanıtla. |
 | `--show-reasoning <true\|false>` | Modelin akıl yürütmesini gösterir. |
 
 ### `contextindex chat delete` {#chat-delete}

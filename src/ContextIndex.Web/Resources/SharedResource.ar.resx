@@ -3274,6 +3274,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>يتطلب تفعيل البحث على الويب تأكيدك أن أسئلة المستخدمين الذين يفعّلونه تُرسَل إلى مزوّد البحث.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>لم يفعّل أي مسؤول البحث على الويب.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>البحث على الويب مفعَّل لهذه المحادثة، لكن أحد المسؤولين عطّله، لذا لا تستخدم الإجابة الويب.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>لا توجد في توثيق ContextIndex صفحة عن هذا السؤال.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>فشل البحث على الويب: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>لم يُرجع البحث على الويب أي نتائج قابلة للاستخدام.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>النموذج '{0}' غير مفعَّل للمحادثة.</value></data>
@@ -4471,6 +4472,15 @@
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>جرى البحث في ملاحظات الإصدار: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار ({0})</value></data>
   <data name="ChatOriginDocumentation" xml:space="preserve"><value>التوثيق</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>مساعدة حول ContextIndex</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>يجيب من توثيق ContextIndex فقط، مع روابط إلى صفحاته.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>توثيق ContextIndex</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>اسأل عن طريقة عمل ContextIndex ولوحة التحكم. تأتي الإجابات من التوثيق فقط، دون البحث في المشاريع أو على الويب.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>اسأل عن ContextIndex…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>كيف أضيف مشروعًا؟</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>كيف أربط وكيل البرمجة عبر MCP؟</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>كيف أنزّل نموذج ذكاء اصطناعي محليًا؟</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>كيف أنشئ نسخة احتياطية من ContextIndex؟</value></data>
   <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>صفحات من توثيق ContextIndex المضمَّن في الإصدار المثبَّت</value></data>
   <data name="ChatSourcesDocumentation" xml:space="preserve"><value>التوثيق ({0})</value></data>
   <data name="ChatToolDocumentation" xml:space="preserve"><value>جرى البحث في التوثيق</value></data>

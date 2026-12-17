@@ -134,11 +134,12 @@ A new conversation asks <span class="ci-ui" data-key="ChatWelcomeTitle">What can
    | <span class="ci-ui" data-key="ChatModeGeneral">General</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">A normal assistant: answers from the model's own knowledge, without searching your projects.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">My projects</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Searches your indexed code and documentation and answers with citations; general knowledge fills the gaps.</span> Disabled while you cannot read any indexed project: <span class="ci-ui" data-key="ChatModeProjectsEmpty">There are no indexed projects you can read yet.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">Also searches the web with …; only your question is sent, never project content.</span> Only when an administrator set up web search. Can be combined with General or My projects. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">Help with ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Answers from the ContextIndex documentation only, with links to its pages.</span> Stands alone: choosing it turns My projects and Web off, and choosing one of those ends it. See [Questions about ContextIndex](#documentation). |
 
    General and My projects exclude each other; Web is added to either. The choice is kept per conversation. New conversations start with
    the administrator's default (My projects on or off).
 2. **Suggestions**: up to four example questions (for example <span class="ci-ui">Give me an overview of …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Where is
-   error handling implemented?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Explain async and await in C#</span>). A click asks it.
+   error handling implemented?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Explain async and await in C#</span>). A click asks it. With <span class="ci-ui" data-key="ChatModeDocumentation">Help with ContextIndex</span> chosen, the suggestions are questions about ContextIndex (for example <span class="ci-ui" data-key="ChatSuggestDocProject">How do I add a project?</span>).
 3. The composer.
 
 Administrators see a disabled <span class="ci-ui" data-key="ChatModeWeb">Web</span> with <span class="ci-ui" data-key="ChatWebSetup">Set up web search</span> while web search is not set up
@@ -385,7 +386,15 @@ A question about ContextIndex or its dashboard (*how do I add a project in the d
 - Under the answer, <span class="ci-ui" data-key="ChatDocumentationPages">Documentation pages</span> links the pages on the documentation site in your language.
 - When the pages do not cover the question, the assistant says so instead of inventing a page or a feature.
 
-A question is recognized by the product name, by words such as *dashboard* or *settings page*, or by the name of a dashboard page or setting. If yours is missed, name ContextIndex in it. Coding agents search the same pages with the MCP tool [`search_documentation`](../mcp/tools.md#search_documentation). Questions about what is new are answered from the release notes instead.
+A question is recognized by the product name, by words such as *dashboard* or *settings page*, or by the name of a dashboard page or setting. If yours is missed, name ContextIndex in it, or choose <span class="ci-ui" data-key="ChatModeDocumentation">Help with ContextIndex</span>. Coding agents search the same pages with the MCP tool [`search_documentation`](../mcp/tools.md#search_documentation). Questions about what is new are answered from the release notes instead.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">Help with ContextIndex</span>** is also a mode of its own: the card on a new conversation, or the button under the question next to the other answer sources. In this mode every question is answered from the documentation only: your projects and the web are not searched, the assistant does not ask for project access, and memory notes are not used. When the documentation has no page about a question, the answer carries the warning <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">The ContextIndex documentation has no page about this question.</span> A follow-up question is searched by its own words, so name the subject again. From the command line: `contextindex chat create --documentation-only true`; over the REST API: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="A new conversation with Help with ContextIndex chosen and questions about ContextIndex as suggestions"
+  pending
+/>
 
 ## Citations and sources {#citations-and-sources}
 

@@ -133,10 +133,11 @@ Una nuova conversazione chiede <span class="ci-ui" data-key="ChatWelcomeTitle">C
    | <span class="ci-ui" data-key="ChatModeGeneral">Generale</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Un normale assistente: risponde con le conoscenze proprie del modello, senza cercare nei tuoi progetti.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">I miei progetti</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Cerca nel codice e nella documentazione indicizzati e risponde con citazioni; le conoscenze generali colmano le lacune.</span> Disattivata finché non puoi leggere almeno un progetto indicizzato: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Non ci sono ancora progetti indicizzati che puoi leggere.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">Cerca anche sul web con …; viene inviata solo la domanda, mai il contenuto dei progetti.</span> Disponibile solo quando un amministratore ha configurato la ricerca web. Può essere combinata con Generale o I miei progetti. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">Aiuto su ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Risponde solo in base alla documentazione di ContextIndex, con link alle sue pagine.</span> È una modalità a sé: sceglierla disattiva I miei progetti e Web, e scegliere una di queste la termina. Vedi [Domande su ContextIndex](#documentation). |
 
    Generale e I miei progetti si escludono a vicenda; Web si aggiunge all'una o all'altra. La scelta viene conservata per ogni conversazione. Le nuove conversazioni iniziano con
    l'impostazione predefinita dell'amministratore (I miei progetti attivato o disattivato).
-2. **Suggerimenti**: fino a quattro domande di esempio (ad esempio <span class="ci-ui">Dammi una panoramica di …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Dove è implementata la gestione degli errori?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Spiega async e await in C#</span>). Basta un clic per inviare la domanda.
+2. **Suggerimenti**: fino a quattro domande di esempio (ad esempio <span class="ci-ui">Dammi una panoramica di …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Dove è implementata la gestione degli errori?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Spiega async e await in C#</span>). Basta un clic per inviare la domanda. Quando è scelto <span class="ci-ui" data-key="ChatModeDocumentation">Aiuto su ContextIndex</span>, i suggerimenti sono domande su ContextIndex (ad esempio <span class="ci-ui" data-key="ChatSuggestDocProject">Come si aggiunge un progetto?</span>).
 3. L'area di composizione.
 
 Gli amministratori vedono <span class="ci-ui" data-key="ChatModeWeb">Web</span> disattivato con <span class="ci-ui" data-key="ChatWebSetup">Configura la ricerca web</span> finché la ricerca web non è configurata
@@ -374,7 +375,15 @@ A una domanda su ContextIndex o sulla sua dashboard (*come aggiungo un progetto 
 - Sotto la risposta, <span class="ci-ui" data-key="ChatDocumentationPages">Pagine della documentazione</span> rimanda alle pagine del sito della documentazione nella tua lingua.
 - Se le pagine non trattano la domanda, l'assistente lo dice invece di inventare una pagina o una funzionalità.
 
-La domanda viene riconosciuta dal nome del prodotto, da parole come *dashboard* o *pagina delle impostazioni*, oppure dal nome di una pagina o di un'impostazione della dashboard. Se la tua non viene riconosciuta, nomina ContextIndex. Gli agenti di programmazione cercano nelle stesse pagine con lo strumento MCP [`search_documentation`](../mcp/tools.md#search_documentation). Alle domande sulle novità si risponde con le note di rilascio.
+La domanda viene riconosciuta dal nome del prodotto, da parole come *dashboard* o *pagina delle impostazioni*, oppure dal nome di una pagina o di un'impostazione della dashboard. Se la tua non viene riconosciuta, nomina ContextIndex o scegli <span class="ci-ui" data-key="ChatModeDocumentation">Aiuto su ContextIndex</span>. Gli agenti di programmazione cercano nelle stesse pagine con lo strumento MCP [`search_documentation`](../mcp/tools.md#search_documentation). Alle domande sulle novità si risponde con le note di rilascio.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">Aiuto su ContextIndex</span>** è anche una modalità a sé: la scheda di una nuova conversazione o il pulsante sotto la domanda, accanto alle altre fonti di risposta. In questa modalità ogni domanda riceve risposta solo dalla documentazione: non si cerca nei tuoi progetti né sul web, l'assistente non chiede accesso ai progetti e le note di memoria non vengono usate. Quando la documentazione non ha una pagina su una domanda, la risposta riporta l'avviso <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">La documentazione di ContextIndex non ha alcuna pagina su questa domanda.</span> Una domanda di approfondimento viene cercata con le sue parole, quindi nomina di nuovo l'argomento. Dalla riga di comando: `contextindex chat create --documentation-only true`; con l'API REST: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="Una nuova conversazione con Aiuto su ContextIndex scelto e domande su ContextIndex come suggerimenti"
+  pending
+/>
 
 ## Citazioni e sorgenti {#citations-and-sources}
 

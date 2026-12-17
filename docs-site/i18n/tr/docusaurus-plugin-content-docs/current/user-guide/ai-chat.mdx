@@ -134,11 +134,12 @@ Yeni bir konuşma <span class="ci-ui" data-key="ChatWelcomeTitle">Size nasıl ya
    | <span class="ci-ui" data-key="ChatModeGeneral">Genel</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Normal bir asistan: projelerinizde arama yapmadan modelin kendi bilgisiyle yanıt verir.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">Projelerim</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Dizinlenmiş kodunuzda ve belgelerinizde arama yapar ve kaynak göstererek yanıt verir; genel bilgi boşlukları doldurur.</span> Dizinlenmiş hiçbir projeyi okuyamıyorsanız devre dışıdır: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Henüz okuyabileceğiniz dizinlenmiş bir proje yok.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">Ayrıca şu araçla web'de arama yapar: …. Yalnızca sorunuz gönderilir, proje içeriği asla gönderilmez.</span> Yalnızca bir yönetici web aramasını kurduğunda kullanılabilir. Genel veya Projelerim ile birleştirilebilir. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Yalnızca ContextIndex dokümantasyonundan, sayfalarının bağlantılarıyla yanıt verir.</span> Tek başına çalışır: seçildiğinde Projelerim ve Web kapanır, bunlardan biri seçildiğinde bu mod sona erer. Bkz. [ContextIndex hakkındaki sorular](#documentation). |
 
    Genel ve Projelerim birlikte seçilemez; Web bunlardan herhangi birine eklenir. Seçim her konuşma için saklanır. Yeni konuşmalar
    yöneticinin varsayılan ayarıyla başlar (Projelerim açık veya kapalı).
 2. **Öneriler**: en fazla dört örnek soru (örneğin <span class="ci-ui">Bana … hakkında genel bir bakış ver</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Hata işleme
-   nerede uygulanmış?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">C# dilinde async ve await kavramlarını açıkla</span>). Tıklandığında soru sorulur.
+   nerede uygulanmış?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">C# dilinde async ve await kavramlarını açıkla</span>). Tıklandığında soru sorulur. <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> seçiliyken öneriler ContextIndex hakkındaki sorulardır (örneğin <span class="ci-ui" data-key="ChatSuggestDocProject">Nasıl proje eklerim?</span>).
 3. Mesaj oluşturucu.
 
 Web araması kurulmamışken yöneticiler, <span class="ci-ui" data-key="ChatWebSetup">Web aramasını kur</span> ile birlikte devre dışı bir <span class="ci-ui" data-key="ChatModeWeb">Web</span> seçeneği görür
@@ -386,7 +387,15 @@ ContextIndex veya kontrol paneli hakkındaki bir soru (*kontrol panelinde nasıl
 - Yanıtın altında <span class="ci-ui" data-key="ChatDocumentationPages">Dokümantasyon sayfaları</span> dokümantasyon sitesindeki sayfaları sizin dilinizde bağlar.
 - Sayfalar soruyu kapsamıyorsa asistan bir sayfa veya özellik uydurmak yerine bunu söyler.
 
-Bir soru, ürün adından, *kontrol paneli* veya *ayarlar sayfası* gibi sözcüklerden ya da kontrol panelindeki bir sayfanın veya ayarın adından tanınır. Sorunuz tanınmazsa içinde ContextIndex adını kullanın. Kodlama ajanları aynı sayfaları [`search_documentation`](../mcp/tools.md#search_documentation) MCP aracıyla arar. Yeniliklerle ilgili sorular ise sürüm notlarından yanıtlanır.
+Bir soru, ürün adından, *kontrol paneli* veya *ayarlar sayfası* gibi sözcüklerden ya da kontrol panelindeki bir sayfanın veya ayarın adından tanınır. Sorunuz tanınmazsa içinde ContextIndex adını kullanın veya <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> seçeneğini seçin. Kodlama ajanları aynı sayfaları [`search_documentation`](../mcp/tools.md#search_documentation) MCP aracıyla arar. Yeniliklerle ilgili sorular ise sürüm notlarından yanıtlanır.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span>** ayrıca başlı başına bir moddur: yeni konuşmadaki kart veya sorunun altında, diğer yanıt kaynaklarının yanındaki düğme. Bu modda her soru yalnızca dokümantasyondan yanıtlanır: projelerinizde ve web'de arama yapılmaz, asistan proje erişimi istemez ve hafıza notları kullanılmaz. Dokümantasyonda bir soruyla ilgili sayfa yoksa yanıt şu uyarıyı taşır: <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">ContextIndex dokümantasyonunda bu soruyla ilgili bir sayfa yok.</span> Takip sorusu kendi sözcükleriyle aranır, bu yüzden konuyu yeniden belirtin. Komut satırından: `contextindex chat create --documentation-only true`; REST API ile: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="ContextIndex yardımı seçili, öneri olarak ContextIndex hakkında sorular gösteren yeni bir konuşma"
+  pending
+/>
 
 ## Atıflar ve kaynaklar {#citations-and-sources}
 

@@ -126,10 +126,11 @@ class="ci-ui" data-key="ChatStateStopped">متوقف</span>.
    | <span class="ci-ui" data-key="ChatModeGeneral">عام</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">مساعد عادي: يجيب من المعرفة الذاتية للنموذج دون البحث في مشاريعك.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">مشاريعي</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">يبحث في الكود البرمجي والتوثيق المفهرسَين ويجيب مع ذكر المصادر، وتسدّ المعرفة العامة الثغرات.</span> يكون معطّلًا ما دمت لا تستطيع قراءة أي مشروع مفهرس: <span class="ci-ui" data-key="ChatModeProjectsEmpty">لا توجد بعد مشاريع مفهرسة يمكنك قراءتها.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">الويب</span> | <span class="ci-ui">يبحث أيضًا على الويب باستخدام …؛ يُرسَل سؤالك فقط، ولا يُرسَل محتوى المشاريع أبدًا.</span> يظهر فقط عندما يُعدّ المسؤول البحث على الويب. ويمكن الجمع بينه وبين «عام» أو «مشاريعي». |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">يجيب من توثيق ContextIndex فقط، مع روابط إلى صفحاته.</span> وضع قائم بذاته: اختياره يوقف «مشاريعي» و«الويب»، واختيار أيٍّ منهما ينهيه. انظر [الأسئلة عن ContextIndex](#documentation). |
 
    لا يمكن اختيار «عام» و«مشاريعي» معًا؛ ويُضاف «الويب» إلى أيٍّ منهما. يُحفَظ الاختيار لكل محادثة. وتبدأ المحادثات الجديدة
    بالإعداد الافتراضي الذي حدّده المسؤول (تفعيل «مشاريعي» أو تعطيله).
-2. **اقتراحات**: ما يصل إلى أربعة أسئلة نموذجية (مثل <span class="ci-ui">أعطني نظرة عامة على …</span>، <span class="ci-ui" data-key="ChatSuggestErrors">أين تُنفَّذ معالجة الأخطاء؟</span>، <span class="ci-ui" data-key="ChatSuggestAsync">اشرح async وawait في C#</span>). انقر على السؤال لطرحه.
+2. **اقتراحات**: ما يصل إلى أربعة أسئلة نموذجية (مثل <span class="ci-ui">أعطني نظرة عامة على …</span>، <span class="ci-ui" data-key="ChatSuggestErrors">أين تُنفَّذ معالجة الأخطاء؟</span>، <span class="ci-ui" data-key="ChatSuggestAsync">اشرح async وawait في C#</span>). انقر على السؤال لطرحه. عند اختيار <span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span> تكون الاقتراحات أسئلة عن ContextIndex (مثل <span class="ci-ui" data-key="ChatSuggestDocProject">كيف أضيف مشروعًا؟</span>).
 3. محرر الرسائل.
 
 يرى المسؤولون خيار <span class="ci-ui" data-key="ChatModeWeb">الويب</span> معطّلًا مع <span class="ci-ui" data-key="ChatWebSetup">إعداد البحث على الويب</span> ما دام البحث على الويب غير مُعدّ
@@ -346,7 +347,15 @@ class="ci-ui">لا يُرسَل محتوى المشاريع أبدًا.</span> �
 - وتحت الإجابة تظهر <span class="ci-ui" data-key="ChatDocumentationPages">صفحات التوثيق</span> مع روابط إلى موقع التوثيق بلغتك.
 - وحين لا تتناول الصفحات السؤال، يصرّح المساعد بذلك بدلًا من اختلاق صفحة أو ميزة.
 
-يُتعرَّف على السؤال من اسم المنتج، أو من ألفاظ مثل *لوحة التحكم* أو *صفحة الإعدادات*، أو من اسم صفحة أو إعداد في لوحة التحكم. وإن لم يُتعرَّف على سؤالك فاذكر فيه ContextIndex. ويبحث وكلاء البرمجة في الصفحات نفسها بأداة MCP المسماة [`search_documentation`](../mcp/tools.md#search_documentation). أما الأسئلة عن الجديد فيُجاب عنها من ملاحظات الإصدار.
+يُتعرَّف على السؤال من اسم المنتج، أو من ألفاظ مثل *لوحة التحكم* أو *صفحة الإعدادات*، أو من اسم صفحة أو إعداد في لوحة التحكم. وإن لم يُتعرَّف على سؤالك فاذكر فيه ContextIndex أو اختر <span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span>. ويبحث وكلاء البرمجة في الصفحات نفسها بأداة MCP المسماة [`search_documentation`](../mcp/tools.md#search_documentation). أما الأسئلة عن الجديد فيُجاب عنها من ملاحظات الإصدار.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">مساعدة حول ContextIndex</span>** وضعٌ مستقل أيضًا: البطاقة في المحادثة الجديدة، أو الزر أسفل السؤال بجانب مصادر الإجابة الأخرى. في هذا الوضع يُجاب عن كل سؤال من التوثيق فقط: لا يجري البحث في المشاريع ولا على الويب، ولا يطلب المساعد الوصول إلى المشاريع، ولا تُستخدم ملاحظات الذاكرة. وإذا لم تكن في التوثيق صفحة عن السؤال حملت الإجابة التحذير <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">لا توجد في توثيق ContextIndex صفحة عن هذا السؤال.</span> ويُبحث عن سؤال المتابعة بكلماته هو، فاذكر الموضوع من جديد. من سطر الأوامر: `contextindex chat create --documentation-only true`؛ وعبر REST API: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="محادثة جديدة اختيرت فيها المساعدة حول ContextIndex، واقتراحاتها أسئلة عن ContextIndex"
+  pending
+/>
 
 ## الاستشهادات والمصادر {#citations-and-sources}
 

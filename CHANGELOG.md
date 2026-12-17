@@ -20,6 +20,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   ContextIndex or its dashboard is answered from it first, with links to the pages, in the nine UI languages (English where a page is
   missing); when the documentation does not cover it, the assistant says so. Nothing has to be added or indexed, and no embedding model
   or network is needed. Questions about your own code are never answered from it.
+- **Help with ContextIndex:** a chat mode of its own, offered as a card on a new conversation (with example questions) and as a button under
+  the question. Every question is answered from the documentation only: no project search, no web search, no access request. Also over the
+  REST API (`documentationOnly`) and the command line (`--documentation-only`).
 - **MCP tool `search_documentation`:** coding agents search the same pages; the server instructions tell them to use it first for
   questions about ContextIndex.
 

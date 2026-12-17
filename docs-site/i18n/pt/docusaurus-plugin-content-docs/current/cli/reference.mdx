@@ -3736,7 +3736,7 @@ contextindex chat show <conversation>
 Cria uma conversa.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3753,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | Um projeto que pesquisa (repetível). (repetível) |
 | `--project-search <true\|false>` | Pesquisa nos projetos. |
 | `--web-search <true\|false>` | Pesquisa na web. |
+| `--documentation-only <true\|false>` | Responder apenas com base na documentação do ContextIndex. |
 | `--show-reasoning <true\|false>` | Mostra o raciocínio do modelo. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3761,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Muda o nome de uma conversa ou altera o seu modelo, projetos e modos.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3778,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | Um projeto que pesquisa (repetível). (repetível) |
 | `--project-search <true\|false>` | Pesquisa nos projetos. |
 | `--web-search <true\|false>` | Pesquisa na web. |
+| `--documentation-only <true\|false>` | Responder apenas com base na documentação do ContextIndex. |
 | `--show-reasoning <true\|false>` | Mostra o raciocínio do modelo. |
 
 ### `contextindex chat delete` {#chat-delete}

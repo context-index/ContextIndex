@@ -212,7 +212,7 @@
 }
 .ci-chat-welcome-title { font-family: var(--ci-font-display); font-size: 24px; margin: 12px 0 0; color: var(--ci-text-strong); }
 .ci-chat-welcome-text { margin: 0; max-width: 56ch; color: var(--ci-text-2); }
-.ci-chat-mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; width: 100%; margin-top: 18px; }
+.ci-chat-mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; width: 100%; margin-top: 18px; }
 .ci-chat-mode-card {
     position: relative;
     display: flex;
