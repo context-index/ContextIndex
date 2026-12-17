@@ -115,13 +115,19 @@ public sealed class AgentApiClient : IDisposable
         SendJsonAsync(HttpMethod.Post, Route(ClientAgentProtocol.Routes.Sessions, ("sourceId", sourceId)), JsonBody(request, Json.OpenClientSyncSessionRequest),
             Json.ClientSyncSessionInfo, cancellationToken);
 
-    public Task<ClientManifestResult> PutManifestAsync(Guid sessionId, IEnumerable<ClientManifestEntry> entries, CancellationToken cancellationToken = default) =>
-        SendJsonAsync(HttpMethod.Put, Route(ClientAgentProtocol.Routes.SessionManifest, ("sessionId", sessionId)), Ndjson(entries, Json.ClientManifestEntry),
-            Json.ClientManifestResult, cancellationToken);
+    /// <param name="gitBases">Git-aware sync: the commits the working copy is based on (<see cref="GitBase"/>).</param>
+    public Task<ClientManifestResult> PutManifestAsync(Guid sessionId, IEnumerable<ClientManifestEntry> entries, CancellationToken cancellationToken = default,
+        IReadOnlyList<string>? gitBases = null) =>
+        SendJsonAsync(HttpMethod.Put, Route(ClientAgentProtocol.Routes.SessionManifest, ("sessionId", sessionId)) + GitQuery(gitBases),
+            Ndjson(entries, Json.ClientManifestEntry), Json.ClientManifestResult, cancellationToken);
 
-    public Task<ClientManifestResult> PutChangesAsync(Guid sessionId, IEnumerable<ClientChangeEntry> changes, CancellationToken cancellationToken = default) =>
-        SendJsonAsync(HttpMethod.Put, Route(ClientAgentProtocol.Routes.SessionChanges, ("sessionId", sessionId)), Ndjson(changes, Json.ClientChangeEntry),
-            Json.ClientManifestResult, cancellationToken);
+    public Task<ClientManifestResult> PutChangesAsync(Guid sessionId, IEnumerable<ClientChangeEntry> changes, CancellationToken cancellationToken = default,
+        IReadOnlyList<string>? gitBases = null) =>
+        SendJsonAsync(HttpMethod.Put, Route(ClientAgentProtocol.Routes.SessionChanges, ("sessionId", sessionId)) + GitQuery(gitBases),
+            Ndjson(changes, Json.ClientChangeEntry), Json.ClientManifestResult, cancellationToken);
+
+    private static string GitQuery(IReadOnlyList<string>? gitBases) =>
+        gitBases is { Count: > 0 } ? "?" + string.Join('&', gitBases.Select(c => ClientAgentProtocol.GitBaseParameter + "=" + Uri.EscapeDataString(c))) : "";
 
     /// <summary>The next page of missing hashes (<see cref="ClientManifestResult.NextPage"/>).</summary>
     public Task<ClientManifestResult> GetMissingAsync(Guid sessionId, string page, CancellationToken cancellationToken = default) =>

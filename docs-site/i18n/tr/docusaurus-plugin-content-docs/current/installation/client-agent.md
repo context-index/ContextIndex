@@ -174,6 +174,12 @@ Sunucuda zaten bulunan içerik asla iki kez yüklenmez ve yarıda kesilen bir y�
 sunucu klasörü kişisel projeler için ayrılmış kendi kulvarında dizinler (varsayılan olarak son eşitlemeden yaklaşık bir dakika sonra);
 ardından klasörü aramada, yapay zekâ sohbetinde ve MCP üzerinden bulursunuz.
 
+**Git farkındalıklı eşitleme.** Bir klasör, sunucuda aynı zamanda bir şirket projesi olan (sunucunun o deponun kopyasından dizinlenen)
+bir deponun Git çalışma kopyasıysa ve siz o projeyi okuyabiliyorsanız, araç çalışma kopyanızın dayandığı commit'leri bildirir; sunucu da
+değiştirmediğiniz her dosyayı istemek yerine kendi kopyasından alır. Yalnızca farklı olanlar (değişiklikleriniz, yeni dosyalar) yüklenir;
+bu, büyük bir deponun ilk yüklemesinin büyük kısmını kazandırır. Bunun için bilgisayarınızdan yalnızca commit kimlikleri çıkar.
+Okuyamadığınız bir projeden ya da o projenin dizinlemediği bir dosya için hiçbir şey alınmaz.
+
 `contextindex-agent status`; sunucuyu, hesabınızı, cihazı, bekleyen değişiklikleri, atlanan dosyaları ve dizin durumuyla birlikte her
 klasörü ve depolama alanınızı gösterir. `contextindex-agent pause` ve `resume`, bir klasörün eşitlenmesini durdurur ve yeniden başlatır.
 

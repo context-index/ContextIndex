@@ -2452,7 +2452,7 @@
 {"feature": "config.remote-mcp.enabled", "fingerprint": "752d650cc88c.a8b6898324f6.s24dbd3281b716.601328cc93bb", "status": "changed", "reason": "changed: sources", "checked_commit": "4c5bc6fb193b"}
 {"feature": "config.remote-mcp.requests-per-minute", "fingerprint": "b096ff57bc08.a8b6898324f6.s24078b505d08c.1a516c4fb9f0", "status": "unchanged", "reason": "changed: sources", "checked_commit": "4c5bc6fb193b"}
 {"feature": "config.search", "fingerprint": "186211791b11.a8b6898324f6.s2d4e4433c53f7.f085ab146199", "status": "unchanged", "reason": "changed: sources", "checked_commit": "4c5bc6fb193b"}
-{"feature": "config.search.warm-up", "fingerprint": "ac69f3319994.a8b6898324f6.s2d4e4433c53f7.a0be35a9e14f", "status": "unchanged", "reason": "changed: sources", "checked_commit": "6000fc50bb03"}
+{"feature": "config.search.warm-up", "fingerprint": "35cebede2571.a8b6898324f6.s2d4e4433c53f7.a0be35a9e14f", "status": "changed", "reason": "changed: sources", "checked_commit": "7f8a1bdfd420"}
 {"feature": "config.search.warm-up.auto", "fingerprint": "92a3ef872a7f.a8b6898324f6.s2d4e4433c53f7.58541ceb671e", "status": "unchanged", "reason": "changed: sources", "checked_commit": "4c5bc6fb193b"}
 {"feature": "config.search.warm-up.budget", "fingerprint": "ff45a5261d3d.a8b6898324f6.s2f26d954b33c3.77482b22103f", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "config.search.warm-up.keyword", "fingerprint": "186211791b11.a8b6898324f6.s2d4e4433c53f7.f085ab146199", "status": "unchanged", "reason": "changed: sources", "checked_commit": "4c5bc6fb193b"}
@@ -2822,7 +2822,7 @@
 {"feature": "indexing.engine.auto-index-after-download", "fingerprint": "63277d4fdde3.a8b6898324f6.s23f95bb1b442d.cc398d51082a", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "indexing.engine.cli", "fingerprint": "d9ecc951bad8.a8b6898324f6.s2e3b0c44298fc.ef5a55a466b0", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "indexing.engine.configuration-change", "fingerprint": "72720eb95d18.a8b6898324f6.s2e3b0c44298fc.b2e763a0a8a8", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
-{"feature": "indexing.engine.connectors", "fingerprint": "a3cfc2580f10.a8b6898324f6.s248522146ca00.4379d11cc8ce", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
+{"feature": "indexing.engine.connectors", "fingerprint": "2139273ba9ea.a8b6898324f6.s248522146ca00.4379d11cc8ce", "status": "changed", "reason": "changed: sources", "checked_commit": "7f8a1bdfd420"}
 {"feature": "indexing.engine.cpu-budget", "fingerprint": "f2c887acf7b9.a8b6898324f6.s2a5b116b8ef31.5ba24f9b7283", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "indexing.engine.gpu-limit", "fingerprint": "0530272dbf7b.a8b6898324f6.s2f5c4542a933a.d1ee7f551884", "status": "unchanged", "reason": "changed: sources", "checked_commit": "bf0b0bbc7be5"}
 {"feature": "indexing.engine.modes", "fingerprint": "401a49c21be4.a8b6898324f6.s21b131122438a.fae81317af6b", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
@@ -3445,7 +3445,7 @@
 {"feature": "projects.id.folders.folder-editor.exclude-patterns", "fingerprint": "7fdbe8ad93f6.408d78a8d5de.s2e3b0c44298fc.d12996afc0a6", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "projects.id.folders.folder-editor.folder-name", "fingerprint": "7fdbe8ad93f6.8cc78e568715.s2e3b0c44298fc.e7c087749f4a", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "projects.id.folders.folder-editor.git-info", "fingerprint": "1e1898b983b2.70d19fcb094c.s2e3b0c44298fc.94913ddcc605", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
-{"feature": "projects.id.folders.folder-editor.git-mode", "fingerprint": "3fb5654c3fa0.36e48d4163b1.s2e3b0c44298fc.7b4d1c9888c5", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
+{"feature": "projects.id.folders.folder-editor.git-mode", "fingerprint": "782a9b89ccfd.36e48d4163b1.s2e3b0c44298fc.7b4d1c9888c5", "status": "changed", "reason": "changed: sources", "checked_commit": "7f8a1bdfd420"}
 {"feature": "projects.id.folders.folder-editor.git-ref", "fingerprint": "7fdbe8ad93f6.b8b9f7a4f80e.s2e3b0c44298fc.d595e44d45b1", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "projects.id.folders.folder-editor.include-extensions", "fingerprint": "7fdbe8ad93f6.69370b5a0754.s2e3b0c44298fc.e4334b5bd497", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "projects.id.folders.folder-editor.kind", "fingerprint": "33bcdde91344.7fd06d133c12.s2e3b0c44298fc.cdb16f0884fb", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
