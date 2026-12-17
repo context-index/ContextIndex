@@ -73,6 +73,7 @@ Die Registerkarte **Richtlinie** ist ein Einstellungsformular mit Speichern, Ver
 | Client-Agent eingeschaltet | aus | Benutzer dürfen Registrierungscodes erstellen, und verbundene Agents dürfen synchronisieren. Das Ausschalten stoppt jeden Agent mit seiner nächsten Anfrage. |
 | Zugelassene Rollen, Gruppen, Benutzer | keine | Leer: jeder aktive Benutzer. Andernfalls braucht ein Benutzer eine der Rollen oder eine der Gruppen des Identitätsanbieters oder muss in der Liste der Benutzer stehen. |
 | Speicherkontingent pro Benutzer | 5120 MB | Die persönlichen Projekte eines Benutzers zusammen. |
+| Speicherkontingent pro Gruppe | keins | Ersetzt für die Mitglieder einer Gruppe des Identitätsanbieters das Kontingent pro Benutzer (eine Zeile je Gruppe: Gruppe = MB). |
 | Grösste Datei | 50 MB | Grössere Dateien bleiben auf dem Computer. |
 | Dateien pro Ordner, synchronisierte Ordner pro Benutzer, Geräte pro Benutzer | 200000, 10, 5 | Anzahlen pro Benutzer. |
 | Zusätzliche Ausschlüsse | keine | `.gitignore`-Muster zusätzlich zu den globalen Ausschlüssen des Servers. |
@@ -84,11 +85,13 @@ Die Registerkarte **Richtlinie** ist ein Einstellungsformular mit Speichern, Ver
 | Gerät nicht gesehen nach | 14 Tage | Der Besitzer und die Administratoren werden einmal informiert, wenn ein Gerät den Server so viele Tage nicht kontaktiert hat (0: nie; weniger Tage als bis zum Widerruf inaktiver Geräte). |
 | Kontingentwarnung bei | 90 % | Der Besitzer und die Administratoren werden informiert, wenn ein persönlicher Bereich diesen Anteil seines Kontingents erreicht (50–99 %; 0: nie). |
 
+Das Kontingent eines Benutzers ist in dieser Reihenfolge: sein eigenes Kontingent (Registerkarte persönliche Bereiche), sonst das größte Kontingent seiner Gruppen, sonst das Speicherkontingent pro Benutzer. Als Gruppen gelten die bei der letzten Anmeldung im Browser oder beim Registrierungscode erfassten; ohne erfasste Gruppen gilt das Kontingent pro Benutzer. Ein Kontingent unter die belegte Menge zu senken, weist neue Uploads ab und löscht nichts.
+
 Jede Änderung wird als `agent.policy-changed` mit den alten und neuen Werten protokolliert. Über die Befehlszeile:
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` ändert nur die angegebenen Optionen (auch `--stale-device-days`, `--quota-warning-percent`,
@@ -237,7 +240,7 @@ lesbar).
 
 1. **Die Bereiche.**
 2. **Kontingent**: Gib dem Benutzer ein eigenes Speicherkontingent statt des Kontingents der Richtlinie, oder kehre zum Kontingent der
-   Richtlinie zurück.
+   Richtlinie zurück. Die Tabelle zeigt, woher jedes Kontingent stammt.
 3. **Sperren** stoppt die Synchronisierung des Bereichs sofort: Die Geräte laden nichts hoch und fügen keinen Ordner hinzu, bis er wieder
    entsperrt wird; der Besitzer findet die synchronisierten Inhalte weiterhin in der Suche und sieht auf der Client-Agent-Seite, warum.
    **Entsperren** lässt die Geräte wieder synchronisieren.

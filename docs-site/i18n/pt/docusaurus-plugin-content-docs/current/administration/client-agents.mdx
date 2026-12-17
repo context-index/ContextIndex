@@ -73,6 +73,7 @@ O separador **política** é um formulário de definições com guardar, descart
 | Agente cliente ligado | desligado | Os utilizadores podem criar códigos de registo e os agentes ligados podem sincronizar. Desligá-lo para todos os agentes no pedido seguinte de cada um. |
 | Funções, grupos e utilizadores permitidos | nenhum | Vazio: todos os utilizadores ativos. Caso contrário, um utilizador precisa de ter uma das funções, pertencer a um dos grupos do fornecedor de identidade ou constar da lista de utilizadores. |
 | Quota de armazenamento por utilizador | 5120 MB | O conjunto dos projetos pessoais de um utilizador. |
+| Quota de armazenamento por grupo | nenhuma | Substitui a quota por utilizador para os membros de um grupo do fornecedor de identidade (uma linha por grupo: grupo = MB). |
 | Tamanho máximo de ficheiro | 50 MB | Os ficheiros maiores ficam no computador. |
 | Ficheiros por pasta, pastas sincronizadas por utilizador, dispositivos por utilizador | 200000, 10, 5 | Contagens por utilizador. |
 | Exclusões adicionais | nenhuma | Padrões `.gitignore` para além das exclusões globais do servidor. |
@@ -84,11 +85,13 @@ O separador **política** é um formulário de definições com guardar, descart
 | Dispositivo não visto após | 14 dias | O proprietário e os administradores são informados uma vez quando um dispositivo não contacta o servidor há este número de dias (0: nunca; menos dias do que para revogar dispositivos inativos). |
 | Aviso de quota a | 90 % | O proprietário e os administradores são informados quando uma área pessoal atinge esta parte da sua quota (50–99 %; 0: nunca). |
 
+A quota de um utilizador é, por esta ordem: a quota própria (separador das áreas pessoais); caso contrário, a maior quota dos seus grupos; caso contrário, a quota de armazenamento por utilizador. Contam os grupos registados no último início de sessão do utilizador no navegador ou na criação do código de inscrição; sem grupos registados aplica-se a quota por utilizador. Baixar uma quota para menos do que a área ocupa recusa novos carregamentos e não elimina nada.
+
 Cada alteração é auditada como `agent.policy-changed` com os valores antigos e novos. Na linha de comandos:
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` altera apenas as opções indicadas (também `--stale-device-days`, `--quota-warning-percent`, `--offboarding-days`
@@ -236,7 +239,7 @@ em que a área de um utilizador eliminado é eliminada). Os administradores veem
 conteúdo (o conteúdo de um projeto pessoal só pode ser lido pelo seu proprietário).
 
 1. **As áreas.**
-2. **Quota**: atribua ao utilizador uma quota de armazenamento própria em vez da quota da política, ou volte à quota da política.
+2. **Quota**: atribua ao utilizador uma quota de armazenamento própria em vez da quota da política, ou volte à quota da política. A tabela mostra de onde vem cada quota.
 3. **Suspender** para de imediato a sincronização da área: os dispositivos não carregam nada nem adicionam nenhuma pasta até ser
    retomada; o proprietário continua a encontrar o conteúdo sincronizado na pesquisa e vê o motivo na página do agente cliente.
    **Retomar** permite que os dispositivos voltem a sincronizar.

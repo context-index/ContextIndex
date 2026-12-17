@@ -43,6 +43,8 @@ public sealed class ClientAgentPolicyValidationTests
         { nameof(ClientAgentPolicy.ExtraExcludePatterns), new ClientAgentPolicy { ExtraExcludePatterns = [""] } },
         { nameof(ClientAgentPolicy.QuotaBytesPerUser), new ClientAgentPolicy { QuotaBytesPerUser = 1000 } },
         { nameof(ClientAgentPolicy.QuotaBytesPerUser), new ClientAgentPolicy { QuotaBytesPerUser = 10 * ClientAgentPolicy.MiB, MaxFileBytes = 20 * ClientAgentPolicy.MiB } },
+        { nameof(ClientAgentPolicy.GroupQuotaBytes), new ClientAgentPolicy { GroupQuotaBytes = new Dictionary<string, long> { ["developers"] = 1000 } } },
+        { nameof(ClientAgentPolicy.GroupQuotaBytes), new ClientAgentPolicy { GroupQuotaBytes = new Dictionary<string, long> { [""] = ClientAgentPolicy.GiB } } },
         { nameof(ClientAgentPolicy.MaxFileBytes), new ClientAgentPolicy { MaxFileBytes = 0 } },
         { nameof(ClientAgentPolicy.MaxFileBytes), new ClientAgentPolicy { MaxFileBytes = 5 * ClientAgentPolicy.GiB } },
         { nameof(ClientAgentPolicy.MaxFilesPerSource), new ClientAgentPolicy { MaxFilesPerSource = 0 } },
@@ -76,6 +78,27 @@ public sealed class ClientAgentPolicyValidationTests
         var message = errors[field][0];
         Assert.False(string.IsNullOrWhiteSpace(message));
     }
+
+    [Theory]
+    [InlineData(null, null, 100, "default", null)]
+    [InlineData(null, """["sales"]""", 100, "default", null)]
+    [InlineData(null, """["qa","developers","sales"]""", 30, "group", "developers")]
+    // A group quota below the default still wins over the default.
+    [InlineData(null, """["interns"]""", 10, "group", "interns")]
+    // The own quota comes first, also when it is lower than a group's.
+    [InlineData(5L, """["developers"]""", 5, "user", null)]
+    public void The_effective_quota_is_the_own_one_else_the_largest_group_quota_else_the_default(long? own, string? groups, long expected, string source, string? group)
+    {
+        var policy = new ClientAgentPolicy
+        {
+            QuotaBytesPerUser = 100, GroupQuotaBytes = new Dictionary<string, long> { ["developers"] = 30, ["qa"] = 20, ["interns"] = 10 },
+        };
+        Assert.Equal(new ClientAgentQuota(expected, source, group), policy.QuotaFor(new ClientStorageUsage { QuotaOverrideBytes = own, Groups = groups }));
+    }
+
+    [Fact]
+    public void A_user_without_a_storage_record_has_the_default_quota() =>
+        Assert.Equal(new ClientAgentQuota(5 * ClientAgentPolicy.GiB, ClientAgentQuotaSources.Default), new ClientAgentPolicy().QuotaFor(null));
 
     [Fact]
     public void The_messages_name_the_value_and_the_allowed_choices()

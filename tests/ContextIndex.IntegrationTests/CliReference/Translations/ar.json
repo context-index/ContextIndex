@@ -930,6 +930,7 @@
   "Identity-provider groups that may use it, comma-separated.": "مجموعات موفر الهوية التي يحق لها استخدامه، مفصولة بفواصل.",
   "User ids or user names that may use it, comma-separated.": "معرّفات المستخدمين أو أسماؤهم الذين يحق لهم استخدامه، مفصولة بفواصل.",
   "Storage quota per user in MB.": "حصة التخزين لكل مستخدم بالميغابايت.",
+  "Storage quotas of identity-provider groups as group=MB, comma-separated; replaces them all (empty: none).": "حصص التخزين لمجموعات موفر الهوية بالصيغة group=MB ومفصولة بفواصل؛ تحل محل جميع الحصص السابقة (قيمة فارغة: لا شيء).",
   "Largest file the agent uploads, in MB.": "أكبر ملف يرفعه الوكيل، بالميغابايت.",
   "Devices per user.": "عدد الأجهزة لكل مستخدم.",
   "Synced folders per user.": "عدد المجلدات المتزامنة لكل مستخدم.",

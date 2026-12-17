@@ -561,7 +561,7 @@ public sealed class ClientSyncService(
     {
         await db.InsertIfMissingAsync(new ClientStorageUsage { OwnerUserId = owner, UpdatedAt = Now }, cancellationToken);
         var usage = await db.ClientStorage.AsNoTracking().FirstAsync(u => u.OwnerUserId == owner, cancellationToken);
-        return (usage, usage.QuotaOverrideBytes ?? policy.QuotaBytesPerUser);
+        return (usage, policy.QuotaFor(usage).Bytes);
     }
 
     private async Task ReserveAsync(string owner, long change, CancellationToken cancellationToken)

@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Client agent storage quota per group:** the policy takes quotas for identity-provider groups (dashboard, the policy API and
+  `agents policy set --group-quota-mb developers=20480`), next to the default and each user's own quota. A user's own quota comes first,
+  then the largest quota of their groups, then the default. The personal areas, the diagnostics, the API and `agents areas list` show
+  the effective quota and where it comes from. Lowering a quota below what is used blocks new uploads and deletes nothing.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights
