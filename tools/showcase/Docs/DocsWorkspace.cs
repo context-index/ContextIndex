@@ -431,6 +431,39 @@ public sealed partial class DocsScenario
                 await page.WaitForTimeoutAsync(200);
             });
 
+            // The two activity lists of the top bar; whatever runs or ran during this capture is listed.
+            await TryShotAsync("interface/model-downloads-menu", variant, async () =>
+            {
+                // Wide enough for the icon to be there also while nothing is listed (ActivityMenu.razor.css).
+                var window = page.ViewportSize!;
+                await page.SetViewportSizeAsync(1440, window.Height);
+                await page.Locator("[data-testid=topbar-downloads]").ClickAsync();
+                var list = page.Locator(".ci-menu-list:has([data-ui-id='layout.top-bar.downloads.panel'])");
+                await list.WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "interface/model-downloads-menu", ".ci-menu-list:has([data-ui-id='layout.top-bar.downloads.panel'])",
+                    new Regions { { "open", "[data-ui-id='layout.top-bar.downloads.panel.open-page']" } });
+                await page.Keyboard.PressAsync("Escape");
+                await page.SetViewportSizeAsync(window.Width, window.Height);
+                await page.WaitForTimeoutAsync(200);
+            });
+
+            await TryShotAsync("interface/indexing-menu", variant, async () =>
+            {
+                // Wide enough for the icon to be there also while nothing is listed (ActivityMenu.razor.css).
+                var window = page.ViewportSize!;
+                await page.SetViewportSizeAsync(1440, window.Height);
+                await page.Locator("[data-testid=topbar-indexing]").ClickAsync();
+                var list = page.Locator(".ci-menu-list:has([data-ui-id='layout.top-bar.indexing.panel'])");
+                await list.WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "interface/indexing-menu", ".ci-menu-list:has([data-ui-id='layout.top-bar.indexing.panel'])",
+                    new Regions { { "open", "[data-ui-id='layout.top-bar.indexing.panel.open-page']" } });
+                await page.Keyboard.PressAsync("Escape");
+                await page.SetViewportSizeAsync(window.Width, window.Height);
+                await page.WaitForTimeoutAsync(200);
+            });
+
             await TryShotAsync("interface/notifications", variant, async () =>
             {
                 await page.Locator("[data-testid=notification-bell]").ClickAsync();

@@ -36,6 +36,8 @@ Roles and project access are managed under [Users & access](../administration/us
 
 :::
 
+On wide screens the page content is centred between the sidebar and the edge of the window.
+
 ## The sidebar {#the-sidebar}
 
 <Screenshot
@@ -150,6 +152,13 @@ The top bar stays in place while the page scrolls.
 Between the theme and your account, the button with the question mark opens the [help](#help) for the page you are on.
 
 Between the notifications and the language, the heart (<span class="ci-ui" data-key="TopBarSupport">Do you like ContextIndex? Support the project</span>) opens [Support ContextIndex](./support); it is missing when the support page is switched off.
+
+Beside the notifications, two icons show what is running in the background, each with a count while something runs:
+
+- <span class="ci-ui" data-key="TopBarDownloads">Model downloads</span> (administrators only): the chat and embedding model downloads that are running, and those that ended within the last day, with their progress. A chat model opens [Local AI models](./local-ai-models), an embedding model [Models & Embeddings](./models-and-embeddings).
+- <span class="ci-ui" data-key="TopBarIndexing">Indexing runs</span>: the runs that are indexing now in the projects you can read, with project name, stage and progress (the newest 100). A run opens its [run page](./indexing-jobs).
+
+Both update by themselves. In windows narrower than 1440 pixels an icon with nothing to list is hidden, and while one is shown the resource indicator shrinks to its icon.
 
 ### Breadcrumbs {#breadcrumbs}
 
