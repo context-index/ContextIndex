@@ -124,7 +124,17 @@ public sealed class SyncEngine
     /// <summary>Synchronises every folder that is not paused; one folder's failure does not stop the others (except a refused device).</summary>
     public async Task<IReadOnlyList<(AgentRoot Root, RootSyncResult? Result, AgentException? Error)>> SyncAllAsync(bool full, CancellationToken cancellationToken = default)
     {
-        await HelloAsync(cancellationToken);
+        try
+        {
+            await HelloAsync(cancellationToken);
+        }
+        catch (AgentApiException ex) when (ex.IsTransient)
+        {
+            // Not reachable: every folder that would sync now waits with its changes.
+            foreach (var root in workspace.State.ListRoots().Where(r => !r.Paused && r.State is not (AgentRootStates.TakenOver or AgentRootStates.Missing)))
+                workspace.State.SaveRoot(root with { State = AgentRootStates.Waiting, LastError = Truncate(ex.Message, 500) });
+            throw;
+        }
         var results = new List<(AgentRoot, RootSyncResult?, AgentException?)>();
         foreach (var root in workspace.State.ListRoots())
         {
@@ -160,12 +170,52 @@ public sealed class SyncEngine
         }
         catch (AgentException ex) when (ex is not AgentApiException { ExitCode: AgentExitCodes.Forbidden })
         {
+            // Unreachable or busy is no error: the changes wait here until the server answers.
+            var waiting = ex is AgentApiException { IsTransient: true };
             var current = state.FindRoot(rootId) ?? root;
             if (current.State is not (AgentRootStates.TakenOver or AgentRootStates.Missing))
-                state.SaveRoot(current with { State = AgentRootStates.Error, LastError = Truncate(ex.Message, 500) });
-            workspace.Log.Error($"Sync of {root.LocalPath} failed: {ex.Message}");
+                state.SaveRoot(current with { State = waiting ? AgentRootStates.Waiting : AgentRootStates.Error, LastError = Truncate(ex.Message, 500) });
+            if (waiting) workspace.Log.Warn($"Sync of {root.LocalPath} waits for the server: {ex.Message}");
+            else workspace.Log.Error($"Sync of {root.LocalPath} failed: {ex.Message}");
             throw;
         }
+    }
+
+    /// <summary>
+    /// While the server cannot be reached: scans a folder with the rules of the last handshake and records what changed, so the queue of
+    /// changes (paths and hashes, never content) is known locally and <c>status</c> counts it. Nothing is sent; the next sync asks the server
+    /// for its current rules first and scans again with them, reusing the hashes of unchanged files. Null when there is nothing to scan.
+    /// </summary>
+    public AgentScanResult? ScanQueued(Guid rootId, CancellationToken cancellationToken = default)
+    {
+        var state = workspace.State;
+        var root = state.FindRoot(rootId);
+        if (root is null || root.Paused || root.State is AgentRootStates.TakenOver or AgentRootStates.Missing || !Directory.Exists(root.LocalPath)) return null;
+        var hello = Hello ?? (state.GetMeta(AgentMeta.LastHello) is { } stored
+            ? JsonSerializer.Deserialize(stored, ClientAgentJsonContext.Default.AgentHelloResponse)
+            : null);
+        if (hello is null) return null;
+        var scan = scanner.Scan(root, hello.Rules, hello.Limits, workspace.Settings.Settings.ExtraExcludePatterns, state, full: false, cancellationToken);
+        if (root.State != AgentRootStates.Waiting) state.SaveRoot(root with { State = AgentRootStates.Waiting });
+        return scan;
+    }
+
+    private bool? offline;
+
+    /// <summary>Records since when the server has not answered (kept until the next answer), for <c>status</c> in any process.</summary>
+    private void MarkOffline()
+    {
+        if (offline == true) return;
+        offline = true;
+        if (workspace.State.GetMeta(AgentMeta.OfflineSince) is null)
+            workspace.State.SetMeta(AgentMeta.OfflineSince, DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private void MarkOnline()
+    {
+        if (offline == false) return;
+        offline = false;
+        workspace.State.SetMeta(AgentMeta.OfflineSince, null);
     }
 
     private async Task<RootSyncResult> SyncCoreAsync(AgentRoot root, AgentHelloResponse hello, bool full, CancellationToken cancellationToken)
@@ -466,16 +516,25 @@ public sealed class SyncEngine
         var backoff = BackoffFactory();
         for (var attempt = 1; ; attempt++)
         {
+            T result;
             try
             {
-                return await request();
+                result = await request();
             }
             catch (AgentApiException ex) when (ex.IsTransient && attempt < MaxRequestAttempts)
             {
                 var wait = backoff.Next(ex.RetryAfter);
                 workspace.Log.Warn($"{ex.Message} Retrying in {Math.Ceiling(wait.TotalSeconds)} s.");
                 await Delay(wait, cancellationToken);
+                continue;
             }
+            catch (AgentApiException ex) when (ex.IsTransient)
+            {
+                MarkOffline();
+                throw;
+            }
+            MarkOnline();
+            return result;
         }
     }
 

@@ -178,6 +178,13 @@ uma sincronização, o servidor indexa a pasta na sua faixa própria para projet
 ignorados e o estado do índice, bem como o seu armazenamento. `contextindex-agent pause` e `resume` param e retomam a sincronização de
 uma pasta.
 
+**Sem ligação** (sem rede, com a VPN desligada, com o servidor em baixo ou ocupado), `run` continua a vigiar as suas pastas: regista no
+seu computador os ficheiros alterados (apenas caminhos e hashes, nunca conteúdo), e `status` apresenta-os como alterações em fila, com o
+momento desde o qual o servidor não responde. Uma pasta neste estado está *em espera*, não em erro. Quando a rede muda (por exemplo,
+quando a VPN liga), o agente tenta novamente de imediato; caso contrário, volta a tentar após pausas cada vez mais longas, até 15
+minutos. Antes de voltar a carregar o que quer que seja, obtém as regras atuais do servidor, para que as exclusões ou uma análise de
+segredos mais rigorosa definidas entretanto se apliquem também às alterações em fila.
+
 O que o agente nunca carrega, comunicando-o em alternativa:
 
 - **Ficheiros que parecem conter segredos** (chaves, tokens, palavras-passe em ficheiros de configuração). Retire o segredo da pasta ou

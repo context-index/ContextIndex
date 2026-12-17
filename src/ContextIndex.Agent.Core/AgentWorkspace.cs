@@ -22,6 +22,10 @@ public static class AgentMeta
     public const string LastHelloAt = "last-hello-at";
     /// <summary>The background start was reported to the server once (meter <c>agent.autostart.installed</c>).</summary>
     public const string AutostartReported = "autostart-reported";
+    /// <summary>Since when the server has not answered (unreachable or busy); removed by the next answer.</summary>
+    public const string OfflineSince = "offline-since";
+    /// <summary>When the running agent tries the server again after a failure (only while it waits).</summary>
+    public const string NextAttemptAt = "next-attempt-at";
 }
 
 /// <summary>What a command works with: the paths, the effective settings, the state database, the token store and the log.</summary>

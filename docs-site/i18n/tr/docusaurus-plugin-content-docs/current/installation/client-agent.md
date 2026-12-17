@@ -177,6 +177,13 @@ ardından klasörü aramada, yapay zekâ sohbetinde ve MCP üzerinden bulursunuz
 `contextindex-agent status`; sunucuyu, hesabınızı, cihazı, bekleyen değişiklikleri, atlanan dosyaları ve dizin durumuyla birlikte her
 klasörü ve depolama alanınızı gösterir. `contextindex-agent pause` ve `resume`, bir klasörün eşitlenmesini durdurur ve yeniden başlatır.
 
+**Bağlantı yokken** (ağ yok, VPN bağlı değil, sunucu kapalı veya meşgul) `run` klasörlerinizi izlemeyi sürdürür: değişen dosyaları
+bilgisayarınızda kaydeder (yalnızca yollar ve özetler, asla içerik) ve `status` bunları, sunucunun ne zamandan beri yanıt vermediğiyle
+birlikte kuyruktaki değişiklikler olarak gösterir. Bu durumdaki bir klasör *beklemededir*, hata durumunda değildir. Ağ değiştiğinde
+(örneğin VPN bağlandığında) araç hemen yeniden dener; aksi hâlde giderek uzayan ve en fazla 15 dakikaya varan aralarla yeniden dener.
+Yeniden herhangi bir şey yüklemeden önce sunucunun güncel kurallarını alır; böylece bu arada ayarlanan dışlamalar veya daha sıkı bir gizli
+bilgi taraması kuyruktaki değişikliklere de uygulanır.
+
 Aracın asla yüklemediği ve bunun yerine bildirdiği dosyalar:
 
 - **Gizli bilgi içeriyor gibi görünen dosyalar** (yapılandırma dosyalarındaki anahtarlar, belirteçler, parolalar). Gizli bilgiyi

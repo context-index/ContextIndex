@@ -179,6 +179,13 @@ sincronizzazione); poi la trovi nella ricerca, nella chat IA e tramite MCP.
 lo stato dell'indice, e il tuo spazio di archiviazione. `contextindex-agent pause` e `resume` sospendono e riprendono la sincronizzazione
 di una cartella.
 
+**Senza connessione** (nessuna rete, VPN non connessa, server non disponibile o occupato), `run` continua a sorvegliare le tue cartelle:
+registra sul tuo computer i file modificati (solo percorsi e hash, mai il contenuto), e `status` li mostra come modifiche in coda,
+insieme al momento da cui il server non risponde. Una cartella in questo stato è *in attesa*, non in errore. Quando la rete cambia (per
+esempio quando la VPN si connette), l'agente riprova subito; altrimenti riprova dopo pause sempre più lunghe, fino a 15 minuti. Prima di
+caricare di nuovo qualcosa, recupera le regole attuali del server, così le esclusioni o un controllo dei segreti più severo impostati nel
+frattempo valgono anche per le modifiche in coda.
+
 Cosa l'agente non carica mai, segnalandolo invece:
 
 - **File che sembrano contenere segreti** (chiavi, token, password nei file di configurazione). Sposta il segreto fuori dalla
