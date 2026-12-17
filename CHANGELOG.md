@@ -73,6 +73,18 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   a recommendation preselected from the server's memory, processor threads, graphics card and free disk space. The downloads start after
   the administrator is created and run in the background; a server without internet access still finishes the setup.
 - **The version is shown on every page of the first-run setup.**
+### Highlights
+
+- **Arabic text in PDF files can be searched:** right-to-left text (Arabic, Hebrew, Persian, Urdu) of a PDF is indexed in reading
+  order. **After the update, each project's next indexing run reads its PDF files again**; projects without automatic runs need one run
+  started by hand.
+
+### Fixed
+
+- **Right-to-left text in PDF files** (for example printed to PDF by a browser) was indexed as the PDF draws it: words and letters
+  reversed and Arabic as presentation forms, so no query found it. Such lines are now put into logical order glyph by glyph (ligatures
+  included), presentation forms become ordinary letters and no space is left before an offset vowel mark; lines without right-to-left
+  text are unchanged. The PDF analyzer's version is now 1.1.0, which has indexed PDF files analyzed again.
 
 ## [0.9.0-beta.6] - 2026-12-12
 
