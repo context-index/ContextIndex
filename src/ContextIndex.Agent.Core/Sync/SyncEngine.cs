@@ -29,6 +29,8 @@ public sealed record RootSyncResult
     public int Renamed { get; init; }
     public int UploadedBlobs { get; init; }
     public long UploadedBytes { get; init; }
+    /// <summary>Contents the server took from its copy of the company repository instead of an upload (git-aware sync).</summary>
+    public int Seeded { get; init; }
     public int Skipped { get; init; }
     public int Rejected { get; init; }
     public int Hashed { get; init; }
@@ -254,6 +256,9 @@ public sealed class SyncEngine
         }
 
         var baseGeneration = source.Generation;
+        // Git-aware sync: a working copy of a repository with a remote names its base commits (ids only), so the server can take the files
+        // it has unchanged from its copy of the company repository.
+        IReadOnlyList<string> gitBases = GitRemote.Read(root.LocalPath) is null ? [] : GitBase.Read(root.LocalPath);
         for (var attempt = 1; ; attempt++)
         {
             var scan = scanner.Scan(root, hello.Rules, hello.Limits, workspace.Settings.Settings.ExtraExcludePatterns, state, full, cancellationToken);
@@ -282,8 +287,9 @@ public sealed class SyncEngine
             try
             {
                 var answer = full
-                    ? await RetryAsync(() => api.PutManifestAsync(session.SessionId, wanted.Values.OrderBy(e => e.Path, StringComparer.Ordinal), cancellationToken), cancellationToken)
-                    : await RetryAsync(() => api.PutChangesAsync(session.SessionId, changes, cancellationToken), cancellationToken);
+                    ? await RetryAsync(() => api.PutManifestAsync(session.SessionId, wanted.Values.OrderBy(e => e.Path, StringComparer.Ordinal), cancellationToken, gitBases),
+                        cancellationToken)
+                    : await RetryAsync(() => api.PutChangesAsync(session.SessionId, changes, cancellationToken, gitBases), cancellationToken);
                 var missing = new List<string>(answer.Missing);
                 var rejected = new List<ClientRejectedEntry>(answer.Rejected);
                 for (var page = answer.NextPage; page is not null;)
@@ -329,11 +335,13 @@ public sealed class SyncEngine
                         Sources = [.. cached.Sources.Select(s => s.SourceId == root.SourceId ? s with { Generation = commit.Generation, State = ClientSourceStates.Active } : s)],
                     };
                 workspace.Log.Info($"Synced {root.LocalPath}: generation {commit.Generation}, +{commit.Added} ~{commit.Changed} -{commit.Deleted} " +
-                                   $"renamed {commit.Renamed}, {blobs} blobs ({bytes} bytes) uploaded, {scan.Skipped.Count} skipped, {rejected.Count} rejected.");
+                                   $"renamed {commit.Renamed}, {blobs} blobs ({bytes} bytes) uploaded, {answer.Seeded} taken from the company repository, " +
+                                   $"{scan.Skipped.Count} skipped, {rejected.Count} rejected.");
                 return new RootSyncResult
                 {
                     Root = root, Mode = full ? "full" : "delta", Generation = commit.Generation, Files = committed.Count, Added = commit.Added, Changed = commit.Changed,
-                    Deleted = commit.Deleted, Renamed = commit.Renamed, UploadedBlobs = blobs, UploadedBytes = bytes, Skipped = scan.Skipped.Count, Rejected = rejected.Count,
+                    Deleted = commit.Deleted, Renamed = commit.Renamed, UploadedBlobs = blobs, UploadedBytes = bytes, Seeded = answer.Seeded, Skipped = scan.Skipped.Count,
+                    Rejected = rejected.Count,
                     Hashed = scan.Hashed, Warnings = scan.Warnings,
                 };
             }

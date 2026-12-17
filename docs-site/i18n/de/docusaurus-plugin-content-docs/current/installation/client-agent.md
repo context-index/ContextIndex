@@ -175,6 +175,13 @@ wurde. Inhalt, den der Server bereits hat, wird nie zweimal hochgeladen, und ein
 Synchronisierung indiziert der Server den Ordner in seiner eigenen Spur für persönliche Projekte (standardmässig etwa eine Minute nach der
 letzten Synchronisierung); danach findest du ihn in der Suche, im KI-Chat und über MCP.
 
+**Git-bewusste Synchronisierung.** Ist ein Ordner eine Git-Arbeitskopie eines Repositorys, das auf dem Server auch ein Firmenprojekt
+ist (indiziert aus der Kopie des Servers von diesem Repository), und darfst du dieses Projekt lesen, nennt der Agent die Commits, auf
+denen deine Arbeitskopie beruht, und der Server nimmt jede Datei, die du unverändert hast, aus seiner eigenen Kopie, statt sie
+anzufordern. Hochgeladen wird nur, was abweicht (deine Änderungen, neue Dateien); das spart den grössten Teil des ersten Uploads eines
+grossen Repositorys. Dafür verlassen nur die Commit-IDs deinen Computer. Aus einem Projekt, das du nicht lesen darfst, oder für eine
+Datei, die dieses Projekt nicht indiziert, wird nichts übernommen.
+
 `contextindex-agent status` zeigt den Server, dein Konto, das Gerät, jeden Ordner mit seinen ausstehenden Änderungen, übersprungenen
 Dateien und seinem Indexzustand sowie deinen Speicher. `contextindex-agent pause` und `resume` halten die Synchronisierung eines Ordners an
 und setzen sie fort.

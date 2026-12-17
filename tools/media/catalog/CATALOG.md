@@ -2462,7 +2462,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:RemoteMcp:Enabled `config.remote-mcp.enabled` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0
   - Configuration: search `config.search` (section): 0 / 0 / 0
-    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0
+    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0 — **changed**
       - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
       - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
@@ -42348,7 +42348,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
 - `administration/security-and-audit`: 5 feature(s)
-- `administration/security-hardening`: 1 feature(s)
+- `administration/security-hardening`: 2 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)

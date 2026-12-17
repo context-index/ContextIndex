@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Git-aware sync for the client agent:** a folder that is a Git working copy of a repository the server also indexes as a company
+  project (a remote-mirror folder) uploads only what differs from it. The agent names the commits its working copy is based on (commit
+  ids only), and the server takes every unchanged file from its own copy of the repository, but only from a project the owner can read,
+  only for paths that project indexes, and only when the content's hash is the one the agent reported. CRLF checkouts match too.
+
 ### Changed
 
 - **Client agent offline queue:** while the server cannot be reached or is busy, `contextindex-agent run` records the changed files

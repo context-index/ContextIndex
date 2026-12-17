@@ -321,14 +321,26 @@ public sealed class ClientBlobStore
 
     private string SessionDirectory(string owner, Guid sessionId) => Path.Combine(StagingDirectory(owner), sessionId.ToString("N"));
 
-    /// <summary>Stores the merged manifest of an open session and the hashes the store lacked (replaces an earlier one of the session).</summary>
-    public void WriteStaged(string owner, Guid sessionId, IReadOnlyList<ClientManifestEntry> entries, IReadOnlyList<string> missing)
+    /// <summary>
+    /// Stores the merged manifest of an open session, the hashes the store lacked and how many contents were taken from a company
+    /// repository (git-aware sync; reported by the commit's audit entry). Replaces an earlier one of the session.
+    /// </summary>
+    public void WriteStaged(string owner, Guid sessionId, IReadOnlyList<ClientManifestEntry> entries, IReadOnlyList<string> missing, int seeded = 0)
     {
         var directory = SessionDirectory(owner, sessionId);
         Directory.CreateDirectory(directory);
         var ndjson = ClientManifestFormat.Serialize(entries);
         WriteReplacing(Path.Combine(directory, "manifest.ndjson.br"), Compress(ndjson) ?? ndjson);
         WriteReplacing(Path.Combine(directory, "missing.txt"), Encoding.ASCII.GetBytes(string.Join('\n', missing)));
+        WriteReplacing(Path.Combine(directory, "seeded.txt"), Encoding.ASCII.GetBytes(seeded.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>How many contents of the session's manifest were taken from a company repository (0 when unknown).</summary>
+    public int ReadStagedSeeded(string owner, Guid sessionId)
+    {
+        var path = Path.Combine(SessionDirectory(owner, sessionId), "seeded.txt");
+        return File.Exists(path) && int.TryParse(File.ReadAllText(path, Encoding.ASCII), System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out var count) ? count : 0;
     }
 
     /// <summary>The staged manifest of a session, or null before the session received one.</summary>

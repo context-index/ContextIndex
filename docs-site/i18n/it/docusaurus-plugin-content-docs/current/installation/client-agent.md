@@ -175,6 +175,13 @@ contenuto già presente sul server non viene mai caricato due volte e un caricam
 server indicizza la cartella nella corsia separata dei progetti personali (per impostazione predefinita circa un minuto dopo l'ultima
 sincronizzazione); poi la trovi nella ricerca, nella chat IA e tramite MCP.
 
+**Sincronizzazione consapevole di Git.** Quando una cartella è una copia di lavoro Git di un repository che sul server è anche un
+progetto aziendale (indicizzato dalla copia di quel repository presente sul server) e puoi leggere quel progetto, l'agente indica i commit
+su cui si basa la tua copia di lavoro e il server prende dalla propria copia ogni file che hai invariato, invece di richiederlo. Viene
+caricato solo ciò che differisce (le tue modifiche, i nuovi file), risparmiando gran parte del primo caricamento di un repository grande.
+Per questo lasciano il tuo computer solo gli identificatori dei commit. Non viene preso nulla da un progetto che non puoi leggere, né per
+un file che quel progetto non indicizza.
+
 `contextindex-agent status` mostra il server, il tuo account, il dispositivo, ogni cartella con le modifiche in sospeso, i file ignorati e
 lo stato dell'indice, e il tuo spazio di archiviazione. `contextindex-agent pause` e `resume` sospendono e riprendono la sincronizzazione
 di una cartella.
