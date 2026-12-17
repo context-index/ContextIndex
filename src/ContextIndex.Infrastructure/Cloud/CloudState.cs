@@ -214,13 +214,25 @@ public sealed class CloudStateStore(IServiceProvider services)
     public Task WriteConnectionAsync(ContextIndexDbContext db, CloudConnectionState state, string actor, CancellationToken cancellationToken) =>
         WriteAsync(db, ConnectionKey, state, actor, cancellationToken);
 
-    /// <summary>Reads, changes and writes the connection state (the change sees the newest state).</summary>
+    // ponytail: one gate per process; several server processes on one database would need a row version.
+    private static readonly SemaphoreSlim ConnectionGate = new(1, 1);
+
+    /// <summary>Reads, changes and writes the connection state (the change sees the newest state). Serialized: the page, the link poll
+    /// and the background worker save the same row, and an unserialized write would undo the others (a link lost its token).</summary>
     public async Task<CloudConnectionState> UpdateConnectionAsync(ContextIndexDbContext db, string actor, Func<CloudConnectionState, CloudConnectionState> change,
         CancellationToken cancellationToken)
     {
-        var updated = change(await ReadConnectionAsync(db, cancellationToken));
-        await WriteConnectionAsync(db, updated, actor, cancellationToken);
-        return updated;
+        await ConnectionGate.WaitAsync(cancellationToken);
+        try
+        {
+            var updated = change(await ReadConnectionAsync(db, cancellationToken));
+            await WriteConnectionAsync(db, updated, actor, cancellationToken);
+            return updated;
+        }
+        finally
+        {
+            ConnectionGate.Release();
+        }
     }
 
     public const string DownloadsKey = "cloud.downloads";

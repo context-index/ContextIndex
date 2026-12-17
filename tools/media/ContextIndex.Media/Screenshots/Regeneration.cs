@@ -133,6 +133,8 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     /// <summary>The admin connection string of a PostgreSQL server for the setup step's PostgreSQL screenshots (<c>--postgres-admin</c>
     /// of the generator); null leaves them out (the generator then writes no image for them).</summary>
     public string? PostgresAdmin { get; init; }
+    /// <summary>The render mode of this run (<see cref="RenderModes"/>): set on the generator's process, recorded in registry and journal.</summary>
+    public string RenderMode { get; init; } = RenderModes.Software;
     /// <summary>Runs the generator (arguments) and returns its exit code; replaced in tests.</summary>
     public Func<IReadOnlyList<string>, int>? Generator { get; init; }
 
@@ -192,7 +194,7 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
         if (File.Exists(MetadataFile)) File.Copy(MetadataFile, context.StagedMetadata, overwrite: true);
 
         var runPlan = selected.Count == plan.Variants.Count ? plan : RegenerationPlanner.Plan(registry, selected, config);
-        Journal?.BeginRun(selected.Count);
+        Journal?.BeginRun(selected.Count, RenderMode);
         foreach (var run in runPlan.Runs)
         {
             if (!HasRoom(context))
@@ -225,6 +227,16 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
             throw new InvalidOperationException("--retry-failed: there is no run journal in this work folder, so nothing is known to have failed");
         if (!Journal.IsUnfinished && !Resume.RetryFailed)
         {
+            Journal.Discard();
+            return (plan.Variants, false);
+        }
+        // A run in another render mode is not the same run: nothing it did or failed to do carries over.
+        if (Journal.Renderer != RenderMode)
+        {
+            if (Resume.Require || Resume.RetryFailed)
+                throw new InvalidOperationException($"{(Resume.Require ? "--resume" : "--retry-failed")}: the run in this work folder was made with "
+                                                    + $"--render-mode {Journal.Renderer}; use that mode, or start a new run without this option");
+            log($"the unfinished run in this work folder used --render-mode {Journal.Renderer}: starting a new {RenderMode} run");
             Journal.Discard();
             return (plan.Variants, false);
         }
@@ -414,6 +426,8 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
             AtomicFile.Copy(staged, target);
             entry.Sha256 = Hashing.Sha256File(target);
             entry.Bytes = new FileInfo(target).Length;
+            // Only a replaced image changes it: a preserved one is still the file of its earlier renderer.
+            entry.Renderer = RenderModes.Recorded(RenderMode);
             result = VariantOutcome.Regenerated;
         }
         entry.Fingerprint = SourceHash(current, variant);
@@ -464,6 +478,9 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
         var info = new ProcessStartInfo("dotnet") { UseShellExecute = false, WorkingDirectory = repositoryRoot };
         info.ArgumentList.Add(dll);
         foreach (var a in args) info.ArgumentList.Add(a);
+        foreach (var (name, value) in RenderModes.GeneratorEnvironment(RenderMode, OperatingSystem.IsWindows(), OperatingSystem.IsLinux()))
+            if (value is null) info.Environment.Remove(name);
+            else info.Environment[name] = value;
         using var process = Process.Start(info)!;
         process.WaitForExit();
         return process.ExitCode;
