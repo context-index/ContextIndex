@@ -1170,7 +1170,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         // The GPU holds the offloaded layers with their caches; the CPU keeps the rest of the weights, the embeddings and the buffers.
         var share = plan.AllLayers || plan.TotalLayers <= 0 ? 1.0 : Math.Clamp(plan.GpuLayers / (double)(plan.TotalLayers + 1), 0, 1);
         var vram = plan.EstimatedGpuBytes;
-        var ram = (long)(model.SizeBytes * (1 - share)) + (long)(slots * cache * (1 - share)) + ChatModelResources.BaseOverheadBytes
+        var ram = (long)(model.SizeBytes * (1 - share)) + (long)(slots * (double)cache * (1 - share)) + ChatModelResources.BaseOverheadBytes
                   + slots * ChatModelResources.PerContextBufferBytes;
         return new ModelMemoryEstimate(Math.Min(total, ram), vram, slotBytes, slots);
     }
