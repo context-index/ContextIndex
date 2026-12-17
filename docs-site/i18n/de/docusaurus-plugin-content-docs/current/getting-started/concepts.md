@@ -214,7 +214,7 @@ Identitätsanbieters.
 **MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet schreibgeschützte eingebaute Tools (siehe die [Tool-Referenz](../mcp/tools.md)),
 lokal über **stdio** (`contextindex mcp`, vom Agenten gestartet) und remote über **Streamable HTTP** unter `/mcp` (API-Schlüssel oder OAuth).
 
-**KI-Chat.** Optional, standardmässig ausgeschaltet. Ein lokales Sprachmodell beantwortet Fragen zu deinen Projekten anhand der Belege, die
+**KI-Chat.** Optional, standardmässig eingeschaltet; er braucht ein heruntergeladenes Modell. Ein lokales Sprachmodell beantwortet Fragen zu deinen Projekten anhand der Belege, die
 die Suche findet, mit validierten Quellenangaben.
 
 **Chat-Modell.** Eine Sprachmodelldatei im GGUF-Format, die aus dem kuratierten Katalog (Qwen3, Gemma 3, Phi-4-mini, IBM

@@ -44,13 +44,13 @@ usata. Il caricamento richiede da pochi secondi a un minuto; un modello caricato
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Modelli caricati</span>: i [riquadri riepilogativi](#summary-tiles) e una [scheda per ogni modello](#anatomy-of-a-model-card).
    Si aggiorna ogni 2 secondi mentre la scheda del browser è visibile e immediatamente quando un modello cambia stato.
 
-La sezione si intitola <span class="ci-ui" data-key="AiStatus">Stato</span> e riporta la nota <span class="ci-ui" data-key="AiStatusHint">La chat è disattivata finché non viene attivata. Mentre è disattivata non viene caricato alcun modello né alcun runtime nativo; MCP e ricerca non sono interessati.</span>
+La sezione si intitola <span class="ci-ui" data-key="AiStatus">Stato</span> e riporta la nota <span class="ci-ui" data-key="AiStatusHint">La chat è attiva per impostazione predefinita. Senza un modello di chat installato, e mentre la chat è disattivata, non viene caricato alcun modello né alcun runtime nativo; MCP e ricerca non sono interessati.</span>
 
 ### Attiva la chat IA {#enable-the-ai-chat}
 
 | Elemento | Funzione |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Attiva la chat IA</span> | Attiva la chat IA per tutti: <span class="ci-ui" data-key="AiEnableChatHint">Gli utenti che hanno effettuato l'accesso potranno quindi porre domande sui progetti che possono leggere.</span> Disattivata per impostazione predefinita. Disattivandola, tutti i modelli vengono scaricati dalla memoria (ciascuno al termine delle risposte in corso). |
+| <span class="ci-ui" data-key="AiEnableChat">Attiva la chat IA</span> | Attiva la chat IA per tutti: <span class="ci-ui" data-key="AiEnableChatHint">Gli utenti che hanno effettuato l'accesso potranno quindi porre domande sui progetti che possono leggere.</span> Attiva per impostazione predefinita (un’impostazione salvata viene mantenuta). Disattivandola, tutti i modelli vengono scaricati dalla memoria (ciascuno al termine delle risposte in corso). |
 
 L'interruttore è disabilitato e una nota indica <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">La chat IA è disattivata dalla configurazione del server (ContextIndex:Chat:Allowed=false).</span> quando la configurazione del server vieta la chat. Per cambiarlo, devi intervenire sulla configurazione.
 

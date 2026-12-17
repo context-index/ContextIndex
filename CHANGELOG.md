@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Changed
+
+- **The chat is on by default.** An installation where an administrator saved chat settings keeps the stored value; one that never saved
+  them now has the chat on. Without a downloaded chat model the chat page says what to do next, and no model or native runtime is loaded.
+- **Sidebar sections open and close.** Only the first section and the one of the current page start open, plugin pages included; the
+  browser remembers what you open and close. The collapsed icon-only sidebar shows every entry.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

@@ -10,8 +10,8 @@
    without plugins. Entries carry the page's UI id with the suffix ".nav". *@
 @if (pages.Count > 0)
 {
-    <div class="ci-sidenav-section" data-ui-id="layout.sidebar.plugin-pages" data-testid="nav-plugin-pages">
-        <div class="ci-sidenav-heading" id="nav-plugin-pages">@L["NavPluginPages"]</div>
+    <SideNavSection Key="plugin-pages" Label="@L["NavPluginPages"]" Collapsed="Collapsed" ActiveEntry="ActivePage"
+                    data-ui-id="layout.sidebar.plugin-pages" data-testid="nav-plugin-pages">
         <ul role="list" aria-labelledby="nav-plugin-pages">
             @foreach (var entry in pages)
             {
@@ -24,7 +24,7 @@
                 </li>
             }
         </ul>
-    </div>
+    </SideNavSection>
 }
 
 @code {
@@ -32,6 +32,13 @@
     [Parameter] public EventCallback OnNavigate { get; set; }
 
     private IReadOnlyList<UiContributionView> pages = [];
+
+    private string? ActivePage(string path)
+    {
+        var current = "/" + path.Split('?', '#')[0].TrimEnd('/');
+        return pages.FirstOrDefault(p => p.Route is { } route && (current.Equals(route, StringComparison.OrdinalIgnoreCase)
+                                         || current.StartsWith(route + "/", StringComparison.OrdinalIgnoreCase)))?.Route;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

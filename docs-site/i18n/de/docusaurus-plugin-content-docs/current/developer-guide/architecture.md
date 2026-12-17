@@ -308,7 +308,7 @@ Der Explorer (`/graph` in der Benutzeroberfläche, `/api/v1/graph/explorer/…`,
 
 ## Die Chat-Laufzeit {#the-chat-runtime}
 
-Der optionale KI-Chat (standardmässig ausgeschaltet) befindet sich in `ContextIndex.Modules.Chat`. Das für Benutzer sichtbare Verhalten ist unter
+Der optionale KI-Chat (standardmässig eingeschaltet) befindet sich in `ContextIndex.Modules.Chat`. Das für Benutzer sichtbare Verhalten ist unter
 [KI-Chat](../user-guide/ai-chat.mdx) und [Lokale KI-Modelle](../user-guide/local-ai-models) beschrieben.
 
 ```mermaid

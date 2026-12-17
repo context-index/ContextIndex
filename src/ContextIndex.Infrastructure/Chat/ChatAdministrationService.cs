@@ -150,12 +150,12 @@ public sealed class ChatAdministrationService(
         var installed = store.List();
         var progress = downloads.List();
         var available = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
-        // The GPU is probed only for an enabled chat (nothing native is touched while it is off).
+        // The GPU is probed only for an enabled chat with an installed model (else nothing native is touched: the chat is on by default).
         var accelerated = runtime.Backends.OfType<IAcceleratedBackend>().FirstOrDefault();
         AccelerationStatus? acceleration = null;
         if (accelerated is not null)
         {
-            try { acceleration = await accelerated.DescribeAccelerationAsync(current, null, options.Chat.Allowed && current.Enabled, cancellationToken); }
+            try { acceleration = await accelerated.DescribeAccelerationAsync(current, null, options.Chat.Allowed && current.Enabled && installed.Count > 0, cancellationToken); }
             catch (Exception ex) when (ex is not OperationCanceledException) { acceleration = null; }
         }
         var catalog = ChatModelCatalog.Models.Concat(options.Chat.AdditionalCatalog).Select(model =>
@@ -440,8 +440,9 @@ public sealed class ChatAdministrationService(
     public async Task<ChatSettings> SaveSettingsAsync(AccessScope scope, SaveChatSettingsRequest request, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
-        if (!options.Chat.Allowed && request.Settings.Enabled) throw new InvalidOperationException(ServiceMessages.ChatDisabledByConfiguration);
         var previous = await settings.GetAsync(cancellationToken);
+        // Switching on is refused; the default (on) that travels with every other change is not (the configuration keeps the chat off).
+        if (!options.Chat.Allowed && request.Settings.Enabled && !previous.Enabled) throw new InvalidOperationException(ServiceMessages.ChatDisabledByConfiguration);
         if (request.Settings.AllowRemoteEndpoints && !previous.AllowRemoteEndpoints && !request.RemoteEndpointsConsent)
             throw new InvalidOperationException(ServiceMessages.ChatRemoteConsentRequired);
         if (request.Settings.WebSearch.Enabled && !options.Chat.WebSearchAllowed) throw new InvalidOperationException(ServiceMessages.ChatWebSearchDisabled);

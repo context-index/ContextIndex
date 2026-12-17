@@ -7522,7 +7522,7 @@
 {"feature": "layout", "page": "administration/notifications", "rules": ["child layout.sidebar","child layout.sidebar.administration.updates","child layout.sidebar.monitoring.my-notifications"]}
 {"feature": "layout", "page": "administration/oauth-clients", "rules": ["child layout.confirm-dialog","child layout.confirm-dialog.destructive","child layout.confirm-dialog.result"]}
 {"feature": "layout", "page": "administration/observability", "rules": ["child layout.sidebar","child layout.sidebar.administration.database","child layout.sidebar.administration.notifications"]}
-{"feature": "layout", "page": "administration/plugin-store", "rules": ["child layout.sidebar.administration","child layout.sidebar.developers.plugins","child layout.top-bar.search.groups.plugins"]}
+{"feature": "layout", "page": "administration/plugin-store", "rules": ["child layout.sidebar.administration","child layout.sidebar.developers.plugins","child layout.sidebar.section-toggle"]}
 {"feature": "layout", "page": "administration/plugin-ui", "rules": ["screenshot plugin-ui/top-bar"]}
 {"feature": "layout", "page": "administration/plugins", "rules": ["child layout.confirm-dialog","child layout.confirm-dialog.destructive","child layout.confirm-dialog.result"]}
 {"feature": "layout", "page": "administration/security-and-audit", "rules": ["child layout.sidebar","child layout.sidebar.badges","child layout.toasts"]}
@@ -7637,7 +7637,7 @@
 {"feature": "layout.sidebar", "page": "administration/notifications", "rules": ["screenshot notifications/page"]}
 {"feature": "layout.sidebar", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic","screenshot oauth-clients/page"]}
 {"feature": "layout.sidebar", "page": "administration/observability", "rules": ["screenshot observability/page"]}
-{"feature": "layout.sidebar", "page": "administration/plugin-store", "rules": ["child layout.sidebar.administration","child layout.sidebar.developers.plugins"]}
+{"feature": "layout.sidebar", "page": "administration/plugin-store", "rules": ["child layout.sidebar.administration","child layout.sidebar.developers.plugins","child layout.sidebar.section-toggle"]}
 {"feature": "layout.sidebar", "page": "administration/plugin-ui", "rules": ["screenshot plugin-ui/page"]}
 {"feature": "layout.sidebar", "page": "administration/plugins", "rules": ["screenshot plugins/features"]}
 {"feature": "layout.sidebar", "page": "administration/security-and-audit", "rules": ["screenshot audit/page"]}
@@ -7845,6 +7845,22 @@
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/search", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/search-quality", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/token-analytics", "rules": ["quote AllProjects"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-downloads"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-brand"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/plugin-store", "rules": ["quote Administration"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/plugin-ui", "rules": ["quote NavPluginPages"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/plugins", "rules": ["quote Administration"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/users-and-access", "rules": ["quote Administration"]}
+{"feature": "layout.sidebar.section-toggle", "page": "http-api/index", "rules": ["quote NavDevelopers"]}
+{"feature": "layout.sidebar.section-toggle", "page": "mcp/connect-a-client", "rules": ["quote Monitoring","quote NavDevelopers"]}
+{"feature": "layout.sidebar.section-toggle", "page": "mcp/remote-mcp", "rules": ["quote NavDevelopers"]}
+{"feature": "layout.sidebar.section-toggle", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.sidebar.section-toggle", "page": "user-guide/api-access", "rules": ["quote Administration"]}
+{"feature": "layout.sidebar.section-toggle", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve","screenshot client-agents/account-page"]}
+{"feature": "layout.sidebar.section-toggle", "page": "user-guide/interface", "rules": ["quote NavWorkspace"]}
+{"feature": "layout.sidebar.section-toggle", "page": "user-guide/operations-dashboard", "rules": ["quote Monitoring"]}
+{"feature": "layout.sidebar.section-toggle", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.sidebar.workspace", "page": "administration/notifications", "rules": ["child layout.sidebar.workspace.search"]}
 {"feature": "layout.sidebar.workspace", "page": "user-guide/graph-explorer", "rules": ["child layout.sidebar.workspace.graph-explorer"]}
 {"feature": "layout.sidebar.workspace", "page": "user-guide/impact-analysis", "rules": ["child layout.sidebar.workspace.impact-analysis"]}

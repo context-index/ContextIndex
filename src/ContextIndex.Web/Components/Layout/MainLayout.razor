@@ -54,7 +54,8 @@
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
 
     private void ToggleCollapse() => navCollapsed = !navCollapsed;
-    private void OpenDrawer() => drawerOpen = true;
+    // The menu of a narrow window shows the whole navigation, not the icon rail (its sections stay collapsible).
+    private void OpenDrawer() => (drawerOpen, navCollapsed) = (true, false);
 
     private string? RoleOf(System.Security.Claims.ClaimsPrincipal user) =>
         Roles.All.FirstOrDefault(user.IsInRole) is { } role ? L["Role_" + role].Value : null;

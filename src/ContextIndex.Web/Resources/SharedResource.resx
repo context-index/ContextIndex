@@ -2701,7 +2701,7 @@
   <data name="AiOpenChat" xml:space="preserve"><value>Open chat</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>The model administration could not be loaded.</value></data>
   <data name="AiStatus" xml:space="preserve"><value>Status</value></data>
-  <data name="AiStatusHint" xml:space="preserve"><value>The chat is off until you enable it. While it is off, no model and no native runtime is loaded; MCP and search are not affected.</value></data>
+  <data name="AiStatusHint" xml:space="preserve"><value>The chat is on by default. Without an installed chat model, and while the chat is off, no model and no native runtime is loaded; MCP and search are not affected.</value></data>
   <data name="AiEnableChat" xml:space="preserve"><value>Enable the AI chat</value></data>
   <data name="AiEnableChatHint" xml:space="preserve"><value>Signed-in users can then ask questions about the projects they can read.</value></data>
   <data name="AiChatEnabled" xml:space="preserve"><value>The AI chat is enabled.</value></data>
