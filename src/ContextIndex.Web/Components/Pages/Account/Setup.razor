@@ -23,6 +23,7 @@
 @inject DatabaseConnectorService Connectors
 @inject ContextIndexOptions Options
 @inject ISetupTokenStore SetupTokens
+@inject SetupModels Models
 @inject IConfiguration Configuration
 
 <BrandedPageTitle>@L["Setup"]</BrandedPageTitle>
@@ -37,6 +38,7 @@
         <h1>@L["SetupRestartingTitle"]</h1>
         <p class="ci-text-2">@L["SetupRestarting"]</p>
         <p class="ci-help"><a href="@ContinueAfterRestart">@L["SetupRestartingContinue"]</a></p>
+        <p class="ci-help">@L["LicProductVersion", ContextIndex.Core.Versioning.ProductInfo.Current.Version]</p>
     </div>
     return;
 }
@@ -76,6 +78,8 @@
         var step = ResolveStep(showPostgres);
         // The later steps need the token: without the proof the token step is shown (the forms would refuse anyway).
         if (!proven) step = SetupSteps.Token;
+        // The administrator comes after the models were chosen.
+        if (step == SetupSteps.Administrator && Error is null && draft?.Models is not { Issues.Count: 0 }) step = SetupSteps.Models;
         State = new SetupWizardState
         {
             Step = step,
@@ -92,6 +96,8 @@
             ShowPostgres = showPostgres && step == SetupSteps.Database,
             InContainer = SetupDrafts.InContainer(Configuration),
             DocsUrl = DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.FirstRunSetupPage, System.Globalization.CultureInfo.CurrentUICulture),
+            // Only for a browser with the token: the step shows the hardware of this server.
+            Models = step == SetupSteps.Models ? await Models.ViewAsync(HttpContext.RequestAborted) : null,
         };
     }
 
@@ -99,6 +105,7 @@
     {
         if (TokenRequest is not null || Error is "token" or "token-expired") return SetupSteps.Token;
         if (Error is "mismatch" or "username" or "validation") return SetupSteps.Administrator;
+        if (Error == "models") return SetupSteps.Models;
         if (showPostgres) return SetupSteps.Database;
         if (Step is { } step && SetupSteps.All.Contains(step)) return step;
         return SetupSteps.Database;

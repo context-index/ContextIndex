@@ -338,6 +338,15 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         await Page.GetByTestId("setup-database-continue").ClickAsync();
         await Expect(Page.GetByTestId("setup-usage")).ToBeVisibleAsync();
         await Page.GetByTestId("setup-usage-continue").ClickAsync();
+        await ChooseSetupModelsAsync();
+    }
+
+    /// <summary>The models step: keeps the preselected models, accepts their licenses and opens the administrator step.</summary>
+    protected async Task ChooseSetupModelsAsync()
+    {
+        await Expect(Page.GetByTestId("setup-models")).ToBeVisibleAsync();
+        await Page.GetByTestId("setup-models-accept").CheckAsync();
+        await Page.GetByTestId("setup-models-continue").ClickAsync();
         await Expect(Page.GetByTestId("setup-administrator")).ToBeVisibleAsync();
     }
 

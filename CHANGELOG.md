@@ -69,6 +69,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   them now has the chat on. Without a downloaded chat model the chat page says what to do next, and no model or native runtime is loaded.
 - **Sidebar sections open and close.** Only the first section and the one of the current page start open, plugin pages included; the
   browser remembers what you open and close. The collapsed icon-only sidebar shows every entry.
+- **Default models in the first-run setup:** a new step chooses the embedding model for new projects and the default chat model, each with
+  a recommendation preselected from the server's memory, processor threads, graphics card and free disk space. The downloads start after
+  the administrator is created and run in the background; a server without internet access still finishes the setup.
+- **The version is shown on every page of the first-run setup.**
 
 ## [0.9.0-beta.6] - 2026-12-12
 

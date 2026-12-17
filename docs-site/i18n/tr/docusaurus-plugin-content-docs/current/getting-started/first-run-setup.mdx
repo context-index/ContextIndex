@@ -1,6 +1,6 @@
 ---
 title: İlk çalıştırma kurulumu
-description: Kurulum token'ı, veritabanı, kullanım istatistikleri ve ilk yönetici adım adım, ardından kurtarma kodları ve isteğe bağlı e-posta adımı. İlk çalıştırma kurulumunun her alanı, her denetimi ve her mesajı.
+description: Kurulum token'ı, veritabanı, kullanım istatistikleri, varsayılan modeller ve ilk yönetici adım adım, ardından kurtarma kodları ve isteğe bağlı e-posta adımı. İlk çalıştırma kurulumunun her alanı, her denetimi ve her mesajı.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -14,7 +14,7 @@ ContextIndex ilk kez başlatıldığında hiç kullanıcısı yoktur. İlk yöne
 
 1. Her seferinde bir kısım gösteren **kurulum sayfası** (<span class="ci-ui" data-key="SetupTitle">ContextIndex'e hoş geldiniz</span>): sunucunun
    konsolundan veya günlüğünden alınan tek kullanımlık **kurulum token'ı**, kullanıcıları, ayarları ve projeleri saklayan **veritabanı**,
-   **kullanım istatistikleri** tercihi ve **yönetici hesabı**.
+   **kullanım istatistikleri** tercihi, varsayılan **modeller** ve **yönetici hesabı**.
 2. Yöneticinin **kurtarma kodları** (<span class="ci-ui" data-key="SetupStepCodes">İlk çalıştırma · adım 2/3</span>).
 3. İsteğe bağlı olarak bir test mesajıyla **e-posta (SMTP)** (<span class="ci-ui" data-key="SetupStepEmail">İlk çalıştırma · adım 3/3 (isteğe bağlı)</span>).
 
@@ -58,6 +58,7 @@ ContextIndex ilk kez başlatıldığında hiç kullanıcısı yoktur. İlk yöne
   (<span class="ci-ui" data-key="ValidationProblemsOne">1 sorunun giderilmesi gerekiyor</span>) ve her alan kendi mesajını gösterir.
   Liste odağı alır (ekran okuyucular listeyi okur); her girdi kendi alanına atlar. Bir bağlantı testinin sonucu test düğmesinin hemen altında
   görünür.
+- **Sürüm gösterilir.** Kurulumun her sayfası altta ContextIndex'in sürümünü gösterir.
 
 ## Başlamadan önce {#before-you-start}
 
@@ -457,7 +458,44 @@ Her ikisi de daha sonra Yönetim → Kullanım istatistikleri altında değişti
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Kuruluma dön</span>. Önizleme yalnızca kurulum gerekli olduğu sürece vardır;
    sonrasında Yönetim → Kullanım istatistikleri onu gösterir.
 
-### 4. Yönetici {#step-1--administrator}
+### 4. Modeller {#models-step}
+
+<span class="ci-ui" data-key="SetupModelsIntro">ContextIndex'in varsayılan olarak kullandığı yerel modelleri seçin: biri arama (embedding), biri sohbet için. Bu sunucu için önerilenler zaten seçili.</span>
+
+<Screenshot
+  name="setup/models"
+  pending
+  alt="Modeller kısmı: bu sunucunun donanımı, önerilenleri seçili embedding modeli ve sohbet modeli, lisans onay kutusu ve Devam et"
+  marks={[
+    {n: 1, region: 'hardware'},
+    {n: 2, region: 'embedding'},
+    {n: 3, region: 'chat'},
+    {n: 4, region: 'accept'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. ContextIndex'in algıladığı donanım: bellek, işlemci iş parçacıkları ve kullanabildiği durumda ekran kartı.
+2. <span class="ci-ui" data-key="EmbeddingModel">Embedding modeli</span>: arama için kullanılır. Her seçenek indirme boyutunu (ya da yüklü olduğunu), lisansı ve modelin neye uygun olduğunu gösterir; önceden seçili olanda <span class="ci-ui" data-key="AiRecommended">Önerilen</span> ve nedeni yazar.
+3. <span class="ci-ui" data-key="SetupModelsChat">Sohbet modeli</span>: sohbetin varsayılan modeli. Belleğin dörtte üçüne sığmayan modeller listelenmez. Yapılandırma sohbeti kapattığında (`ContextIndex:Chat:Allowed=false`) yalnızca embedding modeli seçilir.
+4. <span class="ci-ui" data-key="SetupModelsAccept">Seçilen modellerin lisanslarını kabul ediyorum</span> zorunludur. <span class="ci-ui" data-key="SetupModelsLicenses">Model lisansları</span> her lisansa bağlantı verir.
+5. <span class="ci-ui" data-key="Continue">Devam</span>: seçim saklanır ve yönetici oluşturulunca uygulanır.
+
+Önceden seçilenler sunucuya bağlıdır:
+
+| Bu sunucu | Embedding modeli | Sohbet modeli |
+|---|---|---|
+| Bilinmeyen donanım, 7 GB'tan az bellek veya 4'ten az işlemci iş parçacığı | multilingual-e5-small (int8, yaklaşık 130 MB) | Qwen2.5 0.5B Instruct (yaklaşık 0.5 GB) |
+| Harici bir ekran kartı | multilingual-e5-small (fp16, yaklaşık 240 MB) | En az 7,5 GB görüntü belleği ve 15 GB bellekle Qwen3 8B, aksi halde alttaki satırlardaki gibi |
+| Ekran kartı yok, en az 30 GB bellek ve 16 işlemci iş parçacığı | Snowflake Arctic Embed L v2.0 (yaklaşık 560 MB) | Qwen3 4B (yaklaşık 2.3 GB) |
+| En az 15 GB bellek ve 8 işlemci iş parçacığı | multilingual-e5-small (int8, yaklaşık 130 MB) | Qwen3 4B (yaklaşık 2.3 GB) |
+| Diğer tüm sunucular | multilingual-e5-small (int8, yaklaşık 130 MB) | Qwen3 1.7B (yaklaşık 1.7 GB) |
+
+Diskte önerilen modeller için yeterli boş alan yoksa en küçük iki model önceden seçilir. Kendi lisans koşulları olan bir model (EmbeddingGemma) hiçbir zaman önceden seçilmez.
+
+Yönetici oluşturulmadan hiçbir şey indirilmez. Ardından seçilen modeller varsayılan olur ve indirmeleri **arka planda** sürer: kurulum hemen devam eder. İndirmeleri <span class="ci-ui" data-key="Administration">Yönetim</span> → <span class="ci-ui" data-key="NavModels">Modeller ve Embedding'ler</span> ve <span class="ci-ui" data-key="NavAiModels">Yerel yapay zekâ modelleri</span> altında izleyin, başarısız olanı yineleyin; biten veya başarısız olan bir indirme ayrıca bildirim oluşturur. **İnternet erişimi olmadan** da kurulum tamamlanır; modelleri daha sonra bu sayfalardan indirin. `contextindex setup-admin` komutu model seçmez.
+
+### 5. Yönetici {#step-1--administrator}
 
 <span class="ci-ui" data-key="SetupIntro">İlk yönetici hesabını oluşturun. Parola en az 12 karakter olmalıdır.</span>
 
@@ -479,7 +517,7 @@ Her ikisi de daha sonra Yönetim → Kullanım istatistikleri altında değişti
 | 2 | <span class="ci-ui" data-key="DisplayName">Görünen ad</span> | hayır | `Administrator` | En fazla 120 karakter. Arayüzde ve denetim günlüğünde gösterilir. Boşsa kullanıcı adı kullanılır. |
 | 3 | <span class="ci-ui" data-key="Password">Parola</span> | evet | – | <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span> En fazla 256 karakter. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Parolayı onaylayın</span> | evet | – | Aynı parolayı yeniden girin. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">Yönetici oluştur</span> | | | Hesabı Yönetici rolüyle ve kullanım istatistikleri tercihiyle oluşturur, oturumunuzu açar ve [kurtarma kodlarını](#step-2--recovery-codes) açar. |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">Yönetici oluştur</span> | | | Hesabı Yönetici rolüyle, kullanım istatistikleri tercihiyle ve seçilen modellerle oluşturur, oturumunuzu açar ve [kurtarma kodlarını](#step-2--recovery-codes) açar. |
 
 Reddedilen bir form kullanıcı adını ve görünen adı korur; iki parola alanı da boştur
 (<span class="ci-ui" data-key="SetupPasswordAgain">Parolayı yeniden girin: tarayıcıya asla geri gönderilmez.</span>):

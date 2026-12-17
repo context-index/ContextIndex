@@ -7934,6 +7934,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>Enter the one-time setup token that ContextIndex printed in its console or log.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>Enter a PostgreSQL server with pgvector. Every check must pass before it is used.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>Choose whether this installation shares anonymous usage statistics.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>Models</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>Choose the local models ContextIndex uses by default: one for search (embeddings) and one for the chat. The recommended ones are already selected for this server.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>Chat model</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>This server: {0} of memory, {1} processor threads.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>Graphics card: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>The hardware of this server could not be detected.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>the smallest one, because this server's hardware is limited or unknown</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>a good balance of quality and speed on this server</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>suited to the graphics card of this server</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>better search quality: this server has memory and processor threads to spare</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>the smallest one, because the disk has little free space</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>The downloads start when the administrator is created and run in the background, so you do not have to wait. Without internet access the setup still finishes: download the models later under {0}, on the pages {1} and {2}.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>I accept the licenses of the chosen models</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>Model licenses</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>Choose an embedding model.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>Choose a chat model.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>Accept the licenses of the chosen models to continue.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>Inside a container, localhost is the container itself, not your database server. Enter the Compose service name (for example postgres) or host.docker.internal.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>A password is kept for this setup (encrypted, never sent back): leave the field empty to use it.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>Show all checks</value></data>
