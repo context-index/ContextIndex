@@ -116,6 +116,22 @@ public static class AgentCatalog
             Details: "Windows: a scheduled task started at sign-in (\"ContextIndex Agent\" for every user); macOS: a LaunchAgent; Linux: a systemd user unit. " +
                      "The agent always runs as the signed-in user, never as a service, and starts 'contextindex-agent run --background'. status ends with exit code 1 " +
                      "when nothing is installed."),
+        new("tools", "<list|setup|remove> [tool]",
+            "Set up the company's ContextIndex MCP server in Claude Code, VS Code and Cursor of this OS user, show that setup, or remove it.",
+            [
+                AgentOption.Flag("dry-run", "With setup or remove: show which files would change and how, without writing anything."),
+                AgentOption.Text("auth", "oauth|api-key", "With setup: how the tool signs in (default: oauth when the server lets applications register themselves, else api-key)."),
+                AgentOption.Text("client-id", "id", "With setup and OAuth: the client ID your administrator registered, for a server without self-registration."),
+                AgentOption.Flag("replace", "With setup: overwrite a server named contextindex that points somewhere else."),
+                AgentOption.Text("server", "url", "The server address (default: the server this computer is enrolled with, else the configured one)."),
+                ProxyOverride, CertificateOverride,
+            ],
+            "GET /.well-known/oauth-authorization-server", [], ToolsCommand.RunAsync,
+            Details: "The tool is claude, vscode, cursor or all (every tool found for this OS user). Nothing is written without this command. " +
+                     "Only the entry named contextindex is added, changed or removed in the tool's user-wide configuration file; other servers and settings stay, " +
+                     "the previous file is kept as a backup, and a file that is not plain JSON (comments included) is left untouched. " +
+                     "No password, device token or API key is written: with OAuth the tool signs you in through the browser, with api-key the entry only names " +
+                     "where the tool reads your read-only API key from."),
     ];
 
     public static AgentCommand? Find(string name) => All.FirstOrDefault(c => c.Name == name);

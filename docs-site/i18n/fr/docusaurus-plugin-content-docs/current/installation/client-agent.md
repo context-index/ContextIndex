@@ -233,6 +233,46 @@ Les administrateurs peuvent le configurer pour tous les utilisateurs de l'ordina
 privilèges ou `sudo`) : une tâche planifiée pour le groupe Utilisateurs, un LaunchAgent dans `/Library/LaunchAgents`, une unité dans
 `/etc/systemd/user`. L'agent démarre à la prochaine ouverture de session de chaque utilisateur, sous l'identité de cet utilisateur.
 
+## Configurer vos outils d'IA {#ai-tools}
+
+L'agent peut ajouter le serveur MCP ContextIndex de votre entreprise aux outils d'IA de votre ordinateur, pour qu'ils puissent
+rechercher dans les connaissances du serveur avec votre compte. Il ne modifie rien tant que vous n'exécutez pas `tools setup` :
+
+```bash
+contextindex-agent tools list                    # les outils trouvés, et s'ils ont l'entrée
+contextindex-agent tools setup all --dry-run     # affiche les fichiers qui changeraient, n'écrit rien
+contextindex-agent tools setup all               # chaque outil trouvé ; ou un seul : claude, vscode, cursor
+contextindex-agent tools remove all              # supprime de nouveau l'entrée
+```
+
+| Outil | Fichier |
+|---|---|
+| Claude Code | `~/.claude.json` (si `CLAUDE_CONFIG_DIR` est définie : `.claude.json` dans ce dossier) |
+| VS Code (profil par défaut) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Seule l'entrée nommée `contextindex` est ajoutée, modifiée ou supprimée ; les autres serveurs et réglages restent, et le fichier
+précédent est conservé à côté sous le nom `<file>.contextindex-backup-<time>`. Un fichier qui n'est pas du JSON pur (commentaires
+compris) n'est pas modifié ; ajoutez alors le serveur à la main ([Connecter un agent de programmation](../mcp/connect-a-client)). Un serveur nommé
+`contextindex` qui pointe ailleurs est laissé tel quel, sauf si vous ajoutez `--replace`.
+
+Les outils ne reçoivent pas le jeton d'appareil de l'agent, qui sert uniquement à synchroniser. Ils se connectent eux-mêmes. Sans
+`--auth`, l'agent interroge le serveur : OAuth lorsque les applications peuvent s'enregistrer elles-mêmes (ou avec `--client-id`),
+sinon une clé d'API.
+
+- **OAuth** (`--auth oauth`) : l'entrée ne contient que l'adresse. L'outil ouvre le navigateur à sa première connexion (dans Claude
+  Code : `/mcp`) et vous autorisez l'accès en lecture. Le serveur doit laisser les applications s'enregistrer elles-mêmes
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), ou un administrateur enregistre un client et vous indiquez son identifiant avec `--client-id`.
+- **Clé d'API** (`--auth api-key`) : aucune clé n'est écrite dans le fichier. Créez une clé avec l'accès <span class="ci-ui" data-key="ApiKeyAccessRead">Lecture seule</span> sous
+  <span class="ci-ui" data-key="NavDevelopers">Développeurs</span> → <span class="ci-ui" data-key="NavApiAccess">Accès API</span>. VS Code la demande une fois et la garde dans son stockage de secrets. Claude Code et
+  Cursor la lisent dans la variable d'environnement `CONTEXTINDEX_API_KEY` de votre utilisateur : définissez-la et redémarrez l'outil.
+
+Les administrateurs qui enregistrent un seul client pour les trois outils sous [<span class="ci-ui" data-key="OAuthClients">Clients OAuth</span>](../administration/oauth-clients)
+saisissent ces URI de redirection : `http://localhost/callback`, `http://127.0.0.1/`, `https://vscode.dev/redirect`
+et `http://localhost:8787/callback`.
+
+`logout` ne touche pas à ces fichiers ; utilisez `tools remove`.
+
 ## Retirer un dossier ou l'ordinateur {#remove}
 
 ```bash

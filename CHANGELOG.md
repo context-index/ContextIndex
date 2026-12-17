@@ -20,6 +20,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   project (a remote-mirror folder) uploads only what differs from it. The agent names the commits its working copy is based on (commit
   ids only), and the server takes every unchanged file from its own copy of the repository, but only from a project the owner can read,
   only for paths that project indexes, and only when the content's hash is the one the agent reported. CRLF checkouts match too.
+- **Client agent sets up AI tools:** `contextindex-agent tools setup` adds the company server's MCP entry to Claude Code, VS Code and
+  Cursor of the OS user, `tools list` shows it and `tools remove` takes it out again. Opt-in, with a dry run; other servers stay, the
+  previous file is backed up, and no password, device token or API key is written (OAuth sign-in, or a reference to your own read-only
+  API key).
 
 ### Changed
 
