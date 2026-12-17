@@ -93,7 +93,7 @@ public sealed class ChatAttachmentTests(ChatAttachmentFixture fixture) : IClassF
     }
 
     private Task<Guid> ConversationAsync(AccessScope user) => InAsync<ChatService, Guid>(async chat =>
-        (await chat.CreateAsync(user, new CreateConversationRequest { ScopeMode = ChatScopeModes.General }, CancellationToken.None)).Conversation.Id);
+        (await chat.CreateAsync(user, new CreateConversationRequest(), CancellationToken.None)).Conversation.Id);
 
     private Task<ChatAttachment> AddAsync(AccessScope user, Guid conversation, string name, byte[] content) =>
         InAsync<ChatAttachmentService, ChatAttachment>(s => s.AddAsync(user, conversation, name, content, CancellationToken.None));
@@ -135,7 +135,7 @@ public sealed class ChatAttachmentTests(ChatAttachmentFixture fixture) : IClassF
         await RefusedAsync(alice, conversation, "tool.exe", [0x4D, 0x5A, 0, 0], ServiceMessages.ChatAttachmentType);
         await RefusedAsync(alice, conversation, "refused.txt", Text, ServiceMessages.ChatAttachmentRejected);
 
-        var stored = await AddAsync(alice, conversation, "..\\..//evil‮.txt", Text);
+        var stored = await AddAsync(alice, conversation, "..\\..//evil\u202E.txt", Text);
         Assert.Equal("evil.txt", stored.Name);
         Assert.Equal(("file", "text/plain", null), (stored.Kind, stored.MediaType, stored.MessageId));
         var directory = Path.Combine(Factory.DataDirectory, "chat-attachments", conversation.ToString("N"));
