@@ -42324,7 +42324,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (113)
+### Pages with changed source files only (112)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -42381,7 +42381,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/index`: 4 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
-- `installation/client-agent`: 4 feature(s)
 - `installation/client-agent-macos-linux`: 2 feature(s)
 - `installation/docker`: 25 feature(s)
 - `installation/index`: 2 feature(s)
