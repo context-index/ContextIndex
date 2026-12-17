@@ -2001,7 +2001,13 @@
 {"asset": "screenshot:chat/welcome-documentation", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "chat", "relation": "shows", "origin": "auto", "rule": "route /chat"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "chat.attachments-plugin-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "chat.attachments-plugin-dialog.store", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer.attachments.add-file", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer.attachments.add-image", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer.attachments.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer.footer", "relation": "shows", "origin": "auto", "rule": "string ChatComposerHint"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "chat.composer.input", "relation": "shows", "origin": "auto", "rule": "string ChatQuestion"}
@@ -2104,11 +2110,20 @@
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.sidebar.section-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.theme-notice", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.theme-notice.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.theme-notice.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.toasts", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.toasts.link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.downloads.panel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.downloads.panel.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.downloads.panel.open-page", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.indexing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.indexing.panel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.indexing.panel.open-page", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.indexing.panel.run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome-documentation", "feature": "layout.top-bar.notifications.panel.update-turn-off", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3571,11 +3586,20 @@
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.sidebar.section-toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.theme-notice", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.theme-notice.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.theme-notice.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.toasts", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.toasts.link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.downloads.panel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.downloads.panel.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.downloads.panel.open-page", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.indexing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.indexing.panel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.indexing.panel.open-page", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.indexing.panel.run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "layout.top-bar.notifications.panel.update-turn-off", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
