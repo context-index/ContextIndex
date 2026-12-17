@@ -174,6 +174,13 @@ renomeado ou eliminado. O conteúdo que o servidor já tem nunca é carregado du
 uma sincronização, o servidor indexa a pasta na sua faixa própria para projetos pessoais (por predefinição, cerca de um minuto após a
 última sincronização); depois disso, encontra-a na pesquisa, no chat de IA e através do MCP.
 
+**Sincronização com reconhecimento do Git.** Quando uma pasta é uma cópia de trabalho Git de um repositório que também é um projeto da
+empresa no servidor (indexado a partir da cópia desse repositório que o servidor tem) e pode ler esse projeto, o agente indica os commits
+em que a sua cópia de trabalho se baseia, e o servidor obtém da sua própria cópia todos os ficheiros que não alterou, em vez de os pedir.
+Só é carregado o que difere (as suas alterações, ficheiros novos), o que poupa a maior parte do primeiro carregamento de um repositório
+grande. Para isso, apenas os identificadores dos commits saem do seu computador. Nada é obtido de um projeto que não pode ler, nem para um
+ficheiro que esse projeto não indexa.
+
 `contextindex-agent status` apresenta o servidor, a sua conta, o dispositivo, cada pasta com as alterações pendentes, os ficheiros
 ignorados e o estado do índice, bem como o seu armazenamento. `contextindex-agent pause` e `resume` param e retomam a sincronização de
 uma pasta.

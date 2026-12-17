@@ -171,6 +171,12 @@ The first sync uploads every selected file; later syncs send only what changed, 
 is never uploaded twice, and an interrupted upload resumes. After a sync, the server indexes the folder in its own lane for personal
 projects (by default about a minute after the last sync), then you find it in search, the AI chat and through MCP.
 
+**Git-aware sync.** When a folder is a Git working copy of a repository that is also a company project on the server (indexed from
+the server's copy of that repository), and you can read that project, the agent names the commits your working copy is based on, and the
+server takes every file you have unchanged from its own copy instead of asking for it. Only what differs (your changes, new files) is
+uploaded, which saves most of the first upload of a large repository. For this only the commit ids leave your computer. Nothing is taken
+from a project you cannot read, or for a file that project does not index.
+
 `contextindex-agent status` shows the server, your account, the device, every folder with its pending changes, skipped files and
 index state, and your storage. `contextindex-agent pause` and `resume` stop and restart syncing of a folder.
 
