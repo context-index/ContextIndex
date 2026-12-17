@@ -192,6 +192,8 @@ public sealed class PluginSdkTests : IDisposable
                           "TokenCountingMethods", "TokenEstimationMethods", "TokenClientKinds",
                           // The plugin usage channel (plugin API 1.6) was added to the SDK only.
                           "IPluginUsage", "PluginUsageMeters",
+                          // The chat attachment handlers (plugin API 1.10) were added to the SDK only.
+                          "ChatAttachmentKinds", "IChatAttachmentHandler", "ChatAttachmentFile", "ChatAttachmentDecision", "ChatAttachmentInput", "ChatAttachmentImage",
                           // Plugin UI project state was added to the SDK in plugin API 1.7.
                           "UiProjectState", "UiProjectIndexingMode", "UiProjectIndexingState",
                           // Linked projects (key lookup, project links; plugin API 1.8) were added to the SDK only.
@@ -332,11 +334,11 @@ public sealed class PluginSdkTests : IDisposable
     [InlineData(7)]
     [InlineData(8)]
     [InlineData(9)]
-    public void A_plugin_of_an_earlier_revision_still_loads_on_plugin_api_1_9_and_a_newer_one_is_refused(int revision)
+    public void A_plugin_of_an_earlier_revision_still_loads_on_plugin_api_1_10_and_a_newer_one_is_refused(int revision)
     {
         // 1.8 only adds members to the analyzer contexts and to UiRequest; 1.9 only adds the Git mode ClientSync and the index run trigger
-        // client-sync: a 1.8 plugin (or any earlier one) needs no change.
-        Assert.Equal(9, PluginSdk.ApiMinorVersion);
+        // client-sync, 1.10 only the chat-attachments point: a 1.9 plugin (or any earlier one) needs no change.
+        Assert.Equal(10, PluginSdk.ApiMinorVersion);
         var package = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(minor: revision));
         Assert.Empty(package.ManifestErrors);
         var loaded = Load(package);
