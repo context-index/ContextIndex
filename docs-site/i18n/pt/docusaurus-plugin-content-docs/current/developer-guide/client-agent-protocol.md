@@ -30,6 +30,17 @@ parte do documento OpenAPI público.
 Um delta contém linhas `upsert`, `delete` e `rename` relativas à geração base; um manifesto completo substitui-a. Só são verificados os
 hashes que a geração base não referencia, pelo que um ficheiro inalterado nunca volta a ser transferido. `DELETE /sessions/{id}` cancela uma sessão.
 
+### Sincronização com reconhecimento do Git {#git-aware}
+
+Uma pasta que é uma cópia de trabalho Git com um remoto acrescenta `gitBase=<commit>` (até três vezes: HEAD, o upstream do seu ramo,
+`origin/HEAD`) a `PUT …/manifest` e `PUT …/changes`. Quando um projeto da empresa tem uma pasta de espelho remoto do mesmo repositório (os
+remotos são comparados sem esquema, credenciais e `.git`) que o proprietário da pasta pode ler, o servidor escolhe o primeiro desses
+commits que esteja no ramo indexado dessa pasta, ou, caso contrário, a ponta do ramo, e obtém do seu espelho bare cada conteúdo em falta
+cujo caminho essa pasta indexa e cujo conteúdo nesse commit tem o hash indicado (também com finais de linha CRLF). `seeded` na resposta
+conta-os: não constam de `missing`, contam para a quota como o conteúdo carregado e a entrada de auditoria do commit refere-os. O conteúdo
+acima de 16 MB, e tudo quando o Git não está instalado no servidor, é carregado como habitualmente. A utilização é contabilizada como
+`agent.sync.git-seeded`.
+
 ### Pacotes e envios retomáveis {#packs-and-uploads}
 
 Um pacote é um fluxo de tramas comprimido com Brotli: 32 bytes de hash, um comprimento de 8 bytes em big-endian e o conteúdo. Um pacote está

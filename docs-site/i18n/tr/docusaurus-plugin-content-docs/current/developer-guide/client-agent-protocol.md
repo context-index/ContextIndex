@@ -30,6 +30,16 @@ herkese açık OpenAPI belgesinin parçası değildir.
 Bir delta, temel nesle göre `upsert`, `delete` ve `rename` satırları taşır; tam bildirim ise temel neslin yerini alır. Yalnızca temel neslin
 başvurmadığı karmalar denetlenir; böylece değişmemiş bir dosya bir daha aktarılmaz. `DELETE /sessions/{id}` bir oturumu iptal eder.
 
+### Git farkındalıklı eşitleme {#git-aware}
+
+Uzak deposu olan bir Git çalışma kopyası niteliğindeki klasör, `PUT …/manifest` ve `PUT …/changes` isteklerine `gitBase=<commit>`
+ekler (en fazla üç kez: HEAD, dalının upstream'i, `origin/HEAD`). Bir şirket projesinde aynı deponun, klasörün sahibinin okuyabildiği bir
+uzak yansı klasörü varsa (uzak depolar şema, kimlik bilgileri ve `.git` olmadan karşılaştırılır), sunucu bu commit'lerden o klasörün
+dizinlenen dalında bulunan ilkini, yoksa dalın ucunu seçer ve yolunu o klasörün dizinlediği, o commit'teki içeriği bildirilen karmaya sahip
+olan (CRLF satır sonlarıyla da) her eksik içeriği kendi çıplak yansısından alır. Yanıttaki `seeded` bunları sayar: `missing` içinde yer
+almazlar, yüklenen içerik gibi kotaya sayılırlar ve commit'in denetim kaydı bunları belirtir. 16 MB'tan büyük içerik ile sunucuda Git
+kurulu değilse her şey her zamanki gibi yüklenir. Kullanım `agent.sync.git-seeded` altında sayılır.
+
 ### Paketler ve devam ettirilebilir yüklemeler {#packs-and-uploads}
 
 Paket, Brotli ile sıkıştırılmış bir çerçeve akışıdır: 32 baytlık karma, big-endian biçiminde 8 baytlık uzunluk ve içerik. Bir paket, sıkıştırması

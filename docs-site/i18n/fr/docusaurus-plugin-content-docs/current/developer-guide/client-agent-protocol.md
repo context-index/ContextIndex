@@ -28,6 +28,17 @@ de connexion, clés d'API, jetons OAuth) sont refusés. Les points de terminaiso
 Un delta contient des lignes `upsert`, `delete` et `rename` appliquées à la génération de base ; un manifeste complet la remplace. Seuls les hachages que la génération
 de base ne référence pas sont vérifiés : un fichier inchangé n'est donc jamais retransmis. `DELETE /sessions/{id}` annule une session.
 
+### Synchronisation consciente de Git {#git-aware}
+
+Un dossier qui est une copie de travail Git avec un dépôt distant ajoute `gitBase=<commit>` (jusqu'à trois fois : HEAD, l'amont de sa
+branche, `origin/HEAD`) à `PUT …/manifest` et `PUT …/changes`. Lorsqu'un projet de l'entreprise possède un dossier de miroir distant du
+même dépôt (dépôts distants comparés sans schéma, identifiants ni `.git`) que le propriétaire du dossier peut lire, le serveur choisit le
+premier de ces commits présent sur la branche indexée de ce dossier, sinon la pointe de la branche, et prend dans son miroir nu chaque
+contenu manquant dont ce dossier indexe le chemin et dont le contenu à ce commit a le hachage indiqué (également avec des fins de ligne
+CRLF). `seeded` dans la réponse les compte : ils ne figurent pas dans `missing`, comptent dans le quota comme un contenu téléversé, et
+l'entrée d'audit du commit les mentionne. Un contenu de plus de 16 Mo, et tout lorsque Git n'est pas installé sur le serveur, est
+téléversé comme d'habitude. L'utilisation est comptée sous `agent.sync.git-seeded`.
+
 ### Paquets et envois avec reprise {#packs-and-uploads}
 
 Un paquet est un flux de trames compressé en Brotli : 32 octets de hachage, une longueur de 8 octets en big-endian, puis le contenu. Un paquet est limité à

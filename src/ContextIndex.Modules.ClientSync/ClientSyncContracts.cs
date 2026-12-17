@@ -31,6 +31,8 @@ public static class ClientSyncUsage
     public const string SyncFull = "agent.sync.full";
     /// <summary>A sync session with changes against the base generation was committed.</summary>
     public const string SyncDelta = "agent.sync.delta";
+    /// <summary>A manifest's missing contents were taken from a company repository the owner can read (git-aware sync), not uploaded.</summary>
+    public const string SyncGitSeeded = "agent.sync.git-seeded";
     /// <summary>A session or commit met a newer generation (another commit came first).</summary>
     public const string SyncConflict = "agent.sync.conflict";
     /// <summary>A session was refused because the owner's quota would be exceeded.</summary>
@@ -40,7 +42,7 @@ public static class ClientSyncUsage
     /// <summary>Another device of the owner took a synced folder over.</summary>
     public const string SourceTakenOver = "agent.source.taken-over";
 
-    public static readonly IReadOnlyList<string> All = [SyncFull, SyncDelta, SyncConflict, SyncRejectedQuota, SyncRejectedPolicy, SourceTakenOver];
+    public static readonly IReadOnlyList<string> All = [SyncFull, SyncDelta, SyncGitSeeded, SyncConflict, SyncRejectedQuota, SyncRejectedPolicy, SourceTakenOver];
 }
 
 /// <summary>The audit actions of the sync protocol (area <c>agent</c>).</summary>

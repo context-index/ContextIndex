@@ -174,6 +174,13 @@ eliminado. El contenido que el servidor ya tiene nunca se sube dos veces, y una 
 el servidor indexa la carpeta en su propio carril para proyectos personales (de forma predeterminada, aproximadamente un minuto después
 de la última sincronización); después la encontrará en la búsqueda, en el chat de IA y a través de MCP.
 
+**Sincronización con Git.** Cuando una carpeta es una copia de trabajo de Git de un repositorio que también es un proyecto de la empresa
+en el servidor (indexado a partir de la copia de ese repositorio que tiene el servidor) y usted puede leer ese proyecto, el agente indica
+los commits en los que se basa su copia de trabajo y el servidor toma de su propia copia todos los archivos que usted no ha modificado, en
+lugar de pedirlos. Solo se sube lo que difiere (sus cambios, los archivos nuevos), lo que ahorra la mayor parte de la primera subida de un
+repositorio grande. Para ello solo salen de su ordenador los identificadores de los commits. No se toma nada de un proyecto que usted no
+puede leer ni para un archivo que ese proyecto no indexa.
+
 `contextindex-agent status` muestra el servidor, su cuenta, el dispositivo, cada carpeta con sus cambios pendientes, los archivos
 omitidos y el estado del índice, y su almacenamiento. `contextindex-agent pause` y `resume` detienen y reanudan la sincronización de una
 carpeta.

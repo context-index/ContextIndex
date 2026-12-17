@@ -28,6 +28,16 @@ sessions, API keys, OAuth tokens) are refused. The endpoints are not part of the
 A delta carries `upsert`, `delete` and `rename` lines against the base generation; a full manifest replaces it. Only hashes the base
 generation does not reference are checked, so an unchanged file never travels again. `DELETE /sessions/{id}` aborts a session.
 
+### Git-aware sync {#git-aware}
+
+A folder that is a Git working copy with a remote adds `gitBase=<commit>` (up to three times: HEAD, the upstream of its branch,
+`origin/HEAD`) to `PUT …/manifest` and `PUT …/changes`. When a company project has a remote-mirror folder of the same repository (remotes
+compared without scheme, credentials and `.git`) that the folder's owner can read, the server picks the first of these commits on that
+folder's indexed branch, or else the branch's tip, and takes every missing content whose path that folder indexes and whose content at
+that commit has the reported hash (also with CRLF line endings) from its bare mirror. `seeded` in the answer counts them: they are not in
+`missing`, count against the quota like uploaded content, and the commit's audit entry reports them. Content over 16 MB, and everything
+when Git is not installed on the server, is uploaded as usual. Usage is counted under `agent.sync.git-seeded`.
+
 ### Packs and resumable uploads {#packs-and-uploads}
 
 A pack is a Brotli-compressed stream of frames: 32 bytes of hash, an 8-byte big-endian length and the content. A pack is limited to

@@ -28,6 +28,17 @@ di accesso, chiavi API, token OAuth) vengono rifiutate. Gli endpoint non fanno p
 Un delta contiene righe `upsert`, `delete` e `rename` riferite alla generazione di base; un manifesto completo la sostituisce. Vengono controllati solo gli hash a cui
 la generazione di base non fa riferimento, quindi un file invariato non viene mai trasferito di nuovo. `DELETE /sessions/{id}` annulla una sessione.
 
+### Sincronizzazione consapevole di Git {#git-aware}
+
+Una cartella che è una copia di lavoro Git con un remoto aggiunge `gitBase=<commit>` (fino a tre volte: HEAD, l'upstream del suo branch,
+`origin/HEAD`) a `PUT …/manifest` e `PUT …/changes`. Quando un progetto aziendale ha una cartella mirror remoto dello stesso repository (i
+remoti sono confrontati senza schema, credenziali e `.git`) che il proprietario della cartella può leggere, il server sceglie il primo di
+questi commit presente sul branch indicizzato di quella cartella, altrimenti la punta del branch, e prende dal suo mirror bare ogni
+contenuto mancante di cui quella cartella indicizza il percorso e il cui contenuto in quel commit ha l'hash indicato (anche con terminatori
+di riga CRLF). `seeded` nella risposta li conta: non compaiono in `missing`, contano nella quota come il contenuto caricato e la voce di
+audit del commit li riporta. I contenuti oltre 16 MB, e tutto quando Git non è installato sul server, vengono caricati come di consueto.
+L'utilizzo è conteggiato come `agent.sync.git-seeded`.
+
 ### Pacchetti e caricamenti riprendibili {#packs-and-uploads}
 
 Un pacchetto è un flusso di frame compresso con Brotli: 32 byte di hash, una lunghezza di 8 byte in big-endian e il contenuto. Un pacchetto è limitato a

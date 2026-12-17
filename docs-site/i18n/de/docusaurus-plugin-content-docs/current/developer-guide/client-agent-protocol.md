@@ -31,6 +31,17 @@ Ein Änderungsmanifest enthält Zeilen vom Typ `upsert`, `delete` und `rename` r
 sie. Geprüft werden nur Hashes, auf die die Basisgeneration nicht verweist, daher wird eine unveränderte Datei nie erneut übertragen.
 `DELETE /sessions/{id}` bricht eine Sitzung ab.
 
+### Git-bewusste Synchronisierung {#git-aware}
+
+Ein Ordner, der eine Git-Arbeitskopie mit einem Remote ist, hängt `gitBase=<commit>` (bis zu dreimal: HEAD, der Upstream seines Branches,
+`origin/HEAD`) an `PUT …/manifest` und `PUT …/changes` an. Hat ein Firmenprojekt einen Remote-Mirror-Ordner desselben Repositorys (Remotes
+ohne Schema, Anmeldedaten und `.git` verglichen), den der Eigentümer des Ordners lesen darf, wählt der Server den ersten dieser Commits auf
+dem indizierten Branch dieses Ordners, sonst die Spitze des Branches, und nimmt jeden fehlenden Inhalt, dessen Pfad dieser Ordner indiziert
+und dessen Inhalt in diesem Commit den gemeldeten Hash hat (auch mit CRLF-Zeilenenden), aus seinem Bare-Mirror. `seeded` in der Antwort
+zählt sie: Sie stehen nicht in `missing`, zählen wie hochgeladener Inhalt zum Kontingent, und der Audit-Eintrag des Commits nennt sie.
+Inhalt über 16 MB und alles, wenn auf dem Server kein Git installiert ist, wird wie gewohnt hochgeladen. Die Nutzung wird unter
+`agent.sync.git-seeded` gezählt.
+
 ### Packs und fortsetzbare Uploads {#packs-and-uploads}
 
 Ein Pack ist ein Brotli-komprimierter Strom von Frames: 32 Bytes Hash, eine 8 Byte lange Längenangabe im Big-Endian-Format und der Inhalt.
