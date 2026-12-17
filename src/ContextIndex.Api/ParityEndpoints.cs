@@ -70,7 +70,7 @@ public static class ParityEndpoints
             .WithSummary("The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events).")
             .Produces<ModelEventPage>();
         admin.MapGet("/live-usage", async (HttpContext http, ModelLiveUsageService service) =>
-                Results.Ok(await service.GetAsync(null, http.RequestAborted)))
+                Results.Ok((await service.GetAsync(null, http.RequestAborted)).VisibleTo(await http.GetAccessScopeAsync())))
             .WithSummary("Live use of the models: per embedding profile and chat model where it runs (CPU, GPU, server), whether it is loaded, indexing and searching now, and the process's CPU and memory.")
             .Produces<LiveUsageSnapshot>();
 
