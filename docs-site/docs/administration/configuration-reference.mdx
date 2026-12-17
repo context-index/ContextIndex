@@ -64,6 +64,9 @@ The mode of the installation, its address and where it keeps its data.
 | `ContextIndex:AllowInsecureHttp` | boolean | `false` | Central mode only: allow plain HTTP. Use it only behind a proxy that terminates TLS. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | boolean | `false` | Lets API keys with the `admin` scope change database infrastructure: database connectors (create, change, delete, test), the management database (test, selection), the default database of new projects and project databases (move, revert, remove). Off: only browser sessions of administrators and the CLI in local mode on the server change them; reading is not affected. A change is audited at startup (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | list of texts | (none) | Folders under which source folders may be registered. Empty: Local mode accepts any local fixed path, Central mode accepts none. UNC paths only under an explicit UNC root; the data directory is always refused. |
+| `ContextIndex:HostFolders:n:HostPath` | text | (empty) | A folder of the Docker host mounted into the container, as the user knows it (for example `C:\Users\me\source`). The start file writes it into `compose.host-folders.yaml`. The folder fields show this path and translate a pasted one; it allows nothing that `AllowedSourceRoots` does not. |
+| `ContextIndex:HostFolders:n:ContainerPath` | text | (empty) | Where that folder is mounted in the container (for example `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | boolean | `false` | The mount reports no file changes (Docker Desktop on Windows): projects in watch mode check the folder every minute instead. |
 
 ## Database {#database}
 

@@ -66,6 +66,9 @@ Der Modus der Installation, ihre Adresse und der Speicherort ihrer Daten.
 | `ContextIndex:AllowInsecureHttp` | boolesch | `false` | Nur im Central-Modus: unverschlüsseltes HTTP zulassen. Verwende dies nur hinter einem Proxy, der TLS terminiert. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | boolesch | `false` | Erlaubt API-Schlüsseln mit dem Scope `admin`, die Datenbank-Infrastruktur zu ändern: Datenbankverbindungen (anlegen, ändern, löschen, testen), die Verwaltungsdatenbank (testen, auswählen), die Standarddatenbank neuer Projekte und Projektdatenbanken (umziehen, zurückwechseln, entfernen). Aus: Nur Browser-Sitzungen von Administratoren und die CLI im lokalen Modus auf dem Server ändern sie; Lesen ist nicht betroffen. Eine Änderung wird beim Start auditiert (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | Liste von Texten | (keiner) | Ordner, unter denen Quellordner registriert werden dürfen. Leer: Der Local-Modus akzeptiert jeden lokalen festen Pfad, der Central-Modus keinen. UNC-Pfade nur unter einem ausdrücklich angegebenen UNC-Stammordner; das Datenverzeichnis wird immer abgelehnt. |
+| `ContextIndex:HostFolders:n:HostPath` | Text | (leer) | Ein in den Container eingebundener Ordner des Docker-Hosts, wie ihn der Benutzer kennt (zum Beispiel `C:\Users\me\source`). Die Startdatei schreibt ihn in `compose.host-folders.yaml`. Die Ordnerfelder zeigen diesen Pfad und übersetzen einen eingefügten; er erlaubt nichts, was `AllowedSourceRoots` nicht erlaubt. |
+| `ContextIndex:HostFolders:n:ContainerPath` | Text | (leer) | Wo dieser Ordner im Container eingebunden ist (zum Beispiel `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | boolesch | `false` | Die Einbindung meldet keine Dateiänderungen (Docker Desktop unter Windows): Projekte im Überwachungsmodus prüfen den Ordner stattdessen jede Minute. |
 
 ## Datenbank {#database}
 

@@ -66,7 +66,7 @@ import sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
     root = "contextindex-1.2.3-beta.1-docker/"
     files = {name[len(root):] for name in archive.namelist() if not name.endswith("/")}
-    assert files == {"start-contextindex.ps1", "start-contextindex.sh", "compose.release.yaml", "compose.release.postgres.yaml",
+    assert files == {"start-contextindex.ps1", "start-contextindex.sh", "compose.release.yaml", "compose.release.postgres.yaml", "compose.release.gpu.yaml",
                      "docker/postgres/initdb/10-contextindex.sh", "LICENSE.md", "VERSION"}, files
     assert archive.read(root + "VERSION").strip() == b"1.2.3-beta.1"
 PYTEST

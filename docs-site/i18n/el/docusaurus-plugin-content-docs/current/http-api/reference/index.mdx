@@ -100,7 +100,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρακολούθηση](./reference/monitoring) | 12 | Συνεδρία |
 | [Οι ειδοποιήσεις μου](./reference/my-notifications) | 10 | Συνεδρία |
 | [Λογαριασμός](./reference/account) | 3 | Ανάγνωση, Συνεδρία |
-| [Διαχείριση](./reference/administration) | 173 | Διαχειριστής |
+| [Διαχείριση](./reference/administration) | 174 | Διαχειριστής |
 | [Χρήστες και πρόσβαση](./reference/users-and-access) | 11 | Διαχειριστής |
 | [Μέθοδοι σύνδεσης](./reference/sign-in-methods) | 5 | Διαχειριστής |
 | [Διαχείριση συνομιλιών](./reference/chat-administration) | 28 | Διαχειριστής |
@@ -113,7 +113,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-425 τελικά σημεία σε 24 ομάδες.
+426 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -271,6 +271,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Παραχωρήσεις δικαιωμάτων έργου (χρήστες, ρόλοι, ομάδες). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Ισχύουσα πολιτική φακέλων πηγών (επιτρεπόμενοι ριζικοί φάκελοι, απαγορευμένος κατάλογος δεδομένων, απομακρυσμένοι hosts) και οι καταχωρισμένοι φάκελοι που την παραβιάζουν, με τη διαμόρφωση που τους διορθώνει. | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Έλεγχος μιας διαδρομής φακέλου (ή μιας απομακρυσμένης URL με gitMode=RemoteMirror) έναντι της πολιτικής πηγών χωρίς να αποθηκευτεί τίποτα. | Διαχείριση | Διαχειριστής |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Παραθέτει τους φακέλους που μπορεί να επιλέξει ένας διαχειριστής ως φακέλους πηγών, ένα επίπεδο τη φορά (μόνο ονόματα φακέλων, ποτέ αρχεία). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Αρχείο ελέγχου (τα νεότερα πρώτα), με φίλτρα κατά εκτελούντα, ενέργεια, περιοχή, κανάλι, στόχο και χρόνο. | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Εξαγωγή του αρχείου ελέγχου ως CSV (προεπιλογή) ή JSON με τα φίλτρα του GET /admin/audit (τα νεότερα πρώτα, έως 100.000 εγγραφές· καταγράφεται στον έλεγχο). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Αναζήτηση στο Hugging Face για μοντέλα ενσωματώσεων με εξαγωγή ONNX (feature-extraction και sentence-similarity· δύο εξερχόμενα αιτήματα HTTPS): φίλτρα για γλώσσα, πολύγλωσσα, ελαστική άδεια, εκτιμώμενο μέγεθος και ακρίβεια· ταξινόμηση κατά λήψεις, likes ή ενημέρωση. | Διαχείριση | Διαχειριστής |

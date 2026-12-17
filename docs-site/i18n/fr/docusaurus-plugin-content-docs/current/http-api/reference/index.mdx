@@ -100,7 +100,7 @@ et les autres outils puissent également les lire :
 | [Supervision](./reference/monitoring) | 12 | Session |
 | [Mes notifications](./reference/my-notifications) | 10 | Session |
 | [Compte](./reference/account) | 3 | Lecture, Session |
-| [Administration](./reference/administration) | 173 | Administrateur |
+| [Administration](./reference/administration) | 174 | Administrateur |
 | [Utilisateurs et accès](./reference/users-and-access) | 11 | Administrateur |
 | [Méthodes de connexion](./reference/sign-in-methods) | 5 | Administrateur |
 | [Administration du chat](./reference/chat-administration) | 28 | Administrateur |
@@ -113,7 +113,7 @@ et les autres outils puissent également les lire :
 | [Observabilité](./reference/observability) | 4 | Administrateur |
 | [Plugins](./reference/plugins) | 6 | Lecture, Session |
 
-425 points de terminaison dans 24 groupes.
+426 points de terminaison dans 24 groupes.
 
 ## Tous les points de terminaison {#all-endpoints}
 
@@ -271,6 +271,7 @@ et les autres outils puissent également les lire :
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Attributions d'autorisations sur le projet (utilisateurs, rôles, groupes). | Administration | Administrateur |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Politique effective des dossiers sources (racines autorisées, répertoire de données interdit, hôtes distants) et dossiers enregistrés qui l'enfreignent, avec la configuration qui les corrige. | Administration | Administrateur |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Vérifier un chemin de dossier (ou une URL distante avec gitMode=RemoteMirror) par rapport à la politique des sources, sans rien enregistrer. | Administration | Administrateur |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Liste les dossiers qu'un administrateur peut choisir comme dossiers sources, un niveau à la fois (noms de dossiers uniquement, jamais de fichiers). | Administration | Administrateur |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Journal d'audit (les plus récents d'abord), filtrable par acteur, action, domaine, canal, cible et date. | Administration | Administrateur |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Exporter le journal d'audit en CSV (par défaut) ou en JSON avec les filtres de GET /admin/audit (les plus récents d'abord, 100 000 entrées au plus ; audité). | Administration | Administrateur |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Rechercher sur Hugging Face des modèles d'embedding avec un export ONNX (feature-extraction et sentence-similarity ; deux requêtes HTTPS sortantes) : filtres par langue, multilingue, licence permissive, taille estimée et précision ; tri par téléchargements, j'aime ou mise à jour. | Administration | Administrateur |

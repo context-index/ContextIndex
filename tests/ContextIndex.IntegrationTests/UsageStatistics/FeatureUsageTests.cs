@@ -101,8 +101,8 @@ public sealed partial class FeatureUsageTests
     // When this test fails, sync: add the new keys (and settings) to the receiver's list and raise its version by one, set this list's version
     // to the receiver's, move a key removed here into ReceiverOnlyKeys (the receiver never drops one), then update the triples here and there.
     private const int KeyListVersion = 5;
-    private static readonly (int Keys, string Sha256) AppKeyList = (2247, "95d9a307fd26b75acdf5f7ea30c89408e3857c797f386acf0244f630e40abd84");
-    private static readonly (int Keys, string Sha256) ReceiverKeyList = (2273, "ee41d0d4ea2482d1f58aa42e49b39b797089c261d17a73ace31602886c9fae4a");
+    private static readonly (int Keys, string Sha256) AppKeyList = (2248, "753add684ed8d26acc18d21535e9a3302fc82d0604213de57fff77552b530402");
+    private static readonly (int Keys, string Sha256) ReceiverKeyList = (2274, "de0aa6362d4a3dcf3f0d25901103c264422b6f8875d93a5768ce2c948579fcda");
 
     /// <summary>Keys only the receiver keeps: older clients still send them, this build no longer counts them.</summary>
     private static readonly string[] ReceiverOnlyKeys =

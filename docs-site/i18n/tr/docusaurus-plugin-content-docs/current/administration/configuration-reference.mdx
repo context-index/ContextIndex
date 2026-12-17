@@ -64,6 +64,9 @@ Kurulumun modu, adresi ve verilerini nerede tuttuğu.
 | `ContextIndex:AllowInsecureHttp` | mantıksal | `false` | Yalnızca Merkezi mod: şifrelenmemiş HTTP'ye izin verir. Yalnızca TLS'yi sonlandıran bir proxy'nin arkasında kullanın. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | boole | `false` | `admin` kapsamlı API anahtarlarının veritabanı altyapısını değiştirmesine izin verir: veritabanı bağlantıları (oluşturma, değiştirme, silme, test), yönetim veritabanı (test, seçim), yeni projelerin varsayılan veritabanı ve proje veritabanları (taşıma, geri alma, kaldırma). Kapalı: bunları yalnızca yöneticilerin tarayıcı oturumları ve sunucuda yerel modda çalışan CLI değiştirir; okuma etkilenmez. Bir değişiklik başlangıçta denetim kaydına yazılır (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | metin listesi | (yok) | Kaynak klasörlerin kaydedilebileceği üst klasörler. Boşsa: Yerel mod herhangi bir yerel sabit yolu kabul eder, Merkezi mod hiçbirini kabul etmez. UNC yolları yalnızca açıkça belirtilmiş bir UNC kökü altında kabul edilir; veri dizini her zaman reddedilir. |
+| `ContextIndex:HostFolders:n:HostPath` | metin | (boş) | Kapsayıcıya bağlanan, Docker ana makinesindeki bir klasör, kullanıcının bildiği biçimiyle (örneğin `C:\Users\me\source`). Başlatma dosyası bunu `compose.host-folders.yaml` dosyasına yazar. Klasör alanları bu yolu gösterir ve yapıştırılan bir yolu çevirir; `AllowedSourceRoots` ayarının izin vermediği hiçbir şeye izin vermez. |
+| `ContextIndex:HostFolders:n:ContainerPath` | metin | (boş) | Bu klasörün kapsayıcıda bağlandığı yer (örneğin `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | mantıksal | `false` | Bağlama dosya değişikliklerini bildirmez (Windows üzerinde Docker Desktop): izleme modundaki projeler bunun yerine klasörü her dakika denetler. |
 
 ## Veritabanı {#database}
 

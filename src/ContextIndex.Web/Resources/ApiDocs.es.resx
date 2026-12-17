@@ -1609,4 +1609,8 @@ validación del manifiesto lo comprueba). Un plugin publicado solo puede declara
 versión mínima para que ninguna versión anterior se ejecute con una licencia así.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Persona particular, para un proyecto (trabajo, un cliente o un negocio)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Empresa u organización</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>Una ruta del host en Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Lista las carpetas que un administrador puede elegir como carpetas de origen, un nivel cada vez (solo nombres de carpetas, nunca archivos).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>La carpeta cuyas subcarpetas se listan (una ruta del servidor o la ruta del host de una carpeta montada desde el host de Docker); vacío: las carpetas de inicio.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Sin path: las carpetas de inicio (las carpetas montadas desde el host de Docker; si no, las raíces de origen permitidas; si no, las unidades locales). Con path (una ruta del servidor o la ruta del host de una carpeta montada): sus subcarpetas. displayPath es la ruta del host en Docker; registra path. selectable: la política de fuentes acepta la carpeta. Nunca se listan enlaces que salgan de la carpeta de inicio, rutas de red ni ubicaciones protegidas. Las claves de API de solo lectura se rechazan.</value></data>
 </root>

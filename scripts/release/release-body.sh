@@ -91,6 +91,9 @@ case "${1:-}" in
     echo "$IMAGE@$DIGEST"
     echo '```'
     echo
+    # The NVIDIA variant has its own digest (signed and attested like this one); only the main image's digest is recorded above.
+    echo "NVIDIA GPU (\`linux/amd64\`; the start files choose it by themselves): \`$IMAGE:$IMAGE_TAG-gpu-nvidia\`"
+    echo
     # Collapsed how-tos (owner 2026-12-10): pulling and running on every operating system and Docker version.
     echo "<details><summary>Pull the image (Linux, macOS, Windows; Docker and Podman)</summary>"
     echo

@@ -1609,4 +1609,8 @@ validation du manifeste le vérifie). Un plugin publié ne peut le déclarer que
 version minimale, afin qu'aucune version plus ancienne ne fonctionne avec une telle licence.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Particulier, pour un projet (travail, client ou activité commerciale)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Entreprise ou organisation</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>Un chemin de l'hôte dans Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Liste les dossiers qu'un administrateur peut choisir comme dossiers sources, un niveau à la fois (noms de dossiers uniquement, jamais de fichiers).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>Le dossier dont les sous-dossiers sont listés (un chemin du serveur ou le chemin de l'hôte d'un dossier monté depuis l'hôte Docker) ; vide : les dossiers de départ.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Sans path : les dossiers de départ (les dossiers montés depuis l'hôte Docker, sinon les racines sources autorisées, sinon les lecteurs locaux). Avec path (un chemin du serveur ou le chemin de l'hôte d'un dossier monté) : ses sous-dossiers. displayPath est le chemin de l'hôte dans Docker ; enregistrez path. selectable : la politique des sources accepte le dossier. Les liens qui quittent le dossier de départ, les chemins réseau et les emplacements protégés ne sont jamais listés. Les clés API en lecture seule sont refusées.</value></data>
 </root>

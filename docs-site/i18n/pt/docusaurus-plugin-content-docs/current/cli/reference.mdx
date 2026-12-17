@@ -11,7 +11,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 
 **Local**: neste processo, sobre o diretório de dados (sem servidor nem chave de API). **Remoto**: a HTTP API de um servidor em execução (`--server` ou `CONTEXTINDEX_SERVER` e uma chave de API). Todos os comandos aceitam também `--json` (saída JSON), `--help` e, no modo local, `--data`; os comandos remotos aceitam `--server` e `--api-key-file`; os comandos que alteram algo aceitam `--yes` (confirmar sem perguntar).
 
-428 comandos em 52 grupos.
+429 comandos em 52 grupos.
 
 | Comando | Modo | Resumo |
 |---|---|---|
@@ -353,6 +353,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`storage connections`](#storage-connections) | Local ou remoto | Pools de ligações e orçamentos das bases de dados. |
 | [`source-policy show`](#source-policy-show) | Remoto | A política das pastas de origem (raízes permitidas, anfitriões remotos) e as pastas que a violam. |
 | [`source-policy check`](#source-policy-check) | Remoto | Verifica um caminho de pasta (ou --remote url) em relação à política de origens, sem guardar. |
+| [`source-policy folders`](#source-policy-folders) | Remoto | Lista as pastas que pode escolher como pastas de origem (sem caminho: as pastas iniciais). |
 | [`support`](#support) | Local | As ligações de suporte desta instalação (página Ajuda e suporte). |
 | [`plugins licenses`](#plugins-licenses) | Local ou remoto | Licenças de plugins instaladas com o respetivo estado (válida, expira em breve, período de tolerância, lugar não ativado, hardware alterado, …). |
 | [`plugins license`](#plugins-license) | Local ou remoto | Uma licença: estado, cliente, prazo, lugares, correspondência de conta e associação ao hardware. |
@@ -6993,6 +6994,20 @@ contextindex source-policy check <path> [--remote <url>]
 | Opção | Descrição |
 |---|---|
 | `--remote <url>` | Verifica o URL de um repositório remoto. |
+
+### `contextindex source-policy folders` {#source-policy-folders}
+
+Lista as pastas que pode escolher como pastas de origem (sem caminho: as pastas iniciais).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| Auditado | Nenhum |
 
 ## `support` {#support}
 

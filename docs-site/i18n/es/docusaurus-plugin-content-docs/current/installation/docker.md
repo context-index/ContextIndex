@@ -7,13 +7,28 @@ description: "Ejecute ContextIndex en un contenedor: la imagen, los archivos de 
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-La imagen del contenedor ejecuta el host web (interfaz, API, MCP remoto, indexación en segundo plano) e incluye la CLI. El repositorio contiene cuatro
+## Toda la pila con un archivo de inicio {#the-full-stack}
+
+Un archivo de inicio ejecuta todo, sin archivos que editar:
+
+| Parte | Lo que obtienes |
+|---|---|
+| ContextIndex | La imagen publicada de la versión, reforzada (sistema de archivos raíz de solo lectura, sin capabilities), solo en **http://127.0.0.1:5184**. |
+| PostgreSQL con pgvector | Un contenedor propio, con contraseñas aleatorias en `.env`; cada proyecto nuevo recibe su propia base de datos. |
+| Tus carpetas | En el primer inicio, un diálogo de carpetas (Windows) o una pregunta (Linux, macOS): *¿Qué carpeta contiene tus proyectos?* La carpeta se monta en modo de **solo lectura**; ejecuta de nuevo el archivo de inicio para añadir otra. |
+| GPU | Con una tarjeta NVIDIA que funcione en Docker, la imagen `<version>-gpu-nvidia` con los mismos datos; si no, la CPU. |
+
+Ejecuta `start-contextindex.ps1` (Windows) o `start-contextindex.sh` (Linux, macOS) desde `contextindex-<version>-docker.zip` de la
+versión: consulta [La forma más sencilla](#start-file).
+
+La imagen del contenedor ejecuta el host web (interfaz, API, MCP remoto, indexación en segundo plano) e incluye la CLI. El repositorio contiene cinco
 archivos de Compose:
 
 | Archivo | Uso |
 |---|---|
 | `compose.release.yaml` | Una imagen **publicada** con una versión explícita, SQLite y medidas de seguridad reforzadas (sistema de archivos raíz de solo lectura, sin capacidades). Para uso diario. |
 | `compose.release.postgres.yaml` | Archivo complementario para `compose.release.yaml`: PostgreSQL con pgvector y un rol dedicado para la aplicación. |
+| `compose.release.gpu.yaml` | Capa para `compose.release.yaml`: la imagen de GPU NVIDIA `<version>-gpu-nvidia` con los **mismos** volúmenes de datos y modelos. El archivo de inicio la añade por sí solo. |
 | `compose.yaml` | La imagen **compilada a partir del código fuente** (`docker/Dockerfile`), SQLite. Para desarrollo y pruebas. |
 | `compose.postgres.yaml` | Archivo complementario para `compose.yaml`: PostgreSQL con pgvector. |
 
@@ -42,8 +57,15 @@ sh start-contextindex.sh
 El archivo de inicio:
 
 1. escribe `.env` con la versión de la descarga y contraseñas aleatorias de la base de datos, legible solo por su usuario; nunca las muestra;
-2. descarga las imágenes e inicia ContextIndex con PostgreSQL (`compose.release.yaml` con `compose.release.postgres.yaml`);
-3. espera a que ContextIndex responda, abre **http://127.0.0.1:5184** y muestra los comandos para el
+2. pregunta qué carpeta contiene tus proyectos: en Windows se abre un diálogo de carpetas (*¿Qué carpeta contiene tus proyectos?*;
+   Cancelar lo omite), en Linux y macOS escribes la ruta (vacía lo omite). Monta la carpeta en modo de **solo lectura** en `/sources/<nombre>`.
+   Rechaza una unidad entera, las carpetas del sistema operativo y una carpeta que contenga la carpeta de inicio (con `.env`), y pregunta
+   antes de compartir toda tu carpeta de usuario;
+3. usa la GPU cuando una tarjeta NVIDIA funciona en Docker (lo decide un breve contenedor de prueba): la imagen `<version>-gpu-nvidia` con
+   `compose.release.gpu.yaml` y los mismos volúmenes de datos; si no, o si ese inicio falla, la CPU. `CONTEXTINDEX_GPU=off` se queda en la
+   CPU;
+4. descarga las imágenes e inicia ContextIndex con PostgreSQL (`compose.release.yaml` con `compose.release.postgres.yaml`);
+5. espera a que ContextIndex responda, abre **http://127.0.0.1:5184** y muestra los comandos para el
    [token de configuración](../getting-started/first-run-setup#the-setup-token) y para detenerlo.
 
 Puede ejecutarlo de nuevo en cualquier momento: conserva `.env` y sus datos. Las contraseñas de `.env` abren su base de datos:
@@ -58,6 +80,36 @@ datos; `contextindex_runtime`, que no puede crear ninguna, las lee y escribe) y 
 nuevos. Cámbielo allí cuando quiera: un inicio posterior no sobrescribe su elección y los proyectos existentes se quedan donde
 están. Una carpeta cuyo `.env` haya escrito usted no cambia; consulte
 [Bases de datos de proyecto en PostgreSQL](#project-databases-on-postgresql).
+
+**Tus carpetas.** Cada inicio posterior pregunta si quieres añadir otra carpeta (Intro: no); con una carpeta nueva se vuelve a crear el
+contenedor de ContextIndex y los volúmenes de datos se conservan. Sin consola (una tarea programada, `-NonInteractive`) no pregunta nada;
+`CONTEXTINDEX_ADD_FOLDER=<ruta>` añade una carpeta desde un script. Las carpetas figuran en `host-folders.txt`, una por línea (borra una
+línea y vuelve a ejecutar el archivo de inicio para quitar una); a partir de él, el archivo de inicio escribe `compose.host-folders.yaml`.
+
+En ContextIndex, <span class="ci-ui" data-key="FolderBrowse">Examinar</span> junto a cada campo de carpeta (al añadir un proyecto, en las fuentes de un proyecto) abre <span class="ci-ui" data-key="FolderBrowseTitle">Elegir una carpeta</span>: las carpetas
+que compartiste, con sus rutas en tu equipo (`C:\Users\me\source\shop`), solo nombres de carpetas. Una ruta de tu equipo que pegues se
+traduce a su ruta en el contenedor (`/sources/source/shop`). Para una carpeta que no compartiste aparece <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs es una carpeta de tu equipo que ContextIndex en Docker no puede ver. Ejecuta de nuevo el archivo de inicio (start-contextindex) y añade esta carpeta o una superior, o móntala en tu archivo de Compose; después vuelve a elegirla.</span> Las carpetas de Windows
+montadas en Docker no notifican cambios de archivos, por lo que los proyectos en modo *Supervisión* las comprueban cada minuto.
+
+:::warning
+`contextindex backup` no incluye los proyectos almacenados en PostgreSQL: haz su copia de seguridad con `pg_dump` ([Copia de seguridad y restauración](./backup-and-restore#docker)).
+:::
+
+:::info[Menos procesadores o ninguna tarjeta gráfica en Docker en Windows]
+
+ContextIndex en Docker ve los procesadores, la memoria y la tarjeta gráfica de la máquina virtual Linux de Docker, no los del PC. Si
+muestra menos procesadores de los que tiene el PC, o ninguna tarjeta gráfica, lo más probable es que el límite sea de Docker:
+- **Procesadores y memoria** (Docker Desktop con WSL 2, la opción predeterminada): configúralos en `%UserProfile%\.wslconfig`, sección
+  `[wsl2]`, claves `processors=` y `memory=`; después ejecuta `wsl --shutdown` y vuelve a iniciar Docker Desktop. Sin ese archivo, WSL 2
+  recibe todos los procesadores lógicos y la mitad de la memoria. Con el backend Hyper-V: Docker Desktop, **Settings → Resources → Advanced**.
+- **Tarjeta gráfica:** el archivo de inicio usa por sí solo una tarjeta NVIDIA cuando funciona en Docker (un controlador NVIDIA actual,
+  Docker Desktop con WSL 2). Docker Desktop solo pasa tarjetas NVIDIA a los contenedores; con una tarjeta gráfica AMD o Intel, el
+  contenedor se queda en la CPU.
+- **O ejecuta ContextIndex directamente en Windows**, donde ve todos los procesadores y la tarjeta gráfica: el archivo iniciado al iniciar
+  sesión ([tarea programada](./windows#5-start-automatically-at-sign-in)) conserva la GPU para el chat de IA; el MSI instala un servicio de
+  Windows, que a menudo ejecuta el chat de IA en la CPU ([Ejecutar como servicio de Windows](./windows#run-as-a-windows-service)).
+
+:::
 
 ## Inicio rápido {#quick-start}
 
@@ -95,6 +147,7 @@ Para el uso diario, utilice [`compose.release.yaml`](#sqlite-composereleaseyaml)
 |---|---|
 | Nombre | `ghcr.io/context-index/contextindex`, etiquetas `X.Y.Z` (y `X.Y` y `latest` para la versión estable más reciente; los archivos de Compose nunca utilizan `latest`), `X.Y.Z-beta.N` para una versión preliminar, por ejemplo `0.9.0-beta.4` |
 | Plataformas | `linux/amd64`, `linux/arm64` |
+| GPU NVIDIA | `X.Y.Z-gpu-nvidia` (`linux/amd64`): la misma imagen para tarjetas NVIDIA, firmada y atestada como las demás; el [archivo de inicio](#start-file) la elige por sí solo |
 | Base | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), fijada mediante digest |
 | Usuario | el usuario sin privilegios de root `app` (UID 1654) |
 | Puerto | `8080` en el contenedor (`ASPNETCORE_URLS=http://+:8080`) |
@@ -107,6 +160,11 @@ Para el uso diario, utilice [`compose.release.yaml`](#sqlite-composereleaseyaml)
 Por defecto, los embeddings y el chat local usan la CPU del contenedor. Para una GPU física AMD o Intel, selecciona el perfil `gpu-vulkan`. Para NVIDIA, usa `gpu-nvidia` con NVIDIA Container Toolkit y un controlador ICD de Vulkan.
 
 NVIDIA Container Toolkit usa `compute,utility` de forma predeterminada. Así, `nvidia-smi` puede detectar la GPU aunque falten el controlador Vulkan de NVIDIA y su manifiesto (ICD). El chat local y los embeddings con WebGPU necesitan ese controlador. Al crear el contenedor, añade `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` a `docker run`. En Kaggle o en un clúster de Kubernetes que fije estas capacidades, usa el paquete de aceleración NVIDIA (CUDA) cuando esté disponible.
+
+Con el [archivo de inicio](#start-file) no necesitas nada de esto: detecta una tarjeta NVIDIA que funcione en Docker y añade
+`compose.release.gpu.yaml` (imagen `<version>-gpu-nvidia`, todas las GPU, el controlador Vulkan). Conserva los volúmenes de datos y modelos
+de `compose.release.yaml`, así que cambiar entre la CPU y la GPU lo conserva todo (`compose.gpu.yaml` compila desde el código fuente y tiene
+volúmenes propios).
 
 Verifique una imagen publicada antes de utilizarla (opcional):
 
@@ -301,8 +359,9 @@ opciones de refuerzo de seguridad ni un volumen independiente para los modelos; 
   carpeta del árbol de trabajo se lee como archivos simples (sin ramas, commits ni indicadores de cambios sin confirmar). Ejecute el contenedor con el
   UID del propietario (`user: "1000:1000"` en el servicio) o, **solo para repositorios de confianza**, añada
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` a `environment` del servicio. La imagen no lo establece.
-- El modo Supervisión necesita recibir eventos del sistema de archivos del host. En Docker Desktop (Windows, macOS), los montajes de enlace pueden no transmitirlos de forma fiable; utilice
-  el modo *Intervalo* en esos entornos.
+- El modo Supervisión necesita recibir eventos del sistema de archivos del host. Las carpetas de una unidad de Windows montadas en Docker
+  Desktop no los envían, así que las carpetas que el [archivo de inicio](#start-file) monta en Windows se comprueban cada minuto en modo
+  *Supervisión*. Para las carpetas que montes tú en Windows, y en macOS si no se detectan los cambios, usa el modo *Intervalo*.
 
 ## Configuración {#configuration}
 
@@ -350,6 +409,8 @@ En la imagen oficial (`DOTNET_RUNNING_IN_CONTAINER=true`) la dirección del cat�
 | ContextIndex espera a `postgres` indefinidamente | El script de inicialización ha fallado, por lo que la comprobación de estado nunca se supera. | Ejecute `docker compose $F logs postgres`; corrija las variables; una inicialización fallida deja un volumen incompleto, quítelo. |
 | Cambiar `CONTEXTINDEX_DB_PASSWORD` impide que ContextIndex se conecte | La contraseña del rol se estableció una sola vez durante la inicialización. | Cámbiela también en PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (como `postgres`) y después reinicie. |
 | Una carpeta montada no se indexa | No está montada, la ruta del contenedor es incorrecta o el UID 1654 no tiene permiso de lectura. | Compruebe los `volumes`, registre `/sources/...` y compruebe los permisos. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs es una carpeta de tu equipo que ContextIndex en Docker no puede ver. Ejecuta de nuevo el archivo de inicio (start-contextindex) y añade esta carpeta o una superior, o móntala en tu archivo de Compose; después vuelve a elegirla.</span> | La carpeta de tu equipo no está montada en el contenedor. | Vuelve a ejecutar el [archivo de inicio](#start-file) y añádela (o una carpeta superior), o móntala en tu archivo de Compose. |
+| `Not added: … holds this folder with the database passwords (.env)` o `… is a whole drive` | El archivo de inicio rechaza una unidad, una carpeta del sistema operativo y una carpeta que contenga la carpeta de inicio. | Elige la carpeta que contiene tus proyectos. |
 | Falta información de Git para un repositorio | Comprobación de propiedad de Git. | Consulte [Orígenes y Git](#sources-and-git). |
 | *400 Bad Request* | Se ha abierto con otro nombre de host en modo local. | Utilice `http://127.0.0.1:5184` o establezca `AllowedHosts`. |
 

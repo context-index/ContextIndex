@@ -57,6 +57,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | Permessi concessi sul progetto (utenti, ruoli, gruppi). | Amministratore |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | Criteri effettivi per le cartelle sorgente (radici consentite, directory dei dati negata, host remoti) e le cartelle registrate che li violano, con la configurazione che le corregge. | Amministratore |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | Verificare un percorso di cartella (o un URL remoto con gitMode=RemoteMirror) rispetto ai criteri delle sorgenti, senza salvare nulla. | Amministratore |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | Elenca le cartelle che un amministratore può scegliere come cartelle sorgente, un livello alla volta (solo nomi di cartelle, mai file). | Amministratore |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | Registro di audit (dal più recente), filtrabile per attore, azione, area, canale, destinazione e ora. | Amministratore |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | Esportare il registro di audit come CSV (predefinito) o JSON con i filtri di GET /admin/audit (dal più recente, al massimo 100.000 voci; registrato nell'audit). | Amministratore |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | Cercare su Hugging Face modelli di embedding con un export ONNX (feature-extraction e sentence-similarity; due richieste HTTPS in uscita): filtri per lingua, multilingue, licenza permissiva, dimensione stimata e precisione; ordinamento per download, mi piace o aggiornamento. | Amministratore |
@@ -2124,6 +2125,42 @@ Verificare un percorso di cartella (o un URL remoto con gitMode=RemoteMirror) ri
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+Elenca le cartelle che un amministratore può scegliere come cartelle sorgente, un livello alla volta (solo nomi di cartelle, mai file).
+
+Senza path: le cartelle di partenza (le cartelle montate dall'host Docker, altrimenti le radici sorgente consentite, altrimenti le unità locali). Con path (un percorso del server o il percorso dell'host di una cartella montata): le sue sottocartelle. displayPath è il percorso dell'host in Docker; registra path. selectable: la policy delle sorgenti accetta la cartella. I collegamenti che escono dalla cartella di partenza, i percorsi di rete e le posizioni protette non vengono mai elencati. Le chiavi API di sola lettura vengono rifiutate.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `path` | query | stringa | no |  | La cartella di cui vengono elencate le sottocartelle (un percorso del server o il percorso dell'host di una cartella montata dall'host Docker); vuoto: le cartelle di partenza. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -9004,6 +9041,33 @@ Un provider che il pacchetto può usare per un dispositivo.
 | `keys` | array di stringhe, ammette null | sì |  |
 | `projectId` | stringa, ammette null | sì |  |
 
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `name` | stringa | sì |  |
+| `path` | stringa | sì |  |
+| `displayPath` | stringa | sì |  |
+| `selectable` | booleano | sì |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+Tipo: uno dei valori `Invalid`, `NotAllowed`, `NotFound`, ammette null.
+
+### `FolderListing` {#schema-folderlisting}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `path` | stringa, ammette null | no |  |
+| `displayPath` | stringa, ammette null | no |  |
+| `parent` | stringa, ammette null | no |  |
+| `selectable` | booleano | no |  |
+| `folders` | array di [`FolderBrowseEntry`](#schema-folderbrowseentry) | no |  |
+| `truncated` | booleano | no |  |
+| `hostFolders` | booleano | no |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem), ammette null | no |  |
+| `message` | stringa, ammette null | no |  |
+
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
@@ -10904,7 +10968,7 @@ Un aggregato di chiamate misurate.
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-Tipo: uno dei valori `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`.
+Tipo: uno dei valori `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`, `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

@@ -1609,4 +1609,8 @@ validação do manifesto verifica-o). Um plugin publicado só pode declará-lo n
 versão mínima, para que nenhuma versão mais antiga seja executada com uma licença assim.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Particular, para um projeto (trabalho, um cliente ou um negócio)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Empresa ou organização</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>Um caminho do anfitrião no Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Lista as pastas que um administrador pode escolher como pastas de origem, um nível de cada vez (apenas nomes de pastas, nunca ficheiros).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>A pasta cujas subpastas são listadas (um caminho do servidor ou o caminho do anfitrião de uma pasta montada a partir do anfitrião Docker); vazio: as pastas iniciais.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Sem path: as pastas iniciais (as pastas montadas a partir do anfitrião Docker; caso contrário, as raízes de origem permitidas; caso contrário, as unidades locais). Com path (um caminho do servidor ou o caminho do anfitrião de uma pasta montada): as suas subpastas. displayPath é o caminho do anfitrião no Docker; registe path. selectable: a política de fontes aceita a pasta. Ligações que saem da pasta inicial, caminhos de rede e localizações protegidas nunca são listados. As chaves de API só de leitura são recusadas.</value></data>
 </root>

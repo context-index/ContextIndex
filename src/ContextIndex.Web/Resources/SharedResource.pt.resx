@@ -8270,4 +8270,21 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Indique quem utiliza o ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Falta a declaração para as licenças gratuitas</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Indique quem utiliza o ContextIndex antes de pedir uma licença gratuita: use = person-private, person-project ou organisation (ou faça a declaração na página ContextIndex Cloud). Nada foi enviado.</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Procurar</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Escolher uma pasta</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Pastas do servidor que o ContextIndex pode indexar. Só são mostrados nomes de pastas, nunca ficheiros.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Pastas do seu computador partilhadas com o ContextIndex no Docker. Só são mostrados nomes de pastas, nunca ficheiros.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Pastas iniciais</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Não há pastas para escolher aqui. Escreva o caminho no campo.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Esta pasta não tem subpastas.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>Não permitida</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>A política de fontes deste servidor não aceita esta pasta em si. Abra uma das suas subpastas.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Só são mostradas as primeiras {0} pastas. Escreva o resto do caminho no campo.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Falta uma pasta? Execute novamente o ficheiro de arranque (start-contextindex) e adicione-a: o ContextIndex reinicia com a nova pasta e mantém os seus dados.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Introduza um caminho de pasta absoluto sem '..', caminho de rede ou caminho de dispositivo.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>A pasta não existe ou o servidor não a consegue ler.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Esta pasta está fora das pastas que este servidor pode indexar.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Escolher esta pasta</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} é uma pasta do seu computador que o ContextIndex no Docker não consegue ver. Execute novamente o ficheiro de arranque (start-contextindex) e adicione esta pasta ou uma pasta acima dela, ou monte-a no seu ficheiro Compose; depois escolha-a novamente.</value></data>
 </root>

@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 428 komut.
+52 grupta 429 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -353,6 +353,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`storage connections`](#storage-connections) | Yerel veya uzak | Veritabanı bağlantı havuzları ve bütçeleri. |
 | [`source-policy show`](#source-policy-show) | Uzak | Kaynak klasör politikası (izin verilen kökler, uzak ana bilgisayarlar) ve politikayı ihlal eden klasörler. |
 | [`source-policy check`](#source-policy-check) | Uzak | Bir klasör yolunu (veya --remote url) kaydetmeden kaynak politikasına göre denetler. |
+| [`source-policy folders`](#source-policy-folders) | Uzak | Kaynak klasör olarak seçebileceğiniz klasörleri listeler (yol olmadan: başlangıç klasörleri). |
 | [`support`](#support) | Yerel | Bu kurulumun destek bağlantıları (Yardım ve destek sayfası). |
 | [`plugins licenses`](#plugins-licenses) | Yerel veya uzak | Durumlarıyla birlikte yüklü eklenti lisansları (geçerli, yakında sona eriyor, ek süre, koltuk etkinleştirilmedi, donanım değişti, …). |
 | [`plugins license`](#plugins-license) | Yerel veya uzak | Tek bir lisans: durum, müşteri, süre, koltuklar, hesap eşleşmesi ve donanım bağlaması. |
@@ -6993,6 +6994,20 @@ contextindex source-policy check <path> [--remote <url>]
 | Seçenek | Açıklama |
 |---|---|
 | `--remote <url>` | Bir uzak depo URL'sini denetler. |
+
+### `contextindex source-policy folders` {#source-policy-folders}
+
+Kaynak klasör olarak seçebileceğiniz klasörleri listeler (yol olmadan: başlangıç klasörleri).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| Denetim kaydı | Yok |
 
 ## `support` {#support}
 

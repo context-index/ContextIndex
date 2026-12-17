@@ -27,6 +27,9 @@ artifacts/
 .env
 .env.*
 !*.env.example
+# Written by the start files (start-contextindex): the folders of this computer that ContextIndex reads.
+/host-folders.txt
+/compose.host-folders.yaml
 appsettings.*.local.json
 *.pfx
 *.pem

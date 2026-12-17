@@ -1609,4 +1609,8 @@ oder neuer (die Manifestprüfung kontrolliert das). Ein veröffentlichtes Plugin
 angeben, die die Funktionen prüft, mit einer Mindestversion, damit keine ältere Version mit einer solchen Lizenz läuft.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Privatperson, für ein Projekt (Arbeit, Kunde oder Geschäft)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Unternehmen oder Organisation</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>Ein Host-Pfad in Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Listet die Ordner, die ein Administrator als Quellordner wählen darf, eine Ebene nach der anderen (nur Ordnernamen, nie Dateien).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>Der Ordner, dessen Unterordner aufgelistet werden (ein Serverpfad oder der Host-Pfad eines vom Docker-Host eingebundenen Ordners); leer: die Startordner.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Ohne path: die Startordner (die vom Docker-Host eingebundenen Ordner, sonst die erlaubten Quell-Stammordner, sonst die lokalen Laufwerke). Mit path (ein Serverpfad oder der Host-Pfad eines eingebundenen Ordners): seine Unterordner. displayPath ist der Host-Pfad in Docker; registriere path. selectable: Die Quellrichtlinie akzeptiert den Ordner. Links, die den Startordner verlassen, Netzwerkpfade und geschützte Orte werden nie aufgelistet. Schreibgeschützte API-Schlüssel werden abgewiesen.</value></data>
 </root>

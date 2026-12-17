@@ -7,13 +7,28 @@ description: "ContextIndex'i bir kapsayıcıda çalıştırın: görüntü, SQLi
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Kapsayıcı görüntüsü web sunucusunu (arayüz, API, uzak MCP, arka planda dizinleme) çalıştırır ve CLI içerir. Depoda dört
+## Tek bir başlatma dosyasıyla tüm yığın {#the-full-stack}
+
+Tek bir başlatma dosyası, hiçbir dosyayı düzenlemeden her şeyi çalıştırır:
+
+| Bölüm | Elde ettiğiniz |
+|---|---|
+| ContextIndex | Sürümün yayımlanmış görüntüsü, sağlamlaştırılmış (salt okunur kök dosya sistemi, capability yok), yalnızca **http://127.0.0.1:5184** adresinde. |
+| pgvector ile PostgreSQL | Kendi kapsayıcısı, `.env` içinde rastgele parolalarla; her yeni proje kendi veritabanını alır. |
+| Klasörleriniz | İlk başlatmada bir klasör seçme penceresi (Windows) veya bir soru (Linux, macOS): *Projeleriniz hangi klasörde?* Klasör **salt okunur** olarak bağlanır; başka bir klasör eklemek için başlatma dosyasını yeniden çalıştırın. |
+| GPU | Docker'da çalışan bir NVIDIA kartıyla, aynı verilerle `<version>-gpu-nvidia` görüntüsü; aksi halde CPU. |
+
+Sürümün `contextindex-<version>-docker.zip` arşivindeki `start-contextindex.ps1` (Windows) veya `start-contextindex.sh` (Linux, macOS)
+dosyasını çalıştırın: bkz. [En kolay yol](#start-file).
+
+Kapsayıcı görüntüsü web sunucusunu (arayüz, API, uzak MCP, arka planda dizinleme) çalıştırır ve CLI içerir. Depoda beş
 Compose dosyası bulunur:
 
 | Dosya | Kullanım |
 |---|---|
 | `compose.release.yaml` | Sürümü açıkça belirtilmiş, SQLite kullanan, güvenliği sıkılaştırılmış (salt okunur kök dosya sistemi, Linux yetenekleri yok) **yayımlanmış** bir görüntü. Günlük kullanım için. |
 | `compose.release.postgres.yaml` | `compose.release.yaml` için ek yapılandırma: özel bir uygulama rolüyle pgvector destekli PostgreSQL. |
+| `compose.release.gpu.yaml` | `compose.release.yaml` için katman: **aynı** veri ve model birimleriyle NVIDIA GPU görüntüsü `<version>-gpu-nvidia`. Başlatma dosyası bunu kendisi ekler. |
 | `compose.yaml` | **Kaynaktan derlenen** görüntü (`docker/Dockerfile`), SQLite. Geliştirme ve testler için. |
 | `compose.postgres.yaml` | `compose.yaml` için ek yapılandırma: pgvector destekli PostgreSQL. |
 
@@ -42,8 +57,14 @@ sh start-contextindex.sh
 Başlatma dosyası:
 
 1. indirilen sürümü ve rastgele veritabanı parolalarını içeren, yalnızca kullanıcınızın okuyabileceği `.env` dosyasını yazar; parolaları hiçbir zaman ekrana yazdırmaz;
-2. görüntüleri indirir ve ContextIndex'i PostgreSQL ile başlatır (`compose.release.yaml` ile `compose.release.postgres.yaml`);
-3. ContextIndex yanıt verene kadar bekler, **http://127.0.0.1:5184** adresini açar ve
+2. projelerinizin hangi klasörde olduğunu sorar: Windows'ta bir klasör seçme penceresi açılır (*Projeleriniz hangi klasörde?*; İptal
+   adımı atlar), Linux ve macOS'ta yolu yazarsınız (boş bırakmak atlar). Klasörü `/sources/<ad>` altına **salt okunur** olarak bağlar. Bir
+   sürücünün tamamını, işletim sistemi klasörlerini ve başlatma klasörünü (`.env` ile) içeren bir klasörü reddeder; kullanıcı klasörünüzün
+   tamamını paylaşmadan önce sorar;
+3. Docker'da bir NVIDIA kartı çalışıyorsa GPU'yu kullanır (kısa bir test kapsayıcısı karar verir): `compose.release.gpu.yaml` ve aynı veri
+   birimleriyle `<version>-gpu-nvidia` görüntüsü; aksi halde veya bu başlatma başarısız olursa CPU. `CONTEXTINDEX_GPU=off` CPU'da kalır;
+4. görüntüleri indirir ve ContextIndex'i PostgreSQL ile başlatır (`compose.release.yaml` ile `compose.release.postgres.yaml`);
+5. ContextIndex yanıt verene kadar bekler, **http://127.0.0.1:5184** adresini açar ve
    [kurulum token'ı](../getting-started/first-run-setup#the-setup-token) ile durdurma komutlarını gösterir.
 
 Dosyayı istediğiniz zaman yeniden çalıştırabilirsiniz: `.env` ve verileriniz korunur. `.env` içindeki parolalar veritabanınızı açar:
@@ -57,6 +78,36 @@ bağlantıları** altında kaydedilir (veritabanlarını `contextindex` rolü ol
 rolü bunlarda okur ve yazar) ve yeni projeler için varsayılan olur. İstediğiniz zaman oradan değiştirebilirsiniz: sonraki bir
 başlatma seçiminizin üzerine yazmaz ve mevcut projeler olduğu yerde kalır. `.env` dosyasını kendiniz yazdığınız bir klasörde
 hiçbir şey değişmez; [PostgreSQL'de proje veritabanları](#project-databases-on-postgresql) bölümüne bakın.
+
+**Klasörleriniz.** Sonraki her başlatma başka bir klasör eklemek isteyip istemediğinizi sorar (Enter: hayır); yeni bir klasörle
+ContextIndex kapsayıcısı yeniden oluşturulur, veri birimleri korunur. Konsol olmadan (zamanlanmış bir görev, `-NonInteractive`) hiçbir şey
+sormaz; `CONTEXTINDEX_ADD_FOLDER=<yol>` bir betikten klasör ekler. Klasörler `host-folders.txt` dosyasında satır başına bir tane listelenir
+(birini kaldırmak için satırı silip başlatma dosyasını yeniden çalıştırın); başlatma dosyası `compose.host-folders.yaml` dosyasını buradan yazar.
+
+ContextIndex'te her klasör alanının yanındaki <span class="ci-ui" data-key="FolderBrowse">Gözat</span> (proje eklerken, bir projenin kaynaklarında) <span class="ci-ui" data-key="FolderBrowseTitle">Klasör seçin</span> penceresini açar: paylaştığınız
+klasörler, bilgisayarınızdaki yollarıyla (`C:\Users\me\source\shop`), yalnızca klasör adları. Yapıştırdığınız bir bilgisayar yolu,
+kapsayıcıdaki yoluna (`/sources/source/shop`) çevrilir. Paylaşmadığınız bir klasör için şu ileti görünür: <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</span> Docker'a bağlanan Windows
+klasörleri dosya değişikliklerini bildirmez; bu nedenle *İzleme* modundaki projeler bunları her dakika denetler.
+
+:::warning
+`contextindex backup`, PostgreSQL'de saklanan projeleri içermez: bunları `pg_dump` ile yedekleyin ([Yedekleme ve geri yükleme](./backup-and-restore#docker)).
+:::
+
+:::info[Windows'ta Docker'da daha az işlemci veya ekran kartı yok]
+
+Docker'daki ContextIndex, bilgisayarın değil, Docker'ın Linux sanal makinesinin işlemcilerini, belleğini ve ekran kartını görür.
+Bilgisayardakinden daha az işlemci gösteriyor veya hiç ekran kartı göstermiyorsa sınır büyük olasılıkla Docker'dan kaynaklanır:
+- **İşlemciler ve bellek** (WSL 2 ile Docker Desktop, varsayılan): bunları `%UserProfile%\.wslconfig` dosyasında, `[wsl2]` bölümünde,
+  `processors=` ve `memory=` anahtarlarıyla ayarlayın; ardından `wsl --shutdown` komutunu çalıştırıp Docker Desktop'ı yeniden başlatın.
+  Bu dosya olmadan WSL 2 tüm mantıksal işlemcileri ve belleğin yarısını alır. Hyper-V arka ucuyla: Docker Desktop,
+  **Settings → Resources → Advanced**.
+- **Ekran kartı:** başlatma dosyası, Docker'da çalıştığında bir NVIDIA kartını kendisi kullanır (güncel bir NVIDIA sürücüsü, WSL 2 ile
+  Docker Desktop). Docker Desktop kapsayıcılara yalnızca NVIDIA kartlarını aktarır; AMD veya Intel ekran kartıyla kapsayıcı CPU'da kalır.
+- **Ya da ContextIndex'i doğrudan Windows'ta çalıştırın**; orada her işlemciyi ve ekran kartını görür: oturum açılışında başlatılan arşiv
+  ([zamanlanmış görev](./windows#5-start-automatically-at-sign-in)) yapay zekâ sohbeti için GPU'yu korur; MSI bir Windows hizmeti kurar ve bu
+  hizmet yapay zekâ sohbetini çoğu zaman CPU'da çalıştırır ([Windows hizmeti olarak çalıştırma](./windows#run-as-a-windows-service)).
+
+:::
 
 ## Hızlı başlangıç {#quick-start}
 
@@ -94,6 +145,7 @@ Günlük kullanım için [`compose.release.yaml`](#sqlite-composereleaseyaml) do
 |---|---|
 | Ad | `ghcr.io/context-index/contextindex`, etiketler: `X.Y.Z` (ve en yeni kararlı sürüm için `X.Y` ve `latest`; Compose dosyaları hiçbir zaman `latest` kullanmaz), ön sürümler için `X.Y.Z-beta.N`, örneğin `0.9.0-beta.4` |
 | Platformlar | `linux/amd64`, `linux/arm64` |
+| NVIDIA GPU | `X.Y.Z-gpu-nvidia` (`linux/amd64`): NVIDIA kartları için aynı görüntü, diğerleri gibi imzalı ve doğrulanmış; [başlatma dosyası](#start-file) bunu kendisi seçer |
 | Temel | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), özet değeriyle sabitlenmiş |
 | Kullanıcı | root olmayan `app` kullanıcısı (UID 1654) |
 | Port | Kapsayıcıda `8080` (`ASPNETCORE_URLS=http://+:8080`) |
@@ -106,6 +158,11 @@ Günlük kullanım için [`compose.release.yaml`](#sqlite-composereleaseyaml) do
 Varsayılan kapsayıcıda embedding ve yerel sohbet CPU üzerinde çalışır. Fiziksel AMD veya Intel GPU için `gpu-vulkan` profilini seçin. NVIDIA için NVIDIA Container Toolkit ve Vulkan ICD ile `gpu-nvidia` profilini kullanın.
 
 NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
+
+[Başlatma dosyası](#start-file) ile bunların hiçbiri gerekmez: Docker'da çalışan bir NVIDIA kartını algılar ve
+`compose.release.gpu.yaml` dosyasını ekler (`<version>-gpu-nvidia` görüntüsü, tüm GPU'lar, Vulkan sürücüsü). `compose.release.yaml`
+dosyasının veri ve model birimlerini korur; böylece CPU ile GPU arasında geçiş her şeyi korur (`compose.gpu.yaml` kaynak koddan derler ve
+kendi birimlerine sahiptir).
 
 Yayımlanmış bir görüntüyü kullanmadan önce doğrulayın (isteğe bağlı):
 
@@ -300,8 +357,9 @@ Güvenlik sıkılaştırma seçenekleri ve ayrı bir model birimi yoktur; geliş
   Bu durumda çalışma ağacı klasörü düz dosyalar olarak okunur (dal, commit veya commit edilmemiş değişiklik işareti olmadan). Kapsayıcıyı
   sahibinin UID değeriyle çalıştırın (hizmette `user: "1000:1000"`) veya **yalnızca güvenilir depolar için** hizmetin
   `environment` bölümüne `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ekleyin. Görüntü bu ayarı belirlemez.
-- İzleme modu, ana makineden dosya sistemi olayları gerektirir. Docker Desktop'ta (Windows, macOS) bağlanan ana makine klasörleri bu olayları güvenilir biçimde iletmeyebilir;
-  burada *Aralık* modunu kullanın.
+- İzleme modu, ana makineden dosya sistemi olaylarına ihtiyaç duyar. Docker Desktop'a bağlanan bir Windows sürücüsündeki klasörler bu
+  olayları iletmez; bu nedenle [başlatma dosyasının](#start-file) Windows'ta bağladığı klasörler *İzleme* modunda her dakika denetlenir.
+  Windows'ta kendiniz bağladığınız klasörler için ve macOS'ta değişiklikler algılanmıyorsa *Aralık* modunu kullanın.
 
 ## Yapılandırma {#configuration}
 
@@ -349,6 +407,8 @@ Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun 
 | ContextIndex sürekli `postgres` hizmetini bekliyor | Başlatma betiği başarısız olduğu için sağlık kontrolü hiçbir zaman başarılı olmuyor. | `docker compose $F logs postgres` komutunu çalıştırın; değişkenleri düzeltin; başarısız bir başlatma işlemi eksik bir birim bırakır, bu birimi kaldırın. |
 | `CONTEXTINDEX_DB_PASSWORD` değerini değiştirmek ContextIndex'in erişimini engelliyor | Rolün parolası, ilk başlatmada bir kez ayarlanmış. | PostgreSQL'de de değiştirin: `ALTER ROLE contextindex PASSWORD '…'` (`postgres` olarak), ardından yeniden başlatın. |
 | Bağlanan bir klasör dizinlenmiyor | Klasör bağlanmamış, kapsayıcı yolu yanlış veya UID 1654 için okuma izni yok. | `volumes` bölümünü kontrol edin, `/sources/...` yolunu kaydedin, izinleri kontrol edin. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</span> | Bilgisayarınızdaki klasör kapsayıcıya bağlanmamış. | [Başlatma dosyasını](#start-file) yeniden çalıştırıp klasörü (veya üstündeki bir klasörü) ekleyin ya da Compose dosyanıza bağlayın. |
+| `Not added: … holds this folder with the database passwords (.env)` veya `… is a whole drive` | Başlatma dosyası bir sürücüyü, işletim sistemi klasörünü ve başlatma klasörünü içeren bir klasörü reddeder. | Projelerinizi içeren klasörü seçin. |
 | Bir deponun Git bilgileri eksik | Git'in sahiplik kontrolü. | [Kaynaklar ve Git](#sources-and-git) bölümüne bakın. |
 | *400 Bad Request* | Yerel modda başka bir ana bilgisayar adıyla açılmış. | `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını belirleyin. |
 

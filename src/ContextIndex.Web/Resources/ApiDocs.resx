@@ -1610,4 +1610,8 @@ validation checks it). A released plugin may declare it only in a version that c
 no older version runs with such a licence.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>A private person, for a project (work, a client or a business)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>A company or organisation</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>A host path in Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>List the folders an administrator may choose as source folders, one level at a time (folder names only, never files).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>The folder whose subfolders are listed (a server path, or the host path of a folder mounted from the Docker host); empty: the starting folders.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Without path: the starting folders (the folders mounted from the Docker host, else the allowed source roots, else the local drives). With path (a server path, or a host path of a mounted folder): its subfolders. displayPath is the host path in Docker; register path. selectable: the source policy accepts the folder. Links that leave the starting folder, network paths and protected locations are never listed. Read-only API keys are refused.</value></data>
 </root>

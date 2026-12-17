@@ -37,6 +37,10 @@ public enum SourcePathViolationReason
     RemoteHostNotAllowed,
     /// <summary>The path overlaps another protected location of the installation (program directory, database, backups, certificates).</summary>
     InstallationDirectory,
+    /// <summary>
+    /// A Windows path on a Linux or macOS server (ContextIndex in Docker) that is not inside a folder of the host mounted into the container.
+    /// </summary>
+    HostFolderNotShared,
 }
 
 /// <summary>
@@ -105,6 +109,8 @@ public sealed record SourcePathViolation
         SourcePathViolationReason.NotLocalFixedDrive =>
             $"Without configured source roots only folders on local fixed drives are accepted; this folder is on a network, optical or unknown drive. To allow it, an administrator adds it to {RootsConfigKey}, e.g. {SuggestedEnvironmentVariable}, and restarts the server.",
         SourcePathViolationReason.DoesNotExist => "The folder does not exist or is not accessible to the server.",
+        SourcePathViolationReason.HostFolderNotShared =>
+            $"{Path} is a folder of your computer that ContextIndex in Docker cannot see. Run the start file (start-contextindex) again and add this folder or a folder above it, or mount it in your Compose file; then choose it again.",
         SourcePathViolationReason.RemoteNotSupported =>
             "A remote repository URL (https://host/path, ssh://host/path or git@host:path) without embedded credentials is required.",
         SourcePathViolationReason.RemoteHostNotAllowed =>
@@ -123,6 +129,7 @@ public sealed record SourcePathViolation
         SourcePathViolationReason.UncNotAllowed => $"network (UNC) paths are only accepted under an explicitly allowed UNC root ({RootsConfigKey}).",
         SourcePathViolationReason.NotLocalFixedDrive => $"the folder is not on a local fixed drive and no source roots ({RootsConfigKey}) are configured.",
         SourcePathViolationReason.RemoteHostNotAllowed => $"the remote host is not allowed ({HostsConfigKey}).",
+        SourcePathViolationReason.HostFolderNotShared => "the folder of the Docker host is not mounted into the container.",
         _ => char.ToLowerInvariant(Message[0]) + Message[1..],
     } + (FixableByConfiguration ? " An administrator can see the affected folders and the configuration to add under Administration → Diagnostics." : "");
 }

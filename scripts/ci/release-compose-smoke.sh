@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Smoke test of the production Compose files (compose.release*.yaml) with a locally built image instead of a published one:
 # non-root, read-only root file system, health check, data and model volumes surviving container recreation, CLI backup inside
-# the container, the PostgreSQL overlay and the start file start-contextindex.sh. Leaves nothing behind (down -v).
+# the container, the PostgreSQL overlay and the start file start-contextindex.sh with a folder of the host. Leaves nothing behind (down -v).
 # Usage: scripts/ci/release-compose-smoke.sh <image:tag> <admin-password>
 set -euo pipefail
 IMAGE=${1:?image:tag}; PASSWORD=${2:?admin password}
@@ -66,14 +66,24 @@ rm -f backup.txt status.txt info.txt role.txt defaults.txt
 
 echo "== start-contextindex.sh: a new folder generates the passwords; a second run keeps them and the data"
 START=$(mktemp -d)
-cp -r start-contextindex.sh compose.release.yaml compose.release.postgres.yaml docker "$START/"
+# A folder of the host for the start file to mount (readable by the container's user, UID 1654).
+HOST_SOURCES=$(mktemp -d)/handbook
+mkdir -p "$HOST_SOURCES"; echo "# Handbook" > "$HOST_SOURCES/README.md"; chmod -R a+rX "$(dirname "$HOST_SOURCES")"
+cp -r start-contextindex.sh compose.release.yaml compose.release.postgres.yaml compose.release.gpu.yaml docker "$START/"
 (
   unset CONTEXTINDEX_DB_PASSWORD CONTEXTINDEX_DB_SUPERUSER_PASSWORD CONTEXTINDEX_DB_RUNTIME_PASSWORD
   export COMPOSE_PROJECT_NAME=cistart CONTEXTINDEX_NO_BROWSER=1
-  sh "$START/start-contextindex.sh"
+  CONTEXTINDEX_ADD_FOLDER="$HOST_SOURCES" sh "$START/start-contextindex.sh"
   cp "$START/.env" "$START/.env.first"
   cd "$START"
+  PG=("${PG[@]}" -f compose.host-folders.yaml)
   docker compose "${PG[@]}" exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$PASSWORD" contextindex contextindex setup-admin admin
+  # The folder is mounted read-only; a project given its HOST path stores the container path.
+  docker compose "${PG[@]}" exec -T contextindex sh -c 'test -r /sources/handbook/README.md && ! touch /sources/handbook/probe 2>/dev/null' \
+    || fail "the host folder is not mounted read-only at /sources/handbook"
+  docker compose "${PG[@]}" exec -T contextindex contextindex projects add cihost --folder "docs=$HOST_SOURCES;kind=documentation"
+  docker compose "${PG[@]}" exec -T contextindex contextindex projects show cihost --json > host.txt
+  grep -q '"/sources/handbook"' host.txt || fail "the host path was not translated: $(cat host.txt)"
   # A new project lands in PostgreSQL with no step under Administration; the runtime role may connect, it owns nothing.
   docker compose "${PG[@]}" exec -T contextindex contextindex projects add cipg
   docker compose "${PG[@]}" exec -T postgres psql -U postgres -tAc "select pg_get_userbyid(datdba), has_database_privilege('contextindex_runtime', datname, 'CONNECT') from pg_database where datname like 'ci\_%'" > database.txt
@@ -83,6 +93,7 @@ cp -r start-contextindex.sh compose.release.yaml compose.release.postgres.yaml d
   docker compose "${PG[@]}" down
   sh start-contextindex.sh
   cmp .env .env.first || fail "the second start changed .env"
+  docker compose "${PG[@]}" exec -T contextindex test -r /sources/handbook/README.md || fail "the second start lost the host folder"
   [ "$(curl -fsS http://127.0.0.1:5184/health)" = "Healthy" ] || fail "health endpoint after the start file"
   docker compose "${PG[@]}" exec -T contextindex contextindex storage defaults --json | tee defaults.txt
   grep -q '"sqlite"' defaults.txt || fail "the second start changed the default database of new projects"
@@ -91,5 +102,5 @@ cp -r start-contextindex.sh compose.release.yaml compose.release.postgres.yaml d
   fi
   docker compose "${PG[@]}" down -v
 )
-rm -rf "$START"
+rm -rf "$START" "$(dirname "$HOST_SOURCES")"
 echo "production Compose files OK"

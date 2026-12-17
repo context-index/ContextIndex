@@ -211,6 +211,14 @@ Los mensajes de la directiva de orígenes:
 | <span class="ci-msg">La carpeta se solapa con el directorio de datos de ContextIndex (…), que contiene las claves, la base de datos y las réplicas de Git. …</span> | Elija una carpeta fuera del [directorio de datos](../administration/data-directory). |
 | <span class="ci-msg">La carpeta se solapa con una ubicación protegida de la instalación de ContextIndex (…) …</span> | Elija una carpeta fuera de la instalación. |
 | <span class="ci-msg">La carpeta es un vínculo simbólico o una unión que se resuelve en …, que está fuera de las raíces de origen permitidas (…). …</span> | Registre una carpeta dentro de una raíz. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs es una carpeta de tu equipo que ContextIndex en Docker no puede ver. Ejecuta de nuevo el archivo de inicio (start-contextindex) y añade esta carpeta o una superior, o móntala en tu archivo de Compose; después vuelve a elegirla.</span> | Vuelve a ejecutar el [archivo de inicio](../installation/docker#start-file) y añade la carpeta, o móntala en tu archivo de Compose. |
+
+**Examinar.** <span class="ci-ui" data-key="FolderBrowse">Examinar</span> junto a la ruta (en el asistente y en las fuentes de un proyecto) abre <span class="ci-ui" data-key="FolderBrowseTitle">Elegir una carpeta</span>: nivel a nivel, las carpetas que
+este servidor puede indexar, solo nombres de carpetas (nunca archivos). Una carpeta que la política de fuentes no acepta en sí se marca
+como <span class="ci-ui" data-key="FolderBrowseNotSelectable">No permitida</span>; abre una de sus subcarpetas. <span class="ci-ui" data-key="FolderBrowseChoose">Elegir esta carpeta</span> rellena la ruta. En Docker, las carpetas de inicio son las que compartiste con el
+[archivo de inicio](../installation/docker#start-file), mostradas con sus rutas en tu equipo; una ruta de tu equipo que escribas o pegues se traduce a su ruta en el
+contenedor. Solo los administradores pueden examinar (API `GET /api/v1/admin/source-policy/folders`, CLI
+`contextindex source-policy folders`).
 
 En la parte inferior del paso, <span class="ci-ui" data-key="FileTypesExclusions">Tipos de archivo y exclusiones</span>:
 
