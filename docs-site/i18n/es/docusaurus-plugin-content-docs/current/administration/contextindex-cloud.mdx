@@ -58,6 +58,11 @@ No hace falta elegirlo: al abrir la tienda de plugins se descarga el catálogo c
 descarga tiene más de una hora, y la comprobación en segundo plano lo descarga una vez al día (y justo después de una actualización a otra
 versión). Sin conexión, la comprobación en segundo plano se omite sin errores y se mantiene el último catálogo verificado.
 
+El interruptor <span class="ci-ui" data-key="CloudCatalogAutoCheck">Consultar el catálogo de plugins automáticamente</span> (junto al correo electrónico de la licencia, se guarda con él; activado
+por defecto) desactiva ambas comprobaciones automáticas: entonces solo Consultar el catálogo o Reintentar contactan con ContextIndex Cloud para
+obtener el catálogo. El cambio queda auditado (`cloud.settings-changed`, anterior → nuevo). API HTTP: `catalogAutoCheck` de
+`PUT /api/v1/admin/cloud/settings`; CLI: `contextindex cloud settings --catalog-auto-check off`.
+
 **Descargar** instala el paquete del plugin para exactamente esta versión de ContextIndex: el servidor abre una sesión de descarga con la cuenta
 vinculada (`POST <CloudUrl>/api/v1/downloads/sessions`, con la versión exacta en la cabecera `ContextIndex-Version`), descarga las partes directamente de los
 enlaces de almacenamiento (solo HTTPS), comprueba el tamaño y el SHA-256 de cada parte con la sesión **y** con el catálogo firmado, e instala el

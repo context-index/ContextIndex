@@ -7047,6 +7047,8 @@
   <data name="CloudLinkHint" xml:space="preserve"><value>Linking this server to a ContextIndex Cloud account provides the licences of its plugins. Free Personal licences need no account.</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>Licence e-mail</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>The account of this installation that seats are activated for. Empty: the administrator who acts.</value></data>
+  <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Check the plugin catalog automatically</value></data>
+  <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>When the plugin store opens and once a day. Off: the ContextIndex Cloud is contacted for the catalog only with Check the catalog or Retry.</value></data>
   <data name="CloudFreeLicenseState" xml:space="preserve"><value>Free Personal licence of {0}: valid until {1}, renews automatically after {2} while this server is online.</value></data>
   <data name="CloudFreeLicenseInternet" xml:space="preserve"><value>It needs an internet connection now and then: if this server stays offline, the plugin stops new work in {0, plural, one {# day} other {# days}}; its data stays.</value></data>
   <data name="CloudFreeLicenseRenewalFailed" xml:space="preserve"><value>The last renewal failed ({0}); {1, plural, one {# day} other {# days}} left.</value></data>

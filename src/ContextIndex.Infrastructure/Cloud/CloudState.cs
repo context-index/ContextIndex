@@ -126,6 +126,11 @@ public sealed record CloudConnectionState
     public string? LinkedBy { get; init; }
     /// <summary>The e-mail seats are activated for and that is sent with trials (an account of this installation); null = the acting administrator's.</summary>
     public string? LicenseEmail { get; init; }
+    /// <summary>
+    /// The administrator switched the automatic catalog check off (default: on): neither opening the store nor the maintenance pass fetches the
+    /// signed catalog; Check the catalog and Retry still do. Stored inverted so that states saved before the setting existed keep the default.
+    /// </summary>
+    public bool CatalogAutoCheckOff { get; init; }
     public CloudPendingLinkState? PendingLink { get; init; }
     public CloudStatus? Status { get; init; }
     public string? StatusSource { get; init; }

@@ -57,6 +57,11 @@ Não precisa de o escolher: ao abrir a loja de plugins, o catálogo é transferi
 transferência tem mais de uma hora, e a verificação em segundo plano transfere-o uma vez por dia (e logo após uma atualização para outra
 versão). Sem ligação, a verificação em segundo plano é ignorada sem erros e mantém-se o último catálogo verificado.
 
+O interruptor <span class="ci-ui" data-key="CloudCatalogAutoCheck">Consultar o catálogo de plugins automaticamente</span> (junto ao e-mail da licença, guardado com ele; ativo por predefinição)
+desativa ambas as verificações automáticas: o ContextIndex Cloud passa a ser contactado para o catálogo apenas com Consultar o catálogo ou
+Tentar novamente. A alteração é auditada (`cloud.settings-changed`, antigo → novo). API HTTP: `catalogAutoCheck` de
+`PUT /api/v1/admin/cloud/settings`; CLI: `contextindex cloud settings --catalog-auto-check off`.
+
 **Transferir** instala o pacote do plugin para exatamente esta versão do ContextIndex: o servidor abre uma sessão de transferência com a conta
 vinculada (`POST <CloudUrl>/api/v1/downloads/sessions`, com a versão exata no cabeçalho `ContextIndex-Version`), transfere as partes diretamente das
 ligações de armazenamento (apenas HTTPS), verifica o tamanho e o SHA-256 de cada parte em relação à sessão **e** ao catálogo assinado e instala

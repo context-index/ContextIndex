@@ -427,7 +427,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`cloud link`](#cloud-link) | بعيد | ربط الخادم بحساب في ContextIndex Cloud: يعرض الرمز الذي يجب اعتماده في المتصفح (تدفق الجهاز). |
 | [`cloud link-poll`](#cloud-link-poll) | بعيد | التحقق مرة واحدة مما إذا كان الربط قد اعتُمد (ويُخزَّن رمز المثيل حينئذٍ مشفَّرًا على الخادم). |
 | [`cloud unlink`](#cloud-unlink) | بعيد | إلغاء ربط الخادم بحسابه في ContextIndex Cloud (أو إلغاء ربط قيد التنفيذ)؛ ويُحتفظ بالتراخيص المثبَّتة. |
-| [`cloud settings`](#cloud-settings) | بعيد | تعيين البريد الإلكتروني للترخيص: حساب التثبيت الذي تُفعَّل له المقاعد. |
+| [`cloud settings`](#cloud-settings) | بعيد | تعيين البريد الإلكتروني للترخيص (حساب التثبيت الذي تُفعَّل له المقاعد) والتحقق التلقائي من الكتالوج. |
 | [`cloud store`](#cloud-store) | بعيد | متجر السحابة: الكتالوج الموثَّق لهذا الإصدار من ContextIndex، مع ما هو مثبَّت ومرخَّص هنا. |
 | [`cloud store-refresh`](#cloud-store-refresh) | بعيد | جلب كتالوج السحابة الموقَّع لهذا الإصدار من ContextIndex والتحقق منه بمفتاح الترخيص الخاص بالسحابة. |
 | [`cloud terms`](#cloud-terms) | بعيد | شروط الترخيص الحالية (الإصدار والرابط) التي يشير إليها تأكيد الاستخدام غير التجاري. |
@@ -7617,10 +7617,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-تعيين البريد الإلكتروني للترخيص: حساب التثبيت الذي تُفعَّل له المقاعد.
+تعيين البريد الإلكتروني للترخيص (حساب التثبيت الذي تُفعَّل له المقاعد) والتحقق التلقائي من الكتالوج.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7632,6 +7632,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | الخيار | الوصف |
 |---|---|
 | `--license-email <e-mail>` | البريد الإلكتروني لحساب مفعَّل؛ اتركه لاستخدام بريد المسؤول الذي ينفّذ الأمر. |
+| `--catalog-auto-check <on\|off>` | التحقق من الكتالوج الموقَّع عند فتح المتجر ومرة كل يوم (on، وهو الافتراضي) أو عند الطلب فقط (off)؛ ويبقى البريد الإلكتروني للترخيص كما هو ما لم يُحدَّد --license-email. |
 
 ### `contextindex cloud store` {#cloud-store}
 

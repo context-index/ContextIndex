@@ -57,6 +57,11 @@ Bunu seçmeniz gerekmez: eklenti mağazası açıldığında, bu sürüm için h
 katalog indirilir; arka plan denetimi de onu günde bir kez (ve başka bir sürüme güncellemenin hemen ardından) indirir. Çevrimdışıyken arka
 plan denetimi sessizce atlanır ve son doğrulanan katalog kalır.
 
+<span class="ci-ui" data-key="CloudCatalogAutoCheck">Eklenti kataloğunu otomatik denetle</span> anahtarı (lisans e-postasının yanında, onunla birlikte kaydedilir; varsayılan olarak açık) her iki
+otomatik denetimi de kapatır: bu durumda ContextIndex Cloud'a katalog için yalnızca Kataloğu denetle veya Yeniden dene ile başvurulur.
+Değişiklik denetim kaydına yazılır (`cloud.settings-changed`, eski → yeni). HTTP API: `PUT /api/v1/admin/cloud/settings` içindeki
+`catalogAutoCheck`; CLI: `contextindex cloud settings --catalog-auto-check off`.
+
 **İndir**, eklentinin tam olarak bu ContextIndex sürümüne ait paketini kurar: sunucu bağlı hesapla bir indirme oturumu açar
 (`POST <CloudUrl>/api/v1/downloads/sessions`, tam sürüm `ContextIndex-Version` başlığında), parçaları doğrudan depolama bağlantılarından (yalnızca
 HTTPS) indirir, her parçanın boyutunu ve SHA-256 değerini oturuma **ve** imzalı kataloğa göre denetler ve paketi bir yükleme gibi kurar:
