@@ -14,6 +14,23 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.7] - 2026-12-17
+
+### Highlights
+
+- **Images in the chat:** the chat takes images and files through the new chat attachments plugin point, and local chat models can
+  read images: the model catalog has Qwen3-VL 2B and Qwen3-VL 8B.
+- **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`; one start file creates the
+  passwords, starts ContextIndex with PostgreSQL and opens it in the browser. Every new project then gets its own PostgreSQL database.
+- **An easier first start:** the first-run setup recommends and downloads an embedding model and a chat model that fit the server,
+  the chat is on by default, and the top bar shows running model downloads and indexing runs.
+- **Client agent:** it keeps working offline and catches up when the network returns, uploads only what differs from a company Git
+  repository, sets up the company MCP server in Claude Code, VS Code and Cursor, shows its status in a tray icon, and administrators
+  see usage reports per user and per team.
+- **Arabic text in PDF files can be searched:** right-to-left text (Arabic, Hebrew, Persian, Urdu) of a PDF is indexed in reading
+  order. **After the update, each project's next indexing run reads its PDF files again**; projects without automatic runs need one run
+  started by hand.
+
 ### Added
 
 - **Images and files in the chat (plugin point):** the composer has **Add image** and **Add file**, and takes pasted and dropped
@@ -21,7 +38,22 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   without one the buttons name the plugin that is needed. Attachments are stored per conversation on the server, checked by content,
   limited in size and number, audited, and deleted with their conversation.
   Also over the API (`/api/v1/chat/conversations/{id}/attachments`) and the CLI (`chat attachments list|add|remove`).
-- Local chat models read attached images: the catalog has Qwen3-VL 2B and Qwen3-VL 8B (Apache-2.0), downloaded and verified with their image projector.
+- Local chat models read attached images: the catalog has Qwen3-VL 2B and Qwen3-VL 8B (Apache-2.0), downloaded and verified with their
+  image projector.
+- **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`. `start-contextindex.ps1` (Windows)
+  or `start-contextindex.sh` (Linux, macOS) generates the database passwords into `.env`, starts ContextIndex of that version with
+  PostgreSQL, waits until it answers and opens it in the browser. Running it again keeps the passwords and the data.
+  On such a new installation every new project gets its own PostgreSQL database with no step under Administration: the first start
+  saves the bundled server as the database connection (runtime role without CREATEDB) and makes it the default for new projects
+  (audited). A later start never overwrites an administrator's choice; installations made without the start file are unchanged.
+- **Default models in the first-run setup:** a new step chooses the embedding model for new projects and the default chat model, each
+  with a recommendation preselected from the server's memory, processor threads, graphics card and free disk space. The downloads start
+  after the administrator is created and run in the background; a server without internet access still finishes the setup.
+- **The version is shown on every page of the first-run setup.**
+- **Model downloads in the top bar** (administrators): the running and recently ended chat and embedding model downloads with their
+  progress, next to the notifications, with links to the model pages.
+- **Indexing runs in the top bar:** a badge counts the runs that are indexing now in the projects you can read; the list (at most 100)
+  shows project, stage and progress and links to each run.
 - **Client agent usage reports:** administrators see, per user and per team (identity-provider group), the devices, projects, folders,
   files and storage and the syncs, uploads, index runs and indexing time of the last 7, 30 or 90 days, on *Client agents* > *Usage*;
   each user sees their own numbers on their *Client agents* page. Also `contextindex agents usage show [--all] [--days]` and
@@ -42,42 +74,20 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Changed
 
+- **The chat is on by default.** An installation where an administrator saved chat settings keeps the stored value; one that never saved
+  them now has the chat on. Without a downloaded chat model the chat page says what to do next, and no model or native runtime is loaded.
+- **Sidebar sections open and close.** Only the first section and the one of the current page start open, plugin pages included; the
+  browser remembers what you open and close. The collapsed icon-only sidebar shows every entry.
+- **The plugin store checks the signed catalog by itself:** when the store opens (at most once an hour) and once a day in the
+  background, also right after an update to another version. A server without internet access skips the check quietly and keeps the
+  last verified catalog. Administrators can switch this off in the ContextIndex Cloud section (also `catalogAutoCheck` in
+  `PUT /api/v1/admin/cloud/settings` and `contextindex cloud settings --catalog-auto-check on|off`); **Check the catalog** still works.
 - **Client agent offline queue:** while the server cannot be reached or is busy, `contextindex-agent run` records the changed files
   locally (paths and hashes, no content) and `status` shows them as queued with the time since when the server has not answered; such a
   folder is *waiting*, not in error. A network change (for example a VPN connecting) ends the wait at once, and the first attempt after
   an outage fetches the server's current rules before anything is uploaded, so exclusions or a stricter secret scan set meanwhile apply
   to the queued changes.
-
-- **Git-aware sync for the client agent:** a folder that is a Git working copy of a repository the server also indexes as a company
-  project (a remote-mirror folder) uploads only what differs from it. The agent names the commits its working copy is based on (commit
-  ids only), and the server takes every unchanged file from its own copy of the repository, but only from a project the owner can read,
-  only for paths that project indexes, and only when the content's hash is the one the agent reported. CRLF checkouts match too.
-
-- **Client agent sets up AI tools:** `contextindex-agent tools setup` adds the company server's MCP entry to Claude Code, VS Code and
-  Cursor of the OS user, `tools list` shows it and `tools remove` takes it out again. Opt-in, with a dry run; other servers stay, the
-  previous file is backed up, and no password, device token or API key is written (OAuth sign-in, or a reference to your own read-only
-  API key).
-- **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`. `start-contextindex.ps1` (Windows)
-  or `start-contextindex.sh` (Linux, macOS) generates the database passwords into `.env`, starts ContextIndex of that version with
-  PostgreSQL, waits until it answers and opens it in the browser. Running it again keeps the passwords and the data.
-  On such a new installation every new project gets its own PostgreSQL database with no step under Administration: the first start
-  saves the bundled server as the database connection (runtime role without CREATEDB) and makes it the default for new projects
-  (audited). A later start never overwrites an administrator's choice; installations made without the start file are unchanged.
-### Changed
-
-- **The chat is on by default.** An installation where an administrator saved chat settings keeps the stored value; one that never saved
-  them now has the chat on. Without a downloaded chat model the chat page says what to do next, and no model or native runtime is loaded.
-- **Sidebar sections open and close.** Only the first section and the one of the current page start open, plugin pages included; the
-  browser remembers what you open and close. The collapsed icon-only sidebar shows every entry.
-- **Default models in the first-run setup:** a new step chooses the embedding model for new projects and the default chat model, each with
-  a recommendation preselected from the server's memory, processor threads, graphics card and free disk space. The downloads start after
-  the administrator is created and run in the background; a server without internet access still finishes the setup.
-- **The version is shown on every page of the first-run setup.**
-### Highlights
-
-- **Arabic text in PDF files can be searched:** right-to-left text (Arabic, Hebrew, Persian, Urdu) of a PDF is indexed in reading
-  order. **After the update, each project's next indexing run reads its PDF files again**; projects without automatic runs need one run
-  started by hand.
+- On wide screens the page content is centred instead of staying at the side.
 
 ### Fixed
 
@@ -85,27 +95,17 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   reversed and Arabic as presentation forms, so no query found it. Such lines are now put into logical order glyph by glyph (ligatures
   included), presentation forms become ordinary letters and no space is left before an offset vowel mark; lines without right-to-left
   text are unchanged. The PDF analyzer's version is now 1.1.0, which has indexed PDF files analyzed again.
-### Fixed
-
 - A model download that just finished or failed can be started again at once; before, a retry in that moment was refused
   with "already running".
+- The setup wizard's PostgreSQL password field shows that a password is stored, instead of looking empty after a failed test.
+- The link to ContextIndex Cloud could be lost when the page, the link check and the background worker saved the connection state at
+  the same time.
+
 ### Security
 
 - On Windows the Vulkan loader is loaded from System32 only; before, a machine without Vulkan could load a `vulkan-1.dll` from
   the default search path.
 - The chat also defuses Llama 2, Mistral and DeepSeek control tokens that project files or web pages contain.
-- **Model downloads in the top bar** (administrators): the running and recently ended chat and embedding model downloads with their
-  progress, next to the notifications, with links to the model pages.
-- **Indexing runs in the top bar:** a badge counts the runs that are indexing now in the projects you can read; the list (at most 100)
-  shows project, stage and progress and links to each run.
-
-### Changed
-
-- On wide screens the page content is centred instead of staying at the side.
-
-### Fixed
-
-- The setup wizard's PostgreSQL password field shows that a password is stored, instead of looking empty after a failed test.
 
 ## [0.9.0-beta.6] - 2026-12-12
 
