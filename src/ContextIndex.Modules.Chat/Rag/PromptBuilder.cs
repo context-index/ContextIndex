@@ -251,18 +251,18 @@ public static partial class PromptBuilder
     public static string StripCitations(string answer) => CitationValidator.Marker().Replace(answer, "").Trim();
 
     /// <summary>
-    /// Tag-like text that could imitate the delimiters or a chat template's control tokens (&lt;|im_end|&gt;, &lt;end_of_turn&gt;, ...) is defused
+    /// Tag-like text that could imitate the delimiters or a chat template's control tokens (&lt;|im_end|&gt;, &lt;end_of_turn&gt;, [INST], &lt;&lt;SYS&gt;&gt;, DeepSeek's full-width bar tokens, ...) is defused
     /// (the prompt is tokenized with special tokens); control characters (except tab/newline) are removed.
     /// </summary>
     public static string Neutralize(string text)
     {
-        text = DelimiterLike().Replace(text, m => m.Value.Replace("<", "‹", StringComparison.Ordinal));
+        text = DelimiterLike().Replace(text, m => m.Value.Replace("<", "‹", StringComparison.Ordinal).Replace("[", "〔", StringComparison.Ordinal));
         return new string(text.Where(c => c is '\n' or '\t' || !char.IsControl(c)).ToArray());
     }
 
     private static string Attribute(string value) => Neutralize(value).Replace("\"", "'", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
 
-    [GeneratedRegex(@"</?\s*(?:source|system|instructions?|user|assistant|im_start|im_end|start_of_turn|end_of_turn|think|tool_call|tool_response|tools|s>|\|)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"</?\s*(?:source|system|instructions?|user|assistant|im_start|im_end|start_of_turn|end_of_turn|think|tool_call|tool_response|tools|s>|sys>|\||\uFF5C)|\[/?(?:INST|SYSTEM_PROMPT|AVAILABLE_TOOLS|TOOL_CALLS|TOOL_RESULTS)\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DelimiterLike();
 }
 
