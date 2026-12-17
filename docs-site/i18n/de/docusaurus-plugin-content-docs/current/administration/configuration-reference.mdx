@@ -98,6 +98,13 @@ Jedes Projekt hat seine eigene Datenbank: eine SQLite-Datei oder eine PostgreSQL
 | `ContextIndex:Storage:FederatedQueryConcurrency` | Ganzzahl | 32 | Projektdatenbanken, die von einer projektübergreifenden Suche parallel abgefragt werden. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | Ganzzahl | 30 | Zeitlimit für eine einzelne Projektdatenbank innerhalb einer projektübergreifenden Suche; langsamere Projekte werden als Teilausfälle gemeldet. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | Ganzzahl | 15 | Wie lange die Zuordnung von Projekten zu Datenbanken zwischengespeichert wird (Änderungen dieses Prozesses gelten sofort). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | boolesch | `false` | Wird von der [Docker-Startdatei](../installation/docker#start-file) gesetzt. `true` mit einer PostgreSQL-Verwaltungsdatenbank: Der erste Start speichert den Server der folgenden Schlüssel unter [Datenbankverbindungen](./database-connections) und macht ihn zum Standard für neue Projekte. Sobald dieser Standard gespeichert ist, ändert sich nichts mehr. |
+| `ContextIndex:Storage:BundledPostgres:Host` | Text | `postgres` | Servername des mitgelieferten PostgreSQL-Servers im Compose-Netzwerk. |
+| `ContextIndex:Storage:BundledPostgres:Port` | Ganzzahl | 5432 | Port dieses Servers. |
+| `ContextIndex:Storage:BundledPostgres:Username` | Text | `contextindex` | Rolle, die die Projektdatenbanken erstellt (braucht CREATEDB). |
+| `ContextIndex:Storage:BundledPostgres:Password` | Text | (keiner) | Passwort dieser Rolle. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | Text | `contextindex_runtime` | Rolle ohne CREATEDB, die in den Projektdatenbanken liest und schreibt; wird verwendet, wenn ihr Passwort gesetzt ist. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | Text | (keiner) | Passwort der Laufzeitrolle. Nicht gesetzt: Die Rolle, die die Datenbanken erstellt, liest und schreibt auch darin. |
 
 ## Anmeldung, Sitzungen, Proxys und Ratenbegrenzungen {#security}
 

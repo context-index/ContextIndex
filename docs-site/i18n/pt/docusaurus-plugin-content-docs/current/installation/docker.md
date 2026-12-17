@@ -18,8 +18,46 @@ ficheiros Compose:
 | `compose.postgres.yaml` | Sobreposição para `compose.yaml`: PostgreSQL com pgvector. |
 
 As sobreposições do PostgreSQL montam o script de inicialização `docker/postgres/initdb/10-contextindex.sh` do repositório: mantenha a pasta `docker/`
-junto dos ficheiros Compose. A forma mais simples de obter todos os ficheiros no local certo é usar o arquivo do código-fonte da versão (ou um
-clone do repositório na tag da versão).
+junto dos ficheiros Compose.
+O arquivo `contextindex-<version>-docker.zip` da versão contém estes ficheiros no local certo, juntamente com os
+[ficheiros de arranque](#start-file); um clone do repositório na tag da versão também serve.
+
+## A forma mais simples: um ficheiro de arranque (PostgreSQL) {#start-file}
+
+Precisa do Docker: Docker Desktop no Windows e no macOS, ou Docker Engine com o plugin Compose 2.17 ou mais recente no Linux.
+Transfira `contextindex-<version>-docker.zip` da versão, extraia-o e execute o ficheiro de arranque na pasta extraída.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux e macOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+O ficheiro de arranque:
+
+1. escreve `.env` com a versão da transferência e palavras-passe aleatórias da base de dados, legível apenas pelo seu utilizador; nunca as mostra;
+2. transfere as imagens e inicia o ContextIndex com PostgreSQL (`compose.release.yaml` com `compose.release.postgres.yaml`);
+3. aguarda até o ContextIndex responder, abre **http://127.0.0.1:5184** e mostra os comandos para o
+   [token de configuração](../getting-started/first-run-setup#the-setup-token) e para parar.
+
+Pode executá-lo novamente em qualquer altura: mantém o `.env` e os seus dados. As palavras-passe do `.env` abrem a sua base de
+dados: sem esse ficheiro, o ficheiro de arranque para em vez de criar novas. Se a porta 5184 estiver ocupada, defina
+`CONTEXTINDEX_PORT` no `.env` e execute-o novamente. Para atualizar, copie o `.env` para a pasta da nova transferência e siga
+[Atualização](./upgrading#docker).
+
+O PostgreSQL guarda a base de dados de gestão do ContextIndex e, numa instalação feita com o ficheiro de arranque, as bases
+de dados dos seus projetos: cada projeto novo recebe a sua própria base de dados, sem mais nenhum passo. No primeiro arranque, o
+servidor incluído é guardado em **Administração → Ligações de base de dados** (a função `contextindex` cria as bases de dados;
+`contextindex_runtime`, que não pode criar nenhuma, lê-as e escreve nelas) e passa a ser a predefinição dos projetos novos. Altere-a
+aí quando quiser: um arranque posterior não substitui a sua escolha e os projetos existentes ficam onde estão. Uma pasta cujo `.env`
+tenha sido escrito por si não é alterada; consulte
+[Bases de dados de projetos no PostgreSQL](#project-databases-on-postgresql).
 
 ## Início rápido {#quick-start}
 
@@ -180,7 +218,8 @@ Gere as palavras-passe, por exemplo com `openssl rand -hex 24`. Ambas são obrig
 | `CONTEXTINDEX_DB_PASSWORD` | – (obrigatória) | Palavra-passe da **função da aplicação** com a qual o ContextIndex estabelece ligação |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (obrigatória) | Palavra-passe do superutilizador `postgres`, apenas para administração (`psql`, `pg_dump`); o ContextIndex nunca a utiliza |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Nome da função da aplicação |
-| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | não definidas (comentadas no ficheiro) | Uma função de execução opcional sem CREATEDB (ver abaixo) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, sem palavra-passe (o [ficheiro de arranque](#start-file) gera uma) | Uma função de execução opcional sem CREATEDB, criada quando a palavra-passe está definida (ver abaixo) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` (o [ficheiro de arranque](#start-file) escreve `true`) | `true`: no primeiro arranque, o servidor incluído passa a ser a base de dados predefinida dos projetos novos |
 
 ### Inicie {#start}
 
@@ -218,6 +257,8 @@ Continuam a funcionar. Para os passar para uma função da aplicação separada,
 :::
 
 ### Bases de dados de projetos no PostgreSQL {#project-databases-on-postgresql}
+
+Numa instalação nova feita com o [ficheiro de arranque](#start-file), isto já está feito.
 
 A sobreposição define apenas a base de dados de **gestão**. Os novos projetos recebem bases de dados SQLite em `/data` até guardar o servidor PostgreSQL
 em **Administração → Ligações de base de dados**:

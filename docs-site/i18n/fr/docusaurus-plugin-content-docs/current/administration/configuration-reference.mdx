@@ -96,6 +96,13 @@ Chaque projet possède sa propre base de données : un fichier SQLite ou une ba
 | `ContextIndex:Storage:FederatedQueryConcurrency` | entier | 32 | Bases de données de projets interrogées en parallèle par une recherche portant sur plusieurs projets. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | entier | 30 | Délai maximal accordé à une base de données de projet dans une recherche portant sur plusieurs projets ; les projets plus lents sont signalés comme des échecs partiels. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | entier | 15 | Durée de mise en cache de l'affectation des projets aux bases de données (les modifications effectuées par ce processus s'appliquent immédiatement). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | booléen | `false` | Défini par le [fichier de démarrage Docker](../installation/docker#start-file). `true` avec une base de données de gestion PostgreSQL : le premier démarrage enregistre le serveur des clés ci-dessous dans [Connexions aux bases de données](./database-connections) et en fait le choix par défaut des nouveaux projets. Rien ne change une fois ce choix par défaut enregistré. |
+| `ContextIndex:Storage:BundledPostgres:Host` | texte | `postgres` | Nom du serveur PostgreSQL fourni, dans le réseau Compose. |
+| `ContextIndex:Storage:BundledPostgres:Port` | entier | 5432 | Port de ce serveur. |
+| `ContextIndex:Storage:BundledPostgres:Username` | texte | `contextindex` | Rôle qui crée les bases de données de projet (CREATEDB requis). |
+| `ContextIndex:Storage:BundledPostgres:Password` | texte | (aucune) | Mot de passe de ce rôle. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | texte | `contextindex_runtime` | Rôle sans CREATEDB qui lit et écrit dans les bases de données de projet ; utilisé lorsque son mot de passe est défini. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | texte | (aucune) | Mot de passe du rôle d'exécution. Non défini : le rôle qui crée les bases de données les lit et y écrit aussi. |
 
 ## Connexion, sessions, proxys et limites de débit {#security}
 

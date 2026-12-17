@@ -96,6 +96,13 @@ description: Κάθε κλειδί διαμόρφωσης του ContextIndex (a
 | `ContextIndex:Storage:FederatedQueryConcurrency` | ακέραιος | 32 | Βάσεις δεδομένων έργων στις οποίες υποβάλλονται ερωτήματα παράλληλα από μία αναζήτηση σε πολλά έργα. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | ακέραιος | 30 | Χρονικό όριο για μία βάση δεδομένων έργου στο πλαίσιο αναζήτησης σε πολλά έργα· τα πιο αργά έργα αναφέρονται ως μερικές αποτυχίες. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | ακέραιος | 15 | Για πόσο χρόνο αποθηκεύεται στην προσωρινή μνήμη η αντιστοίχιση έργων σε βάσεις δεδομένων (οι αλλαγές από αυτήν τη διεργασία εφαρμόζονται αμέσως). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | λογική τιμή | `false` | Ορίζεται από το [αρχείο εκκίνησης Docker](../installation/docker#start-file). `true` με βάση δεδομένων διαχείρισης PostgreSQL: η πρώτη εκκίνηση αποθηκεύει τον διακομιστή των παρακάτω κλειδιών στις [Συνδέσεις βάσεων δεδομένων](./database-connections) και τον κάνει προεπιλογή για τα νέα έργα. Αφού αποθηκευτεί η προεπιλογή, δεν αλλάζει τίποτα. |
+| `ContextIndex:Storage:BundledPostgres:Host` | κείμενο | `postgres` | Όνομα διακομιστή του ενσωματωμένου διακομιστή PostgreSQL, μέσα στο δίκτυο Compose. |
+| `ContextIndex:Storage:BundledPostgres:Port` | ακέραιος | 5432 | Θύρα αυτού του διακομιστή. |
+| `ContextIndex:Storage:BundledPostgres:Username` | κείμενο | `contextindex` | Ρόλος που δημιουργεί τις βάσεις δεδομένων των έργων (χρειάζεται CREATEDB). |
+| `ContextIndex:Storage:BundledPostgres:Password` | κείμενο | (καμία) | Κωδικός πρόσβασης αυτού του ρόλου. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | κείμενο | `contextindex_runtime` | Ρόλος χωρίς CREATEDB που διαβάζει και γράφει στις βάσεις δεδομένων των έργων· χρησιμοποιείται όταν έχει οριστεί ο κωδικός του. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | κείμενο | (καμία) | Κωδικός πρόσβασης του ρόλου εκτέλεσης. Αν δεν έχει οριστεί: ο ρόλος που δημιουργεί τις βάσεις δεδομένων διαβάζει και γράφει επίσης σε αυτές. |
 
 ## Σύνδεση, συνεδρίες, διακομιστές μεσολάβησης και όρια ρυθμού αιτημάτων {#security}
 

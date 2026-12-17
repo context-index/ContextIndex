@@ -96,6 +96,13 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:Storage:FederatedQueryConcurrency` | عدد صحيح | 32 | عدد قواعد بيانات المشاريع التي يُستعلَم منها بالتوازي في عملية بحث واحدة عبر المشاريع. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | عدد صحيح | 30 | المهلة المحددة لقاعدة بيانات مشروع واحدة ضمن بحث عبر المشاريع؛ ويُبلَّغ عن المشاريع الأبطأ بوصفها حالات فشل جزئي. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | عدد صحيح | 15 | مدة تخزين تعيين المشاريع لقواعد البيانات مؤقتًا (تُطبَّق تغييرات هذه العملية فورًا). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | منطقي | `false` | يضبطه [ملف تشغيل Docker](../installation/docker#start-file). عند `true` مع قاعدة بيانات إدارة على PostgreSQL: يحفظ التشغيل الأول خادم المفاتيح التالية ضمن [اتصالات قواعد البيانات](./database-connections) ويجعله الخيار الافتراضي للمشاريع الجديدة. لا يتغير شيء بعد حفظ الخيار الافتراضي. |
+| `ContextIndex:Storage:BundledPostgres:Host` | نص | `postgres` | اسم خادم PostgreSQL المرفق داخل شبكة Compose. |
+| `ContextIndex:Storage:BundledPostgres:Port` | عدد صحيح | 5432 | منفذ ذلك الخادم. |
+| `ContextIndex:Storage:BundledPostgres:Username` | نص | `contextindex` | الدور الذي ينشئ قواعد بيانات المشاريع (يحتاج إلى CREATEDB). |
+| `ContextIndex:Storage:BundledPostgres:Password` | نص | (لا شيء) | كلمة مرور ذلك الدور. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | نص | `contextindex_runtime` | دور من دون CREATEDB يقرأ ويكتب في قواعد بيانات المشاريع؛ يُستخدم عند تحديد كلمة مروره. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | نص | (لا شيء) | كلمة مرور دور وقت التشغيل. عند عدم تحديدها: الدور الذي ينشئ قواعد البيانات هو الذي يقرأ ويكتب فيها أيضًا. |
 
 ## تسجيل الدخول والجلسات والوكلاء وحدود المعدل {#security}
 

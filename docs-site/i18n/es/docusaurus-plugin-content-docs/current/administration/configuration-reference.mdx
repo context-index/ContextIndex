@@ -96,6 +96,13 @@ Cada proyecto tiene su propia base de datos: un archivo SQLite o una base de dat
 | `ContextIndex:Storage:FederatedQueryConcurrency` | entero | 32 | Bases de datos de proyecto consultadas en paralelo por una búsqueda entre proyectos. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | entero | 30 | Tiempo límite de una base de datos de proyecto dentro de una búsqueda entre proyectos; los proyectos más lentos se notifican como fallos parciales. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | entero | 15 | Cuánto tiempo se mantiene en caché la asignación de proyectos a bases de datos (los cambios de este proceso se aplican de inmediato). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | booleano | `false` | Lo define el [archivo de inicio de Docker](../installation/docker#start-file). `true` con una base de datos de administración PostgreSQL: el primer inicio guarda el servidor de las claves siguientes en [Conexiones de base de datos](./database-connections) y lo convierte en el predeterminado para los proyectos nuevos. Una vez guardado ese valor predeterminado, no cambia nada. |
+| `ContextIndex:Storage:BundledPostgres:Host` | texto | `postgres` | Nombre del servidor PostgreSQL incluido, dentro de la red de Compose. |
+| `ContextIndex:Storage:BundledPostgres:Port` | entero | 5432 | Puerto de ese servidor. |
+| `ContextIndex:Storage:BundledPostgres:Username` | texto | `contextindex` | Rol que crea las bases de datos de proyecto (necesita CREATEDB). |
+| `ContextIndex:Storage:BundledPostgres:Password` | texto | (ninguno) | Contraseña de ese rol. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | texto | `contextindex_runtime` | Rol sin CREATEDB que lee y escribe en las bases de datos de proyecto; se usa cuando su contraseña está definida. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | texto | (ninguno) | Contraseña del rol en tiempo de ejecución. Sin definir: el rol que crea las bases de datos también las lee y escribe. |
 
 ## Inicio de sesión, sesiones, proxies y límites de solicitudes {#security}
 

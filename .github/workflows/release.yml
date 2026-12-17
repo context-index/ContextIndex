@@ -426,10 +426,18 @@ jobs:
           "$RUNNER_TEMP/tool/contextindex" info --data "$RUNNER_TEMP/tool-data" > /dev/null
           dotnet tool install --tool-path "$RUNNER_TEMP/tool" --source dist ContextIndex.Agent --version "$VERSION"
           "$RUNNER_TEMP/tool/contextindex-agent" --version | grep -q "^contextindex-agent $VERSION "
+      # contextindex-<version>-docker.zip: the start files and Compose files, with this version as the image tag. Built in this job
+      # because it needs no platform; uploaded as archive-*, so the SBOM, checksum and publishing jobs take it along.
+      - name: Build the Docker start archive
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: scripts/release/build-docker-bundle.sh "$VERSION" dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-cli-tool
-          path: dist/*.nupkg
+          path: |
+            dist/*.nupkg
+            dist/*-docker.zip
           if-no-files-found: error
           retention-days: 30
 

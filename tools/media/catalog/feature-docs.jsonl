@@ -6388,6 +6388,7 @@
 {"feature": "config.storage.allow-shared-storage", "page": "administration/database-connections", "rules": ["setting ContextIndex:Storage:AllowSharedStorage"]}
 {"feature": "config.storage.allow-shared-storage", "page": "developer-guide/architecture", "rules": ["setting ContextIndex:Storage:AllowSharedStorage"]}
 {"feature": "config.storage.allow-shared-storage", "page": "user-guide/projects", "rules": ["screenshot projects/wizard-filetypes","setting ContextIndex:Storage:AllowSharedStorage"]}
+{"feature": "config.storage.bundled-postgres", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:BundledPostgres:Enabled","setting ContextIndex:Storage:BundledPostgres:Host","setting ContextIndex:Storage:BundledPostgres:Password"]}
 {"feature": "config.storage.catalog-refresh-seconds", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:CatalogRefreshSeconds"]}
 {"feature": "config.storage.connector-check-interval", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes"]}
 {"feature": "config.storage.connector-check-interval", "page": "administration/database-connections", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes"]}

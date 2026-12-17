@@ -18,8 +18,44 @@ file Compose:
 | `compose.postgres.yaml` | Overlay per `compose.yaml`: PostgreSQL con pgvector. |
 
 Gli overlay PostgreSQL montano lo script di inizializzazione `docker/postgres/initdb/10-contextindex.sh` dal repository: mantieni la cartella `docker/`
-accanto ai file Compose. Il modo più semplice per avere tutti i file al posto giusto è usare l'archivio dei sorgenti della release (oppure un
-clone del repository al tag della release).
+accanto ai file Compose.
+L'archivio `contextindex-<version>-docker.zip` della release contiene questi file al posto giusto, insieme ai
+[file di avvio](#start-file); va bene anche un clone del repository al tag della release.
+
+## Il modo più semplice: un file di avvio (PostgreSQL) {#start-file}
+
+Ti serve Docker: Docker Desktop su Windows e macOS, oppure Docker Engine con il plugin Compose 2.17 o successivo su Linux.
+Scarica `contextindex-<version>-docker.zip` dalla release, estrailo ed esegui il file di avvio nella cartella estratta.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux e macOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+Il file di avvio:
+
+1. scrive `.env` con la versione del download e password casuali del database, leggibile solo dal tuo utente; non le mostra mai;
+2. scarica le immagini e avvia ContextIndex con PostgreSQL (`compose.release.yaml` con `compose.release.postgres.yaml`);
+3. attende che ContextIndex risponda, apre **http://127.0.0.1:5184** e mostra i comandi per il
+   [token di configurazione](../getting-started/first-run-setup#the-setup-token) e per l'arresto.
+
+Puoi eseguirlo di nuovo in qualsiasi momento: conserva `.env` e i tuoi dati. Le password in `.env` aprono il tuo database: senza
+quel file, il file di avvio si ferma invece di crearne di nuove. Se la porta 5184 è occupata, imposta `CONTEXTINDEX_PORT` in
+`.env` ed eseguilo di nuovo. Per aggiornare, copia `.env` nella cartella del nuovo download e segui [Aggiornamento](./upgrading#docker).
+
+PostgreSQL contiene il database di gestione di ContextIndex e, in un'installazione fatta con il file di avvio, i database dei
+tuoi progetti: ogni nuovo progetto riceve un database proprio, senza altri passaggi. Al primo avvio il server incluso viene salvato
+in **Amministrazione → Connessioni ai database** (il ruolo `contextindex` crea i database; `contextindex_runtime`, che non può
+crearne, li legge e li scrive) e diventa il predefinito per i nuovi progetti. Puoi cambiarlo lì quando vuoi: un avvio successivo
+non sovrascrive la tua scelta e i progetti esistenti restano dove sono. Una cartella di cui hai scritto tu il file `.env` non viene
+modificata; vedi [Database di progetto su PostgreSQL](#project-databases-on-postgresql).
 
 ## Avvio rapido {#quick-start}
 
@@ -180,7 +216,8 @@ Genera le password, ad esempio con `openssl rand -hex 24`. Sono entrambe obbliga
 | `CONTEXTINDEX_DB_PASSWORD` | – (obbligatoria) | Password del **ruolo applicativo** con cui ContextIndex si connette |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (obbligatoria) | Password del superutente `postgres`, solo per l'amministrazione (`psql`, `pg_dump`); ContextIndex non la usa mai |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Nome del ruolo applicativo |
-| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | non impostate (commentate nel file) | Un ruolo di runtime facoltativo senza CREATEDB (vedi sotto) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, nessuna password (il [file di avvio](#start-file) ne genera una) | Un ruolo di runtime facoltativo senza CREATEDB, creato quando la password è impostata (vedi sotto) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` (il [file di avvio](#start-file) scrive `true`) | `true`: al primo avvio il server incluso diventa il database predefinito dei nuovi progetti |
 
 ### Avvia {#start}
 
@@ -218,6 +255,8 @@ Continuano a funzionare. Per passare a un ruolo applicativo separato, segui
 :::
 
 ### Database di progetto su PostgreSQL {#project-databases-on-postgresql}
+
+In una nuova installazione fatta con il [file di avvio](#start-file) è già fatto.
 
 L'overlay imposta solo il database di **gestione**. I nuovi progetti ricevono database SQLite in `/data` finché non salvi il server PostgreSQL
 in **Amministrazione → Connessioni ai database**:

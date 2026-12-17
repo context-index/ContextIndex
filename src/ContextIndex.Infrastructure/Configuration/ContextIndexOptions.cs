@@ -192,6 +192,27 @@ public sealed class ProjectStorageOptions
     public int ProjectQueryTimeoutSeconds { get; set; } = 30;
     /// <summary>How long assignments are cached before they are re-read (changes made by this process apply immediately).</summary>
     public int CatalogRefreshSeconds { get; set; } = 15;
+    /// <summary>The PostgreSQL server that comes with the installation; the Docker start files switch it on for a new installation.</summary>
+    public BundledPostgresOptions BundledPostgres { get; set; } = new();
+}
+
+/// <summary>
+/// <c>ContextIndex:Storage:BundledPostgres</c>: with <see cref="Enabled"/> and a PostgreSQL management database, the first start of
+/// the web host saves this server under Administration → Database connections and makes it the default for new projects. Once the
+/// default was saved (by that start or by an administrator), nothing here is read again.
+/// </summary>
+public sealed class BundledPostgresOptions
+{
+    public bool Enabled { get; set; }
+    /// <summary>Server name inside the Compose network.</summary>
+    public string Host { get; set; } = "postgres";
+    public int Port { get; set; } = 5432;
+    /// <summary>The role that creates project databases (CREATEDB).</summary>
+    public string Username { get; set; } = "contextindex";
+    public string? Password { get; set; }
+    /// <summary>The role with data access only; used when <see cref="RuntimePassword"/> is set.</summary>
+    public string RuntimeUsername { get; set; } = "contextindex_runtime";
+    public string? RuntimePassword { get; set; }
 }
 
 /// <summary>

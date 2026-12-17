@@ -59,6 +59,7 @@ case "${1:-}" in
     echo "| macOS, Intel ² | not available | [\`.pkg\`]($FILES/contextindex-agent-$IMAGE_TAG-osx-x64.pkg) · [\`.tar.gz\`]($FILES/contextindex-agent-$IMAGE_TAG-osx-x64.tar.gz) |"
     echo "| Linux x64 | [\`.deb\`]($FILES/contextindex-$IMAGE_TAG-linux-x64.deb) · [\`.rpm\`]($FILES/contextindex-$IMAGE_TAG-linux-x64.rpm) · [\`.tar.gz\`]($FILES/contextindex-$IMAGE_TAG-linux-x64.tar.gz) | [\`.deb\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-x64.deb) · [\`.rpm\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-x64.rpm) · [\`.tar.gz\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-x64.tar.gz) |"
     echo "| Linux ARM64 | [\`.deb\`]($FILES/contextindex-$IMAGE_TAG-linux-arm64.deb) · [\`.rpm\`]($FILES/contextindex-$IMAGE_TAG-linux-arm64.rpm) · [\`.tar.gz\`]($FILES/contextindex-$IMAGE_TAG-linux-arm64.tar.gz) | [\`.deb\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-arm64.deb) · [\`.rpm\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-arm64.rpm) · [\`.tar.gz\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-arm64.tar.gz) |"
+    echo "| Docker with PostgreSQL (one start file) | [\`.zip\`]($FILES/contextindex-$IMAGE_TAG-docker.zip) | — |"
     echo "| .NET tools (.NET 11 SDK) | [\`.nupkg\`]($FILES/ContextIndex.Cli.$IMAGE_TAG.nupkg) and one package per platform | [\`.nupkg\`]($FILES/ContextIndex.Agent.$IMAGE_TAG.nupkg) and one package per platform |"
     echo
     echo "¹ Embeddings use DirectML (GPU) as on Windows x64; the local AI chat runs on the CPU only (llama.cpp has no Vulkan build for ARM64)."
@@ -135,6 +136,8 @@ case "${1:-}" in
     echo
     echo "For daily use, the Compose files of the release (\`compose.release.yaml\`, with PostgreSQL: \`compose.release.postgres.yaml\`) keep the"
     echo "version in \`.env\` and harden the container (the commands use \`docker compose\`, Compose v2)."
+    echo "With PostgreSQL, \`contextindex-$IMAGE_TAG-docker.zip\` does it for you: extract it and run \`start-contextindex.ps1\` (Windows)"
+    echo "or \`sh start-contextindex.sh\` (Linux, macOS)."
     echo "Step by step: [Docker and Docker Compose](https://docs.contextindex.ch/docs/installation/docker)."
     echo
     echo "</details>"
