@@ -53,6 +53,15 @@ From the CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `cont
 not with the plugin-package publisher keys. A catalog that does not verify is not shown; the last verified one stays. Each plugin shows
 whether a free licence is offered and the licence installed here.
 
+You do not have to choose it: opening the plugin store fetches the catalog when none was fetched for this version yet or the last fetch is
+more than an hour old, and the background check fetches it once a day (and right after an update to another version). Offline, the
+background check is skipped quietly and the last verified catalog stays.
+
+The switch <span class="ci-ui" data-key="CloudCatalogAutoCheck">Check the plugin catalog automatically</span> (next to the licence e-mail, saved with it; on by default) turns both automatic
+checks off: the ContextIndex Cloud is then contacted for the catalog only with Check the catalog or Retry. The change is audited
+(`cloud.settings-changed`, old → new). HTTP API: `catalogAutoCheck` of `PUT /api/v1/admin/cloud/settings`; CLI:
+`contextindex cloud settings --catalog-auto-check off`.
+
 **Download** installs the plugin's package for exactly this ContextIndex version: the server opens a download session with the linked
 account (`POST <CloudUrl>/api/v1/downloads/sessions`, with the exact version in the `ContextIndex-Version` header), downloads the parts directly from
 the storage links (HTTPS only), checks each part's size and SHA-256 against the session **and** the signed catalog, and installs the package

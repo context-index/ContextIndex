@@ -128,7 +128,7 @@ toc_max_heading_level: 2
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Ξεκινά τη σύνδεση αυτής της εγκατάστασης με έναν λογαριασμό ContextIndex Cloud (device flow): επιστρέφει τον κωδικό προς έγκριση στο πρόγραμμα περιήγησης. | Διαχειριστής |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Αποσυνδέει αυτή την εγκατάσταση από τον λογαριασμό ContextIndex Cloud (ή ακυρώνει μια σύνδεση σε εξέλιξη)· οι εγκατεστημένες άδειες χρήσης διατηρούνται. | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Ελέγχει μία φορά αν η σύνδεση εγκρίθηκε (τηρεί το διάστημα του cloud)· αν εγκρίθηκε, το διακριτικό της εγκατάστασης (instance token) αποθηκεύεται κρυπτογραφημένο. | Διαχειριστής |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Ορίζει το e-mail άδειας: τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις (κενό: ο διαχειριστής που ενεργεί). | Διαχειριστής |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Ορίζει το e-mail άδειας (τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις· κενό: ο διαχειριστής που ενεργεί) και αν ο υπογεγραμμένος κατάλογος ελέγχεται αυτόματα (catalogAutoCheck, ενεργό από προεπιλογή· αν παραλειφθεί: αμετάβλητο). | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | Το κατάστημα cloud: ο επαληθευμένος κατάλογος ακριβώς αυτής της έκδοσης του ContextIndex με ό,τι είναι εγκατεστημένο και αδειοδοτημένο εδώ. | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Ανακτά τον υπογεγραμμένο κατάλογο cloud αυτής της έκδοσης του ContextIndex και τον επαληθεύει με το κλειδί αδειών του cloud (δεν εγκαθίσταται τίποτα). | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Οι τρέχοντες όροι άδειας χρήσης (έκδοση και σύνδεσμος), που εμφανίζονται με την επιβεβαίωση μη εμπορικής χρήσης μιας δωρεάν άδειας Personal. | Διαχειριστής |
@@ -5187,7 +5187,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Ορίζει το e-mail άδειας: τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις (κενό: ο διαχειριστής που ενεργεί).
+Ορίζει το e-mail άδειας (τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις· κενό: ο διαχειριστής που ενεργεί) και αν ο υπογεγραμμένος κατάλογος ελέγχεται αυτόματα (catalogAutoCheck, ενεργό από προεπιλογή· αν παραλειφθεί: αμετάβλητο).
 
 | | |
 |---|---|
@@ -7947,6 +7947,7 @@ curl -X DELETE \
 | `tokenUnreadable` | λογική τιμή | ναι |  |
 | `freeLicenses` | πίνακας από [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | ναι |  |
 | `suggestedEmail` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `catalogAutoCheck` | λογική τιμή | όχι | Προεπιλογή: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +7993,7 @@ curl -X DELETE \
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `licenseEmail` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `catalogAutoCheck` | λογική τιμή, με δυνατότητα null | όχι |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 

@@ -430,7 +430,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`cloud link`](#cloud-link) | Distant | Lier le serveur à un compte ContextIndex Cloud : affiche le code à approuver dans le navigateur (flux d'appareil). |
 | [`cloud link-poll`](#cloud-link-poll) | Distant | Vérifier une fois si la liaison a été approuvée (le jeton d'instance est alors stocké chiffré sur le serveur). |
 | [`cloud unlink`](#cloud-unlink) | Distant | Délier le serveur de son compte ContextIndex Cloud (ou annuler une liaison en cours) ; les licences installées sont conservées. |
-| [`cloud settings`](#cloud-settings) | Distant | Définir l'e-mail de licence : le compte de l'installation pour lequel les postes sont activés. |
+| [`cloud settings`](#cloud-settings) | Distant | Définir l'e-mail de licence (le compte de l'installation pour lequel les postes sont activés) et la vérification automatique du catalogue. |
 | [`cloud store`](#cloud-store) | Distant | La boutique cloud : le catalogue vérifié de cette version de ContextIndex, avec ce qui est installé et sous licence ici. |
 | [`cloud store-refresh`](#cloud-store-refresh) | Distant | Récupérer le catalogue cloud signé de cette version de ContextIndex et le vérifier avec la clé de licence du cloud. |
 | [`cloud terms`](#cloud-terms) | Distant | Les conditions de licence actuelles (version et lien) auxquelles se rapporte la confirmation d'usage non commercial. |
@@ -7662,10 +7662,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-Définir l'e-mail de licence : le compte de l'installation pour lequel les postes sont activés.
+Définir l'e-mail de licence (le compte de l'installation pour lequel les postes sont activés) et la vérification automatique du catalogue.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7677,6 +7677,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | Option | Description |
 |---|---|
 | `--license-email <e-mail>` | L'e-mail d'un compte actif ; omettez-le pour utiliser celui de l'administrateur qui agit. |
+| `--catalog-auto-check <on\|off>` | Vérifier le catalogue signé à l'ouverture de la boutique et une fois par jour (on, par défaut) ou uniquement sur demande (off) ; l'e-mail de licence est conservé sauf si --license-email est indiqué. |
 
 ### `contextindex cloud store` {#cloud-store}
 

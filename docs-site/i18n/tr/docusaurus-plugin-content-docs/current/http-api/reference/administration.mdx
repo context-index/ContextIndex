@@ -128,7 +128,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Bu kurulumu bir ContextIndex Cloud hesabına bağlamayı başlat (cihaz akışı): tarayıcıda onaylanacak kodu döndürür. | Yönetici |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Bu kurulumun ContextIndex Cloud hesabıyla bağlantısını kaldır (veya süren bir bağlamayı iptal et); kurulu lisanslar korunur. | Yönetici |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Bağlamanın onaylanıp onaylanmadığını bir kez denetle (bulutun belirlediği aralığa uyulur); onaylandıysa örnek token'ı şifrelenmiş olarak saklanır. | Yönetici |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Lisans e-postasını ayarla: bu kurulumda koltukların etkinleştirildiği hesap (boş: işlemi yapan yönetici). | Yönetici |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Lisans e-postasını (bu kurulumda koltukların etkinleştirildiği hesap; boş: işlemi yapan yönetici) ve imzalı kataloğun otomatik denetlenip denetlenmeyeceğini (catalogAutoCheck, varsayılan olarak açık; belirtilmezse: değişmez) ayarla. | Yönetici |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | Bulut mağazası: tam olarak bu ContextIndex sürümünün doğrulanmış kataloğu ve burada kurulu ve lisanslı olanlar. | Yönetici |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Bu ContextIndex sürümünün imzalı bulut kataloğunu getir ve bulutun lisans anahtarıyla doğrula (hiçbir şey kurulmaz). | Yönetici |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Ücretsiz bir Personal lisansının ticari olmayan kullanım onayıyla birlikte gösterilen güncel lisans koşulları (sürüm ve bağlantı). | Yönetici |
@@ -5187,7 +5187,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Lisans e-postasını ayarla: bu kurulumda koltukların etkinleştirildiği hesap (boş: işlemi yapan yönetici).
+Lisans e-postasını (bu kurulumda koltukların etkinleştirildiği hesap; boş: işlemi yapan yönetici) ve imzalı kataloğun otomatik denetlenip denetlenmeyeceğini (catalogAutoCheck, varsayılan olarak açık; belirtilmezse: değişmez) ayarla.
 
 | | |
 |---|---|
@@ -7947,6 +7947,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `tokenUnreadable` | mantıksal | evet |  |
 | `freeLicenses` | [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) dizisi | evet |  |
 | `suggestedEmail` | dize, null olabilir | hayır |  |
+| `catalogAutoCheck` | mantıksal | hayır | Varsayılan: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +7993,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `licenseEmail` | dize, null olabilir | evet |  |
+| `catalogAutoCheck` | mantıksal, null olabilir | hayır |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 

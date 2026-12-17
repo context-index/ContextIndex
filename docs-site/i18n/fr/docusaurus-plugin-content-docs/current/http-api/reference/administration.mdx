@@ -128,7 +128,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Commence à lier cette installation à un compte ContextIndex Cloud (flux d'appareil) : renvoie le code à approuver dans le navigateur. | Administrateur |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Délie cette installation du compte ContextIndex Cloud (ou annule une liaison en cours) ; les licences installées sont conservées. | Administrateur |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Vérifie une fois si la liaison a été approuvée (en respectant l'intervalle du cloud) ; si c'est le cas, le jeton d'instance est stocké chiffré. | Administrateur |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Définit l'e-mail de licence : le compte de cette installation pour lequel les postes sont activés (vide : l'administrateur qui agit). | Administrateur |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Définit l'e-mail de licence (le compte de cette installation pour lequel les postes sont activés ; vide : l'administrateur qui agit) et si le catalogue signé est vérifié automatiquement (catalogAutoCheck, activé par défaut ; omis : inchangé). | Administrateur |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | La boutique cloud : le catalogue vérifié de cette version précise de ContextIndex, avec ce qui est installé et sous licence ici. | Administrateur |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Récupère le catalogue cloud signé de cette version de ContextIndex et le vérifie avec la clé de licence du cloud (rien n'est installé). | Administrateur |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Les conditions de licence actuelles (version et lien), affichées avec la confirmation d'usage non commercial d'une licence Personal gratuite. | Administrateur |
@@ -5187,7 +5187,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Définit l'e-mail de licence : le compte de cette installation pour lequel les postes sont activés (vide : l'administrateur qui agit).
+Définit l'e-mail de licence (le compte de cette installation pour lequel les postes sont activés ; vide : l'administrateur qui agit) et si le catalogue signé est vérifié automatiquement (catalogAutoCheck, activé par défaut ; omis : inchangé).
 
 | | |
 |---|---|
@@ -7947,6 +7947,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `tokenUnreadable` | booléen | oui |  |
 | `freeLicenses` | tableau de [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | oui |  |
 | `suggestedEmail` | chaîne, accepte null | non |  |
+| `catalogAutoCheck` | booléen | non | Par défaut : `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +7993,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
 | `licenseEmail` | chaîne, accepte null | oui |  |
+| `catalogAutoCheck` | booléen, accepte null | non |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
