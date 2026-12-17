@@ -42,6 +42,10 @@ public static class ClientAgentUsage
     public const string DownloadArchive = "agent.download.archive";
     /// <summary>A device's agent ran from its background start (Scheduled Task, LaunchAgent, systemd user unit) for the first time.</summary>
     public const string AutostartInstalled = "agent.autostart.installed";
+    /// <summary><c>contextindex-agent tools setup</c> set up the company MCP server in this AI tool, once per device and tool.</summary>
+    public const string AiToolClaude = "agent.ai-tool.claude";
+    public const string AiToolVsCode = "agent.ai-tool.vscode";
+    public const string AiToolCursor = "agent.ai-tool.cursor";
     /// <summary>The agent's Windows Installer package was downloaded from the server's mirror.</summary>
     public const string DownloadWindowsMsi = "agent.download.windows-msi";
     /// <summary>The agent's macOS installer package was downloaded from the server's mirror.</summary>
@@ -86,8 +90,11 @@ public static class ClientAgentUsage
         RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive, DownloadWindowsMsi, DownloadMacOsPkg, DownloadLinuxDeb,
         DownloadLinuxRpm, DownloadSettingsFile, PackagesFetched, PackagesImported, ConnectApproved, ConnectDenied, AutostartInstalled, AreaSuspended, AreaResumed,
         AreaDeleted, AreaQuotaChanged, AreaDeletionScheduled, DiagnosticsViewed, NotifiedDeviceStale, NotifiedQuotaWarning, NotifiedQuotaExceeded, NotifiedSyncFailed,
-        NotifiedRevokedDeviceCalling, NotifiedTokenReuse,
+        NotifiedRevokedDeviceCalling, NotifiedTokenReuse, AiToolClaude, AiToolVsCode, AiToolCursor,
     ];
+
+    /// <summary>The meter of an AI tool the agent reports as set up, or null for a name the server does not know.</summary>
+    public static string? AiTool(string? tool) => tool switch { "claude" => AiToolClaude, "vscode" => AiToolVsCode, "cursor" => AiToolCursor, _ => null };
 
     /// <summary>The download meter of an agent package file name (by its extension).</summary>
     public static string Download(string fileName) => fileName switch

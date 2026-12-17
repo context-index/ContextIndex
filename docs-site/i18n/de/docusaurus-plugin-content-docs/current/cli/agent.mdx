@@ -7,7 +7,7 @@ description: "Alle Befehle von contextindex-agent, dem Client-Agent, der Ordner 
 
 Diese Seite wird aus den Befehlsdefinitionen des Agents generiert und stimmt daher immer mit `contextindex-agent --help` und `contextindex-agent <command> --help` überein. Der Agent läuft für einen Betriebssystembenutzer, spricht per HTTPS mit den Endpunkten `/api/agent/v1` des Servers, verwendet sein eigenes Gerätetoken und lädt nur die Dateien hoch, die der Server indizieren würde.
 
-12 Befehle. Jeder Befehl akzeptiert `--json` (JSON-Ausgabe) und `--help`; Befehle, die vor einer destruktiven Aktion nachfragen, akzeptieren `--yes`.
+13 Befehle. Jeder Befehl akzeptiert `--json` (JSON-Ausgabe) und `--help`; Befehle, die vor einer destruktiven Aktion nachfragen, akzeptieren `--yes`.
 
 | Befehl | Zusammenfassung |
 |---|---|
@@ -23,6 +23,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Agents generiert und stimmt dah
 | [`logout`](#logout) | Dieses Gerät auf dem Server widerrufen und das Gerätetoken sowie den lokalen Zustand dieses Betriebssystembenutzers löschen. |
 | [`configure`](#configure) | Die wirksamen Einstellungen und ihre Herkunft anzeigen oder die Einstellungen dieses Betriebssystembenutzers oder des Computers ändern. |
 | [`autostart`](#autostart) | Startet den Agent bei jeder Anmeldung dieses OS-Benutzers (oder aller Benutzer) im Hintergrund, entfernt diesen Start oder zeigt ihn an. |
+| [`tools`](#tools) | Den ContextIndex-MCP-Server der Firma in Claude Code, VS Code und Cursor dieses Betriebssystembenutzers einrichten, diese Einrichtung anzeigen oder sie entfernen. |
 
 ## Einstellungen {#settings}
 
@@ -290,3 +291,28 @@ contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
 |---|---|
 | `--all-users` | Für alle Benutzer dieses Computers statt nur für diesen OS-Benutzer (erfordert eine Eingabeaufforderung mit erhöhten Rechten oder root). |
 | `--start` | Mit install: startet den Agent auch sofort (nur dieser OS-Benutzer). |
+
+## `contextindex-agent tools` {#tools}
+
+Den ContextIndex-MCP-Server der Firma in Claude Code, VS Code und Cursor dieses Betriebssystembenutzers einrichten, diese Einrichtung anzeigen oder sie entfernen.
+
+Das Tool ist claude, vscode, cursor oder all (jedes für diesen Betriebssystembenutzer gefundene Tool). Ohne diesen Befehl wird nichts geschrieben. In der benutzerweiten Konfigurationsdatei des Tools wird nur der Eintrag namens contextindex hinzugefügt, geändert oder entfernt; andere Server und Einstellungen bleiben, die bisherige Datei bleibt als Sicherung erhalten, und eine Datei, die kein reines JSON ist (auch mit Kommentaren), bleibt unverändert. Es wird kein Passwort, Gerätetoken oder API-Schlüssel geschrieben: Mit OAuth meldet dich das Tool über den Browser an, mit api-key nennt der Eintrag nur, woher das Tool deinen schreibgeschützten API-Schlüssel liest.
+
+```text
+contextindex-agent tools <list|setup|remove> [tool] [--dry-run] [--auth <oauth|api-key>] [--client-id <id>] [--replace] [--server <url>] [--proxy <url>] [--extra-root-certificate <file>]
+```
+
+| | |
+|---|---|
+| Server-API | `GET /.well-known/oauth-authorization-server` |
+| Auf dem Server auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--dry-run` | Mit setup oder remove: anzeigen, welche Dateien sich wie ändern würden, ohne etwas zu schreiben. |
+| `--auth <oauth\|api-key>` | Mit setup: wie sich das Tool anmeldet (Standard: oauth, wenn sich Anwendungen beim Server selbst registrieren dürfen, sonst api-key). |
+| `--client-id <id>` | Mit setup und OAuth: die Client-ID, die dein Administrator registriert hat, für einen Server ohne Selbstregistrierung. |
+| `--replace` | Mit setup: einen Server namens contextindex überschreiben, der woanders hinzeigt. |
+| `--server <url>` | Die Serveradresse (Standard: der Server, bei dem dieser Computer registriert ist, sonst der konfigurierte). |
+| `--proxy <url>` | Für diesen Lauf diesen HTTP-Proxy statt des konfigurierten verwenden (Standard: der System-Proxy). |
+| `--extra-root-certificate <file>` | Für diesen Lauf diesem PEM- oder DER-Stammzertifikat zusätzlich zu denen des Systems vertrauen. |

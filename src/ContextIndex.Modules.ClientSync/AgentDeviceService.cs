@@ -355,6 +355,8 @@ public sealed class AgentDeviceService(
         }
         await db.SaveChangesAsync(cancellationToken);
         if (request.AutostartInstalled) usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.AutostartInstalled);
+        foreach (var tool in (request.AiToolsSetUp ?? []).Distinct(StringComparer.Ordinal))
+            if (ClientAgentUsage.AiTool(tool) is { } toolKey) usage?.Count(FeatureUsageKeys.Feature, toolKey);
 
         var storage = await db.ClientStorage.AsNoTracking().FirstOrDefaultAsync(s => s.OwnerUserId == device.OwnerUserId, cancellationToken);
         var sources = await db.ClientSources.AsNoTracking().Where(s => s.OwnerUserId == device.OwnerUserId).OrderBy(s => s.CreatedAt).ToListAsync(cancellationToken);

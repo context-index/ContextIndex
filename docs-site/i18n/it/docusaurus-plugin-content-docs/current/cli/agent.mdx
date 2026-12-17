@@ -7,7 +7,7 @@ description: "Tutti i comandi di contextindex-agent, l'agente client che sincron
 
 Questa pagina è generata dalle definizioni dei comandi dell'agente, quindi corrisponde sempre a `contextindex-agent --help` e `contextindex-agent <command> --help`. L'agente viene eseguito per un utente del sistema operativo, comunica via HTTPS con gli endpoint `/api/agent/v1` del server con il proprio token del dispositivo e carica solo i file che il server indicizzerebbe.
 
-12 comandi. Ogni comando accetta `--json` (output JSON) e `--help`; i comandi che chiedono conferma prima di un'azione distruttiva accettano `--yes`.
+13 comandi. Ogni comando accetta `--json` (output JSON) e `--help`; i comandi che chiedono conferma prima di un'azione distruttiva accettano `--yes`.
 
 | Comando | Riepilogo |
 |---|---|
@@ -23,6 +23,7 @@ Questa pagina è generata dalle definizioni dei comandi dell'agente, quindi corr
 | [`logout`](#logout) | Revoca questo dispositivo sul server ed elimina il token del dispositivo e lo stato locale di questo utente del sistema operativo. |
 | [`configure`](#configure) | Mostra le impostazioni effettive e la loro origine, oppure modifica le impostazioni di questo utente del sistema operativo o del computer. |
 | [`autostart`](#autostart) | Avvia l'agente in background a ogni accesso di questo utente del sistema (o di tutti gli utenti), rimuove questo avvio o lo mostra. |
+| [`tools`](#tools) | Configura il server MCP di ContextIndex dell'azienda in Claude Code, VS Code e Cursor di questo utente del sistema operativo, mostra questa configurazione o rimuovila. |
 
 ## Impostazioni {#settings}
 
@@ -290,3 +291,28 @@ contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
 |---|---|
 | `--all-users` | Per tutti gli utenti di questo computer invece che solo per questo utente del sistema (richiede un prompt con privilegi elevati o root). |
 | `--start` | Con install: avvia anche subito l'agente (solo questo utente del sistema). |
+
+## `contextindex-agent tools` {#tools}
+
+Configura il server MCP di ContextIndex dell'azienda in Claude Code, VS Code e Cursor di questo utente del sistema operativo, mostra questa configurazione o rimuovila.
+
+Lo strumento è claude, vscode, cursor o all (ogni strumento trovato per questo utente del sistema operativo). Senza questo comando non viene scritto nulla. Nel file di configurazione utente dello strumento viene aggiunta, modificata o rimossa solo la voce di nome contextindex; gli altri server e le altre impostazioni restano, il file precedente viene conservato come copia di backup e un file che non è JSON puro (commenti compresi) non viene toccato. Non viene scritta alcuna password, token del dispositivo o chiave API: con OAuth lo strumento ti fa accedere tramite il browser, con api-key la voce indica solo da dove lo strumento legge la tua chiave API di sola lettura.
+
+```text
+contextindex-agent tools <list|setup|remove> [tool] [--dry-run] [--auth <oauth|api-key>] [--client-id <id>] [--replace] [--server <url>] [--proxy <url>] [--extra-root-certificate <file>]
+```
+
+| | |
+|---|---|
+| API del server | `GET /.well-known/oauth-authorization-server` |
+| Audit sul server | Nessuno |
+
+| Opzione | Descrizione |
+|---|---|
+| `--dry-run` | Con setup o remove: mostra quali file cambierebbero e come, senza scrivere nulla. |
+| `--auth <oauth\|api-key>` | Con setup: come accede lo strumento (predefinito: oauth quando il server consente alle applicazioni di registrarsi da sole, altrimenti api-key). |
+| `--client-id <id>` | Con setup e OAuth: l'ID client registrato dal tuo amministratore, per un server senza registrazione autonoma. |
+| `--replace` | Con setup: sovrascrive un server di nome contextindex che punta altrove. |
+| `--server <url>` | L'indirizzo del server (predefinito: il server presso cui è registrato questo computer, altrimenti quello configurato). |
+| `--proxy <url>` | Usa questo proxy HTTP per questa esecuzione al posto di quello configurato (predefinito: il proxy di sistema). |
+| `--extra-root-certificate <file>` | Considera attendibile questo certificato radice PEM o DER per questa esecuzione, oltre a quelli del sistema. |
