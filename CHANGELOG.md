@@ -14,6 +14,21 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Model downloads in the top bar** (administrators): the running and recently ended chat and embedding model downloads with their
+  progress, next to the notifications, with links to the model pages.
+- **Indexing runs in the top bar:** a badge counts the runs that are indexing now in the projects you can read; the list (at most 100)
+  shows project, stage and progress and links to each run.
+
+### Changed
+
+- On wide screens the page content is centred instead of staying at the side.
+
+### Fixed
+
+- The setup wizard's PostgreSQL password field shows that a password is stored, instead of looking empty after a failed test.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

@@ -17,6 +17,11 @@
             <SystemIndicator />
         }
         <PluginTopBarItems />
+        @if (IsAdministrator)
+        {
+            <ModelDownloadsMenu />
+        }
+        <IndexingActivityMenu />
         <NotificationBell />
     </Status>
 </TopBar>
