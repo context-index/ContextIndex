@@ -1,6 +1,6 @@
 {
   "$comment": "Allow-list of the feature usage counts (usage report schema 2, section features). Keys are category:name. Tests check that every page route, MCP tool, API route group and CLI command of this build is listed, and nothing else of those. The receiver (contextindex-stats/receiver/src/feature-usage-keys.json) is not a copy: it keeps every key of this list, the same settings, and the keys retired here (older clients still send them); counts of keys missing there are dropped. version is the receiver list version this list was last synced with. FeatureUsageTests pins (version, number of keys, SHA-256) of this list and of the receiver's list; when it fails, its comment lists the sync steps.",
-  "version": 7,
+  "version": 6,
   "keys": {
     "page": [
       "/",
@@ -1531,6 +1531,10 @@
       "savings.naive-tokens.10k-100k",
       "savings.naive-tokens.1k-10k",
       "savings.naive-tokens.1m-plus",
+      "setup.chat-model.other",
+      "setup.chat-model.recommended",
+      "setup.embedding-model.other",
+      "setup.embedding-model.recommended",
       "search-reranker.applied",
       "search-reranker.candidates.11-50",
       "search-reranker.candidates.2-10",
