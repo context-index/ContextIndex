@@ -16,10 +16,10 @@ namespace ContextIndex.E2ETests.Tests;
 /// Images and files of the chat composer in a real browser: the dialog that names the plugin, picking, pasting and dropping with a test-only
 /// attachment handler, and sending.
 /// </summary>
-public sealed class ChatAttachmentsTests(ChatAttachmentsTests.Fixture fixture, PlaywrightFixture playwright)
-    : BrowserTest<ChatAttachmentsTests.Fixture>(fixture, playwright), IClassFixture<ChatAttachmentsTests.Fixture>
+public sealed class ChatAttachmentsTests(ChatAttachmentsTests.AttachmentServer fixture, PlaywrightFixture playwright)
+    : BrowserTest<ChatAttachmentsTests.AttachmentServer>(fixture, playwright), IClassFixture<ChatAttachmentsTests.AttachmentServer>
 {
-    public sealed class Fixture : SeededServerFixture
+    public sealed class AttachmentServer : SeededServerFixture
     {
         /// <summary>The test plugin is installed.</summary>
         public static volatile bool Installed;
@@ -48,7 +48,7 @@ public sealed class ChatAttachmentsTests(ChatAttachmentsTests.Fixture fixture, P
         public ActiveExtension<T>? Resolve<T>(string point, string? projectId = null) where T : class, IPluginExtension => host.Resolve<T>(point, projectId);
 
         public IReadOnlyList<ActiveExtension<T>> ResolveAll<T>(string point) where T : class, IPluginExtension =>
-            point == PluginExtensionPoints.ChatAttachments && Fixture.Installed
+            point == PluginExtensionPoints.ChatAttachments && AttachmentServer.Installed
                 ? Handlers.OfType<T>().Select(h => new ActiveExtension<T>("e2e.attachments/" + h.Id, "e2e.attachments", "E2E attachments", "1.0.0", h)).ToList()
                 : host.ResolveAll<T>(point);
 
@@ -85,7 +85,7 @@ public sealed class ChatAttachmentsTests(ChatAttachmentsTests.Fixture fixture, P
     public async Task Without_a_plugin_the_buttons_name_it_and_with_one_files_are_picked_pasted_dropped_and_sent()
     {
         byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];
-        Fixture.Installed = false;
+        AttachmentServer.Installed = false;
         await GotoAsync("/chat");
         await Page.GetByTestId("chat-add-image").ClickAsync();
         var dialog = Page.GetByTestId("chat-attachment-plugin-dialog");
@@ -94,7 +94,7 @@ public sealed class ChatAttachmentsTests(ChatAttachmentsTests.Fixture fixture, P
         await Page.Keyboard.PressAsync("Escape");
         await Expect(dialog).ToBeHiddenAsync();
 
-        Fixture.Installed = true;
+        AttachmentServer.Installed = true;
         await GotoAsync("/chat");
         var chips = Page.GetByTestId("chat-attachment");
         await Expect(Page.Locator("input[data-ci-attach=file]")).ToHaveCountAsync(1);
