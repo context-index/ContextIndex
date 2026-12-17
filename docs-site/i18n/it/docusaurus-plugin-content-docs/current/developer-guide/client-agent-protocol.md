@@ -37,7 +37,6 @@ questi commit presente sul branch indicizzato di quella cartella, altrimenti la 
 contenuto mancante di cui quella cartella indicizza il percorso e il cui contenuto in quel commit ha l'hash indicato (anche con terminatori
 di riga CRLF). `seeded` nella risposta li conta: non compaiono in `missing`, contano nella quota come il contenuto caricato e la voce di
 audit del commit li riporta. I contenuti oltre 16 MB, e tutto quando Git non è installato sul server, vengono caricati come di consueto.
-L'utilizzo è conteggiato come `agent.sync.git-seeded`.
 
 ### Pacchetti e caricamenti riprendibili {#packs-and-uploads}
 

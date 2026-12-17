@@ -38,8 +38,7 @@ remotos são comparados sem esquema, credenciais e `.git`) que o proprietário d
 commits que esteja no ramo indexado dessa pasta, ou, caso contrário, a ponta do ramo, e obtém do seu espelho bare cada conteúdo em falta
 cujo caminho essa pasta indexa e cujo conteúdo nesse commit tem o hash indicado (também com finais de linha CRLF). `seeded` na resposta
 conta-os: não constam de `missing`, contam para a quota como o conteúdo carregado e a entrada de auditoria do commit refere-os. O conteúdo
-acima de 16 MB, e tudo quando o Git não está instalado no servidor, é carregado como habitualmente. A utilização é contabilizada como
-`agent.sync.git-seeded`.
+acima de 16 MB, e tudo quando o Git não está instalado no servidor, é carregado como habitualmente.
 
 ### Pacotes e envios retomáveis {#packs-and-uploads}
 
