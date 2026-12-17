@@ -27,6 +27,9 @@ you can open it in the browser or download it.
 Text recognition in images and scanned PDF pages (OCR) is not part of this: a scanned PDF is indexed with
 its name and page structure only (its run lists it with the note that it has no text layer).
 
+Arabic, Hebrew, Persian and Urdu text in PDF files is indexed in reading order. A PDF usually stores such a line as it is drawn, from left to
+right; ContextIndex puts it back and turns Arabic presentation forms into ordinary letters, so that a search finds its words.
+
 ## What is indexed {#what-is-indexed}
 
 | Type | Files | Indexed | Anchor of a passage | Default maximum size |
