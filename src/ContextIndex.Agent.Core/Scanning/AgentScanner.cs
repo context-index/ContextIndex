@@ -40,8 +40,11 @@ public sealed class AgentScanner
     private const int BinaryProbeBytes = 8000;
     private const int MaxAttempts = 3;
 
-    /// <summary>The secret scan mode the cached results were made with (state meta key).</summary>
-    internal const string SecretModeMetaKey = "scan.secret-mode";
+    /// <summary>
+    /// The state meta key of the secret scan mode a folder's cached results were made with: per folder, so a folder scanned under another
+    /// mode never reuses its results (a missing key is a mismatch: every file is read again).
+    /// </summary>
+    internal static string SecretModeMetaKey(Guid rootId) => "scan.secret-mode." + rootId.ToString("D");
 
     /// <summary>Test hook: called after a file was hashed (count the reads).</summary>
     internal Action<string>? OnHashed { get; set; }
@@ -66,7 +69,7 @@ public sealed class AgentScanner
         }, cancellationToken);
 
         var secretMode = SecretScanModes.IsValid(rules.SecretScan) ? rules.SecretScan : SecretScanModes.Skip;
-        var reuseContentResults = state.GetMeta(SecretModeMetaKey) == secretMode;
+        var reuseContentResults = state.GetMeta(SecretModeMetaKey(root.RootId)) == secretMode;
         var previous = state.LoadFiles(root.RootId);
         var records = new List<AgentFileState>();
         var files = new List<ScannedFile>();
@@ -135,8 +138,7 @@ public sealed class AgentScanner
             skipped.AddRange(over.Select(o => new SkippedFile(o.Path, AgentSkipReasons.Limit)));
         }
 
-        state.RecordScan(root.RootId, records);
-        state.SetMeta(SecretModeMetaKey, secretMode);
+        if (state.RecordScan(root.RootId, records)) state.SetMeta(SecretModeMetaKey(root.RootId), secretMode);
         return new AgentScanResult(files, skipped, warnings, hashed, secretWarnings);
     }
 
