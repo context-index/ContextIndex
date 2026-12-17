@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Text;
 using ContextIndex.Modules.Chat.Runtime;
 using LLama;
 using LLama.Common;
@@ -26,6 +27,9 @@ internal sealed class LlamaSession : ILlamaModel
     private static string? ggmlBasePath;
     private readonly LLamaWeights weights;
     private readonly ILogger logger;
+    private readonly SemaphoreSlim imageGate = new(1, 1);
+    private MtmdWeights? projector;
+    private bool projectorOnGpu;
 
     private LlamaSession(LLamaWeights weights, LlamaLoadOptions options, ILogger logger)
     {
@@ -257,15 +261,90 @@ internal sealed class LlamaSession : ILlamaModel
                 RepeatPenalty = (float)(request.RepeatPenalty ?? 1.1), Seed = request.Seed ?? (uint)Random.Shared.Next(),
             },
         };
-        stats.PromptTokens = CountTokens(prompt);
-        await foreach (var piece in executor.InferAsync(prompt, inference, cancellationToken))
+        var images = request.Messages.SelectMany(m => m.Images ?? []).ToList();
+        stats.PromptTokens = CountTokens(prompt) + images.Count * IChatBackend.ImageTokens;
+        if (images.Count == 0)
         {
-            stats.CompletionTokens++;
-            if (piece.Length > 0) yield return piece;
+            await foreach (var piece in executor.InferAsync(prompt, inference, cancellationToken))
+            {
+                stats.CompletionTokens++;
+                if (piece.Length > 0) yield return piece;
+            }
+            yield break;
+        }
+        if (options.ProjectorPath is null) throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatAttachmentImagesUnsupported, request.Model.Name));
+        // ponytail: one answer with images at a time per model (the mtmd context is not thread safe); a pool of projectors if that ever matters.
+        await imageGate.WaitAsync(cancellationToken);
+        MtmdWeights? reader = null;
+        try
+        {
+            reader = await ProjectorAsync(options, cancellationToken);
+            using var context = weights.CreateContext(parameters, logger);
+            // Not LLamaSharp's InteractiveExecutor: it turns the end token into a new line and goes on generating.
+            var position = Evaluate(reader, context, prompt, images, parameters.BatchSize);
+            var decoder = new StreamingTokenDecoder(context);
+            var batch = new LLamaBatch();
+            while (stats.CompletionTokens < request.MaxOutputTokens && position < context.ContextSize)
+            {
+                var token = inference.SamplingPipeline.Sample(context.NativeHandle, -1);
+                if (token.IsEndOfGeneration(context.Vocab)) break;
+                stats.CompletionTokens++;
+                decoder.Add(token);
+                var piece = decoder.Read();
+                if (piece.Length > 0) yield return piece;
+                batch.Clear();
+                batch.Add(token, position++, LLamaSeqId.Zero, true);
+                var result = await context.DecodeAsync(batch, cancellationToken);
+                if (result != DecodeResult.Ok) throw new LLama.Exceptions.LLamaDecodeError(result);
+            }
+        }
+        finally
+        {
+            reader?.ClearMedia();
+            imageGate.Release();
         }
     }
 
-    public void Dispose() => weights.Dispose();
+    /// <summary>Reads the images into the context with the prompt (one marker per image) and returns the next position.</summary>
+    private static int Evaluate(MtmdWeights reader, LLamaContext context, string prompt, List<ChatAttachmentImage> images, uint batchSize)
+    {
+        SafeMtmdInputChunks? chunks;
+        try
+        {
+            // PNG, JPEG, GIF and BMP (llama.cpp's image reader); other formats fail here. The reader keeps each image until it is tokenized.
+            foreach (var image in images) reader.LoadMedia(image.Data);
+        }
+        catch (LLama.Exceptions.RuntimeError)
+        {
+            throw new ChatModelUnavailableException(ServiceMessages.ChatAttachmentImageUnreadable);
+        }
+        var status = reader.Tokenize(prompt, true, true, out chunks);
+        using var owned = chunks;
+        var position = 0;
+        if (status == 0 && chunks is not null)
+            status = reader.EvaluateChunks(chunks, context.NativeHandle, ref position, 0, (int)batchSize, true);
+        return status == 0 ? position : throw new LLama.Exceptions.RuntimeError($"The images could not be evaluated (status {status}).");
+    }
+
+    /// <summary>The projector, loaded with the first image (only answers with images pay its memory), again when the device changes.</summary>
+    private async Task<MtmdWeights> ProjectorAsync(LlamaGenerateOptions options, CancellationToken cancellationToken)
+    {
+        if (projector is not null && projectorOnGpu == options.Gpu) return projector;
+        projector?.Dispose();
+        projector = null;
+        var parameters = MtmdContextParams.Default();
+        parameters.UseGpu = options.Gpu;
+        parameters.NThreads = options.Threads;
+        parameters.ImageMaxTokens = IChatBackend.ImageTokens;
+        projectorOnGpu = options.Gpu;
+        return projector = await MtmdWeights.LoadFromFileAsync(options.ProjectorPath!, weights, parameters, cancellationToken);
+    }
+
+    public void Dispose()
+    {
+        projector?.Dispose();
+        weights.Dispose();
+    }
 }
 
 /// <summary>ggml's device functions that LLamaSharp does not bind (description, type, memory), resolved from the loaded ggml-base.</summary>

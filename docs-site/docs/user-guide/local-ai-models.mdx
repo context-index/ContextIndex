@@ -594,7 +594,7 @@ on the catalog cards, in the table of the other installed models and in the Hugg
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="The catalog filtered to models that read images: the filter, the counter and Gemma 3 with its Reads images badge"
+  alt="The catalog filtered to models that read images: the filter, the counter and a model with its Reads images badge"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -617,7 +617,7 @@ no badge is shown.
 | Ollama | The model's capabilities from `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Accepts images according to Ollama (the model’s capabilities).</span> |
 | OpenAI-compatible endpoint | The model information of `/v1/models`, where the server reports it (input modalities, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Accepts images according to the endpoint’s model information.</span> |
 
-The catalog downloads the model file only. Gemma 3 reads images once its projector file is in the model's folder: download
+The catalog's Qwen3-VL models (2B for smaller PCs, 8B for larger ones) are downloaded together with their projector and read images at once. For Gemma 3 the catalog downloads the model file only. Gemma 3 reads images once its projector file is in the model's folder: download
 `mmproj-model-f16.gguf` from the model's repository on Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) and copy it next to the model file.
 Until then the card says <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projector missing</span>: <span class="ci-ui"
 data-key="ModelVisionNeedsProjectorHint">This model reads images only with its multimodal projector file (mmproj), which is not installed:

@@ -235,6 +235,9 @@ Entradas do catálogo mantidas pelo operador, por exemplo modelos replicados int
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | booleano | `false` | O raciocínio é ativado ou desativado por pedido no prompt (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | booleano | `false` | Chamada de funções no formato Hermes/Qwen (as ferramentas de projeto apenas de leitura). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | booleano | (nenhum) | O modelo lê imagens através do seu ficheiro de projetor multimodal (`mmproj`): `true` ou `false`, conforme indica a ficha do modelo; não definido: desconhecido. Depois de instalado, o modelo lê imagens assim que o ficheiro do projetor estiver junto ao ficheiro do modelo. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | texto | (nenhum) | O ficheiro do projetor de imagens (`mmproj`) no mesmo repositório e na mesma revisão; é transferido com o modelo para que este leia imagens. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | texto | (nenhum) | SHA-256 do ficheiro do projetor. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | inteiro | 0 | Tamanho do ficheiro do projetor em bytes. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | número | (nenhum) | Amostragem durante o raciocínio: temperatura. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | número | (nenhum) | Amostragem durante o raciocínio: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | booleano | `true` | Repete a regra de citação após a pergunta. |

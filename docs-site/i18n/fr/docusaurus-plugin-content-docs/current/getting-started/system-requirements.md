@@ -118,12 +118,14 @@ Un modèle de langage a besoin de mémoire pour son fichier et son cache de cont
 |---|---|---|---|
 | Qwen2.5 0.5B Instruct Q4_K_M | 0,5 B | 0,46 Go | ≈ 1,0 Go |
 | IBM Granite 3.3 2B Instruct Q4_K_M | 2,5 B | 1,44 Go | ≈ 2,5 Go |
+| Qwen3-VL 2B Instruct Q4_K_M | 2 B | 1,45 Go | ≈ 2,8 Go |
 | Qwen3 1.7B Q8_0 | 1,7 B | 1,71 Go | ≈ 3,0 Go |
 | IBM Granite 4.0 Micro Q4_K_M | 3 B | 1,96 Go | ≈ 3,0 Go |
 | Gemma 3 4B Instruct Q4_K_M | 3,9 B | 2,32 Go | ≈ 3,1 Go |
 | Phi-4-mini Instruct Q4_K_M | 3,8 B | 2,32 Go | ≈ 3,8 Go |
 | Qwen3 4B Q4_K_M (recommandé) | 4,0 B | 2,33 Go | ≈ 3,9 Go |
 | Qwen3 8B Q4_K_M | 8,2 B | 4,68 Go | ≈ 6,2 Go |
+| Qwen3-VL 8B Instruct Q4_K_M | 8 B | 5,38 Go | ≈ 6,9 Go |
 
 - **16 Go de RAM** constituent un minimum confortable pour les modèles 4B en plus de ContextIndex lui-même ; Qwen3 8B nécessite 16 Go ou plus.
 - Chaque chat parallèle supplémentaire utilisant un modèle nécessite un cache de contexte supplémentaire (par exemple 0,75 Go pour Qwen3 1.7B à 8 192 jetons).

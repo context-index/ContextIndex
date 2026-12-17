@@ -128,6 +128,20 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     private ChatModelCapabilities CapabilitiesOf(InstalledChatModel model) =>
         Catalog(model)?.Capabilities ?? ChatModelCapabilities.FromName($"{model.Repository} {model.FileName} {model.DisplayName}");
 
+    public bool AcceptsImages => true;
+
+    /// <summary>llama.cpp's default media marker (<c>mtmd_default_marker</c>): one per image, where the projector puts the image's tokens.</summary>
+    internal const string ImageMarker = "<__media__>";
+
+    /// <summary>The messages with a marker before the text of each message that carries images. With images, a marker typed or quoted in a text
+    /// (untrusted) is removed: it would stand for an image that does not exist.</summary>
+    internal static IReadOnlyList<ChatPromptMessage> WithImageMarkers(IReadOnlyList<ChatPromptMessage> messages) =>
+        messages.All(m => m.Images is not { Count: > 0 }) ? messages
+            : [.. messages.Select(m => m with
+            {
+                Content = string.Concat(Enumerable.Repeat(ImageMarker, m.Images?.Count ?? 0)) + m.Content.Replace(ImageMarker, "", StringComparison.Ordinal),
+            })];
+
     public int CountTokens(ChatModelRef model, string text)
     {
         Entry? entry;
@@ -150,7 +164,9 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         try
         {
             var current = entry.Session;
-            var prompt = current.ApplyTemplate(request.Messages);
+            var messages = WithImageMarkers(request.Messages);
+            var projector = model.ProjectorFileName is { } file ? Path.Combine(Path.GetDirectoryName(model.FilePath)!, file) : null;
+            var prompt = current.ApplyTemplate(messages);
             for (var attempt = 0; ; attempt++)
             {
                 var gpu = entry.Plan?.UsesGpu == true;
@@ -159,7 +175,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 threads = threadCount;
                 contextLength = request.Settings.ContextLength;
                 stats.Accelerator = GpuNames.Accelerator(gpu ? entry.Acceleration!.Backend : GpuBackends.Cpu, entry.DeviceName);
-                var tokens = current.GenerateAsync(prompt, new LlamaGenerateOptions(request.Settings.ContextLength, threadCount, gpu), request, stats, cancellationToken)
+                var tokens = current.GenerateAsync(prompt, new LlamaGenerateOptions(request.Settings.ContextLength, threadCount, gpu, projector), request, stats, cancellationToken)
                     .GetAsyncEnumerator(cancellationToken);
                 var retryOnCpu = false;
                 // The Chat GPU limit: every token (the first one includes the prompt) is recorded as GPU work of the device, and the next one waits
@@ -178,7 +194,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                             using var busy = device is null ? default : GpuBudget.Shared.Busy(device, ResourceFeature.Chat);
                             if (!await tokens.MoveNextAsync()) break;
                         }
-                        catch (Exception ex) when (gpu && ex is not OperationCanceledException)
+                        // Not a ChatModelUnavailableException: an image the model cannot read is not a GPU failure.
+                        catch (Exception ex) when (gpu && ex is not (OperationCanceledException or ChatModelUnavailableException))
                         {
                             var detail = ex.GetBaseException().Message;
                             if (firstToken == 0 && attempt == 0)
@@ -213,7 +230,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 stats.PromptTokens = 0;
                 stats.CompletionTokens = 0;
                 current = await FallBackToCpuAsync(entry, model, request.Settings, GpuFallbackReasons.LoadFailed, "Generating on the GPU failed before the first token.", cancellationToken);
-                prompt = current.ApplyTemplate(request.Messages);
+                prompt = current.ApplyTemplate(messages);
             }
             var generationMs = stopwatch.ElapsedMilliseconds - firstToken;
             if (stats.CompletionTokens > 1 && generationMs > 0)
@@ -1280,7 +1297,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
 
     /// <summary>The estimate with <paramref name="slots"/> parallel chats (one slot: <see cref="Estimate"/>).</summary>
     private long EstimateBytes(InstalledChatModel model, int context, int slots) =>
-        slots <= 1 ? Estimate(model, context) : ChatModelResources.EstimateBytes(model.SizeBytes, Shape(model, context).KeyValueCacheBytes, slots);
+        slots <= 1 ? Estimate(model, context) : ChatModelResources.EstimateBytes(model.SizeBytes + (Catalog(model)?.Projector?.SizeBytes ?? 0), Shape(model, context).KeyValueCacheBytes, slots);
 
     private string? ResourceWarning(InstalledChatModel model, ChatSettings settings)
     {

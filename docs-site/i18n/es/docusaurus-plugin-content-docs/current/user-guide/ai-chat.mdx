@@ -313,7 +313,7 @@ Los adjuntos necesitan el plugin **Chat attachments**, instalado y activo. Sin �
 - El plugin activo decide qué tipos de archivo se admiten. El tipo de un archivo se comprueba por su contenido, no solo por su nombre.
 - Hasta 5 adjuntos por pregunta. Un archivo puede tener como máximo 20 MB y todos los adjuntos de un usuario como máximo 500 MB; quien administra el servidor puede cambiar ambos límites en la [configuración](../administration/configuration-reference).
 - El modelo recibe el texto leído de un documento o la propia imagen. Lo que no cabe en la ventana de contexto se omite, y la respuesta lo dice.
-- Las imágenes necesitan un modelo de un endpoint de modelos (Ollama o un servidor compatible con OpenAI) que lea imágenes. Los modelos locales solo admiten texto.
+- Las imágenes necesitan un modelo que lea imágenes: un modelo local con su proyector de imágenes (los modelos Qwen3-VL del catálogo lo incluyen) o un modelo de un servidor Ollama o compatible con OpenAI. Los modelos locales leen PNG, JPEG, GIF y BMP.
 - Los adjuntos se guardan en el servidor de ContextIndex, solo usted puede usarlos y se eliminan junto con su conversación. Uno que todavía no se ha enviado se quita junto a su nombre.
 - Lo mismo se puede hacer con la [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) y la [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La siguiente pregunta envía los adjuntos pendientes.
 

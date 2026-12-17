@@ -156,10 +156,13 @@ public interface IChatBackend
     BackendStatus GetStatus() => new() { Provider = Provider };
 
     /// <summary>
-    /// Whether the backend passes <see cref="ChatPromptMessage.Images"/> on to the model. The built-in llama.cpp runtime does not: local models
-    /// take no images yet.
+    /// Whether the backend passes <see cref="ChatPromptMessage.Images"/> on to the model. The model must read images too
+    /// (<c>Vision</c> in the model list): a local model needs its projector.
     /// </summary>
     bool AcceptsImages => false;
+
+    /// <summary>Context reserved for one attached image; the local runtime reads an image with at most this many tokens.</summary>
+    const int ImageTokens = 1024;
 }
 
 /// <summary>The model reference is unknown, not installed or its provider is not enabled.</summary>

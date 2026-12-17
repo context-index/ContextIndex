@@ -235,6 +235,9 @@ Catalog entries maintained by the operator, for example internally mirrored mode
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | boolean | `false` | Reasoning is switched per request in the prompt (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | boolean | `false` | Function calling in the Hermes/Qwen format (the read-only project tools). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | boolean | (none) | The model reads images through its multimodal projector (`mmproj`) file: `true` or `false` as the model card says; not set: unknown. Installed, the model reads images once its projector file is next to the model file. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | text | (none) | The image projector (`mmproj`) file in the same repository and revision, downloaded with the model so it reads images. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | text | (none) | SHA-256 of the projector file. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | integer | 0 | Projector file size in bytes. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | number | (none) | Sampling while reasoning: temperature. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | number | (none) | Sampling while reasoning: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | boolean | `true` | Repeats the citation rule after the question. |

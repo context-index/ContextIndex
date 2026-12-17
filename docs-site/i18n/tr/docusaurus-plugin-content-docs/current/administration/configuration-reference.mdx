@@ -235,6 +235,9 @@ Operatör tarafından yönetilen katalog girdileri; örneğin, yerleşik katalo�
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | mantıksal | `false` | Akıl yürütme, istemde her istek için açılır veya kapatılır (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | mantıksal | `false` | Hermes/Qwen biçiminde işlev çağırma (salt okunur proje araçları). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | mantıksal | (yok) | Model, görüntüleri çok kipli projektör dosyası (`mmproj`) aracılığıyla okur: model kartında belirtildiği gibi `true` veya `false`; ayarlanmamışsa: bilinmiyor. Kurulduktan sonra model, projektör dosyası model dosyasının yanında bulunduğunda görüntüleri okur. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | metin | (yok) | Aynı depoda ve aynı revizyonda bulunan görsel projektörü (`mmproj`) dosyası; modelin görselleri okuyabilmesi için modelle birlikte indirilir. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | metin | (yok) | Projektör dosyasının SHA-256 değeri. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | tam sayı | 0 | Projektör dosyasının bayt cinsinden boyutu. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | sayı | (yok) | Akıl yürütme sırasında örnekleme: sıcaklık. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | sayı | (yok) | Akıl yürütme sırasında örnekleme: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | mantıksal | `true` | Sorudan sonra kaynak gösterme kuralını tekrarlar. |
