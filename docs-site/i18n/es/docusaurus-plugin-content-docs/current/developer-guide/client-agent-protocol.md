@@ -30,6 +30,17 @@ Un manifiesto de cambios contiene líneas `upsert`, `delete` y `rename` respecto
 comprueban los hashes a los que la generación base no hace referencia, de modo que un archivo sin cambios nunca vuelve a transferirse.
 `DELETE /sessions/{id}` cancela una sesión.
 
+### Sincronización con Git {#git-aware}
+
+Una carpeta que es una copia de trabajo de Git con un remoto añade `gitBase=<commit>` (hasta tres veces: HEAD, el upstream de su rama,
+`origin/HEAD`) a `PUT …/manifest` y `PUT …/changes`. Cuando un proyecto de la empresa tiene una carpeta de réplica remota del mismo
+repositorio (los remotos se comparan sin esquema, credenciales ni `.git`) que el propietario de la carpeta puede leer, el servidor elige el
+primero de esos commits que está en la rama indexada de esa carpeta, o si no la punta de la rama, y toma de su réplica bare cada contenido
+que falta cuya ruta indexa esa carpeta y cuyo contenido en ese commit tiene el hash indicado (también con finales de línea CRLF). `seeded`
+en la respuesta los cuenta: no aparecen en `missing`, cuentan para la cuota como el contenido subido y la entrada de auditoría del commit
+los indica. El contenido de más de 16 MB, y todo cuando Git no está instalado en el servidor, se sube como de costumbre. El uso se
+contabiliza como `agent.sync.git-seeded`.
+
 ### Paquetes y subidas reanudables {#packs-and-uploads}
 
 Un paquete es un flujo de tramas comprimido con Brotli: 32 bytes de hash, una longitud de 8 bytes en orden big-endian y el contenido. Un paquete

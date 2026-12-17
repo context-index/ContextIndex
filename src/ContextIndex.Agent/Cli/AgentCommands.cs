@@ -490,7 +490,7 @@ internal static class AgentCommands
             {
                 ["path"] = o.Root.LocalPath, ["mode"] = o.Result?.Mode, ["generation"] = o.Result?.Generation, ["files"] = o.Result?.Files, ["added"] = o.Result?.Added,
                 ["changed"] = o.Result?.Changed, ["deleted"] = o.Result?.Deleted, ["renamed"] = o.Result?.Renamed, ["uploadedBlobs"] = o.Result?.UploadedBlobs,
-                ["uploadedBytes"] = o.Result?.UploadedBytes, ["skipped"] = o.Result?.Skipped, ["rejected"] = o.Result?.Rejected, ["error"] = o.Error?.Message,
+                ["uploadedBytes"] = o.Result?.UploadedBytes, ["seeded"] = o.Result?.Seeded, ["skipped"] = o.Result?.Skipped, ["rejected"] = o.Result?.Rejected, ["error"] = o.Error?.Message,
             })]));
         }
         else if (outcomes.Count == 0) context.Output.WriteLine("No synced folders: add one with contextindex-agent add <folder>.");
@@ -514,7 +514,8 @@ internal static class AgentCommands
         "skipped" => result.Message ?? "skipped",
         _ => string.Create(CultureInfo.InvariantCulture,
             $"{result.Mode} sync, generation {result.Generation}: {result.Added} added, {result.Changed} changed, {result.Deleted} deleted, {result.Renamed} renamed; " +
-            $"{result.UploadedBlobs} uploaded ({Bytes(result.UploadedBytes)}), {result.Skipped} skipped{(result.Rejected > 0 ? $", {result.Rejected} rejected by the server" : "")}"),
+            $"{result.UploadedBlobs} uploaded ({Bytes(result.UploadedBytes)}){(result.Seeded > 0 ? $", {result.Seeded} taken from the company repository" : "")}, " +
+            $"{result.Skipped} skipped{(result.Rejected > 0 ? $", {result.Rejected} rejected by the server" : "")}"),
     };
 
     public static async Task<int> RunAsync(AgentContext context)

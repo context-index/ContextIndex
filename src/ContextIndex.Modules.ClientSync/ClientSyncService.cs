@@ -63,7 +63,8 @@ public sealed class ClientSyncService(
     IDomainEventPublisher? events = null,
     Indexing.IIndexingDb? indexing = null,
     ClientAgentAlerts? alerts = null,
-    IAgentUserDirectory? users = null)
+    IAgentUserDirectory? users = null,
+    IClientGitBase? gitBase = null)
 {
     /// <summary>How long an open session lives without activity.</summary>
     public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(24);
@@ -135,17 +136,21 @@ public sealed class ClientSyncService(
     }
 
     /// <summary>Receives the full manifest of a full session and answers with the first page of missing hashes and the rejected entries.</summary>
+    /// <param name="gitBases">Git-aware sync: commits the working copy is based on (<see cref="ClientAgentProtocol.GitBaseParameter"/>).</param>
     public Task<ClientManifestResult> PutManifestAsync(ClientSyncCaller caller, Guid sessionId, IReadOnlyList<ClientManifestEntry> entries,
-        CancellationToken cancellationToken) =>
-        StageAsync(caller, sessionId, ClientSyncSessionModes.Full, (base_, limits) => ClientManifestRules.MergeFull(base_, entries, limits), cancellationToken);
+        CancellationToken cancellationToken, IReadOnlyList<string>? gitBases = null) =>
+        StageAsync(caller, sessionId, ClientSyncSessionModes.Full, (base_, limits) => ClientManifestRules.MergeFull(base_, entries, limits), gitBases,
+            cancellationToken);
 
     /// <summary>Receives the changes of a delta session against its base generation.</summary>
     public Task<ClientManifestResult> PutChangesAsync(ClientSyncCaller caller, Guid sessionId, IReadOnlyList<ClientChangeEntry> changes,
-        CancellationToken cancellationToken) =>
-        StageAsync(caller, sessionId, ClientSyncSessionModes.Delta, (base_, limits) => ClientManifestRules.MergeChanges(base_, changes, limits), cancellationToken);
+        CancellationToken cancellationToken, IReadOnlyList<string>? gitBases = null) =>
+        StageAsync(caller, sessionId, ClientSyncSessionModes.Delta, (base_, limits) => ClientManifestRules.MergeChanges(base_, changes, limits), gitBases,
+            cancellationToken);
 
     private async Task<ClientManifestResult> StageAsync(ClientSyncCaller caller, Guid sessionId, string mode,
-        Func<IReadOnlyCollection<ClientManifestEntry>, ClientManifestLimits, ClientManifestMerge> merge, CancellationToken cancellationToken)
+        Func<IReadOnlyCollection<ClientManifestEntry>, ClientManifestLimits, ClientManifestMerge> merge, IReadOnlyList<string>? gitBases,
+        CancellationToken cancellationToken)
     {
         var policy = await EnsureAllowedAsync(caller, cancellationToken);
         var (session, source) = await OpenSessionOfAsync(caller, sessionId, cancellationToken);
@@ -168,15 +173,14 @@ public sealed class ClientSyncService(
 
         // Only content the base does not reference can be missing (the cleanup never removes referenced blobs); after a restore, all is checked.
         var known = resync ? new HashSet<string>(StringComparer.Ordinal) : baseEntries.Select(e => e.Hash).ToHashSet(StringComparer.Ordinal);
-        var missing = new List<string>();
+        var missing = new List<ClientManifestEntry>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        long missingBytes = 0;
         foreach (var entry in result.Entries)
         {
             if (!seen.Add(entry.Hash) || known.Contains(entry.Hash) || store.Exists(owner, entry.Hash)) continue;
-            missing.Add(entry.Hash);
-            missingBytes += entry.Size;
+            missing.Add(entry);
         }
+        var missingBytes = missing.Sum(e => e.Size);
 
         var (usage, limit) = await QuotaAsync(owner, policy, cancellationToken);
         var otherReservations = Math.Max(0, usage.ReservedBytes - session.MissingBytes);
@@ -193,7 +197,15 @@ public sealed class ClientSyncService(
         }
         store.EnsureFreeSpace(missingBytes);
 
-        store.WriteStaged(owner, session.Id, result.Entries, missing);
+        // The quota above counts seeded contents too: they take the same room in the owner's area as uploaded ones.
+        var seeded = await SeedFromGitAsync(caller, source, gitBases, missing, policy, cancellationToken);
+        if (seeded.Count > 0)
+        {
+            missing = missing.Where(e => !seeded.Contains(e.Hash)).ToList();
+            missingBytes = missing.Sum(e => e.Size);
+        }
+
+        store.WriteStaged(owner, session.Id, result.Entries, missing.Select(e => e.Hash).ToList(), seeded.Count);
         var reservationChange = missingBytes - session.MissingBytes;
         if (reservationChange != 0) await ReserveAsync(owner, reservationChange, cancellationToken);
         await db.ClientSyncSessions.Where(s => s.Id == session.Id).ExecuteUpdateAsync(u => u
@@ -202,7 +214,43 @@ public sealed class ClientSyncService(
             .SetProperty(s => s.ExpiresAt, Now + SessionLifetime), cancellationToken);
         if (result.Rejected.Any(r => r.Reason is ClientRejectionReasons.TooLarge or ClientRejectionReasons.Excluded or ClientRejectionReasons.Limit))
             Count(ClientSyncUsage.SyncRejectedPolicy);
-        return Page(missing, 0, missing.Count, missingBytes, result.Rejected);
+        return Page(missing.Select(e => e.Hash).ToList(), 0, missing.Count, missingBytes, result.Rejected) with { Seeded = seeded.Count };
+    }
+
+    /// <summary>
+    /// Git-aware sync: takes the missing contents that a company repository readable by the owner has unchanged at the agent's base commit
+    /// (<see cref="IClientGitBase"/>) into the owner's store. Returns their hashes. Only for a folder with a Git remote, only with valid
+    /// commit ids, and never for content the owner could not read in that company project.
+    /// </summary>
+    private async Task<HashSet<string>> SeedFromGitAsync(ClientSyncCaller caller, ClientSource source, IReadOnlyList<string>? gitBases,
+        IReadOnlyList<ClientManifestEntry> missing, ClientAgentPolicy policy, CancellationToken cancellationToken)
+    {
+        var seeded = new HashSet<string>(StringComparer.Ordinal);
+        var commits = gitBases?.Where(ClientAgentProtocol.IsCommitId).Distinct(StringComparer.Ordinal).Take(ClientAgentProtocol.MaxGitBases).ToList() ?? [];
+        if (gitBase is null || source.GitRemote is not { } remote || commits.Count == 0 || missing.Count == 0) return seeded;
+        long blobs = 0, raw = 0, onDisk = 0;
+        try
+        {
+            await gitBase.SeedAsync(caller.OwnerUserId, remote, commits, missing, policy.MaxFileBytes, async (hash, content) =>
+            {
+                var write = await store.WriteAsync(caller.OwnerUserId, hash, content, cancellationToken);
+                if (write is null) return false;
+                seeded.Add(hash);
+                if (write.Created)
+                {
+                    blobs++;
+                    raw += write.RawBytes;
+                    onDisk += write.StoredBytes;
+                }
+                return true;
+            }, cancellationToken);
+        }
+        finally
+        {
+            if (blobs > 0) await StoredAsync(caller, blobs, raw, onDisk, uploaded: false);
+        }
+        if (seeded.Count > 0) Count(ClientSyncUsage.SyncGitSeeded);
+        return seeded;
     }
 
     /// <summary>A further page of the missing hashes (<see cref="ClientManifestResult.NextPage"/>).</summary>
@@ -238,6 +286,7 @@ public sealed class ClientSyncService(
         var owner = caller.OwnerUserId;
         var staged = store.ReadStaged(owner, session.Id) ?? throw new ClientSyncException(409, InvalidBody, ClientSyncMessages.NoManifest);
         var stillMissing = store.ReadStagedMissing(owner, session.Id).Where(h => !store.Exists(owner, h)).ToList();
+        var seededBlobs = store.ReadStagedSeeded(owner, session.Id);
         if (stillMissing.Count > 0)
             throw new ClientSyncException(409, ClientAgentErrorCodes.MissingBlobs, ClientSyncMessages.MissingBlobs) { Missing = stillMissing };
 
@@ -268,7 +317,8 @@ public sealed class ClientSyncService(
         var uploaded = await db.ClientSyncSessions.Where(s => s.Id == session.Id).Select(s => s.UploadedBytes).FirstAsync(cancellationToken);
         await WriteAuditAsync(ClientSyncAuditActions.SyncCommitted, source.FolderId, true, string.Create(CultureInfo.InvariantCulture,
             $"session: {session.Id}; mode: {session.Mode}; generation: {generation}; files: {files}; bytes: {bytes}; added: {session.Added}; changed: {session.Changed}; " +
-            $"deleted: {session.Deleted}; renamed: {session.Renamed}; missing blobs: {session.MissingCount}; uploaded bytes: {uploaded}"));
+            $"deleted: {session.Deleted}; renamed: {session.Renamed}; missing blobs: {session.MissingCount}; uploaded bytes: {uploaded}; " +
+            $"taken from the company repository: {seededBlobs}"));
         Count(session.Mode == ClientSyncSessionModes.Delta ? ClientSyncUsage.SyncDelta : ClientSyncUsage.SyncFull);
         if (events is not null) await events.PublishAsync(new ClientSourceCommitted(source.ProjectId, source.FolderId, owner, generation), cancellationToken);
         await WarnQuotaAsync(owner, cancellationToken);
@@ -493,7 +543,8 @@ public sealed class ClientSyncService(
     }
 
     /// <summary>Counts newly stored blobs in the owner's storage and in the device's open sessions (the commit entry reports them).</summary>
-    private async Task StoredAsync(ClientSyncCaller caller, long blobs, long raw, long onDisk)
+    /// <param name="uploaded">False for contents taken from a company repository (git-aware sync): they count in the storage, not as uploaded bytes.</param>
+    private async Task StoredAsync(ClientSyncCaller caller, long blobs, long raw, long onDisk, bool uploaded = true)
     {
         // Not the request's token: a stored blob is counted even when the request was cancelled afterwards.
         var cancellationToken = CancellationToken.None;
@@ -502,6 +553,7 @@ public sealed class ClientSyncService(
         await db.ClientStorage.Where(u => u.OwnerUserId == caller.OwnerUserId).ExecuteUpdateAsync(u => u
             .SetProperty(s => s.BlobCount, s => s.BlobCount + blobs).SetProperty(s => s.RawBytes, s => s.RawBytes + raw)
             .SetProperty(s => s.StoredBytes, s => s.StoredBytes + onDisk).SetProperty(s => s.UpdatedAt, now), cancellationToken);
+        if (!uploaded) return;
         var expires = now + SessionLifetime;
         await db.ClientSyncSessions.Where(s => s.DeviceId == caller.DeviceId && s.State == ClientSyncSessionStates.Open)
             .ExecuteUpdateAsync(u => u.SetProperty(s => s.UploadedBytes, s => s.UploadedBytes + raw).SetProperty(s => s.ExpiresAt, expires), cancellationToken);
