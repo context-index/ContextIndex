@@ -379,16 +379,16 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Device saved `admin.ai-models.device-select.saved` (behavior): 0 / 0 / 0 — **changed**
       - not usable `admin.ai-models.device-select.unusable` (element): 0 / 0 / 0
     - The AI chat is disabled by the server configuration `admin.ai-models.disabled-by-config` (element): 19 / 0 / 0 — **changed**
-    - Download progress row `admin.ai-models.download-row` (element): 0 / 0 / 0
+    - Download progress row `admin.ai-models.download-row` (element): 0 / 0 / 0 — **changed**
       - Cancel `admin.ai-models.download-row.cancel` (action): 4 / 0 / 0 — **changed**
       - Download completed `admin.ai-models.download-row.completed` (behavior): 0 / 0 / 0 — **changed**
       - Discard `admin.ai-models.download-row.discard` (action): 0 / 0 / 0 — **changed**
       - Downloading {model} `admin.ai-models.download-row.downloading` (element): 0 / 0 / 0
       - The download of {model} failed: {reason} `admin.ai-models.download-row.failed` (element): 0 / 0 / 0 — **changed**
-      - Download safety and limits `admin.ai-models.download-row.limits` (behavior): 0 / 0 / 0
+      - Download safety and limits `admin.ai-models.download-row.limits` (behavior): 0 / 0 / 0 — **changed**
       - Paused `admin.ai-models.download-row.paused` (element): 0 / 0 / 0
       - Resume `admin.ai-models.download-row.resume` (action): 0 / 0 / 0 — **changed**
-      - Verifying {model} `admin.ai-models.download-row.verifying` (element): 0 / 0 / 0
+      - Verifying {model} `admin.ai-models.download-row.verifying` (element): 0 / 0 / 0 — **changed**
     - Energy saving (automatic idle unload) `admin.ai-models.energy-saving` (behavior): 0 / 0 / 0 — **changed**
     - Model event log `admin.ai-models.event-log` (behavior): 0 / 0 / 0
     - Model events `admin.ai-models.events` (page): 4 / 0 / 0 — **changed**
@@ -493,7 +493,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Suggested search `admin.ai-models.hugging-face.find-model.start.suggestion` (action): 19 / 0 / 0 — **changed**
       - Catalog only (mirror) `admin.ai-models.hugging-face.mirror-only` (element): 19 / 0 / 0 — **changed**
       - Find a model on Hugging Face `admin.ai-models.hugging-face.open-search` (action): 3 / 0 / 0 — **changed**
-    - Review the license `admin.ai-models.license-dialog` (dialog): 15 / 0 / 0
+    - Review the license `admin.ai-models.license-dialog` (dialog): 15 / 0 / 0 — **changed**
       - AiAcceptLicense `admin.ai-models.license-dialog.accept` (setting): 7 / 0 / 0 — **changed**
       - Special license terms `admin.ai-models.license-dialog.special-terms` (element): 0 / 0 / 0 — **changed**
       - Not a curated model `admin.ai-models.license-dialog.third-party` (element): 1 / 0 / 0 — **changed**
@@ -1111,7 +1111,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - A download mirror is configured `admin.models.models-tab.huggingface.mirror-note` (element): 0 / 0 / 0
         - No model from Hugging Face is installed yet. `admin.models.models-tab.huggingface.none` (element): 0 / 0 / 0 — **changed**
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.open-search` (action): 3 / 0 / 0 — **changed**
-        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 0
+        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 0 — **changed**
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.search-dialog` (dialog): 3 / 0 / 0 — **changed**
           - Of {1} results, {0} match the filters `admin.models.models-tab.huggingface.search-dialog.count` (element): 0 / 0 / 0 — **changed**
           - Compatibility on this server `admin.models.models-tab.huggingface.search-dialog.details` (section): 0 / 0 / 0 — **changed**
@@ -2406,7 +2406,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 0
   - Configuration: models `config.models` (section): 0 / 0 / 0 — **changed**
     - Configuration: models `config.models.cli` (behavior): 0 / 0 / 0
-    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0
+    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0 — **changed**
   - Configuration: monitoring `config.monitoring` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds `config.monitoring.adapter-interval` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns `config.monitoring.budget-concurrent-runs` (setting): 0 / 0 / 0
@@ -42338,7 +42338,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 48 feature(s)
 - `administration/monitoring`: 71 feature(s)
-- `administration/notifications`: 7 feature(s)
+- `administration/notifications`: 10 feature(s)
 - `administration/oauth-clients`: 46 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
@@ -42348,13 +42348,13 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
 - `administration/security-and-audit`: 5 feature(s)
-- `administration/security-hardening`: 1 feature(s)
+- `administration/security-hardening`: 5 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
 - `administration/usage-statistics`: 4 feature(s)
-- `administration/users-and-access`: 1 feature(s)
+- `administration/users-and-access`: 3 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)
 - `cli/install`: 2 feature(s)
@@ -42408,7 +42408,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
-- `user-guide/ai-chat`: 81 feature(s)
+- `user-guide/ai-chat`: 88 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
@@ -42422,7 +42422,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 31 feature(s)
+- `user-guide/local-ai-models`: 40 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 289 feature(s)
@@ -42433,7 +42433,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects`: 487 feature(s)
 - `user-guide/release-notes`: 19 feature(s)
 - `user-guide/reports`: 45 feature(s)
-- `user-guide/search`: 3 feature(s)
+- `user-guide/search`: 4 feature(s)
 - `user-guide/search-quality`: 72 feature(s)
 - `user-guide/signing-in`: 135 feature(s)
 - `user-guide/support`: 8 feature(s)

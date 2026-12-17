@@ -14,6 +14,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Fixed
+
+- A model download that just finished or failed can be started again at once; before, a retry in that moment was refused
+  with "already running".
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights
