@@ -317,6 +317,10 @@ internal static class AgentCommands
         var roots = state.ListRoots();
         var counts = roots.ToDictionary(r => r.RootId, r => state.Counts(r.RootId));
         var skipped = counts.Values.SelectMany(c => c.Skipped).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.Sum(p => p.Value));
+        // Offline: since when, what waits, and when the running agent tries again (it records the queue while it waits).
+        var offlineSince = failure is { IsTransient: true } ? MetaTime(state, AgentMeta.OfflineSince) : null;
+        var nextAttempt = offlineSince is not null && AgentBackground.IsRunning(workspace.Paths) ? MetaTime(state, AgentMeta.NextAttemptAt) : null;
+        var queued = counts.Values.Sum(c => c.Pending);
         if (context.Json)
         {
             var folders = new JsonArray();
@@ -344,6 +348,8 @@ internal static class AgentCommands
                 {
                     ["id"] = state.GetMeta(AgentMeta.DeviceId), ["name"] = workspace.DeviceName, ["tokenProtection"] = workspace.Tokens.Protection,
                 },
+                ["offlineSince"] = offlineSince?.ToString("O", CultureInfo.InvariantCulture), ["nextAttempt"] = nextAttempt?.ToString("O", CultureInfo.InvariantCulture),
+                ["queued"] = queued,
                 ["quota"] = hello is null ? null : Quota(hello.Quota), ["folders"] = folders, ["skipped"] = SkippedJson(skipped),
                 ["agentVersion"] = AgentVersion.Current,
             });
@@ -353,6 +359,12 @@ internal static class AgentCommands
             var reach = failure is null ? $"reachable {(int)(latency?.TotalMilliseconds ?? 0)} ms" : "NOT reachable";
             context.Output.WriteLine($"Server   {server}  {reach}   Account {hello?.AccountName ?? state.GetMeta(AgentMeta.AccountName)}   Device {workspace.DeviceName}");
             if (failure is not null) context.Output.WriteLine("         " + failure.Message);
+            if (offlineSince is { } since)
+                context.Output.WriteLine($"         Offline since {since.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}: " +
+                                         $"{queued:N0} change(s) queued here (paths and hashes, no content), sent when the server answers" +
+                                         (nextAttempt is { } next
+                                             ? $"; the running agent tries again at {next.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture)} or when the network changes."
+                                             : "; no agent runs: start it with contextindex-agent run, or sync once with contextindex-agent sync."));
             WriteFolders(context, roots, counts, index);
             var line = "Skipped: " + (skipped.Count == 0 ? "none" : string.Join(", ", skipped.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => $"{s.Value} {Describe(s.Key)}")));
             if (hello is not null) line += $"   Storage {Bytes(hello.Quota.UsedBytes)} of {Bytes(hello.Quota.LimitBytes)}";
@@ -362,6 +374,9 @@ internal static class AgentCommands
         }
         return failure?.ExitCode ?? AgentExitCodes.Success;
     }
+
+    private static DateTimeOffset? MetaTime(AgentStateDb state, string key) =>
+        DateTimeOffset.TryParse(state.GetMeta(key), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time) ? time : null;
 
     public static Task<int> ListAsync(AgentContext context)
     {

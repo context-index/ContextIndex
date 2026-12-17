@@ -179,6 +179,13 @@ letzten Synchronisierung); danach findest du ihn in der Suche, im KI-Chat und ü
 Dateien und seinem Indexzustand sowie deinen Speicher. `contextindex-agent pause` und `resume` halten die Synchronisierung eines Ordners an
 und setzen sie fort.
 
+**Ohne Verbindung** (kein Netzwerk, das VPN nicht verbunden, der Server ausgefallen oder ausgelastet) überwacht `run` deine Ordner weiter:
+Es merkt sich die geänderten Dateien auf deinem Computer (nur Pfade und Hashes, nie Inhalte), und `status` zeigt sie als
+Warteschlange, zusammen mit dem Zeitpunkt, seit dem der Server nicht antwortet. Ein Ordner in diesem Zustand *wartet*, er hat keinen
+Fehler. Wenn sich das Netzwerk ändert (zum Beispiel das VPN sich verbindet), versucht es der Agent sofort wieder; sonst nach immer
+längeren Pausen von bis zu 15 Minuten. Bevor er wieder etwas hochlädt, holt er die aktuellen Regeln des Servers, damit
+Ausschlüsse oder eine strengere Geheimnisprüfung, die inzwischen eingestellt wurden, auch für die wartenden Änderungen gelten.
+
 Was der Agent nie hochlädt und stattdessen meldet:
 
 - **Dateien, die Geheimnisse zu enthalten scheinen** (Schlüssel, Tokens, Passwörter in Konfigurationsdateien). Verschiebe das Geheimnis

@@ -178,6 +178,13 @@ de la última sincronización); después la encontrará en la búsqueda, en el c
 omitidos y el estado del índice, y su almacenamiento. `contextindex-agent pause` y `resume` detienen y reanudan la sincronización de una
 carpeta.
 
+**Sin conexión** (sin red, con la VPN desconectada, con el servidor caído u ocupado), `run` sigue vigilando sus carpetas: registra en su
+ordenador los archivos modificados (solo rutas y hashes, nunca contenido), y `status` los muestra como cambios en cola, junto con el
+momento desde el que el servidor no responde. Una carpeta en este estado está *en espera*, no en error. Cuando la red cambia (por
+ejemplo, al conectarse la VPN), el agente vuelve a intentarlo de inmediato; si no, lo reintenta tras pausas cada vez más largas de hasta
+15 minutos. Antes de volver a subir nada, obtiene las reglas actuales del servidor, de modo que las exclusiones o un análisis de secretos
+más estricto configurados entretanto se aplican también a los cambios en cola.
+
 Lo que el agente nunca sube y, en su lugar, notifica:
 
 - **Archivos que parecen contener secretos** (claves, tokens, contraseñas en archivos de configuración). Saque el secreto de la carpeta
