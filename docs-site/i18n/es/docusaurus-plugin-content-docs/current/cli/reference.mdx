@@ -430,7 +430,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`cloud link`](#cloud-link) | Remoto | Vincular el servidor a una cuenta de ContextIndex Cloud: muestra el código que hay que aprobar en el navegador (flujo de dispositivo). |
 | [`cloud link-poll`](#cloud-link-poll) | Remoto | Comprobar una vez si se aprobó la vinculación (el token de instancia se guarda entonces cifrado en el servidor). |
 | [`cloud unlink`](#cloud-unlink) | Remoto | Desvincular el servidor de su cuenta de ContextIndex Cloud (o cancelar una vinculación en curso); las licencias instaladas se conservan. |
-| [`cloud settings`](#cloud-settings) | Remoto | Establecer el correo electrónico de la licencia: la cuenta de la instalación para la que se activan los puestos. |
+| [`cloud settings`](#cloud-settings) | Remoto | Establecer el correo electrónico de la licencia (la cuenta de la instalación para la que se activan los puestos) y la consulta automática del catálogo. |
 | [`cloud store`](#cloud-store) | Remoto | La tienda de la nube: el catálogo verificado de esta versión de ContextIndex con lo que está instalado y licenciado aquí. |
 | [`cloud store-refresh`](#cloud-store-refresh) | Remoto | Obtener el catálogo de la nube firmado de esta versión de ContextIndex y verificarlo con la clave de licencia de la nube. |
 | [`cloud terms`](#cloud-terms) | Remoto | Las condiciones de licencia vigentes (versión y enlace) a las que se refiere la confirmación de uso no comercial. |
@@ -7662,10 +7662,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-Establecer el correo electrónico de la licencia: la cuenta de la instalación para la que se activan los puestos.
+Establecer el correo electrónico de la licencia (la cuenta de la instalación para la que se activan los puestos) y la consulta automática del catálogo.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7677,6 +7677,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | Opción | Descripción |
 |---|---|
 | `--license-email <e-mail>` | El correo electrónico de una cuenta habilitada; omítalo para usar el del administrador que actúa. |
+| `--catalog-auto-check <on\|off>` | Consultar el catálogo firmado al abrir la tienda y una vez al día (on, el valor predeterminado) o solo a petición (off); el correo electrónico de la licencia se mantiene salvo que se indique --license-email. |
 
 ### `contextindex cloud store` {#cloud-store}
 

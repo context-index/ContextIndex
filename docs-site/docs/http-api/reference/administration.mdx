@@ -128,7 +128,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Start linking this installation to a ContextIndex Cloud account (device flow): returns the code to approve in the browser. | Administrator |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Unlink this installation from the ContextIndex Cloud account (or cancel a link in progress); installed licences are kept. | Administrator |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Check once whether the link was approved (respects the cloud's interval); when it was, the instance token is stored encrypted. | Administrator |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Set the licence e-mail: the account of this installation that seats are activated for (empty: the acting administrator). | Administrator |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Set the licence e-mail (the account of this installation that seats are activated for; empty: the acting administrator) and whether the signed catalog is checked automatically (catalogAutoCheck, on by default; omitted: unchanged). | Administrator |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | The cloud store: the verified catalog of exactly this ContextIndex version with what is installed and licensed here. | Administrator |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Fetch the signed cloud catalog of this ContextIndex version and verify it with the cloud's licence key (nothing is installed). | Administrator |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | The current licence terms (version and link), shown with the non-commercial confirmation of a free Personal licence. | Administrator |
@@ -5187,7 +5187,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Set the licence e-mail: the account of this installation that seats are activated for (empty: the acting administrator).
+Set the licence e-mail (the account of this installation that seats are activated for; empty: the acting administrator) and whether the signed catalog is checked automatically (catalogAutoCheck, on by default; omitted: unchanged).
 
 | | |
 |---|---|
@@ -7947,6 +7947,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `tokenUnreadable` | boolean | yes |  |
 | `freeLicenses` | array of [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | yes |  |
 | `suggestedEmail` | string, nullable | no |  |
+| `catalogAutoCheck` | boolean | no | Default: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +7993,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `licenseEmail` | string, nullable | yes |  |
+| `catalogAutoCheck` | boolean, nullable | no |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 

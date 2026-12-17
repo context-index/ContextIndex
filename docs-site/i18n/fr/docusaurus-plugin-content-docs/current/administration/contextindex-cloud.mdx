@@ -53,6 +53,16 @@ Depuis la CLI : `contextindex cloud link --wait`, `contextindex cloud show`, `c
 et non avec les clés des éditeurs de paquets de plugins. Un catalogue dont la vérification échoue n'est pas affiché ; le dernier catalogue vérifié
 reste en place. Chaque plugin indique si une licence gratuite est proposée et la licence installée ici.
 
+Vous n'avez pas besoin de le choisir : l'ouverture de la boutique de plugins télécharge le catalogue lorsqu'aucun n'a encore été téléchargé pour
+cette version ou que le dernier téléchargement date de plus d'une heure, et la vérification en arrière-plan le télécharge une fois par jour (et
+juste après une mise à jour vers une autre version). Hors ligne, la vérification en arrière-plan est ignorée sans erreur et le dernier catalogue
+vérifié reste en place.
+
+Le commutateur <span class="ci-ui" data-key="CloudCatalogAutoCheck">Vérifier automatiquement le catalogue de plugins</span> (à côté de l'e-mail de licence, enregistré avec lui ; activé par
+défaut) désactive les deux vérifications automatiques : ContextIndex Cloud n'est alors contacté pour le catalogue qu'avec Vérifier le catalogue
+ou Réessayer. Le changement est audité (`cloud.settings-changed`, ancien → nouveau). API HTTP : `catalogAutoCheck` de
+`PUT /api/v1/admin/cloud/settings` ; CLI : `contextindex cloud settings --catalog-auto-check off`.
+
 **Télécharger** installe le paquet du plugin pour exactement cette version de ContextIndex : le serveur ouvre une session de téléchargement avec le
 compte lié (`POST <CloudUrl>/api/v1/downloads/sessions`, avec la version exacte dans l'en-tête `ContextIndex-Version`), télécharge les parties directement
 depuis les liens de stockage (HTTPS uniquement), vérifie la taille et le SHA-256 de chaque partie par rapport à la session **et** au catalogue

@@ -430,7 +430,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`cloud link`](#cloud-link) | Remote | Den Server mit einem ContextIndex-Cloud-Konto verknüpfen: zeigt den Code, den du im Browser freigibst (Device Flow). |
 | [`cloud link-poll`](#cloud-link-poll) | Remote | Einmal prüfen, ob die Verknüpfung freigegeben wurde (das Instanz-Token wird dann verschlüsselt auf dem Server gespeichert). |
 | [`cloud unlink`](#cloud-unlink) | Remote | Die Verknüpfung des Servers mit seinem ContextIndex-Cloud-Konto aufheben (oder eine laufende Verknüpfung abbrechen); installierte Lizenzen bleiben erhalten. |
-| [`cloud settings`](#cloud-settings) | Remote | Die Lizenz-E-Mail setzen: das Konto der Installation, für das Plätze aktiviert werden. |
+| [`cloud settings`](#cloud-settings) | Remote | Die Lizenz-E-Mail (das Konto der Installation, für das Plätze aktiviert werden) und die automatische Katalogprüfung setzen. |
 | [`cloud store`](#cloud-store) | Remote | Der Cloud-Store: der geprüfte Katalog dieser ContextIndex-Version mit dem, was hier installiert und lizenziert ist. |
 | [`cloud store-refresh`](#cloud-store-refresh) | Remote | Den signierten Cloud-Katalog dieser ContextIndex-Version abrufen und mit dem Lizenzschlüssel der Cloud prüfen. |
 | [`cloud terms`](#cloud-terms) | Remote | Die aktuellen Lizenzbedingungen (Version und Link), auf die sich die Bestätigung der nicht-kommerziellen Nutzung bezieht. |
@@ -7662,10 +7662,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-Die Lizenz-E-Mail setzen: das Konto der Installation, für das Plätze aktiviert werden.
+Die Lizenz-E-Mail (das Konto der Installation, für das Plätze aktiviert werden) und die automatische Katalogprüfung setzen.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7677,6 +7677,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | Option | Beschreibung |
 |---|---|
 | `--license-email <e-mail>` | Die E-Mail eines aktivierten Kontos; weglassen, um die des handelnden Administrators zu verwenden. |
+| `--catalog-auto-check <on\|off>` | Den signierten Katalog beim Öffnen des Stores und einmal täglich prüfen (on, Standard) oder nur auf Anfrage (off); die Lizenz-E-Mail bleibt, ausser --license-email ist angegeben. |
 
 ### `contextindex cloud store` {#cloud-store}
 

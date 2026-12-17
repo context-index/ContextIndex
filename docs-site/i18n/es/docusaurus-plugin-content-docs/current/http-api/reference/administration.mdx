@@ -128,7 +128,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Iniciar la vinculación de esta instalación con una cuenta de ContextIndex Cloud (flujo de dispositivo): devuelve el código que hay que aprobar en el navegador. | Administrador |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Desvincular esta instalación de la cuenta de ContextIndex Cloud (o cancelar una vinculación en curso); las licencias instaladas se conservan. | Administrador |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Comprobar una vez si se aprobó la vinculación (respeta el intervalo de la nube); si se aprobó, el token de instancia se guarda cifrado. | Administrador |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Establecer el correo electrónico de la licencia: la cuenta de esta instalación para la que se activan los puestos (vacío: el administrador que actúa). | Administrador |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Establecer el correo electrónico de la licencia (la cuenta de esta instalación para la que se activan los puestos; vacío: el administrador que actúa) y si el catálogo firmado se consulta automáticamente (catalogAutoCheck, activado por defecto; omitido: sin cambios). | Administrador |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | La tienda de la nube: el catálogo verificado de exactamente esta versión de ContextIndex con lo que está instalado y licenciado aquí. | Administrador |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Obtener el catálogo de la nube firmado de esta versión de ContextIndex y verificarlo con la clave de licencia de la nube (no se instala nada). | Administrador |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Las condiciones de licencia vigentes (versión y enlace), que se muestran con la confirmación de uso no comercial de una licencia Personal gratuita. | Administrador |
@@ -5187,7 +5187,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Establecer el correo electrónico de la licencia: la cuenta de esta instalación para la que se activan los puestos (vacío: el administrador que actúa).
+Establecer el correo electrónico de la licencia (la cuenta de esta instalación para la que se activan los puestos; vacío: el administrador que actúa) y si el catálogo firmado se consulta automáticamente (catalogAutoCheck, activado por defecto; omitido: sin cambios).
 
 | | |
 |---|---|
@@ -7947,6 +7947,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `tokenUnreadable` | booleano | sí |  |
 | `freeLicenses` | matriz de [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | sí |  |
 | `suggestedEmail` | cadena, admite null | no |  |
+| `catalogAutoCheck` | booleano | no | Predeterminado: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +7993,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `licenseEmail` | cadena, admite null | sí |  |
+| `catalogAutoCheck` | booleano, admite null | no |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 

@@ -128,7 +128,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Startet die Verknüpfung dieser Installation mit einem ContextIndex-Cloud-Konto (Device Flow): gibt den Code zurück, den du im Browser freigibst. | Administrator |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Hebt die Verknüpfung dieser Installation mit dem ContextIndex-Cloud-Konto auf (oder bricht eine laufende Verknüpfung ab); installierte Lizenzen bleiben erhalten. | Administrator |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Prüft einmal, ob die Verknüpfung freigegeben wurde (beachtet das Intervall der Cloud); wenn ja, wird das Instanz-Token verschlüsselt gespeichert. | Administrator |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Setzt die Lizenz-E-Mail: das Konto dieser Installation, für das Plätze aktiviert werden (leer: der handelnde Administrator). | Administrator |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Setzt die Lizenz-E-Mail (das Konto dieser Installation, für das Plätze aktiviert werden; leer: der handelnde Administrator) und ob der signierte Katalog automatisch geprüft wird (catalogAutoCheck, standardmässig an; weggelassen: unverändert). | Administrator |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | Der Cloud-Store: der geprüfte Katalog genau dieser ContextIndex-Version mit dem, was hier installiert und lizenziert ist. | Administrator |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Ruft den signierten Cloud-Katalog dieser ContextIndex-Version ab und prüft ihn mit dem Lizenzschlüssel der Cloud (es wird nichts installiert). | Administrator |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Die aktuellen Lizenzbedingungen (Version und Link), angezeigt mit der Bestätigung der nicht-kommerziellen Nutzung einer kostenlosen Personal-Lizenz. | Administrator |
@@ -5187,7 +5187,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Setzt die Lizenz-E-Mail: das Konto dieser Installation, für das Plätze aktiviert werden (leer: der handelnde Administrator).
+Setzt die Lizenz-E-Mail (das Konto dieser Installation, für das Plätze aktiviert werden; leer: der handelnde Administrator) und ob der signierte Katalog automatisch geprüft wird (catalogAutoCheck, standardmässig an; weggelassen: unverändert).
 
 | | |
 |---|---|
@@ -7947,6 +7947,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `tokenUnreadable` | boolesch | ja |  |
 | `freeLicenses` | Array von [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | ja |  |
 | `suggestedEmail` | Zeichenfolge, null zulässig | nein |  |
+| `catalogAutoCheck` | boolesch | nein | Standard: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +7993,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `licenseEmail` | Zeichenfolge, null zulässig | ja |  |
+| `catalogAutoCheck` | boolesch, null zulässig | nein |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
