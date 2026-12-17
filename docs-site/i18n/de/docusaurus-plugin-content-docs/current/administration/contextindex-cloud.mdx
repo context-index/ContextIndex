@@ -53,6 +53,10 @@ Ist der Server verknüpft, zeigt der Abschnitt das Konto und wer den Server wann
 nicht mit den Herausgeberschlüsseln der Plugin-Pakete. Ein Katalog, dessen Signatur nicht stimmt, wird nicht angezeigt; der zuletzt geprüfte
 bleibt. Jedes Plugin zeigt, ob eine kostenlose Lizenz angeboten wird, und die hier installierte Lizenz.
 
+Du musst es nicht wählen: Beim Öffnen des Plugin-Stores wird der Katalog geladen, wenn für diese Version noch keiner geladen wurde oder der
+letzte Abruf älter als eine Stunde ist, und die Prüfung im Hintergrund lädt ihn einmal täglich (und gleich nach einem Update auf eine andere
+Version). Offline wird die Prüfung im Hintergrund still übersprungen, und der zuletzt geprüfte Katalog bleibt.
+
 **Herunterladen** installiert das Paket des Plugins für genau diese ContextIndex-Version: Der Server öffnet mit dem verknüpften Konto eine
 Download-Sitzung (`POST <CloudUrl>/api/v1/downloads/sessions`, mit der genauen Version im Header `ContextIndex-Version`), lädt die Teile direkt über die
 Speicherlinks herunter (nur HTTPS), prüft Grösse und SHA-256 jedes Teils gegen die Sitzung **und** den signierten Katalog und installiert das

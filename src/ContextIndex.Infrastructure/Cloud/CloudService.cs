@@ -312,6 +312,40 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     {
         PluginAccess.EnsureAdministrator(scope);
         EnsureEnabled();
+        await RefreshCatalogCoreAsync(scope, background: false, cancellationToken);
+        return await StoreAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// The store when the plugin store opens: the signed catalog is fetched first (<see cref="RefreshCatalogAsync"/>) when none was fetched from
+    /// this cloud for this version yet, or the last fetch is older than <see cref="Extensions.PluginCatalogService.StoreRefreshAge"/>; otherwise the
+    /// stored one (no request).
+    /// </summary>
+    public async Task<CloudStore> OpenStoreAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        if (await CatalogDueAsync(Extensions.PluginCatalogService.StoreRefreshAge, cancellationToken)) await RefreshCatalogCoreAsync(scope, background: false, cancellationToken);
+        return await StoreAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// True when the catalog was never fetched, the last fetch is older than <paramref name="age"/>, or the last verified catalog is of another cloud
+    /// or another ContextIndex version (after an update). A failed fetch is not repeated before <paramref name="age"/> has passed.
+    /// </summary>
+    private async Task<bool> CatalogDueAsync(TimeSpan age, CancellationToken cancellationToken)
+    {
+        var catalog = await store.ReadCatalogAsync(db, cancellationToken);
+        return catalog.FetchedAt is not { } fetched || Now - fetched >= age
+            || (catalog.Error is null && (catalog.Source != client.BaseUri.AbsoluteUri || catalog.HostVersion != CloudClient.HostVersion));
+    }
+
+    /// <summary>
+    /// Fetches and verifies the catalog. In the <paramref name="background"/> (the maintenance pass) a failure (offline, a catalog that does not
+    /// verify) is skipped quietly: logged, the last verified catalog stays as it is and nothing is audited; a success is stored and audited as usual.
+    /// </summary>
+    private async Task RefreshCatalogCoreAsync(AccessScope scope, bool background, CancellationToken cancellationToken)
+    {
         var version = CloudClient.HostVersion;
         var path = $"catalog/v1/hosts/{Uri.EscapeDataString(version)}/index.json";
         var index = await client.GetBytesAsync(path, cancellationToken);
@@ -350,6 +384,11 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             await AuditAsync(scope, "cloud.catalog-refreshed", client.Host, true,
                 $"catalog {parsed.Version} for ContextIndex {version}: {plugins.Count} plugin(s); signed by the cloud key {PublisherKeys.FormatFingerprint(fingerprint!)}", cancellationToken);
         }
+        else if (background)
+        {
+            Count("commerce.catalog.refreshed.failed");
+            logger.LogInformation("The periodic check of the ContextIndex Cloud catalog was skipped: {Error}", error);
+        }
         else
         {
             var previous = await store.ReadCatalogAsync(db, cancellationToken);
@@ -357,7 +396,6 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             Count("commerce.catalog.refreshed.failed");
             await AuditAsync(scope, "cloud.catalog-refreshed", client.Host, false, $"catalog for ContextIndex {version}: {error}; the last verified catalog is kept", cancellationToken);
         }
-        return await StoreAsync(cancellationToken);
     }
 
     /// <summary>Verifies a catalog index with its detached signature and the trusted cloud keys; returns the parsed index or the problem.</summary>
@@ -948,7 +986,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     /// One pass of the background service (system actor): requests and renews the free-plugin licences of the installed free plugins
     /// (<see cref="MaintainFreePluginsAsync"/>), renews the free Personal licences that are due (after <c>renewAfter</c>, at the latest
     /// 7 days before the expiry), fetches the account's licences once a day or when one is in its last 7 days or in grace, and refreshes the
-    /// status daily, and raises the notices of announced licensing changes of the free plugins
+    /// status daily, checks the signed catalog daily (and at once after an update to another version; offline quietly skipped, the last verified
+    /// catalog stays), and raises the notices of announced licensing changes of the free plugins
     /// (<see cref="NotifyLicensingChangesAsync"/>). Offline everything is skipped quietly; the plugin keeps working until its licence (plus grace) ends.
     /// </summary>
     public async Task<CloudMaintenance> RunMaintenanceAsync(CancellationToken cancellationToken)
@@ -959,6 +998,18 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var now = Now;
         var statusRefreshed = false;
         if (state.StatusAt is null || now - state.StatusAt >= LicenseSyncInterval) statusRefreshed = await RefreshStatusAsync(cancellationToken);
+        // The periodic catalog check (daily; at once after an update to another version); offline it is skipped quietly.
+        if (await CatalogDueAsync(LicenseSyncInterval, cancellationToken))
+        {
+            try
+            {
+                await RefreshCatalogCoreAsync(SystemScope, background: true, cancellationToken);
+            }
+            catch (Exception ex) when (ex is ValidationException or CloudUnavailableException)
+            {
+                logger.LogInformation("The periodic check of the ContextIndex Cloud catalog failed: {Message}", ex.Message);
+            }
+        }
         // Free plugins first: their free-plugin licences (renewal, the first request, a Personal licence turned into one).
         var (freeDone, freeFailed) = await MaintainFreePluginsAsync(state, now, cancellationToken);
         int renewed = freeDone, failed = freeFailed;
