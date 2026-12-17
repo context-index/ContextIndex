@@ -42422,7 +42422,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 31 feature(s)
+- `user-guide/local-ai-models`: 32 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 289 feature(s)

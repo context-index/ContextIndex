@@ -14,6 +14,12 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Security
+
+- On Windows the Vulkan loader is loaded from System32 only; before, a machine without Vulkan could load a `vulkan-1.dll` from
+  the default search path.
+- The chat also defuses Llama 2, Mistral and DeepSeek control tokens that project files or web pages contain.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights
