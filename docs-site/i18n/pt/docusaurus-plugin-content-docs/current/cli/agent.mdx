@@ -7,7 +7,7 @@ description: "Todos os comandos do contextindex-agent, o agente cliente que sinc
 
 Esta página é gerada a partir das definições de comandos do agente, pelo que corresponde sempre a `contextindex-agent --help` e a `contextindex-agent <command> --help`. O agente é executado para um utilizador do sistema operativo, comunica por HTTPS com os endpoints `/api/agent/v1` do servidor com o seu próprio token do dispositivo e só carrega os ficheiros que o servidor indexaria.
 
-13 comandos. Todos os comandos aceitam `--json` (saída JSON) e `--help`; os comandos que pedem confirmação antes de uma ação destrutiva aceitam `--yes`.
+14 comandos. Todos os comandos aceitam `--json` (saída JSON) e `--help`; os comandos que pedem confirmação antes de uma ação destrutiva aceitam `--yes`.
 
 | Comando | Resumo |
 |---|---|
@@ -20,6 +20,7 @@ Esta página é gerada a partir das definições de comandos do agente, pelo que
 | [`run`](#run) | Executa em primeiro plano: vigia as pastas sincronizadas, sincroniza as alterações depois de estabilizarem, volta a analisar periodicamente e envia um sinal de atividade; termina com Ctrl+C. |
 | [`pause`](#pause) | Pausa a sincronização de todas as pastas sincronizadas (ou de uma); as alterações são recolhidas após resume. |
 | [`resume`](#resume) | Retoma a sincronização das pastas em pausa. |
+| [`tray`](#tray) | Mostrar o ícone de estado do agente na área de notificação, na barra de menus ou no painel deste ambiente de trabalho. |
 | [`logout`](#logout) | Revoga este dispositivo no servidor e elimina o token do dispositivo e o estado local deste utilizador do sistema operativo. |
 | [`configure`](#configure) | Apresenta as definições efetivas e a sua origem, ou altera as definições deste utilizador do sistema operativo ou do computador. |
 | [`autostart`](#autostart) | Arranca o agente em segundo plano a cada início de sessão deste utilizador do sistema (ou de todos os utilizadores), remove esse arranque ou mostra-o. |
@@ -218,6 +219,21 @@ Retoma a sincronização das pastas em pausa.
 
 ```text
 contextindex-agent resume [dir]
+```
+
+| | |
+|---|---|
+| API do servidor | Nenhum |
+| Auditado no servidor | Nenhum |
+
+## `contextindex-agent tray` {#tray}
+
+Mostrar o ícone de estado do agente na área de notificação, na barra de menus ou no painel deste ambiente de trabalho.
+
+O menu mostra o servidor, a conta, as pastas sincronizadas, as alterações em espera e a última sincronização, e permite ligar (com a aprovação no navegador), pausar e retomar, abrir o painel de controlo e ocultar o ícone. 'run --background' inicia-o sozinho num ambiente de trabalho; CONTEXTINDEX_AGENT_TRAY=0 desativa-o. Sem ambiente de trabalho termina com o código de saída 1 e o agente funciona como antes. O Linux precisa do GTK 3 e do libayatana-appindicator3 da distribuição; o GNOME mostra o ícone com a sua extensão AppIndicator.
+
+```text
+contextindex-agent tray
 ```
 
 | | |

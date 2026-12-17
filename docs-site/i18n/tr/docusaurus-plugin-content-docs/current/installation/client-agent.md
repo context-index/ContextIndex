@@ -226,6 +226,21 @@ Yöneticiler bunu `--all-users` ile bilgisayarın tüm kullanıcıları için ay
 Kullanıcılar grubu için zamanlanmış bir görev, `/Library/LaunchAgents` içinde bir LaunchAgent, `/etc/systemd/user` içinde bir birim.
 Araç, her kullanıcının bir sonraki oturum açışında o kullanıcı olarak başlar.
 
+## Sistem tepsisi simgesi {#tray-icon}
+
+Masaüstünde arka plandaki istemci aracı, Windows bildirim alanında, macOS menü çubuğunda veya bir Linux panelinde bir simge gösterir.
+Menüsü sunucuyu, hesabı, eşitlenen klasör sayısını, bekleyen değişiklikleri ve son eşitlemeyi gösterir ve **Bu bilgisayarı bağla…**
+(sunucu adresi yapılandırılmışsa [tarayıcıda onay](#enroll-browser)), **Eşitlemeyi duraklat**, **Eşitlemeyi sürdür**, **Panoyu aç** ve
+**Bu simgeyi gizle** (bir sonraki oturum açılışına kadar) seçeneklerini sunar. Metinleri bilgisayarın görüntüleme dilini izler.
+
+```bash
+contextindex-agent tray   # simgeyi şimdi gösterir
+```
+
+- `run --background`, masaüstü varsa simgeyi başlatır. Sunucular ve SSH oturumları eskisi gibi, simge olmadan çalışır.
+- Kapatmak için `CONTEXTINDEX_AGENT_TRAY` ortam değişkenini `0` yapın.
+- Simge ayrı bir süreçtir: istemci aracının durumunu komutlar gibi okur ve yazar; masaüstündeki bir hata eşitlemeyi asla durdurmaz.
+
 ## Yapay zekâ araçlarınızı kurma {#ai-tools}
 
 Aracı, şirketinizin ContextIndex MCP sunucusunu bilgisayarınızdaki yapay zekâ araçlarına ekleyebilir; böylece bu araçlar sunucudaki

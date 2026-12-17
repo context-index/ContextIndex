@@ -17,6 +17,7 @@ cihazlarını yeniden adlandırır veya iptal eder; yöneticiler tüm kullanıc�
 | [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | İstemci aracı cihazlarınız: ad, platform, araç sürümü, son görülme, nasıl kaydedildikleri (iptal edilenler includeRevoked=true ile). | Oturum |
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | İstemci aracı cihazlarınızdan birinin adını değiştirir (eski → yeni olarak denetlenir). | Oturum |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Oturum |
+| [`GET /api/v1/account/agent/usage`](#get-account-agent-usage) | Son günlerde istemci aracını kullanımın (varsayılan 30, en fazla kullanım verisi saklama süresi): bilgisayarlar, klasörler, depolama, eşitlemeler, yüklemeler ve dizine ekleme süresi. | Oturum |
 | [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | Bu kullanıcı koduna sahip bir istemci aracısının bekleyen bağlantı isteği: cihaz adı, platform, aracı sürümü ve adres (yalnızca tarayıcı oturumları). | Oturum |
 | [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Bir istemci aracısının bağlantı isteğini onaylar: aracı sizin cihazınız olur ve cihaz belirtecini bir kez alır (yalnızca tarayıcı oturumları). | Oturum |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Bir istemci aracısının bağlantı isteğini reddeder: aracı beklemeyi bırakır ve cihaz belirteci almaz (yalnızca tarayıcı oturumları). | Oturum |
@@ -24,6 +25,7 @@ cihazlarını yeniden adlandırır veya iptal eder; yöneticiler tüm kullanıc�
 | [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Bu sunucunun yansısından bir istemci aracısı paketini (veya SHA256SUMS.txt) indirir; paket, sürümün hiç değiştirilmemiş dosyasıdır. | Oturum |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal). | Yönetici |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Yönetici |
+| [`GET /api/v1/admin/client-agents/usage`](#get-admin-client-agents-usage) | Son günlerde istemci aracının kullanıcı ve ekip (kimlik sağlayıcı grubu) bazında kullanımı, toplamla birlikte; yalnızca sayılar, klasör adları veya içerik yok. | Yönetici |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler. | Yönetici |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır). | Yönetici |
 | [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | Bu sunucudaki istemci aracısı paketleri: sürüm, kaynak (getirilmiş veya içe aktarılmış), doğrulanmış sahip imzası, SHA-256 ile dosyalar, getirme ilerlemesi. | Yönetici |
@@ -254,6 +256,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/account/agent/usage` {#get-account-agent-usage}
+
+Son günlerde istemci aracını kullanımın (varsayılan 30, en fazla kullanım verisi saklama süresi): bilgisayarlar, klasörler, depolama, eşitlemeler, yüklemeler ve dizine ekleme süresi.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660 arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentOwnUsage`](#schema-clientagentownusage) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/usage"
 ```
 
 ## `GET /api/v1/account/agent/connect/{userCode}` {#get-account-agent-connect-usercode}
@@ -501,6 +537,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/usage` {#get-admin-client-agents-usage}
+
+Son günlerde istemci aracının kullanıcı ve ekip (kimlik sağlayıcı grubu) bazında kullanımı, toplamla birlikte; yalnızca sayılar, klasör adları veya içerik yok.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660 arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentUsageReport`](#schema-clientagentusagereport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/usage"
 ```
 
 ## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
@@ -1198,6 +1268,15 @@ Tür: şu değerlerden biri: `Idle`, `Running`, `Completed`, `Failed`.
 | `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), null olabilir | evet |  |
 | `lastRunFilesFailed` | tam sayı (int32) | evet |  |
 
+### `ClientAgentOwnUsage` {#schema-clientagentownusage}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `days` | tam sayı (int32) | evet |  |
+| `since` | dize (date-time) | evet |  |
+| `quotaBytes` | tam sayı (int64) | evet |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | evet |  |
+
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1258,6 +1337,41 @@ Tür: şu değerlerden biri: `Idle`, `Running`, `Completed`, `Failed`.
 | `lastCommittedAt` | dize (date-time), null olabilir | evet |  |
 | `errors` | [`ClientAgentErrorCount`](#schema-clientagenterrorcount) dizisi | evet |  |
 
+### `ClientAgentTeamUsage` {#schema-clientagentteamusage}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `team` | dize | evet |  |
+| `users` | tam sayı (int32) | evet |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | evet |  |
+
+### `ClientAgentUsageCounts` {#schema-clientagentusagecounts}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `devices` | tam sayı (int32) | evet |  |
+| `projects` | tam sayı (int32) | evet |  |
+| `folders` | tam sayı (int32) | evet |  |
+| `files` | tam sayı (int64) | evet |  |
+| `storedBytes` | tam sayı (int64) | evet |  |
+| `syncs` | tam sayı (int32) | evet |  |
+| `failedSyncs` | tam sayı (int32) | evet |  |
+| `filesSynced` | tam sayı (int64) | evet |  |
+| `uploadedBytes` | tam sayı (int64) | evet |  |
+| `indexRuns` | tam sayı (int32) | evet |  |
+| `indexingSeconds` | sayı (double) | evet |  |
+| `lastSyncAt` | dize (date-time), null olabilir | evet |  |
+
+### `ClientAgentUsageReport` {#schema-clientagentusagereport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `days` | tam sayı (int32) | evet |  |
+| `since` | dize (date-time) | evet |  |
+| `users` | [`ClientAgentUserUsage`](#schema-clientagentuserusage) dizisi | evet |  |
+| `teams` | [`ClientAgentTeamUsage`](#schema-clientagentteamusage) dizisi | evet |  |
+| `total` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | evet |  |
+
 ### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1273,6 +1387,16 @@ Tür: şu değerlerden biri: `Idle`, `Running`, `Completed`, `Failed`.
 | `devices` | [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) dizisi | evet |  |
 | `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | evet |  |
 | `problems` | [`ClientAgentProblem`](#schema-clientagentproblem) dizisi | evet |  |
+
+### `ClientAgentUserUsage` {#schema-clientagentuserusage}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `userId` | dize | evet |  |
+| `name` | dize, null olabilir | evet |  |
+| `teams` | dize dizisi | evet |  |
+| `quotaBytes` | tam sayı (int64) | evet |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | evet |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 

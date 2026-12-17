@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 428 komut.
+52 grupta 429 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -149,6 +149,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`agents areas resume`](#agents-areas-resume) | Uzak | Askıya alınmış bir kişisel alanı sürdürür (yöneticiler). |
 | [`agents areas delete`](#agents-areas-delete) | Uzak | Bir kullanıcının kişisel alanını hemen siler: kişisel projeleri, eşitlenen klasörleri ve yüklenen içeriği (yöneticiler). |
 | [`agents areas quota`](#agents-areas-quota) | Uzak | Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (yöneticiler). |
+| [`agents usage show`](#agents-usage-show) | Uzak | İstemci aracının son günlerdeki kullanımını gösterir (seninki; yöneticiler için --all ile kullanıcı ve ekip bazında). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Uzak | Bir istemci aracı cihazının tanılama verileri (yöneticiler): son bağlantı, belirteç, sürüm, klasörler, oturumlar, sorunlar. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Uzak | Bir kullanıcının kişisel alanının ve cihazlarının tanılama verileri (yöneticiler): ilke, kota, kullanıcının ayrılması, oturumlar, sorunlar. |
 | [`models list`](#models-list) | Yerel veya uzak | Embedding modelleri (yerleşik katalog ve Hugging Face) ve kurulu olup olmadıkları. |
@@ -2949,6 +2950,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | MB cinsinden kota. |
 | `--policy` | İlkedeki kullanıcı başına kotayı yeniden kullanır. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+İstemci aracının son günlerdeki kullanımını gösterir (seninki; yöneticiler için --all ile kullanıcı ve ekip bazında).
+
+Yalnızca sayılar: bilgisayarlar, klasörler, depolama, eşitlemeler, yüklemeler ve dizine ekleme süresi; klasör adları veya içerik asla gösterilmez. Ekip, bir kimlik sağlayıcı grubudur; birden çok grupta olan kullanıcı her birinde sayılır.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--all` | Tüm kullanıcıların ve ekiplerin kullanımı (yöneticiler). |
+| `--days <number>` | Dönemin gün cinsinden uzunluğu (varsayılan 30, en fazla sunucunun kullanım verisi saklama süresi). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 

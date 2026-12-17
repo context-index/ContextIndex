@@ -17,8 +17,7 @@ Users connect their computers on their own page ([Client agent](../user-guide/cl
 
 ## The administration page {#the-administration-page}
 
-Open <span class="ci-ui" data-key="NavClientAgents">Client agents</span> in the sidebar under Administration (address `/admin/client-agents`). It has four tabs: the overview, all
-devices, the personal areas and the policy.
+Open <span class="ci-ui" data-key="NavClientAgents">Client agents</span> in the sidebar under Administration (address `/admin/client-agents`). Its tabs are the overview, all devices, the personal areas, the usage reports, the policy and the agent downloads.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -34,7 +33,7 @@ devices, the personal areas and the policy.
    policy and to this documentation. Each administrator dismisses it for themselves with <span class="ci-ui" data-key="AgentNoticeDismiss">Dismiss</span> (audited as
    `agent.notice-dismissed`); it is not shown once the feature is on. All administrators also get a one-time notification when the
    feature becomes available.
-2. **The tabs**: overview, devices, personal areas and policy.
+2. **The tabs**: overview, devices, personal areas, usage, policy and downloads.
 3. **The overview**: active devices, devices active in the last 24 hours, users, synced folders, storage and folders with problems
    (quota exceeded, full sync needed, suspended), never names, paths or content.
 
@@ -293,6 +292,33 @@ The client agent raises these notification types through the [notification syste
    folders with their state, generation, files and last index run.
 
 From the command line: `contextindex agents diagnostics device <id>` and `agents diagnostics user <user>`.
+
+## Usage reports {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="The usage tab: the period, the total, the usage per team and the usage per user"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+The <span class="ci-ui" data-key="AgentTabUsage">Usage</span> tab reports the client agent per user and per team for the last 7, 30 or 90 days: devices, personal
+projects, synced folders, files and storage, and the syncs, failed syncs, files synced, uploaded bytes, index runs and indexing time of
+the period, with a total.
+
+- A team is a group of your identity provider, as recorded when its users sign in. A user of several groups counts in each, so the
+  teams can add up to more than the total. Without identity provider groups there are no teams.
+- Only administrators see other users. Each user sees their own numbers on their <span class="ci-ui" data-key="NavClientAgents">Client agents</span> page.
+- The report holds counts, sizes and times only, never folder names, paths or content. A period never reaches further back than the
+  usage retention; finished sync sessions older than that are deleted (the last 7 days are always kept for the diagnostics).
+- Reading the report is not audited, like the diagnostics; the anonymous usage statistics count that it was opened.
+
+From the command line: `contextindex agents usage show --all --days 90`. HTTP API: `GET /api/v1/admin/client-agents/usage?days=90`, and
+`GET /api/v1/account/agent/usage` for a user's own numbers.
 
 ## Audit and usage statistics
 

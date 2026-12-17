@@ -230,6 +230,23 @@ Os administradores podem configurá-lo para todos os utilizadores do computador 
 elevados ou `sudo`): uma tarefa agendada para o grupo Utilizadores, um LaunchAgent em `/Library/LaunchAgents`, uma unidade em
 `/etc/systemd/user`. O agente inicia no próximo início de sessão de cada utilizador, como esse utilizador.
 
+## Ícone na área de notificação {#tray-icon}
+
+Num ambiente de trabalho, o agente em segundo plano mostra um ícone na área de notificação do Windows, na barra de menus do macOS ou num
+painel do Linux. O seu menu mostra o servidor, a conta, o número de pastas sincronizadas, as alterações em espera e a última
+sincronização, e oferece **Ligar este computador…** (a [aprovação no navegador](#enroll-browser), quando há um endereço de servidor
+configurado), **Pausar a sincronização**, **Retomar a sincronização**, **Abrir o painel** e **Ocultar este ícone** (até ao próximo início
+de sessão). Os textos seguem o idioma de apresentação do computador.
+
+```bash
+contextindex-agent tray   # mostra o ícone agora
+```
+
+- `run --background` inicia o ícone quando há ambiente de trabalho. Os servidores e as sessões SSH funcionam como antes, sem ícone.
+- Para o desligar, defina a variável de ambiente `CONTEXTINDEX_AGENT_TRAY` como `0`.
+- O ícone é um processo próprio: lê e escreve o estado do agente como os comandos, e uma falha do ambiente de trabalho nunca interrompe
+  a sincronização.
+
 ## Configurar as suas ferramentas de IA {#ai-tools}
 
 O agente pode adicionar o servidor MCP do ContextIndex da sua empresa às ferramentas de IA do seu computador, para que pesquisem no

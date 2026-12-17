@@ -112,6 +112,12 @@ public interface IClientAgentDashboard
 
     /// <summary>The diagnostics of one user's area and devices (metadata only); administrators only.</summary>
     Task<ClientAgentUserDiagnostics> UserDiagnosticsAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken);
+
+    /// <summary>The caller's own usage of the last <paramref name="days"/> days.</summary>
+    Task<ClientAgentOwnUsage> OwnUsageAsync(AccessScope caller, int? days, CancellationToken cancellationToken);
+
+    /// <summary>The usage per user and per team; administrators only.</summary>
+    Task<ClientAgentUsageReport> UsageReportAsync(AccessScope caller, int? days, CancellationToken cancellationToken);
 }
 
 /// <summary>The administrators who dismissed the notice callout (settings key <see cref="ClientAgentNoticeCallout.StateKey"/>).</summary>
@@ -222,6 +228,14 @@ public sealed class ClientAgentDashboardService(
 
     public Task<ClientAgentUserDiagnostics> UserDiagnosticsAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken) =>
         Diagnostics.ForUserAsync(caller, ownerUserId, cancellationToken);
+
+    private ClientAgentUsageReportService Usage => services.GetRequiredService<ClientAgentUsageReportService>();
+
+    public Task<ClientAgentOwnUsage> OwnUsageAsync(AccessScope caller, int? days, CancellationToken cancellationToken) =>
+        Usage.ForCallerAsync(caller, days, cancellationToken);
+
+    public Task<ClientAgentUsageReport> UsageReportAsync(AccessScope caller, int? days, CancellationToken cancellationToken) =>
+        Usage.ForAllAsync(caller, days, cancellationToken);
 
     public async Task<ClientAgentAvailability> AvailabilityAsync(AccessScope caller, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken)
     {

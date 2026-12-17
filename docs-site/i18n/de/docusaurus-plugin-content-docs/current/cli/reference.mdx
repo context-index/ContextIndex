@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-428 Befehle in 52 Gruppen.
+429 Befehle in 52 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -149,6 +149,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`agents areas resume`](#agents-areas-resume) | Remote | Einen gesperrten persönlichen Bereich entsperren (Administratoren). |
 | [`agents areas delete`](#agents-areas-delete) | Remote | Den persönlichen Bereich eines Benutzers sofort löschen: seine persönlichen Projekte, synchronisierten Ordner und hochgeladenen Inhalte (Administratoren). |
 | [`agents areas quota`](#agents-areas-quota) | Remote | Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Richtlinie festlegen (Administratoren). |
+| [`agents usage show`](#agents-usage-show) | Remote | Die Nutzung des Client-Agents in den letzten Tagen anzeigen (deine; mit --all pro Benutzer und pro Team für Administratoren). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Remote | Diagnose eines Geräts des Client-Agents (Administratoren): letzter Kontakt, Token, Version, Ordner, Sitzungen, Probleme. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Remote | Diagnose des persönlichen Bereichs und der Geräte eines Benutzers (Administratoren): Richtlinie, Kontingent, Ausscheiden des Benutzers, Sitzungen, Probleme. |
 | [`models list`](#models-list) | Lokal oder remote | Embedding-Modelle (integrierter Katalog und Hugging Face) und ob sie installiert sind. |
@@ -2949,6 +2950,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | Das Kontingent in MB. |
 | `--policy` | Wieder das Kontingent pro Benutzer aus der Richtlinie verwenden. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+Die Nutzung des Client-Agents in den letzten Tagen anzeigen (deine; mit --all pro Benutzer und pro Team für Administratoren).
+
+Nur Zahlen: Computer, Ordner, Speicherplatz, Synchronisierungen, Uploads und Indexierungszeit; nie Ordnernamen oder Inhalte. Ein Team ist eine Gruppe des Identitätsanbieters; ein Benutzer mehrerer Gruppen zählt in jeder.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--all` | Die Nutzung aller Benutzer und Teams (Administratoren). |
+| `--days <number>` | Die Länge des Zeitraums in Tagen (Standard 30, höchstens die Aufbewahrungsdauer der Nutzungsdaten des Servers). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 

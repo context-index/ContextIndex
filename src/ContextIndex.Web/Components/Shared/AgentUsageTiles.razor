@@ -1,0 +1,31 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@using ContextIndex.Modules.ClientSync
+@* The numbers of a client agent usage period, on /account/agent and the usage tab of /admin/client-agents. *@
+
+<div class="ci-grid ci-kpis" style="--ci-min:150px;--ci-gap:12px" data-testid="agent-usage-totals" data-ui-id="@UiId">
+    <StatTile Label="@L["AgentUsageSyncs"]" Value="@N(Usage.Syncs)" Icon="@Icons.Activity" />
+    <StatTile Label="@L["AgentUsageFailedSyncs"]" Value="@N(Usage.FailedSyncs)" Icon="@Icons.Warning" />
+    <StatTile Label="@L["AgentUsageFilesSynced"]" Value="@N(Usage.FilesSynced)" Icon="@Icons.Folder" />
+    <StatTile Label="@L["AgentUsageUploaded"]" Value="@Ui.Bytes(Usage.UploadedBytes)" Icon="@Icons.Upload" />
+    <StatTile Label="@L["AgentUsageIndexRuns"]" Value="@N(Usage.IndexRuns)" Icon="@Icons.Database" />
+    <StatTile Label="@L["AgentUsageIndexingTime"]" Value="@Duration(Usage.IndexingSeconds)" Icon="@Icons.Server" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ClientAgentUsageCounts Usage { get; set; } = ClientAgentUsageCounts.None;
+
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+
+    /// <summary>Hours, minutes and seconds (hours are not wrapped into days).</summary>
+    internal static string Duration(double seconds)
+    {
+        var time = TimeSpan.FromSeconds(Math.Round(seconds));
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{(long)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}");
+    }
+
+    private static string N(long value) => value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+}

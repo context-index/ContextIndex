@@ -11,7 +11,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 
 **Local**: en este proceso, sobre el directorio de datos (sin servidor ni clave de API). **Remoto**: la API HTTP de un servidor en ejecución (`--server` o `CONTEXTINDEX_SERVER` y una clave de API). Todos los comandos aceptan además `--json` (salida JSON), `--help` y, en modo local, `--data`; los comandos remotos aceptan `--server` y `--api-key-file`; los comandos que modifican algo aceptan `--yes` (confirmar sin preguntar).
 
-428 comandos en 52 grupos.
+429 comandos en 52 grupos.
 
 | Comando | Modo | Resumen |
 |---|---|---|
@@ -149,6 +149,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`agents areas resume`](#agents-areas-resume) | Remoto | Reanudar un área personal suspendida (administradores). |
 | [`agents areas delete`](#agents-areas-delete) | Remoto | Eliminar ahora el área personal de un usuario: sus proyectos personales, carpetas sincronizadas y contenido subido (administradores). |
 | [`agents areas quota`](#agents-areas-quota) | Remoto | Establecer una cuota de almacenamiento propia para un usuario en lugar de la de la directiva (administradores). |
+| [`agents usage show`](#agents-usage-show) | Remoto | Mostrar el uso del agente cliente de los últimos días (el tuyo; con --all por usuario y por equipo para administradores). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Remoto | Diagnóstico de un dispositivo del agente cliente (administradores): último contacto, token, versión, carpetas, sesiones, problemas. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Remoto | Diagnóstico del área personal y los dispositivos de un usuario (administradores): directiva, cuota, baja del usuario, sesiones, problemas. |
 | [`models list`](#models-list) | Local o remoto | Modelos de embeddings (catálogo integrado y Hugging Face) y si están instalados. |
@@ -2949,6 +2950,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | La cuota en MB. |
 | `--policy` | Volver a usar la cuota por usuario de la directiva. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+Mostrar el uso del agente cliente de los últimos días (el tuyo; con --all por usuario y por equipo para administradores).
+
+Solo cifras: equipos informáticos, carpetas, almacenamiento, sincronizaciones, subidas y tiempo de indexación; nunca nombres de carpetas ni contenido. Un equipo es un grupo del proveedor de identidad; un usuario de varios grupos cuenta en cada uno.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| API HTTP | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Auditado | Ninguno |
+
+| Opción | Descripción |
+|---|---|
+| `--all` | El uso de todos los usuarios y equipos (administradores). |
+| `--days <number>` | La duración del periodo en días (30 de forma predeterminada, como máximo la retención de datos de uso del servidor). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 

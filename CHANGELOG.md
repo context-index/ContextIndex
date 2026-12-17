@@ -16,6 +16,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Added
 
+- **Client agent usage reports:** administrators see, per user and per team (identity-provider group), the devices, projects, folders,
+  files and storage and the syncs, uploads, index runs and indexing time of the last 7, 30 or 90 days, on *Client agents* > *Usage*;
+  each user sees their own numbers on their *Client agents* page. Also `contextindex agents usage show [--all] [--days]` and
+  `GET /api/v1/admin/client-agents/usage` / `GET /api/v1/account/agent/usage`. Numbers only: no names of folders or files, no paths, no
+  content. Finished sync sessions older than the usage retention are now deleted (the last 7 days are kept for the diagnostics).
+- **Client agent tray icon:** `contextindex-agent tray` (started by `run --background` on a desktop) shows the status of the agent in the
+  Windows notification area, the macOS menu bar or a Linux panel, with connect, pause, resume, open the dashboard and hide, in the nine
+  UI languages. No third-party UI library; servers without a desktop are unchanged (`CONTEXTINDEX_AGENT_TRAY=0` switches it off).
+  Linux needs GTK 3 with `libayatana-appindicator3`; the packages add an XDG autostart entry.
 - **Git-aware sync for the client agent:** a folder that is a Git working copy of a repository the server also indexes as a company
   project (a remote-mirror folder) uploads only what differs from it. The agent names the commits its working copy is based on (commit
   ids only), and the server takes every unchanged file from its own copy of the repository, but only from a project the owner can read,

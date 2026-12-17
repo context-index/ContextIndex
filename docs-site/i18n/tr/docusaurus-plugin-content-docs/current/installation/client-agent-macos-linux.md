@@ -92,6 +92,15 @@ contextindex-agent --version
   durdurur ve yürütülebilir dosyayı ve birimi kaldırır; `apt purge` ayrıca `/etc/contextindex-agent` klasörünü de siler. Hiçbir paket
   adımı bir kullanıcının verilerine dokunmaz.
 
+## Linux ve macOS'te simge {#tray-icon}
+
+Paketler `/etc/xdg/autostart/contextindex-agent-tray.desktop` XDG otomatik başlatma girdisini ekler; böylece
+[sistem tepsisi simgesi](./client-agent#tray-icon) bir sonraki masaüstü oturumunda görünür; `autostart install` aynı girdiyi kurulu
+çalıştırılabilir dosya için yazar. Kullanıcı, `~/.config/autostart/` içinde aynı adlı ve `Hidden=true` içeren bir dosyayla simgeyi
+kapatır. Simge GTK 3 ve `libayatana-appindicator3` (veya `libappindicator3`) gerektirir; GNOME onu yalnızca bir AppIndicator
+uzantısıyla gösterir. Bunlar olmadan ve sunucularda istemci aracı eskisi gibi çalışır, `contextindex-agent tray` de simgenin neden
+olmadığını söyler. macOS'te istemci aracının arka plan başlatması simgeyi menü çubuğunda gösterir.
+
 ## Tüm kullanıcılar için ayarlar {#settings}
 
 Makine yapılandırması, BT ekibinin tüm kullanıcılar için belirlediği ayarları içerir; biçimi `agent.json` biçimidir:

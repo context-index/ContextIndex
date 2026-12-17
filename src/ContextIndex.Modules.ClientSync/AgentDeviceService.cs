@@ -355,6 +355,7 @@ public sealed class AgentDeviceService(
         }
         await db.SaveChangesAsync(cancellationToken);
         if (request.AutostartInstalled) usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.AutostartInstalled);
+        if (request.TrayShown) usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.TrayShown);
         foreach (var tool in (request.AiToolsSetUp ?? []).Distinct(StringComparer.Ordinal))
             if (ClientAgentUsage.AiTool(tool) is { } toolKey) usage?.Count(FeatureUsageKeys.Feature, toolKey);
 

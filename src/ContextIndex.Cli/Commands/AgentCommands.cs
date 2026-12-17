@@ -100,10 +100,43 @@ public static class AgentCommands
         [
             CliOption.Text("mb", "number", "The quota in MB."), CliOption.Flag("policy", "Use the policy's quota per user again."),
         ], "PUT /api/v1/admin/client-agents/areas/{user}/quota", ["agent.area-quota-changed"], SetQuotaAsync);
+        yield return new("agents usage show", "", "Show the client agent usage of the last days (yours; --all per user and per team for administrators).",
+            CliModes.Remote,
+        [
+            CliOption.Flag("all", "Every user's and team's usage (administrators)."),
+            CliOption.Text("days", "number", "The length of the period in days (default 30, at most the server's usage retention)."),
+        ], "GET /api/v1/account/agent/usage, GET /api/v1/admin/client-agents/usage", [], UsageAsync,
+            Details: "Numbers only: computers, folders, storage, syncs, uploads and indexing time; never folder names or content. A team is an " +
+                     "identity-provider group; a user of several groups counts in each.");
         yield return Get("agents diagnostics device", "<id>", "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.",
             "GET /api/v1/admin/client-agents/diagnostics/devices/{id}", c => $"api/v1/admin/client-agents/diagnostics/devices/{E(c.Argument(0, "device id"))}");
         yield return Get("agents diagnostics user", "<user>", "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.",
             "GET /api/v1/admin/client-agents/diagnostics/users/{user}", c => $"api/v1/admin/client-agents/diagnostics/users/{E(c.Argument(0, "user"))}");
+    }
+
+    private static readonly string[] UsageColumns =
+        ["usage.devices", "usage.folders", "usage.files", "usage.storedBytes", "usage.syncs", "usage.failedSyncs", "usage.uploadedBytes", "usage.indexingSeconds", "usage.lastSyncAt"];
+
+    private static async Task<int> UsageAsync(CliContext c)
+    {
+        var all = c.Has("all");
+        var report = await c.Remote.GetAsync(RemoteApi.Query(all ? "api/v1/admin/client-agents/usage" : "api/v1/account/agent/usage", ("days", c.Value("days"))));
+        if (c.Json || !all || report is null)
+        {
+            c.PrintNode(report);
+            return 0;
+        }
+        c.Line($"Last {report["days"]} days");
+        c.Line();
+        c.Line("Teams");
+        CliOutput.Table(c.Out, report["teams"]!.AsArray(), ["team", "users", .. UsageColumns]);
+        c.Line();
+        c.Line("Users");
+        CliOutput.Table(c.Out, report["users"]!.AsArray(), ["name", "userId", "teams", .. UsageColumns]);
+        c.Line();
+        c.Line("Total");
+        c.PrintNode(report["total"]);
+        return 0;
     }
 
     private static readonly string[] PackageColumns = ["fileName", "runtimeIdentifier", "kind", "sizeBytes", "sha256"];

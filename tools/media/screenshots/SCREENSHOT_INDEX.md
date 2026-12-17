@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-491 screenshots, 8784 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `f79f9290`.
+493 screenshots, 8820 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `cba1a26b`.
 
 | Status | Variants |
 |---|---|
-| valid | 8748 |
-| outdated | 36 |
-| missing | 0 |
+| valid | 8460 |
+| outdated | 324 |
+| missing | 36 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -81,7 +81,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 18/18 | user-guide/api-docs.mdx |
+| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 0/18 | user-guide/api-docs.mdx |
 
 ### audit
 
@@ -129,16 +129,18 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `client-agents/account-approve` | page |  | Home | 78 | 530 | admin | 18/18 | user-guide/client-agent.mdx |
-| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 37 | 139 | admin | 18/18 | user-guide/client-agent.mdx |
-| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 487 | admin | 18/18 | user-guide/client-agent.mdx |
-| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
-| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
-| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 49 | 294 | admin | 18/18 | administration/client-agents.mdx |
-| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
-| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 88 | 635 | admin | 18/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 49 | 294 | admin | 18/18 |  |
+| `client-agents/account-approve` | page |  | Home | 78 | 530 | admin | 0/18 | user-guide/client-agent.mdx |
+| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 0/18 | user-guide/client-agent.mdx |
+| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 80 | 499 | admin | 0/18 | user-guide/client-agent.mdx |
+| `client-agents/account-usage` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 0/18 | user-guide/client-agent.mdx |
+| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 90 | 658 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 90 | 658 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 51 | 317 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 90 | 658 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 90 | 658 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 90 | 658 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 51 | 317 | admin | 0/18 |  |
+| `client-agents/admin-usage` | page | `/admin/client-agents?tab=usage` | ClientAgentsPage | 90 | 658 | admin | 0/18 | administration/client-agents.mdx |
 
 ### dark-mode
 
@@ -202,8 +204,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 376 | 6421 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 376 | 6421 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -216,7 +218,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 376 | 6421 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -226,7 +228,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 374 | 6403 | admin | 18/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 376 | 6421 | admin | 0/18 |  |
 
 ### explorer
 
@@ -600,7 +602,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 374 | 6403 | workspace | 18/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 376 | 6421 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -792,8 +794,8 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ChatPage | `chat/background`, `chat/composer`, `chat/header`, `chat/memory`, `chat/model-issue`, `chat/options`, `chat/page`, `chat/scope`, `chat/sidebar`, `chat/sources`, `chat/stop`, `chat/think-hint`, `chat/unseen`, `chat/warmup`, `chat/welcome` |
 | ChatUsageView | `chat-analytics/by-model`, `chat-analytics/totals` |
 | CitationLinkSettings | `profile/citation-links` |
-| ClientAgentPage | `client-agents/account-code`, `client-agents/account-page` |
-| ClientAgentsPage | `client-agents/admin-areas`, `client-agents/admin-devices`, `client-agents/admin-diagnostics`, `client-agents/admin-downloads`, `client-agents/admin-notice`, `client-agents/admin-policy`, `client-agents/admin-policy-notifications` |
+| ClientAgentPage | `client-agents/account-code`, `client-agents/account-page`, `client-agents/account-usage` |
+| ClientAgentsPage | `client-agents/admin-areas`, `client-agents/admin-devices`, `client-agents/admin-diagnostics`, `client-agents/admin-downloads`, `client-agents/admin-notice`, `client-agents/admin-policy`, `client-agents/admin-policy-notifications`, `client-agents/admin-usage` |
 | CodeExtensionRegistries | `plugins/analyzers`, `plugins/languages`, `settings/code-extensions` |
 | ConnectorChecks | `database-connections/checks`, `setup/checks-no-createdb`, `setup/checks-no-pgvector`, `troubleshooting/checks-auth-failed`, `troubleshooting/checks-ready`, `troubleshooting/checks-refused` |
 | CpuPanel | `system-monitor/cpu` |
@@ -937,97 +939,97 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 491 |
-| Routes | 491 |
-| Icon | 488 |
-| Button | 475 |
-| FrameSweep | 475 |
-| Callout | 462 |
-| Badge | 437 |
-| Dialog | 418 |
-| PluginTeaser | 399 |
-| Section | 386 |
-| TextField | 368 |
-| ErrorState | 364 |
-| BrandWordmark | 352 |
-| LogoProgress | 352 |
-| Skeleton | 351 |
-| Checkbox | 349 |
-| Orbit | 345 |
-| StatusChip | 345 |
-| BrandedPageTitle | 343 |
-| PageHeader | 311 |
-| CopyButton | 300 |
-| EmptyState | 299 |
-| Pagination | 297 |
-| Card | 285 |
-| DataTable | 282 |
-| Select | 282 |
-| SelectOption | 282 |
-| SortHeader | 282 |
-| CodeBlock | 263 |
-| IndexScan | 239 |
-| TabBar | 230 |
-| TabPanel | 230 |
-| Tabs | 230 |
-| Menu | 211 |
-| MenuItem | 211 |
-| RadioCards | 203 |
-| NumberField | 190 |
-| Kbd | 185 |
-| ErrorSummary | 159 |
-| PageTabs | 159 |
-| Drawer | 155 |
-| BrandMark | 152 |
-| PluginSettingField | 152 |
-| SettingsSaveBar | 147 |
-| LanguageSwitch | 139 |
+| App | 493 |
+| Routes | 493 |
+| Icon | 490 |
+| Button | 477 |
+| FrameSweep | 477 |
+| Callout | 464 |
+| Badge | 439 |
+| Dialog | 420 |
+| PluginTeaser | 401 |
+| Section | 388 |
+| TextField | 370 |
+| ErrorState | 366 |
+| BrandWordmark | 354 |
+| LogoProgress | 354 |
+| Skeleton | 353 |
+| Checkbox | 351 |
+| Orbit | 347 |
+| StatusChip | 347 |
+| BrandedPageTitle | 345 |
+| PageHeader | 313 |
+| CopyButton | 302 |
+| EmptyState | 301 |
+| Pagination | 299 |
+| Card | 287 |
+| Select | 286 |
+| SelectOption | 286 |
+| DataTable | 284 |
+| SortHeader | 284 |
+| CodeBlock | 265 |
+| IndexScan | 241 |
+| TabBar | 231 |
+| TabPanel | 231 |
+| Tabs | 231 |
+| Menu | 213 |
+| MenuItem | 213 |
+| RadioCards | 204 |
+| NumberField | 191 |
+| Kbd | 186 |
+| ErrorSummary | 160 |
+| PageTabs | 160 |
+| Drawer | 156 |
+| BrandMark | 153 |
+| PluginSettingField | 153 |
+| SettingsSaveBar | 148 |
+| LanguageSwitch | 140 |
+| Avatar | 139 |
 | SegmentedControl | 139 |
-| Avatar | 138 |
-| TopBarSettingsDialog | 138 |
-| MadeInSwitzerland | 136 |
-| PluginLifecycleSteps | 136 |
-| ProgressBar | 132 |
-| DarkModePluginDialog | 131 |
-| PluginOfferDialog | 131 |
-| NotificationBell | 129 |
-| UserMenu | 129 |
-| UserMenuCloudItem | 129 |
-| SideNav | 128 |
-| AppShell | 127 |
-| ConfirmHost | 127 |
-| InstanceCard | 127 |
-| ProjectSwitcher | 127 |
-| ThemeNotice | 127 |
-| Breadcrumbs | 126 |
-| FeatureUsageTracker | 126 |
-| GlobalSearch | 126 |
-| HelpLink | 126 |
-| Highlight | 126 |
-| MainLayout | 126 |
-| PluginNavSection | 126 |
-| PluginTopBarItems | 126 |
-| ReconnectModal | 126 |
-| RedirectToLogin | 126 |
-| ShellBreadcrumbs | 126 |
-| ShellSidebar | 126 |
-| ShellTopBar | 126 |
-| SystemIndicator | 126 |
-| ThemeToggle | 126 |
-| ToastHost | 126 |
-| TopBar | 126 |
-| WhatsNewNotice | 126 |
-| Disclosure | 111 |
+| TopBarSettingsDialog | 139 |
+| MadeInSwitzerland | 137 |
+| PluginLifecycleSteps | 137 |
+| ProgressBar | 134 |
+| DarkModePluginDialog | 132 |
+| PluginOfferDialog | 132 |
+| NotificationBell | 130 |
+| UserMenu | 130 |
+| UserMenuCloudItem | 130 |
+| SideNav | 129 |
+| AppShell | 128 |
+| ConfirmHost | 128 |
+| InstanceCard | 128 |
+| ProjectSwitcher | 128 |
+| ThemeNotice | 128 |
+| Breadcrumbs | 127 |
+| FeatureUsageTracker | 127 |
+| GlobalSearch | 127 |
+| HelpLink | 127 |
+| Highlight | 127 |
+| MainLayout | 127 |
+| PluginNavSection | 127 |
+| PluginTopBarItems | 127 |
+| ReconnectModal | 127 |
+| RedirectToLogin | 127 |
+| ShellBreadcrumbs | 127 |
+| ShellSidebar | 127 |
+| ShellTopBar | 127 |
+| SystemIndicator | 127 |
+| ThemeToggle | 127 |
+| ToastHost | 127 |
+| TopBar | 127 |
+| WhatsNewNotice | 127 |
+| Disclosure | 113 |
 | FilterChip | 111 |
+| StatTile | 107 |
 | Breathe | 104 |
-| StatTile | 103 |
 | SearchField | 93 |
-| RowAction | 86 |
-| RowActions | 86 |
+| RowAction | 88 |
+| RowActions | 88 |
 | Truncated | 69 |
 | LineChart | 62 |
+| RunStatusChip | 59 |
 | NpuPluginDialog | 58 |
-| RunStatusChip | 57 |
 | LiveDeviceMark | 53 |
 | PluginContent | 53 |
 | PluginContribution | 53 |
@@ -1112,6 +1114,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ModelHardwareCompatibility | 24 |
 | ModelSupportLink | 24 |
 | PluginSettingsSection | 24 |
+| QrCode | 24 |
 | AmbiguousCandidates | 23 |
 | AssistantMark | 23 |
 | AttachmentList | 23 |
@@ -1131,7 +1134,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ChatAnswer | 22 |
 | CodeExtensionRegistries | 22 |
 | EvidencePanel | 22 |
-| QrCode | 22 |
 | SourcesFlyIn | 22 |
 | SparkMorph | 22 |
 | StreamCaret | 22 |
@@ -1183,6 +1185,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginCatalogSection | 18 |
 | PluginUiContributionsSection | 18 |
 | ProjectDatabasePanel | 17 |
+| AgentUsageTiles | 16 |
+| ClientAgentPage | 16 |
 | ExplorerEvidencePanel | 16 |
 | ExportedSignalsSection | 16 |
 | GraphCanvas | 16 |
@@ -1202,18 +1206,18 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | TokenUsageSummaryView | 15 |
 | UpdateInstallPanel | 15 |
 | UpdatesPage | 15 |
-| ClientAgentPage | 14 |
 | FileLimitsPanel | 14 |
 | PluginStoreDetail | 14 |
 | ChatUsageView | 13 |
+| ClientAgentPackagesPanel | 13 |
+| ClientAgentUsagePanel | 13 |
+| ClientAgentsPage | 13 |
 | CompletenessAlert | 13 |
 | ImpactReportView | 13 |
 | McpAnalyticsPage | 13 |
 | PluginPermissionsPanel | 13 |
 | ProjectUsagePanel | 13 |
 | AuthenticatorSetupView | 12 |
-| ClientAgentPackagesPanel | 12 |
-| ClientAgentsPage | 12 |
 | DatabaseConnectionUsage | 12 |
 | DependencyGraph | 12 |
 | ExtensionPointCard | 12 |
@@ -1254,5 +1258,23 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
+| `api-docs/page` | all | outdated | changed: code |
+| `client-agents/account-approve` | all | outdated | changed: capture |
+| `client-agents/account-code` | all | outdated | changed: code, style, text, capture |
+| `client-agents/account-page` | all | outdated | changed: code, style, text, capture |
+| `client-agents/account-usage` | all | missing | not generated yet |
+| `client-agents/admin-areas` | all | outdated | changed: code, text, capture |
+| `client-agents/admin-devices` | all | outdated | changed: code, text, capture |
+| `client-agents/admin-diagnostics` | all | outdated | changed: code, text, capture |
+| `client-agents/admin-downloads` | all | outdated | changed: code, text, capture |
+| `client-agents/admin-notice` | all | outdated | changed: code, text, capture |
+| `client-agents/admin-policy` | all | outdated | changed: code, text, capture |
+| `client-agents/admin-policy-notifications` | all | outdated | changed: code, text, capture |
+| `client-agents/admin-usage` | all | missing | not generated yet |
+| `embeddings/accelerators` | all | outdated | changed: code, text |
+| `embeddings/calibration` | all | outdated | changed: code, text |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, text |
 | `release-notes/new-for-you` | all | outdated | changed: code |
 | `release-notes/page` | all | outdated | changed: code |
+| `search/reranked` | all | outdated | changed: code, text |
