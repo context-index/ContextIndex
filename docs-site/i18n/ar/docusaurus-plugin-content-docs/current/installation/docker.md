@@ -18,8 +18,40 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 | `compose.postgres.yaml` | ملف يُطبّق فوق `compose.yaml`: يضيف PostgreSQL مع pgvector. |
 
 تربط ملفات PostgreSQL الإضافية برنامج التهيئة النصي `docker/postgres/initdb/10-contextindex.sh` من المستودع: أبقِ مجلد `docker/`
-بجوار ملفات Compose. أسهل طريقة لوضع جميع الملفات في أماكنها الصحيحة هي استخدام أرشيف المصدر للإصدار (أو
-استنساخ المستودع عند وسم الإصدار).
+بجوار ملفات Compose.
+يضم الأرشيف `contextindex-<version>-docker.zip` في الإصدار هذه الملفات في أماكنها الصحيحة، ومعها
+[ملفات التشغيل](#start-file)؛ ويمكن أيضًا استنساخ المستودع عند وسم الإصدار.
+
+## أسهل طريقة: ملف تشغيل واحد (PostgreSQL) {#start-file}
+
+تحتاج إلى Docker: ‏Docker Desktop على Windows وmacOS، أو Docker Engine مع إضافة Compose بالإصدار 2.17 أو أحدث على Linux.
+نزّل `contextindex-<version>-docker.zip` من الإصدار، وفك ضغطه، ثم شغّل ملف التشغيل داخل المجلد الناتج.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux وmacOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+ينفّذ ملف التشغيل ما يلي:
+
+1. يكتب ملف `.env` برقم الإصدار المنزَّل وبكلمتَي مرور عشوائيتين لقاعدة البيانات، ولا يستطيع قراءته إلا المستخدم الحالي؛ ولا يعرض كلمتَي المرور أبدًا؛
+2. ينزّل الصور ويشغّل ContextIndex مع PostgreSQL (‏`compose.release.yaml` مع `compose.release.postgres.yaml`)؛
+3. ينتظر حتى يستجيب ContextIndex، ثم يفتح **http://127.0.0.1:5184** ويعرض أوامر الحصول على
+   [رمز الإعداد](../getting-started/first-run-setup#the-setup-token) وأمر الإيقاف.
+
+يمكنك تشغيله مرة أخرى في أي وقت: يبقى ملف `.env` وتبقى البيانات. كلمتا المرور في `.env` هما مفتاح قاعدة البيانات: إذا فُقد
+الملف يتوقف ملف التشغيل بدلًا من إنشاء كلمتَي مرور جديدتين. إذا كان المنفذ 5184 مشغولًا، فاضبط `CONTEXTINDEX_PORT` في `.env`
+ثم شغّله مرة أخرى. وللترقية، انسخ `.env` إلى مجلد التنزيل الجديد واتبع [الترقية](./upgrading#docker).
+
+يحفظ PostgreSQL قاعدة بيانات الإدارة في ContextIndex. ولحفظ قواعد بيانات المشاريع فيه أيضًا، راجع
+[قواعد بيانات المشاريع على PostgreSQL](#project-databases-on-postgresql).
 
 ## البدء السريع {#quick-start}
 

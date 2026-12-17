@@ -18,8 +18,40 @@ Compose files:
 | `compose.postgres.yaml` | Overlay for `compose.yaml`: PostgreSQL with pgvector. |
 
 The PostgreSQL overlays mount the init script `docker/postgres/initdb/10-contextindex.sh` from the repository: keep the `docker/`
-folder next to the Compose files. The simplest way to get all files in the right place is the source archive of the release (or a
-clone of the repository at the release tag).
+folder next to the Compose files.
+The release's `contextindex-<version>-docker.zip` has these files in the right places, together with the
+[start files](#start-file); a clone of the repository at the release tag works too.
+
+## The easiest way: one start file (PostgreSQL) {#start-file}
+
+You need Docker: Docker Desktop on Windows and macOS, or Docker Engine with the Compose plugin 2.17 or newer on Linux.
+Download `contextindex-<version>-docker.zip` from the release, extract it and run the start file in the extracted folder.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux and macOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+The start file:
+
+1. writes `.env` with the version of the download and two random database passwords, readable by your user only; it never prints them;
+2. downloads the images and starts ContextIndex with PostgreSQL (`compose.release.yaml` with `compose.release.postgres.yaml`);
+3. waits until ContextIndex answers, opens **http://127.0.0.1:5184** and shows the commands for the
+   [setup token](../getting-started/first-run-setup#the-setup-token) and to stop.
+
+Run it again at any time: it keeps `.env` and your data. The passwords in `.env` open your database: without that file the
+start file stops instead of creating new ones. If port 5184 is taken, set `CONTEXTINDEX_PORT` in `.env` and run it again.
+To upgrade, copy `.env` into the folder of the new download and follow [Upgrading](./upgrading#docker).
+
+PostgreSQL holds the management database of ContextIndex. To keep the databases of your projects there too, see
+[Project databases on PostgreSQL](#project-databases-on-postgresql).
 
 ## Quick start {#quick-start}
 

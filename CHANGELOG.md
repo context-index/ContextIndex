@@ -14,6 +14,12 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`. `start-contextindex.ps1` (Windows)
+  or `start-contextindex.sh` (Linux, macOS) generates the database passwords into `.env`, starts ContextIndex of that version with
+  PostgreSQL, waits until it answers and opens it in the browser. Running it again keeps the passwords and the data.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

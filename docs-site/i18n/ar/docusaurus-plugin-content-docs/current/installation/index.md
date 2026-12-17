@@ -75,6 +75,7 @@ Windows)، يبقى الأرشيف هو الخيار الأفضل. تُرقّى 
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS على Apple Silicon |
+| `contextindex-<version>-docker.zip` | [ملفات التشغيل](./installation/docker#start-file) وملفات Compose لتشغيل Docker مع PostgreSQL |
 | `SHA256SUMS.txt` | المجموع الاختباري SHA-256 لكل ملف في الإصدار |
 | `SHA256SUMS.txt.sigstore.json` | توقيع Sigstore دون مفتاح لملف `SHA256SUMS.txt` |
 | `*.spdx.json` | قوائم مكوّنات البرمجيات (SPDX 2.3) |
