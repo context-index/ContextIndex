@@ -1609,4 +1609,8 @@ del manifest lo verifica). Un plugin pubblicato può dichiararlo solo in una ver
 versione minima, così che nessuna versione precedente venga eseguita con una licenza di questo tipo.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Persona privata, per un progetto (lavoro, un cliente o un'attività)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Azienda o organizzazione</value></data>
+  <data name="The_attachments_of_a_8f826014" xml:space="preserve"><value>Gli allegati di una conversazione, dal più vecchio: in attesa della domanda successiva (messageId null) o inviati con una domanda. Mai il loro contenuto.</value></data>
+  <data name="Attach_an_image_or_84d7a6a3" xml:space="preserve"><value>Allegare un'immagine o un file (multipart/form-data, un solo file) alla domanda successiva; il tipo è deciso dal contenuto. Serve un plugin attivo del punto di estensione chat-attachments.</value></data>
+  <data name="Remove_an_attachment_that_df0885d0" xml:space="preserve"><value>Rimuovere un allegato non ancora inviato (quelli inviati vengono eliminati con la loro conversazione).</value></data>
+  <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>Id dell'allegato nella conversazione.</value></data>
 </root>

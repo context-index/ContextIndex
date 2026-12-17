@@ -97,7 +97,7 @@ and other tools can read them too:
 | [Project databases](./reference/project-databases) | 15 | Session, Administrator |
 | [API keys](./reference/api-keys) | 3 | Session |
 | [Reports](./reference/reports) | 3 | Session |
-| [Chat](./reference/chat) | 23 | Session |
+| [Chat](./reference/chat) | 26 | Session |
 | [Monitoring](./reference/monitoring) | 12 | Session |
 | [My notifications](./reference/my-notifications) | 10 | Session |
 | [Account](./reference/account) | 3 | Read, Session |
@@ -114,7 +114,7 @@ and other tools can read them too:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-425 endpoints in 24 groups.
+428 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -194,6 +194,9 @@ and other tools can read them too:
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Rename a conversation or change its model, scope, answer modes (projectSearch, webSearch) or generation options (null fields are unchanged; an empty model selects the default; the chosen model is preselected for the caller's next conversation). | Chat | Session |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Delete a conversation with all its messages. | Chat | Session |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Chat | Session |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | The attachments of a conversation, oldest first: waiting for the next question (messageId null) or sent with one. Never their content. | Chat | Session |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Attach an image or a file (multipart/form-data, one file) to the next question; the type is decided by the content. Needs an active plugin of the extension point chat-attachments. | Chat | Session |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Remove an attachment that was not sent yet (sent ones are deleted with their conversation). | Chat | Session |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Stop the answer that is being generated (the partial answer is stored with status stopped). | Chat | Session |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Mark the conversation as seen: its last answer is no longer unseen (the conversation list and the chat badge follow). | Chat | Session |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | The conversation's memory notes (Markdown) and whether they are given to the model. | Chat | Session |

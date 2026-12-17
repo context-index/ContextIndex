@@ -2,8 +2,12 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
@@ -158,6 +162,33 @@ public sealed class ChatAttachmentTests(ChatAttachmentFixture fixture) : IClassF
 
         for (var i = 1; i < ChatAttachmentService.MaxPerQuestion; i++) await AddAsync(alice, conversation, $"{i}.txt", Text);
         await RefusedAsync(alice, conversation, "sixth.txt", Text, ServiceMessages.ChatAttachmentCount);
+    }
+
+    [Fact]
+    public async Task The_api_adds_lists_and_removes_with_the_same_checks_and_never_returns_content()
+    {
+        Install();
+        using var alice = await Factory.LoginAsync("alice", WebTestFactory.UserPassword);
+        using var bob = await Factory.LoginAsync("bob", WebTestFactory.UserPassword);
+        var url = $"/api/v1/chat/conversations/{await ConversationAsync(await ScopeAsync(fixture.AliceId))}/attachments";
+        static MultipartFormDataContent Form(string name, byte[] content) => new() { { new ByteArrayContent(content), "file", name } };
+
+        var added = await alice.PostAsync(url, Form("a.txt", Text));
+        Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+        var id = (await added.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.BadRequest, (await alice.PostAsync(url, Form("photo.png", Text))).StatusCode);
+        // A body that is not a complete upload is refused, never stored in part.
+        var cut = new ByteArrayContent(Encoding.ASCII.GetBytes("--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"cut.txt\"\r\n\r\nhalf"));
+        cut.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data; boundary=x");
+        Assert.Equal(HttpStatusCode.BadRequest, (await alice.PostAsync(url, cut)).StatusCode);
+
+        var list = await alice.GetStringAsync(url);
+        Assert.Contains("a.txt", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("cut.txt", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("4417", list, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.DeleteAsync($"{url}/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await alice.DeleteAsync($"{url}/{id}")).StatusCode);
     }
 
     [Fact]

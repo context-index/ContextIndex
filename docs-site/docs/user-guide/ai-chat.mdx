@@ -326,6 +326,7 @@ Attachments need the **Chat attachments** plugin, installed and active. Without 
 - The model receives the text read from a document, or the image itself. What does not fit into the context window is left out, and the answer says so.
 - Images need a model on a model endpoint (Ollama or an OpenAI-compatible server) that reads images. Local models take text only.
 - Attachments are stored on the ContextIndex server, only you can use them, and they are deleted together with their conversation. One that was not sent yet can be removed next to its name.
+- The [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) and the [CLI](../cli/reference) do the same: `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. The next question sends the waiting attachments.
 
 ## Reading an answer {#reading-an-answer}
 

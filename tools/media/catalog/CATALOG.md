@@ -2167,7 +2167,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). `api.docs.csrf` (element): 0 / 0 / 0
     - Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) `api.docs.introduction` (element): 0 / 0 / 0
     - API docs `api.docs.language` (behavior): 0 / 0 / 0 — **changed**
-    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0
+    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0 — **changed**
 - AI chat `chat` (page, /chat): 6 / 0 / 0 — **changed**
   - How an answer is made `chat.answer-pipeline` (behavior): 0 / 0 / 0 — **changed**
     - Citation checking `chat.answer-pipeline.citation-validation` (behavior): 0 / 0 / 0 — **changed**
@@ -2181,7 +2181,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0
   - Plugin needed for attachments `chat.attachments-plugin-dialog` (dialog): 12 / 0 / 0
     - Open the plugin store `chat.attachments-plugin-dialog.store` (action): 12 / 0 / 0
-  - Audit events `chat.audit` (behavior): 0 / 0 / 0
+  - Audit events `chat.audit` (behavior): 0 / 0 / 0 — **changed**
   - Answers continue in the background `chat.background-answers` (behavior): 3 / 0 / 0 — **changed**
   - Composer `chat.composer` (section): 19 / 0 / 0 — **changed**
     - Attachments `chat.composer.attachments` (section): 12 / 0 / 0
@@ -2323,7 +2323,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Temperature `chat.options-drawer.temperature` (setting): 0 / 0 / 0 — **changed**
     - Think `chat.options-drawer.think` (setting): 2 / 0 / 0
   - Phone layout `chat.phone-layout` (behavior): 3 / 0 / 0 — **changed**
-  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0
+  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0 — **changed**
   - Conversation retention `chat.retention` (behavior): 0 / 0 / 0
   - Conversations `chat.sidebar` (section): 16 / 0 / 0 — **changed**
     - Conversation `chat.sidebar.conversation` (element): 16 / 0 / 0 — **changed**
@@ -2367,7 +2367,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Web ({0}) `chat.sources-drawer.web` (section): 0 / 0 / 0
   - Automatic title `chat.title-auto` (behavior): 3 / 0 / 0
   - Unseen answers badge `chat.unseen-badge` (behavior): 0 / 0 / 0 — **changed**
-  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0
+  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0 — **changed**
   - What can I help with? `chat.welcome` (section): 1 / 0 / 0 — **changed**
     - Intro text `chat.welcome.intro` (element): 1 / 0 / 0 — **changed**
     - Answer from `chat.welcome.mode-cards` (element): 2 / 0 / 0
@@ -42340,7 +42340,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (111)
+### Pages with changed source files only (110)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -42422,7 +42422,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
-- `user-guide/ai-chat`: 3 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)

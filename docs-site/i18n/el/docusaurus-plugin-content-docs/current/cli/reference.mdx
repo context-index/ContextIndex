@@ -11,7 +11,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 
 **Τοπική**: σε αυτή τη διεργασία, στον κατάλογο δεδομένων (χωρίς διακομιστή, χωρίς κλειδί API). **Απομακρυσμένη**: το HTTP API ενός διακομιστή που εκτελείται (`--server` ή `CONTEXTINDEX_SERVER` και ένα κλειδί API). Κάθε εντολή δέχεται επίσης `--json` (έξοδος JSON), `--help` και, στην τοπική λειτουργία, `--data`· οι απομακρυσμένες εντολές δέχονται `--server` και `--api-key-file`· οι εντολές που αλλάζουν κάτι δέχονται `--yes` (επιβεβαίωση χωρίς ερώτηση).
 
-428 εντολές σε 52 ομάδες.
+431 εντολές σε 52 ομάδες.
 
 | Εντολή | Λειτουργία | Σύνοψη |
 |---|---|---|
@@ -203,6 +203,9 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`chat delete`](#chat-delete) | Απομακρυσμένη | Διαγραφή μιας συνομιλίας. |
 | [`chat delete-all`](#chat-delete-all) | Απομακρυσμένη | Διαγραφή όλων των συνομιλιών σας. |
 | [`chat ask`](#chat-ask) | Απομακρυσμένη | Υποβολή ερώτησης και εκτύπωση της απάντησης καθώς μεταδίδεται (το --regenerate απαντά ξανά στην τελευταία ερώτηση). |
+| [`chat attachments list`](#chat-attachments-list) | Απομακρυσμένη | Οι εικόνες και τα αρχεία μιας συνομιλίας, σε αναμονή και απεσταλμένα (ποτέ το περιεχόμενό τους). |
+| [`chat attachments add`](#chat-attachments-add) | Απομακρυσμένη | Επισύναψη εικόνας ή αρχείου στην επόμενη ερώτηση (απαιτεί την πρόσθετη λειτουργία για τον τύπο του). |
+| [`chat attachments remove`](#chat-attachments-remove) | Απομακρυσμένη | Αφαίρεση συνημμένου που δεν έχει σταλεί ακόμη. |
 | [`chat stop`](#chat-stop) | Απομακρυσμένη | Διακοπή της απάντησης σε εξέλιξη. |
 | [`chat feedback`](#chat-feedback) | Απομακρυσμένη | Αξιολόγηση μιας απάντησης. |
 | [`chat consent`](#chat-consent) | Απομακρυσμένη | Απάντηση σε αίτημα πρόσβασης σε έργα της συνομιλίας (--allow ή --decline). |
@@ -3825,6 +3828,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Νέα απάντηση στην τελευταία ερώτηση. |
 | `--consent-message <id>` | Συνέχιση μετά από αίτημα πρόσβασης σε έργα. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+Οι εικόνες και τα αρχεία μιας συνομιλίας, σε αναμονή και απεσταλμένα (ποτέ το περιεχόμενό τους).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Επισύναψη εικόνας ή αρχείου στην επόμενη ερώτηση (απαιτεί την πρόσθετη λειτουργία για τον τύπο του).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Καταγραφή ελέγχου | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Αφαίρεση συνημμένου που δεν έχει σταλεί ακόμη.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Καταγραφή ελέγχου | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 

@@ -327,6 +327,7 @@ Ekler için **Chat attachments** eklentisinin kurulu ve etkin olması gerekir. E
 - Model, belgeden okunan metni veya resmin kendisini alır. Bağlam penceresine sığmayan kısım dışarıda bırakılır ve yanıt bunu belirtir.
 - Resimler için bir model uç noktasında (Ollama veya OpenAI uyumlu bir sunucu) resim okuyabilen bir model gerekir. Yerel modeller yalnızca metin kabul eder.
 - Ekler ContextIndex sunucusunda saklanır, onları yalnızca siz kullanabilirsiniz ve konuşmalarıyla birlikte silinir. Henüz gönderilmemiş bir ek, adının yanından kaldırılır.
+- Aynı işlemler [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) ve [CLI](../cli/reference) ile de yapılır: `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. Sonraki soru bekleyen ekleri gönderir.
 
 ## Bir yanıtı okuma {#reading-an-answer}
 

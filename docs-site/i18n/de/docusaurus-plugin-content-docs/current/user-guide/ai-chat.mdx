@@ -326,6 +326,7 @@ Anhänge brauchen das Plugin **Chat attachments**, installiert und aktiv. Ohne d
 - Das Modell bekommt den aus einem Dokument gelesenen Text oder das Bild selbst. Was nicht in das Kontextfenster passt, wird weggelassen, und die Antwort sagt das.
 - Bilder brauchen ein Modell an einem Modell-Endpunkt (Ollama oder ein OpenAI-kompatibler Server), das Bilder lesen kann. Lokale Modelle nehmen nur Text.
 - Anhänge werden auf dem ContextIndex-Server gespeichert, nur du kannst sie verwenden, und sie werden zusammen mit ihrer Unterhaltung gelöscht. Einen noch nicht gesendeten Anhang entfernst du neben seinem Namen.
+- Dasselbe geht über die [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) und die [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. Die nächste Frage sendet die wartenden Anhänge mit.
 
 ## Eine Antwort lesen {#reading-an-answer}
 

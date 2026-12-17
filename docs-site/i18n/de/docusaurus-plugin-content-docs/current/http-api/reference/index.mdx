@@ -96,7 +96,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Projektdatenbanken](./reference/project-databases) | 15 | Sitzung, Administrator |
 | [API-Schlüssel](./reference/api-keys) | 3 | Sitzung |
 | [Berichte](./reference/reports) | 3 | Sitzung |
-| [Chat](./reference/chat) | 23 | Sitzung |
+| [Chat](./reference/chat) | 26 | Sitzung |
 | [Überwachung](./reference/monitoring) | 12 | Sitzung |
 | [Meine Benachrichtigungen](./reference/my-notifications) | 10 | Sitzung |
 | [Konto](./reference/account) | 3 | Lesen, Sitzung |
@@ -113,7 +113,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-425 Endpunkte in 24 Gruppen.
+428 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -193,6 +193,9 @@ und andere Tools sie ebenfalls lesen können:
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Eine Unterhaltung umbenennen oder ihr Modell, ihren Umfang, ihre Antwortmodi (projectSearch, webSearch) oder Generierungsoptionen ändern (null-Felder bleiben unverändert; ein leeres Modell wählt den Standard; das gewählte Modell ist für die nächste Unterhaltung des Aufrufers vorausgewählt). | Chat | Sitzung |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Eine Unterhaltung mit allen Nachrichten löschen. | Chat | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Eine Frage stellen (oder regenerate=true: die letzte Antwort ersetzen); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Chat | Sitzung |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | Die Anhänge einer Unterhaltung, älteste zuerst: wartend auf die nächste Frage (messageId null) oder mit einer gesendet. Nie ihr Inhalt. | Chat | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Ein Bild oder eine Datei (multipart/form-data, eine Datei) an die nächste Frage anhängen; der Typ wird am Inhalt erkannt. Braucht ein aktives Plugin des Erweiterungspunkts chat-attachments. | Chat | Sitzung |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Einen noch nicht gesendeten Anhang entfernen (gesendete werden mit ihrer Unterhaltung gelöscht). | Chat | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Die Antwort stoppen, die gerade generiert wird (die Teilantwort wird mit status stopped gespeichert). | Chat | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Die Unterhaltung als gesehen markieren: Die letzte Antwort der Unterhaltung gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach). | Chat | Sitzung |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | Die Gedächtnisnotizen der Unterhaltung (Markdown) und ob sie dem Modell übergeben werden. | Chat | Sitzung |
