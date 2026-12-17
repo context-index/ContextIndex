@@ -18,6 +18,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Highlights
 
+- **Help with ContextIndex:** questions about ContextIndex and its dashboard are answered from its own documentation, which every
+  release includes, with links to the pages; a chat mode of its own answers from the documentation only. Coding agents search the
+  same pages with the MCP tool `search_documentation`.
 - **Images in the chat:** the chat takes images and files through the new chat attachments plugin point, and local chat models can
   read images: the model catalog has Qwen3-VL 2B and Qwen3-VL 8B.
 - **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`; one start file creates the
@@ -33,6 +36,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Added
 
+- **Chat with the documentation:** every release includes ContextIndex's own documentation as a ready search source. A question about
+  ContextIndex or its dashboard is answered from it first, with links to the pages, in the nine UI languages (English where a page is
+  missing); when the documentation does not cover it, the assistant says so. Nothing has to be added or indexed, and no embedding model
+  or network is needed. Questions about your own code are never answered from it.
+- **Help with ContextIndex:** a chat mode of its own, offered as a card on a new conversation (with example questions) and as a button under
+  the question. Every question is answered from the documentation only: no project search, no web search, no access request. Also over the
+  REST API (`documentationOnly`) and the command line (`--documentation-only`).
+- **MCP tool `search_documentation`:** coding agents search the same pages; the server instructions tell them to use it first for
+  questions about ContextIndex.
 - **Images and files in the chat (plugin point):** the composer has **Add image** and **Add file**, and takes pasted and dropped
   files. A plugin of the new extension point `chat-attachments` (plugin API 1.10) decides what is accepted and what the model receives;
   without one the buttons name the plugin that is needed. Attachments are stored per conversation on the server, checked by content,

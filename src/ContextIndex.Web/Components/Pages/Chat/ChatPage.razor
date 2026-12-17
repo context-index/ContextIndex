@@ -160,6 +160,13 @@
                                                         data-testid="chat-web-setup-card">@L["ChatWebSetup"]</Button>
                                             </div>
                                         }
+                                        <button type="button" class="ci-chat-mode-card" aria-pressed="@(documentationOnly ? "true" : "false")" @onclick="ToggleDocumentationAsync"
+                                                disabled="@(!status.Enabled)" data-testid="chat-mode-card" data-mode="documentation" data-ui-id="chat.welcome.documentation-card">
+                                            <span class="ci-chat-mode-card-icon"><Icon Path="@Icons.Help" Size="18" /></span>
+                                            <span class="ci-chat-mode-card-title">@L["ChatModeDocumentation"]</span>
+                                            <span class="ci-chat-mode-card-check" aria-hidden="true">@if (documentationOnly) { <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.4" /> }</span>
+                                            <span class="ci-chat-mode-card-text">@L["ChatModeDocumentationHint"]</span>
+                                        </button>
                                     </div>
                                     <div class="ci-chat-suggestions" role="list" aria-label="@L["ChatSuggestions"]">
                                         @foreach (var suggestion in Suggestions)
@@ -305,6 +312,11 @@
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Sliders" Href="/admin/ai-models#web-search" Class="ci-chat-web-setup"
                                             data-testid="chat-web-setup">@L["ChatWebSetup"]</Button>
                                 }
+                                <button type="button" class="ci-chat-mode" aria-pressed="@(documentationOnly ? "true" : "false")" title="@L["ChatModeDocumentationHint"]"
+                                        @onclick="ToggleDocumentationAsync" disabled="@(generating || !status.Enabled)" data-testid="chat-toggle-documentation"
+                                        data-ui-id="chat.composer.mode-documentation">
+                                    <Icon Path="@(documentationOnly ? Icons.Check : Icons.Help)" Size="14" StrokeWidth="2" /><span>@L["ChatModeDocumentation"]</span>
+                                </button>
                             </div>
                             @* Think sits outside the mode group: it stays visible on phones, where the modes scroll sideways. *@
                             <ChatThinkToggle Model="SelectedOption" On="showReasoning" Disabled="@(generating || !status.Enabled)" OnToggle="ThinkToggledAsync"
@@ -448,6 +460,7 @@
     private string model = "";
     private bool projectSearch;
     private bool webSearch;
+    private bool documentationOnly;
     private bool showReasoning;
     private string? question;
     private double? temperature;
@@ -573,21 +586,24 @@
 
     private ChatMessageView? SourcesMessage => messages.FirstOrDefault(m => m.Id == sourcesMessage) ?? (generating && sourcesMessage == 0 ? pending : null);
 
-    private string Placeholder => projectSearch && webSearch ? L["ChatPlaceholderAll"] : projectSearch ? L["ChatPlaceholderProjects"] : webSearch ? L["ChatPlaceholderWeb"] : L["ChatPlaceholderGeneral"];
+    private string Placeholder => documentationOnly ? L["ChatPlaceholderDocumentation"] : projectSearch && webSearch ? L["ChatPlaceholderAll"] : projectSearch ? L["ChatPlaceholderProjects"] : webSearch ? L["ChatPlaceholderWeb"] : L["ChatPlaceholderGeneral"];
 
-    private string WelcomeText => projectSearch && webSearch ? L["ChatIntroAll"] : projectSearch ? L["ChatIntroProjects"] : webSearch ? L["ChatIntroWeb"] : L["ChatIntroGeneral"];
+    private string WelcomeText => documentationOnly ? L["ChatIntroDocumentation"] : projectSearch && webSearch ? L["ChatIntroAll"] : projectSearch ? L["ChatIntroProjects"] : webSearch ? L["ChatIntroWeb"] : L["ChatIntroGeneral"];
 
-    /// <summary>General chat: neither the projects nor the web are searched (the model's own knowledge).</summary>
-    /// <summary>The source of the answer: General (model knowledge) or My projects, exclusive. Web is an independent addition to either.</summary>
-    private bool IsGeneral => !projectSearch;
+    /// <summary>
+    /// The source of the answer: General (model knowledge) or My projects, exclusive; web is an independent addition to either. Help with
+    /// ContextIndex (the documentation only) excludes all of them.
+    /// </summary>
+    private bool IsGeneral => !projectSearch && !documentationOnly;
 
-    private string ModeIcon => projectSearch && webSearch ? Icons.Layers : projectSearch ? Icons.Folder : webSearch ? Icons.Globe : Icons.Chat;
+    private string ModeIcon => documentationOnly ? Icons.Help : projectSearch && webSearch ? Icons.Layers : projectSearch ? Icons.Folder : webSearch ? Icons.Globe : Icons.Chat;
 
     /// <summary>"Answering from: model knowledge / projects: X / web" - always visible in the header and under the composer.</summary>
     private string ModeSummary
     {
         get
         {
+            if (documentationOnly) return L["ChatAnsweringFrom", L["ChatAnswerFromDocumentation"].Value];
             var parts = new List<string>();
             if (projectSearch) parts.Add(L["ChatAnswerFromProjects", ScopeSummary]);
             if (webSearch && status?.WebSearchAvailable == true) parts.Add(L["ChatAnswerFromWeb"]);
@@ -613,6 +629,11 @@
         get
         {
             var list = new List<Suggestion>();
+            if (documentationOnly)
+            {
+                string[] keys = ["ChatSuggestDocProject", "ChatSuggestDocAgent", "ChatSuggestDocModels", "ChatSuggestDocBackup"];
+                return keys.Select(key => new Suggestion(L[key], L["ChatOriginDocumentation"], Icons.Help)).ToList();
+            }
             if (projectSearch)
             {
                 var name = projects.FirstOrDefault(p => scopeMode == ChatScopeModes.All || selectedProjects.Contains(p.Id))?.Name;
@@ -714,7 +735,7 @@
                                 {
                                     <a href="@($"/chat/{conversation.Id}")" aria-current="@(conversation.Id == ConversationId ? "page" : null)" @onclick="() => sidebarDrawerOpen = false"
                                        title="@($"{name} · {(stateText is null ? "" : stateText + " · ")}{Ui.Relative(L, conversation.UpdatedAt)} · {L["ChatMessagesCount", conversation.MessageCount]}")">
-                                        <Icon Path="@(conversation.ProjectSearch ? Icons.Folder : conversation.WebSearch ? Icons.Globe : Icons.Chat)" Size="14" />
+                                        <Icon Path="@(conversation.DocumentationOnly ? Icons.Help : conversation.ProjectSearch ? Icons.Folder : conversation.WebSearch ? Icons.Globe : Icons.Chat)" Size="14" />
                                         <span class="ci-chat-conversation-title" dir="@TextDirection.Of(conversation.Title)">@name</span>
                                         <ChatConversationState Kind="@state" QueuePosition="@activity?.QueuePosition" />
                                     </a>
@@ -859,6 +880,7 @@
         model = preferredModel;
         projectSearch = status?.DefaultProjectSearch == true && projects.Count > 0;
         webSearch = status?.DefaultWebSearch == true && status.WebSearchAvailable;
+        documentationOnly = false;
         // Think: the user's last choice, else the administrator's default.
         showReasoning = status?.PreferredShowReasoning == true;
         thinkHintOpen = false;
@@ -902,6 +924,7 @@
             model = details.ModelUnavailable ? "" : details.Conversation.Model ?? "";
             projectSearch = details.Conversation.ProjectSearch;
             webSearch = details.Conversation.WebSearch && status?.WebSearchAvailable == true;
+            documentationOnly = details.Conversation.DocumentationOnly;
             showReasoning = details.Conversation.ShowReasoning;
             temperature = details.Options.Temperature;
             maxOutputTokens = details.Options.MaxOutputTokens;
@@ -1123,7 +1146,8 @@
         {
             details = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().CreateAsync(scope, new CreateConversationRequest
             {
-                Model = model, ScopeMode = scopeMode, ProjectIds = selectedProjects, ProjectSearch = projectSearch, WebSearch = webSearch, ShowReasoning = showReasoning,
+                Model = model, ScopeMode = scopeMode, ProjectIds = selectedProjects, ProjectSearch = projectSearch, WebSearch = webSearch, DocumentationOnly = documentationOnly,
+                ShowReasoning = showReasoning,
                 Options = temperature is null && maxOutputTokens is null && contextBudget is null && maxEvidence is null && historyTurns is null ? null : CurrentOptions(),
             }, ct));
             loadedConversation = details.Conversation.Id;
@@ -1372,6 +1396,7 @@
         selectedProjects = updated.Conversation.ProjectIds.ToList();
         projectSearch = updated.Conversation.ProjectSearch;
         webSearch = updated.Conversation.WebSearch && status?.WebSearchAvailable == true;
+        documentationOnly = updated.Conversation.DocumentationOnly;
         await RefreshListAsync();
         StateHasChanged();
         return messages.FirstOrDefault(m => m.Id == messageId)?.Consent;
@@ -1422,7 +1447,8 @@
     private async Task ToggleProjectSearchAsync()
     {
         projectSearch = !projectSearch;
-        if (!projectSearch) scopeOpen = false;
+        if (projectSearch) documentationOnly = false;
+        else scopeOpen = false;
         await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = projectSearch });
     }
 
@@ -1430,9 +1456,17 @@
     private async Task SetGeneralAsync()
     {
         if (IsGeneral) return;
-        projectSearch = false;
+        projectSearch = documentationOnly = false;
         scopeOpen = false;
-        await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = false });
+        await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = false, DocumentationOnly = false });
+    }
+
+    /// <summary>Help with ContextIndex: answers from the product documentation only; the searches go off with it.</summary>
+    private async Task ToggleDocumentationAsync()
+    {
+        documentationOnly = !documentationOnly;
+        if (documentationOnly) projectSearch = webSearch = scopeOpen = false;
+        await UpdateConversationAsync(new UpdateConversationRequest { DocumentationOnly = documentationOnly });
     }
 
     private async Task FeedbackAsync(long messageId, string? value)
@@ -1496,6 +1530,7 @@
     private async Task ToggleWebSearchAsync()
     {
         webSearch = !webSearch;
+        if (webSearch) documentationOnly = false;
         await UpdateConversationAsync(new UpdateConversationRequest { WebSearch = webSearch });
     }
 

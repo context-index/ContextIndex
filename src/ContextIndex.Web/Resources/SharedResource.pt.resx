@@ -3274,6 +3274,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Ativar a pesquisa na web requer a confirmação de que as perguntas dos utilizadores que a ativam são enviadas para o fornecedor de pesquisa.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>A pesquisa na web não foi ativada por um administrador.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>A pesquisa na web está ativada para esta conversa, mas um administrador desativou-a; a resposta não utiliza a web.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>A documentação do ContextIndex não tem nenhuma página sobre esta pergunta.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>A pesquisa na web falhou: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>A pesquisa na web não devolveu resultados utilizáveis.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>O modelo «{0}» não está ativado para o chat.</value></data>
@@ -4470,6 +4471,21 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Notas de versão consultadas</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Notas de versão consultadas: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notas de versão ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>Documentação</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>Ajuda sobre o ContextIndex</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>Responde apenas com base na documentação do ContextIndex, com ligações para as respetivas páginas.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>documentação do ContextIndex</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>Pergunte como funcionam o ContextIndex e o respetivo painel. As respostas vêm apenas da documentação; os seus projetos e a web não são pesquisados.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>Pergunte sobre o ContextIndex…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>Como adiciono um projeto?</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>Como ligo o meu agente de programação através de MCP?</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>Como transfiro um modelo de IA local?</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>Como faço uma cópia de segurança do ContextIndex?</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Páginas da documentação do ContextIndex incluída na versão instalada</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Documentação ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>Documentação consultada</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>Documentação consultada: {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>Páginas da documentação</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>Escolha um modelo</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Segue o modelo predefinido</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Carregado em {0}</value></data>
@@ -7346,6 +7362,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Definições</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>A interface de utilizador que os plugins acrescentam: páginas, secções, cartões, elementos da barra superior, definições e temas.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>Pesquisar na documentação do ContextIndex: páginas, definições e funcionalidades, com ligações para as páginas.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>Análise de tokens</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Quanto contexto o índice devolveu aos clientes de IA e quantos tokens estes teriam lido sem ele. Apenas contagens: nenhuma consulta, passagem ou nome de ficheiro é guardado.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Chamadas</value></data>

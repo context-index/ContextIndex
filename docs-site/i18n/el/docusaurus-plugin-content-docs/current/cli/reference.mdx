@@ -3739,7 +3739,7 @@ contextindex chat show <conversation>
 Δημιουργία συνομιλίας.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3756,6 +3756,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | Ένα έργο στο οποίο κάνει αναζήτηση (επαναλαμβανόμενη). (επαναλαμβανόμενη) |
 | `--project-search <true\|false>` | Αναζήτηση στα έργα. |
 | `--web-search <true\|false>` | Αναζήτηση στον ιστό. |
+| `--documentation-only <true\|false>` | Απάντηση μόνο από την τεκμηρίωση του ContextIndex. |
 | `--show-reasoning <true\|false>` | Εμφάνιση του συλλογισμού του μοντέλου. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3763,7 +3764,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Μετονομασία μιας συνομιλίας ή αλλαγή του μοντέλου, των έργων και των λειτουργιών της.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3780,6 +3781,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | Ένα έργο στο οποίο κάνει αναζήτηση (επαναλαμβανόμενη). (επαναλαμβανόμενη) |
 | `--project-search <true\|false>` | Αναζήτηση στα έργα. |
 | `--web-search <true\|false>` | Αναζήτηση στον ιστό. |
+| `--documentation-only <true\|false>` | Απάντηση μόνο από την τεκμηρίωση του ContextIndex. |
 | `--show-reasoning <true\|false>` | Εμφάνιση του συλλογισμού του μοντέλου. |
 
 ### `contextindex chat delete` {#chat-delete}

@@ -174,12 +174,14 @@ public static class ChatCommands
         CliOption.Text("title", "text", "The title."), CliOption.Text("model", "model", "The chat model."),
         CliOption.Text("scope", "mode", "Which projects it searches: all, selected or none."), CliOption.Text("project", "id", "A project it searches (repeatable).", repeatable: true),
         CliOption.Text("project-search", "true|false", "Search the projects."), CliOption.Text("web-search", "true|false", "Search the web."),
+        CliOption.Text("documentation-only", "true|false", "Answer from the ContextIndex documentation only."),
         CliOption.Text("show-reasoning", "true|false", "Show the model's reasoning."),
     ];
 
     private static JsonNode ConversationBody(CliContext c) => Body(c, ("title", "title", OptionKind.Text), ("model", "model", OptionKind.Text),
         ("scopeMode", "scope", OptionKind.Text), ("projectIds", "project", OptionKind.List), ("projectSearch", "project-search", OptionKind.Bool),
-        ("webSearch", "web-search", OptionKind.Bool), ("showReasoning", "show-reasoning", OptionKind.Bool));
+        ("webSearch", "web-search", OptionKind.Bool), ("documentationOnly", "documentation-only", OptionKind.Bool),
+        ("showReasoning", "show-reasoning", OptionKind.Bool));
 
     private static readonly CliOption[] DownloadOptions =
     [

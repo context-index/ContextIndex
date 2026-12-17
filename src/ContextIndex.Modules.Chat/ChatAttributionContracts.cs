@@ -59,6 +59,8 @@ public static class ChatTools
     public const string ProjectStructure = "get_project_structure";
     /// <summary>The release notes of the installed ContextIndex build (no project is read; attributed as "Release notes").</summary>
     public const string ReleaseNotes = "get_release_notes";
+    /// <summary>ContextIndex's own documentation, for questions about ContextIndex and its dashboard (attributed as "Documentation").</summary>
+    public const string Documentation = "search_documentation";
 
     public static readonly IReadOnlyList<string> All = [ListProjects, ProjectStatistics, FindEntities, FindFiles, ReadFile, ProjectStructure];
 }
