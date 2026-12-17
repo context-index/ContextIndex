@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Images and files in the chat (plugin point):** the composer has **Add image** and **Add file**, and takes pasted and dropped
+  files. A plugin of the new extension point `chat-attachments` (plugin API 1.10) decides what is accepted and what the model receives;
+  without one the buttons name the plugin that is needed. Attachments are stored per conversation on the server, checked by content,
+  limited in size and number, audited, and deleted with their conversation.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

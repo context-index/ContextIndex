@@ -8270,4 +8270,24 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>ContextIndex'i kimin kullandığını belirtin</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Ücretsiz lisans beyanı eksik</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Ücretsiz bir lisans istenmeden önce ContextIndex'i kimin kullandığını belirtin: use = person-private, person-project veya organisation (ya da beyanı ContextIndex Cloud sayfasında yapın). Hiçbir şey gönderilmedi.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Resim ekle</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Dosya ekle</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>{0} ekini kaldır</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Sohbette resimler için Chat attachments eklentisi gerekir</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Sohbette dosyalar için Chat attachments eklentisi gerekir</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Chat attachments eklentisini kurup etkinleştirin, ardından Yönetim &gt; Eklentiler &gt; Genişletme noktaları altında devreye alın.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Bir yöneticiden Chat attachments eklentisini kurup devreye almasını isteyin.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Eklenti mağazasını aç</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Sohbet ekleri</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Yerleşik: sohbet yalnızca metin alır; "Resim ekle" ve "Dosya ekle" gereken eklentinin adını söyler.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>Dosya boş veya {0} boyutundan büyük.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Bu tür bir dosya eklenemez.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Bu tür ekler için Chat attachments eklentisi gerekir.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>Dosya kabul edilmedi: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>Eklenti dosyayı alamadı. Yeniden deneyin veya yöneticinize başvurun.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Bir soruyla en fazla {0} ek gönderilebilir.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Ekleriniz, saklayabileceğiniz {0} sınırını aşardı. Artık gerekmeyen konuşmaları silin.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>Ek bulunamadı.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>'{0}' modeli resim okuyamıyor. Resim okuyan bir model seçin veya resimleri kaldırın.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Eklenen bir resim veya dosya bu yanıtta kullanılmadı.</value></data>
 </root>

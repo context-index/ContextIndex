@@ -314,6 +314,20 @@ Num modelo que não consegue pensar, Pensar aparece esbatido. Ao premi-lo, surge
 Os modelos das capturas de ecrã (Granite 3.3 2B, Qwen2.5 0.5B) não pensam; os modelos Qwen3 pensam. O raciocínio utiliza tokens até ao limite definido (2048 tokens
 por predefinição), além do comprimento da resposta.
 
+### Ficheiros e imagens {#attachments}
+
+<span class="ci-ui" data-key="ChatAddImage">Adicionar imagem</span> e <span class="ci-ui" data-key="ChatAddFile">Adicionar ficheiro</span>, por cima do campo da pergunta, anexam imagens e documentos à sua próxima pergunta. Também pode colá-los no campo da pergunta (Ctrl+V) ou arrastá-los e largá-los sobre o chat.
+
+Os anexos precisam do plugin **Chat attachments**, instalado e ativo. Sem ele, os dois botões abrem uma caixa de diálogo que o indica; os administradores podem abrir a partir daí a loja de plugins.
+
+<Screenshot name="chat/attachment-plugin" alt="A caixa de diálogo que indica o plugin necessário para os anexos" pending />
+
+- É o plugin ativo que decide que tipos de ficheiro são aceites. O tipo de um ficheiro é verificado pelo conteúdo, não apenas pelo nome.
+- Até 5 anexos por pergunta. Um ficheiro pode ter no máximo 20 MB e todos os anexos de um utilizador no máximo 500 MB; quem opera o servidor pode alterar ambos os limites na [configuração](../administration/configuration-reference).
+- O modelo recebe o texto lido de um documento ou a própria imagem. O que não cabe na janela de contexto fica de fora, e a resposta di-lo.
+- As imagens precisam de um modelo de um endpoint de modelos (Ollama ou um servidor compatível com OpenAI) que leia imagens. Os modelos locais aceitam apenas texto.
+- Os anexos são guardados no servidor ContextIndex, só você os pode usar e são eliminados juntamente com a respetiva conversa. Um anexo ainda não enviado remove-se junto ao nome.
+
 ## Ler uma resposta {#reading-an-answer}
 
 <Screenshot

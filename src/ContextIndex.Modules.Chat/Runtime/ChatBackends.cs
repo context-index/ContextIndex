@@ -10,6 +10,9 @@ public sealed record ChatPromptMessage(string Role, string Content)
     public const string System = "system";
     public const string User = "user";
     public const string Assistant = "assistant";
+
+    /// <summary>Attached images, only for backends with <see cref="IChatBackend.AcceptsImages"/>.</summary>
+    public IReadOnlyList<ContextIndex.Core.Plugins.ChatAttachmentImage>? Images { get; init; }
 }
 
 /// <summary>One generation on the shared runtime.</summary>
@@ -151,6 +154,12 @@ public interface IChatBackend
     Task UnloadAsync() => Task.CompletedTask;
 
     BackendStatus GetStatus() => new() { Provider = Provider };
+
+    /// <summary>
+    /// Whether the backend passes <see cref="ChatPromptMessage.Images"/> on to the model. The built-in llama.cpp runtime does not: local models
+    /// take no images yet.
+    /// </summary>
+    bool AcceptsImages => false;
 }
 
 /// <summary>The model reference is unknown, not installed or its provider is not enabled.</summary>

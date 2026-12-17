@@ -85,6 +85,12 @@ public sealed class ChatOptions
     public long MaxDownloadBytes { get; set; } = 40L * 1024 * 1024 * 1024;
     /// <summary>False removes web search entirely (administrators cannot enable it).</summary>
     public bool WebSearchAllowed { get; set; } = true;
+    /// <summary>Folder of the images and files attached to chat questions. Default: <c>&lt;data&gt;/chat-attachments</c>.</summary>
+    public string? AttachmentsDirectory { get; set; }
+    /// <summary>The largest image or file that may be attached (default 20 MB).</summary>
+    public long MaxAttachmentBytes { get; set; } = 20L * 1024 * 1024;
+    /// <summary>What one user's attachments may use on disk (default 500 MB).</summary>
+    public long AttachmentQuotaBytes { get; set; } = 500L * 1024 * 1024;
     /// <summary>Additional catalog entries maintained by the operator (e.g. internally mirrored models), same fields as the built-in catalog.</summary>
     public List<ChatCatalogModel> AdditionalCatalog { get; set; } = [];
 }

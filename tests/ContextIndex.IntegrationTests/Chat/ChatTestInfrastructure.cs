@@ -33,6 +33,8 @@ public sealed partial class FakeChatBackend : IChatBackend
     public int Calls => Requests.Count;
     public TimeSpan SlowDelay { get; set; } = TimeSpan.FromMilliseconds(150);
     public string Provider => "fake";
+    public bool Images { get; set; } = true;
+    public bool AcceptsImages => Images;
 
     public Task<IReadOnlyList<ChatModelOption>> ListModelsAsync(ChatSettings settings, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ChatModelOption>>(

@@ -8270,4 +8270,24 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Indique quem utiliza o ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Falta a declaração para as licenças gratuitas</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Indique quem utiliza o ContextIndex antes de pedir uma licença gratuita: use = person-private, person-project ou organisation (ou faça a declaração na página ContextIndex Cloud). Nada foi enviado.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Adicionar imagem</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Adicionar ficheiro</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>Remover o anexo {0}</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>As imagens no chat precisam do plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Os ficheiros no chat precisam do plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Instale e ative o plugin Chat attachments e depois ligue-o em Administração &gt; Plugins &gt; Pontos de extensão.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Peça a um administrador que instale e ligue o plugin Chat attachments.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Abrir a loja de plugins</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Anexos do chat</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Integrado: o chat só aceita texto; «Adicionar imagem» e «Adicionar ficheiro» indicam o plugin necessário.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>O ficheiro está vazio ou é maior do que {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Este tipo de ficheiro não pode ser anexado.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Os anexos deste tipo precisam do plugin Chat attachments.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>O ficheiro não foi aceite: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>O plugin não conseguiu receber o ficheiro. Tente novamente ou contacte o seu administrador.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Com uma pergunta podem ser enviados no máximo {0} anexos.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Os seus anexos ultrapassariam os {0} que pode guardar. Elimine as conversas de que já não precisa.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>O anexo não foi encontrado.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>O modelo '{0}' não consegue ler imagens. Escolha um modelo que leia imagens ou remova as imagens.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Uma imagem ou um ficheiro anexado não foi usado nesta resposta.</value></data>
 </root>

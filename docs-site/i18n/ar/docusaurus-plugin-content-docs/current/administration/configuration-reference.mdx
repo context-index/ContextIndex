@@ -197,6 +197,9 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:Chat:DownloadBaseUrl` | نص | (لا شيء) | مرآة متوافقة مع Hugging Face لنماذج المحادثة في الكتالوج. عند تعيينها، لا يمكن تنزيل سوى نماذج الكتالوج (ذات المجاميع الاختبارية المثبّتة). يُسمح بـ HTTP غير المشفّر لمرايا الاسترجاع المحلي فقط. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | قائمة نصوص | (لا شيء) | المضيفون المسموح باستخدامهم للتنزيلات وإعادات التوجيه الخاصة بها: أسماء مطابقة تمامًا أو `*.domain`؛ عبر HTTPS فقط؛ وتُرفض العناوين غير العامة دائمًا. فارغة: `huggingface.co`، و`*.huggingface.co`، و`*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | عدد صحيح | 42949672960 | أكبر ملف نموذج يُسمح بتنزيله (بالبايت؛ 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | نص | (لا شيء) | مجلد الصور والملفات المرفقة بأسئلة المحادثة. إذا لم يُحدَّد: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | عدد صحيح | 20971520 | أكبر صورة أو ملف يُسمح بإرفاقه (بالبايت؛ 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | عدد صحيح | 524288000 | المساحة التي يُسمح لمرفقات المستخدم الواحد بشغلها على القرص (بالبايت؛ 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | منطقي | `true` | تزيل القيمة `false` البحث في الويب من المحادثة بالكامل؛ ولا يمكن للمسؤولين تفعيله. |
 
 ## إدخالات إضافية في كتالوج المحادثة {#chat-catalog}

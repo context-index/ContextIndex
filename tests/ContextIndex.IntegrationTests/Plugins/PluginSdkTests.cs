@@ -346,8 +346,8 @@ public sealed class PluginSdkTests : IDisposable
         Assert.Null(PluginManifestReader.CheckCompatibility(package.Manifest!, host, false, PluginSdk.ApiVersion));
         // A manifest of the next revision is refused by this host.
         TestPaths.TryDeleteDirectory(Plugins);
-        var next = DeployAndScan("next", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(minor: 10));
-        Assert.Equal("The plugin needs plugin API 1.10; this ContextIndex supports plugin API 1.9.",PluginManifestReader.CheckCompatibility(next.Manifest!, host, false, PluginSdk.ApiVersion));
+        var next = DeployAndScan("next", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(minor: 11));
+        Assert.Equal("The plugin needs plugin API 1.11; this ContextIndex supports plugin API 1.10.",PluginManifestReader.CheckCompatibility(next.Manifest!, host, false, PluginSdk.ApiVersion));
     }
 
     [Fact]

@@ -236,6 +236,8 @@ public static partial class AuditActions
         new("embedding-profile.vector-space-decided", "An administrator answered a vector space's decision (re-embed here, continue and mark, keep waiting) after its device went missing or the machine changed."),
 
         // Chat (no questions, answers or memory text are ever recorded)
+        new("chat.attachment-added", "A file or image was attached to a chat conversation (kind and size; no name, no content)."),
+        new("chat.attachment-removed", "An attachment was removed from a chat conversation before it was sent."),
         new("chat.conversation-created", "A chat conversation was created (model, scope)."),
         new("chat.conversation-updated", "A conversation's settings were changed (model, projects, web search, reasoning, options: old → new; a new title only as changed)."),
         new("chat.conversation-deleted", "A conversation was deleted."),

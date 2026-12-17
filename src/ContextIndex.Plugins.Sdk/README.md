@@ -19,6 +19,33 @@ ETags are opaque and identify an entry even when a key is deleted and recreated 
 Refresh any cached ETags after upgrading a host from plugin API 1.6. Plugins that rely on atomic
 conditional deletion declare `"pluginApiMinorVersion": 7` in their manifest.
 
+## Chat attachments in plugin API 1.10
+
+The `chat-attachments` extension point gives the AI chat images and files. Register one `IChatAttachmentHandler` per kind (`image`,
+`file`) and declare `"pluginApiMinorVersion": 10` with the capability `chat-attachments`; administrators switch the handlers on under
+Administration > Plugins > Extension points. A licence that lists features needs `chat-images` for the image handler and `chat-files`
+for the file handler.
+
+```csharp
+public sealed class Images : IChatAttachmentHandler
+{
+    public string Id => "images";
+    public string DisplayName => "Images in chat";
+    public string Kind => ChatAttachmentKinds.Image;
+    public IReadOnlyList<string> Extensions => [".png", ".jpg", ".jpeg"];
+    public Task<ChatAttachmentDecision> AcceptAsync(ChatAttachmentFile file, CancellationToken cancellationToken) =>
+        Task.FromResult(new ChatAttachmentDecision());   // or a rejection, or smaller bytes to store
+    public Task<ChatAttachmentInput> PrepareAsync(ChatAttachmentFile file, Func<CancellationToken, Task<string?>> extractTextAsync,
+        CancellationToken cancellationToken) =>
+        Task.FromResult(new ChatAttachmentInput(Images: [new ChatAttachmentImage(file.MediaType, file.Content.ToArray())]));
+}
+// In Register: registration.AddExtension(new Images());
+```
+
+The host does the security work: it checks the type by the content, limits size, number and quota, stores the bytes per conversation,
+never serves them back, deletes them with the conversation, audits, and marks what `PrepareAsync` returns as untrusted data. For files,
+`extractTextAsync` returns the text of PDF, Office and text files (installed text recognition included).
+
 ## Client sync folders in plugin API 1.9
 
 Plugin API 1.9 adds two values for the client agent, which syncs folders from employees' computers into personal projects:

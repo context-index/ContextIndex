@@ -8270,4 +8270,24 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Λείπει η δήλωση για τις δωρεάν άδειες</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex πριν ζητηθεί δωρεάν άδεια: use = person-private, person-project ή organisation (ή κάντε τη δήλωση στη σελίδα ContextIndex Cloud). Δεν στάλθηκε τίποτα.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Προσθήκη εικόνας</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Προσθήκη αρχείου</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>Αφαίρεση συνημμένου {0}</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Για εικόνες στη συνομιλία χρειάζεται το πρόσθετο Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Για αρχεία στη συνομιλία χρειάζεται το πρόσθετο Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Εγκαταστήστε και ενεργοποιήστε το πρόσθετο Chat attachments και μετά θέστε το σε χρήση στη Διαχείριση &gt; Πρόσθετα &gt; Σημεία επέκτασης.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να εγκαταστήσει και να θέσει σε χρήση το πρόσθετο Chat attachments.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Άνοιγμα του καταστήματος προσθέτων</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Συνημμένα συνομιλίας</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Ενσωματωμένο: η συνομιλία δέχεται μόνο κείμενο· τα «Προσθήκη εικόνας» και «Προσθήκη αρχείου» αναφέρουν το πρόσθετο που χρειάζεται.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>Το αρχείο είναι κενό ή μεγαλύτερο από {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Αυτός ο τύπος αρχείου δεν μπορεί να επισυναφθεί.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Τα συνημμένα αυτού του είδους χρειάζονται το πρόσθετο Chat attachments.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>Το αρχείο δεν έγινε δεκτό: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>Το πρόσθετο δεν μπόρεσε να παραλάβει το αρχείο. Δοκιμάστε ξανά ή ρωτήστε τον διαχειριστή σας.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Με μία ερώτηση μπορούν να σταλούν το πολύ {0} συνημμένα.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Τα συνημμένα σας θα ξεπερνούσαν τα {0} που μπορείτε να αποθηκεύσετε. Διαγράψτε συνομιλίες που δεν χρειάζεστε πια.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>Το συνημμένο δεν βρέθηκε.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>Το μοντέλο '{0}' δεν μπορεί να διαβάσει εικόνες. Επιλέξτε μοντέλο που διαβάζει εικόνες ή αφαιρέστε τις εικόνες.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Μια συνημμένη εικόνα ή ένα αρχείο δεν χρησιμοποιήθηκε σε αυτή την απάντηση.</value></data>
 </root>
