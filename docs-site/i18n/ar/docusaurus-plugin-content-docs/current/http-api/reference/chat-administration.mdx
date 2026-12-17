@@ -1394,6 +1394,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `reasoningSwitch` | قيمة منطقية | لا |  |
 | `tools` | قيمة منطقية | لا |  |
 | `vision` | قيمة منطقية، يقبل null | لا |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector)، يقبل null | لا |  |
+| `downloadBytes` | عدد صحيح (int64) | لا |  |
 | `reasoningTemperature` | عدد (double)، يقبل null | لا |  |
 | `reasoningTopP` | عدد (double)، يقبل null | لا |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | لا |  |
@@ -1407,6 +1409,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `notes` | سلسلة نصية، يقبل null | لا |  |
 | `ref` | سلسلة نصية | لا |  |
 | `repositoryId` | سلسلة نصية | لا |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `fileName` | سلسلة نصية | نعم |  |
+| `sha256` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `useMirror` | قيمة منطقية | لا |  |
 | `licenseAcceptedBy` | سلسلة نصية، يقبل null | لا |  |
 | `licenseAcceptedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector)، يقبل null | لا |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 

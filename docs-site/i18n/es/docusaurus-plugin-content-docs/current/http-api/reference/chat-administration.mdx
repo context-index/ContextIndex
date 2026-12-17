@@ -1394,6 +1394,8 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `reasoningSwitch` | booleano | no |  |
 | `tools` | booleano | no |  |
 | `vision` | booleano, admite null | no |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), admite null | no |  |
+| `downloadBytes` | entero (int64) | no |  |
 | `reasoningTemperature` | número (double), admite null | no |  |
 | `reasoningTopP` | número (double), admite null | no |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | no |  |
@@ -1407,6 +1409,14 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `notes` | cadena, admite null | no |  |
 | `ref` | cadena | no |  |
 | `repositoryId` | cadena | no |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `fileName` | cadena | sí |  |
+| `sha256` | cadena | sí |  |
+| `sizeBytes` | entero (int64) | sí |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ Un campo de configuración tipado que una estrategia aporta a la configuración 
 | `useMirror` | booleano | no |  |
 | `licenseAcceptedBy` | cadena, admite null | no |  |
 | `licenseAcceptedAt` | cadena (date-time), admite null | no |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), admite null | no |  |
+| `totalBytes` | entero (int64) | no |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 
