@@ -282,6 +282,11 @@ D1=sha256:$(printf '%064d' 1); D2=sha256:$(printf '%064d' 2)
 printf '### Highlights\n\n- shiny\n' > "$TMP/notes.md"
 BODY=$(scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 0.9.0-beta.1 "$D1" owner/repo)
 [ "$(printf '%s\n' "$BODY" | head -n 1)" = "### Highlights" ] || fail "the body starts with the highlights"
+printf '### Highlights\n\n- shiny\n\n### Added\n\n- more\n' > "$TMP/sections.md"
+ORDER=$(scripts/release/release-body.sh body "$TMP/sections.md" "$IMG" 0.9.0-beta.1 "$D1" owner/repo | grep -E '^### ' | tr '\n' '|')
+[ "$ORDER" = "### Highlights|### Downloads|### Added|" ] || fail "the downloads table follows the highlights ($ORDER)"
+grep -qF "](https://github.com/owner/repo/releases/download/v0.9.0-beta.1/contextindex-0.9.0-beta.1-win-x64.msi)" <<<"$BODY" \
+  || fail "the downloads table links the assets"
 grep -qx "$IMG:0.9.0-beta.1" <<<"$BODY" || fail "the body names the image tag"
 if grep -q "Built from the same commit" <<<"$BODY"; then fail "a prerelease body claims a promotion"; fi
 grep -qxF "All release notes: <https://docs.contextindex.ch/docs/release-notes#0-9-0-beta-1>" <<<"$BODY" \

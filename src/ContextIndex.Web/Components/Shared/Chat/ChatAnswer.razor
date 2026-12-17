@@ -295,7 +295,7 @@
                                 Pressed="@(Message.Feedback == ChatFeedback.Down)" OnClick="() => OnFeedback.InvokeAsync(Message.Feedback == ChatFeedback.Down ? null : ChatFeedback.Down)"
                                 Class="ci-chat-feedback" data-testid="chat-feedback-down" />
                     }
-                    <span class="ci-chat-metrics ci-mono" data-testid="chat-metrics">
+                    <span class="ci-chat-metrics" data-testid="chat-metrics">
                         @if (Message.DurationMs > 0)
                         {
                             @Durations.Format(L, Message.DurationMs / 1000.0)
@@ -310,7 +310,7 @@
                         }
                         @if (Message.Accelerator is { Length: > 0 } accelerator)
                         {
-                            <span data-testid="chat-accelerator" title="@(ContextIndex.Modules.Chat.Runtime.GpuNames.DeviceOf(accelerator) ?? L["ChatOnCpu"].Value)">@($" · {AcceleratorLabel(accelerator)}")</span>
+                            @(" · ")<span dir="ltr" data-testid="chat-accelerator" title="@(ContextIndex.Modules.Chat.Runtime.GpuNames.DeviceOf(accelerator) ?? L["ChatOnCpu"].Value)">@AcceleratorLabel(accelerator)</span>
                         }
                     </span>
                     @if (Message.Warnings.Count > 0)

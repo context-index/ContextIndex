@@ -2162,8 +2162,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Save `admin.users.user-dialog.save` (action): 2 / 0 / 0
 - API reference `api` (section): 0 / 0 / 0
   - API docs `api.docs` (page): 1 / 0 / 0 — **changed**
-    - API docs `api.docs.access` (behavior): 0 / 0 / 0
-    - Browser session `api.docs.auth` (element): 0 / 0 / 0
+    - API docs `api.docs.access` (behavior): 0 / 0 / 0 — **changed**
+    - Browser session `api.docs.auth` (element): 0 / 0 / 0 — **changed**
     - CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). `api.docs.csrf` (element): 0 / 0 / 0
     - Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) `api.docs.introduction` (element): 0 / 0 / 0
     - API docs `api.docs.language` (behavior): 0 / 0 / 0 — **changed**
@@ -2173,14 +2173,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Citation checking `chat.answer-pipeline.citation-validation` (behavior): 0 / 0 / 0 — **changed**
     - Fitting the context window `chat.answer-pipeline.context-fit` (behavior): 0 / 0 / 0 — **changed**
     - Documentation answers `chat.answer-pipeline.documentation` (behavior): 0 / 0 / 0
-    - Model selection and fallback `chat.answer-pipeline.model-fallback` (behavior): 0 / 0 / 0
+    - Model selection and fallback `chat.answer-pipeline.model-fallback` (behavior): 0 / 0 / 0 — **changed**
     - Read-only project tools `chat.answer-pipeline.project-tools` (behavior): 0 / 0 / 0 — **changed**
     - Queue and limits `chat.answer-pipeline.queue` (behavior): 0 / 0 / 0 — **changed**
-    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0
-    - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0
-    - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0
-    - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0
-  - Audit events `chat.audit` (behavior): 0 / 0 / 0
+    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0 — **changed**
+    - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0 — **changed**
+    - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0 — **changed**
+    - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0 — **changed**
+  - Audit events `chat.audit` (behavior): 0 / 0 / 0 — **changed**
   - Answers continue in the background `chat.background-answers` (behavior): 3 / 0 / 0 — **changed**
   - Composer `chat.composer` (section): 19 / 0 / 0 — **changed**
     - Composer footer `chat.composer.footer` (element): 2 / 0 / 0 — **changed**
@@ -2191,20 +2191,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Enter sends, Shift+Enter adds a line. `chat.composer.input.keyboard` (behavior): 2 / 0 / 0 — **changed**
     - General `chat.composer.mode-general` (setting): 2 / 0 / 0 — **changed**
     - My projects `chat.composer.mode-projects` (setting): 2 / 0 / 0 — **changed**
-    - Web `chat.composer.mode-web` (setting): 2 / 0 / 0
+    - Web `chat.composer.mode-web` (setting): 2 / 0 / 0 — **changed**
       - Web search is on: your question is sent to {0} ({1}). `chat.composer.mode-web.privacy-notice` (element): 0 / 0 / 0 — **changed**
       - Set up web search `chat.composer.mode-web.setup` (action): 2 / 0 / 0
-    - Model `chat.composer.model-picker` (setting): 3 / 0 / 0
+    - Model `chat.composer.model-picker` (setting): 3 / 0 / 0 — **changed**
       - Capability icons `chat.composer.model-picker.capabilities` (element): 0 / 0 / 0 — **changed**
       - Default `chat.composer.model-picker.default-row` (element): 1 / 0 / 0 — **changed**
       - Reads images `chat.composer.model-picker.filter-reads-images` (action): 14 / 0 / 0
       - Free now: {0} `chat.composer.model-picker.free-now` (action): 1 / 0 / 0 — **changed**
       - Keyboard `chat.composer.model-picker.keyboard` (behavior): 1 / 0 / 0 — **changed**
       - Choose a model `chat.composer.model-picker.list` (dialog): 1 / 0 / 0 — **changed**
-      - Live model states `chat.composer.model-picker.live` (behavior): 3 / 0 / 0
+      - Live model states `chat.composer.model-picker.live` (behavior): 3 / 0 / 0 — **changed**
       - Bottom sheet on phones `chat.composer.model-picker.phone-sheet` (behavior): 0 / 0 / 0
-      - Chat slots `chat.composer.model-picker.slots` (element): 0 / 0 / 0
-      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0
+      - Chat slots `chat.composer.model-picker.slots` (element): 0 / 0 / 0 — **changed**
+      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0 — **changed**
       - Model button `chat.composer.model-picker.trigger` (element): 0 / 0 / 0 — **changed**
     - Search in `chat.composer.scope` (section): 0 / 0 / 0 — **changed**
       - {0} readable projects; access is checked for every question. `chat.composer.scope.all-hint` (element): 0 / 0 / 0 — **changed**
@@ -2235,36 +2235,36 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Conversation `chat.log` (section): 0 / 0 / 0 — **changed**
     - Answer `chat.log.answer` (section): 2 / 0 / 0 — **changed**
       - Attachments of the sources `chat.log.answer.attachments` (section): 14 / 0 / 0 — **changed**
-        - Attachment card `chat.log.answer.attachments.card` (element): 1 / 0 / 0
+        - Attachment card `chat.log.answer.attachments.card` (element): 1 / 0 / 0 — **changed**
           - Download `chat.log.answer.attachments.card.download` (action): 0 / 0 / 0 — **changed**
           - Open `chat.log.answer.attachments.card.open` (action): 0 / 0 / 0
       - From: `chat.log.answer.attribution` (element): 0 / 0 / 0
-      - Answer text `chat.log.answer.body` (element): 1 / 0 / 0
+      - Answer text `chat.log.answer.body` (element): 1 / 0 / 0 — **changed**
         - Citation `chat.log.answer.body.citation` (action): 0 / 0 / 0 — **changed**
         - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 0
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
       - Documentation pages `chat.log.answer.documentation` (element): 14 / 0 / 0
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 0 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
-      - Unverified citations: {0}. `chat.log.answer.invalid-citations` (element): 0 / 0 / 0
+      - Unverified citations: {0}. `chat.log.answer.invalid-citations` (element): 0 / 0 / 0 — **changed**
       - Remember this? `chat.log.answer.memory-proposal` (element): 0 / 0 / 0 — **changed**
         - Add to memory `chat.log.answer.memory-proposal.accept` (action): 0 / 0 / 0 — **changed**
         - Dismiss `chat.log.answer.memory-proposal.dismiss` (action): 0 / 0 / 0 — **changed**
       - Answer metrics `chat.log.answer.metrics` (element): 1 / 0 / 0 — **changed**
       - Nothing relevant was found in the selected projects `chat.log.answer.no-project-evidence` (element): 0 / 0 / 0 — **changed**
-      - Thinking `chat.log.answer.reasoning` (element): 0 / 0 / 0
+      - Thinking `chat.log.answer.reasoning` (element): 0 / 0 / 0 — **changed**
       - Regenerate `chat.log.answer.regenerate` (action): 1 / 0 / 0 — **changed**
       - Source cards `chat.log.answer.source-cards` (element): 0 / 0 / 0
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
-      - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
+      - Answer status `chat.log.answer.status` (element): 0 / 0 / 0 — **changed**
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
-    - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0
+    - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0 — **changed**
       - Allow for this conversation `chat.log.consent.allow` (action): 0 / 0 / 0 — **changed**
       - Allow once `chat.log.consent.allow-once` (action): 0 / 0 / 0 — **changed**
       - Cancel `chat.log.consent.cancel` (action): 0 / 0 / 0 — **changed**
@@ -2272,45 +2272,45 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - You don't have access to any project yet `chat.log.consent.no-projects` (element): 0 / 0 / 0
         - Answer without projects `chat.log.consent.no-projects.answer-without` (action): 0 / 0 / 0 — **changed**
       - Decision `chat.log.consent.outcome` (element): 0 / 0 / 0
-      - All your projects ({0}) `chat.log.consent.projects` (element): 0 / 0 / 0
+      - All your projects ({0}) `chat.log.consent.projects` (element): 0 / 0 / 0 — **changed**
       - Reason `chat.log.consent.reason` (element): 0 / 0 / 0
       - Nothing is changed. Secret files are never read. `chat.log.consent.safe` (element): 0 / 0 / 0
       - What I'll read `chat.log.consent.what` (element): 0 / 0 / 0
-    - Model cannot answer now `chat.log.model-issue` (element): 0 / 0 / 0
+    - Model cannot answer now `chat.log.model-issue` (element): 0 / 0 / 0 — **changed**
       - There was no room for this model. `chat.log.model-issue.make-room` (element): 0 / 0 / 0
       - Use {0} `chat.log.model-issue.use-model` (action): 0 / 0 / 0 — **changed**
     - You `chat.log.question` (element): 1 / 0 / 0 — **changed**
-    - Answer being written `chat.log.streaming` (section): 3 / 0 / 0
+    - Answer being written `chat.log.streaming` (section): 3 / 0 / 0 — **changed**
       - Answer animations `chat.log.streaming.animations` (behavior): 1 / 0 / 0 — **changed**
       - Answer ready in {0} `chat.log.streaming.announce` (behavior): 0 / 0 / 0 — **changed**
       - Model load progress `chat.log.streaming.load-progress` (element): 3 / 0 / 0
-      - Answer phase `chat.log.streaming.phase` (element): 1 / 0 / 0
+      - Answer phase `chat.log.streaming.phase` (element): 1 / 0 / 0 — **changed**
       - This model answers one chat at a time. `chat.log.streaming.queue-hint` (element): 0 / 0 / 0
       - Sources fly in `chat.log.streaming.sources-fly-in` (element): 0 / 0 / 0 — **changed**
-  - Memory `chat.memory-drawer` (dialog): 1 / 0 / 0
-    - Memory budget `chat.memory-drawer.budget` (behavior): 0 / 0 / 0
+  - Memory `chat.memory-drawer` (dialog): 1 / 0 / 0 — **changed**
+    - Memory budget `chat.memory-drawer.budget` (behavior): 0 / 0 / 0 — **changed**
     - This conversation `chat.memory-drawer.conversation` (section): 0 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.conversation.clear` (action): 0 / 0 / 0 — **changed**
       - Use these notes in answers `chat.memory-drawer.conversation.enabled` (setting): 0 / 0 / 0 — **changed**
       - Export as .md `chat.memory-drawer.conversation.export` (action): 0 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 0 / 0 / 0 — **changed**
-      - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
+      - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
     - All my conversations `chat.memory-drawer.user` (section): 0 / 0 / 0 — **changed**
-      - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0
-      - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0
+      - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0 — **changed**
+      - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0 — **changed**
       - Export as .md `chat.memory-drawer.user.export` (action): 0 / 0 / 0 — **changed**
-      - Save `chat.memory-drawer.user.save` (action): 0 / 0 / 0
+      - Save `chat.memory-drawer.user.save` (action): 0 / 0 / 0 — **changed**
   - Several tabs and devices `chat.multi-tab` (behavior): 3 / 0 / 0 — **changed**
   - Chat notices `chat.notices` (section): 3 / 0 / 0 — **changed**
-    - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0
+    - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0 — **changed**
     - This model runs on another machine `chat.notices.remote-model` (element): 0 / 0 / 0
     - Resource warning `chat.notices.resource-warning` (element): 3 / 0 / 0
-    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0
-  - Options `chat.options-drawer` (dialog): 0 / 0 / 0
+    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0 — **changed**
+  - Options `chat.options-drawer` (dialog): 0 / 0 / 0 — **changed**
     - Evidence budget (tokens) `chat.options-drawer.context-budget` (setting): 0 / 0 / 0 — **changed**
     - Context window of the model: {0} tokens (prompt and answer). `chat.options-drawer.context-window` (element): 0 / 0 / 0 — **changed**
-    - Earlier turns in the prompt `chat.options-drawer.history` (setting): 0 / 0 / 0
+    - Earlier turns in the prompt `chat.options-drawer.history` (setting): 0 / 0 / 0 — **changed**
     - Evidence passages `chat.options-drawer.max-evidence` (setting): 0 / 0 / 0 — **changed**
     - Maximum answer length (tokens) `chat.options-drawer.max-output` (setting): 0 / 0 / 0 — **changed**
     - Reset all to defaults `chat.options-drawer.reset-all` (action): 0 / 0 / 0 — **changed**
@@ -2319,51 +2319,51 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Temperature `chat.options-drawer.temperature` (setting): 0 / 0 / 0 — **changed**
     - Think `chat.options-drawer.think` (setting): 2 / 0 / 0
   - Phone layout `chat.phone-layout` (behavior): 3 / 0 / 0 — **changed**
-  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0
+  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0 — **changed**
   - Conversation retention `chat.retention` (behavior): 0 / 0 / 0
   - Conversations `chat.sidebar` (section): 16 / 0 / 0 — **changed**
     - Conversation `chat.sidebar.conversation` (element): 16 / 0 / 0 — **changed**
       - Delete conversation `chat.sidebar.conversation.delete` (action): 12 / 0 / 0 — **changed**
         - Delete this conversation? `chat.sidebar.conversation.delete.confirm` (dialog): 0 / 0 / 0 — **changed**
-      - Open conversation `chat.sidebar.conversation.open` (action): 3 / 0 / 0
-      - Rename conversation `chat.sidebar.conversation.rename` (action): 12 / 0 / 0
+      - Open conversation `chat.sidebar.conversation.open` (action): 3 / 0 / 0 — **changed**
+      - Rename conversation `chat.sidebar.conversation.rename` (action): 12 / 0 / 0 — **changed**
       - Conversation state `chat.sidebar.conversation.state` (element): 3 / 0 / 0 — **changed**
         - Answering… `chat.sidebar.conversation.state.answering` (element): 0 / 0 / 0
         - Answer failed `chat.sidebar.conversation.state.failed` (element): 0 / 0 / 0
         - Answer interrupted `chat.sidebar.conversation.state.interrupted` (element): 0 / 0 / 0
         - Waiting for a free slot (position {0}) `chat.sidebar.conversation.state.queued` (element): 0 / 0 / 0
         - Stopped `chat.sidebar.conversation.state.stopped` (element): 0 / 0 / 0
-        - New answer `chat.sidebar.conversation.state.unseen` (element): 0 / 0 / 0
+        - New answer `chat.sidebar.conversation.state.unseen` (element): 0 / 0 / 0 — **changed**
     - Delete all conversations `chat.sidebar.delete-all` (action): 16 / 0 / 0 — **changed**
       - Delete all conversations? `chat.sidebar.delete-all.confirm` (dialog): 4 / 0 / 0 — **changed**
     - Conversations `chat.sidebar.drawer` (dialog): 0 / 0 / 0 — **changed**
     - No conversations yet. Ask a question to start one. `chat.sidebar.empty` (element): 0 / 0 / 0 — **changed**
     - Today / Yesterday / Previous 7 days / Older `chat.sidebar.groups` (element): 16 / 0 / 0 — **changed**
     - Live conversation states `chat.sidebar.live-states` (behavior): 3 / 0 / 0
-    - New chat `chat.sidebar.new` (action): 4 / 0 / 0
+    - New chat `chat.sidebar.new` (action): 4 / 0 / 0 — **changed**
     - Conversations without activity for {0} days are deleted automatically. `chat.sidebar.retention-note` (element): 16 / 0 / 0 — **changed**
     - Search chats `chat.sidebar.search` (element): 4 / 0 / 0 — **changed**
       - No chats match your search. `chat.sidebar.search.no-matches` (element): 0 / 0 / 0 — **changed**
-  - Sources `chat.sources-drawer` (dialog): 0 / 0 / 0
-    - The passages given to the model appear here `chat.sources-drawer.empty` (element): 0 / 0 / 0
-    - Memory `chat.sources-drawer.memory` (section): 0 / 0 / 0
-    - Project data ({0}) `chat.sources-drawer.project-data` (section): 0 / 0 / 0
-    - Projects ({0}) `chat.sources-drawer.projects` (section): 1 / 0 / 0
-      - Attachment of the source `chat.sources-drawer.projects.attachment` (element): 0 / 0 / 0
+  - Sources `chat.sources-drawer` (dialog): 0 / 0 / 0 — **changed**
+    - The passages given to the model appear here `chat.sources-drawer.empty` (element): 0 / 0 / 0 — **changed**
+    - Memory `chat.sources-drawer.memory` (section): 0 / 0 / 0 — **changed**
+    - Project data ({0}) `chat.sources-drawer.project-data` (section): 0 / 0 / 0 — **changed**
+    - Projects ({0}) `chat.sources-drawer.projects` (section): 1 / 0 / 0 — **changed**
+      - Attachment of the source `chat.sources-drawer.projects.attachment` (element): 0 / 0 / 0 — **changed**
         - Download `chat.sources-drawer.projects.attachment.download` (action): 0 / 0 / 0
         - Open `chat.sources-drawer.projects.attachment.open` (action): 0 / 0 / 0
-      - Evidence in the prompt `chat.sources-drawer.projects.budget` (element): 0 / 0 / 0
-      - Copy citation `chat.sources-drawer.projects.copy-citation` (action): 0 / 0 / 0
-      - Open at line {0} `chat.sources-drawer.projects.open` (action): 0 / 0 / 0
-      - Images and files in this passage ({0}) `chat.sources-drawer.projects.references` (element): 0 / 0 / 0
+      - Evidence in the prompt `chat.sources-drawer.projects.budget` (element): 0 / 0 / 0 — **changed**
+      - Copy citation `chat.sources-drawer.projects.copy-citation` (action): 0 / 0 / 0 — **changed**
+      - Open at line {0} `chat.sources-drawer.projects.open` (action): 0 / 0 / 0 — **changed**
+      - Images and files in this passage ({0}) `chat.sources-drawer.projects.references` (element): 0 / 0 / 0 — **changed**
         - Referenced attachment `chat.sources-drawer.projects.references.card` (element): 0 / 0 / 0
           - Download `chat.sources-drawer.projects.references.card.download` (action): 0 / 0 / 0
           - Open `chat.sources-drawer.projects.references.card.open` (action): 0 / 0 / 0
-    - Show excerpt `chat.sources-drawer.show-excerpt` (action): 0 / 0 / 0
-    - Web ({0}) `chat.sources-drawer.web` (section): 0 / 0 / 0
-  - Automatic title `chat.title-auto` (behavior): 3 / 0 / 0
+    - Show excerpt `chat.sources-drawer.show-excerpt` (action): 0 / 0 / 0 — **changed**
+    - Web ({0}) `chat.sources-drawer.web` (section): 0 / 0 / 0 — **changed**
+  - Automatic title `chat.title-auto` (behavior): 3 / 0 / 0 — **changed**
   - Unseen answers badge `chat.unseen-badge` (behavior): 0 / 0 / 0 — **changed**
-  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0
+  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0 — **changed**
   - What can I help with? `chat.welcome` (section): 1 / 0 / 0 — **changed**
     - Intro text `chat.welcome.intro` (element): 1 / 0 / 0 — **changed**
     - Answer from `chat.welcome.mode-cards` (element): 2 / 0 / 0
@@ -2431,17 +2431,17 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Notifications: TelegramApiBaseUrl `config.notifications.telegram-api-base-url` (setting): 0 / 0 / 0
   - Configuration: oauth `config.oauth` (section): 0 / 0 / 0
     - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 0
-    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0
+    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 0
   - Configuration: oidc `config.oidc` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 0
     - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0 — **changed**
   - Configuration: passkeys `config.passkeys` (section): 0 / 0 / 0 — **changed**
     - Where passkeys work `config.passkeys.environment` (behavior): 0 / 0 / 0
     - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 0
@@ -2673,12 +2673,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Triggers `explore.table.triggers` (element): 1 / 0 / 0 — **changed**
     - Used by `explore.table.used-by` (element): 1 / 0 / 0 — **changed**
   - Table details `explore.table-entry` (section): 1 / 0 / 0
-  - Explorer URL `explore.url` (behavior): 0 / 0 / 0
+  - Explorer URL `explore.url` (behavior): 0 / 0 / 0 — **changed**
 - Architecture & graph explorer `graph` (page, /graph): 1 / 0 / 0 — **changed**
   - Ambiguous target `graph.ambiguous` (element): 0 / 0 / 0
   - Architecture map `graph.architecture` (section): 1 / 0 / 0 — **changed**
   - Graph explorer behaviour `graph.behavior` (section): 0 / 0 / 0
-    - Graphs for agents and scripts `graph.behavior.agent-equivalents` (behavior): 0 / 0 / 0
+    - Graphs for agents and scripts `graph.behavior.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
     - Graph limits `graph.behavior.limits` (behavior): 0 / 0 / 0
     - Narrow screens `graph.behavior.responsive` (behavior): 0 / 0 / 0
     - Shareable graph URL `graph.behavior.url` (behavior): 0 / 0 / 0
@@ -2794,7 +2794,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Source folder policy `home.source-policy` (section): 8 / 0 / 0
   - Indexing throughput `home.throughput` (section): 8 / 0 / 0 — **changed**
 - Impact Analysis `impact` (page, /impact): 2 / 0 / 0 — **changed**
-  - Impact analysis for agents `impact.agent-equivalents` (behavior): 0 / 0 / 0
+  - Impact analysis for agents `impact.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
   - Several entities match `impact.ambiguous` (element): 0 / 0 / 0
   - Disclaimer `impact.disclaimer` (element): 1 / 0 / 0 — **changed**
   - Choose a target entity `impact.empty` (element): 0 / 0 / 0 — **changed**
@@ -3033,7 +3033,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Workspace `layout.top-bar.breadcrumbs` (element): 2 / 0 / 0
     - Collapse navigation `layout.top-bar.collapse-navigation` (action): 0 / 0 / 0
     - Help: documentation for this page `layout.top-bar.help` (action): 0 / 0 / 0 — **changed**
-      - Help: documentation for this page `layout.top-bar.help.page-map` (behavior): 0 / 0 / 0
+      - Help: documentation for this page `layout.top-bar.help.page-map` (behavior): 0 / 0 / 0 — **changed**
     - Language `layout.top-bar.language` (element): 1 / 0 / 0 — **changed**
       - Language `layout.top-bar.language.languages` (element): 0 / 0 / 0
       - Language `layout.top-bar.language.persistence` (behavior): 1 / 0 / 0 — **changed**
@@ -3120,7 +3120,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Profile `layout.top-bar.user-menu` (element): 1 / 0 / 0 — **changed**
       - API keys `layout.top-bar.user-menu.api-keys` (action): 1 / 0 / 0 — **changed**
       - Developers: API & MCP `layout.top-bar.user-menu.developers` (action): 1 / 0 / 0 — **changed**
-      - Documentation `layout.top-bar.user-menu.documentation` (action): 1 / 0 / 0
+      - Documentation `layout.top-bar.user-menu.documentation` (action): 1 / 0 / 0 — **changed**
       - License `layout.top-bar.user-menu.license` (action): 1 / 0 / 0 — **changed**
       - Profile `layout.top-bar.user-menu.profile` (action): 1 / 0 / 0 — **changed**
       - Release notes `layout.top-bar.user-menu.release-notes` (action): 1 / 0 / 0 — **changed**
@@ -42331,7 +42331,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (109)
+### Pages with changed source files only (110)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -42413,6 +42413,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
+- `user-guide/ai-chat`: 69 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
@@ -42425,7 +42426,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 199 feature(s)
 - `user-guide/knowledge-explorer`: 137 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 30 feature(s)
+- `user-guide/local-ai-models`: 31 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 289 feature(s)

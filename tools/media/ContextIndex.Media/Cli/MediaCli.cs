@@ -111,7 +111,9 @@ public sealed partial class MediaCli
         output("""
             ContextIndex media tool (tools/media/README.md)
               scan                         refresh the screenshot registry, dependency graph and indexes from the working tree
-              status [--id x] [--lang l]   validity of every variant (fingerprints vs. the working tree); --write stores it
+              status [--id x] [--lang l]   validity of every variant (fingerprints vs. the working tree); --write stores it;
+                     [--work dir]          also the run in that work folder: done, failed, stopped, missing, outdated per language,
+                     [--tag name]          the total and the average per variant of the last run (--tag: the run kept aside under that tag)
               confirm --reason "<why>" [--parts capture,compose,..] [--id a,b] [--lang l,..] [--theme t,..] [--dry-run]
                                            bind the existing images of outdated variants without a new capture, when only the named
                                            fingerprint parts changed (check a regenerated sample first)
@@ -121,6 +123,14 @@ public sealed partial class MediaCli
                          [--lang l,..] [--theme t,..] [--dry-run] --work dir --cache dir [--target dir] [--metadata file]
                          [--postgres-admin "<connection string>"] (the setup step's PostgreSQL screenshots)
                          [--compose-only] (compose again from the captures in the work folder)
+                         [--render-mode software|gpu] (default software; gpu fails when Chromium cannot draw on the GPU)
+                         [--resume | --restart | --retry-failed] (a stopped run continues where it stopped by itself; --resume insists on
+                           an unfinished run and, alone, selects every outdated and missing variant; --restart forgets the run journal in
+                           <work>/media-run; --retry-failed repeats only the variants the journal records as failed)
+                         [--min-free-gb 10] [--disk-wait-minutes 30] (stop, after cleaning its temporary files and waiting, below this much
+                           free space on the work and repository drives; 0 turns the guard off) [--keep-captures] [--no-build]
+                         [--output-dir dir --tag name] (keep the results aside as <id with - for />.<lang>.<theme>.<tag>.<ext>; the published
+                           images, the registry and the indexes stay unchanged; the run has its own journal run-journal.<tag>.jsonl)
               find-by-source <file>...     screenshots and videos that depend on a file
               deps <id>                    the full dependencies of one screenshot
               validate [--published]       registry consistency (with --published: against the screenshot branch)
@@ -241,12 +251,17 @@ public sealed partial class MediaCli
         var videos = VideoRegistry.Load(VideoRegistryPath);
         new VideoAnalyzer(files, videos, registry, model.Resx).UpdateStatus();
         PrintStatusCounts(registry);
+        var renderers = RenderModes.Count(Select(registry).Select(v => v.Entry));
+        if (renderers.Count > 0) output("renderers: " + string.Join(", ", renderers.Select(r => $"{r.Value} {r.Key}")));
+        foreach (var shot in Select(registry).Select(v => v.Shot).Distinct().Where(s => RenderModes.Count(s.Variants.Values).Count > 1))
+            output($"  mixed renderers: {shot.Id} ({string.Join(", ", RenderModes.Count(shot.Variants.Values).Select(r => $"{r.Value} {r.Key}"))})");
         var selected = Select(registry).Where(v => v.Entry.Status != Statuses.Valid).ToList();
         foreach (var group in selected.GroupBy(v => (v.Shot.Id, v.Entry.Status, v.Entry.Reason)).OrderBy(g => g.Key.Id, StringComparer.Ordinal).Take(Has("--all") ? int.MaxValue : 60))
             output($"  {group.Key.Status,-8} {group.Key.Id} [{Keys(registry, group.Select(g => g.Key))}] {group.Key.Reason}");
         if (!Has("--all") && selected.GroupBy(v => (v.Shot.Id, v.Entry.Status, v.Entry.Reason)).Count() > 60) output("  â€¦ (--all lists every one)");
         var newShots = model.Captures.Calls.Keys.Where(k => registry.Find(k) is null).ToList();
         if (newShots.Count > 0) output("captured but not registered (run scan): " + string.Join(", ", newShots));
+        PrintRunState(registry);
         output($"videos: {string.Join(", ", videos.Compositions.SelectMany(c => c.Outputs.Select(o => $"{c.Id}.{o.Key} {o.Value.Status}")))}");
         if (Has("--write") && !DryRun)
         {
@@ -255,6 +270,26 @@ public sealed partial class MediaCli
             WriteIndexes(registry, videos, files);
         }
         return 0;
+    }
+
+    private const string RunFolder = "media-run";
+
+    /// <summary>A run that keeps its results aside (<c>--output-dir</c> with <c>--tag</c>) has its own journal, so the real run's is left alone.</summary>
+    private static string JournalPath(string work, string? tag = null) =>
+        Path.Combine(Path.GetFullPath(work), RunFolder, tag is null ? "run-journal.jsonl" : $"run-journal.{tag}.jsonl");
+
+    /// <summary>With <c>--work</c>: the run in that work folder, per language (see <see cref="RunStatusReport"/>); without it a hint.</summary>
+    private void PrintRunState(ScreenshotRegistry registry)
+    {
+        if (Value("--work") is not { } work)
+        {
+            output("run: pass --work <dir> to see an unfinished run in that work folder (done, failed, stopped per language)");
+            return;
+        }
+        var journal = new RunJournal(new FileJournalStore(JournalPath(work, Value("--tag"))));
+        if (journal.Damaged > 0) output($"run: {journal.Damaged} unreadable journal line(s) ignored (those variants are done again)");
+        foreach (var line in RunStatusReport.Lines(Path.Combine(Path.GetFullPath(work), RunFolder), journal, RunStatusReport.ByLanguage(registry, journal), Has("--all")))
+            output(line);
     }
 
     /// <summary>
@@ -420,24 +455,34 @@ public sealed partial class MediaCli
                 var allowed = Select(registry).Select(v => (v.Shot.Id, v.Key)).ToHashSet();
                 variants.AddRange(report.Variants.Where(v => allowed.Contains((v.Id, v.Key))).Select(v => new PlannedVariant(v.Id, v.Language, v.Theme, v.Action, v.Reason)));
             }
-            if (Has("--outdated"))
+            // --resume alone continues a stopped run: everything that is still outdated, failed or missing.
+            var resumeAll = Has("--resume") && !Has("--affected") && !Has("--outdated") && !Has("--missing") && !Has("--retry-failed")
+                            && List("--id") is null && Value("--component") is null;
+            if (Has("--outdated") || resumeAll)
                 variants.AddRange(Select(registry).Where(v => v.Entry.Status is Statuses.Outdated or Statuses.Failed)
                     .Select(v => Planned(v.Shot.Id, v.Key, ActionOf(v.Entry, set, v.Shot.Id, v.Key), v.Entry.Reason ?? v.Entry.Status)));
-            if (Has("--missing"))
+            if (Has("--missing") || resumeAll)
                 variants.AddRange(Select(registry).Where(v => v.Entry.Status == Statuses.Missing).Select(v => Planned(v.Shot.Id, v.Key, "recapture", "missing")));
+            if (Has("--retry-failed"))
+                variants.AddRange(FailedInJournal(registry, set));
             if ((List("--id") is not null || Value("--component") is not null) && !Has("--affected") && !Has("--outdated") && !Has("--missing"))
                 variants.AddRange(Select(registry).Select(v => Planned(v.Shot.Id, v.Key, "recapture", "requested")));
-            if (variants.Count == 0 && !Has("--affected") && !Has("--outdated") && !Has("--missing") && List("--id") is null && Value("--component") is null)
+            if (variants.Count == 0 && !Has("--affected") && !Has("--outdated") && !Has("--missing") && !Has("--retry-failed") && !resumeAll
+                && List("--id") is null && Value("--component") is null)
             {
-                output("nothing selected: use --affected, --outdated, --missing, --id, --component or (explicitly) --force-all");
+                output("nothing selected: use --affected, --outdated, --missing, --id, --component, --resume, --retry-failed or (explicitly) --force-all");
                 return 1;
             }
         }
         // --compose-only: compose every selected variant again from the captures already in the work folder (for example after a run whose
         // captures were taken but whose generator stopped before composing them); a variant without a capture there fails.
         if (Has("--compose-only")) variants = variants.Select(v => v with { Action = "recompose" }).ToList();
+        var renderMode = RenderModes.Parse(Value("--render-mode"));
+        // Fails here, not per generator run, on a platform without a GPU mode.
+        RenderModes.GeneratorEnvironment(renderMode, OperatingSystem.IsWindows(), OperatingSystem.IsLinux());
         var plan = RegenerationPlanner.Plan(registry, variants, config);
         PrintPlan(plan);
+        if (renderMode != RenderModes.Software) output($"render mode: {renderMode}");
         if (plan.Variants.Count == 0)
         {
             output("nothing to regenerate");
@@ -445,20 +490,43 @@ public sealed partial class MediaCli
         }
         if (DryRun) return 0;
         var work = Value("--work") ?? throw new ArgumentException("--work <dir> is required (the generator's work folder)");
+        if (Has("--resume") && Has("--restart")) throw new ArgumentException("--resume continues the earlier run, --restart forgets it: use one of them");
+        var (outputDirectory, tag) = AsideOptions();
+        var workPath = Path.GetFullPath(work);
+        var runFolder = Path.Combine(workPath, RunFolder);
+        var minimumFree = (long)(Number("--min-free-gb", 10) * 1024 * 1024 * 1024);
         var regenerator = new ScreenshotRegenerator(config, root, output)
         {
-            WorkDirectory = Path.GetFullPath(work),
+            WorkDirectory = workPath,
             CacheDirectory = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache")),
             StagingDirectory = Path.GetFullPath(Value("--staging") ?? Path.Combine(work, "media-staging")),
             TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "docs-site", "screenshots")),
             MetadataFile = Path.GetFullPath(Value("--metadata") ?? Path.Combine(root, config.Screenshots.SiteMetadata)),
             PostgresAdmin = Value("--postgres-admin") ?? Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_POSTGRES_ADMIN"),
+            Journal = new RunJournal(new FileJournalStore(JournalPath(work, tag))),
+            OutputDirectory = outputDirectory,
+            Tag = tag ?? "",
+            Resume = new ResumeOptions { Require = Has("--resume"), Restart = Has("--restart"), RetryFailed = Has("--retry-failed") },
+            LockFile = Path.Combine(runFolder, "run.lock"),
+            SaveRegistry = saved => saved.Save(RegistryPath),
+            DiskGuard = new DiskGuard(new DriveDiskSpace(), [workPath, root], minimumFree, TimeSpan.FromMinutes(Number("--disk-wait-minutes", 30)), output),
+            KeepCaptures = Has("--keep-captures"),
+            SkipBuild = Has("--no-build"),
+            RenderMode = renderMode,
         };
         var outcomes = regenerator.Run(plan, registry, set);
         foreach (var group in outcomes.GroupBy(o => o.Result))
-            output($"{group.Key}: {group.Count()}  " + string.Join(", ", group.Take(20).Select(o => $"{o.Variant.Id} {o.Variant.Key}" + (o.Detail is null ? "" : $" ({o.Detail})"))));
+            output($"{group.Key}: {group.Count()}  " + string.Join(", ", group.Take(group.Key == VariantOutcome.Failed ? 0 : 20).Select(o => $"{o.Variant.Id} {o.Variant.Key}" + (o.Detail is null ? "" : $" ({o.Detail})"))));
+        var failed = outcomes.Where(o => o.Result == VariantOutcome.Failed).ToList();
+        foreach (var outcome in failed) output($"  FAILED {outcome.Variant.Id} [{outcome.Variant.Key}]: {outcome.Detail}");
+        if (failed.Count > 0) output($"{failed.Count} variant(s) failed and are recorded in {runFolder}: `media regenerate --retry-failed --work {work}` repeats only them");
         var skipped = registry.Shots.Sum(s => s.Variants.Count) - outcomes.Count;
         output($"skipped (not affected): {skipped}");
+        if (outputDirectory is not null)
+        {
+            output($"results kept aside in {outputDirectory} (tag {tag}); the published images, the registry and the indexes are unchanged");
+            return outcomes.Any(o => o.Result is VariantOutcome.Failed or VariantOutcome.Stopped) ? 1 : 0;
+        }
         RegistryBuilder.UpdateStatus(registry, set);
         registry.Save(RegistryPath);
         if (Value("--registry") is null)
@@ -468,7 +536,36 @@ public sealed partial class MediaCli
             if (File.Exists(VideoRegistryPath)) videos.Save(VideoRegistryPath);
             WriteIndexes(registry, videos, files);
         }
-        return outcomes.Any(o => o.Result == VariantOutcome.Failed) ? 1 : 0;
+        return outcomes.Any(o => o.Result is VariantOutcome.Failed or VariantOutcome.Stopped) ? 1 : 0;
+    }
+
+    /// <summary>The variants the run journal in <c>--work</c> records as failed (for <c>--retry-failed</c>), within the <c>--id/--lang/--theme</c> filters.</summary>
+    private IEnumerable<PlannedVariant> FailedInJournal(ScreenshotRegistry registry, ShotSet set)
+    {
+        var work = Value("--work") ?? throw new ArgumentException("--retry-failed needs --work <dir>: the run journal is kept there");
+        var allowed = Select(registry).Select(v => (v.Shot.Id, v.Key)).ToHashSet();
+        foreach (var entry in new RunJournal(new FileJournalStore(JournalPath(work, AsideOptions().Tag))).Latest.Where(e => e.Status == JournalStatus.Failed && e.Id is not null))
+            if (allowed.Contains((entry.Id!, entry.Key)) && registry.Find(entry.Id!)?.Variants.GetValueOrDefault(entry.Key) is { } variant)
+                yield return Planned(entry.Id!, entry.Key, ActionOf(variant, set, entry.Id!, entry.Key), entry.Error ?? "failed in the earlier run");
+    }
+
+    /// <summary><c>--output-dir &lt;dir&gt; --tag &lt;name&gt;</c>: keep the results aside (both or neither); the tag names the files and the journal.</summary>
+    private (string? OutputDirectory, string? Tag) AsideOptions()
+    {
+        var directory = Value("--output-dir");
+        var tag = Value("--tag");
+        if (directory is null && tag is null) return (null, null);
+        if (directory is null || tag is null) throw new ArgumentException("--output-dir <dir> and --tag <name> go together");
+        if (tag.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new ArgumentException($"--tag '{tag}' is not usable in a file name");
+        return (Path.GetFullPath(directory), tag);
+    }
+
+    private double Number(string name, double fallback)
+    {
+        if (Value(name) is not { } text) return fallback;
+        return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && number >= 0
+            ? number
+            : throw new ArgumentException($"{name} <number>: '{text}' is not a number of 0 or more");
     }
 
     private static PlannedVariant Planned(string id, string key, string action, string reason)

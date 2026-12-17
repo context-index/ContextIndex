@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Notifications;
 using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Tests.Shared;
@@ -105,8 +106,10 @@ public sealed partial class DocsPartC
         }
 
         // The notification "State who uses ContextIndex" in the bell (owner answer 23): raised once per licence-terms version for an installation
-        // updated from 0.9.0-beta.5 that holds free licences without the declaration. Captured when the host shows it; otherwise the previous
-        // capture is kept (a fresh host has no free licences from before the declaration).
+        // updated from 0.9.0-beta.5 that holds free licences without the declaration. A fresh host has no free licences from before the
+        // declaration, so the event the cloud service raises then (CloudService.NotifyStatementMissingAsync) is published as a stand-in; the
+        // bell renders it from its type and arguments. Captured when the host shows it; otherwise the previous capture is kept.
+        await PublishFreeLicenceStatementStandInAsync(target, cloud.TermsVersion);
         foreach (var variant in DocsVariant.All)
         {
             await SignInTryAsync("Free-licence declaration notification", variant, async () =>
@@ -150,6 +153,24 @@ public sealed partial class DocsPartC
             shots.Save();
         }
     }
+
+    /// <summary>
+    /// The notification "State who uses ContextIndex" as <c>CloudService.NotifyStatementMissingAsync</c> raises it for one free licence
+    /// held without a declaration for <paramref name="terms"/> (same type, arguments, link and deduplication key).
+    /// </summary>
+    private static Task PublishFreeLicenceStatementStandInAsync(DemoHost target, string terms) => target.WithScopeAsync(sp =>
+        sp.GetRequiredService<INotificationPublisher>().PublishAsync(new NotificationEvent
+        {
+            Type = NotificationEventTypes.FreeLicenseStatementMissing,
+            Severity = NotificationSeverity.Warning,
+            Title = "State who uses ContextIndex",
+            Body = "This installation holds 1 free licence(s) but no free-licence declaration for the current licence terms yet. State whether a " +
+                   "private person or an organisation uses ContextIndex; it is only recorded and changes nothing the free licences allow.",
+            Arguments = ["1", terms],
+            Link = CloudService.StatementLink,
+            DedupKey = $"{NotificationEventTypes.FreeLicenseStatementMissing}|{terms}",
+            DedupWindow = TimeSpan.FromDays(400),
+        }));
 
     /// <summary>The plugins page of the linked server in the variant's language and theme, with the store loaded.</summary>
     private async Task<IPage> CloudPageAsync(IBrowser browser, DemoHost target, DocsVariant variant, string state, string section)

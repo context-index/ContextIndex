@@ -125,11 +125,13 @@ public sealed class GpuUiTests : IAsyncDisposable
         };
         var gpu = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("vulkan:NVIDIA GeForce RTX 5080 Laptop GPU")));
         var label = One(gpu, "[data-testid=chat-accelerator]");
-        Assert.Equal("· GPU · RTX 5080", label.TextContent.Trim());
+        // The device name stays left-to-right; the separator before it belongs to the line, so it sits between the two in Arabic too.
+        Assert.Equal("GPU · RTX 5080", label.TextContent.Trim());
+        Assert.Equal("ltr", label.GetAttribute("dir"));
         Assert.Equal("NVIDIA GeForce RTX 5080 Laptop GPU", label.GetAttribute("title"));
-        Assert.Contains("GPU · RTX 5080", One(gpu, "[data-testid=chat-metrics]").TextContent, StringComparison.Ordinal);
+        Assert.Contains(" · GPU · RTX 5080", One(gpu, "[data-testid=chat-metrics]").TextContent, StringComparison.Ordinal);
         var cpu = context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer("cpu")));
-        Assert.Equal("· CPU", One(cpu, "[data-testid=chat-accelerator]").TextContent.Trim());
+        Assert.Equal("CPU", One(cpu, "[data-testid=chat-accelerator]").TextContent.Trim());
         // Endpoint models and older answers: nothing.
         Assert.Empty(All(context.Render<ChatAnswer>(p => p.Add(a => a.Message, Answer(null))), "[data-testid=chat-accelerator]"));
     }
