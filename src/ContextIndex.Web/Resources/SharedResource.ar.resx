@@ -7919,6 +7919,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>أدخل رمز الإعداد الصالح لمرة واحدة الذي عرضه ContextIndex في وحدة التحكم أو في السجل.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>أدخل بيانات خادم PostgreSQL مع pgvector. يجب أن تنجح كل الفحوص قبل استخدامه.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>اختر ما إذا كان هذا التثبيت يشارك إحصاءات استخدام مجهولة الهوية.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>النماذج</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>اختر النماذج المحلية التي يستخدمها ContextIndex افتراضيًا: نموذج للبحث (التضمين) ونموذج للمحادثة. النماذج الموصى بها لهذا الخادم محددة مسبقًا.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>نموذج المحادثة</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>هذا الخادم: ذاكرة بحجم {0}، وعدد خيوط المعالج {1}.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>بطاقة الرسوميات: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>تعذّر التعرّف على عتاد هذا الخادم.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>أصغر نموذج، لأن عتاد هذا الخادم محدود أو غير معروف</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>توازن جيد بين الجودة والسرعة على هذا الخادم</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>مناسب لبطاقة الرسوميات في هذا الخادم</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>جودة بحث أفضل: لدى هذا الخادم ما يكفي ويزيد من الذاكرة وخيوط المعالج</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>أصغر نموذج، لأن المساحة الحرة على القرص قليلة</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>تبدأ التنزيلات عند إنشاء حساب المسؤول وتستمر في الخلفية، فلا حاجة إلى الانتظار. ومن دون اتصال بالإنترنت يكتمل الإعداد مع ذلك: نزِّل النماذج لاحقًا من {0}، في الصفحتين {1} و{2}.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>أوافق على تراخيص النماذج المختارة</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>تراخيص النماذج</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>اختر نموذج التضمين.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>اختر نموذج المحادثة.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>وافق على تراخيص النماذج المختارة للمتابعة.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>داخل الحاوية يشير localhost إلى الحاوية نفسها، لا إلى خادم قاعدة البيانات. أدخل اسم الخدمة في Compose (مثل postgres) أو host.docker.internal.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>توجد كلمة مرور محفوظة لهذا الإعداد (مشفّرة ولا تُرسل إلى المتصفح أبدًا): اترك الحقل فارغًا لاستخدامها.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>عرض كل الفحوص</value></data>

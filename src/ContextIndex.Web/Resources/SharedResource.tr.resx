@@ -7919,6 +7919,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>ContextIndex'in konsolda veya günlükte gösterdiği tek kullanımlık kurulum token'ını girin.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>pgvector içeren bir PostgreSQL sunucusu girin. Kullanılmadan önce tüm denetimlerin geçmesi gerekir.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>Bu kurulumun anonim kullanım istatistiklerini paylaşıp paylaşmayacağını seçin.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>Modeller</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>ContextIndex'in varsayılan olarak kullandığı yerel modelleri seçin: biri arama (embedding), biri sohbet için. Bu sunucu için önerilenler zaten seçili.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>Sohbet modeli</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>Bu sunucu: {0} bellek, {1} işlemci iş parçacığı.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>Ekran kartı: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>Bu sunucunun donanımı algılanamadı.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>bu sunucunun donanımı sınırlı veya bilinmediği için en küçüğü</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>bu sunucuda kalite ile hız arasında iyi bir denge</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>bu sunucunun ekran kartına uygun</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>daha iyi arama kalitesi: bu sunucuda bol bellek ve işlemci iş parçacığı var</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>diskte boş alan az olduğu için en küçüğü</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>İndirmeler yönetici oluşturulunca başlar ve arka planda sürer; beklemeniz gerekmez. İnternet erişimi olmasa da kurulum tamamlanır: modelleri daha sonra {0} altında, {1} ve {2} sayfalarından indirin.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>Seçilen modellerin lisanslarını kabul ediyorum</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>Model lisansları</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>Bir embedding modeli seçin.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>Bir sohbet modeli seçin.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>Devam etmek için seçilen modellerin lisanslarını kabul edin.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>Bir kapsayıcının içinde localhost kapsayıcının kendisidir, veritabanı sunucunuz değildir. Compose hizmet adını (örneğin postgres) veya host.docker.internal adresini girin.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>Bu kurulum için bir parola saklanıyor (şifreli, asla geri gönderilmez): kullanmak için alanı boş bırakın.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>Tüm denetimleri göster</value></data>

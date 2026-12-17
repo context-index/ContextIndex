@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Default models in the first-run setup:** a new step chooses the embedding model for new projects and the default chat model, each with
+  a recommendation preselected from the server's memory, processor threads, graphics card and free disk space. The downloads start after
+  the administrator is created and run in the background; a server without internet access still finishes the setup.
+- **The version is shown on every page of the first-run setup.**
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights
