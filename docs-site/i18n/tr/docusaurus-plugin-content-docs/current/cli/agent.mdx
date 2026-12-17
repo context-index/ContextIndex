@@ -7,7 +7,7 @@ description: "Bir bilgisayardaki klasörleri bir ContextIndex sunucusundaki kiş
 
 Bu sayfa aracının komut tanımlarından üretilir; bu nedenle her zaman `contextindex-agent --help` ve `contextindex-agent <command> --help` çıktısıyla örtüşür. Aracı tek bir işletim sistemi kullanıcısı için çalışır, kendi cihaz belirteciyle sunucunun `/api/agent/v1` uç noktalarıyla HTTPS üzerinden konuşur ve yalnızca sunucunun dizinleyeceği dosyaları yükler.
 
-13 komut. Her komut `--json` (JSON çıktısı) ve `--help` kabul eder; yıkıcı bir işlemden önce onay isteyen komutlar `--yes` da kabul eder.
+14 komut. Her komut `--json` (JSON çıktısı) ve `--help` kabul eder; yıkıcı bir işlemden önce onay isteyen komutlar `--yes` da kabul eder.
 
 | Komut | Özet |
 |---|---|
@@ -20,6 +20,7 @@ Bu sayfa aracının komut tanımlarından üretilir; bu nedenle her zaman `conte
 | [`run`](#run) | Ön planda çalışır: eşitlenen klasörleri izler, değişiklikleri durulduktan sonra eşitler, düzenli aralıklarla yeniden tarar ve sinyal gönderir; Ctrl+C ile durdurulur. |
 | [`pause`](#pause) | Tüm eşitlenen klasörlerin (veya birinin) eşitlenmesini duraklatır; değişiklikler resume sonrasında alınır. |
 | [`resume`](#resume) | Duraklatılan klasörlerin eşitlenmesini sürdürür. |
+| [`tray`](#tray) | Aracın durum simgesini bu masaüstünün bildirim alanında, menü çubuğunda veya panelinde gösterir. |
 | [`logout`](#logout) | Bu cihazı sunucuda iptal eder ve bu işletim sistemi kullanıcısının cihaz belirtecini ve yerel durumunu siler. |
 | [`configure`](#configure) | Geçerli ayarları ve nereden geldiklerini gösterir ya da bu işletim sistemi kullanıcısının veya bilgisayarın ayarlarını değiştirir. |
 | [`autostart`](#autostart) | Aracıyı bu işletim sistemi kullanıcısının (veya tüm kullanıcıların) her oturum açışında arka planda başlatır, bu başlatmayı kaldırır ya da gösterir. |
@@ -218,6 +219,21 @@ Duraklatılan klasörlerin eşitlenmesini sürdürür.
 
 ```text
 contextindex-agent resume [dir]
+```
+
+| | |
+|---|---|
+| Sunucu API'si | Yok |
+| Sunucudaki denetim kaydı | Yok |
+
+## `contextindex-agent tray` {#tray}
+
+Aracın durum simgesini bu masaüstünün bildirim alanında, menü çubuğunda veya panelinde gösterir.
+
+Menü sunucuyu, hesabı, eşitlenen klasörleri, bekleyen değişiklikleri ve son eşitlemeyi gösterir; bağlanma (tarayıcı onayıyla), duraklatma ve sürdürme, panoyu açma ve simgeyi gizleme seçeneklerini sunar. 'run --background' bir masaüstünde onu kendiliğinden başlatır; CONTEXTINDEX_AGENT_TRAY=0 kapatır. Masaüstü yoksa komut 1 çıkış koduyla sona erer ve araç eskisi gibi çalışır. Linux, dağıtımın GTK 3 ve libayatana-appindicator3 paketlerini gerektirir; GNOME simgeyi AppIndicator uzantısıyla gösterir.
+
+```text
+contextindex-agent tray
 ```
 
 | | |

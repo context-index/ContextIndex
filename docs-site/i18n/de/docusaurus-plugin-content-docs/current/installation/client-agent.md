@@ -231,6 +231,23 @@ Administratoren können ihn mit `--all-users` für alle Benutzer des Computers e
 `sudo`): eine geplante Aufgabe für die Gruppe Benutzer, einen LaunchAgent in `/Library/LaunchAgents`, eine Unit in `/etc/systemd/user`.
 Er startet bei der nächsten Anmeldung jedes Benutzers, als dieser Benutzer.
 
+## Symbol im Infobereich {#tray-icon}
+
+Auf einem Desktop zeigt der Agent im Hintergrund ein Symbol im Infobereich von Windows, in der Menüleiste von macOS oder in einer
+Linux-Leiste. Sein Menü zeigt den Server, das Konto, die Zahl der synchronisierten Ordner, die wartenden Änderungen und die letzte
+Synchronisierung und bietet **Diesen Computer verbinden…** (die [Bestätigung im Browser](#enroll-browser), wenn eine Serveradresse
+eingestellt ist), **Synchronisierung anhalten**, **Synchronisierung fortsetzen**, **Dashboard öffnen** und **Dieses Symbol ausblenden**
+(bis zur nächsten Anmeldung). Die Texte folgen der Anzeigesprache des Computers.
+
+```bash
+contextindex-agent tray   # zeigt das Symbol jetzt
+```
+
+- `run --background` startet das Symbol, wenn es einen Desktop gibt. Server und SSH-Sitzungen arbeiten wie bisher, ohne Symbol.
+- Zum Ausschalten setze die Umgebungsvariable `CONTEXTINDEX_AGENT_TRAY` auf `0`.
+- Das Symbol ist ein eigener Prozess: Es liest und schreibt den Zustand des Agents wie die Befehle, und ein Fehler des Desktops hält die
+  Synchronisierung nie an.
+
 ## Deine KI-Tools einrichten {#ai-tools}
 
 Der Agent kann den ContextIndex-MCP-Server deiner Firma in die KI-Tools auf deinem Computer eintragen, damit sie das Wissen des

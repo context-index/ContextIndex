@@ -223,6 +223,22 @@ Administrators can set it up for every user of the computer with `--all-users` (
 the group Users, a LaunchAgent in `/Library/LaunchAgents`, a unit in `/etc/systemd/user`. It starts at each user's next sign-in, as
 that user.
 
+## Tray icon {#tray-icon}
+
+On a desktop the background agent shows an icon in the Windows notification area, the macOS menu bar or a Linux panel. Its menu shows
+the server, the account, the number of synced folders, the changes that wait and the last sync, and offers **Connect this computer…**
+(the [browser approval](#enroll-browser), when a server address is configured), **Pause syncing**, **Resume syncing**, **Open the
+dashboard** and **Hide this icon** (until the next sign-in). Its texts follow the display language of the computer.
+
+```bash
+contextindex-agent tray   # shows the icon now
+```
+
+- `run --background` starts the icon when there is a desktop. Servers and SSH sessions work as before, without an icon.
+- To switch it off, set the environment variable `CONTEXTINDEX_AGENT_TRAY` to `0`.
+- The icon is a process of its own: it reads and writes the agent's state like the commands do, and a fault of the desktop never stops the
+  syncing.
+
 ## Set up your AI tools {#ai-tools}
 
 The agent can add your company's ContextIndex MCP server to the AI tools on your computer, so that they can search the server's

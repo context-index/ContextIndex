@@ -124,3 +124,18 @@ pasta sincronizada são listados abaixo da tabela; a barra de armazenamento most
 
 Na linha de comandos: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` e
 `contextindex agents devices revoke <id>` ([Referência da CLI](../cli/reference)).
+
+## Utilização {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="O cartão de utilização da página do agente cliente com o período e os totais"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentUsageTitle">A sua utilização</span> mostra o que os seus computadores fizeram nos últimos 7, 30 ou 90 dias: sincronizações e
+sincronizações falhadas, ficheiros sincronizados, bytes enviados, execuções de indexação dos seus projetos pessoais e a sua duração.
+Apenas números. Na linha de comandos: `contextindex agents usage show --days 90`.

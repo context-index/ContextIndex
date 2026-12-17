@@ -29,6 +29,9 @@ public static class AgentMeta
     /// <summary>Prefix of one entry per AI tool that <c>tools setup</c> set up (meter <c>agent.ai-tool.&lt;tool&gt;</c>): <c>pending</c> until a
     /// handshake reported it, then <c>reported</c>.</summary>
     public const string AiTool = "ai-tool:";
+    /// <summary>The tray icon showed the status of this device (meter <c>agent.tray.shown</c>): <c>pending</c> until a handshake reported it, then
+    /// <c>reported</c>.</summary>
+    public const string TrayShown = "tray-shown";
 }
 
 /// <summary>What a command works with: the paths, the effective settings, the state database, the token store and the log.</summary>

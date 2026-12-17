@@ -255,6 +255,9 @@ public sealed record AgentHelloRequest(string AgentVersion, string Platform, str
     /// <summary>AI tools (<c>claude</c>, <c>vscode</c>, <c>cursor</c>) that <c>tools setup</c> set up on this device and that were not reported
     /// yet: the server counts the meter <c>agent.ai-tool.&lt;tool&gt;</c> once per device and tool.</summary>
     public IReadOnlyList<string>? AiToolsSetUp { get; init; }
+    /// <summary>The tray icon showed the status on this device and that was not reported yet: the server counts the meter
+    /// <c>agent.tray.shown</c> once per device.</summary>
+    public bool TrayShown { get; init; }
 }
 
 /// <summary>The answer to <see cref="AgentHelloRequest"/>: the effective rules, limits, quota and the device's sources.</summary>

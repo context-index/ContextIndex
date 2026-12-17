@@ -18,8 +18,7 @@ Gli utenti collegano i propri computer dalla loro pagina ([Agente client](../use
 
 ## La pagina di amministrazione {#the-administration-page}
 
-Apri <span class="ci-ui" data-key="NavClientAgents">Agenti client</span> nella barra laterale, sotto Amministrazione (indirizzo `/admin/client-agents`). Ha quattro schede: la panoramica, tutti
-i dispositivi, le aree personali e il criterio.
+Apri <span class="ci-ui" data-key="NavClientAgents">Agenti client</span> nella barra laterale, sotto Amministrazione (indirizzo `/admin/client-agents`). Le schede sono la panoramica, tutti i dispositivi, le aree personali, i report di utilizzo, il criterio e i download dell'agente.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,7 +34,7 @@ i dispositivi, le aree personali e il criterio.
    criterio e a questa documentazione. Ogni amministratore lo chiude per sé con <span class="ci-ui" data-key="AgentNoticeDismiss">Ignora</span> (registrato nell'audit come
    `agent.notice-dismissed`); non viene più mostrato una volta attivata la funzionalità. Tutti gli amministratori ricevono inoltre una
    notifica una tantum quando la funzionalità diventa disponibile.
-2. **Le schede**: panoramica, dispositivi, aree personali e criterio.
+2. **Le schede**: panoramica, dispositivi, aree personali, utilizzo, criterio e download.
 3. **La panoramica**: dispositivi attivi, dispositivi attivi nelle ultime 24 ore, utenti, cartelle sincronizzate, spazio di archiviazione
    e cartelle con problemi (quota superata, sincronizzazione completa necessaria, sospese), mai nomi, percorsi o contenuti.
 
@@ -305,6 +304,34 @@ percorso o un contenuto.
    conteggi, poi le cartelle con il loro stato, generazione, file e ultima esecuzione dell'indicizzazione.
 
 Dalla riga di comando: `contextindex agents diagnostics device <id>` e `agents diagnostics user <user>`.
+
+## Report di utilizzo {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="La scheda Utilizzo: il periodo, il totale, l'utilizzo per team e l'utilizzo per utente"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+La scheda <span class="ci-ui" data-key="AgentTabUsage">Utilizzo</span> riporta l'agente client per utente e per team negli ultimi 7, 30 o 90 giorni: dispositivi,
+progetti personali, cartelle sincronizzate, file e spazio di archiviazione, e le sincronizzazioni, le sincronizzazioni non riuscite, i
+file sincronizzati, i byte caricati, le esecuzioni di indicizzazione e il tempo di indicizzazione del periodo, con un totale.
+
+- Un team è un gruppo del provider di identità, come registrato all'accesso dei suoi utenti. Un utente di più gruppi conta in ciascuno,
+  quindi i team possono sommare più del totale. Senza gruppi del provider di identità non ci sono team.
+- Solo gli amministratori vedono gli altri utenti. Ogni utente vede i propri numeri nella propria pagina <span class="ci-ui" data-key="NavClientAgents">Agenti client</span>.
+- Il report contiene solo conteggi, dimensioni e tempi, mai nomi di cartelle, percorsi o contenuti. Un periodo non va mai oltre la
+  conservazione dei dati di utilizzo; le sessioni di sincronizzazione terminate più vecchie vengono eliminate (gli ultimi 7 giorni restano
+  sempre per la diagnostica).
+- La lettura del report non viene registrata nell'audit, come la diagnostica; le statistiche di utilizzo anonime contano che è stato aperto.
+
+Dalla riga di comando: `contextindex agents usage show --all --days 90`. API HTTP: `GET /api/v1/admin/client-agents/usage?days=90` e
+`GET /api/v1/account/agent/usage` per i numeri di un utente.
 
 ## Audit e statistiche di utilizzo
 

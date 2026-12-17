@@ -162,6 +162,11 @@ public static class ParityCatalog
             "none", ParityStatus.NotApplicable, Note: "A summary of the page; the same numbers come from agents devices list and agents areas list."),
         R("Client agent", "ClientAgentsPage (administration)", "Dismiss the notice that explains the switched-off client agent", true, "IClientAgentDashboard.DismissNoticeAsync", null, null, Admin,
             "agent.notice-dismissed", "none", ParityStatus.NotApplicable, Note: "A per-administrator display state of the page (the notification of the bell is acknowledged with alerts ack)."),
+        R("Client agent", "ClientAgentPage (account, usage)", "Own usage report (devices, folders, files, storage, syncs, indexing time)", false,
+            "IClientAgentDashboard.OwnUsageAsync (ClientAgentUsageReportService.ForCallerAsync)", "GET /api/v1/account/agent/usage", "agents usage show", User, "", "none"),
+        R("Client agent", "ClientAgentsPage (administration, usage tab)", "Usage report per user and per team", false,
+            "IClientAgentDashboard.UsageReportAsync (ClientAgentUsageReportService.ForAllAsync)", "GET /api/v1/admin/client-agents/usage", "agents usage show", Admin, "",
+            "none", Note: "`agents usage show --all`."),
         R("Client agent", "ClientAgentPage", "My synced folders and personal projects with their sync and index state", false, "IClientAgentDashboard.GetAccountAsync", null, null, User, "",
             "none", ParityStatus.Gap, Note: "The sources endpoints (GET /api/v1/account/agent/sources) and the agent's status command come with the sync protocol (P1-05, P1-06)."),
 

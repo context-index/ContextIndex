@@ -166,6 +166,7 @@ public sealed class AgentAutostartTests : IDisposable
         Assert.Equal(File.ReadAllText(Path.Combine(root, "contrib", "windows-agent", "contextindex-agent.task.xml")).ReplaceLineEndings("\n"), AgentServiceDefinition.TaskTemplate());
         Assert.Equal(File.ReadAllText(Path.Combine(root, "contrib", "launchd-agent", "local.contextindex.agent.plist")).ReplaceLineEndings("\n"), AgentServiceDefinition.LaunchAgentTemplate());
         Assert.Equal(File.ReadAllText(Path.Combine(root, "contrib", "systemd-agent", "contextindex-agent.service")).ReplaceLineEndings("\n"), AgentServiceDefinition.SystemdUnitTemplate());
+        Assert.Equal(File.ReadAllText(Path.Combine(root, "packaging", "agent-linux", "contextindex-agent-tray.desktop")).ReplaceLineEndings("\n"), AgentServiceDefinition.TrayEntryTemplate());
     }
 
     // ---- operations with a fake process runner -----------------------------------------------------------------------------------------
@@ -256,6 +257,9 @@ public sealed class AgentAutostartTests : IDisposable
         var unit = Path.Combine(home, ".config", "systemd", "user", "contextindex-agent.service");
         Assert.True(File.Exists(unit));
         Assert.Contains("ExecStart=/opt/contextindex-agent/contextindex-agent run --background", File.ReadAllText(unit), StringComparison.Ordinal);
+        // The desktop starts the tray icon: the unit starts before DISPLAY is set.
+        var trayEntry = Path.Combine(home, ".config", "autostart", "contextindex-agent-tray.desktop");
+        Assert.Contains("\nExec=\"/opt/contextindex-agent/contextindex-agent\" tray\n", File.ReadAllText(trayEntry), StringComparison.Ordinal);
         Assert.True(status.Installed);
         Assert.True(status.Enabled);
         Assert.Equal(["systemctl --user daemon-reload", "systemctl --user enable --now contextindex-agent.service", "systemctl --user is-enabled contextindex-agent.service"],
@@ -263,6 +267,7 @@ public sealed class AgentAutostartTests : IDisposable
 
         Assert.True(autostart.Uninstall(allUsers: false));
         Assert.False(File.Exists(unit));
+        Assert.False(File.Exists(trayEntry));
         Assert.Contains("systemctl --user disable --now contextindex-agent.service", runner.Calls);
         Assert.Equal("systemctl --user daemon-reload", runner.Calls[^1]);
     }

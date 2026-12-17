@@ -89,6 +89,10 @@ x test -f /usr/lib/systemd/user/$UNIT
 x grep -qx 'ExecStart=/usr/bin/contextindex-agent run --background' /usr/lib/systemd/user/$UNIT
 enabled || fail "the user unit is not enabled for every user"
 x test -f /etc/contextindex-agent/agent.json
+x grep -qx 'Exec=/usr/bin/contextindex-agent tray' /etc/xdg/autostart/contextindex-agent-tray.desktop
+# Without a desktop the tray says so and exits with 1.
+set +e; alice contextindex-agent tray; tray_code=$?; set -e
+[ "$tray_code" -eq 1 ] || fail "tray without a desktop exited with $tray_code"
 # Not enrolled: status says so and exits with 1; list opens the state database (the bundled SQLite library is extracted and loads).
 set +e; status_json=$(alice contextindex-agent status --json); status_code=$?; set -e
 echo "status: $status_json (exit code $status_code)"

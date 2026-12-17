@@ -90,6 +90,14 @@ contextindex-agent --version
 - Upgrades restart the running agents on the new executable. Removing the package (`apt remove`, `dnf remove`) stops them and removes
   the executable and the unit; `apt purge` also deletes `/etc/contextindex-agent`. No package step touches a user's data.
 
+## Tray icon on Linux and macOS {#tray-icon}
+
+The packages add the XDG autostart entry `/etc/xdg/autostart/contextindex-agent-tray.desktop`, so the [tray icon](./client-agent#tray-icon)
+appears at the next desktop sign-in; `autostart install` writes the same entry for the installed executable. A user switches it off with a
+file of that name in `~/.config/autostart/` that contains `Hidden=true`. The icon needs GTK 3 and `libayatana-appindicator3` (or
+`libappindicator3`); GNOME shows it only with an AppIndicator extension. Without these, and on servers, the agent works as before and
+`contextindex-agent tray` says why there is no icon. On macOS the agent's background start shows the icon in the menu bar.
+
 ## Settings for every user {#settings}
 
 The machine configuration holds the settings IT decides for all users; the format is that of `agent.json`:

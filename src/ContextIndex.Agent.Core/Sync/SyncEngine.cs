@@ -95,8 +95,9 @@ public sealed class SyncEngine
     {
         var reportAutostart = Background && workspace.State.GetMeta(AgentMeta.AutostartReported) is null;
         var aiTools = AiToolConfig.Ids.Where(id => workspace.State.GetMeta(AgentMeta.AiTool + id) == "pending").ToArray();
+        var reportTray = workspace.State.GetMeta(AgentMeta.TrayShown) == "pending";
         var request = new AgentHelloRequest(AgentVersion.Current, Core.Versioning.ProductInfo.RuntimeIdentifier, Truncate(RuntimeInformation.OSDescription, 128),
-            workspace.DeviceName) { AutostartInstalled = reportAutostart, AiToolsSetUp = aiTools };
+            workspace.DeviceName) { AutostartInstalled = reportAutostart, AiToolsSetUp = aiTools, TrayShown = reportTray };
         var hello = await RetryAsync(() => api.HelloAsync(request, cancellationToken), cancellationToken);
         if (hello.MinimumAgentVersion is { } minimum && SemanticVersion.TryParse(minimum, out var required)
             && SemanticVersion.TryParse(AgentVersion.Current, out var current) && current.CompareTo(required) < 0)
@@ -119,6 +120,7 @@ public sealed class SyncEngine
         state.SetMeta(AgentMeta.LastHello, JsonSerializer.Serialize(hello with { RotateToken = null }, ClientAgentJsonContext.Default.AgentHelloResponse));
         state.SetMeta(AgentMeta.LastHelloAt, DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
         if (reportAutostart) state.SetMeta(AgentMeta.AutostartReported, "1");
+        if (reportTray) state.SetMeta(AgentMeta.TrayShown, "reported");
         foreach (var id in aiTools) state.SetMeta(AgentMeta.AiTool + id, "reported");
         if (api.ClockSkew is { } skew && skew.Duration() > TimeSpan.FromMinutes(5))
             workspace.Log.Warn($"The clock of this computer differs from the server's by {(int)skew.Duration().TotalMinutes} minutes; check the time settings.");

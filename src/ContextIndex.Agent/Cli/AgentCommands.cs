@@ -184,6 +184,15 @@ internal static class AgentCommands
     /// <summary>Waits between two polls of the browser connect (tests replace it).</summary>
     internal static Func<TimeSpan, CancellationToken, Task> ConnectDelay { get; set; } = (delay, token) => Task.Delay(delay, token);
 
+    private static readonly AsyncLocal<Action<string>?> connectCodeShown = new();
+
+    /// <summary>Receives the code of a browser approval (the tray shows it in its menu); set per async flow.</summary>
+    internal static Action<string>? ConnectCodeShown
+    {
+        get => connectCodeShown.Value;
+        set => connectCodeShown.Value = value;
+    }
+
     /// <summary>Opens an address in the user's browser; false when it could not (tests replace it).</summary>
     internal static Func<string, bool> OpenBrowser { get; set; } = OpenInBrowser;
 
@@ -210,6 +219,7 @@ internal static class AgentCommands
         var say = context.Json ? context.Error : context.Output;
         say.WriteLine($"To connect this computer, open {start.VerificationUri} in your browser, sign in and approve the code {start.UserCode}.");
         say.WriteLine($"Code: {start.UserCode}   valid until {start.ExpiresAt.ToLocalTime():HH:mm}");
+        ConnectCodeShown?.Invoke(start.UserCode);
         if (!context.Has("no-open") && OpenBrowser(start.VerificationUriComplete)) say.WriteLine("The browser was opened. Waiting for the approval...");
         else say.WriteLine("Waiting for the approval...");
         say.Flush();
