@@ -41,7 +41,7 @@ sh start-contextindex.sh
 
 Die Startdatei:
 
-1. schreibt `.env` mit der Version des Downloads und zwei zufälligen Datenbankpasswörtern, nur für deinen Benutzer lesbar; sie gibt sie nie aus;
+1. schreibt `.env` mit der Version des Downloads und zufälligen Datenbankpasswörtern, nur für deinen Benutzer lesbar; sie gibt sie nie aus;
 2. lädt die Images herunter und startet ContextIndex mit PostgreSQL (`compose.release.yaml` mit `compose.release.postgres.yaml`);
 3. wartet, bis ContextIndex antwortet, öffnet **http://127.0.0.1:5184** und zeigt die Befehle für das
    [Einrichtungs-Token](../getting-started/first-run-setup#the-setup-token) und zum Beenden.
@@ -50,7 +50,12 @@ Du kannst sie jederzeit erneut ausführen: `.env` und deine Daten bleiben erhalt
 Fehlt die Datei, bricht die Startdatei ab, statt neue Passwörter zu erzeugen. Ist Port 5184 belegt, setze `CONTEXTINDEX_PORT` in
 `.env` und starte sie erneut. Für ein Upgrade kopierst du `.env` in den Ordner des neuen Downloads und folgst [Upgrade](./upgrading#docker).
 
-PostgreSQL enthält die Verwaltungsdatenbank von ContextIndex. Damit auch die Datenbanken deiner Projekte dort liegen, siehe
+PostgreSQL enthält die Verwaltungsdatenbank von ContextIndex und bei einer Installation mit der Startdatei auch die
+Datenbanken deiner Projekte: Jedes neue Projekt erhält ohne weiteren Schritt eine eigene Datenbank. Beim ersten Start wird der
+mitgelieferte Server unter **Administration → Datenbankverbindungen** gespeichert (die Rolle `contextindex` erstellt die
+Datenbanken; `contextindex_runtime`, die keine erstellen kann, liest und schreibt darin) und wird zum Standard für neue Projekte.
+Du kannst das dort jederzeit ändern: Ein späterer Start überschreibt deine Wahl nicht, und vorhandene Projekte bleiben, wo sie
+sind. In einem Ordner, dessen `.env` du selbst geschrieben hast, ändert sich nichts; siehe
 [Projektdatenbanken auf PostgreSQL](#project-databases-on-postgresql).
 
 ## Schnellstart {#quick-start}
@@ -212,7 +217,8 @@ Erzeuge die Passwörter beispielsweise mit `openssl rand -hex 24`. Beide sind er
 | `CONTEXTINDEX_DB_PASSWORD` | – (erforderlich) | Passwort der **Anwendungsrolle**, mit der ContextIndex die Verbindung herstellt |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (erforderlich) | Passwort des Superusers `postgres`, nur für die Administration (`psql`, `pg_dump`); ContextIndex verwendet es nie |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Name der Anwendungsrolle |
-| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | nicht gesetzt (in der Datei auskommentiert) | Eine optionale Laufzeitrolle ohne CREATEDB (siehe unten) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, kein Passwort (die [Startdatei](#start-file) erzeugt eines) | Eine optionale Laufzeitrolle ohne CREATEDB, die erstellt wird, wenn das Passwort gesetzt ist (siehe unten) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` (die [Startdatei](#start-file) schreibt `true`) | `true`: Beim ersten Start wird der mitgelieferte Server zur Standarddatenbank neuer Projekte |
 
 ### Starten {#start}
 
@@ -250,6 +256,8 @@ Diese Volumes funktionieren weiterhin. Um sie auf eine separate Anwendungsrolle 
 :::
 
 ### Projektdatenbanken auf PostgreSQL {#project-databases-on-postgresql}
+
+Bei einer neuen Installation mit der [Startdatei](#start-file) ist das bereits erledigt.
 
 Das Overlay legt nur die **Verwaltungsdatenbank** fest. Neue Projekte erhalten SQLite-Datenbanken in `/data`, bis du den PostgreSQL-Server
 unter **Administration → Datenbankverbindungen** speicherst:

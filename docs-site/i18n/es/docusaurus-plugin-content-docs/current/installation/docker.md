@@ -41,7 +41,7 @@ sh start-contextindex.sh
 
 El archivo de inicio:
 
-1. escribe `.env` con la versión de la descarga y dos contraseñas aleatorias de la base de datos, legible solo por su usuario; nunca las muestra;
+1. escribe `.env` con la versión de la descarga y contraseñas aleatorias de la base de datos, legible solo por su usuario; nunca las muestra;
 2. descarga las imágenes e inicia ContextIndex con PostgreSQL (`compose.release.yaml` con `compose.release.postgres.yaml`);
 3. espera a que ContextIndex responda, abre **http://127.0.0.1:5184** y muestra los comandos para el
    [token de configuración](../getting-started/first-run-setup#the-setup-token) y para detenerlo.
@@ -51,8 +51,13 @@ sin ese archivo, el archivo de inicio se detiene en lugar de crear otras nuevas.
 `CONTEXTINDEX_PORT` en `.env` y vuelva a ejecutarlo. Para actualizar, copie `.env` en la carpeta de la nueva descarga y siga
 [Actualización](./upgrading#docker).
 
-PostgreSQL contiene la base de datos de administración de ContextIndex. Para guardar allí también las bases de datos de sus
-proyectos, consulte [Bases de datos de proyecto en PostgreSQL](#project-databases-on-postgresql).
+PostgreSQL contiene la base de datos de administración de ContextIndex y, en una instalación hecha con el archivo de inicio,
+las bases de datos de sus proyectos: cada proyecto nuevo recibe su propia base de datos sin ningún paso adicional. En el primer
+inicio, el servidor incluido se guarda en **Administración → Conexiones de base de datos** (el rol `contextindex` crea las bases de
+datos; `contextindex_runtime`, que no puede crear ninguna, las lee y escribe) y pasa a ser el predeterminado para los proyectos
+nuevos. Cámbielo allí cuando quiera: un inicio posterior no sobrescribe su elección y los proyectos existentes se quedan donde
+están. Una carpeta cuyo `.env` haya escrito usted no cambia; consulte
+[Bases de datos de proyecto en PostgreSQL](#project-databases-on-postgresql).
 
 ## Inicio rápido {#quick-start}
 
@@ -213,7 +218,8 @@ Genere las contraseñas, por ejemplo, con `openssl rand -hex 24`. Ambas son obli
 | `CONTEXTINDEX_DB_PASSWORD` | – (obligatoria) | Contraseña del **rol de la aplicación** con el que se conecta ContextIndex |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (obligatoria) | Contraseña del superusuario `postgres`, solo para administración (`psql`, `pg_dump`); ContextIndex nunca la utiliza |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Nombre del rol de la aplicación |
-| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | sin definir (comentadas en el archivo) | Un rol opcional en tiempo de ejecución sin CREATEDB (véase más abajo) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, sin contraseña (el [archivo de inicio](#start-file) genera una) | Un rol opcional en tiempo de ejecución sin CREATEDB, que se crea cuando se define la contraseña (véase más abajo) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` (el [archivo de inicio](#start-file) escribe `true`) | `true`: en el primer inicio, el servidor incluido pasa a ser la base de datos predeterminada de los proyectos nuevos |
 
 ### Inicie {#start}
 
@@ -251,6 +257,8 @@ Siguen funcionando. Para migrarlos a un rol independiente para la aplicación, s
 :::
 
 ### Bases de datos de proyecto en PostgreSQL {#project-databases-on-postgresql}
+
+En una instalación nueva hecha con el [archivo de inicio](#start-file), esto ya está hecho.
 
 El archivo complementario configura únicamente la base de datos de **gestión**. Los nuevos proyectos reciben bases de datos SQLite en `/data` hasta que guarde el servidor PostgreSQL
 en **Administración → Conexiones de base de datos**:

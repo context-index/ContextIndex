@@ -83,6 +83,9 @@ if (-not (Test-Path -LiteralPath .env)) {
         "CONTEXTINDEX_VERSION=$version"
         "CONTEXTINDEX_DB_PASSWORD=$(Get-RandomPassword)"
         "CONTEXTINDEX_DB_SUPERUSER_PASSWORD=$(Get-RandomPassword)"
+        "CONTEXTINDEX_DB_RUNTIME_PASSWORD=$(Get-RandomPassword)"
+        '# New projects get their own PostgreSQL database (set at the first start; change it under Administration -> Database connections).'
+        'CONTEXTINDEX_PROJECTS_ON_POSTGRES=true'
     ) -join "`n"
     # Restrict the empty file first, then write the passwords into it.
     $newFile = Join-Path $folder '.env.new'

@@ -96,6 +96,8 @@ Every project has its own database: a SQLite file, or a PostgreSQL database on t
 | `ContextIndex:Storage:FederatedQueryConcurrency` | integer | 32 | Project databases queried in parallel by one search across projects. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | integer | 30 | Time limit of one project database within a search across projects; slower projects are reported as partial failures. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | integer | 15 | How long the assignment of projects to databases is cached (changes of this process apply at once). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | boolean | `false` | Set by the [Docker start file](../installation/docker#start-file). `true` with a PostgreSQL management database: the first start saves the server of the keys below under [Database connections](./database-connections) and makes it the default for new projects. Nothing changes once that default was saved. |
+| `ContextIndex:Storage:BundledPostgres:Host`, `ContextIndex:Storage:BundledPostgres:Port`, `ContextIndex:Storage:BundledPostgres:Username`, `ContextIndex:Storage:BundledPostgres:Password`, `ContextIndex:Storage:BundledPostgres:RuntimeUsername`, `ContextIndex:Storage:BundledPostgres:RuntimePassword` | text | (none) | The server and its roles for `BundledPostgres:Enabled`, set by the Compose file. Defaults: `postgres`, `5432`, `contextindex`, none, `contextindex_runtime`, none. |
 
 ## Sign-in, sessions, proxies and rate limits {#security}
 

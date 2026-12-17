@@ -56,6 +56,9 @@ public sealed class ProjectStorageSettings(ContextIndexDbContext db)
         return row is null ? new ProjectStorageDefaults() : JsonSerializer.Deserialize<ProjectStorageDefaults>(row.Value, Json) ?? new ProjectStorageDefaults();
     }
 
+    /// <summary>Whether the defaults were ever saved (otherwise <see cref="GetDefaultsAsync"/> returns the built-in ones).</summary>
+    public Task<bool> HasSavedDefaultsAsync(CancellationToken cancellationToken) => db.Settings.AnyAsync(s => s.Key == DefaultsKey, cancellationToken);
+
     public async Task SaveDefaultsAsync(ProjectStorageDefaults defaults, string actor, CancellationToken cancellationToken)
     {
         var json = JsonSerializer.Serialize(defaults, Json);
