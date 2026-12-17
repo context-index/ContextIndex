@@ -164,7 +164,7 @@
                                         @foreach (var suggestion in Suggestions)
                                         {
                                             <div role="listitem" @key="suggestion.Text">
-                                                <button type="button" class="ci-chat-suggestion" @onclick="() => AskSuggestionAsync(suggestion.Text)" disabled="@(!status.Enabled)"
+                                                <button type="button" class="ci-chat-suggestion" @onclick="() => AskSuggestionAsync(suggestion.Text)" disabled="@(!CanAnswer)"
                                                         data-testid="chat-suggestion">
                                                     <Icon Path="@suggestion.Icon" Size="14" />
                                                     <span>@suggestion.Text</span>
@@ -194,7 +194,7 @@
                                 }
                                 else if (message.Consent is not null)
                                 {
-                                    <ChatConsentCard @key="message.Id" Message="message" Actionable="@(!generating && !consentBusy && message.Id == LastMessageId && status.Enabled)"
+                                    <ChatConsentCard @key="message.Id" Message="message" Actionable="@(!generating && !consentBusy && message.Id == LastMessageId && CanAnswer)"
                                                      Busy="@(consentBusy && consentBusyId == message.Id)" AutoFocus="@(message.Id == focusConsentId)"
                                                      OnAllow="ids => AllowConsentAsync(message.Id, ids)" OnAllowOnce="ids => AllowConsentAsync(message.Id, ids, once: true)"
                                                      OnDecline="() => DeclineConsentAsync(message.Id)"
@@ -203,7 +203,7 @@
                                 else
                                 {
                                     <ChatAnswer @key="message.Id" Message="message" BasePath="@AnswerPath" ProjectNames="projectNames" ModelName="@ModelNameOf(message.Model)" IsAdministrator="@IsAdministrator"
-                                                CanRegenerate="@(!generating && message.Id == LastAnswerId && status.Enabled)" IsLast="@(message.Id == LastAnswerId && !generating)"
+                                                CanRegenerate="@(!generating && message.Id == LastAnswerId && CanAnswer)" IsLast="@(message.Id == LastAnswerId && !generating)"
                                                 OnOpenSources="id => OpenSources(message.Id, id)" OnRegenerate="RegenerateAsync" OnFeedback="value => FeedbackAsync(message.Id, value)"
                                                 OnAcceptMemory="AcceptProposalAsync" OnDismissMemory="DismissProposalAsync" />
                                     @if (modelIssue is { } issue && issue.MessageId == message.Id && message.Id == LastAnswerId)
@@ -308,7 +308,7 @@
                             @* Read-only until the page is interactive: the prerendered composer is replaced when the circuit takes over, so text typed
                                into it (for example right after a language switch reloads the page) was silently discarded and Send stayed disabled. *@
                             <textarea id="chat-question" class="ci-chat-input" rows="1" maxlength="4000" placeholder="@Placeholder" @bind="question" @bind:event="oninput"
-                                      disabled="@(!status.Enabled)" readonly="@(!RendererInfo.IsInteractive)"
+                                      disabled="@(!CanAnswer)" readonly="@(!RendererInfo.IsInteractive)"
                                       data-testid="chat-input" data-ci-submit-on-enter data-ci-autosize aria-describedby="chat-composer-hint chat-composer-summary"></textarea>
                             @if (generating)
                             {
@@ -495,7 +495,10 @@
 
     private string AnswerPath => details is null ? "/chat" : $"/chat/{details.Conversation.Id}";
 
-    private bool CanSend => status?.Enabled == true && !generating && !string.IsNullOrWhiteSpace(question)
+    /// <summary>The chat is on and a model can answer. Without one the composer is off and the status warning names the next step.</summary>
+    private bool CanAnswer => status?.Enabled == true && status.Models.Any(m => m.Available);
+
+    private bool CanSend => CanAnswer && !generating && !string.IsNullOrWhiteSpace(question)
                             && (!projectSearch || scopeMode == ChatScopeModes.All || selectedProjects.Count > 0);
 
     private bool MemoryAvailable => status is not null && (status.ConversationMemoryAllowed || status.UserMemoryAllowed);

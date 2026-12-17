@@ -44,14 +44,13 @@ bu nedenle ContextIndex, bellek ve güç tasarrufu sağlamak için (enerji tasar
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Yüklü modeller</span>: [özet kutucukları](#summary-tiles) ve [her model için bir kart](#anatomy-of-a-model-card).
    Tarayıcı sekmesi görünürken 2 saniyede bir, bir modelin durumu değiştiğinde ise hemen yenilenir.
 
-Bölümün başlığı <span class="ci-ui" data-key="AiStatus">Durum</span>, altındaki not ise şöyledir: <span class="ci-ui" data-key="AiStatusHint">Siz etkinleştirene kadar sohbet kapalıdır.
-Kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</span>
+Bölümün başlığı <span class="ci-ui" data-key="AiStatus">Durum</span>, altındaki not ise şöyledir: <span class="ci-ui" data-key="AiStatusHint">Sohbet varsayılan olarak açıktır. Yüklü bir sohbet modeli yokken ve sohbet kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</span>
 
 ### Yapay zekâ sohbetini etkinleştirme {#enable-the-ai-chat}
 
 | Öğe | İşlevi |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Yapay zekâ sohbetini etkinleştir</span> | Yapay zekâ sohbetini herkes için açar: <span class="ci-ui" data-key="AiEnableChatHint">Bu durumda oturum açmış kullanıcılar okuyabildikleri projeler hakkında soru sorabilir.</span> Varsayılan olarak kapalıdır. Kapatıldığında tüm modeller bellekten çıkarılır (her biri, devam eden yanıtları tamamlandıktan sonra). |
+| <span class="ci-ui" data-key="AiEnableChat">Yapay zekâ sohbetini etkinleştir</span> | Yapay zekâ sohbetini herkes için açar: <span class="ci-ui" data-key="AiEnableChatHint">Bu durumda oturum açmış kullanıcılar okuyabildikleri projeler hakkında soru sorabilir.</span> Varsayılan olarak açıktır (kaydedilmiş bir ayar korunur). Kapatıldığında tüm modeller bellekten çıkarılır (her biri, devam eden yanıtları tamamlandıktan sonra). |
 
 Sunucu yapılandırması sohbeti yasakladığında anahtar devre dışıdır ve şu not gösterilir: <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">Yapay zekâ sohbeti sunucu yapılandırması tarafından devre dışı bırakılmış
 (ContextIndex:Chat:Allowed=false).</span> Bunu yalnızca yapılandırma değiştirebilir.

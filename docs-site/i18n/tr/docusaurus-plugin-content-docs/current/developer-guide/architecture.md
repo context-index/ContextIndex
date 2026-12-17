@@ -311,7 +311,7 @@ karşı denetler (4.000 sınıf, 20.000 metot, 40.000 çağrı).
 
 ## Sohbet çalışma zamanı {#the-chat-runtime}
 
-İsteğe bağlı yapay zekâ sohbeti (varsayılan olarak kapalı), `ContextIndex.Modules.Chat` içinde yer alır. Kullanıcıya yansıyan davranışlar
+İsteğe bağlı yapay zekâ sohbeti (varsayılan olarak açık), `ContextIndex.Modules.Chat` içinde yer alır. Kullanıcıya yansıyan davranışlar
 [Yapay zekâ sohbeti](../user-guide/ai-chat.mdx) ve [Yerel yapay zekâ modelleri](../user-guide/local-ai-models) sayfalarında açıklanır.
 
 ```mermaid

@@ -308,7 +308,7 @@ Esplora grafo (`/graph` nell'interfaccia, `/api/v1/graph/explorer/…`, gli stru
 
 ## Il runtime della chat {#the-chat-runtime}
 
-La chat IA facoltativa (disattivata per impostazione predefinita) si trova in `ContextIndex.Modules.Chat`. Il comportamento visibile all'utente è descritto in
+La chat IA facoltativa (attiva per impostazione predefinita) si trova in `ContextIndex.Modules.Chat`. Il comportamento visibile all'utente è descritto in
 [Chat IA](../user-guide/ai-chat.mdx) e [Modelli IA locali](../user-guide/local-ai-models).
 
 ```mermaid

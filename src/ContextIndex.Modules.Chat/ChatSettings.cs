@@ -8,12 +8,12 @@ using ContextIndex.Core.Text;
 namespace ContextIndex.Modules.Chat;
 
 /// <summary>
-/// Administrator settings of the AI chat (persisted in the management database). The chat is disabled until an administrator
-/// enables it; while disabled nothing loads a model or the native inference runtime.
+/// Administrator settings of the AI chat (persisted in the management database). The chat is enabled by default (a stored value is kept);
+/// being enabled loads nothing: without an installed model, and while disabled, no model and no native inference runtime is loaded.
 /// </summary>
 public sealed record ChatSettings
 {
-    public bool Enabled { get; init; }
+    public bool Enabled { get; init; } = true;
     /// <summary>Model used by conversations without their own model (a model reference).</summary>
     public string? DefaultModel { get; init; }
     /// <summary>Project id → model reference used for conversations about only that project (when the conversation has no model of its own).</summary>

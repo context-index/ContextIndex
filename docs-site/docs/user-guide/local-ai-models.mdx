@@ -44,14 +44,13 @@ is why ContextIndex can **unload idle models** to save memory and power (energy 
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Loaded models</span>: the [summary tiles](#summary-tiles) and one [card per model](#anatomy-of-a-model-card).
    It refreshes every 2 seconds while the browser tab is visible, and at once when a model changes state.
 
-The section is titled <span class="ci-ui" data-key="AiStatus">Status</span>, with the note <span class="ci-ui" data-key="AiStatusHint">The chat is off until you enable it. While
-it is off, no model and no native runtime is loaded; MCP and search are not affected.</span>
+The section is titled <span class="ci-ui" data-key="AiStatus">Status</span>, with the note <span class="ci-ui" data-key="AiStatusHint">The chat is on by default. Without an installed chat model, and while the chat is off, no model and no native runtime is loaded; MCP and search are not affected.</span>
 
 ### Enable the AI chat {#enable-the-ai-chat}
 
 | Element | What it does |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Enable the AI chat</span> | Turns the AI chat on for everybody: <span class="ci-ui" data-key="AiEnableChatHint">Signed-in users can then ask questions about the projects they can read.</span> Off by default. Turning it off unloads every model (each one after its running answers). |
+| <span class="ci-ui" data-key="AiEnableChat">Enable the AI chat</span> | Turns the AI chat on for everybody: <span class="ci-ui" data-key="AiEnableChatHint">Signed-in users can then ask questions about the projects they can read.</span> On by default (a saved setting is kept). Turning it off unloads every model (each one after its running answers). |
 
 The switch is disabled, and a note says <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">The AI chat is disabled by the server configuration
 (ContextIndex:Chat:Allowed=false).</span>, when the server's configuration forbids the chat. Only the configuration can change that.
