@@ -53,6 +53,10 @@ A partir da CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `c
 mantém-se o último verificado. Cada plugin mostra
 se é oferecida uma licença gratuita e a licença instalada aqui.
 
+Não precisa de o escolher: ao abrir a loja de plugins, o catálogo é transferido quando ainda não foi transferido para esta versão ou a última
+transferência tem mais de uma hora, e a verificação em segundo plano transfere-o uma vez por dia (e logo após uma atualização para outra
+versão). Sem ligação, a verificação em segundo plano é ignorada sem erros e mantém-se o último catálogo verificado.
+
 **Transferir** instala o pacote do plugin para exatamente esta versão do ContextIndex: o servidor abre uma sessão de transferência com a conta
 vinculada (`POST <CloudUrl>/api/v1/downloads/sessions`, com a versão exata no cabeçalho `ContextIndex-Version`), transfere as partes diretamente das
 ligações de armazenamento (apenas HTTPS), verifica o tamanho e o SHA-256 de cada parte em relação à sessão **e** ao catálogo assinado e instala

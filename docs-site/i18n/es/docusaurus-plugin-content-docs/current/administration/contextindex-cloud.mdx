@@ -54,6 +54,10 @@ Desde la CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `cont
 no con las claves de editor de los paquetes de plugins. Un catálogo que no se verifica no se muestra; se mantiene el último verificado. Cada
 plugin muestra si se ofrece una licencia gratuita y la licencia instalada aquí.
 
+No hace falta elegirlo: al abrir la tienda de plugins se descarga el catálogo cuando aún no se ha descargado para esta versión o la última
+descarga tiene más de una hora, y la comprobación en segundo plano lo descarga una vez al día (y justo después de una actualización a otra
+versión). Sin conexión, la comprobación en segundo plano se omite sin errores y se mantiene el último catálogo verificado.
+
 **Descargar** instala el paquete del plugin para exactamente esta versión de ContextIndex: el servidor abre una sesión de descarga con la cuenta
 vinculada (`POST <CloudUrl>/api/v1/downloads/sessions`, con la versión exacta en la cabecera `ContextIndex-Version`), descarga las partes directamente de los
 enlaces de almacenamiento (solo HTTPS), comprueba el tamaño y el SHA-256 de cada parte con la sesión **y** con el catálogo firmado, e instala el
