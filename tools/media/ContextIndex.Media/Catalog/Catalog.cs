@@ -185,9 +185,9 @@ public static class CatalogStore
             Exec(c, "INSERT INTO assets VALUES ($id, 'screenshot', $key, $title, $status, $doc)", ("$id", id), ("$key", shot.Id), ("$title", shot.Description),
                 ("$status", flagged.Contains(id) ? "needs-regeneration" : worst), ("$doc", doc.ToJsonString()));
             foreach (var (key, v) in shot.Variants)
-                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason, $dir, $w, $h, $same, NULL)",
+                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason, $dir, $w, $h, $same, NULL, $renderer)",
                     ("$a", id), ("$v", key), ("$file", v.File), ("$sha", v.Sha256), ("$bytes", v.Bytes), ("$fp", v.Fingerprint), ("$gen", v.Generated),
-                    ("$commit", v.Commit), ("$status", v.Status), ("$reason", v.Reason), ("$dir", v.Direction), ("$w", v.Width), ("$h", v.Height), ("$same", v.SameAs));
+                    ("$commit", v.Commit), ("$status", v.Status), ("$reason", v.Reason), ("$dir", v.Direction), ("$w", v.Width), ("$h", v.Height), ("$same", v.SameAs), ("$renderer", v.Renderer));
         }
         foreach (var video in set.Videos.Compositions)
         {
@@ -198,7 +198,7 @@ public static class CatalogStore
             Exec(c, "INSERT INTO assets VALUES ($id, 'video', $key, $title, $status, $doc)", ("$id", id), ("$key", video.Id), ("$title", video.Title),
                 ("$status", flagged.Contains(id) ? "needs-regeneration" : worst), ("$doc", doc.ToJsonString()));
             foreach (var (language, o) in video.Outputs)
-                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason, NULL, NULL, NULL, NULL, $location)",
+                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason, NULL, NULL, NULL, NULL, $location, NULL)",
                     ("$a", id), ("$v", language), ("$file", o.File), ("$sha", o.Sha256), ("$bytes", o.Bytes), ("$fp", o.Fingerprint), ("$gen", o.Rendered),
                     ("$commit", o.Commit), ("$status", o.Status), ("$reason", o.Reason), ("$location", o.Location));
         }
@@ -312,11 +312,11 @@ public static class CatalogStore
         };
         long? L(SqliteDataReader r, int i) => r.IsDBNull(i) ? null : r.GetInt64(i);
         double? D(SqliteDataReader r, int i) => r.IsDBNull(i) ? null : r.GetDouble(i);
-        var screenshotVariants = Query(c, "SELECT asset_id, variant, file, sha256, bytes, fingerprint, generated, commit_sha, status, reason, direction, width, height, same_as FROM asset_variants v WHERE asset_id LIKE 'screenshot:%' ORDER BY asset_id, variant",
+        var screenshotVariants = Query(c, "SELECT asset_id, variant, file, sha256, bytes, fingerprint, generated, commit_sha, status, reason, direction, width, height, same_as, renderer FROM asset_variants v WHERE asset_id LIKE 'screenshot:%' ORDER BY asset_id, variant",
             r => (Asset: r.GetString(0), Key: r.GetString(1), Entry: new VariantEntry
             {
                 File = S(r, 2) ?? "", Sha256 = S(r, 3), Bytes = L(r, 4), Fingerprint = S(r, 5), Generated = S(r, 6), Commit = S(r, 7), Status = r.GetString(8),
-                Reason = S(r, 9), Direction = S(r, 10) ?? "ltr", Width = D(r, 11), Height = D(r, 12), SameAs = S(r, 13),
+                Reason = S(r, 9), Direction = S(r, 10) ?? "ltr", Width = D(r, 11), Height = D(r, 12), SameAs = S(r, 13), Renderer = S(r, 14),
             })).ToLookup(v => v.Asset, StringComparer.Ordinal);
         var videoOutputs = Query(c, "SELECT asset_id, variant, file, sha256, bytes, fingerprint, generated, commit_sha, status, reason, location FROM asset_variants WHERE asset_id LIKE 'video:%' ORDER BY asset_id, variant",
             r => (Asset: r.GetString(0), Key: r.GetString(1), Output: new VideoOutput

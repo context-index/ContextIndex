@@ -42324,7 +42324,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (110)
+### Pages with changed source files only (113)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -42338,6 +42338,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 48 feature(s)
 - `administration/monitoring`: 71 feature(s)
+- `administration/notifications`: 7 feature(s)
 - `administration/oauth-clients`: 46 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
@@ -42347,6 +42348,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
 - `administration/security-and-audit`: 5 feature(s)
+- `administration/security-hardening`: 1 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
@@ -42379,6 +42381,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/index`: 4 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
+- `installation/client-agent`: 4 feature(s)
 - `installation/client-agent-macos-linux`: 2 feature(s)
 - `installation/docker`: 25 feature(s)
 - `installation/index`: 2 feature(s)
@@ -42405,7 +42408,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/postgresql-connection`: 23 feature(s)
 - `troubleshooting/sign-in-problems`: 79 feature(s)
 - `troubleshooting/startup-problems`: 10 feature(s)
-- `user-guide/ai-chat`: 16 feature(s)
+- `user-guide/ai-chat`: 81 feature(s)
 - `user-guide/api-access`: 30 feature(s)
 - `user-guide/api-analytics`: 102 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
@@ -42419,7 +42422,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 23 feature(s)
+- `user-guide/local-ai-models`: 31 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 289 feature(s)
@@ -42430,7 +42433,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects`: 487 feature(s)
 - `user-guide/release-notes`: 19 feature(s)
 - `user-guide/reports`: 45 feature(s)
-- `user-guide/search`: 1 feature(s)
+- `user-guide/search`: 3 feature(s)
 - `user-guide/search-quality`: 72 feature(s)
 - `user-guide/signing-in`: 135 feature(s)
 - `user-guide/support`: 8 feature(s)
@@ -42548,7 +42551,7 @@ None: every English page has a page in every language.
 | `http-api/reference/users-and-access` | 0 | 0 |
 | `http-api/versioning` | 7 | 0 |
 | `installation/backup-and-restore` | 6 | 0 |
-| `installation/client-agent` | 13 | 0 |
+| `installation/client-agent` | 4 | 0 |
 | `installation/client-agent-macos-linux` | 2 | 0 |
 | `installation/client-agent-rollout` | 2 | 0 |
 | `installation/docker` | 25 | 0 |

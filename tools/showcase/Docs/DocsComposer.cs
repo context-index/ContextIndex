@@ -46,7 +46,8 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             ["brand"] = Path.Combine(options.RepositoryRoot, "docs", "brand"),
         };
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        await using var browser = await playwright.Chromium.LaunchAsync(Capture.LaunchOptions());
+        await Capture.ReportRendererAsync(browser, log);
         await using var context = await browser.NewContextAsync(new BrowserNewContextOptions
         {
             ViewportSize = new ViewportSize { Width = 1200, Height = 1000 },

@@ -40,6 +40,7 @@ public static class RunStatusReport
             return lines;
         }
         var failed = journal.Latest.Where(e => e.Status == JournalStatus.Failed).OrderBy(e => e.Id, StringComparer.Ordinal).ThenBy(e => e.Key, StringComparer.Ordinal).ToList();
+        if (journal.Renderer != RenderModes.Software) lines.Add($"run: render mode {journal.Renderer}");
         lines.Add(journal.IsUnfinished
             ? $"run: UNFINISHED, started {Time(journal.StartedAt)} ({runDirectory}): stopped, crashed or interrupted; `media regenerate --resume --work <dir>` continues with what is not done"
             : $"run: finished, started {Time(journal.StartedAt)} ({runDirectory}); {failed.Count} failed" + (failed.Count > 0 ? ": `media regenerate --retry-failed --work <dir>` repeats only those" : ""));
