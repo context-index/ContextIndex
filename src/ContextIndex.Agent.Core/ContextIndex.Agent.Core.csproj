@@ -23,6 +23,7 @@
     <EmbeddedResource Include="..\..\contrib\windows-agent\contextindex-agent.task.xml" Link="Autostart\contextindex-agent.task.xml" LogicalName="ContextIndex.Agent.Autostart.contextindex-agent.task.xml" />
     <EmbeddedResource Include="..\..\contrib\launchd-agent\local.contextindex.agent.plist" Link="Autostart\local.contextindex.agent.plist" LogicalName="ContextIndex.Agent.Autostart.local.contextindex.agent.plist" />
     <EmbeddedResource Include="..\..\contrib\systemd-agent\contextindex-agent.service" Link="Autostart\contextindex-agent.service" LogicalName="ContextIndex.Agent.Autostart.contextindex-agent.service" />
+    <EmbeddedResource Include="..\..\packaging\agent-linux\contextindex-agent-tray.desktop" Link="Autostart\contextindex-agent-tray.desktop" LogicalName="ContextIndex.Agent.Autostart.contextindex-agent-tray.desktop" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />

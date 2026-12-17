@@ -118,6 +118,7 @@ internal static class AgentBackground
             new AgentLog(paths.LogDirectory).Info("The agent already runs for this OS user; this background start ends.");
             return AgentExitCodes.Success;
         }
+        Tray.TrayCommand.StartBeside(context, paths);
         var cancellationToken = context.CancellationToken;
         var pending = PendingEnrollmentStore.ForCurrentUser(paths);
         string? refusedToken = null;

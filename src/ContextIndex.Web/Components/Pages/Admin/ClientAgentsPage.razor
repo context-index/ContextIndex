@@ -46,7 +46,7 @@
         }
 
         <div class="ci-tabset">
-            <PageTabs PageId="admin.client-agents" Label="@L["NavClientAgents"]" Items="Views" KeepMounted="true" Context="panel">
+            <PageTabs PageId="admin.client-agents" Label="@L["NavClientAgents"]" Items="Views" KeepMounted="true" Viewed="TabViewed" Context="panel">
                 @if (panel == "overview")
                 {
                     <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="agent-admin-overview" data-ui-id="admin.client-agents.overview">
@@ -307,6 +307,10 @@
                         <SettingsSaveBar Submit="true" UiId="admin.client-agents.policy.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="DiscardAsync"
                                          ErrorCount="@Issues.Count" SaveId="admin.client-agents.policy.save" DiscardId="admin.client-agents.policy.discard" SaveTestId="agent-policy-save" />
                     </form>
+                }
+                else if (panel == "usage" && usageViewed)
+                {
+                    <ClientAgentUsagePanel />
                 }
                 else if (panel == "downloads")
                 {

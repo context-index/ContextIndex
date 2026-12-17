@@ -18,8 +18,7 @@ Kullanıcılar bilgisayarlarını kendi sayfalarında bağlar ([İstemci aracı]
 
 ## Yönetim sayfası {#the-administration-page}
 
-Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sayfanın dört sekmesi vardır:
-genel bakış, tüm cihazlar, kişisel alanlar ve ilke.
+Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sekmeleri genel bakış, tüm cihazlar, kişisel alanlar, kullanım raporları, ilke ve istemci aracı indirmeleridir.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,7 +34,7 @@ genel bakış, tüm cihazlar, kişisel alanlar ve ilke.
    belgelere bağlantı verir. Her yönetici notu kendisi için <span class="ci-ui" data-key="AgentNoticeDismiss">Kapat</span> ile kapatır (`agent.notice-dismissed` olarak
    denetlenir); özellik açıldıktan sonra not gösterilmez. Ayrıca özellik kullanılabilir hale geldiğinde tüm yöneticiler tek seferlik
    bir bildirim alır.
-2. **Sekmeler**: genel bakış, cihazlar, kişisel alanlar ve ilke.
+2. **Sekmeler**: genel bakış, cihazlar, kişisel alanlar, kullanım, ilke ve indirmeler.
 3. **Genel bakış**: etkin cihazlar, son 24 saatte etkin olan cihazlar, kullanıcılar, eşitlenen klasörler, depolama alanı ve sorunlu
    klasörler (kota aşıldı, tam eşitleme gerekli, askıya alındı); asla adlar, yollar veya içerik değil.
 
@@ -299,6 +298,34 @@ Bir cihazdaki veya bir kişisel alandaki **Tanılama**, yöneticiler için ve ya
    durumları, nesilleri, dosyaları ve son dizinleme çalıştırmalarıyla klasörler.
 
 Komut satırından: `contextindex agents diagnostics device <id>` ve `agents diagnostics user <user>`.
+
+## Kullanım raporları {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="Kullanım sekmesi: dönem, toplam, ekibe göre kullanım ve kullanıcıya göre kullanım"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentTabUsage">Kullanım</span> sekmesi, istemci aracını son 7, 30 veya 90 gün için kullanıcıya ve ekibe göre raporlar: cihazlar, kişisel
+projeler, eşitlenen klasörler, dosyalar ve depolama ile dönemdeki eşitlemeler, başarısız eşitlemeler, eşitlenen dosyalar, yüklenen
+baytlar, dizinleme çalıştırmaları ve dizinleme süresi, bir toplamla birlikte.
+
+- Ekip, kullanıcıları oturum açtığında kaydedilen bir kimlik sağlayıcı grubudur. Birden çok gruptaki bir kullanıcı her birinde sayılır,
+  bu nedenle ekiplerin toplamı genel toplamı aşabilir. Kimlik sağlayıcı grupları yoksa ekip de yoktur.
+- Başka kullanıcıları yalnızca yöneticiler görür. Her kullanıcı kendi sayılarını <span class="ci-ui" data-key="NavClientAgents">İstemci araçları</span> sayfasında görür.
+- Rapor yalnızca sayıları, boyutları ve süreleri içerir; klasör adlarını, yolları veya içeriği asla içermez. Bir dönem, kullanım
+  verilerinin saklama süresinden daha geriye gitmez; bundan eski, tamamlanmış eşitleme oturumları silinir (son 7 gün tanılama için her
+  zaman saklanır).
+- Raporun okunması, tanılama gibi denetim kaydına yazılmaz; anonim kullanım istatistikleri açıldığını sayar.
+
+Komut satırından: `contextindex agents usage show --all --days 90`. HTTP API: `GET /api/v1/admin/client-agents/usage?days=90` ve bir
+kullanıcının kendi sayıları için `GET /api/v1/account/agent/usage`.
 
 ## Denetim ve kullanım istatistikleri
 

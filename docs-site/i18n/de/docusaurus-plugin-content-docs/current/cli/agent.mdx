@@ -7,7 +7,7 @@ description: "Alle Befehle von contextindex-agent, dem Client-Agent, der Ordner 
 
 Diese Seite wird aus den Befehlsdefinitionen des Agents generiert und stimmt daher immer mit `contextindex-agent --help` und `contextindex-agent <command> --help` überein. Der Agent läuft für einen Betriebssystembenutzer, spricht per HTTPS mit den Endpunkten `/api/agent/v1` des Servers, verwendet sein eigenes Gerätetoken und lädt nur die Dateien hoch, die der Server indizieren würde.
 
-13 Befehle. Jeder Befehl akzeptiert `--json` (JSON-Ausgabe) und `--help`; Befehle, die vor einer destruktiven Aktion nachfragen, akzeptieren `--yes`.
+14 Befehle. Jeder Befehl akzeptiert `--json` (JSON-Ausgabe) und `--help`; Befehle, die vor einer destruktiven Aktion nachfragen, akzeptieren `--yes`.
 
 | Befehl | Zusammenfassung |
 |---|---|
@@ -20,6 +20,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Agents generiert und stimmt dah
 | [`run`](#run) | Im Vordergrund laufen: die synchronisierten Ordner überwachen, Änderungen synchronisieren, sobald sie zur Ruhe gekommen sind, regelmässig neu scannen und einen Heartbeat senden; mit Strg+C beenden. |
 | [`pause`](#pause) | Die Synchronisierung aller synchronisierten Ordner (oder eines Ordners) pausieren; Änderungen werden nach resume übernommen. |
 | [`resume`](#resume) | Die Synchronisierung pausierter Ordner fortsetzen. |
+| [`tray`](#tray) | Das Statussymbol des Agents im Infobereich, in der Menüleiste oder in der Kontrollleiste dieses Desktops anzeigen. |
 | [`logout`](#logout) | Dieses Gerät auf dem Server widerrufen und das Gerätetoken sowie den lokalen Zustand dieses Betriebssystembenutzers löschen. |
 | [`configure`](#configure) | Die wirksamen Einstellungen und ihre Herkunft anzeigen oder die Einstellungen dieses Betriebssystembenutzers oder des Computers ändern. |
 | [`autostart`](#autostart) | Startet den Agent bei jeder Anmeldung dieses OS-Benutzers (oder aller Benutzer) im Hintergrund, entfernt diesen Start oder zeigt ihn an. |
@@ -218,6 +219,21 @@ Die Synchronisierung pausierter Ordner fortsetzen.
 
 ```text
 contextindex-agent resume [dir]
+```
+
+| | |
+|---|---|
+| Server-API | Keine |
+| Auf dem Server auditiert | Keine |
+
+## `contextindex-agent tray` {#tray}
+
+Das Statussymbol des Agents im Infobereich, in der Menüleiste oder in der Kontrollleiste dieses Desktops anzeigen.
+
+Das Menü zeigt Server, Konto, synchronisierte Ordner, wartende Änderungen und die letzte Synchronisierung und bietet Verbinden (mit Bestätigung im Browser), Pausieren und Fortsetzen, das Öffnen des Dashboards und das Ausblenden des Symbols. 'run --background' startet es auf einem Desktop von selbst; CONTEXTINDEX_AGENT_TRAY=0 schaltet es ab. Ohne Desktop endet der Befehl mit Exitcode 1, und der Agent arbeitet wie bisher. Linux braucht GTK 3 und libayatana-appindicator3 der Distribution; GNOME zeigt das Symbol mit seiner AppIndicator-Erweiterung.
+
+```text
+contextindex-agent tray
 ```
 
 | | |

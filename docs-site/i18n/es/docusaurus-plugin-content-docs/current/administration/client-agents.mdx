@@ -18,8 +18,7 @@ Los usuarios conectan sus ordenadores en su propia página ([Agente cliente](../
 
 ## La página de administración {#the-administration-page}
 
-Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> en la barra lateral, en Administración (dirección `/admin/client-agents`). Tiene cuatro pestañas: la vista
-general, todos los dispositivos, las áreas personales y la directiva.
+Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> en la barra lateral, en Administración (dirección `/admin/client-agents`). Sus pestañas son la vista general, todos los dispositivos, las áreas personales, los informes de uso, la directiva y las descargas del agente.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,7 +34,7 @@ general, todos los dispositivos, las áreas personales y la directiva.
    directiva y a esta documentación. Cada administrador lo descarta para sí mismo con <span class="ci-ui" data-key="AgentNoticeDismiss">Descartar</span> (se audita como
    `agent.notice-dismissed`); deja de mostrarse en cuanto la función está activada. Todos los administradores reciben además una
    notificación única cuando la función pasa a estar disponible.
-2. **Las pestañas**: vista general, dispositivos, áreas personales y directiva.
+2. **Las pestañas**: vista general, dispositivos, áreas personales, uso, directiva y descargas.
 3. **La vista general**: dispositivos activos, dispositivos activos en las últimas 24 horas, usuarios, carpetas sincronizadas,
    almacenamiento y carpetas con problemas (cuota superada, sincronización completa necesaria, suspendida), nunca nombres, rutas ni
    contenido.
@@ -309,6 +308,34 @@ y cifras, nunca una ruta ni contenido.
    con sus recuentos; después, las carpetas con su estado, generación, archivos y última ejecución de indexación.
 
 Desde la línea de comandos: `contextindex agents diagnostics device <id>` y `agents diagnostics user <user>`.
+
+## Informes de uso {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="La pestaña de uso: el periodo, el total, el uso por equipo y el uso por usuario"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+La pestaña <span class="ci-ui" data-key="AgentTabUsage">Uso</span> informa del agente cliente por usuario y por equipo en los últimos 7, 30 o 90 días:
+dispositivos, proyectos personales, carpetas sincronizadas, archivos y almacenamiento, y las sincronizaciones, sincronizaciones fallidas,
+archivos sincronizados, bytes subidos, ejecuciones de indexación y tiempo de indexación del periodo, con un total.
+
+- Un equipo es un grupo de su proveedor de identidad, tal como se registró al iniciar sesión sus usuarios. Un usuario de varios grupos
+  cuenta en cada uno, así que los equipos pueden sumar más que el total. Sin grupos del proveedor de identidad no hay equipos.
+- Solo los administradores ven a otros usuarios. Cada usuario ve sus propias cifras en su página <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span>.
+- El informe contiene solo cantidades, tamaños y tiempos, nunca nombres de carpetas, rutas ni contenido. Un periodo nunca llega más atrás
+  que la retención de los datos de uso; las sesiones de sincronización terminadas anteriores se eliminan (los últimos 7 días se conservan
+  siempre para el diagnóstico).
+- La lectura del informe no se audita, como el diagnóstico; las estadísticas de uso anónimas cuentan que se abrió.
+
+Desde la línea de comandos: `contextindex agents usage show --all --days 90`. API HTTP: `GET /api/v1/admin/client-agents/usage?days=90` y
+`GET /api/v1/account/agent/usage` para las cifras propias de un usuario.
 
 ## Auditoría y estadísticas de uso
 

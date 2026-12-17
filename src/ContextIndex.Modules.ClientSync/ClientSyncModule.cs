@@ -37,6 +37,7 @@ public static class ClientSyncModule
         services.TryAddScoped<PersonalProjectService>();
         services.TryAddScoped<PersonalAreaService>();
         // The dashboard pages (/account/agent, /admin/client-agents).
+        services.TryAddScoped<ClientAgentUsageReportService>();
         services.TryAddScoped<IClientAgentDashboard, ClientAgentDashboardService>();
         if (backgroundServices) services.AddHostedService<ClientAgentNoticeService>();
         return services;

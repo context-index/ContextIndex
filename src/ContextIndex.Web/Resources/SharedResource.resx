@@ -8304,4 +8304,22 @@
   <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>The model '{0}' cannot read images. Choose a model that reads images, or remove the images.</value></data>
   <data name="Svc_ChatAttachmentImageUnreadable" xml:space="preserve"><value>The local model could not read an image. Use a PNG or JPEG image.</value></data>
   <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>An attached image or file was not used in this answer.</value></data>
+  <data name="AgentUsageTitle" xml:space="preserve"><value>Your usage</value></data>
+  <data name="AgentUsageHint" xml:space="preserve"><value>What your computers synced and the server indexed in this period. Numbers only.</value></data>
+  <data name="AgentTabUsage" xml:space="preserve"><value>Usage</value></data>
+  <data name="AgentUsageTeamsTitle" xml:space="preserve"><value>Usage per team</value></data>
+  <data name="AgentUsageTeamsHint" xml:space="preserve"><value>A team is an identity-provider group, as recorded when its users sign in. A user of several groups counts in each.</value></data>
+  <data name="AgentUsageNoTeams" xml:space="preserve"><value>No teams</value></data>
+  <data name="AgentUsageNoTeamsHint" xml:space="preserve"><value>Teams appear when users with identity-provider groups sign in and connect a computer.</value></data>
+  <data name="AgentUsageUsersTitle" xml:space="preserve"><value>Usage per user</value></data>
+  <data name="AgentUsageUsersHint" xml:space="preserve"><value>Numbers only: never folder names, paths or content.</value></data>
+  <data name="AgentUsageNoUsers" xml:space="preserve"><value>No usage yet</value></data>
+  <data name="AgentUsageNoUsersHint" xml:space="preserve"><value>Usage appears after users connect a computer.</value></data>
+  <data name="AgentUsageSyncs" xml:space="preserve"><value>Syncs</value></data>
+  <data name="AgentUsageFailedSyncs" xml:space="preserve"><value>Failed syncs</value></data>
+  <data name="AgentUsageFilesSynced" xml:space="preserve"><value>Files synced</value></data>
+  <data name="AgentUsageUploaded" xml:space="preserve"><value>Uploaded</value></data>
+  <data name="AgentUsageIndexRuns" xml:space="preserve"><value>Index runs</value></data>
+  <data name="AgentUsageIndexingTime" xml:space="preserve"><value>Indexing time</value></data>
+  <data name="AgentUsageTeam" xml:space="preserve"><value>Team</value></data>
 </root>

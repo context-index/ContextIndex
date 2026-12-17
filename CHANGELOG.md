@@ -22,6 +22,24 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   limited in size and number, audited, and deleted with their conversation.
   Also over the API (`/api/v1/chat/conversations/{id}/attachments`) and the CLI (`chat attachments list|add|remove`).
 - Local chat models read attached images: the catalog has Qwen3-VL 2B and Qwen3-VL 8B (Apache-2.0), downloaded and verified with their image projector.
+- **Client agent usage reports:** administrators see, per user and per team (identity-provider group), the devices, projects, folders,
+  files and storage and the syncs, uploads, index runs and indexing time of the last 7, 30 or 90 days, on *Client agents* > *Usage*;
+  each user sees their own numbers on their *Client agents* page. Also `contextindex agents usage show [--all] [--days]` and
+  `GET /api/v1/admin/client-agents/usage` / `GET /api/v1/account/agent/usage`. Numbers only: no names of folders or files, no paths, no
+  content. Finished sync sessions older than the usage retention are now deleted (the last 7 days are kept for the diagnostics).
+- **Client agent tray icon:** `contextindex-agent tray` (started by `run --background` on a desktop) shows the status of the agent in the
+  Windows notification area, the macOS menu bar or a Linux panel, with connect, pause, resume, open the dashboard and hide, in the nine
+  UI languages. No third-party UI library; servers without a desktop are unchanged (`CONTEXTINDEX_AGENT_TRAY=0` switches it off).
+  Linux needs GTK 3 with `libayatana-appindicator3`; the packages add an XDG autostart entry.
+- **Git-aware sync for the client agent:** a folder that is a Git working copy of a repository the server also indexes as a company
+  project (a remote-mirror folder) uploads only what differs from it. The agent names the commits its working copy is based on (commit
+  ids only), and the server takes every unchanged file from its own copy of the repository, but only from a project the owner can read,
+  only for paths that project indexes, and only when the content's hash is the one the agent reported. CRLF checkouts match too.
+- **Client agent sets up AI tools:** `contextindex-agent tools setup` adds the company server's MCP entry to Claude Code, VS Code and
+  Cursor of the OS user, `tools list` shows it and `tools remove` takes it out again. Opt-in, with a dry run; other servers stay, the
+  previous file is backed up, and no password, device token or API key is written (OAuth sign-in, or a reference to your own read-only
+  API key).
+
 ### Changed
 
 - **Client agent offline queue:** while the server cannot be reached or is busy, `contextindex-agent run` records the changed files
