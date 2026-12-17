@@ -317,6 +317,7 @@ Gli allegati richiedono il plugin **Chat attachments**, installato e attivo. Sen
 - Il modello riceve il testo letto da un documento, oppure l'immagine stessa. Ciò che non entra nella finestra di contesto viene tralasciato, e la risposta lo segnala.
 - Le immagini richiedono un modello di un endpoint di modelli (Ollama o un server compatibile con OpenAI) che legga le immagini. I modelli locali accettano solo testo.
 - Gli allegati sono salvati sul server ContextIndex, puoi usarli solo tu e vengono eliminati insieme alla loro conversazione. Un allegato non ancora inviato si rimuove accanto al suo nome.
+- Lo stesso si può fare con la [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) e la [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La domanda successiva invia gli allegati in attesa.
 
 ## Leggere una risposta {#reading-an-answer}
 

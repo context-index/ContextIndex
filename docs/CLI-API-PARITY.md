@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 232 | 114 | 18 | 10 |
-| Now | 232 | 217 | 219 | 214 |
+| Before | 233 | 114 | 18 | 10 |
+| Now | 233 | 219 | 221 | 216 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 213 complete, 9 browser only by design, 3 open gaps, 7 not applicable. CLI commands: 436 (16 local only, 325 remote only, 95 both).
+Status now: 215 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 439 (16 local only, 328 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -246,7 +246,8 @@ Status now: 213 complete, 9 browser only by design, 3 open gaps, 7 not applicabl
 | ChatPage, ChatModelPicker | Chat status, model states, conversations | R | ChatService.GetStatusAsync / GetModelStatesAsync / ListAsync / GetAsync | `GET /api/v1/chat/status`<br/>`GET /api/v1/chat/models/states`<br/>`GET /api/v1/chat/conversations`<br/>`GET /api/v1/chat/conversations/{id}` | `chat status`<br/>`chat model-states`<br/>`chat list`<br/>`chat show` | signed-in user (own data) | – | ✅ | api |
 | ChatPage | Create, rename or change, delete, delete all conversations | W | ChatService.CreateAsync / UpdateAsync / DeleteAsync / DeleteAllAsync | `POST /api/v1/chat/conversations`<br/>`PATCH /api/v1/chat/conversations/{id}`<br/>`DELETE /api/v1/chat/conversations/{id}`<br/>`DELETE /api/v1/chat/conversations` | `chat create`<br/>`chat update`<br/>`chat delete`<br/>`chat delete-all` | signed-in user (own data) | `chat.conversation-created`<br/>`chat.conversation-updated`<br/>`chat.conversation-deleted`<br/>`chat.conversations-deleted` | ✅ | api |
 | ChatPage, ChatAnswer | Ask, regenerate, stop | W | ChatService.AskAsync / StopAsync | `POST /api/v1/chat/conversations/{id}/messages`<br/>`POST /api/v1/chat/conversations/{id}/stop` | `chat ask`<br/>`chat stop` | signed-in user (own data) | `chat.question-asked`<br/>`chat.answer-stopped` | ✅ | api |
-| ChatPage | Attach images and files to the next question, remove a waiting one | W | ChatAttachmentService.AddAsync / RemoveAsync | – | – | signed-in user (own data) | `chat.attachment-added`<br/>`chat.attachment-removed` | ⚠️ gap: Files are attached in the chat composer (paste, drop or pick); no HTTP API or CLI for them yet. | none |
+| ChatPage | Attach images and files to the next question, remove a waiting one | W | ChatAttachmentService.AddAsync / RemoveAsync | `POST /api/v1/chat/conversations/{id}/attachments`<br/>`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` | `chat attachments add`<br/>`chat attachments remove` | signed-in user (own data) | `chat.attachment-added`<br/>`chat.attachment-removed` | ✅ | none |
+| ChatPage | The images and files of a conversation, waiting and sent (names and sizes, never content) | R | ChatAttachmentService.ListAsync | `GET /api/v1/chat/conversations/{id}/attachments` | `chat attachments list` | signed-in user (own data) | – | ✅ | none |
 | ChatConsentCard, ChatAnswer | Project access consent, feedback, memory proposals | W | ChatService.ResolveConsentAsync / SetFeedbackAsync / AcceptMemoryProposalAsync / DismissMemoryProposalAsync | `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`<br/>`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`<br/>`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`<br/>`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` | `chat consent`<br/>`chat feedback`<br/>`chat memory-proposal` | signed-in user (own data) | `chat.consent-granted`<br/>`chat.consent-declined`<br/>`chat.feedback-saved`<br/>`chat.memory-proposal-accepted`<br/>`chat.memory-proposal-dismissed` | ✅ | api |
 | ChatMemoryEditor | Conversation and user memory: show, change, clear, export | W | ChatService.GetMemoryAsync / UpdateMemoryAsync / GetUserMemoryAsync / UpdateUserMemoryAsync | `GET /api/v1/chat/memory`<br/>`PUT /api/v1/chat/memory`<br/>`GET /api/v1/chat/memory.md`<br/>`GET /api/v1/chat/conversations/{id}/memory`<br/>`PUT /api/v1/chat/conversations/{id}/memory`<br/>`GET /api/v1/chat/conversations/{id}/memory.md` | `chat memory show`<br/>`chat memory set`<br/>`chat memory export` | signed-in user (own data) | `chat.memory-updated`<br/>`chat.memory-exported` | ✅ | api |
 | ChatPage | Mark a conversation as read | W | ChatService.MarkViewedAsync | `POST /api/v1/chat/conversations/{id}/viewed` | – | signed-in user (own data) | – | n/a: An unread marker of the interface; reading a conversation with the CLI does not need it. | api |

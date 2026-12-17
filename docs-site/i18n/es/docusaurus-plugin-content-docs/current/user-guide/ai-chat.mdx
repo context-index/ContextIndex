@@ -315,6 +315,7 @@ Los adjuntos necesitan el plugin **Chat attachments**, instalado y activo. Sin �
 - El modelo recibe el texto leído de un documento o la propia imagen. Lo que no cabe en la ventana de contexto se omite, y la respuesta lo dice.
 - Las imágenes necesitan un modelo de un endpoint de modelos (Ollama o un servidor compatible con OpenAI) que lea imágenes. Los modelos locales solo admiten texto.
 - Los adjuntos se guardan en el servidor de ContextIndex, solo usted puede usarlos y se eliminan junto con su conversación. Uno que todavía no se ha enviado se quita junto a su nombre.
+- Lo mismo se puede hacer con la [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) y la [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La siguiente pregunta envía los adjuntos pendientes.
 
 ## Leer una respuesta {#reading-an-answer}
 
