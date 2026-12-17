@@ -12,6 +12,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
 using ContextIndex.Core.Usage;
+using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Rag;
 using ContextIndex.Modules.Chat.Runtime;
