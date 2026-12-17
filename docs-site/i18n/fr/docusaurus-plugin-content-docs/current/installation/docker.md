@@ -18,8 +18,41 @@ fichiers Compose :
 | `compose.postgres.yaml` | Surcouche pour `compose.yaml` : PostgreSQL avec pgvector. |
 
 Les surcouches PostgreSQL montent le script d'initialisation `docker/postgres/initdb/10-contextindex.sh` du dépôt : conservez le dossier `docker/`
-à côté des fichiers Compose. Le moyen le plus simple d'obtenir tous les fichiers au bon endroit est d'utiliser l'archive des sources de la version (ou un
-clone du dépôt au tag de cette version).
+à côté des fichiers Compose.
+L'archive `contextindex-<version>-docker.zip` de la version contient ces fichiers au bon endroit, avec les
+[fichiers de démarrage](#start-file) ; un clone du dépôt au tag de la version convient également.
+
+## Le plus simple : un fichier de démarrage (PostgreSQL) {#start-file}
+
+Il vous faut Docker : Docker Desktop sous Windows et macOS, ou Docker Engine avec le plugin Compose 2.17 ou plus récent sous Linux.
+Téléchargez `contextindex-<version>-docker.zip` depuis la version, décompressez-le et lancez le fichier de démarrage dans le dossier obtenu.
+
+Windows (PowerShell) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux et macOS :
+
+```bash
+sh start-contextindex.sh
+```
+
+Le fichier de démarrage :
+
+1. écrit `.env` avec la version du téléchargement et deux mots de passe aléatoires pour la base de données, lisible par votre seul utilisateur ; il ne les affiche jamais ;
+2. télécharge les images et démarre ContextIndex avec PostgreSQL (`compose.release.yaml` avec `compose.release.postgres.yaml`) ;
+3. attend que ContextIndex réponde, ouvre **http://127.0.0.1:5184** et affiche les commandes pour le
+   [jeton de configuration](../getting-started/first-run-setup#the-setup-token) et pour l'arrêt.
+
+Relancez-le à tout moment : il conserve `.env` et vos données. Les mots de passe de `.env` ouvrent votre base de données : sans ce
+fichier, le fichier de démarrage s'arrête au lieu d'en créer de nouveaux. Si le port 5184 est occupé, définissez
+`CONTEXTINDEX_PORT` dans `.env` et relancez-le. Pour mettre à niveau, copiez `.env` dans le dossier du nouveau téléchargement et
+suivez [Mise à niveau](./upgrading#docker).
+
+PostgreSQL contient la base de données d'administration de ContextIndex. Pour y placer aussi les bases de données de vos projets,
+consultez [Bases de données de projet sur PostgreSQL](#project-databases-on-postgresql).
 
 ## Démarrage rapide {#quick-start}
 

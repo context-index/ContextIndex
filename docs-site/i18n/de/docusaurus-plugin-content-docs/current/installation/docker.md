@@ -18,8 +18,40 @@ Compose-Dateien:
 | `compose.postgres.yaml` | Overlay für `compose.yaml`: PostgreSQL mit pgvector. |
 
 Die PostgreSQL-Overlays binden das Initialisierungsskript `docker/postgres/initdb/10-contextindex.sh` aus dem Repository ein: Belasse den Ordner `docker/`
-neben den Compose-Dateien. Am einfachsten erhältst du alle Dateien am richtigen Ort mit dem Quellcodearchiv der Version (oder einem
-Klon des Repositorys auf dem Release-Tag).
+neben den Compose-Dateien.
+Das Archiv `contextindex-<version>-docker.zip` der Version enthält diese Dateien am richtigen Ort, zusammen mit den
+[Startdateien](#start-file); ein Klon des Repositorys auf dem Release-Tag geht auch.
+
+## Am einfachsten: eine Startdatei (PostgreSQL) {#start-file}
+
+Du brauchst Docker: unter Windows und macOS Docker Desktop, unter Linux Docker Engine mit dem Compose-Plugin ab Version 2.17.
+Lade `contextindex-<version>-docker.zip` aus der Version herunter, entpacke es und starte die Startdatei im entpackten Ordner.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux und macOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+Die Startdatei:
+
+1. schreibt `.env` mit der Version des Downloads und zwei zufälligen Datenbankpasswörtern, nur für deinen Benutzer lesbar; sie gibt sie nie aus;
+2. lädt die Images herunter und startet ContextIndex mit PostgreSQL (`compose.release.yaml` mit `compose.release.postgres.yaml`);
+3. wartet, bis ContextIndex antwortet, öffnet **http://127.0.0.1:5184** und zeigt die Befehle für das
+   [Einrichtungs-Token](../getting-started/first-run-setup#the-setup-token) und zum Beenden.
+
+Du kannst sie jederzeit erneut ausführen: `.env` und deine Daten bleiben erhalten. Die Passwörter in `.env` öffnen deine Datenbank:
+Fehlt die Datei, bricht die Startdatei ab, statt neue Passwörter zu erzeugen. Ist Port 5184 belegt, setze `CONTEXTINDEX_PORT` in
+`.env` und starte sie erneut. Für ein Upgrade kopierst du `.env` in den Ordner des neuen Downloads und folgst [Upgrade](./upgrading#docker).
+
+PostgreSQL enthält die Verwaltungsdatenbank von ContextIndex. Damit auch die Datenbanken deiner Projekte dort liegen, siehe
+[Projektdatenbanken auf PostgreSQL](#project-databases-on-postgresql).
 
 ## Schnellstart {#quick-start}
 

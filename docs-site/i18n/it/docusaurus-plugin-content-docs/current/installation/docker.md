@@ -18,8 +18,40 @@ file Compose:
 | `compose.postgres.yaml` | Overlay per `compose.yaml`: PostgreSQL con pgvector. |
 
 Gli overlay PostgreSQL montano lo script di inizializzazione `docker/postgres/initdb/10-contextindex.sh` dal repository: mantieni la cartella `docker/`
-accanto ai file Compose. Il modo più semplice per avere tutti i file al posto giusto è usare l'archivio dei sorgenti della release (oppure un
-clone del repository al tag della release).
+accanto ai file Compose.
+L'archivio `contextindex-<version>-docker.zip` della release contiene questi file al posto giusto, insieme ai
+[file di avvio](#start-file); va bene anche un clone del repository al tag della release.
+
+## Il modo più semplice: un file di avvio (PostgreSQL) {#start-file}
+
+Ti serve Docker: Docker Desktop su Windows e macOS, oppure Docker Engine con il plugin Compose 2.17 o successivo su Linux.
+Scarica `contextindex-<version>-docker.zip` dalla release, estrailo ed esegui il file di avvio nella cartella estratta.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux e macOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+Il file di avvio:
+
+1. scrive `.env` con la versione del download e due password casuali del database, leggibile solo dal tuo utente; non le mostra mai;
+2. scarica le immagini e avvia ContextIndex con PostgreSQL (`compose.release.yaml` con `compose.release.postgres.yaml`);
+3. attende che ContextIndex risponda, apre **http://127.0.0.1:5184** e mostra i comandi per il
+   [token di configurazione](../getting-started/first-run-setup#the-setup-token) e per l'arresto.
+
+Puoi eseguirlo di nuovo in qualsiasi momento: conserva `.env` e i tuoi dati. Le password in `.env` aprono il tuo database: senza
+quel file, il file di avvio si ferma invece di crearne di nuove. Se la porta 5184 è occupata, imposta `CONTEXTINDEX_PORT` in
+`.env` ed eseguilo di nuovo. Per aggiornare, copia `.env` nella cartella del nuovo download e segui [Aggiornamento](./upgrading#docker).
+
+PostgreSQL contiene il database di gestione di ContextIndex. Per tenervi anche i database dei tuoi progetti, vedi
+[Database di progetto su PostgreSQL](#project-databases-on-postgresql).
 
 ## Avvio rapido {#quick-start}
 

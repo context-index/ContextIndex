@@ -18,8 +18,41 @@ archivos de Compose:
 | `compose.postgres.yaml` | Archivo complementario para `compose.yaml`: PostgreSQL con pgvector. |
 
 Los archivos complementarios de PostgreSQL montan el script de inicialización `docker/postgres/initdb/10-contextindex.sh` del repositorio: mantenga la carpeta `docker/`
-junto a los archivos de Compose. La forma más sencilla de colocar todos los archivos en el lugar correcto es utilizar el archivo de código fuente de la versión (o un
-clon del repositorio en la etiqueta de la versión).
+junto a los archivos de Compose.
+El archivo `contextindex-<version>-docker.zip` de la versión contiene estos archivos en el lugar correcto, junto con los
+[archivos de inicio](#start-file); también sirve un clon del repositorio en la etiqueta de la versión.
+
+## La forma más sencilla: un archivo de inicio (PostgreSQL) {#start-file}
+
+Necesita Docker: Docker Desktop en Windows y macOS, o Docker Engine con el complemento Compose 2.17 o posterior en Linux.
+Descargue `contextindex-<version>-docker.zip` de la versión, descomprímalo y ejecute el archivo de inicio en la carpeta extraída.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux y macOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+El archivo de inicio:
+
+1. escribe `.env` con la versión de la descarga y dos contraseñas aleatorias de la base de datos, legible solo por su usuario; nunca las muestra;
+2. descarga las imágenes e inicia ContextIndex con PostgreSQL (`compose.release.yaml` con `compose.release.postgres.yaml`);
+3. espera a que ContextIndex responda, abre **http://127.0.0.1:5184** y muestra los comandos para el
+   [token de configuración](../getting-started/first-run-setup#the-setup-token) y para detenerlo.
+
+Puede ejecutarlo de nuevo en cualquier momento: conserva `.env` y sus datos. Las contraseñas de `.env` abren su base de datos:
+sin ese archivo, el archivo de inicio se detiene en lugar de crear otras nuevas. Si el puerto 5184 está ocupado, defina
+`CONTEXTINDEX_PORT` en `.env` y vuelva a ejecutarlo. Para actualizar, copie `.env` en la carpeta de la nueva descarga y siga
+[Actualización](./upgrading#docker).
+
+PostgreSQL contiene la base de datos de administración de ContextIndex. Para guardar allí también las bases de datos de sus
+proyectos, consulte [Bases de datos de proyecto en PostgreSQL](#project-databases-on-postgresql).
 
 ## Inicio rápido {#quick-start}
 

@@ -77,6 +77,7 @@ Her sürüm şu dosyaları içerir:
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | Apple Silicon üzerinde macOS |
+| `contextindex-<version>-docker.zip` | PostgreSQL ile Docker için [başlatma dosyaları](./installation/docker#start-file) ve Compose dosyaları |
 | `SHA256SUMS.txt` | Sürümdeki her dosyanın SHA-256 sağlama toplamı |
 | `SHA256SUMS.txt.sigstore.json` | `SHA256SUMS.txt` dosyasının anahtarsız Sigstore imzası |
 | `*.spdx.json` | Yazılım bileşen listeleri (SPDX 2.3) |

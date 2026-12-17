@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Smoke test of the production Compose files (compose.release*.yaml) with a locally built image instead of a published one:
 # non-root, read-only root file system, health check, data and model volumes surviving container recreation, CLI backup inside
-# the container, and the PostgreSQL overlay. Leaves nothing behind (down -v).
+# the container, the PostgreSQL overlay and the start file start-contextindex.sh. Leaves nothing behind (down -v).
 # Usage: scripts/ci/release-compose-smoke.sh <image:tag> <admin-password>
 set -euo pipefail
 IMAGE=${1:?image:tag}; PASSWORD=${2:?admin password}
@@ -60,4 +60,25 @@ docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex migrate st
 grep -q "up to date" status.txt || fail "PostgreSQL schema status"
 docker compose "${P[@]}" "${PG[@]}" down -v
 rm -f backup.txt status.txt info.txt role.txt
+
+echo "== start-contextindex.sh: a new folder generates the passwords; a second run keeps them and the data"
+START=$(mktemp -d)
+cp -r start-contextindex.sh compose.release.yaml compose.release.postgres.yaml docker "$START/"
+(
+  unset CONTEXTINDEX_DB_PASSWORD CONTEXTINDEX_DB_SUPERUSER_PASSWORD
+  export COMPOSE_PROJECT_NAME=cistart CONTEXTINDEX_NO_BROWSER=1
+  sh "$START/start-contextindex.sh"
+  cp "$START/.env" "$START/.env.first"
+  cd "$START"
+  docker compose "${PG[@]}" exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$PASSWORD" contextindex contextindex setup-admin admin
+  docker compose "${PG[@]}" down
+  sh start-contextindex.sh
+  cmp .env .env.first || fail "the second start changed .env"
+  [ "$(curl -fsS http://127.0.0.1:5184/health)" = "Healthy" ] || fail "health endpoint after the start file"
+  if docker compose "${PG[@]}" exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$PASSWORD" contextindex contextindex setup-admin admin2; then
+    fail "the administrator was lost between two starts"
+  fi
+  docker compose "${PG[@]}" down -v
+)
+rm -rf "$START"
 echo "production Compose files OK"
