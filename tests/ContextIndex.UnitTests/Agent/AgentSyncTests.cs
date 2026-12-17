@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using ContextIndex.Agent;
 using ContextIndex.Agent.Protocol;
+using ContextIndex.Agent.Scanning;
 using ContextIndex.Agent.State;
 using ContextIndex.Agent.Sync;
 using ContextIndex.Core.ClientAgents;
@@ -280,6 +281,55 @@ public sealed class AgentSyncTests
         Assert.Null(after.State.GetMeta(AgentMeta.OfflineSince));
         Assert.Null(after.State.GetMeta(AgentMeta.NextAttemptAt));
         Assert.Equal(0, after.State.Counts(after.State.ListRoots().Single().RootId).Pending);
+    }
+
+    [Fact]
+    public async Task A_stricter_secret_scan_applies_to_every_folder_even_after_another_folder_was_scanned_with_it()
+    {
+        using var host = new AgentTestHost();
+        host.Server.Rules = host.Server.Rules with { SecretScan = SecretScanModes.Off };
+        host.Write("secret.md", "password = \"hunter2hunter2\"");
+        var other = Path.Combine(host.Home, "work", "notes");
+        Directory.CreateDirectory(other);
+        File.WriteAllText(Path.Combine(other, "plain.md"), "plain");
+        await host.EnrollAndAddAsync();
+        Assert.Equal(0, (await host.RunAsync("add", other)).Exit);
+        Assert.Equal(0, (await host.RunAsync("sync")).Exit);
+        var shop = host.Server.Sources.Values.Single(s => s.DisplayName == "shop");
+        Assert.Contains("secret.md", shop.Manifest.Keys);
+
+        // The policy now skips secrets. The other folder is scanned first: the shop's cached "no secret" must not be reused.
+        host.Server.Rules = host.Server.Rules with { SecretScan = SecretScanModes.Skip };
+        Assert.Equal(0, (await host.RunAsync("sync", other)).Exit);
+        Assert.Equal(0, (await host.RunAsync("sync", host.Folder)).Exit);
+        Assert.DoesNotContain("secret.md", shop.Manifest.Keys);
+    }
+
+    [Fact]
+    public async Task An_offline_scan_never_undoes_a_pause_or_a_removal_made_meanwhile()
+    {
+        using var host = new AgentTestHost();
+        host.Write("a.md", "alpha");
+        await host.EnrollAndAddAsync();
+        Assert.Equal(0, (await host.RunAsync("sync")).Exit);
+        host.Write("b.md", "bravo");
+        using var workspace = host.Workspace();
+        using var api = workspace.CreateClient();
+        var rootId = workspace.State.ListRoots().Single().RootId;
+
+        // Another command pauses the folder while the scan runs.
+        var pausing = new AgentScanner { OnHashed = _ => { using var other = host.Workspace(); var r = other.State.FindRoot(rootId)!; other.State.SaveRoot(r with { Paused = true }); } };
+        new SyncEngine(workspace, api, pausing).ScanQueued(rootId, TestContext.Current.CancellationToken);
+        using (var reader = host.Workspace()) Assert.True(reader.State.FindRoot(rootId)!.Paused);
+
+        // Another command removes the folder while the scan runs: no root and no file rows come back.
+        using (var resume = host.Workspace()) resume.State.SaveRoot(resume.State.FindRoot(rootId)! with { Paused = false });
+        host.Write("c.md", "charlie");
+        var removing = new AgentScanner { OnHashed = _ => { using var other = host.Workspace(); other.State.RemoveRoot(rootId); } };
+        new SyncEngine(workspace, api, removing).ScanQueued(rootId, TestContext.Current.CancellationToken);
+        using var after = host.Workspace();
+        Assert.Null(after.State.FindRoot(rootId));
+        Assert.Empty(after.State.LoadFiles(rootId));
     }
 
     [Fact]

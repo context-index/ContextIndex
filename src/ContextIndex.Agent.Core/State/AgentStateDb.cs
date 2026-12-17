@@ -181,7 +181,18 @@ public sealed class AgentStateDb : IDisposable
         using var scope = Begin();
         Execute("DELETE FROM files WHERE root_id = $r", ("$r", rootId.ToString("D")));
         Execute("DELETE FROM roots WHERE root_id = $r", ("$r", rootId.ToString("D")));
+        Execute("DELETE FROM meta WHERE key = $k", ("$k", Scanning.AgentScanner.SecretModeMetaKey(rootId)));
         scope.Commit();
+    }
+
+    /// <summary>
+    /// Marks a folder as waiting for the server, only when it still exists, is not paused and was not taken over or found missing (a targeted
+    /// update: a pause or removal by another command meanwhile is never undone).
+    /// </summary>
+    public void MarkWaiting(Guid rootId)
+    {
+        Execute($"UPDATE roots SET state = $w WHERE root_id = $r AND paused = 0 AND state NOT IN ('{AgentRootStates.TakenOver}', '{AgentRootStates.Missing}')",
+            ("$w", AgentRootStates.Waiting), ("$r", rootId.ToString("D")));
     }
 
     private static AgentRoot ReadRoot(SqliteDataReader reader) => new()
@@ -223,12 +234,15 @@ public sealed class AgentStateDb : IDisposable
 
     /// <summary>
     /// Records a scan: the scanned files become present with their size, time, hash and skip reason (the server's hash is kept); files the
-    /// scan did not find are marked absent, and forgotten when the server does not have them either.
+    /// scan did not find are marked absent, and forgotten when the server does not have them either. False (nothing recorded) when the folder
+    /// was removed meanwhile.
     /// </summary>
-    public void RecordScan(Guid rootId, IEnumerable<AgentFileState> scanned)
+    public bool RecordScan(Guid rootId, IEnumerable<AgentFileState> scanned)
     {
         var root = rootId.ToString("D");
         using var scope = Begin();
+        using (var exists = Command("SELECT 1 FROM roots WHERE root_id = $r", ("$r", root)))
+            if (exists.ExecuteScalar() is null) return false;
         Execute("UPDATE files SET present = 0 WHERE root_id = $r", ("$r", root));
         using (var upsert = Command("""
             INSERT INTO files(root_id, path, disk_path, size, mtime, hash, skip_reason, synced_hash, present)
@@ -258,6 +272,7 @@ public sealed class AgentStateDb : IDisposable
         }
         Execute("DELETE FROM files WHERE root_id = $r AND present = 0 AND synced_hash IS NULL", ("$r", root));
         scope.Commit();
+        return true;
     }
 
     /// <summary>Records the manifest the server committed (path → hash): exactly these paths are on the server now.</summary>

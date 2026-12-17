@@ -196,7 +196,7 @@ public sealed class SyncEngine
             : null);
         if (hello is null) return null;
         var scan = scanner.Scan(root, hello.Rules, hello.Limits, workspace.Settings.Settings.ExtraExcludePatterns, state, full: false, cancellationToken);
-        if (root.State != AgentRootStates.Waiting) state.SaveRoot(root with { State = AgentRootStates.Waiting });
+        state.MarkWaiting(rootId);
         return scan;
     }
 
