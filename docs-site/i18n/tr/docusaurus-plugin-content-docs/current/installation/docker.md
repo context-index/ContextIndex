@@ -41,7 +41,7 @@ sh start-contextindex.sh
 
 Başlatma dosyası:
 
-1. indirilen sürümü ve iki rastgele veritabanı parolasını içeren, yalnızca kullanıcınızın okuyabileceği `.env` dosyasını yazar; parolaları hiçbir zaman ekrana yazdırmaz;
+1. indirilen sürümü ve rastgele veritabanı parolalarını içeren, yalnızca kullanıcınızın okuyabileceği `.env` dosyasını yazar; parolaları hiçbir zaman ekrana yazdırmaz;
 2. görüntüleri indirir ve ContextIndex'i PostgreSQL ile başlatır (`compose.release.yaml` ile `compose.release.postgres.yaml`);
 3. ContextIndex yanıt verene kadar bekler, **http://127.0.0.1:5184** adresini açar ve
    [kurulum token'ı](../getting-started/first-run-setup#the-setup-token) ile durdurma komutlarını gösterir.
@@ -51,8 +51,12 @@ bu dosya yoksa başlatma dosyası yeni parola oluşturmak yerine durur. 5184 num
 `CONTEXTINDEX_PORT` değerini ayarlayıp yeniden çalıştırın. Yükseltmek için `.env` dosyasını yeni indirmenin klasörüne kopyalayın
 ve [Yükseltme](./upgrading#docker) bölümünü izleyin.
 
-PostgreSQL, ContextIndex'in yönetim veritabanını tutar. Projelerinizin veritabanlarını da orada tutmak için
-[PostgreSQL'de proje veritabanları](#project-databases-on-postgresql) bölümüne bakın.
+PostgreSQL, ContextIndex'in yönetim veritabanını ve başlatma dosyasıyla yapılan bir kurulumda projelerinizin veritabanlarını
+tutar: her yeni proje, ek bir adım gerekmeden kendi veritabanını alır. İlk başlatmada paketle gelen sunucu **Yönetim → Veritabanı
+bağlantıları** altında kaydedilir (veritabanlarını `contextindex` rolü oluşturur; veritabanı oluşturamayan `contextindex_runtime`
+rolü bunlarda okur ve yazar) ve yeni projeler için varsayılan olur. İstediğiniz zaman oradan değiştirebilirsiniz: sonraki bir
+başlatma seçiminizin üzerine yazmaz ve mevcut projeler olduğu yerde kalır. `.env` dosyasını kendiniz yazdığınız bir klasörde
+hiçbir şey değişmez; [PostgreSQL'de proje veritabanları](#project-databases-on-postgresql) bölümüne bakın.
 
 ## Hızlı başlangıç {#quick-start}
 
@@ -213,7 +217,8 @@ Parolaları örneğin `openssl rand -hex 24` komutuyla oluşturun. İkisi de ger
 | `CONTEXTINDEX_DB_PASSWORD` | – (gerekli) | ContextIndex'in bağlantı kurarken kullandığı **uygulama rolünün** parolası |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (gerekli) | Yalnızca yönetim (`psql`, `pg_dump`) için kullanılan `postgres` süper kullanıcısının parolası; ContextIndex bunu hiçbir zaman kullanmaz |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Uygulama rolünün adı |
-| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | ayarlanmamış (dosyada yorum satırı hâlinde) | CREATEDB yetkisi olmayan, isteğe bağlı bir çalışma zamanı rolü (aşağıya bakın) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, parola yok ([başlatma dosyası](#start-file) bir parola üretir) | CREATEDB yetkisi olmayan, isteğe bağlı bir çalışma zamanı rolü; parola ayarlandığında oluşturulur (aşağıya bakın) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` ([başlatma dosyası](#start-file) `true` yazar) | `true`: ilk başlatmada paketle gelen sunucu yeni projelerin varsayılan veritabanı olur |
 
 ### Başlatın {#start}
 
@@ -251,6 +256,8 @@ birimde bir daha çalışmaz.
 :::
 
 ### PostgreSQL'de proje veritabanları {#project-databases-on-postgresql}
+
+[Başlatma dosyasıyla](#start-file) yapılan yeni bir kurulumda bu zaten yapılmıştır.
 
 Ek yapılandırma yalnızca **yönetim** veritabanını ayarlar. PostgreSQL sunucusunu **Yönetim → Veritabanı bağlantıları** altında
 kaydedene kadar yeni projeler için `/data` içinde SQLite veritabanları oluşturulur:

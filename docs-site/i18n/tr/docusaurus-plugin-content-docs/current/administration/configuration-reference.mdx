@@ -96,6 +96,8 @@ Her projenin kendi veritabanı vardır: bir SQLite dosyası veya [Veritabanı ba
 | `ContextIndex:Storage:FederatedQueryConcurrency` | tam sayı | 32 | Projeler arası tek bir aramada paralel sorgulanan proje veritabanları. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | tam sayı | 30 | Projeler arası bir aramada tek bir proje veritabanının süre sınırı; daha yavaş projeler kısmi başarısızlık olarak bildirilir. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | tam sayı | 15 | Projelerin veritabanlarına atanmasının ne kadar süre önbelleğe alındığı (bu sürecin yaptığı değişiklikler hemen uygulanır). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | mantıksal | `false` | [Docker başlatma dosyası](../installation/docker#start-file) tarafından ayarlanır. PostgreSQL yönetim veritabanıyla `true`: ilk başlatma, aşağıdaki anahtarların sunucusunu [Veritabanı bağlantıları](./database-connections) altında kaydeder ve yeni projeler için varsayılan yapar. Bu varsayılan kaydedildikten sonra hiçbir şey değişmez. |
+| `ContextIndex:Storage:BundledPostgres:Host`, `ContextIndex:Storage:BundledPostgres:Port`, `ContextIndex:Storage:BundledPostgres:Username`, `ContextIndex:Storage:BundledPostgres:Password`, `ContextIndex:Storage:BundledPostgres:RuntimeUsername`, `ContextIndex:Storage:BundledPostgres:RuntimePassword` | metin | (yok) | `BundledPostgres:Enabled` için sunucu ve rolleri; Compose dosyası ayarlar. Varsayılanlar: `postgres`, `5432`, `contextindex`, yok, `contextindex_runtime`, yok. |
 
 ## Oturum açma, oturumlar, proxy'ler ve hız sınırları {#security}
 

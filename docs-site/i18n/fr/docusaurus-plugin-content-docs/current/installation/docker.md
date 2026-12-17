@@ -41,7 +41,7 @@ sh start-contextindex.sh
 
 Le fichier de démarrage :
 
-1. écrit `.env` avec la version du téléchargement et deux mots de passe aléatoires pour la base de données, lisible par votre seul utilisateur ; il ne les affiche jamais ;
+1. écrit `.env` avec la version du téléchargement et des mots de passe aléatoires pour la base de données, lisible par votre seul utilisateur ; il ne les affiche jamais ;
 2. télécharge les images et démarre ContextIndex avec PostgreSQL (`compose.release.yaml` avec `compose.release.postgres.yaml`) ;
 3. attend que ContextIndex réponde, ouvre **http://127.0.0.1:5184** et affiche les commandes pour le
    [jeton de configuration](../getting-started/first-run-setup#the-setup-token) et pour l'arrêt.
@@ -51,8 +51,13 @@ fichier, le fichier de démarrage s'arrête au lieu d'en créer de nouveaux. Si 
 `CONTEXTINDEX_PORT` dans `.env` et relancez-le. Pour mettre à niveau, copiez `.env` dans le dossier du nouveau téléchargement et
 suivez [Mise à niveau](./upgrading#docker).
 
-PostgreSQL contient la base de données d'administration de ContextIndex. Pour y placer aussi les bases de données de vos projets,
-consultez [Bases de données de projet sur PostgreSQL](#project-databases-on-postgresql).
+PostgreSQL contient la base de données d'administration de ContextIndex et, sur une installation faite avec le fichier de
+démarrage, les bases de données de vos projets : chaque nouveau projet reçoit sa propre base de données, sans aucune étape
+supplémentaire. Au premier démarrage, le serveur fourni est enregistré dans **Administration → Connexions aux bases de données** (le
+rôle `contextindex` crée les bases de données ; `contextindex_runtime`, qui ne peut en créer aucune, les lit et y écrit) et devient
+le choix par défaut des nouveaux projets. Modifiez-le à cet endroit quand vous le souhaitez : un démarrage ultérieur n'écrase pas
+votre choix et les projets existants restent où ils sont. Un dossier dont vous avez écrit vous-même le fichier `.env` n'est pas
+modifié ; consultez [Bases de données de projet sur PostgreSQL](#project-databases-on-postgresql).
 
 ## Démarrage rapide {#quick-start}
 
@@ -213,7 +218,8 @@ Générez les mots de passe, par exemple avec `openssl rand -hex 24`. Les deux s
 | `CONTEXTINDEX_DB_PASSWORD` | – (obligatoire) | Mot de passe du **rôle applicatif** avec lequel ContextIndex se connecte |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (obligatoire) | Mot de passe du superutilisateur `postgres`, uniquement pour l'administration (`psql`, `pg_dump`) ; ContextIndex ne l'utilise jamais |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Nom du rôle applicatif |
-| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | non définies (en commentaire dans le fichier) | Un rôle d'exécution facultatif sans CREATEDB (voir ci-dessous) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, sans mot de passe (le [fichier de démarrage](#start-file) en génère un) | Un rôle d'exécution facultatif sans CREATEDB, créé lorsque le mot de passe est défini (voir ci-dessous) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` (le [fichier de démarrage](#start-file) écrit `true`) | `true` : au premier démarrage, le serveur fourni devient la base de données par défaut des nouveaux projets |
 
 ### Démarrer {#start}
 
@@ -251,6 +257,8 @@ Ils continuent de fonctionner. Pour les migrer vers un rôle applicatif distinct
 :::
 
 ### Bases de données de projet sur PostgreSQL {#project-databases-on-postgresql}
+
+Sur une nouvelle installation faite avec le [fichier de démarrage](#start-file), c'est déjà fait.
 
 La surcouche définit uniquement la base de données de **gestion**. Les nouveaux projets utilisent des bases de données SQLite dans `/data` tant que vous n'avez pas enregistré le serveur PostgreSQL
 dans **Administration → Connexions aux bases de données** :

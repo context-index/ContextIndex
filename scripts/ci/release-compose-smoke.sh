@@ -53,28 +53,39 @@ grep -qi postgres info.txt || fail "not on PostgreSQL"
 # The app's role was created by docker/postgres/initdb: CREATEDB, no superuser, owner of the management database.
 docker compose "${P[@]}" "${PG[@]}" exec -T postgres psql -U postgres -d contextindex -tAc "select rolsuper, rolcreatedb, pg_get_userbyid(datdba) from pg_roles, pg_database where rolname = 'contextindex' and datname = 'contextindex'" > role.txt
 grep -qx 'f|t|contextindex' role.txt || fail "the application role is a superuser, lacks CREATEDB or does not own the management database: $(cat role.txt)"
+# Without the start file nothing changes: new projects stay on SQLite and no connection is saved.
+docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex storage defaults --json | tee defaults.txt
+grep -q '"sqlite"' defaults.txt || fail "the default database of new projects changed without the start file"
 docker compose "${P[@]}" "${PG[@]}" up -d --no-build --force-recreate contextindex
 scripts/ci/wait-healthy.sh contextindex
 # Write to a file first: with pipefail, "| grep -q" can fail on SIGPIPE when grep exits before the command finishes writing.
 docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex migrate status | tee status.txt
 grep -q "up to date" status.txt || fail "PostgreSQL schema status"
 docker compose "${P[@]}" "${PG[@]}" down -v
-rm -f backup.txt status.txt info.txt role.txt
+rm -f backup.txt status.txt info.txt role.txt defaults.txt
 
 echo "== start-contextindex.sh: a new folder generates the passwords; a second run keeps them and the data"
 START=$(mktemp -d)
 cp -r start-contextindex.sh compose.release.yaml compose.release.postgres.yaml docker "$START/"
 (
-  unset CONTEXTINDEX_DB_PASSWORD CONTEXTINDEX_DB_SUPERUSER_PASSWORD
+  unset CONTEXTINDEX_DB_PASSWORD CONTEXTINDEX_DB_SUPERUSER_PASSWORD CONTEXTINDEX_DB_RUNTIME_PASSWORD
   export COMPOSE_PROJECT_NAME=cistart CONTEXTINDEX_NO_BROWSER=1
   sh "$START/start-contextindex.sh"
   cp "$START/.env" "$START/.env.first"
   cd "$START"
   docker compose "${PG[@]}" exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$PASSWORD" contextindex contextindex setup-admin admin
+  # A new project lands in PostgreSQL with no step under Administration; the runtime role may connect, it owns nothing.
+  docker compose "${PG[@]}" exec -T contextindex contextindex projects add cipg
+  docker compose "${PG[@]}" exec -T postgres psql -U postgres -tAc "select pg_get_userbyid(datdba), has_database_privilege('contextindex_runtime', datname, 'CONNECT') from pg_database where datname like 'ci\_%'" > database.txt
+  grep -qx 'contextindex|t' database.txt || fail "the new project is not in its own PostgreSQL database: $(cat database.txt)"
+  # A later start keeps what an administrator changed.
+  docker compose "${PG[@]}" exec -T contextindex contextindex storage set-default sqlite
   docker compose "${PG[@]}" down
   sh start-contextindex.sh
   cmp .env .env.first || fail "the second start changed .env"
   [ "$(curl -fsS http://127.0.0.1:5184/health)" = "Healthy" ] || fail "health endpoint after the start file"
+  docker compose "${PG[@]}" exec -T contextindex contextindex storage defaults --json | tee defaults.txt
+  grep -q '"sqlite"' defaults.txt || fail "the second start changed the default database of new projects"
   if docker compose "${PG[@]}" exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$PASSWORD" contextindex contextindex setup-admin admin2; then
     fail "the administrator was lost between two starts"
   fi

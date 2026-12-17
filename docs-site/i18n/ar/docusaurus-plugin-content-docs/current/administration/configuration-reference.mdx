@@ -96,6 +96,8 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:Storage:FederatedQueryConcurrency` | عدد صحيح | 32 | عدد قواعد بيانات المشاريع التي يُستعلَم منها بالتوازي في عملية بحث واحدة عبر المشاريع. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | عدد صحيح | 30 | المهلة المحددة لقاعدة بيانات مشروع واحدة ضمن بحث عبر المشاريع؛ ويُبلَّغ عن المشاريع الأبطأ بوصفها حالات فشل جزئي. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | عدد صحيح | 15 | مدة تخزين تعيين المشاريع لقواعد البيانات مؤقتًا (تُطبَّق تغييرات هذه العملية فورًا). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | منطقي | `false` | يضبطه [ملف تشغيل Docker](../installation/docker#start-file). عند `true` مع قاعدة بيانات إدارة على PostgreSQL: يحفظ التشغيل الأول خادم المفاتيح التالية ضمن [اتصالات قواعد البيانات](./database-connections) ويجعله الخيار الافتراضي للمشاريع الجديدة. لا يتغير شيء بعد حفظ الخيار الافتراضي. |
+| `ContextIndex:Storage:BundledPostgres:Host`, `ContextIndex:Storage:BundledPostgres:Port`, `ContextIndex:Storage:BundledPostgres:Username`, `ContextIndex:Storage:BundledPostgres:Password`, `ContextIndex:Storage:BundledPostgres:RuntimeUsername`, `ContextIndex:Storage:BundledPostgres:RuntimePassword` | نص | (لا شيء) | الخادم وأدواره عند تفعيل `BundledPostgres:Enabled`، ويضبطها ملف Compose. القيم الافتراضية: `postgres` و`5432` و`contextindex` ولا شيء و`contextindex_runtime` ولا شيء. |
 
 ## تسجيل الدخول والجلسات والوكلاء وحدود المعدل {#security}
 

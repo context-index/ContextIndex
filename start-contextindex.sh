@@ -58,6 +58,9 @@ CONTEXTINDEX_IMAGE=${CONTEXTINDEX_IMAGE:-ghcr.io/context-index/contextindex}
 CONTEXTINDEX_VERSION=$version
 CONTEXTINDEX_DB_PASSWORD=$(new_password)
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=$(new_password)
+CONTEXTINDEX_DB_RUNTIME_PASSWORD=$(new_password)
+# New projects get their own PostgreSQL database (set at the first start; change it under Administration -> Database connections).
+CONTEXTINDEX_PROJECTS_ON_POSTGRES=true
 EOF
         mv .env.new .env
     )

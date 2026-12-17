@@ -96,6 +96,8 @@ description: Κάθε κλειδί διαμόρφωσης του ContextIndex (a
 | `ContextIndex:Storage:FederatedQueryConcurrency` | ακέραιος | 32 | Βάσεις δεδομένων έργων στις οποίες υποβάλλονται ερωτήματα παράλληλα από μία αναζήτηση σε πολλά έργα. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | ακέραιος | 30 | Χρονικό όριο για μία βάση δεδομένων έργου στο πλαίσιο αναζήτησης σε πολλά έργα· τα πιο αργά έργα αναφέρονται ως μερικές αποτυχίες. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | ακέραιος | 15 | Για πόσο χρόνο αποθηκεύεται στην προσωρινή μνήμη η αντιστοίχιση έργων σε βάσεις δεδομένων (οι αλλαγές από αυτήν τη διεργασία εφαρμόζονται αμέσως). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | λογική τιμή | `false` | Ορίζεται από το [αρχείο εκκίνησης Docker](../installation/docker#start-file). `true` με βάση δεδομένων διαχείρισης PostgreSQL: η πρώτη εκκίνηση αποθηκεύει τον διακομιστή των παρακάτω κλειδιών στις [Συνδέσεις βάσεων δεδομένων](./database-connections) και τον κάνει προεπιλογή για τα νέα έργα. Αφού αποθηκευτεί η προεπιλογή, δεν αλλάζει τίποτα. |
+| `ContextIndex:Storage:BundledPostgres:Host`, `ContextIndex:Storage:BundledPostgres:Port`, `ContextIndex:Storage:BundledPostgres:Username`, `ContextIndex:Storage:BundledPostgres:Password`, `ContextIndex:Storage:BundledPostgres:RuntimeUsername`, `ContextIndex:Storage:BundledPostgres:RuntimePassword` | κείμενο | (καμία) | Ο διακομιστής και οι ρόλοι του για το `BundledPostgres:Enabled`, όπως τους ορίζει το αρχείο Compose. Προεπιλογές: `postgres`, `5432`, `contextindex`, καμία, `contextindex_runtime`, καμία. |
 
 ## Σύνδεση, συνεδρίες, διακομιστές μεσολάβησης και όρια ρυθμού αιτημάτων {#security}
 

@@ -29,7 +29,7 @@ if command -v cygpath >/dev/null 2>&1; then # Windows PowerShell does not run a 
 fi
 export PATH="$TMP/bin:$PATH" FAKE_LOG="$TMP/log" CONTEXTINDEX_NO_BROWSER=1
 export CONTEXTINDEX_PORT=1 # nothing listens there, whatever runs on this machine
-unset CONTEXTINDEX_VERSION CONTEXTINDEX_IMAGE CONTEXTINDEX_DB_PASSWORD CONTEXTINDEX_DB_SUPERUSER_PASSWORD COMPOSE_PROJECT_NAME FAKE_FAIL FAKE_VOLUMES
+unset CONTEXTINDEX_VERSION CONTEXTINDEX_IMAGE CONTEXTINDEX_DB_PASSWORD CONTEXTINDEX_DB_SUPERUSER_PASSWORD CONTEXTINDEX_DB_RUNTIME_PASSWORD COMPOSE_PROJECT_NAME FAKE_FAIL FAKE_VOLUMES
 
 new_folder() { # a folder like the extracted docker archive, at $DIR
   DIR="$TMP/$1"; mkdir -p "$DIR"
@@ -58,8 +58,11 @@ for SHELL_NAME in "${SHELLS[@]}"; do
   [ "$(value CONTEXTINDEX_IMAGE)" = "ghcr.io/context-index/contextindex" ] || fail "$SHELL_NAME: image"
   [ "$(value COMPOSE_PROJECT_NAME)" = "contextindex" ] || fail "$SHELL_NAME: project name"
   APP=$(value CONTEXTINDEX_DB_PASSWORD); SUPER=$(value CONTEXTINDEX_DB_SUPERUSER_PASSWORD)
-  [[ "$APP" =~ ^[0-9a-f]{48}$ && "$SUPER" =~ ^[0-9a-f]{48}$ && "$APP" != "$SUPER" ]] || fail "$SHELL_NAME: two different random passwords"
-  if grep -qF -e "$APP" -e "$SUPER" "$TMP/out" "$FAKE_LOG"; then fail "$SHELL_NAME: a password was printed or passed on a command line"; fi
+  RUNTIME=$(value CONTEXTINDEX_DB_RUNTIME_PASSWORD)
+  for password in "$APP" "$SUPER" "$RUNTIME"; do [[ "$password" =~ ^[0-9a-f]{48}$ ]] || fail "$SHELL_NAME: a random password"; done
+  [[ "$APP" != "$SUPER" && "$APP" != "$RUNTIME" && "$SUPER" != "$RUNTIME" ]] || fail "$SHELL_NAME: three different passwords"
+  [ "$(value CONTEXTINDEX_PROJECTS_ON_POSTGRES)" = "true" ] || fail "$SHELL_NAME: new projects on PostgreSQL"
+  if grep -qF -e "$APP" -e "$SUPER" -e "$RUNTIME" "$TMP/out" "$FAKE_LOG"; then fail "$SHELL_NAME: a password was printed or passed on a command line"; fi
   case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) [ "$(ls -l "$DIR/.env" | cut -c1-10)" = "-rw-------" ] || fail "$SHELL_NAME: .env is not private" ;; esac
   grep -qF "compose -f compose.release.yaml -f compose.release.postgres.yaml up -d --wait" "$FAKE_LOG" || fail "$SHELL_NAME: the release Compose files"
   says "ContextIndex is running: http://127.0.0.1:1"

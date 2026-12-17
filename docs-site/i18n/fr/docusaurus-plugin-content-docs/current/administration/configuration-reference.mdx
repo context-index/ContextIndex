@@ -96,6 +96,8 @@ Chaque projet possède sa propre base de données : un fichier SQLite ou une ba
 | `ContextIndex:Storage:FederatedQueryConcurrency` | entier | 32 | Bases de données de projets interrogées en parallèle par une recherche portant sur plusieurs projets. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | entier | 30 | Délai maximal accordé à une base de données de projet dans une recherche portant sur plusieurs projets ; les projets plus lents sont signalés comme des échecs partiels. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | entier | 15 | Durée de mise en cache de l'affectation des projets aux bases de données (les modifications effectuées par ce processus s'appliquent immédiatement). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | booléen | `false` | Défini par le [fichier de démarrage Docker](../installation/docker#start-file). `true` avec une base de données de gestion PostgreSQL : le premier démarrage enregistre le serveur des clés ci-dessous dans [Connexions aux bases de données](./database-connections) et en fait le choix par défaut des nouveaux projets. Rien ne change une fois ce choix par défaut enregistré. |
+| `ContextIndex:Storage:BundledPostgres:Host`, `ContextIndex:Storage:BundledPostgres:Port`, `ContextIndex:Storage:BundledPostgres:Username`, `ContextIndex:Storage:BundledPostgres:Password`, `ContextIndex:Storage:BundledPostgres:RuntimeUsername`, `ContextIndex:Storage:BundledPostgres:RuntimePassword` | texte | (aucune) | Le serveur et ses rôles pour `BundledPostgres:Enabled`, définis par le fichier Compose. Valeurs par défaut : `postgres`, `5432`, `contextindex`, aucune, `contextindex_runtime`, aucune. |
 
 ## Connexion, sessions, proxys et limites de débit {#security}
 
