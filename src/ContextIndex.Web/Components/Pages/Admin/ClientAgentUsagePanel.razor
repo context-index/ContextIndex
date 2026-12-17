@@ -62,7 +62,7 @@
                     <SortHeader Title="@L["AgentLastSync"]" SortBy="u => u.Usage.LastSyncAt" Class="ci-col-md" />
                 </HeaderContent>
                 <RowTemplate>
-                    <td data-ui-key="@context.UserId"><span class="ci-cell-title ci-break">@(context.Name ?? context.UserId)</span></td>
+                    <td data-ui-key="@context.UserId"><span class="ci-cell-title ci-break">@(string.IsNullOrEmpty(context.Name) ? context.UserId : context.Name)</span></td>
                     <td class="ci-col-lg ci-break" dir="auto">@(context.Teams.Count == 0 ? "–" : string.Join(", ", context.Teams))</td>
                     <td class="ci-nowrap">@Ui.Bytes(context.Usage.StoredBytes)</td>
                     <td class="ci-col-md">@N(context.Usage.Syncs)</td>
