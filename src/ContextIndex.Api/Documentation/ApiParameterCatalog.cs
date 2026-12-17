@@ -990,6 +990,10 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "attachmentId", In = "path", Description = "Attachment id within the conversation.", Examples = [new("attachment", "An attachment id", GuidExample)],
+        },
+        new()
+        {
             Name = "messageId", In = "path", Description = "Message id (the answer) within the conversation.", Minimum = 1, Examples = [new("message", "A message id", 128)],
         },
         new()

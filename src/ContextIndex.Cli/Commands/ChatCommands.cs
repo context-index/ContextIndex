@@ -35,6 +35,14 @@ public static class ChatCommands
         yield return new("chat ask", "<conversation> <question...>", "Ask a question and print the answer as it streams (--regenerate answers the last question again).",
             CliModes.Remote, [CliOption.Flag("regenerate", "Answer the last question again."), CliOption.Text("consent-message", "id", "Continue after a project-access request.")],
             "POST /api/v1/chat/conversations/{id}/messages", ["chat.question-asked"], AskAsync);
+        yield return Api.Get("chat attachments list", "<conversation>", "The images and files of a conversation, waiting and sent (never their content).",
+            "GET /api/v1/chat/conversations/{id}/attachments", c => $"api/v1/chat/conversations/{E(c.Argument(0, "conversation id"))}/attachments",
+            ["id", "name", "kind", "sizeBytes", "messageId"]);
+        yield return new("chat attachments add", "<conversation> <file>", "Attach an image or a file to the next question (needs the plugin for its type).",
+            CliModes.Remote, [], "POST /api/v1/chat/conversations/{id}/attachments", ["chat.attachment-added"], AttachAsync);
+        yield return Api.Send("chat attachments remove", "<conversation> <attachment>", "Remove an attachment that was not sent yet.",
+            "DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}", ["chat.attachment-removed"],
+            c => $"api/v1/chat/conversations/{E(c.Argument(0, "conversation id"))}/attachments/{E(c.Argument(1, "attachment id"))}");
         yield return Api.Send("chat stop", "<conversation>", "Stop the running answer.", "POST /api/v1/chat/conversations/{id}/stop", ["chat.answer-stopped"],
             c => $"api/v1/chat/conversations/{E(c.Argument(0, "conversation id"))}/stop");
         yield return Api.Send("chat feedback", "<conversation> <message> <up|down|clear>", "Rate an answer.", "PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback",
@@ -211,6 +219,17 @@ public static class ChatCommands
                 ["confirmConversationCleanup"] = confirmCleanup,
             };
         });
+    }
+
+    private static async Task<int> AttachAsync(CliContext c)
+    {
+        var conversation = c.Argument(0, "conversation id");
+        var path = c.Argument(1, "file");
+        if (!File.Exists(path)) throw new CliException($"{path} does not exist.");
+        using var form = new MultipartFormDataContent { { new StreamContent(File.OpenRead(path)), "file", Path.GetFileName(path) } };
+        using var response = await c.Remote.SendRawAsync(HttpMethod.Post, $"api/v1/chat/conversations/{E(conversation)}/attachments", form);
+        c.PrintNode(JsonNode.Parse(await response.Content.ReadAsStringAsync()));
+        return 0;
     }
 
     private static async Task<int> AskAsync(CliContext c)

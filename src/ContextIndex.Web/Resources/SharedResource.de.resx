@@ -8270,4 +8270,24 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Gib an, wer ContextIndex nutzt</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Angabe für die kostenlosen Lizenzen fehlt</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Gib an, wer ContextIndex nutzt, bevor eine kostenlose Lizenz angefordert wird: use = person-private, person-project oder organisation (oder mach die Angabe auf der Seite ContextIndex Cloud). Es wurde nichts gesendet.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Bild hinzufügen</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Datei hinzufügen</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>Anhang {0} entfernen</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Für Bilder im Chat brauchst du das Plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Für Dateien im Chat brauchst du das Plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Installiere und aktiviere das Plugin Chat attachments und schalte es dann unter Administration &gt; Plugins &gt; Erweiterungspunkte ein.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Bitte einen Administrator, das Plugin Chat attachments zu installieren und einzuschalten.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Plugin-Store öffnen</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Chat-Anhänge</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Eingebaut: Der Chat nimmt nur Text an; „Bild hinzufügen“ und „Datei hinzufügen“ nennen das benötigte Plugin.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>Die Datei ist leer oder grösser als {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Diese Art von Datei kann nicht angehängt werden.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Für Anhänge dieser Art wird das Plugin Chat attachments benötigt.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>Die Datei wurde nicht angenommen: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>Das Plugin konnte die Datei nicht übernehmen. Versuche es erneut oder wende dich an deinen Administrator.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Mit einer Frage können höchstens {0} Anhänge gesendet werden.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Deine Anhänge würden mehr als die {0} belegen, die du speichern kannst. Lösche Unterhaltungen, die du nicht mehr brauchst.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>Der Anhang wurde nicht gefunden.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>Das Modell „{0}“ kann keine Bilder lesen. Wähle ein Modell, das Bilder liest, oder entferne die Bilder.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Ein angehängtes Bild oder eine angehängte Datei wurde in dieser Antwort nicht verwendet.</value></data>
 </root>

@@ -106,7 +106,7 @@ public static class PluginStoreCategories
     [
         ("npu-acceleration", Acceleration), ("execution-providers", Acceleration), (PluginCapabilities.ModelPlacement, Acceleration),
         (PluginCapabilities.EmbeddingPlacement, Acceleration), ("embedding-cache", Acceleration),
-        ("vector-search", Search), ("vector-space-builder", Search), ("search-reranker", Search), (PluginCapabilities.EmbeddingProvider, Search),
+        ("vector-search", Search), ("vector-space-builder", Search), ("search-reranker", Search), ("chat-attachments", Search), (PluginCapabilities.EmbeddingProvider, Search),
         ("branding", Appearance), ("ui-contributions", Appearance), ("top-bar-indicators", Appearance),
         ("indexing-analytics", Analytics), ("savings-report", Analytics), ("feature-map", Analytics),
         (PluginCapabilities.SourceConnector, Connectors), ("mcp-tools", Connectors), ("notification-types", Connectors),

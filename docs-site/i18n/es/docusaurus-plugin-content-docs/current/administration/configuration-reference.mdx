@@ -197,6 +197,9 @@ Política del chat de IA; todo lo demás relacionado con él (modelos, ahorro de
 | `ContextIndex:Chat:DownloadBaseUrl` | texto | (ninguno) | Una réplica compatible con Hugging Face para los modelos de chat del catálogo. Cuando se establece, solo se pueden descargar modelos del catálogo (sumas de comprobación fijadas). HTTP sin cifrar solo se permite para réplicas de bucle local. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | lista de textos | (ninguno) | Hosts que pueden utilizar las descargas y sus redirecciones: nombres exactos o `*.domain`; solo HTTPS; las direcciones no públicas siempre se rechazan. Si está vacía: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | entero | 42949672960 | Tamaño máximo del archivo de modelo que se puede descargar (bytes; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | texto | (ninguno) | Carpeta de las imágenes y los archivos adjuntos a las preguntas del chat. Sin definir: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | entero | 20971520 | Tamaño máximo de una imagen o un archivo que se puede adjuntar (bytes; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | entero | 524288000 | Espacio en disco que pueden ocupar los adjuntos de un usuario (bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | booleano | `true` | `false` elimina por completo la búsqueda web del chat; los administradores no pueden habilitarla. |
 
 ## Entradas adicionales del catálogo de chat {#chat-catalog}

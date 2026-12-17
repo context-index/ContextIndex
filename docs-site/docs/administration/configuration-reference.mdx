@@ -197,6 +197,9 @@ Policy of the AI chat; everything else about it (models, energy saving, GPU) is 
 | `ContextIndex:Chat:DownloadBaseUrl` | text | (none) | A Hugging Face compatible mirror for catalog chat models. When it is set, only catalog models (pinned checksums) can be downloaded. Plain HTTP only for loopback mirrors. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | list of texts | (none) | Hosts downloads and their redirects may use: exact names or `*.domain`; HTTPS only; non-public addresses are always refused. Empty: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | integer | 42949672960 | Largest model file that may be downloaded (bytes; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | text | (none) | Folder of the images and files attached to chat questions. Not set: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | integer | 20971520 | Largest image or file that may be attached (bytes; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | integer | 524288000 | What the attachments of one user may use on disk (bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | boolean | `true` | `false` removes web search from the chat entirely; administrators cannot enable it. |
 
 ## Additional chat catalog entries {#chat-catalog}

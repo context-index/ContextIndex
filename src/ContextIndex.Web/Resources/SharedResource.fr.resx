@@ -8270,4 +8270,24 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Indiquez qui utilise ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Déclaration pour les licences gratuites manquante</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Indiquez qui utilise ContextIndex avant qu'une licence gratuite soit demandée : use = person-private, person-project ou organisation (ou faites la déclaration sur la page ContextIndex Cloud). Rien n'a été envoyé.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Ajouter une image</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Ajouter un fichier</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>Retirer la pièce jointe {0}</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Les images dans le chat nécessitent le plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Les fichiers dans le chat nécessitent le plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Installez et activez le plugin Chat attachments, puis mettez-le en service sous Administration &gt; Plugins &gt; Points d'extension.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Demandez à un administrateur d'installer et de mettre en service le plugin Chat attachments.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Ouvrir la boutique de plugins</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Pièces jointes du chat</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Intégré : le chat n'accepte que du texte ; « Ajouter une image » et « Ajouter un fichier » indiquent le plugin nécessaire.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>Le fichier est vide ou dépasse {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Ce type de fichier ne peut pas être joint.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Les pièces jointes de ce type nécessitent le plugin Chat attachments.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>Le fichier n'a pas été accepté : {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>Le plugin n'a pas pu prendre le fichier. Réessayez ou adressez-vous à votre administrateur.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Une question peut être envoyée avec {0} pièces jointes au plus.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Vos pièces jointes dépasseraient les {0} que vous pouvez enregistrer. Supprimez les conversations dont vous n'avez plus besoin.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>La pièce jointe est introuvable.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>Le modèle '{0}' ne peut pas lire les images. Choisissez un modèle qui lit les images ou retirez les images.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Une image ou un fichier joint n'a pas été utilisé dans cette réponse.</value></data>
 </root>

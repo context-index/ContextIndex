@@ -8270,4 +8270,24 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>صرِّح بمن يستخدم ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>تصريح الترخيص المجاني غير مقدَّم</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>صرِّح بمن يستخدم ContextIndex قبل طلب ترخيص مجاني: use = person-private أو person-project أو organisation (أو قدِّم التصريح في صفحة ContextIndex Cloud). لم يُرسَل أي شيء.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>إضافة صورة</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>إضافة ملف</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>إزالة المرفق {0}</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>تحتاج الصور في المحادثة إلى المكوّن الإضافي Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>تحتاج الملفات في المحادثة إلى المكوّن الإضافي Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>ثبِّت المكوّن الإضافي Chat attachments وفعِّله، ثم شغِّله ضمن الإدارة &gt; المكوّنات الإضافية &gt; نقاط التوسعة.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>اطلب من أحد المسؤولين تثبيت المكوّن الإضافي Chat attachments وتشغيله.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>فتح متجر المكوّنات الإضافية</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>مرفقات المحادثة</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>مدمج: لا تقبل المحادثة إلا النص؛ ويذكر الزرّان «إضافة صورة» و«إضافة ملف» المكوّن الإضافي المطلوب.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>الملف فارغ أو أكبر من {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>لا يمكن إرفاق هذا النوع من الملفات.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>تحتاج المرفقات من هذا النوع إلى المكوّن الإضافي Chat attachments.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>لم يُقبل الملف: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>تعذّر على المكوّن الإضافي استلام الملف. حاول مرة أخرى أو راجع المسؤول.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>لا يمكن إرسال أكثر من {0} من المرفقات مع سؤال واحد.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>ستتجاوز المرفقات المساحة المتاحة للتخزين وهي {0}. احذف المحادثات التي لم تعد تحتاج إليها.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>لم يُعثر على المرفق.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>لا يستطيع النموذج '{0}' قراءة الصور. اختر نموذجًا يقرأ الصور أو أزِل الصور.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>لم يُستخدم أحد الصور أو الملفات المرفقة في هذه الإجابة.</value></data>
 </root>

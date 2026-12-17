@@ -1609,4 +1609,8 @@ validation du manifeste le vérifie). Un plugin publié ne peut le déclarer que
 version minimale, afin qu'aucune version plus ancienne ne fonctionne avec une telle licence.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Particulier, pour un projet (travail, client ou activité commerciale)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Entreprise ou organisation</value></data>
+  <data name="The_attachments_of_a_8f826014" xml:space="preserve"><value>Les pièces jointes d'une conversation, les plus anciennes d'abord : en attente de la question suivante (messageId null) ou envoyées avec une question. Jamais leur contenu.</value></data>
+  <data name="Attach_an_image_or_84d7a6a3" xml:space="preserve"><value>Joindre une image ou un fichier (multipart/form-data, un seul fichier) à la question suivante ; le type est déterminé par le contenu. Nécessite un plugin actif du point d'extension chat-attachments.</value></data>
+  <data name="Remove_an_attachment_that_df0885d0" xml:space="preserve"><value>Retirer une pièce jointe pas encore envoyée (celles envoyées sont supprimées avec leur conversation).</value></data>
+  <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>Identifiant de la pièce jointe dans la conversation.</value></data>
 </root>

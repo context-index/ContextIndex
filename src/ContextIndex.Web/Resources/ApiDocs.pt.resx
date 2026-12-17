@@ -1609,4 +1609,8 @@ validação do manifesto verifica-o). Um plugin publicado só pode declará-lo n
 versão mínima, para que nenhuma versão mais antiga seja executada com uma licença assim.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Particular, para um projeto (trabalho, um cliente ou um negócio)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Empresa ou organização</value></data>
+  <data name="The_attachments_of_a_8f826014" xml:space="preserve"><value>Os anexos de uma conversa, do mais antigo para o mais recente: a aguardar a pergunta seguinte (messageId null) ou enviados com uma. Nunca o respetivo conteúdo.</value></data>
+  <data name="Attach_an_image_or_84d7a6a3" xml:space="preserve"><value>Anexar uma imagem ou um ficheiro (multipart/form-data, um ficheiro) à pergunta seguinte; o tipo é determinado pelo conteúdo. Requer um plugin ativo do ponto de extensão chat-attachments.</value></data>
+  <data name="Remove_an_attachment_that_df0885d0" xml:space="preserve"><value>Remover um anexo ainda não enviado (os enviados são eliminados com a respetiva conversa).</value></data>
+  <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>Id do anexo na conversa.</value></data>
 </root>

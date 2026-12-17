@@ -96,7 +96,7 @@ e altri strumenti possono leggerle:
 | [Database di progetto](./reference/project-databases) | 15 | Sessione, Amministratore |
 | [Chiavi API](./reference/api-keys) | 3 | Sessione |
 | [Report](./reference/reports) | 3 | Sessione |
-| [Chat](./reference/chat) | 23 | Sessione |
+| [Chat](./reference/chat) | 26 | Sessione |
 | [Monitoraggio](./reference/monitoring) | 12 | Sessione |
 | [Le mie notifiche](./reference/my-notifications) | 10 | Sessione |
 | [Account](./reference/account) | 3 | Lettura, Sessione |
@@ -113,7 +113,7 @@ e altri strumenti possono leggerle:
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-425 endpoint in 24 gruppi.
+428 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -193,6 +193,9 @@ e altri strumenti possono leggerle:
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Rinominare una conversazione o modificarne modello, ambito, modalità di risposta (projectSearch, webSearch) o opzioni di generazione (i campi null restano invariati; un modello vuoto seleziona il predefinito; il modello scelto viene preselezionato per la prossima conversazione del chiamante). | Chat | Sessione |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Eliminare una conversazione con tutti i suoi messaggi. | Chat | Sessione |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Porre una domanda (oppure regenerate=true: sostituire l'ultima risposta); la risposta viene trasmessa come server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Chat | Sessione |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | Gli allegati di una conversazione, dal più vecchio: in attesa della domanda successiva (messageId null) o inviati con una domanda. Mai il loro contenuto. | Chat | Sessione |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Allegare un'immagine o un file (multipart/form-data, un solo file) alla domanda successiva; il tipo è deciso dal contenuto. Serve un plugin attivo del punto di estensione chat-attachments. | Chat | Sessione |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Rimuovere un allegato non ancora inviato (quelli inviati vengono eliminati con la loro conversazione). | Chat | Sessione |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Interrompere la risposta in fase di generazione (la risposta parziale viene memorizzata con stato stopped). | Chat | Sessione |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Contrassegnare la conversazione come vista: la sua ultima risposta non è più non letta (l'elenco delle conversazioni e il badge della chat si aggiornano di conseguenza). | Chat | Sessione |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | Le note di memoria della conversazione (Markdown) e se vengono fornite al modello. | Chat | Sessione |

@@ -197,6 +197,9 @@ Règles du chat IA ; tous ses autres paramètres (modèles, économie d'énergi
 | `ContextIndex:Chat:DownloadBaseUrl` | texte | (aucune) | Un miroir compatible avec Hugging Face pour les modèles de chat du catalogue. Lorsque cette clé est définie, seuls les modèles du catalogue (sommes de contrôle fixées) peuvent être téléchargés. HTTP non chiffré uniquement pour les miroirs de bouclage. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | liste de textes | (aucune) | Hôtes que les téléchargements et leurs redirections peuvent utiliser : noms exacts ou `*.domain` ; HTTPS uniquement ; les adresses non publiques sont toujours refusées. Liste vide : `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | entier | 42949672960 | Taille maximale d'un fichier de modèle pouvant être téléchargé (octets ; 40 Go). |
+| `ContextIndex:Chat:AttachmentsDirectory` | texte | (aucune) | Dossier des images et des fichiers joints aux questions du chat. Non défini : `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | entier | 20971520 | Taille maximale d'une image ou d'un fichier pouvant être joint (octets ; 20 Mo). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | entier | 524288000 | Espace disque que les pièces jointes d'un utilisateur peuvent occuper (octets ; 500 Mo). |
 | `ContextIndex:Chat:WebSearchAllowed` | booléen | `true` | `false` retire entièrement la recherche web du chat ; les administrateurs ne peuvent pas l'activer. |
 
 ## Entrées supplémentaires du catalogue de chat {#chat-catalog}

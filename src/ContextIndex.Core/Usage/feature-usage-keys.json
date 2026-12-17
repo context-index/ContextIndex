@@ -1,6 +1,6 @@
 {
   "$comment": "Allow-list of the feature usage counts (usage report schema 2, section features). Keys are category:name. Tests check that every page route, MCP tool, API route group and CLI command of this build is listed, and nothing else of those. The receiver (contextindex-stats/receiver/src/feature-usage-keys.json) is not a copy: it keeps every key of this list, the same settings, and the keys retired here (older clients still send them); counts of keys missing there are dropped. version is the receiver list version this list was last synced with. FeatureUsageTests pins (version, number of keys, SHA-256) of this list and of the receiver's list; when it fails, its comment lists the sync steps.",
-  "version": 5,
+  "version": 6,
   "keys": {
     "page": [
       "/",
@@ -85,9 +85,19 @@
       "/ui-kit"
     ],
     "feature": [
+      "chat-attachment.file",
+      "chat-attachment.image",
       "citation-links.both",
       "citation-links.dashboard",
       "citation-links.local",
+      "extension-point.built-in.chat-attachments",
+      "extension-point.chat-attachments.core",
+      "extension-point.chat-attachments.plugin",
+      "extension-point.fallback.chat-attachments",
+      "extension-point.selected.chat-attachments",
+      "plugin-api.1.10",
+      "plugin-capability.chat-attachments.first-party",
+      "plugin-capability.chat-attachments.third-party",
       "settings.draft.discard",
       "settings.draft.show-errors",
       "accelerators.pack-suggestion.shown.nvidia",
@@ -1762,6 +1772,9 @@
       "chat.analytics-export.remote",
       "chat.analytics.remote",
       "chat.ask.remote",
+      "chat.attachments.add.remote",
+      "chat.attachments.list.remote",
+      "chat.attachments.remove.remote",
       "chat.consent.remote",
       "chat.create.remote",
       "chat.delete-all.remote",

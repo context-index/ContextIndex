@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-428 من الأوامر في 52 من المجموعات.
+431 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -203,6 +203,9 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`chat delete`](#chat-delete) | بعيد | حذف محادثة. |
 | [`chat delete-all`](#chat-delete-all) | بعيد | حذف جميع محادثاتك. |
 | [`chat ask`](#chat-ask) | بعيد | طرح سؤال وطباعة الإجابة أثناء بثها (يجيب --regenerate عن السؤال الأخير مجددًا). |
+| [`chat attachments list`](#chat-attachments-list) | بعيد | صور المحادثة وملفاتها، المنتظرة والمرسلة (دون محتواها إطلاقاً). |
+| [`chat attachments add`](#chat-attachments-add) | بعيد | إرفاق صورة أو ملف بالسؤال التالي (يتطلب المكوّن الإضافي الخاص بنوعه). |
+| [`chat attachments remove`](#chat-attachments-remove) | بعيد | إزالة مرفق لم يُرسَل بعد. |
 | [`chat stop`](#chat-stop) | بعيد | إيقاف الإجابة الجارية. |
 | [`chat feedback`](#chat-feedback) | بعيد | تقييم إجابة. |
 | [`chat consent`](#chat-consent) | بعيد | الرد على طلب المحادثة للوصول إلى مشروع (--allow أو --decline). |
@@ -3825,6 +3828,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | الإجابة عن السؤال الأخير مجددًا. |
 | `--consent-message <id>` | المتابعة بعد طلب وصول إلى مشروع. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+صور المحادثة وملفاتها، المنتظرة والمرسلة (دون محتواها إطلاقاً).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+إرفاق صورة أو ملف بالسؤال التالي (يتطلب المكوّن الإضافي الخاص بنوعه).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| سجل التدقيق | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+إزالة مرفق لم يُرسَل بعد.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| سجل التدقيق | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 

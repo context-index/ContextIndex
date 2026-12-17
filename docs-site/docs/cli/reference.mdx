@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-428 commands in 52 groups.
+431 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -203,6 +203,9 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`chat delete`](#chat-delete) | Remote | Delete a conversation. |
 | [`chat delete-all`](#chat-delete-all) | Remote | Delete all your conversations. |
 | [`chat ask`](#chat-ask) | Remote | Ask a question and print the answer as it streams (--regenerate answers the last question again). |
+| [`chat attachments list`](#chat-attachments-list) | Remote | The images and files of a conversation, waiting and sent (never their content). |
+| [`chat attachments add`](#chat-attachments-add) | Remote | Attach an image or a file to the next question (needs the plugin for its type). |
+| [`chat attachments remove`](#chat-attachments-remove) | Remote | Remove an attachment that was not sent yet. |
 | [`chat stop`](#chat-stop) | Remote | Stop the running answer. |
 | [`chat feedback`](#chat-feedback) | Remote | Rate an answer. |
 | [`chat consent`](#chat-consent) | Remote | Answer a project-access request of the chat (--allow or --decline). |
@@ -3825,6 +3828,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Answer the last question again. |
 | `--consent-message <id>` | Continue after a project-access request. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+The images and files of a conversation, waiting and sent (never their content).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Audited | None |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Attach an image or a file to the next question (needs the plugin for its type).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Audited | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Remove an attachment that was not sent yet.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Audited | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 
