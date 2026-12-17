@@ -96,7 +96,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Proje veritabanları](./reference/project-databases) | 15 | Oturum, Yönetici |
 | [API anahtarları](./reference/api-keys) | 3 | Oturum |
 | [Raporlar](./reference/reports) | 3 | Oturum |
-| [Sohbet](./reference/chat) | 23 | Oturum |
+| [Sohbet](./reference/chat) | 26 | Oturum |
 | [İzleme](./reference/monitoring) | 12 | Oturum |
 | [Bildirimlerim](./reference/my-notifications) | 10 | Oturum |
 | [Hesap](./reference/account) | 3 | Okuma, Oturum |
@@ -113,7 +113,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 425 uç nokta.
+24 grupta 428 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -193,6 +193,9 @@ ve diğer araçlar da bunları okuyabilir:
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Bir konuşmayı yeniden adlandır veya modelini, kapsamını, yanıt modlarını (projectSearch, webSearch) ya da üretim seçeneklerini değiştir (null alanlar değişmez; boş model varsayılanı seçer; seçilen model, çağıranın bir sonraki konuşması için önceden seçilir). | Sohbet | Oturum |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Bir konuşmayı tüm mesajlarıyla birlikte sil. | Sohbet | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Bir soru sor (veya regenerate=true: son yanıtı değiştir); yanıt server-sent events olarak akış hâlinde gelir (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Sohbet | Oturum |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | Bir konuşmanın ekleri, en eskiden başlayarak: sonraki soruyu bekleyenler (messageId null) veya bir soruyla gönderilenler. İçerikleri asla verilmez. | Sohbet | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Sonraki soruya bir görsel veya dosya ekleyin (multipart/form-data, tek dosya); tür içerikten belirlenir. chat-attachments uzantı noktasının etkin bir eklentisini gerektirir. | Sohbet | Oturum |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Henüz gönderilmemiş bir eki kaldırın (gönderilenler konuşmalarıyla birlikte silinir). | Sohbet | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Üretilmekte olan yanıtı durdur (kısmi yanıt stopped durumuyla kaydedilir). | Sohbet | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Konuşmayı görüldü olarak işaretle: son yanıtı artık görülmemiş sayılmaz (konuşma listesi ve sohbet rozeti buna göre güncellenir). | Sohbet | Oturum |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | Konuşmanın hafıza notları (Markdown) ve bunların modele verilip verilmediği. | Sohbet | Oturum |

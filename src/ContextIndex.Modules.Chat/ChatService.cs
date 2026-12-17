@@ -13,6 +13,7 @@ using System.Threading.Channels;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
+using ContextIndex.Modules.Chat.Attachments;
 using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Rag;
@@ -60,7 +61,8 @@ public sealed class ChatService(
     ChatAnswerManager? answers = null,
     ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null,
     IAuditLog? audit = null,
-    ContextIndex.Core.Extensions.ISavingsMeter? savings = null)
+    ContextIndex.Core.Extensions.ISavingsMeter? savings = null,
+    ChatAttachmentService? attachments = null)
 {
     /// <summary>
     /// Audits a change of the caller's chat data: which conversation and which settings (old → new), never the text of questions,
@@ -393,6 +395,7 @@ public sealed class ChatService(
         await db.ChatMessages.Where(m => m.ConversationId == id).ExecuteDeleteAsync(cancellationToken);
         db.ChatConversations.Remove(conversation);
         await db.SaveChangesAsync(cancellationToken);
+        attachments?.Store.DeleteConversation(id);
         await AuditAsync(scope, "chat.conversation-deleted", id.ToString(), null, cancellationToken);
     }
 
@@ -404,6 +407,7 @@ public sealed class ChatService(
         foreach (var id in ids) registry.Stop(id, userId);
         await db.ChatMessages.Where(m => ids.Contains(m.ConversationId)).ExecuteDeleteAsync(cancellationToken);
         var deleted = await db.ChatConversations.Where(c => c.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        foreach (var id in ids) attachments?.Store.DeleteConversation(id);
         await AuditAsync(scope, "chat.conversations-deleted", userId, $"conversations: {deleted}", cancellationToken);
         return deleted;
     }
@@ -665,6 +669,7 @@ public sealed class ChatService(
         var availability = await backend.CheckAsync(model, settings, cancellationToken);
         if (!availability.Available)
             throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, modelText, availability.Message ?? ""));
+        if (attachments is not null) await attachments.EnsureSendableAsync(conversationId, regenerated?.Id, backend, modelText, settings, cancellationToken);
 
         var generation = registry.Begin(conversationId, conversation.UserId, cancellationToken);
         try
@@ -695,6 +700,8 @@ public sealed class ChatService(
             conversation.PartialProjectIdsJson = JsonSerializer.Serialize(projects, Json);
             await db.SaveChangesAsync(cancellationToken);
             await ClearCheckpointAsync(conversationId);
+            // The waiting attachments go with a new question (not with a regeneration).
+            if (regenerated is null) attachments?.Send(conversationId, questionMessage.Id);
             yield return new ChatStreamEvent
             {
                 Type = ChatStreamEventTypes.Started, ConversationId = conversationId, Model = modelText, ProjectIds = projects, Message = View(questionMessage, scope),
@@ -857,8 +864,20 @@ public sealed class ChatService(
             var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;
             var accessDeclined = !projectSearch && !languageSwitch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
             IReadOnlyList<ChatToolDefinition>? offered = offerTools ? releaseNotes is null ? ProjectKnowledgeTools.Definitions : [.. ProjectKnowledgeTools.Definitions, ReleaseNotesTool.Definition] : null;
+            ChatAttachmentPrompt? attached = null;
+            if (attachments is not null)
+            {
+                try
+                {
+                    var readsImages = await ChatAttachmentService.ReadsImagesAsync(backend, modelText, settings, generation.Token);
+                    attached = await attachments.PrepareAsync(conversationId, questionMessage.Id, readsImages, settings.ContextLength / 2, count, warnings, generation.Token);
+                }
+                catch (Exception ex) when (StoppedEarly(ex)) { }
+            }
+            // The attachments take their room first: the history and the sources are fitted into what is left.
             var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offered, projectSearch,
-                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings, accessDeclined, languageSwitch);
+                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens + (attached?.Tokens ?? 0), count, warnings, accessDeclined, languageSwitch);
+            if (attached is not null) messages = attached.ApplyTo(messages);
             // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
             // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models (thinking mode: its own).
             var ownTemperature = Options(conversation).Temperature is not null;

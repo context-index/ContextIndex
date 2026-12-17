@@ -197,6 +197,9 @@ Política do Chat de IA; tudo o resto relacionado com esta funcionalidade (model
 | `ContextIndex:Chat:DownloadBaseUrl` | texto | (nenhum) | Um espelho compatível com Hugging Face para modelos de chat do catálogo. Quando definido, apenas podem ser transferidos modelos do catálogo (somas de verificação fixadas). HTTP simples apenas para espelhos de loopback. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | lista de textos | (nenhum) | Anfitriões que as transferências e os respetivos redirecionamentos podem utilizar: nomes exatos ou `*.domain`; apenas HTTPS; os endereços não públicos são sempre recusados. Vazio: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | inteiro | 42949672960 | Maior ficheiro de modelo que pode ser transferido (bytes; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | texto | (nenhum) | Pasta das imagens e dos ficheiros anexados às perguntas do chat. Não definido: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | inteiro | 20971520 | Tamanho máximo de uma imagem ou de um ficheiro que pode ser anexado (bytes; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | inteiro | 524288000 | Espaço em disco que os anexos de um utilizador podem ocupar (bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | booleano | `true` | `false` remove por completo a pesquisa na web do chat; os administradores não a podem ativar. |
 
 ## Entradas adicionais do catálogo de chat {#chat-catalog}

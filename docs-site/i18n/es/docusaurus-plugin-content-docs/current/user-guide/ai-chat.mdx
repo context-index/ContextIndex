@@ -302,6 +302,21 @@ Para un modelo que no puede pensar, Pensar aparece atenuado. Al pulsarlo, se exp
 Los modelos de las capturas de pantalla (Granite 3.3 2B, Qwen2.5 0.5B) no piensan; los modelos Qwen3 sí. El pensamiento consume hasta el presupuesto de razonamiento (2048 tokens
 de forma predeterminada), además de la longitud de la respuesta.
 
+### Archivos e imágenes {#attachments}
+
+<span class="ci-ui" data-key="ChatAddImage">Añadir imagen</span> y <span class="ci-ui" data-key="ChatAddFile">Añadir archivo</span>, encima del campo de la pregunta, adjuntan imágenes y documentos a su siguiente pregunta. También puede pegarlos en el campo de la pregunta (Ctrl+V) o arrastrarlos y soltarlos sobre el chat.
+
+Los adjuntos necesitan el plugin **Chat attachments**, instalado y activo. Sin él, los dos botones abren un cuadro de diálogo que lo nombra; los administradores pueden abrir desde ahí la tienda de plugins.
+
+<Screenshot name="chat/attachment-plugin" alt="El cuadro de diálogo que nombra el plugin necesario para los adjuntos" pending />
+
+- El plugin activo decide qué tipos de archivo se admiten. El tipo de un archivo se comprueba por su contenido, no solo por su nombre.
+- Hasta 5 adjuntos por pregunta. Un archivo puede tener como máximo 20 MB y todos los adjuntos de un usuario como máximo 500 MB; quien administra el servidor puede cambiar ambos límites en la [configuración](../administration/configuration-reference).
+- El modelo recibe el texto leído de un documento o la propia imagen. Lo que no cabe en la ventana de contexto se omite, y la respuesta lo dice.
+- Las imágenes necesitan un modelo de un endpoint de modelos (Ollama o un servidor compatible con OpenAI) que lea imágenes. Los modelos locales solo admiten texto.
+- Los adjuntos se guardan en el servidor de ContextIndex, solo usted puede usarlos y se eliminan junto con su conversación. Uno que todavía no se ha enviado se quita junto a su nombre.
+- Lo mismo se puede hacer con la [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) y la [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La siguiente pregunta envía los adjuntos pendientes.
+
 ## Leer una respuesta {#reading-an-answer}
 
 <Screenshot

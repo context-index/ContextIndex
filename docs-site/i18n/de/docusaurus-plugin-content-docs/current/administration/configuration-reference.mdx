@@ -199,6 +199,9 @@ Vorgaben für den KI-Chat; alles Weitere dazu (Modelle, Energiesparen, GPU) wird
 | `ContextIndex:Chat:DownloadBaseUrl` | Text | (keiner) | Ein mit Hugging Face kompatibler Spiegel für Chat-Modelle aus dem Katalog. Wenn gesetzt, können nur Katalogmodelle (festgelegte Prüfsummen) heruntergeladen werden. Unverschlüsseltes HTTP nur für Loopback-Spiegel. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | Liste von Texten | (keiner) | Hosts, die Downloads und ihre Weiterleitungen verwenden dürfen: exakte Namen oder `*.domain`; nur HTTPS; nicht öffentliche Adressen werden immer abgelehnt. Leer: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | Ganzzahl | 42949672960 | Grösste Modelldatei, die heruntergeladen werden darf (Bytes; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | Text | (keiner) | Ordner der Bilder und Dateien, die an Chat-Fragen angehängt werden. Nicht gesetzt: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | Ganzzahl | 20971520 | Grösstes Bild oder grösste Datei, die angehängt werden darf (Bytes; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | Ganzzahl | 524288000 | Was die Anhänge eines Benutzers auf der Platte belegen dürfen (Bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | boolesch | `true` | `false` entfernt die Websuche vollständig aus dem Chat; Administratoren können sie nicht aktivieren. |
 
 ## Zusätzliche Chat-Katalogeinträge {#chat-catalog}

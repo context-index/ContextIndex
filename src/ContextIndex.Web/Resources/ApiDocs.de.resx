@@ -1609,4 +1609,8 @@ oder neuer (die Manifestprüfung kontrolliert das). Ein veröffentlichtes Plugin
 angeben, die die Funktionen prüft, mit einer Mindestversion, damit keine ältere Version mit einer solchen Lizenz läuft.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Privatperson, für ein Projekt (Arbeit, Kunde oder Geschäft)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Unternehmen oder Organisation</value></data>
+  <data name="The_attachments_of_a_8f826014" xml:space="preserve"><value>Die Anhänge einer Unterhaltung, älteste zuerst: wartend auf die nächste Frage (messageId null) oder mit einer gesendet. Nie ihr Inhalt.</value></data>
+  <data name="Attach_an_image_or_84d7a6a3" xml:space="preserve"><value>Ein Bild oder eine Datei (multipart/form-data, eine Datei) an die nächste Frage anhängen; der Typ wird am Inhalt erkannt. Braucht ein aktives Plugin des Erweiterungspunkts chat-attachments.</value></data>
+  <data name="Remove_an_attachment_that_df0885d0" xml:space="preserve"><value>Einen noch nicht gesendeten Anhang entfernen (gesendete werden mit ihrer Unterhaltung gelöscht).</value></data>
+  <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>Anhang-ID innerhalb der Unterhaltung.</value></data>
 </root>

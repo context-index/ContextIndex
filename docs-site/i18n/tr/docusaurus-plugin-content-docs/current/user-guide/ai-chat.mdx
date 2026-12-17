@@ -314,6 +314,21 @@ Düşünemeyen bir model için Düşün soluk gösterilir. Buna bastığınızda
 Ekran görüntülerindeki modeller (Granite 3.3 2B, Qwen2.5 0.5B) düşünmez; Qwen3 modelleri düşünür. Düşünme, yanıt uzunluğuna ek olarak
 bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 token).
 
+### Dosyalar ve resimler {#attachments}
+
+Soru alanının üstündeki <span class="ci-ui" data-key="ChatAddImage">Resim ekle</span> ve <span class="ci-ui" data-key="ChatAddFile">Dosya ekle</span>, bir sonraki sorunuza resim ve belge ekler. Bunları soru alanına yapıştırabilir (Ctrl+V) veya sohbetin üzerine sürükleyip bırakabilirsiniz.
+
+Ekler için **Chat attachments** eklentisinin kurulu ve etkin olması gerekir. Eklenti yoksa iki düğme, eklentinin adını veren bir iletişim kutusu açar; yöneticiler oradan eklenti mağazasını açabilir.
+
+<Screenshot name="chat/attachment-plugin" alt="Ekler için gereken eklentinin adını veren iletişim kutusu" pending />
+
+- Hangi dosya türlerinin kabul edileceğine etkin eklenti karar verir. Bir dosyanın türü yalnızca adından değil, içeriğinden denetlenir.
+- Soru başına en çok 5 ek. Bir dosya en çok 20 MB, bir kullanıcının tüm ekleri birlikte en çok 500 MB olabilir; sunucuyu işleten kişi iki sınırı da [yapılandırmada](../administration/configuration-reference) değiştirebilir.
+- Model, belgeden okunan metni veya resmin kendisini alır. Bağlam penceresine sığmayan kısım dışarıda bırakılır ve yanıt bunu belirtir.
+- Resimler için bir model uç noktasında (Ollama veya OpenAI uyumlu bir sunucu) resim okuyabilen bir model gerekir. Yerel modeller yalnızca metin kabul eder.
+- Ekler ContextIndex sunucusunda saklanır, onları yalnızca siz kullanabilirsiniz ve konuşmalarıyla birlikte silinir. Henüz gönderilmemiş bir ek, adının yanından kaldırılır.
+- Aynı işlemler [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) ve [CLI](../cli/reference) ile de yapılır: `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. Sonraki soru bekleyen ekleri gönderir.
+
 ## Bir yanıtı okuma {#reading-an-answer}
 
 <Screenshot

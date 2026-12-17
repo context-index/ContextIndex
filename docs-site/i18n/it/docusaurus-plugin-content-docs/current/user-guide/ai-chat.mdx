@@ -304,6 +304,21 @@ Per un modello che non può ragionare, Ragiona appare attenuato. Premendolo, com
 I modelli negli screenshot (Granite 3.3 2B, Qwen2.5 0.5B) non ragionano; i modelli Qwen3 sì. Il ragionamento usa fino al budget previsto (2048 token
 per impostazione predefinita), in aggiunta alla lunghezza della risposta.
 
+### File e immagini {#attachments}
+
+<span class="ci-ui" data-key="ChatAddImage">Aggiungi immagine</span> e <span class="ci-ui" data-key="ChatAddFile">Aggiungi file</span>, sopra il campo della domanda, allegano immagini e documenti alla tua prossima domanda. Puoi anche incollarli nel campo della domanda (Ctrl+V) o trascinarli sulla chat.
+
+Gli allegati richiedono il plugin **Chat attachments**, installato e attivo. Senza di esso i due pulsanti aprono una finestra di dialogo che lo nomina; gli amministratori possono aprire da lì lo store dei plugin.
+
+<Screenshot name="chat/attachment-plugin" alt="La finestra di dialogo che nomina il plugin necessario per gli allegati" pending />
+
+- È il plugin attivo a decidere quali tipi di file vengono accettati. Il tipo di un file viene controllato dal contenuto, non solo dal nome.
+- Fino a 5 allegati per domanda. Un file può essere al massimo di 20 MB e tutti gli allegati di un utente al massimo di 500 MB; chi gestisce il server può modificare entrambi i limiti nella [configurazione](../administration/configuration-reference).
+- Il modello riceve il testo letto da un documento, oppure l'immagine stessa. Ciò che non entra nella finestra di contesto viene tralasciato, e la risposta lo segnala.
+- Le immagini richiedono un modello di un endpoint di modelli (Ollama o un server compatibile con OpenAI) che legga le immagini. I modelli locali accettano solo testo.
+- Gli allegati sono salvati sul server ContextIndex, puoi usarli solo tu e vengono eliminati insieme alla loro conversazione. Un allegato non ancora inviato si rimuove accanto al suo nome.
+- Lo stesso si può fare con la [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) e la [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La domanda successiva invia gli allegati in attesa.
+
 ## Leggere una risposta {#reading-an-answer}
 
 <Screenshot

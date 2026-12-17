@@ -1609,4 +1609,8 @@ string? PluginNetworkPermission.Endpoint.</value></data>
 με ελάχιστη έκδοση, ώστε καμία παλαιότερη έκδοση να μην εκτελείται με τέτοια άδεια.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>Ιδιώτης, για ένα έργο (εργασία, πελάτη ή επιχείρηση)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>Εταιρεία ή οργανισμός</value></data>
+  <data name="The_attachments_of_a_8f826014" xml:space="preserve"><value>Τα συνημμένα μιας συνομιλίας, από το παλαιότερο: σε αναμονή για την επόμενη ερώτηση (messageId null) ή απεσταλμένα με κάποια. Ποτέ το περιεχόμενό τους.</value></data>
+  <data name="Attach_an_image_or_84d7a6a3" xml:space="preserve"><value>Επισύναψη εικόνας ή αρχείου (multipart/form-data, ένα αρχείο) στην επόμενη ερώτηση· ο τύπος κρίνεται από το περιεχόμενο. Απαιτεί ενεργή πρόσθετη λειτουργία του σημείου επέκτασης chat-attachments.</value></data>
+  <data name="Remove_an_attachment_that_df0885d0" xml:space="preserve"><value>Αφαίρεση συνημμένου που δεν έχει σταλεί ακόμη (τα απεσταλμένα διαγράφονται μαζί με τη συνομιλία τους).</value></data>
+  <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>Αναγνωριστικό συνημμένου εντός της συνομιλίας.</value></data>
 </root>

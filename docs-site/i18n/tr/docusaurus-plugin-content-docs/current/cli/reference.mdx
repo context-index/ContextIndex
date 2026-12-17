@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 428 komut.
+52 grupta 431 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -203,6 +203,9 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`chat delete`](#chat-delete) | Uzak | Bir konuşmayı siler. |
 | [`chat delete-all`](#chat-delete-all) | Uzak | Tüm konuşmalarınızı siler. |
 | [`chat ask`](#chat-ask) | Uzak | Bir soru sorar ve yanıtı akış hâlinde geldikçe yazdırır (--regenerate son soruyu yeniden yanıtlar). |
+| [`chat attachments list`](#chat-attachments-list) | Uzak | Bir konuşmanın bekleyen ve gönderilmiş görselleri ve dosyaları (içerikleri asla verilmez). |
+| [`chat attachments add`](#chat-attachments-add) | Uzak | Sonraki soruya bir görsel veya dosya ekleyin (türüne uygun eklentiyi gerektirir). |
+| [`chat attachments remove`](#chat-attachments-remove) | Uzak | Henüz gönderilmemiş bir eki kaldırın. |
 | [`chat stop`](#chat-stop) | Uzak | Süren yanıtı durdurur. |
 | [`chat feedback`](#chat-feedback) | Uzak | Bir yanıtı değerlendirir. |
 | [`chat consent`](#chat-consent) | Uzak | Sohbetin bir proje erişim isteğini yanıtlar (--allow veya --decline). |
@@ -3825,6 +3828,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Son soruyu yeniden yanıtlar. |
 | `--consent-message <id>` | Bir proje erişim isteğinden sonra devam eder. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+Bir konuşmanın bekleyen ve gönderilmiş görselleri ve dosyaları (içerikleri asla verilmez).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Denetim kaydı | Yok |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Sonraki soruya bir görsel veya dosya ekleyin (türüne uygun eklentiyi gerektirir).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Denetim kaydı | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Henüz gönderilmemiş bir eki kaldırın.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Denetim kaydı | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 

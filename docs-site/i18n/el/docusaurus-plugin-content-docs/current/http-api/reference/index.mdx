@@ -96,7 +96,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Βάσεις δεδομένων έργων](./reference/project-databases) | 15 | Συνεδρία, Διαχειριστής |
 | [Κλειδιά API](./reference/api-keys) | 3 | Συνεδρία |
 | [Αναφορές](./reference/reports) | 3 | Συνεδρία |
-| [Συνομιλία](./reference/chat) | 23 | Συνεδρία |
+| [Συνομιλία](./reference/chat) | 26 | Συνεδρία |
 | [Παρακολούθηση](./reference/monitoring) | 12 | Συνεδρία |
 | [Οι ειδοποιήσεις μου](./reference/my-notifications) | 10 | Συνεδρία |
 | [Λογαριασμός](./reference/account) | 3 | Ανάγνωση, Συνεδρία |
@@ -113,7 +113,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-425 τελικά σημεία σε 24 ομάδες.
+428 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -193,6 +193,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Μετονομασία μιας συνομιλίας ή αλλαγή του μοντέλου, του εύρους, των λειτουργιών απάντησης (projectSearch, webSearch) ή των επιλογών παραγωγής της (τα πεδία null δεν αλλάζουν· ένα κενό μοντέλο επιλέγει την προεπιλογή· το επιλεγμένο μοντέλο προεπιλέγεται για την επόμενη συνομιλία του καλούντος). | Συνομιλία | Συνεδρία |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Διαγραφή μιας συνομιλίας με όλα τα μηνύματά της. | Συνομιλία | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Υποβολή ερώτησης (ή regenerate=true: αντικατάσταση της τελευταίας απάντησης)· η απάντηση μεταδίδεται ως server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Συνομιλία | Συνεδρία |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | Τα συνημμένα μιας συνομιλίας, από το παλαιότερο: σε αναμονή για την επόμενη ερώτηση (messageId null) ή απεσταλμένα με κάποια. Ποτέ το περιεχόμενό τους. | Συνομιλία | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Επισύναψη εικόνας ή αρχείου (multipart/form-data, ένα αρχείο) στην επόμενη ερώτηση· ο τύπος κρίνεται από το περιεχόμενο. Απαιτεί ενεργή πρόσθετη λειτουργία του σημείου επέκτασης chat-attachments. | Συνομιλία | Συνεδρία |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Αφαίρεση συνημμένου που δεν έχει σταλεί ακόμη (τα απεσταλμένα διαγράφονται μαζί με τη συνομιλία τους). | Συνομιλία | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Διακοπή της απάντησης που παράγεται (η μερική απάντηση αποθηκεύεται με status stopped). | Συνομιλία | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Σήμανση της συνομιλίας ως αναγνωσμένης: η τελευταία απάντησή της δεν θεωρείται πλέον αδιάβαστη (η λίστα συνομιλιών και το σήμα της συνομιλίας ενημερώνονται ανάλογα). | Συνομιλία | Συνεδρία |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | Οι σημειώσεις μνήμης της συνομιλίας (Markdown) και αν δίνονται στο μοντέλο. | Συνομιλία | Συνεδρία |

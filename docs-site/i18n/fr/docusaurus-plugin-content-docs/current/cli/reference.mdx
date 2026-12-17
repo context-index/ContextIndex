@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-428 commandes dans 52 groupes.
+431 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -203,6 +203,9 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`chat delete`](#chat-delete) | Distant | Supprimer une conversation. |
 | [`chat delete-all`](#chat-delete-all) | Distant | Supprimer toutes vos conversations. |
 | [`chat ask`](#chat-ask) | Distant | Poser une question et afficher la réponse au fil de sa génération (--regenerate répond de nouveau à la dernière question). |
+| [`chat attachments list`](#chat-attachments-list) | Distant | Les images et les fichiers d'une conversation, en attente et envoyés (jamais leur contenu). |
+| [`chat attachments add`](#chat-attachments-add) | Distant | Joindre une image ou un fichier à la question suivante (nécessite le plugin pour son type). |
+| [`chat attachments remove`](#chat-attachments-remove) | Distant | Retirer une pièce jointe pas encore envoyée. |
 | [`chat stop`](#chat-stop) | Distant | Arrêter la réponse en cours. |
 | [`chat feedback`](#chat-feedback) | Distant | Évaluer une réponse. |
 | [`chat consent`](#chat-consent) | Distant | Répondre à une demande d'accès à un projet du chat (--allow ou --decline). |
@@ -3825,6 +3828,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Répondre de nouveau à la dernière question. |
 | `--consent-message <id>` | Continuer après une demande d'accès à un projet. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+Les images et les fichiers d'une conversation, en attente et envoyés (jamais leur contenu).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Audité | Aucun |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Joindre une image ou un fichier à la question suivante (nécessite le plugin pour son type).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Audité | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Retirer une pièce jointe pas encore envoyée.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Audité | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 

@@ -1477,6 +1477,17 @@ public sealed partial class DocsScenario
                 await page.Locator("[data-testid=chat-toggle-reasoning]").ClickAsync(new() { Force = true });
             });
 
+            // No plugin takes attachments here, so "Add image" names the plugin that is needed.
+            await TryShotAsync("chat/attachment-plugin", variant, async () =>
+            {
+                await page.Locator("[data-testid=chat-add-image]").ClickAsync();
+                await page.Locator("[data-testid=chat-attachment-plugin-dialog]").WaitForAsync();
+                await page.WaitForTimeoutAsync(400);
+                await shots.DetailAsync(page, variant, "chat/attachment-plugin", "[data-testid=chat-attachment-plugin-dialog]");
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(300);
+            });
+
             await TryShotAsync("chat/options", variant, async () =>
             {
                 await page.Locator("[data-testid=chat-options-toggle]").ClickAsync();

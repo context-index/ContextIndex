@@ -469,6 +469,14 @@ public static class DependencyInjection
         // runtime is registered by the web host (ContextIndex.Infrastructure.LlamaCpp) and loads llama.cpp only for the first generation.
         services.AddChatModule(options.Chat);
         services.AddScoped<IChatDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // Images and files attached to chat questions (extension point chat-attachments): files below the data directory, per conversation.
+        services.AddSingleton(sp => new ContextIndex.Modules.Chat.Attachments.ChatAttachmentStore(
+            string.IsNullOrWhiteSpace(options.Chat.AttachmentsDirectory)
+                ? Path.Combine(sp.GetRequiredService<DataPaths>().DataDirectory, "chat-attachments")
+                : Path.GetFullPath(Environment.ExpandEnvironmentVariables(options.Chat.AttachmentsDirectory)),
+            sp.GetRequiredService<ILogger<ContextIndex.Modules.Chat.Attachments.ChatAttachmentStore>>()));
+        services.AddSingleton<ContextIndex.Modules.Chat.Attachments.IChatAttachmentTextExtractor, Chat.ChatAttachmentTextExtractor>();
+        services.AddScoped<ContextIndex.Modules.Chat.Attachments.ChatAttachmentService>();
         services.AddSingleton<ChatSettingsStore>();
         services.AddSingleton<IChatSettingsStore>(sp => sp.GetRequiredService<ChatSettingsStore>());
         services.AddSingleton<IChatSecretStore, ChatSecretStore>();

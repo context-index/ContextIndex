@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-428 Befehle in 52 Gruppen.
+431 Befehle in 52 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -203,6 +203,9 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`chat delete`](#chat-delete) | Remote | Eine Unterhaltung löschen. |
 | [`chat delete-all`](#chat-delete-all) | Remote | Alle deine Unterhaltungen löschen. |
 | [`chat ask`](#chat-ask) | Remote | Eine Frage stellen und die Antwort ausgeben, während sie gestreamt wird (--regenerate beantwortet die letzte Frage erneut). |
+| [`chat attachments list`](#chat-attachments-list) | Remote | Die Bilder und Dateien einer Unterhaltung, wartende und gesendete (nie ihr Inhalt). |
+| [`chat attachments add`](#chat-attachments-add) | Remote | Ein Bild oder eine Datei an die nächste Frage anhängen (braucht das Plugin für den Typ). |
+| [`chat attachments remove`](#chat-attachments-remove) | Remote | Einen noch nicht gesendeten Anhang entfernen. |
 | [`chat stop`](#chat-stop) | Remote | Die laufende Antwort stoppen. |
 | [`chat feedback`](#chat-feedback) | Remote | Eine Antwort bewerten. |
 | [`chat consent`](#chat-consent) | Remote | Eine Anfrage des Chats für Projektzugriff beantworten (--allow oder --decline). |
@@ -3825,6 +3828,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Die letzte Frage erneut beantworten. |
 | `--consent-message <id>` | Nach einer Anfrage für Projektzugriff fortfahren. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+Die Bilder und Dateien einer Unterhaltung, wartende und gesendete (nie ihr Inhalt).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Auditiert | Keine |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Ein Bild oder eine Datei an die nächste Frage anhängen (braucht das Plugin für den Typ).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Auditiert | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Einen noch nicht gesendeten Anhang entfernen.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Auditiert | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 

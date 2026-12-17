@@ -80,7 +80,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [قواعد بيانات المشاريع](./reference/project-databases) | 15 | جلسة، مسؤول |
 | [مفاتيح API](./reference/api-keys) | 3 | جلسة |
 | [التقارير](./reference/reports) | 3 | جلسة |
-| [المحادثة](./reference/chat) | 23 | جلسة |
+| [المحادثة](./reference/chat) | 26 | جلسة |
 | [المراقبة](./reference/monitoring) | 12 | جلسة |
 | [إشعاراتي](./reference/my-notifications) | 10 | جلسة |
 | [الحساب](./reference/account) | 3 | قراءة، جلسة |
@@ -97,7 +97,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
-425 نقطة نهاية في 24 مجموعة.
+428 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -177,6 +177,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | إعادة تسمية محادثة أو تغيير نموذجها أو نطاقها أو أوضاع الإجابة (projectSearch وwebSearch) أو خيارات التوليد (لا تتغير الحقول ذات القيمة null؛ ويختار النموذج الفارغ النموذج الافتراضي؛ ويُحدَّد النموذج المختار مسبقًا في المحادثة التالية للمستدعي). | المحادثة | جلسة |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | حذف محادثة مع جميع رسائلها. | المحادثة | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done \| error). | المحادثة | جلسة |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | مرفقات المحادثة، الأقدم أولاً: المنتظرة للسؤال التالي (messageId يساوي null) أو المرسلة مع سؤال. لا يُعاد محتواها أبداً. | المحادثة | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | إرفاق صورة أو ملف (multipart/form-data، ملف واحد) بالسؤال التالي، ويُحدَّد النوع من المحتوى. يتطلب مكوّناً إضافياً نشطاً لنقطة التوسعة chat-attachments. | المحادثة | جلسة |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | إزالة مرفق لم يُرسَل بعد (المرفقات المرسلة تُحذف مع محادثتها). | المحادثة | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | إيقاف الإجابة الجاري توليدها (تُخزَّن الإجابة الجزئية بالحالة stopped). | المحادثة | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | وسم المحادثة بأنها مقروءة: لم تعد إجابتها الأخيرة غير مقروءة (وتتحدّث قائمة المحادثات وشارة المحادثة تبعًا لذلك). | المحادثة | جلسة |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | ملاحظات ذاكرة المحادثة (Markdown) وما إذا كانت تُقدَّم للنموذج. | المحادثة | جلسة |

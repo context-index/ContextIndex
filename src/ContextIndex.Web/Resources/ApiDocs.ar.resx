@@ -1609,4 +1609,8 @@ string? PluginNetworkPermission.Endpoint.</value></data>
 حد أدنى لرقم الإصدار حتى لا يعمل أي إصدار أقدم بمثل هذا الترخيص.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>فرد لمشروع (عمل أو عميل أو نشاط تجاري)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>شركة أو جهة</value></data>
+  <data name="The_attachments_of_a_8f826014" xml:space="preserve"><value>مرفقات المحادثة، الأقدم أولاً: المنتظرة للسؤال التالي (messageId يساوي null) أو المرسلة مع سؤال. لا يُعاد محتواها أبداً.</value></data>
+  <data name="Attach_an_image_or_84d7a6a3" xml:space="preserve"><value>إرفاق صورة أو ملف (multipart/form-data، ملف واحد) بالسؤال التالي، ويُحدَّد النوع من المحتوى. يتطلب مكوّناً إضافياً نشطاً لنقطة التوسعة chat-attachments.</value></data>
+  <data name="Remove_an_attachment_that_df0885d0" xml:space="preserve"><value>إزالة مرفق لم يُرسَل بعد (المرفقات المرسلة تُحذف مع محادثتها).</value></data>
+  <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>معرّف المرفق ضمن المحادثة.</value></data>
 </root>

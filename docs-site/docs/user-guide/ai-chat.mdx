@@ -313,6 +313,21 @@ For a model that cannot think, Think is shown dimmed. Pressing it explains why a
 The models of the screenshots (Granite 3.3 2B, Qwen2.5 0.5B) do not think; Qwen3 models do. Thinking uses up to a reasoning budget (2048 tokens
 by default) on top of the answer length.
 
+### Files and images {#attachments}
+
+<span class="ci-ui" data-key="ChatAddImage">Add image</span> and <span class="ci-ui" data-key="ChatAddFile">Add file</span> above the composer attach pictures and documents to your next question. You can also paste them into the question field (Ctrl+V) or drop them onto the chat.
+
+Attachments need the **Chat attachments** plugin, installed and active. Without it the two buttons open a dialog that names the plugin; administrators can open the plugin store from there.
+
+<Screenshot name="chat/attachment-plugin" alt="The dialog that names the plugin needed for attachments" pending />
+
+- The active plugin decides which file types are taken. A file's type is checked from its content, not only from its name.
+- Up to 5 attachments per question. One file may be at most 20 MB and all attachments of one user at most 500 MB; an operator can change both in the [configuration](../administration/configuration-reference).
+- The model receives the text read from a document, or the image itself. What does not fit into the context window is left out, and the answer says so.
+- Images need a model on a model endpoint (Ollama or an OpenAI-compatible server) that reads images. Local models take text only.
+- Attachments are stored on the ContextIndex server, only you can use them, and they are deleted together with their conversation. One that was not sent yet can be removed next to its name.
+- The [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) and the [CLI](../cli/reference) do the same: `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. The next question sends the waiting attachments.
+
 ## Reading an answer {#reading-an-answer}
 
 <Screenshot
