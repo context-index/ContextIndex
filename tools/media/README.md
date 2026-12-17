@@ -24,6 +24,7 @@ Every command that writes something has `--dry-run`.
 | One screenshot / all screenshots of a component | `media regenerate --id overview/page …` / `media regenerate --component TopBar [--primary] …` |
 | One language / one theme | add `--lang ar` / `--theme dark` to any selection |
 | Everything (never the default) | `media regenerate --force-all --work <dir> --cache <dir>` |
+| Capture on the GPU instead of in software | add `--render-mode gpu` to any selection (see *Render mode*) |
 | Everything that depends on a file | `media find-by-source src/ContextIndex.Web/Components/UI/TopBar.razor` |
 | The full dependencies of one screenshot | `media deps overview/page` |
 | Registry consistency | `media validate [--published]` |
@@ -199,11 +200,70 @@ the pixels may differ). Then:
 - **changed**: the new image replaces the old one in the target checkout (temporary file, then rename) and the registry gets its
   checksum (`regenerated`);
 - **failed** (the generator exits with an error, or wrote no image): nothing is replaced, checksums stay, the variant is `failed`
-  with the reason; the next `--outdated` run retries it;
+  with the reason; the next `--outdated` run retries it, or `--retry-failed` repeats only the failures of the last run;
 - the rest is `skipped` (counted in the report).
 
 The site metadata (`docs-site/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
 screenshot branch and the registry, index and metadata on the working branch (see *Storage*).
+
+#### A run that survives a stop
+
+A run never has to start again from the beginning, whatever stopped it (an error, Ctrl+C, a crash, a blue screen, a reboot). Every
+generator run is a batch that is **committed as a whole before the next one starts**: its images are published (temporary file, flush,
+rename), the site metadata and the registry are written the same way, and then one record per variant goes into the **run journal**
+(`<work>/media-run/run-journal.jsonl`, JSON Lines, rewritten atomically; a damaged line is skipped and its variant is done again). Only
+then are the batch's temporary files deleted. A stop therefore repeats at most the batch that was running.
+
+| Option | What it does |
+|---|---|
+| (none) | a run after a finished one starts afresh (the old journal is discarded); after an unfinished one it continues by itself: variants the journal records as done for the same sources are not repeated, and a variant that failed for the same sources is reported, not repeated |
+| `--resume` | insists on an unfinished run (stops with a message if there is none); alone, it selects every outdated, failed and missing variant |
+| `--restart` | forgets the journal and starts from the beginning |
+| `--retry-failed` | repeats only the variants the journal records as failed, within the `--id`, `--lang` and `--theme` filters |
+
+- **One failing variant never fails the others.** A refused capture, a generator that cannot start, an image that cannot be published
+  fails only its variant (or, for a generator crash, its batch); the run goes on and ends with exit code 1 and the list of failures. If
+  the generator fails after it took some captures and saved its manifest, those captures are composed (`--compose-only`) and only the
+  ones it did not reach fail.
+- **Two runs cannot share a work folder:** `<work>/media-run/run.lock` is an exclusive open, which the operating system releases when the
+  process ends however it ends, so a stale lock never has to be removed.
+- **The disk does not fill up.** The staged and previous image of a variant and its raw capture are deleted as soon as the variant is
+  committed (`--keep-captures` keeps the captures, the input of `--compose-only`), the generator's per-step data folders
+  (`<work>/data-*`; never `<work>/data`, the models installation) when its process ends, the staging folder when the run ends.
+  `--min-free-gb` (default 10; 0 turns it off) is checked on the work drive and the repository drive before every generator run: below it
+  the run deletes its own temporary files, waits up to `--disk-wait-minutes` (default 30) and then stops with the journal unfinished
+  (exit code 1; free some space and run again with `--resume`). `tools/showcase` is built once per process; `--no-build` skips even
+  that when the caller built it.
+- **Where it stands:** `media status --work <dir>` prints whether the run is unfinished and, per language, the images that are valid,
+  outdated, missing or to retake next to what the run has done, failed or not attempted, plus the total and the average per variant of
+  the last run (the generator works per batch, so the time of a variant is its batch's).
+- **Results aside:** `--output-dir <dir> --tag <name>` copies every finished image to
+  `<id with / as ->.<lang>.<theme>.<tag>.<ext>` in that folder and changes neither the published images, the registry, the site metadata
+  nor the indexes; the run has its own journal (`run-journal.<tag>.jsonl`, `media status --work <dir> --tag <name>`). For timing tests
+  and comparisons of two renderers.
+
+Limit: a generator process that is killed loses the captures of its current batch (it saves its capture manifest only when it ends), so
+that batch is taken again; raising that needs a change to the capture engine, which marks every screenshot outdated.
+
+#### Render mode
+
+`--render-mode software|gpu` says how the generator's Chromium draws. **`software`** is the default and the deterministic baseline.
+**`gpu`** runs the full Chromium build (channel `chromium`) on ANGLE with GPU rasterization: Direct3D 11 on Windows, Vulkan without a
+window surface on Linux (**not tested on Linux**); other platforms are refused. A GPU run never falls back silently: when Chromium's
+GPU report (the data behind `chrome://gpu`) says software or says nothing, the generator stops and the variants fail. GPU pixels depend on the hardware and the driver, so two machines
+need not produce identical images.
+
+- The mode is set on the generator's process (`CONTEXTINDEX_SHOWCASE_BROWSER_ARGS`, `_BROWSER_CHANNEL`, `_REQUIRE_GPU`); a software
+  run removes these variables, also when the shell has them.
+- The registry records `renderer: "gpu"` per image it replaced; an entry without it is software. A **preserved** image (no meaningful
+  visual change) stays the old file and keeps its renderer.
+- `media status` counts the images per renderer and lists screenshots that mix them; `media validate` **warns** about each such
+  screenshot. A warning, not an error: regenerating one language or theme on the GPU is a normal ticket step and must not break the build.
+- A run in another render mode is a new run: an unfinished run of the other mode is not continued (`--resume` and `--retry-failed`
+  stop and name the mode to use).
+- With `--compose-only` use the mode the captures were taken in; the recorded renderer is the mode of the composing run.
+
+To compare the two without touching anything published, give each run its own tag: `--render-mode gpu --output-dir <dir> --tag gpu`.
 
 **Binding existing images without a new capture** (`media confirm`, owner decision 2026-12-05). The documentation shows only `valid`
 variants; an `outdated` one appears as "An updated screenshot is being prepared". When a change cannot alter the picture (the capture

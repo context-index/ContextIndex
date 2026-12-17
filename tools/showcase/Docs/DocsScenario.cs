@@ -33,8 +33,9 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
     public const string AdminUserName = "admin";
     public const string AdminDisplayName = "Administrator";
 
-    /// <summary>Default chat models: small catalog models (Granite 3.3 2B, 1.5 GB, as the default; Qwen2.5 0.5B, 0.5 GB, pinned to an iGPU).</summary>
-    public static readonly string[] DefaultChatModels = ["granite-3.3-2b-instruct-q4km", "qwen2.5-0.5b-instruct-q4km"];
+    /// <summary>Default chat models: small catalog models (IBM Granite 4.0 Micro 3B, 2.1 GB, as the default: owner decision 2026-12-16, it answers in
+    /// every UI language; Qwen2.5 0.5B, 0.5 GB, pinned to an iGPU).</summary>
+    public static readonly string[] DefaultChatModels = ["granite-4.0-micro-q4km", "qwen2.5-0.5b-instruct-q4km"];
 
     private static readonly string[] Questions =
     [
@@ -84,7 +85,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        await using var browser = await playwright.Chromium.LaunchAsync(Capture.LaunchOptions());
+        await Capture.ReportRendererAsync(browser, log);
 
         try
         {

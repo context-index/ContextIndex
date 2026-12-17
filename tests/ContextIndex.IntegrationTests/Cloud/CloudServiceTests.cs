@@ -145,6 +145,24 @@ public sealed class CloudServiceTests
 
     private static CloudFreeLicenseRequest Confirmed(FakeCloud cloud) => new(true, cloud.TermsVersion);
 
+    /// <summary>The page, the link poll and the background worker all save the one connection row: no change may be lost.</summary>
+    [Fact]
+    public async Task Concurrent_changes_of_the_connection_state_are_all_kept()
+    {
+        await using var setup = await CreateAsync();
+        var store = setup.Env.Services.GetRequiredService<CloudStateStore>();
+        await Task.WhenAll(Enumerable.Range(0, 40).Select(_ => Task.Run(async () =>
+        {
+            await using var scope = setup.Env.Services.CreateAsyncScope();
+            await store.UpdateConnectionAsync(scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>(), "system",
+                s => s with { LicenseEmail = s.LicenseEmail + "x" }, Ct);
+        }, Ct)));
+
+        await using var read = setup.Env.Services.CreateAsyncScope();
+        var state = await store.ReadConnectionAsync(read.ServiceProvider.GetRequiredService<ContextIndexDbContext>(), Ct);
+        Assert.Equal(40, state.LicenseEmail?.Length);
+    }
+
     [Fact]
     public async Task With_the_release_switch_off_nothing_is_offered_and_no_request_is_made()
     {

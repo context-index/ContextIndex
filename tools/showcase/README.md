@@ -19,7 +19,7 @@ into a worktree of that branch, `docs-site/screenshots` by default (`npm run fet
 `--screenshots <dir>` for another one); commit them there, push the branch, then commit `screenshots.json` in main.
 
 **Prerequisites:** the .NET SDK of `global.json`; Playwright's Chromium (installed on the first capture run); a model cache for the
-embedding model and the two chat models (`--cache`, about 2 GB, downloaded once); a work folder that is kept between runs (`--work`:
+embedding model and the two chat models (`--cache`, about 3 GB, downloaded once); a work folder that is kept between runs (`--work`:
 clones, data directories and the raw captures in `<work>/docs-captures`). `--postgres-admin "<connection string>"` adds the PostgreSQL
 failure screenshots.
 
@@ -41,6 +41,25 @@ text or another number, never at the image edge; in the new styles each number a
 a small dot just outside its element (at least 6 px of line, across no text, no control, no other ring and no other marked element),
 and an image whose number has no such line fails. A failure names the image, the number and its region. The capture refuses a
 numbered region that is missing, hidden, zero-size, scrolled out of view or outside the crop, and a table that is cut off at the side.
+
+**Chat screenshots (`chat/page`, `chat/answer`, `chat/consent`; owner decision 2026-12-16):** the answers are real, never scripted.
+They come from a local llama model on the GPU, so the model chip, the accelerator (GPU name) and the speed (tokens per second) in the
+stats line are the real ones.
+
+- **Model:** IBM Granite 4.0 Micro 3B (`granite-4.0-micro-q4km`, 2.1 GB), the first entry of `DocsScenario.DefaultChatModels`. Granite
+  3.3 2B was tested too and is not used: it drifts into English or garbled text in Arabic and Greek. A model that is not in
+  `<cache>/chat-models/<id>/` is not downloaded by the `workspace` step: install it first (the `models` step, or copy the folder with its
+  `manifest.json`; the weights never go into a git repository).
+- **Questions per language:** each UI language asks its own questions (`LocalizedChatQuestions` in `Docs/DocsWorkspace.cs`), once per
+  language; the conversations are created again for every language after the first.
+- **Answer rules:** the catalog entry's `PromptSuffix` (`ChatModelCatalog.cs`) carries them: `{language}` is replaced with the language
+  name, so the whole answer is in the UI language even when the sources are English; 3 to 5 short points, about 80 to 150 words; only
+  files, functions and code that appear in the sources, cited as `[P1]`; no repeated sentence. Write the language rule with the
+  placeholder, never as a fixed English sentence: an English instruction after an Arabic question pulls a small model into English.
+  `RepeatPenalty = 1.1` stops loops. An answer that is too long is clipped by the page and the capture fails ("scrolled out of view").
+- **Review before a regeneration:** look at the Arabic (right to left) and Greek variants first: the answer is in that language, cites
+  its sources, invents no file and ends with a full sentence; the stats line reads right to left with the accelerator name left to right.
+- **Machine:** one capture process at a time (a GPU lease); the chat answers use the GPU, every other page is software-rendered.
 
 **Languages and parallel runs:** `--langs de,fr` limits a run (capture, `--compose-only`, `--check-markers`) to some languages;
 without it a capture run takes all nine, and a compose or check takes the languages of the work folder's captures. Only the run's

@@ -231,6 +231,28 @@ public sealed class ResponsiveTableTests(ResponsiveTableTests.TablesServerFixtur
         await AssertHealthyAsync();
     }
 
+    /// <summary>
+    /// The notification event type matrix in the languages with the longest channel names ("Correo electrónico", "Dans l'application",
+    /// "Εντός εφαρμογής"): its headers wrap between words, so it fits its box at 1200 px (it was 864 px in a box of 846 px in Spanish).
+    /// </summary>
+    [Theory]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("el")]
+    [InlineData("pt")]
+    [InlineData("it")]
+    public async Task The_notification_matrices_fit_in_long_languages(string language)
+    {
+        await Page.SetViewportSizeAsync(1200, 900);
+        await GotoAsync("/");
+        await SwitchLanguageAsync(language);
+        await GotoAsync("/admin/notifications?tab=types");
+        await Expect(Page.GetByTestId("ntf-type-matrix")).ToBeVisibleAsync();
+        var problems = await CheckPageAndTabsAsync("/admin/notifications?tab=types");
+        Assert.True(problems.Count == 0, $"Tables wider than their container at 1200 px in {language}:" + Environment.NewLine + string.Join(Environment.NewLine, problems));
+        await AssertHealthyAsync();
+    }
+
     [Fact]
     public async Task The_widest_tables_fit_in_arabic_and_the_pages_do_not_scroll_sideways_on_a_phone()
     {

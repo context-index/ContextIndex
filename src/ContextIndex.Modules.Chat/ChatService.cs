@@ -876,7 +876,8 @@ public sealed class ChatService(
             var anySources = evidence.Count > 0 || webSources.Count > 0;
             var offerTools = toolsEnabled && inScope.Count > 0 && capabilities.Tools;
             var suffix = (anySources && catalogEntry?.CitationReminder == true ? PromptBuilder.CitationReminder(evidence.Count > 0, webSources.Count > 0) : "")
-                         + (catalogEntry?.PromptSuffix ?? "")
+                         // The model's own answer rules; {language} is the reply language by name (an English rule after the question otherwise pulls the answer into English).
+                         + (catalogEntry?.PromptSuffix?.Replace("{language}", PromptBuilder.LanguageName(language)) ?? "")
                          // Hybrid reasoning models (Qwen3): thinking only when the conversation shows it; otherwise off for speed.
                          + (capabilities.ReasoningSwitch ? showReasoning ? " /think" : " /no_think" : "");
             var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;

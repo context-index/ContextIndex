@@ -102,6 +102,9 @@ public sealed partial class DocsPartC
 
         // The packages on this server (P2-05): imported like an offline site does (small stand-in files; the hashes match SHA256SUMS.txt).
         var packages = target.Services.GetRequiredService<ClientAgentPackageService>();
+        // A development build's version carries its commit as build metadata (0.9.0-dev+<commit>), which no package file name may hold: the
+        // docs host offers the packages of the version without it, as a release does.
+        packages.Version = packages.Version.Split('+')[0];
         await using (var import = packages.BeginImport())
         {
             var sums = new System.Text.StringBuilder();
@@ -170,12 +173,16 @@ public sealed partial class DocsPartC
                 await GotoAsync(page, "/admin/client-agents?tab=downloads");
                 await page.Locator("[data-testid=agent-packages-summary]").WaitForAsync();
                 await SettleAsync(page);
+                // The buttons beside the section title, as in English: Greek wraps them under the description, with no free place for a number.
+                var window = await shots.FitRowAsync(page, "[data-ui-id='admin.client-agents.downloads'] .ci-section-titles",
+                    "[data-ui-id='admin.client-agents.downloads.import']", "client-agents/admin-downloads");
                 await PageAsync(page, variant, "client-agents/admin-downloads", "/admin/client-agents?tab=downloads", new Regions
                 {
                     { "packages", "[data-ui-id='admin.client-agents.downloads']" },
                     { "fetch", "[data-ui-id='admin.client-agents.downloads.fetch']" },
                     { "import", "[data-ui-id='admin.client-agents.downloads.import']" },
                 });
+                await DocsShots.RestoreWindowAsync(page, window);
 
                 await GotoAsync(page, "/admin/client-agents?tab=devices");
                 await page.Locator("[data-testid=agent-admin-revoke]").First.WaitForAsync();
