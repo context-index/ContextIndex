@@ -235,6 +235,9 @@ Voci del catalogo gestite dall'operatore, ad esempio modelli replicati su mirror
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | booleano | `false` | Il ragionamento viene attivato o disattivato per ogni richiesta tramite il prompt (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | booleano | `false` | Chiamata di funzioni nel formato Hermes/Qwen (gli strumenti di sola lettura del progetto). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | booleano | (nessuno) | Il modello legge le immagini tramite il proprio file di proiettore multimodale (`mmproj`): `true` o `false`, come indicato nella scheda del modello; non impostato: sconosciuto. Una volta installato, il modello legge le immagini non appena il file del proiettore si trova accanto al file del modello. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | testo | (nessuno) | Il file del proiettore di immagini (`mmproj`) nello stesso repository e nella stessa revisione; viene scaricato con il modello perché legga le immagini. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | testo | (nessuno) | SHA-256 del file del proiettore. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | intero | 0 | Dimensione del file del proiettore in byte. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | numero | (nessuno) | Campionamento durante il ragionamento: temperatura. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | numero | (nessuno) | Campionamento durante il ragionamento: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | booleano | `true` | Ripete la regola sulle citazioni dopo la domanda. |

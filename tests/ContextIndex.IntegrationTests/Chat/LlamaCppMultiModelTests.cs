@@ -38,7 +38,8 @@ public sealed class LlamaCppMultiModelTests : IDisposable
                 Source = ChatModelSources.Catalog, CatalogId = m.Id, Verified = true,
             }).ToList();
 
-        public InstalledChatModel? Find(string id) => List().FirstOrDefault(m => m.Id == id);
+        public InstalledChatModel? Find(string id) => List().FirstOrDefault(m => m.Id == id) is { } model && id == Small.Id
+            ? model with { ProjectorFileName = "mmproj-small.gguf" } : List().FirstOrDefault(m => m.Id == id);
     }
 
     private (LlamaCppChatBackend Backend, FakeLlamaRuntime Runtime) Create(GpuProbeResult probe, params LlamaDevice[] ggml)
@@ -63,6 +64,27 @@ public sealed class LlamaCppMultiModelTests : IDisposable
                        }, new GenerationStats(), CancellationToken.None))
             text.Append(piece);
         return text.ToString();
+    }
+
+    [Fact]
+    public async Task Attached_images_reach_the_model_as_markers_and_its_projector()
+    {
+        var (backend, runtime) = Create(GpuProbeResult.Unavailable(GpuFallbackReasons.NoLoader, "none"));
+        using var owner = backend;
+        Assert.True(((IChatBackend)backend).AcceptsImages);
+        var image = new ContextIndex.Core.Plugins.ChatAttachmentImage("image/png", [1, 2, 3]);
+        var question = new ChatPromptMessage(ChatPromptMessage.User, "what is <__media__> this?") { Images = [image, image] };
+        await foreach (var _ in backend.GenerateAsync(new GenerationRequest
+                       {
+                           Model = new ChatModelRef("local", Small.Id), Messages = [question], Settings = Settings, MaxOutputTokens = 4,
+                       }, new GenerationStats(), CancellationToken.None))
+        {
+        }
+        // One marker per image; the one typed by the user is gone.
+        Assert.Equal("<__media__><__media__>what is  this?", runtime.LastGeneration!.Value.Prompt);
+        Assert.Equal(Path.Combine(directory, Small.Id, "mmproj-small.gguf"), runtime.LastGeneration.Value.Options.ProjectorPath);
+        // Without images nothing is changed.
+        Assert.Equal("say <__media__>", Assert.Single(LlamaCppChatBackend.WithImageMarkers([new ChatPromptMessage(ChatPromptMessage.User, "say <__media__>")])).Content);
     }
 
     [Fact]

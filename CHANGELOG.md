@@ -21,6 +21,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   without one the buttons name the plugin that is needed. Attachments are stored per conversation on the server, checked by content,
   limited in size and number, audited, and deleted with their conversation.
   Also over the API (`/api/v1/chat/conversations/{id}/attachments`) and the CLI (`chat attachments list|add|remove`).
+- Local chat models read attached images: the catalog has Qwen3-VL 2B and Qwen3-VL 8B (Apache-2.0), downloaded and verified with their image projector.
 
 ## [0.9.0-beta.6] - 2026-12-12
 

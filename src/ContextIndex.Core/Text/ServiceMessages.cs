@@ -457,6 +457,7 @@ public static class ServiceMessages
     public const string ChatAttachmentQuota = "Your attachments would use more than the {0} you can store. Delete conversations you no longer need.";
     public const string ChatAttachmentNotFound = "The attachment was not found.";
     public const string ChatAttachmentImagesUnsupported = "The model '{0}' cannot read images. Choose a model that reads images, or remove the images.";
+    public const string ChatAttachmentImageUnreadable = "The local model could not read an image. Use a PNG or JPEG image.";
     public const string ChatAttachmentNotUsed = "An attached image or file was not used in this answer.";
     public const string ChatScopeInvalid = "The scope must be project, projects or all.";
     public const string ChatScopeProjectRequired = "Choose exactly one project for this scope.";

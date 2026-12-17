@@ -594,7 +594,7 @@ kartlarında, diğer kurulu modellerin tablosunda ve Hugging Face sonuçlarında
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="Görselleri okuyan modellere göre filtrelenmiş katalog: filtre, sayaç ve Görselleri okur etiketiyle Gemma 3"
+  alt="Görselleri okuyan modellere göre filtrelenmiş katalog: filtre, sayaç ve Görselleri okur etiketiyle bir model"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -617,7 +617,7 @@ bilinmez ve etiket gösterilmez.
 | Ollama | Modelin `/api/show` üzerinden gelen yetenekleri | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Ollama’ya göre görselleri kabul eder (modelin yetenekleri).</span> |
 | OpenAI uyumlu uç nokta | Sunucu sağlıyorsa `/v1/models` model bilgileri (girdi kipleri, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Uç noktanın model bilgilerine göre görselleri kabul eder.</span> |
 
-Katalog yalnızca model dosyasını indirir. Gemma 3, projektör dosyası modelin klasöründe olduğu anda görselleri okur:
+Katalogdaki Qwen3-VL modelleri (küçük bilgisayarlar için 2B, büyükler için 8B) projektörleriyle birlikte indirilir ve görselleri hemen okur. Gemma 3 için katalog yalnızca model dosyasını indirir. Gemma 3, projektör dosyası modelin klasöründe olduğu anda görselleri okur:
 `mmproj-model-f16.gguf` dosyasını modelin Hugging Face deposundan (`ggml-org/gemma-3-4b-it-GGUF`) indirin ve model dosyasının yanına kopyalayın.
 O zamana kadar kart <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projektör eksik</span> gösterir: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Bu model görselleri yalnızca kurulu olmayan çok modlu projektör dosyasıyla (mmproj) okur: dosyayı modelin klasöründe model dosyasının yanına koyun.</span>
 

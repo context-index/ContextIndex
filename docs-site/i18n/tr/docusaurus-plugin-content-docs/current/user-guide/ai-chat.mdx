@@ -325,7 +325,7 @@ Ekler için **Chat attachments** eklentisinin kurulu ve etkin olması gerekir. E
 - Hangi dosya türlerinin kabul edileceğine etkin eklenti karar verir. Bir dosyanın türü yalnızca adından değil, içeriğinden denetlenir.
 - Soru başına en çok 5 ek. Bir dosya en çok 20 MB, bir kullanıcının tüm ekleri birlikte en çok 500 MB olabilir; sunucuyu işleten kişi iki sınırı da [yapılandırmada](../administration/configuration-reference) değiştirebilir.
 - Model, belgeden okunan metni veya resmin kendisini alır. Bağlam penceresine sığmayan kısım dışarıda bırakılır ve yanıt bunu belirtir.
-- Resimler için bir model uç noktasında (Ollama veya OpenAI uyumlu bir sunucu) resim okuyabilen bir model gerekir. Yerel modeller yalnızca metin kabul eder.
+- Resimler için resim okuyabilen bir model gerekir: görüntü projektörüyle birlikte yerel bir model (katalogdaki Qwen3-VL modelleri projektörle gelir) ya da bir Ollama veya OpenAI uyumlu sunucunun modeli. Yerel modeller PNG, JPEG, GIF ve BMP okur.
 - Ekler ContextIndex sunucusunda saklanır, onları yalnızca siz kullanabilirsiniz ve konuşmalarıyla birlikte silinir. Henüz gönderilmemiş bir ek, adının yanından kaldırılır.
 - Aynı işlemler [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) ve [CLI](../cli/reference) ile de yapılır: `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. Sonraki soru bekleyen ekleri gönderir.
 

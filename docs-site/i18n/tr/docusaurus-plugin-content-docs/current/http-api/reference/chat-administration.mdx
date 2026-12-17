@@ -1394,6 +1394,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `reasoningSwitch` | mantıksal | hayır |  |
 | `tools` | mantıksal | hayır |  |
 | `vision` | mantıksal, null olabilir | hayır |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), null olabilir | hayır |  |
+| `downloadBytes` | tam sayı (int64) | hayır |  |
 | `reasoningTemperature` | sayı (double), null olabilir | hayır |  |
 | `reasoningTopP` | sayı (double), null olabilir | hayır |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | hayır |  |
@@ -1407,6 +1409,14 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `notes` | dize, null olabilir | hayır |  |
 | `ref` | dize | hayır |  |
 | `repositoryId` | dize | hayır |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `fileName` | dize | evet |  |
+| `sha256` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64) | evet |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2120,6 +2130,8 @@ Bir stratejinin modelin çalışma zamanı ayarlarına eklediği, türü belirli
 | `useMirror` | mantıksal | hayır |  |
 | `licenseAcceptedBy` | dize, null olabilir | hayır |  |
 | `licenseAcceptedAt` | dize (date-time), null olabilir | hayır |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), null olabilir | hayır |  |
+| `totalBytes` | tam sayı (int64) | hayır |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 

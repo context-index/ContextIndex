@@ -591,7 +591,7 @@ tarjetas del catálogo, en la tabla de los demás modelos instalados y en los re
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="El catálogo filtrado por modelos que leen imágenes: el filtro, el contador y Gemma 3 con su distintivo Lee imágenes"
+  alt="El catálogo filtrado por modelos que leen imágenes: el filtro, el contador y un modelo con su distintivo Lee imágenes"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -614,7 +614,7 @@ desconocida y no se muestra ningún distintivo.
 | Ollama | Las capacidades del modelo según `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Acepta imágenes según Ollama (las capacidades del modelo).</span> |
 | Endpoint compatible con OpenAI | La información del modelo de `/v1/models`, cuando el servidor la da (modalidades de entrada, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Acepta imágenes según la información del modelo que da el endpoint.</span> |
 
-El catálogo solo descarga el archivo del modelo. Gemma 3 lee imágenes en cuanto su archivo de proyector está en la carpeta del modelo:
+Los modelos Qwen3-VL del catálogo (2B para equipos pequeños, 8B para equipos grandes) se descargan junto con su proyector y leen imágenes de inmediato. En el caso de Gemma 3, el catálogo solo descarga el archivo del modelo. Gemma 3 lee imágenes en cuanto su archivo de proyector está en la carpeta del modelo:
 descargue `mmproj-model-f16.gguf` del repositorio del modelo en Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) y cópielo junto al archivo del
 modelo. Hasta entonces la tarjeta indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta el proyector</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colóquelo junto al archivo del modelo, en la carpeta del modelo.</span>
 

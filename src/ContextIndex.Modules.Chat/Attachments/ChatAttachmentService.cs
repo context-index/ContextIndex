@@ -57,7 +57,7 @@ public sealed class ChatAttachmentService(
     public const int MaxPerQuestion = 5;
     private const int MaxImagesPerAnswer = 4;
     /// <summary>What one image is counted as in the context window (models count them differently).</summary>
-    private const int ImageTokens = 800;
+    private const int ImageTokens = IChatBackend.ImageTokens;
     internal static readonly TimeSpan HandlerTimeout = TimeSpan.FromSeconds(60);
 
     private sealed record Handler(string Key, IChatAttachmentHandler Extension, string Kind, IReadOnlyList<string> Extensions);

@@ -235,6 +235,9 @@ description: Κάθε κλειδί διαμόρφωσης του ContextIndex (a
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | λογική τιμή | `false` | Ο συλλογισμός ενεργοποιείται ή απενεργοποιείται ανά αίτημα μέσω της προτροπής (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | λογική τιμή | `false` | Κλήση συναρτήσεων στη μορφή Hermes/Qwen (τα εργαλεία του έργου μόνο για ανάγνωση). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | λογική τιμή | (καμία) | Το μοντέλο διαβάζει εικόνες μέσω του αρχείου πολυτροπικού προβολέα του (`mmproj`): `true` ή `false`, όπως αναφέρει η κάρτα του μοντέλου· αν δεν οριστεί: άγνωστο. Μετά την εγκατάσταση, το μοντέλο διαβάζει εικόνες μόλις το αρχείο του προβολέα βρίσκεται δίπλα στο αρχείο του μοντέλου. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | κείμενο | (καμία) | Το αρχείο προβολέα εικόνων (`mmproj`) στο ίδιο αποθετήριο και στην ίδια αναθεώρηση· λαμβάνεται μαζί με το μοντέλο, ώστε να διαβάζει εικόνες. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | κείμενο | (καμία) | SHA-256 του αρχείου προβολέα. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | ακέραιος | 0 | Μέγεθος του αρχείου προβολέα σε byte. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | αριθμός | (καμία) | Δειγματοληψία κατά τον συλλογισμό: θερμοκρασία. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | αριθμός | (καμία) | Δειγματοληψία κατά τον συλλογισμό: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | λογική τιμή | `true` | Επαναλαμβάνει τον κανόνα παραπομπών μετά την ερώτηση. |

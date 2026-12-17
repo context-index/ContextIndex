@@ -235,6 +235,9 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | منطقي | `false` | يُفعَّل الاستدلال أو يُعطَّل لكل طلب ضمن الموجّه (`/think`، و`/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | منطقي | `false` | استدعاء الدوال بتنسيق Hermes/Qwen (أدوات المشروع للقراءة فقط). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | منطقي | (لا شيء) | يقرأ النموذج الصور عبر ملف الإسقاط متعدد الوسائط (`mmproj`): القيمة `true` أو `false` كما تذكر بطاقة النموذج؛ وإذا لم تُضبط فهي غير معروفة. بعد التثبيت يقرأ النموذج الصور متى وُضع ملف الإسقاط بجوار ملف النموذج. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | نص | (لا شيء) | ملف إسقاط الصور (`mmproj`) في المستودع نفسه وعند المراجعة نفسها، ويُنزَّل مع النموذج ليتمكن من قراءة الصور. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | نص | (لا شيء) | قيمة SHA-256 لملف الإسقاط. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | عدد صحيح | 0 | حجم ملف الإسقاط بالبايت. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | عدد | (لا شيء) | أخذ العينات أثناء الاستدلال: درجة الحرارة. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | عدد | (لا شيء) | أخذ العينات أثناء الاستدلال: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | منطقي | `true` | تكرار قاعدة الاستشهاد بالمصادر بعد السؤال. |

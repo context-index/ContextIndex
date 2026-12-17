@@ -4,6 +4,14 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 namespace ContextIndex.Modules.Chat.Models;
 
+/// <summary>The multimodal projector (llama.cpp <c>mmproj</c>) of a catalog model that reads images: same repository and revision as the model file.</summary>
+public sealed record ChatCatalogProjector
+{
+    public required string FileName { get; init; }
+    public required string Sha256 { get; init; }
+    public required long SizeBytes { get; init; }
+}
+
 /// <summary>
 /// A curated chat model: one GGUF file pinned to an exact upstream revision and SHA-256 (the LFS object id Hugging Face reports
 /// for the file). Architecture figures (layers, key/value heads, head size) come from the model's <c>config.json</c> and are used
@@ -54,6 +62,10 @@ public sealed record ChatCatalogModel
     /// its projector file is next to the model file (<see cref="ModelVision.OfInstalled"/>).
     /// </summary>
     public bool? Vision { get; init; }
+    /// <summary>Downloaded and verified with the model file; null: the catalog pins the model file only.</summary>
+    public ChatCatalogProjector? Projector { get; init; }
+    /// <summary>Bytes of everything a download fetches: the model file and its projector.</summary>
+    public long DownloadBytes => SizeBytes + (Projector?.SizeBytes ?? 0);
     /// <summary>Sampling while reasoning (Qwen3 thinking mode: temperature 0.6, top-p 0.95, top-k 20).</summary>
     public double? ReasoningTemperature { get; init; }
     public double? ReasoningTopP { get; init; }
@@ -105,7 +117,7 @@ public static class ChatModelResources
     }
 
     /// <summary>Estimated memory for weights, cache and buffers.</summary>
-    public static long EstimateBytes(ChatCatalogModel model, int contextLength) => model.SizeBytes + KeyValueCacheBytes(model, contextLength) + RuntimeOverheadBytes;
+    public static long EstimateBytes(ChatCatalogModel model, int contextLength) => model.DownloadBytes + KeyValueCacheBytes(model, contextLength) + RuntimeOverheadBytes;
 
     /// <summary>Estimate for a model without architecture data (custom downloads): weights + 15 % per 8k context + overhead.</summary>
     public static long EstimateBytes(long fileBytes, int contextLength) =>
@@ -257,6 +269,38 @@ public static class ChatModelCatalog
             ChatTemperature = 0.5, TopP = 0.8, TopK = 20, MinP = 0.05, RepeatPenalty = 1.1,
             // With the reminder the 0.5B model answers with bare citation markers only (measured); without it, it writes sentences.
             CitationReminder = false,
+        },
+        new()
+        {
+            Id = "qwen3-vl-2b-instruct-q4km", DisplayName = "Qwen3-VL 2B Instruct (Q4_K_M)", Provider = "Alibaba Qwen", Parameters = "2B", Quantization = "Q4_K_M",
+            Description = "Reads images: screenshots, diagrams and photos attached to a question. The small vision model, for PCs with 8 GB RAM or more.",
+            Repository = "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF", Revision = "52d6c8ffea26cc873ac5ad116f8631268d7eb503",
+            FileName = "Qwen3VL-2B-Instruct-Q4_K_M.gguf", Sha256 = "089d75c52f4b7ffc56ba998ffc50aae89fcafc755f9e7208aacca281dca6c2ae", SizeBytes = 1_107_409_952,
+            ContextLength = 32768, Languages = "over 29 languages (incl. English, German and Arabic)",
+            Vision = true,
+            Projector = new() { FileName = "mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf", Sha256 = "f9a68fabba69c3b81e153367b2c7521030b0fa8bb0de400c9599c8e6725f9c82", SizeBytes = 445_053_216 },
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/blob/main/LICENSE",
+            // config.json (text_config): 28 layers, 8 key/value heads, head size 128.
+            Layers = 28, KeyValueHeads = 8, HeadDimension = 128,
+            // Generation config: temperature 0.7, top-p 0.8, top-k 20, repetition penalty 1.0.
+            ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05,
+            Notes = "The download includes the image projector (mmproj). On the CPU one image takes a while to read.",
+        },
+        new()
+        {
+            Id = "qwen3-vl-8b-instruct-q4km", DisplayName = "Qwen3-VL 8B Instruct (Q4_K_M)", Provider = "Alibaba Qwen", Parameters = "8B", Quantization = "Q4_K_M",
+            Description = "Reads images, with noticeably better reading of text, diagrams and details than the 2B model; for PCs with 16 GB RAM or a GPU with 8 GB.",
+            Repository = "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF", Revision = "f982a07559d4a2f6c8744d840bf6fccab30eea96",
+            FileName = "Qwen3VL-8B-Instruct-Q4_K_M.gguf", Sha256 = "67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2", SizeBytes = 5_027_784_800,
+            ContextLength = 32768, Languages = "over 29 languages (incl. English, German and Arabic)",
+            Vision = true,
+            Projector = new() { FileName = "mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf", Sha256 = "c6ba85508d82f42590e6eb77d5340369ab6fecf107a7561d809523d8aa5f3bfd", SizeBytes = 752_289_728 },
+            License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct/blob/main/LICENSE",
+            // config.json (text_config): 36 layers, 8 key/value heads, head size 128.
+            Layers = 36, KeyValueHeads = 8, HeadDimension = 128,
+            // Generation config: temperature 0.7, top-p 0.8, top-k 20, repetition penalty 1.0.
+            ChatTemperature = 0.7, TopP = 0.8, TopK = 20, MinP = 0, RepeatPenalty = 1.05,
+            Notes = "The download includes the image projector (mmproj). About 7 GB of memory at 8k context.",
         },
     ];
 
