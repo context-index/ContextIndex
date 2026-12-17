@@ -30,6 +30,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   an outage fetches the server's current rules before anything is uploaded, so exclusions or a stricter secret scan set meanwhile apply
   to the queued changes.
 
+- **Git-aware sync for the client agent:** a folder that is a Git working copy of a repository the server also indexes as a company
+  project (a remote-mirror folder) uploads only what differs from it. The agent names the commits its working copy is based on (commit
+  ids only), and the server takes every unchanged file from its own copy of the repository, but only from a project the owner can read,
+  only for paths that project indexes, and only when the content's hash is the one the agent reported. CRLF checkouts match too.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

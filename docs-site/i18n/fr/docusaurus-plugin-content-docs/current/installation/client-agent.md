@@ -176,6 +176,13 @@ renommé ou supprimé. Un contenu que le serveur possède déjà n'est jamais t�
 s'est arrêté. Après une synchronisation, le serveur indexe le dossier dans sa propre file réservée aux projets personnels (par défaut environ
 une minute après la dernière synchronisation) ; vous le trouvez ensuite dans la recherche, le chat IA et via MCP.
 
+**Synchronisation consciente de Git.** Lorsqu'un dossier est une copie de travail Git d'un dépôt qui est aussi un projet de l'entreprise
+sur le serveur (indexé à partir de la copie de ce dépôt détenue par le serveur) et que vous pouvez lire ce projet, l'agent indique les
+commits sur lesquels repose votre copie de travail, et le serveur prend dans sa propre copie chaque fichier que vous n'avez pas modifié
+au lieu de le demander. Seul ce qui diffère (vos modifications, les nouveaux fichiers) est téléversé, ce qui épargne l'essentiel du
+premier téléversement d'un grand dépôt. Pour cela, seuls les identifiants des commits quittent votre ordinateur. Rien n'est pris dans un
+projet que vous ne pouvez pas lire, ni pour un fichier que ce projet n'indexe pas.
+
 `contextindex-agent status` affiche le serveur, votre compte, l'appareil, chaque dossier avec ses modifications en attente, ses fichiers
 ignorés et l'état de son index, ainsi que votre stockage. `contextindex-agent pause` et `resume` suspendent et reprennent la synchronisation
 d'un dossier.
