@@ -3274,6 +3274,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Para habilitar la búsqueda web hay que confirmar que las preguntas de los usuarios que la activan se envían al proveedor de búsqueda.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Ningún administrador ha habilitado la búsqueda web.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>La búsqueda web está activada en esta conversación, pero un administrador la ha deshabilitado; la respuesta no usa la web.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>La documentación de ContextIndex no tiene ninguna página sobre esta pregunta.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>La búsqueda web ha fallado: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>La búsqueda web no ha devuelto resultados utilizables.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>El modelo «{0}» no está activado para el chat.</value></data>
@@ -4471,6 +4472,15 @@
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Se consultaron las notas de la versión: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notas de la versión ({0})</value></data>
   <data name="ChatOriginDocumentation" xml:space="preserve"><value>Documentación</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>Ayuda sobre ContextIndex</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>Responde solo con la documentación de ContextIndex, con enlaces a sus páginas.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>documentación de ContextIndex</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>Pregunte cómo funcionan ContextIndex y su panel de control. Las respuestas salen solo de la documentación; no se busca en sus proyectos ni en la web.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>Pregunte sobre ContextIndex…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>¿Cómo añado un proyecto?</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>¿Cómo conecto mi agente de programación mediante MCP?</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>¿Cómo descargo un modelo de IA local?</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>¿Cómo hago una copia de seguridad de ContextIndex?</value></data>
   <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Páginas de la documentación de ContextIndex incluida en la versión instalada</value></data>
   <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Documentación ({0})</value></data>
   <data name="ChatToolDocumentation" xml:space="preserve"><value>Se consultó la documentación</value></data>

@@ -134,11 +134,12 @@ Uma nova conversa pergunta <span class="ci-ui" data-key="ChatWelcomeTitle">Em qu
    | <span class="ci-ui" data-key="ChatModeGeneral">Geral</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Um assistente normal: responde com o conhecimento próprio do modelo, sem pesquisar nos seus projetos.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">Os meus projetos</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Pesquisa no seu código e na sua documentação indexados e responde com citações; o conhecimento geral preenche as lacunas.</span> Desativado enquanto não puder ler nenhum projeto indexado: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Ainda não existem projetos indexados que possa ler.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">Pesquisa também na web com …; só é enviada a sua pergunta, nunca o conteúdo dos projetos.</span> Apenas quando um administrador tiver configurado a pesquisa na web. Pode ser combinado com Geral ou Os meus projetos. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">Ajuda sobre o ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Responde apenas com base na documentação do ContextIndex, com ligações para as respetivas páginas.</span> Funciona sozinho: escolhê-lo desativa Os meus projetos e Web, e escolher um deles termina-o. Consulte [Perguntas sobre o ContextIndex](#documentation). |
 
    Geral e Os meus projetos excluem-se mutuamente; Web é acrescentado a qualquer um dos dois. A opção é guardada por conversa. As novas conversas começam com
    a predefinição do administrador (Os meus projetos ativado ou desativado).
 2. **Sugestões**: até quatro perguntas de exemplo (por exemplo, <span class="ci-ui">Dê-me uma visão geral de …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Onde está
-   implementado o tratamento de erros?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Explique async e await em C#</span>). Um clique envia a pergunta.
+   implementado o tratamento de erros?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Explique async e await em C#</span>). Um clique envia a pergunta. Com <span class="ci-ui" data-key="ChatModeDocumentation">Ajuda sobre o ContextIndex</span> escolhido, as sugestões são perguntas sobre o ContextIndex (por exemplo, <span class="ci-ui" data-key="ChatSuggestDocProject">Como adiciono um projeto?</span>).
 3. A área de composição.
 
 Os administradores veem <span class="ci-ui" data-key="ChatModeWeb">Web</span> desativado com <span class="ci-ui" data-key="ChatWebSetup">Configurar pesquisa na web</span> enquanto a pesquisa na web não estiver configurada
@@ -386,7 +387,15 @@ Uma pergunta sobre o ContextIndex ou o seu painel (*como adiciono um projeto no 
 - Por baixo da resposta, <span class="ci-ui" data-key="ChatDocumentationPages">Páginas da documentação</span> liga às páginas do site da documentação no seu idioma.
 - Quando as páginas não tratam a pergunta, o assistente diz isso em vez de inventar uma página ou uma funcionalidade.
 
-A pergunta é reconhecida pelo nome do produto, por palavras como *painel* ou *página de definições*, ou pelo nome de uma página ou definição do painel. Se a sua não for reconhecida, mencione o ContextIndex. Os agentes de programação pesquisam as mesmas páginas com a ferramenta MCP [`search_documentation`](../mcp/tools.md#search_documentation). As perguntas sobre novidades são respondidas com as notas de versão.
+A pergunta é reconhecida pelo nome do produto, por palavras como *painel* ou *página de definições*, ou pelo nome de uma página ou definição do painel. Se a sua não for reconhecida, mencione o ContextIndex ou escolha <span class="ci-ui" data-key="ChatModeDocumentation">Ajuda sobre o ContextIndex</span>. Os agentes de programação pesquisam as mesmas páginas com a ferramenta MCP [`search_documentation`](../mcp/tools.md#search_documentation). As perguntas sobre novidades são respondidas com as notas de versão.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">Ajuda sobre o ContextIndex</span>** é também um modo próprio: o cartão de uma conversa nova ou o botão por baixo da pergunta, ao lado das outras fontes de resposta. Neste modo, cada pergunta é respondida apenas com a documentação: não se pesquisa nos seus projetos nem na web, o assistente não pede acesso a projetos e as notas de memória não são usadas. Quando a documentação não tem nenhuma página sobre uma pergunta, a resposta leva o aviso <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">A documentação do ContextIndex não tem nenhuma página sobre esta pergunta.</span> Uma pergunta de seguimento é pesquisada pelas suas próprias palavras, por isso volte a indicar o assunto. Na linha de comandos: `contextindex chat create --documentation-only true`; pela API REST: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="Uma conversa nova com Ajuda sobre o ContextIndex escolhida e perguntas sobre o ContextIndex como sugestões"
+  pending
+/>
 
 ## Citações e fontes {#citations-and-sources}
 

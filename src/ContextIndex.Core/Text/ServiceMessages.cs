@@ -507,6 +507,7 @@ public static class ServiceMessages
     public const string ChatWebConsentRequired = "Enabling web search requires confirming that the questions of users who switch it on are sent to the search provider.";
     public const string ChatWebSearchDisabled = "Web search is not enabled by an administrator.";
     public const string ChatWebSearchSkipped = "Web search is on for this conversation but an administrator disabled it; the answer does not use the web.";
+    public const string ChatDocumentationNotCovered = "The ContextIndex documentation has no page about this question.";
     public const string ChatWebSearchFailed = "The web search failed: {0}";
     public const string ChatNoWebResults = "The web search returned no usable results.";
     public const string ChatWebSearchJsonDisabled = "The SearXNG instance refused the JSON format (HTTP 403). Most public instances block it: run a local instance with search.formats: [html, json] (see the web search setup in the chat settings).";

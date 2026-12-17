@@ -2,12 +2,17 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite.Documentation;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Tools;
 using ContextIndex.Web.Chat;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.IntegrationTests.Chat;
 
@@ -158,5 +163,81 @@ public sealed class DocumentationChatTests(AssistantFixture fixture) : IClassFix
 
         await fixture.AskAsync(alice, conversation, "How is a listing published?");
         Assert.DoesNotContain("type=\"documentation\"", fixture.Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.Ordinal);
+    }
+
+    private async Task<T> ChatAsync<T>(Func<ChatService, Task<T>> action)
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        return await action(scope.ServiceProvider.GetRequiredService<ChatService>());
+    }
+
+    private Task<ChatConversationDetails> UpdateAsync(AccessScope user, Guid id, UpdateConversationRequest request) =>
+        ChatAsync(c => c.UpdateAsync(user, id, request, CancellationToken.None));
+
+    [Theory]
+    [InlineData("How can I take a backup of everything?")]
+    [InlineData("Where is error handling implemented in advanced-calculator?")]
+    [InlineData("how many files are in my projects?")]
+    public async Task In_documentation_mode_every_question_is_answered_from_the_documentation_alone(string question)
+    {
+        Assert.False(DocumentationTool.Asks(question, "en", new DashboardNames()), question);
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        var created = await ChatAsync(c => c.CreateAsync(alice, new CreateConversationRequest
+        {
+            DocumentationOnly = true, ProjectSearch = true, Model = FakeChatBackend.Smart, ShowReasoning = false,
+        }, CancellationToken.None));
+        Assert.True(created.Conversation.DocumentationOnly);
+        Assert.False(created.Conversation.ProjectSearch);
+
+        var events = await fixture.AskAsync(alice, created.Conversation.Id, question);
+        Assert.DoesNotContain(events, e => e.Type is ChatStreamEventTypes.ConsentRequired or ChatStreamEventTypes.Web);
+        var done = Assert.Single(events, e => e.IsTerminal).Message!;
+        Assert.Equal(ChatMessageStatus.Complete, done.Status);
+        Assert.Equal(ChatTools.Documentation, Assert.Single(done.ProjectData).Tool);
+        Assert.Empty(done.ProjectData[0].ProjectIds);
+        Assert.DoesNotContain(ServiceMessages.ChatDocumentationNotCovered, done.Warnings);
+
+        var prompt = fixture.Factory.Fake.Requests.Last().Messages;
+        Assert.Contains("Documentation mode", prompt[0].Content, StringComparison.Ordinal);
+        Assert.Contains("type=\"documentation\"", prompt[^1].Content, StringComparison.Ordinal);
+        Assert.DoesNotContain("tool=\"list_projects\"", prompt[^1].Content, StringComparison.Ordinal);
+
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var usage = await db.ChatUsage.AsNoTracking().SingleAsync(u => u.ConversationId == created.Conversation.Id, CancellationToken.None);
+        Assert.True(usage.DocumentationOnly);
+        Assert.False(usage.ProjectSearch);
+    }
+
+    [Fact]
+    public async Task In_documentation_mode_a_question_without_a_page_is_said_to_be_not_covered()
+    {
+        var user = await fixture.ScopeAsync(fixture.BobId);
+        var conversation = (await fixture.CreateAsync(user, projectSearch: false, model: FakeChatBackend.Smart)).Conversation.Id;
+        await UpdateAsync(user, conversation, new UpdateConversationRequest { DocumentationOnly = true });
+        var events = await fixture.AskAsync(user, conversation, "zzqxv");
+        var done = Assert.Single(events, e => e.IsTerminal).Message!;
+        Assert.Contains(ServiceMessages.ChatDocumentationNotCovered, done.Warnings);
+        Assert.Contains("no page about this question", fixture.Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Documentation_mode_and_the_searches_exclude_each_other()
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        var id = (await fixture.CreateAsync(alice, projectSearch: true)).Conversation.Id;
+
+        var on = (await UpdateAsync(alice, id, new UpdateConversationRequest { DocumentationOnly = true, ProjectSearch = true })).Conversation;
+        Assert.True(on.DocumentationOnly);
+        Assert.False(on.ProjectSearch);
+
+        var projects = (await UpdateAsync(alice, id, new UpdateConversationRequest { ProjectSearch = true })).Conversation;
+        Assert.False(projects.DocumentationOnly);
+        Assert.True(projects.ProjectSearch);
+
+        await UpdateAsync(alice, id, new UpdateConversationRequest { DocumentationOnly = true });
+        var off = (await UpdateAsync(alice, id, new UpdateConversationRequest { DocumentationOnly = false })).Conversation;
+        Assert.False(off.DocumentationOnly);
+        Assert.False(off.ProjectSearch);
     }
 }

@@ -1523,6 +1523,22 @@ public sealed partial class DocsScenario
                 await RestoreWindowAsync(page, window);
             });
 
+            await TryShotAsync("chat/welcome-documentation", variant, async () =>
+            {
+                await GotoAsync(page, "/chat");
+                await page.Locator("[data-testid=chat-mode-card][data-mode=documentation]").ClickAsync();
+                await page.Locator("[data-testid=chat-toggle-documentation][aria-pressed=true]").WaitForAsync();
+                await SettleAsync(page, 500);
+                var window = await FitScrollBoxesAsync(page, ".ci-chat-suggestions", "chat/welcome-documentation");
+                await shots.PageAsync(page, variant, "chat/welcome-documentation", "/chat", await PresentAsync(page, new Regions
+                {
+                    { "modes", ".ci-chat-mode-cards" },
+                    { "suggestions", ".ci-chat-suggestions" },
+                    { "composer", "[data-testid=chat-composer]" },
+                }));
+                await RestoreWindowAsync(page, window);
+            });
+
             // A question that waits for a free chat slot (two long answers take both slots of the default model), the conversation list
             // while answers run in the background, and the picker of a busy model.
             await TryShotAsync("chat/queued", variant, async () =>

@@ -3736,7 +3736,7 @@ contextindex chat show <conversation>
 Create a conversation.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3753,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | A project it searches (repeatable). (repeatable) |
 | `--project-search <true\|false>` | Search the projects. |
 | `--web-search <true\|false>` | Search the web. |
+| `--documentation-only <true\|false>` | Answer from the ContextIndex documentation only. |
 | `--show-reasoning <true\|false>` | Show the model's reasoning. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3761,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Rename a conversation or change its model, projects and modes.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3778,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | A project it searches (repeatable). (repeatable) |
 | `--project-search <true\|false>` | Search the projects. |
 | `--web-search <true\|false>` | Search the web. |
+| `--documentation-only <true\|false>` | Answer from the ContextIndex documentation only. |
 | `--show-reasoning <true\|false>` | Show the model's reasoning. |
 
 ### `contextindex chat delete` {#chat-delete}

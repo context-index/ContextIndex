@@ -3736,7 +3736,7 @@ contextindex chat show <conversation>
 Créer une conversation.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3753,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | Un projet dans lequel elle recherche (répétable). (répétable) |
 | `--project-search <true\|false>` | Rechercher dans les projets. |
 | `--web-search <true\|false>` | Rechercher sur le web. |
+| `--documentation-only <true\|false>` | Répondre uniquement à partir de la documentation de ContextIndex. |
 | `--show-reasoning <true\|false>` | Afficher le raisonnement du modèle. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3761,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Renommer une conversation ou modifier son modèle, ses projets et ses modes.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3778,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | Un projet dans lequel elle recherche (répétable). (répétable) |
 | `--project-search <true\|false>` | Rechercher dans les projets. |
 | `--web-search <true\|false>` | Rechercher sur le web. |
+| `--documentation-only <true\|false>` | Répondre uniquement à partir de la documentation de ContextIndex. |
 | `--show-reasoning <true\|false>` | Afficher le raisonnement du modèle. |
 
 ### `contextindex chat delete` {#chat-delete}

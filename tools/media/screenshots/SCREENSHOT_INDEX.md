@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-492 screenshots, 8802 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `5496f992`.
+493 screenshots, 8820 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `fff94c5e`.
 
 | Status | Variants |
 |---|---|
-| valid | 6876 |
-| outdated | 1908 |
-| missing | 18 |
+| valid | 6858 |
+| outdated | 1926 |
+| missing | 36 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -81,7 +81,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 18/18 | user-guide/api-docs.mdx |
+| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 0/18 | user-guide/api-docs.mdx |
 
 ### audit
 
@@ -116,6 +116,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `chat/unseen` | detail | `/chat` | ChatPage | 58 | 8 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 58 | 39 | models | 0/18 | user-guide/ai-chat.mdx |
 | `chat/welcome` | page | `/chat` | ChatPage | 101 | 218 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/welcome-documentation` | page | `/chat` | ChatPage | 101 | 802 | workspace | 0/18 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
@@ -203,8 +204,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 374 | 6409 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 374 | 6409 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 374 | 6418 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 374 | 6418 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -217,7 +218,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 374 | 6409 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 374 | 6418 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -227,7 +228,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 374 | 6409 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 374 | 6418 | admin | 0/18 |  |
 
 ### explorer
 
@@ -601,7 +602,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 0/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 0/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 0/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 374 | 6409 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 374 | 6418 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 0/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -790,7 +791,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ChatAnswer | `chat/answer`, `chat/documentation`, `chat/queued`, `chat/warmup` |
 | ChatConsentCard | `chat/consent` |
 | ChatModelPicker | `chat/picker`, `chat/picker-busy`, `chat/picker-vision` |
-| ChatPage | `chat/background`, `chat/composer`, `chat/header`, `chat/memory`, `chat/model-issue`, `chat/options`, `chat/page`, `chat/scope`, `chat/sidebar`, `chat/sources`, `chat/stop`, `chat/think-hint`, `chat/unseen`, `chat/warmup`, `chat/welcome` |
+| ChatPage | `chat/background`, `chat/composer`, `chat/header`, `chat/memory`, `chat/model-issue`, `chat/options`, `chat/page`, `chat/scope`, `chat/sidebar`, `chat/sources`, `chat/stop`, `chat/think-hint`, `chat/unseen`, `chat/warmup`, `chat/welcome`, `chat/welcome-documentation` |
 | ChatUsageView | `chat-analytics/by-model`, `chat-analytics/totals` |
 | CitationLinkSettings | `profile/citation-links` |
 | ClientAgentPage | `client-agents/account-code`, `client-agents/account-page` |
@@ -938,88 +939,88 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 492 |
-| Routes | 492 |
-| Icon | 489 |
-| Button | 476 |
-| FrameSweep | 476 |
-| Callout | 463 |
-| Badge | 438 |
-| Dialog | 418 |
-| PluginTeaser | 399 |
-| Section | 386 |
-| TextField | 368 |
-| ErrorState | 364 |
-| LogoProgress | 353 |
-| BrandWordmark | 352 |
-| Skeleton | 351 |
-| Checkbox | 349 |
-| Orbit | 346 |
-| StatusChip | 346 |
-| BrandedPageTitle | 343 |
-| PageHeader | 311 |
-| CopyButton | 301 |
-| EmptyState | 299 |
+| App | 493 |
+| Routes | 493 |
+| Icon | 490 |
+| Button | 477 |
+| FrameSweep | 477 |
+| Callout | 464 |
+| Badge | 439 |
+| Dialog | 419 |
+| PluginTeaser | 400 |
+| Section | 387 |
+| TextField | 369 |
+| ErrorState | 365 |
+| LogoProgress | 354 |
+| BrandWordmark | 353 |
+| Skeleton | 352 |
+| Checkbox | 350 |
+| Orbit | 347 |
+| StatusChip | 347 |
+| BrandedPageTitle | 344 |
+| PageHeader | 312 |
+| CopyButton | 302 |
+| EmptyState | 300 |
 | Pagination | 297 |
-| Card | 285 |
+| Card | 286 |
+| Select | 283 |
+| SelectOption | 283 |
 | DataTable | 282 |
-| Select | 282 |
-| SelectOption | 282 |
 | SortHeader | 282 |
-| CodeBlock | 264 |
-| IndexScan | 239 |
+| CodeBlock | 265 |
+| IndexScan | 240 |
 | TabBar | 230 |
 | TabPanel | 230 |
 | Tabs | 230 |
-| Menu | 211 |
-| MenuItem | 211 |
-| RadioCards | 203 |
-| NumberField | 190 |
-| Kbd | 185 |
+| Menu | 212 |
+| MenuItem | 212 |
+| RadioCards | 204 |
+| NumberField | 191 |
+| Kbd | 186 |
 | ErrorSummary | 159 |
 | PageTabs | 159 |
-| Drawer | 155 |
-| BrandMark | 153 |
-| PluginSettingField | 152 |
+| Drawer | 156 |
+| BrandMark | 154 |
+| PluginSettingField | 153 |
 | SettingsSaveBar | 147 |
-| LanguageSwitch | 139 |
-| SegmentedControl | 139 |
-| Avatar | 138 |
-| TopBarSettingsDialog | 138 |
-| MadeInSwitzerland | 136 |
-| PluginLifecycleSteps | 136 |
+| LanguageSwitch | 140 |
+| SegmentedControl | 140 |
+| Avatar | 139 |
+| TopBarSettingsDialog | 139 |
+| MadeInSwitzerland | 137 |
+| PluginLifecycleSteps | 137 |
+| DarkModePluginDialog | 132 |
+| PluginOfferDialog | 132 |
 | ProgressBar | 132 |
-| DarkModePluginDialog | 131 |
-| PluginOfferDialog | 131 |
-| NotificationBell | 129 |
-| UserMenu | 129 |
-| UserMenuCloudItem | 129 |
-| SideNav | 128 |
-| AppShell | 127 |
-| ConfirmHost | 127 |
-| InstanceCard | 127 |
-| ProjectSwitcher | 127 |
-| ThemeNotice | 127 |
-| Breadcrumbs | 126 |
-| FeatureUsageTracker | 126 |
-| GlobalSearch | 126 |
-| HelpLink | 126 |
-| Highlight | 126 |
-| MainLayout | 126 |
-| PluginNavSection | 126 |
-| PluginTopBarItems | 126 |
-| ReconnectModal | 126 |
-| RedirectToLogin | 126 |
-| ShellBreadcrumbs | 126 |
-| ShellSidebar | 126 |
-| ShellTopBar | 126 |
-| SystemIndicator | 126 |
-| ThemeToggle | 126 |
-| ToastHost | 126 |
-| TopBar | 126 |
-| WhatsNewNotice | 126 |
+| NotificationBell | 130 |
+| UserMenu | 130 |
+| UserMenuCloudItem | 130 |
+| SideNav | 129 |
+| AppShell | 128 |
+| ConfirmHost | 128 |
+| InstanceCard | 128 |
+| ProjectSwitcher | 128 |
+| ThemeNotice | 128 |
+| Breadcrumbs | 127 |
+| FeatureUsageTracker | 127 |
+| GlobalSearch | 127 |
+| HelpLink | 127 |
+| Highlight | 127 |
+| MainLayout | 127 |
+| PluginNavSection | 127 |
+| PluginTopBarItems | 127 |
+| ReconnectModal | 127 |
+| RedirectToLogin | 127 |
+| ShellBreadcrumbs | 127 |
+| ShellSidebar | 127 |
+| ShellTopBar | 127 |
+| SystemIndicator | 127 |
+| ThemeToggle | 127 |
+| ToastHost | 127 |
+| TopBar | 127 |
+| WhatsNewNotice | 127 |
+| FilterChip | 112 |
 | Disclosure | 111 |
-| FilterChip | 111 |
 | Breathe | 104 |
 | StatTile | 103 |
 | SearchField | 93 |
@@ -1032,13 +1033,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | LiveDeviceMark | 53 |
 | PluginContent | 53 |
 | PluginContribution | 53 |
-| ThinkingShimmer | 52 |
-| TypingIndicator | 52 |
+| ThinkingShimmer | 53 |
+| TypingIndicator | 53 |
 | PgvectorSetupGuide | 51 |
 | PluginSlot | 51 |
-| ModelLoadProgressBar | 49 |
-| ModelStateChip | 49 |
-| ModelWarmupMeter | 49 |
+| ModelLoadProgressBar | 50 |
+| ModelStateChip | 50 |
+| ModelWarmupMeter | 50 |
 | ConnectorChecks | 48 |
 | HfSearchStart | 48 |
 | InfoHint | 47 |
@@ -1053,7 +1054,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Stepper | 42 |
 | BarChart | 40 |
 | PluginStatusChip | 40 |
-| Tooltip | 39 |
+| Tooltip | 40 |
 | PluginNextActionButton | 38 |
 | Assemble | 36 |
 | ChatLiveUsage | 36 |
@@ -1065,9 +1066,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ModelRuntimePanel | 34 |
 | ModelDeviceSelect | 33 |
 | PluginApprovePanel | 32 |
+| AttachmentCard | 31 |
 | GpuAccelerationStatus | 31 |
 | PluginDevicePoolSection | 31 |
-| AttachmentCard | 30 |
 | MeterRow | 30 |
 | ModelRuntimeEditor | 30 |
 | RequestAnalyticsView | 30 |
@@ -1085,6 +1086,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | IndexProgressView | 28 |
 | LocationLink | 28 |
 | ResolutionBadge | 28 |
+| SourceRef | 28 |
 | StackedBar | 28 |
 | CoreGrid | 27 |
 | CpuPanel | 27 |
@@ -1093,16 +1095,21 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | NetworkPanel | 27 |
 | ProcessPanel | 27 |
 | SensorsPanel | 27 |
-| SourceRef | 27 |
 | ContainerPanel | 26 |
 | PluginTabs | 26 |
 | SystemMonitorPage | 26 |
 | TopBarSettingsButton | 26 |
+| AssistantMark | 25 |
 | FreeLicenseDeclarationFields | 25 |
 | PluginLicensePanel | 25 |
 | PluginLicenseSeats | 25 |
 | PluginUsageSharingSwitch | 25 |
-| AssistantMark | 24 |
+| AttachmentList | 24 |
+| AuraBorder | 24 |
+| ChatAnswer | 24 |
+| ChatConsentCard | 24 |
+| ChatModelPicker | 24 |
+| Consent | 24 |
 | EmbeddingSpeedBlock | 24 |
 | EmbeddingSpeedEstimate | 24 |
 | FreePluginTermsNotice | 24 |
@@ -1111,48 +1118,43 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | HfEmbeddingSection | 24 |
 | IndexingServerUse | 24 |
 | LiveIndexingOverall | 24 |
+| ModelCapabilityIcons | 24 |
 | ModelHardwareCompatibility | 24 |
 | ModelSupportLink | 24 |
 | PluginSettingsSection | 24 |
+| SourcesFlyIn | 24 |
+| SparkMorph | 24 |
+| StreamCaret | 24 |
 | AmbiguousCandidates | 23 |
-| AttachmentList | 23 |
-| AuraBorder | 23 |
 | AuthLayout | 23 |
 | BrandLogo | 23 |
-| ChatAnswer | 23 |
-| ChatConsentCard | 23 |
-| ChatModelPicker | 23 |
-| Consent | 23 |
 | Constellation | 23 |
 | EmbeddingLiveUsage | 23 |
 | FreeLicenseDeclarationGate | 23 |
-| ModelCapabilityIcons | 23 |
 | PluginSettingsSlot | 23 |
-| SourcesFlyIn | 23 |
-| SparkMorph | 23 |
 | StaticThemeToggle | 23 |
-| StreamCaret | 23 |
 | TestOutcome | 23 |
+| ChatQueueHint | 22 |
 | CodeExtensionRegistries | 22 |
 | EvidencePanel | 22 |
 | QrCode | 22 |
-| ChatQueueHint | 21 |
+| ChatConversationState | 21 |
+| ChatMemoryEditor | 21 |
+| ChatModelChip | 21 |
+| ChatModelIssue | 21 |
+| ChatOptionRow | 21 |
+| ChatPage | 21 |
+| ChatSources | 21 |
+| ChatThinkHint | 21 |
+| ChatThinkToggle | 21 |
 | FolderEditor | 21 |
 | FreeLicenseDeclarationPanel | 21 |
 | NotificationTypeMatrix | 21 |
 | PathInput | 21 |
 | ProjectEmbeddingsPanel | 21 |
 | RunsTable | 21 |
+| TokenBudgetMeter | 21 |
 | ActivityList | 20 |
-| ChatConversationState | 20 |
-| ChatMemoryEditor | 20 |
-| ChatModelChip | 20 |
-| ChatModelIssue | 20 |
-| ChatOptionRow | 20 |
-| ChatPage | 20 |
-| ChatSources | 20 |
-| ChatThinkHint | 20 |
-| ChatThinkToggle | 20 |
 | DevelopmentMailNotice | 20 |
 | PluginAttentionStrip | 20 |
 | PluginCompatibilityStateBadge | 20 |
@@ -1161,7 +1163,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PrivacyScopeNotice | 20 |
 | ResourceLimitsPanel | 20 |
 | SearchRerankingSection | 20 |
-| TokenBudgetMeter | 20 |
 | AccelerationPackSuggestions | 19 |
 | AcceleratorHints | 19 |
 | DirectMlRedistributablePanel | 19 |
@@ -1255,32 +1256,34 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
+| `api-docs/page` | all | outdated | changed: code |
 | `chat/answer` | all | outdated | changed: code, style, capture |
-| `chat/background` | all | outdated | changed: code, capture |
-| `chat/composer` | all | outdated | changed: code, capture |
+| `chat/background` | all | outdated | changed: code, style, capture |
+| `chat/composer` | all | outdated | changed: code, style, capture |
 | `chat/consent` | all | outdated | changed: capture |
 | `chat/documentation` | all | missing | not generated yet |
-| `chat/header` | all | outdated | changed: code, capture |
-| `chat/memory` | all | outdated | changed: code, capture |
-| `chat/model-issue` | all | outdated | changed: code, capture |
-| `chat/options` | all | outdated | changed: code, capture |
-| `chat/page` | all | outdated | changed: code, capture |
+| `chat/header` | all | outdated | changed: code, style, capture |
+| `chat/memory` | all | outdated | changed: code, style, capture |
+| `chat/model-issue` | all | outdated | changed: code, style, capture |
+| `chat/options` | all | outdated | changed: code, style, capture |
+| `chat/page` | all | outdated | changed: code, style, capture |
 | `chat/picker` | all | outdated | changed: capture |
 | `chat/picker-busy` | all | outdated | changed: capture |
 | `chat/picker-vision` | all | outdated | changed: capture |
 | `chat/queued` | all | outdated | changed: code, style, capture |
-| `chat/scope` | all | outdated | changed: code, capture |
-| `chat/sidebar` | all | outdated | changed: code, capture |
-| `chat/sources` | all | outdated | changed: code, capture |
-| `chat/stop` | all | outdated | changed: code, capture |
-| `chat/think-hint` | all | outdated | changed: code, capture |
-| `chat/unseen` | all | outdated | changed: code, capture |
-| `chat/warmup` | all | outdated | changed: code |
-| `chat/welcome` | all | outdated | changed: code, capture |
-| `embeddings/accelerators` | all | outdated | changed: code, text |
-| `embeddings/calibration` | all | outdated | changed: code, text |
-| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text |
-| `embeddings/vulkan-driver` | all | outdated | changed: code, text |
+| `chat/scope` | all | outdated | changed: code, style, capture |
+| `chat/sidebar` | all | outdated | changed: code, style, capture |
+| `chat/sources` | all | outdated | changed: code, style, capture |
+| `chat/stop` | all | outdated | changed: code, style, capture |
+| `chat/think-hint` | all | outdated | changed: code, style, capture |
+| `chat/unseen` | all | outdated | changed: code, style, capture |
+| `chat/warmup` | all | outdated | changed: code, style |
+| `chat/welcome` | all | outdated | changed: code, style, capture |
+| `chat/welcome-documentation` | all | missing | not generated yet |
+| `embeddings/accelerators` | all | outdated | changed: code, style, text |
+| `embeddings/calibration` | all | outdated | changed: code, style, text |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, style, text |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, style, text |
 | `explorer/entity` | all | outdated | changed: capture |
 | `explorer/entity-tab-diagram` | all | outdated | changed: capture |
 | `explorer/entity-tab-impact` | all | outdated | changed: capture |
@@ -1359,6 +1362,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `search/empty` | all | outdated | changed: capture |
 | `search/filters` | all | outdated | changed: capture |
 | `search/page` | all | outdated | changed: capture |
-| `search/reranked` | all | outdated | changed: code, text, capture |
+| `search/reranked` | all | outdated | changed: code, style, text, capture |
 | `search/result` | all | outdated | changed: capture |
 | `support/page` | all | outdated | changed: capture |
