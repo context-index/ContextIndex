@@ -129,6 +129,8 @@ public sealed class SetupWizardUiTests : IAsyncDisposable
         Assert.True(cut.Find("#pgSsl option[value=require]").HasAttribute("selected"));
         var password = cut.Find("#pgPassword");
         Assert.Null(password.GetAttribute("value"));
+        // It looks filled: the kept password is announced by the placeholder.
+        Assert.Equal("•••••• (stored)", password.GetAttribute("placeholder"));
         Assert.False(password.HasAttribute("required"));
         Assert.Contains("A password is kept for this setup", cut.Find("#pgPassword-help").TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("CfDJ8-protected-password", cut.Markup, StringComparison.Ordinal);
