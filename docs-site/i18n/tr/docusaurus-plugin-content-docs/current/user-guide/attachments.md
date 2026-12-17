@@ -28,6 +28,9 @@ getirir: eki tarayıcıda açabilir veya indirebilirsiniz.
 Görsellerde ve taranmış PDF sayfalarında metin tanıma (OCR) bunun bir parçası değildir:
 taranmış bir PDF yalnızca adı ve sayfa yapısıyla dizinlenir (çalışma, metin katmanı olmadığı notuyla birlikte onu listeler).
 
+PDF dosyalarındaki Arapça, İbranice, Farsça ve Urduca metin okuma sırasıyla dizine eklenir. PDF böyle bir satırı genellikle çizildiği gibi, soldan
+sağa saklar; ContextIndex sırayı geri kurar ve Arapça sunum biçimlerini normal harflere dönüştürür; böylece arama bu satırın sözcüklerini bulur.
+
 ## Neler dizinlenir {#what-is-indexed}
 
 | Tür | Dosyalar | Dizinlenen | Bir pasajın çapası | Varsayılan maksimum boyut |

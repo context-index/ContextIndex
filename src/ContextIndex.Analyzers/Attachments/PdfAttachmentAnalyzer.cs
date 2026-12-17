@@ -14,7 +14,7 @@ namespace ContextIndex.Analyzers.Attachments;
 
 /// <summary>
 /// The text of PDF files, page by page (PdfPig, Apache-2.0, pure managed code): every page is a part with the anchor <c>page=N</c>, its text in
-/// reading order. The file is read from its stream page by page (only one page's content at a time is extracted); password-protected files are
+/// reading order (right-to-left lines in logical order, see <see cref="RightToLeftText"/>). The file is read from its stream page by page (only one page's content at a time is extracted); password-protected files are
 /// skipped (<see cref="BinarySkipReasons.Encrypted"/>), malformed files are skipped as unreadable. Pages without a text layer (scans) keep their
 /// header line only; text recognition is not part of this analyzer.
 /// </summary>
@@ -22,7 +22,8 @@ public sealed class PdfAttachmentAnalyzer : AttachmentAnalyzerBase
 {
     public override string Id => AnalyzerIdPrefix + "pdf";
     public override string DisplayName => "PDF attachments";
-    public override string Version => "1.0.0";
+    /// <summary>1.1.0: right-to-left text in reading order. A new version has indexed PDF files analyzed again.</summary>
+    public override string Version => "1.1.0";
     protected override IReadOnlyCollection<string> Formats { get; } = ["pdf"];
 
     protected override async Task<BinaryDocumentAnalysis> AnalyzeAttachmentAsync(AnalysisContext context, BinarySourceFile file, AttachmentFormat format,
@@ -59,6 +60,7 @@ public sealed class PdfAttachmentAnalyzer : AttachmentAnalyzerBase
                 {
                     var page = document.GetPage(number);
                     text = ContentOrderTextExtractor.GetText(page, new ContentOrderTextExtractor.Options { ReplaceWhitespaceWithSpace = true, SeparateParagraphsWithDoubleNewline = true });
+                    text = RightToLeftText.ToLogical(text, page.Letters);
                 }
                 catch (PdfDocumentEncryptedException)
                 {
