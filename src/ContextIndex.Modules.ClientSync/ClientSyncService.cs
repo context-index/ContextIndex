@@ -249,7 +249,6 @@ public sealed class ClientSyncService(
         {
             if (blobs > 0) await StoredAsync(caller, blobs, raw, onDisk, uploaded: false);
         }
-        if (seeded.Count > 0) Count(ClientSyncUsage.SyncGitSeeded);
         return seeded;
     }
 

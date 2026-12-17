@@ -37,7 +37,7 @@ premier de ces commits présent sur la branche indexée de ce dossier, sinon la 
 contenu manquant dont ce dossier indexe le chemin et dont le contenu à ce commit a le hachage indiqué (également avec des fins de ligne
 CRLF). `seeded` dans la réponse les compte : ils ne figurent pas dans `missing`, comptent dans le quota comme un contenu téléversé, et
 l'entrée d'audit du commit les mentionne. Un contenu de plus de 16 Mo, et tout lorsque Git n'est pas installé sur le serveur, est
-téléversé comme d'habitude. L'utilisation est comptée sous `agent.sync.git-seeded`.
+téléversé comme d'habitude.
 
 ### Paquets et envois avec reprise {#packs-and-uploads}
 

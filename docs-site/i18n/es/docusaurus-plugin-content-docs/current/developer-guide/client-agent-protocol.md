@@ -38,8 +38,7 @@ repositorio (los remotos se comparan sin esquema, credenciales ni `.git`) que el
 primero de esos commits que está en la rama indexada de esa carpeta, o si no la punta de la rama, y toma de su réplica bare cada contenido
 que falta cuya ruta indexa esa carpeta y cuyo contenido en ese commit tiene el hash indicado (también con finales de línea CRLF). `seeded`
 en la respuesta los cuenta: no aparecen en `missing`, cuentan para la cuota como el contenido subido y la entrada de auditoría del commit
-los indica. El contenido de más de 16 MB, y todo cuando Git no está instalado en el servidor, se sube como de costumbre. El uso se
-contabiliza como `agent.sync.git-seeded`.
+los indica. El contenido de más de 16 MB, y todo cuando Git no está instalado en el servidor, se sube como de costumbre.
 
 ### Paquetes y subidas reanudables {#packs-and-uploads}
 

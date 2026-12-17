@@ -38,7 +38,7 @@ uzak yansı klasörü varsa (uzak depolar şema, kimlik bilgileri ve `.git` olma
 dizinlenen dalında bulunan ilkini, yoksa dalın ucunu seçer ve yolunu o klasörün dizinlediği, o commit'teki içeriği bildirilen karmaya sahip
 olan (CRLF satır sonlarıyla da) her eksik içeriği kendi çıplak yansısından alır. Yanıttaki `seeded` bunları sayar: `missing` içinde yer
 almazlar, yüklenen içerik gibi kotaya sayılırlar ve commit'in denetim kaydı bunları belirtir. 16 MB'tan büyük içerik ile sunucuda Git
-kurulu değilse her şey her zamanki gibi yüklenir. Kullanım `agent.sync.git-seeded` altında sayılır.
+kurulu değilse her şey her zamanki gibi yüklenir.
 
 ### Paketler ve devam ettirilebilir yüklemeler {#packs-and-uploads}
 

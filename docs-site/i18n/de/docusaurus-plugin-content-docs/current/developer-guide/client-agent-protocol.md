@@ -39,8 +39,7 @@ ohne Schema, Anmeldedaten und `.git` verglichen), den der Eigentümer des Ordner
 dem indizierten Branch dieses Ordners, sonst die Spitze des Branches, und nimmt jeden fehlenden Inhalt, dessen Pfad dieser Ordner indiziert
 und dessen Inhalt in diesem Commit den gemeldeten Hash hat (auch mit CRLF-Zeilenenden), aus seinem Bare-Mirror. `seeded` in der Antwort
 zählt sie: Sie stehen nicht in `missing`, zählen wie hochgeladener Inhalt zum Kontingent, und der Audit-Eintrag des Commits nennt sie.
-Inhalt über 16 MB und alles, wenn auf dem Server kein Git installiert ist, wird wie gewohnt hochgeladen. Die Nutzung wird unter
-`agent.sync.git-seeded` gezählt.
+Inhalt über 16 MB und alles, wenn auf dem Server kein Git installiert ist, wird wie gewohnt hochgeladen.
 
 ### Packs und fortsetzbare Uploads {#packs-and-uploads}
 
