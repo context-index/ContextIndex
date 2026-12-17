@@ -122,16 +122,19 @@
 {"feature": "account.agent.suspended", "page": "user-guide/client-agent", "rules": ["quote AgentAreaSuspendedTitle","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.api-keys", "page": "administration/plugins", "rules": ["child account.api-keys.list","child account.api-keys.list.revoke","child account.api-keys.list.status"]}
 {"feature": "account.api-keys", "page": "administration/users-and-access", "rules": ["child account.api-keys.create.access","child account.api-keys.list","child account.api-keys.list.access"]}
+{"feature": "account.api-keys", "page": "installation/client-agent", "rules": ["child account.api-keys.create.access","child account.api-keys.list.access"]}
 {"feature": "account.api-keys", "page": "mcp/connect-a-client", "rules": ["quote NavIntegrations"]}
 {"feature": "account.api-keys", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
 {"feature": "account.api-keys", "page": "user-guide/api-access", "rules": ["quote ApiKeys","quote ApiKeysSubtitle","quote NavIntegrations","screenshot api-access/create","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys", "page": "user-guide/integrations", "rules": ["child account.api-keys.create","child account.api-keys.create.submit","child account.api-keys.list"]}
 {"feature": "account.api-keys.create", "page": "administration/users-and-access", "rules": ["child account.api-keys.create.access"]}
+{"feature": "account.api-keys.create", "page": "installation/client-agent", "rules": ["child account.api-keys.create.access"]}
 {"feature": "account.api-keys.create", "page": "mcp/connect-a-client", "rules": ["quote CreateApiKey"]}
 {"feature": "account.api-keys.create", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
 {"feature": "account.api-keys.create", "page": "user-guide/api-access", "rules": ["quote ApiKeyProjectsHint","quote ApiKeyReadOnlyHint","quote CreateApiKey","screenshot api-access/create","screenshot api-access/page","screenshot api-access/secret"]}
 {"feature": "account.api-keys.create", "page": "user-guide/integrations", "rules": ["quote CreateApiKey"]}
 {"feature": "account.api-keys.create.access", "page": "administration/users-and-access", "rules": ["quote ApiKeyAccessWrite"]}
+{"feature": "account.api-keys.create.access", "page": "installation/client-agent", "rules": ["quote ApiKeyAccessRead"]}
 {"feature": "account.api-keys.create.access", "page": "mcp/connect-a-client", "rules": ["quote ApiKeyAccessRead"]}
 {"feature": "account.api-keys.create.access", "page": "user-guide/api-access", "rules": ["quote ApiKeyAccess","quote ApiKeyAccessRead","quote ApiKeyAccessWrite","screenshot api-access/create","screenshot api-access/page","screenshot api-access/secret"]}
 {"feature": "account.api-keys.create.expiry", "page": "user-guide/api-access", "rules": ["quote Expiry","quote NeverExpires","screenshot api-access/create","screenshot api-access/page","screenshot api-access/secret"]}
@@ -146,10 +149,12 @@
 {"feature": "account.api-keys.integrations-link", "page": "user-guide/api-access", "rules": ["quote NavIntegrations","screenshot api-access/page"]}
 {"feature": "account.api-keys.list", "page": "administration/plugins", "rules": ["quote Active","quote Expired","quote Revoke"]}
 {"feature": "account.api-keys.list", "page": "administration/users-and-access", "rules": ["quote Active","quote Created","quote Revoke"]}
+{"feature": "account.api-keys.list", "page": "installation/client-agent", "rules": ["child account.api-keys.list.access"]}
 {"feature": "account.api-keys.list", "page": "mcp/connect-a-client", "rules": ["child account.api-keys.list.access"]}
 {"feature": "account.api-keys.list", "page": "user-guide/api-access", "rules": ["quote Active","quote AllAccessibleProjects","quote ApiKeyAccess","screenshot api-access/create","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list", "page": "user-guide/integrations", "rules": ["quote NeverUsed"]}
 {"feature": "account.api-keys.list.access", "page": "administration/users-and-access", "rules": ["quote ApiKeyAccessWrite"]}
+{"feature": "account.api-keys.list.access", "page": "installation/client-agent", "rules": ["quote ApiKeyAccessRead"]}
 {"feature": "account.api-keys.list.access", "page": "mcp/connect-a-client", "rules": ["quote ApiKeyAccessRead"]}
 {"feature": "account.api-keys.list.access", "page": "user-guide/api-access", "rules": ["quote ApiKeyAccess","quote ApiKeyAccessRead","quote ApiKeyAccessWrite","screenshot api-access/create","screenshot api-access/page","screenshot api-access/secret"]}
 {"feature": "account.api-keys.list.empty", "page": "user-guide/api-access", "rules": ["quote NoApiKeys"]}
@@ -939,6 +944,7 @@
 {"feature": "admin", "page": "getting-started/system-requirements", "rules": ["child admin.ai-models.catalog.compatibility","child admin.ai-models.settings.runtime.memory-budget","child admin.diagnostics.storage"]}
 {"feature": "admin", "page": "http-api/errors", "rules": ["child admin.monitoring.maintenance.evaluate-alerts","child admin.usage-statistics.schedule"]}
 {"feature": "admin", "page": "installation/backup-and-restore", "rules": ["child admin.database.schema-upgrades"]}
+{"feature": "admin", "page": "installation/client-agent", "rules": ["child admin.oauth-clients"]}
 {"feature": "admin", "page": "installation/docker", "rules": ["child admin.ai-models.disabled-by-config","child admin.database-connections.connector-checks","child admin.database-connections.postgres-connection.host"]}
 {"feature": "admin", "page": "installation/postgresql", "rules": ["child admin.database-connections.connection-usage.server.budget-exceeded","child admin.database-connections.connector-checks.checks","child admin.database-connections.postgres-connection"]}
 {"feature": "admin", "page": "installation/uninstall", "rules": ["child admin.database.schema-upgrades","child admin.plugins.loader-safety"]}
@@ -3647,6 +3653,7 @@
 {"feature": "admin.notifications.webhook-dialog.url", "page": "administration/notifications", "rules": ["quote NtfWebhookUrl","quote NtfWebhookUrlHint","screenshot notifications/webhook-editor"]}
 {"feature": "admin.notifications.webhook-dialog.url", "page": "user-guide/my-notifications", "rules": ["quote NtfWebhookUrl"]}
 {"feature": "admin.oauth-clients", "page": "administration/oauth-clients", "rules": ["quote OAuthClientsSubtitle","screenshot oauth-clients/connection","screenshot oauth-clients/form","screenshot oauth-clients/list"]}
+{"feature": "admin.oauth-clients", "page": "installation/client-agent", "rules": ["quote OAuthClients"]}
 {"feature": "admin.oauth-clients", "page": "mcp/connect-a-client", "rules": ["quote OAuthClients"]}
 {"feature": "admin.oauth-clients", "page": "mcp/remote-mcp", "rules": ["quote OAuthClients"]}
 {"feature": "admin.oauth-clients", "page": "user-guide/integrations", "rules": ["quote OAuthClients"]}
@@ -5662,6 +5669,7 @@
 {"feature": "config", "page": "http-api/reference/index", "rules": ["child config.oauth.enabled"]}
 {"feature": "config", "page": "http-api/versioning", "rules": ["child config.plugins","child config.plugins.max-package-size","child config.remote-mcp.requests-per-minute"]}
 {"feature": "config", "page": "installation/backup-and-restore", "rules": ["child config.data-protection.certificate","child config.database","child config.database.backup-directory"]}
+{"feature": "config", "page": "installation/client-agent", "rules": ["child config.remote-mcp.dynamic-registration"]}
 {"feature": "config", "page": "installation/docker", "rules": ["child config.chat","child config.chat.allowed","child config.general"]}
 {"feature": "config", "page": "installation/index", "rules": ["child config.general","child config.general.data-directory"]}
 {"feature": "config", "page": "installation/linux", "rules": ["child config.data-protection.certificate","child config.general","child config.general.allow-insecure-http"]}
@@ -6215,6 +6223,7 @@
 {"feature": "config.remote-mcp", "page": "administration/oauth-clients", "rules": ["child config.remote-mcp.dynamic-registration"]}
 {"feature": "config.remote-mcp", "page": "administration/security-hardening", "rules": ["child config.remote-mcp.dynamic-registration"]}
 {"feature": "config.remote-mcp", "page": "http-api/versioning", "rules": ["child config.remote-mcp.requests-per-minute"]}
+{"feature": "config.remote-mcp", "page": "installation/client-agent", "rules": ["child config.remote-mcp.dynamic-registration"]}
 {"feature": "config.remote-mcp", "page": "mcp/connect-a-client", "rules": ["child config.remote-mcp.enabled"]}
 {"feature": "config.remote-mcp", "page": "mcp/remote-mcp", "rules": ["child config.remote-mcp.dynamic-registration","child config.remote-mcp.enabled","child config.remote-mcp.requests-per-minute"]}
 {"feature": "config.remote-mcp", "page": "troubleshooting/mcp-connection", "rules": ["child config.remote-mcp.enabled","child config.remote-mcp.requests-per-minute"]}
@@ -6225,6 +6234,7 @@
 {"feature": "config.remote-mcp.dynamic-registration", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:RemoteMcp:AllowDynamicClientRegistration"]}
 {"feature": "config.remote-mcp.dynamic-registration", "page": "administration/oauth-clients", "rules": ["setting ContextIndex:RemoteMcp:AllowDynamicClientRegistration"]}
 {"feature": "config.remote-mcp.dynamic-registration", "page": "administration/security-hardening", "rules": ["setting ContextIndex:RemoteMcp:AllowDynamicClientRegistration"]}
+{"feature": "config.remote-mcp.dynamic-registration", "page": "installation/client-agent", "rules": ["setting ContextIndex:RemoteMcp:AllowDynamicClientRegistration"]}
 {"feature": "config.remote-mcp.dynamic-registration", "page": "mcp/remote-mcp", "rules": ["setting ContextIndex:RemoteMcp:AllowDynamicClientRegistration"]}
 {"feature": "config.remote-mcp.enabled", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:RemoteMcp:Enabled"]}
 {"feature": "config.remote-mcp.enabled", "page": "administration/deployment-modes", "rules": ["setting ContextIndex:RemoteMcp:Enabled"]}
@@ -6360,6 +6370,7 @@
 {"feature": "config.usage-statistics.unsent-retention", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:UsageStatistics:UnsentRetentionDays"]}
 {"feature": "config.usage-statistics.unsent-retention", "page": "administration/usage-statistics", "rules": ["setting ContextIndex:UsageStatistics:UnsentRetentionDays"]}
 {"feature": "developers", "page": "getting-started/quick-start", "rules": ["child developers.local","child developers.remote","child developers.tab.local"]}
+{"feature": "developers", "page": "installation/client-agent", "rules": ["child developers.credentials"]}
 {"feature": "developers", "page": "mcp/connect-a-client", "rules": ["quote AllToolsReadOnly","quote Client","quote CodexCommand"]}
 {"feature": "developers", "page": "mcp/remote-mcp", "rules": ["quote Endpoint"]}
 {"feature": "developers", "page": "mcp/tools", "rules": ["quote McpTools"]}
@@ -6369,6 +6380,7 @@
 {"feature": "developers", "page": "user-guide/interface", "rules": ["quote NavApiDocs","quote NavIntegrations"]}
 {"feature": "developers", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/sessions"]}
 {"feature": "developers", "page": "user-guide/token-analytics", "rules": ["quote Client"]}
+{"feature": "developers.credentials", "page": "installation/client-agent", "rules": ["quote OAuthClients"]}
 {"feature": "developers.credentials", "page": "mcp/connect-a-client", "rules": ["quote ManageApiKeys","quote OAuthClients","quote YourCredentials"]}
 {"feature": "developers.credentials", "page": "mcp/remote-mcp", "rules": ["quote OAuthClients"]}
 {"feature": "developers.credentials", "page": "user-guide/api-access", "rules": ["quote NeverUsed"]}
@@ -7536,6 +7548,7 @@
 {"feature": "layout", "page": "http-api/errors", "rules": ["child layout.top-bar.search.groups.actions.index-project"]}
 {"feature": "layout", "page": "http-api/index", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-access","child layout.sidebar.developers.api-docs"]}
 {"feature": "layout", "page": "http-api/reference/index", "rules": ["child layout.sidebar.developers.api-access"]}
+{"feature": "layout", "page": "installation/client-agent", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-access","child layout.sidebar.developers.oauth-clients"]}
 {"feature": "layout", "page": "mcp/connect-a-client", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-docs","child layout.sidebar.developers.integrations"]}
 {"feature": "layout", "page": "mcp/remote-mcp", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-access","child layout.sidebar.developers.oauth-clients"]}
 {"feature": "layout", "page": "plugins/dark-mode", "rules": ["child layout.sidebar","child layout.sidebar.badges","child layout.theme-notice"]}
@@ -7650,6 +7663,7 @@
 {"feature": "layout.sidebar", "page": "http-api/authentication", "rules": ["child layout.sidebar.developers.api-access"]}
 {"feature": "layout.sidebar", "page": "http-api/index", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-access","child layout.sidebar.developers.api-docs"]}
 {"feature": "layout.sidebar", "page": "http-api/reference/index", "rules": ["child layout.sidebar.developers.api-access"]}
+{"feature": "layout.sidebar", "page": "installation/client-agent", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-access","child layout.sidebar.developers.oauth-clients"]}
 {"feature": "layout.sidebar", "page": "mcp/connect-a-client", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-docs","child layout.sidebar.developers.integrations"]}
 {"feature": "layout.sidebar", "page": "mcp/remote-mcp", "rules": ["child layout.sidebar.developers","child layout.sidebar.developers.api-access","child layout.sidebar.developers.oauth-clients"]}
 {"feature": "layout.sidebar", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
@@ -7749,6 +7763,7 @@
 {"feature": "layout.sidebar.developers", "page": "http-api/authentication", "rules": ["child layout.sidebar.developers.api-access"]}
 {"feature": "layout.sidebar.developers", "page": "http-api/index", "rules": ["quote NavDevelopers"]}
 {"feature": "layout.sidebar.developers", "page": "http-api/reference/index", "rules": ["child layout.sidebar.developers.api-access"]}
+{"feature": "layout.sidebar.developers", "page": "installation/client-agent", "rules": ["quote NavDevelopers"]}
 {"feature": "layout.sidebar.developers", "page": "mcp/connect-a-client", "rules": ["quote NavDevelopers"]}
 {"feature": "layout.sidebar.developers", "page": "mcp/remote-mcp", "rules": ["quote NavDevelopers"]}
 {"feature": "layout.sidebar.developers", "page": "user-guide/api-access", "rules": ["child layout.sidebar.developers.integrations"]}
@@ -7758,6 +7773,7 @@
 {"feature": "layout.sidebar.developers.api-access", "page": "http-api/authentication", "rules": ["quote NavApiAccess"]}
 {"feature": "layout.sidebar.developers.api-access", "page": "http-api/index", "rules": ["quote NavApiAccess"]}
 {"feature": "layout.sidebar.developers.api-access", "page": "http-api/reference/index", "rules": ["quote NavApiAccess"]}
+{"feature": "layout.sidebar.developers.api-access", "page": "installation/client-agent", "rules": ["quote NavApiAccess"]}
 {"feature": "layout.sidebar.developers.api-access", "page": "mcp/remote-mcp", "rules": ["quote NavApiAccess"]}
 {"feature": "layout.sidebar.developers.api-access", "page": "user-guide/interface", "rules": ["quote NavApiAccess"]}
 {"feature": "layout.sidebar.developers.api-docs", "page": "http-api/index", "rules": ["quote NavApiDocs"]}
@@ -7768,6 +7784,7 @@
 {"feature": "layout.sidebar.developers.integrations", "page": "user-guide/api-access", "rules": ["quote NavIntegrations"]}
 {"feature": "layout.sidebar.developers.integrations", "page": "user-guide/interface", "rules": ["quote NavIntegrations"]}
 {"feature": "layout.sidebar.developers.integrations", "page": "user-guide/overview", "rules": ["quote NavIntegrations"]}
+{"feature": "layout.sidebar.developers.oauth-clients", "page": "installation/client-agent", "rules": ["quote OAuthClients"]}
 {"feature": "layout.sidebar.developers.oauth-clients", "page": "mcp/connect-a-client", "rules": ["quote OAuthClients"]}
 {"feature": "layout.sidebar.developers.oauth-clients", "page": "mcp/remote-mcp", "rules": ["quote OAuthClients"]}
 {"feature": "layout.sidebar.developers.oauth-clients", "page": "user-guide/integrations", "rules": ["quote OAuthClients"]}
@@ -7974,6 +7991,7 @@
 {"feature": "layout.top-bar", "page": "administration/users-and-access", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "getting-started/how-indexing-works", "rules": ["child layout.top-bar.notifications.panel.link"]}
 {"feature": "layout.top-bar", "page": "http-api/errors", "rules": ["child layout.top-bar.search.groups.actions.index-project"]}
+{"feature": "layout.top-bar", "page": "installation/client-agent", "rules": ["child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar", "page": "mcp/connect-a-client", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.search.groups.actions","child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar", "page": "mcp/remote-mcp", "rules": ["child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar", "page": "plugins/dark-mode", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
@@ -8338,6 +8356,7 @@
 {"feature": "layout.top-bar.search.groups", "page": "administration/security-and-audit", "rules": ["child layout.top-bar.search.groups.audit"]}
 {"feature": "layout.top-bar.search.groups", "page": "administration/users-and-access", "rules": ["child layout.top-bar.search.groups.projects","child layout.top-bar.search.groups.users"]}
 {"feature": "layout.top-bar.search.groups", "page": "http-api/errors", "rules": ["child layout.top-bar.search.groups.actions.index-project"]}
+{"feature": "layout.top-bar.search.groups", "page": "installation/client-agent", "rules": ["child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar.search.groups", "page": "mcp/connect-a-client", "rules": ["child layout.top-bar.search.groups.actions","child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar.search.groups", "page": "mcp/remote-mcp", "rules": ["child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar.search.groups", "page": "troubleshooting/sign-in-problems", "rules": ["child layout.top-bar.search.groups.projects","child layout.top-bar.search.groups.users"]}
@@ -8366,6 +8385,7 @@
 {"feature": "layout.top-bar.search.groups.entities", "page": "user-guide/interface", "rules": ["quote GsGroupEntities"]}
 {"feature": "layout.top-bar.search.groups.logs", "page": "administration/observability", "rules": ["quote GsGroupLogs"]}
 {"feature": "layout.top-bar.search.groups.logs", "page": "user-guide/interface", "rules": ["quote GsGroupLogs"]}
+{"feature": "layout.top-bar.search.groups.oauth-clients", "page": "installation/client-agent", "rules": ["quote OAuthClients"]}
 {"feature": "layout.top-bar.search.groups.oauth-clients", "page": "mcp/connect-a-client", "rules": ["quote OAuthClients"]}
 {"feature": "layout.top-bar.search.groups.oauth-clients", "page": "mcp/remote-mcp", "rules": ["quote OAuthClients"]}
 {"feature": "layout.top-bar.search.groups.oauth-clients", "page": "user-guide/integrations", "rules": ["quote OAuthClients"]}
