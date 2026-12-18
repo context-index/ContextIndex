@@ -230,6 +230,20 @@ está selecionado, a variável de repositório `RELEASE_PUBLISHING_ENABLED` é `
 Uma execução é iniciada com **Run workflow** no separador Actions (sempre para betas e promoções) ou enviando uma tag de pré-lançamento `vX.Y.Z-PRE`
 (a tag é reutilizada, não é criada). As tags estáveis nunca iniciam o fluxo de trabalho; são criadas apenas por uma promoção.
 
+### Criar a versão da documentação {#documentation-version}
+
+A documentação existe uma vez por versão secundária (`0.9` para 0.9.0-beta.2, 0.9.0 e 0.9.1) e como *Próxima* para `main` ([Versões](./documentation.md#versions)). Crie ou atualize a versão de uma publicação **no pull request que adiciona as respetivas notas de versão**: no primeiro passo de [Publicar uma beta](#publishing-a-beta) e de [Promover uma beta a estável](#promoting-a-beta-to-stable) e na correção de [Correções urgentes a partir de uma branch de versão](#hotfixes). Assim, o commit que o pipeline compila leva a sua própria documentação. Execute o comando no commit que é publicado (numa correção urgente, na sua branch `release/X.Y`, não em `main`):
+
+```bash
+cd docs-site
+npm ci
+npm run fetch-screenshots
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+Faça commit de `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` e das pastas `version-0.9` em `i18n/`. O comando imprime também dois comandos `git` para a branch das imagens (uma tag `docs-screenshots-0.9`); o proprietário executa-os antes de o site ser compilado, para que as imagens que mudarem mais tarde continuem disponíveis para esta versão. O ícone de ajuda de uma compilação de versão publicada abre `docs/0.9/…`, o de uma compilação de desenvolvimento `docs/next/…`.
+
 ### Publicar uma beta {#publishing-a-beta}
 
 1. **Notas de versão.** Num pull request para `main`, mova as entradas de `## [Unreleased]` de `CHANGELOG.md` para
