@@ -190,6 +190,13 @@ internal static class AgentBackground
                         Announce(ex.Message + $" The agent tries again in {ErrorRetry.TotalMinutes:0} minutes.", warn: true);
                         wait = ErrorRetry;
                     }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+                    {
+                        // A local file or the state database is busy or unreadable (another command writes it): the background start must not
+                        // end over it, nothing would start it again before the next sign-in.
+                        Announce(ex.Message + $" The agent tries again in {ErrorRetry.TotalMinutes:0} minutes.", warn: true);
+                        wait = ErrorRetry;
+                    }
                 }
                 await Task.Delay(wait, cancellationToken);
             }

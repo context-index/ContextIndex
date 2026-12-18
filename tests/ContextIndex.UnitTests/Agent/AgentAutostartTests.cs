@@ -384,14 +384,14 @@ public sealed class AgentAutostartTests : IDisposable
         try
         {
             // Not enrolled: it waits (holding the run lock), it does not end.
-            await WaitUntilAsync(() => File.Exists(host.Paths.RunLockFile) && IsLocked(host.Paths.RunLockFile), stop.Token);
+            await WaitUntilAsync(run, () => File.Exists(host.Paths.RunLockFile) && IsLocked(host.Paths.RunLockFile), stop.Token);
             Assert.False(run.IsCompleted);
             var second = await host.RunAsync("run", "--background");
             Assert.Equal(0, second.Exit); // a second start ends at once
 
             host.Write("README.md", "background sync");
             await host.EnrollAndAddAsync();
-            await WaitUntilAsync(() => host.Server.Sources.Count == 1 && host.Source.Manifest.ContainsKey("README.md"), stop.Token, () => Log(host));
+            await WaitUntilAsync(run, () => host.Server.Sources.Count == 1 && host.Source.Manifest.ContainsKey("README.md"), stop.Token, () => Log(host));
             Assert.True(host.Server.Hellos.Any(h => h.AutostartInstalled), "the background start was not reported");
             Assert.Single(host.Server.Hellos, h => h.AutostartInstalled);
         }
@@ -414,7 +414,7 @@ public sealed class AgentAutostartTests : IDisposable
         var run = Task.Run(() => AgentApplication.RunAsync(["run", "--background"], TextWriter.Null, TextWriter.Null, new StringReader(""), true, host.Environment, stop.Token));
         try
         {
-            await WaitUntilAsync(() => host.Server.Requests.Count(r => r.EndsWith("/hello", StringComparison.Ordinal)) >= 2, stop.Token);
+            await WaitUntilAsync(run, () => host.Server.Requests.Count(r => r.EndsWith("/hello", StringComparison.Ordinal)) >= 2, stop.Token);
             await Task.Delay(300, stop.Token);
             Assert.False(run.IsCompleted, "the background run ended after the refusal");
             // The refused token is not retried every poll.
@@ -455,7 +455,7 @@ public sealed class AgentAutostartTests : IDisposable
         var run = Task.Run(() => AgentApplication.RunAsync(["run", "--background"], TextWriter.Null, TextWriter.Null, new StringReader(""), true, host.Environment, stop.Token));
         try
         {
-            await WaitUntilAsync(() => host.Server.Token is not null && host.Server.Hellos.Count > 0, stop.Token);
+            await WaitUntilAsync(run, () => host.Server.Token is not null && host.Server.Hellos.Count > 0, stop.Token);
             Assert.False(File.Exists(host.Paths.PendingEnrollmentFile));
         }
         finally
@@ -558,10 +558,12 @@ public sealed class AgentAutostartTests : IDisposable
         }
     }
 
-    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken cancellationToken, Func<string>? diagnostics = null)
+    /// <summary>Waits for the condition; fails at once (with its exit code and log) when the background run ended, which it never does by itself.</summary>
+    private static async Task WaitUntilAsync(Task<int> run, Func<bool> condition, CancellationToken cancellationToken, Func<string>? diagnostics = null)
     {
         while (!condition())
         {
+            if (run.IsCompleted) Assert.Fail($"The background run ended with {(run.IsCompletedSuccessfully ? "exit code " + run.Result : run.Exception)}. " + diagnostics?.Invoke());
             if (cancellationToken.IsCancellationRequested) Assert.Fail("Timed out. " + diagnostics?.Invoke());
             await Task.Delay(25, CancellationToken.None);
         }
