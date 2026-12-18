@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-432 من الأوامر في 52 من المجموعات.
+433 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -357,6 +357,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`storage connections`](#storage-connections) | محلي أو بعيد | تجمّعات اتصالات قواعد البيانات وميزانياتها. |
 | [`source-policy show`](#source-policy-show) | بعيد | سياسة المجلدات المصدرية (الجذور المسموح بها والمضيفات البعيدة) والمجلدات التي تخالفها. |
 | [`source-policy check`](#source-policy-check) | بعيد | التحقق من مسار مجلد (أو --remote url) وفق سياسة المصادر دون حفظ. |
+| [`source-policy folders`](#source-policy-folders) | بعيد | يسرد المجلدات التي يمكنك اختيارها مجلدات مصادر (بدون مسار: مجلدات البداية). |
 | [`support`](#support) | محلي | روابط الدعم لهذا التثبيت (صفحة المساعدة والدعم). |
 | [`plugins licenses`](#plugins-licenses) | محلي أو بعيد | تراخيص الإضافات المثبتة مع حالتها (صالح، ينتهي قريبًا، فترة السماح، المقعد غير مفعَّل، تغيَّرت الأجهزة، …). |
 | [`plugins license`](#plugins-license) | محلي أو بعيد | ترخيص واحد: الحالة والعميل والمدة والمقاعد ومطابقة الحساب والربط بالأجهزة. |
@@ -7064,6 +7065,20 @@ contextindex source-policy check <path> [--remote <url>]
 | الخيار | الوصف |
 |---|---|
 | `--remote <url>` | التحقق من عنوان URL لمستودع بعيد. |
+
+### `contextindex source-policy folders` {#source-policy-folders}
+
+يسرد المجلدات التي يمكنك اختيارها مجلدات مصادر (بدون مسار: مجلدات البداية).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| سجل التدقيق | لا شيء |
 
 ## `support` {#support}
 

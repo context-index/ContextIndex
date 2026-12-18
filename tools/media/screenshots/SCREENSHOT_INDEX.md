@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-502 screenshots, 8982 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `e10aeb68`.
+503 screenshots, 9000 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `903c175e`.
 
 | Status | Variants |
 |---|---|
 | valid | 2277 |
 | outdated | 6507 |
-| missing | 198 |
+| missing | 216 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 382 | 6496 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 382 | 6496 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 382 | 6496 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -233,7 +233,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 0/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 0/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 382 | 6496 | admin | 0/18 |  |
 
 ### explorer
 
@@ -552,14 +552,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `projects/change-database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 53 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/compositions` | detail | `/projects/my-blog#compositions` | PluginCompositionsSection | 26 | 14 | admin | 18/18 |  |
 | `projects/database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 34 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 106 | 320 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 107 | 320 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 16 | 33 | workspace | 0/18 | user-guide/large-files.md |
-| `projects/folder` | detail |  | FolderEditor | 16 | 65 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/links` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 63 | 14 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/folder` | detail |  | FolderEditor | 18 | 65 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/links` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 14 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/list` | page | `/projects` | ProjectListPage | 79 | 206 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 42 | 39 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 31 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/savebar` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 63 | 7 | workspace | 0/18 |  |
+| `projects/savebar` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 7 | workspace | 0/18 |  |
 | `projects/savebar-dirty` | detail | `/projects/fastapi?tab=sources` | SettingsSaveBar | 7 | 7 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 91 | 299 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/statistics-tab-indexing` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 91 | workspace | 0/18 |  |
@@ -567,19 +567,20 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `projects/statistics-tab-quality` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 50 | workspace | 0/18 |  |
 | `projects/statistics-tab-usage` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 70 | 65 | workspace | 0/18 |  |
 | `projects/structure` | detail | `/projects/eshop?tab=overview` | ProjectStructurePanel | 13 | 25 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/tab-indexing` | detail |  | ProjectDetailPage | 63 | 116 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/tab-overview` | detail |  | ProjectDetailPage | 63 | 74 | workspace | 0/18 |  |
-| `projects/tab-search` | detail |  | ProjectDetailPage | 63 | 91 | workspace | 0/18 |  |
-| `projects/tab-settings` | detail |  | ProjectDetailPage | 63 | 64 | workspace | 0/18 |  |
-| `projects/tab-sources` | detail |  | ProjectDetailPage | 63 | 83 | workspace | 0/18 |  |
+| `projects/tab-indexing` | detail |  | ProjectDetailPage | 64 | 116 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/tab-overview` | detail |  | ProjectDetailPage | 64 | 74 | workspace | 0/18 |  |
+| `projects/tab-search` | detail |  | ProjectDetailPage | 64 | 91 | workspace | 0/18 |  |
+| `projects/tab-settings` | detail |  | ProjectDetailPage | 64 | 64 | workspace | 0/18 |  |
+| `projects/tab-sources` | detail |  | ProjectDetailPage | 64 | 83 | workspace | 0/18 |  |
 | `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 65 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 109 | 201 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 109 | 213 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 33 | 22 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 17 | 14 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 83 | 272 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 83 | 222 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 83 | 238 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-browse` | detail | `/projects/new` | FolderBrowseButton | 9 | 23 | workspace | 0/18 |  |
+| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 110 | 201 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 110 | 213 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 34 | 22 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 19 | 14 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 84 | 272 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 84 | 222 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 84 | 238 | workspace | 0/18 | user-guide/projects.mdx |
 
 ### release-notes
 
@@ -610,7 +611,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 0/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 0/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 0/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 381 | 6480 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 382 | 6496 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 0/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -824,6 +825,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ExportedSignalsSection | `observability/exported` |
 | ExtensionPointCard | `plugins/extension-points-pending` |
 | FileLimitsPanel | `projects/file-limits` |
+| FolderBrowseButton | `projects/wizard-browse` |
 | FolderEditor | `projects/folder` |
 | FreeLicenseDeclarationPanel | `plugins/cloud-free-licence-declaration`, `plugins/cloud-free-licence-declaration-dialog` |
 | GpuAccelerationStatus | `ai-models/gpu-panel`, `troubleshooting/gpu-off` |
@@ -951,14 +953,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 502 |
-| Routes | 502 |
-| Icon | 499 |
-| Button | 484 |
-| FrameSweep | 484 |
-| Callout | 470 |
-| Badge | 445 |
-| Dialog | 425 |
+| App | 503 |
+| Routes | 503 |
+| Icon | 500 |
+| Button | 485 |
+| FrameSweep | 485 |
+| Callout | 471 |
+| Badge | 446 |
+| Dialog | 428 |
 | PluginTeaser | 405 |
 | Section | 392 |
 | TextField | 375 |
@@ -1155,6 +1157,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ChatQueueHint | 22 |
 | CodeExtensionRegistries | 22 |
 | EvidencePanel | 22 |
+| FolderBrowseButton | 22 |
 | FreeLicenseDeclarationPanel | 22 |
 | ChatConversationState | 21 |
 | ChatMemoryEditor | 21 |
@@ -1533,7 +1536,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/database` | all | outdated | changed: code, style, capture |
 | `projects/detail` | all | outdated | changed: code, style, capture |
 | `projects/file-limits` | all | outdated | changed: capture |
-| `projects/folder` | all | outdated | changed: capture |
+| `projects/folder` | all | outdated | changed: code, style, capture |
 | `projects/links` | all | outdated | changed: code, style, capture |
 | `projects/list` | all | outdated | changed: code, style, capture |
 | `projects/quality` | all | outdated | changed: capture |
@@ -1552,10 +1555,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/tab-settings` | all | outdated | changed: code, style, capture |
 | `projects/tab-sources` | all | outdated | changed: code, style, capture |
 | `projects/usage` | all | outdated | changed: code, style, capture |
+| `projects/wizard-browse` | all | missing | not generated yet |
 | `projects/wizard-details` | all | outdated | changed: code, style, capture |
 | `projects/wizard-errors` | all | outdated | changed: code, style, capture |
 | `projects/wizard-filetypes` | all | outdated | changed: code, style, capture |
-| `projects/wizard-folder` | all | outdated | changed: capture |
+| `projects/wizard-folder` | all | outdated | changed: code, style, capture |
 | `projects/wizard-indexing` | all | outdated | changed: code, style, capture |
 | `projects/wizard-review` | all | outdated | changed: code, style, capture |
 | `projects/wizard-sources` | all | outdated | changed: code, style, capture |
