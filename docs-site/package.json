@@ -6,14 +6,17 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start --host 127.0.0.1",
-    "prebuild": "node scripts/check-screenshots.mjs",
+    "prebuild": "node scripts/docs-version.mjs check && node scripts/check-screenshots.mjs",
     "build": "docusaurus build",
+    "postbuild": "node scripts/check-site-size.mjs",
     "serve": "docusaurus serve --host 127.0.0.1",
     "clear": "docusaurus clear",
     "write-translations": "docusaurus write-translations",
     "typecheck": "tsc",
     "fetch-screenshots": "node scripts/fetch-screenshots.mjs",
     "check-screenshots": "node scripts/check-screenshots.mjs",
+    "fetch-version-screenshots": "node scripts/fetch-version-screenshots.mjs",
+    "docs-version": "node scripts/docs-version.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {

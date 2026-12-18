@@ -90,6 +90,12 @@ public sealed class DocumentationSourceTests : IDisposable
         Assert.Equal("https://docs.contextindex.ch/de/docs/getting-started",
             ProductDocumentation.Url("https://docs.contextindex.ch", "de", "getting-started", null));
         Assert.Equal("", ProductDocumentation.Url("", "en", "getting-started", null));
+        // The pages of the version this build includes (versioned documentation site), like the Help links.
+        Assert.Equal("https://docs.contextindex.ch/ar/docs/0.9/user-guide/ai-chat#answer-sources",
+            ProductDocumentation.Url("https://docs.contextindex.ch", "ar", "user-guide/ai-chat", "answer-sources", "0.9"));
+        Assert.Equal("https://docs.contextindex.ch/docs/next", ProductDocumentation.Url("https://docs.contextindex.ch", "en", "", null, "next"));
+        Assert.Equal("https://docs.contextindex.ch/docs/getting-started",
+            ProductDocumentation.Url("https://docs.contextindex.ch", "en", "getting-started", null, "../x"));
         Assert.Contains(ProductDocumentation.Parse("user-guide/ai-chat", ProductDocumentation.ReadPages("en")["user-guide/ai-chat"]),
             c => c.Anchor == "answer-sources");
     }

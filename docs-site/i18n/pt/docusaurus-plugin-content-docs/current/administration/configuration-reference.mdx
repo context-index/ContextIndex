@@ -445,6 +445,7 @@ O ícone de ajuda (?) da barra superior e a entrada *Documentação* do menu do 
 | Chave | Tipo | Predefinição | Efeito |
 |---|---|---|---|
 | `ContextIndex:Documentation:BaseUrl` | texto | `https://docs.contextindex.ch/` | Endereço do site da documentação. O ícone de ajuda abre a página do ecrã atual no idioma do utilizador (`<BaseUrl>docs/…` em inglês, `<BaseUrl>pt/docs/…` em português, etc.) num novo separador; *Documentação* abre a página inicial do site. Numa rede sem acesso à Internet, indique a sua própria cópia do site (gerada a partir de `docs-site/`). Onde não é possível instalar plugins neste servidor, o botão <span class="ci-ui" data-key="AccPackSuggestDocsButton">Ler o guia</span> de um plugin de aceleração sugerido abre a documentação do plugin no mesmo site. Um valor vazio oculta o ícone, a entrada e esse botão. Nada é transferido deste endereço: só o navegador segue a ligação. |
+| `ContextIndex:Documentation:Version` | texto | (nenhum) | A versão da documentação que os links de ajuda abrem. O site mantém uma versão por versão secundária (`docs/0.9/…`), a versão mais recente sem prefixo e `main` em `docs/next/…`. Não definida: a versão desta compilação (`0.9` para 0.9.3, `next` para uma compilação de desenvolvimento). `latest` abre o endereço sem prefixo (a versão mais recente), para uma cópia do site que contém apenas uma versão; `next` ou uma versão secundária como `0.9` fixa uma. |
 
 ## Outras variáveis de ambiente e definições do anfitrião {#other-environment-variables}
 

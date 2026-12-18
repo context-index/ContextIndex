@@ -10,6 +10,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useLocation} from '@docusaurus/router';
 import {translate} from '@docusaurus/Translate';
+import {useActiveDocContext, useVersions} from '@docusaurus/plugin-content-docs/client';
 import {useColorMode, useThemeConfig} from '@docusaurus/theme-common';
 import {useAlternatePageUtils, useNavbarMobileSidebar} from '@docusaurus/theme-common/internal';
 import NavbarMobileSidebar from '@theme/Navbar/MobileSidebar';
@@ -25,6 +26,7 @@ import {
   websitePages,
 } from '@site/src/components/siteLinks';
 import type {ThemeChoice} from '@site/src/components/themeChoice';
+import {useVersionedPath} from '@site/src/components/useDocsVersion';
 import {keepThemeChoice, onSharedHost, sharedThemeCookie, themeChoiceFromLink} from '@site/src/clientModules/themeSync';
 
 /*
@@ -35,21 +37,14 @@ import {keepThemeChoice, onSharedHost, sharedThemeCookie, themeChoiceFromLink} f
  * Styles: src/css/site.css (the website's rules) and src/css/custom.css (the tab row).
  */
 
-function LanguageMenu(): ReactNode {
-  const {i18n} = useDocusaurusContext();
-  const {search, hash, pathname} = useLocation();
-  const alternate = useAlternatePageUtils();
-  const flags = useBaseUrl('/img/flags/');
-  const menu = useRef<HTMLDetailsElement>(null);
-  const locales = uiLanguages.filter(language => i18n.locales.includes(language.code));
-  const current = locales.find(language => language.code === i18n.currentLocale) ?? locales[0];
-  const label = translate({id: 'ci.site.language', message: 'Language', description: 'Label of the language menu in the top bar'});
-
-  // The website's behaviour (site.js): closes on a click or focus outside and on Escape (focus back on the button); the arrow keys,
-  // Home and End move through the languages. A language is another build of the site, so its link is a full page load.
+/*
+ * The behaviour of the website's menus (site.js): a menu closes on a click or focus outside and on Escape (focus back on the button); the
+ * arrow keys, Home and End move through its items. Used by the language menu and the version menu.
+ */
+function useMenuKeys(menu: React.RefObject<HTMLDetailsElement | null>, itemSelector: string, shown = true): void {
   useEffect(() => {
     const picker = menu.current;
-    if (!picker) return undefined;
+    if (!shown || !picker) return undefined;
     const outside = (event: Event) => {
       if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
     };
@@ -63,7 +58,7 @@ function LanguageMenu(): ReactNode {
       }
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const items = Array.from(picker.querySelectorAll<HTMLAnchorElement>('[data-ci-langpick-item]'));
+      const items = Array.from(picker.querySelectorAll<HTMLAnchorElement>(itemSelector));
       const index = items.indexOf(document.activeElement as HTMLAnchorElement);
       picker.open = true;
       let next: number;
@@ -81,7 +76,20 @@ function LanguageMenu(): ReactNode {
       document.removeEventListener('focusin', outside);
       document.removeEventListener('keydown', keys);
     };
-  }, []);
+  }, [menu, itemSelector, shown]);
+}
+
+function LanguageMenu(): ReactNode {
+  const {i18n} = useDocusaurusContext();
+  const {search, hash, pathname} = useLocation();
+  const alternate = useAlternatePageUtils();
+  const flags = useBaseUrl('/img/flags/');
+  const menu = useRef<HTMLDetailsElement>(null);
+  const locales = uiLanguages.filter(language => i18n.locales.includes(language.code));
+  const current = locales.find(language => language.code === i18n.currentLocale) ?? locales[0];
+  const label = translate({id: 'ci.site.language', message: 'Language', description: 'Label of the language menu in the top bar'});
+
+  useMenuKeys(menu, '[data-ci-langpick-item]');
 
   // A page change inside the documentation closes the menu.
   useEffect(() => {
@@ -121,6 +129,65 @@ function LanguageMenu(): ReactNode {
                   </svg>
                 )}
               </a>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
+/*
+ * The version menu of the documentation: the latest release, older releases and Next (main). It is shown below a documentation page
+ * once a version has been cut (docs-site/README.md, "Versions"), built like the language menu, and leads to the same page in the
+ * chosen version, or to the version's first page when that version does not have it.
+ */
+function VersionMenu(): ReactNode {
+  const {pathname} = useLocation();
+  const versions = useVersions(undefined);
+  const {activeVersion, alternateDocVersions} = useActiveDocContext(undefined);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const label = translate({id: 'ci.site.version', message: 'Documentation version', description: 'Label of the version menu below the top bar (the documentation exists once per release)'});
+  const latest = translate({id: 'ci.site.versionLatest', message: 'latest', description: 'Version menu: marks the most recent release'});
+  const shown = versions.length >= 2 && activeVersion !== undefined;
+  useMenuKeys(menu, '[data-ci-version-item]', shown);
+
+  // A page change inside the documentation closes the menu.
+  useEffect(() => {
+    if (menu.current) menu.current.open = false;
+  }, [pathname]);
+
+  if (!shown || !activeVersion) return null;
+  const target = (version: (typeof versions)[number]) =>
+    (alternateDocVersions[version.name] ?? version.docs.find(doc => doc.id === version.mainDocId))?.path ?? version.path;
+
+  return (
+    <details className="ci-langpick section-tabs-version" data-testid="version-picker" ref={menu}>
+      <summary className="ci-langpick-trigger" aria-label={`${label}: ${activeVersion.label}`} title={label} data-testid="version-picker-trigger">
+        <span className="ci-langpick-code">{activeVersion.label}</span>
+        <svg className="ci-langpick-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <ul className="ci-langpick-list" role="list" aria-label={label}>
+        {versions.map(version => {
+          const isCurrent = version.name === activeVersion.name;
+          return (
+            <li key={version.name}>
+              <Link
+                to={target(version)}
+                className={clsx('ci-langpick-item', isCurrent && 'ci-langpick-current')}
+                data-ci-version-item
+                aria-current={isCurrent ? 'true' : undefined}
+                data-testid={`version-option-${version.name}`}>
+                <bdi className="ci-langpick-name">{version.label}</bdi>
+                {version.isLast && <span className="section-tabs-version-tag">{latest}</span>}
+                {isCurrent && (
+                  <svg className="ci-langpick-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5" />
+                  </svg>
+                )}
+              </Link>
             </li>
           );
         })}
@@ -380,6 +447,16 @@ function TopBar(): ReactNode {
 
 type TabItem = {to?: string; label?: string; activeBaseRegex?: string};
 
+/** A section tab: it leads to its section in the version of the documentation that is open. */
+function TabLink({to, active, label}: {to: string; active: boolean; label: string}): ReactNode {
+  const target = useVersionedPath(to);
+  return (
+    <Link to={target} aria-current={active ? 'page' : undefined}>
+      {label}
+    </Link>
+  );
+}
+
 /** The documentation's sections (themeConfig.navbar.items, translated in i18n/<locale>/docusaurus-theme-classic/navbar.json). */
 function SectionTabs(): ReactNode {
   const {pathname} = useLocation();
@@ -416,12 +493,11 @@ function SectionTabs(): ReactNode {
           {tabs.map(tab => {
             const active = tab.activeBaseRegex ? new RegExp(tab.activeBaseRegex).test(pathname) : false;
             return (
-              <Link key={tab.to} to={tab.to!} aria-current={active ? 'page' : undefined}>
-                {tab.label}
-              </Link>
+              <TabLink key={tab.to} to={tab.to!} active={active} label={tab.label!} />
             );
           })}
         </nav>
+        <VersionMenu />
         <div className="section-tabs-search">
           <SearchBar />
         </div>

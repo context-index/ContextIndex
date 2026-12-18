@@ -33,6 +33,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Arabic text in PDF files can be searched:** right-to-left text (Arabic, Hebrew, Persian, Urdu) of a PDF is indexed in reading
   order. **After the update, each project's next indexing run reads its PDF files again**; projects without automatic runs need one run
   started by hand.
+- **Documentation per release:** the documentation site keeps one version per minor release (`docs.contextindex.ch/docs/0.9/…`), the
+  latest release at the usual address and the work in progress as *Next*; a version menu below the top bar switches between them. The Help
+  icon of the application opens the page of the version you are running.
 
 ### Added
 
@@ -96,6 +99,17 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   every address and connects to the checked address itself (no DNS rebinding), never through a proxy and never following a redirect,
   so neither the text nor the API key reach a public address unencrypted. Saving refuses a name that resolves outside the private
   network.
+- **Versioned documentation:** the documentation site uses Docusaurus' versioning: `/docs/…` is the latest release, `/docs/<minor>/…`
+  an older one and `/docs/next/…` the pages of `main`. The release step `npm run docs-version -- cut <release>` in `docs-site/` creates the
+  version of a release or, for a later release of the same minor, updates it (pages, translations, sidebars, screenshots); it is
+  rehearsed by `npm test` on a throwaway site and described in the developer guide (*Contributing and releases → Cutting the documentation
+  version*, *Documentation and screenshots → Versions*). No version is cut yet.
+- **Screenshots published once per content:** the site serves every screenshot as `img/docs/<hash>.webp`, shared by all languages and
+  versions, so a new version costs only the images that changed; `npm run fetch-version-screenshots` brings the images of a version that
+  no longer exist among the current ones from the tag `docs-screenshots-<version>`. The build prints where the bytes are and fails above
+  `DOCS_MAX_SITE_MB` (950), the margin below the 1 GB of GitHub Pages; `DOCS_ONLY_VERSIONS` builds fewer versions.
+- **`ContextIndex:Documentation:Version`:** the documentation version the Help links open; empty (default) is the version of the running
+  build (`0.9` for any 0.9 release, `next` for a development build), `latest` the unprefixed address of the latest release.
 
 ### Changed
 
@@ -113,6 +127,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   an outage fetches the server's current rules before anything is uploaded, so exclusions or a stricter secret scan set meanwhile apply
   to the queued changes.
 - On wide screens the page content is centred instead of staying at the side.
+- **Help links include the version:** the Help icon, the setup page, the release notes page and the other links into the documentation open
+  the page of the version you run (`docs/0.9/user-guide/…`) instead of the latest release.
 
 ### Fixed
 

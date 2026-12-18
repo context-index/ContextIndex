@@ -95,9 +95,9 @@
             PostgresAvailable = postgres,
             ShowPostgres = showPostgres && step == SetupSteps.Database,
             InContainer = SetupDrafts.InContainer(Configuration),
-            DocsUrl = DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.FirstRunSetupPage, System.Globalization.CultureInfo.CurrentUICulture),
             // Only for a browser with the token: the step shows the hardware of this server.
             Models = step == SetupSteps.Models ? await Models.ViewAsync(HttpContext.RequestAborted) : null,
+            DocsUrl = DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.FirstRunSetupPage, System.Globalization.CultureInfo.CurrentUICulture, Options.Documentation.ResolveVersion()),
         };
     }
 

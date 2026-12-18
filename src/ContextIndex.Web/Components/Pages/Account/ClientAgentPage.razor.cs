@@ -117,7 +117,7 @@ public partial class ClientAgentPage
     /// <summary>The archive of the browser's operating system (the usual architecture), or null when the browser does not say.</summary>
     private ClientAgentDownloads.Archive? Primary => browserOs is null ? null : Archives.FirstOrDefault(a => a.Os == browserOs);
 
-    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "user-guide/client-agent", CircuitCulture.UiCulture);
+    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "user-guide/client-agent", CircuitCulture.UiCulture, Options.Documentation.ResolveVersion());
 
     private IReadOnlyList<AgentDeviceInfo> VisibleDevices => view is null ? [] : showRevoked ? view.Devices : view.Devices.Where(d => d.RevokedAt is null).ToList();
 
