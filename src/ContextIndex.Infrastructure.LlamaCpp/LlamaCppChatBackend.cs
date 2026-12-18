@@ -165,7 +165,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         {
             var current = entry.Session;
             var messages = WithImageMarkers(request.Messages);
-            var projector = model.ProjectorFileName is { } file ? Path.Combine(Path.GetDirectoryName(model.FilePath)!, file) : null;
+            var projector = model.ProjectorFileName is { } file ? Path.Join(Path.GetDirectoryName(model.FilePath), file) : null;
             var prompt = current.ApplyTemplate(messages);
             for (var attempt = 0; ; attempt++)
             {

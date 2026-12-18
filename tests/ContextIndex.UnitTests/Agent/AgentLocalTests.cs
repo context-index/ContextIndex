@@ -77,6 +77,28 @@ public sealed class AgentLocalTests : IDisposable
 
     private static readonly ClientSyncLimits Limits = new() { MaxFileBytes = 1024, MaxFilesPerSource = 100 };
 
+    [Fact]
+    public async Task Two_commands_that_open_a_new_state_database_at_the_same_moment_both_succeed()
+    {
+        // `run --background` polls for the state database while `enroll` creates it: both set up the schema at once.
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            var path = Path.Combine(home, "race-" + attempt, "state.db");
+            using var start = new Barrier(2);
+            AgentStateDb OpenTogether()
+            {
+                start.SignalAndWait(TestContext.Current.CancellationToken);
+                return AgentStateDb.Open(path);
+            }
+            var first = Task.Run(OpenTogether, TestContext.Current.CancellationToken);
+            var second = Task.Run(OpenTogether, TestContext.Current.CancellationToken);
+            using var a = await first;
+            using var b = await second;
+            a.SetMeta("k", "v");
+            Assert.Equal("v", b.GetMeta("k"));
+        }
+    }
+
     private (AgentStateDb State, AgentRoot Root) NewRoot()
     {
         var state = AgentStateDb.Open(Path.Combine(home, "state", "state.db"));

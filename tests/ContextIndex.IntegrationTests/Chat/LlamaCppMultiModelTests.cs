@@ -74,15 +74,17 @@ public sealed class LlamaCppMultiModelTests : IDisposable
         Assert.True(((IChatBackend)backend).AcceptsImages);
         var image = new ContextIndex.Core.Plugins.ChatAttachmentImage("image/png", [1, 2, 3]);
         var question = new ChatPromptMessage(ChatPromptMessage.User, "what is <__media__> this?") { Images = [image, image] };
+        var tokens = 0;
         await foreach (var _ in backend.GenerateAsync(new GenerationRequest
                        {
                            Model = new ChatModelRef("local", Small.Id), Messages = [question], Settings = Settings, MaxOutputTokens = 4,
                        }, new GenerationStats(), CancellationToken.None))
-        {
-        }
+            tokens++;
+        Assert.True(tokens > 0);
         // One marker per image; the one typed by the user is gone.
-        Assert.Equal("<__media__><__media__>what is  this?", runtime.LastGeneration!.Value.Prompt);
-        Assert.Equal(Path.Combine(directory, Small.Id, "mmproj-small.gguf"), runtime.LastGeneration.Value.Options.ProjectorPath);
+        var generation = Assert.NotNull(runtime.LastGeneration);
+        Assert.Equal("<__media__><__media__>what is  this?", generation.Prompt);
+        Assert.Equal(Path.Join(directory, Small.Id, "mmproj-small.gguf"), generation.Options.ProjectorPath);
         // Without images nothing is changed.
         Assert.Equal("say <__media__>", Assert.Single(LlamaCppChatBackend.WithImageMarkers([new ChatPromptMessage(ChatPromptMessage.User, "say <__media__>")])).Content);
     }

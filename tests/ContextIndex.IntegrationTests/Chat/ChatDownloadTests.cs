@@ -227,7 +227,7 @@ public sealed class ChatDownloadTests : IAsyncLifetime
         Assert.Equal(FakeHub.ProjectorFile, started.ProjectorFileName);
         Assert.True(started.Vision);
         Assert.Equal(FakeHub.Content.Length, started.SizeBytes);
-        Assert.Equal(FakeHub.Projector, await File.ReadAllBytesAsync(Path.Combine(Path.GetDirectoryName(started.FilePath)!, FakeHub.ProjectorFile)));
+        Assert.Equal(FakeHub.Projector, await File.ReadAllBytesAsync(Path.Join(Path.GetDirectoryName(started.FilePath), FakeHub.ProjectorFile)));
     }
 
     [Fact]

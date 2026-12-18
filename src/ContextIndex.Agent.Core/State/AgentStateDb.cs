@@ -111,8 +111,30 @@ public sealed class AgentStateDb : IDisposable
         var connection = new SqliteConnection(builder.ToString());
         connection.Open();
         var db = new AgentStateDb(connection);
-        db.Execute("""
-            PRAGMA journal_mode=WAL;
+        try
+        {
+            db.CreateSchema();
+        }
+        catch
+        {
+            db.Dispose();
+            throw;
+        }
+        if (!OperatingSystem.IsWindows() && File.Exists(path))
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        return db;
+    }
+
+    /// <summary>
+    /// Creates the tables, or adds what an older agent's database lacks. Several commands may open a new database at the same moment
+    /// (<c>run --background</c> polls for it while <c>enroll</c> creates it), so the check and the change run in one write transaction:
+    /// the second command waits for the first and then finds the schema complete.
+    /// </summary>
+    private void CreateSchema()
+    {
+        Execute("PRAGMA journal_mode=WAL;");
+        using var scope = Begin();
+        Execute("""
             CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS roots(
                 root_id TEXT PRIMARY KEY, local_path TEXT NOT NULL UNIQUE, source_id TEXT NOT NULL, project_id TEXT NOT NULL,
@@ -126,12 +148,10 @@ public sealed class AgentStateDb : IDisposable
             CREATE TABLE IF NOT EXISTS uploads(hash TEXT PRIMARY KEY, upload_id TEXT NOT NULL, created_at TEXT NOT NULL);
             """);
         // State databases of older agents: their rows have no mode, so every file is read again once.
-        using (var columns = db.Command("SELECT COUNT(*) FROM pragma_table_info('files') WHERE name = 'secret_mode'"))
-            if (Convert.ToInt64(columns.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 0)
-                db.Execute("ALTER TABLE files ADD COLUMN secret_mode TEXT NULL");
-        if (!OperatingSystem.IsWindows() && File.Exists(path))
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-        return db;
+        using (var columns = Command("SELECT COUNT(*) FROM pragma_table_info('files') WHERE name = 'secret_mode'"))
+            if (Convert.ToInt64(columns.ExecuteScalar(), CultureInfo.InvariantCulture) == 0)
+                Execute("ALTER TABLE files ADD COLUMN secret_mode TEXT NULL");
+        scope.Commit();
     }
 
     // ---- Meta ------------------------------------------------------------------------------------------------------------------------

@@ -392,7 +392,7 @@ public sealed class SyncEngine
         long bytes = 0;
         var largeThreshold = limits.LargeFileThreshold > 0 ? limits.LargeFileThreshold : ClientAgentProtocol.Defaults.LargeFileThreshold;
         var maxPack = limits.MaxPackBytes > 0 ? limits.MaxPackBytes : ClientAgentProtocol.Defaults.MaxPackBytes;
-        var pack = new MemoryStream();
+        using var pack = new MemoryStream();
         var header = new byte[PackFrame.HeaderBytes];
         var inPack = 0;
         foreach (var hash in missing.Distinct(StringComparer.Ordinal))
