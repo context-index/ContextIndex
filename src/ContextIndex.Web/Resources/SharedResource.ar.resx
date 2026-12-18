@@ -5090,6 +5090,9 @@
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>لا يمكن فتح قاعدة بيانات SQLite: {0}</value></data>
   <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>يجب أن تكون قاعدة بيانات SQLite ملفًا موجودًا مباشرةً في دليل البيانات، ويتكوّن اسمه من حروف أو أرقام أو '.' أو '_' أو '-' وينتهي بـ .db أو .sqlite أو .sqlite3، مثل contextindex.db. لا يُسمح بالمجلدات الأخرى ولا بمسارات الشبكة ولا بالروابط ولا بقواعد البيانات في الذاكرة؛ ويمكن تحديد قاعدة بيانات في موضع آخر في الإعدادات (ContextIndex__Database__ConnectionString).</value></data>
   <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>هذا الإعداد في سلسلة اتصال SQLite غير مسموح به هنا. لا يمكن ضبط سوى Data Source وMode (ReadWriteCreate أو ReadWrite) وCache (Default أو Private) وForeign Keys وPooling.</value></data>
+  <data name="Svc_DbPgSettingRefused" xml:space="preserve"><value>هذا الإعداد في سلسلة اتصال PostgreSQL غير مسموح به هنا. لا يمكن ضبط سوى Host وPort وDatabase وUsername وPassword وSSL Mode وTrust Server Certificate وRoot Certificate (ملف في مجلد الشهادات في دليل البيانات) وTimeout وCommand Timeout وMaximum Pool Size، كلٌّ منها مرة واحدة فقط؛ ويمكن ضبط الإعدادات الأخرى في الإعدادات (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>يجب أن تكون قيمة Host اسم مضيف واحدًا أو عنوان IP واحدًا، مثل postgres أو localhost أو db.example.org. لا يُسمح بقوائم المضيفين ولا بمنفذ داخل Host ولا بمسارات مقابس Unix؛ حدِّد المنفذ باستخدام Port.</value></data>
+  <data name="Svc_DbPgPoolSizeRange" xml:space="preserve"><value>يجب أن تكون قيمة Maximum Pool Size بين 1 و1000.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>جارٍ البدء</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>التغييرات غير مراقَبة.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>فشلت مراقبة التغييرات في {0}</value></data>

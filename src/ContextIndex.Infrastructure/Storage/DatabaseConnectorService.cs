@@ -132,13 +132,13 @@ public sealed partial class DatabaseConnectorService(
     private static partial Regex HostPattern();
 
     [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_.\-@$]{0,62}$", RegexOptions.CultureInvariant)]
-    private static partial Regex RolePattern();
+    internal static partial Regex RolePattern();
 
     [GeneratedRegex(@"^[A-Za-z0-9_\-]{1,63}$", RegexOptions.CultureInvariant)]
-    private static partial Regex DatabasePattern();
+    internal static partial Regex DatabasePattern();
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._\-]{0,200}\.(crt|pem|cer)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
-    private static partial Regex CertificateFilePattern();
+    internal static partial Regex CertificateFilePattern();
 
     /// <summary>The fix for a role without CREATEDB: <c>ALTER ROLE "name" CREATEDB;</c>.</summary>
     public static string GrantCreateDatabase(string role) => $"ALTER ROLE {QuoteRole(role)} CREATEDB;";
