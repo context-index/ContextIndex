@@ -262,6 +262,17 @@ Conventions:
   admonition titles and the text.
 - Review every translation: structure intact, links and anchors working (`npm run build` checks them), nothing added or left out.
 
+## Versions {#versions}
+
+The site keeps one version of the documentation per minor release (0.9, 0.10, …). `/docs/…` is the latest release, `/docs/0.9/…` an older one and `/docs/next/…` the pages on `main` (*Next*). The version menu below the top bar switches between them and stays on the same page when both versions have it. As long as no version is cut, the site has no versions and `/docs` is `main`.
+
+- **What you edit** is always `main`: `docs/` and `i18n/<code>/docusaurus-plugin-content-docs/current/`. A cut version is a frozen copy; change it only to correct an error in a published release, and change `main` as well.
+- **Cutting** happens once per release, in the pull request with its release notes ([Cutting the documentation version](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` copies the pages, the translations, the sidebars and the screenshots the pages show. A later release of the same minor (a beta, the stable release, a patch) updates that copy.
+- **Components** (`src/components`, `src/theme`) are shared by all versions, because a cut version is not built from its own source: keep their properties backward compatible.
+- **Screenshots** are published by their content (`img/docs/<hash>.webp`), so a version costs only the images that differ from every other version. The images that changed since a version was cut come from the tag `docs-screenshots-<version>` of the images branch (`npm run fetch-version-screenshots`).
+- **Size.** GitHub Pages accepts a site of up to 1 GB. Every build prints where the bytes are and fails above 950 MB (`DOCS_MAX_SITE_MB`); build fewer versions then (`DOCS_ONLY_VERSIONS`, a comma-separated list; `current` is *Next*).
+- **The application** opens the pages of its own version (`ContextIndex:Documentation:Version` changes that; [Configuration reference](../administration/configuration-reference#documentation)).
+
 ## Upgrading Docusaurus {#upgrading-docusaurus}
 
 Upgrade deliberately: choose versions that are at least two weeks old, change `package.json`, run `npm install`, `npm run build`, and

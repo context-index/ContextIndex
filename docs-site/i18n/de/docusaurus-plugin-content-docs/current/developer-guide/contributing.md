@@ -230,6 +230,20 @@ aktiviert, die Repository-Variable `RELEASE_PUBLISHING_ENABLED` ist `true`, und 
 Ein Lauf wird mit **Run workflow** im Tab Actions gestartet (immer für Betas und Hochstufungen) oder durch das Pushen eines Prerelease-Tags `vX.Y.Z-PRE`
 (der Tag wird wiederverwendet, nicht erstellt). Stabile Tags starten den Workflow niemals; sie werden ausschliesslich durch eine Hochstufung erstellt.
 
+### Die Dokumentationsversion erstellen {#documentation-version}
+
+Die Dokumentation gibt es einmal pro Minor-Release (`0.9` für 0.9.0-beta.2, 0.9.0 und 0.9.1) und als *Nächste Version* für `main` ([Versionen](./documentation.md#versions)). Erstelle oder aktualisiere die Version eines Releases **im Pull Request, der seine Versionshinweise hinzufügt**: im ersten Schritt von [Eine Beta veröffentlichen](#publishing-a-beta) und von [Eine Beta zur stabilen Version hochstufen](#promoting-a-beta-to-stable) sowie bei der Korrektur eines [Hotfixes](#hotfixes). So trägt der Commit, den die Pipeline baut, seine eigene Dokumentation. Führe den Befehl auf dem Commit aus, der veröffentlicht wird (bei einem Hotfix auf seinem Branch `release/X.Y`, nicht auf `main`):
+
+```bash
+cd docs-site
+npm ci
+npm run fetch-screenshots
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+Committe `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` und die Ordner `version-0.9` unter `i18n/`. Der Befehl gibt ausserdem zwei `git`-Befehle für den Bilder-Branch aus (ein Tag `docs-screenshots-0.9`); der Eigentümer führt sie aus, bevor die Website gebaut wird, damit die Bilder, die sich später ändern, für diese Version verfügbar bleiben. Das Hilfe-Symbol eines Release-Builds öffnet `docs/0.9/…`, das eines Entwicklungs-Builds `docs/next/…`.
+
 ### Eine Beta veröffentlichen {#publishing-a-beta}
 
 1. **Versionshinweise.** Verschiebe in einem Pull Request nach `main` die Einträge unter `## [Unreleased]` in `CHANGELOG.md` nach

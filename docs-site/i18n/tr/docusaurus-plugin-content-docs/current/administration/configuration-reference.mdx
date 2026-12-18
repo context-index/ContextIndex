@@ -445,6 +445,7 @@ Alıcı ve yerel saklama. İstatistiklerin toplanıp toplanmayacağını yöneti
 | Anahtar | Tür | Varsayılan | Etki |
 |---|---|---|---|
 | `ContextIndex:Documentation:BaseUrl` | metin | `https://docs.contextindex.ch/` | Dokümantasyon sitesinin adresi. Yardım simgesi, geçerli ekranın sayfasını kullanıcının dilinde (İngilizce için `<BaseUrl>docs/…`, Türkçe için `<BaseUrl>tr/docs/…` vb.) yeni bir sekmede açar; *Dokümantasyon* sitenin başlangıç sayfasını açar. İnternet erişimi olmayan bir ağda, sitenin kendi kopyanızı (`docs-site/` klasöründen derlenmiş) buraya girin. Bu sunucuya eklenti yüklenemiyorsa, önerilen bir hızlandırma eklentisinin <span class="ci-ui" data-key="AccPackSuggestDocsButton">Kılavuzu oku</span> düğmesi eklentinin belgesini aynı sitede açar. Boş bir değer simgeyi, öğeyi ve bu düğmeyi gizler. Bu adresten hiçbir şey indirilmez: bağlantıyı yalnızca tarayıcı izler. |
+| `ContextIndex:Documentation:Version` | metin | (yok) | Yardım bağlantılarının açtığı belge sürümü. Site her alt sürüm için bir sürüm tutar (`docs/0.9/…`), en son yayımı önek olmadan ve `main` dalını `docs/next/…` altında. Ayarlanmamışsa: bu derlemenin sürümü (0.9.3 için `0.9`, geliştirme derlemesi için `next`). `latest` öneksiz adresi (en son yayımı) açar; yalnızca tek sürüm içeren bir site kopyası içindir. `next` veya `0.9` gibi bir alt sürüm, bir sürümü sabitler. |
 
 ## Diğer ortam değişkenleri ve ana makine ayarları {#other-environment-variables}
 

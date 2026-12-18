@@ -80,7 +80,7 @@ public partial class DevelopersPage
 
     /// <summary>"Installing the CLI" on the documentation site in the UI language, or null without a documentation address.</summary>
     private string? CliInstallDocs =>
-        DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.CliInstallPage, System.Globalization.CultureInfo.CurrentUICulture);
+        DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.CliInstallPage, System.Globalization.CultureInfo.CurrentUICulture, Options.Documentation.ResolveVersion());
 
     private static string Quote(string value) => value.Contains(' ', StringComparison.Ordinal) ? $"\"{value}\"" : value;
 

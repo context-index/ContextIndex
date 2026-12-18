@@ -10,6 +10,7 @@ import Translate from '@docusaurus/Translate';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import styles from './Screenshot.module.css';
 import {screenshotBlocks, type ScreenshotVariant as Variant} from './screenshotThemes';
+import {useDocsVersionName} from './useDocsVersion';
 
 /** Current registered captures (language → theme → capture; null: registered, not available yet) with their numbered highlights. */
 type Shot = Record<string, Record<string, Variant | null>>;
@@ -63,7 +64,9 @@ function Image({variant, theme, alt, width}: {variant: Variant; theme: string | 
 
 export default function Screenshot({name, alt, caption, marks = [], width, pending = false}: Props): ReactNode {
   const {i18n} = useDocusaurusContext();
-  const data = usePluginData('ci-screenshots') as Record<string, Shot>;
+  // The captures of the version of the documentation being read: each cut version keeps the ones its pages showed when it was cut.
+  const versions = usePluginData('ci-screenshots') as Record<string, Record<string, Shot>>;
+  const data = versions[useDocsVersionName() ?? 'current'] ?? versions.current;
   const shot = data[name];
   if (!shot && !pending) {
     throw new Error(`Unknown screenshot "${name}". Register the capture or mark a planned capture pending.`);

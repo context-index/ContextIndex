@@ -29,6 +29,10 @@ public sealed partial class GeneratedDocsPagesTests
         var ignored = File.ReadAllLines(Path.Combine(Site, ".gitignore"));
         Assert.Contains("/docs/release-notes.md", ignored);
         Assert.Contains("/i18n/*/docusaurus-plugin-content-docs/current/release-notes.md", ignored);
+        // The cut versions of the documentation get the page as well (the generator's pagePath for a version).
+        Assert.Contains("/versioned_docs/*/release-notes.md", ignored);
+        Assert.Contains("/i18n/*/docusaurus-plugin-content-docs/version-*/release-notes.md", ignored);
+        Assert.Contains("path.join(locale === 'en' ? docsDir(siteDir, version) : localeDocsDir(siteDir, locale, version), `${DOC_ID}.md`)", generator, StringComparison.Ordinal);
 
         foreach (var locale in GeneratedDocsPages.Locales)
             Assert.True(GeneratedDocsPages.IsGenerated(Site, GeneratedDocsPages.ReleaseNotesPage(Site, locale)), locale);
@@ -46,7 +50,6 @@ public sealed partial class GeneratedDocsPagesTests
     [InlineData("i18n/de/docusaurus-plugin-content-docs/current/installation/release-notes.md")]
     [InlineData("i18n/de/docusaurus-plugin-content-docs/current/release-notes.mdx")]
     [InlineData("i18n/de/docusaurus-plugin-content-docs/current/installation/client-agent-rollout.md")]
-    [InlineData("i18n/de/docusaurus-plugin-content-docs/version-1.0/release-notes.md")]
     [InlineData("i18n/de/docusaurus-plugin-content-blog/release-notes.md")]
     [InlineData("i18n/de/release-notes.md")]
     [InlineData("i18n/de/code.json")]
@@ -56,6 +59,28 @@ public sealed partial class GeneratedDocsPagesTests
     public void Every_other_page_is_still_checked(string relative)
     {
         Assert.False(GeneratedDocsPages.IsGenerated(Site, Path.Combine(Site, relative)), relative);
+    }
+
+    [Fact]
+    public void The_release_notes_page_of_a_cut_version_is_skipped_only_when_versions_json_lists_it()
+    {
+        var site = Path.Combine(Path.GetTempPath(), "ci-generated-pages-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(site);
+        try
+        {
+            File.WriteAllText(Path.Combine(site, "versions.json"), "[\"0.9\"]");
+            foreach (var locale in GeneratedDocsPages.Locales)
+            {
+                Assert.True(GeneratedDocsPages.IsGenerated(site, GeneratedDocsPages.ReleaseNotesPage(site, locale, "0.9")), locale);
+                Assert.False(GeneratedDocsPages.IsGenerated(site, GeneratedDocsPages.ReleaseNotesPage(site, locale, "0.8")), locale);
+            }
+            Assert.False(GeneratedDocsPages.IsGenerated(site, Path.Combine(site, "versioned_docs", "version-0.9", "installation", "release-notes.md")));
+            Assert.False(GeneratedDocsPages.IsGenerated(site, Path.Combine(site, "versioned_docs", "version-0.9", "intro.md")));
+        }
+        finally
+        {
+            Directory.Delete(site, true);
+        }
     }
 
     [Fact]
@@ -69,13 +94,15 @@ public sealed partial class GeneratedDocsPagesTests
     [Fact]
     public void No_committed_page_is_skipped()
     {
-        // Whether or not the generated pages exist in this working tree: at most the nine generated pages are skipped, every other
-        // Markdown page of the docs site (hundreds) is checked.
+        // Whether or not the generated pages exist in this working tree: at most the nine generated pages of the current docs and of each
+        // cut version are skipped, every other Markdown page of the docs site (hundreds) is checked.
         var pages = Directory.EnumerateFiles(Path.Combine(Site, "docs"), "*.md*", SearchOption.AllDirectories)
             .Concat(Directory.EnumerateFiles(Path.Combine(Site, "i18n"), "*.md*", SearchOption.AllDirectories)).ToList();
+        var versioned = Path.Combine(Site, "versioned_docs");
+        if (Directory.Exists(versioned)) pages.AddRange(Directory.EnumerateFiles(versioned, "*.md*", SearchOption.AllDirectories));
         var skipped = pages.Where(p => GeneratedDocsPages.IsGenerated(Site, p)).ToList();
         Assert.True(pages.Count > 500, $"{pages.Count} pages");
-        Assert.True(skipped.Count <= GeneratedDocsPages.Locales.Count, string.Join(", ", skipped));
+        Assert.True(skipped.Count <= GeneratedDocsPages.Locales.Count * (1 + GeneratedDocsPages.Versions(Site).Count), string.Join(", ", skipped));
         Assert.All(skipped, p => Assert.Equal(GeneratedDocsPages.ReleaseNotesDocId + ".md", Path.GetFileName(p)));
     }
 

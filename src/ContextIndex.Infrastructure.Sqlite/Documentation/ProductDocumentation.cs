@@ -115,6 +115,8 @@ internal sealed partial class ProductDocumentation(ContextIndexOptions options) 
                               + "tokenize='unicode61 remove_diacritics 2')";
         command.ExecuteNonQuery();
         command.CommandText = "INSERT INTO docs(title, body, heading, plain, url, weight) VALUES ($title, $body, $heading, $plain, $url, $weight)";
+        // The links open the pages of the version this build includes, like the Help links.
+        var version = options.Documentation.ResolveVersion();
         foreach (var name in new[] { "$title", "$body", "$heading", "$plain", "$url", "$weight" })
             command.Parameters.Add(new SqliteParameter { ParameterName = name });
         foreach (var (route, markdown) in ReadPages(language).OrderBy(p => p.Key, StringComparer.Ordinal))
@@ -124,7 +126,7 @@ internal sealed partial class ProductDocumentation(ContextIndexOptions options) 
                 command.Parameters["$body"].Value = KeywordText.Normalize(chunk.Text);
                 command.Parameters["$heading"].Value = chunk.Title;
                 command.Parameters["$plain"].Value = chunk.Text;
-                command.Parameters["$url"].Value = Url(options.Documentation.BaseUrl, language, route, chunk.Anchor);
+                command.Parameters["$url"].Value = Url(options.Documentation.BaseUrl, language, route, chunk.Anchor, version);
                 command.Parameters["$weight"].Value = route.Contains("reference", StringComparison.Ordinal) ? 0.5 : 1.0;
                 command.ExecuteNonQuery();
             }
@@ -158,12 +160,16 @@ internal sealed partial class ProductDocumentation(ContextIndexOptions options) 
         return route == "index" ? "" : route.EndsWith("/index", StringComparison.Ordinal) ? route[..^"/index".Length] : route;
     }
 
-    /// <summary>The address of a section on the documentation site, as <c>[base][language/]docs/route#anchor</c>; empty without a base address.</summary>
-    internal static string Url(string? baseUrl, string language, string route, string? anchor)
+    /// <summary>
+    /// The address of a section on the documentation site, as <c>[base][language/]docs/[version/]route#anchor</c> (the pages of the version
+    /// this build includes, see <see cref="DocumentationOptions.ResolveVersion"/>); empty without a base address.
+    /// </summary>
+    internal static string Url(string? baseUrl, string language, string route, string? anchor, string? version = null)
     {
         if (!Uri.TryCreate(baseUrl?.Trim(),UriKind.Absolute, out var site) || (site.Scheme != Uri.UriSchemeHttp && site.Scheme != Uri.UriSchemeHttps))
             return "";
         var url = site.GetLeftPart(UriPartial.Path).TrimEnd('/') + "/" + (language == DefaultLanguage ? "" : language + "/") + "docs"
+                  + (DocumentationOptions.IsVersionFolder(version) ? "/" + version : "")
                   + (route.Length == 0 ? "" : "/" + route);
         return anchor is null ? url : url + "#" + anchor;
     }

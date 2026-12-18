@@ -131,7 +131,7 @@ public partial class ClientAgentsPage
     private IReadOnlyList<ClientAgentFolderDiagnostics> DiagnosticsFolders =>
         userDiagnostics is { } user ? user.Devices.SelectMany(d => d.Folders).ToList() : deviceDiagnostics?.Folders ?? [];
 
-    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "administration/client-agents", CircuitCulture.UiCulture);
+    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "administration/client-agents", CircuitCulture.UiCulture, Options.Documentation.ResolveVersion());
 
     private bool IsDirty => form is not null && savedForm is not null && JsonSerializer.Serialize(form) != savedForm;
 
