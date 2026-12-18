@@ -63,7 +63,8 @@ public sealed class ConnectorLogTextTests
     {
         var settings = new ConnectorSettings { Host = "db.example.test", Port = 5432, Username = "ci_owner", Password = "x" };
         var signIn = PostgreSqlServerConnector.Classify(new PostgresException("rejected", "FATAL", "FATAL", PostgresErrorCodes.InvalidPassword), settings);
-        Assert.Equal((CheckStatus.Verified, CheckStatus.Failed, (CheckStatus?)null), (signIn.Connectivity, signIn.Authentication, signIn.Tls));
+        Assert.Equal((CheckStatus.Verified, CheckStatus.Failed), (signIn.Connectivity, signIn.Authentication));
+        Assert.Null(signIn.Tls);
         Assert.Equal(ServiceMessages.Format(ServiceMessages.PgAuthFailed, "ci_owner"), signIn.Message);
 
         var denied = PostgreSqlServerConnector.Classify(new PostgresException("permission denied", "FATAL", "FATAL", PostgresErrorCodes.InsufficientPrivilege), settings);
