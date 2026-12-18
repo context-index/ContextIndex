@@ -137,8 +137,8 @@ never writes to `main`.
 | `target` | the branch the images go to: `maintainer/docs-screenshots-trial` (default) or `docs-screenshots` |
 
 1. **plan** checks every input against the registry or an allow-list (`scripts/ci/docs-screenshots-plan.py`) and plans the jobs.
-2. **seed** runs the models step once (example projects cloned and indexed, embedding and chat models) and hands its work folder to every
-   job; the models (about 3 GB) are in the Actions cache.
+2. **seed** runs the models step once (example projects cloned and indexed, embedding and chat models) and hands its work folder and
+   the models (about 3 GB) to every job as artifacts kept for one day.
 3. **shots** (one job per language and theme): checks out only its images of the screenshot branch (sparse), runs `regenerate`, and uploads a
    fragment (changed images, its registry and site metadata, `regenerate.log`, the run journal). A job with failed variants is red; its
    good images are still merged, a failed variant keeps its published image (status `failed`, or `valid` when that image still fits the

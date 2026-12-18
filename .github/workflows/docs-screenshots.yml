@@ -108,13 +108,6 @@ jobs:
           "CACHE=$env:RUNNER_TEMP\docs-cache" >> $env:GITHUB_ENV
           "PostgreSQL of the image: $env:PGROOT, pgvector: $(Test-Path "$env:PGROOT\share\extension\vector.control")"
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
-      # The embedding model and the chat models (about 3 GB), cached per catalog version.
-      - name: Restore the model cache
-        id: models
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}\docs-cache
-          key: docs-models-${{ hashFiles('src/ContextIndex.Infrastructure/Embeddings/ModelCatalog.cs', 'src/ContextIndex.Modules.Chat/Models/ChatModelCatalog.cs') }}
       - name: Build the media tool and the screenshot generator
         run: |
           dotnet build tools/media/ContextIndex.Media -c Release
@@ -135,24 +128,29 @@ jobs:
           # The screenshot itself is not used; what counts is the indexed installation and the downloaded models.
           if (-not (Select-String -Path "$env:RUNNER_TEMP\seed.log" -Pattern 'chat while the model loads' -Quiet)) { throw 'the models step stopped before the chat models were ready' }
           exit 0
-      - name: Save the model cache
-        if: steps.models.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}\docs-cache
-          key: ${{ steps.models.outputs.cache-primary-key }}
       # A tar file: an artifact's zip drops empty folders, and a clone without .git/refs is no repository (the admin step checks the commits).
       - name: Pack the working installation
         shell: pwsh
         run: |
           tar -cf "$env:RUNNER_TEMP\docs-work.tar" -C $env:WORK data repos
           if ($LASTEXITCODE) { throw 'packing the work folder failed' }
+          tar -cf "$env:RUNNER_TEMP\docs-models.tar" -C $env:CACHE .
+          if ($LASTEXITCODE) { throw 'packing the models failed' }
       - name: Upload the working installation
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-work
           path: ${{ runner.temp }}\docs-work.tar
-          retention-days: 2
+          retention-days: 1
+      # The embedding model and the two chat models (2.6 GB): an artifact, not an Actions cache, which would push the caches of the CI and
+      # release workflows out of the repository's 10 GB.
+      - name: Upload the models
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-models
+          path: ${{ runner.temp }}\docs-models.tar
+          compression-level: 0
+          retention-days: 1
       - name: Upload the models step log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -185,18 +183,12 @@ jobs:
           "CACHE=$env:RUNNER_TEMP\docs-cache" >> $env:GITHUB_ENV
           "OUT=$env:RUNNER_TEMP\docs-out" >> $env:GITHUB_ENV
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
-      - name: Restore the model cache
-        if: needs.seed.result == 'success'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}\docs-cache
-          key: docs-models-${{ hashFiles('src/ContextIndex.Infrastructure/Embeddings/ModelCatalog.cs', 'src/ContextIndex.Modules.Chat/Models/ChatModelCatalog.cs') }}
-          fail-on-cache-miss: true
       - name: Download the working installation
         if: needs.seed.result == 'success'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: docs-work
+          pattern: docs-{work,models}
+          merge-multiple: true
           path: ${{ runner.temp }}
       - name: Unpack the working installation
         if: needs.seed.result == 'success'
@@ -205,6 +197,10 @@ jobs:
           New-Item -ItemType Directory -Force $env:WORK | Out-Null
           tar -xf "$env:RUNNER_TEMP\docs-work.tar" -C $env:WORK
           if ($LASTEXITCODE) { throw 'unpacking the work folder failed' }
+          New-Item -ItemType Directory -Force $env:CACHE | Out-Null
+          tar -xf "$env:RUNNER_TEMP\docs-models.tar" -C $env:CACHE
+          if ($LASTEXITCODE) { throw 'unpacking the models failed' }
+          Remove-Item "$env:RUNNER_TEMP\docs-work.tar", "$env:RUNNER_TEMP\docs-models.tar"
           git -C "$env:WORK\repos\eshop" rev-parse HEAD
           if ($LASTEXITCODE) { throw 'the cloned example projects are not usable' }
       # The images of this language and theme from the screenshot branch: the previous images (comparison, preserved files) and the
