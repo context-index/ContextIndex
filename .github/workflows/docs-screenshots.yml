@@ -119,17 +119,22 @@ jobs:
         run: |
           dotnet build tools/media/ContextIndex.Media -c Release
           dotnet build tools/showcase -c Release
+      # chat/warmup is the models step's shortest path: it loads the chat model once; the other screenshots ask long questions and wait at
+      # most 300 s for an answer, too short for the CPU of a runner.
       - name: Models step (one screenshot, kept aside; leaves the working installation in the work folder)
         shell: pwsh
         run: |
           $sw = [Diagnostics.Stopwatch]::StartNew()
-          dotnet run --project tools/media/ContextIndex.Media -c Release --no-build -- regenerate --id ai-models/events --lang en --theme light `
-            --work $env:WORK --cache $env:CACHE --output-dir "$env:RUNNER_TEMP\seed-out" --tag seed --no-build --min-free-gb 2 *> "$env:RUNNER_TEMP\seed.log"
+          dotnet run --project tools/media/ContextIndex.Media -c Release --no-build -- regenerate --id chat/warmup --lang en --theme light `
+            --work $env:WORK --cache $env:CACHE --output-dir "$env:RUNNER_TEMP\seed-out" --tag seed --no-build --min-free-gb 2 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP\seed.log" | Where-Object { "$_" -match '^\[\d+:\d\d\]|FAILED|^Unhandled' }
           $exit = $LASTEXITCODE
-          Get-Content "$env:RUNNER_TEMP\seed.log" -Tail 60
           "models step: exit $exit, $([math]::Round($sw.Elapsed.TotalMinutes, 1)) min"
           if (-not (Test-Path "$env:WORK\data")) { throw "the models step left no working installation ($env:WORK\data)" }
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}
+          # The screenshot itself is not used; what counts is the indexed installation and the downloaded models.
+          if (-not (Select-String -Path "$env:RUNNER_TEMP\seed.log" -Pattern 'chat while the model loads' -Quiet)) { throw 'the models step stopped before the chat models were ready' }
+          exit 0
       - name: Save the model cache
         if: steps.models.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -225,7 +230,8 @@ jobs:
           $peak = 0
           $job = Start-Job -ScriptBlock { while ($true) { $o = Get-CimInstance Win32_OperatingSystem; [int](100 - 100 * $o.FreePhysicalMemory / $o.TotalVisibleMemorySize); Start-Sleep 30 } }
           dotnet @media regenerate @selection --id $env:IDS --lang $env:LANG_CODE --theme $env:THEME --work $env:WORK --cache $env:CACHE `
-            --target docs-site/screenshots --min-free-gb 2 --no-build *> "$env:OUT\regenerate.log"
+            --target docs-site/screenshots --min-free-gb 2 --no-build 2>&1 |
+            Tee-Object -FilePath "$env:OUT\regenerate.log" | Where-Object { "$_" -match '^\[\d+:\d\d\]|FAILED|^Unhandled|^generator' }
           $exit = $LASTEXITCODE
           $peak = (Receive-Job $job | Measure-Object -Maximum).Maximum; Stop-Job $job
           Get-Content "$env:OUT\regenerate.log" | Select-String -Pattern '^(plan:|regenerated:|preserved:|failed:|skipped|  FAILED|nothing)' | ForEach-Object { $_.Line.Substring(0, [math]::Min(400, $_.Line.Length)) }
@@ -233,6 +239,7 @@ jobs:
           dotnet @media status --id $env:IDS --lang $env:LANG_CODE --theme $env:THEME | Select-Object -First 5
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}
           "exit=$exit" >> $env:GITHUB_OUTPUT
+          exit 0
       # The fragment for the merge: the images this run changed, its registry and site metadata, the log and the run journal.
       - name: Collect the fragment
         if: always() && steps.regenerate.outcome != 'skipped'
