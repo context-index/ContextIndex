@@ -141,7 +141,8 @@ never writes to `main`.
    job; the models (about 3 GB) are in the Actions cache.
 3. **shots** (one job per language and theme): checks out only its images of the screenshot branch (sparse), runs `regenerate`, and uploads a
    fragment (changed images, its registry and site metadata, `regenerate.log`, the run journal). A job with failed variants is red; its
-   good images are still merged and its registry marks the others `failed`.
+   good images are still merged, a failed variant keeps its published image (status `failed`, or `valid` when that image still fits the
+   sources, as in a `full` run).
 4. **merge** (`scripts/ci/docs-screenshots-merge.py`) takes the registry lines and site metadata of each fragment's language and theme,
    prints `media status`, pushes one commit per language to the target branch and uploads the artifact `docs-screenshots-registry`
    (registry, index, site metadata): **commit those three files in a pull request into `main`**, the workflow does not.
