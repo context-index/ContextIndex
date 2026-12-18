@@ -179,7 +179,8 @@ public sealed class ManagementDatabaseService(
 
     /// <summary>
     /// The provider and the connection string to test or save. An entered string is checked by the provider and replaced by the string
-    /// rebuilt from the checked values (SQLite: only a file directly in the data directory); <c>Refusal</c> says why it was refused.
+    /// rebuilt from the checked values (SQLite: only a file directly in the data directory; PostgreSQL: one host and the documented
+    /// keywords); <c>Refusal</c> says why it was refused.
     /// </summary>
     private async Task<(IDatabaseProviderModule Module, string ConnectionString, string? Refusal)> ResolveAsync(AccessScope scope,
         ManagementDatabaseRequest request, CancellationToken cancellationToken)

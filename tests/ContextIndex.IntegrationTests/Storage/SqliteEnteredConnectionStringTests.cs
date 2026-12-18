@@ -196,14 +196,6 @@ public sealed class SqliteEnteredConnectionStringTests : IDisposable
     }
 
     [Fact]
-    public void Postgresql_strings_pass_unchanged()
-    {
-        IDatabaseProviderModule module = new Infrastructure.PostgreSql.PostgreSqlProviderModule();
-        var result = module.CheckEnteredConnectionString("Host=db;Database=contextindex", new DataPaths(dataDirectory));
-        Assert.Equal("Host=db;Database=contextindex", result.ConnectionString);
-    }
-
-    [Fact]
     public async Task The_management_database_service_refuses_tests_and_selections_outside_the_data_directory_and_audits_them()
     {
         await using var env = await TestEnvironment.CreateAsync();

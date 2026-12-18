@@ -25,8 +25,9 @@ public interface IDatabaseProviderModule
     /// <summary>Provider services such as the external database connector (PostgreSQL).</summary>
     void AddProviderServices(IServiceCollection services);
     /// <summary>
-    /// Validates that the server is reachable and has the required extensions. SQLite opens only a file directly in the data directory
-    /// of <paramref name="paths"/> (<see cref="CheckEnteredConnectionString"/>); a refused string is reported, never opened.
+    /// Validates that the server is reachable and has the required extensions. The string is checked with
+    /// <see cref="CheckEnteredConnectionString"/> (SQLite: only a file directly in the data directory of <paramref name="paths"/>;
+    /// PostgreSQL: one host and the documented keywords) and only the rebuilt string is opened; a refused string is reported, never opened.
     /// </summary>
     Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, DataPaths paths, CancellationToken cancellationToken);
 
@@ -84,7 +85,8 @@ public interface IDatabaseProviderModule
     /// <summary>
     /// Checks a connection string an administrator entered for the management database (Administration → Database, its HTTP API and
     /// CLI) before it is tested or saved: the accepted string is rebuilt from the checked values, a refused one carries the reason (a
-    /// service message). SQLite accepts only a file directly in the data directory and a few settings; other providers: unchanged.
+    /// service message). SQLite accepts only a file directly in the data directory and a few settings, PostgreSQL one host and the
+    /// documented keywords; other providers: unchanged.
     /// </summary>
     EnteredConnectionString CheckEnteredConnectionString(string connectionString, DataPaths paths) => EnteredConnectionString.Accepted(connectionString);
 }
