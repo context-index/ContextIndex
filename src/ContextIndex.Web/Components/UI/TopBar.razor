@@ -42,7 +42,7 @@
         }
         <LanguageSwitch />
         <ThemeToggle />
-        <HelpLink BaseUrl="@DocumentationBaseUrl" Class="ci-topbar-help" />
+        <HelpLink BaseUrl="@DocumentationBaseUrl" Version="@DocumentationVersion" Class="ci-topbar-help" />
         <UserMenu UserName="@UserName" Role="@Role" HasNews="HasNews" DocumentationBaseUrl="@DocumentationBaseUrl" CloudEnabled="CloudEnabled" />
     </div>
 </header>
@@ -60,6 +60,9 @@
     [Parameter] public bool HasNews { get; set; }
     /// <summary>Address of the documentation site (<c>ContextIndex:Documentation:BaseUrl</c>): the Help icon and the user menu's entry; empty hides both.</summary>
     [Parameter] public string? DocumentationBaseUrl { get; set; }
+
+    /// <summary>The documentation version the Help icon opens (<c>ContextIndex:Documentation:Version</c>, the running build's by default); null: the latest release.</summary>
+    [Parameter] public string? DocumentationVersion { get; set; }
     [Parameter] public EventCallback OnToggleCollapse { get; set; }
     [Parameter] public EventCallback OnOpenDrawer { get; set; }
     /// <summary>The heart between the status controls and the language switch, a link to the support page (hidden while that page is off).</summary>

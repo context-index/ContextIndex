@@ -91,7 +91,7 @@
             PostgresAvailable = postgres,
             ShowPostgres = showPostgres && step == SetupSteps.Database,
             InContainer = SetupDrafts.InContainer(Configuration),
-            DocsUrl = DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.FirstRunSetupPage, System.Globalization.CultureInfo.CurrentUICulture),
+            DocsUrl = DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.FirstRunSetupPage, System.Globalization.CultureInfo.CurrentUICulture, Options.Documentation.ResolveVersion()),
         };
     }
 

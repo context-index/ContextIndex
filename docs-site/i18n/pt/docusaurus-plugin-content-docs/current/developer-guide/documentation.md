@@ -262,6 +262,17 @@ Convenções:
   títulos dos avisos e o texto.
 - Reveja todas as traduções: estrutura intacta, ligações e âncoras a funcionar (`npm run build` verifica-as), sem nada acrescentado nem omitido.
 
+## Versões {#versions}
+
+O site mantém uma versão da documentação por versão secundária (0.9, 0.10, …). `/docs/…` é a versão mais recente, `/docs/0.9/…` uma mais antiga e `/docs/next/…` as páginas de `main` (*Próxima*). O menu de versões, por baixo da barra superior, alterna entre elas e permanece na mesma página quando ambas a têm. Enquanto nenhuma versão tiver sido criada, o site não tem versões e `/docs` é `main`.
+
+- **O que edita** é sempre `main`: `docs/` e `i18n/<code>/docusaurus-plugin-content-docs/current/`. Uma versão criada é uma cópia congelada; altere-a apenas para corrigir um erro numa versão já publicada e altere também `main`.
+- **A criação** faz-se uma vez por versão publicada, no pull request com as respetivas notas de versão ([Criar a versão da documentação](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` copia as páginas, as traduções, as barras laterais e as capturas de ecrã que as páginas mostram. Uma versão posterior da mesma versão secundária (uma beta, a versão estável, uma correção) atualiza essa cópia.
+- **Os componentes** (`src/components`, `src/theme`) são partilhados por todas as versões, porque uma versão criada não é compilada a partir do seu próprio código-fonte: mantenha as respetivas propriedades retrocompatíveis.
+- **As capturas de ecrã** são publicadas pelo seu conteúdo (`img/docs/<hash>.webp`), pelo que uma versão custa apenas as imagens que diferem das de todas as outras versões. As imagens que mudaram desde que uma versão foi criada vêm da tag `docs-screenshots-<version>` da branch das imagens (`npm run fetch-version-screenshots`).
+- **O tamanho.** O GitHub Pages aceita um site até 1 GB. Cada compilação mostra onde estão os bytes e falha acima de 950 MB (`DOCS_MAX_SITE_MB`); compile então menos versões (`DOCS_ONLY_VERSIONS`, lista separada por vírgulas; `current` é *Próxima*).
+- **A aplicação** abre as páginas da sua própria versão (`ContextIndex:Documentation:Version` altera isso; [Referência de configuração](../administration/configuration-reference#documentation)).
+
 ## Atualizar o Docusaurus {#upgrading-docusaurus}
 
 Atualize de forma ponderada: escolha versões publicadas há pelo menos duas semanas, altere `package.json`, execute `npm install`, `npm run build` e
