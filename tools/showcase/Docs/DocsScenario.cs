@@ -54,11 +54,14 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         reposRoot = Path.Combine(options.WorkDirectory, "repos");
         // The checkout too: a stack trace or a source link would show where it lies. The machine name in every step (the admin step refuses
         // it already).
+        // The user name alone only where it can identify the person (UserNameGuard): on a machine whose user is called "worker" the word is
+        // ordinary page text ("Cloudflare Worker").
         var forbidden = new List<string>
         {
-            Environment.UserName, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), options.WorkDirectory, Path.GetFullPath(options.RepositoryRoot),
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), options.WorkDirectory, Path.GetFullPath(options.RepositoryRoot),
             Environment.MachineName,
         };
+        forbidden.AddRange(UserNameGuard.ForbiddenTexts(Environment.UserName));
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
         if (options.Languages is { } languages) DocsVariant.Limit(languages);
         if (options.Themes is { } themes) DocsVariant.LimitThemes(themes);
