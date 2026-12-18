@@ -136,6 +136,9 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
 
     private const string Docs = "https://docs.contextindex.ch/";
 
+    /// <summary>The version folder the help links of this build open (<c>next/</c> for a development build, <c>0.9/</c> for a 0.9 release).</summary>
+    private static readonly string DocsVersion = new ContextIndex.Infrastructure.Configuration.DocumentationOptions().ResolveVersion() + "/";
+
     private static string? Screenshots => Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory ? directory : null;
 
     /// <summary>With <c>CONTEXTINDEX_E2E_SCREENSHOTS</c>: the top bar in light and dark (for reviews of its look).</summary>
@@ -159,7 +162,7 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         await OpenAsync("/admin/models");
         var help = Page.GetByTestId("help-link");
         await Expect(help).ToBeVisibleAsync();
-        await Expect(help).ToHaveAttributeAsync("href", Docs + "docs/user-guide/models-and-embeddings");
+        await Expect(help).ToHaveAttributeAsync("href", Docs + "docs/" + DocsVersion + "user-guide/models-and-embeddings");
         await Expect(help).ToHaveAttributeAsync("target", "_blank");
         await Expect(help).ToHaveAttributeAsync("rel", "noopener noreferrer");
         await Expect(help).ToHaveAttributeAsync("title", "Help: documentation for this page");
@@ -180,7 +183,7 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
 
         // The link follows the screen without a page load.
         await Page.Locator("#ci-sidebar a[href='/projects']").ClickAsync();
-        await Expect(help).ToHaveAttributeAsync("href", Docs + "docs/user-guide/projects");
+        await Expect(help).ToHaveAttributeAsync("href", Docs + "docs/" + DocsVersion + "user-guide/projects");
 
         // The user menu: the start page of the documentation.
         await Page.GetByTestId("user-menu").ClickAsync();
@@ -221,7 +224,7 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         await UseLanguageAsync(language);
         await OpenAsync(path);
         var help = Page.GetByTestId("help-link");
-        await Expect(help).ToHaveAttributeAsync("href", Docs + page);
+        await Expect(help).ToHaveAttributeAsync("href", Docs + page.Replace("/docs/", "/docs/" + DocsVersion, StringComparison.Ordinal));
         await Expect(help).ToHaveAttributeAsync("title", title);
         if (language == "ar")
         {
