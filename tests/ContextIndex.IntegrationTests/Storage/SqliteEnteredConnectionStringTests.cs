@@ -22,22 +22,28 @@ namespace ContextIndex.IntegrationTests.Storage;
 public sealed class SqliteEnteredConnectionStringTests : IDisposable
 {
     private static readonly CancellationToken Ct = CancellationToken.None;
-    private readonly string dataDirectory = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "ci-sqlite-entered-" + Guid.NewGuid().ToString("N")[..8], "data"));
+    private readonly string dataDirectory = Path.GetFullPath(Path.Join(Path.GetTempPath(), "ci-sqlite-entered-" + Guid.NewGuid().ToString("N")[..8], "data"));
     private readonly string outside;
 
     public SqliteEnteredConnectionStringTests()
     {
         Directory.CreateDirectory(dataDirectory);
-        outside = Path.Combine(Path.GetDirectoryName(dataDirectory)!, "outside");
+        outside = Path.Join(Path.GetDirectoryName(dataDirectory), "outside");
         Directory.CreateDirectory(outside);
     }
 
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        try { Directory.Delete(Path.GetDirectoryName(dataDirectory)!, recursive: true); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        try
+        {
+            Directory.Delete(Path.GetDirectoryName(dataDirectory)!, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best effort: the temporary folder is left behind.
+            System.Diagnostics.Trace.TraceWarning($"Could not delete the test folder: {ex.Message}");
+        }
     }
 
     private EnteredConnectionString Check(string connectionString) => SqliteEnteredConnectionString.Check(connectionString, dataDirectory);
@@ -201,7 +207,7 @@ public sealed class SqliteEnteredConnectionStringTests : IDisposable
     public async Task The_management_database_service_refuses_tests_and_selections_outside_the_data_directory_and_audits_them()
     {
         await using var env = await TestEnvironment.CreateAsync();
-        var target = Path.Combine(env.Root, "elsewhere.db");
+        var target = Path.Join(env.Root, "elsewhere.db");
         var request = new ManagementDatabaseRequest { Provider = "sqlite", ConnectionString = $"Data Source={target}" };
 
         var test = await env.WithScopeAsync(sp => sp.GetRequiredService<ManagementDatabaseService>().TestAsync(TestEnvironment.Admin, request, Ct));

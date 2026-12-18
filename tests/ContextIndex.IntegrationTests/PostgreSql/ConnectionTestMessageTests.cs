@@ -81,14 +81,14 @@ public sealed class ConnectionTestMessageTests
         AssertServiceMessage(invalid, nameof(ServiceMessages.DbConnectionStringInvalid));
 
         // SQLite opens only a file directly in the data directory.
-        var data = Path.Combine(Path.GetTempPath(), "ci-conn-test-" + Guid.NewGuid().ToString("N")[..8]);
+        var data = Path.Join(Path.GetTempPath(), "ci-conn-test-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {
             var paths = new Infrastructure.Configuration.DataPaths(data);
             var (sqliteOk, sqliteMessage) = await new SqliteProviderModule().TestConnectionAsync("Data Source=management.db;Pooling=False", paths, Ct);
             Assert.True(sqliteOk, sqliteMessage);
             AssertServiceMessage(sqliteMessage, nameof(ServiceMessages.DbSqliteReady));
-            var outside = Path.Combine(Path.GetTempPath(), "ci-conn-test-outside-" + Guid.NewGuid().ToString("N")[..8] + ".db");
+            var outside = Path.Join(Path.GetTempPath(), "ci-conn-test-outside-" + Guid.NewGuid().ToString("N")[..8] + ".db");
             var (outsideOk, outsideMessage) = await new SqliteProviderModule().TestConnectionAsync($"Data Source={outside}", paths, Ct);
             Assert.False(outsideOk);
             Assert.Equal(ServiceMessages.DbSqliteFileRefused, outsideMessage);

@@ -945,7 +945,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Configuration that allows the folders `admin.diagnostics.source-policy.fix-snippets` (element): 0 / 0 / 0 — **changed**
       - All registered folders comply with the source policy. `admin.diagnostics.source-policy.ok` (element): 0 / 0 / 0 — **changed**
       - {0} registered folders violate the source policy and are not indexed `admin.diagnostics.source-policy.violations` (element): 0 / 0 / 0
-    - Storage & tools `admin.diagnostics.storage` (element): 2 / 0 / 0 — **changed**
+    - Storage & tools `admin.diagnostics.storage` (element): 2 / 0 / 0
     - System `admin.diagnostics.system` (element): 3 / 0 / 0 — **changed**
   - Logs `admin.logs` (page): 6 / 0 / 0 — **changed**
     - Delete logs `admin.logs.delete` (dialog): 3 / 0 / 0 — **changed**
@@ -2263,7 +2263,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Rename conversation `chat.header.rename` (action): 1 / 0 / 0 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 1 / 0 / 0 — **changed**
     - New conversation `chat.header.title` (element): 5 / 0 / 0 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0 — **changed**
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0
   - The chat could not be loaded. `chat.load-error` (element): 1 / 0 / 0 — **changed**
   - Loading `chat.loading` (element): 3 / 0 / 0 — **changed**
   - Conversation `chat.log` (section): 1 / 0 / 0 — **changed**
@@ -2279,7 +2279,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
       - Documentation pages `chat.log.answer.documentation` (element): 15 / 0 / 0
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 1 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
@@ -2295,8 +2295,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
       - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
     - Allow access to your projects? `chat.log.consent` (section): 1 / 0 / 0
       - Allow for this conversation `chat.log.consent.allow` (action): 1 / 0 / 0 — **changed**
@@ -2329,7 +2329,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export as .md `chat.memory-drawer.conversation.export` (action): 1 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 1 / 0 / 0 — **changed**
       - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
     - All my conversations `chat.memory-drawer.user` (section): 1 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.user.clear` (action): 1 / 0 / 0
       - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 1 / 0 / 0
@@ -2419,9 +2419,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Configuration: database `config.database` (section): 0 / 0 / 0 — **changed**
     - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0
     - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0
-    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0 — **changed**
+    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0
     - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0
-    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0 — **changed**
+    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0
   - Configuration: documentation `config.documentation` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Documentation:BaseUrl `config.documentation.base-url` (setting): 2 / 0 / 0 — **changed**
   - Configuration: embeddings `config.embeddings` (section): 0 / 0 / 0 — **changed**

@@ -92,8 +92,8 @@ public static class SqliteEnteredConnectionString
         }
         if (keywords.Contains("Foreign Keys", StringComparer.OrdinalIgnoreCase))
             rebuilt.ForeignKeys = parsed.ForeignKeys switch { true => true, false => false, null => null };
-        if (keywords.Contains("Pooling", StringComparer.OrdinalIgnoreCase))
-            rebuilt.Pooling = parsed.Pooling ? true : false;
+        // Pooling is on by default: only switching it off is written.
+        if (keywords.Contains("Pooling", StringComparer.OrdinalIgnoreCase) && !parsed.Pooling) rebuilt.Pooling = false;
         return EnteredConnectionString.Accepted(rebuilt.ToString());
     }
 
@@ -137,10 +137,7 @@ public static class SqliteEnteredConnectionString
 
         // A symbolic link, junction or other reparse point could lead out of the data directory.
         var info = new FileInfo(path);
-        if (info.Exists || Directory.Exists(path))
-        {
-            if (info.LinkTarget is not null || (info.Attributes & FileAttributes.ReparsePoint) != 0) return null;
-        }
-        return path;
+        var exists = info.Exists || Directory.Exists(path);
+        return exists && (info.LinkTarget is not null || (info.Attributes & FileAttributes.ReparsePoint) != 0) ? null : path;
     }
 }
