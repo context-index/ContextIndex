@@ -26,7 +26,38 @@ public sealed record ConnectorSettings
 
     public bool HasRuntimeRole => !string.IsNullOrWhiteSpace(RuntimeUsername);
 
-    public override string ToString() => $"{Username}@{Host}:{Port} (ssl={SslMode}, validation={CertificateValidation})";
+    /// <summary>
+    /// <c>user@host:port (ssl=…, validation=…)</c> for logs and audit entries, without the passwords. Every part is rebuilt from fixed
+    /// characters and the known option values (any other character becomes <c>?</c>), so nothing of the settings reaches a log as it
+    /// was entered.
+    /// </summary>
+    public override string ToString() =>
+        $"{Printable(Username, NameCharacters)}@{Printable(Host, NameCharacters)}:{Printable(Port.ToString(System.Globalization.CultureInfo.InvariantCulture), Digits)} " +
+        $"(ssl={Known(SslMode, ConnectorSslModes.All)}, validation={Known(CertificateValidation, ConnectorCertificateValidation.All)})";
+
+    private const string Digits = "0123456789";
+
+    /// <summary>Characters of host names, IP addresses (also IPv6 in brackets) and role names.</summary>
+    private const string NameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" + Digits + "._-@$:[]";
+
+    private const int MaxPrintable = 253;
+
+    /// <summary><paramref name="value"/> copied character by character from <paramref name="alphabet"/> (others become <c>?</c>), at most 253 characters.</summary>
+    private static string Printable(string? value, string alphabet)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        var text = new char[Math.Min(value.Length, MaxPrintable)];
+        for (var i = 0; i < text.Length; i++)
+        {
+            var index = alphabet.IndexOf(value[i], StringComparison.Ordinal);
+            text[i] = index < 0 ? '?' : alphabet[index];
+        }
+        return new string(text);
+    }
+
+    /// <summary>The known value equal to <paramref name="value"/> (taken from <paramref name="known"/>), or <c>?</c>.</summary>
+    private static string Known(string? value, IReadOnlyList<string> known) =>
+        known.FirstOrDefault(k => string.Equals(k, value, StringComparison.Ordinal)) ?? "?";
 }
 
 /// <summary>Outcome of one connection check.</summary>

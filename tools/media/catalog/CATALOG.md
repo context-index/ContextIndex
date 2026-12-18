@@ -949,8 +949,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - System `admin.diagnostics.system` (element): 3 / 0 / 0 — **changed**
   - Logs `admin.logs` (page): 6 / 0 / 0 — **changed**
     - Delete logs `admin.logs.delete` (dialog): 3 / 0 / 0 — **changed**
-      - Delete `admin.logs.delete.confirm` (action): 3 / 0 / 0 — **changed**
-    - Send logs by e-mail `admin.logs.email` (dialog): 3 / 0 / 0 — **changed**
+      - Delete `admin.logs.delete.confirm` (action): 3 / 0 / 0
+    - Send logs by e-mail `admin.logs.email` (dialog): 3 / 0 / 0
     - Entries `admin.logs.entries` (element): 4 / 0 / 0 — **changed**
       - Entries shown `admin.logs.entries.footer` (element): 2 / 0 / 0 — **changed**
     - Log entry `admin.logs.entry` (dialog): 4 / 0 / 0 — **changed**
@@ -964,15 +964,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Reset filters `admin.logs.filters.reset` (action): 3 / 0 / 0 — **changed**
       - Search text `admin.logs.filters.text` (setting): 3 / 0 / 0 — **changed**
       - Time `admin.logs.filters.time` (setting): 5 / 0 / 0 — **changed**
-      - Trace id `admin.logs.filters.trace-id` (setting): 1 / 0 / 0 — **changed**
+      - Trace id `admin.logs.filters.trace-id` (setting): 1 / 0 / 0
       - User `admin.logs.filters.user` (setting): 1 / 0 / 0 — **changed**
       - Verify integrity `admin.logs.filters.verify` (action): 1 / 0 / 0 — **changed**
-    - Logs `admin.logs.header` (section): 2 / 0 / 0 — **changed**
+    - Logs `admin.logs.header` (section): 2 / 0 / 0
       - Export `admin.logs.header.export` (action): 2 / 0 / 0 — **changed**
       - Live tail `admin.logs.header.live-tail` (action): 2 / 0 / 0 — **changed**
-    - Logs are redacted `admin.logs.redaction` (behavior): 4 / 0 / 0 — **changed**
-    - Log store facts `admin.logs.store-facts` (element): 2 / 0 / 0 — **changed**
-    - Log streams `admin.logs.tabs` (section): 2 / 0 / 0 — **changed**
+    - Logs are redacted `admin.logs.redaction` (behavior): 4 / 0 / 0
+    - Log store facts `admin.logs.store-facts` (element): 2 / 0 / 0
+    - Log streams `admin.logs.tabs` (section): 2 / 0 / 0
   - Embedding models `admin.models` (page): 24 / 0 / 0 — **changed**
     - Embedding models `admin.models.access` (behavior): 6 / 0 / 0 — **changed**
     - Hardware `admin.models.hardware-tab` (section): 2 / 0 / 0 — **changed**
@@ -2065,13 +2065,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Sign-in methods `admin.sign-in` (page): 8 / 0 / 0 — **changed**
     - Discard changes `admin.sign-in.discard` (action): 1 / 0 / 0 — **changed**
     - Loading `admin.sign-in.loading` (element): 2 / 0 / 0 — **changed**
-    - Allowed methods `admin.sign-in.methods` (section): 1 / 0 / 0 — **changed**
+    - Allowed methods `admin.sign-in.methods` (section): 1 / 0 / 0
       - Authenticator app `admin.sign-in.methods.authenticator` (setting): 6 / 0 / 0 — **changed**
-      - Code by e-mail `admin.sign-in.methods.email-codes` (setting): 6 / 0 / 0 — **changed**
-      - Passkey `admin.sign-in.methods.passkeys` (setting): 6 / 0 / 0 — **changed**
+      - Code by e-mail `admin.sign-in.methods.email-codes` (setting): 6 / 0 / 0
+      - Passkey `admin.sign-in.methods.passkeys` (setting): 6 / 0 / 0
       - Sign-in links by e-mail `admin.sign-in.methods.sign-in-links` (setting): 6 / 0 / 0 — **changed**
       - Code by SMS `admin.sign-in.methods.sms` (setting): 6 / 0 / 0 — **changed**
-    - Who needs a second factor `admin.sign-in.requirement` (section): 1 / 0 / 0 — **changed**
+    - Who needs a second factor `admin.sign-in.requirement` (section): 1 / 0 / 0
       - Local accounts with a second factor `admin.sign-in.requirement.coverage` (element): 1 / 0 / 0 — **changed**
       - Who needs a second factor `admin.sign-in.requirement.option` (setting): 1 / 0 / 0 — **changed**
       - Remember devices (days) `admin.sign-in.requirement.remember-days` (setting): 6 / 0 / 0 — **changed**
@@ -2415,7 +2415,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0
   - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0
     - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0
-    - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0 — **changed**
+    - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0
   - Configuration: database `config.database` (section): 0 / 0 / 0 — **changed**
     - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0
     - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0
@@ -43797,7 +43797,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 6 feature(s)
 - `administration/configuration-reference`: 81 feature(s)
-- `administration/contextindex-cloud`: 3 feature(s)
+- `administration/contextindex-cloud`: 8 feature(s)
 - `administration/data-directory`: 12 feature(s)
 - `administration/database-connections`: 92 feature(s)
 - `administration/deployment-modes`: 25 feature(s)
