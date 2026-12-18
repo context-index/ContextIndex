@@ -915,7 +915,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Refresh `admin.diagnostics.header.refresh` (action): 1 / 0 / 0 — **changed**
     - Recent indexing errors `admin.diagnostics.recent-errors` (element): 1 / 0 / 0
     - Diagnostics report and package `admin.diagnostics.report` (behavior): 2 / 0 / 0 — **changed**
-    - Source folder policy `admin.diagnostics.source-policy` (section): 3 / 0 / 0
+    - Source folder policy `admin.diagnostics.source-policy` (section): 3 / 0 / 0 — **changed**
       - Configuration that allows the folders `admin.diagnostics.source-policy.fix-snippets` (element): 0 / 0 / 0 — **changed**
       - All registered folders comply with the source policy. `admin.diagnostics.source-policy.ok` (element): 0 / 0 / 0 — **changed**
       - {0} registered folders violate the source policy and are not indexed `admin.diagnostics.source-policy.violations` (element): 0 / 0 / 0
@@ -2167,7 +2167,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). `api.docs.csrf` (element): 0 / 0 / 0
     - Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) `api.docs.introduction` (element): 0 / 0 / 0
     - API docs `api.docs.language` (behavior): 0 / 0 / 0 — **changed**
-    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0
+    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0 — **changed**
 - AI chat `chat` (page, /chat): 6 / 0 / 0 — **changed**
   - How an answer is made `chat.answer-pipeline` (behavior): 0 / 0 / 0 — **changed**
     - Citation checking `chat.answer-pipeline.citation-validation` (behavior): 0 / 0 / 0 — **changed**
@@ -2471,7 +2471,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0 — **changed**
   - Configuration: storage `config.storage` (section): 0 / 0 / 0 — **changed**
     - AllowSharedStorage `config.storage.allow-shared-storage` (setting): 1 / 0 / 0 — **changed**
-    - BundledPostgres `config.storage.bundled-postgres` (setting): 0 / 0 / 0
+    - BundledPostgres `config.storage.bundled-postgres` (setting): 0 / 0 / 0 — **changed**
     - CatalogRefreshSeconds `config.storage.catalog-refresh-seconds` (setting): 0 / 0 / 0 — **changed**
     - ConnectorCheckIntervalMinutes `config.storage.connector-check-interval` (setting): 0 / 0 / 0 — **changed**
     - FederatedQueryConcurrency `config.storage.federated-query-concurrency` (setting): 0 / 0 / 0 — **changed**
@@ -2672,7 +2672,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Triggers `explore.table.triggers` (element): 1 / 0 / 0 — **changed**
     - Used by `explore.table.used-by` (element): 1 / 0 / 0 — **changed**
   - Table details `explore.table-entry` (section): 1 / 0 / 0
-  - Explorer URL `explore.url` (behavior): 0 / 0 / 0
+  - Explorer URL `explore.url` (behavior): 0 / 0 / 0 — **changed**
 - Architecture & graph explorer `graph` (page, /graph): 1 / 0 / 0 — **changed**
   - Ambiguous target `graph.ambiguous` (element): 0 / 0 / 0
   - Architecture map `graph.architecture` (section): 1 / 0 / 0 — **changed**
@@ -2790,10 +2790,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Status `home.projects.status` (element): 8 / 0 / 0 — **changed**
     - Updated `home.projects.updated` (element): 8 / 0 / 0 — **changed**
   - Recent activity `home.recent-activity` (section): 8 / 0 / 0 — **changed**
-  - Source folder policy `home.source-policy` (section): 8 / 0 / 0
+  - Source folder policy `home.source-policy` (section): 8 / 0 / 0 — **changed**
   - Indexing throughput `home.throughput` (section): 8 / 0 / 0 — **changed**
 - Impact Analysis `impact` (page, /impact): 2 / 0 / 0 — **changed**
-  - Impact analysis for agents `impact.agent-equivalents` (behavior): 0 / 0 / 0
+  - Impact analysis for agents `impact.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
   - Several entities match `impact.ambiguous` (element): 0 / 0 / 0
   - Disclaimer `impact.disclaimer` (element): 1 / 0 / 0 — **changed**
   - Choose a target entity `impact.empty` (element): 0 / 0 / 0 — **changed**
@@ -2828,21 +2828,21 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Diagnostics pages `indexing.diagnostics.pagination` (element): 0 / 0 / 0 — **changed**
     - Project `indexing.diagnostics.project` (element): 2 / 0 / 0 — **changed**
     - Run {0} `indexing.diagnostics.run-filter` (element): 4 / 0 / 0 — **changed**
-  - Indexing engine `indexing.engine` (section): 0 / 0 / 0
-    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0
+  - Indexing engine `indexing.engine` (section): 0 / 0 / 0 — **changed**
+    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0 — **changed**
     - Auto-index after model download `indexing.engine.auto-index-after-download` (behavior): 0 / 0 / 0
     - Indexing from the command line `indexing.engine.cli` (behavior): 0 / 0 / 0
-    - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
+    - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0 — **changed**
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
     - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
-    - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0
+    - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0 — **changed**
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
-    - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
+    - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0 — **changed**
     - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0
     - Scheduler `indexing.engine.scheduler` (behavior): 0 / 0 / 0 — **changed**
     - Source policy at index time `indexing.engine.source-policy` (behavior): 0 / 0 / 0 — **changed**
-    - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0
+    - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0 — **changed**
     - File watcher `indexing.engine.watcher` (behavior): 0 / 0 / 0 — **changed**
   - Indexing now `indexing.indexing-now` (section): 9 / 0 / 0 — **changed**
     - Cancel run `indexing.indexing-now.cancel` (action): 10 / 0 / 0 — **changed**
@@ -2883,14 +2883,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Status `indexing.project-status.status` (element): 2 / 0 / 0 — **changed**
   - Refresh `indexing.refresh` (action): 8 / 0 / 0 — **changed**
   - Status `indexing.run-status` (element): 0 / 0 / 0
-    - Cancelled `indexing.run-status.cancelled` (element): 0 / 0 / 0
-    - Completed with errors `indexing.run-status.completed-with-errors` (element): 0 / 0 / 0
-    - Failed `indexing.run-status.failed` (element): 0 / 0 / 0
-    - Interrupted `indexing.run-status.interrupted` (element): 0 / 0 / 0
-    - Paused `indexing.run-status.paused` (element): 0 / 0 / 0
-    - Queued `indexing.run-status.queued` (element): 0 / 0 / 0
-    - Running `indexing.run-status.running` (element): 0 / 0 / 0
-    - Succeeded `indexing.run-status.succeeded` (element): 0 / 0 / 0
+    - Cancelled `indexing.run-status.cancelled` (element): 0 / 0 / 0 — **changed**
+    - Completed with errors `indexing.run-status.completed-with-errors` (element): 0 / 0 / 0 — **changed**
+    - Failed `indexing.run-status.failed` (element): 0 / 0 / 0 — **changed**
+    - Interrupted `indexing.run-status.interrupted` (element): 0 / 0 / 0 — **changed**
+    - Paused `indexing.run-status.paused` (element): 0 / 0 / 0 — **changed**
+    - Queued `indexing.run-status.queued` (element): 0 / 0 / 0 — **changed**
+    - Running `indexing.run-status.running` (element): 0 / 0 / 0 — **changed**
+    - Succeeded `indexing.run-status.succeeded` (element): 0 / 0 / 0 — **changed**
   - Queue and run history `indexing.runs` (section): 8 / 0 / 0 — **changed**
     - Run filters `indexing.runs.filters` (section): 0 / 0 / 0 — **changed**
       - Apply filters `indexing.runs.filters.apply` (action): 2 / 0 / 0 — **changed**
@@ -2906,13 +2906,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Show the vector space `indexing.runs.run-id.embedding-paused.vector-space` (action): 5 / 0 / 0 — **changed**
       - Run error `indexing.runs.run-id.error` (element): 0 / 0 / 0 — **changed**
       - Skipped and limited files `indexing.runs.run-id.file-limits` (section): 1 / 0 / 0 — **changed**
-        - Files `indexing.runs.run-id.file-limits.files` (element): 0 / 0 / 0
-        - Index now `indexing.runs.run-id.file-limits.index-now` (action): 0 / 0 / 0
-        - Raise to {size} `indexing.runs.run-id.file-limits.raise` (action): 0 / 0 / 0
+        - Files `indexing.runs.run-id.file-limits.files` (element): 0 / 0 / 0 — **changed**
+        - Index now `indexing.runs.run-id.file-limits.index-now` (action): 0 / 0 / 0 — **changed**
+        - Raise to {size} `indexing.runs.run-id.file-limits.raise` (action): 0 / 0 / 0 — **changed**
       - Indexing run · {0} `indexing.runs.run-id.header` (section): 2 / 0 / 0 — **changed**
         - Cancel run `indexing.runs.run-id.header.cancel` (action): 5 / 0 / 0 — **changed**
         - Pause run `indexing.runs.run-id.header.pause` (action): 5 / 0 / 0 — **changed**
-        - Resume run `indexing.runs.run-id.header.resume` (action): 5 / 0 / 0
+        - Resume run `indexing.runs.run-id.header.resume` (action): 5 / 0 / 0 — **changed**
         - Retry failed files `indexing.runs.run-id.header.retry-failed` (action): 0 / 0 / 0 — **changed**
         - Statistics & quality `indexing.runs.run-id.header.statistics` (action): 1 / 0 / 0
       - Live updates `indexing.runs.run-id.live-updates` (behavior): 1 / 0 / 0 — **changed**
@@ -2939,7 +2939,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Cancel run `indexing.runs.table.cancel` (action): 0 / 0 / 0 — **changed**
       - Log `indexing.runs.table.run-log` (action): 1 / 0 / 0
       - Diagnostics `indexing.runs.table.show-diagnostics` (action): 2 / 0 / 0 — **changed**
-  - Trigger `indexing.triggers` (element): 1 / 0 / 0
+  - Trigger `indexing.triggers` (element): 1 / 0 / 0 — **changed**
   - Visible runs `indexing.visibility` (behavior): 3 / 0 / 0 — **changed**
 - Workspace `layout` (section): 3 / 0 / 0
   - Access denied `layout.access-denied` (element): 0 / 0 / 0
@@ -3071,7 +3071,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - This group could not be searched right now; the other results are complete. `layout.top-bar.search.group-failed` (element): 0 / 0 / 0
       - Search everything `layout.top-bar.search.groups` (section): 1 / 0 / 0 — **changed**
         - Actions `layout.top-bar.search.groups.actions` (element): 0 / 0 / 0
-          - Index project {0} `layout.top-bar.search.groups.actions.index-project` (action): 0 / 0 / 0
+          - Index project {0} `layout.top-bar.search.groups.actions.index-project` (action): 0 / 0 / 0 — **changed**
         - API keys `layout.top-bar.search.groups.api-keys` (element): 0 / 0 / 0
         - Audit log `layout.top-bar.search.groups.audit` (element): 0 / 0 / 0
         - Code and docs `layout.top-bar.search.groups.code` (element): 0 / 0 / 0
@@ -3454,7 +3454,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Source folders `projects.id.folders` (section): 0 / 0 / 0 — **changed**
       - Add folder `projects.id.folders.add-folder` (action): 0 / 0 / 0 — **changed**
       - Add at least one source folder to index this project. `projects.id.folders.empty` (element): 0 / 0 / 0 — **changed**
-      - New folder `projects.id.folders.folder-editor` (section): 0 / 0 / 0
+      - New folder `projects.id.folders.folder-editor` (section): 0 / 0 / 0 — **changed**
         - Copy settings snippet `projects.id.folders.folder-editor.copy-settings-snippet` (action): 0 / 0 / 0 — **changed**
         - Enabled `projects.id.folders.folder-editor.enabled` (setting): 9 / 0 / 0 — **changed**
         - Exclude patterns `projects.id.folders.folder-editor.exclude-patterns` (setting): 9 / 0 / 0 — **changed**
@@ -3470,7 +3470,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Large limit warning `projects.id.folders.folder-editor.max-file-size-warning` (element): 7 / 0 / 0 — **changed**
         - Folder errors `projects.id.folders.folder-editor.other-errors` (element): 0 / 0 / 0 — **changed**
         - Absolute path `projects.id.folders.folder-editor.path` (setting): 9 / 0 / 0 — **changed**
-        - Remote URL `projects.id.folders.folder-editor.remote-url` (setting): 7 / 0 / 0
+        - Remote URL `projects.id.folders.folder-editor.remote-url` (setting): 7 / 0 / 0 — **changed**
         - Remove folder `projects.id.folders.folder-editor.remove` (action): 0 / 0 / 0 — **changed**
         - Respect .gitignore `projects.id.folders.folder-editor.respect-gitignore` (setting): 9 / 0 / 0 — **changed**
         - Scope `projects.id.folders.folder-editor.scope` (setting): 9 / 0 / 0 — **changed**
@@ -3519,7 +3519,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Link type `projects.id.links.kind` (setting): 6 / 0 / 0 — **changed**
       - Project `projects.id.links.project` (setting): 6 / 0 / 0 — **changed**
       - Remove link `projects.id.links.remove` (action): 0 / 0 / 0 — **changed**
-      - Link rules `projects.id.links.validation` (behavior): 0 / 0 / 0
+      - Link rules `projects.id.links.validation` (behavior): 0 / 0 / 0 — **changed**
     - Live updates `projects.id.live-updates` (behavior): 2 / 0 / 0 — **changed**
     - Loading project `projects.id.loading` (element): 1 / 0 / 0 — **changed**
     - Project "{0}" was not found or you do not have access to it. `projects.id.not-found` (element): 1 / 0 / 0 — **changed**
@@ -3531,7 +3531,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Save changes `projects.id.save-bar` (section): 2 / 0 / 0 — **changed**
       - Discard changes `projects.id.save-bar.discard` (action): 2 / 0 / 0 — **changed**
       - Leave without saving `projects.id.save-bar.leave-guard` (behavior): 0 / 0 / 0 — **changed**
-      - Save `projects.id.save-bar.save` (action): 2 / 0 / 0
+      - Save `projects.id.save-bar.save` (action): 2 / 0 / 0 — **changed**
     - Statistics & quality `projects.id.statistics` (page): 9 / 0 / 0 — **changed**
       - Back to project `projects.id.statistics.back-to-project` (action): 1 / 0 / 0 — **changed**
       - Indexing `projects.id.statistics.indexing` (section): 0 / 0 / 0
@@ -3556,10 +3556,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Knowledge quality `projects.id.statistics.quality` (section): 1 / 0 / 0 — **changed**
         - Broken document references `projects.id.statistics.quality.broken-references` (element): 2 / 0 / 0 — **changed**
         - Duplicate entity names `projects.id.statistics.quality.duplicate-names` (element): 2 / 0 / 0 — **changed**
-        - Skipped and limited files `projects.id.statistics.quality.file-limits` (section): 3 / 0 / 0
+        - Skipped and limited files `projects.id.statistics.quality.file-limits` (section): 3 / 0 / 0 — **changed**
           - Files `projects.id.statistics.quality.file-limits.files` (element): 2 / 0 / 0 — **changed**
           - Index now `projects.id.statistics.quality.file-limits.index-now` (action): 0 / 0 / 0 — **changed**
-          - Raise to {size} `projects.id.statistics.quality.file-limits.raise` (action): 0 / 0 / 0
+          - Raise to {size} `projects.id.statistics.quality.file-limits.raise` (action): 0 / 0 / 0 — **changed**
         - Hierarchy issues and duplicates `projects.id.statistics.quality.hierarchy-duplicates` (element): 2 / 0 / 0 — **changed**
         - Hierarchy issues `projects.id.statistics.quality.hierarchy-issues` (element): 2 / 0 / 0 — **changed**
         - Quality score `projects.id.statistics.quality.score` (element): 2 / 0 / 0 — **changed**
@@ -3615,13 +3615,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Documents `projects.list.table.documents` (element): 1 / 0 / 0 — **changed**
       - Entities `projects.list.table.entities` (element): 1 / 0 / 0 — **changed**
       - Source folders `projects.list.table.folders` (element): 1 / 0 / 0 — **changed**
-      - Index now `projects.list.table.index-now` (action): 1 / 0 / 0
+      - Index now `projects.list.table.index-now` (action): 1 / 0 / 0 — **changed**
       - Last index `projects.list.table.last-index` (element): 1 / 0 / 0 — **changed**
       - Name `projects.list.table.name` (element): 1 / 0 / 0 — **changed**
       - Open `projects.list.table.open` (action): 1 / 0 / 0
       - Actions for {0} `projects.list.table.row-actions` (behavior): 1 / 0 / 0 — **changed**
       - Status `projects.list.table.status` (element): 1 / 0 / 0 — **changed**
-    - Visible projects `projects.list.visibility` (behavior): 0 / 0 / 0
+    - Visible projects `projects.list.visibility` (behavior): 0 / 0 / 0 — **changed**
   - Loading projects `projects.loading` (element): 0 / 0 / 0
   - Add a project `projects.new` (page): 7 / 0 / 0 — **changed**
     - Administrators only `projects.new.access` (behavior): 5 / 0 / 0 — **changed**
@@ -3629,42 +3629,42 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Code folders `projects.new.code-folders` (section): 2 / 0 / 0 — **changed**
       - Add folder `projects.new.code-folders.add-folder` (action): 1 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.code-folders.empty` (element): 0 / 0 / 0 — **changed**
-    - Create and start indexing `projects.new.create-and-index` (action): 1 / 0 / 0
-    - Create project `projects.new.create-only` (action): 1 / 0 / 0
-    - Knowledge database `projects.new.database` (section): 2 / 0 / 0
+    - Create and start indexing `projects.new.create-and-index` (action): 1 / 0 / 0 — **changed**
+    - Create project `projects.new.create-only` (action): 1 / 0 / 0 — **changed**
+    - Knowledge database `projects.new.database` (section): 2 / 0 / 0 — **changed**
       - Database provider `projects.new.database.provider` (setting): 2 / 0 / 0 — **changed**
-    - Project details `projects.new.details` (section): 2 / 0 / 0
+    - Project details `projects.new.details` (section): 2 / 0 / 0 — **changed**
       - Description `projects.new.details.description` (setting): 3 / 0 / 0 — **changed**
       - Name `projects.new.details.name` (setting): 3 / 0 / 0 — **changed**
       - Project id `projects.new.details.project-id` (setting): 2 / 0 / 0 — **changed**
     - Documentation folders `projects.new.documentation-folders` (section): 2 / 0 / 0 — **changed**
       - Add folder `projects.new.documentation-folders.add-folder` (action): 1 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.documentation-folders.empty` (element): 0 / 0 / 0 — **changed**
-    - Embedding model for this project `projects.new.embedding` (section): 2 / 0 / 0
-      - Embedding model for this project `projects.new.embedding.picker` (setting): 1 / 0 / 0
+    - Embedding model for this project `projects.new.embedding` (section): 2 / 0 / 0 — **changed**
+      - Embedding model for this project `projects.new.embedding.picker` (setting): 1 / 0 / 0 — **changed**
     - Problems of this step `projects.new.error-summary` (element): 1 / 0 / 0 — **changed**
-    - File types & exclusions `projects.new.file-types` (section): 2 / 0 / 0
+    - File types & exclusions `projects.new.file-types` (section): 2 / 0 / 0 — **changed**
       - Code file types (defaults) `projects.new.file-types.default-extensions` (element): 2 / 0 / 0 — **changed**
       - Exclude patterns `projects.new.file-types.exclude-patterns` (setting): 2 / 0 / 0 — **changed**
-      - These system-wide exclusions also apply (Settings): `projects.new.file-types.global-excludes` (element): 2 / 0 / 0
+      - These system-wide exclusions also apply (Settings): `projects.new.file-types.global-excludes` (element): 2 / 0 / 0 — **changed**
       - Respect .gitignore `projects.new.file-types.respect-gitignore` (setting): 2 / 0 / 0 — **changed**
-    - Source folder `projects.new.folder-row` (section): 0 / 0 / 0
-      - Copy settings snippet `projects.new.folder-row.copy-settings-snippet` (action): 0 / 0 / 0
+    - Source folder `projects.new.folder-row` (section): 0 / 0 / 0 — **changed**
+      - Copy settings snippet `projects.new.folder-row.copy-settings-snippet` (action): 0 / 0 / 0 — **changed**
       - Folder name `projects.new.folder-row.folder-name` (setting): 2 / 0 / 0 — **changed**
       - Code folder {0}: server path `projects.new.folder-row.path` (setting): 2 / 0 / 0 — **changed**
-      - Accepted `projects.new.folder-row.path-state` (element): 1 / 0 / 0
+      - Accepted `projects.new.folder-row.path-state` (element): 1 / 0 / 0 — **changed**
       - Remove folder `projects.new.folder-row.remove` (action): 0 / 0 / 0 — **changed**
-    - Indexing schedule `projects.new.indexing` (section): 5 / 0 / 0
+    - Indexing schedule `projects.new.indexing` (section): 5 / 0 / 0 — **changed**
       - Interval (minutes) `projects.new.indexing.interval` (setting): 0 / 0 / 0 — **changed**
       - Indexing mode `projects.new.indexing.mode` (setting): 2 / 0 / 0 — **changed**
     - Next `projects.new.next` (action): 4 / 0 / 0 — **changed**
-    - Review `projects.new.review` (section): 5 / 0 / 0
-      - No dry run `projects.new.review.no-dry-run` (element): 1 / 0 / 0
+    - Review `projects.new.review` (section): 5 / 0 / 0 — **changed**
+      - No dry run `projects.new.review.no-dry-run` (element): 1 / 0 / 0 — **changed**
       - PostgreSQL is not available for this project `projects.new.review.postgres-unavailable` (element): 0 / 0 / 0 — **changed**
       - Sources stay read-only `projects.new.review.read-only` (element): 1 / 0 / 0 — **changed**
       - Use SQLite instead `projects.new.review.use-sqlite-instead` (action): 0 / 0 / 0 — **changed**
-    - Where the sources are `projects.new.sources` (section): 1 / 0 / 0
-      - Allowed source roots `projects.new.sources.allowed-roots` (element): 1 / 0 / 0
+    - Where the sources are `projects.new.sources` (section): 1 / 0 / 0 — **changed**
+      - Allowed source roots `projects.new.sources.allowed-roots` (element): 1 / 0 / 0 — **changed**
       - Local mode: folders on this machine `projects.new.sources.deployment-hint` (element): 1 / 0 / 0 — **changed**
     - Project setup steps `projects.new.stepper` (element): 5 / 0 / 0 — **changed**
     - Project summary `projects.new.summary` (element): 5 / 0 / 0 — **changed**
@@ -42285,7 +42285,7 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (34)
+### Pages whose features changed since the page was last edited (33)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
@@ -42317,14 +42317,13 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/my-notifications` (2): admin.updates: sources, settings; admin.users.accounts.delete: sources, strings
 - `user-guide/my-usage` (1): admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/operations-dashboard` (1): admin.diagnostics.system: sources, settings
-- `user-guide/projects` (2): admin.ai-models.settings.retention-days: sources, strings, settings; admin.diagnostics.system: sources, settings
 - `user-guide/search-quality` (1): admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/signing-in` (2): account.setup.administrator.help: sources, strings; account.setup.database.postgres-form.password: sources, strings
 - `user-guide/support` (4): config.support: sources, settings; config.support.enabled: sources, settings; support: sources, settings; support.disabled: sources, settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (2): admin.ai-models.settings.retention-days: sources, strings, settings; developers.credentials: sources, strings
 
-### Pages with changed source files only (116)
+### Pages with changed source files only (112)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 7 feature(s)
@@ -42337,7 +42336,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 48 feature(s)
 - `administration/monitoring`: 71 feature(s)
-- `administration/notifications`: 12 feature(s)
+- `administration/notifications`: 30 feature(s)
 - `administration/oauth-clients`: 46 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
@@ -42347,13 +42346,13 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugins`: 235 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
-- `administration/security-and-audit`: 5 feature(s)
+- `administration/security-and-audit`: 6 feature(s)
 - `administration/security-hardening`: 25 feature(s)
 - `administration/settings`: 108 feature(s)
 - `administration/sign-in-methods`: 51 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 128 feature(s)
-- `administration/usage-statistics`: 4 feature(s)
+- `administration/usage-statistics`: 5 feature(s)
 - `administration/users-and-access`: 6 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/index`: 14 feature(s)
@@ -42363,7 +42362,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/models`: 2 feature(s)
 - `cli/plugins`: 2 feature(s)
 - `cli/projects`: 4 feature(s)
-- `cli/reference`: 2 feature(s)
 - `cli/remote-mode`: 2 feature(s)
 - `cli/service`: 2 feature(s)
 - `cli/users`: 8 feature(s)
@@ -42381,8 +42379,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/authentication`: 9 feature(s)
 - `http-api/errors`: 11 feature(s)
 - `http-api/index`: 4 feature(s)
-- `http-api/reference/administration`: 7 feature(s)
-- `http-api/reference/index`: 1 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
 - `installation/client-agent`: 4 feature(s)
@@ -42425,7 +42421,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 205 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 35 feature(s)
+- `user-guide/local-ai-models`: 51 feature(s)
 - `user-guide/mcp-analytics`: 61 feature(s)
 - `user-guide/model-performance`: 61 feature(s)
 - `user-guide/models-and-embeddings`: 289 feature(s)
@@ -42433,10 +42429,9 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/my-usage`: 84 feature(s)
 - `user-guide/operations-dashboard`: 96 feature(s)
 - `user-guide/overview`: 115 feature(s)
-- `user-guide/projects`: 487 feature(s)
 - `user-guide/release-notes`: 19 feature(s)
 - `user-guide/reports`: 45 feature(s)
-- `user-guide/search`: 3 feature(s)
+- `user-guide/search`: 7 feature(s)
 - `user-guide/search-quality`: 72 feature(s)
 - `user-guide/signing-in`: 135 feature(s)
 - `user-guide/support`: 8 feature(s)
