@@ -77,6 +77,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 بالنسبة إلى SQLite، يمكن ترك سلسلة الاتصال فارغة: <span class="ci-ui" data-key="SqliteConnectionHint">فارغ = contextindex.db في دليل البيانات</span>.
 
+لا يجوز لسلسلة اتصال SQLite المُدخلة إلا أن تسمّي ملفًا موجودًا مباشرةً في دليل البيانات (مثل `contextindex.db` أو `management.sqlite`)، وأن تضبط `Mode` (`ReadWriteCreate` أو `ReadWrite`) و`Cache` (`Default` أو `Private`) و`Foreign Keys` و`Pooling`. وتُرفض المجلدات الأخرى ومسارات الشبكة والروابط الرمزية و`..` وعناوين `file:` وقواعد البيانات في الذاكرة والإعدادات الأخرى مثل `Password`، سواء عند الاختبار أو عند الحفظ. ولإبقاء قاعدة بيانات SQLite في موضع آخر، اضبط `ContextIndex__Database__ConnectionString` في [الإعدادات](./configuration-reference).
+
 ## الاختبار والحفظ وإعادة التشغيل {#test-save-and-restart}
 
 1. يُجري **اختبار الاتصال** اتصالًا باستخدام القيم المُدخلة، ويعرض النتيجة بلغة الواجهة، مثل

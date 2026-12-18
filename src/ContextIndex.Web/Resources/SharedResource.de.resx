@@ -5088,6 +5088,8 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} mit FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} fehlt FTS5 (Volltextsuche), das ContextIndex benötigt.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Die SQLite-Datenbank kann nicht geöffnet werden: {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>Die SQLite-Datenbank muss eine Datei direkt im Datenverzeichnis sein, deren Name aus Buchstaben, Ziffern, '.', '_' oder '-' besteht und auf .db, .sqlite oder .sqlite3 endet, zum Beispiel contextindex.db. Andere Ordner, Netzwerkpfade, Links und In-Memory-Datenbanken sind nicht erlaubt; eine Datenbank an einem anderen Ort kannst du in der Konfiguration festlegen (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>Diese Einstellung der SQLite-Verbindungszeichenfolge ist hier nicht erlaubt. Nur Data Source, Mode (ReadWriteCreate oder ReadWrite), Cache (Default oder Private), Foreign Keys und Pooling können gesetzt werden.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Wird gestartet</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Änderungen werden nicht überwacht.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Überwachung von {0} auf Änderungen fehlgeschlagen</value></data>

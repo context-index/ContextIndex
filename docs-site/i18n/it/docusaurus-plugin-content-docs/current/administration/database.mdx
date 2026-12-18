@@ -77,6 +77,8 @@ Dopo aver salvato una selezione non ancora attiva: <span class="ci-ui">… è st
 
 Per SQLite la stringa di connessione può rimanere vuota: <span class="ci-ui" data-key="SqliteConnectionHint">Vuoto = contextindex.db nella directory dei dati</span>.
 
+Una stringa di connessione SQLite inserita può indicare solo un file direttamente nella directory dei dati (per esempio `contextindex.db` o `management.sqlite`) e impostare `Mode` (`ReadWriteCreate` o `ReadWrite`), `Cache` (`Default` o `Private`), `Foreign Keys` e `Pooling`. Altre cartelle, percorsi di rete, collegamenti simbolici, `..`, URI `file:`, database in memoria e altre impostazioni come `Password` vengono rifiutati, nel test e al salvataggio. Per tenere il database SQLite altrove, imposta `ContextIndex__Database__ConnectionString` nella [configurazione](./configuration-reference).
+
 ## Verifica, salvataggio e riavvio {#test-save-and-restart}
 
 1. **Verifica connessione** si connette con i valori inseriti e riporta il risultato nella lingua dell'interfaccia, ad esempio

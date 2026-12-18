@@ -87,6 +87,8 @@ Tras guardar una selección que aún no está activa: <span class="ci-ui">… fu
 
 Para SQLite, la cadena de conexión puede dejarse vacía: <span class="ci-ui" data-key="SqliteConnectionHint">Vacío = contextindex.db en el directorio de datos</span>.
 
+Una cadena de conexión de SQLite introducida solo puede nombrar un archivo directamente en el directorio de datos (por ejemplo `contextindex.db` o `management.sqlite`) y establecer `Mode` (`ReadWriteCreate` o `ReadWrite`), `Cache` (`Default` o `Private`), `Foreign Keys` y `Pooling`. Otras carpetas, rutas de red, enlaces simbólicos, `..`, URI `file:`, bases de datos en memoria y otros ajustes como `Password` se rechazan, en la prueba y al guardar. Para guardar la base de datos SQLite en otro lugar, establezca `ContextIndex__Database__ConnectionString` en la [configuración](./configuration-reference).
+
 ## Probar, guardar y reiniciar {#test-save-and-restart}
 
 1. **Probar conexión** se conecta con los valores introducidos e informa del resultado en el idioma de la interfaz, por ejemplo

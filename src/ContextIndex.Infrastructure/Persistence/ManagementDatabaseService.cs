@@ -85,10 +85,12 @@ public sealed class ManagementDatabaseService(
     public async Task<ManagementDatabaseTestResult> TestAsync(AccessScope scope, ManagementDatabaseRequest request, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
-        var (module, connectionString) = await ResolveAsync(scope, request, cancellationToken);
+        var (module, connectionString, refusal) = await ResolveAsync(scope, request, cancellationToken);
+        // A refused connection string is never opened: the test fails with the reason (audited without the string).
+        if (refusal is not null) return await AuditTestAsync(scope, module.Provider, new ManagementDatabaseTestResult(false, refusal, null, null), cancellationToken);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TestTimeout);
-        var (success, message) = await module.TestConnectionAsync(connectionString, timeout.Token);
+        var (success, message) = await module.TestConnectionAsync(connectionString, paths, timeout.Token);
         if (module.Provider != DatabaseProvider.PostgreSql) return await AuditTestAsync(scope, module.Provider, new ManagementDatabaseTestResult(success, message, null, null), cancellationToken);
         // Reported also when another check failed (for example pgvector), so every fix is shown at once.
         var privileges = await module.GetRolePrivilegesAsync(connectionString, timeout.Token);
@@ -137,7 +139,16 @@ public sealed class ManagementDatabaseService(
     {
         RequireAdministrator(scope);
         if (database.LockedByConfiguration) throw new InvalidOperationException(ServiceMessages.ManagementDatabaseLocked);
-        var (module, connectionString) = await ResolveAsync(scope, request, cancellationToken);
+        var (module, connectionString, refusal) = await ResolveAsync(scope, request, cancellationToken);
+        if (refusal is not null)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "database.selection-refused", Target = module.Provider.ToString(),
+                Details = refusal,
+            }, cancellationToken);
+            throw ValidationException.For("connectionString", refusal);
+        }
         if (module.Provider == DatabaseProvider.PostgreSql)
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -166,8 +177,12 @@ public sealed class ManagementDatabaseService(
         return Get(scope);
     }
 
-    private async Task<(IDatabaseProviderModule Module, string ConnectionString)> ResolveAsync(AccessScope scope, ManagementDatabaseRequest request,
-        CancellationToken cancellationToken)
+    /// <summary>
+    /// The provider and the connection string to test or save. An entered string is checked by the provider and replaced by the string
+    /// rebuilt from the checked values (SQLite: only a file directly in the data directory); <c>Refusal</c> says why it was refused.
+    /// </summary>
+    private async Task<(IDatabaseProviderModule Module, string ConnectionString, string? Refusal)> ResolveAsync(AccessScope scope,
+        ManagementDatabaseRequest request, CancellationToken cancellationToken)
     {
         var provider = request.Provider?.Trim().ToLowerInvariant() switch
         {
@@ -181,11 +196,12 @@ public sealed class ManagementDatabaseService(
         {
             if (provider != DatabaseProvider.PostgreSql) throw ValidationException.For("useSavedConnection", ServiceMessages.ManagementSavedConnectionPostgresOnly);
             // Built on the server from the saved profile; the password never reaches the caller.
-            return (module, await connectors.ManagementConnectionStringAsync(scope, ConnectorTypes.PostgreSql, request.DatabaseName, cancellationToken));
+            return (module, await connectors.ManagementConnectionStringAsync(scope, ConnectorTypes.PostgreSql, request.DatabaseName, cancellationToken), null);
         }
         var connectionString = string.IsNullOrWhiteSpace(request.ConnectionString) ? module.DefaultConnectionString(paths) : request.ConnectionString.Trim();
         if (string.IsNullOrWhiteSpace(connectionString)) throw ValidationException.For("connectionString", ServiceMessages.ManagementConnectionStringRequired);
-        return (module, connectionString);
+        var checkedString = module.CheckEnteredConnectionString(connectionString, paths);
+        return checkedString.ConnectionString is { } accepted ? (module, accepted, null) : (module, "", checkedString.Refusal);
     }
 
     private static void RequireAdministrator(AccessScope scope)

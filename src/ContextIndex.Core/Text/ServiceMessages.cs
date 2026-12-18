@@ -388,6 +388,8 @@ public static class ServiceMessages
     public const string DbSqliteReady = "SQLite {0} with FTS5.";
     public const string DbSqliteNoFts5 = "SQLite {0} lacks FTS5 (full-text search), which ContextIndex requires.";
     public const string DbSqliteCannotOpen = "The SQLite database cannot be opened: {0}";
+    public const string DbSqliteFileRefused = "The SQLite database must be a file directly in the data directory, with a name of letters, digits, '.', '_' or '-' that ends in .db, .sqlite or .sqlite3, for example contextindex.db. Other folders, network paths, links and in-memory databases are not allowed; a database elsewhere can be set in the configuration (ContextIndex__Database__ConnectionString).";
+    public const string DbSqliteSettingRefused = "This SQLite connection string setting is not allowed here. Only Data Source, Mode (ReadWriteCreate or ReadWrite), Cache (Default or Private), Foreign Keys and Pooling can be set.";
 
     // ------------------------------------------------------------------ updates
     public const string UpdateChannelInvalid = "The update channel must be stable or prerelease.";

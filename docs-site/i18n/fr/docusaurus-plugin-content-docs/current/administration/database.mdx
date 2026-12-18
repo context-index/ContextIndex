@@ -77,6 +77,8 @@ Après l'enregistrement d'une sélection qui n'est pas encore active : <span cl
 
 Pour SQLite, la chaîne de connexion peut rester vide : <span class="ci-ui" data-key="SqliteConnectionHint">Vide = contextindex.db dans le répertoire de données</span>.
 
+Une chaîne de connexion SQLite saisie ne peut désigner qu'un fichier situé directement dans le répertoire de données (par exemple `contextindex.db` ou `management.sqlite`) et définir `Mode` (`ReadWriteCreate` ou `ReadWrite`), `Cache` (`Default` ou `Private`), `Foreign Keys` et `Pooling`. Les autres dossiers, les chemins réseau, les liens symboliques, `..`, les URI `file:`, les bases de données en mémoire et les autres paramètres comme `Password` sont refusés, lors du test et de l'enregistrement. Pour placer la base SQLite ailleurs, définissez `ContextIndex__Database__ConnectionString` dans la [configuration](./configuration-reference).
+
 ## Tester, enregistrer et redémarrer {#test-save-and-restart}
 
 1. **Tester la connexion** établit la connexion avec les valeurs saisies et indique le résultat dans la langue de l'interface, par exemple

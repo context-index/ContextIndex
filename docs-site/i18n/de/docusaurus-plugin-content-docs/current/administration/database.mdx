@@ -77,6 +77,8 @@ Nach einer gespeicherten Auswahl, die noch nicht aktiv ist: <span class="ci-ui">
 
 Für SQLite kann die Verbindungszeichenfolge leer bleiben: <span class="ci-ui" data-key="SqliteConnectionHint">Leer = contextindex.db im Datenverzeichnis</span>.
 
+Eine eingegebene SQLite-Verbindungszeichenfolge darf nur eine Datei direkt im Datenverzeichnis nennen (zum Beispiel `contextindex.db` oder `management.sqlite`) und `Mode` (`ReadWriteCreate` oder `ReadWrite`), `Cache` (`Default` oder `Private`), `Foreign Keys` und `Pooling` setzen. Andere Ordner, Netzwerkpfade, symbolische Links, `..`, `file:`-URIs, In-Memory-Datenbanken und andere Einstellungen wie `Password` werden abgelehnt, beim Test und beim Speichern. Soll die SQLite-Datenbank woanders liegen, setze `ContextIndex__Database__ConnectionString` in der [Konfiguration](./configuration-reference).
+
 ## Testen, speichern und neu starten {#test-save-and-restart}
 
 1. **Verbindung testen** stellt mit den eingegebenen Werten eine Verbindung her und meldet das Ergebnis in der Sprache der Benutzeroberfläche, zum Beispiel
