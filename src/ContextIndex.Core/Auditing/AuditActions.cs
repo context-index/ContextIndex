@@ -258,6 +258,7 @@ public static partial class AuditActions
         new("chat.analytics-exported", "An administrator exported the chat analytics (CSV).", Read: true),
         new("chat.settings-changed", "The chat settings were changed (old → new)."),
         new("chat.remote-endpoints-consented", "An administrator consented to send questions and excerpts to model endpoints on other machines."),
+        new("chat.private-network-http-consented", "An administrator consented to send questions, excerpts and the API key unencrypted (plain HTTP) to model endpoints in the private network."),
         new("chat.web-search-consented", "An administrator consented to send questions to the web search provider."),
         new("chat.web-search-tested", "The web search provider was tested."),
         new("chat.secret-stored", "A chat secret (Hugging Face token, OpenAI key) was stored; the value is never recorded."),

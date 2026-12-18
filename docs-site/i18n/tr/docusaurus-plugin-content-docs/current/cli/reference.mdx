@@ -4351,20 +4351,21 @@ contextindex chat settings show
 Sohbet ayarlarını değiştirir (--set name=value veya --file); onaylar, iletişim kutularında olduğu gibi bayraklarla verilir; konuşmaların otomatik silinmesini açmak veya süresini kısaltmak (retentionDays) bir kez daha onay ister.
 
 ```text
-contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
+contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-private-network-http] [--consent-web-search]
 ```
 
 | | |
 |---|---|
 | Mod | Uzak |
 | HTTP API | `PUT /api/v1/admin/chat/settings` |
-| Denetim kaydı | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.web-search-consented` |
+| Denetim kaydı | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.private-network-http-consented`<br/>`chat.web-search-consented` |
 
 | Seçenek | Açıklama |
 |---|---|
 | `--set <name=value>` | Tek bir ayarı değiştirir: bir özellik yolu (büyük/küçük harfe duyarsız, iç içe nesneler için nokta) ve bir JSON değeri veya metin. (tekrarlanabilir) |
 | `--file <settings.json>` | Ayarları bir dosyadaki JSON ile değiştirir (show komutunun --json biçimi). |
 | `--consent-remote-endpoints` | Soruların ve alıntıların başka makinelerdeki model uç noktalarına gönderilmesine onay verir. |
+| `--consent-private-network-http` | Soruların, alıntıların ve API anahtarının özel ağdaki model uç noktalarına şifrelenmeden (düz HTTP) gönderilmesine onay verir. |
 | `--consent-web-search` | Soruların web arama sağlayıcısına gönderilmesine onay verir. |
 
 ### `contextindex chat secrets list` {#chat-secrets-list}

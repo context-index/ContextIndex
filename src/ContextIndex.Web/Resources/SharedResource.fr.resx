@@ -2812,6 +2812,13 @@
   <data name="AiRemoteConsentText" xml:space="preserve"><value>Les questions de tous les utilisateurs et les extraits récupérés des sources de leurs projets seraient envoyés aux points de terminaison configurés. N'autorisez cela que pour des points de terminaison que vous exploitez ou auxquels vous faites confiance, et uniquement via HTTPS.</value></data>
   <data name="AiRemoteConsentCheck" xml:space="preserve"><value>Je comprends que des extraits de sources quitteront ce serveur.</value></data>
   <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>Autoriser</value></data>
+  <data name="AiAllowPrivateHttp" xml:space="preserve"><value>Autoriser HTTP non chiffré dans le réseau privé</value></data>
+  <data name="AiAllowPrivateHttpHint" xml:space="preserve"><value>Désactivé par défaut ; nécessite les points de terminaison sur d'autres machines. Les points de terminaison peuvent alors utiliser http:// si chaque adresse vers laquelle leur nom est résolu se trouve dans un réseau privé (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7).</value></data>
+  <data name="AiPrivateHttpWarning" xml:space="preserve"><value>HTTP non chiffré : toute personne sur le chemin réseau peut lire et modifier les questions, les extraits de sources, les réponses et la clé d'API. Ne l'utilisez que dans un réseau que vous contrôlez.</value></data>
+  <data name="AiPrivateHttpConsentBy" xml:space="preserve"><value>HTTP non chiffré dans le réseau privé autorisé par {0} le {1}.</value></data>
+  <data name="AiPrivateHttpConsentTitle" xml:space="preserve"><value>Autoriser HTTP non chiffré dans le réseau privé ?</value></data>
+  <data name="AiPrivateHttpConsentText" xml:space="preserve"><value>Les questions de tous les utilisateurs, les extraits récupérés des sources de leurs projets, les réponses et la clé d'API du point de terminaison compatible OpenAI transiteraient sans chiffrement vers des points de terminaison du réseau privé ; toute personne sur le chemin réseau pourrait les lire et les modifier. ContextIndex ne se connecte en HTTP non chiffré que si chaque adresse du point de terminaison se trouve dans un réseau privé, et jamais à une adresse publique.</value></data>
+  <data name="AiPrivateHttpConsentCheck" xml:space="preserve"><value>Je comprends que le texte et la clé d'API transitent sans chiffrement dans le réseau privé.</value></data>
   <data name="AiSettingsSaved" xml:space="preserve"><value>Paramètres enregistrés.</value></data>
   <data name="AiSecrets" xml:space="preserve"><value>Jetons d'accès</value></data>
   <data name="AiSecretsHint" xml:space="preserve"><value>Stockés chiffrés ; jamais réaffichés et jamais insérés dans les prompts.</value></data>
@@ -2834,6 +2841,9 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Seuls les points de terminaison sur cette machine (bouclage) sont autorisés. Autorisez d'abord les points de terminaison distants avec un consentement explicite.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Les points de terminaison distants doivent utiliser HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Autoriser les points de terminaison distants nécessite de confirmer que les questions et les extraits de sources leur seront envoyés.</value></data>
+  <data name="Svc_ChatEndpointHttpNotPrivate" xml:space="preserve"><value>HTTP non chiffré n'est autorisé que vers des adresses du réseau privé (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) ; {0} n'en fait pas partie.</value></data>
+  <data name="Svc_ChatPrivateHttpNeedsRemote" xml:space="preserve"><value>HTTP non chiffré dans le réseau privé nécessite d'abord d'autoriser les points de terminaison sur d'autres machines.</value></data>
+  <data name="Svc_ChatPrivateHttpConsentRequired" xml:space="preserve"><value>Autoriser HTTP non chiffré dans le réseau privé nécessite de confirmer que les questions, les extraits de sources et la clé d'API transiteront sans chiffrement.</value></data>
   <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>La suppression automatique des conversations demande une seconde confirmation : les conversations sans activité depuis cette durée sont supprimées définitivement chaque jour, avec leurs messages et leurs notes de mémoire.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>Le chat IA est désactivé. Un administrateur peut l'activer sous Administration &gt; Modèles d'IA locaux.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Le chat IA est désactivé par la configuration du serveur (ContextIndex:Chat:Allowed=false).</value></data>

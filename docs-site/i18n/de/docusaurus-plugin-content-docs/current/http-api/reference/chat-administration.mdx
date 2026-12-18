@@ -19,7 +19,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text): Das Löschen des Kontos löscht sie mit. | Administrator |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Gemeinsame Laufzeit: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter. | Administrator |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | GPU erneut versuchen: einen gemerkten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, Gerät verloren) und die Vulkan-Geräte erneut prüfen; das nächste Laden eines Modells plant neu (auditiert). | Administrator |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true. | Administrator |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; unverschlüsseltes HTTP zu Endpunkten im privaten Netzwerk zu erlauben (allowPrivateNetworkHttp) erfordert privateNetworkHttpConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true. | Administrator |
 | [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Eine Katalog-ID, Repository-Datei oder einen Hugging-Face-Link zu festgelegtem Commit, Grösse, SHA-256 und Lizenz auflösen (wird vor dem Akzeptieren der Lizenz angezeigt). | Administrator |
 | [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Laufende, pausierte (fortsetzbare), fehlgeschlagene und abgeschlossene Downloads. | Administrator |
 | [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; auditiert). Nur HTTPS von Hugging Face, SHA-256 geprüft, atomare Installation. | Administrator |
@@ -173,7 +173,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true.
+Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; unverschlüsseltes HTTP zu Endpunkten im privaten Netzwerk zu erlauben (allowPrivateNetworkHttp) erfordert privateNetworkHttpConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true.
 
 settings.retentionDays: 0 (Standard) behält Unterhaltungen, bis ihr Benutzer sie löscht. Das automatische Löschen einzuschalten oder zu verkürzen braucht die zweite Bestätigung confirmConversationCleanup=true (ohne sie: 400 auf RetentionDays); die Änderung und jede Bereinigung werden auditiert.
 
@@ -201,7 +201,7 @@ Beispiel (Standardwerte):
 ```json
 {
   "settings": {
-    "enabled": true,
+    "enabled": false,
     "projectModels": {},
     "activeModels": [],
     "defaultProjectSearch": false,
@@ -271,9 +271,11 @@ Beispiel (Standardwerte):
       "models": [],
       "hasApiKey": false
     },
-    "allowRemoteEndpoints": false
+    "allowRemoteEndpoints": false,
+    "allowPrivateNetworkHttp": false
   },
   "remoteEndpointsConsent": false,
+  "privateNetworkHttpConsent": false,
   "webSearchConsent": false,
   "confirmConversationCleanup": false
 }
@@ -297,7 +299,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"settings":{"enabled":true,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
+  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false,"allowPrivateNetworkHttp":false},"remoteEndpointsConsent":false,"privateNetworkHttpConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
   "http://127.0.0.1:5184/api/v1/admin/chat/settings"
 ```
 
@@ -1394,8 +1396,6 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `reasoningSwitch` | boolesch | nein |  |
 | `tools` | boolesch | nein |  |
 | `vision` | boolesch, null zulässig | nein |  |
-| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), null zulässig | nein |  |
-| `downloadBytes` | Ganzzahl (int64) | nein |  |
 | `reasoningTemperature` | Zahl (double), null zulässig | nein |  |
 | `reasoningTopP` | Zahl (double), null zulässig | nein |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | nein |  |
@@ -1409,14 +1409,6 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `notes` | Zeichenfolge, null zulässig | nein |  |
 | `ref` | Zeichenfolge | nein |  |
 | `repositoryId` | Zeichenfolge | nein |  |
-
-### `ChatCatalogProjector` {#schema-chatcatalogprojector}
-
-| Eigenschaft | Typ | Erforderlich | Beschreibung |
-|---|---|---|---|
-| `fileName` | Zeichenfolge | ja |  |
-| `sha256` | Zeichenfolge | ja |  |
-| `sizeBytes` | Ganzzahl (int64) | ja |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -1575,6 +1567,9 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `allowRemoteEndpoints` | boolesch | nein |  |
 | `remoteEndpointsConsentBy` | Zeichenfolge, null zulässig | nein |  |
 | `remoteEndpointsConsentAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `allowPrivateNetworkHttp` | boolesch | nein |  |
+| `privateNetworkHttpConsentBy` | Zeichenfolge, null zulässig | nein |  |
+| `privateNetworkHttpConsentAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 
 ### `ChatUsageDay` {#schema-chatusageday}
 
@@ -2130,8 +2125,6 @@ Ein typisiertes Einstellungsfeld, das eine Strategie zu den Laufzeiteinstellunge
 | `useMirror` | boolesch | nein |  |
 | `licenseAcceptedBy` | Zeichenfolge, null zulässig | nein |  |
 | `licenseAcceptedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
-| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), null zulässig | nein |  |
-| `totalBytes` | Ganzzahl (int64) | nein |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 
@@ -2158,6 +2151,7 @@ Ein typisiertes Einstellungsfeld, das eine Strategie zu den Laufzeiteinstellunge
 |---|---|---|---|
 | `settings` | [`ChatSettings`](#schema-chatsettings) | ja |  |
 | `remoteEndpointsConsent` | boolesch | nein |  |
+| `privateNetworkHttpConsent` | boolesch | nein |  |
 | `webSearchConsent` | boolesch | nein |  |
 | `confirmConversationCleanup` | boolesch | nein |  |
 

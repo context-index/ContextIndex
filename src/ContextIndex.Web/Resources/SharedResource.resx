@@ -2825,6 +2825,13 @@
   <data name="AiRemoteConsentText" xml:space="preserve"><value>Questions of all users and the retrieved excerpts of their projects' sources would be sent to the configured endpoints. Only allow this for endpoints you operate or trust, and only over HTTPS.</value></data>
   <data name="AiRemoteConsentCheck" xml:space="preserve"><value>I understand that source excerpts will leave this server.</value></data>
   <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>Allow</value></data>
+  <data name="AiAllowPrivateHttp" xml:space="preserve"><value>Allow plain HTTP in the private network</value></data>
+  <data name="AiAllowPrivateHttpHint" xml:space="preserve"><value>Off by default; needs endpoints on other machines. Endpoints may then use http:// when every address their name resolves to is in a private network (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7).</value></data>
+  <data name="AiPrivateHttpWarning" xml:space="preserve"><value>Plain HTTP is not encrypted: anyone on the network path can read and change the questions, source excerpts, answers and the API key. Use it only in a network you control.</value></data>
+  <data name="AiPrivateHttpConsentBy" xml:space="preserve"><value>Plain HTTP in the private network allowed by {0} on {1}.</value></data>
+  <data name="AiPrivateHttpConsentTitle" xml:space="preserve"><value>Allow unencrypted HTTP in the private network?</value></data>
+  <data name="AiPrivateHttpConsentText" xml:space="preserve"><value>Questions of all users, the retrieved excerpts of their projects' sources, the answers and the API key of the OpenAI-compatible endpoint would travel unencrypted to endpoints in the private network, readable and changeable by anyone on the network path. ContextIndex connects over plain HTTP only when every address of the endpoint is in a private network, and never to a public address.</value></data>
+  <data name="AiPrivateHttpConsentCheck" xml:space="preserve"><value>I understand that text and the API key travel unencrypted in the private network.</value></data>
   <data name="AiSettingsSaved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="AiSecrets" xml:space="preserve"><value>Access tokens</value></data>
   <data name="AiSecretsHint" xml:space="preserve"><value>Stored encrypted; never shown again and never put into prompts.</value></data>
@@ -2847,6 +2854,9 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Only endpoints on this machine (loopback) are allowed. Allow remote endpoints with an explicit consent first.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Remote endpoints must use HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Allowing remote endpoints requires confirming that questions and source excerpts will be sent to them.</value></data>
+  <data name="Svc_ChatEndpointHttpNotPrivate" xml:space="preserve"><value>Plain HTTP is only allowed to addresses in the private network (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); {0} is not one.</value></data>
+  <data name="Svc_ChatPrivateHttpNeedsRemote" xml:space="preserve"><value>Plain HTTP in the private network needs endpoints on other machines to be allowed first.</value></data>
+  <data name="Svc_ChatPrivateHttpConsentRequired" xml:space="preserve"><value>Allowing plain HTTP in the private network requires confirming that questions, source excerpts and the API key will travel unencrypted.</value></data>
   <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Deleting conversations automatically needs a second confirmation: conversations without activity for this long are deleted permanently every day, with their messages and memory notes.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>The AI chat is disabled. An administrator can enable it under Administration &gt; Local AI models.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>The AI chat is disabled by the server configuration (ContextIndex:Chat:Allowed=false).</value></data>

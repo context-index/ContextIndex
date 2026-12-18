@@ -145,8 +145,10 @@ public static class ChatCommands
         yield return new("chat settings set", "", "Change chat settings (--set name=value or --file); consents as flags, like the dialogs; turning on or " +
             "shortening the automatic deletion of conversations (retentionDays) asks once more.", CliModes.Remote,
             [.. SetOptions, CliOption.Flag("consent-remote-endpoints", "Consent to send questions and excerpts to model endpoints on other machines."),
+             CliOption.Flag("consent-private-network-http", "Consent to send questions, excerpts and the API key unencrypted (plain HTTP) to model endpoints in the private network."),
              CliOption.Flag("consent-web-search", "Consent to send questions to the web search provider.")],
-            "PUT /api/v1/admin/chat/settings", ["chat.settings-changed", "chat.remote-endpoints-consented", "chat.web-search-consented"], SettingsSetAsync);
+            "PUT /api/v1/admin/chat/settings", ["chat.settings-changed", "chat.remote-endpoints-consented", "chat.private-network-http-consented", "chat.web-search-consented"],
+            SettingsSetAsync);
         yield return Api.Get("chat secrets list", "", "Which chat secrets are stored (never their values).", "GET /api/v1/admin/chat/secrets", _ => "api/v1/admin/chat/secrets");
         yield return Api.Send("chat secrets set", "<name>", "Store a chat secret (huggingface-token or openai-api-key; value: prompt or CONTEXTINDEX_SECRET).",
             "PUT /api/v1/admin/chat/secrets/{name}", ["chat.secret-stored"], c => $"api/v1/admin/chat/secrets/{E(c.Argument(0, "secret name"))}",
@@ -217,7 +219,8 @@ public static class ChatCommands
                 c.Confirm($"Conversations without activity for {after} days will be deleted permanently every day, with their messages and memory notes. Continue?");
             return new JsonObject
             {
-                ["settings"] = next.DeepClone(), ["remoteEndpointsConsent"] = c.Has("consent-remote-endpoints"), ["webSearchConsent"] = c.Has("consent-web-search"),
+                ["settings"] = next.DeepClone(), ["remoteEndpointsConsent"] = c.Has("consent-remote-endpoints"),
+                ["privateNetworkHttpConsent"] = c.Has("consent-private-network-http"), ["webSearchConsent"] = c.Has("consent-web-search"),
                 ["confirmConversationCleanup"] = confirmCleanup,
             };
         });

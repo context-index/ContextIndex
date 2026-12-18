@@ -104,6 +104,11 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
             settings = settings with { RemoteEndpointsConsentBy = actor, RemoteEndpointsConsentAt = DateTimeOffset.UtcNow };
         else if (!settings.AllowRemoteEndpoints) settings = settings with { RemoteEndpointsConsentBy = null, RemoteEndpointsConsentAt = null };
         else settings = settings with { RemoteEndpointsConsentBy = previous.RemoteEndpointsConsentBy, RemoteEndpointsConsentAt = previous.RemoteEndpointsConsentAt };
+        // Likewise the consent that text and API key travel unencrypted to endpoints in the private network.
+        var privateHttpConsented = settings.AllowPrivateNetworkHttp && !previous.AllowPrivateNetworkHttp;
+        if (privateHttpConsented) settings = settings with { PrivateNetworkHttpConsentBy = actor, PrivateNetworkHttpConsentAt = DateTimeOffset.UtcNow };
+        else if (!settings.AllowPrivateNetworkHttp) settings = settings with { PrivateNetworkHttpConsentBy = null, PrivateNetworkHttpConsentAt = null };
+        else settings = settings with { PrivateNetworkHttpConsentBy = previous.PrivateNetworkHttpConsentBy, PrivateNetworkHttpConsentAt = previous.PrivateNetworkHttpConsentAt };
         // Likewise the consent that questions are sent to the web search provider.
         var webConsented = settings.WebSearch.Enabled && !previous.WebSearch.Enabled;
         settings = settings with
@@ -137,6 +142,13 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
                 {
                     Actor = actor, ActorId = actorId, Action = "chat.remote-endpoints-consented", Target = "chat",
                     Details = "Consented that questions and retrieved source excerpts may be sent to model endpoints on other machines.",
+                }, cancellationToken);
+            if (privateHttpConsented)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = actor, ActorId = actorId, Action = "chat.private-network-http-consented", Target = "chat",
+                    Details = "Consented that questions, retrieved source excerpts and the API key may travel unencrypted (plain HTTP) to model endpoints " +
+                              "in the private network.",
                 }, cancellationToken);
             if (webConsented)
                 await audit.WriteAsync(new AuditEvent
@@ -190,7 +202,8 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
         var changes = new List<string>();
         foreach (var property in b.EnumerateObject())
         {
-            if (property.Name.StartsWith("remoteEndpointsConsent", StringComparison.Ordinal) || property.Name == "defaults") continue;
+            if (property.Name.StartsWith("remoteEndpointsConsent", StringComparison.Ordinal) || property.Name.StartsWith("privateNetworkHttpConsent", StringComparison.Ordinal)
+                || property.Name == "defaults") continue;
             if (property.Name is "webSearch" or "runtime")
             {
                 // Nested: every changed value except the consent fields.

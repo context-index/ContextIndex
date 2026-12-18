@@ -402,6 +402,7 @@
   "The chat settings (models, generation, runtime, placement, endpoints, web search).": "إعدادات المحادثة (النماذج والتوليد وبيئة التشغيل والتوزيع ونقاط النهاية والبحث على الويب).",
   "Change chat settings (--set name=value or --file); consents as flags, like the dialogs; turning on or shortening the automatic deletion of conversations (retentionDays) asks once more.": "تغيير إعدادات المحادثة (--set name=value أو --file)؛ وتُعطى الموافقات في صورة رايات، كما في مربعات الحوار؛ ويُطلب تأكيد إضافي عند تفعيل الحذف التلقائي للمحادثات أو تقصير مدته (retentionDays).",
   "Consent to send questions and excerpts to model endpoints on other machines.": "الموافقة على إرسال الأسئلة والمقتطفات إلى نقاط نهاية نماذج على أجهزة أخرى.",
+  "Consent to send questions, excerpts and the API key unencrypted (plain HTTP) to model endpoints in the private network.": "الموافقة على إرسال الأسئلة والمقتطفات ومفتاح API دون تشفير (عبر HTTP العادي) إلى نقاط نهاية النماذج في الشبكة الخاصة.",
   "Consent to send questions to the web search provider.": "الموافقة على إرسال الأسئلة إلى موفّر البحث على الويب.",
   "Which chat secrets are stored (never their values).": "أسرار المحادثة المخزَّنة (دون قيمها أبدًا).",
   "Store a chat secret (huggingface-token or openai-api-key; value: prompt or CONTEXTINDEX_SECRET).": "تخزين سر للمحادثة (huggingface-token أو openai-api-key؛ القيمة: عبر مطالبة إدخال أو CONTEXTINDEX_SECRET).",
