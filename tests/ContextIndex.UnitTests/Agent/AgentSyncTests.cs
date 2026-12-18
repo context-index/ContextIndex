@@ -262,8 +262,8 @@ public sealed class AgentSyncTests
         using (var reader = host.Workspace())
         {
             var root = reader.State.ListRoots().Single().RootId;
-            await WaitAsync(() => reader.State.Counts(root).Pending == 1);
-            Assert.Equal(AgentRootStates.Waiting, reader.State.ListRoots().Single().State);
+            // The offline scan records the file first and marks the folder waiting right after: wait for both.
+            await WaitAsync(() => reader.State.Counts(root).Pending == 1 && reader.State.ListRoots().Single().State == AgentRootStates.Waiting);
             Assert.NotNull(reader.State.GetMeta(AgentMeta.NextAttemptAt));
         }
         var status = await host.RunAsync("status", "--json");
