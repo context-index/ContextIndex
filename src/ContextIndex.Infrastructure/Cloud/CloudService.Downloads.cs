@@ -100,6 +100,71 @@ public sealed partial class CloudService
 
     private string DownloadsDirectory => Path.Combine(services.GetRequiredService<IDataPaths>().DataDirectory, "downloads", "cloud");
 
+    /// <summary>Prefix of the download ids this server makes (<see cref="StartDownloadAsync"/>), followed by <see cref="DownloadIdDigits"/> lowercase hex digits.</summary>
+    private const string DownloadIdPrefix = "dl_";
+
+    private const int DownloadIdDigits = 24;
+
+    private const string HexAlphabet = "0123456789abcdef";
+
+    /// <summary>Characters of the file names this server gives an assembled download (<see cref="Safe"/> of the artifact id).</summary>
+    private const string DownloadFileNameAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+    private static readonly string[] DownloadFileExtensions = [PluginPackageArchive.FileExtension, ".bin"];
+
+    /// <summary>
+    /// The folder of the download <paramref name="id"/> directly in <paramref name="root"/>, or null when <paramref name="id"/> is no id
+    /// this server made (<c>dl_</c> and 24 lowercase hex digits) or the folder is a symbolic link, junction or other reparse point. The
+    /// id in the returned path is rebuilt from <see cref="HexAlphabet"/>, so the text of a request never reaches the file system.
+    /// </summary>
+    internal static string? DownloadFolderOf(string root, string? id)
+    {
+        if (id is not { Length: 27 } || !id.StartsWith(DownloadIdPrefix, StringComparison.Ordinal)) return null;
+        var safe = new char[DownloadIdDigits];
+        for (var i = 0; i < DownloadIdDigits; i++)
+        {
+            var index = HexAlphabet.IndexOf(id[DownloadIdPrefix.Length + i], StringComparison.Ordinal);
+            if (index < 0) return null;
+            safe[i] = HexAlphabet[index];
+        }
+        var directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        var folder = Path.Join(directory, DownloadIdPrefix + new string(safe));
+        if (!string.Equals(Path.GetDirectoryName(folder), directory, StringComparison.Ordinal)) return null;
+        return IsLink(folder) ? null : folder;
+    }
+
+    /// <summary>
+    /// The assembled file <paramref name="fileName"/> directly in the download folder <paramref name="folder"/>, or null when the name is
+    /// not one this server gives (letters, digits, <c>-</c>, <c>_</c>, at most 40 of them, then <c>.cipkg</c> or <c>.bin</c>) or the file
+    /// is a link. The name in the returned path is rebuilt from <see cref="DownloadFileNameAlphabet"/>.
+    /// </summary>
+    internal static string? DownloadFileOf(string folder, string? fileName)
+    {
+        if (fileName is null || DownloadFileExtensions.FirstOrDefault(e => fileName.EndsWith(e, StringComparison.Ordinal)) is not { } extension) return null;
+        var stem = fileName.Length - extension.Length;
+        if (stem is < 1 or > 40) return null;
+        var safe = new char[stem];
+        for (var i = 0; i < stem; i++)
+        {
+            var index = DownloadFileNameAlphabet.IndexOf(fileName[i], StringComparison.Ordinal);
+            if (index < 0) return null;
+            safe[i] = DownloadFileNameAlphabet[index];
+        }
+        var file = Path.Join(folder, new string(safe) + (extension == PluginPackageArchive.FileExtension ? PluginPackageArchive.FileExtension : ".bin"));
+        return IsLink(file) ? null : file;
+    }
+
+    /// <summary>True when <paramref name="path"/> exists and is a symbolic link, junction or other reparse point (it could lead elsewhere).</summary>
+    private static bool IsLink(string path)
+    {
+        FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+        return info.Exists && (info.LinkTarget is not null || (info.Attributes & FileAttributes.ReparsePoint) != 0);
+    }
+
+    /// <summary>The folder of a download this server made (<see cref="DownloadFolderOf"/>); refused as unknown otherwise.</summary>
+    private string DownloadFolder(string id) =>
+        DownloadFolderOf(DownloadsDirectory, id) ?? throw ValidationException.For("download", ServiceMessages.CloudDownloadUnknown);
+
     private CloudDownloadManager Downloads => services.GetRequiredService<CloudDownloadManager>();
 
     /// <summary>The downloads of a plugin for exactly this ContextIndex version (<c>GET /api/v1/artifacts</c>).</summary>
@@ -180,9 +245,10 @@ public sealed partial class CloudService
     private long PartialBytes(CloudDownloadState d)
     {
         long total = 0;
+        if (DownloadFolderOf(DownloadsDirectory, d.Id) is not { } folder) return 0;
         foreach (var part in d.Parts.Where(p => !p.Done))
         {
-            var file = new FileInfo(Path.Combine(DownloadsDirectory, d.Id, $"part-{part.Index:D5}"));
+            var file = new FileInfo(Path.Join(folder, $"part-{part.Index:D5}"));
             if (file.Exists) total += Math.Min(file.Length, part.Size);
         }
         return total;
@@ -268,7 +334,7 @@ public sealed partial class CloudService
         await Downloads.Run(id).WaitAsync(cancellationToken);
         var download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id)
                        ?? throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadNotFound, Clip(id, 100) ?? ""));
-        var file = download is { Status: "completed", FileName: { } name } ? Path.Combine(DownloadsDirectory, id, name) : null;
+        var file = download is { Status: "completed", FileName: { } name } && DownloadFolderOf(DownloadsDirectory, id) is { } folder ? DownloadFileOf(folder, name) : null;
         return (download, file is not null && File.Exists(file) ? file : null);
     }
 
@@ -349,9 +415,10 @@ public sealed partial class CloudService
                       ?? throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadNotFound, Clip(id, 100) ?? ""));
         if (!await CanAccessDownloadAsync(current, cancellationToken)) throw ValidationException.For("download", ServiceMessages.CloudDownloadUnknown);
         if (current.Kind != "plugin-package") throw ValidationException.For("download", ServiceMessages.CloudDownloadNotPackage);
-        if (current.Status != "completed" || current.FileName is null || !File.Exists(Path.Combine(DownloadsDirectory, id, current.FileName)))
-            throw ValidationException.For("download", ServiceMessages.CloudDownloadNotFinished);
-        await using var file = File.OpenRead(Path.Combine(DownloadsDirectory, id, current.FileName));
+        // The path is rebuilt from the checked id and file name (DownloadFolderOf, DownloadFileOf): request text never reaches the file system.
+        var path = current.Status == "completed" ? DownloadFileOf(DownloadFolder(id), current.FileName) : null;
+        if (path is null || !File.Exists(path)) throw ValidationException.For("download", ServiceMessages.CloudDownloadNotFinished);
+        await using var file = File.OpenRead(path);
         var result = await services.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, file, current.FileName, cancellationToken, source: "cloud",
             testPackage: current.IsTest ? new(current.PluginId!, current.Version!, current.ArtifactId) : null);
         await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Installed = true }, cancellationToken);
@@ -364,8 +431,16 @@ public sealed partial class CloudService
     {
         var download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id);
         if (download is null || download.Status is not ("running" or "interrupted")) return;
+        if (DownloadFolderOf(DownloadsDirectory, id) is not { } folder)
+        {
+            // Not an id this server made, or its folder is a link: nothing is written, the download fails.
+            await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Status = "failed", Error = ServiceMessages.CloudDownloadUnknown }, CancellationToken.None);
+            Count("commerce.download.failed");
+            await AuditAsync(SystemScope, "cloud.download.completed", download.ArtifactId, false,
+                $"download {Clip(id, 100)} of {download.ArtifactId}: failed; its id or folder is not one this server made (nothing written)", CancellationToken.None);
+            return;
+        }
         if (download.Status != "running") download = await store.UpdateDownloadAsync(db, id, d => d! with { Status = "running", Error = null }, cancellationToken);
-        var folder = Path.Combine(DownloadsDirectory, id);
         Directory.CreateDirectory(folder);
         var renewedBefore = download!.LinksRenewed;
         try
@@ -378,7 +453,7 @@ public sealed partial class CloudService
             }
             download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id) ?? download;
             var fileName = Safe(download.ArtifactId) + (download.Kind == "plugin-package" ? PluginPackageArchive.FileExtension : ".bin");
-            await AssembleAsync(folder, download.Parts, Path.Combine(folder, fileName), cancellationToken);
+            await AssembleAsync(folder, download.Parts, DownloadFileOf(folder, fileName) ?? throw ValidationException.For("download", ServiceMessages.CloudDownloadUnknown), cancellationToken);
             await store.UpdateDownloadAsync(db, id, d => d! with { Status = "completed", CompletedAt = Now, FileName = fileName, Error = null }, cancellationToken);
             Count("commerce.download.completed");
             await AuditAsync(SystemScope, "cloud.download.completed", download.ArtifactId, true,
@@ -521,7 +596,8 @@ public sealed partial class CloudService
 
     private void DeleteFiles(string id)
     {
-        var folder = Path.Combine(DownloadsDirectory, id);
+        // Only a folder this server made, rebuilt from the checked id; nothing to delete otherwise.
+        if (DownloadFolderOf(DownloadsDirectory, id) is not { } folder) return;
         try
         {
             if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);

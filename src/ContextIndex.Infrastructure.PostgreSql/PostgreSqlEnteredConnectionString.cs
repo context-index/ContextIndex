@@ -187,6 +187,12 @@ public static class PostgreSqlEnteredConnectionString
             : null;
     }
 
+    /// <summary>
+    /// A role name as Database connections accept it (<see cref="DatabaseConnectorService.RolePattern"/>), rebuilt character by character
+    /// from <see cref="RoleAlphabet"/>; null otherwise. Used where a stored role name becomes an SQL identifier.
+    /// </summary>
+    internal static string? RoleName(string? value) => Name(value, DatabaseConnectorService.RolePattern().IsMatch, RoleAlphabet);
+
     private static string? Name(string? value, Func<string, bool> valid, string alphabet) =>
         value is null || !valid(value) ? null : Copy(value, alphabet);
 
