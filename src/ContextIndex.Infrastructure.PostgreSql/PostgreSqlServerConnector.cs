@@ -407,6 +407,11 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
     private async Task ProvisionCoreAsync(ConnectorSettings settings, string databaseName, string schemaSql, string runtimeCheckSql, CancellationToken cancellationToken)
     {
         if (!SafeDatabaseName().IsMatch(databaseName)) throw new ArgumentException("Invalid database name.", nameof(databaseName));
+        // The runtime role goes into GRANT statements as an identifier: it is checked against the role names a connector accepts and
+        // rebuilt from their characters before it is quoted, so stored text never reaches the SQL as it is. Checked before anything is created.
+        var runtimeRole = settings.HasRuntimeRole
+            ? PostgreSqlEnteredConnectionString.RoleName(settings.RuntimeUsername) ?? throw new ArgumentException(ServiceMessages.ConnectorRoleInvalid, nameof(settings))
+            : null;
         await using (var admin = await OpenAsync(Build(settings, settings.MaintenanceDatabase, runtime: false, pooling: false), settings, cancellationToken))
         {
             var exists = await admin.ExecuteScalarAsync<bool>(new CommandDefinition("SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = @databaseName)",
@@ -421,9 +426,9 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             {
                 await using (var command = new NpgsqlCommand("CREATE EXTENSION IF NOT EXISTS vector;\n" + schemaSql, owner) { CommandTimeout = 0 })
                     await command.ExecuteNonQueryAsync(cancellationToken);
-                if (settings.HasRuntimeRole)
+                if (runtimeRole is not null)
                 {
-                    var role = QuoteIdentifier(settings.RuntimeUsername!);
+                    var role = QuoteIdentifier(runtimeRole);
                     var db = QuoteIdentifier(databaseName);
                     // Only the owner and the runtime role may connect; the runtime role gets data access, no DDL.
                     await using var grants = new NpgsqlCommand($"""
