@@ -1,0 +1,536 @@
+---
+title: Plugins
+description: Die Endpunkte der Gruppe Plugins der ContextIndex-HTTP-API mit Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Die Endpunkte der Gruppe *Plugins*. So liest du diese Seite: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/ui-contributions`](#get-ui-contributions) | Die UI-Beiträge der Plugins, die der Aufrufer jetzt sieht (Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungsabschnitte, Designs). | Lesen |
+| [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | Der Inhalt einer Seite, eines Abschnitts, einer Karte oder eines Elements der oberen Leiste: Überschriften, Texte, Kennzahlen, Tabellen, Balken, Hinweise, Links und Schaltflächen. | Lesen |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Ein Einstellungsabschnitt eines Plugins: seine Felder, Optionen und gespeicherten Werte (deine eigenen oder, für Administratoren, die der Installation). | Lesen |
+| [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Einen Einstellungsabschnitt eines Plugins ändern (nur Werte, die sein Formular anbietet; weggelassene Felder behalten ihre Werte). | Sitzung |
+| [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Die Datei herunterladen, die eine Schaltfläche eines Plugins erzeugt hat (der Link im Ergebnis der Aktion). | Lesen |
+| [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Eine Schaltfläche im Inhalt eines Beitrags drücken (nur die Schaltflächen, die sein Inhalt jetzt anbietet). | Sitzung |
+
+## `GET /api/v1/ui-contributions` {#get-ui-contributions}
+
+Die UI-Beiträge der Plugins, die der Aufrufer jetzt sieht (Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungsabschnitte, Designs).
+
+Leer ohne ein ausgewähltes, lizenziertes ui-contributions-Plugin. Ausgeblendete, nicht verfügbare und für andere Zielgruppen bestimmte Beiträge fehlen.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`UiContributionView`](#schema-uicontributionview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions"
+```
+
+## `GET /api/v1/ui-contributions/content` {#get-ui-contributions-content}
+
+Der Inhalt einer Seite, eines Abschnitts, einer Karte oder eines Elements der oberen Leiste: Überschriften, Texte, Kennzahlen, Tabellen, Balken, Hinweise, Links und Schaltflächen.
+
+key ist '&lt;plugin id>/&lt;extension id>/&lt;contribution id>'. failed ist true, wenn das Plugin fehlgeschlagen ist oder zu langsam war (die Oberfläche zeigt eine Fehlerkarte).
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `key` | Abfrage | Zeichenfolge | ja |  | Entitätsschlüssel (key in /entities-Ergebnissen, etwa table:sales.orders) oder ein eindeutiger Entitätsname. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiRenderedContribution`](#schema-uirenderedcontribution) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/content?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
+
+Ein Einstellungsabschnitt eines Plugins: seine Felder, Optionen und gespeicherten Werte (deine eigenen oder, für Administratoren, die der Installation).
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `key` | Abfrage | Zeichenfolge | ja |  | Entitätsschlüssel (key in /entities-Ergebnissen, etwa table:sales.orders) oder ein eindeutiger Entitätsname. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings?key=table%3Asales.orders"
+```
+
+## `PUT /api/v1/ui-contributions/settings` {#put-ui-contributions-settings}
+
+Einen Einstellungsabschnitt eines Plugins ändern (nur Werte, die sein Formular anbietet; weggelassene Felder behalten ihre Werte).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`TopBarSettingsRequest`](#schema-topbarsettingsrequest) |
+
+Beispiel (Die Standard-GPU anzeigen):
+
+```json
+{
+  "key": "example.top-bar/gpu-usage",
+  "values": {
+    "show": [
+      "default"
+    ]
+  }
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"example.top-bar/gpu-usage","values":{"show":["default"]}}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings"
+```
+
+## `GET /api/v1/ui-contributions/downloads/{token}` {#get-ui-contributions-downloads-token}
+
+Die Datei herunterladen, die eine Schaltfläche eines Plugins erzeugt hat (der Link im Ergebnis der Aktion).
+
+Die url von download im Ergebnis von POST /api/v1/ui-contributions/actions: 5 Minuten gültig und nur für den Benutzer, der die Schaltfläche gedrückt hat. Immer ein Anhang (CSV, JSON, PDF, Text oder Excel; nie direkt angezeigt), nie zwischengespeichert. Jeder Download wird mit dem Plugin, dem Dateinamen, seiner Grösse und seinem SHA-256 protokolliert. 404, wenn der Link unbekannt, abgelaufen oder der eines anderen Benutzers ist.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `token` | Pfad | Zeichenfolge | ja |  | Einmaliger Download-Token aus dem Link, den eine Plugin-Schaltfläche zurückgegeben hat; an die Person gebunden, die die Schaltfläche gedrückt hat, 5 Minuten gültig. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/downloads/dl_8f3c2a91b7e04d6a"
+```
+
+## `POST /api/v1/ui-contributions/actions` {#post-ui-contributions-actions}
+
+Eine Schaltfläche im Inhalt eines Beitrags drücken (nur die Schaltflächen, die sein Inhalt jetzt anbietet).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`UiActionRequest`](#schema-uiactionrequest) |
+
+Beispiel (Eine Schaltfläche eines Beitrags drücken):
+
+```json
+{
+  "key": "acme.analytics/insights/token-savings",
+  "actionId": "refresh"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiActionOutcome`](#schema-uiactionoutcome) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"acme.analytics/insights/token-savings","actionId":"refresh"}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/actions"
+```
+
+## Schemas {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `TopBarSettingField` {#schema-topbarsettingfield}
+
+Ein Einstellungsfeld.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja | Stabiler Schlüssel (Kleinbuchstaben, Ziffern und '-'; höchstens 40 Zeichen). |
+| `label` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja | Die Feldarten von TopBarSettingKinds. |
+| `options` | Array von [`TopBarSettingOption`](#schema-topbarsettingoption) | ja | Die Optionen einer Auswahl oder Mehrfachauswahl (leer für Zahlen und Texte). |
+| `values` | Array von Zeichenfolgen | ja | Die aktuellen Werte (die gespeicherten oder der Standard des Anbieters); Zahlen und Texte haben höchstens einen. |
+| `help` | Zeichenfolge, null zulässig | nein |  |
+| `shownWhenField` | Zeichenfolge, null zulässig | nein | Das Feld nur anzeigen, solange das Auswahlfeld mit diesem Schlüssel den Wert ShownWhenValue hat. |
+| `shownWhenValue` | Zeichenfolge, null zulässig | nein |  |
+| `min` | Zahl (double), null zulässig | nein | Zahlen: der kleinste erlaubte Wert (null: keine Untergrenze). |
+| `max` | Zahl (double), null zulässig | nein | Zahlen: der grösste erlaubte Wert (null: keine Obergrenze). |
+| `step` | Zahl (double), null zulässig | nein | Zahlen: der Schritt zwischen erlaubten Werten, gezählt ab dem kleinsten Wert (oder 0); z. B. 1 für ganze Zahlen (null: jeder Wert). |
+| `unit` | Zeichenfolge, null zulässig | nein | Zahlen: die Einheit, die nach dem Eingabefeld angezeigt und von Screenreadern mit ihm vorgelesen wird ("tokens", "%", "MB"; höchstens 24 Zeichen). |
+| `maxLength` | Ganzzahl (int32), null zulässig | nein | Texte: der längste Wert (1 bis 2000 Zeichen; Standard 200). |
+| `pattern` | Zeichenfolge, null zulässig | nein | Texte: ein regulärer .NET-Ausdruck, dem der ganze Wert entsprechen muss, z. B. [A-Z]\{3\} (höchstens 200 Zeichen; beschreibe das Format in der Hilfe). |
+| `required` | boolesch | nein | Zahlen und Texte: Ein leerer Wert wird abgelehnt. |
+
+### `TopBarSettingOption` {#schema-topbarsettingoption}
+
+Eine Option eines Felds.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `value` | Zeichenfolge | ja | Was gespeichert wird (höchstens 100 Zeichen). |
+| `label` | Zeichenfolge | ja | Was der Benutzer liest. |
+| `detail` | Zeichenfolge, null zulässig | nein | Eine zweite Zeile (optional). |
+
+### `TopBarSettingsForm` {#schema-topbarsettingsform}
+
+Der Einstellungsdialog eines Anbieters.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `title` | Zeichenfolge | ja |  |
+| `description` | Zeichenfolge, null zulässig | ja |  |
+| `fields` | Array von [`TopBarSettingField`](#schema-topbarsettingfield) | ja |  |
+
+### `TopBarSettingsRequest` {#schema-topbarsettingsrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `values` | Zuordnung von Zeichenfolgen zu Werten vom Typ Array von Zeichenfolgen, null zulässig | ja |  |
+
+### `TopBarSettingsView` {#schema-topbarsettingsview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `displayName` | Zeichenfolge | ja |  |
+| `form` | [`TopBarSettingsForm`](#schema-topbarsettingsform) | ja |  |
+
+### `UiActionOutcome` {#schema-uiactionoutcome}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `actionId` | Zeichenfolge | ja |  |
+| `succeeded` | boolesch | ja |  |
+| `message` | Zeichenfolge, null zulässig | ja |  |
+| `download` | [`UiDownloadLink`](#schema-uidownloadlink), null zulässig | nein |  |
+
+### `UiActionRequest` {#schema-uiactionrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `actionId` | Zeichenfolge | ja |  |
+| `projectId` | Zeichenfolge, null zulässig | nein |  |
+
+### `UiBar` {#schema-uibar}
+
+Ein Balken: seine Beschriftung, seine Länge (0-100) und der Wert daneben.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `label` | Zeichenfolge | ja |  |
+| `percent` | Zahl (double) | ja |  |
+| `value` | Zeichenfolge, null zulässig | nein |  |
+
+### `UiBlock` {#schema-uiblock}
+
+Ein Inhaltsblock. Der Host stellt jede Art mit einer eigenen Komponente dar.
+
+Typ: `UiBlockUiHeading` oder `UiBlockUiText` oder `UiBlockUiStats` oder `UiBlockUiTable` oder `UiBlockUiBars` oder `UiBlockUiCallout` oder `UiBlockUiLink` oder `UiBlockUiButtons`.
+
+### `UiBlockUiBars` {#schema-uiblockuibars}
+
+Waagrechte Balken, z. B. ein Anteil pro Modell (höchstens 50).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `bars` | nein |  |
+| `items` | Array von [`UiBar`](#schema-uibar) | ja |  |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiBlockUiButtons` {#schema-uiblockuibuttons}
+
+Schaltflächen, die InvokeActionAsync des Providers aufrufen (höchstens 6).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `buttons` | nein |  |
+| `items` | Array von [`UiButton`](#schema-uibutton) | ja |  |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiBlockUiCallout` {#schema-uiblockuicallout}
+
+Eine hervorgehobene Meldung (UiTones).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `callout` | nein |  |
+| `tone` | Zeichenfolge | ja |  |
+| `text` | Zeichenfolge | ja |  |
+| `title` | Zeichenfolge, null zulässig | nein |  |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiBlockUiHeading` {#schema-uiblockuiheading}
+
+Eine Zwischenüberschrift (höchstens 120 Zeichen).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `heading` | nein |  |
+| `text` | Zeichenfolge | ja |  |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiBlockUiLink` {#schema-uiblockuilink}
+
+Ein Link: ein Pfad von ContextIndex ("/projects", "/plugins/acme.analytics/savings") oder eine https-Adresse (wird in einem neuen Tab geöffnet).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `link` | nein |  |
+| `text` | Zeichenfolge | ja |  |
+| `href` | Zeichenfolge | ja |  |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiBlockUiStats` {#schema-uiblockuistats}
+
+Eine Reihe von Kennzahlen (höchstens 8).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `stats` | nein |  |
+| `items` | Array von [`UiStat`](#schema-uistat) | ja |  |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiBlockUiTable` {#schema-uiblockuitable}
+
+Eine Tabelle aus Klartextzellen (höchstens 12 Spalten und 200 Zeilen; fehlende Zellen sind leer).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `table` | nein |  |
+| `caption` | Zeichenfolge | ja | Der zugängliche Name der Tabelle. |
+| `columns` | Array von Zeichenfolgen | ja |  |
+| `rows` | Array von Array von Zeichenfolgen | ja |  |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiBlockUiText` {#schema-uiblockuitext}
+
+Ein Absatz (höchstens 2000 Zeichen; Zeilenumbrüche bleiben erhalten).
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge, einer der Werte `text` | nein |  |
+| `text` | Zeichenfolge | ja |  |
+| `muted` | boolesch | nein | In der sekundären Textfarbe dargestellt. |
+| `key` | Zeichenfolge, null zulässig | nein | Optionaler stabiler Schlüssel innerhalb des Beitrags (Kleinbuchstaben, Ziffern, '-'): Die UI-ID des Blocks ist die UI-ID des Beitrags, ein Punkt und der Schlüssel. |
+
+### `UiButton` {#schema-uibutton}
+
+Eine Schaltfläche.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja | Die Aktions-ID, die an InvokeActionAsync des Providers übergeben wird (Kleinbuchstaben, Ziffern, '-'). |
+| `label` | Zeichenfolge | ja | Der Text der Schaltfläche. |
+| `primary` | boolesch | nein | Die primäre Schaltfläche des Blocks. |
+| `confirm` | Zeichenfolge, null zulässig | nein | Eine Frage, die der Benutzer bestätigt, bevor die Aktion ausgeführt wird (null: keine Bestätigung). |
+
+### `UiContent` {#schema-uicontent}
+
+Der Inhalt eines Beitrags: Blöcke in Lesereihenfolge.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `blocks` | Array von [`UiBlock`](#schema-uiblock) | ja | Höchstens 40 Blöcke. |
+| `figure` | [`UiFigure`](#schema-uifigure), null zulässig | nein |  |
+
+### `UiContributionView` {#schema-uicontributionview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `point` | Zeichenfolge | ja |  |
+| `pluginId` | Zeichenfolge | ja |  |
+| `pluginName` | Zeichenfolge | ja |  |
+| `id` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `title` | Zeichenfolge | ja |  |
+| `description` | Zeichenfolge, null zulässig | ja |  |
+| `slot` | Zeichenfolge, null zulässig | ja |  |
+| `audience` | Zeichenfolge | ja |  |
+| `icon` | Zeichenfolge, null zulässig | ja |  |
+| `uiId` | Zeichenfolge | ja |  |
+| `route` | Zeichenfolge, null zulässig | ja |  |
+| `order` | Ganzzahl (int32) | ja |  |
+| `hidden` | boolesch | ja |  |
+| `available` | boolesch | ja |  |
+| `problem` | Zeichenfolge, null zulässig | ja |  |
+| `settingsScope` | Zeichenfolge, null zulässig | nein |  |
+| `themeId` | Zeichenfolge, null zulässig | nein |  |
+| `themeBase` | Zeichenfolge, null zulässig | nein |  |
+
+### `UiDownloadLink` {#schema-uidownloadlink}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `url` | Zeichenfolge | ja |  |
+| `fileName` | Zeichenfolge | ja |  |
+| `mediaType` | Zeichenfolge | ja |  |
+| `sizeBytes` | Ganzzahl (int64) | ja |  |
+| `sha256` | Zeichenfolge | ja |  |
+| `expiresAt` | Zeichenfolge (date-time) | ja |  |
+
+### `UiFigure` {#schema-uifigure}
+
+Die Kennzahl eines Elements der oberen Leiste: „Beschriftung Wert“ mit einem Tooltip.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `label` | Zeichenfolge | ja |  |
+| `value` | Zeichenfolge | ja |  |
+| `detail` | Zeichenfolge, null zulässig | nein |  |
+| `tone` | Zeichenfolge, null zulässig | nein |  |
+
+### `UiRenderedContribution` {#schema-uirenderedcontribution}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `contribution` | [`UiContributionView`](#schema-uicontributionview) | ja |  |
+| `content` | [`UiContent`](#schema-uicontent) | ja |  |
+| `failed` | boolesch | ja |  |
+
+### `UiStat` {#schema-uistat}
+
+Eine Kennzahl: ihre Beschriftung, ihr Wert und ein optionaler Hinweis.
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `label` | Zeichenfolge | ja |  |
+| `value` | Zeichenfolge | ja |  |
+| `hint` | Zeichenfolge, null zulässig | nein |  |
+| `tone` | Zeichenfolge, null zulässig | nein |  |
+
+{/* END GENERATED API REFERENCE */}

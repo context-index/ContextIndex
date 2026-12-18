@@ -1,0 +1,221 @@
+---
+title: Yönetim veritabanı
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin yönetim veritabanı uç noktaları.
+toc_max_heading_level: 2
+---
+
+Kullanıcıların, ayarların ve projelerin veritabanı: kullanılan veritabanı, başka bir veritabanının test edilmesi ve yeniden başlatmanın
+ardından geçerli olacak yeni bir veritabanının seçilmesi. Yalnızca yönetici oturumuyla erişilebilir. Ayrıntılar: [Veritabanı](../../administration/database).
+
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/admin/database`](#get-admin-database) | Kullanımdaki yönetim veritabanı ve yeniden başlatmayı bekleyen kayıtlı bir seçim (asla bir bağlantı dizesi değil). | Yönetici |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Bir yönetim veritabanını test et: erişilebilirlik, destek, pgvector ve PostgreSQL için rolün veritabanı oluşturup oluşturamayacağı (CREATEDB). | Yönetici |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Yönetim veritabanını seç (yeniden başlatmadan sonra geçerli olur; yeni veritabanı boş başlar, hiçbir şey taşınmaz). | Yönetici |
+
+## `GET /api/v1/admin/database` {#get-admin-database}
+
+Kullanımdaki yönetim veritabanı ve yeniden başlatmayı bekleyen kayıtlı bir seçim (asla bir bağlantı dizesi değil).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/database"
+```
+
+## `POST /api/v1/admin/database/test` {#post-admin-database-test}
+
+Bir yönetim veritabanını test et: erişilebilirlik, destek, pgvector ve PostgreSQL için rolün veritabanı oluşturup oluşturamayacağı (CREATEDB).
+
+PostgreSQL rolü veritabanı oluşturamadığında canCreateDatabases=false ve privilege (düzeltme: ALTER ROLE ... CREATEDB;) ile success=false döner: her proje kendi veritabanını alabilir. useSavedConnection=true, bağlantıyı sunucuda kayıtlı PostgreSQL bağlantısından oluşturur (parola asla döndürülmez).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
+
+Örnek (Kayıtlı bağlantı üzerinden PostgreSQL):
+
+```json
+{
+  "provider": "postgresql",
+  "useSavedConnection": true,
+  "databaseName": "contextindex"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database/test"
+```
+
+## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
+
+Yönetim veritabanını seç (yeniden başlatmadan sonra geçerli olur; yeni veritabanı boş başlar, hiçbir şey taşınmaz).
+
+Kullanıcılar, ayarlar, API anahtarları, projeler ve geçmiş taşınmaz. Veritabanı oluşturamayan bir PostgreSQL rolü 409 ve create-database-privilege-missing koduyla reddedilir; veritabanı yapılandırma tarafından belirlendiğinde de 409 döner.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
+
+Örnek (Kayıtlı bağlantı üzerinden PostgreSQL):
+
+```json
+{
+  "provider": "postgresql",
+  "useSavedConnection": true,
+  "databaseName": "contextindex"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database/selection"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `ManagementDatabaseRequest` {#schema-managementdatabaserequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `provider` | dize, null olabilir | hayır |  |
+| `useSavedConnection` | mantıksal | hayır |  |
+| `databaseName` | dize, null olabilir | hayır |  |
+| `connectionString` | dize, null olabilir | hayır |  |
+
+### `ManagementDatabaseTestResult` {#schema-managementdatabasetestresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `success` | mantıksal | evet |  |
+| `message` | dize | evet |  |
+| `canCreateDatabases` | mantıksal, null olabilir | evet |  |
+| `privilege` | dize, null olabilir | evet |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), null olabilir | hayır |  |
+| `pgvectorIssue` | dize, null olabilir | hayır |  |
+
+### `ManagementDatabaseView` {#schema-managementdatabaseview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `provider` | dize | evet |  |
+| `source` | dize | evet |  |
+| `lockedByConfiguration` | mantıksal | hayır |  |
+| `pendingProvider` | dize, null olabilir | hayır |  |
+| `pendingSavedAt` | dize (date-time), null olabilir | hayır |  |
+| `pendingSavedBy` | dize, null olabilir | hayır |  |
+| `restartRequired` | mantıksal | hayır |  |
+
+### `PostgresSetupFacts` {#schema-postgressetupfacts}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `majorVersion` | tam sayı (int32) | hayır |  |
+| `version` | dize | hayır |  |
+| `versionText` | dize, null olabilir | hayır |  |
+| `platform` | dize, null olabilir | hayır |  |
+| `operatingSystem` | dize | hayır |  |
+| `distribution` | dize, null olabilir | hayır |  |
+| `managedService` | dize, null olabilir | hayır |  |
+| `role` | dize, null olabilir | hayır |  |
+| `superuser` | mantıksal | hayır |  |
+| `pgvectorStatus` | dize | hayır |  |
+| `pgvectorVersion` | dize, null olabilir | hayır |  |
+| `pgvectorTrusted` | mantıksal, null olabilir | hayır |  |
+| `pgvectorInTemplate1` | mantıksal, null olabilir | hayır |  |
+| `host` | dize, null olabilir | hayır |  |
+| `port` | tam sayı (int32) | hayır |  |
+
+{/* END GENERATED API REFERENCE */}
