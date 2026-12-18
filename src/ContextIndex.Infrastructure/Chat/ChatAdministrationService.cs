@@ -122,6 +122,11 @@ public sealed record SaveChatSettingsRequest
     public required ChatSettings Settings { get; init; }
     /// <summary>The administrator confirms that questions and retrieved source excerpts will be sent to endpoints on other machines.</summary>
     public bool RemoteEndpointsConsent { get; init; }
+    /// <summary>
+    /// The administrator confirms that questions, retrieved source excerpts and the API key travel unencrypted (plain HTTP) to endpoints in the
+    /// private network (needed when <see cref="ChatSettings.AllowPrivateNetworkHttp"/> is switched on).
+    /// </summary>
+    public bool PrivateNetworkHttpConsent { get; init; }
     /// <summary>The administrator confirms that the questions of users who switch on web search are sent to the search provider.</summary>
     public bool WebSearchConsent { get; init; }
     /// <summary>
@@ -444,6 +449,8 @@ public sealed class ChatAdministrationService(
         var previous = await settings.GetAsync(cancellationToken);
         if (request.Settings.AllowRemoteEndpoints && !previous.AllowRemoteEndpoints && !request.RemoteEndpointsConsent)
             throw new InvalidOperationException(ServiceMessages.ChatRemoteConsentRequired);
+        if (request.Settings.AllowPrivateNetworkHttp && !previous.AllowPrivateNetworkHttp && !request.PrivateNetworkHttpConsent)
+            throw new InvalidOperationException(ServiceMessages.ChatPrivateHttpConsentRequired);
         if (request.Settings.WebSearch.Enabled && !options.Chat.WebSearchAllowed) throw new InvalidOperationException(ServiceMessages.ChatWebSearchDisabled);
         if (request.Settings.WebSearch.Enabled && !previous.WebSearch.Enabled && !request.WebSearchConsent)
             throw new InvalidOperationException(ServiceMessages.ChatWebConsentRequired);
@@ -453,6 +460,7 @@ public sealed class ChatAdministrationService(
             OpenAiCompatible = request.Settings.OpenAiCompatible with { HasApiKey = false },
         };
         next.Validate();
+        await ValidatePrivateNetworkHttpAsync(next, cancellationToken);
         // The second confirmation of the dialog: turning on the automatic deletion of conversations, or shortening it.
         if (!request.ConfirmConversationCleanup && ChatSettings.NeedsCleanupConfirmation(previous, request.Settings))
             throw new ValidationException(new Dictionary<string, string[]> { [nameof(ChatSettings.RetentionDays)] = [ServiceMessages.ChatConversationCleanupConfirmation] });
@@ -614,6 +622,35 @@ public sealed class ChatAdministrationService(
         RequireAdministrator(scope);
         RequireAllowed();
         return await huggingFace.GetRepositoryAsync(repository, revision, cancellationToken);
+    }
+
+    /// <summary>
+    /// An enabled plain-HTTP endpoint on another machine named by a host name must resolve to private-network addresses only: a field error
+    /// when it resolves to a public (or link-local, ...) address now. When the name does not resolve (the server is down, a VPN is off) it is
+    /// saved; every connection checks again (<see cref="NetworkAddresses.CreatePrivateNetworkHandler"/>), so this is only an early warning.
+    /// </summary>
+    private static async Task ValidatePrivateNetworkHttpAsync(ChatSettings next, CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var (name, endpoint) in new[] { ("Ollama", next.Ollama), ("OpenAiCompatible", next.OpenAiCompatible) })
+        {
+            if (!endpoint.Enabled || !Uri.TryCreate(endpoint.Endpoint?.Trim(), UriKind.Absolute, out var uri) || !EndpointPolicy.IsPrivateNetworkHttp(uri)) continue;
+            try
+            {
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                timeout.CancelAfter(TimeSpan.FromSeconds(3));
+                await NetworkAddresses.ResolvePrivateNetworkAsync(uri.DnsSafeHost, (host, ct) => System.Net.Dns.GetHostAddressesAsync(host, ct), timeout.Token);
+            }
+            catch (HttpRequestException) when (!cancellationToken.IsCancellationRequested)
+            {
+                errors[name + ".Endpoint"] = [ServiceMessages.Format(ServiceMessages.ChatEndpointHttpNotPrivate, uri.Host)];
+            }
+            catch (Exception ex) when (ex is System.Net.Sockets.SocketException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+            {
+                // Not resolvable now: checked again on every connection.
+            }
+        }
+        if (errors.Count > 0) throw new ValidationException(errors);
     }
 
     /// <summary>True when a configured endpoint now points to another scheme, host or port (an empty previous endpoint is no change).</summary>

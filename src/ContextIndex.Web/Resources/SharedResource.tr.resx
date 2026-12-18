@@ -2812,6 +2812,13 @@
   <data name="AiRemoteConsentText" xml:space="preserve"><value>Tüm kullanıcıların soruları ve projelerinin kaynaklarından erişilen alıntılar, yapılandırılan uç noktalara gönderilir. Buna yalnızca işlettiğiniz veya güvendiğiniz uç noktalar için ve yalnızca HTTPS üzerinden izin verin.</value></data>
   <data name="AiRemoteConsentCheck" xml:space="preserve"><value>Kaynak alıntılarının bu sunucudan dışarı çıkacağını anlıyorum.</value></data>
   <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>İzin ver</value></data>
+  <data name="AiAllowPrivateHttp" xml:space="preserve"><value>Özel ağda şifrelenmemiş HTTP'ye izin ver</value></data>
+  <data name="AiAllowPrivateHttpHint" xml:space="preserve"><value>Varsayılan olarak kapalı; diğer makinelerdeki uç noktalara izin verilmesini gerektirir. Uç noktalar, adlarının çözümlendiği her adres özel bir ağdaysa (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) http:// kullanabilir.</value></data>
+  <data name="AiPrivateHttpWarning" xml:space="preserve"><value>Şifrelenmemiş HTTP: ağ yolundaki herkes soruları, kaynak alıntılarını, yanıtları ve API anahtarını okuyabilir ve değiştirebilir. Yalnızca denetiminizdeki bir ağda kullanın.</value></data>
+  <data name="AiPrivateHttpConsentBy" xml:space="preserve"><value>Özel ağda şifrelenmemiş HTTP'ye {1} tarihinde {0} tarafından izin verildi.</value></data>
+  <data name="AiPrivateHttpConsentTitle" xml:space="preserve"><value>Özel ağda şifrelenmemiş HTTP'ye izin verilsin mi?</value></data>
+  <data name="AiPrivateHttpConsentText" xml:space="preserve"><value>Tüm kullanıcıların soruları, projelerinin kaynaklarından erişilen alıntılar, yanıtlar ve OpenAI uyumlu uç noktanın API anahtarı, özel ağdaki uç noktalara şifrelenmeden iletilir; ağ yolundaki herkes bunları okuyabilir ve değiştirebilir. ContextIndex, şifrelenmemiş HTTP üzerinden yalnızca uç noktanın her adresi özel bir ağdaysa bağlanır ve hiçbir zaman genel bir adrese bağlanmaz.</value></data>
+  <data name="AiPrivateHttpConsentCheck" xml:space="preserve"><value>Metnin ve API anahtarının özel ağda şifrelenmeden iletildiğini anlıyorum.</value></data>
   <data name="AiSettingsSaved" xml:space="preserve"><value>Ayarlar kaydedildi.</value></data>
   <data name="AiSecrets" xml:space="preserve"><value>Erişim token'ları</value></data>
   <data name="AiSecretsHint" xml:space="preserve"><value>Şifrelenmiş olarak saklanır; bir daha asla gösterilmez ve asla istemlere eklenmez.</value></data>
@@ -2834,6 +2841,9 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Yalnızca bu makinedeki (geri döngü) uç noktalara izin verilir. Önce açık bir onayla uzak uç noktalara izin verin.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Uzak uç noktalar HTTPS kullanmalıdır.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Uzak uç noktalara izin vermek, soruların ve kaynak alıntılarının bunlara gönderileceğinin onaylanmasını gerektirir.</value></data>
+  <data name="Svc_ChatEndpointHttpNotPrivate" xml:space="preserve"><value>Şifrelenmemiş HTTP'ye yalnızca özel ağdaki adreslere izin verilir (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); {0} bunlardan biri değil.</value></data>
+  <data name="Svc_ChatPrivateHttpNeedsRemote" xml:space="preserve"><value>Özel ağda şifrelenmemiş HTTP, önce diğer makinelerdeki uç noktalara izin verilmesini gerektirir.</value></data>
+  <data name="Svc_ChatPrivateHttpConsentRequired" xml:space="preserve"><value>Özel ağda şifrelenmemiş HTTP'ye izin vermek, soruların, kaynak alıntılarının ve API anahtarının şifrelenmeden iletileceğinin onaylanmasını gerektirir.</value></data>
   <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Konuşmaları otomatik silmek ikinci bir onay gerektirir: bu süre boyunca etkinlik olmayan konuşmalar, mesajları ve hafıza notlarıyla birlikte her gün kalıcı olarak silinir.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>Yapay zekâ sohbeti devre dışı. Bir yönetici bunu Yönetim &gt; Yerel yapay zekâ modelleri altında etkinleştirebilir.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Yapay zekâ sohbeti sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Chat:Allowed=false).</value></data>

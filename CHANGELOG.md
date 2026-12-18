@@ -14,6 +14,18 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Plain HTTP to chat model servers in the private network:** a new administrator setting, *Allow plain HTTP in the private network*
+  (`allowPrivateNetworkHttp`, off by default), lets Ollama and OpenAI-compatible endpoints on other machines use `http://` when every
+  address their name resolves to is private (RFC 1918 or IPv6 unique local `fc00::/7`; never link-local/cloud metadata, `0.0.0.0`,
+  multicast, carrier-grade NAT or public addresses). It needs endpoints on other machines to be allowed and its own consent in a
+  warning dialog (`privateNetworkHttpConsent=true` over the API, `chat settings set --consent-private-network-http` in the CLI), audited
+  as `chat.private-network-http-consented` and `chat.settings-changed` (old -> new). Every connection resolves the name again, checks
+  every address and connects to the checked address itself (no DNS rebinding), never through a proxy and never following a redirect,
+  so neither the text nor the API key reach a public address unencrypted. Saving refuses a name that resolves outside the private
+  network.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

@@ -829,6 +829,48 @@ Les points de terminaison distants doivent utiliser HTTPS. Le consentement est c
   alt="La boîte de confirmation pour les points de terminaison sur d'autres machines"
 />
 
+#### HTTP non chiffré dans le réseau privé {#private-network-http}
+
+Un serveur de modèles de votre propre réseau n'a souvent pas de certificat. Pour un tel serveur, activez <span class="ci-ui" data-key="AiAllowPrivateHttp">Autoriser HTTP non chiffré dans le réseau privé</span>
+(disponible tant que les points de terminaison sur d'autres machines sont autorisés ; les désactiver le désactive aussi). L'interrupteur ouvre
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Autoriser HTTP non chiffré dans le réseau privé ?</span> ; cochez
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Je comprends que le texte et la clé d'API transitent sans chiffrement dans le réseau privé.</span> et confirmez avec
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">Autoriser</span>, sinon l'interrupteur revient en arrière. Le consentement est consigné dans l'audit
+(`chat.private-network-http-consented`, et la modification elle-même comme `chat.settings-changed` avec l'ancienne et la nouvelle valeur), et la
+section affiche ensuite <span class="ci-ui" data-key="AiPrivateHttpConsentBy">HTTP non chiffré dans le réseau privé autorisé par … le ….</span>
+
+Les questions, les extraits de sources, les réponses et la clé d'API transitent alors sans chiffrement : toute personne sur le chemin réseau peut
+les lire et les modifier. Ne l'utilisez que dans un réseau que vous contrôlez ; HTTPS reste le choix le plus sûr. ContextIndex limite le reste :
+
+- Un point de terminaison `http://` n'est utilisé que si **chaque** adresse vers laquelle son nom est résolu se trouve dans un réseau privé :
+  `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` ou `fc00::/7` (adresses IPv6 locales uniques, aussi écrites comme adresses IPv6 mappées IPv4),
+  ou sur cette machine (loopback). Les adresses lien-local (`169.254.0.0/16`, `fe80::/10`, où répondent les services de métadonnées des clouds),
+  `0.0.0.0`, le multicast, le NAT de grande taille (`100.64.0.0/10`) et les adresses publiques sont refusés ; un nom qui se résout en une seule
+  adresse publique parmi des adresses privées est refusé entièrement.
+- Le nom est résolu et vérifié à chaque nouvelle connexion, et la connexion est établie vers l'adresse vérifiée elle-même : une réponse DNS
+  modifiée (DNS rebinding) ne peut donc pas la détourner.
+- Ces connexions n'utilisent jamais de proxy, et les redirections ne sont jamais suivies.
+- La clé d'API n'est donc jamais envoyée sans chiffrement à une adresse publique. Lorsque le point de terminaison change de schéma, d'hôte ou de
+  port, la clé enregistrée est supprimée et doit être saisie à nouveau.
+- L'enregistrement vérifie le nom une fois : s'il se résout en une adresse hors du réseau privé, le champ d'URL affiche
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">HTTP non chiffré n'est autorisé que vers des adresses du réseau privé (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) ; llm.example.org n'en fait pas partie.</span>
+  Un nom qui ne se résout pas à ce moment est enregistré et vérifié lors de la connexion.
+
+Via l'API HTTP, `allowPrivateNetworkHttp=true` nécessite `privateNetworkHttpConsent=true` ; dans la CLI :
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="La boîte de dialogue de confirmation pour HTTP non chiffré vers des points de terminaison de modèles du réseau privé"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="Les points de terminaison de modèles facultatifs avec HTTP non chiffré dans le réseau privé activé et son avertissement"
+/>
+
 ### Recherche web {#web-search}
 
 La recherche web permet aux utilisateurs d'ajouter à une réponse des résultats d'Internet. Elle est facultative et désactivée par défaut, et

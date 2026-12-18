@@ -24,12 +24,16 @@ public sealed record EndpointModel(string Name, ModelVision Vision)
 
 /// <summary>
 /// Common parts of the optional HTTP model endpoints. Endpoints must be on this machine (loopback) unless an administrator allowed remote
-/// endpoints with an explicit, audited consent; remote endpoints must use HTTPS. Redirects are never followed (they could leave the checked
-/// host). The policy is checked again for every request.
+/// endpoints with an explicit, audited consent; remote endpoints must use HTTPS, or plain HTTP to the private network after a second
+/// consent (<see cref="ChatSettings.AllowPrivateNetworkHttp"/>): such requests use <see cref="PrivateNetworkHttpClientName"/>, whose
+/// connections only reach hosts whose every address is private, pinned to the checked address, without proxy. Redirects are never followed
+/// (they could leave the checked host). The policy is checked again for every request.
 /// </summary>
 public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, ILogger logger) : IChatBackend
 {
     public const string HttpClientName = "chat-endpoints";
+    /// <summary>Plain HTTP to endpoints in the private network (<c>NetworkAddresses.CreatePrivateNetworkHandler</c>).</summary>
+    public const string PrivateNetworkHttpClientName = "chat-endpoints-private-http";
     protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private string? lastError;
 
@@ -46,7 +50,7 @@ public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, 
     {
         var endpoint = Endpoint(settings);
         if (!endpoint.Enabled) return [];
-        var problem = EndpointPolicy.Check(endpoint.Endpoint, settings.AllowRemoteEndpoints);
+        var problem = EndpointPolicy.Check(endpoint.Endpoint, settings);
         var remote = Uri.TryCreate(endpoint.Endpoint, UriKind.Absolute, out var uri) && !EndpointPolicy.IsLoopback(uri);
         if (problem is not null)
             return endpoint.Models.Select(m => Option(m, false, problem, remote, ModelVision.Unknown)).ToList();
@@ -56,7 +60,8 @@ public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, 
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(5));
-            listed = await FetchModelsAsync(httpClientFactory.CreateClient(HttpClientName), BaseUri(endpoint.Endpoint), settings, endpoint.Models, timeout.Token);
+            var baseUri = BaseUri(endpoint.Endpoint);
+            listed = await FetchModelsAsync(Client(baseUri), baseUri, settings, endpoint.Models, timeout.Token);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException && !cancellationToken.IsCancellationRequested)
         {
@@ -74,7 +79,7 @@ public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, 
     {
         var endpoint = Endpoint(settings);
         if (!endpoint.Enabled) return new ModelAvailability(false, ServiceMessages.Format(ServiceMessages.ChatProviderDisabled, model));
-        if (EndpointPolicy.Check(endpoint.Endpoint, settings.AllowRemoteEndpoints) is { } problem) return new ModelAvailability(false, problem);
+        if (EndpointPolicy.Check(endpoint.Endpoint, settings) is { } problem) return new ModelAvailability(false, problem);
         var options = await ListModelsAsync(settings, cancellationToken);
         var option = options.FirstOrDefault(o => o.Ref == model.ToString());
         return option is { Available: true } ? ModelAvailability.Yes : new ModelAvailability(false, option?.Message ?? $"The endpoint does not list the model '{model.Name}'.");
@@ -84,10 +89,11 @@ public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, 
     {
         var endpoint = Endpoint(request.Settings);
         if (!endpoint.Enabled) throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatProviderDisabled, request.Model));
-        if (EndpointPolicy.Check(endpoint.Endpoint, request.Settings.AllowRemoteEndpoints) is { } problem) throw new ChatModelUnavailableException(problem);
-        var client = httpClientFactory.CreateClient(HttpClientName);
+        if (EndpointPolicy.Check(endpoint.Endpoint, request.Settings) is { } problem) throw new ChatModelUnavailableException(problem);
+        var baseUri = BaseUri(endpoint.Endpoint);
+        var client = Client(baseUri);
         client.Timeout = Timeout.InfiniteTimeSpan;
-        await using var tokens = StreamAsync(client, BaseUri(endpoint.Endpoint), request, stats, cancellationToken).GetAsyncEnumerator(cancellationToken);
+        await using var tokens = StreamAsync(client, baseUri, request, stats, cancellationToken).GetAsyncEnumerator(cancellationToken);
         while (true)
         {
             bool next;
@@ -115,6 +121,14 @@ public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, 
         Reasoning = ChatModelCapabilities.FromName(name).Reasoning, ReasoningSwitch = ChatModelCapabilities.FromName(name).ReasoningSwitch,
         Tools = ChatModelCapabilities.FromName(name).Tools, Vision = vision.Accepts, VisionSource = vision.Source,
     };
+
+    /// <summary>
+    /// The client for the endpoint: plain HTTP to a host that is not loopback only goes through the private-network client (every resolved
+    /// address private, the connection pinned to it, no proxy, no redirects), so neither the text nor the API key reach a public address
+    /// unencrypted.
+    /// </summary>
+    private HttpClient Client(Uri baseUri) =>
+        httpClientFactory.CreateClient(EndpointPolicy.IsPrivateNetworkHttp(baseUri) ? PrivateNetworkHttpClientName : HttpClientName);
 
     protected static Uri BaseUri(string endpoint) => new(endpoint.Trim().TrimEnd('/') + "/");
 

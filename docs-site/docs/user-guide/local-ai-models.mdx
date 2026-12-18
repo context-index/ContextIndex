@@ -828,6 +828,47 @@ consent is audited, and the section then shows <span class="ci-ui" data-key="AiR
   alt="The confirmation dialog for endpoints on other machines"
 />
 
+#### Plain HTTP in the private network {#private-network-http}
+
+A model server in your own network often has no certificate. For such a server, switch on <span class="ci-ui" data-key="AiAllowPrivateHttp">Allow plain HTTP in the private network</span>
+(it is available while endpoints on other machines are allowed, and switching those off switches it off too). The switch opens
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Allow unencrypted HTTP in the private network?</span>; select
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">I understand that text and the API key travel unencrypted in the private network.</span> and confirm with
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">Allow</span>, otherwise the switch goes back. The consent is audited (`chat.private-network-http-consented`, and the change
+itself as `chat.settings-changed` with its old and new value), and the section then shows
+<span class="ci-ui" data-key="AiPrivateHttpConsentBy">Plain HTTP in the private network allowed by … on ….</span>
+
+Questions, source excerpts, answers and the API key then travel unencrypted: anyone on the network path can read and change them. Use it only in a
+network you control; HTTPS remains the safer choice. ContextIndex limits the rest:
+
+- An `http://` endpoint is used only when **every** address its name resolves to is in a private network: `10.0.0.0/8`, `172.16.0.0/12`,
+  `192.168.0.0/16` or `fc00::/7` (IPv6 unique local addresses, also written as IPv4-mapped IPv6 addresses), or on this machine (loopback). Link-local addresses
+  (`169.254.0.0/16`, `fe80::/10`, where cloud metadata services answer), `0.0.0.0`, multicast, carrier-grade NAT (`100.64.0.0/10`) and public
+  addresses are refused; a name that resolves to one public address among private ones is refused as a whole.
+- The name is resolved and checked for every new connection, and the connection goes to the checked address itself, so a changed DNS answer
+  (DNS rebinding) cannot redirect it.
+- These connections never use a proxy, and redirects are never followed.
+- The API key is therefore never sent unencrypted to a public address. When the endpoint moves to another scheme, host or port, the stored key
+  is removed and must be entered again.
+- Saving checks the name once: when it resolves to an address outside the private network, the URL field shows
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">Plain HTTP is only allowed to addresses in the private network (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); llm.example.org is not one.</span>
+  A name that does not resolve at that moment is saved and checked when connecting.
+
+Over the HTTP API, `allowPrivateNetworkHttp=true` needs `privateNetworkHttpConsent=true`; in the CLI:
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="The confirmation dialog for plain HTTP to model endpoints in the private network"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="The optional model endpoints with plain HTTP in the private network switched on and its warning"
+/>
+
 ### Web search {#web-search}
 
 Web search lets users add results from the internet to an answer. It is optional and off by default, and it needs your own
