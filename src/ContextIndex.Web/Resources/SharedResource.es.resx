@@ -2812,6 +2812,13 @@
   <data name="AiRemoteConsentText" xml:space="preserve"><value>Las preguntas de todos los usuarios y los extractos recuperados del código fuente de sus proyectos se enviarían a los endpoints configurados. Permítalo solo para endpoints que usted opere o en los que confíe, y solo a través de HTTPS.</value></data>
   <data name="AiRemoteConsentCheck" xml:space="preserve"><value>Entiendo que los extractos del código fuente saldrán de este servidor.</value></data>
   <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>Permitir</value></data>
+  <data name="AiAllowPrivateHttp" xml:space="preserve"><value>Permitir HTTP sin cifrar en la red privada</value></data>
+  <data name="AiAllowPrivateHttpHint" xml:space="preserve"><value>Desactivado de forma predeterminada; requiere permitir endpoints en otros equipos. Los endpoints pueden entonces usar http:// si cada dirección a la que se resuelve su nombre está en una red privada (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7).</value></data>
+  <data name="AiPrivateHttpWarning" xml:space="preserve"><value>HTTP sin cifrar: cualquiera en la ruta de red puede leer y modificar las preguntas, los extractos del código fuente, las respuestas y la clave de API. Úselo solo en una red que usted controle.</value></data>
+  <data name="AiPrivateHttpConsentBy" xml:space="preserve"><value>HTTP sin cifrar en la red privada permitido por {0} el {1}.</value></data>
+  <data name="AiPrivateHttpConsentTitle" xml:space="preserve"><value>¿Permitir HTTP sin cifrar en la red privada?</value></data>
+  <data name="AiPrivateHttpConsentText" xml:space="preserve"><value>Las preguntas de todos los usuarios, los extractos recuperados del código fuente de sus proyectos, las respuestas y la clave de API del endpoint compatible con OpenAI viajarían sin cifrar a endpoints de la red privada; cualquiera en la ruta de red podría leerlos y modificarlos. ContextIndex solo se conecta por HTTP sin cifrar cuando todas las direcciones del endpoint están en una red privada, y nunca a una dirección pública.</value></data>
+  <data name="AiPrivateHttpConsentCheck" xml:space="preserve"><value>Entiendo que el texto y la clave de API viajan sin cifrar en la red privada.</value></data>
   <data name="AiSettingsSaved" xml:space="preserve"><value>Configuración guardada.</value></data>
   <data name="AiSecrets" xml:space="preserve"><value>Tokens de acceso</value></data>
   <data name="AiSecretsHint" xml:space="preserve"><value>Se almacenan cifrados; nunca se vuelven a mostrar ni se incluyen en los prompts.</value></data>
@@ -2834,6 +2841,9 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Solo se permiten endpoints en este equipo (loopback). Primero permita los endpoints remotos con un consentimiento explícito.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Los endpoints remotos deben usar HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Para permitir endpoints remotos hay que confirmar que se les enviarán las preguntas y los extractos del código fuente.</value></data>
+  <data name="Svc_ChatEndpointHttpNotPrivate" xml:space="preserve"><value>HTTP sin cifrar solo se permite hacia direcciones de la red privada (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); {0} no lo es.</value></data>
+  <data name="Svc_ChatPrivateHttpNeedsRemote" xml:space="preserve"><value>HTTP sin cifrar en la red privada requiere permitir primero los endpoints en otros equipos.</value></data>
+  <data name="Svc_ChatPrivateHttpConsentRequired" xml:space="preserve"><value>Para permitir HTTP sin cifrar en la red privada hay que confirmar que las preguntas, los extractos del código fuente y la clave de API viajarán sin cifrar.</value></data>
   <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Eliminar conversaciones automáticamente requiere una segunda confirmación: las conversaciones sin actividad durante ese tiempo se eliminan de forma permanente cada día, con sus mensajes y notas de memoria.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>El chat de IA está deshabilitado. Un administrador puede habilitarlo en Administración &gt; Modelos de IA locales.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>El chat de IA está deshabilitado por la configuración del servidor (ContextIndex:Chat:Allowed=false).</value></data>

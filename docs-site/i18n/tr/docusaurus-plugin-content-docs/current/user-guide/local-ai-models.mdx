@@ -824,6 +824,48 @@ kaydına yazılır ve bölüm ardından <span class="ci-ui" data-key="AiRemoteCo
   alt="Diğer makinelerdeki uç noktalar için onay penceresi"
 />
 
+#### Özel ağda şifrelenmemiş HTTP {#private-network-http}
+
+Kendi ağınızdaki bir model sunucusunun çoğu zaman sertifikası yoktur. Böyle bir sunucu için <span class="ci-ui" data-key="AiAllowPrivateHttp">Özel ağda şifrelenmemiş HTTP'ye izin ver</span>
+seçeneğini açın (diğer makinelerdeki uç noktalara izin verildiği sürece kullanılabilir; onlar kapatılırsa bu da kapanır). Anahtar
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Özel ağda şifrelenmemiş HTTP'ye izin verilsin mi?</span> penceresini açar;
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Metnin ve API anahtarının özel ağda şifrelenmeden iletildiğini anlıyorum.</span> seçeneğini işaretleyin ve
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">İzin ver</span> ile onaylayın; aksi halde anahtar eski konumuna döner. Onay denetim kaydına alınır
+(`chat.private-network-http-consented`; değişikliğin kendisi de eski ve yeni değeriyle `chat.settings-changed` olarak), ardından bölümde
+<span class="ci-ui" data-key="AiPrivateHttpConsentBy">Özel ağda şifrelenmemiş HTTP'ye … tarihinde … tarafından izin verildi.</span> gösterilir.
+
+Sorular, kaynak alıntıları, yanıtlar ve API anahtarı bundan sonra şifrelenmeden iletilir: ağ yolundaki herkes bunları okuyabilir ve
+değiştirebilir. Yalnızca denetiminizdeki bir ağda kullanın; HTTPS daha güvenli seçenek olmaya devam eder. ContextIndex gerisini sınırlar:
+
+- Bir `http://` uç noktası yalnızca adının çözümlendiği **her** adres özel bir ağdaysa kullanılır: `10.0.0.0/8`, `172.16.0.0/12`,
+  `192.168.0.0/16` veya `fc00::/7` (benzersiz yerel IPv6 adresleri; IPv4 eşlemeli IPv6 adresleri olarak yazılmış hâlleri de) ya da bu makine
+  (loopback). Bağlantı yerel adresler (`169.254.0.0/16`, `fe80::/10`; bulut meta veri hizmetlerinin yanıt verdiği yer), `0.0.0.0`, çok noktaya
+  yayın, operatör düzeyinde NAT (`100.64.0.0/10`) ve genel adresler reddedilir; özel adreslerin yanında tek bir genel adrese çözümlenen bir ad
+  tamamen reddedilir.
+- Ad her yeni bağlantıda çözümlenir ve denetlenir; bağlantı denetlenen adresin kendisine kurulur, bu nedenle değiştirilmiş bir DNS yanıtı
+  (DNS rebinding) onu başka yere yönlendiremez.
+- Bu bağlantılar hiçbir zaman proxy kullanmaz ve yönlendirmeler hiçbir zaman izlenmez.
+- Bu yüzden API anahtarı hiçbir zaman şifrelenmeden genel bir adrese gönderilmez. Uç nokta başka bir şemaya, ana bilgisayara veya bağlantı
+  noktasına taşındığında kayıtlı anahtar kaldırılır ve yeniden girilmesi gerekir.
+- Kaydederken ad bir kez denetlenir: özel ağın dışındaki bir adrese çözümlenirse URL alanında
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">Şifrelenmemiş HTTP'ye yalnızca özel ağdaki adreslere izin verilir (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); llm.example.org bunlardan biri değil.</span>
+  gösterilir. O anda çözümlenemeyen bir ad kaydedilir ve bağlanırken denetlenir.
+
+HTTP API üzerinden `allowPrivateNetworkHttp=true`, `privateNetworkHttpConsent=true` gerektirir; CLI'da:
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="Özel ağdaki model uç noktalarına şifrelenmemiş HTTP için onay penceresi"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="Özel ağda şifrelenmemiş HTTP açıkken isteğe bağlı model uç noktaları ve uyarısı"
+/>
+
 ### Web araması {#web-search}
 
 Web araması, kullanıcıların bir yanıta internetten sonuç eklemesini sağlar. İsteğe bağlıdır ve varsayılan olarak kapalıdır; JSON biçimi açık

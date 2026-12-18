@@ -129,6 +129,22 @@ public sealed partial class DocsPartC
             await DetailAsync(page, variant, "ai-models/remote-consent", "[data-testid=ai-remote-dialog]");
             await page.Keyboard.PressAsync("Escape");
         }
+        // Plain HTTP in the private network: its switch is enabled once remote endpoints are allowed (in the draft only, never saved).
+        if (shots.Wanted("ai-models/private-http-consent") || shots.Wanted("ai-models/endpoints-private-http"))
+        {
+            await OpenConsentAsync(page, "ai-allow-remote", "ai-remote-dialog");
+            await page.Locator("[data-ui-id='admin.ai-models.remote-consent.acknowledge']").CheckAsync();
+            await page.Locator("[data-testid=ai-remote-dialog] button").Last.ClickAsync();
+            await page.Locator("[data-testid=ai-allow-private-http]").ClickAsync();
+            await page.Locator("[data-testid=ai-private-http-dialog] .ci-dialog-body").WaitForAsync();
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "ai-models/private-http-consent", "[data-testid=ai-private-http-dialog]");
+            await page.Locator("[data-testid=ai-private-http-consent]").CheckAsync();
+            await page.Locator("[data-testid=ai-private-http-confirm]").ClickAsync();
+            await page.Locator("[data-ui-id='admin.ai-models.settings.endpoints.private-http-warning']").WaitForAsync();
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "ai-models/endpoints-private-http", "[data-ui-id='admin.ai-models.settings.endpoints']", pad: 20);
+        }
     }
 
     /// <summary>Opens a consent dialog of the Settings tab on a fresh page, so no earlier draft is in the form.</summary>

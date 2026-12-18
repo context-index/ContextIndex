@@ -153,6 +153,15 @@ public sealed record ChatSettings
     public bool AllowRemoteEndpoints { get; init; }
     public string? RemoteEndpointsConsentBy { get; init; }
     public DateTimeOffset? RemoteEndpointsConsentAt { get; init; }
+    /// <summary>
+    /// Remote endpoints may also use plain HTTP, but only to addresses in the private network (RFC 1918, IPv6 unique local; every address
+    /// the name resolves to, checked when connecting and pinned for the connection, see <see cref="EndpointPolicy"/>). Off by default:
+    /// questions, source excerpts and the API key travel unencrypted. Needs <see cref="AllowRemoteEndpoints"/> and its own explicit,
+    /// audited consent (owner decision 2026-12-17).
+    /// </summary>
+    public bool AllowPrivateNetworkHttp { get; init; }
+    public string? PrivateNetworkHttpConsentBy { get; init; }
+    public DateTimeOffset? PrivateNetworkHttpConsentAt { get; init; }
 
     public const int MaxBackgroundAnswersLimit = 20;
     public const int MinContextLength = 1024;
@@ -233,10 +242,11 @@ public sealed record ChatSettings
         Check(WebSearch.PageTimeoutSeconds is >= 2 and <= 30, "WebSearch.PageTimeoutSeconds", ServiceMessages.Format(ServiceMessages.ChatRange, 2, 30));
         Check(WebSearch.MaxPageKilobytes is >= 16 and <= 5120, "WebSearch.MaxPageKilobytes", ServiceMessages.Format(ServiceMessages.ChatRange, 16, 5120));
         Check(WebSearch.BudgetTokens is >= 128 and <= 16384, "WebSearch.BudgetTokens", ServiceMessages.Format(ServiceMessages.ChatRange, 128, 16384));
+        Check(!AllowPrivateNetworkHttp || AllowRemoteEndpoints, nameof(AllowPrivateNetworkHttp), ServiceMessages.ChatPrivateHttpNeedsRemote);
         foreach (var (name, endpoint) in new[] { ("Ollama", Ollama), ("OpenAiCompatible", OpenAiCompatible) })
         {
             if (!endpoint.Enabled) continue;
-            var problem = EndpointPolicy.Check(endpoint.Endpoint, AllowRemoteEndpoints);
+            var problem = EndpointPolicy.Check(endpoint.Endpoint, this);
             Check(problem is null, name + ".Endpoint", problem ?? "");
         }
         if (errors.Count > 0) throw new ValidationException(errors);
@@ -333,19 +343,39 @@ public sealed record EndpointSettings
     public bool HasApiKey { get; init; }
 }
 
-/// <summary>Where model endpoints may live.</summary>
+/// <summary>
+/// Where model endpoints may live: on this machine (loopback); on other machines only after the consent to remote endpoints, over HTTPS;
+/// over plain HTTP only after a second consent and only to addresses in the private network. This static check sees the URL only: a host
+/// name sent over plain HTTP is checked on every address it resolves to when connecting (<see cref="IsPrivateNetworkHttp"/> requests go
+/// through <c>NetworkAddresses.CreatePrivateNetworkHandler</c>, which pins the connection to the checked address).
+/// </summary>
 public static class EndpointPolicy
 {
+    /// <summary>Null when the URL is acceptable under <paramref name="settings"/>, otherwise the (service message) reason.</summary>
+    public static string? Check(string? url, ChatSettings settings) =>
+        Check(url, settings.AllowRemoteEndpoints, settings.AllowRemoteEndpoints && settings.AllowPrivateNetworkHttp);
+
     /// <summary>Null when the URL is acceptable, otherwise the (service message) reason.</summary>
-    public static string? Check(string? url, bool allowRemote)
+    public static string? Check(string? url, bool allowRemote, bool allowPrivateNetworkHttp = false)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
             || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
             return ServiceMessages.ChatEndpointInvalid;
         if (IsLoopback(uri)) return null;
         if (!allowRemote) return ServiceMessages.ChatEndpointNotLocal;
-        return uri.Scheme == Uri.UriSchemeHttps ? null : ServiceMessages.ChatEndpointRemoteHttps;
+        if (uri.Scheme == Uri.UriSchemeHttps) return null;
+        if (!allowPrivateNetworkHttp) return ServiceMessages.ChatEndpointRemoteHttps;
+        // An address literal is decided here; a name when it is resolved (every address, at connect time).
+        return System.Net.IPAddress.TryParse(uri.Host.Trim('[', ']'), out var address) && !ContextIndex.Core.Security.NetworkAddresses.IsPrivateNetwork(address)
+            ? ServiceMessages.Format(ServiceMessages.ChatEndpointHttpNotPrivate, uri.Host)
+            : null;
     }
+
+    /// <summary>
+    /// A plain-HTTP URL of a host that is not loopback: it may only be connected to through the private-network handler (every resolved
+    /// address private, the connection pinned to it, no proxy, no redirects).
+    /// </summary>
+    public static bool IsPrivateNetworkHttp(Uri uri) => uri.Scheme == Uri.UriSchemeHttp && !IsLoopback(uri);
 
     public static bool IsLoopback(Uri uri) =>
         uri.IsLoopback || string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase)

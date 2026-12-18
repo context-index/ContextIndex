@@ -493,6 +493,10 @@ public static class DependencyInjection
         // Ollama / OpenAI-compatible endpoints: never follow redirects (they could leave the checked host).
         services.AddHttpClient(EndpointChatBackend.HttpClientName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10) });
+        // Plain HTTP to endpoints on other machines (only after its own consent): every address the host resolves to must be in the private
+        // network, the connection is pinned to the checked address (no DNS rebinding), no proxy, no redirects.
+        services.AddHttpClient(EndpointChatBackend.PrivateNetworkHttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => ContextIndex.Core.Security.NetworkAddresses.CreatePrivateNetworkHandler(TimeSpan.FromSeconds(10)));
         services.AddSingleton<HuggingFaceClient>();
         services.AddSingleton<ChatModelDownloadService>();
         services.AddSingleton<ChatAdministrationService>();

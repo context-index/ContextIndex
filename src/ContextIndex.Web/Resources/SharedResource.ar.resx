@@ -2812,6 +2812,13 @@
   <data name="AiRemoteConsentText" xml:space="preserve"><value>ستُرسل أسئلة جميع المستخدمين والمقتطفات المسترجَعة من مصادر مشاريعهم إلى نقاط النهاية المُعدّة. لا تسمح بذلك إلا لنقاط النهاية التي تشغّلها أو تثق بها، وعبر HTTPS فقط.</value></data>
   <data name="AiRemoteConsentCheck" xml:space="preserve"><value>أدرك أن مقتطفات المصادر ستغادر هذا الخادم.</value></data>
   <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>السماح</value></data>
+  <data name="AiAllowPrivateHttp" xml:space="preserve"><value>السماح باتصال HTTP غير المشفّر داخل الشبكة الخاصة</value></data>
+  <data name="AiAllowPrivateHttpHint" xml:space="preserve"><value>متوقف افتراضيًا، ويتطلب السماح بنقاط النهاية على أجهزة أخرى. عندئذٍ يمكن لنقاط النهاية استخدام http:// إذا كان كل عنوان يُحَلّ إليه اسمها ضمن شبكة خاصة (10.0.0.0/8، 172.16.0.0/12، 192.168.0.0/16، fc00::/7).</value></data>
+  <data name="AiPrivateHttpWarning" xml:space="preserve"><value>اتصال HTTP غير مشفّر: يستطيع أي طرف على مسار الشبكة قراءة الأسئلة ومقتطفات المصادر والإجابات ومفتاح API وتعديلها. لا تستخدمه إلا في شبكة تتحكم فيها.</value></data>
+  <data name="AiPrivateHttpConsentBy" xml:space="preserve"><value>سمح {0} باتصال HTTP غير المشفّر داخل الشبكة الخاصة في {1}.</value></data>
+  <data name="AiPrivateHttpConsentTitle" xml:space="preserve"><value>هل تريد السماح باتصال HTTP غير المشفّر داخل الشبكة الخاصة؟</value></data>
+  <data name="AiPrivateHttpConsentText" xml:space="preserve"><value>ستنتقل أسئلة جميع المستخدمين والمقتطفات المسترجَعة من مصادر مشاريعهم والإجابات ومفتاح API لنقطة النهاية المتوافقة مع OpenAI دون تشفير إلى نقاط النهاية في الشبكة الخاصة، وسيتمكن أي طرف على مسار الشبكة من قراءتها وتعديلها. لا يتصل ContextIndex عبر HTTP غير المشفّر إلا إذا كانت جميع عناوين نقطة النهاية ضمن شبكة خاصة، ولا يتصل أبدًا بعنوان عام.</value></data>
+  <data name="AiPrivateHttpConsentCheck" xml:space="preserve"><value>أدرك أن النصوص ومفتاح API تنتقل دون تشفير داخل الشبكة الخاصة.</value></data>
   <data name="AiSettingsSaved" xml:space="preserve"><value>حُفظت الإعدادات.</value></data>
   <data name="AiSecrets" xml:space="preserve"><value>رموز الوصول</value></data>
   <data name="AiSecretsHint" xml:space="preserve"><value>تُخزَّن مشفّرة، ولا تُعرض مرة أخرى ولا تُضمَّن في الموجّهات أبدًا.</value></data>
@@ -2834,6 +2841,9 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>لا يُسمح إلا بنقاط النهاية على هذا الجهاز (loopback). للسماح بنقاط النهاية البعيدة، امنح موافقة صريحة أولًا.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>يجب أن تستخدم نقاط النهاية البعيدة HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>يتطلب السماح بنقاط النهاية البعيدة تأكيدك أن الأسئلة ومقتطفات المصادر ستُرسل إليها.</value></data>
+  <data name="Svc_ChatEndpointHttpNotPrivate" xml:space="preserve"><value>لا يُسمح باتصال HTTP غير المشفّر إلا بعناوين الشبكة الخاصة (10.0.0.0/8، 172.16.0.0/12، 192.168.0.0/16، fc00::/7)، و{0} ليس منها.</value></data>
+  <data name="Svc_ChatPrivateHttpNeedsRemote" xml:space="preserve"><value>يتطلب اتصال HTTP غير المشفّر داخل الشبكة الخاصة السماح أولًا بنقاط النهاية على أجهزة أخرى.</value></data>
+  <data name="Svc_ChatPrivateHttpConsentRequired" xml:space="preserve"><value>يتطلب السماح باتصال HTTP غير المشفّر داخل الشبكة الخاصة تأكيدك أن الأسئلة ومقتطفات المصادر ومفتاح API ستنتقل دون تشفير.</value></data>
   <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف المحادثات تلقائيًا تأكيدًا ثانيًا: تُحذف نهائيًا كل يوم المحادثات التي لم يطرأ عليها نشاط طوال هذه المدة، مع رسائلها وملاحظات ذاكرتها.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>محادثة الذكاء الاصطناعي معطَّلة. يمكن لأحد المسؤولين تفعيلها ضمن الإدارة &gt; نماذج الذكاء الاصطناعي المحلية.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>محادثة الذكاء الاصطناعي معطَّلة في إعدادات الخادم (ContextIndex:Chat:Allowed=false).</value></data>

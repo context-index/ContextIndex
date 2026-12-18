@@ -808,6 +808,48 @@ usare HTTPS. Il consenso viene registrato nell'audit e la sezione mostra poi <sp
   alt="La finestra di conferma per gli endpoint su altre macchine"
 />
 
+#### HTTP non cifrato nella rete privata {#private-network-http}
+
+Un server di modelli nella propria rete spesso non ha un certificato. Per un server di questo tipo attivare <span class="ci-ui" data-key="AiAllowPrivateHttp">Consenti HTTP non cifrato nella rete privata</span>
+(disponibile finché sono consentiti gli endpoint su altre macchine; disattivandoli si disattiva anche questo). L'interruttore apre
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Consentire HTTP non cifrato nella rete privata?</span>; selezionare
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Sono consapevole che il testo e la chiave API viaggiano non cifrati nella rete privata.</span> e confermare con
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">Consenti</span>, altrimenti l'interruttore torna indietro. Il consenso è registrato nell'audit
+(`chat.private-network-http-consented`, e la modifica stessa come `chat.settings-changed` con il valore precedente e quello nuovo), e la sezione
+mostra poi <span class="ci-ui" data-key="AiPrivateHttpConsentBy">HTTP non cifrato nella rete privata consentito da … il ….</span>
+
+Domande, estratti delle sorgenti, risposte e la chiave API viaggiano allora non cifrati: chiunque si trovi sul percorso di rete può leggerli e
+modificarli. Usarlo solo in una rete sotto il proprio controllo; HTTPS resta la scelta più sicura. ContextIndex limita il resto:
+
+- Un endpoint `http://` viene usato solo se **ogni** indirizzo in cui si risolve il suo nome è in una rete privata: `10.0.0.0/8`,
+  `172.16.0.0/12`, `192.168.0.0/16` o `fc00::/7` (indirizzi IPv6 locali univoci, anche scritti come indirizzi IPv6 mappati IPv4), oppure su questa
+  macchina (loopback). Gli indirizzi link-local (`169.254.0.0/16`, `fe80::/10`, dove rispondono i servizi di metadati dei cloud), `0.0.0.0`, il
+  multicast, il NAT di livello carrier (`100.64.0.0/10`) e gli indirizzi pubblici vengono rifiutati; un nome che si risolve in un solo indirizzo
+  pubblico tra indirizzi privati viene rifiutato del tutto.
+- Il nome viene risolto e verificato a ogni nuova connessione, e la connessione va all'indirizzo verificato stesso: una risposta DNS modificata
+  (DNS rebinding) non può quindi deviarla.
+- Queste connessioni non usano mai un proxy e i reindirizzamenti non vengono mai seguiti.
+- La chiave API non viene quindi mai inviata non cifrata a un indirizzo pubblico. Quando l'endpoint passa a un altro schema, host o porta, la
+  chiave memorizzata viene rimossa e va inserita di nuovo.
+- Al salvataggio il nome viene verificato una volta: se si risolve in un indirizzo fuori dalla rete privata, il campo URL mostra
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">HTTP non cifrato è consentito solo verso indirizzi della rete privata (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); llm.example.org non lo è.</span>
+  Un nome che in quel momento non si risolve viene salvato e verificato alla connessione.
+
+Tramite l'API HTTP, `allowPrivateNetworkHttp=true` richiede `privateNetworkHttpConsent=true`; nella CLI:
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="La finestra di conferma per HTTP non cifrato verso endpoint di modelli della rete privata"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="Gli endpoint di modelli facoltativi con HTTP non cifrato nella rete privata attivato e il relativo avviso"
+/>
+
 ### Ricerca sul web {#web-search}
 
 La ricerca sul web permette agli utenti di aggiungere risultati da Internet a una risposta. È facoltativa e disattivata per impostazione

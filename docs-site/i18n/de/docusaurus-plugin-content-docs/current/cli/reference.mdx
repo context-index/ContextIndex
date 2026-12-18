@@ -4351,20 +4351,21 @@ contextindex chat settings show
 Chat-Einstellungen ändern (--set name=value oder --file); Zustimmungen als Flags, wie in den Dialogen; das automatische Löschen von Unterhaltungen einzuschalten oder zu verkürzen (retentionDays) fragt noch einmal nach.
 
 ```text
-contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
+contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-private-network-http] [--consent-web-search]
 ```
 
 | | |
 |---|---|
 | Modus | Remote |
 | HTTP-API | `PUT /api/v1/admin/chat/settings` |
-| Auditiert | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.web-search-consented` |
+| Auditiert | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.private-network-http-consented`<br/>`chat.web-search-consented` |
 
 | Option | Beschreibung |
 |---|---|
 | `--set <name=value>` | Eine Einstellung ändern: ein Eigenschaftspfad (ohne Beachtung der Gross-/Kleinschreibung, Punkte für verschachtelte Objekte) und ein JSON-Wert oder Text. (wiederholbar) |
 | `--file <settings.json>` | Die Einstellungen durch das JSON einer Datei ersetzen (das Format von --json des Befehls show). |
 | `--consent-remote-endpoints` | Zustimmung, Fragen und Auszüge an Modellendpunkte auf anderen Rechnern zu senden. |
+| `--consent-private-network-http` | Zustimmung, Fragen, Auszüge und den API-Schlüssel unverschlüsselt (über HTTP ohne TLS) an Modellendpunkte im privaten Netzwerk zu senden. |
 | `--consent-web-search` | Zustimmung, Fragen an den Websuchanbieter zu senden. |
 
 ### `contextindex chat secrets list` {#chat-secrets-list}

@@ -4351,20 +4351,21 @@ contextindex chat settings show
 Αλλαγή των ρυθμίσεων συνομιλίας (--set name=value ή --file)· οι συναινέσεις ως σημαίες, όπως στα παράθυρα διαλόγου· η ενεργοποίηση ή η συντόμευση της αυτόματης διαγραφής συνομιλιών (retentionDays) ζητά ξανά επιβεβαίωση.
 
 ```text
-contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
+contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-private-network-http] [--consent-web-search]
 ```
 
 | | |
 |---|---|
 | Λειτουργία | Απομακρυσμένη |
 | HTTP API | `PUT /api/v1/admin/chat/settings` |
-| Καταγραφή ελέγχου | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.web-search-consented` |
+| Καταγραφή ελέγχου | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.private-network-http-consented`<br/>`chat.web-search-consented` |
 
 | Επιλογή | Περιγραφή |
 |---|---|
 | `--set <name=value>` | Αλλαγή μίας ρύθμισης: μια διαδρομή ιδιότητας (χωρίς διάκριση πεζών-κεφαλαίων, τελείες για ένθετα αντικείμενα) και μια τιμή JSON ή κείμενο. (επαναλαμβανόμενη) |
 | `--file <settings.json>` | Αντικατάσταση των ρυθμίσεων με το JSON ενός αρχείου (η μορφή του --json της εντολής show). |
 | `--consent-remote-endpoints` | Συναίνεση στην αποστολή ερωτήσεων και αποσπασμάτων σε τελικά σημεία μοντέλων σε άλλα μηχανήματα. |
+| `--consent-private-network-http` | Συναίνεση στην αποστολή ερωτήσεων, αποσπασμάτων και του κλειδιού API χωρίς κρυπτογράφηση (απλό HTTP) σε τελικά σημεία μοντέλων του ιδιωτικού δικτύου. |
 | `--consent-web-search` | Συναίνεση στην αποστολή ερωτήσεων στον πάροχο αναζήτησης στον ιστό. |
 
 ### `contextindex chat secrets list` {#chat-secrets-list}
