@@ -93,7 +93,9 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             Set(ConnectorCheckIds.Authentication, authentication, authentication != CheckStatus.Unknown ? message
                 : connectivity == CheckStatus.Verified ? ServiceMessages.PgNotTestedNoConnection : ServiceMessages.PgNotTestedUnreachable);
             if (tls is { } tlsStatus) Set(ConnectorCheckIds.Tls, tlsStatus, message);
-            logger.LogInformation("PostgreSQL connector test failed for {Server}: {Reason}", settings.ToString(), message);
+            // The log names the kind of failure, decided from the exception alone; the message (it names the role, the server and what the
+            // server answered) goes only into the check report shown to administrators.
+            logger.LogInformation("PostgreSQL connector test failed for {Server}: {Reason}", settings.ToString(), Failure(ex).Kind);
         }
 
         if (connection is not null)
@@ -236,51 +238,96 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         }
     }
 
-    /// <summary>Maps a connection failure to check statuses and an actionable message without secrets.</summary>
-    internal static (CheckStatus Connectivity, CheckStatus Authentication, CheckStatus? Tls, string Message) Classify(Exception ex, ConnectorSettings settings)
+    /// <summary>Why a connection failed (<see cref="Failure"/>): decided from the exception alone, so it may be written to logs.</summary>
+    internal enum ConnectionFailure
     {
-        var server = $"{settings.Host}:{settings.Port}";
+        SignInRejected,
+        MaintenanceDatabaseMissing,
+        TooManyClients,
+        NotAcceptingConnections,
+        ServerRejected,
+        ListenTimeout,
+        TlsHandshake,
+        HostUnknown,
+        Refused,
+        TimedOut,
+        ConnectTimeout,
+        TlsNotNegotiated,
+        CannotConnect,
+    }
+
+    /// <summary>
+    /// The kind of a connection failure and the exception that shows it (the whole exception, or the inner one that was recognized). Reads
+    /// no settings, so the kind contains nothing that was entered.
+    /// </summary>
+    internal static (ConnectionFailure Kind, Exception Cause) Failure(Exception ex)
+    {
         switch (ex)
         {
             case PostgresException pg when pg.SqlState is PostgresErrorCodes.InvalidPassword or PostgresErrorCodes.InvalidAuthorizationSpecification:
-                return (CheckStatus.Verified, CheckStatus.Failed, null,
-                    ServiceMessages.Format(ServiceMessages.PgAuthFailed, settings.Username));
+                return (ConnectionFailure.SignInRejected, ex);
             case PostgresException pg when pg.SqlState == PostgresErrorCodes.InvalidCatalogName:
-                return (CheckStatus.Verified, CheckStatus.Failed, null,
-                    ServiceMessages.Format(ServiceMessages.PgMaintenanceMissing, settings.MaintenanceDatabase, server));
-            // Reached, but no session: the sign-in fails (and blocks provisioning) with an explanation instead of the server's English text.
+                return (ConnectionFailure.MaintenanceDatabaseMissing, ex);
             case PostgresException pg when pg.SqlState == PostgresErrorCodes.TooManyConnections:
-                return (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgTooManyClients, server));
+                return (ConnectionFailure.TooManyClients, ex);
             case PostgresException pg when pg.SqlState == PostgresErrorCodes.CannotConnectNow:
-                return (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgNotAcceptingConnections, server));
-            case PostgresException pg:
-                return (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgRejected, pg.MessageText));
+                return (ConnectionFailure.NotAcceptingConnections, ex);
+            case PostgresException:
+                return (ConnectionFailure.ServerRejected, ex);
             case TimeoutException:
-                return (CheckStatus.Failed, CheckStatus.Unknown, null,
-                    ServiceMessages.Format(ServiceMessages.PgTimeoutListen, server, settings.ConnectTimeoutSeconds));
+                return (ConnectionFailure.ListenTimeout, ex);
         }
         for (var inner = ex; inner is not null; inner = inner.InnerException)
         {
             switch (inner)
             {
                 case AuthenticationException:
-                    return (CheckStatus.Verified, CheckStatus.Unknown, CheckStatus.Failed,
-                        ServiceMessages.Format(ServiceMessages.PgTlsHandshake, server, settings.CertificateValidation));
+                    return (ConnectionFailure.TlsHandshake, inner);
                 case SocketException socket when socket.SocketErrorCode == SocketError.HostNotFound || socket.SocketErrorCode == SocketError.NoData:
-                    return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgHostUnknown, settings.Host));
+                    return (ConnectionFailure.HostUnknown, inner);
                 case SocketException socket when socket.SocketErrorCode == SocketError.ConnectionRefused:
-                    return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgRefused, server));
+                    return (ConnectionFailure.Refused, inner);
                 case SocketException socket when socket.SocketErrorCode == SocketError.TimedOut:
-                    return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgTimedOut, server));
+                    return (ConnectionFailure.TimedOut, inner);
                 case TimeoutException:
-                    return (CheckStatus.Failed, CheckStatus.Unknown, null,
-                        ServiceMessages.Format(ServiceMessages.PgTimeoutShort, server, settings.ConnectTimeoutSeconds));
+                    return (ConnectionFailure.ConnectTimeout, inner);
             }
             if (inner is NpgsqlException && inner.Message.Contains("SSL", StringComparison.OrdinalIgnoreCase))
-                return (CheckStatus.Verified, CheckStatus.Unknown, CheckStatus.Failed,
-                    ServiceMessages.Format(ServiceMessages.PgTlsNotNegotiated, server, inner.Message));
+                return (ConnectionFailure.TlsNotNegotiated, inner);
         }
-        return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgCannotConnect, server));
+        return (ConnectionFailure.CannotConnect, ex);
+    }
+
+    /// <summary>Maps a connection failure to check statuses and an actionable message without secrets.</summary>
+    internal static (CheckStatus Connectivity, CheckStatus Authentication, CheckStatus? Tls, string Message) Classify(Exception ex, ConnectorSettings settings)
+    {
+        var server = $"{settings.Host}:{settings.Port}";
+        var (kind, cause) = Failure(ex);
+        return kind switch
+        {
+            ConnectionFailure.SignInRejected => (CheckStatus.Verified, CheckStatus.Failed, null,
+                ServiceMessages.Format(ServiceMessages.PgAuthFailed, settings.Username)),
+            ConnectionFailure.MaintenanceDatabaseMissing => (CheckStatus.Verified, CheckStatus.Failed, null,
+                ServiceMessages.Format(ServiceMessages.PgMaintenanceMissing, settings.MaintenanceDatabase, server)),
+            // Reached, but no session: the sign-in fails (and blocks provisioning) with an explanation instead of the server's English text.
+            ConnectionFailure.TooManyClients => (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgTooManyClients, server)),
+            ConnectionFailure.NotAcceptingConnections => (CheckStatus.Verified, CheckStatus.Failed, null,
+                ServiceMessages.Format(ServiceMessages.PgNotAcceptingConnections, server)),
+            ConnectionFailure.ServerRejected => (CheckStatus.Verified, CheckStatus.Failed, null,
+                ServiceMessages.Format(ServiceMessages.PgRejected, ((PostgresException)cause).MessageText)),
+            ConnectionFailure.ListenTimeout => (CheckStatus.Failed, CheckStatus.Unknown, null,
+                ServiceMessages.Format(ServiceMessages.PgTimeoutListen, server, settings.ConnectTimeoutSeconds)),
+            ConnectionFailure.TlsHandshake => (CheckStatus.Verified, CheckStatus.Unknown, CheckStatus.Failed,
+                ServiceMessages.Format(ServiceMessages.PgTlsHandshake, server, settings.CertificateValidation)),
+            ConnectionFailure.HostUnknown => (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgHostUnknown, settings.Host)),
+            ConnectionFailure.Refused => (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgRefused, server)),
+            ConnectionFailure.TimedOut => (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgTimedOut, server)),
+            ConnectionFailure.ConnectTimeout => (CheckStatus.Failed, CheckStatus.Unknown, null,
+                ServiceMessages.Format(ServiceMessages.PgTimeoutShort, server, settings.ConnectTimeoutSeconds)),
+            ConnectionFailure.TlsNotNegotiated => (CheckStatus.Verified, CheckStatus.Unknown, CheckStatus.Failed,
+                ServiceMessages.Format(ServiceMessages.PgTlsNotNegotiated, server, cause.Message)),
+            _ => (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgCannotConnect, server)),
+        };
     }
 
     private static async Task CheckTlsAsync(NpgsqlConnection connection, ConnectorSettings settings, Action<string, CheckStatus, string, string?> set,

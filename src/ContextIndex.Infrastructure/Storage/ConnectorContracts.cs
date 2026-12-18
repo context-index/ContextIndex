@@ -32,8 +32,18 @@ public sealed record ConnectorSettings
     /// was entered.
     /// </summary>
     public override string ToString() =>
-        $"{Printable(Username, NameCharacters)}@{Printable(Host, NameCharacters)}:{Printable(Port.ToString(System.Globalization.CultureInfo.InvariantCulture), Digits)} " +
+        $"{LogName(Username)}@{LogServer(Host, Port)} " +
         $"(ssl={Known(SslMode, ConnectorSslModes.All)}, validation={Known(CertificateValidation, ConnectorCertificateValidation.All)})";
+
+    /// <summary>
+    /// <c>host:port</c> for logs, rebuilt like <see cref="ToString"/> (any other character becomes <c>?</c>): only the characters a
+    /// server name consists of reach a log, never other text that was entered with it.
+    /// </summary>
+    public static string LogServer(string? host, int port) =>
+        $"{Printable(host, NameCharacters)}:{Printable(port.ToString(System.Globalization.CultureInfo.InvariantCulture), Digits)}";
+
+    /// <summary>A role (user) name for logs, rebuilt like <see cref="ToString"/> (any other character becomes <c>?</c>).</summary>
+    public static string LogName(string? name) => Printable(name, NameCharacters);
 
     private const string Digits = "0123456789";
 
@@ -128,9 +138,19 @@ public sealed record ConnectorTestReport
     public CheckStatus Status(string id) => Checks.FirstOrDefault(c => c.Id == id)?.Status ?? CheckStatus.Unknown;
 
     /// <summary>Messages of the checks that block provisioning (for the SQLite fallback explanation).</summary>
-    public IReadOnlyList<string> BlockingProblems() => Checks
-        .Where(c => c.Status is CheckStatus.Failed or CheckStatus.NotPermitted && c.Id is not ConnectorCheckIds.ProjectDatabases and not ConnectorCheckIds.ProvisioningProbe)
-        .Select(c => c.Message).ToList();
+    public IReadOnlyList<string> BlockingProblems() => Checks.Where(Blocks).Select(c => c.Message).ToList();
+
+    /// <summary>
+    /// The ids of the checks that block provisioning, for logs. They are taken from <see cref="ConnectorCheckIds.All"/> (in that order),
+    /// so a log names the failed checks without their messages (those name roles and servers; administrators see them in the
+    /// notification and on the connection page).
+    /// </summary>
+    public IReadOnlyList<string> BlockingCheckIds() =>
+        ConnectorCheckIds.All.Where(id => Checks.Any(c => Blocks(c) && string.Equals(c.Id, id, StringComparison.Ordinal))).ToList();
+
+    private static bool Blocks(ConnectorCheck check) =>
+        check.Status is CheckStatus.Failed or CheckStatus.NotPermitted
+        && check.Id is not ConnectorCheckIds.ProjectDatabases and not ConnectorCheckIds.ProvisioningProbe;
 }
 
 /// <summary>The operating systems of a PostgreSQL server, read from <c>version()</c> (<see cref="PostgresSetupFacts.OperatingSystem"/>).</summary>
