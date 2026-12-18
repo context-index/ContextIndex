@@ -205,6 +205,22 @@ public sealed class SignInMethodTests
     [InlineData("+41abc", null)]
     public void Phone_numbers_are_e164(string input, string? expected) => Assert.Equal(expected, PhoneNumbers.Normalize(input));
 
+    [Theory]
+    [InlineData("+41791234567", "+41791234567")]
+    [InlineData("+14155550100", "+14155550100")]
+    [InlineData(null, null)]
+    [InlineData("41791234567", null)]
+    [InlineData("+4179123456<", null)]
+    [InlineData("+41\u0667\u0669123456", null)]
+    [InlineData("+41\uFF17\uFF19123456", null)]
+    [InlineData("+41791234567\"", null)]
+    public void Sms_numbers_are_rebuilt_from_plus_and_ascii_digits(string? input, string? expected)
+    {
+        var rebuilt = PhoneNumbers.Canonical(input);
+        Assert.Equal(expected, rebuilt);
+        if (rebuilt is not null) Assert.False(ReferenceEquals(input, rebuilt));
+    }
+
     [Fact]
     public void Targets_are_masked()
     {
