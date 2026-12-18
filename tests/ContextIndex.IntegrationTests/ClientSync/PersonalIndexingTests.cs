@@ -112,7 +112,7 @@ public sealed class PersonalIndexingTests
 
     // ---- Indexing ------------------------------------------------------------------------------------------------------------------------
 
-    /// <summary>Waits until the project has <paramref name="count"/> finished client-sync runs and returns the latest.</summary>
+    /// <summary>Waits until the project has <paramref name="count"/> finished client-sync runs, waits until the server handled the end of the last one, and returns it.</summary>
     private static async Task<IndexRun> WaitForRunAsync(ClientSyncTestHost host, string projectId, int count)
     {
         var deadline = DateTimeOffset.UtcNow + TimeSpan.FromMinutes(3);
@@ -128,6 +128,8 @@ public sealed class PersonalIndexingTests
                     var run = finished[count - 1];
                     Assert.True(run.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors, $"{run.Status}: {run.Error} {run.Summary}");
                     Assert.Equal(PersonalIndexing.RequestedBy, run.RequestedBy);
+                    // The final status is saved before the end of the run is handled (pins released, counters): wait for that, not for a delay.
+                    await host.RunEndHandledAsync(run.Id);
                     return run;
                 }
             }
