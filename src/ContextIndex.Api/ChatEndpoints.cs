@@ -258,7 +258,8 @@ public static class ChatEndpoints
                 Results.Ok(await service.SaveSettingsAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
             .Audited("chat.settings-changed", "chat").WithSummary("Enable the chat; default, activated and per-project models; generation defaults and per-conversation limits, context, CPU/GPU, " +
                          "concurrency, queue, timeout, retention, memory, web search and endpoint settings (audited). Allowing remote endpoints requires " +
-                         "remoteEndpointsConsent=true; enabling web search requires webSearchConsent=true.")
+                         "remoteEndpointsConsent=true; allowing plain HTTP to endpoints in the private network (allowPrivateNetworkHttp) requires " +
+                         "privateNetworkHttpConsent=true; enabling web search requires webSearchConsent=true.")
             .WithDescription("settings.retentionDays: 0 (the default) keeps conversations until their user deletes them. Turning their automatic deletion on, or " +
                              "shortening it, needs the second confirmation confirmConversationCleanup=true (without it: 400 on RetentionDays); the change and every " +
                              "cleanup are audited.")

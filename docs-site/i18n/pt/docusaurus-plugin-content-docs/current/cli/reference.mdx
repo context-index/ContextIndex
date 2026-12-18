@@ -4282,20 +4282,21 @@ contextindex chat settings show
 Altera as definições do chat (--set name=value ou --file); consentimentos como sinalizadores, tal como nas caixas de diálogo; ativar ou encurtar a eliminação automática das conversas (retentionDays) pede nova confirmação.
 
 ```text
-contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
+contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-private-network-http] [--consent-web-search]
 ```
 
 | | |
 |---|---|
 | Modo | Remoto |
 | HTTP API | `PUT /api/v1/admin/chat/settings` |
-| Auditado | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.web-search-consented` |
+| Auditado | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.private-network-http-consented`<br/>`chat.web-search-consented` |
 
 | Opção | Descrição |
 |---|---|
 | `--set <name=value>` | Altera uma definição: um caminho de propriedade (sem distinção entre maiúsculas e minúsculas, pontos para objetos aninhados) e um valor JSON ou texto. (repetível) |
 | `--file <settings.json>` | Substitui as definições pelo JSON de um ficheiro (o formato de --json do comando show). |
 | `--consent-remote-endpoints` | Consentimento para enviar perguntas e excertos para endpoints de modelos noutras máquinas. |
+| `--consent-private-network-http` | Consentimento para enviar perguntas, excertos e a chave de API sem encriptação (HTTP simples) para endpoints de modelos da rede privada. |
 | `--consent-web-search` | Consentimento para enviar perguntas ao fornecedor de pesquisa na web. |
 
 ### `contextindex chat secrets list` {#chat-secrets-list}

@@ -398,6 +398,7 @@
   "The chat settings (models, generation, runtime, placement, endpoints, web search).": "Le impostazioni della chat (modelli, generazione, runtime, posizionamento, endpoint, ricerca web).",
   "Change chat settings (--set name=value or --file); consents as flags, like the dialogs; turning on or shortening the automatic deletion of conversations (retentionDays) asks once more.": "Modifica le impostazioni della chat (--set name=value o --file); i consensi come flag, come nelle finestre di dialogo; per attivare o accorciare l'eliminazione automatica delle conversazioni (retentionDays) viene chiesta un'ulteriore conferma.",
   "Consent to send questions and excerpts to model endpoints on other machines.": "Consenso all'invio di domande ed estratti a endpoint di modelli su altre macchine.",
+  "Consent to send questions, excerpts and the API key unencrypted (plain HTTP) to model endpoints in the private network.": "Consenso all'invio di domande, estratti e della chiave API non cifrati (HTTP semplice) a endpoint di modelli della rete privata.",
   "Consent to send questions to the web search provider.": "Consenso all'invio di domande al provider di ricerca web.",
   "Which chat secrets are stored (never their values).": "Quali segreti della chat sono memorizzati (mai i loro valori).",
   "Store a chat secret (huggingface-token or openai-api-key; value: prompt or CONTEXTINDEX_SECRET).": "Memorizza un segreto della chat (huggingface-token o openai-api-key; valore: richiesta interattiva o CONTEXTINDEX_SECRET).",

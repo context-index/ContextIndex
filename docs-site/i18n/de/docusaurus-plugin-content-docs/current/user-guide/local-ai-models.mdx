@@ -828,6 +828,48 @@ verwenden. Die Zustimmung wird im Audit-Protokoll festgehalten, und der Abschnit
   alt="Der Bestätigungsdialog für Endpunkte auf anderen Rechnern"
 />
 
+#### Unverschlüsseltes HTTP im privaten Netzwerk {#private-network-http}
+
+Ein Modellserver im eigenen Netzwerk hat oft kein Zertifikat. Für einen solchen Server schaltest du <span class="ci-ui" data-key="AiAllowPrivateHttp">Unverschlüsseltes HTTP im privaten Netzwerk erlauben</span>
+ein (verfügbar, solange Endpunkte auf anderen Rechnern erlaubt sind; schaltest du diese aus, wird auch er ausgeschaltet). Der Schalter öffnet
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Unverschlüsseltes HTTP im privaten Netzwerk erlauben?</span>; wähle
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Mir ist bewusst, dass Text und API-Schlüssel im privaten Netzwerk unverschlüsselt übertragen werden.</span> und bestätige mit
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">Erlauben</span>, sonst springt der Schalter zurück. Die Zustimmung wird im Audit-Protokoll festgehalten (`chat.private-network-http-consented`,
+die Änderung selbst als `chat.settings-changed` mit altem und neuem Wert), und der Abschnitt zeigt dann
+<span class="ci-ui" data-key="AiPrivateHttpConsentBy">Unverschlüsseltes HTTP im privaten Netzwerk erlaubt von … am ….</span>
+
+Fragen, Quellauszüge, Antworten und der API-Schlüssel werden dann unverschlüsselt übertragen: Wer auf dem Netzwerkweg mitlesen kann, kann sie lesen
+und verändern. Nutze es nur in einem Netzwerk, das du kontrollierst; HTTPS bleibt die sicherere Wahl. ContextIndex begrenzt den Rest:
+
+- Ein `http://`-Endpunkt wird nur verwendet, wenn **jede** Adresse, in die sein Name aufgelöst wird, in einem privaten Netzwerk liegt: `10.0.0.0/8`,
+  `172.16.0.0/12`, `192.168.0.0/16` oder `fc00::/7` (eindeutige lokale IPv6-Adressen, auch als IPv4-gemappte IPv6-Adressen geschrieben), oder auf
+  diesem Rechner (Loopback). Link-lokale Adressen (`169.254.0.0/16`, `fe80::/10`, unter denen Metadatendienste von Clouds antworten), `0.0.0.0`,
+  Multicast, Carrier-Grade-NAT (`100.64.0.0/10`) und öffentliche Adressen werden abgelehnt; ein Name, der neben privaten Adressen auch nur eine
+  öffentliche liefert, wird ganz abgelehnt.
+- Der Name wird für jede neue Verbindung aufgelöst und geprüft, und die Verbindung geht an die geprüfte Adresse selbst; eine geänderte
+  DNS-Antwort (DNS-Rebinding) kann sie daher nicht umlenken.
+- Diese Verbindungen verwenden nie einen Proxy, und Weiterleitungen werden nie befolgt.
+- Der API-Schlüssel wird deshalb nie unverschlüsselt an eine öffentliche Adresse gesendet. Zieht der Endpunkt auf ein anderes Schema, einen anderen
+  Host oder Port um, wird der gespeicherte Schlüssel entfernt und muss neu eingegeben werden.
+- Beim Speichern wird der Name einmal geprüft: Wird er in eine Adresse ausserhalb des privaten Netzwerks aufgelöst, zeigt das URL-Feld
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">Unverschlüsseltes HTTP ist nur zu Adressen im privaten Netzwerk erlaubt (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); llm.example.org gehört nicht dazu.</span>
+  Ein Name, der in diesem Moment nicht aufgelöst werden kann, wird gespeichert und beim Verbinden geprüft.
+
+Über die HTTP-API braucht `allowPrivateNetworkHttp=true` zusätzlich `privateNetworkHttpConsent=true`; in der CLI:
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="Der Bestätigungsdialog für unverschlüsseltes HTTP zu Modell-Endpunkten im privaten Netzwerk"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="Die optionalen Modell-Endpunkte mit eingeschaltetem unverschlüsseltem HTTP im privaten Netzwerk und seiner Warnung"
+/>
+
 ### Websuche {#web-search}
 
 Mit der Websuche können Benutzer Ergebnisse aus dem Internet in eine Antwort einbeziehen. Die Websuche ist optional und standardmässig aus, und sie
