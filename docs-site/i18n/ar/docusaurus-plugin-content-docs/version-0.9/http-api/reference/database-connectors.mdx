@@ -1,0 +1,465 @@
+---
+title: موصلات قواعد البيانات
+description: نقاط نهاية موصلات قواعد البيانات في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+اتصال PostgreSQL الذي يستخدمه ContextIndex لإنشاء قواعد بيانات المشاريع: ملف اتصال تعريفي واحد لكل نوع من الموصلات، وشهادات الجذر الموثوقة التي يمكن للملف التعريفي استخدامها، واختبار الاتصال. يتطلب الوصول جلسة مسؤول؛ ولا تُعاد كلمات المرور أبدًا. في واجهة الويب: [اتصالات قواعد البيانات](../../administration/database-connections).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | أنواع الموصلات مع ملف تعريف الاتصال الوحيد لكل منها (لا تُرجَع كلمات المرور أبدًا). | مسؤول |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | ملفات شهادات الجذر الموثوقة التي يمكن لملف تعريف الإشارة إليها (من مجلد certificates في دليل البيانات). | مسؤول |
+| [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | ملف تعريف الاتصال لنوع موصل. | مسؤول |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | إنشاء ملف تعريف الاتصال لنوع موصل (409 إذا كان موجودًا بالفعل: ملف تعريف واحد لكل نوع). | مسؤول |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | تعديل ملف تعريف الاتصال أو استبداله (تُبقي كلمة المرور الفارغة على الكلمة المخزَّنة؛ ويحمي version من التعديلات المتزامنة). | مسؤول |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | إزالة ملف تعريف الاتصال (409 ما دامت قواعد بيانات مشاريع على الخادم قيد الاستخدام). | مسؤول |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | اختبار ملف التعريف المحفوظ أو القيم غير المحفوظة: الاتصال، والمصادقة، والإصدار، وTLS، وCREATEDB، وpgvector، والصلاحيات. | مسؤول |
+
+## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
+
+أنواع الموصلات مع ملف تعريف الاتصال الوحيد لكل منها (لا تُرجَع كلمات المرور أبدًا).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors"
+```
+
+## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
+
+ملفات شهادات الجذر الموثوقة التي يمكن لملف تعريف الإشارة إليها (من مجلد certificates في دليل البيانات).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من السلاسل النصية |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/root-certificates"
+```
+
+## `GET /api/v1/admin/database-connectors/{type}` {#get-admin-database-connectors-type}
+
+ملف تعريف الاتصال لنوع موصل.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
+
+إنشاء ملف تعريف الاتصال لنوع موصل (409 إذا كان موجودًا بالفعل: ملف تعريف واحد لكل نوع).
+
+تُشفَّر كلمة المرور باستخدام ASP.NET Core Data Protection. دور وقت التشغيل المنفصل (دون CREATEDB) اختياري وموصى به. تُختبر القيم قبل حفظها: إذا تمكّن دور التهيئة من تسجيل الدخول لكنه لا يستطيع إنشاء قواعد البيانات (لا CREATEDB ولا صلاحية superuser)، فلا يُحفظ شيء وتكون الاستجابة 409 مع الرمز create-database-privilege-missing والدور والإصلاح (ALTER ROLE ... CREATEDB;). أما الخادم الذي يتعذّر الوصول إليه فيُحفظ مع اختباره الفاشل.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+مثال (PostgreSQL مع TLS ودور وقت تشغيل منفصل):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `201` | تم الإنشاء | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
+
+تعديل ملف تعريف الاتصال أو استبداله (تُبقي كلمة المرور الفارغة على الكلمة المخزَّنة؛ ويحمي version من التعديلات المتزامنة).
+
+يُختبر قبل الحفظ كما في POST: يُرفض دور التهيئة الذي لا يملك CREATEDB بالرمز 409 (create-database-privilege-missing)، إلا إذا كانت قواعد بيانات مشاريع تستخدم ملف التعريف بالفعل؛ وعندئذ يُحفظ التغيير ويبقى ملف التعريف غير قادر على التهيئة.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+مثال (PostgreSQL مع TLS ودور وقت تشغيل منفصل):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
+
+إزالة ملف تعريف الاتصال (409 ما دامت قواعد بيانات مشاريع على الخادم قيد الاستخدام).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
+
+اختبار ملف التعريف المحفوظ أو القيم غير المحفوظة: الاتصال، والمصادقة، والإصدار، وTLS، وCREATEDB، وpgvector، والصلاحيات.
+
+نتيجة كل فحص إحدى القيم verified أو notPermitted أو unknown أو failed. لا يُعدَّل الخادم ما لم يأذن allowProvisioningProbe=true صراحةً بإنشاء قاعدة بيانات مؤقتة وإزالتها.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `type` | المسار | سلسلة نصية | نعم |  | نوع الموصل.<br/>القيم الشائعة:<br/>- `postgresql`: خادم PostgreSQL مع pgvector. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (اختياري)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest)، يقبل null |
+
+مثال (اختبار ملف التعريف المحفوظ (فحوص للقراءة فقط)):
+
+```json
+{
+  "allowProvisioningProbe": false
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allowProvisioningProbe":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql/test"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `CheckStatus` {#schema-checkstatus}
+
+النوع: إحدى القيم `Verified`، `NotPermitted`، `Unknown`، `Failed`.
+
+### `ConnectorCheck` {#schema-connectorcheck}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `status` | [`CheckStatus`](#schema-checkstatus) | نعم |  |
+| `message` | سلسلة نصية | نعم |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+
+### `ConnectorTestReport` {#schema-connectortestreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `checks` | مصفوفة من [`ConnectorCheck`](#schema-connectorcheck) | نعم |  |
+| `serverVersion` | سلسلة نصية، يقبل null | لا |  |
+| `elapsedMs` | عدد صحيح (int64) | لا |  |
+| `testedAt` | سلسلة نصية (date-time) | لا |  |
+| `trigger` | سلسلة نصية، يقبل null | لا |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts)، يقبل null | لا |  |
+| `lacksCreateDatabase` | قيمة منطقية | لا |  |
+| `canProvision` | قيمة منطقية | لا |  |
+| `reachable` | قيمة منطقية | لا |  |
+
+### `DatabaseConnectorRequest` {#schema-databaseconnectorrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية، يقبل null | لا |  |
+| `host` | سلسلة نصية، يقبل null | لا |  |
+| `port` | عدد صحيح (int32) | لا |  |
+| `username` | سلسلة نصية، يقبل null | لا |  |
+| `password` | سلسلة نصية، يقبل null | لا |  |
+| `runtimeUsername` | سلسلة نصية، يقبل null | لا |  |
+| `runtimePassword` | سلسلة نصية، يقبل null | لا |  |
+| `clearRuntimeRole` | قيمة منطقية | لا |  |
+| `sslMode` | سلسلة نصية | لا |  |
+| `certificateValidation` | سلسلة نصية | لا |  |
+| `rootCertificateFile` | سلسلة نصية، يقبل null | لا |  |
+| `connectTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `commandTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `maintenanceDatabase` | سلسلة نصية، يقبل null | لا |  |
+| `version` | سلسلة نصية، يقبل null | لا |  |
+
+### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `connectorType` | سلسلة نصية | نعم |  |
+| `supported` | قيمة منطقية | نعم |  |
+| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview)، يقبل null | نعم |  |
+
+### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest)، يقبل null | لا |  |
+| `allowProvisioningProbe` | قيمة منطقية | لا |  |
+
+### `DatabaseConnectorView` {#schema-databaseconnectorview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `connectorType` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `host` | سلسلة نصية | نعم |  |
+| `port` | عدد صحيح (int32) | لا |  |
+| `username` | سلسلة نصية | نعم |  |
+| `hasPassword` | قيمة منطقية | لا |  |
+| `runtimeUsername` | سلسلة نصية، يقبل null | لا |  |
+| `hasRuntimePassword` | قيمة منطقية | لا |  |
+| `sslMode` | سلسلة نصية | نعم |  |
+| `certificateValidation` | سلسلة نصية | نعم |  |
+| `rootCertificateFile` | سلسلة نصية، يقبل null | لا |  |
+| `connectTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `commandTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `maintenanceDatabase` | سلسلة نصية | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `createdBy` | سلسلة نصية، يقبل null | لا |  |
+| `updatedAt` | سلسلة نصية (date-time) | لا |  |
+| `updatedBy` | سلسلة نصية، يقبل null | لا |  |
+| `lastTestedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastTestSucceeded` | قيمة منطقية، يقبل null | لا |  |
+| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport)، يقبل null | لا |  |
+| `projectDatabaseCount` | عدد صحيح (int32) | لا |  |
+| `version` | سلسلة نصية | نعم |  |
+
+### `PostgresSetupFacts` {#schema-postgressetupfacts}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `majorVersion` | عدد صحيح (int32) | لا |  |
+| `version` | سلسلة نصية | لا |  |
+| `versionText` | سلسلة نصية، يقبل null | لا |  |
+| `platform` | سلسلة نصية، يقبل null | لا |  |
+| `operatingSystem` | سلسلة نصية | لا |  |
+| `distribution` | سلسلة نصية، يقبل null | لا |  |
+| `managedService` | سلسلة نصية، يقبل null | لا |  |
+| `role` | سلسلة نصية، يقبل null | لا |  |
+| `superuser` | قيمة منطقية | لا |  |
+| `pgvectorStatus` | سلسلة نصية | لا |  |
+| `pgvectorVersion` | سلسلة نصية، يقبل null | لا |  |
+| `pgvectorTrusted` | قيمة منطقية، يقبل null | لا |  |
+| `pgvectorInTemplate1` | قيمة منطقية، يقبل null | لا |  |
+| `host` | سلسلة نصية، يقبل null | لا |  |
+| `port` | عدد صحيح (int32) | لا |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -1,0 +1,877 @@
+---
+title: Bildirim yönetimi
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin bildirim yönetimi uç noktaları.
+toc_max_heading_level: 2
+---
+
+Kurulumun bildirim kanalları: ayarları ve olay türü matrisiyle birlikte e-posta, Telegram ve webhook'lar, test
+mesajları, sistem webhook'ları, yeniden denemelerle birlikte teslim günlüğü ve kullanıcıların Telegram sohbetleri. Yalnızca yönetici oturumuyla erişilebilir; parolalar,
+token'lar ve webhook URL'leri hiçbir zaman döndürülmez. Web arayüzünde: [Bildirimler](../../administration/notifications).
+
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Kanal ayarları (gizli değerler yalnızca hasSmtpPassword/hasTelegramToken olarak), olay türü matrisi, sistem webhook'ları ve kuyruk sayıları. | Yönetici |
+| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Kanalları, teslim kurallarını, kanal politikalarını ve olay türü matrisini kaydet. Gizli değerler yalnızca yazılabilir: null korur, "" kaldırır (değerler olmadan denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Kayıtlı SMTP ayarlarıyla bir test e-postası gönder (varsayılan alıcı: yöneticinin kendi adresi). | Yönetici |
+| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Bot token'ını denetle (getMe) ve bir sohbet kimliğine test mesajı gönder (varsayılan: yöneticinin bağlı sohbeti). | Yönetici |
+| [`GET /api/v1/admin/notifications/webhooks`](#get-admin-notifications-webhooks) | Sistem webhook'ları (URL veya gizli değerler asla döndürülmez). | Yönetici |
+| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Bir sistem webhook'u ekle (URL, SSRF kurallarına göre denetlenir; URL ve gizli değerler şifrelenmiş olarak saklanır). | Yönetici |
+| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Tek bir sistem webhook'u (URL veya gizli değerler asla döndürülmez); oluşturulan bir webhook'un Location değeri. | Yönetici |
+| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Bir sistem webhook'unu değiştir (url null ise URL korunur; gizli değerler: null korur, "" kaldırır). | Yönetici |
+| [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Bir sistem webhook'unu kaldır. | Yönetici |
+| [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Bir sistem webhook'una şimdi test mesajı gönder. | Yönetici |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId> ile sayfalayın. | Yönetici |
+| [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Başarısız veya engellenmiş bir teslimi yeniden kuyruğa al (denetim kaydına alınır). | Yönetici |
+| [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Telegram sohbeti bağlı kullanıcılar. | Yönetici |
+| [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Bir kullanıcının Telegram sohbet kimliğini ayarla (veya null ile kaldır); kimlik yönetici tarafından doğrulanmış sayılır (denetim kaydına alınır). | Yönetici |
+
+## `GET /api/v1/admin/notifications` {#get-admin-notifications}
+
+Kanal ayarları (gizli değerler yalnızca hasSmtpPassword/hasTelegramToken olarak), olay türü matrisi, sistem webhook'ları ve kuyruk sayıları.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications"
+```
+
+## `PUT /api/v1/admin/notifications/settings` {#put-admin-notifications-settings}
+
+Kanalları, teslim kurallarını, kanal politikalarını ve olay türü matrisini kaydet. Gizli değerler yalnızca yazılabilir: null korur, "" kaldırır (değerler olmadan denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`NotificationSettingsUpdate`](#schema-notificationsettingsupdate) |
+
+Örnek (Varsayılanlar (kayıtlı gizli değerler korunur)):
+
+```json
+{
+  "settings": {
+    "enabled": true,
+    "email": {
+      "enabled": false,
+      "port": 587,
+      "security": "starttls",
+      "fromName": "ContextIndex",
+      "allowPasswordReset": true
+    },
+    "telegram": {
+      "enabled": false
+    },
+    "webhooks": {
+      "allowInternalTargets": false,
+      "allowHttp": false,
+      "allowPersonalWebhooks": false,
+      "timeoutSeconds": 10
+    },
+    "delivery": {
+      "dedupWindowMinutes": 30,
+      "maxPerRecipientPerHour": 30,
+      "maxAttempts": 6,
+      "retentionDays": 30
+    },
+    "channels": {},
+    "types": {}
+  }
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationAdminView`](#schema-notificationadminview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"enabled":true,"email":{"enabled":false,"port":587,"security":"starttls","fromName":"ContextIndex","allowPasswordReset":true},"telegram":{"enabled":false},"webhooks":{"allowInternalTargets":false,"allowHttp":false,"allowPersonalWebhooks":false,"timeoutSeconds":10},"delivery":{"dedupWindowMinutes":30,"maxPerRecipientPerHour":30,"maxAttempts":6,"retentionDays":30},"channels":{},"types":{}}}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/settings"
+```
+
+## `POST /api/v1/admin/notifications/test/email` {#post-admin-notifications-test-email}
+
+Kayıtlı SMTP ayarlarıyla bir test e-postası gönder (varsayılan alıcı: yöneticinin kendi adresi).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (isteğe bağlı)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`TestRequest`](#schema-testrequest), null olabilir |
+
+Örnek (Bir adrese test e-postası):
+
+```json
+{
+  "channel": "email",
+  "to": "ops@example.com"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"email","to":"ops@example.com"}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/test/email"
+```
+
+## `POST /api/v1/admin/notifications/test/telegram` {#post-admin-notifications-test-telegram}
+
+Bot token'ını denetle (getMe) ve bir sohbet kimliğine test mesajı gönder (varsayılan: yöneticinin bağlı sohbeti).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (isteğe bağlı)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`TestRequest`](#schema-testrequest), null olabilir |
+
+Örnek (Bir adrese test e-postası):
+
+```json
+{
+  "channel": "email",
+  "to": "ops@example.com"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"email","to":"ops@example.com"}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/test/telegram"
+```
+
+## `GET /api/v1/admin/notifications/webhooks` {#get-admin-notifications-webhooks}
+
+Sistem webhook'ları (URL veya gizli değerler asla döndürülmez).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks"
+```
+
+## `POST /api/v1/admin/notifications/webhooks` {#post-admin-notifications-webhooks}
+
+Bir sistem webhook'u ekle (URL, SSRF kurallarına göre denetlenir; URL ve gizli değerler şifrelenmiş olarak saklanır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
+
+Örnek (Microsoft Teams kanalı, uyarılar ve hatalar):
+
+```json
+{
+  "name": "Ops channel",
+  "url": "https://example.webhook.office.com/webhookb2/abc",
+  "format": "teams",
+  "eventTypes": [
+    "indexing.failed"
+  ],
+  "minSeverity": "warning",
+  "language": "en",
+  "enabled": true
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `201` | Oluşturuldu | `application/json`: [`WebhookView`](#schema-webhookview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks"
+```
+
+## `GET /api/v1/admin/notifications/webhooks/{id}` {#get-admin-notifications-webhooks-id}
+
+Tek bir sistem webhook'u (URL veya gizli değerler asla döndürülmez); oluşturulan bir webhook'un Location değeri.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | Sistem webhook'u kimliği. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `PUT /api/v1/admin/notifications/webhooks/{id}` {#put-admin-notifications-webhooks-id}
+
+Bir sistem webhook'unu değiştir (url null ise URL korunur; gizli değerler: null korur, "" kaldırır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | Sistem webhook'u kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
+
+Örnek (Microsoft Teams kanalı, uyarılar ve hatalar):
+
+```json
+{
+  "name": "Ops channel",
+  "url": "https://example.webhook.office.com/webhookb2/abc",
+  "format": "teams",
+  "eventTypes": [
+    "indexing.failed"
+  ],
+  "minSeverity": "warning",
+  "language": "en",
+  "enabled": true
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`WebhookView`](#schema-webhookview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `DELETE /api/v1/admin/notifications/webhooks/{id}` {#delete-admin-notifications-webhooks-id}
+
+Bir sistem webhook'unu kaldır.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | Sistem webhook'u kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/admin/notifications/webhooks/{id}/test` {#post-admin-notifications-webhooks-id-test}
+
+Bir sistem webhook'una şimdi test mesajı gönder.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | Sistem webhook'u kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/test"
+```
+
+## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
+
+Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId> ile sayfalayın.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `status` | sorgu | dize | hayır |  | Yalnızca bu durumdaki teslimler.<br/>Yaygın değerler:<br/>- `pending`: Gönderilmeyi bekliyor<br/>- `sending`: Gönderiliyor<br/>- `retrying`: Başarısız, daha sonra yeniden denenecek<br/>- `sent`: Teslim edildi<br/>- `failed`: Vazgeçildi<br/>- `suppressed`: Gönderilmedi (sessiz saatler, devre dışı kanal) |
+| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanala ait teslimler.<br/>Yaygın değerler:<br/>- `inapp`: Web arayüzünde<br/>- `email`: E-posta<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
+| `type` | sorgu | dize | hayır |  | Yalnızca bu bildirim türüne ait teslimler. |
+| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcı (kullanıcı kimliği). |
+| `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `before` | sorgu | tam sayı (int64) | hayır |  | Sayfalama imleci: yalnızca bu kimlikten daha eski teslimler (önceki sayfanın nextBefore değeri).<br/>Aralık: 1 ile sunucu sınırı arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`DeliveryPage`](#schema-deliverypage) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/deliveries"
+```
+
+## `POST /api/v1/admin/notifications/deliveries/{id}/retry` {#post-admin-notifications-deliveries-id-retry}
+
+Başarısız veya engellenmiş bir teslimi yeniden kuyruğa al (denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | tam sayı (int64) | evet |  | Teslim kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`DeliveryView`](#schema-deliveryview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/deliveries/5120/retry"
+```
+
+## `GET /api/v1/admin/notifications/telegram` {#get-admin-notifications-telegram}
+
+Telegram sohbeti bağlı kullanıcılar.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`TelegramRecipientView`](#schema-telegramrecipientview) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/telegram"
+```
+
+## `PUT /api/v1/admin/notifications/users/{userId}/telegram` {#put-admin-notifications-users-userid-telegram}
+
+Bir kullanıcının Telegram sohbet kimliğini ayarla (veya null ile kaldır); kimlik yönetici tarafından doğrulanmış sayılır (denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `userId` | yol | dize | evet |  | Kullanıcı kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`AdminTelegramRequest`](#schema-admintelegramrequest) |
+
+Örnek (Sohbet kimliğini ayarla):
+
+```json
+{
+  "chatId": "123456789"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"chatId":"123456789"}' \
+  "http://127.0.0.1:5184/api/v1/admin/notifications/users/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/telegram"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `AdminTelegramRequest` {#schema-admintelegramrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `chatId` | dize, null olabilir | evet |  |
+
+### `ChannelPolicy` {#schema-channelpolicy}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `allowUsers` | mantıksal | hayır |  |
+| `minSeverity` | dize | hayır |  |
+
+### `DeliveryPage` {#schema-deliverypage}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `items` | [`DeliveryView`](#schema-deliveryview) dizisi | evet |  |
+| `nextBeforeId` | tam sayı (int64), null olabilir | evet |  |
+| `statusCounts` | dize anahtarlardan tam sayı (int32) değerlerine eşleme | evet |  |
+
+### `DeliverySettings` {#schema-deliverysettings}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `dedupWindowMinutes` | tam sayı (int32) | hayır |  |
+| `maxPerRecipientPerHour` | tam sayı (int32) | hayır |  |
+| `maxAttempts` | tam sayı (int32) | hayır |  |
+| `retentionDays` | tam sayı (int32) | hayır |  |
+
+### `DeliveryView` {#schema-deliveryview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | tam sayı (int64) | hayır |  |
+| `eventId` | dize (uuid) | hayır |  |
+| `eventType` | dize | evet |  |
+| `severity` | dize | evet |  |
+| `channel` | dize | evet |  |
+| `userId` | dize, null olabilir | hayır |  |
+| `userName` | dize, null olabilir | hayır |  |
+| `target` | dize | evet |  |
+| `title` | dize | evet |  |
+| `status` | dize | evet |  |
+| `attempts` | tam sayı (int32) | hayır |  |
+| `lastError` | dize, null olabilir | hayır |  |
+| `createdAt` | dize (date-time) | hayır |  |
+| `updatedAt` | dize (date-time) | hayır |  |
+| `sentAt` | dize (date-time), null olabilir | hayır |  |
+| `nextAttemptAt` | dize (date-time) | hayır |  |
+| `culture` | dize | hayır |  |
+
+### `EmailChannelSettings` {#schema-emailchannelsettings}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `enabled` | mantıksal | hayır |  |
+| `host` | dize, null olabilir | hayır |  |
+| `port` | tam sayı (int32) | hayır |  |
+| `security` | dize | hayır |  |
+| `userName` | dize, null olabilir | hayır |  |
+| `fromAddress` | dize, null olabilir | hayır |  |
+| `fromName` | dize | hayır |  |
+| `allowPasswordReset` | mantıksal | hayır |  |
+
+### `NotificationAdminView` {#schema-notificationadminview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `settings` | [`NotificationSettings`](#schema-notificationsettings) | evet |  |
+| `hasSmtpPassword` | mantıksal | hayır |  |
+| `hasTelegramToken` | mantıksal | hayır |  |
+| `configuredBaseUrl` | dize, null olabilir | hayır |  |
+| `types` | [`NotificationTypeView`](#schema-notificationtypeview) dizisi | hayır |  |
+| `webhooks` | [`WebhookView`](#schema-webhookview) dizisi | hayır |  |
+| `pendingDeliveries` | tam sayı (int32) | hayır |  |
+| `failedDeliveries24h` | tam sayı (int32) | hayır |  |
+
+### `NotificationSettings` {#schema-notificationsettings}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `enabled` | mantıksal | hayır |  |
+| `publicBaseUrl` | dize, null olabilir | hayır |  |
+| `email` | [`EmailChannelSettings`](#schema-emailchannelsettings) | hayır |  |
+| `telegram` | [`TelegramChannelSettings`](#schema-telegramchannelsettings) | hayır |  |
+| `webhooks` | [`WebhookPolicySettings`](#schema-webhookpolicysettings) | hayır |  |
+| `delivery` | [`DeliverySettings`](#schema-deliverysettings) | hayır |  |
+| `channels` | dize anahtarlardan [`ChannelPolicy`](#schema-channelpolicy) değerlerine eşleme | hayır |  |
+| `types` | dize anahtarlardan [`TypePolicy`](#schema-typepolicy) değerlerine eşleme | hayır |  |
+
+### `NotificationSettingsUpdate` {#schema-notificationsettingsupdate}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `settings` | [`NotificationSettings`](#schema-notificationsettings) | evet |  |
+| `smtpPassword` | dize, null olabilir | hayır |  |
+| `telegramBotToken` | dize, null olabilir | hayır |  |
+
+### `NotificationTestResult` {#schema-notificationtestresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `success` | mantıksal | evet |  |
+| `error` | dize, null olabilir | evet |  |
+| `deliveryId` | tam sayı (int64), null olabilir | evet |  |
+| `detail` | dize, null olabilir | hayır |  |
+
+### `NotificationTypeView` {#schema-notificationtypeview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `group` | dize | evet |  |
+| `typicalSeverity` | dize | evet |  |
+| `administratorsOnly` | mantıksal | evet |  |
+| `administratorsOnlyByDefault` | mantıksal | evet |  |
+| `mandatory` | mantıksal | evet |  |
+| `defaultChannels` | dize dizisi | evet |  |
+| `catalogDefaultChannels` | dize dizisi | evet |  |
+| `scope` | dize | evet |  |
+| `pluginId` | dize, null olabilir | hayır |  |
+| `pluginName` | dize, null olabilir | hayır |  |
+| `name` | dize, null olabilir | hayır |  |
+| `description` | dize, null olabilir | hayır |  |
+| `available` | mantıksal | hayır |  |
+| `unavailable` | dize, null olabilir | hayır |  |
+| `unavailableDetail` | dize, null olabilir | hayır |  |
+
+### `TelegramChannelSettings` {#schema-telegramchannelsettings}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `enabled` | mantıksal | hayır |  |
+| `botUsername` | dize, null olabilir | hayır |  |
+
+### `TelegramRecipientView` {#schema-telegramrecipientview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `userId` | dize | evet |  |
+| `userName` | dize | evet |  |
+| `chatId` | dize | evet |  |
+| `verifiedAt` | dize (date-time), null olabilir | evet |  |
+| `verifiedBy` | dize, null olabilir | evet |  |
+
+### `TestRequest` {#schema-testrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `channel` | dize, null olabilir | hayır |  |
+| `to` | dize, null olabilir | hayır |  |
+
+### `TypePolicy` {#schema-typepolicy}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `administratorsOnly` | mantıksal, null olabilir | hayır |  |
+| `mandatory` | mantıksal | hayır |  |
+| `channels` | dize dizisi, null olabilir | hayır |  |
+
+### `WebhookPolicySettings` {#schema-webhookpolicysettings}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `allowInternalTargets` | mantıksal | hayır |  |
+| `allowHttp` | mantıksal | hayır |  |
+| `allowPersonalWebhooks` | mantıksal | hayır |  |
+| `timeoutSeconds` | tam sayı (int32) | hayır |  |
+
+### `WebhookRequest` {#schema-webhookrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize, null olabilir | hayır |  |
+| `url` | dize, null olabilir | hayır |  |
+| `format` | dize | hayır |  |
+| `secretHeaderName` | dize, null olabilir | hayır |  |
+| `secretHeaderValue` | dize, null olabilir | hayır |  |
+| `signingKey` | dize, null olabilir | hayır |  |
+| `eventTypes` | dize dizisi, null olabilir | hayır |  |
+| `minSeverity` | dize | hayır |  |
+| `language` | dize | hayır |  |
+| `enabled` | mantıksal | hayır |  |
+
+### `WebhookView` {#schema-webhookview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize (uuid) | evet |  |
+| `name` | dize | evet |  |
+| `display` | dize | evet |  |
+| `format` | dize | evet |  |
+| `secretHeaderName` | dize, null olabilir | hayır |  |
+| `hasSecretHeader` | mantıksal | hayır |  |
+| `hasSigningKey` | mantıksal | hayır |  |
+| `eventTypes` | dize dizisi | hayır |  |
+| `minSeverity` | dize | hayır |  |
+| `language` | dize | hayır |  |
+| `enabled` | mantıksal | hayır |  |
+| `personal` | mantıksal | hayır |  |
+| `createdAt` | dize (date-time) | hayır |  |
+| `lastSuccessAt` | dize (date-time), null olabilir | hayır |  |
+| `lastFailureAt` | dize (date-time), null olabilir | hayır |  |
+| `lastError` | dize, null olabilir | hayır |  |
+
+{/* END GENERATED API REFERENCE */}
