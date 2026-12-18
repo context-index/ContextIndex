@@ -889,7 +889,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Changed badge `admin.database-connections.new-project-defaults.save-bar.changed` (element): 3 / 0 / 0 — **changed**
         - Discard changes `admin.database-connections.new-project-defaults.save-bar.discard` (action): 3 / 0 / 0 — **changed**
       - The shared database is available for new projects only in compatibility mode (ContextIndex:Storage:AllowSharedStorage). `admin.database-connections.new-project-defaults.shared-hint` (element): 2 / 0 / 0 — **changed**
-    - PostgreSQL connection `admin.database-connections.postgres-connection` (section): 8 / 0 / 0 — **changed**
+    - PostgreSQL connection `admin.database-connections.postgres-connection` (section): 8 / 0 / 0
       - Authorize a provisioning test `admin.database-connections.postgres-connection.allow-probe` (setting): 8 / 0 / 0 — **changed**
       - Certificate validation `admin.database-connections.postgres-connection.certificate-validation` (setting): 8 / 0 / 0 — **changed**
       - Connection timeout `admin.database-connections.postgres-connection.connect-timeout` (setting): 8 / 0 / 0 — **changed**
@@ -945,12 +945,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Configuration that allows the folders `admin.diagnostics.source-policy.fix-snippets` (element): 0 / 0 / 0 — **changed**
       - All registered folders comply with the source policy. `admin.diagnostics.source-policy.ok` (element): 0 / 0 / 0 — **changed**
       - {0} registered folders violate the source policy and are not indexed `admin.diagnostics.source-policy.violations` (element): 0 / 0 / 0
-    - Storage & tools `admin.diagnostics.storage` (element): 2 / 0 / 0 — **changed**
+    - Storage & tools `admin.diagnostics.storage` (element): 2 / 0 / 0
     - System `admin.diagnostics.system` (element): 3 / 0 / 0 — **changed**
   - Logs `admin.logs` (page): 6 / 0 / 0 — **changed**
     - Delete logs `admin.logs.delete` (dialog): 3 / 0 / 0 — **changed**
-      - Delete `admin.logs.delete.confirm` (action): 3 / 0 / 0
-    - Send logs by e-mail `admin.logs.email` (dialog): 3 / 0 / 0
+      - Delete `admin.logs.delete.confirm` (action): 3 / 0 / 0 — **changed**
+    - Send logs by e-mail `admin.logs.email` (dialog): 3 / 0 / 0 — **changed**
     - Entries `admin.logs.entries` (element): 4 / 0 / 0 — **changed**
       - Entries shown `admin.logs.entries.footer` (element): 2 / 0 / 0 — **changed**
     - Log entry `admin.logs.entry` (dialog): 4 / 0 / 0 — **changed**
@@ -964,15 +964,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Reset filters `admin.logs.filters.reset` (action): 3 / 0 / 0 — **changed**
       - Search text `admin.logs.filters.text` (setting): 3 / 0 / 0 — **changed**
       - Time `admin.logs.filters.time` (setting): 5 / 0 / 0 — **changed**
-      - Trace id `admin.logs.filters.trace-id` (setting): 1 / 0 / 0
+      - Trace id `admin.logs.filters.trace-id` (setting): 1 / 0 / 0 — **changed**
       - User `admin.logs.filters.user` (setting): 1 / 0 / 0 — **changed**
       - Verify integrity `admin.logs.filters.verify` (action): 1 / 0 / 0 — **changed**
-    - Logs `admin.logs.header` (section): 2 / 0 / 0
+    - Logs `admin.logs.header` (section): 2 / 0 / 0 — **changed**
       - Export `admin.logs.header.export` (action): 2 / 0 / 0 — **changed**
       - Live tail `admin.logs.header.live-tail` (action): 2 / 0 / 0 — **changed**
-    - Logs are redacted `admin.logs.redaction` (behavior): 4 / 0 / 0
-    - Log store facts `admin.logs.store-facts` (element): 2 / 0 / 0
-    - Log streams `admin.logs.tabs` (section): 2 / 0 / 0
+    - Logs are redacted `admin.logs.redaction` (behavior): 4 / 0 / 0 — **changed**
+    - Log store facts `admin.logs.store-facts` (element): 2 / 0 / 0 — **changed**
+    - Log streams `admin.logs.tabs` (section): 2 / 0 / 0 — **changed**
   - Embedding models `admin.models` (page): 24 / 0 / 0 — **changed**
     - Embedding models `admin.models.access` (behavior): 6 / 0 / 0 — **changed**
     - Hardware `admin.models.hardware-tab` (section): 2 / 0 / 0 — **changed**
@@ -2065,13 +2065,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Sign-in methods `admin.sign-in` (page): 8 / 0 / 0 — **changed**
     - Discard changes `admin.sign-in.discard` (action): 1 / 0 / 0 — **changed**
     - Loading `admin.sign-in.loading` (element): 2 / 0 / 0 — **changed**
-    - Allowed methods `admin.sign-in.methods` (section): 1 / 0 / 0
+    - Allowed methods `admin.sign-in.methods` (section): 1 / 0 / 0 — **changed**
       - Authenticator app `admin.sign-in.methods.authenticator` (setting): 6 / 0 / 0 — **changed**
-      - Code by e-mail `admin.sign-in.methods.email-codes` (setting): 6 / 0 / 0
-      - Passkey `admin.sign-in.methods.passkeys` (setting): 6 / 0 / 0
+      - Code by e-mail `admin.sign-in.methods.email-codes` (setting): 6 / 0 / 0 — **changed**
+      - Passkey `admin.sign-in.methods.passkeys` (setting): 6 / 0 / 0 — **changed**
       - Sign-in links by e-mail `admin.sign-in.methods.sign-in-links` (setting): 6 / 0 / 0 — **changed**
       - Code by SMS `admin.sign-in.methods.sms` (setting): 6 / 0 / 0 — **changed**
-    - Who needs a second factor `admin.sign-in.requirement` (section): 1 / 0 / 0
+    - Who needs a second factor `admin.sign-in.requirement` (section): 1 / 0 / 0 — **changed**
       - Local accounts with a second factor `admin.sign-in.requirement.coverage` (element): 1 / 0 / 0 — **changed**
       - Who needs a second factor `admin.sign-in.requirement.option` (setting): 1 / 0 / 0 — **changed**
       - Remember devices (days) `admin.sign-in.requirement.remember-days` (setting): 6 / 0 / 0 — **changed**
@@ -2263,7 +2263,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Rename conversation `chat.header.rename` (action): 1 / 0 / 0 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 1 / 0 / 0 — **changed**
     - New conversation `chat.header.title` (element): 5 / 0 / 0 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0 — **changed**
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0
   - The chat could not be loaded. `chat.load-error` (element): 1 / 0 / 0 — **changed**
   - Loading `chat.loading` (element): 3 / 0 / 0 — **changed**
   - Conversation `chat.log` (section): 1 / 0 / 0 — **changed**
@@ -2279,7 +2279,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
       - Documentation pages `chat.log.answer.documentation` (element): 15 / 0 / 0
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 1 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
@@ -2295,8 +2295,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
       - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
     - Allow access to your projects? `chat.log.consent` (section): 1 / 0 / 0
       - Allow for this conversation `chat.log.consent.allow` (action): 1 / 0 / 0 — **changed**
@@ -2329,7 +2329,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export as .md `chat.memory-drawer.conversation.export` (action): 1 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 1 / 0 / 0 — **changed**
       - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
     - All my conversations `chat.memory-drawer.user` (section): 1 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.user.clear` (action): 1 / 0 / 0
       - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 1 / 0 / 0
@@ -2415,13 +2415,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0
   - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0
     - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0
-    - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0
+    - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0 — **changed**
   - Configuration: database `config.database` (section): 0 / 0 / 0 — **changed**
     - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0
     - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0
-    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0 — **changed**
+    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0
     - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0
-    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0 — **changed**
+    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0
   - Configuration: documentation `config.documentation` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Documentation:BaseUrl `config.documentation.base-url` (setting): 2 / 0 / 0 — **changed**
   - Configuration: embeddings `config.embeddings` (section): 0 / 0 / 0 — **changed**
@@ -43806,7 +43806,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/indexing-performance`: 80 feature(s)
 - `administration/logs`: 46 feature(s)
 - `administration/monitoring`: 71 feature(s)
-- `administration/notifications`: 65 feature(s)
+- `administration/notifications`: 68 feature(s)
 - `administration/oauth-clients`: 46 feature(s)
 - `administration/observability`: 87 feature(s)
 - `administration/password-recovery`: 19 feature(s)
@@ -43816,14 +43816,14 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugins`: 232 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 5 feature(s)
-- `administration/security-and-audit`: 9 feature(s)
+- `administration/security-and-audit`: 11 feature(s)
 - `administration/security-hardening`: 26 feature(s)
 - `administration/settings`: 106 feature(s)
 - `administration/sign-in-methods`: 50 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 124 feature(s)
-- `administration/usage-statistics`: 9 feature(s)
-- `administration/users-and-access`: 16 feature(s)
+- `administration/usage-statistics`: 10 feature(s)
+- `administration/users-and-access`: 18 feature(s)
 - `cli/backup`: 2 feature(s)
 - `cli/index`: 11 feature(s)
 - `cli/install`: 2 feature(s)
@@ -43892,7 +43892,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 89 feature(s)
 - `user-guide/knowledge-explorer`: 136 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 202 feature(s)
+- `user-guide/local-ai-models`: 204 feature(s)
 - `user-guide/mcp-analytics`: 62 feature(s)
 - `user-guide/model-performance`: 60 feature(s)
 - `user-guide/models-and-embeddings`: 287 feature(s)
@@ -43900,10 +43900,10 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/my-usage`: 84 feature(s)
 - `user-guide/operations-dashboard`: 97 feature(s)
 - `user-guide/overview`: 113 feature(s)
-- `user-guide/projects`: 118 feature(s)
+- `user-guide/projects`: 121 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
 - `user-guide/reports`: 47 feature(s)
-- `user-guide/search`: 18 feature(s)
+- `user-guide/search`: 19 feature(s)
 - `user-guide/search-quality`: 73 feature(s)
 - `user-guide/signing-in`: 136 feature(s)
 - `user-guide/support`: 8 feature(s)

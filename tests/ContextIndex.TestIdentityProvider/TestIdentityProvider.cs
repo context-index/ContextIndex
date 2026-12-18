@@ -136,7 +136,7 @@ public sealed class TestIdentityProvider : IAsyncDisposable
                 return Respond(redirectUri, responseMode, new() { ["error"] = "invalid_request", ["error_description"] = "PKCE (S256) is required.", ["state"] = state });
             var id = Random();
             pending[id] = new PendingAuthorization(redirectUri, responseMode, state, q["nonce"].ToString(), q["code_challenge"].ToString(), q["scope"].ToString());
-            return LoginPage(id, null);
+            return SignInForm(id, null);
         });
 
         web.MapPost("/login", async (HttpContext http) =>
@@ -150,7 +150,7 @@ public sealed class TestIdentityProvider : IAsyncDisposable
             {
                 var retry = Random();
                 pending[retry] = request;
-                return LoginPage(retry, "Invalid user name or password.");
+                return SignInForm(retry, "Invalid user name or password.");
             }
             var code = Random();
             codes[code] = new IssuedCode(request, user, DateTimeOffset.UtcNow.AddMinutes(2));
@@ -238,7 +238,11 @@ public sealed class TestIdentityProvider : IAsyncDisposable
         return Results.Redirect(redirectUri + separator + string.Join("&", values.Select(p => p.Key + "=" + Uri.EscapeDataString(p.Value!))));
     }
 
-    private static IResult LoginPage(string requestId, string? error) => Results.Content(
+    /// <summary>
+    /// The sign-in form of a pending authorization request. It only shows the form: the user name and password are checked by <c>/login</c>
+    /// against the request it stored, so the request checks before it (response type, scope, PKCE, the cancel button) guard nothing secret.
+    /// </summary>
+    private static IResult SignInForm(string requestId, string? error) => Results.Content(
         "<!doctype html><html><head><title>Test identity provider</title></head><body>" +
         "<h1>Test identity provider (simulated company sign-in)</h1>" +
         (error is null ? "" : "<p role=\"alert\">" + WebUtility.HtmlEncode(error) + "</p>") +
