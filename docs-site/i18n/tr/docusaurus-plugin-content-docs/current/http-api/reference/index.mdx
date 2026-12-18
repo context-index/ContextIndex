@@ -100,7 +100,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [İzleme](./reference/monitoring) | 12 | Oturum |
 | [Bildirimlerim](./reference/my-notifications) | 10 | Oturum |
 | [Hesap](./reference/account) | 3 | Okuma, Oturum |
-| [Yönetim](./reference/administration) | 173 | Yönetici |
+| [Yönetim](./reference/administration) | 174 | Yönetici |
 | [Kullanıcılar ve erişim](./reference/users-and-access) | 11 | Yönetici |
 | [Oturum açma yöntemleri](./reference/sign-in-methods) | 5 | Yönetici |
 | [Sohbet yönetimi](./reference/chat-administration) | 28 | Yönetici |
@@ -113,7 +113,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 430 uç nokta.
+24 grupta 431 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -274,6 +274,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Proje izni atamaları (kullanıcılar, roller, gruplar). | Yönetim | Yönetici |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Geçerli kaynak klasör politikası (izin verilen kök dizinler, reddedilen veri dizini, uzak sunucular) ve bu politikayı ihlal eden kayıtlı klasörler, bunları düzelten yapılandırmayla birlikte. | Yönetim | Yönetici |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Bir klasör yolunu (veya gitMode=RemoteMirror ile uzak bir URL'yi) hiçbir şey kaydetmeden kaynak politikasına göre denetle. | Yönetim | Yönetici |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Bir yöneticinin kaynak klasör olarak seçebileceği klasörleri her seferinde bir düzey listeler (yalnızca klasör adları, asla dosyalar). | Yönetim | Yönetici |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Denetim günlüğü (en yeni önce); aktör, eylem, alan, kanal, hedef ve zamana göre filtrelenebilir. | Yönetim | Yönetici |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Denetim günlüğünü GET /admin/audit filtreleriyle CSV (varsayılan) veya JSON olarak dışa aktar (en yeni önce, en fazla 100.000 kayıt; denetim kaydına alınır). | Yönetim | Yönetici |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Hugging Face'te ONNX dışa aktarımı olan embedding modellerini arar (feature-extraction ve sentence-similarity; iki giden HTTPS isteği): dil, çok dilli, serbest lisans, tahmini boyut ve hassasiyet filtreleri; indirme, beğeni veya güncellemeye göre sıralama. | Yönetim | Yönetici |

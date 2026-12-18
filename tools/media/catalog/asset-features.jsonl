@@ -14800,6 +14800,7 @@
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage", "relation": "shows", "origin": "auto", "rule": "string ProjectUsage"}
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage.analytics", "relation": "shows", "origin": "auto", "rule": "string Operation"}
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage.range", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:projects/wizard-browse", "feature": "projects.new", "relation": "shows", "origin": "auto", "rule": "route /projects/new"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.toasts", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

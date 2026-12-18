@@ -100,7 +100,7 @@ e altri strumenti possono leggerle:
 | [Monitoraggio](./reference/monitoring) | 12 | Sessione |
 | [Le mie notifiche](./reference/my-notifications) | 10 | Sessione |
 | [Account](./reference/account) | 3 | Lettura, Sessione |
-| [Amministrazione](./reference/administration) | 173 | Amministratore |
+| [Amministrazione](./reference/administration) | 174 | Amministratore |
 | [Utenti e accesso](./reference/users-and-access) | 11 | Amministratore |
 | [Metodi di accesso](./reference/sign-in-methods) | 5 | Amministratore |
 | [Amministrazione della chat](./reference/chat-administration) | 28 | Amministratore |
@@ -113,7 +113,7 @@ e altri strumenti possono leggerle:
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-430 endpoint in 24 gruppi.
+431 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -274,6 +274,7 @@ e altri strumenti possono leggerle:
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Permessi concessi sul progetto (utenti, ruoli, gruppi). | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Criteri effettivi per le cartelle sorgente (radici consentite, directory dei dati negata, host remoti) e le cartelle registrate che li violano, con la configurazione che le corregge. | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Verificare un percorso di cartella (o un URL remoto con gitMode=RemoteMirror) rispetto ai criteri delle sorgenti, senza salvare nulla. | Amministrazione | Amministratore |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Elenca le cartelle che un amministratore può scegliere come cartelle sorgente, un livello alla volta (solo nomi di cartelle, mai file). | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Registro di audit (dal più recente), filtrabile per attore, azione, area, canale, destinazione e ora. | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Esportare il registro di audit come CSV (predefinito) o JSON con i filtri di GET /admin/audit (dal più recente, al massimo 100.000 voci; registrato nell'audit). | Amministrazione | Amministratore |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Cercare su Hugging Face modelli di embedding con un export ONNX (feature-extraction e sentence-similarity; due richieste HTTPS in uscita): filtri per lingua, multilingue, licenza permissiva, dimensione stimata e precisione; ordinamento per download, mi piace o aggiornamento. | Amministrazione | Amministratore |

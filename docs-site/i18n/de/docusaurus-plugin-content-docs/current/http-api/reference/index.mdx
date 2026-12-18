@@ -100,7 +100,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Überwachung](./reference/monitoring) | 12 | Sitzung |
 | [Meine Benachrichtigungen](./reference/my-notifications) | 10 | Sitzung |
 | [Konto](./reference/account) | 3 | Lesen, Sitzung |
-| [Administration](./reference/administration) | 173 | Administrator |
+| [Administration](./reference/administration) | 174 | Administrator |
 | [Benutzer und Zugriff](./reference/users-and-access) | 11 | Administrator |
 | [Anmeldemethoden](./reference/sign-in-methods) | 5 | Administrator |
 | [Chat-Administration](./reference/chat-administration) | 28 | Administrator |
@@ -113,7 +113,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-430 Endpunkte in 24 Gruppen.
+431 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -274,6 +274,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Projektfreigaben (Benutzer, Rollen, Gruppen). | Administration | Administrator |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Effektive Quellordner-Richtlinie (erlaubte Wurzeln, gesperrtes Datenverzeichnis, Remote-Hosts) und die registrierten Ordner, die dagegen verstossen, mit der Konfiguration, die das behebt. | Administration | Administrator |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Einen Ordnerpfad (oder mit gitMode=RemoteMirror eine Remote-URL) gegen die Quellrichtlinie prüfen, ohne etwas zu speichern. | Administration | Administrator |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Listet die Ordner, die ein Administrator als Quellordner wählen darf, eine Ebene nach der anderen (nur Ordnernamen, nie Dateien). | Administration | Administrator |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Audit-Protokoll (neueste zuerst), filterbar nach Akteur, Aktion, Bereich, Kanal, Ziel und Zeit. | Administration | Administrator |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100.000 Einträge; wird auditiert). | Administration | Administrator |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Hugging Face nach Embedding-Modellen mit ONNX-Export durchsuchen (feature-extraction und sentence-similarity; zwei ausgehende HTTPS-Anfragen): Filter für Sprache, mehrsprachig, freizügige Lizenz, geschätzte Grösse und Genauigkeit; sortiert nach Downloads, Likes oder Aktualisierung. | Administration | Administrator |

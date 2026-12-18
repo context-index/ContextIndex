@@ -11,7 +11,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 
 **Locale**: in questo processo, sulla directory dei dati (nessun server, nessuna chiave API). **Remota**: l'API HTTP di un server in esecuzione (`--server` o `CONTEXTINDEX_SERVER` e una chiave API). Ogni comando accetta anche `--json` (output JSON), `--help` e, in modalità locale, `--data`; i comandi remoti accettano `--server` e `--api-key-file`; i comandi che modificano qualcosa accettano `--yes` (conferma senza chiedere).
 
-432 comandi in 52 gruppi.
+433 comandi in 52 gruppi.
 
 | Comando | Modalità | Riepilogo |
 |---|---|---|
@@ -357,6 +357,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`storage connections`](#storage-connections) | Locale o remota | Pool di connessioni e budget del database. |
 | [`source-policy show`](#source-policy-show) | Remota | Il criterio delle cartelle sorgente (radici consentite, host remoti) e le cartelle che lo violano. |
 | [`source-policy check`](#source-policy-check) | Remota | Verifica il percorso di una cartella (o --remote url) rispetto al criterio delle sorgenti senza salvare. |
+| [`source-policy folders`](#source-policy-folders) | Remota | Elenca le cartelle che puoi scegliere come cartelle sorgente (senza percorso: le cartelle di partenza). |
 | [`support`](#support) | Locale | I link di supporto di questa installazione (pagina Guida e supporto). |
 | [`plugins licenses`](#plugins-licenses) | Locale o remota | Licenze dei plugin installate con il loro stato (valida, in scadenza, periodo di tolleranza, postazione non attivata, hardware cambiato, …). |
 | [`plugins license`](#plugins-license) | Locale o remota | Una licenza: stato, cliente, durata, postazioni, corrispondenza dell'account e vincolo hardware. |
@@ -7064,6 +7065,20 @@ contextindex source-policy check <path> [--remote <url>]
 | Opzione | Descrizione |
 |---|---|
 | `--remote <url>` | Verifica l'URL di un repository remoto. |
+
+### `contextindex source-policy folders` {#source-policy-folders}
+
+Elenca le cartelle che puoi scegliere come cartelle sorgente (senza percorso: le cartelle di partenza).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `GET /api/v1/admin/source-policy/folders` |
+| Audit | Nessuno |
 
 ## `support` {#support}
 
