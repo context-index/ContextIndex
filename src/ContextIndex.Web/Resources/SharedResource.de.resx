@@ -8364,4 +8364,21 @@
   <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>Keine laufenden oder kürzlich beendeten Downloads.</value></data>
   <data name="TopBarIndexing" xml:space="preserve"><value>Indizierungsläufe</value></data>
   <data name="TopBarIndexingRunning" xml:space="preserve"><value>Indizierungsläufe ({0} aktiv)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Durchsuchen</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Ordner auswählen</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Ordner auf dem Server, die ContextIndex indexieren darf. Es werden nur Ordnernamen angezeigt, nie Dateien.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Ordner deines Computers, die mit ContextIndex in Docker geteilt sind. Es werden nur Ordnernamen angezeigt, nie Dateien.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Startordner</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Hier gibt es keine Ordner zur Auswahl. Gib den Pfad stattdessen im Feld ein.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Dieser Ordner hat keine Unterordner.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>Nicht erlaubt</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>Die Quellrichtlinie dieses Servers akzeptiert diesen Ordner selbst nicht. Öffne einen seiner Unterordner.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Es werden nur die ersten {0} Ordner angezeigt. Gib den Rest des Pfads im Feld ein.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Fehlt ein Ordner? Führe die Startdatei (start-contextindex) erneut aus und füge ihn hinzu: ContextIndex startet mit dem neuen Ordner neu und behält deine Daten.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Gib einen absoluten Ordnerpfad ohne '..', Netzwerkpfad oder Gerätepfad ein.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>Der Ordner existiert nicht oder der Server kann ihn nicht lesen.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Dieser Ordner liegt ausserhalb der Ordner, die dieser Server indexieren darf.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Diesen Ordner wählen</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} ist ein Ordner deines Computers, den ContextIndex in Docker nicht sieht. Führe die Startdatei (start-contextindex) erneut aus und füge diesen Ordner oder einen übergeordneten Ordner hinzu, oder binde ihn in deiner Compose-Datei ein; wähle ihn dann erneut.</value></data>
 </root>

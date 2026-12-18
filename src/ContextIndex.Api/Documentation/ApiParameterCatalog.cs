@@ -261,6 +261,12 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "path", Routes = ["api/v1/admin/source-policy/folders"],
+            Description = "The folder whose subfolders are listed (a server path, or the host path of a folder mounted from the Docker host); empty: the starting folders.",
+            MaxLength = 1024, Examples = [new("linux", "A Linux path", "/sources/repos"), new("host", "A host path in Docker", @"C:\Users\me\source\repos")],
+        },
+        new()
+        {
             Name = "sourceId", Description = "Only documents of this source folder (folder id of the project configuration).",
             Examples = [new("folder", "A source folder id", GuidExample)],
         },

@@ -1,0 +1,18 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
+.ci-fb-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ci-fb-location { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border-radius: var(--ci-radius-sm); background: var(--ci-inset); border: 1px solid var(--ci-border); }
+.ci-fb-path { flex: 1; min-width: 0; font-family: var(--ci-font-mono); font-size: 13px; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-fb-loading { display: flex; align-items: center; gap: 8px; color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-fb-list { list-style: none; margin: 0; padding: 0; max-height: min(50vh, 420px); overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.ci-fb-item {
+    width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--ci-control-h); padding: 0 10px; border: 1px solid transparent;
+    border-radius: var(--ci-radius-sm); background: transparent; color: var(--ci-text-strong); font: inherit; text-align: start; cursor: pointer;
+}
+.ci-fb-item:hover { background: var(--ci-hover); }
+.ci-fb-item:focus-visible { outline: none; border-color: var(--ci-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ci-accent) 18%, transparent); }
+.ci-fb-item ::deep svg { color: var(--ci-text-muted); flex: none; }
+.ci-fb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[dir="rtl"] .ci-fb-item ::deep .ci-fb-chevron { transform: scaleX(-1); }

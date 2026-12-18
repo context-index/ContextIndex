@@ -240,7 +240,7 @@ public sealed class AgentLocalTests : IDisposable
     [Fact]
     public void The_state_database_keeps_hashes_and_paths_but_no_content()
     {
-        Write("a.md", "a unique content marker 4711");
+        Write("a.md", "a unique content marker xylophone");
         var (state, root) = NewRoot();
         using (state)
         {
@@ -251,7 +251,8 @@ public sealed class AgentLocalTests : IDisposable
             Assert.Equal(0, counts.Pending);
         }
         var bytes = File.ReadAllBytes(Path.Combine(home, "state", "state.db"));
-        Assert.DoesNotContain("4711", Encoding.UTF8.GetString(bytes), StringComparison.Ordinal);
+        // The marker has letters outside a-f: a digit string such as "4711" can appear by chance inside a random GUID or a hash in the file.
+        Assert.DoesNotContain("xylophone", Encoding.UTF8.GetString(bytes), StringComparison.Ordinal);
     }
 
     [Fact]

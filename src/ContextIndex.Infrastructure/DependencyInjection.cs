@@ -395,7 +395,7 @@ public static class DependencyInjection
 
         // Modules
         VectorCacheSettings.IdleEviction = TimeSpan.FromMinutes(Math.Max(0, options.Storage.VectorCacheIdleMinutes));
-        services.AddSingleton(new SourcePathPolicy(new SourcePathPolicyOptions
+        var sourcePathPolicy = new SourcePathPolicy(new SourcePathPolicyOptions
         {
             DeploymentMode = options.DeploymentMode,
             AllowedSourceRoots = options.AllowedSourceRoots,
@@ -403,12 +403,18 @@ public static class DependencyInjection
             ProtectedPaths = ProtectedInstallationPaths(options, database, configuration),
             ProtectedSubtrees = [AppContext.BaseDirectory],
             AllowedRemoteHosts = options.Git.AllowedRemoteHosts,
-        }));
+            HostFolders = options.HostFolders.Where(f => !string.IsNullOrWhiteSpace(f.HostPath) && !string.IsNullOrWhiteSpace(f.ContainerPath))
+                .Select(f => new HostFolder(f.HostPath.Trim(), f.ContainerPath.Trim(), f.PollForChanges)).ToList(),
+        });
+        services.AddSingleton(sourcePathPolicy);
+        services.AddSingleton(new SourceFolderBrowser(sourcePathPolicy));
         services.AddSingleton(options.Git);
         services.TryAddSingleton<WorktreeMixingGuard>();
         services.TryAddScoped<ProjectService>();
         services.AddIndexingModule(o =>
         {
+            // Watch mode on folders mounted from a Windows host: their changes are found by checking the files (no change notifications).
+            if (sourcePathPolicy.Options.HostFolders.Any(f => f.PollForChanges)) o.PollForChanges = sourcePathPolicy.NeedsPolling;
             o.MaxConcurrentRuns = options.Monitoring.Budgets.MaxConcurrentIndexingRuns is > 0 and var configured
                 ? Math.Min(configured, 16)
                 // Projects have their own databases (SQLite files or PostgreSQL databases), so different projects index in parallel;

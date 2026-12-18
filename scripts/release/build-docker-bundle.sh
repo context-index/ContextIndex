@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Builds contextindex-<version>-docker.zip: the start files (start-contextindex.ps1 / .sh: ContextIndex with PostgreSQL in Docker), the
-# production Compose files, the PostgreSQL init script and VERSION (the image tag the start files use).
+# production Compose files (with the NVIDIA GPU overlay), the PostgreSQL init script and VERSION (the image tag the start files use).
 # Usage: scripts/release/build-docker-bundle.sh <version> <output-dir>
 set -euo pipefail
 VERSION=${1:?version}; OUT=${2:?output directory}
@@ -14,7 +14,8 @@ NAME="contextindex-${VERSION}-docker"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 STAGE=$WORK/$NAME
 mkdir -p "$STAGE/docker/postgres"
-cp "$ROOT"/start-contextindex.ps1 "$ROOT"/start-contextindex.sh "$ROOT"/compose.release.yaml "$ROOT"/compose.release.postgres.yaml "$ROOT"/LICENSE.md "$STAGE/"
+cp "$ROOT"/start-contextindex.ps1 "$ROOT"/start-contextindex.sh "$ROOT"/compose.release.yaml "$ROOT"/compose.release.postgres.yaml \
+   "$ROOT"/compose.release.gpu.yaml "$ROOT"/LICENSE.md "$STAGE/"
 cp -r "$ROOT/docker/postgres/initdb" "$STAGE/docker/postgres/"
 echo "$VERSION" > "$STAGE/VERSION"
 PY=python3; "$PY" -c 'import zipfile' 2>/dev/null || PY=python

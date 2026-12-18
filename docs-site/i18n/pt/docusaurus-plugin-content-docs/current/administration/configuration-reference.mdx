@@ -64,6 +64,9 @@ O modo da instalação, o seu endereço e onde guarda os dados.
 | `ContextIndex:AllowInsecureHttp` | booleano | `false` | Apenas no modo Central: permite HTTP simples. Utilize-o apenas atrás de um proxy que termine TLS. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | booleano | `false` | Permite que as chaves de API com o âmbito `admin` alterem a infraestrutura de bases de dados: ligações de bases de dados (criar, alterar, eliminar, testar), a base de dados de gestão (testar, selecionar), a base de dados predefinida dos novos projetos e as bases de dados dos projetos (mover, reverter, remover). Desativado: apenas as sessões de browser dos administradores e a CLI em modo local no servidor as alteram; a leitura não é afetada. Uma alteração é auditada no arranque (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | lista de textos | (nenhum) | Pastas sob as quais podem ser registadas pastas de origem. Vazio: o modo Local aceita qualquer caminho local fixo, o modo Central não aceita nenhum. Caminhos UNC apenas sob uma raiz UNC explícita; o diretório de dados é sempre recusado. |
+| `ContextIndex:HostFolders:n:HostPath` | texto | (vazio) | Uma pasta do anfitrião Docker montada no contentor, tal como o utilizador a conhece (por exemplo `C:\Users\me\source`). O ficheiro de arranque escreve-a em `compose.host-folders.yaml`. Os campos de pasta mostram este caminho e traduzem um caminho colado; não permite nada que `AllowedSourceRoots` não permita. |
+| `ContextIndex:HostFolders:n:ContainerPath` | texto | (vazio) | Onde essa pasta está montada no contentor (por exemplo `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | booleano | `false` | A montagem não comunica alterações de ficheiros (Docker Desktop no Windows): os projetos no modo Monitorizar verificam a pasta a cada minuto em vez disso. |
 
 ## Base de dados {#database}
 

@@ -8377,4 +8377,21 @@
   <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>No running or recent downloads.</value></data>
   <data name="TopBarIndexing" xml:space="preserve"><value>Indexing runs</value></data>
   <data name="TopBarIndexingRunning" xml:space="preserve"><value>Indexing runs ({0} running)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Browse</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Choose a folder</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Folders on the server that ContextIndex may index. Only folder names are shown, never files.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Folders of your computer that are shared with ContextIndex in Docker. Only folder names are shown, never files.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Up</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Starting folders</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>There are no folders to choose from here. Type the path in the field instead.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>This folder has no subfolders.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>Not allowed</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>The source policy of this server does not accept this folder itself. Open one of its subfolders.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Only the first {0} folders are shown. Type the rest of the path in the field.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Missing a folder? Run the start file (start-contextindex) again and add it: ContextIndex restarts with the new folder and keeps your data.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Enter an absolute folder path without '..', a network path or a device path.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>The folder does not exist or the server cannot read it.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>This folder is outside the folders this server may index.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Choose this folder</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} is a folder of your computer that ContextIndex in Docker cannot see. Run the start file (start-contextindex) again and add this folder or a folder above it, or mount it in your Compose file; then choose it again.</value></data>
 </root>

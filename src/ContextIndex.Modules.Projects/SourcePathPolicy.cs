@@ -30,7 +30,19 @@ public sealed record SourcePathPolicyOptions
     public IReadOnlyList<string> ProtectedSubtrees { get; init; } = [];
     /// <summary>Allowed host names for remote mirrors (<c>ContextIndex:Git:AllowedRemoteHosts</c>); empty = any host.</summary>
     public IReadOnlyList<string> AllowedRemoteHosts { get; init; } = [];
+    /// <summary>
+    /// Folders of the Docker host mounted into the container (<c>ContextIndex:HostFolders</c>, written by the start file): a host path typed
+    /// or pasted is translated to its container path, and the folder browser shows the host paths. They allow nothing by themselves: the
+    /// translated path is checked like any other.
+    /// </summary>
+    public IReadOnlyList<HostFolder> HostFolders { get; init; } = [];
 }
+
+/// <summary>
+/// A folder of the Docker host mounted read-only into the container. <see cref="PollForChanges"/>: the mount does not deliver file change
+/// notifications reliably (Docker Desktop on Windows), so projects in watch mode check its files periodically.
+/// </summary>
+public sealed record HostFolder(string HostPath, string ContainerPath, bool PollForChanges = false);
 
 /// <summary>
 /// Decides which server paths may be registered as source folders and which remotes may be mirrored. Paths are
@@ -62,10 +74,12 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
     public SourcePathViolation? Check(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return Violation(SourcePathViolationReason.Required, "");
-        var trimmed = path.Trim();
+        var trimmed = ToServerPath(path.Trim());
         if (trimmed.Contains('\0')) return Violation(SourcePathViolationReason.InvalidCharacters, trimmed);
+        // A Windows path on a Linux or macOS server (ContextIndex in Docker): a folder of the host that is not mounted into the container.
+        if (!OperatingSystem.IsWindows() && IsWindowsDrivePath(trimmed)) return Violation(SourcePathViolationReason.HostFolderNotShared, trimmed);
         var configured = ConfiguredRoots;
-        var allowedRoots = configured.Select(Canonical).Where(r => r is not null).Cast<string>().ToList();
+        var allowedRoots = configured.Select(r => Canonical(r)).Where(r => r is not null).Cast<string>().ToList();
         // Roots as configured (links not resolved), to recognise a link inside a root on systems whose temp/data paths
         // themselves contain links (macOS: /var -> /private/var).
         var enteredRoots = configured.Select(Normalize).ToList();
@@ -137,8 +151,76 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
     public SourcePathViolation? CheckExisting(string? path)
     {
         if (Check(path) is { } violation) return violation;
-        return Directory.Exists(path!.Trim()) ? null : Violation(SourcePathViolationReason.DoesNotExist, path.Trim());
+        var server = ToServerPath(path!.Trim());
+        return Directory.Exists(server) ? null : Violation(SourcePathViolationReason.DoesNotExist, server);
     }
+
+    /// <summary>
+    /// The server path of a location: a path inside a mounted host folder (<see cref="SourcePathPolicyOptions.HostFolders"/>, for example
+    /// <c>C:\Users\me\src\shop</c>) becomes its container path (<c>/sources/src/shop</c>); every other path is returned unchanged.
+    /// </summary>
+    public string ToServerPath(string path)
+    {
+        if (options.HostFolders.Count == 0 || string.IsNullOrWhiteSpace(path)) return path;
+        var trimmed = path.Trim();
+        foreach (var folder in options.HostFolders)
+        {
+            var windows = IsWindowsDrivePath(folder.HostPath);
+            var host = HostForm(folder.HostPath, windows);
+            if (host.Length == 0) continue; // the host's root is never mounted
+            var typed = HostForm(trimmed, windows);
+            var comparison = windows ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            string rest;
+            if (string.Equals(typed, host, comparison)) rest = "";
+            else if (typed.StartsWith(host + "/", comparison)) rest = typed[(host.Length + 1)..];
+            else continue;
+            // "." and ".." are never translated: the path stays as typed and the policy rejects it, so nothing climbs out of the mounted folder.
+            var parts = rest.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Any(part => part is ".." or ".")) return path;
+            var container = folder.ContainerPath.TrimEnd('/');
+            return parts.Length == 0 ? container : container + "/" + string.Join('/', parts);
+        }
+        return path;
+    }
+
+    /// <summary>The host path of a server path inside a mounted host folder (null when the path is not inside one).</summary>
+    public string? ToHostPath(string serverPath)
+    {
+        foreach (var folder in options.HostFolders)
+        {
+            if (RelativeToContainer(serverPath, folder) is not { } rest) continue;
+            var windows = IsWindowsDrivePath(folder.HostPath);
+            var host = HostForm(folder.HostPath, windows);
+            if (windows)
+            {
+                host = host.Replace('/', '\\');
+                return rest.Length == 0 ? (host.Length == 2 ? host + "\\" : host) : host + "\\" + rest.Replace('/', '\\');
+            }
+            return rest.Length == 0 ? (host.Length == 0 ? "/" : host) : host + "/" + rest;
+        }
+        return null;
+    }
+
+    /// <summary>True when the server path lies in a mounted host folder that does not deliver file change notifications.</summary>
+    public bool NeedsPolling(string serverPath) =>
+        options.HostFolders.Any(f => f.PollForChanges && RelativeToContainer(serverPath, f) is not null);
+
+    /// <summary>The part of a server path below the container path of a host folder ("" for the folder itself), or null.</summary>
+    private static string? RelativeToContainer(string serverPath, HostFolder folder)
+    {
+        var container = folder.ContainerPath.TrimEnd('/', Path.DirectorySeparatorChar);
+        if (container.Length == 0) return null;
+        if (string.Equals(serverPath.TrimEnd('/', Path.DirectorySeparatorChar), container, StringComparison.Ordinal)) return "";
+        var under = serverPath.StartsWith(container + "/", StringComparison.Ordinal) || serverPath.StartsWith(container + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+        return under ? serverPath[(container.Length + 1)..].Replace(Path.DirectorySeparatorChar, '/').Trim('/') : null;
+    }
+
+    /// <summary>A Windows drive path (<c>C:\…</c> or <c>C:/…</c>).</summary>
+    internal static bool IsWindowsDrivePath(string path) =>
+        path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '\\' or '/';
+
+    /// <summary>A host path with '/' separators and no trailing separator, for prefix comparison.</summary>
+    private static string HostForm(string path, bool windows) => (windows ? path.Replace('\\', '/') : path).TrimEnd('/');
 
     /// <summary>Returns null when the remote may be mirrored, otherwise a user-facing error message.</summary>
     public string? ValidateRemote(string? url) => CheckRemote(url)?.Message;
@@ -209,7 +291,7 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
     internal static bool IsUnc(string path) =>
         OperatingSystem.IsWindows() && (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal));
 
-    private static string Normalize(string path)
+    internal static string Normalize(string path)
     {
         try
         {
@@ -252,14 +334,18 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         return expanded;
     }
 
-    /// <summary>Full path with every symbolic link / junction component resolved (null when it cannot be resolved).</summary>
-    public static string? Canonical(string path)
+    /// <summary>
+    /// Full path with every symbolic link / junction component resolved (null when it cannot be resolved). <paramref name="localOnly"/>: null as
+    /// soon as a link points to a network (UNC) or device path, before the server touches it (the folder browser).
+    /// </summary>
+    public static string? Canonical(string path, bool localOnly = false)
     {
         try
         {
             var current = Normalize(path);
             for (var guard = 0; guard < 40; guard++)
             {
+                if (localOnly && (IsUnc(current) || IsDevicePath(current))) return null;
                 var root = Path.GetPathRoot(current) ?? "";
                 var parts = current[root.Length..].Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
                 var built = root;
@@ -268,8 +354,10 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
                 {
                     built = Path.Combine(built, parts[i]);
                     FileSystemInfo info = Directory.Exists(built) ? new DirectoryInfo(built) : new FileInfo(built);
-                    if (!info.Exists || info.LinkTarget is null) continue;
-                    var target = info.ResolveLinkTarget(returnFinalTarget: true);
+                    if (!info.Exists || info.LinkTarget is not { } linkTarget) continue;
+                    if (localOnly && (IsUnc(linkTarget) || IsDevicePath(linkTarget) || linkTarget.StartsWith(@"UNC\", StringComparison.OrdinalIgnoreCase))) return null;
+                    // One link at a time when only local targets are allowed: the next round checks the target before following it.
+                    var target = info.ResolveLinkTarget(returnFinalTarget: !localOnly);
                     if (target is null) return null;
                     var rest = string.Join(Path.DirectorySeparatorChar, parts.Skip(i + 1));
                     current = Normalize(rest.Length == 0 ? target.FullName : Path.Combine(target.FullName, rest));
@@ -286,7 +374,7 @@ public sealed class SourcePathPolicy(SourcePathPolicyOptions options)
         }
     }
 
-    private static bool IsSameOrUnder(string path, string root)
+    internal static bool IsSameOrUnder(string path, string root)
     {
         if (string.Equals(path, root, PathComparison)) return true;
         var prefix = root.EndsWith(Path.DirectorySeparatorChar) || root.EndsWith(Path.AltDirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;

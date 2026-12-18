@@ -91,6 +91,7 @@ public sealed class ProjectService(
     {
         if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectCreateAdminOnly);
         Normalize(project);
+        ThrowIfUnsharedHostFolders(project);
         ProjectValidation.ValidateProject(project);
         // The personal namespace (client agent) is never used by a company project, so no id there can be probed or confused.
         if (PersonalProjectIds.IsReserved(project.Id)) throw ValidationException.For(nameof(Project.Id), ServiceMessages.PersonalProjectIdReserved);
@@ -301,6 +302,7 @@ public sealed class ProjectService(
     {
         if (!scope.CanManage(update.Id)) throw new AccessDeniedException(ServiceMessages.Format(ServiceMessages.ProjectCannotManage, update.Id));
         Normalize(update);
+        ThrowIfUnsharedHostFolders(update);
         ProjectValidation.ValidateProject(update);
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
@@ -745,7 +747,17 @@ public sealed class ProjectService(
         if (errors.Count > 0) throw new ValidationException(errors);
     }
 
-    private static void Normalize(Project project)
+    /// <summary>
+    /// A Windows path on a Linux or macOS server (ContextIndex in Docker) that no mounted host folder covers gets the policy's message (share
+    /// the folder with the start file) instead of "the path must be absolute".
+    /// </summary>
+    private void ThrowIfUnsharedHostFolders(Project project)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        ThrowIfAny(policy.ValidateFolders(project.Folders.Where(f => f.GitMode != GitMode.RemoteMirror && SourcePathPolicy.IsWindowsDrivePath(f.Path))));
+    }
+
+    private void Normalize(Project project)
     {
         project.Id = project.Id?.Trim().ToLowerInvariant() ?? "";
         project.Name = project.Name?.Trim() ?? "";
@@ -756,7 +768,7 @@ public sealed class ProjectService(
             folder.ProjectId = project.Id;
             folder.Name = folder.Name?.Trim().ToLowerInvariant() ?? "";
             folder.Path = folder.GitMode == GitMode.RemoteMirror && string.IsNullOrWhiteSpace(folder.Path)
-                ? "" : ProjectValidation.NormalizePath(folder.Path);
+                ? "" : ProjectValidation.NormalizePath(policy.ToServerPath(folder.Path ?? ""));
             folder.GitRef = string.IsNullOrWhiteSpace(folder.GitRef) ? null : folder.GitRef.Trim();
             folder.RemoteUrl = string.IsNullOrWhiteSpace(folder.RemoteUrl) ? null : folder.RemoteUrl.Trim();
             folder.IncludeExtensions = folder.IncludeExtensions
