@@ -137,8 +137,9 @@
                                 <td class="ci-col-md">@N(context.ProjectCount)</td>
                                 <td class="ci-col-lg">@N(context.SourceCount)</td>
                                 <td class="ci-col-lg">@N(context.ActiveDeviceCount)</td>
-                                <td class="ci-col-md ci-nowrap" title="@(context.QuotaOverrideBytes is null ? L["AgentAreaQuotaFromPolicy"] : L["AgentAreaQuotaOwn"])">
+                                <td class="ci-col-md ci-nowrap">
                                     @L["AgentStorageOf", Ui.Bytes(context.RawBytes), Ui.Bytes(context.QuotaBytes)]
+                                    <div class="ci-cell-sub" data-testid="agent-area-quota-source">@QuotaSourceText(context)</div>
                                 </td>
                                 <td class="ci-col-md ci-nowrap">@(context.LastCommitAt is { } at ? Ui.Relative(L, at) : L["AgentNeverSynced"])</td>
                                 <td>
@@ -214,7 +215,7 @@
                             </div>
                         </Section>
                         <Section data-ui-id="admin.client-agents.policy.limits" Title="@L["AgentPolicyLimits"]" Description="@L["AgentPolicyLimitsHint"]"
-                                 ErrorCount="@ErrorCountFor("QuotaBytesPerUser", "MaxFileBytes", "MaxFilesPerSource", "MaxSourcesPerUser", "MaxDevicesPerUser")">
+                                 ErrorCount="@ErrorCountFor("QuotaBytesPerUser", "GroupQuotaBytes", "MaxFileBytes", "MaxFilesPerSource", "MaxSourcesPerUser", "MaxDevicesPerUser")">
                             <div class="ci-form-grid" style="--ci-min:220px">
                                 <NumberField TValue="long" @bind-Value="form.QuotaMb" Label="@L["AgentPolicyQuota"]" Suffix="MB" Min="1" Immediate="true" Id="agent-policy-quota"
                                              Error="@ErrorFor("QuotaBytesPerUser")" data-ui-id="admin.client-agents.policy.quota" />
@@ -227,6 +228,8 @@
                                 <NumberField TValue="int" @bind-Value="form.MaxDevicesPerUser" Label="@L["AgentPolicyMaxDevices"]" Min="1" Immediate="true" Id="agent-policy-max-devices"
                                              Error="@ErrorFor("MaxDevicesPerUser")" data-ui-id="admin.client-agents.policy.max-devices" />
                             </div>
+                            <TextField @bind-Value="form.GroupQuotas" Label="@L["AgentPolicyGroupQuotas"]" Lines="3" Immediate="true" HelperText="@L["AgentPolicyGroupQuotasHint"]"
+                                       Id="agent-policy-group-quotas" Error="@ErrorFor("GroupQuotaBytes")" data-ui-id="admin.client-agents.policy.group-quotas" />
                         </Section>
                         <Section data-ui-id="admin.client-agents.policy.files" Title="@L["AgentPolicyFiles"]" Description="@L["AgentPolicyFilesHint"]" ErrorCount="@ErrorCountFor("ExtraExcludePatterns", "SecretScan")">
                             <TextField @bind-Value="form.ExtraExcludePatterns" Label="@L["AgentPolicyExclusions"]" Lines="4" Mono="true" Immediate="true" HelperText="@L["AgentPolicyExclusionsHint"]"
@@ -324,7 +327,7 @@
 <Dialog @bind-Open="quotaOpen" Title="@L["AgentAreaQuotaTitle", quotaOwnerName]" Icon="@Icons.Database" TestId="agent-quota-dialog">
     <ChildContent>
         <div class="ci-stack" data-ui-id="admin.client-agents.areas.quota-dialog">
-            <Checkbox Switch="true" @bind-Value="quotaUsePolicy" Label="@L["AgentAreaQuotaUsePolicy", Ui.Bytes(view?.Policy.QuotaBytesPerUser ?? 0)]" Id="agent-quota-policy"
+            <Checkbox Switch="true" @bind-Value="quotaUsePolicy" Label="@L["AgentAreaQuotaUsePolicy", Ui.Bytes(quotaPolicyBytes)]" Id="agent-quota-policy"
                       data-ui-id="admin.client-agents.areas.quota-dialog.use-policy" />
             @if (!quotaUsePolicy)
             {
@@ -374,7 +377,7 @@
                             <div><dt>@L["AgentDiagPolicy"]</dt><dd>@(user.AllowedByPolicy is { } allowed ? (allowed ? L["AgentDiagAllowed"].Value : L["AgentDiagNotAllowed"].Value) : "–")</dd></div>
                             <div><dt>@L["AgentDiagGroups"]</dt><dd>@(user.GroupsUpdatedAt is { } groups ? L["AgentDiagGroupsRecorded", Ui.Relative(L, groups)] : L["AgentDiagGroupsNever"])</dd></div>
                             <div><dt>@L["AgentDiagQuota"]</dt><dd><ProgressBar Value="user.QuotaPercent" Label="@L["AgentDiagQuota"]" ValueText="@L["AgentStorageOf", Ui.Bytes(user.Area.RawBytes), Ui.Bytes(user.Area.QuotaBytes)]"
-                                                                             Tone="@(user.QuotaPercent >= 100 ? Tone.Error : user.QuotaPercent >= (view?.Policy.QuotaWarningPercent ?? 90) ? Tone.Warning : Tone.Info)" Animated="false" /></dd></div>
+                                                                             Tone="@(user.QuotaPercent >= 100 ? Tone.Error : user.QuotaPercent >= (view?.Policy.QuotaWarningPercent ?? 90) ? Tone.Warning : Tone.Info)" Animated="false" /><div class="ci-cell-sub">@QuotaSourceText(user.Area)</div></dd></div>
                             <div><dt>@L["AgentPersonalProjects"]</dt><dd>@N(user.Area.ProjectCount) · @L["AgentFoldersTitle"]: @N(user.Area.SourceCount) · @L["AgentTabDevices"]: @N(user.Area.ActiveDeviceCount)</dd></div>
                         </dl>
                     </Section>

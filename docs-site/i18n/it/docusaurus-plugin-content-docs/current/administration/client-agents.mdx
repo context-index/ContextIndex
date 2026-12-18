@@ -72,6 +72,7 @@ funzionalità con <span class="ci-ui" data-key="AgentPolicyEnabled">Agente clien
 | Agente client attivo | disattivato | Gli utenti possono creare codici di registrazione e gli agenti collegati possono sincronizzare. Disattivandolo, ogni agente si ferma alla richiesta successiva. |
 | Ruoli, gruppi, utenti consentiti | nessuno | Vuoto: tutti gli utenti attivi. Altrimenti un utente deve avere uno dei ruoli, appartenere a uno dei gruppi del provider di identità o essere tra gli utenti elencati. |
 | Quota di archiviazione per utente | 5120 MB | I progetti personali di un utente nel loro insieme. |
+| Quota di archiviazione per gruppo | nessuna | Sostituisce la quota per utente per i membri di un gruppo del provider di identità (una riga per gruppo: gruppo = MB). |
 | File più grande | 50 MB | I file più grandi restano sul computer. |
 | File per cartella, cartelle sincronizzate per utente, dispositivi per utente | 200000, 10, 5 | Conteggi per utente. |
 | Esclusioni aggiuntive | nessuna | Pattern `.gitignore` in aggiunta alle esclusioni globali del server. |
@@ -83,11 +84,13 @@ funzionalità con <span class="ci-ui" data-key="AgentPolicyEnabled">Agente clien
 | Dispositivo non visto dopo | 14 giorni | Il proprietario e gli amministratori vengono informati una volta quando un dispositivo non contatta il server da questo numero di giorni (0: mai; meno giorni di quelli per la revoca dei dispositivi inattivi). |
 | Avviso di quota al | 90 % | Il proprietario e gli amministratori vengono informati quando un'area personale raggiunge questa percentuale della sua quota (50–99 %; 0: mai). |
 
+La quota di un utente è, in quest'ordine: la sua quota specifica (scheda delle aree personali), altrimenti la quota più alta tra quelle dei suoi gruppi, altrimenti la quota di archiviazione per utente. Contano i gruppi registrati all'ultimo accesso dell'utente dal browser o alla creazione del codice di registrazione; senza gruppi registrati vale la quota per utente. Abbassare una quota sotto lo spazio occupato rifiuta nuovi caricamenti e non elimina nulla.
+
 Ogni modifica viene registrata nell'audit come `agent.policy-changed` con i valori precedenti e quelli nuovi. Dalla riga di comando:
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` modifica solo le opzioni che specifichi (anche `--stale-device-days`, `--quota-warning-percent`,
@@ -233,7 +236,7 @@ oppure la data in cui l'area di un utente eliminato viene eliminata). Gli ammini
 progetto, un percorso o un contenuto (il contenuto di un progetto personale resta leggibile solo dal suo proprietario).
 
 1. **Le aree.**
-2. **Quota**: assegna all'utente una quota di archiviazione propria al posto di quella del criterio, oppure torna alla quota del criterio.
+2. **Quota**: assegna all'utente una quota di archiviazione propria al posto di quella del criterio, oppure torna alla quota del criterio. La tabella indica da dove proviene ogni quota.
 3. **Sospendi** interrompe subito la sincronizzazione dell'area: i dispositivi non caricano nulla e non aggiungono cartelle finché non
    viene riattivata; il proprietario trova ancora i contenuti sincronizzati nella ricerca e la pagina dell'agente client gliene mostra il
    motivo. **Riattiva** permette di nuovo ai dispositivi di sincronizzare.

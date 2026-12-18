@@ -18,7 +18,7 @@ public static class AgentCommands
 {
     private static readonly string[] DeviceColumns = ["id", "name", "ownerName", "platform", "agentVersion", "enrolledVia", "lastSeenAt", "revokedAt"];
     private static readonly string[] AreaColumns =
-        ["ownerUserId", "ownerName", "projectCount", "sourceCount", "activeDeviceCount", "fileCount", "storedBytes", "quotaBytes", "lastCommitAt", "suspensionReason", "deletionDueAt"];
+        ["ownerUserId", "ownerName", "projectCount", "sourceCount", "activeDeviceCount", "fileCount", "storedBytes", "quotaBytes", "quotaSource", "quotaGroup", "lastCommitAt", "suspensionReason", "deletionDueAt"];
 
     public static IEnumerable<CliCommand> All()
     {
@@ -50,6 +50,7 @@ public static class AgentCommands
             CliOption.Text("allowed-groups", "list", "Identity-provider groups that may use it, comma-separated."),
             CliOption.Text("allowed-users", "list", "User ids or user names that may use it, comma-separated."),
             CliOption.Text("quota-mb", "number", "Storage quota per user in MB."),
+            CliOption.Text("group-quota-mb", "list", "Storage quotas of identity-provider groups as group=MB, comma-separated; replaces them all (empty: none)."),
             CliOption.Text("max-file-mb", "number", "Largest file the agent uploads, in MB."),
             CliOption.Text("max-devices", "number", "Devices per user."),
             CliOption.Text("max-folders", "number", "Synced folders per user."),
@@ -258,6 +259,7 @@ public static class AgentCommands
         long Number(string option) => long.TryParse(c.Value(option), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) && n >= 0
             ? n : throw new CliException($"--{option} must be a whole number.");
         if (c.Has("quota-mb")) policy["quotaBytesPerUser"] = Number("quota-mb") * ClientAgentPolicy.MiB;
+        if (c.Value("group-quota-mb") is { } groupQuotas) policy["groupQuotaBytes"] = GroupQuotas(groupQuotas);
         if (c.Has("max-file-mb")) policy["maxFileBytes"] = Number("max-file-mb") * ClientAgentPolicy.MiB;
         if (c.Has("max-devices")) policy["maxDevicesPerUser"] = Number("max-devices");
         if (c.Has("max-folders")) policy["maxSourcesPerUser"] = Number("max-folders");
@@ -273,6 +275,21 @@ public static class AgentCommands
         if (c.Json) c.PrintNode(saved);
         else c.Line($"Saved the client agent policy (client agent {(saved?["enabled"]?.GetValue<bool>() == true ? "on" : "off")}).");
         return 0;
+    }
+
+    private static JsonObject GroupQuotas(string value)
+    {
+        var quotas = new JsonObject();
+        foreach (var entry in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            // The last '=': a group name may contain one.
+            var at = entry.LastIndexOf('=');
+            if (at < 1 || !long.TryParse(entry[(at + 1)..].Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var mb)
+                || mb > long.MaxValue / ClientAgentPolicy.MiB)
+                throw new CliException("--group-quota-mb must be a list of group=MB, comma-separated.");
+            quotas[entry[..at].Trim()] = mb * ClientAgentPolicy.MiB;
+        }
+        return quotas;
     }
 
     private static async Task<int> CreateCodeAsync(CliContext c)

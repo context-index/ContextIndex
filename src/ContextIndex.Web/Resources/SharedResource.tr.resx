@@ -8216,6 +8216,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>İlkedeki kotayı kullan ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>Kota</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>{0} kullanıcısının kotası kaydedildi.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>{0} grubunun kotası</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>Grup başına depolama kotası (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>Her satıra bir grup: grup = MB. Önce kullanıcının kendi kotası, sonra kimlik sağlayıcıdaki gruplarının en büyük kotası, sonra kullanıcı başına depolama kotası uygulanır.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>Her satıra bir grubu grup = MB biçiminde yazın; her grup yalnızca bir kez yer alsın.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>Askıya al</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>{0} kullanıcısının kişisel alanını askıya al</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı askıya alınsın mı? Cihazları eşitlemeyi hemen durdurur; projeler sahibi tarafından aranabilir kalır. Alanı daha sonra sürdürebilirsiniz.</value></data>

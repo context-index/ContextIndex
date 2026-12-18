@@ -374,7 +374,7 @@ public sealed class AgentDeviceService(
             {
                 MaxFileBytes = policy.MaxFileBytes, MaxFilesPerSource = policy.MaxFilesPerSource, MaxSourcesPerUser = policy.MaxSourcesPerUser,
             },
-            Quota = new ClientQuota(storage?.StoredBytes ?? 0, storage?.QuotaOverrideBytes ?? policy.QuotaBytesPerUser),
+            Quota = new ClientQuota(storage?.StoredBytes ?? 0, policy.QuotaFor(storage).Bytes),
             Sources = sources.Select(s => new ClientSourceInfo
             {
                 SourceId = s.FolderId, ProjectId = s.ProjectId, DisplayName = s.DisplayName, RootId = s.RootId, Generation = s.Generation, ActiveDeviceId = s.DeviceId,
