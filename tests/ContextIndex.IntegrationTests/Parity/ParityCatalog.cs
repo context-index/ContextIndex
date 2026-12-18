@@ -378,7 +378,7 @@ public static class ParityCatalog
             "chat models device", Admin, "chat.model-device-pinned chat.settings-changed", "api"),
         R("AI models (chat)", "AiModelsPage, RuntimeSettingsFields, GpuSettingsFields, ModelRuntimeEditor", "Chat settings: enable, default and active models, runtime, placement, GPU, generation, endpoints, consents",
             true, "ChatAdministrationService.SaveSettingsAsync", "PUT /api/v1/admin/chat/settings", "chat settings show, chat settings set", Admin,
-            "chat.settings-changed chat.remote-endpoints-consented chat.web-search-consented chat.model-placement-strategy-changed", "api"),
+            "chat.settings-changed chat.remote-endpoints-consented chat.private-network-http-consented chat.web-search-consented chat.model-placement-strategy-changed", "api"),
         R("AI models (chat)", "AiModelsPage", "Retry the GPU, test web search", true, "ChatAdministrationService.RetryGpuAsync / TestWebSearchAsync",
             "POST /api/v1/admin/chat/gpu/retry, POST /api/v1/admin/chat/web-search/test", "chat models gpu-retry, chat web-search-test", Admin,
             "chat.gpu-retried chat.web-search-tested", "api"),

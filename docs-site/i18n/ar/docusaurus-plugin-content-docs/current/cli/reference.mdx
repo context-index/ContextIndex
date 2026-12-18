@@ -4282,20 +4282,21 @@ contextindex chat settings show
 تغيير إعدادات المحادثة (--set name=value أو --file)؛ وتُعطى الموافقات في صورة رايات، كما في مربعات الحوار؛ ويُطلب تأكيد إضافي عند تفعيل الحذف التلقائي للمحادثات أو تقصير مدته (retentionDays).
 
 ```text
-contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
+contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-private-network-http] [--consent-web-search]
 ```
 
 | | |
 |---|---|
 | الوضع | بعيد |
 | HTTP API | `PUT /api/v1/admin/chat/settings` |
-| سجل التدقيق | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.web-search-consented` |
+| سجل التدقيق | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.private-network-http-consented`<br/>`chat.web-search-consented` |
 
 | الخيار | الوصف |
 |---|---|
 | `--set <name=value>` | تغيير إعداد واحد: مسار خاصية (لا يميّز حالة الأحرف، وتُستخدم النقاط للكائنات المتداخلة) وقيمة JSON أو نص. (قابل للتكرار) |
 | `--file <settings.json>` | استبدال الإعدادات بمحتوى JSON من ملف (بصيغة --json في الأمر show). |
 | `--consent-remote-endpoints` | الموافقة على إرسال الأسئلة والمقتطفات إلى نقاط نهاية نماذج على أجهزة أخرى. |
+| `--consent-private-network-http` | الموافقة على إرسال الأسئلة والمقتطفات ومفتاح API دون تشفير (عبر HTTP العادي) إلى نقاط نهاية النماذج في الشبكة الخاصة. |
 | `--consent-web-search` | الموافقة على إرسال الأسئلة إلى موفّر البحث على الويب. |
 
 ### `contextindex chat secrets list` {#chat-secrets-list}

@@ -2812,6 +2812,13 @@
   <data name="AiRemoteConsentText" xml:space="preserve"><value>Fragen aller Benutzer und die gefundenen Auszüge aus den Quellen ihrer Projekte würden an die konfigurierten Endpunkte gesendet. Erlaube dies nur für Endpunkte, die du betreibst oder denen du vertraust, und nur über HTTPS.</value></data>
   <data name="AiRemoteConsentCheck" xml:space="preserve"><value>Mir ist bewusst, dass Quellauszüge diesen Server verlassen.</value></data>
   <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>Erlauben</value></data>
+  <data name="AiAllowPrivateHttp" xml:space="preserve"><value>Unverschlüsseltes HTTP im privaten Netzwerk erlauben</value></data>
+  <data name="AiAllowPrivateHttpHint" xml:space="preserve"><value>Standardmässig aus; setzt Endpunkte auf anderen Rechnern voraus. Endpunkte dürfen dann http:// verwenden, wenn jede Adresse, in die ihr Name aufgelöst wird, in einem privaten Netzwerk liegt (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7).</value></data>
+  <data name="AiPrivateHttpWarning" xml:space="preserve"><value>Unverschlüsseltes HTTP: Wer auf dem Netzwerkweg mitlesen kann, kann Fragen, Quellauszüge, Antworten und den API-Schlüssel lesen und verändern. Nutze es nur in einem Netzwerk, das du kontrollierst.</value></data>
+  <data name="AiPrivateHttpConsentBy" xml:space="preserve"><value>Unverschlüsseltes HTTP im privaten Netzwerk erlaubt von {0} am {1}.</value></data>
+  <data name="AiPrivateHttpConsentTitle" xml:space="preserve"><value>Unverschlüsseltes HTTP im privaten Netzwerk erlauben?</value></data>
+  <data name="AiPrivateHttpConsentText" xml:space="preserve"><value>Fragen aller Benutzer, die gefundenen Auszüge aus den Quellen ihrer Projekte, die Antworten und der API-Schlüssel des OpenAI-kompatiblen Endpunkts würden unverschlüsselt an Endpunkte im privaten Netzwerk übertragen; wer auf dem Netzwerkweg mitlesen kann, kann sie lesen und verändern. ContextIndex verbindet sich über unverschlüsseltes HTTP nur, wenn jede Adresse des Endpunkts in einem privaten Netzwerk liegt, und nie mit einer öffentlichen Adresse.</value></data>
+  <data name="AiPrivateHttpConsentCheck" xml:space="preserve"><value>Mir ist bewusst, dass Text und API-Schlüssel im privaten Netzwerk unverschlüsselt übertragen werden.</value></data>
   <data name="AiSettingsSaved" xml:space="preserve"><value>Einstellungen gespeichert.</value></data>
   <data name="AiSecrets" xml:space="preserve"><value>Zugriffstoken</value></data>
   <data name="AiSecretsHint" xml:space="preserve"><value>Verschlüsselt gespeichert; werden nie wieder angezeigt und nie in Prompts eingefügt.</value></data>
@@ -2834,6 +2841,9 @@
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Nur Endpunkte auf diesem Rechner (Loopback) sind erlaubt. Erlaube entfernte Endpunkte zuerst mit einer ausdrücklichen Zustimmung.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Entfernte Endpunkte müssen HTTPS verwenden.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Entfernte Endpunkte zu erlauben erfordert die Bestätigung, dass Fragen und Quellauszüge an sie gesendet werden.</value></data>
+  <data name="Svc_ChatEndpointHttpNotPrivate" xml:space="preserve"><value>Unverschlüsseltes HTTP ist nur zu Adressen im privaten Netzwerk erlaubt (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); {0} gehört nicht dazu.</value></data>
+  <data name="Svc_ChatPrivateHttpNeedsRemote" xml:space="preserve"><value>Unverschlüsseltes HTTP im privaten Netzwerk setzt voraus, dass Endpunkte auf anderen Rechnern erlaubt sind.</value></data>
+  <data name="Svc_ChatPrivateHttpConsentRequired" xml:space="preserve"><value>Unverschlüsseltes HTTP im privaten Netzwerk zu erlauben erfordert die Bestätigung, dass Fragen, Quellauszüge und der API-Schlüssel unverschlüsselt übertragen werden.</value></data>
   <data name="Svc_ChatConversationCleanupConfirmation" xml:space="preserve"><value>Unterhaltungen automatisch zu löschen braucht eine zweite Bestätigung: Unterhaltungen, die so lange ohne Aktivität sind, werden täglich endgültig gelöscht, mit ihren Nachrichten und Gedächtnisnotizen.</value></data>
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>Der KI-Chat ist ausgeschaltet. Ein Administrator kann ihn unter Administration &gt; Lokale KI-Modelle einschalten.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>Der KI-Chat ist durch die Serverkonfiguration ausgeschaltet (ContextIndex:Chat:Allowed=false).</value></data>

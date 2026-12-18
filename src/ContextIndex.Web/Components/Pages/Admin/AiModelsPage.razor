@@ -604,6 +604,16 @@
                     {
                         <p class="ci-help">@L["AiRemoteConsentBy", by, Ui.Date(settings.RemoteEndpointsConsentAt)]</p>
                     }
+                    <Checkbox data-ui-id="admin.ai-models.settings.endpoints.allow-private-http" Switch="true" Label="@L["AiAllowPrivateHttp"]" Description="@L["AiAllowPrivateHttpHint"]"
+                              Value="draft.AllowPrivateNetworkHttp" ValueChanged="SetAllowPrivateHttp" Disabled="@(!draft.AllowRemoteEndpoints)" data-testid="ai-allow-private-http" />
+                    @if (draft.AllowPrivateNetworkHttp)
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-ui-id="admin.ai-models.settings.endpoints.private-http-warning">@L["AiPrivateHttpWarning"]</Callout>
+                    }
+                    @if (settings.PrivateNetworkHttpConsentBy is { } privateBy)
+                    {
+                        <p class="ci-help">@L["AiPrivateHttpConsentBy", privateBy, Ui.Date(settings.PrivateNetworkHttpConsentAt)]</p>
+                    }
                 </fieldset>
                 <SettingsSaveBar GuardTabChanges="true" Submit="true" UiId="admin.ai-models.settings.save-bar" Dirty="SettingsDirty" Busy="savingSettings" Save="SaveSettingsAsync" Discard="ResetDraft"
                          SaveTestId="ai-settings-save" SaveId="admin.ai-models.settings.save" DiscardId="admin.ai-models.settings.reset" ErrorCount="@FieldErrors.Count" ErrorContainerId="ai-settings-form" SummaryId="ai-settings-form" />
@@ -678,6 +688,19 @@
     <Footer>
         <Button Variant="ButtonVariant.Ghost" OnClick="RemoteDialogClosed">@L["Cancel"]</Button>
         <Button Variant="ButtonVariant.Primary" OnClick="ConfirmRemote" Disabled="@(!remoteConsent)">@L["AiAllowRemoteConfirm"]</Button>
+    </Footer>
+</Dialog>
+
+<Dialog @bind-Open="privateHttpConsentOpen" Title="@L["AiPrivateHttpConsentTitle"]" Icon="@Icons.Warning" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="ai-private-http-dialog"
+        OnClose="PrivateHttpDialogClosed">
+    <ChildContent>
+        <p class="ci-m0">@L["AiPrivateHttpConsentText"]</p>
+        <Checkbox data-ui-id="admin.ai-models.private-http-consent.acknowledge" Label="@L["AiPrivateHttpConsentCheck"]" @bind-Value="privateHttpConsent" data-testid="ai-private-http-consent" />
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="PrivateHttpDialogClosed">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="ConfirmPrivateHttp" Disabled="@(!privateHttpConsent)" data-testid="ai-private-http-confirm"
+                data-ui-id="admin.ai-models.private-http-consent.confirm">@L["AiAllowRemoteConfirm"]</Button>
     </Footer>
 </Dialog>
 
@@ -775,6 +798,9 @@
     private bool remoteConsentOpen;
     private bool remoteConsent;
     private bool remoteConsentGiven;
+    private bool privateHttpConsentOpen;
+    private bool privateHttpConsent;
+    private bool privateHttpConsentGiven;
     private string? newProject;
     private string? newProjectModel;
     private string? hfToken;
@@ -1207,12 +1233,14 @@
                 settings = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SaveSettingsAsync(scope,
                     new SaveChatSettingsRequest
                     {
-                        Settings = next, RemoteEndpointsConsent = remoteConsentGiven, WebSearchConsent = webConsentGiven, ConfirmConversationCleanup = confirmCleanup,
+                        Settings = next, RemoteEndpointsConsent = remoteConsentGiven, PrivateNetworkHttpConsent = privateHttpConsentGiven, WebSearchConsent = webConsentGiven,
+                        ConfirmConversationCleanup = confirmCleanup,
                     }, ct));
                 draft = settings;
             }, message))
         {
             remoteConsentGiven = false;
+            privateHttpConsentGiven = false;
             webConsentGiven = false;
             saved = true;
             await RefreshAsync();
@@ -1267,11 +1295,37 @@
     {
         // The switch shows the pending choice; it is reverted unless the consent is confirmed.
         draft = draft with { AllowRemoteEndpoints = allow };
+        // Plain HTTP in the private network needs remote endpoints: switching them off switches it off too.
+        if (!allow) draft = draft with { AllowPrivateNetworkHttp = false };
         if (allow && !settings.AllowRemoteEndpoints && !remoteConsentGiven)
         {
             remoteConsent = false;
             remoteConsentOpen = true;
         }
+    }
+
+    private void SetAllowPrivateHttp(bool allow)
+    {
+        // The switch shows the pending choice; it is reverted unless the consent (text and API key travel unencrypted) is confirmed.
+        draft = draft with { AllowPrivateNetworkHttp = allow };
+        if (allow && !settings.AllowPrivateNetworkHttp && !privateHttpConsentGiven)
+        {
+            privateHttpConsent = false;
+            privateHttpConsentOpen = true;
+        }
+    }
+
+    private void ConfirmPrivateHttp()
+    {
+        privateHttpConsentGiven = true;
+        privateHttpConsentOpen = false;
+        draft = draft with { AllowPrivateNetworkHttp = true };
+    }
+
+    private void PrivateHttpDialogClosed()
+    {
+        privateHttpConsentOpen = false;
+        if (!privateHttpConsentGiven) draft = draft with { AllowPrivateNetworkHttp = settings.AllowPrivateNetworkHttp && draft.AllowRemoteEndpoints };
     }
 
     private void ConfirmRemote()
@@ -1284,7 +1338,11 @@
     private void RemoteDialogClosed()
     {
         remoteConsentOpen = false;
-        if (!remoteConsentGiven) draft = draft with { AllowRemoteEndpoints = settings.AllowRemoteEndpoints };
+        if (!remoteConsentGiven)
+        {
+            draft = draft with { AllowRemoteEndpoints = settings.AllowRemoteEndpoints };
+            if (!draft.AllowRemoteEndpoints) draft = draft with { AllowPrivateNetworkHttp = false };
+        }
     }
 
     private void AddProjectModel()
