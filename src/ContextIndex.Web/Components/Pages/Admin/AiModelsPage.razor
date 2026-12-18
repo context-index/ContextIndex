@@ -270,7 +270,7 @@
                             <ModelDeviceSelect Model="@model.Ref" ModelName="@model.DisplayName" Device="@settings.Runtime.For(model.Ref).Device"
                                                DeviceName="@settings.Runtime.For(model.Ref).DeviceName" Settings="settings" Devices="@Gpus" HideLabel="true"
                                                Busy="@(busyModel == model.Ref)" OnChange="d => SetDeviceAsync(model.Ref, d)" />
-                            <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Chat" Model="@model.Ref" DisplayName="@(model.DisplayName ?? model.Ref)" />
+                            <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Chat" Model="@model.Ref" DisplayName="@NameText.Or(model.DisplayName, model.Ref)" />
                         </td>
                         <td class="ci-ai-row-actions">
                             @if (settings.DefaultModel != model.Ref)

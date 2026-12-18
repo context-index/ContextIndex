@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Globalization;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Plugins;
 using Microsoft.Extensions.Logging;
 
@@ -272,7 +273,7 @@ public sealed class ModelPlacementResolver(IModelPlacementStrategySource? strate
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            logger.LogWarning(ex, "The placement strategy {Strategy} of {Plugin} failed for {Model}", strategyId, registration.PluginId, key);
+            logger.LogWarning(ex, "The placement strategy {Strategy} of {Plugin} failed for {Model}", strategyId, registration.PluginId, LogText.OneLine(key));
             return automatic with { Fallback = new PlacementFallback(PlacementFallbackReasons.Failed, strategyId, plugin, Clip($"{ex.GetType().Name}: {ex.Message}")) };
         }
         var errors = PlacementPlanValidator.Validate(plan, request);

@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
@@ -250,7 +251,7 @@ public sealed class ProjectService(
             }.Where(d => d is not null)),
         }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(project.Id, "created"), cancellationToken);
-        logger.LogInformation("Project {ProjectId} created by {Actor}", project.Id, scope.DisplayName);
+        logger.LogInformation("Project {ProjectId} created by {Actor}", LogText.OneLine(project.Id), scope.DisplayName);
         return project;
     }
 
@@ -558,7 +559,7 @@ public sealed class ProjectService(
             Details = $"Project '{journal.ProjectName}' is being deleted: indexing is cancelled, its databases are removed, then the project. " +
                       "Original source files are untouched.",
         }, CancellationToken.None);
-        logger.LogInformation("Deletion of project {ProjectId} requested by {Actor}", id, scope.DisplayName);
+        logger.LogInformation("Deletion of project {ProjectId} requested by {Actor}", LogText.OneLine(id), scope.DisplayName);
         Schedule(id);
         return ProjectDeletionStatus.From(journal);
     }
@@ -658,7 +659,7 @@ public sealed class ProjectService(
                                (resumed ? ", resumed" : "") + "). Original source files are untouched.", 4000),
             }, CancellationToken.None);
             usage?.Count(ProjectDeletionUsage.Category, resumed ? ProjectDeletionUsage.CompletedAfterResume : ProjectDeletionUsage.Completed);
-            logger.LogInformation("Project {ProjectId} deleted ({Summary})", id, journal.Summary);
+            logger.LogInformation("Project {ProjectId} deleted ({Summary})", LogText.OneLine(id), journal.Summary);
             await events.PublishAsync(new ProjectChanged(id, "deleted"), CancellationToken.None);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -669,7 +670,7 @@ public sealed class ProjectService(
         catch (Exception ex)
         {
             var reason = SafeErrors.MessageFor(ex);
-            logger.LogError(ex, "Deleting project {ProjectId} failed (attempt {Attempt})", id, journal.Attempts);
+            logger.LogError(ex, "Deleting project {ProjectId} failed (attempt {Attempt})", LogText.OneLine(id), journal.Attempts);
             // Nothing half-done of the failed step may be saved with the failure record.
             Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Infrastructure.ICurrentDbContext>(db.Projects)
                 .Context.ChangeTracker.Clear();

@@ -26,7 +26,7 @@
             var min = Values.Min();
             var range = Math.Max(1e-9, max - min);
             return string.Join(" ", Values.Select((v, i) =>
-                FormattableString.Invariant($"{i * (Width - 2) / (double)(Values.Count - 1) + 1:0.##},{Height - 2 - (v - min) / range * (Height - 4):0.##}")));
+                FormattableString.Invariant($"{(double)i * (Width - 2) / (Values.Count - 1) + 1:0.##},{Height - 2 - (v - min) / range * (Height - 4):0.##}")));
         }
     }
 }

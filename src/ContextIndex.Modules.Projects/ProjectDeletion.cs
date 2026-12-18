@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Collections.Concurrent;
+using ContextIndex.Core.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -168,12 +169,12 @@ public sealed class ProjectDeletionQueue(IServiceScopeFactory scopeFactory, ILog
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
-            logger.LogInformation("Deleting project {Project} was interrupted by the shutdown; it is resumed at the next start", projectId);
+            logger.LogInformation("Deleting project {Project} was interrupted by the shutdown; it is resumed at the next start", LogText.OneLine(projectId));
         }
         catch (Exception ex)
         {
             // RunDeletionAsync records its own failures; this only catches what happened before it could (no database, no scope).
-            logger.LogError(ex, "Deleting project {Project} failed", projectId);
+            logger.LogError(ex, "Deleting project {Project} failed", LogText.OneLine(projectId));
         }
         finally
         {

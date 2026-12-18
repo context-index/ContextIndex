@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Text.Json;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Chat.Models;
 using Microsoft.Extensions.Logging;
@@ -116,7 +117,7 @@ public sealed class ChatModelStore(DataPaths paths, ContextIndexOptions options,
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            logger.LogWarning(ex, "Chat model folder {Folder} could not be read", directory.FullName);
+            logger.LogWarning(ex, "Chat model folder {Folder} could not be read", LogText.OneLine(directory.FullName));
             return null;
         }
     }

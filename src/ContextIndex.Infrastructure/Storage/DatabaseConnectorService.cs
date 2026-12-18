@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -210,7 +211,7 @@ public sealed partial class DatabaseConnectorService(
             throw new ConnectorAlreadyExistsException(connectorType);
         }
         await AuditAsync(scope, "database-connector.created", connectorType, Describe(profile), cancellationToken);
-        logger.LogInformation("Database connector {Type} created by {Actor} ({Server})", connectorType, scope.DisplayName, ConnectorSettings.LogServer(profile.Host, profile.Port));
+        logger.LogInformation("Database connector {Type} created by {Actor} ({Server})", LogText.OneLine(connectorType), scope.DisplayName, ConnectorSettings.LogServer(profile.Host, profile.Port));
         return await ToViewAsync(profile, cancellationToken);
     }
 
@@ -282,7 +283,7 @@ public sealed partial class DatabaseConnectorService(
         {
             await AuditAsync(scope, "database-connector.save-refused", candidate.ConnectorType,
                 $"{settings}; " + string.Join(", ", report.Checks.Select(c => $"{c.Id}={c.Status}")), cancellationToken);
-            logger.LogInformation("Database connector {Type} not saved: {Role} cannot create databases", candidate.ConnectorType, ConnectorSettings.LogName(candidate.Username));
+            logger.LogInformation("Database connector {Type} not saved: {Role} cannot create databases", LogText.OneLine(candidate.ConnectorType), ConnectorSettings.LogName(candidate.Username));
             throw new CreateDatabasePrivilegeMissingException(
                 ServiceMessages.Format(ServiceMessages.ConnectorNotSaved, CreateDatabaseRequired(candidate.Username)), candidate.Username, report);
         }
