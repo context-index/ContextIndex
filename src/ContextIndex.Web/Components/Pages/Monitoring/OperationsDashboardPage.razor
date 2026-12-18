@@ -111,7 +111,7 @@
                         <RowTemplate>
                             <td class="ci-nowrap ci-small">@Ui.Relative(L, context.CreatedAt)</td>
                             <td><a href="@MonitoringUi.RunUrl(context.RunId)" class="ci-mono">@context.ProjectId</a></td>
-                            <td><span class="ci-mono ci-xs ci-break">@(context.Path ?? context.Stage)</span><div class="ci-small ci-break">@Ui.Truncate(context.Message, 160)</div></td>
+                            <td><span class="ci-mono ci-xs ci-break">@NameText.Or(context.Path, context.Stage)</span><div class="ci-small ci-break">@Ui.Truncate(context.Message, 160)</div></td>
                         </RowTemplate>
                         <EmptyContent><EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NoIndexingErrors"]" /></EmptyContent>
                     </DataTable>

@@ -29,7 +29,7 @@
                     </HeaderContent>
                     <RowTemplate>
                         <td>
-                            <span class="ci-cell-title">@(context.DisplayName ?? context.PluginId ?? "–")</span>
+                            <span class="ci-cell-title">@NameText.Or(context.DisplayName, NameText.Or(context.PluginId, "–"))</span>
                             <div class="ci-cell-sub ci-mono ci-break">@context.Path</div>
                         </td>
                         <td><span class="ci-mono ci-xs ci-break">@context.Sha256</span></td>

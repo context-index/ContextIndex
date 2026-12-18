@@ -37,9 +37,9 @@ public sealed class SignInMethodTests
         var now = DateTimeOffset.FromUnixTimeSeconds(1_700_000_015);
         var step = AuthenticatorApp.StepOf(now);
         foreach (var offset in new[] { -1, 0, 1 })
-            Assert.Equal(step + offset, AuthenticatorApp.Verify(RfcKey, AuthenticatorApp.Code(RfcKey, now.AddSeconds(30 * offset)), 0, now));
+            Assert.Equal(step + offset, AuthenticatorApp.Verify(RfcKey, AuthenticatorApp.Code(RfcKey, now.AddSeconds(30.0 * offset)), 0, now));
         foreach (var offset in new[] { -3, -2, 2, 3 })
-            Assert.Null(AuthenticatorApp.Verify(RfcKey, AuthenticatorApp.Code(RfcKey, now.AddSeconds(30 * offset)), 0, now));
+            Assert.Null(AuthenticatorApp.Verify(RfcKey, AuthenticatorApp.Code(RfcKey, now.AddSeconds(30.0 * offset)), 0, now));
     }
 
     [Fact]

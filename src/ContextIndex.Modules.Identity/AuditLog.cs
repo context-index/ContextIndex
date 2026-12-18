@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
@@ -31,6 +32,6 @@ public sealed class AuditLog(IIdentityDb db, ILogger<AuditLog> logger, IHttpCont
         AuditContext.NotifyWritten();
         logger.Log(auditEvent.Success ? LogLevel.Information : LogLevel.Warning,
             "AUDIT {Action} by {Actor} via {Channel} on {Target} success={Success} ip={Ip} credential={Credential}",
-            auditEvent.Action, auditEvent.Actor, auditEvent.Channel, auditEvent.Target, auditEvent.Success, auditEvent.IpAddress, auditEvent.Credential);
+            auditEvent.Action, LogText.OneLine(auditEvent.Actor), auditEvent.Channel, LogText.OneLine(auditEvent.Target), auditEvent.Success, auditEvent.IpAddress, auditEvent.Credential);
     }
 }

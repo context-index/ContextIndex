@@ -72,9 +72,9 @@
             <div class="ci-cluster ci-cluster-end">
                 @if (!string.IsNullOrEmpty(context.Error) || !string.IsNullOrEmpty(context.Summary))
                 {
-                    <Tooltip Text="@(context.Error ?? context.Summary ?? "")" Placement="bottom">
+                    <Tooltip Text="@NameText.Or(context.Error, NameText.Or(context.Summary, ""))" Placement="bottom">
                         <span class="@(string.IsNullOrEmpty(context.Error) ? "ci-muted" : "ci-error-text")" tabindex="0">
-                            <Icon Path="@(string.IsNullOrEmpty(context.Error) ? Icons.Info : Icons.ErrorCircle)" Size="16" Label="@(context.Error ?? context.Summary)" />
+                            <Icon Path="@(string.IsNullOrEmpty(context.Error) ? Icons.Info : Icons.ErrorCircle)" Size="16" Label="@NameText.Or(context.Error, context.Summary)" />
                         </span>
                     </Tooltip>
                 }

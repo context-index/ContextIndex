@@ -6,6 +6,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
@@ -604,7 +605,7 @@ public sealed partial class CloudService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            logger.LogInformation("The files of the download {Id} could not be deleted: {Message}", id, ex.Message);
+            logger.LogInformation("The files of the download {Id} could not be deleted: {Message}", LogText.OneLine(id), ex.Message);
         }
     }
 

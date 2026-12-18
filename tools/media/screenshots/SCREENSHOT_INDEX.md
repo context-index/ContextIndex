@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 2277 |
-| outdated | 6507 |
+| valid | 1485 |
+| outdated | 7299 |
 | missing | 216 |
 | failed | 0 |
 
@@ -286,7 +286,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `indexing/run` | page | `/indexing/runs/…` | IndexRunPage | 83 | 316 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/run-filters` | detail | `/indexing` | IndexingPage | 43 | 33 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/run-log` | detail | `/indexing/runs/{…}` | IndexRunPage | 34 | 34 | admin | 18/18 | user-guide/indexing-jobs.mdx |
-| `indexing/runs` | detail | `/indexing` | RunsTable | 23 | 97 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/runs` | detail | `/indexing` | RunsTable | 23 | 97 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 
 ### interface
 
@@ -380,23 +380,23 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `notifications/channel-rules` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 43 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/channel-save-bar` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 7 | admin | 18/18 |  |
-| `notifications/delivery` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 24 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/email` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 47 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/channel-rules` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 43 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/channel-save-bar` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 7 | admin | 0/18 |  |
+| `notifications/delivery` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 24 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/email` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 47 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/email-layout` | detail |  |  | 2 | 21 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/log` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 122 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/log` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 122 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/mail-capture` | detail | `/admin/notifications` | DevelopmentMailNotice | 5 | 2 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/page` | page | `/admin/notifications` | NotificationsPage | 90 | 302 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/rules-save-bar` | detail | `/admin/notifications?tab=channels` | NotificationsPage | 43 | 7 | admin | 18/18 |  |
+| `notifications/rules-save-bar` | detail | `/admin/notifications?tab=channels` | NotificationsPage | 43 | 7 | admin | 0/18 |  |
 | `notifications/tab-channels` | page | `/admin/notifications?tab=channels` | NotificationsPage | 90 | 312 | admin | 0/18 |  |
 | `notifications/tab-log` | page | `/admin/notifications?tab=log` | NotificationsPage | 90 | 273 | admin | 0/18 |  |
 | `notifications/tab-templates` | page | `/admin/notifications?tab=templates` | NotificationsPage | 90 | 305 | admin | 0/18 |  |
 | `notifications/tab-types` | page | `/admin/notifications?tab=types` | NotificationsPage | 90 | 340 | admin | 0/18 |  |
-| `notifications/telegram` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 27 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/telegram` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 27 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/types` | detail | `/admin/notifications?tab=types` | NotificationTypeMatrix | 6 | 174 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/webhook-editor` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 176 | admin | 18/18 | administration/notifications.mdx |
-| `notifications/webhooks` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 68 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/webhook-editor` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 176 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/webhooks` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 68 | admin | 0/18 | administration/notifications.mdx |
 
 ### oauth-clients
 
@@ -429,8 +429,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `operations/health` | detail | `/operations` | OperationsDashboardPage | 31 | 70 | admin | 18/18 | user-guide/operations-dashboard.mdx |
-| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 31 | 28 | admin | 18/18 | user-guide/operations-dashboard.mdx |
+| `operations/health` | detail | `/operations` | OperationsDashboardPage | 31 | 70 | admin | 0/18 | user-guide/operations-dashboard.mdx |
+| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 31 | 28 | admin | 0/18 | user-guide/operations-dashboard.mdx |
 | `operations/page` | page | `/operations` | OperationsDashboardPage | 82 | 313 | admin | 0/18 | user-guide/operations-dashboard.mdx |
 
 ### overview
@@ -444,7 +444,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 18/18 |  |
+| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 0/18 |  |
 
 ### plugin-ui
 
@@ -466,15 +466,15 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugins/acceleration` | detail | `/admin/ai-models#hardware` | PluginAccelerationSection | 20 | 43 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `plugins/acceleration` | detail | `/admin/ai-models#hardware` | PluginAccelerationSection | 20 | 43 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `plugins/analyzers` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 37 | admin | 18/18 | administration/settings.mdx |
 | `plugins/approval-help` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 15 | admin | 0/18 |  |
 | `plugins/approval-records` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 19 | admin | 0/18 |  |
-| `plugins/approval-review` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 38 | admin | 18/18 |  |
-| `plugins/approve-pending` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 18/18 |  |
-| `plugins/approve-permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 51 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/approve-verified` | detail | `/admin/plugins/sample-proto` | PluginApprovePanel | 15 | 38 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/attention` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 18/18 |  |
+| `plugins/approval-review` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 38 | admin | 0/18 |  |
+| `plugins/approve-pending` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 0/18 |  |
+| `plugins/approve-permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 51 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/approve-verified` | detail | `/admin/plugins/sample-proto` | PluginApprovePanel | 15 | 38 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/attention` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 0/18 |  |
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 18/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 0/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
@@ -486,32 +486,32 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 236 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 7 | admin | 0/18 |  |
-| `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 18/18 | administration/plugin-data.mdx |
-| `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 18/18 | administration/plugin-data.mdx |
-| `plugins/data-quota-dialog` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 27 | admin | 18/18 | administration/plugin-data.mdx |
-| `plugins/detail` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 87 | admin | 18/18 |  |
-| `plugins/detail-usage-sharing` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 14 | admin | 18/18 |  |
-| `plugins/detail-where` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 2 | admin | 18/18 |  |
+| `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/data-quota-dialog` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 27 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/detail` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 87 | admin | 0/18 |  |
+| `plugins/detail-usage-sharing` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 14 | admin | 0/18 |  |
+| `plugins/detail-where` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 2 | admin | 0/18 |  |
 | `plugins/extension-points-pending` | detail | `/admin/plugins/features?point=vector-search` | ExtensionPointCard | 12 | 9 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 252 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 40 | 16 | admin | 0/18 |  |
 | `plugins/features-no-match` | detail | `/admin/plugins/features` | PluginExtensionPointsSection | 40 | 27 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 0/18 |  |
-| `plugins/features-review` | detail | `/admin/plugins/features?point=vector-search` | PluginApprovePanel | 15 | 51 | admin | 18/18 |  |
+| `plugins/features-review` | detail | `/admin/plugins/features?point=vector-search` | PluginApprovePanel | 15 | 51 | admin | 0/18 |  |
 | `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 200 | admin | 0/18 |  |
 | `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 0/18 |  |
 | `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 18/18 |  |
 | `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/installed-built-in` | detail | `/admin/plugins` | PluginInstalledList | 30 | 92 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/installed-built-in` | detail | `/admin/plugins` | PluginInstalledList | 30 | 92 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/installed-details` | detail | `/admin/plugins/example.search-connector?tab=technical` | PluginInstalledDetails | 19 | 21 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 87 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/installed-menu` | detail | `/admin/plugins` | PluginInstalledList | 30 | 9 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/installed-test-detail` | detail | `/admin/plugins/sample-proto` | PluginDetailPage | 50 | 92 | admin | 18/18 |  |
-| `plugins/installed-test-package` | detail | `/admin/plugins` | PluginInstalledList | 30 | 21 | admin | 18/18 |  |
+| `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 87 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/installed-menu` | detail | `/admin/plugins` | PluginInstalledList | 30 | 9 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/installed-test-detail` | detail | `/admin/plugins/sample-proto` | PluginDetailPage | 50 | 92 | admin | 0/18 |  |
+| `plugins/installed-test-package` | detail | `/admin/plugins` | PluginInstalledList | 30 | 21 | admin | 0/18 |  |
 | `plugins/languages` | detail | `/admin/settings#supported-languages` | CodeExtensionRegistries | 20 | 49 | admin | 18/18 | administration/settings.mdx |
 | `plugins/license-settings-account` | detail | `/admin/plugins/settings` | PluginLicensesSection | 27 | 26 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/license-settings-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 0/18 |  |
@@ -527,7 +527,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 317 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 38 | admin | 0/18 | administration/plugin-store.mdx |
 | `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 34 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 18/18 |  |
+| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 0/18 |  |
 | `plugins/store-test-detail` | detail |  | PluginStoreDetail | 42 | 57 | admin | 0/18 |  |
 | `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 317 | admin | 0/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
@@ -709,11 +709,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `system-monitor/cpu` | detail | `/monitoring/system?tab=overview` | CpuPanel | 15 | 82 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/disks` | detail | `/monitoring/system?tab=overview` | DisksPanel | 22 | 67 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/gpu` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 70 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/gpu-wsl2` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 72 | admin | 18/18 |  |
-| `system-monitor/memory` | detail | `/monitoring/system?tab=overview` | MemoryPanel | 15 | 45 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/network` | detail | `/monitoring/system?tab=overview` | NetworkPanel | 21 | 23 | admin | 18/18 | user-guide/system-monitor.mdx |
+| `system-monitor/disks` | detail | `/monitoring/system?tab=overview` | DisksPanel | 22 | 67 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 70 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu-wsl2` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 72 | admin | 0/18 |  |
+| `system-monitor/memory` | detail | `/monitoring/system?tab=overview` | MemoryPanel | 15 | 45 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/network` | detail | `/monitoring/system?tab=overview` | NetworkPanel | 21 | 23 | admin | 0/18 | user-guide/system-monitor.mdx |
 | `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 106 | 286 | admin | 0/18 | user-guide/system-monitor.mdx |
 | `system-monitor/process` | detail | `/monitoring/system?tab=overview` | ProcessPanel | 12 | 63 | admin | 18/18 | user-guide/system-monitor.mdx |
 | `system-monitor/sensors` | detail | `/monitoring/system?tab=overview` | SensorsPanel | 20 | 24 | admin | 18/18 | user-guide/system-monitor.mdx |
@@ -776,12 +776,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 18/18 | administration/users-and-access.mdx |
-| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 18/18 | administration/users-and-access.mdx |
-| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 0/18 | administration/users-and-access.mdx |
 | `users/page` | page | `/admin/users` | UsersPage | 81 | 229 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 18/18 | administration/users-and-access.mdx |
-| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 0/18 | administration/users-and-access.mdx |
 
 ## Screenshots by component
 
@@ -1298,7 +1298,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/installed-licences` | all | outdated | changed: code, capture |
 | `ai-models/license-dialog` | all | outdated | changed: code, capture |
 | `ai-models/memory-settings` | all | outdated | changed: code, capture |
-| `ai-models/model-editor` | all | outdated | changed: capture |
+| `ai-models/model-editor` | all | outdated | changed: code, capture |
 | `ai-models/nvidia-vulkan` | all | outdated | changed: capture |
 | `ai-models/offline` | all | outdated | changed: code, capture |
 | `ai-models/private-http-consent` | all | missing | not generated yet |
@@ -1433,6 +1433,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `indexing/page` | all | outdated | changed: code, style |
 | `indexing/run` | all | outdated | changed: code, style |
 | `indexing/run-filters` | all | outdated | changed: code |
+| `indexing/runs` | all | outdated | changed: code |
 | `interface/build-state` | all | outdated | changed: code, capture |
 | `interface/collapsed` | all | outdated | changed: code, style, capture |
 | `interface/indexing-menu` | all | missing | not generated yet |
@@ -1462,11 +1463,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `my-usage/page` | all | outdated | changed: code, style |
 | `my-usage/range` | all | outdated | changed: code, style |
 | `my-usage/tokens` | all | outdated | changed: code, style |
+| `notifications/channel-rules` | all | outdated | changed: code |
+| `notifications/channel-save-bar` | all | outdated | changed: code |
+| `notifications/delivery` | all | outdated | changed: code |
+| `notifications/email` | all | outdated | changed: code |
+| `notifications/log` | all | outdated | changed: code |
 | `notifications/page` | all | outdated | changed: code, style |
+| `notifications/rules-save-bar` | all | outdated | changed: code |
 | `notifications/tab-channels` | all | outdated | changed: code, style |
 | `notifications/tab-log` | all | outdated | changed: code, style |
 | `notifications/tab-templates` | all | outdated | changed: code, style |
 | `notifications/tab-types` | all | outdated | changed: code, style |
+| `notifications/telegram` | all | outdated | changed: code |
+| `notifications/webhook-editor` | all | outdated | changed: code |
+| `notifications/webhooks` | all | outdated | changed: code |
 | `oauth-clients/connection` | all | outdated | changed: code |
 | `oauth-clients/consent` | all | outdated | changed: code, style |
 | `oauth-clients/consent-dynamic` | all | outdated | changed: code, style |
@@ -1483,9 +1493,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `observability/tab-exported` | all | outdated | changed: code, style |
 | `observability/tab-grafana` | all | outdated | changed: code, style |
 | `observability/tab-status` | all | outdated | changed: code, style |
+| `operations/health` | all | outdated | changed: code |
+| `operations/kpis` | all | outdated | changed: code |
 | `operations/page` | all | outdated | changed: code, style |
 | `overview/health` | all | outdated | changed: code, capture |
 | `overview/page` | all | outdated | changed: code, style, capture |
+| `plugin-store/card-states` | all | outdated | changed: code |
 | `plugin-ui/error-card` | all | outdated | changed: code, style |
 | `plugin-ui/home-card` | all | outdated | changed: code |
 | `plugin-ui/home-section` | all | outdated | changed: code |
@@ -1493,8 +1506,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugin-ui/settings` | all | outdated | changed: code, style |
 | `plugin-ui/theme-switch` | all | outdated | changed: code, style |
 | `plugin-ui/top-bar` | all | outdated | changed: code, style |
+| `plugins/acceleration` | all | outdated | changed: code |
 | `plugins/approval-help` | all | outdated | changed: code |
 | `plugins/approval-records` | all | outdated | changed: code |
+| `plugins/approval-review` | all | outdated | changed: code |
+| `plugins/approve-pending` | all | outdated | changed: code |
+| `plugins/approve-permissions` | all | outdated | changed: code |
+| `plugins/approve-verified` | all | outdated | changed: code |
+| `plugins/attention` | all | outdated | changed: code |
 | `plugins/catalog-save-bar` | all | outdated | changed: code |
 | `plugins/cloud-artifacts` | all | outdated | changed: code, style |
 | `plugins/cloud-catalog-auto-check` | all | missing | not generated yet |
@@ -1504,14 +1523,28 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/cloud-licensing-change` | all | outdated | changed: code, style, text, capture |
 | `plugins/cloud-pending` | all | outdated | changed: code, style |
 | `plugins/cloud-settings-save-bar` | all | outdated | changed: code, style, capture |
+| `plugins/credential-remove` | all | outdated | changed: code |
+| `plugins/data` | all | outdated | changed: code |
+| `plugins/data-details` | all | outdated | changed: code |
+| `plugins/data-quota-dialog` | all | outdated | changed: code |
+| `plugins/detail` | all | outdated | changed: code |
+| `plugins/detail-usage-sharing` | all | outdated | changed: code |
+| `plugins/detail-where` | all | outdated | changed: code |
 | `plugins/extension-points-pending` | all | outdated | changed: code, style |
 | `plugins/features` | all | outdated | changed: code, style |
 | `plugins/features-licence` | all | outdated | changed: code, style |
 | `plugins/features-no-match` | all | outdated | changed: code, style |
 | `plugins/features-phone` | all | outdated | changed: code, style |
+| `plugins/features-review` | all | outdated | changed: code |
 | `plugins/features-search` | all | outdated | changed: code, style |
 | `plugins/features-search-phone` | all | outdated | changed: code, style |
+| `plugins/host-version` | all | outdated | changed: code |
 | `plugins/install` | all | outdated | changed: code, style |
+| `plugins/installed-built-in` | all | outdated | changed: code |
+| `plugins/installed-list` | all | outdated | changed: code |
+| `plugins/installed-menu` | all | outdated | changed: code |
+| `plugins/installed-test-detail` | all | outdated | changed: code |
+| `plugins/installed-test-package` | all | outdated | changed: code |
 | `plugins/license-settings-save-bar` | all | outdated | changed: code |
 | `plugins/loading` | all | outdated | changed: code |
 | `plugins/overview` | all | outdated | changed: code, style |
@@ -1523,6 +1556,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/store-detail-licensing-change` | all | outdated | changed: code, style, text, capture |
 | `plugins/store-empty` | all | outdated | changed: code, style |
 | `plugins/store-offline` | all | outdated | changed: code, style |
+| `plugins/store-test-card` | all | outdated | changed: code |
 | `plugins/store-test-detail` | all | outdated | changed: code, style |
 | `plugins/store-untested` | all | outdated | changed: code, style, text |
 | `plugins/test-index-download` | all | outdated | changed: code, style |
@@ -1623,6 +1657,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `sign-in/two-factor-setup` | all | outdated | changed: code, style |
 | `sso/login` | all | outdated | changed: code, style |
 | `support/page` | all | outdated | changed: code, style, capture |
+| `system-monitor/disks` | all | outdated | changed: code |
+| `system-monitor/gpu` | all | outdated | changed: code |
+| `system-monitor/gpu-wsl2` | all | outdated | changed: code |
+| `system-monitor/memory` | all | outdated | changed: code |
+| `system-monitor/network` | all | outdated | changed: code |
 | `system-monitor/page` | all | outdated | changed: code, style |
 | `system-monitor/tab-disk` | all | outdated | changed: code, style |
 | `system-monitor/tab-gpu` | all | outdated | changed: code, style |
@@ -1651,4 +1690,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `usage-statistics/plugin-sharing` | all | outdated | changed: code |
 | `usage-statistics/settings` | all | outdated | changed: code |
 | `usage-statistics/status` | all | outdated | changed: code |
+| `users/accounts` | all | outdated | changed: code |
+| `users/edit-user` | all | outdated | changed: code |
+| `users/new-user` | all | outdated | changed: code |
 | `users/page` | all | outdated | changed: code, style |
+| `users/permissions` | all | outdated | changed: code |
+| `users/sign-in-methods` | all | outdated | changed: code |

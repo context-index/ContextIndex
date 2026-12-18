@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -305,7 +306,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         }
         catch (Exception ex) when (!throwOnError)
         {
-            logger.LogWarning(ex, "Removing the database {Location} of {Project} failed", row.Location, row.ProjectId);
+            logger.LogWarning(ex, "Removing the database {Location} of {Project} failed", row.Location, LogText.OneLine(row.ProjectId));
             return null;
         }
     }

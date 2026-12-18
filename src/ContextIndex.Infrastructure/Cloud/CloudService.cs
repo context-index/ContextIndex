@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
@@ -968,7 +969,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         }
         catch (Exception ex) when (ex is ValidationException or NotFoundException)
         {
-            logger.LogInformation("Releasing the seat of {PluginId} before the new licence failed: {Message}", pluginId, ex.Message);
+            logger.LogInformation("Releasing the seat of {PluginId} before the new licence failed: {Message}", LogText.OneLine(pluginId), ex.Message);
         }
     }
 
