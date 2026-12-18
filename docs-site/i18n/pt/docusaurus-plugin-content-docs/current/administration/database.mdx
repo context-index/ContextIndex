@@ -77,6 +77,8 @@ Após guardar uma seleção que ainda não está ativa: <span class="ci-ui">… 
 
 Para SQLite, a cadeia de ligação pode ficar vazia: <span class="ci-ui" data-key="SqliteConnectionHint">Vazio = contextindex.db no diretório de dados</span>.
 
+Uma cadeia de ligação SQLite introduzida só pode indicar um ficheiro diretamente no diretório de dados (por exemplo `contextindex.db` ou `management.sqlite`) e definir `Mode` (`ReadWriteCreate` ou `ReadWrite`), `Cache` (`Default` ou `Private`), `Foreign Keys` e `Pooling`. Outras pastas, caminhos de rede, ligações simbólicas, `..`, URI `file:`, bases de dados em memória e outras definições como `Password` são recusados, no teste e ao guardar. Para manter a base de dados SQLite noutro local, defina `ContextIndex__Database__ConnectionString` na [configuração](./configuration-reference).
+
 ## Testar, guardar e reiniciar {#test-save-and-restart}
 
 1. **Testar ligação** estabelece a ligação com os valores introduzidos e apresenta o resultado no idioma da interface, por exemplo

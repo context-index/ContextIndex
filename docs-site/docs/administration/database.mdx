@@ -90,6 +90,8 @@ After a saved selection that is not active yet: <span class="ci-ui">… was sele
 
 For SQLite the connection string may stay empty: <span class="ci-ui" data-key="SqliteConnectionHint">Empty = contextindex.db in the data directory</span>.
 
+An entered SQLite connection string may only name a file directly in the data directory (for example `contextindex.db` or `management.sqlite`) and set `Mode` (`ReadWriteCreate` or `ReadWrite`), `Cache` (`Default` or `Private`), `Foreign Keys` and `Pooling`. Other folders, network paths, symbolic links, `..`, `file:` URIs, in-memory databases and other settings such as `Password` are refused, by the test and when saving. To keep the SQLite database somewhere else, set `ContextIndex__Database__ConnectionString` in the [configuration](./configuration-reference).
+
 ## Test, save and restart {#test-save-and-restart}
 
 1. **Test connection** connects with the entered values and reports the result in the language of the interface, for example

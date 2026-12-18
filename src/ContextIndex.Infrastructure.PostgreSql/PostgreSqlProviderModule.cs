@@ -190,6 +190,10 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
     /// The management database test (Administration → Database): server version and pgvector as service messages (the UI shows them in
     /// its language). Connection failures are explained like the checks of Database connections, without the server's English texts.
     /// </summary>
+    public Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, DataPaths paths, CancellationToken cancellationToken) =>
+        TestConnectionAsync(connectionString, cancellationToken);
+
+    /// <inheritdoc cref="TestConnectionAsync(string, DataPaths, CancellationToken)"/>
     public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)
     {
         try

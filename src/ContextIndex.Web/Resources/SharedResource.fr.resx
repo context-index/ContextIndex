@@ -5088,6 +5088,8 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} avec FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} ne dispose pas de FTS5 (recherche plein texte), requis par ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Impossible d'ouvrir la base de données SQLite : {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>La base de données SQLite doit être un fichier situé directement dans le répertoire de données, dont le nom se compose de lettres, de chiffres, de '.', '_' ou '-' et se termine par .db, .sqlite ou .sqlite3, par exemple contextindex.db. Les autres dossiers, les chemins réseau, les liens et les bases de données en mémoire ne sont pas autorisés ; une base de données située ailleurs peut être définie dans la configuration (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>Ce paramètre de la chaîne de connexion SQLite n'est pas autorisé ici. Seuls Data Source, Mode (ReadWriteCreate ou ReadWrite), Cache (Default ou Private), Foreign Keys et Pooling peuvent être définis.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Démarrage</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Les modifications ne sont pas surveillées.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Échec de la surveillance des modifications de {0}</value></data>

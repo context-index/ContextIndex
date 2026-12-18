@@ -77,6 +77,8 @@ Kaydedilmiş ancak henüz etkin olmayan bir seçimden sonra: <span class="ci-ui"
 
 SQLite için bağlantı dizesi boş bırakılabilir: <span class="ci-ui" data-key="SqliteConnectionHint">Boş = veri dizinindeki contextindex.db</span>.
 
+Girilen bir SQLite bağlantı dizesi yalnızca doğrudan veri dizinindeki bir dosyayı adlandırabilir (örneğin `contextindex.db` veya `management.sqlite`) ve yalnızca `Mode` (`ReadWriteCreate` veya `ReadWrite`), `Cache` (`Default` veya `Private`), `Foreign Keys` ve `Pooling` ayarlarını belirleyebilir. Başka klasörler, ağ yolları, sembolik bağlantılar, `..`, `file:` URI'leri, bellek içi veritabanları ve `Password` gibi diğer ayarlar hem testte hem de kaydederken reddedilir. SQLite veritabanını başka bir yerde tutmak için `ContextIndex__Database__ConnectionString` değerini [yapılandırmada](./configuration-reference) ayarlayın.
+
 ## Test etme, kaydetme ve yeniden başlatma {#test-save-and-restart}
 
 1. **Bağlantıyı test et**, girilen değerlerle bağlantı kurar ve sonucu arayüz dilinde bildirir; örneğin

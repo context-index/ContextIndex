@@ -5088,6 +5088,8 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} με FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>Η βάση δεδομένων SQLite πρέπει να είναι αρχείο απευθείας στον κατάλογο δεδομένων, με όνομα από γράμματα, ψηφία, '.', '_' ή '-' που τελειώνει σε .db, .sqlite ή .sqlite3, για παράδειγμα contextindex.db. Άλλοι φάκελοι, διαδρομές δικτύου, σύνδεσμοι και βάσεις δεδομένων στη μνήμη δεν επιτρέπονται· μια βάση δεδομένων σε άλλη θέση μπορεί να οριστεί στη διαμόρφωση (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>Αυτή η ρύθμιση της συμβολοσειράς σύνδεσης SQLite δεν επιτρέπεται εδώ. Μπορούν να οριστούν μόνο τα Data Source, Mode (ReadWriteCreate ή ReadWrite), Cache (Default ή Private), Foreign Keys και Pooling.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Εκκίνηση</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Οι αλλαγές δεν παρακολουθούνται.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
