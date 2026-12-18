@@ -120,6 +120,43 @@ foreach ($shot in $registry.shots) {
 [IO.File]::WriteAllText("$run/merged/screenshots.json", ($merged | ConvertTo-Json -Depth 32) + [Environment]::NewLine)
 ```
 
+## Screenshots on GitHub Actions
+
+`.github/workflows/docs-screenshots.yml` generates the screenshots on GitHub-hosted runners instead of a maintainer's PC: one job per
+language and theme (nine languages × two themes = 18 jobs) runs `media regenerate` for its own variants, software rendering on
+`windows-latest` (the published images were made on Windows: fonts and Arabic shaping stay the same). It is started by hand only (*Actions* → *Documentation
+screenshots* → *Run workflow*, or `gh workflow run docs-screenshots.yml -f languages=ar -f themes=light`), uses no stored secrets, and
+never writes to `main`.
+
+| Input | Meaning |
+|---|---|
+| `languages`, `themes` | comma lists (`all` for every language of the registry) |
+| `ids` | only these screenshots; an entry ending in `/` or `-` is a prefix |
+| `exclude` | screenshots to leave out, same form; `gpu` and `postgres` are the groups a hosted runner cannot take (below) |
+| `selection` | `outdated` (outdated, failed and missing variants, the default) or `full` (every selected variant) |
+| `target` | the branch the images go to: `maintainer/docs-screenshots-trial` (default) or `docs-screenshots` |
+
+1. **plan** checks every input against the registry or an allow-list (`scripts/ci/docs-screenshots-plan.py`) and plans the jobs.
+2. **seed** runs the models step once (example projects cloned and indexed, embedding and chat models) and hands its work folder to every
+   job; the models (about 3 GB) are in the Actions cache.
+3. **shots** (one job per language and theme): checks out only its images of the screenshot branch (sparse), runs `regenerate`, and uploads a
+   fragment (changed images, its registry and site metadata, `regenerate.log`, the run journal). A job with failed variants is red; its
+   good images are still merged and its registry marks the others `failed`.
+4. **merge** (`scripts/ci/docs-screenshots-merge.py`) takes the registry lines and site metadata of each fragment's language and theme,
+   prints `media status`, pushes one commit per language to the target branch and uploads the artifact `docs-screenshots-registry`
+   (registry, index, site metadata): **commit those three files in a pull request into `main`**, the workflow does not.
+
+**Not taken on hosted runners** (default `exclude`; take them on a PC with a GPU and a PostgreSQL 18 server with pgvector):
+
+- `gpu`: `ai-models/*`, `chat/*`, `troubleshooting/gpu-off`. They show the machine's accelerators, or answers of a local model with the
+  accelerator and its speed; a runner would show the CPU.
+- `postgres`: the setup step's PostgreSQL states, `troubleshooting/checks-*`, `database-connections/*`, `projects/database` and
+  `projects/change-database`. The runner image has PostgreSQL 17 without pgvector; without a server the database pages show an empty form.
+
+**Limits** (GitHub documentation, December 2026): a standard Windows runner of a public repository has 4 CPUs, 16 GB of memory and 14 GB of
+guaranteed disk; at most 20 jobs run at the same time on the Free plan, and one job may run 6 hours. The trial branch is named
+`maintainer/…` because the branch rules admit direct pushes only to `docs-screenshots` and `maintainer/**`.
+
 ## How it works
 
 ### Identification
