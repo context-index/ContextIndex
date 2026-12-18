@@ -1163,17 +1163,17 @@
 {"feature": "admin.ai-models.access-tokens", "page": "administration/notifications", "rules": ["child admin.ai-models.access-tokens.hf-token","child admin.ai-models.access-tokens.openai-key"]}
 {"feature": "admin.ai-models.access-tokens", "page": "administration/plugins", "rules": ["child admin.ai-models.access-tokens.hf-token","child admin.ai-models.access-tokens.openai-key"]}
 {"feature": "admin.ai-models.access-tokens", "page": "administration/updates", "rules": ["child admin.ai-models.access-tokens.hf-token","child admin.ai-models.access-tokens.openai-key"]}
-{"feature": "admin.ai-models.access-tokens", "page": "user-guide/local-ai-models", "rules": ["quote AiSecrets"]}
+{"feature": "admin.ai-models.access-tokens", "page": "user-guide/local-ai-models", "rules": ["quote AiSecrets","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.access-tokens", "page": "user-guide/projects", "rules": ["child admin.ai-models.access-tokens.hf-token","child admin.ai-models.access-tokens.openai-key"]}
 {"feature": "admin.ai-models.access-tokens.hf-token", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.access-tokens.hf-token", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.access-tokens.hf-token", "page": "administration/updates", "rules": ["quote Save"]}
-{"feature": "admin.ai-models.access-tokens.hf-token", "page": "user-guide/local-ai-models", "rules": ["quote Remove","screenshot ai-models/catalog-entry","screenshot ai-models/device-pool-save-bar","screenshot ai-models/energy-schedules"]}
+{"feature": "admin.ai-models.access-tokens.hf-token", "page": "user-guide/local-ai-models", "rules": ["quote Remove","screenshot ai-models/catalog-entry","screenshot ai-models/device-pool-save-bar","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.access-tokens.hf-token", "page": "user-guide/projects", "rules": ["quote Remove"]}
 {"feature": "admin.ai-models.access-tokens.openai-key", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.access-tokens.openai-key", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.access-tokens.openai-key", "page": "administration/updates", "rules": ["quote Save"]}
-{"feature": "admin.ai-models.access-tokens.openai-key", "page": "user-guide/local-ai-models", "rules": ["quote Remove","screenshot ai-models/catalog-entry","screenshot ai-models/device-pool-save-bar","screenshot ai-models/energy-schedules"]}
+{"feature": "admin.ai-models.access-tokens.openai-key", "page": "user-guide/local-ai-models", "rules": ["quote Remove","screenshot ai-models/catalog-entry","screenshot ai-models/device-pool-save-bar","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.access-tokens.openai-key", "page": "user-guide/projects", "rules": ["quote Remove"]}
 {"feature": "admin.ai-models.announcements", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.capabilities", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
@@ -1181,7 +1181,7 @@
 {"feature": "admin.ai-models.capabilities.icons.vision", "page": "user-guide/ai-chat", "rules": ["quote ModelReadsImagesHint_ollama","screenshot chat/header","screenshot chat/memory","screenshot chat/model-issue"]}
 {"feature": "admin.ai-models.capabilities.icons.vision", "page": "user-guide/local-ai-models", "rules": ["quote ModelReadsImages","quote ModelReadsImagesHint_endpoint","quote ModelReadsImagesHint_ollama"]}
 {"feature": "admin.ai-models.capabilities.vision", "page": "user-guide/ai-chat", "rules": ["quote ModelReadsImagesHint_ollama"]}
-{"feature": "admin.ai-models.capabilities.vision", "page": "user-guide/local-ai-models", "rules": ["quote ModelReadsImages","quote ModelReadsImagesHint_catalog","quote ModelReadsImagesHint_endpoint","screenshot ai-models/catalog-vision"]}
+{"feature": "admin.ai-models.capabilities.vision", "page": "user-guide/local-ai-models", "rules": ["quote ModelReadsImages","quote ModelReadsImagesHint_catalog","quote ModelReadsImagesHint_endpoint","screenshot ai-models/catalog-vision","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.catalog", "page": "administration/database", "rules": ["child admin.ai-models.catalog.specs"]}
 {"feature": "admin.ai-models.catalog", "page": "administration/logs", "rules": ["child admin.ai-models.catalog.delete","child admin.ai-models.catalog.delete.confirm"]}
 {"feature": "admin.ai-models.catalog", "page": "administration/notifications", "rules": ["child admin.ai-models.catalog.delete","child admin.ai-models.catalog.delete.confirm","child admin.ai-models.catalog.query"]}
@@ -1196,33 +1196,33 @@
 {"feature": "admin.ai-models.catalog", "page": "user-guide/ai-chat", "rules": ["child admin.ai-models.catalog.default-badge"]}
 {"feature": "admin.ai-models.catalog", "page": "user-guide/integrations", "rules": ["child admin.ai-models.catalog.verify"]}
 {"feature": "admin.ai-models.catalog", "page": "user-guide/interface", "rules": ["child admin.ai-models.catalog.device","child admin.ai-models.catalog.specs"]}
-{"feature": "admin.ai-models.catalog", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-vision"]}
+{"feature": "admin.ai-models.catalog", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-vision","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.catalog", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.catalog.default-badge","child admin.ai-models.catalog.verify"]}
 {"feature": "admin.ai-models.catalog", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.catalog.cancel-load","child admin.ai-models.catalog.delete","child admin.ai-models.catalog.delete.confirm"]}
 {"feature": "admin.ai-models.catalog", "page": "user-guide/projects", "rules": ["child admin.ai-models.catalog.default-badge","child admin.ai-models.catalog.delete","child admin.ai-models.catalog.delete.confirm"]}
 {"feature": "admin.ai-models.catalog", "page": "user-guide/system-monitor", "rules": ["child admin.ai-models.catalog.query"]}
 {"feature": "admin.ai-models.catalog", "page": "user-guide/token-analytics", "rules": ["child admin.ai-models.catalog.delete","child admin.ai-models.catalog.delete.confirm"]}
-{"feature": "admin.ai-models.catalog.activate", "page": "user-guide/local-ai-models", "rules": ["quote AiActivate","quote AiActivated","quote AiDeactivate","screenshot ai-models/catalog-activate"]}
-{"feature": "admin.ai-models.catalog.cancel-load", "page": "user-guide/local-ai-models", "rules": ["quote AiRtCancelLoad","quote AiRtCancellingLoad","screenshot ai-models/catalog-entry","screenshot ai-models/energy-schedules","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.catalog.activate", "page": "user-guide/local-ai-models", "rules": ["quote AiActivate","quote AiActivated","quote AiDeactivate","screenshot ai-models/catalog-activate","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.catalog.cancel-load", "page": "user-guide/local-ai-models", "rules": ["quote AiRtCancelLoad","quote AiRtCancellingLoad","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http","screenshot ai-models/energy-schedules"]}
 {"feature": "admin.ai-models.catalog.cancel-load", "page": "user-guide/models-and-embeddings", "rules": ["quote AiRtCancelLoad"]}
 {"feature": "admin.ai-models.catalog.capabilities", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.catalog.compatibility", "page": "getting-started/system-requirements", "rules": ["quote AiFits","quote AiTight","quote AiTooLarge"]}
 {"feature": "admin.ai-models.catalog.compatibility", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.catalog.default-badge", "page": "user-guide/ai-chat", "rules": ["quote AiIsDefault"]}
-{"feature": "admin.ai-models.catalog.default-badge", "page": "user-guide/local-ai-models", "rules": ["quote AiActiveInChat","quote AiIsDefault","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.catalog.default-badge", "page": "user-guide/local-ai-models", "rules": ["quote AiActiveInChat","quote AiIsDefault","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.catalog.default-badge", "page": "user-guide/model-performance", "rules": ["quote AiIsDefault"]}
 {"feature": "admin.ai-models.catalog.default-badge", "page": "user-guide/projects", "rules": ["quote AiIsDefault"]}
 {"feature": "admin.ai-models.catalog.delete", "page": "administration/logs", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete", "page": "administration/notifications", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete", "page": "administration/users-and-access", "rules": ["quote Delete"]}
-{"feature": "admin.ai-models.catalog.delete", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry"]}
+{"feature": "admin.ai-models.catalog.delete", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.catalog.delete", "page": "user-guide/models-and-embeddings", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete", "page": "user-guide/projects", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete", "page": "user-guide/token-analytics", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete.confirm", "page": "administration/logs", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete.confirm", "page": "administration/notifications", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete.confirm", "page": "administration/users-and-access", "rules": ["quote Delete"]}
-{"feature": "admin.ai-models.catalog.delete.confirm", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry"]}
+{"feature": "admin.ai-models.catalog.delete.confirm", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.catalog.delete.confirm", "page": "user-guide/models-and-embeddings", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete.confirm", "page": "user-guide/projects", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.catalog.delete.confirm", "page": "user-guide/token-analytics", "rules": ["quote Delete"]}
@@ -1234,21 +1234,23 @@
 {"feature": "admin.ai-models.catalog.download", "page": "user-guide/local-ai-models", "rules": ["quote AiDownload","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.catalog.download", "page": "user-guide/models-and-embeddings", "rules": ["quote AiDownload"]}
 {"feature": "admin.ai-models.catalog.download-progress", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.catalog.eject", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEject","screenshot ai-models/catalog-entry","screenshot ai-models/energy-schedules","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.catalog.eject", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEject","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http","screenshot ai-models/energy-schedules"]}
 {"feature": "admin.ai-models.catalog.entry", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.catalog.filter-can-think", "page": "user-guide/local-ai-models", "rules": ["quote AiFilterCanThink","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.catalog.filter-reads-images", "page": "user-guide/local-ai-models", "rules": ["quote AiFilterReadsImages","screenshot ai-models/catalog-vision"]}
+{"feature": "admin.ai-models.catalog.filter-can-think", "page": "user-guide/local-ai-models", "rules": ["quote AiFilterCanThink","screenshot ai-models/catalog-vision","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.catalog.filter-reads-images", "page": "user-guide/local-ai-models", "rules": ["quote AiFilterReadsImages","screenshot ai-models/catalog-vision","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.catalog.gpu-fit", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.catalog.installed", "page": "user-guide/local-ai-models", "rules": ["quote AiInstalled","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
-{"feature": "admin.ai-models.catalog.installed-version", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry"]}
-{"feature": "admin.ai-models.catalog.load", "page": "user-guide/local-ai-models", "rules": ["quote AiRtLoad","screenshot ai-models/catalog-activate"]}
+{"feature": "admin.ai-models.catalog.installed", "page": "user-guide/local-ai-models", "rules": ["quote AiInstalled","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
+{"feature": "admin.ai-models.catalog.installed-version", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
+{"feature": "admin.ai-models.catalog.load", "page": "user-guide/local-ai-models", "rules": ["quote AiRtLoad","screenshot ai-models/catalog-activate","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.catalog.mirror", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.catalog.query", "page": "administration/notifications", "rules": ["quote Search"]}
-{"feature": "admin.ai-models.catalog.query", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-vision","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.catalog.query", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-vision","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license"]}
 {"feature": "admin.ai-models.catalog.query", "page": "user-guide/models-and-embeddings", "rules": ["quote Search"]}
 {"feature": "admin.ai-models.catalog.query", "page": "user-guide/projects", "rules": ["quote Search"]}
 {"feature": "admin.ai-models.catalog.query", "page": "user-guide/system-monitor", "rules": ["quote Search"]}
 {"feature": "admin.ai-models.catalog.recommended", "page": "getting-started/first-run-setup", "rules": ["quote AiRecommended"]}
-{"feature": "admin.ai-models.catalog.set-default", "page": "user-guide/local-ai-models", "rules": ["quote AiSetAsDefault","screenshot ai-models/catalog-activate","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.catalog.recommended", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.catalog.set-default", "page": "user-guide/local-ai-models", "rules": ["quote AiSetAsDefault","screenshot ai-models/catalog-activate","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.catalog.specs", "page": "administration/database", "rules": ["quote AiProvider"]}
 {"feature": "admin.ai-models.catalog.specs", "page": "administration/plugins", "rules": ["quote AiLicense"]}
 {"feature": "admin.ai-models.catalog.specs", "page": "administration/sign-in-methods", "rules": ["quote AiProvider"]}
@@ -1257,12 +1259,12 @@
 {"feature": "admin.ai-models.catalog.specs", "page": "user-guide/models-and-embeddings", "rules": ["quote AiRevision"]}
 {"feature": "admin.ai-models.catalog.verify", "page": "mcp/connect-a-client", "rules": ["quote AiVerify"]}
 {"feature": "admin.ai-models.catalog.verify", "page": "user-guide/integrations", "rules": ["quote AiVerify"]}
-{"feature": "admin.ai-models.catalog.verify", "page": "user-guide/local-ai-models", "rules": ["quote AiVerify","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry"]}
+{"feature": "admin.ai-models.catalog.verify", "page": "user-guide/local-ai-models", "rules": ["quote AiVerify","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.catalog.verify", "page": "user-guide/model-performance", "rules": ["quote AiVerify"]}
 {"feature": "admin.ai-models.catalog.verify", "page": "user-guide/models-and-embeddings", "rules": ["quote AiVerify"]}
 {"feature": "admin.ai-models.deep-links", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models.deep-links", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/card-generating","screenshot ai-models/card-idle","screenshot ai-models/card-loading"]}
-{"feature": "admin.ai-models.device-select", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.device-select", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.device-select.automatic", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiDevDefaultCpu"]}
 {"feature": "admin.ai-models.device-select.automatic", "page": "user-guide/ai-chat", "rules": ["quote AiDevDefaultCpu"]}
 {"feature": "admin.ai-models.device-select.automatic", "page": "user-guide/interface", "rules": ["quote AiDevDefaultCpu"]}
@@ -1274,7 +1276,8 @@
 {"feature": "admin.ai-models.device-select.mismatch", "page": "user-guide/local-ai-models", "rules": ["quote AiDevChange"]}
 {"feature": "admin.ai-models.device-select.reload-prompt", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiDevReloadNow"]}
 {"feature": "admin.ai-models.device-select.reload-prompt", "page": "user-guide/interface", "rules": ["quote AiDevReloadNow"]}
-{"feature": "admin.ai-models.device-select.reload-prompt", "page": "user-guide/local-ai-models", "rules": ["quote AiDevReloadNow","quote AiDevReloadPrompt","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.device-select.reload-prompt", "page": "user-guide/local-ai-models", "rules": ["quote AiDevReloadNow","quote AiDevReloadPrompt","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.device-select.saved", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.device-select.unusable", "page": "user-guide/local-ai-models", "rules": ["quote AiDevUnusableSoftware"]}
 {"feature": "admin.ai-models.disabled-by-config", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Chat:Allowed"]}
 {"feature": "admin.ai-models.disabled-by-config", "page": "administration/index", "rules": ["setting ContextIndex:Chat:Allowed"]}
@@ -1288,17 +1291,20 @@
 {"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/local-ai-models", "rules": ["quote Cancel","screenshot ai-models/hf-license","screenshot ai-models/license-dialog","screenshot ai-models/remote-consent"]}
+{"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/local-ai-models", "rules": ["quote Cancel","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
 {"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.download-row.cancel", "page": "user-guide/projects", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.download-row.completed", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.download-row.discard", "page": "administration/updates", "rules": ["quote AiDiscard"]}
+{"feature": "admin.ai-models.download-row.discard", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "administration/updates", "rules": ["quote AiDiscard","quote AiRetry"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "administration/usage-statistics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "user-guide/ai-chat", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "user-guide/api-analytics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "user-guide/chat-analytics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "user-guide/interface", "rules": ["quote AiRetry"]}
+{"feature": "admin.ai-models.download-row.failed", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "user-guide/mcp-analytics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "user-guide/operations-dashboard", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.download-row.failed", "page": "user-guide/overview", "rules": ["quote AiRetry"]}
@@ -1311,6 +1317,7 @@
 {"feature": "admin.ai-models.download-row.paused", "page": "administration/indexing-performance", "rules": ["quote AiPaused"]}
 {"feature": "admin.ai-models.download-row.paused", "page": "user-guide/indexing-jobs", "rules": ["quote AiPaused"]}
 {"feature": "admin.ai-models.download-row.resume", "page": "administration/indexing-performance", "rules": ["quote AiResume"]}
+{"feature": "admin.ai-models.download-row.resume", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.download-row.resume", "page": "user-guide/models-and-embeddings", "rules": ["quote AiResume"]}
 {"feature": "admin.ai-models.download-row.resume", "page": "user-guide/system-monitor", "rules": ["quote AiResume"]}
 {"feature": "admin.ai-models.events", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.ai-models.events.kinds.device-pin-fallback"]}
@@ -1382,7 +1389,7 @@
 {"feature": "admin.ai-models.hardware", "page": "user-guide/system-monitor", "rules": ["child admin.ai-models.hardware.acceleration"]}
 {"feature": "admin.ai-models.hardware", "page": "user-guide/token-analytics", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware-limits", "page": "administration/resource-limits", "rules": ["quote ResLimModelButton","quote ResLimModelButtonCustom"]}
-{"feature": "admin.ai-models.hardware-limits", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry"]}
+{"feature": "admin.ai-models.hardware-limits", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.hardware-limits", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware-limits.custom", "page": "administration/resource-limits", "rules": ["quote ResLimModelCustom"]}
 {"feature": "admin.ai-models.hardware-limits.device-limit", "page": "administration/resource-limits", "rules": ["quote ResLimModelInheritedValue"]}
@@ -1393,7 +1400,7 @@
 {"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/ai-chat", "rules": ["child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
 {"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
 {"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
-{"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/local-ai-models", "rules": ["child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
+{"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
 {"feature": "admin.ai-models.hardware-limits.dialog", "page": "user-guide/projects", "rules": ["child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
@@ -1439,15 +1446,16 @@
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/impact-analysis", "rules": ["quote AccelerationComponent"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/indexing-jobs", "rules": ["child admin.ai-models.hardware.acceleration.pack"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/interface", "rules": ["quote AccelerationDevice"]}
-{"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationDevice","quote AccelerationInEffect","quote AccelerationProvider","screenshot ai-models/status","screenshot plugins/acceleration"]}
+{"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationDevice","quote AccelerationInEffect","quote AccelerationProvider","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/models-and-embeddings", "rules": ["quote ExtensionPointBuiltIn","quote Search","screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/operations-dashboard", "rules": ["child admin.ai-models.hardware.acceleration.pack"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/overview", "rules": ["child admin.ai-models.hardware.acceleration.pack"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/projects", "rules": ["quote Search"]}
 {"feature": "admin.ai-models.hardware.acceleration", "page": "user-guide/system-monitor", "rules": ["quote AccelerationDevice","quote AccelerationInEffect","quote Search"]}
-{"feature": "admin.ai-models.hardware.acceleration.component.install", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationInstall"]}
+{"feature": "admin.ai-models.hardware.acceleration.component.install", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationInstall","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
+{"feature": "admin.ai-models.hardware.acceleration.component.install.accept", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.accept", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "administration/indexing-performance", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
@@ -1455,11 +1463,11 @@
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/local-ai-models", "rules": ["quote Cancel","screenshot ai-models/hf-license","screenshot ai-models/license-dialog","screenshot ai-models/remote-consent"]}
+{"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/local-ai-models", "rules": ["quote Cancel","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel","screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.hardware.acceleration.component.install.confirm", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationInstall"]}
+{"feature": "admin.ai-models.hardware.acceleration.component.install.confirm", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationInstall","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.confirm", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "administration/indexing-performance", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "administration/plugins", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
@@ -1467,13 +1475,13 @@
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/ai-chat", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
-{"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
 {"feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "page": "user-guide/projects", "rules": ["child admin.ai-models.hardware.acceleration.component.install.cancel"]}
-{"feature": "admin.ai-models.hardware.acceleration.device.provider", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationAuto","quote AccelerationProvider","screenshot plugins/acceleration"]}
+{"feature": "admin.ai-models.hardware.acceleration.device.provider", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationAuto","quote AccelerationProvider","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot plugins/acceleration"]}
 {"feature": "admin.ai-models.hardware.acceleration.device.provider", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
-{"feature": "admin.ai-models.hardware.acceleration.none", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationNoPack","quote AccelerationOpenCatalog","screenshot plugins/acceleration"]}
+{"feature": "admin.ai-models.hardware.acceleration.none", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationNoPack","quote AccelerationOpenCatalog","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot plugins/acceleration"]}
 {"feature": "admin.ai-models.hardware.acceleration.none", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "administration/database-connections", "rules": ["quote AccelerationState_failed"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "administration/diagnostics", "rules": ["quote AccelerationState_unavailable"]}
@@ -1489,12 +1497,12 @@
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/impact-analysis", "rules": ["quote AccelerationComponent"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/indexing-jobs", "rules": ["quote AccelerationState_failed"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/interface", "rules": ["quote Actions"]}
-{"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationState_ready","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationState_ready","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/operations-dashboard", "rules": ["quote AccelerationState_failed"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/overview", "rules": ["quote AccelerationState_failed","quote AccelerationState_unavailable"]}
 {"feature": "admin.ai-models.hardware.acceleration.pack", "page": "user-guide/projects", "rules": ["quote AccelerationState_failed","quote AccelerationState_ready"]}
-{"feature": "admin.ai-models.hardware.acceleration.refresh", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationRefresh","screenshot plugins/acceleration"]}
+{"feature": "admin.ai-models.hardware.acceleration.refresh", "page": "user-guide/local-ai-models", "rules": ["quote AccelerationRefresh","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot plugins/acceleration"]}
 {"feature": "admin.ai-models.hardware.acceleration.refresh", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "administration/database-connections", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "administration/diagnostics", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
@@ -1505,7 +1513,7 @@
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/chat-analytics", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/indexing-jobs", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/interface", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
-{"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolChooseOne","quote DevicePoolTitle","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection"]}
+{"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolChooseOne","quote DevicePoolTitle","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/mcp-analytics", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
@@ -1513,9 +1521,9 @@
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/projects", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/search-quality", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool", "page": "user-guide/token-analytics", "rules": ["child admin.ai-models.hardware.device-pool.refresh"]}
-{"feature": "admin.ai-models.hardware.device-pool.all-devices", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolAllDevices","quote DevicePoolChooseOne","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection"]}
-{"feature": "admin.ai-models.hardware.device-pool.device", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolIntegrated","quote DevicePoolKindCpu","quote DevicePoolKindGpu","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection"]}
-{"feature": "admin.ai-models.hardware.device-pool.device.check", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection"]}
+{"feature": "admin.ai-models.hardware.device-pool.all-devices", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolAllDevices","quote DevicePoolChooseOne","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection","screenshot ai-models/endpoints-private-http"]}
+{"feature": "admin.ai-models.hardware.device-pool.device", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolIntegrated","quote DevicePoolKindCpu","quote DevicePoolKindGpu","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection","screenshot ai-models/endpoints-private-http"]}
+{"feature": "admin.ai-models.hardware.device-pool.device.check", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "administration/database-connections", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "administration/diagnostics", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "administration/notifications", "rules": ["quote Refresh"]}
@@ -1523,7 +1531,7 @@
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/chat-analytics", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/indexing-jobs", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/interface", "rules": ["quote Refresh"]}
-{"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/local-ai-models", "rules": ["quote Refresh","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/local-ai-models", "rules": ["quote Refresh","screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/mcp-analytics", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/model-performance", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.hardware.device-pool.refresh", "page": "user-guide/my-usage", "rules": ["quote Refresh"]}
@@ -1534,8 +1542,8 @@
 {"feature": "admin.ai-models.hardware.device-pool.save", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.hardware.device-pool.save", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.hardware.device-pool.save", "page": "administration/updates", "rules": ["quote Save"]}
-{"feature": "admin.ai-models.hardware.device-pool.save", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolSaved","screenshot ai-models/device-pool-save-bar","screenshot ai-models/device-pool-selection"]}
-{"feature": "admin.ai-models.hardware.device-pool.status", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection"]}
+{"feature": "admin.ai-models.hardware.device-pool.save", "page": "user-guide/local-ai-models", "rules": ["quote DevicePoolSaved","screenshot ai-models/device-pool-save-bar","screenshot ai-models/device-pool-selection","screenshot ai-models/endpoints-private-http"]}
+{"feature": "admin.ai-models.hardware.device-pool.status", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool","screenshot ai-models/device-pool-selection","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.hugging-face", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.hugging-face.mirror-only"]}
 {"feature": "admin.ai-models.hugging-face", "page": "administration/indexing-performance", "rules": ["child admin.ai-models.hugging-face.find-model.details.license-step"]}
 {"feature": "admin.ai-models.hugging-face", "page": "administration/notifications", "rules": ["child admin.ai-models.hugging-face.find-model.query"]}
@@ -1550,7 +1558,7 @@
 {"feature": "admin.ai-models.hugging-face", "page": "user-guide/interface", "rules": ["child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin.ai-models.hugging-face", "page": "user-guide/knowledge-explorer", "rules": ["child admin.ai-models.hugging-face.find-model.link"]}
 {"feature": "admin.ai-models.hugging-face", "page": "user-guide/large-files", "rules": ["child admin.ai-models.hugging-face.find-model.hit","child admin.ai-models.hugging-face.find-model.hit.estimate"]}
-{"feature": "admin.ai-models.hugging-face", "page": "user-guide/local-ai-models", "rules": ["child admin.ai-models.hugging-face.downloads","child admin.ai-models.hugging-face.find-model","child admin.ai-models.hugging-face.find-model.details"]}
+{"feature": "admin.ai-models.hugging-face", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hugging-face", "page": "user-guide/mcp-analytics", "rules": ["child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin.ai-models.hugging-face", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.hugging-face.find-model.details.files","child admin.ai-models.hugging-face.find-model.details.license-step","child admin.ai-models.hugging-face.find-model.hit"]}
 {"feature": "admin.ai-models.hugging-face", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.hugging-face.find-model.details.license-step"]}
@@ -1573,7 +1581,7 @@
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/interface", "rules": ["child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/knowledge-explorer", "rules": ["child admin.ai-models.hugging-face.find-model.link"]}
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/large-files", "rules": ["child admin.ai-models.hugging-face.find-model.hit","child admin.ai-models.hugging-face.find-model.hit.estimate"]}
-{"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/local-ai-models", "rules": ["quote AiHfOpenSearch","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/local-ai-models", "rules": ["quote AiHfOpenSearch","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/mcp-analytics", "rules": ["child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.hugging-face.find-model.details.files","child admin.ai-models.hugging-face.find-model.details.license-step","child admin.ai-models.hugging-face.find-model.hit"]}
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.hugging-face.find-model.details.license-step"]}
@@ -1583,6 +1591,7 @@
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/search", "rules": ["child admin.ai-models.hugging-face.find-model.details.error","child admin.ai-models.hugging-face.find-model.filters","child admin.ai-models.hugging-face.find-model.filters.language"]}
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/search-quality", "rules": ["child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin.ai-models.hugging-face.find-model", "page": "user-guide/system-monitor", "rules": ["child admin.ai-models.hugging-face.find-model.details.error","child admin.ai-models.hugging-face.find-model.details.facts","child admin.ai-models.hugging-face.find-model.hit"]}
+{"feature": "admin.ai-models.hugging-face.find-model.count", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details", "page": "administration/indexing-performance", "rules": ["child admin.ai-models.hugging-face.find-model.details.license-step"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details", "page": "administration/plugins", "rules": ["child admin.ai-models.hugging-face.find-model.details.license-step"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details", "page": "administration/updates", "rules": ["child admin.ai-models.hugging-face.find-model.details.error","child admin.ai-models.hugging-face.find-model.details.license-step"]}
@@ -1602,13 +1611,14 @@
 {"feature": "admin.ai-models.hugging-face.find-model.details", "page": "user-guide/search", "rules": ["child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details", "page": "user-guide/search-quality", "rules": ["child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details", "page": "user-guide/system-monitor", "rules": ["child admin.ai-models.hugging-face.find-model.details.error","child admin.ai-models.hugging-face.find-model.details.facts"]}
-{"feature": "admin.ai-models.hugging-face.find-model.details.back", "page": "user-guide/local-ai-models", "rules": ["quote AiHfBack"]}
+{"feature": "admin.ai-models.hugging-face.find-model.details.back", "page": "user-guide/local-ai-models", "rules": ["quote AiHfBack","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "administration/updates", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "administration/usage-statistics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/ai-chat", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/api-analytics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/chat-analytics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/interface", "rules": ["quote AiRetry"]}
+{"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/mcp-analytics", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/operations-dashboard", "rules": ["quote AiRetry"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.error", "page": "user-guide/overview", "rules": ["quote AiRetry"]}
@@ -1626,33 +1636,33 @@
 {"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/local-ai-models", "rules": ["quote AiAcceptAndDownload","quote AiLicenseTitle","quote Cancel","screenshot ai-models/hf-license","screenshot ai-models/license-dialog","screenshot ai-models/remote-consent"]}
+{"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/local-ai-models", "rules": ["quote AiAcceptAndDownload","quote AiLicenseTitle","quote Cancel","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/models-and-embeddings", "rules": ["quote AiAcceptAndDownload","quote Cancel"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.hugging-face.find-model.details.license-step", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters", "page": "user-guide/local-ai-models", "rules": ["quote AiHfFilters","screenshot ai-models/hf-license","screenshot ai-models/hf-search","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters", "page": "user-guide/local-ai-models", "rules": ["quote AiHfFilters","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
 {"feature": "admin.ai-models.hugging-face.find-model.filters", "page": "user-guide/search", "rules": ["quote AiHfFilters"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.fits-memory", "page": "user-guide/local-ai-models", "rules": ["quote AiHfFitsMemory","quote AiHfMemoryAvailable","screenshot ai-models/search-filters"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.language", "page": "user-guide/local-ai-models", "rules": ["quote AiHfLanguage","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.fits-memory", "page": "user-guide/local-ai-models", "rules": ["quote AiHfFitsMemory","quote AiHfMemoryAvailable","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.language", "page": "user-guide/local-ai-models", "rules": ["quote AiHfLanguage","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
 {"feature": "admin.ai-models.hugging-face.find-model.filters.language", "page": "user-guide/search", "rules": ["quote AiHfLanguage"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.max-size", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMaxFileSize","screenshot ai-models/search-filters"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.params", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMaxParams","quote AiHfMinParams","screenshot ai-models/search-filters"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.params.maximum", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMaxParams","screenshot ai-models/search-filters"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.params.minimum", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMinParams","screenshot ai-models/search-filters"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.permissive", "page": "user-guide/local-ai-models", "rules": ["quote AiHfPermissive","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.max-size", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMaxFileSize","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.params", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMaxParams","quote AiHfMinParams","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.params.maximum", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMaxParams","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.params.minimum", "page": "user-guide/local-ai-models", "rules": ["quote AiHfMinParams","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.permissive", "page": "user-guide/local-ai-models", "rules": ["quote AiHfPermissive","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
 {"feature": "admin.ai-models.hugging-face.find-model.filters.quantization", "page": "user-guide/local-ai-models", "rules": ["quote AiHfQuantization","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.hugging-face.find-model.filters.sort", "page": "user-guide/local-ai-models", "rules": ["quote AiHfSort","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.hugging-face.find-model.filters.task", "page": "user-guide/local-ai-models", "rules": ["quote AiHfTask","quote AiHfTaskAny","quote AiHfTaskChat","screenshot ai-models/search-filters"]}
+{"feature": "admin.ai-models.hugging-face.find-model.filters.task", "page": "user-guide/local-ai-models", "rules": ["quote AiHfTask","quote AiHfTaskAny","quote AiHfTaskChat","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/search-filters"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit", "page": "user-guide/large-files", "rules": ["quote AiHfTooLarge"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit", "page": "user-guide/local-ai-models", "rules": ["quote AiDownload","quote AiHfDetails","quote AiHfDownloadVariant","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit", "page": "user-guide/models-and-embeddings", "rules": ["quote AiDownload","quote AiHfDownloadVariant"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit", "page": "user-guide/system-monitor", "rules": ["quote AiHfArchitecture"]}
-{"feature": "admin.ai-models.hugging-face.find-model.hit.badges", "page": "user-guide/local-ai-models", "rules": ["quote AiInstalled","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.hugging-face.find-model.hit.badges", "page": "user-guide/local-ai-models", "rules": ["quote AiInstalled","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit.details", "page": "user-guide/local-ai-models", "rules": ["quote AiHfDetails"]}
-{"feature": "admin.ai-models.hugging-face.find-model.hit.download", "page": "user-guide/local-ai-models", "rules": ["quote AiHfDownloadVariant","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.hugging-face.find-model.hit.download", "page": "user-guide/local-ai-models", "rules": ["quote AiHfDownloadVariant","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit.download", "page": "user-guide/models-and-embeddings", "rules": ["quote AiHfDownloadVariant"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit.estimate", "page": "user-guide/large-files", "rules": ["quote AiHfTooLarge"]}
-{"feature": "admin.ai-models.hugging-face.find-model.hit.estimate", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.hugging-face.find-model.hit.estimate", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit.no-gguf", "page": "user-guide/local-ai-models", "rules": ["quote AiDownload"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit.no-gguf", "page": "user-guide/models-and-embeddings", "rules": ["quote AiDownload"]}
 {"feature": "admin.ai-models.hugging-face.find-model.hit.open-hub", "page": "user-guide/local-ai-models", "rules": ["quote AiHfOpenOnHub"]}
@@ -1660,18 +1670,19 @@
 {"feature": "admin.ai-models.hugging-face.find-model.hit.specs", "page": "user-guide/system-monitor", "rules": ["quote AiHfArchitecture"]}
 {"feature": "admin.ai-models.hugging-face.find-model.link", "page": "user-guide/graph-explorer", "rules": ["quote AiOpen"]}
 {"feature": "admin.ai-models.hugging-face.find-model.link", "page": "user-guide/knowledge-explorer", "rules": ["quote AiOpen"]}
-{"feature": "admin.ai-models.hugging-face.find-model.link", "page": "user-guide/local-ai-models", "rules": ["quote AiRepositoryOrLink","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.hugging-face.find-model.link", "page": "user-guide/local-ai-models", "rules": ["quote AiRepositoryOrLink","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
 {"feature": "admin.ai-models.hugging-face.find-model.link", "page": "user-guide/projects", "rules": ["quote AiOpen"]}
 {"feature": "admin.ai-models.hugging-face.find-model.query", "page": "administration/notifications", "rules": ["quote Search"]}
-{"feature": "admin.ai-models.hugging-face.find-model.query", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-vision","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.hugging-face.find-model.query", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-vision","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license"]}
 {"feature": "admin.ai-models.hugging-face.find-model.query", "page": "user-guide/models-and-embeddings", "rules": ["quote Search"]}
 {"feature": "admin.ai-models.hugging-face.find-model.query", "page": "user-guide/projects", "rules": ["quote Search"]}
 {"feature": "admin.ai-models.hugging-face.find-model.query", "page": "user-guide/system-monitor", "rules": ["quote Search"]}
+{"feature": "admin.ai-models.hugging-face.find-model.start", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.hugging-face.find-model.start.suggestion", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.hugging-face.mirror-only", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Chat:DownloadBaseUrl"]}
 {"feature": "admin.ai-models.hugging-face.mirror-only", "page": "administration/security-hardening", "rules": ["setting ContextIndex:Chat:DownloadBaseUrl"]}
 {"feature": "admin.ai-models.hugging-face.mirror-only", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.hugging-face.open-search", "page": "user-guide/local-ai-models", "rules": ["quote AiHfOpenSearch","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
+{"feature": "admin.ai-models.hugging-face.open-search", "page": "user-guide/local-ai-models", "rules": ["quote AiHfOpenSearch","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/hf-search"]}
 {"feature": "admin.ai-models.installed-licences", "page": "administration/plugins", "rules": ["quote AiLicense"]}
 {"feature": "admin.ai-models.installed-licences", "page": "user-guide/interface", "rules": ["quote AiLicense"]}
 {"feature": "admin.ai-models.installed-licences", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
@@ -1687,10 +1698,12 @@
 {"feature": "admin.ai-models.license-dialog", "page": "user-guide/models-and-embeddings", "rules": ["quote AiAcceptAndDownload","quote AiRevision","quote Cancel"]}
 {"feature": "admin.ai-models.license-dialog", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.license-dialog", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.license-dialog.accept", "page": "user-guide/local-ai-models", "rules": ["quote AiAcceptLicense","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
-{"feature": "admin.ai-models.license-dialog.third-party", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/hf-license"]}
+{"feature": "admin.ai-models.license-dialog.accept", "page": "user-guide/local-ai-models", "rules": ["quote AiAcceptLicense","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
+{"feature": "admin.ai-models.license-dialog.special-terms", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.license-dialog.third-party", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.live-refresh", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models.live-refresh", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/card-generating","screenshot ai-models/card-idle","screenshot ai-models/card-loading"]}
+{"feature": "admin.ai-models.load-failed", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.load-progress", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/card-loading"]}
 {"feature": "admin.ai-models.load-progress.estimated", "page": "user-guide/ai-chat", "rules": ["quote ModelLoadEstimated"]}
 {"feature": "admin.ai-models.load-progress.estimated", "page": "user-guide/local-ai-models", "rules": ["quote ModelLoadEstimated","quote ModelLoadEstimatedHint"]}
@@ -1722,7 +1735,7 @@
 {"feature": "admin.ai-models.loaded-card.device-select", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/card-generating","screenshot ai-models/card-idle","screenshot ai-models/card-loading"]}
 {"feature": "admin.ai-models.loaded-card.eject", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models.loaded-card.eject", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEject","screenshot ai-models/card-idle","screenshot ai-models/card-loading","screenshot ai-models/card-pinned"]}
-{"feature": "admin.ai-models.loaded-card.eject-when-done", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectWait","quote AiRtEjectWaitHint","screenshot ai-models/card-generating"]}
+{"feature": "admin.ai-models.loaded-card.eject-when-done", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectWait","quote AiRtEjectWaitHint","screenshot ai-models/card-generating","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.loaded-card.error", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models.loaded-card.error", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/card-generating","screenshot ai-models/card-idle","screenshot ai-models/card-loading"]}
 {"feature": "admin.ai-models.loaded-card.events", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
@@ -1774,18 +1787,18 @@
 {"feature": "admin.ai-models.loaded-card.reload", "page": "user-guide/local-ai-models", "rules": ["quote AiRtLoad","screenshot ai-models/card-idle","screenshot ai-models/card-loading","screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models.loaded-card.reload-pending", "page": "user-guide/local-ai-models", "rules": ["quote AiRtReloadPending","quote AiRtReloadPendingHint"]}
 {"feature": "admin.ai-models.loaded-card.set-default", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
-{"feature": "admin.ai-models.loaded-card.set-default", "page": "user-guide/local-ai-models", "rules": ["quote AiSetAsDefault","screenshot ai-models/card-pinned","screenshot ai-models/catalog-activate","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.loaded-card.set-default", "page": "user-guide/local-ai-models", "rules": ["quote AiSetAsDefault","screenshot ai-models/card-pinned","screenshot ai-models/catalog-activate","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.loaded-card.state", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models.loaded-card.state", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/card-generating","screenshot ai-models/card-idle","screenshot ai-models/card-loading"]}
-{"feature": "admin.ai-models.loaded-card.stop-and-eject", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectNow","screenshot ai-models/card-generating"]}
-{"feature": "admin.ai-models.loaded-card.stop-and-eject.confirm", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectNow","quote AiRtEjectNowTitle"]}
+{"feature": "admin.ai-models.loaded-card.stop-and-eject", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectNow","screenshot ai-models/card-generating","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.loaded-card.stop-and-eject.confirm", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectNow","quote AiRtEjectNowTitle","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.loaded-card.warm-up", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models.loaded-card.warm-up", "page": "user-guide/ai-chat", "rules": ["screenshot chat/header","screenshot chat/memory","screenshot chat/model-issue"]}
 {"feature": "admin.ai-models.loaded-card.warm-up", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/card-generating","screenshot ai-models/card-idle","screenshot ai-models/card-loading"]}
 {"feature": "admin.ai-models.loaded-models", "page": "administration/notifications", "rules": ["child admin.ai-models.loaded-models.totals.energy"]}
 {"feature": "admin.ai-models.loaded-models", "page": "administration/users-and-access", "rules": ["child admin.ai-models.loaded-models.totals.energy"]}
 {"feature": "admin.ai-models.loaded-models", "page": "developer-guide/documentation", "rules": ["child admin.ai-models.loaded-models.totals","child admin.ai-models.loaded-models.totals.energy","child admin.ai-models.loaded-models.totals.generations"]}
-{"feature": "admin.ai-models.loaded-models", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/status","screenshot ai-models/totals"]}
+{"feature": "admin.ai-models.loaded-models", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.loaded-models", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.loaded-models.totals.energy","child admin.ai-models.loaded-models.totals.loaded-count"]}
 {"feature": "admin.ai-models.loaded-models", "page": "user-guide/projects", "rules": ["child admin.ai-models.loaded-models.totals.energy"]}
 {"feature": "admin.ai-models.loaded-models.empty", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEmptyAuto","quote AiRtEmptyManual"]}
@@ -1819,8 +1832,8 @@
 {"feature": "admin.ai-models.model-state.loading", "page": "user-guide/local-ai-models", "rules": ["quote AiStateLoading"]}
 {"feature": "admin.ai-models.model-state.not-loaded", "page": "user-guide/local-ai-models", "rules": ["quote AiStateNotLoaded"]}
 {"feature": "admin.ai-models.model-state.unloading", "page": "user-guide/local-ai-models", "rules": ["quote AiStateUnloading"]}
-{"feature": "admin.ai-models.offline", "page": "user-guide/local-ai-models", "rules": ["quote AiOffline","screenshot ai-models/offline"]}
-{"feature": "admin.ai-models.open-chat", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/status"]}
+{"feature": "admin.ai-models.offline", "page": "user-guide/local-ai-models", "rules": ["quote AiOffline","screenshot ai-models/endpoints-private-http","screenshot ai-models/offline","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.open-chat", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.other-models", "page": "administration/database-connections", "rules": ["child admin.ai-models.other-models.columns"]}
 {"feature": "admin.ai-models.other-models", "page": "administration/logs", "rules": ["child admin.ai-models.other-models.actions"]}
 {"feature": "admin.ai-models.other-models", "page": "administration/notifications", "rules": ["child admin.ai-models.other-models.actions"]}
@@ -1831,7 +1844,7 @@
 {"feature": "admin.ai-models.other-models", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models.other-models.columns"]}
 {"feature": "admin.ai-models.other-models", "page": "user-guide/integrations", "rules": ["child admin.ai-models.other-models.actions"]}
 {"feature": "admin.ai-models.other-models", "page": "user-guide/interface", "rules": ["child admin.ai-models.other-models.columns"]}
-{"feature": "admin.ai-models.other-models", "page": "user-guide/local-ai-models", "rules": ["quote AiOtherModels"]}
+{"feature": "admin.ai-models.other-models", "page": "user-guide/local-ai-models", "rules": ["quote AiOtherModels","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.other-models", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.other-models.actions"]}
 {"feature": "admin.ai-models.other-models", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.other-models.actions"]}
 {"feature": "admin.ai-models.other-models", "page": "user-guide/projects", "rules": ["child admin.ai-models.other-models.actions"]}
@@ -1842,7 +1855,7 @@
 {"feature": "admin.ai-models.other-models.actions", "page": "administration/users-and-access", "rules": ["quote Delete"]}
 {"feature": "admin.ai-models.other-models.actions", "page": "mcp/connect-a-client", "rules": ["quote AiVerify"]}
 {"feature": "admin.ai-models.other-models.actions", "page": "user-guide/integrations", "rules": ["quote AiVerify"]}
-{"feature": "admin.ai-models.other-models.actions", "page": "user-guide/local-ai-models", "rules": ["quote AiActivate","quote AiDeactivate","quote AiSetAsDefault","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.other-models.actions", "page": "user-guide/local-ai-models", "rules": ["quote AiActivate","quote AiDeactivate","quote AiSetAsDefault","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.other-models.actions", "page": "user-guide/model-performance", "rules": ["quote AiVerify"]}
 {"feature": "admin.ai-models.other-models.actions", "page": "user-guide/models-and-embeddings", "rules": ["quote AiVerify","quote Delete"]}
 {"feature": "admin.ai-models.other-models.actions", "page": "user-guide/projects", "rules": ["quote Delete"]}
@@ -1854,18 +1867,31 @@
 {"feature": "admin.ai-models.other-models.columns", "page": "user-guide/interface", "rules": ["quote AiLicense"]}
 {"feature": "admin.ai-models.other-models.columns", "page": "user-guide/local-ai-models", "rules": ["quote Name","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.other-models.columns", "page": "user-guide/system-monitor", "rules": ["quote AiSource"]}
+{"feature": "admin.ai-models.other-models.empty", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.permission", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "administration/indexing-performance", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "administration/plugins", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "administration/updates", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "user-guide/local-ai-models", "rules": ["quote AiAllowRemoteConfirm","quote AiPrivateHttpConsentCheck","quote AiPrivateHttpConsentTitle","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent", "page": "user-guide/projects", "rules": ["quote Cancel"]}
+{"feature": "admin.ai-models.private-http-consent.acknowledge", "page": "user-guide/local-ai-models", "rules": ["quote AiPrivateHttpConsentCheck","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.private-http-consent.confirm", "page": "user-guide/local-ai-models", "rules": ["quote AiAllowRemoteConfirm","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/remote-consent"]}
 {"feature": "admin.ai-models.remote-consent", "page": "administration/indexing-performance", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.remote-consent", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.remote-consent", "page": "administration/updates", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.remote-consent", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.remote-consent", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.remote-consent", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.remote-consent", "page": "user-guide/local-ai-models", "rules": ["quote AiAllowRemoteConfirm","quote AiRemoteConsentCheck","quote AiRemoteConsentTitle","screenshot ai-models/hf-license","screenshot ai-models/license-dialog","screenshot ai-models/remote-consent"]}
+{"feature": "admin.ai-models.remote-consent", "page": "user-guide/local-ai-models", "rules": ["quote AiAllowRemoteConfirm","quote AiRemoteConsentCheck","quote AiRemoteConsentTitle","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
 {"feature": "admin.ai-models.remote-consent", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.remote-consent", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.remote-consent", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.remote-consent.acknowledge", "page": "user-guide/local-ai-models", "rules": ["quote AiRemoteConsentCheck","screenshot ai-models/remote-consent"]}
+{"feature": "admin.ai-models.remote-consent.acknowledge", "page": "user-guide/local-ai-models", "rules": ["quote AiRemoteConsentCheck","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/remote-consent"]}
 {"feature": "admin.ai-models.settings", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.settings.accelerators.docs"]}
 {"feature": "admin.ai-models.settings", "page": "administration/database-connections", "rules": ["child admin.ai-models.settings.runtime.per-model.page-size","child admin.ai-models.settings.save-bar","child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings", "page": "administration/diagnostics", "rules": ["child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models","child admin.ai-models.settings.endpoints.openai"]}
@@ -1909,52 +1935,54 @@
 {"feature": "admin.ai-models.settings.accelerators.not-now", "page": "user-guide/models-and-embeddings", "rules": ["quote AccPackSuggestNotNow","screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.settings.accelerators.reset", "page": "user-guide/models-and-embeddings", "rules": ["quote AccPackSuggestReset","screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.settings.active-models", "page": "user-guide/ai-chat", "rules": ["quote AiIsDefault"]}
-{"feature": "admin.ai-models.settings.active-models", "page": "user-guide/local-ai-models", "rules": ["quote AiActiveModels","quote AiIsDefault","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.settings.active-models", "page": "user-guide/local-ai-models", "rules": ["quote AiActiveModels","quote AiIsDefault","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.active-models", "page": "user-guide/model-performance", "rules": ["quote AiIsDefault"]}
 {"feature": "admin.ai-models.settings.active-models", "page": "user-guide/projects", "rules": ["quote AiIsDefault"]}
-{"feature": "admin.ai-models.settings.chat-defaults", "page": "user-guide/local-ai-models", "rules": ["quote AiChatDefaults","screenshot ai-models/chat-defaults"]}
-{"feature": "admin.ai-models.settings.chat-defaults.limits", "page": "user-guide/local-ai-models", "rules": ["quote AiLimitBudget","quote AiLimitEvidence","quote AiLimitHistory","screenshot ai-models/chat-defaults"]}
-{"feature": "admin.ai-models.settings.chat-defaults.project-tools", "page": "user-guide/local-ai-models", "rules": ["quote AiProjectTools","screenshot ai-models/chat-defaults"]}
-{"feature": "admin.ai-models.settings.chat-defaults.project-tools-disk", "page": "user-guide/local-ai-models", "rules": ["quote AiProjectToolsDisk","screenshot ai-models/chat-defaults"]}
-{"feature": "admin.ai-models.settings.chat-defaults.projects-mode", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultProjectsMode","screenshot ai-models/chat-defaults"]}
-{"feature": "admin.ai-models.settings.chat-defaults.reasoning-budget", "page": "user-guide/local-ai-models", "rules": ["quote AiReasoningBudget","screenshot ai-models/chat-defaults"]}
-{"feature": "admin.ai-models.settings.chat-defaults.think", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultShowReasoning","screenshot ai-models/chat-defaults"]}
+{"feature": "admin.ai-models.settings.chat-defaults", "page": "user-guide/local-ai-models", "rules": ["quote AiChatDefaults","screenshot ai-models/chat-defaults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.chat-defaults.limits", "page": "user-guide/local-ai-models", "rules": ["quote AiLimitBudget","quote AiLimitEvidence","quote AiLimitHistory","screenshot ai-models/chat-defaults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.chat-defaults.project-tools", "page": "user-guide/local-ai-models", "rules": ["quote AiProjectTools","screenshot ai-models/chat-defaults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.chat-defaults.project-tools-disk", "page": "user-guide/local-ai-models", "rules": ["quote AiProjectToolsDisk","screenshot ai-models/chat-defaults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.chat-defaults.projects-mode", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultProjectsMode","screenshot ai-models/chat-defaults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.chat-defaults.reasoning-budget", "page": "user-guide/local-ai-models", "rules": ["quote AiReasoningBudget","screenshot ai-models/chat-defaults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.chat-defaults.think", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultShowReasoning","screenshot ai-models/chat-defaults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.context-length", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.settings.default-model", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultModel","quote AiNoneSelected","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.settings.default-model", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultModel","quote AiNoneSelected","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.settings.default-model", "page": "user-guide/models-and-embeddings", "rules": ["quote AiDefaultModel"]}
 {"feature": "admin.ai-models.settings.endpoints", "page": "administration/diagnostics", "rules": ["child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models","child admin.ai-models.settings.endpoints.openai"]}
 {"feature": "admin.ai-models.settings.endpoints", "page": "user-guide/interface", "rules": ["child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models","child admin.ai-models.settings.endpoints.openai"]}
-{"feature": "admin.ai-models.settings.endpoints", "page": "user-guide/local-ai-models", "rules": ["quote AiRemoteConsentBy","screenshot ai-models/endpoints"]}
+{"feature": "admin.ai-models.settings.endpoints", "page": "user-guide/local-ai-models", "rules": ["quote AiPrivateHttpConsentBy","quote AiRemoteConsentBy","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.endpoints", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models","child admin.ai-models.settings.endpoints.openai"]}
 {"feature": "admin.ai-models.settings.endpoints", "page": "user-guide/operations-dashboard", "rules": ["child admin.ai-models.settings.endpoints.ollama","child admin.ai-models.settings.endpoints.ollama.models","child admin.ai-models.settings.endpoints.openai"]}
-{"feature": "admin.ai-models.settings.endpoints.allow-remote", "page": "user-guide/local-ai-models", "rules": ["quote AiAllowRemote","quote AiRemoteConsentBy","screenshot ai-models/endpoints"]}
+{"feature": "admin.ai-models.settings.endpoints.allow-private-http", "page": "user-guide/local-ai-models", "rules": ["quote AiAllowPrivateHttp","quote AiPrivateHttpConsentBy","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.endpoints.allow-remote", "page": "user-guide/local-ai-models", "rules": ["quote AiAllowRemote","quote AiRemoteConsentBy","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama", "page": "administration/diagnostics", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama", "page": "user-guide/interface", "rules": ["quote AiEndpointModels"]}
-{"feature": "admin.ai-models.settings.endpoints.ollama", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","quote AiEndpointUrl","screenshot ai-models/endpoints"]}
+{"feature": "admin.ai-models.settings.endpoints.ollama", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","quote AiEndpointUrl","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama", "page": "user-guide/model-performance", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama", "page": "user-guide/operations-dashboard", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama.models", "page": "administration/diagnostics", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama.models", "page": "user-guide/interface", "rules": ["quote AiEndpointModels"]}
-{"feature": "admin.ai-models.settings.endpoints.ollama.models", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","screenshot ai-models/endpoints"]}
+{"feature": "admin.ai-models.settings.endpoints.ollama.models", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama.models", "page": "user-guide/model-performance", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.ollama.models", "page": "user-guide/operations-dashboard", "rules": ["quote AiEndpointModels"]}
-{"feature": "admin.ai-models.settings.endpoints.ollama.url", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointUrl","screenshot ai-models/endpoints"]}
+{"feature": "admin.ai-models.settings.endpoints.ollama.url", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointUrl","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.endpoints.openai", "page": "administration/diagnostics", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.openai", "page": "user-guide/interface", "rules": ["quote AiEndpointModels"]}
-{"feature": "admin.ai-models.settings.endpoints.openai", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","quote AiEndpointUrl","screenshot ai-models/endpoints"]}
+{"feature": "admin.ai-models.settings.endpoints.openai", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","quote AiEndpointUrl","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.endpoints.openai", "page": "user-guide/model-performance", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.openai", "page": "user-guide/operations-dashboard", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.openai.models", "page": "administration/diagnostics", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.openai.models", "page": "user-guide/interface", "rules": ["quote AiEndpointModels"]}
-{"feature": "admin.ai-models.settings.endpoints.openai.models", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","screenshot ai-models/endpoints"]}
+{"feature": "admin.ai-models.settings.endpoints.openai.models", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointModels","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.endpoints.openai.models", "page": "user-guide/model-performance", "rules": ["quote AiEndpointModels"]}
 {"feature": "admin.ai-models.settings.endpoints.openai.models", "page": "user-guide/operations-dashboard", "rules": ["quote AiEndpointModels"]}
-{"feature": "admin.ai-models.settings.endpoints.openai.url", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointUrl","screenshot ai-models/endpoints"]}
-{"feature": "admin.ai-models.settings.energy", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/energy-schedules","screenshot ai-models/model-editor"]}
+{"feature": "admin.ai-models.settings.endpoints.openai.url", "page": "user-guide/local-ai-models", "rules": ["quote AiEndpointUrl","screenshot ai-models/endpoints","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.endpoints.private-http-warning", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.energy", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/energy-schedules","screenshot ai-models/model-editor"]}
 {"feature": "admin.ai-models.settings.energy", "page": "user-guide/projects", "rules": ["child admin.ai-models.settings.energy.schedules","child admin.ai-models.settings.energy.schedules.remove"]}
 {"feature": "admin.ai-models.settings.energy.enable", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEnergyEnable"]}
 {"feature": "admin.ai-models.settings.energy.idle", "page": "user-guide/local-ai-models", "rules": ["quote AiIdleUnload","screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.energy.schedules", "page": "user-guide/local-ai-models", "rules": ["quote AiRtAddNightly","quote AiRtAddWeekend","quote AiRtDays","screenshot ai-models/energy-schedules","screenshot ai-models/model-editor"]}
+{"feature": "admin.ai-models.settings.energy.schedules", "page": "user-guide/local-ai-models", "rules": ["quote AiRtAddNightly","quote AiRtAddWeekend","quote AiRtDays","screenshot ai-models/endpoints-private-http","screenshot ai-models/energy-schedules","screenshot ai-models/model-editor"]}
 {"feature": "admin.ai-models.settings.energy.schedules", "page": "user-guide/projects", "rules": ["quote Remove"]}
 {"feature": "admin.ai-models.settings.energy.schedules.active", "page": "user-guide/local-ai-models", "rules": ["quote AiRtScheduleEnabled","quote AiRtScheduleIncomplete"]}
 {"feature": "admin.ai-models.settings.energy.schedules.add-nightly", "page": "user-guide/local-ai-models", "rules": ["quote AiRtAddNightly"]}
@@ -1968,38 +1996,44 @@
 {"feature": "admin.ai-models.settings.event-retention", "page": "administration/updates", "rules": ["quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/api-access", "rules": ["quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/api-analytics", "rules": ["quote AiEventKeep1Year"]}
-{"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/local-ai-models", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever","quote AiEventRetention"]}
+{"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/local-ai-models", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever","quote AiEventRetention","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/my-usage", "rules": ["quote AiEventKeep1Year"]}
 {"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/projects", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/search-quality", "rules": ["quote AiEventKeep1Year"]}
 {"feature": "admin.ai-models.settings.event-retention", "page": "user-guide/token-analytics", "rules": ["quote AiEventKeep1Year"]}
 {"feature": "admin.ai-models.settings.evidence-budget", "page": "user-guide/ai-chat", "rules": ["quote ChatContextBudget"]}
+{"feature": "admin.ai-models.settings.evidence-budget", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.gpu", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.ai-models.settings.gpu.default-device","child admin.ai-models.settings.gpu.layers","child admin.ai-models.settings.gpu.mode"]}
-{"feature": "admin.ai-models.settings.gpu", "page": "user-guide/local-ai-models", "rules": ["child admin.ai-models.settings.gpu.default-device"]}
+{"feature": "admin.ai-models.settings.gpu", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.gpu.default-device", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuDefaultDevice","quote AiGpuDeviceAuto"]}
-{"feature": "admin.ai-models.settings.gpu.default-device", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuDefaultDevice"]}
+{"feature": "admin.ai-models.settings.gpu.default-device", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuDefaultDevice","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.gpu.layers", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuLayers"]}
+{"feature": "admin.ai-models.settings.gpu.layers", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.gpu.mode", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuModeAuto","quote AiGpuModeOff"]}
+{"feature": "admin.ai-models.settings.gpu.mode", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.history-turns", "page": "user-guide/ai-chat", "rules": ["quote AiHistoryTurns"]}
+{"feature": "admin.ai-models.settings.history-turns", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.max-evidence", "page": "user-guide/ai-chat", "rules": ["quote ChatMaxEvidence"]}
+{"feature": "admin.ai-models.settings.max-evidence", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.max-output", "page": "user-guide/ai-chat", "rules": ["quote ChatMaxOutputTokens"]}
-{"feature": "admin.ai-models.settings.memory", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/memory-settings","screenshot ai-models/status"]}
-{"feature": "admin.ai-models.settings.memory.budget", "page": "user-guide/local-ai-models", "rules": ["quote AiMemoryBudget","screenshot ai-models/memory-settings"]}
-{"feature": "admin.ai-models.settings.memory.conversation", "page": "user-guide/local-ai-models", "rules": ["quote AiConversationMemory","screenshot ai-models/memory-settings"]}
-{"feature": "admin.ai-models.settings.memory.user", "page": "user-guide/local-ai-models", "rules": ["quote AiUserMemory","screenshot ai-models/memory-settings"]}
+{"feature": "admin.ai-models.settings.max-output", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.memory", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/memory-settings","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.memory.budget", "page": "user-guide/local-ai-models", "rules": ["quote AiMemoryBudget","screenshot ai-models/endpoints-private-http","screenshot ai-models/memory-settings","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.memory.conversation", "page": "user-guide/local-ai-models", "rules": ["quote AiConversationMemory","screenshot ai-models/endpoints-private-http","screenshot ai-models/memory-settings","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.memory.user", "page": "user-guide/local-ai-models", "rules": ["quote AiUserMemory","screenshot ai-models/endpoints-private-http","screenshot ai-models/memory-settings","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.project-models", "page": "administration/settings", "rules": ["child admin.ai-models.settings.project-models.add"]}
-{"feature": "admin.ai-models.settings.project-models", "page": "user-guide/local-ai-models", "rules": ["quote Add","quote AiProjectModels","quote Remove","screenshot ai-models/project-models"]}
+{"feature": "admin.ai-models.settings.project-models", "page": "user-guide/local-ai-models", "rules": ["quote Add","quote AiProjectModels","quote Remove","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/project-models"]}
 {"feature": "admin.ai-models.settings.project-models", "page": "user-guide/projects", "rules": ["quote Remove"]}
 {"feature": "admin.ai-models.settings.project-models.add", "page": "administration/settings", "rules": ["quote Project"]}
-{"feature": "admin.ai-models.settings.project-models.add", "page": "user-guide/local-ai-models", "rules": ["quote Add","quote ChatModel","quote Project","screenshot ai-models/project-models"]}
-{"feature": "admin.ai-models.settings.project-models.remove", "page": "user-guide/local-ai-models", "rules": ["quote Remove","screenshot ai-models/catalog-entry","screenshot ai-models/energy-schedules","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.settings.project-models.add", "page": "user-guide/local-ai-models", "rules": ["quote Add","quote ChatModel","quote Project","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/project-models"]}
+{"feature": "admin.ai-models.settings.project-models.remove", "page": "user-guide/local-ai-models", "rules": ["quote Remove","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http","screenshot ai-models/energy-schedules"]}
 {"feature": "admin.ai-models.settings.project-models.remove", "page": "user-guide/projects", "rules": ["quote Remove"]}
-{"feature": "admin.ai-models.settings.relationship-expansion", "page": "user-guide/local-ai-models", "rules": ["quote AiRelationshipExpansion"]}
+{"feature": "admin.ai-models.settings.relationship-expansion", "page": "user-guide/local-ai-models", "rules": ["quote AiRelationshipExpansion","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.reset", "page": "user-guide/local-ai-models", "rules": ["quote Reset"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "administration/updates", "rules": ["quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/api-access", "rules": ["quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/api-analytics", "rules": ["quote AiEventKeep1Year"]}
-{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/local-ai-models", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever","quote AiRetentionConfirmTitle"]}
+{"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/local-ai-models", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever","quote AiRetentionConfirmTitle","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/my-usage", "rules": ["quote AiEventKeep1Year"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/projects", "rules": ["quote AiEventKeep1Year","quote AiEventKeepNever"]}
 {"feature": "admin.ai-models.settings.retention-days", "page": "user-guide/search-quality", "rules": ["quote AiEventKeep1Year"]}
@@ -2017,22 +2051,22 @@
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/chat-analytics", "rules": ["child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models.settings.runtime.per-model.editor"]}
-{"feature": "admin.ai-models.settings.runtime", "page": "user-guide/local-ai-models", "rules": ["child admin.ai-models.settings.runtime.auto-load","child admin.ai-models.settings.runtime.make-room","child admin.ai-models.settings.runtime.max-background"]}
+{"feature": "admin.ai-models.settings.runtime", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.settings.runtime.per-model.edit","child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/projects", "rules": ["child admin.ai-models.settings.runtime.per-model.edit","child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/search", "rules": ["child admin.ai-models.settings.runtime.per-model.filter"]}
 {"feature": "admin.ai-models.settings.runtime", "page": "user-guide/system-monitor", "rules": ["child admin.ai-models.settings.runtime.per-model.row"]}
-{"feature": "admin.ai-models.settings.runtime.auto-load", "page": "user-guide/local-ai-models", "rules": ["quote AiRtAutoLoad","screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.make-room", "page": "user-guide/local-ai-models", "rules": ["quote AiRtMakeRoom","screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.max-background", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.max-concurrent", "page": "user-guide/local-ai-models", "rules": ["quote AiMaxConcurrent","screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.max-loaded", "page": "user-guide/local-ai-models", "rules": ["quote AiRtMaxLoaded","screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.max-queue", "page": "user-guide/local-ai-models", "rules": ["quote AiMaxQueue","screenshot ai-models/model-editor"]}
+{"feature": "admin.ai-models.settings.runtime.auto-load", "page": "user-guide/local-ai-models", "rules": ["quote AiRtAutoLoad","screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.runtime.make-room", "page": "user-guide/local-ai-models", "rules": ["quote AiRtMakeRoom","screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.runtime.max-background", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.runtime.max-concurrent", "page": "user-guide/local-ai-models", "rules": ["quote AiMaxConcurrent","screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.runtime.max-loaded", "page": "user-guide/local-ai-models", "rules": ["quote AiRtMaxLoaded","screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.runtime.max-queue", "page": "user-guide/local-ai-models", "rules": ["quote AiMaxQueue","screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.runtime.memory-budget", "page": "getting-started/system-requirements", "rules": ["quote AiRtBudget"]}
-{"feature": "admin.ai-models.settings.runtime.memory-budget", "page": "user-guide/local-ai-models", "rules": ["quote AiRtBudget","screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.parallel", "page": "user-guide/local-ai-models", "rules": ["quote AiRtDefaultParallel","screenshot ai-models/model-editor"]}
+{"feature": "admin.ai-models.settings.runtime.memory-budget", "page": "user-guide/local-ai-models", "rules": ["quote AiRtBudget","screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.runtime.parallel", "page": "user-guide/local-ai-models", "rules": ["quote AiRtDefaultParallel","screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "administration/database-connections", "rules": ["child admin.ai-models.settings.runtime.per-model.page-size"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "administration/indexing-performance", "rules": ["child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "administration/notifications", "rules": ["child admin.ai-models.settings.runtime.per-model.edit","child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.filter"]}
@@ -2045,7 +2079,7 @@
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models.settings.runtime.per-model.editor"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/chat-analytics", "rules": ["child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models.settings.runtime.per-model.editor"]}
-{"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/local-ai-models", "rules": ["quote AiRtPerModel"]}
+{"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/local-ai-models", "rules": ["quote AiRtPerModel","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/models-and-embeddings", "rules": ["child admin.ai-models.settings.runtime.per-model.edit","child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/my-usage", "rules": ["child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.row"]}
@@ -2054,7 +2088,7 @@
 {"feature": "admin.ai-models.settings.runtime.per-model", "page": "user-guide/system-monitor", "rules": ["child admin.ai-models.settings.runtime.per-model.row"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.edit", "page": "administration/notifications", "rules": ["quote Edit"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.edit", "page": "administration/users-and-access", "rules": ["quote Edit"]}
-{"feature": "admin.ai-models.settings.runtime.per-model.edit", "page": "user-guide/local-ai-models", "rules": ["quote Edit","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.settings.runtime.per-model.edit", "page": "user-guide/local-ai-models", "rules": ["quote Edit","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.edit", "page": "user-guide/models-and-embeddings", "rules": ["quote Edit"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.edit", "page": "user-guide/projects", "rules": ["quote Edit"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "administration/indexing-performance", "rules": ["quote Cancel"]}
@@ -2066,7 +2100,7 @@
 {"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/local-ai-models", "rules": ["quote AiRtModelEditHint","quote Cancel","screenshot ai-models/device-pool-save-bar","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
+{"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/local-ai-models", "rules": ["quote AiRtModelEditHint","quote Cancel","screenshot ai-models/device-pool-save-bar","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.editor", "page": "user-guide/projects", "rules": ["quote Cancel"]}
@@ -2093,53 +2127,56 @@
 {"feature": "admin.ai-models.settings.runtime.per-model.row", "page": "user-guide/models-and-embeddings", "rules": ["quote AiRtModelColumn"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.row", "page": "user-guide/my-usage", "rules": ["quote AiRtModelColumn"]}
 {"feature": "admin.ai-models.settings.runtime.per-model.row", "page": "user-guide/system-monitor", "rules": ["quote AiRtModelColumn"]}
-{"feature": "admin.ai-models.settings.runtime.per-model.search", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.schedule-enabled", "page": "user-guide/local-ai-models", "rules": ["quote AiIdleUnload","quote AiRtEnergyEnable","quote AiRtFrom","screenshot ai-models/energy-schedules","screenshot ai-models/model-editor"]}
-{"feature": "admin.ai-models.settings.runtime.timeout", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/model-editor"]}
+{"feature": "admin.ai-models.settings.runtime.per-model.search", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.runtime.schedule-enabled", "page": "user-guide/local-ai-models", "rules": ["quote AiIdleUnload","quote AiRtEnergyEnable","quote AiRtFrom","screenshot ai-models/endpoints-private-http","screenshot ai-models/energy-schedules","screenshot ai-models/model-editor"]}
+{"feature": "admin.ai-models.settings.runtime.timeout", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/model-editor","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.save", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.settings.save", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.ai-models.settings.save", "page": "administration/settings", "rules": ["quote AiSettingsSaved"]}
 {"feature": "admin.ai-models.settings.save", "page": "administration/updates", "rules": ["quote Save"]}
-{"feature": "admin.ai-models.settings.save", "page": "user-guide/local-ai-models", "rules": ["quote AiSettingsSaved","screenshot ai-models/device-pool-save-bar"]}
+{"feature": "admin.ai-models.settings.save", "page": "user-guide/local-ai-models", "rules": ["quote AiSettingsSaved","screenshot ai-models/device-pool-save-bar","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "administration/database-connections", "rules": ["quote SaveChanges"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "administration/notifications", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "administration/plugins", "rules": ["child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "administration/sign-in-methods", "rules": ["quote SaveChanges","quote UnsavedChanges"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "troubleshooting/postgresql-connection", "rules": ["quote SaveChanges"]}
-{"feature": "admin.ai-models.settings.save-bar", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool-save-bar"]}
+{"feature": "admin.ai-models.settings.save-bar", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool-save-bar","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.ai-models.settings.save-bar.changed", "page": "administration/notifications", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.ai-models.settings.save-bar.changed", "page": "administration/sign-in-methods", "rules": ["quote UnsavedChanges"]}
-{"feature": "admin.ai-models.settings.save-bar.changed", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool-save-bar"]}
+{"feature": "admin.ai-models.settings.save-bar.changed", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool-save-bar","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.save-bar.changed", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "administration/database-connections", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "administration/notifications", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "administration/plugins", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "administration/sign-in-methods", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "getting-started/first-run-setup", "rules": ["quote ValidationProblemsOne"]}
+{"feature": "admin.ai-models.settings.save-bar.errors", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.temperature", "page": "user-guide/ai-chat", "rules": ["quote ChatTemperature"]}
+{"feature": "admin.ai-models.settings.temperature", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.temperature", "page": "user-guide/system-monitor", "rules": ["quote ChatTemperature"]}
-{"feature": "admin.ai-models.settings.threads", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/status"]}
+{"feature": "admin.ai-models.settings.threads", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.settings.threads", "page": "user-guide/system-monitor", "rules": ["quote Threads"]}
 {"feature": "admin.ai-models.settings.vulkan-driver", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.ai-models.settings.vulkan-driver.nvidia"]}
 {"feature": "admin.ai-models.settings.vulkan-driver", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.ai-models.settings.vulkan-driver.nvidia", "page": "troubleshooting/gpu-not-used", "rules": ["quote EmbHwNvidiaWsl2"]}
 {"feature": "admin.ai-models.settings.vulkan-driver.nvidia", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
-{"feature": "admin.ai-models.settings.web-search", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentBy","quote AiWebGuideTitle","quote AiWebTest","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.allow-http", "page": "user-guide/local-ai-models", "rules": ["quote AiWebAllowHttp","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.budget", "page": "user-guide/local-ai-models", "rules": ["quote AiWebBudget","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.default-on", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultWebSearch","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.enable", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentBy","quote AiWebSearchEnable","screenshot ai-models/web-consent","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.endpoint", "page": "user-guide/local-ai-models", "rules": ["quote AiWebEndpoint","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.fetch-pages", "page": "user-guide/local-ai-models", "rules": ["quote AiWebFetchPages","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.guide", "page": "user-guide/local-ai-models", "rules": ["quote AiWebGuideTitle","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.max-results", "page": "user-guide/local-ai-models", "rules": ["quote AiWebMaxResults","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.page-size", "page": "user-guide/local-ai-models", "rules": ["quote AiWebPageSize","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.provider", "page": "user-guide/local-ai-models", "rules": ["quote AiWebProvider","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.safe-search", "page": "user-guide/local-ai-models", "rules": ["quote AiWebSafeSearch","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.test", "page": "user-guide/local-ai-models", "rules": ["quote AiWebTest","quote AiWebTestJsonHint","screenshot ai-models/web-search"]}
-{"feature": "admin.ai-models.settings.web-search.timeout", "page": "user-guide/local-ai-models", "rules": ["quote AiWebTimeout","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentBy","quote AiWebGuideTitle","quote AiWebTest","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.allow-http", "page": "user-guide/local-ai-models", "rules": ["quote AiWebAllowHttp","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.budget", "page": "user-guide/local-ai-models", "rules": ["quote AiWebBudget","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.default-on", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultWebSearch","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.disabled-by-config", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.settings.web-search.enable", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentBy","quote AiWebSearchEnable","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-consent"]}
+{"feature": "admin.ai-models.settings.web-search.endpoint", "page": "user-guide/local-ai-models", "rules": ["quote AiWebEndpoint","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.fetch-pages", "page": "user-guide/local-ai-models", "rules": ["quote AiWebFetchPages","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.guide", "page": "user-guide/local-ai-models", "rules": ["quote AiWebGuideTitle","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.max-results", "page": "user-guide/local-ai-models", "rules": ["quote AiWebMaxResults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.page-size", "page": "user-guide/local-ai-models", "rules": ["quote AiWebPageSize","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.provider", "page": "user-guide/local-ai-models", "rules": ["quote AiWebProvider","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.safe-search", "page": "user-guide/local-ai-models", "rules": ["quote AiWebSafeSearch","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.test", "page": "user-guide/local-ai-models", "rules": ["quote AiWebTest","quote AiWebTestJsonHint","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.timeout", "page": "user-guide/local-ai-models", "rules": ["quote AiWebTimeout","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
 {"feature": "admin.ai-models.status", "page": "administration/database-connections", "rules": ["quote AiStatus"]}
 {"feature": "admin.ai-models.status", "page": "administration/diagnostics", "rules": ["child admin.ai-models.status.refresh"]}
 {"feature": "admin.ai-models.status", "page": "administration/notifications", "rules": ["quote AiStatus"]}
@@ -2152,7 +2189,7 @@
 {"feature": "admin.ai-models.status", "page": "user-guide/chat-analytics", "rules": ["child admin.ai-models.status.refresh"]}
 {"feature": "admin.ai-models.status", "page": "user-guide/indexing-jobs", "rules": ["quote AiStatus"]}
 {"feature": "admin.ai-models.status", "page": "user-guide/interface", "rules": ["child admin.ai-models.status.refresh"]}
-{"feature": "admin.ai-models.status", "page": "user-guide/local-ai-models", "rules": ["quote AiStatus","quote AiStatusHint","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status", "page": "user-guide/local-ai-models", "rules": ["quote AiStatus","quote AiStatusHint","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.status", "page": "user-guide/mcp-analytics", "rules": ["child admin.ai-models.status.refresh"]}
 {"feature": "admin.ai-models.status", "page": "user-guide/model-performance", "rules": ["child admin.ai-models.status.refresh"]}
 {"feature": "admin.ai-models.status", "page": "user-guide/models-and-embeddings", "rules": ["quote AiStatus"]}
@@ -2163,40 +2200,42 @@
 {"feature": "admin.ai-models.status", "page": "user-guide/search-quality", "rules": ["child admin.ai-models.status.refresh"]}
 {"feature": "admin.ai-models.status", "page": "user-guide/token-analytics", "rules": ["child admin.ai-models.status.refresh"]}
 {"feature": "admin.ai-models.status.backend-errors", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
-{"feature": "admin.ai-models.status.default-model", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultModel","quote AiNoneSelected","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.default-model", "page": "user-guide/local-ai-models", "rules": ["quote AiDefaultModel","quote AiNoneSelected","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.status.default-model", "page": "user-guide/models-and-embeddings", "rules": ["quote AiDefaultModel"]}
-{"feature": "admin.ai-models.status.eject-all", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectAll","screenshot ai-models/status"]}
-{"feature": "admin.ai-models.status.enable-chat", "page": "user-guide/local-ai-models", "rules": ["quote AiEnableChat","quote AiEnableChatHint","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.eject-all", "page": "user-guide/local-ai-models", "rules": ["quote AiRtEjectAll","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.enable-chat", "page": "user-guide/local-ai-models", "rules": ["quote AiEnableChat","quote AiEnableChatHint","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.status.gpu", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuDeviceLabel","quote AiGpuEffective","quote AiGpuLayersLabel","screenshot ai-models/gpu-panel","screenshot troubleshooting/gpu-off"]}
 {"feature": "admin.ai-models.status.gpu", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuDeviceLabel","quote AiGpuEffective","quote AiGpuLayersLabel","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.status.gpu.backend", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuBackendGpu","quote AiGpuEffective","quote AiGpuPlanned","screenshot ai-models/gpu-panel","screenshot troubleshooting/gpu-off"]}
-{"feature": "admin.ai-models.status.gpu.backend", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuBackendGpu","quote AiGpuEffective","quote AiGpuPlanned","screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.backend", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuBackendGpu","quote AiGpuEffective","quote AiGpuPlanned","screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.crash-guard", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuReason_previous_attempt_failed"]}
 {"feature": "admin.ai-models.status.gpu.crash-guard", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuReason_previous_attempt_failed"]}
 {"feature": "admin.ai-models.status.gpu.device", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuDeviceLabel","screenshot ai-models/gpu-panel"]}
-{"feature": "admin.ai-models.status.gpu.device", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuDeviceLabel","screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.device", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuDeviceLabel","screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.devices", "page": "troubleshooting/gpu-not-used", "rules": ["screenshot ai-models/gpu-panel"]}
-{"feature": "admin.ai-models.status.gpu.devices", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.devices", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.fallback-cpu", "page": "troubleshooting/gpu-not-used", "rules": ["screenshot ai-models/gpu-panel","screenshot troubleshooting/gpu-off"]}
 {"feature": "admin.ai-models.status.gpu.fallback-cpu", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/gpu-panel"]}
 {"feature": "admin.ai-models.status.gpu.layers", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuLayersLabel","screenshot ai-models/gpu-panel"]}
-{"feature": "admin.ai-models.status.gpu.layers", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuLayersLabel","screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.layers", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuLayersLabel","screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.not-probed", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuNotProbed"]}
+{"feature": "admin.ai-models.status.gpu.not-probed", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.platform-info", "page": "troubleshooting/gpu-not-used", "rules": ["screenshot ai-models/gpu-panel","screenshot troubleshooting/gpu-off"]}
-{"feature": "admin.ai-models.status.gpu.platform-info", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuPlatformInfo","quote AiGpuPlatformSupport","screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.platform-info", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuPlatformInfo","quote AiGpuPlatformSupport","screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.status.gpu.platform-unsupported", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.reason", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuReason_device_init_failed","quote AiGpuReason_device_lost","quote AiGpuReason_device_missing","screenshot troubleshooting/gpu-off"]}
-{"feature": "admin.ai-models.status.gpu.reason", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuReason_device_lost","quote AiGpuReason_device_missing","quote AiGpuReason_few_layers"]}
+{"feature": "admin.ai-models.status.gpu.reason", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuReason_device_lost","quote AiGpuReason_device_missing","quote AiGpuReason_few_layers","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.retry", "page": "troubleshooting/gpu-not-used", "rules": ["quote AiGpuRetried","quote AiGpuRetry"]}
-{"feature": "admin.ai-models.status.gpu.retry", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuRetried","quote AiGpuRetry"]}
+{"feature": "admin.ai-models.status.gpu.retry", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuRetried","quote AiGpuRetry","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.self-test", "page": "troubleshooting/gpu-not-used", "rules": ["screenshot ai-models/gpu-panel"]}
-{"feature": "admin.ai-models.status.gpu.self-test", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuSelfTest","screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.self-test", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuSelfTest","screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.threads", "page": "troubleshooting/gpu-not-used", "rules": ["screenshot ai-models/gpu-panel","screenshot troubleshooting/gpu-off"]}
-{"feature": "admin.ai-models.status.gpu.threads", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuThreads","screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.threads", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuThreads","screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.status.gpu.vram", "page": "troubleshooting/gpu-not-used", "rules": ["screenshot ai-models/gpu-panel"]}
-{"feature": "admin.ai-models.status.gpu.vram", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuVram","screenshot ai-models/gpu-panel","screenshot ai-models/status"]}
-{"feature": "admin.ai-models.status.load-default", "page": "user-guide/local-ai-models", "rules": ["quote AiLoadDefault"]}
-{"feature": "admin.ai-models.status.memory-cpu", "page": "user-guide/local-ai-models", "rules": ["quote AiMemory","screenshot ai-models/status"]}
-{"feature": "admin.ai-models.status.native-runtime", "page": "user-guide/local-ai-models", "rules": ["quote AiNativeNotLoaded","quote AiNativeRuntime","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.gpu.vram", "page": "user-guide/local-ai-models", "rules": ["quote AiGpuVram","screenshot ai-models/endpoints-private-http","screenshot ai-models/gpu-panel","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.status.load-default", "page": "user-guide/local-ai-models", "rules": ["quote AiLoadDefault","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
+{"feature": "admin.ai-models.status.memory-cpu", "page": "user-guide/local-ai-models", "rules": ["quote AiMemory","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.native-runtime", "page": "user-guide/local-ai-models", "rules": ["quote AiNativeNotLoaded","quote AiNativeRuntime","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.status.refresh", "page": "administration/database-connections", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "administration/diagnostics", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "administration/notifications", "rules": ["quote Refresh"]}
@@ -2204,7 +2243,7 @@
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/chat-analytics", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/indexing-jobs", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/interface", "rules": ["quote Refresh"]}
-{"feature": "admin.ai-models.status.refresh", "page": "user-guide/local-ai-models", "rules": ["quote Refresh","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.status.refresh", "page": "user-guide/local-ai-models", "rules": ["quote Refresh","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/mcp-analytics", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/model-performance", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/my-usage", "rules": ["quote Refresh"]}
@@ -2212,9 +2251,9 @@
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/projects", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/search-quality", "rules": ["quote Refresh"]}
 {"feature": "admin.ai-models.status.refresh", "page": "user-guide/token-analytics", "rules": ["quote Refresh"]}
-{"feature": "admin.ai-models.tab.find", "page": "user-guide/local-ai-models", "rules": ["quote AiModelsTabFind","screenshot ai-models/status"]}
-{"feature": "admin.ai-models.tab.installed", "page": "user-guide/local-ai-models", "rules": ["quote AiInstalled","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
-{"feature": "admin.ai-models.tab.loaded", "page": "user-guide/local-ai-models", "rules": ["quote AiRtFilterLoaded","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.tab.find", "page": "user-guide/local-ai-models", "rules": ["quote AiModelsTabFind","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/status"]}
+{"feature": "admin.ai-models.tab.installed", "page": "user-guide/local-ai-models", "rules": ["quote AiInstalled","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
+{"feature": "admin.ai-models.tab.loaded", "page": "user-guide/local-ai-models", "rules": ["quote AiRtFilterLoaded","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/endpoints-private-http"]}
 {"feature": "admin.ai-models.tab.settings", "page": "administration/logs", "rules": ["quote AiSettings"]}
 {"feature": "admin.ai-models.tab.settings", "page": "user-guide/local-ai-models", "rules": ["quote AiSettings","screenshot ai-models/catalog-activate","screenshot ai-models/catalog-entry","screenshot ai-models/catalog-vision"]}
 {"feature": "admin.ai-models.tab.settings", "page": "user-guide/search-quality", "rules": ["quote AiSettings"]}
@@ -2225,11 +2264,11 @@
 {"feature": "admin.ai-models.web-consent", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.web-consent", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.web-consent", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.web-consent", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentCheck","quote AiWebConsentConfirm","quote AiWebConsentTitle","screenshot ai-models/hf-license","screenshot ai-models/license-dialog","screenshot ai-models/remote-consent"]}
+{"feature": "admin.ai-models.web-consent", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentCheck","quote AiWebConsentConfirm","quote AiWebConsentTitle","screenshot ai-models/endpoints-private-http","screenshot ai-models/hf-license","screenshot ai-models/license-dialog"]}
 {"feature": "admin.ai-models.web-consent", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.web-consent", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "admin.ai-models.web-consent", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.ai-models.web-consent.acknowledge", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentCheck","screenshot ai-models/web-consent"]}
+{"feature": "admin.ai-models.web-consent.acknowledge", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentCheck","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-consent"]}
 {"feature": "admin.audit", "page": "administration/diagnostics", "rules": ["child admin.audit.filters.channel","child admin.audit.refresh","child admin.audit.table"]}
 {"feature": "admin.audit", "page": "administration/logs", "rules": ["child admin.audit.filters.channel","child admin.audit.table"]}
 {"feature": "admin.audit", "page": "administration/notifications", "rules": ["child admin.audit.filters.channel","child admin.audit.refresh","child admin.audit.table"]}
@@ -2380,6 +2419,7 @@
 {"feature": "admin.client-agents.policy.enabled", "page": "administration/client-agents", "rules": ["quote AgentPolicyEnabled","screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "admin.client-agents.policy.exclusions", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "admin.client-agents.policy.files", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
+{"feature": "admin.client-agents.policy.group-quotas", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "admin.client-agents.policy.inactive-days", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "admin.client-agents.policy.installer-code-lifetime", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "admin.client-agents.policy.lifetimes", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
@@ -2984,7 +3024,7 @@
 {"feature": "admin.models.hardware-tab.profiles", "page": "administration/updates", "rules": ["child admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel","child admin.models.hardware-tab.profiles.vector-space.details"]}
 {"feature": "admin.models.hardware-tab.profiles", "page": "user-guide/ai-chat", "rules": ["quote EmbHwLoading"]}
 {"feature": "admin.models.hardware-tab.profiles", "page": "user-guide/interface", "rules": ["quote Actions","quote EmbHwColProfile"]}
-{"feature": "admin.models.hardware-tab.profiles", "page": "user-guide/local-ai-models", "rules": ["child admin.models.hardware-tab.profiles.cancel-load","child admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel"]}
+{"feature": "admin.models.hardware-tab.profiles", "page": "user-guide/local-ai-models", "rules": ["child admin.models.hardware-tab.profiles.cancel-load","child admin.models.hardware-tab.profiles.hardware-limits","child admin.models.hardware-tab.profiles.hardware-limits.dialog"]}
 {"feature": "admin.models.hardware-tab.profiles", "page": "user-guide/model-performance", "rules": ["quote EmbHwColProfile"]}
 {"feature": "admin.models.hardware-tab.profiles", "page": "user-guide/models-and-embeddings", "rules": ["quote EmbHwColPlanned","quote EmbHwColRunning","quote EmbHwLoadNow","screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/hardware"]}
 {"feature": "admin.models.hardware-tab.profiles", "page": "user-guide/projects", "rules": ["quote Search","quote VectorSpacesTitle"]}
@@ -2996,6 +3036,7 @@
 {"feature": "admin.models.hardware-tab.profiles.hardware", "page": "administration/indexing-performance", "rules": ["quote EmbHwColHardware"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware", "page": "user-guide/models-and-embeddings", "rules": ["quote EmbHwAppliesReload","screenshot embeddings/hardware"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits", "page": "administration/resource-limits", "rules": ["quote ResLimModelButton","quote ResLimModelButtonCustom"]}
+{"feature": "admin.models.hardware-tab.profiles.hardware-limits", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/hardware"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.custom", "page": "administration/resource-limits", "rules": ["quote ResLimModelCustom"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.device-limit", "page": "administration/resource-limits", "rules": ["quote ResLimModelInheritedValue"]}
@@ -3003,7 +3044,7 @@
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "page": "administration/resource-limits", "rules": ["quote ResLimCpuDevice","quote ResLimModelInheritedValue","quote ResLimWarningText"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "page": "administration/updates", "rules": ["child admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "page": "user-guide/ai-chat", "rules": ["child admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel"]}
-{"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "page": "user-guide/local-ai-models", "rules": ["child admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel"]}
+{"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "page": "user-guide/projects", "rules": ["child admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel"]}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.npu", "page": "administration/resource-limits", "rules": ["quote ResLimModelNpu","quote ResLimNpuNoNpu"]}
@@ -9840,6 +9881,7 @@
 {"feature": "plugins.teaser", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
 {"feature": "plugins.teaser", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "plugins.teaser", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "plugins.teaser", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/breakdowns","screenshot mcp-analytics/filters","screenshot mcp-analytics/sessions"]}
 {"feature": "plugins.teaser", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "plugins.teaser", "page": "user-guide/my-notifications", "rules": ["screenshot my-notifications/targets"]}
@@ -9872,6 +9914,7 @@
 {"feature": "plugins.teaser.dialog", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "plugins.teaser.dialog", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/breakdowns","screenshot mcp-analytics/filters","screenshot mcp-analytics/sessions"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/my-notifications", "rules": ["screenshot my-notifications/targets"]}
@@ -9904,6 +9947,7 @@
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "plugins.teaser.dialog.close", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/breakdowns","screenshot mcp-analytics/filters","screenshot mcp-analytics/sessions"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/my-notifications", "rules": ["screenshot my-notifications/targets"]}
@@ -9936,6 +9980,7 @@
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "plugins.teaser.dialog.store", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/breakdowns","screenshot mcp-analytics/filters","screenshot mcp-analytics/sessions"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/my-notifications", "rules": ["screenshot my-notifications/targets"]}
@@ -9968,6 +10013,7 @@
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/interface", "rules": ["quote Dismiss","screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "plugins.teaser.dismiss", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/breakdowns","screenshot mcp-analytics/filters","screenshot mcp-analytics/sessions"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/my-notifications", "rules": ["screenshot my-notifications/targets"]}
@@ -10000,6 +10046,7 @@
 {"feature": "plugins.teaser.open", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "plugins.teaser.open", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/breakdowns","screenshot mcp-analytics/filters","screenshot mcp-analytics/sessions"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/models-and-embeddings", "rules": ["screenshot embeddings/catalog-compatibility","screenshot embeddings/downloading","screenshot embeddings/license"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/my-notifications", "rules": ["screenshot my-notifications/targets"]}

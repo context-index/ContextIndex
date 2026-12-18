@@ -635,6 +635,7 @@ Esempio (Attivo per i membri di un gruppo):
   ],
   "allowedUsers": [],
   "quotaBytesPerUser": 5368709120,
+  "groupQuotaBytes": {},
   "maxFileBytes": 52428800,
   "maxFilesPerSource": 200000,
   "maxSourcesPerUser": 10,
@@ -677,7 +678,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"groupQuotaBytes":{},"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
@@ -1295,6 +1296,7 @@ Tipo: uno dei valori `Idle`, `Running`, `Completed`, `Failed`.
 | `allowedGroups` | array di stringhe | no |  |
 | `allowedUsers` | array di stringhe | no |  |
 | `quotaBytesPerUser` | intero (int64) | no |  |
+| `groupQuotaBytes` | mappa da stringhe a valori di tipo intero (int64) | no |  |
 | `maxFileBytes` | intero (int64) | no |  |
 | `maxFilesPerSource` | intero (int32) | no |  |
 | `maxSourcesPerUser` | intero (int32) | no |  |
@@ -1442,6 +1444,9 @@ Tipo: uno dei valori `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `F
 | `deletionDueAt` | stringa (date-time), ammette null | no |  |
 | `rawBytes` | intero (int64) | no | Predefinito: `0`. |
 | `ownerName` | stringa, ammette null | no |  |
+| `quotaSource` | stringa | no | Predefinito: `default`. |
+| `quotaGroup` | stringa, ammette null | no |  |
+| `policyQuotaBytes` | intero (int64) | no | Predefinito: `0`. |
 
 ### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
 

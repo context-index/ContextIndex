@@ -635,6 +635,7 @@ Example (On for the members of one group):
   ],
   "allowedUsers": [],
   "quotaBytesPerUser": 5368709120,
+  "groupQuotaBytes": {},
   "maxFileBytes": 52428800,
   "maxFilesPerSource": 200000,
   "maxSourcesPerUser": 10,
@@ -677,7 +678,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"groupQuotaBytes":{},"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
@@ -1295,6 +1296,7 @@ Type: one of `Idle`, `Running`, `Completed`, `Failed`.
 | `allowedGroups` | array of string | no |  |
 | `allowedUsers` | array of string | no |  |
 | `quotaBytesPerUser` | integer (int64) | no |  |
+| `groupQuotaBytes` | map of string to integer (int64) | no |  |
 | `maxFileBytes` | integer (int64) | no |  |
 | `maxFilesPerSource` | integer (int32) | no |  |
 | `maxSourcesPerUser` | integer (int32) | no |  |
@@ -1442,6 +1444,9 @@ Type: one of `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, 
 | `deletionDueAt` | string (date-time), nullable | no |  |
 | `rawBytes` | integer (int64) | no | Default: `0`. |
 | `ownerName` | string, nullable | no |  |
+| `quotaSource` | string | no | Default: `default`. |
+| `quotaGroup` | string, nullable | no |  |
+| `policyQuotaBytes` | integer (int64) | no | Default: `0`. |
 
 ### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
 

@@ -421,6 +421,245 @@
 {"asset": "screenshot:ai-models/endpoints", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/endpoints", "feature": "admin.ai-models.status.backend-errors", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/endpoints", "feature": "admin.ai-models.status.gpu", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.access-tokens", "relation": "shows", "origin": "auto", "rule": "string AiSecrets"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.access-tokens.openai-key", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.announcements", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.capabilities", "relation": "shows", "origin": "auto", "rule": "string ModelCapabilities"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.capabilities.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog", "relation": "shows", "origin": "auto", "rule": "string AiCatalog"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.activate", "relation": "shows", "origin": "auto", "rule": "string AiActivate"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.cancel-load", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.capabilities", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.compatibility", "relation": "shows", "origin": "auto", "rule": "string AiFits"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.default-badge", "relation": "shows", "origin": "auto", "rule": "string AiIsDefault"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.delete", "relation": "shows", "origin": "auto", "rule": "string Delete"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string AiDeleteTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.description", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.download", "relation": "shows", "origin": "auto", "rule": "string AiDownload"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.download-progress", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.eject", "relation": "shows", "origin": "auto", "rule": "string AiRtEject"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.entry", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.filter-can-think", "relation": "shows", "origin": "auto", "rule": "string AiFilterCanThink"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.gpu-fit", "relation": "shows", "origin": "auto", "rule": "string AiGpuFitAll"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.installed", "relation": "shows", "origin": "auto", "rule": "string AiInstalled"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.installed-version", "relation": "shows", "origin": "auto", "rule": "string AiInstalledVersion"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.load", "relation": "shows", "origin": "auto", "rule": "string AiRtLoad"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.mirror", "relation": "shows", "origin": "auto", "rule": "string AiMirrorConfigured"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.query", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.recommended", "relation": "shows", "origin": "auto", "rule": "string AiRecommended"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.set-default", "relation": "shows", "origin": "auto", "rule": "string AiSetAsDefault"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.specs", "relation": "shows", "origin": "auto", "rule": "string AiProvider"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.catalog.verify", "relation": "shows", "origin": "auto", "rule": "string AiVerify"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.deep-links", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.device-select", "relation": "shows", "origin": "auto", "rule": "string AiPlDevice"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.device-select.reload-prompt", "relation": "shows", "origin": "auto", "rule": "string AiDevReloadPrompt"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.device-select.saved", "relation": "shows", "origin": "auto", "rule": "string AiDevSavedNextLoad"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.disabled-by-config", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.download-row.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.download-row.completed", "relation": "shows", "origin": "auto", "rule": "string AiDownloadCompleted"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.download-row.discard", "relation": "shows", "origin": "auto", "rule": "string AiDiscard"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.download-row.failed", "relation": "shows", "origin": "auto", "rule": "string AiDownloadFailedDetail"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.download-row.resume", "relation": "shows", "origin": "auto", "rule": "string AiResume"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.component.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.component.install.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.component.install.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.device.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.none", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.pack", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.acceleration.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.device-pool", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.device-pool.all-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.device-pool.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.device-pool.device.check", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.device-pool.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.device-pool.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hardware.device-pool.status", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face", "relation": "shows", "origin": "auto", "rule": "string AiHuggingFace"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.downloads", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model", "relation": "shows", "origin": "auto", "rule": "string AiHfOpenSearch"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.count", "relation": "shows", "origin": "auto", "rule": "string AiHfFound"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.details", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.details.back", "relation": "shows", "origin": "auto", "rule": "string AiHfBack"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.details.error", "relation": "shows", "origin": "auto", "rule": "string AiHfDetailsFailed"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.details.gated", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.details.license-step", "relation": "shows", "origin": "auto", "rule": "string AiLicenseTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters", "relation": "shows", "origin": "auto", "rule": "string AiHfFilters"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.fits-memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.language", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.max-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.params", "relation": "shows", "origin": "auto", "rule": "string AiHfMinParams"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.params.maximum", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.params.minimum", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.permissive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.quantization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.filters.task", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.hit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.hit.badges", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.hit.download", "relation": "shows", "origin": "auto", "rule": "string AiHfDownloadVariant"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.hit.estimate", "relation": "shows", "origin": "auto", "rule": "string AiHfEstimate"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.hit.select", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.query", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.start", "relation": "shows", "origin": "auto", "rule": "string AiHfStartTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.find-model.start.suggestion", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.mirror-only", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.hugging-face.open-search", "relation": "shows", "origin": "auto", "rule": "string AiHfOpenSearch"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.installed-licences", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.license-dialog", "relation": "shows", "origin": "auto", "rule": "string AiLicenseTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.license-dialog.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.license-dialog.special-terms", "relation": "shows", "origin": "auto", "rule": "string AiSpecialTerms"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.license-dialog.third-party", "relation": "shows", "origin": "auto", "rule": "string AiThirdPartyNote"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.live-refresh", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.load-failed", "relation": "shows", "origin": "auto", "rule": "string AiLoadFailed"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.busy", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.cancel-load", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.device-select", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.eject-when-done", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectWait"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.reload", "relation": "shows", "origin": "auto", "rule": "string AiRtReload"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.set-default", "relation": "shows", "origin": "auto", "rule": "string AiSetAsDefault"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.stop-and-eject", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectNow"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.stop-and-eject.confirm", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectNowTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loaded-models", "relation": "shows", "origin": "auto", "rule": "string AiRtTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.offline", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.open-chat", "relation": "shows", "origin": "auto", "rule": "string AiOpenChat"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.other-models", "relation": "shows", "origin": "auto", "rule": "string AiOtherModels"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.other-models.actions", "relation": "shows", "origin": "auto", "rule": "string AiSetAsDefault"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.other-models.columns", "relation": "shows", "origin": "auto", "rule": "string Name"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.other-models.empty", "relation": "shows", "origin": "auto", "rule": "string AiNoOtherModels"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.private-http-consent", "relation": "shows", "origin": "auto", "rule": "string AiPrivateHttpConsentTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.private-http-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.remote-consent", "relation": "shows", "origin": "auto", "rule": "string AiRemoteConsentTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings", "relation": "shows", "origin": "auto", "rule": "string AiSettings"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.active-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.chat-defaults", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.chat-defaults.limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.chat-defaults.project-tools", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.chat-defaults.project-tools-disk", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.chat-defaults.projects-mode", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.chat-defaults.reasoning-budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.chat-defaults.think", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.context-length", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.default-model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.allow-private-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.allow-remote", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.ollama", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.ollama.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.ollama.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.openai", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.openai.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.endpoints.private-http-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.energy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.energy.schedules", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.event-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.evidence-budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.gpu", "relation": "shows", "origin": "auto", "rule": "string AiGpuDefaultsLegend"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.gpu.default-device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.gpu.layers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.gpu.mode", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.history-turns", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.max-evidence", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.max-output", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.memory.budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.memory.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.memory.user", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.project-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.project-models.add", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.project-models.remove", "relation": "shows", "origin": "auto", "rule": "string Remove"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.relationship-expansion", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.retention-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime", "relation": "shows", "origin": "auto", "rule": "string AiRtSettings"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.auto-load", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.make-room", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.max-background", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.max-concurrent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.max-loaded", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.max-queue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.memory-budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.parallel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.per-model", "relation": "shows", "origin": "auto", "rule": "string AiRtPerModel"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.per-model.edit", "relation": "shows", "origin": "auto", "rule": "string Edit"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.per-model.editor", "relation": "shows", "origin": "auto", "rule": "string AiRtModelEditTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.per-model.search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.schedule-enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.runtime.timeout", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.save-bar", "relation": "shows", "origin": "auto", "rule": "string SaveChanges"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.save-bar.changed", "relation": "shows", "origin": "auto", "rule": "string UnsavedChanges"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.save-bar.errors", "relation": "shows", "origin": "auto", "rule": "string ValidationProblemsOne"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.temperature", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.threads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.allow-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.default-on", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.disabled-by-config", "relation": "shows", "origin": "auto", "rule": "string AiWebSearchDisabledByConfig"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.guide", "relation": "shows", "origin": "auto", "rule": "string AiWebGuideTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.page-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.safe-search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.test", "relation": "shows", "origin": "auto", "rule": "string AiWebTest"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.timeout", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status", "relation": "shows", "origin": "auto", "rule": "string AiStatus"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.backend-errors", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.default-model", "relation": "shows", "origin": "auto", "rule": "string AiDefaultModel"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.eject-all", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectAll"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.enable-chat", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.backend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.layers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.not-probed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.platform-info", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.platform-unsupported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.reason", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.retry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.self-test", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.threads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.gpu.vram", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.load-default", "relation": "shows", "origin": "auto", "rule": "string AiLoadDefault"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.memory-cpu", "relation": "shows", "origin": "auto", "rule": "string AiMemory"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.native-runtime", "relation": "shows", "origin": "auto", "rule": "string AiNativeRuntime"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.status.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.tab.find", "relation": "shows", "origin": "auto", "rule": "string AiModelsTabFind"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.tab.installed", "relation": "shows", "origin": "auto", "rule": "string AiInstalled"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.tab.loaded", "relation": "shows", "origin": "auto", "rule": "string AiRtFilterLoaded"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.tab.settings", "relation": "shows", "origin": "auto", "rule": "string AiSettings"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.web-consent", "relation": "shows", "origin": "auto", "rule": "string AiWebConsentTitle"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.web-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "plugins.teaser.dialog.store", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/energy-schedules", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:ai-models/energy-schedules", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "string Remove"}
 {"asset": "screenshot:ai-models/energy-schedules", "feature": "admin.ai-models.access-tokens.openai-key", "relation": "shows", "origin": "auto", "rule": "string Remove"}
@@ -527,6 +766,7 @@
 {"asset": "screenshot:ai-models/hf-license", "feature": "admin.ai-models.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/hf-license", "feature": "admin.ai-models.other-models.columns", "relation": "shows", "origin": "auto", "rule": "string AiFile"}
 {"asset": "screenshot:ai-models/hf-license", "feature": "admin.ai-models.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/hf-license", "feature": "admin.ai-models.private-http-consent", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/hf-license", "feature": "admin.ai-models.remote-consent", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/hf-license", "feature": "admin.ai-models.settings", "relation": "shows", "origin": "auto", "rule": "string AiSettings"}
 {"asset": "screenshot:ai-models/hf-license", "feature": "admin.ai-models.settings.runtime.per-model.editor", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
@@ -633,6 +873,7 @@
 {"asset": "screenshot:ai-models/license-dialog", "feature": "admin.ai-models.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/license-dialog", "feature": "admin.ai-models.other-models.columns", "relation": "shows", "origin": "auto", "rule": "string AiFile"}
 {"asset": "screenshot:ai-models/license-dialog", "feature": "admin.ai-models.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/license-dialog", "feature": "admin.ai-models.private-http-consent", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/license-dialog", "feature": "admin.ai-models.remote-consent", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/license-dialog", "feature": "admin.ai-models.settings.runtime.per-model.editor", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/license-dialog", "feature": "admin.ai-models.status.backend-errors", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -730,6 +971,245 @@
 {"asset": "screenshot:ai-models/offline", "feature": "admin.ai-models.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/offline", "feature": "admin.ai-models.status.backend-errors", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/offline", "feature": "admin.ai-models.status.gpu", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.access-tokens", "relation": "shows", "origin": "auto", "rule": "string AiSecrets"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.access-tokens.hf-token", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.access-tokens.openai-key", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.announcements", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.capabilities", "relation": "shows", "origin": "auto", "rule": "string ModelCapabilities"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.capabilities.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog", "relation": "shows", "origin": "auto", "rule": "string AiCatalog"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.activate", "relation": "shows", "origin": "auto", "rule": "string AiActivate"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.cancel-load", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.capabilities", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.compatibility", "relation": "shows", "origin": "auto", "rule": "string AiFits"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.default-badge", "relation": "shows", "origin": "auto", "rule": "string AiIsDefault"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.delete", "relation": "shows", "origin": "auto", "rule": "string Delete"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string AiDeleteTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.description", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.download", "relation": "shows", "origin": "auto", "rule": "string AiDownload"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.download-progress", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.eject", "relation": "shows", "origin": "auto", "rule": "string AiRtEject"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.entry", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.filter-can-think", "relation": "shows", "origin": "auto", "rule": "string AiFilterCanThink"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.gpu-fit", "relation": "shows", "origin": "auto", "rule": "string AiGpuFitAll"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.installed", "relation": "shows", "origin": "auto", "rule": "string AiInstalled"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.installed-version", "relation": "shows", "origin": "auto", "rule": "string AiInstalledVersion"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.load", "relation": "shows", "origin": "auto", "rule": "string AiRtLoad"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.mirror", "relation": "shows", "origin": "auto", "rule": "string AiMirrorConfigured"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.query", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.recommended", "relation": "shows", "origin": "auto", "rule": "string AiRecommended"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.set-default", "relation": "shows", "origin": "auto", "rule": "string AiSetAsDefault"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.specs", "relation": "shows", "origin": "auto", "rule": "string AiProvider"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.catalog.verify", "relation": "shows", "origin": "auto", "rule": "string AiVerify"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.deep-links", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.device-select", "relation": "shows", "origin": "auto", "rule": "string AiPlDevice"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.device-select.reload-prompt", "relation": "shows", "origin": "auto", "rule": "string AiDevReloadPrompt"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.device-select.saved", "relation": "shows", "origin": "auto", "rule": "string AiDevSavedNextLoad"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.disabled-by-config", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.download-row.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.download-row.completed", "relation": "shows", "origin": "auto", "rule": "string AiDownloadCompleted"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.download-row.discard", "relation": "shows", "origin": "auto", "rule": "string AiDiscard"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.download-row.failed", "relation": "shows", "origin": "auto", "rule": "string AiDownloadFailedDetail"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.download-row.resume", "relation": "shows", "origin": "auto", "rule": "string AiResume"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.component.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.component.install.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.component.install.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.component.install.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.component.install.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.device.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.none", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.pack", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.acceleration.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.device-pool", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.device-pool.all-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.device-pool.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.device-pool.device.check", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.device-pool.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.device-pool.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hardware.device-pool.status", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face", "relation": "shows", "origin": "auto", "rule": "string AiHuggingFace"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.downloads", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model", "relation": "shows", "origin": "auto", "rule": "string AiHfOpenSearch"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.count", "relation": "shows", "origin": "auto", "rule": "string AiHfFound"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.details", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.details.back", "relation": "shows", "origin": "auto", "rule": "string AiHfBack"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.details.error", "relation": "shows", "origin": "auto", "rule": "string AiHfDetailsFailed"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.details.gated", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.details.license-step", "relation": "shows", "origin": "auto", "rule": "string AiLicenseTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters", "relation": "shows", "origin": "auto", "rule": "string AiHfFilters"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.fits-memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.language", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.max-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.params", "relation": "shows", "origin": "auto", "rule": "string AiHfMinParams"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.params.maximum", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.params.minimum", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.permissive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.quantization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.filters.task", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.hit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.hit.badges", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.hit.download", "relation": "shows", "origin": "auto", "rule": "string AiHfDownloadVariant"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.hit.estimate", "relation": "shows", "origin": "auto", "rule": "string AiHfEstimate"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.hit.select", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.query", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.start", "relation": "shows", "origin": "auto", "rule": "string AiHfStartTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.find-model.start.suggestion", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.mirror-only", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.hugging-face.open-search", "relation": "shows", "origin": "auto", "rule": "string AiHfOpenSearch"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.installed-licences", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.license-dialog", "relation": "shows", "origin": "auto", "rule": "string AiLicenseTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.license-dialog.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.license-dialog.special-terms", "relation": "shows", "origin": "auto", "rule": "string AiSpecialTerms"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.license-dialog.third-party", "relation": "shows", "origin": "auto", "rule": "string AiThirdPartyNote"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.live-refresh", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.load-failed", "relation": "shows", "origin": "auto", "rule": "string AiLoadFailed"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.busy", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.cancel-load", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.device-select", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.eject-when-done", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectWait"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.reload", "relation": "shows", "origin": "auto", "rule": "string AiRtReload"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.set-default", "relation": "shows", "origin": "auto", "rule": "string AiSetAsDefault"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.stop-and-eject", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectNow"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.stop-and-eject.confirm", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectNowTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loaded-models", "relation": "shows", "origin": "auto", "rule": "string AiRtTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.offline", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.open-chat", "relation": "shows", "origin": "auto", "rule": "string AiOpenChat"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.other-models", "relation": "shows", "origin": "auto", "rule": "string AiOtherModels"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.other-models.actions", "relation": "shows", "origin": "auto", "rule": "string AiSetAsDefault"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.other-models.columns", "relation": "shows", "origin": "auto", "rule": "string Name"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.other-models.empty", "relation": "shows", "origin": "auto", "rule": "string AiNoOtherModels"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.private-http-consent", "relation": "shows", "origin": "auto", "rule": "string AiPrivateHttpConsentTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.private-http-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.remote-consent", "relation": "shows", "origin": "auto", "rule": "string AiRemoteConsentTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings", "relation": "shows", "origin": "auto", "rule": "string AiSettings"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.active-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.chat-defaults", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.chat-defaults.limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.chat-defaults.project-tools", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.chat-defaults.project-tools-disk", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.chat-defaults.projects-mode", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.chat-defaults.reasoning-budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.chat-defaults.think", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.context-length", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.default-model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.allow-private-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.allow-remote", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.ollama", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.ollama.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.ollama.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.openai", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.openai.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.endpoints.private-http-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.energy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.energy.schedules", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.event-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.evidence-budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.gpu", "relation": "shows", "origin": "auto", "rule": "string AiGpuDefaultsLegend"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.gpu.default-device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.gpu.layers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.gpu.mode", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.history-turns", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.max-evidence", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.max-output", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.memory.budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.memory.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.memory.user", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.project-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.project-models.add", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.project-models.remove", "relation": "shows", "origin": "auto", "rule": "string Remove"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.relationship-expansion", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.retention-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime", "relation": "shows", "origin": "auto", "rule": "string AiRtSettings"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.auto-load", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.make-room", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.max-background", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.max-concurrent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.max-loaded", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.max-queue", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.memory-budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.parallel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.per-model", "relation": "shows", "origin": "auto", "rule": "string AiRtPerModel"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.per-model.edit", "relation": "shows", "origin": "auto", "rule": "string Edit"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.per-model.editor", "relation": "shows", "origin": "auto", "rule": "string AiRtModelEditTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.per-model.search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.schedule-enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.runtime.timeout", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.save-bar", "relation": "shows", "origin": "auto", "rule": "string SaveChanges"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.save-bar.changed", "relation": "shows", "origin": "auto", "rule": "string UnsavedChanges"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.save-bar.errors", "relation": "shows", "origin": "auto", "rule": "string ValidationProblemsOne"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.temperature", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.threads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.allow-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.budget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.default-on", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.disabled-by-config", "relation": "shows", "origin": "auto", "rule": "string AiWebSearchDisabledByConfig"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.guide", "relation": "shows", "origin": "auto", "rule": "string AiWebGuideTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.page-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.safe-search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.test", "relation": "shows", "origin": "auto", "rule": "string AiWebTest"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.timeout", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status", "relation": "shows", "origin": "auto", "rule": "string AiStatus"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.backend-errors", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.default-model", "relation": "shows", "origin": "auto", "rule": "string AiDefaultModel"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.eject-all", "relation": "shows", "origin": "auto", "rule": "string AiRtEjectAll"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.enable-chat", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.backend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.layers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.not-probed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.platform-info", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.platform-unsupported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.reason", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.retry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.self-test", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.threads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.gpu.vram", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.load-default", "relation": "shows", "origin": "auto", "rule": "string AiLoadDefault"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.memory-cpu", "relation": "shows", "origin": "auto", "rule": "string AiMemory"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.native-runtime", "relation": "shows", "origin": "auto", "rule": "string AiNativeRuntime"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.status.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.tab.find", "relation": "shows", "origin": "auto", "rule": "string AiModelsTabFind"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.tab.installed", "relation": "shows", "origin": "auto", "rule": "string AiInstalled"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.tab.loaded", "relation": "shows", "origin": "auto", "rule": "string AiRtFilterLoaded"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.tab.settings", "relation": "shows", "origin": "auto", "rule": "string AiSettings"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.web-consent", "relation": "shows", "origin": "auto", "rule": "string AiWebConsentTitle"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.web-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "plugins.teaser.dialog.store", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/project-models", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:ai-models/project-models", "feature": "admin.ai-models.announcements", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/project-models", "feature": "admin.ai-models.catalog.capabilities", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -782,6 +1262,8 @@
 {"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.loaded-card.device-select", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.private-http-consent", "relation": "shows", "origin": "auto", "rule": "string AiAllowRemoteConfirm"}
+{"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "string AiAllowRemoteConfirm"}
 {"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.remote-consent", "relation": "shows", "origin": "auto", "rule": "string AiRemoteConsentTitle"}
 {"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/remote-consent", "feature": "admin.ai-models.settings.runtime.per-model.editor", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
@@ -1249,6 +1731,7 @@
 {"asset": "screenshot:ai-models/web-consent", "feature": "admin.ai-models.loaded-card.device-select", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/web-consent", "feature": "admin.ai-models.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/web-consent", "feature": "admin.ai-models.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:ai-models/web-consent", "feature": "admin.ai-models.private-http-consent", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/web-consent", "feature": "admin.ai-models.remote-consent", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/web-consent", "feature": "admin.ai-models.settings.runtime.per-model.editor", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:ai-models/web-consent", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "string AiWebSearchEnable"}
@@ -2492,6 +2975,7 @@
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-areas", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2657,6 +3141,7 @@
 {"asset": "screenshot:client-agents/admin-devices", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-devices", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-devices", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-devices", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-devices", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-devices", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-devices", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2822,6 +3307,7 @@
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-diagnostics", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2937,6 +3423,7 @@
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-downloads", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3102,6 +3589,7 @@
 {"asset": "screenshot:client-agents/admin-notice", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-notice", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-notice", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-notice", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-notice", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-notice", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-notice", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3267,6 +3755,7 @@
 {"asset": "screenshot:client-agents/admin-policy", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3432,6 +3921,7 @@
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-policy-notifications", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3547,6 +4037,7 @@
 {"asset": "screenshot:client-agents/admin-usage", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/admin-usage", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/admin-usage", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4228,6 +4719,8 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.offline", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.private-http-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.accelerators", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.accelerators.activate", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4248,6 +4741,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.context-length", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.default-model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.allow-private-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.allow-remote", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.ollama", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.ollama.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4255,6 +4749,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.openai", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.openai.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.endpoints.private-http-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.energy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.energy.schedules", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.event-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4359,6 +4854,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5500,6 +5996,8 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.offline", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.private-http-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.accelerators", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.accelerators.activate", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5520,6 +6018,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.context-length", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.default-model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.allow-private-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.allow-remote", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.ollama", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.ollama.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5527,6 +6026,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.openai", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.openai.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.endpoints.private-http-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.energy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.energy.schedules", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.event-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5631,6 +6131,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7370,6 +7871,8 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.offline", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.private-http-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.accelerators", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.accelerators.activate", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7390,6 +7893,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.context-length", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.default-model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.allow-private-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.allow-remote", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.ollama", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.ollama.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7397,6 +7901,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.openai", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.openai.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.endpoints.private-http-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.energy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.energy.schedules", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.event-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7501,6 +8006,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9131,6 +9637,8 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.offline", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.private-http-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.accelerators", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.accelerators.activate", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9151,6 +9659,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.context-length", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.default-model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.allow-private-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.allow-remote", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.ollama", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.ollama.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9158,6 +9667,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.openai", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.openai.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.endpoints.private-http-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.energy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.energy.schedules", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.event-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9262,6 +9772,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14931,6 +15442,8 @@
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.offline", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "admin.ai-models.private-http-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "admin.ai-models.private-http-consent.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.remote-consent.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.accelerators", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.accelerators.activate", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14951,6 +15464,7 @@
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.context-length", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.default-model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.allow-private-http", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.allow-remote", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.ollama", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.ollama.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14958,6 +15472,7 @@
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.openai", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.openai.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.openai.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.endpoints.private-http-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.energy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.energy.schedules", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.event-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -15062,6 +15577,7 @@
 {"asset": "screenshot:search/reranked", "feature": "admin.client-agents.policy.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.client-agents.policy.exclusions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.client-agents.policy.files", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "admin.client-agents.policy.group-quotas", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.client-agents.policy.inactive-days", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.client-agents.policy.installer-code-lifetime", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.client-agents.policy.lifetimes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

@@ -2774,7 +2774,7 @@ contextindex agents policy show
 Αλλαγή της πολιτικής του πράκτορα πελάτη (διαχειριστές· οι επιλογές που παραλείπονται διατηρούν την τιμή τους).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--group-quota-mb <list>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2790,6 +2790,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--allowed-groups <list>` | Ομάδες του παρόχου ταυτότητας που μπορούν να τον χρησιμοποιούν, χωρισμένες με κόμμα. |
 | `--allowed-users <list>` | Αναγνωριστικά ή ονόματα χρηστών που μπορούν να τον χρησιμοποιούν, χωρισμένα με κόμμα. |
 | `--quota-mb <number>` | Όριο αποθηκευτικού χώρου ανά χρήστη σε MB. |
+| `--group-quota-mb <list>` | Όρια αποθηκευτικού χώρου ομάδων του παρόχου ταυτότητας ως ομάδα=MB, χωρισμένα με κόμματα· αντικαθιστά όλα (κενό: κανένα). |
 | `--max-file-mb <number>` | Το μεγαλύτερο αρχείο που αποστέλλει ο πράκτορας, σε MB. |
 | `--max-devices <number>` | Συσκευές ανά χρήστη. |
 | `--max-folders <number>` | Συγχρονισμένοι φάκελοι ανά χρήστη. |

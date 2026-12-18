@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-500 screenshots, 8946 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `48d0bf6e`.
+502 screenshots, 8982 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `e10aeb68`.
 
 | Status | Variants |
 |---|---|
-| valid | 2439 |
-| outdated | 6345 |
-| missing | 162 |
+| valid | 2277 |
+| outdated | 6507 |
+| missing | 198 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -32,6 +32,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/device-pool-selection` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 54 | admin | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/endpoints-private-http` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 898 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 0/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
@@ -43,6 +44,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 0/18 |  |
 | `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/private-http-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 898 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 0/18 | user-guide/local-ai-models.mdx |
@@ -136,14 +138,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 0/18 | user-guide/client-agent.mdx |
 | `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 84 | 511 | admin | 0/18 | user-guide/client-agent.mdx |
 | `client-agents/account-usage` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 94 | 670 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 94 | 670 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 51 | 317 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 94 | 670 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 94 | 670 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 94 | 670 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 51 | 317 | admin | 0/18 |  |
-| `client-agents/admin-usage` | page | `/admin/client-agents?tab=usage` | ClientAgentsPage | 94 | 670 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 51 | 321 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 51 | 321 | admin | 0/18 |  |
+| `client-agents/admin-usage` | page | `/admin/client-agents?tab=usage` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
 
 ### dark-mode
 
@@ -207,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 381 | 6469 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 381 | 6469 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -221,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 381 | 6469 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -231,7 +233,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 0/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 0/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 381 | 6469 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 381 | 6480 | admin | 0/18 |  |
 
 ### explorer
 
@@ -277,12 +279,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 18/18 | user-guide/indexing-jobs.mdx |
-| `indexing/diagnostics` | detail | `/indexing?project=eshop` | IndexingPage | 43 | 21 | admin | 18/18 | user-guide/indexing-jobs.mdx |
-| `indexing/now` | detail |  | IndexingPage | 43 | 305 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 0/18 | user-guide/indexing-jobs.mdx |
+| `indexing/diagnostics` | detail | `/indexing?project=eshop` | IndexingPage | 43 | 21 | admin | 0/18 | user-guide/indexing-jobs.mdx |
+| `indexing/now` | detail |  | IndexingPage | 43 | 305 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/page` | page | `/indexing` | IndexingPage | 90 | 360 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/run` | page | `/indexing/runs/…` | IndexRunPage | 83 | 316 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/run-filters` | detail | `/indexing` | IndexingPage | 43 | 33 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/run-filters` | detail | `/indexing` | IndexingPage | 43 | 33 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/run-log` | detail | `/indexing/runs/{…}` | IndexRunPage | 34 | 34 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 | `indexing/runs` | detail | `/indexing` | RunsTable | 23 | 97 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 
@@ -411,13 +413,13 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 34 | 45 | admin | 18/18 | administration/observability.mdx |
+| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 34 | 45 | admin | 0/18 | administration/observability.mdx |
 | `observability/exported` | detail | `/admin/observability` | ExportedSignalsSection | 17 | 69 | admin | 18/18 | administration/observability.mdx |
-| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 34 | 52 | admin | 18/18 | administration/observability.mdx |
-| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 34 | 95 | admin | 18/18 | administration/observability.mdx |
+| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 34 | 52 | admin | 0/18 | administration/observability.mdx |
+| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 34 | 95 | admin | 0/18 | administration/observability.mdx |
 | `observability/page` | page | `/admin/observability` | ObservabilityPage | 84 | 224 | admin | 0/18 | administration/observability.mdx |
-| `observability/save-bar` | detail | `/admin/observability?tab=export` | ObservabilityPage | 34 | 7 | admin | 18/18 |  |
-| `observability/status-failing` | detail | `/admin/observability?tab=status` | ObservabilityPage | 34 | 28 | admin | 18/18 | administration/observability.mdx |
+| `observability/save-bar` | detail | `/admin/observability?tab=export` | ObservabilityPage | 34 | 7 | admin | 0/18 |  |
+| `observability/status-failing` | detail | `/admin/observability?tab=status` | ObservabilityPage | 34 | 28 | admin | 0/18 | administration/observability.mdx |
 | `observability/tab-export` | page | `/admin/observability?tab=export` | ObservabilityPage | 84 | 264 | admin | 0/18 |  |
 | `observability/tab-exported` | page | `/admin/observability?tab=exported` | ObservabilityPage | 84 | 245 | admin | 0/18 |  |
 | `observability/tab-grafana` | page | `/admin/observability?tab=grafana` | ObservabilityPage | 84 | 158 | admin | 0/18 |  |
@@ -608,7 +610,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 0/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 0/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 0/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 381 | 6469 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 381 | 6480 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 0/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -787,7 +789,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | Component | Screenshots |
 |---|---|
 | AiModelEventsPage | `ai-models/accelerators`, `ai-models/events`, `ai-models/nvidia-vulkan`, `ai-models/vulkan-driver` |
-| AiModelsPage | `ai-models/catalog-activate`, `ai-models/catalog-entry`, `ai-models/catalog-vision`, `ai-models/chat-defaults`, `ai-models/device-pool-save-bar`, `ai-models/endpoints`, `ai-models/energy-schedules`, `ai-models/hf-license`, `ai-models/hf-search`, `ai-models/installed-licences`, `ai-models/license-dialog`, `ai-models/memory-settings`, `ai-models/offline`, `ai-models/project-models`, `ai-models/remote-consent`, `ai-models/search-filters`, `ai-models/settings-save-bar`, `ai-models/status`, `ai-models/tab-find`, `ai-models/tab-installed`, `ai-models/tab-loaded`, `ai-models/tab-settings`, `ai-models/web-consent`, `ai-models/web-search` |
+| AiModelsPage | `ai-models/catalog-activate`, `ai-models/catalog-entry`, `ai-models/catalog-vision`, `ai-models/chat-defaults`, `ai-models/device-pool-save-bar`, `ai-models/endpoints`, `ai-models/endpoints-private-http`, `ai-models/energy-schedules`, `ai-models/hf-license`, `ai-models/hf-search`, `ai-models/installed-licences`, `ai-models/license-dialog`, `ai-models/memory-settings`, `ai-models/offline`, `ai-models/private-http-consent`, `ai-models/project-models`, `ai-models/remote-consent`, `ai-models/search-filters`, `ai-models/settings-save-bar`, `ai-models/status`, `ai-models/tab-find`, `ai-models/tab-installed`, `ai-models/tab-loaded`, `ai-models/tab-settings`, `ai-models/web-consent`, `ai-models/web-search` |
 | ApiAnalyticsPage | `api-analytics/filters`, `api-analytics/page` |
 | ApiKeysPage | `api-access/create`, `api-access/list`, `api-access/page`, `api-access/secret` |
 | AppShell | `interface/sidenav` |
@@ -949,53 +951,53 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 500 |
-| Routes | 500 |
-| Icon | 497 |
-| Button | 482 |
-| FrameSweep | 482 |
-| Callout | 468 |
-| Badge | 443 |
-| Dialog | 423 |
-| PluginTeaser | 403 |
-| Section | 390 |
-| TextField | 373 |
-| ErrorState | 368 |
-| LogoProgress | 358 |
-| BrandWordmark | 356 |
-| Skeleton | 355 |
-| Checkbox | 353 |
-| Orbit | 351 |
-| StatusChip | 351 |
-| BrandedPageTitle | 347 |
-| PageHeader | 314 |
-| CopyButton | 306 |
-| EmptyState | 302 |
-| Pagination | 300 |
-| Card | 288 |
-| Select | 288 |
-| SelectOption | 288 |
-| DataTable | 285 |
-| SortHeader | 285 |
-| CodeBlock | 268 |
-| IndexScan | 242 |
-| TabBar | 232 |
-| TabPanel | 232 |
-| Tabs | 232 |
+| App | 502 |
+| Routes | 502 |
+| Icon | 499 |
+| Button | 484 |
+| FrameSweep | 484 |
+| Callout | 470 |
+| Badge | 445 |
+| Dialog | 425 |
+| PluginTeaser | 405 |
+| Section | 392 |
+| TextField | 375 |
+| ErrorState | 370 |
+| LogoProgress | 360 |
+| BrandWordmark | 358 |
+| Skeleton | 357 |
+| Checkbox | 355 |
+| Orbit | 353 |
+| StatusChip | 353 |
+| BrandedPageTitle | 349 |
+| PageHeader | 316 |
+| CopyButton | 308 |
+| EmptyState | 304 |
+| Pagination | 302 |
+| Card | 290 |
+| Select | 290 |
+| SelectOption | 290 |
+| DataTable | 287 |
+| SortHeader | 287 |
+| CodeBlock | 270 |
+| IndexScan | 244 |
+| TabBar | 234 |
+| TabPanel | 234 |
+| Tabs | 234 |
+| ProgressBar | 229 |
 | RadioCards | 228 |
-| ProgressBar | 227 |
 | Menu | 216 |
 | MenuItem | 216 |
-| NumberField | 193 |
-| Kbd | 187 |
+| NumberField | 195 |
+| Kbd | 189 |
+| PageTabs | 162 |
 | ErrorSummary | 161 |
-| PageTabs | 160 |
 | Drawer | 157 |
 | BrandMark | 155 |
 | PluginSettingField | 154 |
-| SettingsSaveBar | 149 |
+| SettingsSaveBar | 151 |
+| SegmentedControl | 143 |
 | LanguageSwitch | 141 |
-| SegmentedControl | 141 |
 | Avatar | 140 |
 | TopBarSettingsDialog | 140 |
 | MadeInSwitzerland | 138 |
@@ -1033,67 +1035,67 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ToastHost | 128 |
 | TopBar | 128 |
 | WhatsNewNotice | 128 |
-| Disclosure | 114 |
-| FilterChip | 112 |
+| Disclosure | 116 |
+| FilterChip | 114 |
 | StatTile | 107 |
-| Breathe | 104 |
-| SearchField | 93 |
+| Breathe | 106 |
+| SearchField | 95 |
 | RowAction | 88 |
 | RowActions | 88 |
 | Truncated | 69 |
 | LineChart | 62 |
+| NpuPluginDialog | 60 |
 | RunStatusChip | 59 |
-| NpuPluginDialog | 58 |
-| LiveDeviceMark | 53 |
+| LiveDeviceMark | 55 |
+| ThinkingShimmer | 55 |
+| TypingIndicator | 55 |
 | PluginContent | 53 |
 | PluginContribution | 53 |
-| ThinkingShimmer | 53 |
-| TypingIndicator | 53 |
+| ModelLoadProgressBar | 52 |
+| ModelStateChip | 52 |
+| ModelWarmupMeter | 52 |
 | PgvectorSetupGuide | 52 |
 | PluginSlot | 51 |
-| ModelLoadProgressBar | 50 |
-| ModelStateChip | 50 |
-| ModelWarmupMeter | 50 |
+| HfSearchStart | 50 |
 | ConnectorChecks | 49 |
-| HfSearchStart | 48 |
 | InfoHint | 47 |
 | PageListSearch | 47 |
 | TimeRangePicker | 47 |
+| PluginAccelerationSection | 46 |
+| ModelResourceLimits | 45 |
+| ModelResourceLimitsDialog | 45 |
 | UsageStatisticsExplanation | 45 |
-| PluginAccelerationSection | 44 |
-| ModelResourceLimits | 43 |
-| ModelResourceLimitsDialog | 43 |
 | Stepper | 43 |
 | StorageBadge | 43 |
 | BarList | 42 |
 | BarChart | 40 |
 | PluginStatusChip | 40 |
 | Tooltip | 40 |
+| ChatLiveUsage | 38 |
 | PluginNextActionButton | 38 |
 | Assemble | 37 |
 | Setup | 37 |
 | SetupWizard | 37 |
 | UsageStatisticsSetupOption | 37 |
-| ChatLiveUsage | 36 |
+| ModelRuntimePanel | 36 |
 | EmbeddingModelPicker | 35 |
+| ModelDeviceSelect | 35 |
 | CertaintyBadge | 34 |
-| ModelRuntimePanel | 34 |
-| ModelDeviceSelect | 33 |
+| GpuAccelerationStatus | 33 |
+| PluginDevicePoolSection | 33 |
+| ModelRuntimeEditor | 32 |
 | PluginApprovePanel | 32 |
+| RuntimeSettingsFields | 32 |
+| AiModelsPage | 31 |
 | AttachmentCard | 31 |
-| GpuAccelerationStatus | 31 |
-| PluginDevicePoolSection | 31 |
+| DownloadRow | 31 |
+| GpuSettingsFields | 31 |
+| HfDetailsPane | 31 |
+| HfHitCard | 31 |
+| ModelCapabilityBadges | 31 |
 | MeterRow | 30 |
-| ModelRuntimeEditor | 30 |
 | RequestAnalyticsView | 30 |
-| RuntimeSettingsFields | 30 |
 | Sparkline | 30 |
-| AiModelsPage | 29 |
-| DownloadRow | 29 |
-| GpuSettingsFields | 29 |
-| HfDetailsPane | 29 |
-| HfHitCard | 29 |
-| ModelCapabilityBadges | 29 |
 | GpuDeviceCard | 28 |
 | GpuKindBadge | 28 |
 | GpuPanel | 28 |
@@ -1274,40 +1276,42 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
 | `ai-models/accelerators` | all | outdated | changed: capture |
-| `ai-models/card-generating` | all | outdated | changed: capture |
-| `ai-models/card-idle` | all | outdated | changed: capture |
-| `ai-models/card-loading` | all | outdated | changed: capture |
-| `ai-models/card-pinned` | all | outdated | changed: capture |
-| `ai-models/catalog-activate` | all | outdated | changed: code |
+| `ai-models/card-generating` | all | outdated | changed: code, capture |
+| `ai-models/card-idle` | all | outdated | changed: code, capture |
+| `ai-models/card-loading` | all | outdated | changed: code, capture |
+| `ai-models/card-pinned` | all | outdated | changed: code, capture |
+| `ai-models/catalog-activate` | all | outdated | changed: code, capture |
 | `ai-models/catalog-entry` | all | outdated | changed: code, capture |
 | `ai-models/catalog-vision` | all | outdated | changed: code, capture |
-| `ai-models/chat-defaults` | all | outdated | changed: code |
+| `ai-models/chat-defaults` | all | outdated | changed: code, capture |
 | `ai-models/device-pool-save-bar` | all | outdated | changed: code |
-| `ai-models/endpoints` | all | outdated | changed: code |
-| `ai-models/energy-schedules` | all | outdated | changed: code |
+| `ai-models/endpoints` | all | outdated | changed: code, capture |
+| `ai-models/endpoints-private-http` | all | missing | not generated yet |
+| `ai-models/energy-schedules` | all | outdated | changed: code, capture |
 | `ai-models/events` | all | outdated | changed: code, style, capture |
 | `ai-models/gpu-panel` | all | outdated | changed: capture |
-| `ai-models/hf-license` | all | outdated | changed: code |
-| `ai-models/hf-search` | all | outdated | changed: code |
+| `ai-models/hf-license` | all | outdated | changed: code, capture |
+| `ai-models/hf-search` | all | outdated | changed: code, capture |
 | `ai-models/installed-licences` | all | outdated | changed: code, capture |
-| `ai-models/license-dialog` | all | outdated | changed: code |
-| `ai-models/memory-settings` | all | outdated | changed: code |
+| `ai-models/license-dialog` | all | outdated | changed: code, capture |
+| `ai-models/memory-settings` | all | outdated | changed: code, capture |
 | `ai-models/model-editor` | all | outdated | changed: capture |
 | `ai-models/nvidia-vulkan` | all | outdated | changed: capture |
-| `ai-models/offline` | all | outdated | changed: code |
-| `ai-models/project-models` | all | outdated | changed: code |
-| `ai-models/remote-consent` | all | outdated | changed: code |
-| `ai-models/search-filters` | all | outdated | changed: code |
+| `ai-models/offline` | all | outdated | changed: code, capture |
+| `ai-models/private-http-consent` | all | missing | not generated yet |
+| `ai-models/project-models` | all | outdated | changed: code, capture |
+| `ai-models/remote-consent` | all | outdated | changed: code, capture |
+| `ai-models/search-filters` | all | outdated | changed: code, capture |
 | `ai-models/settings-save-bar` | all | outdated | changed: code, capture |
 | `ai-models/status` | all | outdated | changed: code, style, text, capture |
 | `ai-models/tab-find` | all | outdated | changed: code, style, capture |
 | `ai-models/tab-installed` | all | outdated | changed: code, style, capture |
 | `ai-models/tab-loaded` | all | outdated | changed: code, style, text, capture |
 | `ai-models/tab-settings` | all | outdated | changed: code, style, capture |
-| `ai-models/totals` | all | outdated | changed: capture |
+| `ai-models/totals` | all | outdated | changed: code, capture |
 | `ai-models/vulkan-driver` | all | outdated | changed: capture |
-| `ai-models/web-consent` | all | outdated | changed: code |
-| `ai-models/web-search` | all | outdated | changed: code |
+| `ai-models/web-consent` | all | outdated | changed: code, capture |
+| `ai-models/web-search` | all | outdated | changed: code, capture |
 | `api-access/page` | all | outdated | changed: code, style |
 | `api-analytics/custom-range` | all | outdated | changed: code, style |
 | `api-analytics/filters` | all | outdated | changed: code, style |
@@ -1420,9 +1424,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `graph/toolbar` | all | outdated | changed: code, capture |
 | `impact/page` | all | outdated | changed: code, style, capture |
 | `impact/report` | all | outdated | changed: code, capture |
+| `indexing/all-running` | all | outdated | changed: code |
+| `indexing/diagnostics` | all | outdated | changed: code |
+| `indexing/now` | all | outdated | changed: code |
 | `indexing/page` | all | outdated | changed: code, style |
 | `indexing/run` | all | outdated | changed: code, style |
-| `interface/build-state` | all | outdated | changed: capture |
+| `indexing/run-filters` | all | outdated | changed: code |
+| `interface/build-state` | all | outdated | changed: code, capture |
 | `interface/collapsed` | all | outdated | changed: code, style, capture |
 | `interface/indexing-menu` | all | missing | not generated yet |
 | `interface/language` | all | outdated | changed: capture |
@@ -1436,8 +1444,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `interface/switcher` | all | outdated | changed: capture |
 | `interface/theme-switch` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | outdated | changed: code, style |
 | `interface/topbar` | all | outdated | changed: code, style, capture |
-| `interface/user-menu` | all | outdated | changed: capture |
-| `interface/user-menu-cloud` | all | outdated | changed: capture |
+| `interface/user-menu` | all | outdated | changed: code, capture |
+| `interface/user-menu-cloud` | all | outdated | changed: code, capture |
 | `license/page` | all | outdated | changed: code, style |
 | `logs/page` | all | outdated | changed: code, style |
 | `logs/security` | all | outdated | changed: code, style |
@@ -1462,7 +1470,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `oauth-clients/form` | all | outdated | changed: code |
 | `oauth-clients/list` | all | outdated | changed: code |
 | `oauth-clients/page` | all | outdated | changed: code, style |
+| `observability/export` | all | outdated | changed: code |
+| `observability/log-store` | all | outdated | changed: code |
+| `observability/metrics` | all | outdated | changed: code |
 | `observability/page` | all | outdated | changed: code, style |
+| `observability/save-bar` | all | outdated | changed: code |
+| `observability/status-failing` | all | outdated | changed: code |
 | `observability/tab-export` | all | outdated | changed: code, style |
 | `observability/tab-exported` | all | outdated | changed: code, style |
 | `observability/tab-grafana` | all | outdated | changed: code, style |
