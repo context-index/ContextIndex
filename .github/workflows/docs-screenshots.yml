@@ -78,8 +78,8 @@ jobs:
       - name: Check the inputs and plan the jobs
         id: plan
         env:
-          IN_LANGUAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.languages || 'ar' }}
-          IN_THEMES: ${{ github.event_name == 'workflow_dispatch' && inputs.themes || 'light' }}
+          IN_LANGUAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.languages || 'all' }}
+          IN_THEMES: ${{ github.event_name == 'workflow_dispatch' && inputs.themes || 'light,dark' }}
           IN_IDS: ${{ github.event_name == 'workflow_dispatch' && inputs.ids || '' }}
           IN_EXCLUDE: ${{ github.event_name == 'workflow_dispatch' && inputs.exclude || 'gpu,postgres' }}
           IN_SELECTION: ${{ github.event_name == 'workflow_dispatch' && inputs.selection || 'full' }}
