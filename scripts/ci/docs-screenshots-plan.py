@@ -29,7 +29,18 @@ TARGETS = ("maintainer/docs-screenshots-trial", "docs-screenshots")
 # Screenshots that show the GPU of the generating machine (the ai-models pages: accelerators, layers on the GPU, the GPU panel) or a chat
 # answer of a local model on the GPU with its accelerator and speed (tools/showcase/README.md, owner decision 2026-12-16). A hosted
 # runner has no GPU: these would show the CPU. Conservative: every chat screenshot is in the group.
-GPU = ("ai-models/", "chat/", "troubleshooting/gpu-off")
+GPU = (
+    "ai-models/", "chat/", "troubleshooting/gpu-off",
+    # The machine itself: its processor, memory, GPUs and NPU, and the model cards that say what runs on them (trial of 2026-12-18).
+    "system-monitor/", "settings/resource-limits", "settings/tab-indexing-search", "embeddings/page", "embeddings/tab-models",
+    "embeddings/model-card", "embeddings/hardware", "embeddings/accelerators", "embeddings/calibration", "embeddings/tab-acceleration",
+    "embeddings/catalog-compatibility", "embeddings/downloading",
+    # DocsPartC.Developers.cs waits for a GPU's entry on the acceleration card, also when that screenshot is not selected; without a GPU the
+    # wait times out and the rest of its area is not captured. These can leave the group once the capture code skips that wait.
+    "plugins/acceleration", "plugins/catalog-locked", "plugins/data", "plugins/data-", "plugins/host-version", "plugins/incompatible-dialog",
+    "plugins/store-untested", "plugin-ui/", "license/page", "updates/page", "updates/save-bar", "updates/settings", "updates/tab-",
+    "usage-statistics/last-sent", "usage-statistics/page", "usage-statistics/settings", "usage-statistics/status",
+)
 # Screenshots that need a PostgreSQL server with pgvector (--postgres-admin): the setup step's PostgreSQL states, the troubleshooting checks
 # and the database connections the admin step seeds (without a server the pages show an empty form instead of failing).
 POSTGRES = (
