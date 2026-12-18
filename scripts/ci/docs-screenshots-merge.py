@@ -58,10 +58,9 @@ def main():
     images_root = pathlib.Path(args.images).resolve() if args.images else None
     copied = {}
     summary = []
-    for folder in sorted(pathlib.Path(args.fragments).iterdir()):
-        info_file = folder / "fragment.json"
-        if not info_file.is_file():
-            continue
+    # At any depth: the download action gives each artifact its own folder, but a single one none.
+    for info_file in sorted(pathlib.Path(args.fragments).rglob("fragment.json")):
+        folder = info_file.parent
         info = json.loads(read(info_file))
         # The fragment's language and theme, rebuilt from the registry's codes and the fixed themes.
         lang = next((code for code in codes if code == info.get("lang")), None)
@@ -103,14 +102,19 @@ def main():
                 images += 1
         summary.append(f"{lang}.{theme}: {taken} registry lines, {entries} metadata entries, {images} changed images")
 
+    if not summary:
+        print("no fragments: no job left a result", file=sys.stderr)
+        sys.exit(1)
     REGISTRY.write_text(newline.join(lines), encoding="utf-8", newline="")
     METADATA.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if images_root is not None:
+        images_root.mkdir(parents=True, exist_ok=True)
     if args.lists:
         lists = pathlib.Path(args.lists)
         lists.mkdir(parents=True, exist_ok=True)
         for lang, paths in copied.items():
             (lists / f"{lang}.list").write_text("".join(p + "\n" for p in sorted(set(paths))), encoding="utf-8")
-    print("\n".join(summary) if summary else "no fragments")
+    print("\n".join(summary))
 
 
 if __name__ == "__main__":
