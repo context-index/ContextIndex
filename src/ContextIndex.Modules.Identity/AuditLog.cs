@@ -32,6 +32,6 @@ public sealed class AuditLog(IIdentityDb db, ILogger<AuditLog> logger, IHttpCont
         AuditContext.NotifyWritten();
         logger.Log(auditEvent.Success ? LogLevel.Information : LogLevel.Warning,
             "AUDIT {Action} by {Actor} via {Channel} on {Target} success={Success} ip={Ip} credential={Credential}",
-            auditEvent.Action, LogText.OneLine(auditEvent.Actor), auditEvent.Channel, LogText.OneLine(auditEvent.Target), auditEvent.Success, auditEvent.IpAddress, auditEvent.Credential);
+            auditEvent.Action, LogText.Printable(auditEvent.Actor), auditEvent.Channel, LogText.Printable(auditEvent.Target), auditEvent.Success, auditEvent.IpAddress, auditEvent.Credential);
     }
 }

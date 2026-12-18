@@ -22,6 +22,15 @@ public sealed class LogTextTests
     public void Text_for_logs_stays_on_one_line(string? value, string? expected) => Assert.Equal(expected, LogText.OneLine(value));
 
     [Theory]
+    [InlineData(null, null)]
+    [InlineData("", "")]
+    [InlineData("jörg مدير 李 😀", "jörg مدير 李 😀")]
+    [InlineData("docs/a b.md (sha256 1f)", "docs/a b.md (sha256 1f)")]
+    [InlineData("x\r\n\t\u001b[31m\u0085\u2028\u2029", "x    [31m   ")]
+    [InlineData("a\u202Eb\u2066c", "a b c")]
+    public void Audit_text_for_logs_keeps_every_language_but_no_control_characters(string? value, string? expected) => Assert.Equal(expected, LogText.Printable(value));
+
+    [Theory]
     [InlineData(null, "?")]
     [InlineData("  ", "?")]
     [InlineData(" jane.doe ", "jane.doe")]
