@@ -64,6 +64,7 @@ public sealed partial class DocsPartC
                     { "enabled", "[data-ui-id='admin.client-agents.policy.enabled']" },
                     { "roles", "[data-ui-id='admin.client-agents.policy.allowed-roles']" },
                     { "quota", "[data-ui-id='admin.client-agents.policy.quota']" },
+                    { "group-quotas", "[data-ui-id='admin.client-agents.policy.group-quotas']" },
                     { "secret-scan", "[data-ui-id='admin.client-agents.policy.secret-scan']" },
                 });
                 await DetailAsync(page, variant, "client-agents/admin-policy-notifications", "[data-ui-id='admin.client-agents.policy.notifications']", new Regions

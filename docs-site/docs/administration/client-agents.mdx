@@ -69,6 +69,7 @@ The **policy** tab is a settings form with save, discard and field errors. Switc
 | Client agent on | off | Users may create enrollment codes and connected agents may sync. Switching it off stops every agent with its next request. |
 | Allowed roles, groups, users | none | Empty: every active user. Otherwise a user needs one of the roles, identity-provider groups or listed users. |
 | Storage quota per user | 5120 MB | The personal projects of one user together. |
+| Storage quota per group | none | Replaces the quota per user for the members of an identity-provider group (one line per group: group = MB). |
 | Largest file | 50 MB | Larger files stay on the computer. |
 | Files per folder, synced folders per user, devices per user | 200000, 10, 5 | Counts per user. |
 | Additional exclusions | none | `.gitignore` patterns in addition to the server's global exclusions. |
@@ -80,11 +81,13 @@ The **policy** tab is a settings form with save, discard and field errors. Switc
 | Device not seen after | 14 days | The owner and the administrators are told once when a device has not called the server for this many days (0: never; fewer days than for revoking inactive devices). |
 | Quota warning at | 90 % | The owner and the administrators are told when a personal area reaches this share of its quota (50–99 %; 0: never). |
 
+A user's quota is, in this order: the user's own quota (personal areas tab), else the largest quota among the user's groups, else the storage quota per user. Groups are the ones recorded at the user's last browser sign-in or enrollment code; a user without recorded groups gets the quota per user. Lowering a quota below what an area uses refuses new uploads and deletes nothing.
+
 Every change is audited as `agent.policy-changed` with the old and new values. From the command line:
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` changes only the options you give (also `--stale-device-days`, `--quota-warning-percent`, `--offboarding-days`
@@ -226,7 +229,7 @@ Administrators see **metadata only**: never a project name, a path or content (t
 its owner alone).
 
 1. **The areas.**
-2. **Quota**: give the user an own storage quota instead of the policy's, or return to the policy's quota.
+2. **Quota**: give the user an own storage quota instead of the policy's, or return to the policy's quota. The table says where each quota comes from.
 3. **Suspend** stops the area's sync at once: the devices upload nothing and add no folder until it is resumed; the owner still finds
    the synced content in search and is shown why on the client agent page. **Resume** lets the devices sync again.
 4. **Delete** deletes the area now: every personal project with its index, synced folders and uploaded content. The devices stay

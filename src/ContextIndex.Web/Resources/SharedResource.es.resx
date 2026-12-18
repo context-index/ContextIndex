@@ -8216,6 +8216,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Usar la cuota de la directiva ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>Cuota</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>Se ha guardado la cuota de {0}.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>Cuota del grupo {0}</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>Cuota de almacenamiento por grupo (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>Uno por línea: grupo = MB. Primero se aplica la cuota propia del usuario, después la cuota más alta de sus grupos del proveedor de identidad y después la cuota de almacenamiento por usuario.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>Escriba un grupo por línea como grupo = MB, cada grupo una sola vez.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>Suspender</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Suspender el área personal de {0}</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>¿Suspender el área personal de {0}? Sus dispositivos dejan de sincronizar de inmediato; los proyectos siguen pudiendo buscarse por su propietario. Puede reanudar el área más adelante.</value></data>

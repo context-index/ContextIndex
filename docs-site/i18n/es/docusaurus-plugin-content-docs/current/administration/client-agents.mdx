@@ -73,6 +73,7 @@ La pestaña **directiva** es un formulario de configuración con guardar, descar
 | Agente cliente activado | desactivado | Los usuarios pueden crear códigos de registro y los agentes conectados pueden sincronizar. Desactivarlo detiene cada agente en su siguiente solicitud. |
 | Roles, grupos y usuarios permitidos | ninguno | Vacío: todos los usuarios activos. En caso contrario, un usuario necesita uno de los roles, uno de los grupos del proveedor de identidad o figurar entre los usuarios indicados. |
 | Cuota de almacenamiento por usuario | 5120 MB | Los proyectos personales de un usuario en conjunto. |
+| Cuota de almacenamiento por grupo | ninguna | Sustituye la cuota por usuario para los miembros de un grupo del proveedor de identidad (una línea por grupo: grupo = MB). |
 | Archivo más grande | 50 MB | Los archivos de mayor tamaño permanecen en el ordenador. |
 | Archivos por carpeta, carpetas sincronizadas por usuario, dispositivos por usuario | 200000, 10, 5 | Recuentos por usuario. |
 | Exclusiones adicionales | ninguna | Patrones `.gitignore` además de las exclusiones globales del servidor. |
@@ -84,11 +85,13 @@ La pestaña **directiva** es un formulario de configuración con guardar, descar
 | Dispositivo no visto tras | 14 días | El propietario y los administradores reciben un aviso una vez cuando un dispositivo lleva este número de días sin contactar con el servidor (0: nunca; menos días que para revocar los dispositivos inactivos). |
 | Aviso de cuota al | 90 % | El propietario y los administradores reciben un aviso cuando un área personal alcanza esta parte de su cuota (50–99 %; 0: nunca). |
 
+La cuota de un usuario es, en este orden: su cuota propia (pestaña de áreas personales); si no, la más alta de las cuotas de sus grupos; si no, la cuota de almacenamiento por usuario. Cuentan los grupos registrados en el último inicio de sesión del usuario en el navegador o al crear el código de inscripción; sin grupos registrados se aplica la cuota por usuario. Bajar una cuota por debajo de lo que ocupa un área rechaza nuevas cargas y no elimina nada.
+
 Cada cambio se audita como `agent.policy-changed` con los valores anterior y nuevo. Desde la línea de comandos:
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` solo cambia las opciones que indique (también `--stale-device-days`, `--quota-warning-percent`,
@@ -236,7 +239,7 @@ suspendida, o la fecha en que se elimina el área de un usuario eliminado). Los 
 de un proyecto, una ruta ni contenido (el contenido de un proyecto personal solo lo puede leer su propietario).
 
 1. **Las áreas.**
-2. **Cuota**: asigne al usuario una cuota de almacenamiento propia en lugar de la de la directiva, o vuelva a la cuota de la directiva.
+2. **Cuota**: asigne al usuario una cuota de almacenamiento propia en lugar de la de la directiva, o vuelva a la cuota de la directiva. La tabla indica de dónde procede cada cuota.
 3. **Suspender** detiene de inmediato la sincronización del área: los dispositivos no suben nada ni añaden carpetas hasta que se
    reanude; el propietario sigue encontrando el contenido sincronizado en la búsqueda y ve el motivo en la página del agente cliente.
    **Reanudar** permite que los dispositivos vuelvan a sincronizar.

@@ -83,6 +83,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   Cursor of the OS user, `tools list` shows it and `tools remove` takes it out again. Opt-in, with a dry run; other servers stay, the
   previous file is backed up, and no password, device token or API key is written (OAuth sign-in, or a reference to your own read-only
   API key).
+- **Client agent storage quota per group:** the policy takes quotas for identity-provider groups (dashboard, the policy API and
+  `agents policy set --group-quota-mb developers=20480`), next to the default and each user's own quota. A user's own quota comes first,
+  then the largest quota of their groups, then the default. The personal areas, the diagnostics, the API and `agents areas list` show
+  the effective quota and where it comes from. Lowering a quota below what is used blocks new uploads and deletes nothing.
 
 ### Changed
 

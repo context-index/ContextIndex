@@ -8216,6 +8216,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Utiliser le quota de la stratégie ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>Quota</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>Le quota de {0} a été enregistré.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>Quota du groupe {0}</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>Quota de stockage par groupe (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>Un par ligne : groupe = MB. Le quota propre à l'utilisateur s'applique d'abord, puis le plus grand quota de ses groupes du fournisseur d'identité, puis le quota de stockage par utilisateur.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>Saisissez un groupe par ligne sous la forme groupe = MB, chaque groupe une seule fois.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>Suspendre</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Suspendre l'espace personnel de {0}</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>Suspendre l'espace personnel de {0} ? Ses appareils cessent immédiatement de synchroniser ; les projets restent consultables par leur propriétaire. Vous pourrez réactiver l'espace plus tard.</value></data>
