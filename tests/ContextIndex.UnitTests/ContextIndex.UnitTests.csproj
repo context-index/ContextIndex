@@ -40,6 +40,8 @@
   <ItemGroup>
     <Compile Include="../Shared/AttachmentFixtures.cs" Link="Shared/AttachmentFixtures.cs" />
     <Compile Include="../Shared/ScarceThreadPool.cs" Link="Shared/ScarceThreadPool.cs" />
+    <!-- The screenshot generator's user-name guard (tools/showcase/Docs), without the generator project: Media/UserNameGuardTests. -->
+    <Compile Include="../../tools/showcase/Docs/UserNameGuard.cs" Link="Shared/UserNameGuard.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../tools/release/ContextIndex.ReleaseTool/ContextIndex.ReleaseTool.csproj" />
