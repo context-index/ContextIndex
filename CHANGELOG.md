@@ -61,6 +61,19 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   On such a new installation every new project gets its own PostgreSQL database with no step under Administration: the first start
   saves the bundled server as the database connection (runtime role without CREATEDB) and makes it the default for new projects
   (audited). A later start never overwrites an administrator's choice; installations made without the start file are unchanged.
+- **Your folders in Docker without editing a file:** at the first start the start file asks which folder holds your projects (a Windows
+  folder dialog; on Linux and macOS a question in the terminal; skippable) and mounts it read-only, through a generated
+  `compose.host-folders.yaml`; running it again offers to add another folder (default no, never asked without a console). A whole drive,
+  system folders and the folder with `.env` are refused, the whole user folder only after a confirmation. The data volumes are kept.
+- **Browse button for folder paths:** next to every folder field (adding a project, a project's sources) a server-side folder browser lists
+  the folders the source policy lets an administrator choose, folder names only. In Docker it shows the paths of your computer, and a pasted
+  Windows path is translated to its container path; a folder that is not shared says to run the start file again. API
+  `GET /api/v1/admin/source-policy/folders`, CLI `contextindex source-policy folders` (administrators; read-only API keys are refused).
+- **Watch mode on folders mounted from Windows:** they deliver no file change notifications, so projects in watch mode check their files
+  every minute and index when something changed.
+- **NVIDIA GPU in Docker:** the start file uses the GPU when an NVIDIA card works in Docker (a test container decides; otherwise, or when
+  that start fails, the CPU), with `compose.release.gpu.yaml` and the same data and model volumes. Each release publishes the image
+  `<version>-gpu-nvidia` (`linux/amd64`) with the same vulnerability scan, SBOM, provenance and signature as the main image.
 - **Default models in the first-run setup:** a new step chooses the embedding model for new projects and the default chat model, each
   with a recommendation preselected from the server's memory, processor threads, graphics card and free disk space. The downloads start
   after the administrator is created and run in the background; a server without internet access still finishes the setup.

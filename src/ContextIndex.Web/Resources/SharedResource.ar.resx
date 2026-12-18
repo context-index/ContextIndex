@@ -8364,4 +8364,21 @@
   <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>لا توجد تنزيلات جارية أو حديثة.</value></data>
   <data name="TopBarIndexing" xml:space="preserve"><value>تشغيلات الفهرسة</value></data>
   <data name="TopBarIndexingRunning" xml:space="preserve"><value>تشغيلات الفهرسة ({0} قيد التنفيذ)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>استعراض</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>اختيار مجلد</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>المجلدات الموجودة على الخادم التي يُسمح لـ ContextIndex بفهرستها. تُعرض أسماء المجلدات فقط، ولا تُعرض الملفات أبدًا.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>مجلدات حاسوبك المشتركة مع ContextIndex في Docker. تُعرض أسماء المجلدات فقط، ولا تُعرض الملفات أبدًا.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>للأعلى</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>مجلدات البداية</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>لا توجد مجلدات للاختيار منها هنا. اكتب المسار في الحقل بدلًا من ذلك.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>لا يحتوي هذا المجلد على مجلدات فرعية.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>غير مسموح به</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>لا تقبل سياسة المصادر على هذا الخادم هذا المجلد نفسه. افتح أحد مجلداته الفرعية.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>تُعرض أول {0} مجلد فقط. اكتب بقية المسار في الحقل.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>هل ينقصك مجلد؟ شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضفه: يُعاد تشغيل ContextIndex مع المجلد الجديد وتبقى بياناتك محفوظة.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>أدخل مسار مجلد مطلقًا لا يحتوي على '..' وليس مسار شبكة أو مسار جهاز.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>المجلد غير موجود أو لا يستطيع الخادم قراءته.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>يقع هذا المجلد خارج المجلدات التي يُسمح لهذا الخادم بفهرستها.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>اختيار هذا المجلد</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} مجلد على حاسوبك لا يستطيع ContextIndex في Docker رؤيته. شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضف هذا المجلد أو مجلدًا أعلى منه، أو اربطه في ملف Compose، ثم اختره مرة أخرى.</value></data>
 </root>

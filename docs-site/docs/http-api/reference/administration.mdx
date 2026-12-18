@@ -57,6 +57,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | Project permission grants (users, roles, groups). | Administrator |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | Effective source-folder policy (allowed roots, denied data directory, remote hosts) and the registered folders that violate it, with the configuration that fixes them. | Administrator |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | Check a folder path (or a remote URL with gitMode=RemoteMirror) against the source policy without saving anything. | Administrator |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | List the folders an administrator may choose as source folders, one level at a time (folder names only, never files). | Administrator |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | Audit log (newest first), filterable by actor, action, area, channel, target and time. | Administrator |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | Export the audit log as CSV (default) or JSON with the filters of GET /admin/audit (newest first, at most 100,000 entries; audited). | Administrator |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | Search Hugging Face for embedding models with an ONNX export (feature-extraction and sentence-similarity; two outbound HTTPS requests): filters for language, multilingual, permissive license, estimated size and precision; sort by downloads, likes or updated. | Administrator |
@@ -2124,6 +2125,42 @@ Check a folder path (or a remote URL with gitMode=RemoteMirror) against the sour
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+List the folders an administrator may choose as source folders, one level at a time (folder names only, never files).
+
+Without path: the starting folders (the folders mounted from the Docker host, else the allowed source roots, else the local drives). With path (a server path, or a host path of a mounted folder): its subfolders. displayPath is the host path in Docker; register path. selectable: the source policy accepts the folder. Links that leave the starting folder, network paths and protected locations are never listed. Read-only API keys are refused.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `path` | query | string | no |  | The folder whose subfolders are listed (a server path, or the host path of a folder mounted from the Docker host); empty: the starting folders. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -9006,6 +9043,33 @@ A provider the pack can use for a device.
 | `keys` | array of string, nullable | yes |  |
 | `projectId` | string, nullable | yes |  |
 
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `path` | string | yes |  |
+| `displayPath` | string | yes |  |
+| `selectable` | boolean | yes |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+Type: one of `Invalid`, `NotAllowed`, `NotFound`, nullable.
+
+### `FolderListing` {#schema-folderlisting}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `path` | string, nullable | no |  |
+| `displayPath` | string, nullable | no |  |
+| `parent` | string, nullable | no |  |
+| `selectable` | boolean | no |  |
+| `folders` | array of [`FolderBrowseEntry`](#schema-folderbrowseentry) | no |  |
+| `truncated` | boolean | no |  |
+| `hostFolders` | boolean | no |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem), nullable | no |  |
+| `message` | string, nullable | no |  |
+
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
 | Property | Type | Required | Description |
@@ -10906,7 +10970,7 @@ An aggregate of measured calls.
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-Type: one of `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`.
+Type: one of `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`, `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

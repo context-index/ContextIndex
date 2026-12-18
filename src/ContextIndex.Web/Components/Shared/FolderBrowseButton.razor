@@ -1,0 +1,148 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+
+@* The Browse button of a folder field and its dialog: the folders the server may index, one level at a time (folder names only, listed by
+   SourcePolicyService.BrowseFolders through the page's Browse delegate). In Docker it shows the host paths of the mounted folders; the chosen folder is passed on as its server path. *@
+<Button Variant="ButtonVariant.Secondary" Icon="@Icons.Folder" OnClick="OpenAsync" data-testid="folder-browse" data-ui-id="@UiId" data-ui-key="@UiKey"
+        AriaLabel="@(string.IsNullOrEmpty(FieldLabel) ? null : $"{L["FolderBrowse"]}: {FieldLabel}")">@L["FolderBrowse"]</Button>
+
+<Dialog Open="open" OpenChanged="OpenChanged" Title="@L["FolderBrowseTitle"]" Description="@(listing?.HostFolders == true ? L["FolderBrowseHostHint"] : L["FolderBrowseHint"])"
+        Icon="@Icons.Folder" Size="DialogSize.Medium" TestId="folder-browse-dialog" Class="ci-fb">
+    <ChildContent>
+        <div class="ci-fb-body" data-ui-id="@DialogUiId" data-ui-key="@UiKey">
+        <div class="ci-fb-location" data-testid="folder-browse-location">
+            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.ArrowUp" Disabled="@(listing?.Path is null || loading)"
+                    OnClick="() => LoadAsync(listing?.Parent)" data-testid="folder-browse-up">@L["FolderBrowseUp"]</Button>
+            <span class="ci-fb-path" dir="@(listing?.DisplayPath is null ? null : "ltr")">@(listing?.DisplayPath ?? L["FolderBrowseStart"])</span>
+        </div>
+        @if (loading)
+        {
+            <div role="status" class="ci-fb-loading"><FrameSweep Size="16" /> <span>@L["Loading"]</span></div>
+        }
+        else if (listing?.Problem is { } problem)
+        {
+            <Callout Tone="Tone.Error" Dense="true" Live="true" data-testid="folder-browse-problem">@ProblemText(problem)</Callout>
+        }
+        else if (listing is not null)
+        {
+            @if (listing.Folders.Count == 0)
+            {
+                <p class="ci-help" data-testid="folder-browse-empty">@(listing.Path is null ? L["FolderBrowseNoStart"] : L["FolderBrowseNoSubfolders"])</p>
+            }
+            else
+            {
+                <ul class="ci-fb-list" data-testid="folder-browse-list">
+                    @foreach (var folder in listing.Folders)
+                    {
+                        <li>
+                            <button type="button" class="ci-fb-item" @onclick="() => LoadAsync(folder.Path)" data-testid="folder-browse-item" title="@folder.DisplayPath">
+                                <Icon Path="@Icons.Folder" Size="15" />
+                                <span class="ci-fb-name" dir="auto">@folder.Name</span>
+                                @if (!folder.Selectable)
+                                {
+                                    <Badge Variant="BadgeVariant.Outline">@L["FolderBrowseNotSelectable"]</Badge>
+                                }
+                                <Icon Path="@Icons.ChevronRight" Size="14" Class="ci-fb-chevron" />
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (listing.Truncated)
+            {
+                <p class="ci-help">@L["FolderBrowseTruncated", SourceFolderBrowser.MaxEntries]</p>
+            }
+            @if (listing.Path is not null && !listing.Selectable)
+            {
+                <p class="ci-help" data-testid="folder-browse-not-selectable">@L["FolderBrowseNotSelectableHint"]</p>
+            }
+            @if (listing.HostFolders)
+            {
+                <p class="ci-help" data-testid="folder-browse-add-host-folder">@L["FolderBrowseAddHostFolder"]</p>
+            }
+        }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => OpenChanged(false)">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" data-ui-id="@(DialogUiId is null ? null : DialogUiId + ".choose")" Disabled="@(listing is not { Path: not null, Selectable: true } || loading)" OnClick="ChooseAsync"
+                data-testid="folder-browse-choose">@L["FolderBrowseChoose"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private readonly LatestCheck loads = new();
+    private bool open;
+    private bool loading;
+    private FolderListing? listing;
+
+    /// <summary>Lists a folder (null: the starting folders); the page calls SourcePolicyService.BrowseFolders with the user's permissions.</summary>
+    [Parameter, EditorRequired] public Func<string?, CancellationToken, Task<FolderListing>> Browse { get; set; } = default!;
+    /// <summary>The server path in the field: the dialog starts there when it may be listed, else at the starting folders.</summary>
+    [Parameter] public string? Value { get; set; }
+    /// <summary>Raised with the server path of the chosen folder.</summary>
+    [Parameter] public EventCallback<string> OnSelected { get; set; }
+    /// <summary>Label of the field (accessible name of the button).</summary>
+    [Parameter] public string? FieldLabel { get; set; }
+    [Parameter] public string? UiId { get; set; }
+    [Parameter] public string? UiKey { get; set; }
+    private string? DialogUiId => UiId is null ? null : UiId + ".dialog";
+
+    private async Task OpenAsync()
+    {
+        open = true;
+        await LoadAsync(string.IsNullOrWhiteSpace(Value) ? null : Value);
+        // A path that cannot be listed (typed, not existing yet): start at the starting folders instead.
+        if (listing?.Problem is not null && !string.IsNullOrWhiteSpace(Value)) await LoadAsync(null);
+    }
+
+    private void OpenChanged(bool value)
+    {
+        open = value;
+        if (!value) listing = null;
+    }
+
+    private async Task LoadAsync(string? path)
+    {
+        using var load = loads.Begin();
+        if (load is null) return; // the field has left
+        loading = true;
+        FolderListing result;
+        try
+        {
+            result = await Browse(path, load.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return; // a newer click superseded this one
+        }
+        catch (Exception ex) when (ex is AccessDeniedException or ObjectDisposedException)
+        {
+            result = new FolderListing { Problem = FolderBrowseProblem.NotAllowed };
+        }
+        if (load.Token.IsCancellationRequested) return;
+        listing = result;
+        loading = false;
+    }
+
+    public void Dispose() => loads.Dispose();
+
+    private async Task ChooseAsync()
+    {
+        if (listing is not { Path: { } path, Selectable: true }) return;
+        open = false;
+        listing = null;
+        await OnSelected.InvokeAsync(path);
+    }
+
+    private string ProblemText(FolderBrowseProblem problem) => problem switch
+    {
+        FolderBrowseProblem.Invalid => L["FolderBrowseInvalid"],
+        FolderBrowseProblem.NotFound => L["FolderBrowseNotFound"],
+        _ => L["FolderBrowseNotAllowed"],
+    };
+}

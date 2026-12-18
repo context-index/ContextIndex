@@ -8364,4 +8364,21 @@
   <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>Süren veya yakın zamanda biten indirme yok.</value></data>
   <data name="TopBarIndexing" xml:space="preserve"><value>Dizinleme çalışmaları</value></data>
   <data name="TopBarIndexingRunning" xml:space="preserve"><value>Dizinleme çalışmaları ({0} sürüyor)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Gözat</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Klasör seçin</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Sunucuda ContextIndex'in dizinleyebileceği klasörler. Yalnızca klasör adları gösterilir, dosyalar asla gösterilmez.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Bilgisayarınızda Docker'daki ContextIndex ile paylaşılan klasörler. Yalnızca klasör adları gösterilir, dosyalar asla gösterilmez.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Yukarı</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Başlangıç klasörleri</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Burada seçilebilecek klasör yok. Bunun yerine yolu alana yazın.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Bu klasörde alt klasör yok.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>İzin verilmiyor</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>Bu sunucunun kaynak ilkesi bu klasörün kendisini kabul etmiyor. Alt klasörlerinden birini açın.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Yalnızca ilk {0} klasör gösteriliyor. Yolun geri kalanını alana yazın.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Bir klasör mü eksik? Başlatma dosyasını (start-contextindex) yeniden çalıştırıp klasörü ekleyin: ContextIndex yeni klasörle yeniden başlar ve verilerinizi korur.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>'..' içermeyen, ağ yolu veya aygıt yolu olmayan mutlak bir klasör yolu girin.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>Klasör yok ya da sunucu klasörü okuyamıyor.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Bu klasör, bu sunucunun dizinleyebileceği klasörlerin dışında.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Bu klasörü seç</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0}, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</value></data>
 </root>

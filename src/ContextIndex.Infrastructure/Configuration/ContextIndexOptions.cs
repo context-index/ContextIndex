@@ -38,6 +38,12 @@ public sealed class ContextIndexOptions
     /// data directory), central mode accepts none. UNC paths are only accepted under an explicit UNC root.
     /// </summary>
     public List<string> AllowedSourceRoots { get; set; } = [];
+    /// <summary>
+    /// Folders of the Docker host mounted read-only into the container (<c>ContextIndex:HostFolders</c>; written by the start file
+    /// start-contextindex into compose.host-folders.yaml). The folder fields show and accept their host paths; they allow nothing that
+    /// <see cref="AllowedSourceRoots"/> does not.
+    /// </summary>
+    public List<HostFolderOptions> HostFolders { get; set; } = [];
     public GitOptions Git { get; set; } = new();
     public DataProtectionOptions DataProtection { get; set; } = new();
     /// <summary>Resource monitor, request analytics, alerts and resource budgets (local only unless an OTLP exporter is configured).</summary>
@@ -69,6 +75,20 @@ public sealed class ContextIndexOptions
     /// (free space, concurrent uploads). Quotas and limits per user are the client agent policy in the dashboard.
     /// </summary>
     public ContextIndex.Modules.ClientSync.ClientSyncStoreOptions ClientAgents { get; set; } = new();
+}
+
+/// <summary>A folder of the Docker host mounted into the container (<c>ContextIndex:HostFolders:n</c>).</summary>
+public sealed class HostFolderOptions
+{
+    /// <summary>The folder on the host, as the user knows it (for example <c>C:\Users\me\source</c>).</summary>
+    public string HostPath { get; set; } = "";
+    /// <summary>Where it is mounted in the container (for example <c>/sources/source</c>).</summary>
+    public string ContainerPath { get; set; } = "";
+    /// <summary>
+    /// The mount does not deliver file change notifications reliably (Docker Desktop on Windows): projects in watch mode check its files every
+    /// minute instead.
+    /// </summary>
+    public bool PollForChanges { get; set; }
 }
 
 public sealed class PasskeyOptions

@@ -36,10 +36,10 @@ public sealed class ConsoleFlowTests(ServerFixture fixture, PlaywrightFixture pl
         await next.ClickAsync();
 
         // Sources: one code and one documentation folder, each validated against the source policy while typing.
-        var codePath = Page.GetByLabel("Code folder 1: server path");
+        var codePath = Page.GetByLabel("Code folder 1: server path", new() { Exact = true });
         await codePath.FillAsync(code);
         await codePath.PressAsync("Tab");
-        var docsPath = Page.GetByLabel("Documentation folder 1: server path");
+        var docsPath = Page.GetByLabel("Documentation folder 1: server path", new() { Exact = true });
         await docsPath.FillAsync(docs);
         await docsPath.PressAsync("Tab");
         var paths = Page.GetByTestId("path-input");

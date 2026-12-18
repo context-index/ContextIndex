@@ -653,6 +653,19 @@ public sealed partial class DocsScenario
             await docs.FillAsync(Path.Combine(reposRoot, "gin", "docs"));
             await docs.BlurAsync();
             await page.WaitForTimeoutAsync(1200);
+            // Browse: the folder dialog opened from the documentation folder (it lists the subfolders of gin/docs, folder names only).
+            await page.Locator("[data-testid=folders-documentation] [data-testid=folder-browse]").First.ClickAsync();
+            await page.Locator("[data-testid=folder-browse-dialog] [data-testid=folder-browse-location]").WaitForAsync();
+            await page.WaitForTimeoutAsync(600);
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/wizard-browse", "[data-testid=folder-browse-dialog]", new Regions
+            {
+                { "location", "[data-testid=folder-browse-location]" },
+                { "list", "[data-testid=folder-browse-dialog] .ci-fb-body" },
+                { "choose", "[data-testid=folder-browse-choose]" },
+            }, pad: 20);
+            await page.Keyboard.PressAsync("Escape");
+            await page.Locator("[data-testid=folder-browse-dialog] [data-testid=folder-browse-location]").WaitForAsync(new() { State = WaitForSelectorState.Detached });
             await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
             await page.Locator("[data-testid=project-storage]").WaitForAsync();
             await SettleAsync(page);
@@ -711,6 +724,7 @@ public sealed partial class DocsScenario
             {
                 { "head", ".ci-folder-head" },
                 { "path", ".ci-path" },
+                { "browse", "[data-testid=folder-browse]" },
                 { "name", ".ci-field:has([id$='-name'])" },
                 { "kind", ".ci-form-grid:has([id$='-name']) > .ci-field:nth-child(2)" },
                 { "git-mode", ".ci-form-grid:has([id$='-name']) > .ci-field:nth-child(3)" },

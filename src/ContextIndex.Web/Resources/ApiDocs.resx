@@ -1618,4 +1618,8 @@ no older version runs with such a licence.</value></data>
   <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>Attachment id within the conversation.</value></data>
   <data name="Client_agent_usage_per_54649251" xml:space="preserve"><value>Client agent usage per user and per team (identity-provider group) over the last days, with the total; numbers only, no folder names or content.</value></data>
   <data name="Your_client_agent_usage_c7fc19a4" xml:space="preserve"><value>Your client agent usage over the last days (default 30, at most the usage retention): computers, folders, storage, syncs, uploads and indexing time.</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>A host path in Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>List the folders an administrator may choose as source folders, one level at a time (folder names only, never files).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>The folder whose subfolders are listed (a server path, or the host path of a folder mounted from the Docker host); empty: the starting folders.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Without path: the starting folders (the folders mounted from the Docker host, else the allowed source roots, else the local drives). With path (a server path, or a host path of a mounted folder): its subfolders. displayPath is the host path in Docker; register path. selectable: the source policy accepts the folder. Links that leave the starting folder, network paths and protected locations are never listed. Read-only API keys are refused.</value></data>
 </root>

@@ -8364,4 +8364,21 @@
   <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>Aucun téléchargement en cours ou récent.</value></data>
   <data name="TopBarIndexing" xml:space="preserve"><value>Exécutions d'indexation</value></data>
   <data name="TopBarIndexingRunning" xml:space="preserve"><value>Exécutions d'indexation ({0} en cours)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Parcourir</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Choisir un dossier</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Dossiers du serveur que ContextIndex peut indexer. Seuls les noms de dossiers sont affichés, jamais les fichiers.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Dossiers de votre ordinateur partagés avec ContextIndex dans Docker. Seuls les noms de dossiers sont affichés, jamais les fichiers.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Remonter</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Dossiers de départ</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Il n'y a aucun dossier à choisir ici. Saisissez plutôt le chemin dans le champ.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Ce dossier n'a pas de sous-dossiers.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>Non autorisé</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>La politique des sources de ce serveur n'accepte pas ce dossier lui-même. Ouvrez l'un de ses sous-dossiers.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Seuls les {0} premiers dossiers sont affichés. Saisissez le reste du chemin dans le champ.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Un dossier manque ? Relancez le fichier de démarrage (start-contextindex) et ajoutez-le : ContextIndex redémarre avec le nouveau dossier et conserve vos données.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Saisissez un chemin de dossier absolu sans '..', sans chemin réseau ni chemin de périphérique.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>Le dossier n'existe pas ou le serveur ne peut pas le lire.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Ce dossier se trouve en dehors des dossiers que ce serveur peut indexer.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Choisir ce dossier</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} est un dossier de votre ordinateur que ContextIndex dans Docker ne voit pas. Relancez le fichier de démarrage (start-contextindex) et ajoutez ce dossier ou un dossier parent, ou montez-le dans votre fichier Compose ; puis choisissez-le à nouveau.</value></data>
 </root>

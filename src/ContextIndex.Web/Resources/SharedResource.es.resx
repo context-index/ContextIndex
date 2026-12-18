@@ -8364,4 +8364,21 @@
   <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>No hay descargas en curso ni recientes.</value></data>
   <data name="TopBarIndexing" xml:space="preserve"><value>Ejecuciones de indexación</value></data>
   <data name="TopBarIndexingRunning" xml:space="preserve"><value>Ejecuciones de indexación ({0} en curso)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Examinar</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Elegir una carpeta</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Carpetas del servidor que ContextIndex puede indexar. Solo se muestran nombres de carpetas, nunca archivos.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Carpetas de su equipo compartidas con ContextIndex en Docker. Solo se muestran nombres de carpetas, nunca archivos.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Carpetas de inicio</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Aquí no hay carpetas para elegir. Escriba la ruta en el campo.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Esta carpeta no tiene subcarpetas.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>No permitida</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>La política de fuentes de este servidor no acepta esta carpeta en sí. Abra una de sus subcarpetas.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Solo se muestran las primeras {0} carpetas. Escriba el resto de la ruta en el campo.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>¿Falta una carpeta? Ejecute de nuevo el archivo de inicio (start-contextindex) y añádala: ContextIndex se reinicia con la nueva carpeta y conserva sus datos.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Introduzca una ruta de carpeta absoluta sin '..', sin ruta de red ni ruta de dispositivo.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>La carpeta no existe o el servidor no puede leerla.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Esta carpeta está fuera de las carpetas que este servidor puede indexar.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Elegir esta carpeta</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} es una carpeta de su equipo que ContextIndex en Docker no puede ver. Ejecute de nuevo el archivo de inicio (start-contextindex) y añada esta carpeta o una superior, o móntela en su archivo de Compose; después vuelva a elegirla.</value></data>
 </root>
