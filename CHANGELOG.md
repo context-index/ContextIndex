@@ -122,6 +122,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - On Windows the Vulkan loader is loaded from System32 only; before, a machine without Vulkan could load a `vulkan-1.dll` from
   the default search path.
 - The chat also defuses Llama 2, Mistral and DeepSeek control tokens that project files or web pages contain.
+- **Running indexing runs are listed only for readable projects:** the *Indexing* page could show the running runs of projects a user
+  may not read, and the Overview, the navigation badge and the system monitor counted or listed them; the live model usage (cards and
+  `GET /api/v1/admin/live-usage`) named them, also other users' personal projects to administrators.
 
 ## [0.9.0-beta.6] - 2026-12-12
 

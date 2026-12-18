@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Collections.Concurrent;
 using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Security;
 
 namespace ContextIndex.Modules.Indexing.Coordination;
 
@@ -30,6 +31,16 @@ public interface IIndexProgressTracker
 
     /// <summary>The last snapshot of each project's most recently ended run (newest first, at most <paramref name="limit"/> projects).</summary>
     IReadOnlyList<IndexProgress> RecentlyFinished(int limit) => [];
+}
+
+public static class IndexProgressAccess
+{
+    /// <summary>
+    /// The running runs of the projects the caller may read (none without a scope). Every list or count of running runs that is shown to a
+    /// user goes through this: <see cref="IIndexProgressTracker.Current"/> holds the runs of all users.
+    /// </summary>
+    public static IReadOnlyList<IndexProgress> CurrentFor(this IIndexProgressTracker tracker, AccessScope? scope) =>
+        scope is null ? [] : [.. tracker.Current.Where(p => scope.CanRead(p.ProjectId))];
 }
 
 public sealed class IndexProgressTracker : IIndexProgressTracker
