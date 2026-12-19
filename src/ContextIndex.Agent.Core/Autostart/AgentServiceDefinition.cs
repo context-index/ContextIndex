@@ -50,6 +50,9 @@ public static class AgentServiceDefinition
     /// <summary>The directory of user units enabled for every user by an administrator (packages use /usr/lib/systemd/user).</summary>
     public const string GlobalSystemdUserDirectory = "/etc/systemd/user";
 
+    /// <summary>The XDG autostart entry of the tray icon (Linux).</summary>
+    public const string TrayEntryName = "contextindex-agent-tray.desktop";
+
     /// <summary>The arguments the background start passes to the agent.</summary>
     public static IReadOnlyList<string> RunArguments { get; } = ["run", "--background"];
 
@@ -65,6 +68,9 @@ public static class AgentServiceDefinition
 
     /// <summary><c>contrib/systemd-agent/contextindex-agent.service</c>.</summary>
     public static string SystemdUnitTemplate() => Template("contextindex-agent.service");
+
+    /// <summary><c>packaging/agent-linux/contextindex-agent-tray.desktop</c>.</summary>
+    public static string TrayEntryTemplate() => Template(TrayEntryName);
 
     private static string Template(string name)
     {
@@ -249,6 +255,25 @@ public static class AgentServiceDefinition
         new(["systemctl", allUsers ? "--global" : "--user", "is-enabled", SystemdUnitName], MayFail: true);
 
     public static AutostartStep SystemdActiveCommand() => new(["systemctl", "--user", "is-active", SystemdUnitName], MayFail: true);
+
+    /// <summary>
+    /// The tray icon's autostart entry: <c>$XDG_CONFIG_HOME/autostart</c>, or <c>/etc/xdg/autostart</c> for every user. The desktop starts it,
+    /// because the user unit starts before DISPLAY or WAYLAND_DISPLAY is set.
+    /// </summary>
+    public static string TrayEntryPath(string configHome, bool allUsers) => (allUsers ? "/etc/xdg" : configHome.TrimEnd('/')) + "/autostart/" + TrayEntryName;
+
+    /// <summary>The autostart entry for this installation: the template with the agent executable in TryExec and Exec.</summary>
+    public static string RenderTrayEntry(string template, string executable)
+    {
+        RequirePosixPath(executable, "agent executable", allowSpaces: false);
+        // Exec is quoted; of the characters the unit check lets through, only the backtick needs an escape inside the quotes.
+        var quoted = "\"" + executable.Replace("`", "\\\\`", StringComparison.Ordinal) + "\"";
+        var output = new StringBuilder();
+        foreach (var line in template.ReplaceLineEndings("\n").Split('\n'))
+            output.Append(line.StartsWith("TryExec=", StringComparison.Ordinal) ? "TryExec=" + executable
+                : line.StartsWith("Exec=", StringComparison.Ordinal) ? "Exec=" + quoted + " tray" : line).Append('\n');
+        return output.ToString().TrimEnd('\n') + "\n";
+    }
 
     // ------------------------------------------------------------------------------------------------------------- checks
 

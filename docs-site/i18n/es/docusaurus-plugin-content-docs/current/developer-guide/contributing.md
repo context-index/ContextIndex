@@ -231,6 +231,20 @@ marcada, la variable del repositorio `RELEASE_PUBLISHING_ENABLED` es `true` y un
 Una ejecución se inicia con **Ejecutar flujo de trabajo** en la pestaña Acciones (siempre para las betas y las promociones) o enviando una etiqueta de versión preliminar `vX.Y.Z-PRE`
 (la etiqueta se reutiliza, no se crea). Las etiquetas estables nunca inician el flujo de trabajo; solo se crean mediante una promoción.
 
+### Crear la versión de la documentación {#documentation-version}
+
+La documentación existe una vez por versión menor (`0.9` para 0.9.0-beta.2, 0.9.0 y 0.9.1) y como *Próxima versión* para `main` ([Versiones](./documentation.md#versions)). Cree o actualice la versión de una publicación **en la solicitud de incorporación de cambios que añade sus notas de la versión**: en el primer paso de [Publicar una beta](#publishing-a-beta) y de [Promover una beta a estable](#promoting-a-beta-to-stable), y en la corrección de [Correcciones urgentes desde una rama de versión](#hotfixes). Así, el commit que compila el flujo de publicación lleva su propia documentación. Ejecute el comando sobre el commit que se publica (en una corrección urgente, sobre su rama `release/X.Y`, no sobre `main`):
+
+```bash
+cd docs-site
+npm ci
+npm run fetch-screenshots
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+Incluya en el commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` y las carpetas `version-0.9` de `i18n/`. El comando imprime además dos comandos `git` para la rama de imágenes (una etiqueta `docs-screenshots-0.9`); el propietario los ejecuta antes de compilar el sitio, para que las imágenes que cambien más adelante sigan disponibles para esta versión. El icono de ayuda de una compilación de versión publicada abre `docs/0.9/…` y el de una compilación de desarrollo `docs/next/…`.
+
 ### Publicar una beta {#publishing-a-beta}
 
 1. **Notas de la versión.** En una solicitud de incorporación de cambios a `main`, mueva las entradas de `## [Unreleased]` de `CHANGELOG.md` a

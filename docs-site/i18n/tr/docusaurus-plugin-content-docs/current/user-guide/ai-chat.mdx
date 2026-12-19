@@ -18,7 +18,7 @@ Kenar çubuğunda <span class="ci-ui" data-key="MyUsageChat">Yapay zekâ sohbeti
 
 :::info[İlk sorudan önce]
 
-Bir yönetici, [Yerel yapay zekâ modelleri](./local-ai-models) altında sohbeti etkinleştirir, bir model indirir ve varsayılan modeli ayarlar. O zamana kadar
+Bir yönetici, [Yerel yapay zekâ modelleri](./local-ai-models) altında bir model indirir ve varsayılan modeli ayarlar. O zamana kadar
 sohbet, üst kısımda durumu belirtir:
 
 | Mesaj | Yapılması gereken |
@@ -134,11 +134,12 @@ Yeni bir konuşma <span class="ci-ui" data-key="ChatWelcomeTitle">Size nasıl ya
    | <span class="ci-ui" data-key="ChatModeGeneral">Genel</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Normal bir asistan: projelerinizde arama yapmadan modelin kendi bilgisiyle yanıt verir.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">Projelerim</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Dizinlenmiş kodunuzda ve belgelerinizde arama yapar ve kaynak göstererek yanıt verir; genel bilgi boşlukları doldurur.</span> Dizinlenmiş hiçbir projeyi okuyamıyorsanız devre dışıdır: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Henüz okuyabileceğiniz dizinlenmiş bir proje yok.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">Ayrıca şu araçla web'de arama yapar: …. Yalnızca sorunuz gönderilir, proje içeriği asla gönderilmez.</span> Yalnızca bir yönetici web aramasını kurduğunda kullanılabilir. Genel veya Projelerim ile birleştirilebilir. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Yalnızca ContextIndex dokümantasyonundan, sayfalarının bağlantılarıyla yanıt verir.</span> Tek başına çalışır: seçildiğinde Projelerim ve Web kapanır, bunlardan biri seçildiğinde bu mod sona erer. Bkz. [ContextIndex hakkındaki sorular](#documentation). |
 
    Genel ve Projelerim birlikte seçilemez; Web bunlardan herhangi birine eklenir. Seçim her konuşma için saklanır. Yeni konuşmalar
    yöneticinin varsayılan ayarıyla başlar (Projelerim açık veya kapalı).
 2. **Öneriler**: en fazla dört örnek soru (örneğin <span class="ci-ui">Bana … hakkında genel bir bakış ver</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Hata işleme
-   nerede uygulanmış?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">C# dilinde async ve await kavramlarını açıkla</span>). Tıklandığında soru sorulur.
+   nerede uygulanmış?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">C# dilinde async ve await kavramlarını açıkla</span>). Tıklandığında soru sorulur. <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> seçiliyken öneriler ContextIndex hakkındaki sorulardır (örneğin <span class="ci-ui" data-key="ChatSuggestDocProject">Nasıl proje eklerim?</span>).
 3. Mesaj oluşturucu.
 
 Web araması kurulmamışken yöneticiler, <span class="ci-ui" data-key="ChatWebSetup">Web aramasını kur</span> ile birlikte devre dışı bir <span class="ci-ui" data-key="ChatModeWeb">Web</span> seçeneği görür
@@ -314,6 +315,21 @@ Düşünemeyen bir model için Düşün soluk gösterilir. Buna bastığınızda
 Ekran görüntülerindeki modeller (Granite 3.3 2B, Qwen2.5 0.5B) düşünmez; Qwen3 modelleri düşünür. Düşünme, yanıt uzunluğuna ek olarak
 bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 token).
 
+### Dosyalar ve resimler {#attachments}
+
+Soru alanının üstündeki <span class="ci-ui" data-key="ChatAddImage">Resim ekle</span> ve <span class="ci-ui" data-key="ChatAddFile">Dosya ekle</span>, bir sonraki sorunuza resim ve belge ekler. Bunları soru alanına yapıştırabilir (Ctrl+V) veya sohbetin üzerine sürükleyip bırakabilirsiniz.
+
+Ekler için **Chat attachments** eklentisinin kurulu ve etkin olması gerekir. Eklenti yoksa iki düğme, eklentinin adını veren bir iletişim kutusu açar; yöneticiler oradan eklenti mağazasını açabilir.
+
+<Screenshot name="chat/attachment-plugin" alt="Ekler için gereken eklentinin adını veren iletişim kutusu" pending />
+
+- Hangi dosya türlerinin kabul edileceğine etkin eklenti karar verir. Bir dosyanın türü yalnızca adından değil, içeriğinden denetlenir.
+- Soru başına en çok 5 ek. Bir dosya en çok 20 MB, bir kullanıcının tüm ekleri birlikte en çok 500 MB olabilir; sunucuyu işleten kişi iki sınırı da [yapılandırmada](../administration/configuration-reference) değiştirebilir.
+- Model, belgeden okunan metni veya resmin kendisini alır. Bağlam penceresine sığmayan kısım dışarıda bırakılır ve yanıt bunu belirtir.
+- Resimler için resim okuyabilen bir model gerekir: görüntü projektörüyle birlikte yerel bir model (katalogdaki Qwen3-VL modelleri projektörle gelir) ya da bir Ollama veya OpenAI uyumlu sunucunun modeli. Yerel modeller PNG, JPEG, GIF ve BMP okur.
+- Ekler ContextIndex sunucusunda saklanır, onları yalnızca siz kullanabilirsiniz ve konuşmalarıyla birlikte silinir. Henüz gönderilmemiş bir ek, adının yanından kaldırılır.
+- Aynı işlemler [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) ve [CLI](../cli/reference) ile de yapılır: `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. Sonraki soru bekleyen ekleri gönderir.
+
 ## Bir yanıtı okuma {#reading-an-answer}
 
 <Screenshot
@@ -340,7 +356,7 @@ bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 t
    (dizinlenmiş projeden), <span class="ci-ui" data-key="AiRtModelColumn">Model</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Model bilgisi, bir kaynakla doğrulanmadı</span>), web
    alan adı veya <span class="ci-ui" data-key="ChatOriginMemory">Hafıza</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Kaynak:</span> yanıtın tamamının kaynakları: projeler, web alan adları, <span class="ci-ui" data-key="ChatOriginData">Proje verileri</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>, <span class="ci-ui" data-key="ChatOriginMemory">Hafıza</span> ve <span class="ci-ui" data-key="ChatOriginModelLong">Model bilgisi (doğrulanmadı)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>, <span class="ci-ui" data-key="ChatOriginDocumentation">Dokümantasyon</span>, <span class="ci-ui" data-key="ChatOriginMemory">Hafıza</span> ve <span class="ci-ui" data-key="ChatOriginModelLong">Model bilgisi (doğrulanmadı)</span>.
 4. <span class="ci-ui" data-key="ChatSourcesButton">Kaynaklar (…)</span> ile gösterilen **kaynak kartları**: her kaynak için kimliği, dosyası, projesi ve satırlarıyla bir kart.
    Yanıtın atıf yapmadığı kaynaklar soluk gösterilir. Bir kart, [kaynaklar](#citations-and-sources) panelini ilgili kaynakta açar.
 5. <span class="ci-ui" data-key="ChatSourcesButton">Kaynaklar (…)</span> kartları gösterir veya gizler.
@@ -376,7 +392,25 @@ Projelerinizle ilgili olgusal sorularda (*eShop içinde kaç sınıf var?*, *Pet
 örneğin <span class="ci-ui">… için istatistikler arandı</span>, <span class="ci-ui">Projeleriniz listelendi (…)</span>, <span class="ci-ui">… içinde …
 arandı</span>, <span class="ci-ui">… içinde “…” dosyaları arandı</span>, <span class="ci-ui">… içinde … okundu</span>, <span class="ci-ui">…
 yapısı arandı</span> veya <span class="ci-ui" data-key="ChatToolReleaseNotes">Sürüm notlarına bakıldı</span>; işlem başarısız olduğunda <span class="ci-ui">· başarısız</span>. Tıklamak
-verilerin tam içeriğini gösterir. ContextIndex'in kendisi hakkındaki sorularda kurulu sürümün sürüm notları kullanılır.
+verilerin tam içeriğini gösterir. ContextIndex'in kendisi hakkındaki sorularda [dokümantasyonu](#documentation), yeniliklerle ilgili sorularda ise kurulu sürümün sürüm notları kullanılır.
+
+### ContextIndex hakkındaki sorular {#documentation}
+
+ContextIndex veya kontrol paneli hakkındaki bir soru (*kontrol panelinde nasıl proje eklerim?*, *sistem izleyicisi nerede?*) önce **bu dokümantasyondan** yanıtlanır. Dokümantasyon, dokuz dilde kurulu sürümle birlikte gelir: hiçbir şey eklemeniz veya dizine almanız gerekmez, sayfaları bulmak için gömme modeli veya ağ da gerekmez. <span class="ci-ui" data-key="ChatModeGeneral">Genel</span> dahil her modda ve oturum açmış her kullanıcı için çalışır. Kendi kodunuz ve belgelerinizle ilgili sorular hiçbir zaman buradan yanıtlanmaz.
+
+- Yanıtın üstündeki bir satır <span class="ci-ui" data-key="ChatToolDocumentation">Dokümantasyona bakıldı</span> bilgisini verir ve yanıt <span class="ci-ui" data-key="ChatOriginDocumentation">Dokümantasyon</span> olarak işaretlenir.
+- Yanıtın altında <span class="ci-ui" data-key="ChatDocumentationPages">Dokümantasyon sayfaları</span> dokümantasyon sitesindeki sayfaları sizin dilinizde bağlar.
+- Sayfalar soruyu kapsamıyorsa asistan bir sayfa veya özellik uydurmak yerine bunu söyler.
+
+Bir soru, ürün adından, *kontrol paneli* veya *ayarlar sayfası* gibi sözcüklerden ya da kontrol panelindeki bir sayfanın veya ayarın adından tanınır. Sorunuz tanınmazsa içinde ContextIndex adını kullanın veya <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> seçeneğini seçin. Kodlama ajanları aynı sayfaları [`search_documentation`](../mcp/tools.md#search_documentation) MCP aracıyla arar. Yeniliklerle ilgili sorular ise sürüm notlarından yanıtlanır.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span>** ayrıca başlı başına bir moddur: yeni konuşmadaki kart veya sorunun altında, diğer yanıt kaynaklarının yanındaki düğme. Bu modda her soru yalnızca dokümantasyondan yanıtlanır: projelerinizde ve web'de arama yapılmaz, asistan proje erişimi istemez ve hafıza notları kullanılmaz. Dokümantasyonda bir soruyla ilgili sayfa yoksa yanıt şu uyarıyı taşır: <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">ContextIndex dokümantasyonunda bu soruyla ilgili bir sayfa yok.</span> Takip sorusu kendi sözcükleriyle aranır, bu yüzden konuyu yeniden belirtin. Komut satırından: `contextindex chat create --documentation-only true`; REST API ile: `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="ContextIndex yardımı seçili, öneri olarak ContextIndex hakkında sorular gösteren yeni bir konuşma"
+  pending
+/>
 
 ## Atıflar ve kaynaklar {#citations-and-sources}
 
@@ -396,7 +430,7 @@ Bir alıntıya tıklamak o kaynağın kesitini (<span class="ci-ui" data-key="Ch
 />
 
 1. Gruplar: <span class="ci-ui">Proje verileri (…)</span>, <span class="ci-ui">Projeler (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="ChatSourcesMemory">Hafıza</span> (veya <span class="ci-ui">Sürüm notları (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Hafıza</span> (veya <span class="ci-ui">Sürüm notları (…)</span>, <span class="ci-ui" data-key="ChatSourcesDocumentation">Dokümantasyon (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">İstemdeki kanıtlar</span>: pasajların kanıt bütçesinin ne kadarını kullandığı, token cinsinden.
 3. Seçili kaynak: kimliği (`P1`, web için `W1`, proje verileri için `D1`), proje, nasıl bulunduğu (<span class="ci-ui" data-key="ModeKeyword">Anahtar kelime</span>,
    <span class="ci-ui" data-key="ModeSemantic">Anlamsal</span>, <span class="ci-ui" data-key="ModeHybrid">Hibrit</span>, <span class="ci-ui" data-key="ChatMatchRelationship">İlişki</span>), <span class="ci-ui" data-key="ChatNotCited">atıf

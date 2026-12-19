@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Agent;
 using ContextIndex.Agent.Cli;
+using ContextIndex.Agent.Cli.Tray;
 using ContextIndex.Core.ClientAgents;
 
 namespace ContextIndex.UnitTests.Agent;
@@ -46,6 +47,22 @@ public sealed class AgentConnectTests : IDisposable
         Assert.Contains("Enrolled TEST-PC", output, StringComparison.Ordinal);
         Assert.Equal(host.Server.Token, host.Workspace().Tokens.Read());
         Assert.DoesNotContain(host.Server.Token!, output + error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_tray_connects_in_the_browser_and_opens_the_dashboard()
+    {
+        using var host = new AgentTestHost();
+        Assert.Equal(0, (await host.RunAsync("configure", "--scope", "user", "--server", "https://agent.test")).Exit);
+        var menu = new TrayMenu(new AgentContext(AgentCatalog.Find("tray")!, [], [], TextWriter.Null, TextWriter.Null, TextReader.Null, inputRedirected: true,
+            host.Environment, TestContext.Current.CancellationToken), new TrayStrings(System.Globalization.CultureInfo.GetCultureInfo("en")));
+
+        menu.Invoke(TrayAction.Connect);
+        await menu.Connecting;
+
+        Assert.Equal(host.Server.Token, host.Workspace().Tokens.Read());
+        menu.Invoke(TrayAction.Dashboard);
+        Assert.Equal(["https://agent.test/account/agent/connect?code=" + FakeAgentServer.ConnectUserCode, "https://agent.test/account/agent"], opened);
     }
 
     [Theory]

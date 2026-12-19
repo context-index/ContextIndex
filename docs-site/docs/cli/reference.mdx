@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-428 commands in 52 groups.
+433 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -149,6 +149,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`agents areas resume`](#agents-areas-resume) | Remote | Resume a suspended personal area (administrators). |
 | [`agents areas delete`](#agents-areas-delete) | Remote | Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators). |
 | [`agents areas quota`](#agents-areas-quota) | Remote | Set a user's own storage quota instead of the policy's (administrators). |
+| [`agents usage show`](#agents-usage-show) | Remote | Show the client agent usage of the last days (yours; --all per user and per team for administrators). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Remote | Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Remote | Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems. |
 | [`models list`](#models-list) | Local or remote | Embedding models (built-in catalog and Hugging Face) and whether they are installed. |
@@ -203,6 +204,9 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`chat delete`](#chat-delete) | Remote | Delete a conversation. |
 | [`chat delete-all`](#chat-delete-all) | Remote | Delete all your conversations. |
 | [`chat ask`](#chat-ask) | Remote | Ask a question and print the answer as it streams (--regenerate answers the last question again). |
+| [`chat attachments list`](#chat-attachments-list) | Remote | The images and files of a conversation, waiting and sent (never their content). |
+| [`chat attachments add`](#chat-attachments-add) | Remote | Attach an image or a file to the next question (needs the plugin for its type). |
+| [`chat attachments remove`](#chat-attachments-remove) | Remote | Remove an attachment that was not sent yet. |
 | [`chat stop`](#chat-stop) | Remote | Stop the running answer. |
 | [`chat feedback`](#chat-feedback) | Remote | Rate an answer. |
 | [`chat consent`](#chat-consent) | Remote | Answer a project-access request of the chat (--allow or --decline). |
@@ -353,6 +357,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`storage connections`](#storage-connections) | Local or remote | Database connection pools and budgets. |
 | [`source-policy show`](#source-policy-show) | Remote | The source-folder policy (allowed roots, remote hosts) and the folders that violate it. |
 | [`source-policy check`](#source-policy-check) | Remote | Check a folder path (or --remote url) against the source policy without saving. |
+| [`source-policy folders`](#source-policy-folders) | Remote | List the folders you may choose as source folders (no path: the starting folders). |
 | [`support`](#support) | Local | The support links of this installation (Help & support page). |
 | [`plugins licenses`](#plugins-licenses) | Local or remote | Installed plugin licenses with their state (valid, expiring soon, grace, seat not activated, hardware changed, ...). |
 | [`plugins license`](#plugins-license) | Local or remote | One license: state, customer, term, seats, account match and hardware binding. |
@@ -427,7 +432,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`cloud link`](#cloud-link) | Remote | Link the server to a ContextIndex Cloud account: shows the code to approve in the browser (device flow). |
 | [`cloud link-poll`](#cloud-link-poll) | Remote | Check once whether the link was approved (the instance token is then stored encrypted on the server). |
 | [`cloud unlink`](#cloud-unlink) | Remote | Unlink the server from its ContextIndex Cloud account (or cancel a link in progress); installed licences are kept. |
-| [`cloud settings`](#cloud-settings) | Remote | Set the licence e-mail: the account of the installation that seats are activated for. |
+| [`cloud settings`](#cloud-settings) | Remote | Set the licence e-mail (the account of the installation that seats are activated for) and the automatic catalog check. |
 | [`cloud store`](#cloud-store) | Remote | The cloud store: the verified catalog of this ContextIndex version with what is installed and licensed here. |
 | [`cloud store-refresh`](#cloud-store-refresh) | Remote | Fetch the signed cloud catalog of this ContextIndex version and verify it with the cloud's licence key. |
 | [`cloud terms`](#cloud-terms) | Remote | The current licence terms (version and link) that the non-commercial confirmation refers to. |
@@ -2770,7 +2775,7 @@ contextindex agents policy show
 Change the client agent policy (administrators; options left out keep their value).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--group-quota-mb <list>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2786,6 +2791,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--allowed-groups <list>` | Identity-provider groups that may use it, comma-separated. |
 | `--allowed-users <list>` | User ids or user names that may use it, comma-separated. |
 | `--quota-mb <number>` | Storage quota per user in MB. |
+| `--group-quota-mb <list>` | Storage quotas of identity-provider groups as group=MB, comma-separated; replaces them all (empty: none). |
 | `--max-file-mb <number>` | Largest file the agent uploads, in MB. |
 | `--max-devices <number>` | Devices per user. |
 | `--max-folders <number>` | Synced folders per user. |
@@ -2949,6 +2955,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | The quota in MB. |
 | `--policy` | Use the policy's quota per user again. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+Show the client agent usage of the last days (yours; --all per user and per team for administrators).
+
+Numbers only: computers, folders, storage, syncs, uploads and indexing time; never folder names or content. A team is an identity-provider group; a user of several groups counts in each.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Audited | None |
+
+| Option | Description |
+|---|---|
+| `--all` | Every user's and team's usage (administrators). |
+| `--days <number>` | The length of the period in days (default 30, at most the server's usage retention). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 
@@ -3736,7 +3763,7 @@ contextindex chat show <conversation>
 Create a conversation.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3780,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | A project it searches (repeatable). (repeatable) |
 | `--project-search <true\|false>` | Search the projects. |
 | `--web-search <true\|false>` | Search the web. |
+| `--documentation-only <true\|false>` | Answer from the ContextIndex documentation only. |
 | `--show-reasoning <true\|false>` | Show the model's reasoning. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3788,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Rename a conversation or change its model, projects and modes.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3805,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | A project it searches (repeatable). (repeatable) |
 | `--project-search <true\|false>` | Search the projects. |
 | `--web-search <true\|false>` | Search the web. |
+| `--documentation-only <true\|false>` | Answer from the ContextIndex documentation only. |
 | `--show-reasoning <true\|false>` | Show the model's reasoning. |
 
 ### `contextindex chat delete` {#chat-delete}
@@ -3825,6 +3854,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Answer the last question again. |
 | `--consent-message <id>` | Continue after a project-access request. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+The images and files of a conversation, waiting and sent (never their content).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Audited | None |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Attach an image or a file to the next question (needs the plugin for its type).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Audited | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Remove an attachment that was not sent yet.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Audited | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 
@@ -4282,20 +4353,21 @@ contextindex chat settings show
 Change chat settings (--set name=value or --file); consents as flags, like the dialogs; turning on or shortening the automatic deletion of conversations (retentionDays) asks once more.
 
 ```text
-contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
+contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-private-network-http] [--consent-web-search]
 ```
 
 | | |
 |---|---|
 | Mode | Remote |
 | HTTP API | `PUT /api/v1/admin/chat/settings` |
-| Audited | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.web-search-consented` |
+| Audited | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.private-network-http-consented`<br/>`chat.web-search-consented` |
 
 | Option | Description |
 |---|---|
 | `--set <name=value>` | Change one setting: a property path (case-insensitive, dots for nested objects) and a JSON value or text. (repeatable) |
 | `--file <settings.json>` | Replace the settings with the JSON of a file (the format of the show command's --json). |
 | `--consent-remote-endpoints` | Consent to send questions and excerpts to model endpoints on other machines. |
+| `--consent-private-network-http` | Consent to send questions, excerpts and the API key unencrypted (plain HTTP) to model endpoints in the private network. |
 | `--consent-web-search` | Consent to send questions to the web search provider. |
 
 ### `contextindex chat secrets list` {#chat-secrets-list}
@@ -6994,6 +7066,20 @@ contextindex source-policy check <path> [--remote <url>]
 |---|---|
 | `--remote <url>` | Check a remote repository URL. |
 
+### `contextindex source-policy folders` {#source-policy-folders}
+
+List the folders you may choose as source folders (no path: the starting folders).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| Audited | None |
+
 ## `support` {#support}
 
 ### `contextindex support` {#support}
@@ -7617,10 +7703,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-Set the licence e-mail: the account of the installation that seats are activated for.
+Set the licence e-mail (the account of the installation that seats are activated for) and the automatic catalog check.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7632,6 +7718,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | Option | Description |
 |---|---|
 | `--license-email <e-mail>` | An enabled account's e-mail; omit it to use the acting administrator's. |
+| `--catalog-auto-check <on\|off>` | Check the signed catalog when the store opens and once a day (on, the default) or only on request (off); the licence e-mail is kept unless --license-email is given. |
 
 ### `contextindex cloud store` {#cloud-store}
 

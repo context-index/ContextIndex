@@ -93,6 +93,15 @@ contextindex-agent --version
   stoppt sie und entfernt die ausführbare Datei und die Einheit; `apt purge` löscht auch `/etc/contextindex-agent`. Kein Paketschritt
   berührt die Daten eines Benutzers.
 
+## Symbol unter Linux und macOS {#tray-icon}
+
+Die Pakete legen den XDG-Autostart-Eintrag `/etc/xdg/autostart/contextindex-agent-tray.desktop` an, sodass das
+[Symbol im Infobereich](./client-agent#tray-icon) bei der nächsten Desktop-Anmeldung erscheint; `autostart install` schreibt denselben
+Eintrag für die installierte Programmdatei. Ein Benutzer schaltet es mit einer Datei dieses Namens in `~/.config/autostart/` ab, die
+`Hidden=true` enthält. Das Symbol braucht GTK 3 und `libayatana-appindicator3` (oder `libappindicator3`); GNOME zeigt es nur mit
+einer AppIndicator-Erweiterung. Ohne diese und auf Servern arbeitet der Agent wie bisher, und `contextindex-agent tray` sagt, warum es
+kein Symbol gibt. Unter macOS zeigt der Hintergrundstart des Agents das Symbol in der Menüleiste.
+
 ## Einstellungen für alle Benutzer {#settings}
 
 Die Maschinenkonfiguration enthält die Einstellungen, die die IT für alle Benutzer festlegt; das Format ist das von `agent.json`:

@@ -96,11 +96,11 @@ und andere Tools sie ebenfalls lesen können:
 | [Projektdatenbanken](./reference/project-databases) | 15 | Sitzung, Administrator |
 | [API-Schlüssel](./reference/api-keys) | 3 | Sitzung |
 | [Berichte](./reference/reports) | 3 | Sitzung |
-| [Chat](./reference/chat) | 23 | Sitzung |
+| [Chat](./reference/chat) | 26 | Sitzung |
 | [Überwachung](./reference/monitoring) | 12 | Sitzung |
 | [Meine Benachrichtigungen](./reference/my-notifications) | 10 | Sitzung |
 | [Konto](./reference/account) | 3 | Lesen, Sitzung |
-| [Administration](./reference/administration) | 173 | Administrator |
+| [Administration](./reference/administration) | 174 | Administrator |
 | [Benutzer und Zugriff](./reference/users-and-access) | 11 | Administrator |
 | [Anmeldemethoden](./reference/sign-in-methods) | 5 | Administrator |
 | [Chat-Administration](./reference/chat-administration) | 28 | Administrator |
@@ -108,12 +108,12 @@ und andere Tools sie ebenfalls lesen können:
 | [Administration der Benachrichtigungen](./reference/notification-administration) | 14 | Administrator |
 | [Datenbank-Konnektoren](./reference/database-connectors) | 7 | Administrator |
 | [Verwaltungsdatenbank](./reference/management-database) | 3 | Administrator |
-| [Client-Agent](./reference/client-agent) | 26 | Sitzung, Administrator |
+| [Client-Agent](./reference/client-agent) | 28 | Sitzung, Administrator |
 | [Protokolle](./reference/logs) | 9 | Administrator |
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-425 Endpunkte in 24 Gruppen.
+431 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -193,6 +193,9 @@ und andere Tools sie ebenfalls lesen können:
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Eine Unterhaltung umbenennen oder ihr Modell, ihren Umfang, ihre Antwortmodi (projectSearch, webSearch) oder Generierungsoptionen ändern (null-Felder bleiben unverändert; ein leeres Modell wählt den Standard; das gewählte Modell ist für die nächste Unterhaltung des Aufrufers vorausgewählt). | Chat | Sitzung |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Eine Unterhaltung mit allen Nachrichten löschen. | Chat | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Eine Frage stellen (oder regenerate=true: die letzte Antwort ersetzen); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Chat | Sitzung |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | Die Anhänge einer Unterhaltung, älteste zuerst: wartend auf die nächste Frage (messageId null) oder mit einer gesendet. Nie ihr Inhalt. | Chat | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Ein Bild oder eine Datei (multipart/form-data, eine Datei) an die nächste Frage anhängen; der Typ wird am Inhalt erkannt. Braucht ein aktives Plugin des Erweiterungspunkts chat-attachments. | Chat | Sitzung |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Einen noch nicht gesendeten Anhang entfernen (gesendete werden mit ihrer Unterhaltung gelöscht). | Chat | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Die Antwort stoppen, die gerade generiert wird (die Teilantwort wird mit status stopped gespeichert). | Chat | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Die Unterhaltung als gesehen markieren: Die letzte Antwort der Unterhaltung gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach). | Chat | Sitzung |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | Die Gedächtnisnotizen der Unterhaltung (Markdown) und ob sie dem Modell übergeben werden. | Chat | Sitzung |
@@ -271,6 +274,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Projektfreigaben (Benutzer, Rollen, Gruppen). | Administration | Administrator |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Effektive Quellordner-Richtlinie (erlaubte Wurzeln, gesperrtes Datenverzeichnis, Remote-Hosts) und die registrierten Ordner, die dagegen verstossen, mit der Konfiguration, die das behebt. | Administration | Administrator |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Einen Ordnerpfad (oder mit gitMode=RemoteMirror eine Remote-URL) gegen die Quellrichtlinie prüfen, ohne etwas zu speichern. | Administration | Administrator |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Listet die Ordner, die ein Administrator als Quellordner wählen darf, eine Ebene nach der anderen (nur Ordnernamen, nie Dateien). | Administration | Administrator |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Audit-Protokoll (neueste zuerst), filterbar nach Akteur, Aktion, Bereich, Kanal, Ziel und Zeit. | Administration | Administrator |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100.000 Einträge; wird auditiert). | Administration | Administrator |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Hugging Face nach Embedding-Modellen mit ONNX-Export durchsuchen (feature-extraction und sentence-similarity; zwei ausgehende HTTPS-Anfragen): Filter für Sprache, mehrsprachig, freizügige Lizenz, geschätzte Grösse und Genauigkeit; sortiert nach Downloads, Likes oder Aktualisierung. | Administration | Administrator |
@@ -342,7 +346,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`POST /api/v1/admin/cloud/link`](./reference/administration#post-admin-cloud-link) | Startet die Verknüpfung dieser Installation mit einem ContextIndex-Cloud-Konto (Device Flow): gibt den Code zurück, den du im Browser freigibst. | Administration | Administrator |
 | [`DELETE /api/v1/admin/cloud/link`](./reference/administration#delete-admin-cloud-link) | Hebt die Verknüpfung dieser Installation mit dem ContextIndex-Cloud-Konto auf (oder bricht eine laufende Verknüpfung ab); installierte Lizenzen bleiben erhalten. | Administration | Administrator |
 | [`POST /api/v1/admin/cloud/link/poll`](./reference/administration#post-admin-cloud-link-poll) | Prüft einmal, ob die Verknüpfung freigegeben wurde (beachtet das Intervall der Cloud); wenn ja, wird das Instanz-Token verschlüsselt gespeichert. | Administration | Administrator |
-| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | Setzt die Lizenz-E-Mail: das Konto dieser Installation, für das Plätze aktiviert werden (leer: der handelnde Administrator). | Administration | Administrator |
+| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | Setzt die Lizenz-E-Mail (das Konto dieser Installation, für das Plätze aktiviert werden; leer: der handelnde Administrator) und ob der signierte Katalog automatisch geprüft wird (catalogAutoCheck, standardmässig an; weggelassen: unverändert). | Administration | Administrator |
 | [`GET /api/v1/admin/cloud/store`](./reference/administration#get-admin-cloud-store) | Der Cloud-Store: der geprüfte Katalog genau dieser ContextIndex-Version mit dem, was hier installiert und lizenziert ist. | Administration | Administrator |
 | [`POST /api/v1/admin/cloud/store/refresh`](./reference/administration#post-admin-cloud-store-refresh) | Ruft den signierten Cloud-Katalog dieser ContextIndex-Version ab und prüft ihn mit dem Lizenzschlüssel der Cloud (es wird nichts installiert). | Administration | Administrator |
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Die aktuellen Lizenzbedingungen (Version und Link), angezeigt mit der Bestätigung der nicht-kommerziellen Nutzung einer kostenlosen Personal-Lizenz. | Administration | Administrator |
@@ -425,7 +429,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/admin/chat/users/{user}`](./reference/chat-administration#get-admin-chat-users-user) | Wie viele Unterhaltungen ein Benutzer hat (nur die Anzahl, nie Titel oder Text): Das Löschen des Kontos löscht sie mit. | Chat-Administration | Administrator |
 | [`GET /api/v1/admin/chat/health`](./reference/chat-administration#get-admin-chat-health) | Gemeinsame Laufzeit: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter. | Chat-Administration | Administrator |
 | [`POST /api/v1/admin/chat/gpu/retry`](./reference/chat-administration#post-admin-chat-gpu-retry) | GPU erneut versuchen: einen gemerkten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, Gerät verloren) und die Vulkan-Geräte erneut prüfen; das nächste Laden eines Modells plant neu (auditiert). | Chat-Administration | Administrator |
-| [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true. | Chat-Administration | Administrator |
+| [`PUT /api/v1/admin/chat/settings`](./reference/chat-administration#put-admin-chat-settings) | Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; unverschlüsseltes HTTP zu Endpunkten im privaten Netzwerk zu erlauben (allowPrivateNetworkHttp) erfordert privateNetworkHttpConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true. | Chat-Administration | Administrator |
 | [`POST /api/v1/admin/chat/downloads/resolve`](./reference/chat-administration#post-admin-chat-downloads-resolve) | Eine Katalog-ID, Repository-Datei oder einen Hugging-Face-Link zu festgelegtem Commit, Grösse, SHA-256 und Lizenz auflösen (wird vor dem Akzeptieren der Lizenz angezeigt). | Chat-Administration | Administrator |
 | [`GET /api/v1/admin/chat/downloads`](./reference/chat-administration#get-admin-chat-downloads) | Laufende, pausierte (fortsetzbare), fehlgeschlagene und abgeschlossene Downloads. | Chat-Administration | Administrator |
 | [`POST /api/v1/admin/chat/downloads`](./reference/chat-administration#post-admin-chat-downloads) | Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; auditiert). Nur HTTPS von Hugging Face, SHA-256 geprüft, atomare Installation. | Chat-Administration | Administrator |
@@ -504,6 +508,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Deine Geräte des Client-Agents: Name, Plattform, Agent-Version, zuletzt gesehen, wie sie registriert wurden (widerrufene mit includeRevoked=true). | Client-Agent | Sitzung |
 | [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Eines deiner Geräte des Client-Agents umbenennen (protokolliert alt → neu). | Client-Agent | Sitzung |
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Eines deiner Geräte des Client-Agents widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Client-Agent | Sitzung |
+| [`GET /api/v1/account/agent/usage`](./reference/client-agent#get-account-agent-usage) | Deine Nutzung des Client-Agents in den letzten Tagen (Standard 30, höchstens die Aufbewahrungsdauer der Nutzungsdaten): Computer, Ordner, Speicherplatz, Synchronisierungen, Uploads und Indexierungszeit. | Client-Agent | Sitzung |
 | [`GET /api/v1/account/agent/connect/{userCode}`](./reference/client-agent#get-account-agent-connect-usercode) | Die wartende Verbindungsanfrage eines Client-Agents mit diesem Benutzercode: Gerätename, Plattform, Agent-Version und Adresse (nur Browser-Sitzungen). | Client-Agent | Sitzung |
 | [`POST /api/v1/account/agent/connect/{userCode}/approve`](./reference/client-agent#post-account-agent-connect-usercode-approve) | Die Verbindungsanfrage eines Client-Agents bestätigen: Der Agent wird dein Gerät und erhält sein Geräte-Token einmal (nur Browser-Sitzungen). | Client-Agent | Sitzung |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](./reference/client-agent#post-account-agent-connect-usercode-deny) | Die Verbindungsanfrage eines Client-Agents ablehnen: Der Agent hört auf zu warten und erhält kein Geräte-Token (nur Browser-Sitzungen). | Client-Agent | Sitzung |
@@ -511,6 +516,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/account/agent/downloads/{fileName}`](./reference/client-agent#get-account-agent-downloads-filename) | Ein Paket des Client-Agents (oder SHA256SUMS.txt) aus dem Spiegel dieses Servers herunterladen; das Paket ist die unveränderte Datei des Releases. | Client-Agent | Sitzung |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Die Geräte des Client-Agents aller Benutzer (nur Metadaten: Besitzer, Name, Plattform, Agent-Version, registriert, zuletzt gesehen, widerrufen). | Client-Agent | Administrator |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Das Gerät des Client-Agents eines beliebigen Benutzers widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Client-Agent | Administrator |
+| [`GET /api/v1/admin/client-agents/usage`](./reference/client-agent#get-admin-client-agents-usage) | Die Nutzung des Client-Agents pro Benutzer und pro Team (Gruppe des Identitätsanbieters) in den letzten Tagen, mit der Summe; nur Zahlen, keine Ordnernamen oder Inhalte. | Client-Agent | Administrator |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | Die Richtlinie des Client-Agents: ein oder aus, wer ihn nutzen darf, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indexierung, Updates. | Client-Agent | Administrator |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Ersetzt die Richtlinie des Client-Agents (geprüft; Feldfehler nennen die zu ändernde Eigenschaft; protokolliert alt → neu). | Client-Agent | Administrator |
 | [`GET /api/v1/admin/client-agents/packages`](./reference/client-agent#get-admin-client-agents-packages) | Die Pakete des Client-Agents auf diesem Server: Version, Quelle (geholt oder importiert), Signatur des Inhabers geprüft, Dateien mit SHA-256, Fortschritt des Holens. | Client-Agent | Administrator |

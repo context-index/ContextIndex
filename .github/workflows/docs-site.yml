@@ -55,11 +55,18 @@ jobs:
           path: docs-site/screenshots
           sparse-checkout: img/docs
           persist-credentials: false
+      - name: Read the screenshots of the documentation versions
+        # The images the cut versions show and the current ones no longer have, from the tags docs-screenshots-<version> (docs-site/README.md,
+        # "Versions"). Nothing to do while no version is cut.
+        env:
+          GIT_FETCH_TOKEN: ${{ github.token }}
+        run: npm run fetch-version-screenshots -- --strict
       - name: Build all languages
         env:
           # GitHub Pages with the custom domain docs.contextindex.ch at the root path; also the defaults of docusaurus.config.ts.
           DOCS_URL: https://docs.contextindex.ch
           DOCS_BASE_URL: /
+        # The build checks the version files first (prebuild) and the size of the site last (postbuild: DOCS_MAX_SITE_MB, default 950).
         run: npm run build
       - name: Check Pages publishing source
         id: pages

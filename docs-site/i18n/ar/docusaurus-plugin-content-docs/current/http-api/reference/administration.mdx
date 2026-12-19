@@ -57,6 +57,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | منح أذونات المشروع (المستخدمون، والأدوار، والمجموعات). | مسؤول |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | سياسة مجلدات المصادر الفعلية (الجذور المسموح بها، ودليل البيانات المحظور، والمضيفات البعيدة) والمجلدات المسجَّلة التي تخالفها، مع الإعدادات التي تصلحها. | مسؤول |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | التحقق من مسار مجلد (أو عنوان URL بعيد مع gitMode=RemoteMirror) وفق سياسة المصادر دون حفظ أي شيء. | مسؤول |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | يسرد المجلدات التي يجوز للمسؤول اختيارها مجلدات مصادر، مستوى واحدًا في كل مرة (أسماء المجلدات فقط، ولا ملفات أبدًا). | مسؤول |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | سجل التدقيق (الأحدث أولًا)، قابل للتصفية حسب المنفّذ والإجراء والمجال والقناة والهدف والوقت. | مسؤول |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بعوامل تصفية GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في سجل التدقيق). | مسؤول |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | البحث في Hugging Face عن نماذج تضمين ذات تصدير ONNX (feature-extraction وsentence-similarity؛ طلبان صادران عبر HTTPS): عوامل تصفية للغة، ومتعدد اللغات، والترخيص المتساهل، والحجم التقديري، والدقة؛ والترتيب حسب التنزيلات أو الإعجابات أو التحديث. | مسؤول |
@@ -128,7 +129,7 @@ toc_max_heading_level: 2
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | بدء ربط هذا التثبيت بحساب في ContextIndex Cloud (تدفق الجهاز): يعيد الرمز الذي يجب اعتماده في المتصفح. | مسؤول |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | إلغاء ربط هذا التثبيت بحساب ContextIndex Cloud (أو إلغاء ربط قيد التنفيذ)؛ ويُحتفظ بالتراخيص المثبَّتة. | مسؤول |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | التحقق مرة واحدة مما إذا كان الربط قد اعتُمد (مع مراعاة الفاصل الزمني الذي تحدده السحابة)؛ وعند اعتماده يُخزَّن رمز المثيل مشفَّرًا. | مسؤول |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | تعيين البريد الإلكتروني للترخيص: حساب هذا التثبيت الذي تُفعَّل له المقاعد (إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء). | مسؤول |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | تعيين البريد الإلكتروني للترخيص (حساب هذا التثبيت الذي تُفعَّل له المقاعد؛ إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء) وتحديد ما إذا كان التحقق من الكتالوج الموقَّع يجري تلقائيًا (catalogAutoCheck، مفعَّل افتراضيًا؛ إن أُغفل: يبقى دون تغيير). | مسؤول |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | متجر السحابة: الكتالوج الموثَّق لهذا الإصدار تحديدًا من ContextIndex، مع ما هو مثبَّت ومرخَّص هنا. | مسؤول |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | جلب كتالوج السحابة الموقَّع لهذا الإصدار من ContextIndex والتحقق منه بمفتاح الترخيص الخاص بالسحابة (دون تثبيت أي شيء). | مسؤول |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | شروط الترخيص الحالية (الإصدار والرابط)، وتُعرض مع تأكيد الاستخدام غير التجاري لترخيص Personal المجاني. | مسؤول |
@@ -2124,6 +2125,42 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+يسرد المجلدات التي يجوز للمسؤول اختيارها مجلدات مصادر، مستوى واحدًا في كل مرة (أسماء المجلدات فقط، ولا ملفات أبدًا).
+
+بدون path: مجلدات البداية (المجلدات المربوطة من مضيف Docker، وإلا جذور المصادر المسموح بها، وإلا الأقراص المحلية). مع path (مسار على الخادم، أو مسار المضيف لمجلد مربوط): مجلداته الفرعية. displayPath هو مسار المضيف في Docker؛ سجّل path. تعني selectable أن سياسة المصادر تقبل المجلد. لا تُسرد أبدًا الروابط التي تخرج من مجلد البداية ولا مسارات الشبكة ولا المواقع المحمية. تُرفض مفاتيح API المخصصة للقراءة فقط.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `path` | الاستعلام | سلسلة نصية | لا |  | المجلد الذي تُسرد مجلداته الفرعية (مسار على الخادم، أو مسار المضيف لمجلد مربوط من مضيف Docker)؛ إذا كان فارغًا: مجلدات البداية. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -5187,7 +5224,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-تعيين البريد الإلكتروني للترخيص: حساب هذا التثبيت الذي تُفعَّل له المقاعد (إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء).
+تعيين البريد الإلكتروني للترخيص (حساب هذا التثبيت الذي تُفعَّل له المقاعد؛ إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء) وتحديد ما إذا كان التحقق من الكتالوج الموقَّع يجري تلقائيًا (catalogAutoCheck، مفعَّل افتراضيًا؛ إن أُغفل: يبقى دون تغيير).
 
 | | |
 |---|---|
@@ -7947,6 +7984,7 @@ curl -X DELETE \
 | `tokenUnreadable` | قيمة منطقية | نعم |  |
 | `freeLicenses` | مصفوفة من [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | نعم |  |
 | `suggestedEmail` | سلسلة نصية، يقبل null | لا |  |
+| `catalogAutoCheck` | قيمة منطقية | لا | القيمة الافتراضية: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +8030,7 @@ curl -X DELETE \
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `licenseEmail` | سلسلة نصية، يقبل null | نعم |  |
+| `catalogAutoCheck` | قيمة منطقية، يقبل null | لا |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
@@ -9003,6 +9042,33 @@ curl -X DELETE \
 |---|---|---|---|
 | `keys` | مصفوفة من السلاسل النصية، يقبل null | نعم |  |
 | `projectId` | سلسلة نصية، يقبل null | نعم |  |
+
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `displayPath` | سلسلة نصية | نعم |  |
+| `selectable` | قيمة منطقية | نعم |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+النوع: إحدى القيم `Invalid`، `NotAllowed`، `NotFound`، يقبل null.
+
+### `FolderListing` {#schema-folderlisting}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `path` | سلسلة نصية، يقبل null | لا |  |
+| `displayPath` | سلسلة نصية، يقبل null | لا |  |
+| `parent` | سلسلة نصية، يقبل null | لا |  |
+| `selectable` | قيمة منطقية | لا |  |
+| `folders` | مصفوفة من [`FolderBrowseEntry`](#schema-folderbrowseentry) | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
+| `hostFolders` | قيمة منطقية | لا |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem)، يقبل null | لا |  |
+| `message` | سلسلة نصية، يقبل null | لا |  |
 
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
@@ -10904,7 +10970,7 @@ curl -X DELETE \
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-النوع: إحدى القيم `Required`، `InvalidCharacters`، `DevicePath`، `Relative`، `Unresolvable`، `UncNotAllowed`، `DataDirectory`، `OutsideAllowedRoots`، `LinkOutsideAllowedRoots`، `NoRootsConfigured`، `NotLocalFixedDrive`، `DoesNotExist`، `RemoteNotSupported`، `RemoteHostNotAllowed`، `InstallationDirectory`.
+النوع: إحدى القيم `Required`، `InvalidCharacters`، `DevicePath`، `Relative`، `Unresolvable`، `UncNotAllowed`، `DataDirectory`، `OutsideAllowedRoots`، `LinkOutsideAllowedRoots`، `NoRootsConfigured`، `NotLocalFixedDrive`، `DoesNotExist`، `RemoteNotSupported`، `RemoteHostNotAllowed`، `InstallationDirectory`، `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

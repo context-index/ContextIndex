@@ -23,7 +23,7 @@ Der Befehl hat keine eigenen Optionen. Normalerweise führst du ihn nicht selbst
 |---|---|
 | Transport | stdio. **stdout überträgt ausschliesslich das Protokoll**; jede Protokollzeile wird auf stderr ausgegeben. |
 | Servername | `contextindex`, mit der Produktversion (derselben wie bei `contextindex --version`). |
-| Tools | Die schreibgeschützten eingebauten Tools der [Tool-Referenz](../mcp/tools.md): `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Jedes eingebaute Tool ist als schreibgeschützt, nicht destruktiv, idempotent und auf eine geschlossene Welt beschränkt gekennzeichnet. Schreibgeschützte Tools eingeschalteter Plugins kommen hinzu; Plugin-Tools, die Daten ändern, werden über stdio nie angeboten. |
+| Tools | Die schreibgeschützten eingebauten Tools der [Tool-Referenz](../mcp/tools.md): `search_documentation`, `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Jedes eingebaute Tool ist als schreibgeschützt, nicht destruktiv, idempotent und auf eine geschlossene Welt beschränkt gekennzeichnet. Schreibgeschützte Tools eingeschalteter Plugins kommen hinzu; Plugin-Tools, die Daten ändern, werden über stdio nie angeboten. |
 | Prompt und Ressourcen | Der Prompt `cite_sources` und die Ressourcenvorlage der zitierten Passagen (`contextindex://project/{projectId}/file/{+path}`); siehe [Prompt und Ressourcen](../mcp/tools.md#prompt-and-resources). |
 | Zugriff | Ein **lokaler Leser**: Jedes Projekt im Index ist lesbar. Projektberechtigungen von Benutzerkonten gelten nicht, da jeder, der den Prozess starten kann, ohnehin das Datenverzeichnis lesen kann. |
 | Datenbank | Wird **in Bezug auf das Schema schreibgeschützt** geöffnet: Der Server erstellt, aktualisiert oder migriert niemals eine Datenbank. |
@@ -33,7 +33,9 @@ Der Befehl hat keine eigenen Optionen. Normalerweise führst du ihn nicht selbst
 Der Server sendet dem Client beim Start auch **Anweisungen**, die dem Agenten sagen, wo er beginnen soll:
 
 > ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
-> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> schemas and their relationships). For questions about ContextIndex itself (its dashboard, settings and features)
+> call search_documentation first and do not guess a feature it does not describe. For the indexed projects
+> start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
 > sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of

@@ -132,7 +132,7 @@ public static class SignInMethodEndpoints
                 http.Connection.RemoteIpAddress?.ToString(), http.RequestAborted);
             if (!queued)
             {
-                await audit.WriteAsync(new AuditEvent { Actor = Short(nameOrEmail), Action = "login.link-requested", Success = false,
+                await audit.WriteAsync(new AuditEvent { Actor = TypedAccountName.ForAudit(nameOrEmail), Action = "login.link-requested", Success = false,
                     Details = "sign-in links are not available (switched off, or e-mail not working); nothing sent" });
                 return Results.LocalRedirect(SignInLinkPath + "?error=unavailable");
             }
@@ -141,7 +141,7 @@ public static class SignInMethodEndpoints
                 HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax, Secure = http.Request.IsHttps, Path = "/account/sign-in-link", MaxAge = SignInLinks.Lifetime,
             });
             // The sending itself is audited in the background (sent, not sent, limited); this entry records the request and its client address.
-            await audit.WriteAsync(new AuditEvent { Actor = Short(nameOrEmail), Action = "login.link-requested", Details = "request accepted; handled in the background" });
+            await audit.WriteAsync(new AuditEvent { Actor = TypedAccountName.ForAudit(nameOrEmail), Action = "login.link-requested", Details = "request accepted; handled in the background" });
             return Results.LocalRedirect(SignInLinkPath + "?sent=1");
         }).Audited("login.link-requested").RequireRateLimiting(RateLimiting.AuthPolicy);
 
@@ -182,8 +182,6 @@ public static class SignInMethodEndpoints
     public const string SignInLinkPath = "/account/sign-in-link";
     /// <summary>The browser's nonce of sign-in links (HttpOnly, SameSite=Lax, only sent to the sign-in link endpoints).</summary>
     public const string SignInLinkCookie = "ContextIndex.SignInLink";
-
-    private static string Short(string? value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Length <= 100 ? value.Trim() : value.Trim()[..100];
 
     /// <summary>
     /// The confirmation of identity of a form: a sign-in within the last minutes, or the current password typed into the form (which is then

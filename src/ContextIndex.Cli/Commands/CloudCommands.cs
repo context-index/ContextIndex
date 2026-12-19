@@ -31,9 +31,21 @@ public static class CloudCommands
             "POST /api/v1/admin/cloud/link/poll", ["cloud.linked", "cloud.link-failed"], _ => Base + "/link/poll");
         yield return Send("cloud unlink", "", "Unlink the server from its ContextIndex Cloud account (or cancel a link in progress); installed licences are kept.",
             "DELETE /api/v1/admin/cloud/link", ["cloud.unlinked"], _ => Base + "/link", confirm: _ => "Unlink this server from its ContextIndex Cloud account?");
-        yield return Send("cloud settings", "", "Set the licence e-mail: the account of the installation that seats are activated for.", "PUT /api/v1/admin/cloud/settings",
-            ["cloud.settings-changed"], _ => Base + "/settings", c => new JsonObject { ["licenseEmail"] = c.Value("license-email") },
-            [CliOption.Text("license-email", "e-mail", "An enabled account's e-mail; omit it to use the acting administrator's.")]);
+        yield return new CliCommand("cloud settings", "", "Set the licence e-mail (the account of the installation that seats are activated for) and the automatic catalog check.",
+            CliModes.Remote,
+            [CliOption.Text("license-email", "e-mail", "An enabled account's e-mail; omit it to use the acting administrator's."),
+             CliOption.Text("catalog-auto-check", "on|off", "Check the signed catalog when the store opens and once a day (on, the default) or only on request (off); the licence e-mail is kept unless --license-email is given.")],
+            "PUT /api/v1/admin/cloud/settings", ["cloud.settings-changed"], async c =>
+            {
+                bool? autoCheck = c.Value("catalog-auto-check") switch
+                {
+                    null => null, "on" => true, "off" => false, var other => throw new CliException($"'{other}': use on or off."),
+                };
+                var email = c.Value("license-email");
+                if (email is null && autoCheck is not null) email = (await c.Remote.GetAsync(Base))?["licenseEmail"]?.GetValue<string>();
+                c.PrintNode(await c.Remote.SendAsync(HttpMethod.Put, Base + "/settings", new JsonObject { ["licenseEmail"] = email, ["catalogAutoCheck"] = autoCheck }));
+                return 0;
+            });
         yield return Get("cloud store", "", "The cloud store: the verified catalog of this ContextIndex version with what is installed and licensed here.",
             "GET /api/v1/admin/cloud/store", _ => Base + "/store");
         yield return Send("cloud store-refresh", "", "Fetch the signed cloud catalog of this ContextIndex version and verify it with the cloud's licence key.",

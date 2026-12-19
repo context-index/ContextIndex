@@ -76,10 +76,24 @@ public static class ClientAgentProtocol
         token is { Length: >= 20 and <= 200 } && token.StartsWith(DeviceTokenPrefix, StringComparison.Ordinal);
 
     /// <summary>True when the text is a SHA-256 in lower-case hex (the content hashes of manifests and blobs).</summary>
-    public static bool IsContentHash(string? hash)
+    public static bool IsContentHash(string? hash) => hash is { Length: 64 } && IsLowerHex(hash);
+
+    /// <summary>
+    /// Git-aware sync: the query parameter of <c>PUT …/manifest</c> and <c>PUT …/changes</c> that names a commit the folder's working copy is
+    /// based on (repeatable, at most <see cref="MaxGitBases"/>). When a company repository with the folder's Git remote, readable by the
+    /// owner, has that commit on its indexed branch (else: the branch's tip), files whose content equals the committed one are taken from the
+    /// server's copy of the repository instead of being uploaded (<see cref="ClientManifestResult.Seeded"/>).
+    /// </summary>
+    public const string GitBaseParameter = "gitBase";
+
+    public const int MaxGitBases = 3;
+
+    /// <summary>True when the text is a Git commit id in lower-case hex (SHA-1, or SHA-256 repositories).</summary>
+    public static bool IsCommitId(string? id) => id is { Length: 40 or 64 } && IsLowerHex(id);
+
+    private static bool IsLowerHex(string text)
     {
-        if (hash is not { Length: 64 }) return false;
-        foreach (var c in hash)
+        foreach (var c in text)
             if (c is not (>= '0' and <= '9' or >= 'a' and <= 'f')) return false;
         return true;
     }
@@ -238,6 +252,12 @@ public sealed record AgentHelloRequest(string AgentVersion, string Platform, str
     /// <summary>The agent runs from its background start (Scheduled Task, LaunchAgent, systemd user unit) and says so for the first time
     /// on this device: the server counts the meter <c>agent.autostart.installed</c> once per device.</summary>
     public bool AutostartInstalled { get; init; }
+    /// <summary>AI tools (<c>claude</c>, <c>vscode</c>, <c>cursor</c>) that <c>tools setup</c> set up on this device and that were not reported
+    /// yet: the server counts the meter <c>agent.ai-tool.&lt;tool&gt;</c> once per device and tool.</summary>
+    public IReadOnlyList<string>? AiToolsSetUp { get; init; }
+    /// <summary>The tray icon showed the status on this device and that was not reported yet: the server counts the meter
+    /// <c>agent.tray.shown</c> once per device.</summary>
+    public bool TrayShown { get; init; }
 }
 
 /// <summary>The answer to <see cref="AgentHelloRequest"/>: the effective rules, limits, quota and the device's sources.</summary>
@@ -389,6 +409,8 @@ public sealed record ClientManifestResult
     /// <summary>The cursor of the next page of <see cref="Missing"/>; null on the last page.</summary>
     public string? NextPage { get; init; }
     public IReadOnlyList<ClientRejectedEntry> Rejected { get; init; } = [];
+    /// <summary>Contents the server took from a company repository instead of asking for them (git-aware sync, <see cref="ClientAgentProtocol.GitBaseParameter"/>).</summary>
+    public int Seeded { get; init; }
 }
 
 // ---- Blobs ----------------------------------------------------------------------------------------------------------------------------

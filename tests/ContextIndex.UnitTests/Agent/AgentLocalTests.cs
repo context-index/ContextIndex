@@ -77,6 +77,28 @@ public sealed class AgentLocalTests : IDisposable
 
     private static readonly ClientSyncLimits Limits = new() { MaxFileBytes = 1024, MaxFilesPerSource = 100 };
 
+    [Fact]
+    public async Task Two_commands_that_open_a_new_state_database_at_the_same_moment_both_succeed()
+    {
+        // `run --background` polls for the state database while `enroll` creates it: both set up the schema at once.
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            var path = Path.Combine(home, "race-" + attempt, "state.db");
+            using var start = new Barrier(2);
+            AgentStateDb OpenTogether()
+            {
+                start.SignalAndWait(TestContext.Current.CancellationToken);
+                return AgentStateDb.Open(path);
+            }
+            var first = Task.Run(OpenTogether, TestContext.Current.CancellationToken);
+            var second = Task.Run(OpenTogether, TestContext.Current.CancellationToken);
+            using var a = await first;
+            using var b = await second;
+            a.SetMeta("k", "v");
+            Assert.Equal("v", b.GetMeta("k"));
+        }
+    }
+
     private (AgentStateDb State, AgentRoot Root) NewRoot()
     {
         var state = AgentStateDb.Open(Path.Combine(home, "state", "state.db"));
@@ -126,6 +148,25 @@ public sealed class AgentLocalTests : IDisposable
             var off = scanner.Scan(root, Rules(SecretScanModes.Off), Limits, [], state);
             Assert.Contains(off.Files, f => f.Path == "local.md");
             Assert.Equal(0, off.SecretWarnings);
+        }
+    }
+
+    [Fact]
+    public void A_cached_result_is_reused_only_under_the_secret_scan_mode_it_was_recorded_with_whatever_else_the_state_says()
+    {
+        Write("secret.md", "password = \"hunter2hunter2\"");
+        var (state, root) = NewRoot();
+        using (state)
+        {
+            var scanner = new AgentScanner();
+            Assert.Contains(scanner.Scan(root, Rules(SecretScanModes.Off), Limits, [], state).Files, f => f.Path == "secret.md");
+            // What two scans racing in two processes (or a marker written apart from the rows) can leave behind: a folder-level mark of
+            // "skip" over rows recorded under "off". The rows carry their own mode, so the file is read again and skipped.
+            state.SetMeta("scan.secret-mode", SecretScanModes.Skip);
+            state.SetMeta("scan.secret-mode." + root.RootId.ToString("D"), SecretScanModes.Skip);
+            var skipped = scanner.Scan(root, Rules(SecretScanModes.Skip), Limits, [], state);
+            Assert.DoesNotContain(skipped.Files, f => f.Path == "secret.md");
+            Assert.Contains(skipped.Skipped, s => s is { Path: "secret.md", Reason: AgentSkipReasons.Secret });
         }
     }
 
@@ -199,7 +240,7 @@ public sealed class AgentLocalTests : IDisposable
     [Fact]
     public void The_state_database_keeps_hashes_and_paths_but_no_content()
     {
-        Write("a.md", "a unique content marker 4711");
+        Write("a.md", "a unique content marker xylophone");
         var (state, root) = NewRoot();
         using (state)
         {
@@ -210,7 +251,8 @@ public sealed class AgentLocalTests : IDisposable
             Assert.Equal(0, counts.Pending);
         }
         var bytes = File.ReadAllBytes(Path.Combine(home, "state", "state.db"));
-        Assert.DoesNotContain("4711", Encoding.UTF8.GetString(bytes), StringComparison.Ordinal);
+        // The marker has letters outside a-f: a digit string such as "4711" can appear by chance inside a random GUID or a hash in the file.
+        Assert.DoesNotContain("xylophone", Encoding.UTF8.GetString(bytes), StringComparison.Ordinal);
     }
 
     [Fact]

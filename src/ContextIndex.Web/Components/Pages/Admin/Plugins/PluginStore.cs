@@ -197,7 +197,7 @@ public static class CloudPriceText
     /// <summary>The amounts alone: "CHF 10.00 · USD 11.00" (<paramref name="quantity"/> seats).</summary>
     public static string Amounts(IReadOnlyDictionary<string, long> amounts, int quantity = 1) =>
         string.Join(" · ", amounts.OrderBy(a => a.Key == "chf" ? 0 : a.Key == "usd" ? 1 : 2).ThenBy(a => a.Key, StringComparer.Ordinal)
-            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value * quantity / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}"));
+            .Select(a => $"{a.Key.ToUpperInvariant()} {((decimal)a.Value * quantity / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}"));
 
     /// <summary>
     /// The amounts with the interval and "+ tax" when <paramref name="taxExclusive"/>. In a right-to-left language the amounts are a first-strong

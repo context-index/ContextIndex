@@ -106,7 +106,7 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await Expect(Page.GetByTestId("chat-welcome")).ToContainTextAsync("What can I help with?");
         await Expect(Page.GetByTestId("chat-suggestion").First).ToBeVisibleAsync();
         // The modes are obvious: cards on the welcome screen, toggles in the composer and a summary in the header and under the input.
-        await Expect(Page.GetByTestId("chat-mode-card")).ToHaveCountAsync(2);
+        await Expect(Page.GetByTestId("chat-mode-card")).ToHaveCountAsync(3);
         await Expect(Page.GetByTestId("chat-mode-general")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(Page.GetByTestId("chat-mode-summary")).ToHaveTextAsync("Answering from: model knowledge");
         await Page.GetByTestId("chat-mode-card").And(Page.Locator("[data-mode=projects]")).ClickAsync();

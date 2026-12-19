@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ContextIndex.Core.Indexing;
+using ContextIndex.Modules.Indexing.Coordination;
 
 namespace ContextIndex.Web.Components.Layout;
 
@@ -42,6 +43,9 @@ public partial class ShellSidebar
 
     private Dictionary<string, string> badges = [];
 
+    /// <summary>The caller's permissions for the running badge (null until they are known: no badge).</summary>
+    private ContextIndex.Core.Security.AccessScope? scope;
+
     protected override async Task OnInitializedAsync()
     {
         hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { NavGates.ClientAgent, NavGates.ClientAgentAdministration };
@@ -50,6 +54,22 @@ public partial class ShellSidebar
         policies = Services.GetService<ContextIndex.Modules.ClientSync.ClientAgentPolicyService>();
         if (policies is not null) policies.Changed += OnGatesChanged;
         await RefreshGatesAsync();
+        await RefreshScopeAsync();
+        UpdateBadges();
+    }
+
+    /// <summary>Cached by the session for a few seconds, so progress events may ask every time and a revoked permission takes effect.</summary>
+    private async Task RefreshScopeAsync()
+    {
+        try
+        {
+            scope = await Session.GetScopeAsync();
+        }
+        catch (Exception ex)
+        {
+            scope = null;
+            Logger.LogDebug(ex, "The permissions for the running badge could not be read");
+        }
     }
 
     private async Task RefreshGatesAsync()
@@ -75,6 +95,8 @@ public partial class ShellSidebar
     {
         Session.Invalidate();
         await RefreshGatesAsync();
+        await RefreshScopeAsync();
+        UpdateBadges();
         StateHasChanged();
     });
 
@@ -92,7 +114,7 @@ public partial class ShellSidebar
 
     private void UpdateBadges()
     {
-        var running = this.Progress.Current.Count;
+        var running = this.Progress.CurrentFor(scope).Count;
         this.badges = running > 0 ? new Dictionary<string, string> { ["/indexing"] = this.L["RunningCount", running] } : [];
         // Cached result of the last update check (no network); the entry is only rendered for administrators.
         if (this.Updates.Cached is { UpdateAvailable: true }) this.badges["/admin/updates"] = this.L["UpdBadge"];
@@ -101,15 +123,17 @@ public partial class ShellSidebar
         if (this.ChatActivity.UnseenCount > 0) this.badges["/chat"] = this.L["ChatUnseenBadge", this.ChatActivity.UnseenCount];
     }
 
-    private void OnProgress(IndexProgress _) => InvokeAsync(() =>
+    private void OnProgress(IndexProgress _) => InvokeAsync(async () =>
     {
+        await RefreshScopeAsync();
         var before = this.badges.GetValueOrDefault("/indexing");
         UpdateBadges();
         if (before != this.badges.GetValueOrDefault("/indexing")) StateHasChanged();
     });
 
-    private void OnProgressCompleted(string _) => InvokeAsync(() =>
+    private void OnProgressCompleted(string _) => InvokeAsync(async () =>
     {
+        await RefreshScopeAsync();
         UpdateBadges();
         StateHasChanged();
     });

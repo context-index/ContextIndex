@@ -52,7 +52,7 @@ public static class CloudEndpoints
         cloud.MapPut("/settings", async (HttpContext http, CloudService service, CloudSettingsRequest request) =>
                 Results.Ok(await service.SetSettingsAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
             .Audited("cloud.settings-changed")
-            .WithSummary("Set the licence e-mail: the account of this installation that seats are activated for (empty: the acting administrator).")
+            .WithSummary("Set the licence e-mail (the account of this installation that seats are activated for; empty: the acting administrator) and whether the signed catalog is checked automatically (catalogAutoCheck, on by default; omitted: unchanged).")
             .Produces<CloudOverview>();
 
         cloud.MapGet("/store", async (HttpContext http, CloudService service) =>
@@ -197,6 +197,7 @@ public static class CloudEndpoints
         [
             new("email", "Activate seats for this account", new CloudSettingsRequest("admin@example.org")),
             new("default", "The acting administrator", new CloudSettingsRequest(null)),
+            new("catalog-on-request", "Check the catalog only on request", new CloudSettingsRequest("admin@example.org", false)),
         ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseRequest),
             [new("confirm", "Non-commercial use confirmed for the shown terms", new CloudFreeLicenseRequest(true, "2026-11", Use: CloudFreeLicenseUses.PersonPrivate))]);

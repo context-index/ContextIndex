@@ -212,6 +212,14 @@ Die Meldungen der Quellrichtlinie:
 | <span class="ci-msg">Der Ordner überschneidet sich mit dem ContextIndex-Datenverzeichnis (…), das die Schlüssel, die Datenbank und die Git-Spiegel enthält. …</span> | Wähle einen Ordner ausserhalb des [Datenverzeichnisses](../administration/data-directory). |
 | <span class="ci-msg">Der Ordner überschneidet sich mit einem geschützten Ort der ContextIndex-Installation (…) …</span> | Wähle einen Ordner ausserhalb der Installation. |
 | <span class="ci-msg">Der Ordner ist ein symbolischer Link oder eine Junction mit dem Ziel …, das ausserhalb der erlaubten Quell-Stammordner (…) liegt. …</span> | Registriere einen Ordner innerhalb eines Stammordners. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs ist ein Ordner deines Computers, den ContextIndex in Docker nicht sieht. Führe die Startdatei (start-contextindex) erneut aus und füge diesen Ordner oder einen übergeordneten Ordner hinzu, oder binde ihn in deiner Compose-Datei ein; wähle ihn dann erneut.</span> | Führe die [Startdatei](../installation/docker#start-file) erneut aus und füge den Ordner hinzu, oder binde ihn in deiner Compose-Datei ein. |
+
+**Durchsuchen.** <span class="ci-ui" data-key="FolderBrowse">Durchsuchen</span> neben dem Pfad (im Assistenten und bei den Quellen eines Projekts) öffnet <span class="ci-ui" data-key="FolderBrowseTitle">Ordner auswählen</span>: Ebene für Ebene die
+Ordner, die dieser Server indexieren darf, nur Ordnernamen (nie Dateien). Einen Ordner, den die Quellrichtlinie selbst nicht akzeptiert,
+markiert <span class="ci-ui" data-key="FolderBrowseNotSelectable">Nicht erlaubt</span>; öffne einen seiner Unterordner. <span class="ci-ui" data-key="FolderBrowseChoose">Diesen Ordner wählen</span> übernimmt den Pfad. In Docker sind die Startordner die Ordner, die du mit der
+[Startdatei](../installation/docker#start-file) geteilt hast, angezeigt mit ihren Pfaden auf deinem Computer; einen Pfad deines Computers, den du eingibst oder
+einfügst, übersetzt ContextIndex in seinen Pfad im Container. Nur Administratoren können durchsuchen (API
+`GET /api/v1/admin/source-policy/folders`, CLI `contextindex source-policy folders`).
 
 Am Ende des Schritts steht <span class="ci-ui" data-key="FileTypesExclusions">Dateitypen & Ausschlüsse</span>:
 

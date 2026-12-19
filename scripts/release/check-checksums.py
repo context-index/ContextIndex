@@ -13,7 +13,8 @@ Options:
   --signed             the Sigstore bundle must be present (and look like a Sigstore bundle; cosign verifies it cryptographically)
   --version <version>  the folder must hold exactly the assets of that release: the archives of every platform,
                        the client agent archives (contextindex-agent-<version>-<rid>), the CLI and client agent tool packages,
-                       the installer packages (server and client agent) and one SPDX SBOM per archive and tool package
+                       the Docker start archive (contextindex-<version>-docker.zip), the installer packages (server and client agent)
+                       and one SPDX SBOM per archive and tool package
 Usage: python3 scripts/release/check-checksums.py <directory> [--signed] [--version <version>]"""
 import argparse
 import hashlib
@@ -42,6 +43,8 @@ def expected_assets(version):
     built = [f"contextindex-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in RIDS]
     # The client agent (scripts/release/build-agent-artifact.sh, built by the archives job); /account/agent links to these names.
     built += [f"contextindex-agent-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in AGENT_RIDS]
+    # The start files with the Compose files (scripts/release/build-docker-bundle.sh), for every platform with Docker.
+    built += [f"contextindex-{version}-docker.zip"]
     # The .NET tool packages of the CLI and of the client agent: a pointer package plus one package per platform.
     for tool, rids in (("ContextIndex.Cli", RIDS), ("ContextIndex.Agent", AGENT_RIDS)):
         built += [f"{tool}.{version}.nupkg"]

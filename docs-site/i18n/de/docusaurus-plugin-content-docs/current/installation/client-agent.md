@@ -175,9 +175,23 @@ wurde. Inhalt, den der Server bereits hat, wird nie zweimal hochgeladen, und ein
 Synchronisierung indiziert der Server den Ordner in seiner eigenen Spur für persönliche Projekte (standardmässig etwa eine Minute nach der
 letzten Synchronisierung); danach findest du ihn in der Suche, im KI-Chat und über MCP.
 
+**Git-bewusste Synchronisierung.** Ist ein Ordner eine Git-Arbeitskopie eines Repositorys, das auf dem Server auch ein Firmenprojekt
+ist (indiziert aus der Kopie des Servers von diesem Repository), und darfst du dieses Projekt lesen, nennt der Agent die Commits, auf
+denen deine Arbeitskopie beruht, und der Server nimmt jede Datei, die du unverändert hast, aus seiner eigenen Kopie, statt sie
+anzufordern. Hochgeladen wird nur, was abweicht (deine Änderungen, neue Dateien); das spart den grössten Teil des ersten Uploads eines
+grossen Repositorys. Dafür verlassen nur die Commit-IDs deinen Computer. Aus einem Projekt, das du nicht lesen darfst, oder für eine
+Datei, die dieses Projekt nicht indiziert, wird nichts übernommen.
+
 `contextindex-agent status` zeigt den Server, dein Konto, das Gerät, jeden Ordner mit seinen ausstehenden Änderungen, übersprungenen
 Dateien und seinem Indexzustand sowie deinen Speicher. `contextindex-agent pause` und `resume` halten die Synchronisierung eines Ordners an
 und setzen sie fort.
+
+**Ohne Verbindung** (kein Netzwerk, das VPN nicht verbunden, der Server ausgefallen oder ausgelastet) überwacht `run` deine Ordner weiter:
+Es merkt sich die geänderten Dateien auf deinem Computer (nur Pfade und Hashes, nie Inhalte), und `status` zeigt sie als
+Warteschlange, zusammen mit dem Zeitpunkt, seit dem der Server nicht antwortet. Ein Ordner in diesem Zustand *wartet*, er hat keinen
+Fehler. Wenn sich das Netzwerk ändert (zum Beispiel das VPN sich verbindet), versucht es der Agent sofort wieder; sonst nach immer
+längeren Pausen von bis zu 15 Minuten. Bevor er wieder etwas hochlädt, holt er die aktuellen Regeln des Servers, damit
+Ausschlüsse oder eine strengere Geheimnisprüfung, die inzwischen eingestellt wurden, auch für die wartenden Änderungen gelten.
 
 Was der Agent nie hochlädt und stattdessen meldet:
 
@@ -216,6 +230,62 @@ Sitzung am Laufen.
 Administratoren können ihn mit `--all-users` für alle Benutzer des Computers einrichten (Eingabeaufforderung mit erhöhten Rechten oder
 `sudo`): eine geplante Aufgabe für die Gruppe Benutzer, einen LaunchAgent in `/Library/LaunchAgents`, eine Unit in `/etc/systemd/user`.
 Er startet bei der nächsten Anmeldung jedes Benutzers, als dieser Benutzer.
+
+## Symbol im Infobereich {#tray-icon}
+
+Auf einem Desktop zeigt der Agent im Hintergrund ein Symbol im Infobereich von Windows, in der Menüleiste von macOS oder in einer
+Linux-Leiste. Sein Menü zeigt den Server, das Konto, die Zahl der synchronisierten Ordner, die wartenden Änderungen und die letzte
+Synchronisierung und bietet **Diesen Computer verbinden…** (die [Bestätigung im Browser](#enroll-browser), wenn eine Serveradresse
+eingestellt ist), **Synchronisierung anhalten**, **Synchronisierung fortsetzen**, **Dashboard öffnen** und **Dieses Symbol ausblenden**
+(bis zur nächsten Anmeldung). Die Texte folgen der Anzeigesprache des Computers.
+
+```bash
+contextindex-agent tray   # zeigt das Symbol jetzt
+```
+
+- `run --background` startet das Symbol, wenn es einen Desktop gibt. Server und SSH-Sitzungen arbeiten wie bisher, ohne Symbol.
+- Zum Ausschalten setze die Umgebungsvariable `CONTEXTINDEX_AGENT_TRAY` auf `0`.
+- Das Symbol ist ein eigener Prozess: Es liest und schreibt den Zustand des Agents wie die Befehle, und ein Fehler des Desktops hält die
+  Synchronisierung nie an.
+
+## Deine KI-Tools einrichten {#ai-tools}
+
+Der Agent kann den ContextIndex-MCP-Server deiner Firma in die KI-Tools auf deinem Computer eintragen, damit sie das Wissen des
+Servers mit deinem Konto durchsuchen können. Er ändert nichts, bis du `tools setup` ausführst:
+
+```bash
+contextindex-agent tools list                    # die gefundenen Tools und ob sie den Eintrag haben
+contextindex-agent tools setup all --dry-run     # zeigt die Dateien, die sich ändern würden, schreibt nichts
+contextindex-agent tools setup all               # alle gefundenen Tools; oder eines: claude, vscode, cursor
+contextindex-agent tools remove all              # entfernt den Eintrag wieder
+```
+
+| Tool | Datei |
+|---|---|
+| Claude Code | `~/.claude.json` (wenn `CLAUDE_CONFIG_DIR` gesetzt ist: `.claude.json` in diesem Ordner) |
+| VS Code (Standardprofil) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Nur der Eintrag namens `contextindex` wird hinzugefügt, geändert oder entfernt; andere Server und Einstellungen bleiben, und die
+bisherige Datei bleibt daneben als `<file>.contextindex-backup-<time>` erhalten. Eine Datei, die kein reines JSON ist (auch mit
+Kommentaren), bleibt unverändert; trage den Server dann von Hand ein ([Einen Coding-Agenten verbinden](../mcp/connect-a-client)). Ein Server
+namens `contextindex`, der woanders hinzeigt, bleibt unberührt, ausser du gibst `--replace` an.
+
+Die Tools bekommen nicht das Gerätetoken des Agents; es kann nur synchronisieren. Die Anmeldung erledigen die Tools selbst. Ohne `--auth` fragt der
+Agent den Server: OAuth, wenn sich Anwendungen selbst registrieren dürfen (oder mit `--client-id`), sonst ein API-Schlüssel.
+
+- **OAuth** (`--auth oauth`): Der Eintrag enthält nur die Adresse. Das Tool öffnet beim ersten Verbinden den Browser (in Claude Code:
+  `/mcp`), und du erlaubst den Lesezugriff. Der Server muss erlauben, dass sich Anwendungen selbst registrieren
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), oder ein Administrator registriert einen Client und du übergibst dessen ID mit `--client-id`.
+- **API-Schlüssel** (`--auth api-key`): In die Datei wird kein Schlüssel geschrieben. Erstelle einen Schlüssel mit dem Zugriff <span class="ci-ui" data-key="ApiKeyAccessRead">Nur lesen</span>
+  unter <span class="ci-ui" data-key="NavDevelopers">Entwickler</span> → <span class="ci-ui" data-key="NavApiAccess">API-Zugriff</span>. VS Code fragt einmal danach und bewahrt ihn in seinem geheimen Speicher auf. Claude Code
+  und Cursor lesen ihn aus der Umgebungsvariable `CONTEXTINDEX_API_KEY` deines Benutzers: setze sie und starte das Tool neu.
+
+Administratoren, die unter [<span class="ci-ui" data-key="OAuthClients">OAuth-Clients</span>](../administration/oauth-clients) einen Client für alle drei Tools
+registrieren, tragen diese Weiterleitungs-URIs ein: `http://localhost/callback`, `http://127.0.0.1/`,
+`https://vscode.dev/redirect` und `http://localhost:8787/callback`.
+
+`logout` rührt diese Dateien nicht an; dafür gibt es `tools remove`.
 
 ## Einen Ordner oder den Computer entfernen {#remove}
 

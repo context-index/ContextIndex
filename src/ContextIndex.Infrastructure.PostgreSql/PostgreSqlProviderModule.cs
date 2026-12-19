@@ -187,8 +187,28 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
     }
 
     /// <summary>
+    /// One host, the documented keywords and the rules of Database connections only (<see cref="PostgreSqlEnteredConnectionString"/>);
+    /// the accepted string is rebuilt from the checked values.
+    /// </summary>
+    public EnteredConnectionString CheckEnteredConnectionString(string connectionString, DataPaths paths) =>
+        PostgreSqlEnteredConnectionString.Check(connectionString, paths.CertificatesDirectory);
+
+    /// <summary>
     /// The management database test (Administration → Database): server version and pgvector as service messages (the UI shows them in
     /// its language). Connection failures are explained like the checks of Database connections, without the server's English texts.
+    /// The entered string is checked again and only the string rebuilt from the checked values is opened; a refused one never is.
+    /// </summary>
+    public Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, DataPaths paths, CancellationToken cancellationToken)
+    {
+        var entered = CheckEnteredConnectionString(connectionString, paths);
+        return entered.ConnectionString is { } checkedString
+            ? TestConnectionAsync(checkedString, cancellationToken)
+            : Task.FromResult((false, entered.Refusal ?? ServiceMessages.DbPgSettingRefused));
+    }
+
+    /// <summary>
+    /// The test of <see cref="TestConnectionAsync(string, DataPaths, CancellationToken)"/> for a connection string that is not entered
+    /// by a user (configuration, a saved connection, tests).
     /// </summary>
     public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)
     {

@@ -1,0 +1,226 @@
+---
+title: "عملاء OAuth"
+description: "سجّل عملاء MCP ووكلاء CLI وإضافات بيئات التطوير IDE التي يمكنها تسجيل دخول المستخدمين باستخدام OAuth والحصول على وصول للقراءة فقط (أو، مع النطاق mcp:write، على أدوات MCP في المكوّنات الإضافية التي تغيّر البيانات): جميع الحقول، وقواعد عناوين URI لإعادة التوجيه، والتسجيل الديناميكي، وصفحة الموافقة، والرسائل."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+تعرض صفحة **عملاء OAuth** التطبيقات (عملاء MCP ووكلاء CLI وإضافات بيئات التطوير IDE) التي يمكنها تسجيل دخول المستخدم إلى ContextIndex والعمل
+نيابةً عنه باستخدام رمز، بدلًا من أن ينسخ المستخدم مفتاح API. ويكون الرمز **للقراءة فقط** ما لم يسمح المستخدم بالنطاق `mcp:write`
+من أجل [أدوات MCP في المكوّنات الإضافية التي تغيّر البيانات](../mcp/tools.md#plugin-tools). يتضمن ContextIndex خادم تفويض OAuth 2.1 خاصًا به
+لهذا الغرض، فيفتح العميل المتصفح، ويسجّل المستخدم الدخول ويسمح بالوصول، ثم يتلقى العميل رمز وصول لنقطة نهاية MCP
+وAPI القراءة.
+
+افتح الصفحة من الشريط الجانبي ضمن **المطورون ← عملاء OAuth** (العنوان `/admin/oauth-clients`). لا تظهر إلا للمسؤولين، وتتضمن صفحة
+[عمليات التكامل وMCP](../user-guide/integrations#your-credentials) رابطًا إليها يظهر للمسؤولين.
+
+<Screenshot
+  name="oauth-clients/page"
+  alt="صفحة عملاء OAuth: نموذج التسجيل ومعلومات الاتصال والعملاء المسجَّلون"
+  marks={[
+    {n: 1, region: 'form'},
+    {n: 2, region: 'connection'},
+    {n: 3, region: 'clients'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="OAuthNewClient">تسجيل عميل</span> (أو <span class="ci-ui" data-key="OAuthEditClient">تعديل العميل</span>): النموذج. راجع
+   [تسجيل عميل](#registering-a-client).
+2. <span class="ci-ui" data-key="OAuthConnectionInfo">ربط عملاء MCP</span>: العناوين التي يحتاج إليها العميل. راجع [ربط عملاء MCP](#connecting-mcp-clients).
+3. <span class="ci-ui" data-key="OAuthRegisteredClients">العملاء المسجَّلون</span>: جميع العملاء، ولكل منهم عناوين URI لإعادة التوجيه. راجع [العملاء المسجَّلون](#registered-clients).
+
+يظهر النص التالي أسفل العنوان: <span class="ci-ui" data-key="OAuthClientsSubtitle">التطبيقات (عملاء MCP ووكلاء CLI وإضافات بيئات التطوير IDE) التي يمكنها طلب الوصول نيابةً عن المستخدمين: للقراءة فقط، أو مع النطاق mcp:write أيضًا عبر أدوات MCP في المكوّنات الإضافية التي تغيّر البيانات.</span>
+
+:::info[مفتاح API أم OAuth؟]
+
+يتيح كلاهما الوصول نفسه: للقراءة فقط، ما لم يُختر `mcp:write` للمفتاح أو يُسمح به للرمز. يُنشئ المستخدم **مفتاح API** ويلصقه في العميل، وهو يعمل مع جميع العملاء. أما **OAuth**
+فيحتاج إلى عميل يدعمه (ويدعمه كثير من عملاء MCP)، فيسجّل المستخدم الدخول عبر المتصفح دون نسخ أي شيء، وينتهي الوصول
+عندما يغيّر المستخدم كلمة المرور أو يزيل أحد المسؤولين العميل. راجع [الوصول عبر API](../user-guide/api-access).
+
+:::
+
+## تسجيل عميل {#registering-a-client}
+
+<Screenshot
+  name="oauth-clients/form"
+  alt="نموذج تسجيل عميل: الاسم المعروض ومعرّف العميل وعناوين URI لإعادة التوجيه وحفظ"
+  marks={[
+    {n: 1, region: 'display-name'},
+    {n: 2, region: 'client-id'},
+    {n: 3, region: 'redirect-uris'},
+    {n: 4, region: 'save'},
+  ]}
+/>
+
+| # | الحقل | القيم | التأثير |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | مطلوب، من 1 إلى 100 حرف | ما يراه المستخدمون في صفحة الموافقة (<span class="ci-ui">يطلب … الوصول إلى ContextIndex بهوية ….</span>). |
+| 2 | <span class="ci-ui" data-key="OAuthClientId">معرّف العميل</span> | <span class="ci-ui" data-key="OAuthClientIdHint">اختياري. يُنشأ تلقائيًا إذا كان فارغًا.</span> من 3 إلى 100 حرف: أحرف وأرقام و`.` و`_` و`:` و`-` | المعرّف الذي يرسله العميل (`client_id`). وتبدأ المعرّفات المُنشأة تلقائيًا بـ `mcp-` يليها 20 محرفًا بالنظام الست عشري. ويبقى المعرّف ثابتًا بعد الحفظ (يُعطَّل الحقل عند التعديل). |
+| 3 | <span class="ci-ui" data-key="OAuthRedirectUris">عناوين URI لإعادة التوجيه</span> | مطلوب، عنوان واحد في كل سطر، بحد أقصى 10 | المكان الذي يتلقى فيه العميل نتيجة تسجيل الدخول. <span class="ci-ui" data-key="OAuthRedirectUrisHint">عنوان واحد في كل سطر: HTTPS، أو HTTP عبر الاسترجاع المحلي (مثل http://127.0.0.1/callback، وإذا لم يُذكر منفذ قُبل أي منفذ)، أو مخطط بنطاق معكوس.</span> |
+| 4 | <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> | | يُفعَّل عند إدخال اسم وعنوان URI لإعادة التوجيه. وتظهر رسالة التأكيد <span class="ci-ui">حُفظ العميل ….</span> وعند التعديل يُفرغ <span class="ci-ui" data-key="Cancel">إلغاء</span> النموذج. |
+
+**عناوين URI المسموح بها لإعادة التوجيه:**
+
+| النوع | مثال | ملاحظة |
+|---|---|---|
+| HTTPS | `https://vscode.dev/redirect` | أي مضيف. |
+| HTTP عبر الاسترجاع المحلي | `http://127.0.0.1:33418/callback`، `http://[::1]/callback`، `http://localhost/callback` | إذا لم يُحدَّد منفذ قُبل أي منفذ (تختار التطبيقات الأصلية منفذًا متاحًا عند تسجيل الدخول، وفقًا لـ RFC 8252). |
+| مخطط للاستخدام الخاص | `com.example.app:/callback` | يجب أن يكون المخطط اسم نطاق معكوسًا (يتضمن نقطة)؛ وتُرفض المخططات `javascript` و`data` و`file` و`vbscript`. |
+
+يجب أن يكون كل عنوان URI مطلقًا، وألا يتضمن جزءًا مرجعيًا (`#…`) أو معلومات مستخدم (`user@`).
+
+يحصل كل عميل يُسجَّل هنا على الخصائص الثابتة التالية: عميل **عام** (دون سر عميل)، وتسجيل الدخول باستخدام تدفق **رمز التفويض**
+و**PKCE** (باستخدام S256 فقط)، و**رموز التحديث**، والنطاقين `contextindex.read` (قراءة معرفة مشاريع المستخدم) و`profile`.
+وتُطلب موافقة المستخدم دائمًا، وتُسجَّل عمليات إنشاء العميل وتعديله وحذفه في
+[سجل التدقيق](./security-and-audit) (`oauth.client-created` و`oauth.client-updated` و`oauth.client-deleted`).
+
+## ربط عملاء MCP {#connecting-mcp-clients}
+
+<Screenshot
+  name="oauth-clients/connection"
+  alt="ربط عملاء MCP: نقطة نهاية MCP وبيانات تعريف خادم التفويض وحالة التسجيل الديناميكي"
+  marks={[
+    {n: 1, region: 'mcp-url'},
+    {n: 2, region: 'metadata'},
+    {n: 3, region: 'dcr'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="OAuthConnectionHint">يكتشف العملاء خادم التفويض من نقطة نهاية MCP ويسجّلون الدخول باستخدام PKCE. الرموز للقراءة فقط ما لم يسمح المستخدم بالنطاق mcp:write لأدوات MCP في المكوّنات الإضافية.</span>
+
+1. <span class="ci-ui" data-key="OAuthMcpUrl">نقطة نهاية MCP</span>: `<base URL>/mcp`. وهذا كل ما يحتاج إليه معظم العملاء، إذ يكتشفون بقية المعلومات بأنفسهم.
+2. <span class="ci-ui" data-key="OAuthDiscovery">بيانات تعريف خادم التفويض</span>: `<base URL>/.well-known/oauth-authorization-server`، للعملاء الذين
+   تُضبط إعداداتهم يدويًا.
+3. حالة **التسجيل الديناميكي للعملاء**: <span class="ci-ui" data-key="OAuthDcrDisabled">التسجيل الديناميكي للعملاء معطَّل؛ سجّل العملاء هنا.</span> (الحالة الافتراضية) أو، عندما تسمح الإعدادات بذلك، <span class="ci-ui" data-key="OAuthDcrEnabled">التسجيل الديناميكي للعملاء مفعَّل (عناوين URI لإعادة التوجيه عبر الاسترجاع المحلي/HTTPS فقط).</span> (على هيئة تحذير).
+
+عنوان URL الأساسي هو قيمة `ContextIndex:PublicBaseUrl` إذا كانت محددة، وإلا فهو العنوان الذي فُتحت به الصفحة.
+
+### التسجيل الديناميكي للعملاء {#dynamic-client-registration}
+
+عند تعيين `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` إلى `true`، يمكن لعميل MCP تسجيل نفسه عبر `/connect/register`
+(RFC 7591) دون تدخل مسؤول. هؤلاء العملاء:
+
+- لا يستخدمون إلا عناوين URI لإعادة التوجيه عبر HTTPS أو HTTP عبر الاسترجاع المحلي (دون مخططات للاستخدام الخاص)، ولا يُقبل منهم إلا العملاء العامون الذين لا يستخدمون سرًا؛
+- يظهرون في القائمة بشارة <span class="ci-ui" data-key="OAuthDynamicClient">ديناميكي</span> (ويبقون فيها عند تعطيل التسجيل مجددًا)، ويسجّل سجل التدقيق الحدث
+  `oauth.client-registered` مع الفاعل `anonymous`؛
+- يعرضون صفحة الموافقة دائمًا مع تحذير (انظر أدناه)، ولا يُحفَظ السماح لهم أبدًا.
+
+والتعطيل هو الخيار الأكثر أمانًا، إذ يستطيع أي شخص يصل إلى الخادم أن يسجّل عميلًا ويحاول خداع مستخدم ليسمح له بالوصول.
+
+## العملاء المسجَّلون {#registered-clients}
+
+<Screenshot
+  name="oauth-clients/list"
+  alt="العملاء المسجَّلون مع الاسم المعروض وشارة ديناميكي ومعرّف العميل وعناوين URI لإعادة التوجيه وزري التعديل والحذف"
+  marks={[
+    {n: 1, region: 'dynamic'},
+    {n: 2, region: 'client-id'},
+    {n: 3, region: 'redirect-uris'},
+    {n: 4, region: 'actions'},
+  ]}
+/>
+
+الأعمدة هي <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> و<span class="ci-ui" data-key="OAuthClientId">معرّف العميل</span> و<span class="ci-ui" data-key="OAuthRedirectUris">عناوين URI لإعادة التوجيه</span>
+و<span class="ci-ui" data-key="Created">تاريخ الإنشاء</span>، ويكون الترتيب حسب الاسم المعروض.
+
+1. <span class="ci-ui" data-key="OAuthDynamicClient">ديناميكي</span>: سجّل العميل نفسه بنفسه.
+2. <span class="ci-ui" data-key="OAuthClientId">معرّف العميل</span>.
+3. <span class="ci-ui" data-key="OAuthRedirectUris">عناوين URI لإعادة التوجيه</span>، عنوان واحد في كل سطر.
+4. يُحمّل <span class="ci-ui" data-key="Edit">تعديل</span> (أيقونة القلم) بيانات العميل في النموذج، ويمكن فيه تغيير الاسم المعروض وعناوين URI لإعادة التوجيه. ويعرض <span class="ci-ui" data-key="Delete">حذف</span> (أيقونة سلة المهملات) السؤال
+   <span class="ci-msg" data-key="OAuthDeleteConfirm">هل تريد حذف …؟ تُبطَل موافقاته ورموزه فورًا.</span>، ثم رسالة التأكيد <span class="ci-msg" data-key="OAuthClientDeleted">حُذف العميل ….</span> وتنتهي فورًا جلسات تسجيل الدخول لجميع المستخدمين عبر هذا العميل.
+
+عند عدم وجود عملاء: <span class="ci-ui" data-key="OAuthNoClients">لا يوجد عملاء OAuth مسجَّلون.</span>
+
+## ما يراه المستخدم: صفحة الموافقة {#the-consent-page}
+
+عندما يبدأ العميل تسجيل الدخول، يسجّل المستخدم الدخول إلى ContextIndex (عند الحاجة) ويرى صفحة **تفويض التطبيق**
+(`/account/consent`):
+
+<Screenshot
+  name="oauth-clients/consent"
+  alt="صفحة الموافقة: العميل وعنوان العودة والنطاقات المطلوبة وملاحظة الوصول للقراءة فقط ورفض / السماح بالوصول للقراءة فقط"
+  marks={[
+    {n: 1, region: 'client'},
+    {n: 2, region: 'scopes'},
+    {n: 3, region: 'read-only'},
+    {n: 4, region: 'decision'},
+  ]}
+/>
+
+أعلى العلامات: <span class="ci-ui">يطلب … الوصول إلى ContextIndex بهوية ….</span> مع الاسم المعروض للعميل واسم المستخدم.
+
+1. <span class="ci-ui">معرّف العميل …، وستعود بعدها إلى ….</span>: معرّف العميل وأصل عنوان URI لإعادة التوجيه. وإذا لم يكن هذا هو
+   التطبيق الذي بدأت منه، فارفض الطلب.
+2. النطاقات ومعنى كل منها: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">البحث في معرفة مشاريعك وقراءتها</span>، و`openid`
+   <span class="ci-ui" data-key="OAuthScopeOpenId">تأكيد هويتك</span>، و`profile` <span class="ci-ui" data-key="OAuthScopeProfile">اسم المستخدم</span>، و`offline_access`
+   <span class="ci-ui" data-key="OAuthScopeOffline">البقاء متصلًا حتى الإبطال (رموز التحديث)</span>. يكون `contextindex.read` دائمًا جزءًا من الطلب.
+3. <span class="ci-ui" data-key="OAuthConsentReadOnly">الوصول للقراءة فقط: يمكن للتطبيق البحث في المشاريع التي يمكنك الوصول إليها وقراءتها، لكنه لا يستطيع أبدًا تغيير البيانات أو إدارة ContextIndex. ينتهي الوصول عند تغيير كلمة المرور أو عندما يزيل أحد المسؤولين التطبيق.</span>
+4. <span class="ci-ui" data-key="OAuthConsentDeny">رفض</span> أو <span class="ci-ui" data-key="OAuthConsentApprove">السماح بالوصول للقراءة فقط</span>.
+
+يظهر تحذير إضافي للعميل الذي سجّل نفسه بنفسه:
+
+<Screenshot
+  name="oauth-clients/consent-dynamic"
+  alt="صفحة الموافقة لعميل سجّل نفسه بنفسه مع تحذير بأن أي مسؤول لم يراجعه"
+  marks={[{n: 1, region: 'warning'}]}
+/>
+
+1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">سجّل هذا التطبيق نفسه بنفسه ولم يراجعه أي مسؤول. لا تتابع إلا إذا كنت أنت من بدأ عملية تسجيل الدخول هذه.</span>
+
+أما العملاء الذين سجّلهم مسؤول، فيحفظ ContextIndex القرار لهم، ولا يطلب الموافقة مجددًا عند تسجيل الدخول لاحقًا بالنطاقات نفسها.
+وعند استخدام عميل غير معروف أو عنوان URI لإعادة التوجيه غير مسجَّل، تظهر الرسالة <span class="ci-msg" data-key="OAuthConsentInvalid">طلب التفويض هذا غير صالح أو أن التطبيق غير مسجَّل.</span> ويُسجَّل الرفض في سجل التدقيق (`oauth.consent-denied`).
+
+## الرموز {#tokens}
+
+| الرمز | مدة الصلاحية | الإعداد |
+|---|---|---|
+| رمز الوصول | 60 دقيقة (من 5 دقائق إلى 24 ساعة) | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` |
+| رمز التحديث | 14 يومًا (من 1 إلى 365 يومًا) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
+| رمز التفويض | دقيقتان | ثابتة |
+
+تتيح الرموز الوصول للقراءة فقط مثل مفاتيح API، ما لم يسمح المستخدم بالنطاق `mcp:write` (على `/mcp` فقط، لأدوات MCP في المكوّنات الإضافية التي تغيّر البيانات). وتتوقف عن العمل عندما يغيّر المستخدم كلمة المرور، أو يُعطَّل حسابه، أو يُسنَد إليه دور آخر، وكذلك عند
+حذف العميل. وتُنشأ مفاتيح التوقيع والتشفير مرة واحدة وتُخزَّن مشفَّرة في دليل البيانات
+(`keys/oauth-*.key`)، ما لم تُضبط شهادات (`ContextIndex:OAuth:SigningCertificatePath`،
+`ContextIndex:OAuth:EncryptionCertificatePath`).
+
+## عندما تكون الصفحة غير متاحة {#when-not-available}
+
+| ما تراه | السبب | الحل |
+|---|---|---|
+| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth معطَّل</span>: <span class="ci-ui" data-key="OAuthDisabledHint">خادم تفويض OAuth معطَّل (ContextIndex:OAuth:Enabled=false).</span> | عطّلت الإعدادات خادم OAuth، فلا يستخدم عملاء MCP عندئذٍ إلا مفاتيح API. | عيّن `ContextIndex:OAuth:Enabled` إلى `true` وأعِد التشغيل. |
+| يتلقى العملاء خطأ من `/connect/…` على خادم مركزي: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | الوضع المركزي دون عنوان URL أساسي عام. | عيّن `ContextIndex:PublicBaseUrl` (مثلًا `https://contextindex.example.org`) وأعِد التشغيل. |
+| يفشل تسجيل الدخول عبر HTTP غير المشفّر من جهاز آخر. | تتطلب نقاط نهاية OAuth استخدام HTTPS، باستثناء الطلبات من الجهاز نفسه (عبر الاسترجاع المحلي). | استخدم HTTPS، أو اضبط `ContextIndex:AllowInsecureHttp` خلف وكيل يتولى إنهاء اتصال TLS. |
+
+## الرسائل والحلول {#messages-and-solutions}
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | الاسم فارغ أو أطول من الحد المسموح به. | أدخل اسمًا أقصر. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | يتضمن المعرّف محرفًا آخر أو أنه أقصر من الحد المسموح به. | صحّح المعرّف، أو اتركه فارغًا. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | المعرّف مستخدم بالفعل. | اختر معرّفًا آخر، أو عدّل العميل الموجود. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | الحقل فارغ. | أدخل عنوان URI لإعادة التوجيه الوارد في توثيق العميل. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | أكثر من 10 أسطر. | أزل عناوين URI غير المستخدمة. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | مسار نسبي أو خطأ في الكتابة. | اكتب عنوان URI كاملًا مع المخطط والمضيف. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | وجود `#…` أو `user@` في عنوان URI. | أزلهما. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | استخدام HTTP غير المشفّر مع مضيف آخر، أو مخطط غير مدعوم. | استخدم HTTPS أو عنوان استرجاع محلي. |
+| <span class="ci-msg">OAuth client not found.</span> | حُذف العميل في هذه الأثناء. | أعِد تحميل الصفحة. |
+
+## حالات الاستخدام {#use-cases}
+
+- **VS Code للفريق بأكمله.** سجّل *VS Code (MCP)* بمعرّف العميل `vscode-mcp` وعنوان URI لإعادة التوجيه عبر الاسترجاع المحلي الذي يستخدمه، فيسجّل كل مطور
+  الدخول بحسابه، دون أن يتعامل أحد مع مفتاح.
+- **عميل يطلب معرّف عميل.** سجّله دون معرّف عميل، وانسخ المعرّف المُنشأ تلقائيًا `mcp-…` من القائمة وأدخله في
+  العميل.
+- **فُقد حاسوب محمول.** احذف العميل (فتنتهي صلاحية جميع رموزه)، أو اطلب من المستخدم تغيير كلمة المرور (فتنتهي صلاحية رموز ذلك المستخدم).
+
+## صفحات ذات صلة {#related-pages}
+
+- [عمليات التكامل وMCP](../user-guide/integrations) و[MCP عن بُعد عبر HTTP](../mcp/remote-mcp)، ويتضمن قسم *العملاء المسجَّلون* في الصفحة الأخيرة
+  قواعد حقول العميل من جانب العميل.
+- [الوصول عبر API](../user-guide/api-access): مفاتيح API.
+- [الأمان والتدقيق](./security-and-audit): سجل التدقيق.
+- [مرجع الإعدادات](./configuration-reference): `ContextIndex:OAuth:*` و`ContextIndex:RemoteMcp:*` و`ContextIndex:PublicBaseUrl`.

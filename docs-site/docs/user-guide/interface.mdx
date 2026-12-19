@@ -36,6 +36,8 @@ Roles and project access are managed under [Users & access](../administration/us
 
 :::
 
+On wide screens the page content is centred between the sidebar and the edge of the window.
+
 ## The sidebar {#the-sidebar}
 
 <Screenshot
@@ -82,6 +84,8 @@ Roles and project access are managed under [Users & access](../administration/us
    Switzerland</span>.
 
 A section without any entry for your role is left out, heading included.
+
+A click on a heading (or <kbd>Enter</kbd> or <kbd>Space</kbd>) opens or closes its section. At first only the first section is open; the section of the page you are on is open too, so the highlighted entry stays visible. This browser remembers which sections you opened or closed, and going to another page never closes one.
 
 The entry of the page you are on is highlighted. Some entries carry a **badge**:
 
@@ -150,6 +154,13 @@ The top bar stays in place while the page scrolls.
 Between the theme and your account, the button with the question mark opens the [help](#help) for the page you are on.
 
 Between the notifications and the language, the heart (<span class="ci-ui" data-key="TopBarSupport">Do you like ContextIndex? Support the project</span>) opens [Support ContextIndex](./support); it is missing when the support page is switched off.
+
+Beside the notifications, two icons show what is running in the background, each with a count while something runs:
+
+- <span class="ci-ui" data-key="TopBarDownloads">Model downloads</span> (administrators only): the chat and embedding model downloads that are running, and those that ended within the last day, with their progress. A chat model opens [Local AI models](./local-ai-models), an embedding model [Models & Embeddings](./models-and-embeddings).
+- <span class="ci-ui" data-key="TopBarIndexing">Indexing runs</span>: the runs that are indexing now in the projects you can read, with project name, stage and progress (the newest 100). A run opens its [run page](./indexing-jobs).
+
+Both update by themselves. In windows narrower than 1440 pixels an icon with nothing to list is hidden, and while one is shown the resource indicator shrinks to its icon.
 
 ### Breadcrumbs {#breadcrumbs}
 
@@ -469,7 +480,7 @@ the page. While the sidebar is collapsed, the instance card is hidden; the entry
 />
 
 1. Collapsed, the sidebar shows the logo, the icons of the entries, and the heart and flag. Every icon has its name as a tooltip;
-   screen readers still read the names.
+   screen readers still read the names. All sections are open there.
 2. <span class="ci-ui" data-key="ExpandNavigation">Expand navigation</span> brings the full sidebar back.
 
 Collapsing gives the page more width, for example for the [graph explorer](./graph-explorer). It is offered on screens of at least

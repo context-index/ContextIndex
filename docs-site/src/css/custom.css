@@ -283,6 +283,21 @@ html[lang] {
   margin-inline-start: auto;
 }
 
+/* The version menu (src/theme/Navbar VersionMenu) is the language menu's control; it sits before the search at the end of the row. */
+.section-tabs-version {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.section-tabs-version + .section-tabs-search {
+  margin-inline-start: 0;
+}
+
+.section-tabs-version-tag {
+  color: var(--ci-text-muted);
+  font-size: var(--ci-text-sm);
+}
+
 .section-tabs-menu {
   display: none !important;
   color: var(--ci-text-2);

@@ -51,11 +51,11 @@
                 </HeaderContent>
                 <RowTemplate>
                     <td data-testid="plugin-host-version-entry" data-plugin="@context.PluginId" data-ui-id="admin.plugins.host-version.entry" data-ui-key="@context.PluginId">
-                        <span class="ci-cell-title">@(context.Name ?? context.PluginId)</span> <span class="ci-mono ci-xs">@context.InstalledVersion</span>
+                        <span class="ci-cell-title">@NameText.Or(context.Name, context.PluginId)</span> <span class="ci-mono ci-xs">@context.InstalledVersion</span>
                         <div class="ci-cell-sub ci-mono">@context.PluginId</div>
                     </td>
                     <td class="ci-mono ci-small" data-testid="plugin-host-version-built-for">@(context.BuiltForHostVersion ?? "–")</td>
-                    <td class="ci-mono ci-small" data-testid="plugin-host-version-available">@(context.AvailableVersion ?? (context.Matches ? "–" : L["PluginHostVersionNotOffered"]))</td>
+                    <td class="ci-mono ci-small" data-testid="plugin-host-version-available">@NameText.Or(context.AvailableVersion, context.Matches ? "–" : L["PluginHostVersionNotOffered"].Value)</td>
                     <td data-testid="plugin-host-version-state" data-matches="@(context.Matches ? "true" : "false")" data-state="@context.Compatibility.State">
                         @if (context.Compatibility.Compatible)
                         {

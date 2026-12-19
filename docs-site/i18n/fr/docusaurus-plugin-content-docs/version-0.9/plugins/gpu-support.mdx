@@ -1,0 +1,62 @@
+---
+title: "Prise en charge des GPU par système"
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+Le cœur intègre la prise en charge de base des GPU sous Windows, macOS et Linux. Les accélérateurs des fabricants sont des extensions facultatives. Sous Linux, les plongements ONNX utilisent WebGPU natif via Vulkan. Le processeur est disponible sur toutes les plateformes et assure le calcul sur les Mac Intel.
+
+| Matériel | Pack du fabricant | Plongements vectoriels | Chat local |
+|---|---|---|---|
+| Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
+| Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
+| Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | WebGPU (Vulkan) / CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | WebGPU (Vulkan) / MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | WebGPU (Vulkan) / OpenVINO | Vulkan |
+| Linux ARM64 | — | WebGPU (Vulkan) | CPU |
+| macOS · Apple Silicon · Apple | — | CoreML | Metal |
+
+## Configuration de l’hôte
+
+Pour utiliser un fournisseur du fabricant, installez le pack correspondant depuis la boutique d’extensions, puis installez ou configurez son environnement d’exécution. Sélectionnez le GPU ou CoreML dans l’[onglet matériel](../user-guide/models-and-embeddings.mdx#hardware) du modèle de plongements. Réglez l’accélération du chat local sur le mode automatique et rechargez le modèle. Redémarrez l’hôte après l’installation d’un autre moteur de chat natif.
+
+Sous Linux x64 natif, installez le pilote de votre distribution. Après acceptation de la licence, le pack NVIDIA installe CUDA 13 pour les plongements et séparément CUDA 12 pour le chat. AMD nécessite ROCm et Intel nécessite OpenVINO, avec une extension de fournisseur compatible avec ONNX Runtime.
+
+**`gpu-nvidia` / `gpu-amd` (ROCm)** — Sous Linux, configurez Docker avec NVIDIA Container Toolkit. Pour AMD, attribuez à RENDER_GID et VIDEO_GID les identifiants des groupes propriétaires de `/dev/dri/renderD*` et `/dev/kfd`.
+
+Par défaut, le NVIDIA Container Toolkit utilise `compute,utility`. Ainsi, `nvidia-smi` peut détecter le GPU même si le pilote Vulkan de NVIDIA et son manifeste (ICD) manquent. Le chat local et les embeddings WebGPU ont besoin de ce pilote. À la création du conteneur, ajoutez `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` à `docker run`. Sur Kaggle ou dans un cluster Kubernetes qui impose ces capacités, utilisez le module d’accélération NVIDIA (CUDA) lorsqu’il est disponible.
+
+**Conteneurs CUDA uniquement (Kaggle, valeur par défaut de Docker `compute,utility`).** Sans la capacité `graphics`, il n’y a pas de GPU Vulkan, mais CUDA fonctionne. Avec le module d’accélération NVIDIA installé, ContextIndex planifie les embeddings sur le fournisseur CUDA du module et charge les modèles de chat avec la build llama.cpp CUDA du module, en transférant sur le GPU toutes les couches qui tiennent, sans pilote Vulkan. Installez les deux composants du module (le runtime CUDA et la build llama.cpp CUDA) et redémarrez l’hôte une fois après l’installation de la build du chat. Les pages matérielles indiquent le chemin utilisé (par exemple `CUDA via le pack NVIDIA acceleration`). Si le fournisseur ne peut pas s’exécuter, le modèle reste sur le CPU et la raison est affichée.
+
+Le profil AMD monte le répertoire ROCm de l’hôte en lecture seule dans `/opt/rocm`. Définissez `ROCM_PATH` pour un autre emplacement. Les bibliothèques doivent être compatibles avec la distribution du conteneur. Placez l’extension MIGraphX compatible dans `/opt/rocm/lib` ou indiquez son chemin absolu dans le conteneur.
+
+`/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+Le conteneur par défaut utilise le processeur. Pour AMD ou Intel, donnez accès au périphérique de rendu avec la commande suivante. Pour NVIDIA, utilisez le profil gpu-nvidia avec NVIDIA Container Toolkit et le pilote Vulkan ICD de l’hôte. Les deux profils calculent les plongements sans pack du fabricant.
+
+```sh
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+docker compose -f compose.gpu.yaml --profile gpu-vulkan up --build -d
+```
+
+```sh
+docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
+# AMD
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+export VIDEO_GID=$(stat -c %g /dev/kfd)
+docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
+```
+
+Après le chargement, vérifiez le fournisseur actif et le nombre de couches transférées dans le diagnostic matériel. WSL 2 peut exposer le GPU NVIDIA alors qu’ONNX Runtime ne détecte aucun GPU utilisable. Le passage au processeur est indiqué pour chaque modèle.
+
+```sh
+curl -fsS "http://127.0.0.1:${CONTEXTINDEX_GPU_PORT:-5184}/api/v1/health" | jq .embeddingDevices
+contextindex embedding hardware show
+contextindex extensions acceleration
+contextindex chat models health
+```
+
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) · [ROCm](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/) · [OpenVINO](https://docs.openvino.ai/)

@@ -208,6 +208,8 @@ public static class SystemCommands
         yield return Api.Get("source-policy check", "<path>", "Check a folder path (or --remote url) against the source policy without saving.", "GET /api/v1/admin/source-policy/check",
             c => RemoteApi.Query("api/v1/admin/source-policy/check", ("path", c.Argument(0, "path")), ("gitMode", c.Has("remote") ? "RemoteMirror" : null), ("remoteUrl", c.Value("remote"))),
             null, [CliOption.Text("remote", "url", "Check a remote repository URL.")]);
+        yield return Api.Get("source-policy folders", "[<path>]", "List the folders you may choose as source folders (no path: the starting folders).", "GET /api/v1/admin/source-policy/folders",
+            c => RemoteApi.Query("api/v1/admin/source-policy/folders", ("path", c.OptionalArgument(0))));
         yield return new("support", "", "The support links of this installation (Help & support page).", CliModes.Local, [], null, [], SupportAsync,
             Details: "The links come from the configuration (ContextIndex:Support); there is no setting to change at run time.");
     }

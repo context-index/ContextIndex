@@ -52,7 +52,8 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `src/pages/` | The home page, and `/docs`, which leads to the getting-started page (the build also writes `docs/index.html` for `/docs/`). |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
 | `screenshots/` | Not in main (ignored by Git): the screenshots, fetched from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). See "Screenshots". |
-| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build). |
+| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build), `docs-version.mjs` (the release step of the versions), `docs-versions.cjs` (their layout), `fetch-version-screenshots.mjs`, `check-site-size.mjs` (see [Versions](#versions)). |
+| `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` | The cut versions of the documentation; absent until the first release is cut. See [Versions](#versions). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 | `static/img/flags/` | The nine flags of the language menu (flag-icons, MIT, the same files as the product and the website). |
 
@@ -145,7 +146,7 @@ committed here and not pushed yet). Options: `--remote`, `--branch`, `--depth 1`
 After a generator run: commit the images in `docs-site/screenshots` (one commit per language is fine) and `src/data/screenshots.json` in
 main; **push `docs-screenshots` first**, then main, so main never lists images the branch does not have.
 
-The production build copies verified images to `build/img/docs`, shared by all languages.
+The production build copies verified images to `build/img/docs`, shared by all languages and versions, each named by its content (see [Versions](#versions)).
 The GitHub Pages workflow builds every locale on docs changes to main and on manual dispatch.
 To publish, select **Settings → Pages → Build and deployment → Source → GitHub Actions** and run **Docs site** on main.
 The workflow checks the publishing source before uploading or deploying. The public site is `https://docs.contextindex.ch/`,
@@ -160,6 +161,88 @@ shadow around the window or the component, 40 px on every side; WebP in full col
 | Page view | Where something is on a page (the setup page, Local AI models, Model events) | The page at 1200 × 900 CSS pixels in a browser window with a title bar and the address. Cut at a natural boundary, or faded out where the page goes on. 1100 CSS pixels wide. |
 | Detail view | One component (a model card, the connection checks, a setup step) | The component on its own, at the app's size. A part of a larger card gets a panel in that card's colour. A tall component is cut around its marked parts and faded out. |
 | Annotated | Either of them with numbered callouts | Up to five marks: a ring held off the text and controls (10 pixels, less only where a neighbour is closer) and a light veil over the rest. Six marks and more (forms, the model card): number badges only. Badges sit in the start margin (right in Arabic), level with the first line or control of the marked part, in one column where the layout allows; a control further in gets its badge right before it (right after it when there is no room). Badges never cover text or controls. |
+
+## Versions
+
+The documentation exists once per minor release, with Docusaurus' own versioning, and as "Next" for main:
+
+| Address | Shows |
+|---|---|
+| `/docs/…` | the latest release (the first name in `versions.json`) |
+| `/docs/0.9/…` | an older release |
+| `/docs/next/…` | the pages of main ("Next", Docusaurus' `current`) |
+
+The version menu below the top bar (`src/theme/Navbar`, `VersionMenu`) switches between them and appears once a version is cut. The section
+tabs and the screenshots stay in the version that is open (`src/theme/NavbarItem`, `src/components/Screenshot.tsx`). Before the first
+version is cut, the site is unversioned: there is no `versions.json` and `/docs` is main, exactly as before.
+
+A version is named after the minor of its releases: `0.9.0-beta.7`, `0.9.0` and `0.9.3` are all `0.9`, so a patch release updates the
+version of its minor and the next minor starts a new one. Its files (`scripts/docs-versions.cjs` knows the layout):
+
+| Path | Content |
+|---|---|
+| `versions.json` | The cut versions, newest first. |
+| `versioned_docs/version-<name>/` | The English pages as they were when the version was cut. |
+| `versioned_sidebars/version-<name>-sidebars.json` | `sidebars.ts`, evaluated. |
+| `i18n/<code>/docusaurus-plugin-content-docs/version-<name>/` and `version-<name>.json` | The translated pages and the sidebar labels. |
+| `versioned_screenshots/version-<name>.json` | The screenshots the pages showed: name, language and theme, the SHA-256 of the image, its size and numbered marks, the commit of `docs-screenshots` and the tag `docs-screenshots-<name>`. |
+
+The generated release notes page (`docs/release-notes.md`) is not part of a snapshot: the build writes it into every version
+(`scripts/release-notes.cjs`), so each version lists every release.
+
+### Cutting a version at a release
+
+One step per release, in the pull request that adds the release's notes to `CHANGELOG.md` (docs/RELEASING.md moved to the developer guide:
+*Contributing and releases → Cutting the documentation version*). On the commit that is being released (for a patch release of an older
+minor: on its `release/X.Y` branch, not on main; the step copies the pages as they are in the checkout):
+
+```bash
+cd docs-site
+npm ci
+npm run fetch-screenshots                      # the images of the current captures; the step reads their hashes
+npm run docs-version -- cut 0.9.0-beta.7       # creates the version 0.9, or updates it
+npm run docs-version -- check                  # every file of every version is there, no folder is unlisted
+```
+
+Commit what it wrote (`versions.json`, `versioned_*`, the version folders of `i18n/`). It also prints the commands that keep the images
+reachable; the owner runs them once per cut, before the site is built, because main's images change after the cut:
+
+```bash
+git tag -f docs-screenshots-0.9 <commit of docs-screenshots>
+git push -f origin docs-screenshots-0.9
+```
+
+Rehearse on a copy: `cp -r docs-site /tmp/site-copy` (without `node_modules`, `build` and `screenshots`; the registry
+`../tools/media/screenshots/screenshots.registry.json` must exist next to the copy), then
+`node scripts/docs-version.mjs cut 0.9.0 --site /tmp/site-copy/docs-site --allow-missing-screenshots`. `--dry-run` only reports.
+`tests/docs-versions.test.mjs` does this on a small throwaway site (`npm test`).
+
+A version is not rebuilt from its own source: the components of `src/` are shared by all versions. Keep their properties backward
+compatible (an old page must keep rendering), and correct a version's pages only for an error in a published release.
+
+### Screenshots and the size of the site
+
+The images are the bulk of the site (about 700 MB for one version), and GitHub Pages accepts 1 GB. Two measures keep versions cheap:
+
+- **One file per content.** The build publishes every image once, as `img/docs/<first 16 hex digits of its SHA-256>.webp`, whichever
+  language, theme or version shows it (`scripts/current-screenshots.cjs`, `servedPath`). A version adds only the images that differ from
+  every other version. The development server still serves `screenshots/` under the images' own names.
+- **Old images stay on the branch.** A version's manifest records the content hash of each image. The images of main change after the
+  cut, so `npm run fetch-version-screenshots` (CI: `--strict`) takes those that no longer exist among the current ones from the tag
+  `docs-screenshots-<version>` into `screenshots/versions/<hash>.webp`; every image is checked against its hash. Nothing is copied into
+  `versioned_*`, and no image of a version is stored twice. A page whose image is missing shows the usual "being prepared" notice.
+
+`npm run build` fails when the build is larger than `DOCS_MAX_SITE_MB` (default 950) and always prints where the bytes are
+(`scripts/check-site-size.mjs`). Every version also adds the HTML of nine languages (the pages, the search index): when the budget runs
+out, build fewer versions with `DOCS_ONLY_VERSIONS=current,0.10` (comma-separated, `current` is Next; the latest release is always built),
+or shrink the images. Hosting images outside the artefact, for example as release assets, would need a second origin and was not chosen.
+
+### The application's Help links
+
+The Help icon opens the page in the version of the running build: `docs/0.9/…` for any 0.9 release, `docs/next/…` for a development build
+(`DocumentationOptions.ResolveVersion`, `DocumentationLinks`). `ContextIndex:Documentation:Version` overrides it (`latest` links the unprefixed
+address, for a mirror that holds one version only). The release step above therefore belongs to the first release of a minor: until the
+version exists, its Help links lead nowhere.
 
 ## Translating
 

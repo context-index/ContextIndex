@@ -62,6 +62,7 @@ leere Installation sehen.
 | `projects/` | Eine SQLite-Datenbank pro Projekt (`ContextIndex:Storage:SqliteDirectory` ändert den Speicherort). Projekte mit PostgreSQL haben ihre Datenbank stattdessen auf dem Server. |
 | `models/` | Die Embedding-Modelle, ein Ordner pro Modell (`model.onnx`, `tokenizer.json`, …). |
 | `chat-models/` | Die lokalen Chat-Modelle (GGUF-Dateien), die Ergebnisse des GPU-Selbsttests (`.gpu-selftest.json`) und die mit dem NVIDIA-Beschleunigungspaket einmal kompilierten CUDA-Kernel (`.cuda-cache/`); `ContextIndex:Chat:ModelsDirectory` ändert den Speicherort. |
+| `chat-attachments/` | An Chat-Fragen angehängte Bilder und Dateien, ein Ordner je Unterhaltung, mit der Unterhaltung gelöscht; `ContextIndex:Chat:AttachmentsDirectory` ändert den Speicherort. |
 | `keys/` | Der Data-Protection-Schlüsselbund und die generierten OAuth-Signatur- und Verschlüsselungsschlüssel. **Geheim.** |
 | `certificates/` | Stammzertifikate, auf die Datenbankverbindungen über den Dateinamen verweisen können ([Datenbankverbindungen](./database-connections), TLS). |
 | `plugins/` | Installierte Plugins (`ContextIndex:Plugins:Directory` ändert den Speicherort); `plugin-native/` enthält ihre nativen Bibliotheken. |

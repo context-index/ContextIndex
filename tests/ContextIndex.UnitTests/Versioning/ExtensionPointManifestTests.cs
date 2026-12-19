@@ -29,20 +29,21 @@ public sealed class ExtensionPointManifestTests
         // 1.4 stays reserved for repository connectors (no capability has it); 1.5 is attachments; 1.6 is one revision for the search reranker,
         // the data store, the declared permissions, the UI contributions and the token analytics; 1.7 adds relation target projects, the
         // conditional data delete and the live project state of UI callbacks; 1.8 adds the key lookup in linked projects and the project links
-        // for analyzers and UI callbacks; 1.9, the current revision, adds the Git mode ClientSync (no new capability).
+        // for analyzers and UI callbacks; 1.9 adds the Git mode ClientSync (no new capability); 1.10, the current revision, adds chat attachments.
         Assert.Equal(5, PluginApiRevisions.Attachments);
         Assert.Equal(6, PluginApiRevisions.SearchReranker);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.DataStore);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.Permissions);
-        Assert.Equal(9, PluginApiRevisions.Current);
-        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.ClientSyncGitMode);
+        Assert.Equal(10, PluginApiRevisions.Current);
+        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.ChatAttachments);
+        Assert.Equal(9, PluginApiRevisions.ClientSyncGitMode);
         Assert.Equal(7, PluginApiRevisions.ExplicitRelationTargetProject);
         Assert.Equal(7, PluginApiRevisions.ConditionalDataDelete);
         Assert.Equal(7, PluginApiRevisions.UiLiveProjectState);
         Assert.Equal(8, PluginApiRevisions.LinkedProjectKeyLookup);
         Assert.Equal(8, PluginApiRevisions.ProjectLinks);
         Assert.True(PluginApiRevisions.SearchReranker < PluginApiRevisions.Current);
-        Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.Current);
+        Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.ClientSyncGitMode);
         Assert.True(PluginApiRevisions.Attachments < PluginApiRevisions.Permissions);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.UiContributions);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.TokenAnalytics);
@@ -56,8 +57,15 @@ public sealed class ExtensionPointManifestTests
             Assert.Contains(PluginManifestReader.Validate(Manifest($"\"content-analyzer\", \"{capability}\"", 4)), e => e.Contains("needs plugin API 1.5", StringComparison.Ordinal));
         }
         // 11 of the first release of plugin API 1.3, plus npu-acceleration (NPU plugins) and top-bar-indicators (GPU usage in
-        // the top bar); search-reranker, ui-contributions and notification-types came with 1.6.
-        Assert.Equal(16, PluginExtensionPoints.All.Count);
+        // the top bar); search-reranker, ui-contributions and notification-types came with 1.6, chat-attachments with 1.10.
+        Assert.Equal(17, PluginExtensionPoints.All.Count);
+        var attachments = PluginExtensionPoints.Find(PluginExtensionPoints.ChatAttachments)!;
+        Assert.Equal(ExtensionCardinality.Multiple, attachments.Cardinality);
+        Assert.True(attachments.AllowsFeature(["chat-images"]));
+        Assert.True(attachments.AllowsFeature(["chat-files"]));
+        Assert.False(attachments.AllowsFeature(["branding"]));
+        Assert.Empty(PluginManifestReader.Validate(Manifest("\"chat-attachments\"", 10)));
+        Assert.Contains(PluginManifestReader.Validate(Manifest("\"chat-attachments\"", 9)), e => e.Contains("needs plugin API 1.10", StringComparison.Ordinal));
         Assert.Equal(PluginExtensionPoints.All.Count, PluginExtensionPoints.All.Select(p => p.Name).Distinct().Count());
         var reranker = PluginExtensionPoints.Find(PluginExtensionPoints.SearchReranker)!;
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginCapabilities.RevisionOf(reranker.Name));

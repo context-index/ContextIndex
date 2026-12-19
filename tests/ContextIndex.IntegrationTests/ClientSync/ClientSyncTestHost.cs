@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Buffers.Binary;
+using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -10,8 +11,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using ContextIndex.Core.ClientAgents;
+using ContextIndex.Core.Events;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Events;
 using ContextIndex.Modules.ClientSync;
 using ContextIndex.Modules.Projects;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -74,9 +77,32 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
 
     }
 
+    private readonly ConcurrentDictionary<Guid, TaskCompletionSource> handledRuns = new();
+    private int watchingRuns;
+
+    private TaskCompletionSource HandledOf(Guid runId) => handledRuns.GetOrAdd(runId, _ => new(TaskCreationOptions.RunContinuationsAsynchronously));
+
+    /// <summary>
+    /// Starts recording when the server has handled the end of an index run. The publisher raises <c>Published</c> after every handler of
+    /// <see cref="IndexRunCompleted"/> ran (among them the one that releases the run's generation pins), so it is the point where the run's end is
+    /// complete; the run's final status in the database is saved before that.
+    /// </summary>
+    public void WatchIndexRuns()
+    {
+        if (Interlocked.Exchange(ref watchingRuns, 1) == 1) return;
+        Services.GetRequiredService<DomainEventPublisher>().Published += e =>
+        {
+            if (e is IndexRunCompleted completed) HandledOf(completed.Run.Id).TrySetResult();
+        };
+    }
+
+    /// <summary>Completes when every handler of the end of run <paramref name="runId"/> has run (needs <see cref="WatchIndexRuns"/> before the run).</summary>
+    public Task RunEndHandledAsync(Guid runId) => HandledOf(runId).Task.WaitAsync(TimeSpan.FromSeconds(30));
+
     /// <summary>Creates the admin, switches the client agent on with <paramref name="policy"/> (default: the defaults, enabled).</summary>
     public async Task StartAsync(ClientAgentPolicy? policy = null)
     {
+        WatchIndexRuns();
         await EnsureAdminAsync();
         await SetPolicyAsync(policy ?? new ClientAgentPolicy { Enabled = true });
     }

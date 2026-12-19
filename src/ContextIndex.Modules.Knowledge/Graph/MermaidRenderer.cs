@@ -27,8 +27,6 @@ public static class MermaidRenderer
             var (open, close) = Shape(node.Kind);
             sb.Append("    ").Append(ids[node.Key]).Append(open).Append('"').Append(label).Append('"').Append(close).Append('\n');
         }
-        var linkIndex = 0;
-        var dotted = new List<int>();
         foreach (var edge in edges)
         {
             if (!ids.TryGetValue(edge.From, out var from) || !ids.TryGetValue(edge.To, out var to)) continue;
@@ -40,8 +38,6 @@ public static class MermaidRenderer
                 _ => $" -.->|\"{label} ?\"| ",
             };
             sb.Append("    ").Append(from).Append(arrow).Append(to).Append('\n');
-            if (edge.Certainty is not ("verified" or "documented")) dotted.Add(linkIndex);
-            linkIndex++;
         }
         sb.Append("    classDef root fill:#1f6feb,color:#fff,stroke:#0b3d91;\n");
         sb.Append("    classDef db fill:#fff4e5,stroke:#b26b00,color:#3d2600;\n");
