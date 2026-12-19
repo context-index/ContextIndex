@@ -130,6 +130,24 @@ function themeSyncPlugin(context: LoadContext): Plugin {
   };
 }
 
+/** The search reads its index compressed, as `npm run build` stores it (scripts/compress-search-index.mjs, scripts/search-index-loader.cjs). */
+function compressedSearchIndexPlugin(): Plugin {
+  return {
+    name: 'ci-compressed-search-index',
+    configureWebpack: () => ({
+      module: {
+        rules: [
+          {
+            test: /docusaurus-search-local[\\/]dist[\\/]client[\\/]client[\\/]theme[\\/]worker\.js$/,
+            enforce: 'pre',
+            use: [path.join(__dirname, 'scripts/search-index-loader.cjs')],
+          },
+        ],
+      },
+    }),
+  };
+}
+
 /** The label of the "Get started" section tab in the build's language (i18n/<locale>/docusaurus-theme-classic/navbar.json). */
 function getStartedLabel(context: LoadContext): string {
   const {currentLocale, defaultLocale} = context.i18n;
@@ -199,7 +217,7 @@ const config: Config = {
     performanceOrigin: PERFORMANCE_ORIGIN,
     licenseUrl: LICENSE_URL,
   },
-  plugins: [screenshotsPlugin, themeSyncPlugin, docsIndexPlugin],
+  plugins: [screenshotsPlugin, themeSyncPlugin, docsIndexPlugin, compressedSearchIndexPlugin],
   url: SITE_URL,
   baseUrl: BASE_URL,
   trailingSlash: false,
