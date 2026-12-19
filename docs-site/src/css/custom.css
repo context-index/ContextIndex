@@ -485,14 +485,16 @@ html.docs-wrapper .main-wrapper {
     padding-top: 0 !important;
   }
 
-  .theme-doc-sidebar-container [class*='collapseSidebarButton'] {
+  /* The button only: the substring also matches the arrow icon inside it (collapseSidebarButtonIcon), which then got the border,
+     margin and height of the button and drew the arrows outside it. */
+  .theme-doc-sidebar-container button[class*='collapseSidebarButton'] {
     border: 1px solid var(--ci-border);
     border-radius: var(--ci-radius-sm);
     margin: 8px 12px 16px;
     height: 36px;
   }
 
-  [class*='expandButton'] {
+  div[class*='expandButton']:not([class*='expandButtonIcon']) {
     border-inline-end: 1px solid var(--ci-border);
   }
 }
