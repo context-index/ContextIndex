@@ -38,11 +38,6 @@ on:
         type: choice
         options: [maintainer/docs-screenshots-trial, docs-screenshots]
         default: maintainer/docs-screenshots-trial
-  # TESTING ONLY, removed before the pull request is ready: a workflow file runs from a branch only by a push to that branch until it is
-  # on the default branch. The push run uses the fallbacks of the plan step (trial branch, never docs-screenshots).
-  push:
-    branches: [maintainer/docs-screenshots-actions]
-    paths: [".github/workflows/docs-screenshots.yml", "scripts/ci/docs-screenshots-*.py"]
 
 permissions:
   contents: read
@@ -78,12 +73,12 @@ jobs:
       - name: Check the inputs and plan the jobs
         id: plan
         env:
-          IN_LANGUAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.languages || 'de' }}
-          IN_THEMES: ${{ github.event_name == 'workflow_dispatch' && inputs.themes || 'dark' }}
-          IN_IDS: ${{ github.event_name == 'workflow_dispatch' && inputs.ids || 'setup/' }}
-          IN_EXCLUDE: ${{ github.event_name == 'workflow_dispatch' && inputs.exclude || 'gpu,postgres' }}
-          IN_SELECTION: ${{ github.event_name == 'workflow_dispatch' && inputs.selection || 'full' }}
-          IN_TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'maintainer/docs-screenshots-trial' }}
+          IN_LANGUAGES: ${{ inputs.languages }}
+          IN_THEMES: ${{ inputs.themes }}
+          IN_IDS: ${{ inputs.ids }}
+          IN_EXCLUDE: ${{ inputs.exclude }}
+          IN_SELECTION: ${{ inputs.selection }}
+          IN_TARGET: ${{ inputs.target }}
         run: python3 scripts/ci/docs-screenshots-plan.py >> "$GITHUB_OUTPUT"
 
   # The admin, workspace and troubleshooting steps need the working installation of the models step (indexed example projects, the
