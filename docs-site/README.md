@@ -52,7 +52,7 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `src/pages/` | The home page, and `/docs`, which leads to the getting-started page (the build also writes `docs/index.html` for `/docs/`). |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
 | `screenshots/` | Not in main (ignored by Git): the screenshots, fetched from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). See "Screenshots". |
-| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build), `docs-version.mjs` (the release step of the versions), `docs-versions.cjs` (their layout), `fetch-version-screenshots.mjs`, `check-site-size.mjs` (see [Versions](#versions)). |
+| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build), `docs-version.mjs` (the release step of the versions), `docs-versions.cjs` (their layout), `fetch-version-screenshots.mjs`, `compress-search-index.mjs` with `search-index-loader.cjs`, `check-site-size.mjs` (see [Versions](#versions)). |
 | `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` | The cut versions of the documentation; absent until the first release is cut. See [Versions](#versions). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 | `static/img/flags/` | The nine flags of the language menu (flag-icons, MIT, the same files as the product and the website). |
@@ -231,6 +231,12 @@ The images are the bulk of the site (about 700 MB for one version), and GitHub P
   cut, so `npm run fetch-version-screenshots` (CI: `--strict`) takes those that no longer exist among the current ones from the tag
   `docs-screenshots-<version>` into `screenshots/versions/<hash>.webp`; every image is checked against its hash. Nothing is copied into
   `versioned_*`, and no image of a version is stored twice. A page whose image is missing shows the usual "being prepared" notice.
+
+The search indexes (one per language and version, 14 to 22 MB of JSON each) are stored compressed: after the build,
+`scripts/compress-search-index.mjs` replaces every `search-index.json` with `search-index.json.gz`, about a quarter of the size, and the
+search decompresses it in the browser (`src/components/searchIndex.ts`). The search plugin has no option for this, so
+`scripts/search-index-loader.cjs` changes the one line of its worker that reads the index; the build fails when a plugin update changes
+that line. `docusaurus build` without the npm script leaves the plain files, which the search reads as well.
 
 `npm run build` fails when the build is larger than `DOCS_MAX_SITE_MB` (default 950) and always prints where the bytes are
 (`scripts/check-site-size.mjs`). Every version also adds the HTML of nine languages (the pages, the search index): when the budget runs
