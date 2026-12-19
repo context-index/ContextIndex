@@ -57,6 +57,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | Projektfreigaben (Benutzer, Rollen, Gruppen). | Administrator |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | Effektive Quellordner-Richtlinie (erlaubte Wurzeln, gesperrtes Datenverzeichnis, Remote-Hosts) und die registrierten Ordner, die dagegen verstossen, mit der Konfiguration, die das behebt. | Administrator |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | Einen Ordnerpfad (oder mit gitMode=RemoteMirror eine Remote-URL) gegen die Quellrichtlinie prüfen, ohne etwas zu speichern. | Administrator |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | Listet die Ordner, die ein Administrator als Quellordner wählen darf, eine Ebene nach der anderen (nur Ordnernamen, nie Dateien). | Administrator |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | Audit-Protokoll (neueste zuerst), filterbar nach Akteur, Aktion, Bereich, Kanal, Ziel und Zeit. | Administrator |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100.000 Einträge; wird auditiert). | Administrator |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | Hugging Face nach Embedding-Modellen mit ONNX-Export durchsuchen (feature-extraction und sentence-similarity; zwei ausgehende HTTPS-Anfragen): Filter für Sprache, mehrsprachig, freizügige Lizenz, geschätzte Grösse und Genauigkeit; sortiert nach Downloads, Likes oder Aktualisierung. | Administrator |
@@ -128,7 +129,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Startet die Verknüpfung dieser Installation mit einem ContextIndex-Cloud-Konto (Device Flow): gibt den Code zurück, den du im Browser freigibst. | Administrator |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Hebt die Verknüpfung dieser Installation mit dem ContextIndex-Cloud-Konto auf (oder bricht eine laufende Verknüpfung ab); installierte Lizenzen bleiben erhalten. | Administrator |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Prüft einmal, ob die Verknüpfung freigegeben wurde (beachtet das Intervall der Cloud); wenn ja, wird das Instanz-Token verschlüsselt gespeichert. | Administrator |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Setzt die Lizenz-E-Mail: das Konto dieser Installation, für das Plätze aktiviert werden (leer: der handelnde Administrator). | Administrator |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Setzt die Lizenz-E-Mail (das Konto dieser Installation, für das Plätze aktiviert werden; leer: der handelnde Administrator) und ob der signierte Katalog automatisch geprüft wird (catalogAutoCheck, standardmässig an; weggelassen: unverändert). | Administrator |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | Der Cloud-Store: der geprüfte Katalog genau dieser ContextIndex-Version mit dem, was hier installiert und lizenziert ist. | Administrator |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Ruft den signierten Cloud-Katalog dieser ContextIndex-Version ab und prüft ihn mit dem Lizenzschlüssel der Cloud (es wird nichts installiert). | Administrator |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Die aktuellen Lizenzbedingungen (Version und Link), angezeigt mit der Bestätigung der nicht-kommerziellen Nutzung einer kostenlosen Personal-Lizenz. | Administrator |
@@ -2124,6 +2125,42 @@ Einen Ordnerpfad (oder mit gitMode=RemoteMirror eine Remote-URL) gegen die Quell
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+Listet die Ordner, die ein Administrator als Quellordner wählen darf, eine Ebene nach der anderen (nur Ordnernamen, nie Dateien).
+
+Ohne path: die Startordner (die vom Docker-Host eingebundenen Ordner, sonst die erlaubten Quell-Stammordner, sonst die lokalen Laufwerke). Mit path (ein Serverpfad oder der Host-Pfad eines eingebundenen Ordners): seine Unterordner. displayPath ist der Host-Pfad in Docker; registriere path. selectable: Die Quellrichtlinie akzeptiert den Ordner. Links, die den Startordner verlassen, Netzwerkpfade und geschützte Orte werden nie aufgelistet. Schreibgeschützte API-Schlüssel werden abgewiesen.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `path` | Abfrage | Zeichenfolge | nein |  | Der Ordner, dessen Unterordner aufgelistet werden (ein Serverpfad oder der Host-Pfad eines vom Docker-Host eingebundenen Ordners); leer: die Startordner. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -5187,7 +5224,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Setzt die Lizenz-E-Mail: das Konto dieser Installation, für das Plätze aktiviert werden (leer: der handelnde Administrator).
+Setzt die Lizenz-E-Mail (das Konto dieser Installation, für das Plätze aktiviert werden; leer: der handelnde Administrator) und ob der signierte Katalog automatisch geprüft wird (catalogAutoCheck, standardmässig an; weggelassen: unverändert).
 
 | | |
 |---|---|
@@ -7947,6 +7984,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `tokenUnreadable` | boolesch | ja |  |
 | `freeLicenses` | Array von [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | ja |  |
 | `suggestedEmail` | Zeichenfolge, null zulässig | nein |  |
+| `catalogAutoCheck` | boolesch | nein | Standard: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +8030,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `licenseEmail` | Zeichenfolge, null zulässig | ja |  |
+| `catalogAutoCheck` | boolesch, null zulässig | nein |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
@@ -9003,6 +9042,33 @@ Ein Provider, den das Paket für ein Gerät nutzen kann.
 |---|---|---|---|
 | `keys` | Array von Zeichenfolgen, null zulässig | ja |  |
 | `projectId` | Zeichenfolge, null zulässig | ja |  |
+
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `displayPath` | Zeichenfolge | ja |  |
+| `selectable` | boolesch | ja |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+Typ: einer der Werte `Invalid`, `NotAllowed`, `NotFound`, null zulässig.
+
+### `FolderListing` {#schema-folderlisting}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `path` | Zeichenfolge, null zulässig | nein |  |
+| `displayPath` | Zeichenfolge, null zulässig | nein |  |
+| `parent` | Zeichenfolge, null zulässig | nein |  |
+| `selectable` | boolesch | nein |  |
+| `folders` | Array von [`FolderBrowseEntry`](#schema-folderbrowseentry) | nein |  |
+| `truncated` | boolesch | nein |  |
+| `hostFolders` | boolesch | nein |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem), null zulässig | nein |  |
+| `message` | Zeichenfolge, null zulässig | nein |  |
 
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
@@ -10904,7 +10970,7 @@ Eine Zusammenfassung gemessener Aufrufe.
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-Typ: einer der Werte `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`.
+Typ: einer der Werte `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`, `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

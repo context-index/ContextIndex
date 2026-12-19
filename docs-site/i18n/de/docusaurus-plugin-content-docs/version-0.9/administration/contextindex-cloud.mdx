@@ -1,0 +1,230 @@
+---
+unlisted: true
+title: "ContextIndex Cloud"
+description: "Den Server mit einem Konto der ContextIndex Cloud verknüpfen, der Cloud-Store dieser Version, die kostenlose Lizenz, die kostenlose Plugins automatisch bekommen, die automatische Installation und Verlängerung von Lizenzen mit Kulanzzeit und was offline geschieht."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Die **ContextIndex Cloud** stellt die Lizenzen der Plugins von ContextIndex aus, zum Beispiel die kostenlosen Lizenzen kostenloser Plugins. Unter **Administration → Plugins → ContextIndex Cloud** verknüpft ein
+Administrator den Server mit einem Cloud-Konto, sieht den **Cloud-Store** genau dieser ContextIndex-Version und holt Lizenzen; der Server
+installiert und verlängert sie automatisch.
+
+:::note[Store und Offline-Installationen]
+Die Betaversion verbindet sich standardmässig mit dem produktiven Store unter `https://account.contextindex.ch`. Seine kostenlosen Plugins (Dark Mode und die Beschleunigungs-Plugins für NVIDIA, AMD und Intel) bekommen ihre kostenlose Lizenz automatisch, wenn du sie installierst; siehe [Lizenzen für kostenlose Plugins](#free-plugin-licences).
+
+Für eine vom Internet getrennte Installation setzt du `ContextIndex:Commerce:Enabled` auf `false` (Umgebungsvariable `ContextIndex__Commerce__Enabled=false`) und startest den Server neu. Dadurch wird der Cloud-Store ausgeblendet und der Server sendet keine Anfragen mehr an die ContextIndex Cloud. Die Cloud-Statusabfrage meldet `enabled=false`. Store-Anfragen erhalten den HTTP-Status `409`.
+:::
+
+## Den Server mit einem Konto verknüpfen
+
+Als Administrator kannst du im Benutzermenü <span class="ci-ui" data-key="CloudTitle">ContextIndex Cloud</span> auswählen, um direkt zum Kontobereich im Plugin-Store zu gelangen. Im Menü siehst du, ob die Verknüpfung aussteht, der Server noch nicht verknüpft ist oder mit welcher E-Mail-Adresse er verknüpft ist.
+
+<Screenshot name="interface/user-menu-cloud" pending alt="Das Benutzermenü zeigt die E-Mail-Adresse des verknüpften Cloud-Kontos" />
+
+1. Wähle <span class="ci-ui" data-key="CloudLink">Mit einem Konto verknüpfen</span>. Der Server fordert bei der Cloud einen Code an (Device Authorization, RFC 8628).
+2. Öffne die Freigabeseite, melde dich mit dem Code an, der an deine E-Mail geschickt wurde, prüfe den Code und den Servernamen und gib ihn frei.
+3. Die Seite bemerkt die Freigabe innerhalb von Sekunden. Der Server speichert sein **Instanz-Token verschlüsselt** mit den
+   Data-Protection-Schlüsseln des Servers (nie im Klartext, nie protokolliert) und ruft die Lizenzen des Kontos ab.
+
+Solange die Verknüpfung aussteht, zeigt der Bereich den Code. <span class="ci-ui" data-key="CloudApprove">Freigabeseite öffnen</span> öffnet die Bestätigungsseite mit dem Code in einem neuen Tab; <span class="ci-ui" data-key="Cancel">Abbrechen</span> bricht das Verknüpfen ab.
+
+<Screenshot
+  name="plugins/cloud-pending"
+  pending
+  alt="Eine ausstehende Verknüpfung: der Code, die Schaltfläche zur Bestätigungsseite und Abbrechen"
+/>
+
+<span class="ci-ui" data-key="CloudUnlink">Verknüpfung aufheben</span> entfernt die Verknüpfung (die Cloud wird informiert, wenn sie erreichbar ist); installierte Lizenzen bleiben. Die
+<span class="ci-ui" data-key="CloudLicenseEmail">Lizenz-E-Mail</span> ist das Konto dieser Installation, für das Plätze aktiviert werden (leer: der Administrator, der handelt).
+
+Ist der Server verknüpft, zeigt der Abschnitt das Konto und wer den Server wann verknüpft hat. <span class="ci-ui" data-key="CloudSyncLicenses">Lizenzen jetzt prüfen</span> ruft die Lizenzen des Kontos ab, installiert neue und erneuerte Lizenzen und aktiviert ihre Plätze; <span class="ci-ui" data-key="CloudCheck">Prüfen</span> fragt den Status der Cloud ab und lädt den Abschnitt neu.
+
+Über die CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.
+
+## Der Cloud-Store
+
+<span class="ci-ui" data-key="CloudStoreRefresh">Katalog prüfen</span> lädt den signierten Katalog **genau dieser ContextIndex-Version** herunter
+(`/catalog/v1/hosts/<version>/index.json`) und prüft seine Signatur mit dem **Lizenzschlüssel** der Cloud (`ContextIndex:Commerce:LicenseKeys`),
+nicht mit den Herausgeberschlüsseln der Plugin-Pakete. Ein Katalog, dessen Signatur nicht stimmt, wird nicht angezeigt; der zuletzt geprüfte
+bleibt. Jedes Plugin zeigt, ob eine kostenlose Lizenz angeboten wird, und die hier installierte Lizenz.
+
+Du musst es nicht wählen: Beim Öffnen des Plugin-Stores wird der Katalog geladen, wenn für diese Version noch keiner geladen wurde oder der
+letzte Abruf älter als eine Stunde ist, und die Prüfung im Hintergrund lädt ihn einmal täglich (und gleich nach einem Update auf eine andere
+Version). Offline wird die Prüfung im Hintergrund still übersprungen, und der zuletzt geprüfte Katalog bleibt.
+
+Der Schalter <span class="ci-ui" data-key="CloudCatalogAutoCheck">Plugin-Katalog automatisch prüfen</span> (neben der Lizenz-E-Mail, wird mit ihr gespeichert; standardmässig an) schaltet
+beide automatischen Prüfungen aus: Die ContextIndex Cloud wird dann für den Katalog nur mit Katalog prüfen oder Erneut versuchen kontaktiert.
+Die Änderung wird protokolliert (`cloud.settings-changed`, alt → neu). HTTP-API: `catalogAutoCheck` von `PUT /api/v1/admin/cloud/settings`;
+CLI: `contextindex cloud settings --catalog-auto-check off`.
+
+**Herunterladen** installiert das Paket des Plugins für genau diese ContextIndex-Version: Der Server öffnet mit dem verknüpften Konto eine
+Download-Sitzung (`POST <CloudUrl>/api/v1/downloads/sessions`, mit der genauen Version im Header `ContextIndex-Version`), lädt die Teile direkt über die
+Speicherlinks herunter (nur HTTPS), prüft Grösse und SHA-256 jedes Teils gegen die Sitzung **und** den signierten Katalog und installiert das
+Paket wie einen Upload: Die Herausgebersignatur wird geprüft, und das Plugin läuft erst, nachdem du es freigegeben hast
+(`cloud.package.installed`). Ein beschädigter Download oder eine fehlende Lizenz (`not-entitled`) wird mit dem Grund abgelehnt; es wird
+nichts installiert.
+
+### Plugins, die nicht kompatibel sind {#not-compatible}
+
+Erstanbieter-Plugins erscheinen mit jeder ContextIndex-Version unter genau dieser Version, und der Store bietet das mit dieser Version veröffentlichte Paket an. Ob ein Plugin verwendet werden kann, entscheidet seine tatsächliche Kompatibilität (siehe [Plugins](./plugins#version-lockstep)). Ein Plugin, das hier nicht verwendet werden kann, wird **trotzdem aufgeführt**, mit dem Label **Nicht kompatibel** und dem Grund:
+
+- **Plugin-API:** Das Plugin braucht eine Plugin-API, die dieser ContextIndex nicht bietet („Dieses Plugin ist nicht kompatibel: Deine ContextIndex-Version ist 2.0.0 mit Plugin-API 1.6, das Plugin benötigt Plugin-API 1.7. …“);
+- **Vom signierten Katalog gesperrt:** Die Version wurde widerrufen oder zurückgezogen, oder sie ist älter als die Mindestversion („Diese Plugin-Version ist gesperrt: Version 1.9.0 des Plugins ist älter als die Mindestversion 1.9.5 (eine Sicherheitskorrektur). Aktualisiere das Plugin auf Version 1.9.5 oder neuer.“);
+- **Betriebssystem**, **Prozessorarchitektur** oder **Hardware**: der Grund und was zu tun ist.
+
+Ein kompatibles Erstanbieter-Plugin zeigt <span class="ci-ui" data-key="PluginCompatTested">Kompatibel und mit dieser Version getestet</span> oder <span class="ci-ui" data-key="PluginCompatUntested">Kompatibel, nicht mit dieser Version getestet – Update empfohlen</span> (es läuft; ein Update wird empfohlen).
+
+**Herunterladen** und **Kostenlose Lizenz holen** öffnen einen Dialog mit diesem Grund, deiner ContextIndex-Version, der benötigten
+Version und, falls vorhanden, der passenden Version, **bevor** etwas heruntergeladen oder lizenziert wird. Download und kostenlose Lizenz
+bleiben gesperrt; die HTTP-API und die CLI lehnen sie mit demselben Grund ab (`compatibility.message` im Store, der Fehler von
+`cloud install` und `cloud free-license`). Jede Ablehnung wird auditiert (`plugin.compatibility.blocked`).
+
+### Nach einem Update von ContextIndex {#after-an-update}
+
+Ein Update von ContextIndex erzwingt kein Plugin-Update: Die installierten Erstanbieter-Plugins laufen weiter, solange die Plugin-API vorhanden ist, die sie brauchen. Die nicht mit der neuen Version getesteten werden auf ihrer Karte und im Bereich **Plugins für diese ContextIndex-Version** angezeigt (siehe [Plugins](./plugins#version-lockstep)), der die mit ihr veröffentlichte Version anbietet. Du lässt sie mit <span class="ci-ui" data-key="PluginCompatAcknowledge">Ungetestet weiterlaufen lassen</span> weiterlaufen (`plugin.compatibility.untested-acknowledged`) oder lädst die angebotenen Versionen herunter, nachdem du **Ich bin einverstanden, diese Pakete aus der ContextIndex Cloud herunterzuladen** bestätigt hast (`plugin.host-version.updated`, ein `cloud.package.installed` pro Paket); die installierte Version läuft weiter, bis du die neue freigibst. Lizenzen hängen nicht von der Version ab: Die angebotene Version braucht keine neue Lizenz.
+
+## Lizenzen für kostenlose Plugins {#free-plugin-licences}
+
+Jedes kostenlose Plugin bekommt eine Lizenz für kostenlose Plugins, für **kommerzielle und nicht-kommerzielle Nutzung**, ohne jede Bestätigung: ContextIndex fordert sie bei der Installation automatisch an (und bei früher installierten kostenlosen Plugins beim nächsten Start, sobald der Server online ist), aktiviert ihren Platz und verlängert sie, solange der Server online und das Plugin kostenlos ist. Diese Lizenz läuft **14 Tage** und funktioniert nach der Aktivierung auch offline bis zu ihrem Ablauf plus die **7 Tage** der Kulanzzeit. Ohne gültige Lizenz ist ein kostenloses Plugin geladen, aber inaktiv; siehe [Kostenlose Plugins und ihre kostenlose Lizenz](./plugins#free-licence).
+
+Der Store zeigt ein kostenloses Plugin als <span class="ci-ui" data-key="PluginCatalogFree">Kostenlos</span>, und seine Lizenz wird bei der Installation angefordert. Vor der Installation zeigt der Dialog die [Bedingungen für kostenlose Plugins](./plugins#free-plugin-terms) mit einem Link auf die Lizenzbedingungen, die die ContextIndex Cloud veröffentlicht hat (<span class="ci-ui" data-key="FreePluginLicenceTermsLink">Lizenzbedingungen (Version …)</span>); sind keine veröffentlicht, erscheint der Text ohne den Link.
+
+<Screenshot
+  name="plugins/cloud-install-free-terms"
+  pending
+  alt="Download eines kostenlosen Plugins: die Bedingungen für kostenlose Plugins mit dem Link auf die veröffentlichten Lizenzbedingungen und die Bestätigung"
+/>
+
+### Die Angabe für die kostenlosen Lizenzen {#free-licence-declaration}
+
+Bevor ContextIndex die erste kostenlose Lizenz des Servers anfordert, beantwortet ein Administrator <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">Wer nutzt ContextIndex?</span>: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">Privatperson</span> oder <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">Unternehmen oder Organisation</span>, und als Privatperson <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">Für private Zwecke</span> oder <span class="ci-ui" data-key="FreeLicenseDeclarationProject">Für ein Projekt (Arbeit, Kunde oder Geschäft)</span>. Beide Antworten sind Pflicht. Die Dialoge zum Herunterladen und Installieren jedes kostenlosen Plugins und der Dialog der kostenlosen Personal-Lizenz stellen die Fragen, solange für die aktuellen Lizenzbedingungen keine Angabe gespeichert ist; die Bestätigungsschaltfläche bleibt deaktiviert, bis sie beantwortet sind. Wenn du unter Administration → Plugins ein Paket eines kostenlosen Plugins hinzufügst, stellt der Upload-Bereich die Fragen und fordert danach die kostenlose Lizenz des Plugins an (<span class="ci-ui" data-key="FreeLicenseDeclarationSaveAndRequest">Speichern und kostenlose Lizenz anfordern</span>).
+
+Die Angabe wird **nur gespeichert**: Die ContextIndex Cloud speichert sie mit jeder kostenlosen Lizenz und der Version der Lizenzbedingungen, für die sie gemacht wurde. Die Angabe ändert nichts daran, was die kostenlosen Lizenzen erlauben; sie bleiben für jede Nutzung kostenlos. ContextIndex fragt einmal pro Installation und erneut, wenn sich die Lizenzbedingungen ändern, und sendet die Angabe mit jeder Anfrage nach einer kostenlosen Lizenz, auch bei Verlängerungen. Was du antwortest, führt nie dazu, dass eine kostenlose Lizenz verweigert oder gestoppt wird. Kostenlose Lizenzen, die eine ContextIndex-Version vor 0.9.0-beta.6 angefordert hat, werden wie bisher verlängert und als „nicht angegeben“ gespeichert, bis ein Administrator die Angabe macht; bis dahin erhalten die Administratoren die Benachrichtigung <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Angabe für die kostenlosen Lizenzen fehlt</span> (`plugin.free_license_statement`, einmal pro Version der Lizenzbedingungen) mit einem Link zur Angabe. Jeder Weg, eine kostenlose Lizenz anzufordern, holt zuerst die Angabe ein. Die CLI stellt die beiden Fragen im Terminal, bevor `cloud free-license`, `cloud free-plugin-license` oder die Installation eines kostenlosen Plugins eine Lizenz anfordert, oder nimmt `--use person-private`, `person-project` oder `organisation` entgegen; ohne Terminal und ohne `--use` bricht sie mit dem Exit-Code 2 ab und sendet nichts. Die HTTP-API lehnt eine Anfrage nach einer kostenlosen Lizenz ohne `use` ab (400 mit dem Feld `use`), solange für die aktuellen Lizenzbedingungen keine Angabe gespeichert ist. Solange für die aktuellen Lizenzbedingungen keine Angabe gespeichert ist, fordert ContextIndex keine neue kostenlose Lizenz an (`plugins install` ohne `--server` nimmt ebenfalls `--use` entgegen); vorher angeforderte kostenlose Lizenzen werden mit der gespeicherten Angabe verlängert. Die Karte des Plugins verlinkt auf die Angabe, und die oben genannte Benachrichtigung kommt auch einmal, wenn sich die Lizenzbedingungen nach der Angabe ändern.
+
+Im Abschnitt **ContextIndex Cloud** zeigt der Hinweis über den kostenlosen Lizenzen die Angabe, die Version der Lizenzbedingungen, wer sie gemacht hat und wann; <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Ändern</span> öffnet die Fragen erneut. Eine Änderung wird protokolliert (`cloud.free-license-declaration.changed`, alt → neu), und die kostenlosen Lizenzen werden damit erneut angefordert, solange der Server online ist. Antworte wahrheitsgemäss und korrigiere die Angabe, wenn sie nicht mehr zutrifft. Die Nutzungsstatistik zählt nur Zahlen: `commerce.free-license-declaration.person-private`, `.person-project` und `.organisation` (gemachte Angaben pro Art), `.changed` (Änderungen), `.refused` (mangels Angabe abgelehnte Anfragen), `.held-back` (mangels Angabe nicht angeforderte kostenlose Lizenzen) und `.notified` (gesendete Benachrichtigungen).
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="Die Angabe für die kostenlosen Lizenzen über den kostenlosen Lizenzen: noch nicht gemacht, mit der Schaltfläche, um sie zu machen"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="Der Dialog der Angabe für die kostenlosen Lizenzen: Privatperson, für ein Projekt"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="Die Benachrichtigung in der Glocke: kostenlose Lizenzen ohne Angabe, mit dem Link zur Angabe"
+/>
+
+### Lizenzhinweise {#licensing-notices}
+
+Die ContextIndex Cloud kann ankündigen, dass sich die Lizenzierung eines kostenlosen Plugins an einem bestimmten Datum ändert. Solange die Änderung angekündigt ist, enthält der signierte Katalog das Datum (`licensingModel.licensingChangesAt`, ein Kalendertag in UTC), und ContextIndex zeigt den Hinweis <span class="ci-msg" data-key="Svc_CloudLicensingChangeAnnounced">Die kostenlose Lizenz von … wird bis … verlängert. Zuvor ausgestellte Lizenzen gelten bis zu ihrem Ablauf; danach pausiert das Plugin. ContextIndex läuft weiter.</span> an drei Stellen: als Tooltip des Badges <span class="ci-ui" data-key="CloudFreeUntilBadge">Kostenlos bis …</span> neben dem Plugin im Cloud-Store, in der [Detailansicht](./plugin-store#store-detail) des Plugins im Store und neben der kostenlosen Lizenz des Plugins in diesem Abschnitt. Bis zu diesem Datum ändert sich nichts: Die kostenlose Lizenz wird wie bisher verlängert.
+
+Einmal am Tag, solange der Server die kostenlose Lizenz eines installierten Plugins mit angekündigtem Datum hält, erhalten die Administratoren die Benachrichtigung <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Lizenzhinweis zu einem Plugin</span> (`plugin.licensing_change`, standardmässig in der App, mit einem Link zum Plugin): einmal, wenn das Datum zum ersten Mal erscheint, noch einmal als Warnung, wenn höchstens 7 Tage bleiben, und einmal, wenn das Datum vor seinem Erreichen aus dem Katalog entfernt wird (die angekündigte Änderung gilt nicht mehr; die kostenlose Lizenz wird weiter verlängert). Ein verschobenes Datum wird erneut angekündigt. Schalte die Benachrichtigung in den [Benachrichtigungseinstellungen](./notifications) ein oder aus und wähle ihre Kanäle; sie wird dort nur aufgeführt, solange der Release-Schalter eingeschaltet ist. Die Nutzungsstatistik zählt nur Zahlen: `commerce.licensing-change.notified.announcement`, `.reminder` und `.withdrawn` (gesendete Benachrichtigungen pro Art) und `plugin-store.card.opened.licensing-change` (mit einem Hinweis geöffnete Detailansichten).
+
+<Screenshot
+  name="plugins/cloud-licensing-change"
+  pending
+  alt="Ein kostenloses Plugin im Cloud-Store mit dem Badge einer angekündigten Lizenzänderung"
+/>
+
+<Screenshot
+  name="plugins/store-detail-licensing-change"
+  pending
+  alt="Die Detailansicht eines kostenlosen Plugins im Store mit dem Hinweis auf eine angekündigte Lizenzänderung"
+/>
+
+## Lizenzeinstellungen pro Plugin {#licensing-settings}
+
+Der Store liest die Lizenzeinstellungen jedes Plugins aus dem signierten Katalog (`licensingModel`): ob eine kostenlose Personal-Lizenz angeboten wird, wie lange eine kostenlose Lizenz läuft, bevor sie verlängert wird, und ob das Plugin eine Basisstufe und eine erweiterte Stufe hat. Ein Plugin ohne kostenlose Personal-Lizenz bietet keine an. Bei einem Plugin mit Stufen zeigen der Cloud-Store und die Detailansicht des Stores die Stufe, die die installierte Lizenz gewährt, <span class="ci-ui" data-key="CloudLicenseLevelBasic">Basisstufe</span> oder <span class="ci-ui" data-key="CloudLicenseLevelAdvanced">Erweiterte Stufe</span>, und die Detailansicht erklärt: <span class="ci-ui" data-key="PluginStoreLevelsText">Die kostenlose Lizenz umfasst die Basisstufe; die erweiterte Stufe braucht eine Lizenz, die sie umfasst.</span> Ein Katalog ohne diese Einstellungen behält das bisherige Verhalten.
+
+Eine kostenlose Personal-Lizenz wird nicht über eine andere Lizenz hinweg verlängert: Wurde seither eine nutzbare Testlizenz oder eine andere Lizenz desselben Plugins installiert, überspringt die automatische Verlängerung die kostenlose Personal-Lizenz und vergisst sie, wie sie es bei der Lizenz für kostenlose Plugins bereits tut.
+
+## Automatische Installation und Verlängerung
+
+Ist der Server verknüpft, ruft er die Lizenzen des Kontos **täglich** ab (und stündlich, solange eine Lizenz in ihren letzten 7 Tagen oder in
+ihrer Kulanzzeit ist): Neue Lizenzen werden installiert, Verlängerungen ersetzen die ältere Lizenz desselben Plugins, **ohne dass das
+Plugin neu installiert wird**, und die Plätze werden online aktiviert (ein Platz pro Plugin und Gerät). **Lizenzen jetzt prüfen** tut
+dasselbe sofort.
+
+Eine Lizenz funktioniert nach ihrem Ende noch **7 Tage Kulanzzeit** lang, während die Verlängerung abgerufen wird. Kommt keine
+Verlängerung, stoppt das Plugin nach der Kulanzzeit, auch offline. Die Systemuhr zurückzustellen hilft
+nicht: Der Server vergleicht mit der neuesten Zeit, die er aufgezeichnet hat, und meldet **Manipulationsverdacht**.
+
+## Downloads {#downloads}
+
+Solange der Server verknüpft ist, lädt der Teil <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span> des Bereichs herunter,
+was die Lizenzen des Kontos umfassen: das **Plugin-Paket genau dieser ContextIndex-Version**, **Index-Bundles**, **Modelle** und andere
+Dateien.
+
+Jeder Download zeigt seinen Zustand und Fortschritt. Ein abgeschlossenes Plugin-Paket lässt sich mit
+<span class="ci-ui" data-key="CloudDownloadInstall">Installieren</span> installieren (dieselben Signatur-, Richtlinien- und Lizenzprüfungen
+wie bei einem Upload).
+
+<Screenshot
+  name="plugins/cloud-artifacts"
+  pending
+  alt="Die Downloads eines Plugins: Art, Version und Grösse, mit Herunterladen"
+  marks={[
+    {n: 1, region: 'files'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. Die Schaltfläche **Downloads** eines Plugins im Store listet seine Dateien mit Art, Version und Grösse auf.
+2. **Herunterladen** startet den Download im Hintergrund.
+
+So funktioniert ein Download:
+
+- Jeder Download ist eine **Sitzung** in der Cloud. Eine wiederholte Anfrage mit demselben Sitzungsschlüssel ist dieselbe Sitzung.
+- Die Teile kommen **direkt aus dem Speicher** (nie über die API der Cloud), jeder geprüft mit seinem **SHA-256**; ein Teil, der nicht
+  übereinstimmt, wird erneut heruntergeladen.
+- Eine abgebrochene Verbindung oder ein Neustart lässt den Download
+  <span class="ci-ui" data-key="CloudDownloadStatus_interrupted">Unterbrochen: wird online fortgesetzt</span>: Die nächste Prüfung setzt ihn
+  mit HTTP-Range-Anfragen dort fort, wo er aufgehört hat.
+- Abgelaufene Links werden 72 Stunden lang erneuert; danach läuft die Sitzung ab, und ein neuer Download startet eine neue Sitzung.
+
+Über die CLI: `contextindex cloud artifacts <plugin-id>`, `cloud downloads`, `cloud download <artifact-id>`,
+`cloud download-cancel <id>`, `cloud download-install <id>`.
+
+## Neue Plugins im Store {#new-plugins-in-the-store}
+
+Einmal am Tag fragt der Server die Cloud nach Plugins, die seit der letzten Prüfung veröffentlicht wurden, und kündigt jedes mit der
+Benachrichtigung <span class="ci-ui" data-key="NtfType_plugin_new">Neues Plugin im Store</span> an (`plugin.new`; Administratoren,
+standardmässig in der App). Schalte sie in den [Benachrichtigungseinstellungen](./notifications) wie jeden anderen Typ ein oder aus und
+wähle ihre Kanäle; sie wird dort nur aufgeführt, solange der Release-Schalter eingeschaltet ist.
+
+## Nutzungsstatistik bei erneuter Verbindung
+
+Erreicht der Server die Cloud nach einer Offline-Zeit wieder (zum Beispiel bei der Verlängerung einer kostenlosen Lizenz nach einem Monat
+ohne Internet), sendet er auch die wartende [anonyme Nutzungsstatistik](./usage-statistics) sofort – **nur wenn die Nutzungsstatistik
+eingeschaltet ist**.
+
+## API und CLI
+
+| Aktion | API | CLI |
+|---|---|---|
+| Verbindung und Schalter | `GET /api/v1/admin/cloud` | `cloud show` |
+| Verknüpfen, abfragen, Verknüpfung aufheben | `POST /api/v1/admin/cloud/link`, `POST /api/v1/admin/cloud/link/poll`, `DELETE /api/v1/admin/cloud/link` | `cloud link`, `cloud link-poll`, `cloud unlink` |
+| Lizenz-E-Mail | `PUT /api/v1/admin/cloud/settings` | `cloud settings` |
+| Store | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
+| Kostenlose Lizenz | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
+| Lizenz für kostenlose Plugins (automatisch angefordert) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Angabe für die kostenlosen Lizenzen | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
+| Herunterladen und installieren (genau diese Version) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
+| Passende Versionen nach einem Update | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
+| Kontolizenzen | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |
+| Plätze | `GET /api/v1/admin/cloud/licenses/{pluginId}/seats` | `cloud seats` |
+| Downloads | `GET /api/v1/admin/cloud/artifacts`, `GET /api/v1/admin/cloud/downloads`, `POST /api/v1/admin/cloud/downloads`, `DELETE /api/v1/admin/cloud/downloads/{id}`, `POST /api/v1/admin/cloud/downloads/{id}/install` | `cloud artifacts`, `cloud downloads`, `cloud download`, `cloud download-cancel`, `cloud download-install` |
+
+Jede Änderung wird im [Audit-Protokoll](./security-and-audit) erfasst (`cloud.*`, `plugin.compatibility.blocked`, `plugin.host-version.updated`).

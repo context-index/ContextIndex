@@ -212,6 +212,13 @@ The messages of the source policy:
 | <span class="ci-msg">The folder overlaps the ContextIndex data directory (…), which holds the keys, the database and the Git mirrors. …</span> | Choose a folder outside the [data directory](../administration/data-directory). |
 | <span class="ci-msg">The folder overlaps a protected location of the ContextIndex installation (…) …</span> | Choose a folder outside the installation. |
 | <span class="ci-msg">The folder is a symbolic link or junction that resolves to …, which is outside the allowed source roots (…). …</span> | Register a folder inside a root. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs is a folder of your computer that ContextIndex in Docker cannot see. Run the start file (start-contextindex) again and add this folder or a folder above it, or mount it in your Compose file; then choose it again.</span> | Run the [start file](../installation/docker#start-file) again and add the folder, or mount it in your Compose file. |
+
+**Browse.** <span class="ci-ui" data-key="FolderBrowse">Browse</span> next to the path (in the wizard and on the project's sources) opens <span class="ci-ui" data-key="FolderBrowseTitle">Choose a folder</span>: one level at a time, the folders
+this server may index, folder names only (never files). A folder the source policy does not accept itself is marked <span class="ci-ui" data-key="FolderBrowseNotSelectable">Not allowed</span>; open one of
+its subfolders. <span class="ci-ui" data-key="FolderBrowseChoose">Choose this folder</span> fills in the path. In Docker the starting folders are the folders you shared with the [start file](../installation/docker#start-file), shown
+with their paths on your computer; a path of your computer that you type or paste is translated to its path in the container. Only
+administrators can browse (API `GET /api/v1/admin/source-policy/folders`, CLI `contextindex source-policy folders`).
 
 At the bottom of the step, <span class="ci-ui" data-key="FileTypesExclusions">File types & exclusions</span>:
 

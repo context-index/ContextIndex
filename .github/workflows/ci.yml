@@ -307,6 +307,8 @@ jobs:
         run: scripts/ci/check-vulnerable-packages.sh
       - name: Release script self-test (tag validation, release notes, checksums)
         run: scripts/release/self-test.sh
+      - name: Start files self-test (start-contextindex.sh and .ps1 against a stand-in for docker)
+        run: bash scripts/ci/test-start-contextindex.sh
       - name: Backup mirror self-test (local repositories, force-push, restore, metadata export)
         run: bash scripts/mirror/test-mirror.sh
       - name: Build the sample plugin against the SDK contracts

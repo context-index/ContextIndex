@@ -64,6 +64,9 @@ Le mode de l'installation, son adresse et l'emplacement de ses données.
 | `ContextIndex:AllowInsecureHttp` | booléen | `false` | Mode Central uniquement : autorise HTTP non chiffré. Utilisez cette option uniquement derrière un proxy qui assure la terminaison TLS. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | booléen | `false` | Permet aux clés d'API avec la portée `admin` de modifier l'infrastructure de bases de données : connexions de bases de données (créer, modifier, supprimer, tester), base de données de gestion (tester, sélectionner), base de données par défaut des nouveaux projets et bases de données des projets (déplacer, revenir, supprimer). Désactivé : seules les sessions de navigateur des administrateurs et la CLI en mode local sur le serveur les modifient ; la lecture n'est pas concernée. Un changement est audité au démarrage (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | liste de textes | (aucune) | Dossiers sous lesquels des dossiers sources peuvent être enregistrés. Liste vide : le mode Local accepte tout chemin local sur un disque fixe, le mode Central n'en accepte aucun. Les chemins UNC ne sont acceptés que sous une racine UNC explicite ; le répertoire de données est toujours refusé. |
+| `ContextIndex:HostFolders:n:HostPath` | texte | (vide) | Un dossier de l'hôte Docker monté dans le conteneur, tel que l'utilisateur le connaît (par exemple `C:\Users\me\source`). Le fichier de démarrage l'écrit dans `compose.host-folders.yaml`. Les champs de dossier affichent ce chemin et traduisent un chemin collé ; il n'autorise rien que `AllowedSourceRoots` n'autorise pas. |
+| `ContextIndex:HostFolders:n:ContainerPath` | texte | (vide) | L'endroit où ce dossier est monté dans le conteneur (par exemple `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | booléen | `false` | Le montage ne signale aucune modification de fichier (Docker Desktop sous Windows) : les projets en mode surveillance vérifient le dossier chaque minute à la place. |
 
 ## Base de données {#database}
 
@@ -96,6 +99,13 @@ Chaque projet possède sa propre base de données : un fichier SQLite ou une ba
 | `ContextIndex:Storage:FederatedQueryConcurrency` | entier | 32 | Bases de données de projets interrogées en parallèle par une recherche portant sur plusieurs projets. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | entier | 30 | Délai maximal accordé à une base de données de projet dans une recherche portant sur plusieurs projets ; les projets plus lents sont signalés comme des échecs partiels. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | entier | 15 | Durée de mise en cache de l'affectation des projets aux bases de données (les modifications effectuées par ce processus s'appliquent immédiatement). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | booléen | `false` | Défini par le [fichier de démarrage Docker](../installation/docker#start-file). `true` avec une base de données de gestion PostgreSQL : le premier démarrage enregistre le serveur des clés ci-dessous dans [Connexions aux bases de données](./database-connections) et en fait le choix par défaut des nouveaux projets. Rien ne change une fois ce choix par défaut enregistré. |
+| `ContextIndex:Storage:BundledPostgres:Host` | texte | `postgres` | Nom du serveur PostgreSQL fourni, dans le réseau Compose. |
+| `ContextIndex:Storage:BundledPostgres:Port` | entier | 5432 | Port de ce serveur. |
+| `ContextIndex:Storage:BundledPostgres:Username` | texte | `contextindex` | Rôle qui crée les bases de données de projet (CREATEDB requis). |
+| `ContextIndex:Storage:BundledPostgres:Password` | texte | (aucune) | Mot de passe de ce rôle. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | texte | `contextindex_runtime` | Rôle sans CREATEDB qui lit et écrit dans les bases de données de projet ; utilisé lorsque son mot de passe est défini. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | texte | (aucune) | Mot de passe du rôle d'exécution. Non défini : le rôle qui crée les bases de données les lit et y écrit aussi. |
 
 ## Connexion, sessions, proxys et limites de débit {#security}
 
@@ -197,6 +207,9 @@ Règles du chat IA ; tous ses autres paramètres (modèles, économie d'énergi
 | `ContextIndex:Chat:DownloadBaseUrl` | texte | (aucune) | Un miroir compatible avec Hugging Face pour les modèles de chat du catalogue. Lorsque cette clé est définie, seuls les modèles du catalogue (sommes de contrôle fixées) peuvent être téléchargés. HTTP non chiffré uniquement pour les miroirs de bouclage. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | liste de textes | (aucune) | Hôtes que les téléchargements et leurs redirections peuvent utiliser : noms exacts ou `*.domain` ; HTTPS uniquement ; les adresses non publiques sont toujours refusées. Liste vide : `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | entier | 42949672960 | Taille maximale d'un fichier de modèle pouvant être téléchargé (octets ; 40 Go). |
+| `ContextIndex:Chat:AttachmentsDirectory` | texte | (aucune) | Dossier des images et des fichiers joints aux questions du chat. Non défini : `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | entier | 20971520 | Taille maximale d'une image ou d'un fichier pouvant être joint (octets ; 20 Mo). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | entier | 524288000 | Espace disque que les pièces jointes d'un utilisateur peuvent occuper (octets ; 500 Mo). |
 | `ContextIndex:Chat:WebSearchAllowed` | booléen | `true` | `false` retire entièrement la recherche web du chat ; les administrateurs ne peuvent pas l'activer. |
 
 ## Entrées supplémentaires du catalogue de chat {#chat-catalog}
@@ -232,6 +245,9 @@ Entrées du catalogue gérées par l'opérateur, par exemple des modèles dispon
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | booléen | `false` | Le raisonnement est activé ou désactivé pour chaque requête dans le prompt (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | booléen | `false` | Appels de fonctions au format Hermes/Qwen (les outils de projet en lecture seule). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | booléen | (aucune) | Le modèle lit les images grâce à son fichier de projecteur multimodal (`mmproj`) : `true` ou `false`, selon la fiche du modèle ; non défini : inconnu. Une fois installé, le modèle lit les images dès que son fichier de projecteur se trouve à côté du fichier du modèle. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | texte | (aucune) | Le fichier du projecteur d’images (`mmproj`) dans le même dépôt et la même révision ; téléchargé avec le modèle pour qu’il lise les images. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | texte | (aucune) | SHA-256 du fichier du projecteur. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | entier | 0 | Taille du fichier du projecteur en octets. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | nombre | (aucune) | Échantillonnage pendant le raisonnement : température. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | nombre | (aucune) | Échantillonnage pendant le raisonnement : top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | booléen | `true` | Répète la règle de citation après la question. |
@@ -432,6 +448,7 @@ L'icône d'aide (?) de la barre supérieure et l'entrée *Documentation* du menu
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
 | `ContextIndex:Documentation:BaseUrl` | texte | `https://docs.contextindex.ch/` | Adresse du site de documentation. L'icône d'aide ouvre la page de l'écran actuel dans la langue de l'utilisateur (`<BaseUrl>docs/…` en anglais, `<BaseUrl>fr/docs/…` en français, etc.) dans un nouvel onglet ; *Documentation* ouvre la page d'accueil du site. Pour un réseau sans accès à Internet, indiquez votre propre copie du site (construite à partir de `docs-site/`). Lorsque les plugins ne peuvent pas être installés sur ce serveur, le bouton <span class="ci-ui" data-key="AccPackSuggestDocsButton">Lire le guide</span> d'un plugin d'accélération proposé ouvre la documentation du plugin sur le même site. Une valeur vide masque l'icône, l'entrée et ce bouton. Rien n'est téléchargé depuis cette adresse : seul le navigateur suit le lien. |
+| `ContextIndex:Documentation:Version` | texte | (aucune) | La version de la documentation que les liens d'aide ouvrent. Le site conserve une version par version mineure (`docs/0.9/…`), la dernière publication sans préfixe et `main` sous `docs/next/…`. Non définie : la version de cette build (`0.9` pour 0.9.3, `next` pour une build de développement). `latest` ouvre l'adresse sans préfixe (la dernière publication), pour une copie du site qui ne contient qu'une version ; `next` ou une version mineure comme `0.9` en impose une. |
 
 ## Autres variables d'environnement et paramètres de l'hôte {#other-environment-variables}
 

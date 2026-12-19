@@ -227,6 +227,20 @@ Yayımlama yalnızca şu koşulların **tümü** sağlandığında gerçekleşir
 Bir çalışma, Actions sekmesindeki **Run workflow** ile (betalar ve yükseltmeler için her zaman) veya `vX.Y.Z-PRE` ön sürüm etiketi gönderilerek başlatılır
 (etiket yeniden kullanılır, yenisi oluşturulmamaktadır). Kararlı sürüm etiketleri iş akışını hiçbir zaman başlatmaz; yalnızca bir yükseltmeyle oluşturulurlar.
 
+### Belge sürümünü oluşturma {#documentation-version}
+
+Belgeler her alt sürüm için bir kez bulunur (0.9.0-beta.2, 0.9.0 ve 0.9.1 için `0.9`) ve `main` dalı için *Sonraki sürüm* olarak bulunur ([Sürümler](./documentation.md#versions)). Bir yayımın sürümünü **sürüm notlarını ekleyen çekme isteğinde** oluşturun veya güncelleyin: [Beta yayımlama](#publishing-a-beta) ve [Betayı kararlı sürüme yükseltme](#promoting-a-beta-to-stable) bölümlerinin ilk adımında ve [Sürüm dalından acil düzeltmeler](#hotfixes) bölümündeki düzeltmede. Böylece işlem hattının derlediği commit kendi belgelerini taşır. Komutu yayımlanacak commit üzerinde çalıştırın (acil düzeltmede `main` üzerinde değil, kendi `release/X.Y` dalında):
+
+```bash
+cd docs-site
+npm ci
+npm run fetch-screenshots
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+`versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` ve `i18n/` altındaki `version-0.9` klasörlerini commit'leyin. Komut ayrıca görsel dalı için iki `git` komutu yazdırır (bir `docs-screenshots-0.9` etiketi); sahibi bunları site derlenmeden önce çalıştırır, böylece sonradan değişen görseller bu sürüm için erişilebilir kalır. Yayımlanmış bir derlemenin yardım simgesi `docs/0.9/…` adresini, bir geliştirme derlemesinin simgesi `docs/next/…` adresini açar.
+
 ### Beta yayımlama {#publishing-a-beta}
 
 1. **Sürüm notları.** `main` dalına yönelik bir çekme isteğinde, `CHANGELOG.md` dosyasındaki `## [Unreleased]` girdilerini

@@ -273,6 +273,26 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_download_can_be_retried_as_soon_as_its_failure_is_announced()
+    {
+        var stillRunning = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Downloads.Changed += p => { if (p.State == HfEmbeddingDownloadStates.Failed) stillRunning.TrySetResult(Downloads.IsRunning(p.ModelId)); };
+        factory.Hub.CorruptModel = true;
+        try
+        {
+            await Downloads.StartAsync(Request, "admin", null, CancellationToken.None);
+            Assert.False(await stillRunning.Task.WaitAsync(TimeSpan.FromSeconds(30)));
+        }
+        finally
+        {
+            factory.Hub.CorruptModel = false;
+        }
+        var retry = await Downloads.StartAsync(Request, "admin", null, CancellationToken.None);
+        var done = await factory.WaitAsync(retry.ModelId, HfEmbeddingDownloadStates.Completed, HfEmbeddingDownloadStates.Failed);
+        Assert.Equal(HfEmbeddingDownloadStates.Completed, done.State);
+    }
+
+    [Fact]
     public async Task A_checksum_mismatch_discards_the_file_and_installs_nothing()
     {
         factory.Hub.CorruptModel = true;

@@ -57,6 +57,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | Concessões de permissões de projeto (utilizadores, funções, grupos). | Administrador |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | Política efetiva das pastas de origem (raízes permitidas, diretório de dados negado, anfitriões remotos) e as pastas registadas que a violam, com a configuração que as corrige. | Administrador |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | Verificar um caminho de pasta (ou um URL remoto com gitMode=RemoteMirror) em relação à política de origens, sem guardar nada. | Administrador |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | Lista as pastas que um administrador pode escolher como pastas de origem, um nível de cada vez (apenas nomes de pastas, nunca ficheiros). | Administrador |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | Registo de auditoria (mais recentes primeiro), filtrável por ator, ação, área, canal, alvo e hora. | Administrador |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | Exportar o registo de auditoria em CSV (predefinição) ou JSON com os filtros de GET /admin/audit (mais recentes primeiro, no máximo 100 000 entradas; auditado). | Administrador |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | Pesquisar no Hugging Face modelos de embeddings com exportação ONNX (feature-extraction e sentence-similarity; dois pedidos HTTPS de saída): filtros por língua, multilingue, licença permissiva, tamanho estimado e precisão; ordenação por transferências, gostos ou atualização. | Administrador |
@@ -128,7 +129,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Iniciar a vinculação desta instalação a uma conta do ContextIndex Cloud (fluxo de dispositivo): devolve o código a aprovar no navegador. | Administrador |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Desvincular esta instalação da conta do ContextIndex Cloud (ou cancelar uma vinculação em curso); as licenças instaladas são mantidas. | Administrador |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Verificar uma vez se a vinculação foi aprovada (respeita o intervalo da nuvem); se tiver sido, o token de instância é armazenado encriptado. | Administrador |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Definir o e-mail da licença: a conta desta instalação para a qual os lugares são ativados (vazio: o administrador que age). | Administrador |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Definir o e-mail da licença (a conta desta instalação para a qual os lugares são ativados; vazio: o administrador que age) e se o catálogo assinado é consultado automaticamente (catalogAutoCheck, ativo por predefinição; omitido: sem alterações). | Administrador |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | A loja da nuvem: o catálogo verificado exatamente desta versão do ContextIndex, com o que está instalado e licenciado aqui. | Administrador |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Obter o catálogo da nuvem assinado desta versão do ContextIndex e verificá-lo com a chave de licença da nuvem (não é instalado nada). | Administrador |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Os termos de licença atuais (versão e ligação), apresentados com a confirmação de utilização não comercial de uma licença Personal gratuita. | Administrador |
@@ -2124,6 +2125,42 @@ Verificar um caminho de pasta (ou um URL remoto com gitMode=RemoteMirror) em rel
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+Lista as pastas que um administrador pode escolher como pastas de origem, um nível de cada vez (apenas nomes de pastas, nunca ficheiros).
+
+Sem path: as pastas iniciais (as pastas montadas a partir do anfitrião Docker; caso contrário, as raízes de origem permitidas; caso contrário, as unidades locais). Com path (um caminho do servidor ou o caminho do anfitrião de uma pasta montada): as suas subpastas. displayPath é o caminho do anfitrião no Docker; registe path. selectable: a política de fontes aceita a pasta. Ligações que saem da pasta inicial, caminhos de rede e localizações protegidas nunca são listados. As chaves de API só de leitura são recusadas.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `path` | consulta | cadeia de caracteres | não |  | A pasta cujas subpastas são listadas (um caminho do servidor ou o caminho do anfitrião de uma pasta montada a partir do anfitrião Docker); vazio: as pastas iniciais. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -5187,7 +5224,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Definir o e-mail da licença: a conta desta instalação para a qual os lugares são ativados (vazio: o administrador que age).
+Definir o e-mail da licença (a conta desta instalação para a qual os lugares são ativados; vazio: o administrador que age) e se o catálogo assinado é consultado automaticamente (catalogAutoCheck, ativo por predefinição; omitido: sem alterações).
 
 | | |
 |---|---|
@@ -7947,6 +7984,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `tokenUnreadable` | booleano | sim |  |
 | `freeLicenses` | array de [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | sim |  |
 | `suggestedEmail` | cadeia de caracteres, anulável | não |  |
+| `catalogAutoCheck` | booleano | não | Predefinição: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +8030,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `licenseEmail` | cadeia de caracteres, anulável | sim |  |
+| `catalogAutoCheck` | booleano, anulável | não |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
@@ -9003,6 +9042,33 @@ Um fornecedor que o pacote pode usar para um dispositivo.
 |---|---|---|---|
 | `keys` | array de cadeias de caracteres, anulável | sim |  |
 | `projectId` | cadeia de caracteres, anulável | sim |  |
+
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `name` | cadeia de caracteres | sim |  |
+| `path` | cadeia de caracteres | sim |  |
+| `displayPath` | cadeia de caracteres | sim |  |
+| `selectable` | booleano | sim |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+Tipo: um dos valores `Invalid`, `NotAllowed`, `NotFound`, anulável.
+
+### `FolderListing` {#schema-folderlisting}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `path` | cadeia de caracteres, anulável | não |  |
+| `displayPath` | cadeia de caracteres, anulável | não |  |
+| `parent` | cadeia de caracteres, anulável | não |  |
+| `selectable` | booleano | não |  |
+| `folders` | array de [`FolderBrowseEntry`](#schema-folderbrowseentry) | não |  |
+| `truncated` | booleano | não |  |
+| `hostFolders` | booleano | não |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem), anulável | não |  |
+| `message` | cadeia de caracteres, anulável | não |  |
 
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
@@ -10904,7 +10970,7 @@ Um agregado de chamadas medidas.
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-Tipo: um dos valores `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`.
+Tipo: um dos valores `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`, `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

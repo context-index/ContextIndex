@@ -123,3 +123,18 @@ parte della tua quota stai usando.
 
 Dalla riga di comando: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` e
 `contextindex agents devices revoke <id>` ([Riferimento CLI](../cli/reference)).
+
+## Utilizzo {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="La scheda di utilizzo nella pagina dell'agente client con il periodo e i totali"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentUsageTitle">Il tuo utilizzo</span> mostra cosa hanno fatto i tuoi computer negli ultimi 7, 30 o 90 giorni: sincronizzazioni e
+sincronizzazioni non riuscite, file sincronizzati, byte caricati, esecuzioni di indicizzazione dei tuoi progetti personali e la loro
+durata. Solo numeri. Dalla riga di comando: `contextindex agents usage show --days 90`.

@@ -1,0 +1,536 @@
+---
+title: Eklentiler
+description: ContextIndex HTTP API'sinin Eklentiler grubundaki uç noktalar; parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle.
+toc_max_heading_level: 2
+---
+
+*Eklentiler* grubunun uç noktaları. Bu sayfanın nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/ui-contributions`](#get-ui-contributions) | Çağıranın şu anda gördüğü eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayar bölümleri, temalar). | Okuma |
+| [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | Bir sayfanın, bölümün, kartın veya üst çubuk öğesinin içeriği: başlıklar, metinler, göstergeler, tablolar, çubuklar, uyarılar, bağlantılar ve düğmeler. | Okuma |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri (sizinkiler veya yöneticiler için kurulumunkiler). | Okuma |
+| [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Bir eklentinin ayarlar bölümünü değiştirir (yalnızca formunun sunduğu değerler; belirtilmeyen alanlar değerlerini korur). | Oturum |
+| [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Bir eklentinin düğmesinin oluşturduğu dosyayı indir (eylem sonucundaki bağlantı). | Okuma |
+| [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Bir katkının içeriğindeki bir düğmeye basar (yalnızca içeriğin şu anda sunduğu düğmeler). | Oturum |
+
+## `GET /api/v1/ui-contributions` {#get-ui-contributions}
+
+Çağıranın şu anda gördüğü eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayar bölümleri, temalar).
+
+Seçili ve lisanslı bir ui-contributions eklentisi yoksa boştur. Gizlenen, kullanılamayan ve başka kitlelere yönelik katkılar dahil edilmez.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiContributionView`](#schema-uicontributionview) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions"
+```
+
+## `GET /api/v1/ui-contributions/content` {#get-ui-contributions-content}
+
+Bir sayfanın, bölümün, kartın veya üst çubuk öğesinin içeriği: başlıklar, metinler, göstergeler, tablolar, çubuklar, uyarılar, bağlantılar ve düğmeler.
+
+key, '&lt;plugin id>/&lt;extension id>/&lt;contribution id>' biçimindedir. Eklenti başarısız olduğunda veya çok yavaş kaldığında failed true olur (arayüz bir hata kartı gösterir).
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiRenderedContribution`](#schema-uirenderedcontribution) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/content?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
+
+Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri (sizinkiler veya yöneticiler için kurulumunkiler).
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings?key=table%3Asales.orders"
+```
+
+## `PUT /api/v1/ui-contributions/settings` {#put-ui-contributions-settings}
+
+Bir eklentinin ayarlar bölümünü değiştirir (yalnızca formunun sunduğu değerler; belirtilmeyen alanlar değerlerini korur).
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`TopBarSettingsRequest`](#schema-topbarsettingsrequest) |
+
+Örnek (Varsayılan GPU'yu göster):
+
+```json
+{
+  "key": "example.top-bar/gpu-usage",
+  "values": {
+    "show": [
+      "default"
+    ]
+  }
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"example.top-bar/gpu-usage","values":{"show":["default"]}}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings"
+```
+
+## `GET /api/v1/ui-contributions/downloads/{token}` {#get-ui-contributions-downloads-token}
+
+Bir eklentinin düğmesinin oluşturduğu dosyayı indir (eylem sonucundaki bağlantı).
+
+POST /api/v1/ui-contributions/actions sonucundaki download alanının url değeri: 5 dakika boyunca ve yalnızca düğmeye basan kullanıcı için geçerlidir. Her zaman ek olarak gönderilir (CSV, JSON, PDF, metin veya Excel; asla sayfada gösterilmez) ve asla önbelleğe alınmaz. Her indirme eklenti, dosya adı, boyutu ve SHA-256 değeriyle denetim kaydına yazılır. Bağlantı bilinmiyorsa, süresi dolmuşsa veya başka bir kullanıcıya aitse 404.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `token` | yol | dize | evet |  | Bir eklenti düğmesinin döndürdüğü bağlantıdaki tek kullanımlık indirme belirteci; düğmeye basan kullanıcıya bağlıdır ve 5 dakika geçerlidir. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/downloads/dl_8f3c2a91b7e04d6a"
+```
+
+## `POST /api/v1/ui-contributions/actions` {#post-ui-contributions-actions}
+
+Bir katkının içeriğindeki bir düğmeye basar (yalnızca içeriğin şu anda sunduğu düğmeler).
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`UiActionRequest`](#schema-uiactionrequest) |
+
+Örnek (Bir katkının düğmesine bas):
+
+```json
+{
+  "key": "acme.analytics/insights/token-savings",
+  "actionId": "refresh"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiActionOutcome`](#schema-uiactionoutcome) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"acme.analytics/insights/token-savings","actionId":"refresh"}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/actions"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `TopBarSettingField` {#schema-topbarsettingfield}
+
+Bir ayar alanı.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet | Kalıcı anahtar (küçük harfler, rakamlar ve '-'; en fazla 40 karakter). |
+| `label` | dize | evet |  |
+| `kind` | dize | evet | TopBarSettingKinds türleri. |
+| `options` | [`TopBarSettingOption`](#schema-topbarsettingoption) dizisi | evet | Bir seçimin veya çoklu seçimin seçenekleri (sayılar ve metinler için boş). |
+| `values` | dize dizisi | evet | Geçerli değerler (kaydedilmiş olanlar veya sağlayıcının varsayılanı); sayılar ve metinler en fazla bir değere sahiptir. |
+| `help` | dize, null olabilir | hayır |  |
+| `shownWhenField` | dize, null olabilir | hayır | Alanı yalnızca bu anahtara sahip seçim alanının değeri ShownWhenValue iken göster. |
+| `shownWhenValue` | dize, null olabilir | hayır |  |
+| `min` | sayı (double), null olabilir | hayır | Sayılar: izin verilen en küçük değer (null: alt sınır yok). |
+| `max` | sayı (double), null olabilir | hayır | Sayılar: izin verilen en büyük değer (null: üst sınır yok). |
+| `step` | sayı (double), null olabilir | hayır | Sayılar: izin verilen değerler arasındaki adım, en küçük değerden (veya 0'dan) itibaren sayılır; ör. tam sayılar için 1 (null: herhangi bir değer). |
+| `unit` | dize, null olabilir | hayır | Sayılar: giriş alanından sonra gösterilen ve ekran okuyucular tarafından onunla birlikte okunan birim ("tokens", "%", "MB"; en fazla 24 karakter). |
+| `maxLength` | tam sayı (int32), null olabilir | hayır | Metinler: en uzun değer (1 ile 2000 karakter arası; varsayılan 200). |
+| `pattern` | dize, null olabilir | hayır | Metinler: tüm değerin eşleşmesi gereken bir .NET düzenli ifadesi, ör. [A-Z]\{3\} (en fazla 200 karakter; biçimi yardım metninde açıklayın). |
+| `required` | mantıksal | hayır | Sayılar ve metinler: boş bir değer reddedilir. |
+
+### `TopBarSettingOption` {#schema-topbarsettingoption}
+
+Bir alanın seçeneği.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `value` | dize | evet | Saklanan değer (en fazla 100 karakter). |
+| `label` | dize | evet | Kullanıcının okuduğu metin. |
+| `detail` | dize, null olabilir | hayır | İkinci bir satır (isteğe bağlı). |
+
+### `TopBarSettingsForm` {#schema-topbarsettingsform}
+
+Bir sağlayıcının ayarlar iletişim kutusu.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `title` | dize | evet |  |
+| `description` | dize, null olabilir | evet |  |
+| `fields` | [`TopBarSettingField`](#schema-topbarsettingfield) dizisi | evet |  |
+
+### `TopBarSettingsRequest` {#schema-topbarsettingsrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `values` | dize anahtarlardan dize dizisi değerlerine eşleme, null olabilir | evet |  |
+
+### `TopBarSettingsView` {#schema-topbarsettingsview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `displayName` | dize | evet |  |
+| `form` | [`TopBarSettingsForm`](#schema-topbarsettingsform) | evet |  |
+
+### `UiActionOutcome` {#schema-uiactionoutcome}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `actionId` | dize | evet |  |
+| `succeeded` | mantıksal | evet |  |
+| `message` | dize, null olabilir | evet |  |
+| `download` | [`UiDownloadLink`](#schema-uidownloadlink), null olabilir | hayır |  |
+
+### `UiActionRequest` {#schema-uiactionrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `actionId` | dize | evet |  |
+| `projectId` | dize, null olabilir | hayır |  |
+
+### `UiBar` {#schema-uibar}
+
+Bir çubuk: etiketi, uzunluğu (0-100) ve yanında gösterilen değer.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `label` | dize | evet |  |
+| `percent` | sayı (double) | evet |  |
+| `value` | dize, null olabilir | hayır |  |
+
+### `UiBlock` {#schema-uiblock}
+
+Bir içerik bloğu. Ana uygulama her türü kendi bileşeniyle gösterir.
+
+Tür: `UiBlockUiHeading` veya `UiBlockUiText` veya `UiBlockUiStats` veya `UiBlockUiTable` veya `UiBlockUiBars` veya `UiBlockUiCallout` veya `UiBlockUiLink` veya `UiBlockUiButtons`.
+
+### `UiBlockUiBars` {#schema-uiblockuibars}
+
+Yatay çubuklar, ör. model başına bir pay (en fazla 50).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `bars` | hayır |  |
+| `items` | [`UiBar`](#schema-uibar) dizisi | evet |  |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiBlockUiButtons` {#schema-uiblockuibuttons}
+
+Sağlayıcının InvokeActionAsync yöntemini çağıran düğmeler (en fazla 6).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `buttons` | hayır |  |
+| `items` | [`UiButton`](#schema-uibutton) dizisi | evet |  |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiBlockUiCallout` {#schema-uiblockuicallout}
+
+Vurgulanan bir mesaj (UiTones).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `callout` | hayır |  |
+| `tone` | dize | evet |  |
+| `text` | dize | evet |  |
+| `title` | dize, null olabilir | hayır |  |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiBlockUiHeading` {#schema-uiblockuiheading}
+
+Bir alt başlık (en fazla 120 karakter).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `heading` | hayır |  |
+| `text` | dize | evet |  |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiBlockUiLink` {#schema-uiblockuilink}
+
+Bir bağlantı: ContextIndex içinde bir yol ("/projects", "/plugins/acme.analytics/savings") veya bir https adresi (yeni bir sekmede açılır).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `link` | hayır |  |
+| `text` | dize | evet |  |
+| `href` | dize | evet |  |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiBlockUiStats` {#schema-uiblockuistats}
+
+Bir temel gösterge satırı (en fazla 8).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `stats` | hayır |  |
+| `items` | [`UiStat`](#schema-uistat) dizisi | evet |  |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiBlockUiTable` {#schema-uiblockuitable}
+
+Düz metin hücrelerinden oluşan bir tablo (en fazla 12 sütun ve 200 satır; eksik hücreler boş kalır).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `table` | hayır |  |
+| `caption` | dize | evet | Tablonun erişilebilir adı. |
+| `columns` | dize dizisi | evet |  |
+| `rows` | dize dizisi dizisi | evet |  |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiBlockUiText` {#schema-uiblockuitext}
+
+Bir paragraf (en fazla 2000 karakter; satır sonları korunur).
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, şu değerlerden biri: `text` | hayır |  |
+| `text` | dize | evet |  |
+| `muted` | mantıksal | hayır | İkincil metin renginde gösterilir. |
+| `key` | dize, null olabilir | hayır | Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır. |
+
+### `UiButton` {#schema-uibutton}
+
+Bir düğme.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet | Sağlayıcının InvokeActionAsync yöntemine aktarılan eylem kimliği (küçük harfler, rakamlar, '-'). |
+| `label` | dize | evet | Düğme metni. |
+| `primary` | mantıksal | hayır | Bloğun birincil düğmesi. |
+| `confirm` | dize, null olabilir | hayır | Eylem çalışmadan önce kullanıcının onayladığı bir soru (null: onay yok). |
+
+### `UiContent` {#schema-uicontent}
+
+Bir katkının içeriği: okuma sırasına göre bloklar.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `blocks` | [`UiBlock`](#schema-uiblock) dizisi | evet | En fazla 40 blok. |
+| `figure` | [`UiFigure`](#schema-uifigure), null olabilir | hayır |  |
+
+### `UiContributionView` {#schema-uicontributionview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `point` | dize | evet |  |
+| `pluginId` | dize | evet |  |
+| `pluginName` | dize | evet |  |
+| `id` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `title` | dize | evet |  |
+| `description` | dize, null olabilir | evet |  |
+| `slot` | dize, null olabilir | evet |  |
+| `audience` | dize | evet |  |
+| `icon` | dize, null olabilir | evet |  |
+| `uiId` | dize | evet |  |
+| `route` | dize, null olabilir | evet |  |
+| `order` | tam sayı (int32) | evet |  |
+| `hidden` | mantıksal | evet |  |
+| `available` | mantıksal | evet |  |
+| `problem` | dize, null olabilir | evet |  |
+| `settingsScope` | dize, null olabilir | hayır |  |
+| `themeId` | dize, null olabilir | hayır |  |
+| `themeBase` | dize, null olabilir | hayır |  |
+
+### `UiDownloadLink` {#schema-uidownloadlink}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `url` | dize | evet |  |
+| `fileName` | dize | evet |  |
+| `mediaType` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64) | evet |  |
+| `sha256` | dize | evet |  |
+| `expiresAt` | dize (date-time) | evet |  |
+
+### `UiFigure` {#schema-uifigure}
+
+Bir üst çubuk öğesinin göstergesi: araç ipucuyla birlikte "Etiket değer".
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `label` | dize | evet |  |
+| `value` | dize | evet |  |
+| `detail` | dize, null olabilir | hayır |  |
+| `tone` | dize, null olabilir | hayır |  |
+
+### `UiRenderedContribution` {#schema-uirenderedcontribution}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `contribution` | [`UiContributionView`](#schema-uicontributionview) | evet |  |
+| `content` | [`UiContent`](#schema-uicontent) | evet |  |
+| `failed` | mantıksal | evet |  |
+
+### `UiStat` {#schema-uistat}
+
+Bir temel gösterge: etiketi, değeri ve isteğe bağlı bir ipucu.
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `label` | dize | evet |  |
+| `value` | dize | evet |  |
+| `hint` | dize, null olabilir | hayır |  |
+| `tone` | dize, null olabilir | hayır |  |
+
+{/* END GENERATED API REFERENCE */}

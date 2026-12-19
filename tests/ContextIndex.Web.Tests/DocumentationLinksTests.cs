@@ -8,6 +8,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Usage;
+using ContextIndex.Core.Versioning;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Web.Components.Layout;
 using ContextIndex.Web.Components.UI;
@@ -170,6 +171,93 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
             .GetSection(ContextIndexOptions.SectionName).Bind(options);
         Assert.Equal("", options.Documentation.BaseUrl);
         Assert.Null(DocumentationLinks.For(options.Documentation.BaseUrl, "projects", CultureInfo.GetCultureInfo("en")));
+    }
+
+    // ------------------------------------------------------------------ the version of the documentation
+
+    private static ProductBuild Build(string informationalVersion, string channel) =>
+        ProductInfo.Parse(informationalVersion, channel, null, null, null);
+
+    [Theory]
+    [InlineData("0.9.0", "stable", "0.9")]
+    [InlineData("0.9.3", "stable", "0.9")]
+    [InlineData("0.9.0-beta.7", "prerelease", "0.9")]
+    [InlineData("0.10.0-rc.1", "prerelease", "0.10")]
+    [InlineData("1.2.3", "stable", "1.2")]
+    [InlineData("0.9.0-dev+0123456789abcdef", "dev", "next")]
+    [InlineData("0.9.0", "dev", "next")]
+    public void The_help_links_open_the_version_of_the_running_build(string version, string channel, string expected) =>
+        Assert.Equal(expected, new DocumentationOptions().ResolveVersion(Build(version, channel)));
+
+    [Theory]
+    [InlineData("latest", null)]
+    [InlineData(" LATEST ", null)]
+    [InlineData("next", "next")]
+    [InlineData("Next", "next")]
+    [InlineData("0.8", "0.8")]
+    [InlineData("12.34", "12.34")]
+    // Not a version: the build's own is used, so a typo never breaks the help links.
+    [InlineData("0.9.1", "0.9")]
+    [InlineData("../x", "0.9")]
+    [InlineData("", "0.9")]
+    [InlineData(null, "0.9")]
+    public void The_version_can_be_pinned_and_a_wrong_value_falls_back_to_the_build(string? configured, string? expected) =>
+        Assert.Equal(expected, new DocumentationOptions { Version = configured }.ResolveVersion(Build("0.9.3", "stable")));
+
+    [Fact]
+    public void The_version_is_read_from_the_configuration_and_unset_by_default()
+    {
+        Assert.Null(new ContextIndexOptions().Documentation.Version);
+        var options = new ContextIndexOptions();
+        new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ContextIndex:Documentation:Version"] = "0.8" }).Build()
+            .GetSection(ContextIndexOptions.SectionName).Bind(options);
+        Assert.Equal("0.8", options.Documentation.ResolveVersion(Build("0.9.3", "stable")));
+    }
+
+    [Theory]
+    [InlineData("admin/models", "en", "0.9", "https://docs.contextindex.ch/docs/0.9/user-guide/models-and-embeddings")]
+    [InlineData("admin/models", "de", "0.9", "https://docs.contextindex.ch/de/docs/0.9/user-guide/models-and-embeddings")]
+    [InlineData("search?q=order", "ar", "next", "https://docs.contextindex.ch/ar/docs/next/user-guide/search")]
+    [InlineData("admin/models", "en", null, "https://docs.contextindex.ch/docs/user-guide/models-and-embeddings")]
+    // A screen without a page opens the site's start page, which is the same for every version.
+    [InlineData("ui-kit", "de", "0.9", "https://docs.contextindex.ch/de/")]
+    // Only a version folder is added to the address, whatever the caller passes.
+    [InlineData("projects", "en", "../../etc", "https://docs.contextindex.ch/docs/user-guide/projects")]
+    [InlineData("projects", "en", "0.9/x", "https://docs.contextindex.ch/docs/user-guide/projects")]
+    [InlineData("projects", "en", "", "https://docs.contextindex.ch/docs/user-guide/projects")]
+    public void A_link_carries_the_version_it_is_asked_for(string path, string culture, string? version, string expected) =>
+        Assert.Equal(expected, DocumentationLinks.For(Site, path, CultureInfo.GetCultureInfo(culture), version));
+
+    [Fact]
+    public void An_inline_topic_link_and_the_start_page_follow_the_same_rules()
+    {
+        Assert.Equal("https://docs.contextindex.ch/pt/docs/0.9/cli/install",
+            DocumentationLinks.ForPage(Site, DocumentationLinks.CliInstallPage, CultureInfo.GetCultureInfo("pt-PT"), "0.9"));
+        Assert.Equal("https://docs.contextindex.ch/docs/next/getting-started/first-run-setup",
+            DocumentationLinks.ForPage(Site, DocumentationLinks.FirstRunSetupPage, CultureInfo.GetCultureInfo("en"), "next"));
+        Assert.Equal("https://docs.contextindex.ch/fr/", DocumentationLinks.StartPage(Site, CultureInfo.GetCultureInfo("fr")));
+    }
+
+    [Fact]
+    public void The_help_icon_opens_the_page_in_the_version_it_is_given()
+    {
+        UseCulture("en");
+        Navigate("search");
+        var cut = context.Render<HelpLink>(p => p.Add(c => c.BaseUrl, Site).Add(c => c.Version, "0.9"));
+        Assert.Equal(Site + "docs/0.9/user-guide/search", One(cut, "a[data-testid=help-link]").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void The_documentation_site_is_versioned_by_the_same_folder_names()
+    {
+        // docs-site/scripts/docs-versions.cjs: the latest release is unprefixed, the others and main (next) are folders of docs/. The names the
+        // application links to must be the names the site builds.
+        var script = File.ReadAllText(Path.Combine(TestHost.RepositoryRoot(), "docs-site", "scripts", "docs-versions.cjs"));
+        Assert.Contains("name === 'current' ? 'next' : name", script, StringComparison.Ordinal);
+        Assert.Equal("next", DocumentationOptions.NextVersion);
+        Assert.True(DocumentationOptions.IsVersionFolder("0.9"));
+        Assert.True(DocumentationOptions.IsVersionFolder("next"));
+        Assert.False(DocumentationOptions.IsVersionFolder("latest"));
     }
 
     // ------------------------------------------------------------------ the Help icon

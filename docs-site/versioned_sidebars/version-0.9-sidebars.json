@@ -1,0 +1,305 @@
+{
+  "getStarted": [
+    {
+      "type": "category",
+      "label": "Getting started",
+      "collapsed": false,
+      "link": {
+        "type": "doc",
+        "id": "getting-started/index"
+      },
+      "items": [
+        "getting-started/what-is-contextindex",
+        "getting-started/system-requirements",
+        "getting-started/quick-start",
+        "getting-started/first-run-setup",
+        "getting-started/concepts",
+        "getting-started/how-indexing-works"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Installation",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "installation/index"
+      },
+      "items": [
+        "installation/windows",
+        "installation/linux",
+        "installation/macos",
+        "installation/docker",
+        "installation/client-agent",
+        "installation/client-agent-macos-linux",
+        "installation/client-agent-rollout",
+        "installation/verify-download",
+        "installation/sqlite",
+        "installation/postgresql",
+        "installation/upgrading",
+        "installation/backup-and-restore",
+        "installation/uninstall"
+      ]
+    }
+  ],
+  "userGuide": [
+    {
+      "type": "category",
+      "label": "User guide",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "user-guide/index"
+      },
+      "items": [
+        "user-guide/interface",
+        "user-guide/signing-in",
+        "user-guide/overview",
+        "user-guide/projects",
+        "user-guide/large-files",
+        "user-guide/attachments",
+        "user-guide/search",
+        "user-guide/knowledge-explorer",
+        "user-guide/impact-analysis",
+        "user-guide/graph-explorer",
+        "user-guide/ai-chat",
+        "user-guide/support",
+        "user-guide/release-notes",
+        "user-guide/indexing-jobs",
+        "user-guide/reports",
+        "user-guide/integrations",
+        "user-guide/api-docs",
+        "user-guide/api-access",
+        "user-guide/my-usage",
+        "user-guide/my-notifications",
+        "user-guide/client-agent",
+        "user-guide/local-ai-models",
+        "user-guide/models-and-embeddings",
+        "user-guide/model-performance",
+        {
+          "type": "category",
+          "label": "Monitoring",
+          "collapsed": true,
+          "items": [
+            "user-guide/operations-dashboard",
+            "user-guide/system-monitor",
+            "user-guide/mcp-analytics",
+            "user-guide/chat-analytics",
+            "user-guide/api-analytics",
+            "user-guide/token-analytics",
+            "user-guide/search-quality"
+          ]
+        }
+      ]
+    }
+  ],
+  "administration": [
+    {
+      "type": "category",
+      "label": "Administration & configuration",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "administration/index"
+      },
+      "items": [
+        "administration/deployment-modes",
+        "administration/running-as-a-service",
+        "administration/users-and-access",
+        "administration/sign-in-methods",
+        "administration/password-recovery",
+        "administration/single-sign-on",
+        "administration/oauth-clients",
+        "administration/security-and-audit",
+        "administration/client-agents",
+        "administration/diagnostics",
+        "administration/monitoring",
+        "administration/observability",
+        "administration/logs",
+        "administration/notifications",
+        "administration/database",
+        "administration/database-connections",
+        "administration/vector-search",
+        "administration/settings",
+        "administration/indexing-performance",
+        "administration/resource-limits",
+        "administration/plugin-store",
+        "administration/plugins",
+        "administration/plugin-data",
+        "administration/plugin-ui",
+        "administration/updates",
+        "administration/usage-statistics",
+        "administration/configuration-reference",
+        "administration/data-directory",
+        "administration/security-hardening"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Plugins",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "plugins/index"
+      },
+      "items": [
+        "plugins/nvidia-acceleration",
+        "plugins/amd-acceleration",
+        "plugins/intel-acceleration",
+        "plugins/dark-mode",
+        "plugins/gpu-support"
+      ]
+    }
+  ],
+  "developers": [
+    {
+      "type": "category",
+      "label": "Developer guide",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "developer-guide/index"
+      },
+      "items": [
+        "developer-guide/visual-studio",
+        "developer-guide/architecture",
+        "developer-guide/analyzers",
+        "developer-guide/testing",
+        "developer-guide/database-migrations",
+        "developer-guide/client-agent-protocol",
+        "developer-guide/localization",
+        "developer-guide/design-system",
+        "developer-guide/documentation",
+        "developer-guide/contributing"
+      ]
+    }
+  ],
+  "reference": [
+    {
+      "type": "category",
+      "label": "CLI reference",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "cli/index"
+      },
+      "items": [
+        "cli/install",
+        "cli/reference",
+        "cli/agent",
+        "cli/remote-mode",
+        "cli/mcp",
+        "cli/index-command",
+        "cli/search",
+        "cli/projects",
+        "cli/users",
+        "cli/models",
+        "cli/plugins",
+        "cli/migrate",
+        "cli/backup",
+        "cli/info",
+        "cli/service"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "MCP",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "mcp/index"
+      },
+      "items": [
+        "mcp/connect-a-client",
+        "mcp/remote-mcp",
+        "mcp/clickable-citations",
+        "mcp/tools"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "HTTP API",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "http-api/index"
+      },
+      "items": [
+        "http-api/authentication",
+        "http-api/errors",
+        "http-api/versioning",
+        {
+          "type": "category",
+          "label": "API reference",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "http-api/reference/index"
+          },
+          "items": [
+            "http-api/reference/system",
+            "http-api/reference/knowledge",
+            "http-api/reference/graph-explorer",
+            "http-api/reference/project-management",
+            "http-api/reference/indexing",
+            "http-api/reference/project-databases",
+            "http-api/reference/api-keys",
+            "http-api/reference/reports",
+            "http-api/reference/chat",
+            "http-api/reference/monitoring",
+            "http-api/reference/my-notifications",
+            "http-api/reference/account",
+            "http-api/reference/client-agent",
+            "http-api/reference/administration",
+            "http-api/reference/users-and-access",
+            "http-api/reference/sign-in-methods",
+            "http-api/reference/chat-administration",
+            "http-api/reference/monitoring-administration",
+            "http-api/reference/observability",
+            "http-api/reference/logs",
+            "http-api/reference/notification-administration",
+            "http-api/reference/database-connectors",
+            "http-api/reference/management-database",
+            "http-api/reference/plugins"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Troubleshooting",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "troubleshooting/index"
+      },
+      "items": [
+        "troubleshooting/pgvector-not-available",
+        "troubleshooting/postgresql-connection",
+        "troubleshooting/gpu-not-used",
+        "troubleshooting/indexing-problems",
+        "troubleshooting/sign-in-problems",
+        "troubleshooting/startup-problems",
+        "troubleshooting/mcp-connection"
+      ]
+    },
+    {
+      "type": "doc",
+      "id": "benchmarks/index"
+    },
+    {
+      "type": "doc",
+      "id": "release-notes"
+    },
+    {
+      "type": "category",
+      "label": "About",
+      "collapsed": true,
+      "items": [
+        "about/example-projects",
+        "about/accessibility",
+        "about/third-party-notices"
+      ]
+    }
+  ]
+}

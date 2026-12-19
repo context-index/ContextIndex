@@ -102,6 +102,7 @@ database with real data.
 | `CONTEXTINDEX_TEST_GPU_PLACEMENT=1` | Runs the model placement tests; `CONTEXTINDEX_TEST_SECOND_MODEL` names the second model (default `qwen3-4b-q4km`). |
 | `CONTEXTINDEX_TEST_PINNED_MODELS_DIR` | A folder with the Qwen3 4B and Gemma 3 4B catalog files: per-model device pinning. |
 | `CONTEXTINDEX_TEST_PARALLEL_MODELS_DIR` | A folder with the Qwen3 1.7B and Gemma 3 4B catalog files: two models and parallel chats. |
+| `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | A folder with the Qwen3-VL 2B catalog files (model and projector); with `CONTEXTINDEX_TEST_VISION_IMAGE` (a PNG that shows the number 4417): a real model reads an attached image. `CONTEXTINDEX_TEST_VISION_CPU=1` runs it without the GPU. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | The model load progress tests (`CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS` for the results). |
 
 These tests download nothing: put the model files there yourself (for example with the CLI, [`contextindex models`](../cli/models.md), or

@@ -64,6 +64,9 @@ The mode of the installation, its address and where it keeps its data.
 | `ContextIndex:AllowInsecureHttp` | boolean | `false` | Central mode only: allow plain HTTP. Use it only behind a proxy that terminates TLS. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | boolean | `false` | Lets API keys with the `admin` scope change database infrastructure: database connectors (create, change, delete, test), the management database (test, selection), the default database of new projects and project databases (move, revert, remove). Off: only browser sessions of administrators and the CLI in local mode on the server change them; reading is not affected. A change is audited at startup (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | list of texts | (none) | Folders under which source folders may be registered. Empty: Local mode accepts any local fixed path, Central mode accepts none. UNC paths only under an explicit UNC root; the data directory is always refused. |
+| `ContextIndex:HostFolders:n:HostPath` | text | (empty) | A folder of the Docker host mounted into the container, as the user knows it (for example `C:\Users\me\source`). The start file writes it into `compose.host-folders.yaml`. The folder fields show this path and translate a pasted one; it allows nothing that `AllowedSourceRoots` does not. |
+| `ContextIndex:HostFolders:n:ContainerPath` | text | (empty) | Where that folder is mounted in the container (for example `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | boolean | `false` | The mount reports no file changes (Docker Desktop on Windows): projects in watch mode check the folder every minute instead. |
 
 ## Database {#database}
 
@@ -96,6 +99,13 @@ Every project has its own database: a SQLite file, or a PostgreSQL database on t
 | `ContextIndex:Storage:FederatedQueryConcurrency` | integer | 32 | Project databases queried in parallel by one search across projects. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | integer | 30 | Time limit of one project database within a search across projects; slower projects are reported as partial failures. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | integer | 15 | How long the assignment of projects to databases is cached (changes of this process apply at once). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | boolean | `false` | Set by the [Docker start file](../installation/docker#start-file). `true` with a PostgreSQL management database: the first start saves the server of the keys below under [Database connections](./database-connections) and makes it the default for new projects. Nothing changes once that default was saved. |
+| `ContextIndex:Storage:BundledPostgres:Host` | text | `postgres` | Server name of the bundled PostgreSQL server, inside the Compose network. |
+| `ContextIndex:Storage:BundledPostgres:Port` | integer | 5432 | Port of that server. |
+| `ContextIndex:Storage:BundledPostgres:Username` | text | `contextindex` | Role that creates the project databases (needs CREATEDB). |
+| `ContextIndex:Storage:BundledPostgres:Password` | text | (none) | Password of that role. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | text | `contextindex_runtime` | Role without CREATEDB that reads and writes the project databases; used when its password is set. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | text | (none) | Password of the runtime role. Not set: the role that creates the databases also reads and writes them. |
 
 ## Sign-in, sessions, proxies and rate limits {#security}
 
@@ -197,6 +207,9 @@ Policy of the AI chat; everything else about it (models, energy saving, GPU) is 
 | `ContextIndex:Chat:DownloadBaseUrl` | text | (none) | A Hugging Face compatible mirror for catalog chat models. When it is set, only catalog models (pinned checksums) can be downloaded. Plain HTTP only for loopback mirrors. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | list of texts | (none) | Hosts downloads and their redirects may use: exact names or `*.domain`; HTTPS only; non-public addresses are always refused. Empty: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | integer | 42949672960 | Largest model file that may be downloaded (bytes; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | text | (none) | Folder of the images and files attached to chat questions. Not set: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | integer | 20971520 | Largest image or file that may be attached (bytes; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | integer | 524288000 | What the attachments of one user may use on disk (bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | boolean | `true` | `false` removes web search from the chat entirely; administrators cannot enable it. |
 
 ## Additional chat catalog entries {#chat-catalog}
@@ -232,6 +245,9 @@ Catalog entries maintained by the operator, for example internally mirrored mode
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | boolean | `false` | Reasoning is switched per request in the prompt (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | boolean | `false` | Function calling in the Hermes/Qwen format (the read-only project tools). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | boolean | (none) | The model reads images through its multimodal projector (`mmproj`) file: `true` or `false` as the model card says; not set: unknown. Installed, the model reads images once its projector file is next to the model file. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | text | (none) | The image projector (`mmproj`) file in the same repository and revision, downloaded with the model so it reads images. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | text | (none) | SHA-256 of the projector file. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | integer | 0 | Projector file size in bytes. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | number | (none) | Sampling while reasoning: temperature. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | number | (none) | Sampling while reasoning: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | boolean | `true` | Repeats the citation rule after the question. |
@@ -432,6 +448,7 @@ The Help icon (?) of the top bar and the *Documentation* entry of the user menu 
 | Key | Type | Default | Effect |
 |---|---|---|---|
 | `ContextIndex:Documentation:BaseUrl` | text | `https://docs.contextindex.ch/` | Address of the documentation site. The Help icon opens the page of the current screen in the user's language (`<BaseUrl>docs/…` in English, `<BaseUrl>de/docs/…` in German and so on) in a new tab; *Documentation* opens the start page of the site. Point it at your own copy of the site (built from `docs-site/`) for a network without internet access. Where plugins cannot be installed on this server, the <span class="ci-ui" data-key="AccPackSuggestDocsButton">Read the guide</span> button of a suggested acceleration plugin opens the plugin's documentation on the same site. An empty value hides the icon, the entry and that button. Nothing is downloaded from this address: only the browser follows the link. |
+| `ContextIndex:Documentation:Version` | text | (none) | The version of the documentation the Help links open. The site keeps one version per minor release (`docs/0.9/…`), the latest release without a prefix and `main` at `docs/next/…`. Not set: the version of this build (`0.9` for 0.9.3, `next` for a development build). `latest` opens the unprefixed address (the latest release), for a copy of the site that holds one version only; `next` or a minor such as `0.9` pins one. |
 
 ## Other environment variables and host settings {#other-environment-variables}
 

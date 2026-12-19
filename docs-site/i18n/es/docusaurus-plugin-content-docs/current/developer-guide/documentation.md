@@ -262,6 +262,17 @@ Convenciones:
   títulos de los avisos y el texto.
 - Revise cada traducción: estructura intacta, enlaces y anclas que funcionen (`npm run build` los comprueba), sin añadir ni omitir nada.
 
+## Versiones {#versions}
+
+El sitio conserva una versión de la documentación por cada versión menor (0.9, 0.10, …). `/docs/…` es la última publicación, `/docs/0.9/…` una anterior y `/docs/next/…` las páginas de `main` (*Próxima versión*). El menú de versiones, bajo la barra superior, cambia entre ellas y se queda en la misma página cuando ambas versiones la tienen. Mientras no se haya creado ninguna versión, el sitio no tiene versiones y `/docs` es `main`.
+
+- **Lo que se edita** es siempre `main`: `docs/` y `i18n/<code>/docusaurus-plugin-content-docs/current/`. Una versión creada es una copia congelada; modifíquela solo para corregir un error de una publicación ya hecha y modifique también `main`.
+- **La creación** se hace una vez por publicación, en la solicitud de incorporación de cambios con sus notas de la versión ([Crear la versión de la documentación](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` copia las páginas, las traducciones, las barras laterales y las capturas de pantalla que muestran las páginas. Una publicación posterior de la misma versión menor (una beta, la versión estable, una corrección) actualiza esa copia.
+- **Los componentes** (`src/components`, `src/theme`) los comparten todas las versiones, porque una versión creada no se compila a partir de su propio código fuente: mantenga sus propiedades compatibles con versiones anteriores.
+- **Las capturas de pantalla** se publican según su contenido (`img/docs/<hash>.webp`), de modo que una versión solo cuesta las imágenes que se diferencian de las de todas las demás versiones. Las imágenes que cambiaron desde que se creó una versión proceden de la etiqueta `docs-screenshots-<version>` de la rama de imágenes (`npm run fetch-version-screenshots`).
+- **El tamaño.** GitHub Pages acepta un sitio de hasta 1 GB. Cada compilación muestra dónde están los bytes y falla por encima de 950 MB (`DOCS_MAX_SITE_MB`); entonces compile menos versiones (`DOCS_ONLY_VERSIONS`, lista separada por comas; `current` es *Próxima versión*).
+- **La aplicación** abre las páginas de su propia versión (`ContextIndex:Documentation:Version` lo cambia; [Referencia de configuración](../administration/configuration-reference#documentation)).
+
 ## Actualizar Docusaurus {#upgrading-docusaurus}
 
 Actualice de forma deliberada: elija versiones que tengan al menos dos semanas de antigüedad, modifique `package.json`, ejecute `npm install`, `npm run build` y

@@ -1,0 +1,82 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@* One collapsible group of the side navigation: a native <details> (the summary is a button with the expanded state for keyboard and screen
+   readers). Closed unless it is the first group or holds the current page; navigating into it opens it, nothing but the user closes it, and
+   the user's choice is kept in this browser. In the icon rail (Collapsed) every group is open and the summary is only the divider line. *@
+<details class="ci-sidenav-section" open="@(Collapsed || open)" @attributes="AdditionalAttributes">
+    <summary class="ci-sidenav-heading" id="@($"nav-{Key}")" tabindex="@(Collapsed ? "-1" : null)" aria-disabled="@(Collapsed ? "true" : null)" @onclick="ToggleAsync" @onclick:preventDefault data-ui-id="layout.sidebar.section-toggle" data-ui-key="@Key">@Label<span class="ci-sidenav-chevron" aria-hidden="true"><Icon Path="@Icons.ChevronDown" Size="12" StrokeWidth="2.2" /></span></summary>
+    @ChildContent
+</details>
+
+@code {
+    private const string StoragePrefix = "ci-nav-";
+
+    /// <summary>Stable id of the group: the heading's id and the key of the stored choice.</summary>
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public bool Collapsed { get; set; }
+    [Parameter] public bool DefaultOpen { get; set; }
+    /// <summary>The href of the group's entry that owns a base-relative path, or null when the path is not in this group.</summary>
+    [Parameter, EditorRequired] public Func<string, string?> ActiveEntry { get; set; } = _ => null;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool open;
+    private string? active;
+
+    protected override void OnInitialized()
+    {
+        open = DefaultOpen;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override void OnParametersSet() => Follow();
+
+    /// <summary>Opens the group when the current page moves to one of its entries (a change within the same entry keeps the user's choice).</summary>
+    private bool Follow()
+    {
+        var now = ActiveEntry(Navigation.ToBaseRelativePath(Navigation.Uri));
+        if (now == active) return false;
+        active = now;
+        if (now is null || open) return false;
+        return open = true;
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args) => InvokeAsync(() =>
+    {
+        if (Follow()) StateHasChanged();
+    });
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            if (await JS.InvokeAsync<string?>("localStorage.getItem", StoragePrefix + Key) is not { } stored) return;
+            open = stored == "1" || active is not null;
+            StateHasChanged();
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+            // Storage unavailable or the circuit is gone: the defaults stay.
+        }
+    }
+
+    private async Task ToggleAsync()
+    {
+        if (Collapsed) return;
+        open = !open;
+        try { await JS.InvokeVoidAsync("localStorage.setItem", StoragePrefix + Key, open ? "1" : "0"); }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+            // Not stored: the choice holds until the page is reloaded.
+        }
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

@@ -44,14 +44,13 @@ bu nedenle ContextIndex, bellek ve güç tasarrufu sağlamak için (enerji tasar
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Yüklü modeller</span>: [özet kutucukları](#summary-tiles) ve [her model için bir kart](#anatomy-of-a-model-card).
    Tarayıcı sekmesi görünürken 2 saniyede bir, bir modelin durumu değiştiğinde ise hemen yenilenir.
 
-Bölümün başlığı <span class="ci-ui" data-key="AiStatus">Durum</span>, altındaki not ise şöyledir: <span class="ci-ui" data-key="AiStatusHint">Siz etkinleştirene kadar sohbet kapalıdır.
-Kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</span>
+Bölümün başlığı <span class="ci-ui" data-key="AiStatus">Durum</span>, altındaki not ise şöyledir: <span class="ci-ui" data-key="AiStatusHint">Sohbet varsayılan olarak açıktır. Yüklü bir sohbet modeli yokken ve sohbet kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</span>
 
 ### Yapay zekâ sohbetini etkinleştirme {#enable-the-ai-chat}
 
 | Öğe | İşlevi |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Yapay zekâ sohbetini etkinleştir</span> | Yapay zekâ sohbetini herkes için açar: <span class="ci-ui" data-key="AiEnableChatHint">Bu durumda oturum açmış kullanıcılar okuyabildikleri projeler hakkında soru sorabilir.</span> Varsayılan olarak kapalıdır. Kapatıldığında tüm modeller bellekten çıkarılır (her biri, devam eden yanıtları tamamlandıktan sonra). |
+| <span class="ci-ui" data-key="AiEnableChat">Yapay zekâ sohbetini etkinleştir</span> | Yapay zekâ sohbetini herkes için açar: <span class="ci-ui" data-key="AiEnableChatHint">Bu durumda oturum açmış kullanıcılar okuyabildikleri projeler hakkında soru sorabilir.</span> Varsayılan olarak açıktır (kaydedilmiş bir ayar korunur). Kapatıldığında tüm modeller bellekten çıkarılır (her biri, devam eden yanıtları tamamlandıktan sonra). |
 
 Sunucu yapılandırması sohbeti yasakladığında anahtar devre dışıdır ve şu not gösterilir: <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">Yapay zekâ sohbeti sunucu yapılandırması tarafından devre dışı bırakılmış
 (ContextIndex:Chat:Allowed=false).</span> Bunu yalnızca yapılandırma değiştirebilir.
@@ -594,7 +593,7 @@ kartlarında, diğer kurulu modellerin tablosunda ve Hugging Face sonuçlarında
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="Görselleri okuyan modellere göre filtrelenmiş katalog: filtre, sayaç ve Görselleri okur etiketiyle Gemma 3"
+  alt="Görselleri okuyan modellere göre filtrelenmiş katalog: filtre, sayaç ve Görselleri okur etiketiyle bir model"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -617,7 +616,7 @@ bilinmez ve etiket gösterilmez.
 | Ollama | Modelin `/api/show` üzerinden gelen yetenekleri | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Ollama’ya göre görselleri kabul eder (modelin yetenekleri).</span> |
 | OpenAI uyumlu uç nokta | Sunucu sağlıyorsa `/v1/models` model bilgileri (girdi kipleri, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Uç noktanın model bilgilerine göre görselleri kabul eder.</span> |
 
-Katalog yalnızca model dosyasını indirir. Gemma 3, projektör dosyası modelin klasöründe olduğu anda görselleri okur:
+Katalogdaki Qwen3-VL modelleri (küçük bilgisayarlar için 2B, büyükler için 8B) projektörleriyle birlikte indirilir ve görselleri hemen okur. Gemma 3 için katalog yalnızca model dosyasını indirir. Gemma 3, projektör dosyası modelin klasöründe olduğu anda görselleri okur:
 `mmproj-model-f16.gguf` dosyasını modelin Hugging Face deposundan (`ggml-org/gemma-3-4b-it-GGUF`) indirin ve model dosyasının yanına kopyalayın.
 O zamana kadar kart <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projektör eksik</span> gösterir: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Bu model görselleri yalnızca kurulu olmayan çok modlu projektör dosyasıyla (mmproj) okur: dosyayı modelin klasöründe model dosyasının yanına koyun.</span>
 
@@ -823,6 +822,48 @@ kaydına yazılır ve bölüm ardından <span class="ci-ui" data-key="AiRemoteCo
   name="ai-models/remote-consent"
   pending
   alt="Diğer makinelerdeki uç noktalar için onay penceresi"
+/>
+
+#### Özel ağda şifrelenmemiş HTTP {#private-network-http}
+
+Kendi ağınızdaki bir model sunucusunun çoğu zaman sertifikası yoktur. Böyle bir sunucu için <span class="ci-ui" data-key="AiAllowPrivateHttp">Özel ağda şifrelenmemiş HTTP'ye izin ver</span>
+seçeneğini açın (diğer makinelerdeki uç noktalara izin verildiği sürece kullanılabilir; onlar kapatılırsa bu da kapanır). Anahtar
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Özel ağda şifrelenmemiş HTTP'ye izin verilsin mi?</span> penceresini açar;
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Metnin ve API anahtarının özel ağda şifrelenmeden iletildiğini anlıyorum.</span> seçeneğini işaretleyin ve
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">İzin ver</span> ile onaylayın; aksi halde anahtar eski konumuna döner. Onay denetim kaydına alınır
+(`chat.private-network-http-consented`; değişikliğin kendisi de eski ve yeni değeriyle `chat.settings-changed` olarak), ardından bölümde
+<span class="ci-ui" data-key="AiPrivateHttpConsentBy">Özel ağda şifrelenmemiş HTTP'ye … tarihinde … tarafından izin verildi.</span> gösterilir.
+
+Sorular, kaynak alıntıları, yanıtlar ve API anahtarı bundan sonra şifrelenmeden iletilir: ağ yolundaki herkes bunları okuyabilir ve
+değiştirebilir. Yalnızca denetiminizdeki bir ağda kullanın; HTTPS daha güvenli seçenek olmaya devam eder. ContextIndex gerisini sınırlar:
+
+- Bir `http://` uç noktası yalnızca adının çözümlendiği **her** adres özel bir ağdaysa kullanılır: `10.0.0.0/8`, `172.16.0.0/12`,
+  `192.168.0.0/16` veya `fc00::/7` (benzersiz yerel IPv6 adresleri; IPv4 eşlemeli IPv6 adresleri olarak yazılmış hâlleri de) ya da bu makine
+  (loopback). Bağlantı yerel adresler (`169.254.0.0/16`, `fe80::/10`; bulut meta veri hizmetlerinin yanıt verdiği yer), `0.0.0.0`, çok noktaya
+  yayın, operatör düzeyinde NAT (`100.64.0.0/10`) ve genel adresler reddedilir; özel adreslerin yanında tek bir genel adrese çözümlenen bir ad
+  tamamen reddedilir.
+- Ad her yeni bağlantıda çözümlenir ve denetlenir; bağlantı denetlenen adresin kendisine kurulur, bu nedenle değiştirilmiş bir DNS yanıtı
+  (DNS rebinding) onu başka yere yönlendiremez.
+- Bu bağlantılar hiçbir zaman proxy kullanmaz ve yönlendirmeler hiçbir zaman izlenmez.
+- Bu yüzden API anahtarı hiçbir zaman şifrelenmeden genel bir adrese gönderilmez. Uç nokta başka bir şemaya, ana bilgisayara veya bağlantı
+  noktasına taşındığında kayıtlı anahtar kaldırılır ve yeniden girilmesi gerekir.
+- Kaydederken ad bir kez denetlenir: özel ağın dışındaki bir adrese çözümlenirse URL alanında
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">Şifrelenmemiş HTTP'ye yalnızca özel ağdaki adreslere izin verilir (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); llm.example.org bunlardan biri değil.</span>
+  gösterilir. O anda çözümlenemeyen bir ad kaydedilir ve bağlanırken denetlenir.
+
+HTTP API üzerinden `allowPrivateNetworkHttp=true`, `privateNetworkHttpConsent=true` gerektirir; CLI'da:
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="Özel ağdaki model uç noktalarına şifrelenmemiş HTTP için onay penceresi"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="Özel ağda şifrelenmemiş HTTP açıkken isteğe bağlı model uç noktaları ve uyarısı"
 />
 
 ### Web araması {#web-search}

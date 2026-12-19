@@ -1,0 +1,622 @@
+---
+title: إشعاراتي
+description: نقاط نهاية إشعاراتي في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+إعدادات الإشعارات الخاصة بك: أنواع الأحداث التي تصلك والقنوات التي تصلك عبرها، وساعات الهدوء ولغة الرسائل، والاتصال بـ Telegram، وWebhook شخصي ورسائل الاختبار. لا يغيّر أي مستخدم سوى إعداداته الخاصة. في واجهة الويب:
+[إشعاراتي](../../user-guide/my-notifications).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/account/notifications`](#get-account-notifications) | مصفوفة اشتراكات المستدعي (أنواع الأحداث التي يحق له تلقيها فقط)، والقنوات، والوجهات. | جلسة |
+| [`PUT /api/v1/account/notifications/preferences`](#put-account-notifications-preferences) | تشغيل أنواع الأحداث أو إيقافها لكل قناة. 403 للأنواع المحجوزة للمسؤولين؛ و400 للقنوات غير المتاحة أو الإلزامية. | جلسة |
+| [`DELETE /api/v1/account/notifications/preferences`](#delete-account-notifications-preferences) | العودة إلى الإعدادات الافتراضية للمسؤول. | جلسة |
+| [`PUT /api/v1/account/notifications/settings`](#put-account-notifications-settings) | ساعات الهدوء (بالدقائق بعد منتصف الليل، والمنطقة الزمنية) ولغة الرسائل. | جلسة |
+| [`POST /api/v1/account/notifications/telegram/code`](#post-account-notifications-telegram-code) | رمز لمرة واحدة (صالح 15 دقيقة) يُرسَل إلى البوت؛ وتتضمن الاستجابة رابط t.me. | جلسة |
+| [`POST /api/v1/account/notifications/telegram/verify`](#post-account-notifications-telegram-verify) | البحث الآن عن الرمز بين الرسائل الأخيرة للبوت (يجري ذلك أيضًا في الخلفية كل 10 ثوانٍ). | جلسة |
+| [`DELETE /api/v1/account/notifications/telegram`](#delete-account-notifications-telegram) | فصل محادثة Telegram. | جلسة |
+| [`PUT /api/v1/account/notifications/webhook`](#put-account-notifications-webhook) | تعيين Webhook الشخصي (فقط إذا سمح أحد المسؤولين بـ Webhooks الشخصية). | جلسة |
+| [`DELETE /api/v1/account/notifications/webhook`](#delete-account-notifications-webhook) | إزالة Webhook الشخصي. | جلسة |
+| [`POST /api/v1/account/notifications/test`](#post-account-notifications-test) | إرسال رسالة تجريبية إلى وجهة المستدعي نفسه على قناة ما. | جلسة |
+
+## `GET /api/v1/account/notifications` {#get-account-notifications}
+
+مصفوفة اشتراكات المستدعي (أنواع الأحداث التي يحق له تلقيها فقط)، والقنوات، والوجهات.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/notifications"
+```
+
+## `PUT /api/v1/account/notifications/preferences` {#put-account-notifications-preferences}
+
+تشغيل أنواع الأحداث أو إيقافها لكل قناة. 403 للأنواع المحجوزة للمسؤولين؛ و400 للقنوات غير المتاحة أو الإلزامية.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | مصفوفة من [`PreferenceChange`](#schema-preferencechange) |
+
+مثال (تشغيلات الفهرسة الفاشلة عبر البريد الإلكتروني):
+
+```json
+[
+  {
+    "type": "indexing.failed",
+    "channel": "email",
+    "enabled": true
+  }
+]
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '[{"type":"indexing.failed","channel":"email","enabled":true}]' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/preferences"
+```
+
+## `DELETE /api/v1/account/notifications/preferences` {#delete-account-notifications-preferences}
+
+العودة إلى الإعدادات الافتراضية للمسؤول.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/preferences"
+```
+
+## `PUT /api/v1/account/notifications/settings` {#put-account-notifications-settings}
+
+ساعات الهدوء (بالدقائق بعد منتصف الليل، والمنطقة الزمنية) ولغة الرسائل.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`MySettingsUpdate`](#schema-mysettingsupdate) |
+
+مثال (ساعات الهدوء 22:00-07:00 بتوقيت برلين):
+
+```json
+{
+  "quietHoursStart": 22,
+  "quietHoursEnd": 7,
+  "timeZoneId": "Europe/Berlin",
+  "language": "de"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quietHoursStart":22,"quietHoursEnd":7,"timeZoneId":"Europe/Berlin","language":"de"}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/settings"
+```
+
+## `POST /api/v1/account/notifications/telegram/code` {#post-account-notifications-telegram-code}
+
+رمز لمرة واحدة (صالح 15 دقيقة) يُرسَل إلى البوت؛ وتتضمن الاستجابة رابط t.me.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TelegramCode`](#schema-telegramcode) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram/code"
+```
+
+## `POST /api/v1/account/notifications/telegram/verify` {#post-account-notifications-telegram-verify}
+
+البحث الآن عن الرمز بين الرسائل الأخيرة للبوت (يجري ذلك أيضًا في الخلفية كل 10 ثوانٍ).
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TelegramVerifyResult`](#schema-telegramverifyresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram/verify"
+```
+
+## `DELETE /api/v1/account/notifications/telegram` {#delete-account-notifications-telegram}
+
+فصل محادثة Telegram.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram"
+```
+
+## `PUT /api/v1/account/notifications/webhook` {#put-account-notifications-webhook}
+
+تعيين Webhook الشخصي (فقط إذا سمح أحد المسؤولين بـ Webhooks الشخصية).
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
+
+مثال (قناة Microsoft Teams، التحذيرات والأخطاء):
+
+```json
+{
+  "name": "Ops channel",
+  "url": "https://example.webhook.office.com/webhookb2/abc",
+  "format": "teams",
+  "eventTypes": [
+    "indexing.failed"
+  ],
+  "minSeverity": "warning",
+  "language": "en",
+  "enabled": true
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/webhook"
+```
+
+## `DELETE /api/v1/account/notifications/webhook` {#delete-account-notifications-webhook}
+
+إزالة Webhook الشخصي.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/webhook"
+```
+
+## `POST /api/v1/account/notifications/test` {#post-account-notifications-test}
+
+إرسال رسالة تجريبية إلى وجهة المستدعي نفسه على قناة ما.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`TestRequest`](#schema-testrequest) |
+
+مثال (رسالة بريد تجريبية إلى عنوان):
+
+```json
+{
+  "channel": "email",
+  "to": "ops@example.com"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"email","to":"ops@example.com"}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/test"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `MyChannelView` {#schema-mychannelview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `channel` | سلسلة نصية | نعم |  |
+| `allowed` | قيمة منطقية | نعم |  |
+| `configured` | قيمة منطقية | نعم |  |
+| `hasTarget` | قيمة منطقية | نعم |  |
+| `minSeverity` | سلسلة نصية | نعم |  |
+
+### `MyNotificationsView` {#schema-mynotificationsview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `userId` | سلسلة نصية | نعم |  |
+| `email` | سلسلة نصية، يقبل null | لا |  |
+| `isAdministrator` | قيمة منطقية | لا |  |
+| `telegram` | [`MyTelegramView`](#schema-mytelegramview) | نعم |  |
+| `personalWebhooksAllowed` | قيمة منطقية | لا |  |
+| `webhook` | [`WebhookView`](#schema-webhookview)، يقبل null | لا |  |
+| `quietHoursStart` | عدد صحيح (int32)، يقبل null | لا |  |
+| `quietHoursEnd` | عدد صحيح (int32)، يقبل null | لا |  |
+| `timeZoneId` | سلسلة نصية، يقبل null | لا |  |
+| `language` | سلسلة نصية، يقبل null | لا |  |
+| `channels` | مصفوفة من [`MyChannelView`](#schema-mychannelview) | لا |  |
+| `types` | مصفوفة من [`SubscriptionRow`](#schema-subscriptionrow) | لا |  |
+
+### `MySettingsUpdate` {#schema-mysettingsupdate}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `quietHoursStart` | عدد صحيح (int32)، يقبل null | لا |  |
+| `quietHoursEnd` | عدد صحيح (int32)، يقبل null | لا |  |
+| `timeZoneId` | سلسلة نصية، يقبل null | لا |  |
+| `language` | سلسلة نصية، يقبل null | لا |  |
+
+### `MyTelegramView` {#schema-mytelegramview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `available` | قيمة منطقية | نعم |  |
+| `botUsername` | سلسلة نصية، يقبل null | نعم |  |
+| `connected` | قيمة منطقية | نعم |  |
+| `chatId` | سلسلة نصية، يقبل null | نعم |  |
+| `verifiedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `verifiedBy` | سلسلة نصية، يقبل null | نعم |  |
+| `codeExpiresAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+
+### `NotificationTestResult` {#schema-notificationtestresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `success` | قيمة منطقية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
+| `deliveryId` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+
+### `PreferenceChange` {#schema-preferencechange}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية | نعم |  |
+| `channel` | سلسلة نصية | نعم |  |
+| `enabled` | قيمة منطقية | نعم |  |
+
+### `SubscriptionCell` {#schema-subscriptioncell}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `channel` | سلسلة نصية | نعم |  |
+| `subscribed` | قيمة منطقية | نعم |  |
+| `default` | قيمة منطقية | نعم |  |
+| `lock` | سلسلة نصية، يقبل null | نعم |  |
+
+### `SubscriptionRow` {#schema-subscriptionrow}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية | نعم |  |
+| `group` | سلسلة نصية | نعم |  |
+| `typicalSeverity` | سلسلة نصية | نعم |  |
+| `scope` | سلسلة نصية | نعم |  |
+| `cells` | مصفوفة من [`SubscriptionCell`](#schema-subscriptioncell) | نعم |  |
+| `pluginId` | سلسلة نصية، يقبل null | لا |  |
+| `pluginName` | سلسلة نصية، يقبل null | لا |  |
+| `name` | سلسلة نصية، يقبل null | لا |  |
+| `description` | سلسلة نصية، يقبل null | لا |  |
+| `available` | قيمة منطقية | لا |  |
+| `unavailable` | سلسلة نصية، يقبل null | لا |  |
+| `unavailableDetail` | سلسلة نصية، يقبل null | لا |  |
+
+### `TelegramCode` {#schema-telegramcode}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `code` | سلسلة نصية | نعم |  |
+| `botUsername` | سلسلة نصية | نعم |  |
+| `link` | سلسلة نصية | نعم |  |
+| `expiresAt` | سلسلة نصية (date-time) | نعم |  |
+
+### `TelegramVerifyResult` {#schema-telegramverifyresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `view` | [`MyNotificationsView`](#schema-mynotificationsview) | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
+
+### `TestRequest` {#schema-testrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `channel` | سلسلة نصية، يقبل null | لا |  |
+| `to` | سلسلة نصية، يقبل null | لا |  |
+
+### `WebhookRequest` {#schema-webhookrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية، يقبل null | لا |  |
+| `url` | سلسلة نصية، يقبل null | لا |  |
+| `format` | سلسلة نصية | لا |  |
+| `secretHeaderName` | سلسلة نصية، يقبل null | لا |  |
+| `secretHeaderValue` | سلسلة نصية، يقبل null | لا |  |
+| `signingKey` | سلسلة نصية، يقبل null | لا |  |
+| `eventTypes` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
+| `minSeverity` | سلسلة نصية | لا |  |
+| `language` | سلسلة نصية | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+
+### `WebhookView` {#schema-webhookview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `display` | سلسلة نصية | نعم |  |
+| `format` | سلسلة نصية | نعم |  |
+| `secretHeaderName` | سلسلة نصية، يقبل null | لا |  |
+| `hasSecretHeader` | قيمة منطقية | لا |  |
+| `hasSigningKey` | قيمة منطقية | لا |  |
+| `eventTypes` | مصفوفة من السلاسل النصية | لا |  |
+| `minSeverity` | سلسلة نصية | لا |  |
+| `language` | سلسلة نصية | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `personal` | قيمة منطقية | لا |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `lastSuccessAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastFailureAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -382,6 +382,10 @@ public sealed partial class DocsScenario
                 // The sidebar scrolls inside the window: a tall window shows all of it.
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, 2300);
                 await page.WaitForTimeoutAsync(600);
+                // Only the first section is open at first: the picture shows the entries of every section.
+                var closed = page.Locator("[data-ui-id='layout.sidebar'] details:not([open]) > [data-ui-id='layout.sidebar.section-toggle']");
+                while (await closed.CountAsync() > 0) await closed.First.ClickAsync();
+                await page.Mouse.MoveAsync(DocsShots.ViewportWidth - 1, 1);
                 await shots.DetailAsync(page, variant, "interface/sidenav", ".ci-shell-sidebar-inner", new Regions
             {
                 { "brand", "[data-testid=brand-home]" },
@@ -394,7 +398,12 @@ public sealed partial class DocsScenario
                 { "instance", "[data-testid=instance-card]" },
                 { "madein", "[data-testid=made-in-switzerland]" },
             });
+                // The other pictures show the sidebar as a new browser does.
+                await page.EvaluateAsync("() => Object.keys(localStorage).filter(k => k.startsWith('ci-nav-')).forEach(k => localStorage.removeItem(k))");
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
+                await GotoAsync(page, "/");
+                await page.Locator("[data-testid=kpis]").WaitForAsync();
+                await ShowIndicatorAsync(page);
                 await page.WaitForTimeoutAsync(400);
             });
 
@@ -428,6 +437,39 @@ public sealed partial class DocsScenario
                     new Regions { { "github", "[data-ui-id='user-menu.github']" } });
                 await shots.DetailAsync(page, variant, "interface/build-state", "[data-ui-id='user-menu.build-state']");
                 await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(200);
+            });
+
+            // The two activity lists of the top bar; whatever runs or ran during this capture is listed.
+            await TryShotAsync("interface/model-downloads-menu", variant, async () =>
+            {
+                // Wide enough for the icon to be there also while nothing is listed (ActivityMenu.razor.css).
+                var window = page.ViewportSize!;
+                await page.SetViewportSizeAsync(1440, window.Height);
+                await page.Locator("[data-testid=topbar-downloads]").ClickAsync();
+                var list = page.Locator(".ci-menu-list:has([data-ui-id='layout.top-bar.downloads.panel'])");
+                await list.WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "interface/model-downloads-menu", ".ci-menu-list:has([data-ui-id='layout.top-bar.downloads.panel'])",
+                    new Regions { { "open", "[data-ui-id='layout.top-bar.downloads.panel.open-page']" } });
+                await page.Keyboard.PressAsync("Escape");
+                await page.SetViewportSizeAsync(window.Width, window.Height);
+                await page.WaitForTimeoutAsync(200);
+            });
+
+            await TryShotAsync("interface/indexing-menu", variant, async () =>
+            {
+                // Wide enough for the icon to be there also while nothing is listed (ActivityMenu.razor.css).
+                var window = page.ViewportSize!;
+                await page.SetViewportSizeAsync(1440, window.Height);
+                await page.Locator("[data-testid=topbar-indexing]").ClickAsync();
+                var list = page.Locator(".ci-menu-list:has([data-ui-id='layout.top-bar.indexing.panel'])");
+                await list.WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "interface/indexing-menu", ".ci-menu-list:has([data-ui-id='layout.top-bar.indexing.panel'])",
+                    new Regions { { "open", "[data-ui-id='layout.top-bar.indexing.panel.open-page']" } });
+                await page.Keyboard.PressAsync("Escape");
+                await page.SetViewportSizeAsync(window.Width, window.Height);
                 await page.WaitForTimeoutAsync(200);
             });
 
@@ -611,6 +653,19 @@ public sealed partial class DocsScenario
             await docs.FillAsync(Path.Combine(reposRoot, "gin", "docs"));
             await docs.BlurAsync();
             await page.WaitForTimeoutAsync(1200);
+            // Browse: the folder dialog opened from the documentation folder (it lists the subfolders of gin/docs, folder names only).
+            await page.Locator("[data-testid=folders-documentation] [data-testid=folder-browse]").First.ClickAsync();
+            await page.Locator("[data-testid=folder-browse-dialog] [data-testid=folder-browse-location]").WaitForAsync();
+            await page.WaitForTimeoutAsync(600);
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/wizard-browse", "[data-testid=folder-browse-dialog]", new Regions
+            {
+                { "location", "[data-testid=folder-browse-location]" },
+                { "list", "[data-testid=folder-browse-dialog] .ci-fb-body" },
+                { "choose", "[data-testid=folder-browse-choose]" },
+            }, pad: 20);
+            await page.Keyboard.PressAsync("Escape");
+            await page.Locator("[data-testid=folder-browse-dialog] [data-testid=folder-browse-location]").WaitForAsync(new() { State = WaitForSelectorState.Detached });
             await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
             await page.Locator("[data-testid=project-storage]").WaitForAsync();
             await SettleAsync(page);
@@ -669,6 +724,7 @@ public sealed partial class DocsScenario
             {
                 { "head", ".ci-folder-head" },
                 { "path", ".ci-path" },
+                { "browse", "[data-testid=folder-browse]" },
                 { "name", ".ci-field:has([id$='-name'])" },
                 { "kind", ".ci-form-grid:has([id$='-name']) > .ci-field:nth-child(2)" },
                 { "git-mode", ".ci-form-grid:has([id$='-name']) > .ci-field:nth-child(3)" },
@@ -1477,6 +1533,17 @@ public sealed partial class DocsScenario
                 await page.Locator("[data-testid=chat-toggle-reasoning]").ClickAsync(new() { Force = true });
             });
 
+            // No plugin takes attachments here, so "Add image" names the plugin that is needed.
+            await TryShotAsync("chat/attachment-plugin", variant, async () =>
+            {
+                await page.Locator("[data-testid=chat-add-image]").ClickAsync();
+                await page.Locator("[data-testid=chat-attachment-plugin-dialog]").WaitForAsync();
+                await page.WaitForTimeoutAsync(400);
+                await shots.DetailAsync(page, variant, "chat/attachment-plugin", "[data-testid=chat-attachment-plugin-dialog]");
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(300);
+            });
+
             await TryShotAsync("chat/options", variant, async () =>
             {
                 await page.Locator("[data-testid=chat-options-toggle]").ClickAsync();
@@ -1515,6 +1582,22 @@ public sealed partial class DocsScenario
                 await SettleAsync(page, 500);
                 var window = await FitScrollBoxesAsync(page, ".ci-chat-suggestions", "chat/welcome");
                 await shots.PageAsync(page, variant, "chat/welcome", "/chat", await PresentAsync(page, new Regions
+                {
+                    { "modes", ".ci-chat-mode-cards" },
+                    { "suggestions", ".ci-chat-suggestions" },
+                    { "composer", "[data-testid=chat-composer]" },
+                }));
+                await RestoreWindowAsync(page, window);
+            });
+
+            await TryShotAsync("chat/welcome-documentation", variant, async () =>
+            {
+                await GotoAsync(page, "/chat");
+                await page.Locator("[data-testid=chat-mode-card][data-mode=documentation]").ClickAsync();
+                await page.Locator("[data-testid=chat-toggle-documentation][aria-pressed=true]").WaitForAsync();
+                await SettleAsync(page, 500);
+                var window = await FitScrollBoxesAsync(page, ".ci-chat-suggestions", "chat/welcome-documentation");
+                await shots.PageAsync(page, variant, "chat/welcome-documentation", "/chat", await PresentAsync(page, new Regions
                 {
                     { "modes", ".ci-chat-mode-cards" },
                     { "suggestions", ".ci-chat-suggestions" },
@@ -1632,6 +1715,24 @@ public sealed partial class DocsScenario
                 try { await admin.LoadAsync(scope, secondRef, CancellationToken.None); }
                 catch (Exception ex) { log($"    reloading {secondRef}: {ex.Message}"); }
             }
+
+            // A question about the dashboard: answered from the product documentation, with links to its pages.
+            await TryShotAsync("chat/documentation", variant, async () =>
+            {
+                var id = await host.WithScopeAsync(async sp => (await sp.GetRequiredService<ChatService>().CreateAsync(scope,
+                    new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None)).Conversation.Id);
+                await GotoAsync(page, $"/chat/{id}");
+                await page.GetByTestId("chat-input").FillAsync("How do I add a project in the dashboard?");
+                await page.GetByTestId("chat-send").ClickAsync();
+                await page.Locator("[data-testid=chat-answer][data-status=complete]").Last.WaitForAsync(new() { Timeout = (CaptureGenerationSeconds + 60) * 1000 });
+                await page.WaitForTimeoutAsync(800);
+                await shots.DetailAsync(page, variant, "chat/documentation", "[data-testid=chat-answer]", await PresentAsync(page, new Regions
+                {
+                    { "tools", "[data-testid=chat-tool-calls]" },
+                    { "from", "[data-testid=chat-attribution-summary]" },
+                    { "pages", "[data-ui-id='chat.log.answer.documentation']" },
+                }, "[data-testid=chat-answer]"));
+            });
             await DeleteConversationsAsync(host, scope, keep);
         }
         await ChatPickerVisionShotsAsync(browser, host, admin, scope, state, conversations.Gin);

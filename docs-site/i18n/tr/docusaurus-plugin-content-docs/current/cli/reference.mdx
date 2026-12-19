@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 428 komut.
+52 grupta 433 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -149,6 +149,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`agents areas resume`](#agents-areas-resume) | Uzak | Askıya alınmış bir kişisel alanı sürdürür (yöneticiler). |
 | [`agents areas delete`](#agents-areas-delete) | Uzak | Bir kullanıcının kişisel alanını hemen siler: kişisel projeleri, eşitlenen klasörleri ve yüklenen içeriği (yöneticiler). |
 | [`agents areas quota`](#agents-areas-quota) | Uzak | Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (yöneticiler). |
+| [`agents usage show`](#agents-usage-show) | Uzak | İstemci aracının son günlerdeki kullanımını gösterir (seninki; yöneticiler için --all ile kullanıcı ve ekip bazında). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Uzak | Bir istemci aracı cihazının tanılama verileri (yöneticiler): son bağlantı, belirteç, sürüm, klasörler, oturumlar, sorunlar. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Uzak | Bir kullanıcının kişisel alanının ve cihazlarının tanılama verileri (yöneticiler): ilke, kota, kullanıcının ayrılması, oturumlar, sorunlar. |
 | [`models list`](#models-list) | Yerel veya uzak | Embedding modelleri (yerleşik katalog ve Hugging Face) ve kurulu olup olmadıkları. |
@@ -203,6 +204,9 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`chat delete`](#chat-delete) | Uzak | Bir konuşmayı siler. |
 | [`chat delete-all`](#chat-delete-all) | Uzak | Tüm konuşmalarınızı siler. |
 | [`chat ask`](#chat-ask) | Uzak | Bir soru sorar ve yanıtı akış hâlinde geldikçe yazdırır (--regenerate son soruyu yeniden yanıtlar). |
+| [`chat attachments list`](#chat-attachments-list) | Uzak | Bir konuşmanın bekleyen ve gönderilmiş görselleri ve dosyaları (içerikleri asla verilmez). |
+| [`chat attachments add`](#chat-attachments-add) | Uzak | Sonraki soruya bir görsel veya dosya ekleyin (türüne uygun eklentiyi gerektirir). |
+| [`chat attachments remove`](#chat-attachments-remove) | Uzak | Henüz gönderilmemiş bir eki kaldırın. |
 | [`chat stop`](#chat-stop) | Uzak | Süren yanıtı durdurur. |
 | [`chat feedback`](#chat-feedback) | Uzak | Bir yanıtı değerlendirir. |
 | [`chat consent`](#chat-consent) | Uzak | Sohbetin bir proje erişim isteğini yanıtlar (--allow veya --decline). |
@@ -353,6 +357,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`storage connections`](#storage-connections) | Yerel veya uzak | Veritabanı bağlantı havuzları ve bütçeleri. |
 | [`source-policy show`](#source-policy-show) | Uzak | Kaynak klasör politikası (izin verilen kökler, uzak ana bilgisayarlar) ve politikayı ihlal eden klasörler. |
 | [`source-policy check`](#source-policy-check) | Uzak | Bir klasör yolunu (veya --remote url) kaydetmeden kaynak politikasına göre denetler. |
+| [`source-policy folders`](#source-policy-folders) | Uzak | Kaynak klasör olarak seçebileceğiniz klasörleri listeler (yol olmadan: başlangıç klasörleri). |
 | [`support`](#support) | Yerel | Bu kurulumun destek bağlantıları (Yardım ve destek sayfası). |
 | [`plugins licenses`](#plugins-licenses) | Yerel veya uzak | Durumlarıyla birlikte yüklü eklenti lisansları (geçerli, yakında sona eriyor, ek süre, koltuk etkinleştirilmedi, donanım değişti, …). |
 | [`plugins license`](#plugins-license) | Yerel veya uzak | Tek bir lisans: durum, müşteri, süre, koltuklar, hesap eşleşmesi ve donanım bağlaması. |
@@ -427,7 +432,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`cloud link`](#cloud-link) | Uzak | Sunucuyu bir ContextIndex Cloud hesabına bağlar: tarayıcıda onaylanacak kodu gösterir (cihaz akışı). |
 | [`cloud link-poll`](#cloud-link-poll) | Uzak | Bağlamanın onaylanıp onaylanmadığını bir kez denetler (onaylandıysa örnek token'ı sunucuda şifrelenmiş olarak saklanır). |
 | [`cloud unlink`](#cloud-unlink) | Uzak | Sunucunun ContextIndex Cloud hesabıyla bağlantısını kaldırır (veya süren bir bağlamayı iptal eder); kurulu lisanslar korunur. |
-| [`cloud settings`](#cloud-settings) | Uzak | Lisans e-postasını ayarlar: kurulumda koltukların etkinleştirildiği hesap. |
+| [`cloud settings`](#cloud-settings) | Uzak | Lisans e-postasını (kurulumda koltukların etkinleştirildiği hesap) ve otomatik katalog denetimini ayarla. |
 | [`cloud store`](#cloud-store) | Uzak | Bulut mağazası: bu ContextIndex sürümünün doğrulanmış kataloğu ve burada kurulu ve lisanslı olanlar. |
 | [`cloud store-refresh`](#cloud-store-refresh) | Uzak | Bu ContextIndex sürümünün imzalı bulut kataloğunu getirir ve bulutun lisans anahtarıyla doğrular. |
 | [`cloud terms`](#cloud-terms) | Uzak | Ticari olmayan kullanım onayının dayandığı güncel lisans koşulları (sürüm ve bağlantı). |
@@ -2770,7 +2775,7 @@ contextindex agents policy show
 İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--group-quota-mb <list>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2786,6 +2791,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--allowed-groups <list>` | Kullanabilecek kimlik sağlayıcı grupları, virgülle ayrılmış. |
 | `--allowed-users <list>` | Kullanabilecek kullanıcı kimlikleri veya kullanıcı adları, virgülle ayrılmış. |
 | `--quota-mb <number>` | Kullanıcı başına depolama kotası (MB). |
+| `--group-quota-mb <list>` | Kimlik sağlayıcı gruplarının depolama kotaları (grup=MB), virgülle ayrılır; tümünün yerine geçer (boş: hiçbiri). |
 | `--max-file-mb <number>` | Aracın yüklediği en büyük dosya (MB). |
 | `--max-devices <number>` | Kullanıcı başına cihaz sayısı. |
 | `--max-folders <number>` | Kullanıcı başına eşitlenen klasör sayısı. |
@@ -2949,6 +2955,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | MB cinsinden kota. |
 | `--policy` | İlkedeki kullanıcı başına kotayı yeniden kullanır. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+İstemci aracının son günlerdeki kullanımını gösterir (seninki; yöneticiler için --all ile kullanıcı ve ekip bazında).
+
+Yalnızca sayılar: bilgisayarlar, klasörler, depolama, eşitlemeler, yüklemeler ve dizine ekleme süresi; klasör adları veya içerik asla gösterilmez. Ekip, bir kimlik sağlayıcı grubudur; birden çok grupta olan kullanıcı her birinde sayılır.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--all` | Tüm kullanıcıların ve ekiplerin kullanımı (yöneticiler). |
+| `--days <number>` | Dönemin gün cinsinden uzunluğu (varsayılan 30, en fazla sunucunun kullanım verisi saklama süresi). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 
@@ -3736,7 +3763,7 @@ contextindex chat show <conversation>
 Bir konuşma oluşturur.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3780,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | Arama yaptığı bir proje (tekrarlanabilir). (tekrarlanabilir) |
 | `--project-search <true\|false>` | Projelerde arar. |
 | `--web-search <true\|false>` | Web'de arar. |
+| `--documentation-only <true\|false>` | Yalnızca ContextIndex belgelerine dayanarak yanıtla. |
 | `--show-reasoning <true\|false>` | Modelin akıl yürütmesini gösterir. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3788,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Bir konuşmayı yeniden adlandırır veya modelini, projelerini ve modlarını değiştirir.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3805,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | Arama yaptığı bir proje (tekrarlanabilir). (tekrarlanabilir) |
 | `--project-search <true\|false>` | Projelerde arar. |
 | `--web-search <true\|false>` | Web'de arar. |
+| `--documentation-only <true\|false>` | Yalnızca ContextIndex belgelerine dayanarak yanıtla. |
 | `--show-reasoning <true\|false>` | Modelin akıl yürütmesini gösterir. |
 
 ### `contextindex chat delete` {#chat-delete}
@@ -3825,6 +3854,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Son soruyu yeniden yanıtlar. |
 | `--consent-message <id>` | Bir proje erişim isteğinden sonra devam eder. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+Bir konuşmanın bekleyen ve gönderilmiş görselleri ve dosyaları (içerikleri asla verilmez).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Denetim kaydı | Yok |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Sonraki soruya bir görsel veya dosya ekleyin (türüne uygun eklentiyi gerektirir).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Denetim kaydı | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Henüz gönderilmemiş bir eki kaldırın.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Denetim kaydı | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 
@@ -4282,20 +4353,21 @@ contextindex chat settings show
 Sohbet ayarlarını değiştirir (--set name=value veya --file); onaylar, iletişim kutularında olduğu gibi bayraklarla verilir; konuşmaların otomatik silinmesini açmak veya süresini kısaltmak (retentionDays) bir kez daha onay ister.
 
 ```text
-contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-web-search]
+contextindex chat settings set [--set <name=value>] [--file <settings.json>] [--consent-remote-endpoints] [--consent-private-network-http] [--consent-web-search]
 ```
 
 | | |
 |---|---|
 | Mod | Uzak |
 | HTTP API | `PUT /api/v1/admin/chat/settings` |
-| Denetim kaydı | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.web-search-consented` |
+| Denetim kaydı | `chat.settings-changed`<br/>`chat.remote-endpoints-consented`<br/>`chat.private-network-http-consented`<br/>`chat.web-search-consented` |
 
 | Seçenek | Açıklama |
 |---|---|
 | `--set <name=value>` | Tek bir ayarı değiştirir: bir özellik yolu (büyük/küçük harfe duyarsız, iç içe nesneler için nokta) ve bir JSON değeri veya metin. (tekrarlanabilir) |
 | `--file <settings.json>` | Ayarları bir dosyadaki JSON ile değiştirir (show komutunun --json biçimi). |
 | `--consent-remote-endpoints` | Soruların ve alıntıların başka makinelerdeki model uç noktalarına gönderilmesine onay verir. |
+| `--consent-private-network-http` | Soruların, alıntıların ve API anahtarının özel ağdaki model uç noktalarına şifrelenmeden (düz HTTP) gönderilmesine onay verir. |
 | `--consent-web-search` | Soruların web arama sağlayıcısına gönderilmesine onay verir. |
 
 ### `contextindex chat secrets list` {#chat-secrets-list}
@@ -6994,6 +7066,20 @@ contextindex source-policy check <path> [--remote <url>]
 |---|---|
 | `--remote <url>` | Bir uzak depo URL'sini denetler. |
 
+### `contextindex source-policy folders` {#source-policy-folders}
+
+Kaynak klasör olarak seçebileceğiniz klasörleri listeler (yol olmadan: başlangıç klasörleri).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| Denetim kaydı | Yok |
+
 ## `support` {#support}
 
 ### `contextindex support` {#support}
@@ -7617,10 +7703,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-Lisans e-postasını ayarlar: kurulumda koltukların etkinleştirildiği hesap.
+Lisans e-postasını (kurulumda koltukların etkinleştirildiği hesap) ve otomatik katalog denetimini ayarla.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7632,6 +7718,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | Seçenek | Açıklama |
 |---|---|
 | `--license-email <e-mail>` | Etkin bir hesabın e-postası; işlemi yapan yöneticininkini kullanmak için boş bırakın. |
+| `--catalog-auto-check <on\|off>` | İmzalı kataloğu mağaza açıldığında ve günde bir kez (on, varsayılan) ya da yalnızca istek üzerine (off) denetle; --license-email verilmedikçe lisans e-postası korunur. |
 
 ### `contextindex cloud store` {#cloud-store}
 

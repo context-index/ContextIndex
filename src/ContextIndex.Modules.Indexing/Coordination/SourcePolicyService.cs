@@ -14,7 +14,7 @@ namespace ContextIndex.Modules.Indexing.Coordination;
 /// allowed remote hosts): the effective policy, every registered folder that violates it (with the latest indexing
 /// diagnostic that reported it) and the configuration that fixes them, plus live validation of a single path.
 /// </summary>
-public sealed class SourcePolicyService(IProjectsDb projects, IIndexingDb indexing, SourcePathPolicy? pathPolicy = null)
+public sealed class SourcePolicyService(IProjectsDb projects, IIndexingDb indexing, SourcePathPolicy? pathPolicy = null, SourceFolderBrowser? folderBrowser = null)
 {
     /// <summary>Diagnostic component of the indexing errors written for folders rejected by the policy.</summary>
     public const string DiagnosticComponent = "source-policy";
@@ -49,6 +49,24 @@ public sealed class SourcePolicyService(IProjectsDb projects, IIndexingDb indexi
         RequireAdministrator(scope);
         return gitMode == GitMode.RemoteMirror ? policy.CheckRemote(remoteUrl) : policy.CheckExisting(path);
     }
+
+    /// <summary>
+    /// The folders an administrator may choose as source folders, one level at a time (the Browse button of the folder fields): folder names
+    /// only, within what the source policy allows (see <see cref="SourceFolderBrowser"/>). Only administrators may create projects or change
+    /// folder locations, so only they may list folders; read-only API keys may not.
+    /// </summary>
+    public FolderListing BrowseFolders(AccessScope scope, string? path)
+    {
+        RequireAdministrator(scope);
+        if (scope.IsReadOnlyApiKey) throw new AccessDeniedException("Read-only API keys cannot list the folders of the server.");
+        return (folderBrowser ?? new SourceFolderBrowser(policy)).List(path);
+    }
+
+    /// <summary>The server path of a location: a host path inside a folder mounted from the Docker host becomes its container path.</summary>
+    public string ToServerPath(string path) => policy.ToServerPath(path);
+
+    /// <summary>The host path of a server path inside a folder mounted from the Docker host (null otherwise).</summary>
+    public string? ToHostPath(string serverPath) => policy.ToHostPath(serverPath);
 
     private static void RequireAdministrator(AccessScope scope)
     {

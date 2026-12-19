@@ -20,6 +20,7 @@ When an analyzer names a linked project, `get_entity_relationships` includes `ot
 
 | Tool | Answers | Typical question |
 |---|---|---|
+| [`search_documentation`](#search_documentation) | Sections of ContextIndex's own documentation, with links to the pages | "How do I add a project in the dashboard?" |
 | [`search_knowledge`](#search_knowledge) | Passages of documentation and code, with citations | "Where is the order status changed?" |
 | [`get_document`](#get_document) | The text of one document, by line ranges | "Show lines 40–80 of schema.sql." |
 | [`get_json_value`](#get_json_value) | One value of a JSON document by JSON Pointer, without reading the file | "What is the result of case 12 in evidence.json?" |
@@ -183,6 +184,21 @@ knowledge pass `approvedOnly=true` and/or `committedOnly=true`.
 
 Values above a maximum are lowered to it (no error); values below 1 are raised to 1. The settings are system settings of the
 administrators (see [Settings](../administration/settings.mdx)).
+
+## search_documentation {#search_documentation}
+
+> Search ContextIndex's own documentation (the version of this server): how ContextIndex and its dashboard work, their
+> pages, settings and features, installation, MCP, API and CLI. Use it first for every question about ContextIndex
+> itself and give the page url with the answer; when no result covers the question, say that the documentation does not
+> cover it instead of guessing. It never searches the user's projects (use search_knowledge for those).
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `query` | string | **required** | Words to look for. The product name and question words are ignored. |
+| `language` | string | `en` | `en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el` or `ar`. An unknown code means English; a language without a match is answered with the English pages. |
+| `limit` | integer | `5` | Clamped to 1–10. |
+
+**Result.** `query`, `results[]` (`title`, `url`, `text`) and, when nothing matches, `note`. The pages are the documentation of the server's own version, included in it: no project is read, and neither a model nor the network is needed. `url` points to the documentation site (`ContextIndex:Documentation:BaseUrl`) and is empty when the documentation links are switched off.
 
 ## search_knowledge {#search_knowledge}
 

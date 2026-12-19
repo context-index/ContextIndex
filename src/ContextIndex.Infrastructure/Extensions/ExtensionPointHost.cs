@@ -339,7 +339,17 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
         var point = PluginExtensionPoints.Find(contribution.Point);
         if (status.Features is { Count: > 0 } features && point is not null && !point.AllowsFeature(features))
             return $"The plugin's licence does not include '{point.LicenseFeature}'.";
-        return null;
+        return ChatKindProblem(contribution.Extension, status.Features);
+    }
+
+    /// <summary>Images and files are licensed apart: each chat attachment handler needs the feature of its kind (null: allowed).</summary>
+    public static string? ChatKindProblem(IPluginExtension extension, IReadOnlyList<string>? features)
+    {
+        if (extension is not IChatAttachmentHandler handler || features is not { Count: > 0 }) return null;
+        string needed;
+        try { needed = handler.Kind == ChatAttachmentKinds.Image ? PluginExtensionPoints.ChatImagesFeature : PluginExtensionPoints.ChatFilesFeature; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return "The plugin's attachment handler failed."; }
+        return features.Contains(needed, StringComparer.Ordinal) ? null : $"The plugin's licence does not include '{needed}'.";
     }
 
     private ActiveExtension<T>? Active<T>(string point, string key) where T : class, IPluginExtension

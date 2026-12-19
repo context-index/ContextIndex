@@ -212,6 +212,14 @@ As mensagens da política de origens:
 | <span class="ci-msg">A pasta sobrepõe-se ao diretório de dados do ContextIndex (…), que contém as chaves, a base de dados e os espelhos Git. …</span> | Escolha uma pasta fora do [diretório de dados](../administration/data-directory). |
 | <span class="ci-msg">A pasta sobrepõe-se a uma localização protegida da instalação do ContextIndex (…) …</span> | Escolha uma pasta fora da instalação. |
 | <span class="ci-msg">A pasta é uma ligação simbólica ou junção que aponta para …, que está fora das raízes de origem permitidas (…). …</span> | Registe uma pasta dentro de uma raiz. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs é uma pasta do seu computador que o ContextIndex no Docker não consegue ver. Execute novamente o ficheiro de arranque (start-contextindex) e adicione esta pasta ou uma pasta acima dela, ou monte-a no seu ficheiro Compose; depois escolha-a novamente.</span> | Execute novamente o [ficheiro de arranque](../installation/docker#start-file) e adicione a pasta, ou monte-a no seu ficheiro Compose. |
+
+**Procurar.** <span class="ci-ui" data-key="FolderBrowse">Procurar</span> junto do caminho (no assistente e nas origens de um projeto) abre <span class="ci-ui" data-key="FolderBrowseTitle">Escolher uma pasta</span>: um nível de cada vez, as pastas que
+este servidor pode indexar, apenas nomes de pastas (nunca ficheiros). Uma pasta que a política de fontes não aceita em si é marcada com
+<span class="ci-ui" data-key="FolderBrowseNotSelectable">Não permitida</span>; abra uma das suas subpastas. <span class="ci-ui" data-key="FolderBrowseChoose">Escolher esta pasta</span> preenche o caminho. No Docker, as pastas iniciais são as pastas que partilhou com o
+[ficheiro de arranque](../installation/docker#start-file), mostradas com os seus caminhos no seu computador; um caminho do seu computador que escreva ou cole é
+traduzido para o seu caminho no contentor. Só os administradores podem procurar (API `GET /api/v1/admin/source-policy/folders`, CLI
+`contextindex source-policy folders`).
 
 Na parte inferior do passo, <span class="ci-ui" data-key="FileTypesExclusions">Tipos de ficheiro e exclusões</span>:
 

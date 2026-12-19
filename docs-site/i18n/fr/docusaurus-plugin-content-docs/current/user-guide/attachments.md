@@ -28,6 +28,10 @@ apporte la pièce jointe avec elle ; vous pouvez l'ouvrir dans le navigateur ou
 La reconnaissance de texte dans les images et les pages PDF numérisées (OCR) n'en fait pas partie : un
 PDF numérisé est indexé uniquement avec son nom et sa structure de pages (son exécution le signale avec la mention qu'il n'a pas de couche de texte).
 
+Le texte arabe, hébreu, persan et ourdou des fichiers PDF est indexé dans l'ordre de lecture. Un PDF enregistre généralement une telle ligne telle
+qu'elle est dessinée, de gauche à droite ; ContextIndex rétablit l'ordre et convertit les formes de présentation arabes en lettres ordinaires, pour
+qu'une recherche trouve ses mots.
+
 ## Ce qui est indexé {#what-is-indexed}
 
 | Type | Fichiers | Indexé | Ancre d'un passage | Taille maximale par défaut |

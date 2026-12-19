@@ -35,6 +35,14 @@ public static class ChatCommands
         yield return new("chat ask", "<conversation> <question...>", "Ask a question and print the answer as it streams (--regenerate answers the last question again).",
             CliModes.Remote, [CliOption.Flag("regenerate", "Answer the last question again."), CliOption.Text("consent-message", "id", "Continue after a project-access request.")],
             "POST /api/v1/chat/conversations/{id}/messages", ["chat.question-asked"], AskAsync);
+        yield return Api.Get("chat attachments list", "<conversation>", "The images and files of a conversation, waiting and sent (never their content).",
+            "GET /api/v1/chat/conversations/{id}/attachments", c => $"api/v1/chat/conversations/{E(c.Argument(0, "conversation id"))}/attachments",
+            ["id", "name", "kind", "sizeBytes", "messageId"]);
+        yield return new("chat attachments add", "<conversation> <file>", "Attach an image or a file to the next question (needs the plugin for its type).",
+            CliModes.Remote, [], "POST /api/v1/chat/conversations/{id}/attachments", ["chat.attachment-added"], AttachAsync);
+        yield return Api.Send("chat attachments remove", "<conversation> <attachment>", "Remove an attachment that was not sent yet.",
+            "DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}", ["chat.attachment-removed"],
+            c => $"api/v1/chat/conversations/{E(c.Argument(0, "conversation id"))}/attachments/{E(c.Argument(1, "attachment id"))}");
         yield return Api.Send("chat stop", "<conversation>", "Stop the running answer.", "POST /api/v1/chat/conversations/{id}/stop", ["chat.answer-stopped"],
             c => $"api/v1/chat/conversations/{E(c.Argument(0, "conversation id"))}/stop");
         yield return Api.Send("chat feedback", "<conversation> <message> <up|down|clear>", "Rate an answer.", "PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback",
@@ -137,8 +145,10 @@ public static class ChatCommands
         yield return new("chat settings set", "", "Change chat settings (--set name=value or --file); consents as flags, like the dialogs; turning on or " +
             "shortening the automatic deletion of conversations (retentionDays) asks once more.", CliModes.Remote,
             [.. SetOptions, CliOption.Flag("consent-remote-endpoints", "Consent to send questions and excerpts to model endpoints on other machines."),
+             CliOption.Flag("consent-private-network-http", "Consent to send questions, excerpts and the API key unencrypted (plain HTTP) to model endpoints in the private network."),
              CliOption.Flag("consent-web-search", "Consent to send questions to the web search provider.")],
-            "PUT /api/v1/admin/chat/settings", ["chat.settings-changed", "chat.remote-endpoints-consented", "chat.web-search-consented"], SettingsSetAsync);
+            "PUT /api/v1/admin/chat/settings", ["chat.settings-changed", "chat.remote-endpoints-consented", "chat.private-network-http-consented", "chat.web-search-consented"],
+            SettingsSetAsync);
         yield return Api.Get("chat secrets list", "", "Which chat secrets are stored (never their values).", "GET /api/v1/admin/chat/secrets", _ => "api/v1/admin/chat/secrets");
         yield return Api.Send("chat secrets set", "<name>", "Store a chat secret (huggingface-token or openai-api-key; value: prompt or CONTEXTINDEX_SECRET).",
             "PUT /api/v1/admin/chat/secrets/{name}", ["chat.secret-stored"], c => $"api/v1/admin/chat/secrets/{E(c.Argument(0, "secret name"))}",
@@ -166,12 +176,14 @@ public static class ChatCommands
         CliOption.Text("title", "text", "The title."), CliOption.Text("model", "model", "The chat model."),
         CliOption.Text("scope", "mode", "Which projects it searches: all, selected or none."), CliOption.Text("project", "id", "A project it searches (repeatable).", repeatable: true),
         CliOption.Text("project-search", "true|false", "Search the projects."), CliOption.Text("web-search", "true|false", "Search the web."),
+        CliOption.Text("documentation-only", "true|false", "Answer from the ContextIndex documentation only."),
         CliOption.Text("show-reasoning", "true|false", "Show the model's reasoning."),
     ];
 
     private static JsonNode ConversationBody(CliContext c) => Body(c, ("title", "title", OptionKind.Text), ("model", "model", OptionKind.Text),
         ("scopeMode", "scope", OptionKind.Text), ("projectIds", "project", OptionKind.List), ("projectSearch", "project-search", OptionKind.Bool),
-        ("webSearch", "web-search", OptionKind.Bool), ("showReasoning", "show-reasoning", OptionKind.Bool));
+        ("webSearch", "web-search", OptionKind.Bool), ("documentationOnly", "documentation-only", OptionKind.Bool),
+        ("showReasoning", "show-reasoning", OptionKind.Bool));
 
     private static readonly CliOption[] DownloadOptions =
     [
@@ -207,10 +219,22 @@ public static class ChatCommands
                 c.Confirm($"Conversations without activity for {after} days will be deleted permanently every day, with their messages and memory notes. Continue?");
             return new JsonObject
             {
-                ["settings"] = next.DeepClone(), ["remoteEndpointsConsent"] = c.Has("consent-remote-endpoints"), ["webSearchConsent"] = c.Has("consent-web-search"),
+                ["settings"] = next.DeepClone(), ["remoteEndpointsConsent"] = c.Has("consent-remote-endpoints"),
+                ["privateNetworkHttpConsent"] = c.Has("consent-private-network-http"), ["webSearchConsent"] = c.Has("consent-web-search"),
                 ["confirmConversationCleanup"] = confirmCleanup,
             };
         });
+    }
+
+    private static async Task<int> AttachAsync(CliContext c)
+    {
+        var conversation = c.Argument(0, "conversation id");
+        var path = c.Argument(1, "file");
+        if (!File.Exists(path)) throw new CliException($"{path} does not exist.");
+        using var form = new MultipartFormDataContent { { new StreamContent(File.OpenRead(path)), "file", Path.GetFileName(path) } };
+        using var response = await c.Remote.SendRawAsync(HttpMethod.Post, $"api/v1/chat/conversations/{E(conversation)}/attachments", form);
+        c.PrintNode(JsonNode.Parse(await response.Content.ReadAsStringAsync()));
+        return 0;
     }
 
     private static async Task<int> AskAsync(CliContext c)

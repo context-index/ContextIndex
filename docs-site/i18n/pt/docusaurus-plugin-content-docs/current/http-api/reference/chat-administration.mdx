@@ -19,7 +19,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Quantas conversas tem um utilizador (apenas o número, nunca títulos nem texto): eliminar a conta elimina-as com ela. | Administrador |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Runtime partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor. | Administrador |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Tentar novamente a GPU: esquecer uma falha de GPU memorizada (inicialização falhada, autoteste falhado ou mais lento, dispositivo perdido) e voltar a sondar os dispositivos Vulkan; o próximo carregamento de modelo volta a planear (auditado). | Administrador |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; ativar a pesquisa na web requer webSearchConsent=true. | Administrador |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; permitir HTTP não encriptado para endpoints da rede privada (allowPrivateNetworkHttp) requer privateNetworkHttpConsent=true; ativar a pesquisa na web requer webSearchConsent=true. | Administrador |
 | [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Resolver um ID do catálogo, um ficheiro de repositório ou uma ligação do Hugging Face para o commit fixado, o tamanho, o SHA-256 e a licença (mostrados antes da aceitação da licença). | Administrador |
 | [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Transferências em curso, em pausa (retomáveis), com falha e concluídas. | Administrador |
 | [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Iniciar ou retomar uma transferência (licenseAccepted=true obrigatório; auditado). Apenas HTTPS a partir do Hugging Face, SHA-256 verificado, instalação atómica. | Administrador |
@@ -173,7 +173,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; ativar a pesquisa na web requer webSearchConsent=true.
+Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; permitir HTTP não encriptado para endpoints da rede privada (allowPrivateNetworkHttp) requer privateNetworkHttpConsent=true; ativar a pesquisa na web requer webSearchConsent=true.
 
 settings.retentionDays: 0 (predefinição) mantém as conversas até o respetivo utilizador as eliminar. Ativar a sua eliminação automática, ou encurtá-la, requer a segunda confirmação confirmConversationCleanup=true (sem ela: 400 em RetentionDays); a alteração e cada limpeza são auditadas.
 
@@ -201,7 +201,7 @@ Exemplo (Predefinições):
 ```json
 {
   "settings": {
-    "enabled": false,
+    "enabled": true,
     "projectModels": {},
     "activeModels": [],
     "defaultProjectSearch": false,
@@ -271,9 +271,11 @@ Exemplo (Predefinições):
       "models": [],
       "hasApiKey": false
     },
-    "allowRemoteEndpoints": false
+    "allowRemoteEndpoints": false,
+    "allowPrivateNetworkHttp": false
   },
   "remoteEndpointsConsent": false,
+  "privateNetworkHttpConsent": false,
   "webSearchConsent": false,
   "confirmConversationCleanup": false
 }
@@ -297,7 +299,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
+  -d '{"settings":{"enabled":true,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false,"allowPrivateNetworkHttp":false},"remoteEndpointsConsent":false,"privateNetworkHttpConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
   "http://127.0.0.1:5184/api/v1/admin/chat/settings"
 ```
 
@@ -1394,6 +1396,8 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `reasoningSwitch` | booleano | não |  |
 | `tools` | booleano | não |  |
 | `vision` | booleano, anulável | não |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), anulável | não |  |
+| `downloadBytes` | inteiro (int64) | não |  |
 | `reasoningTemperature` | número (double), anulável | não |  |
 | `reasoningTopP` | número (double), anulável | não |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | não |  |
@@ -1407,6 +1411,14 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `notes` | cadeia de caracteres, anulável | não |  |
 | `ref` | cadeia de caracteres | não |  |
 | `repositoryId` | cadeia de caracteres | não |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `fileName` | cadeia de caracteres | sim |  |
+| `sha256` | cadeia de caracteres | sim |  |
+| `sizeBytes` | inteiro (int64) | sim |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -1565,6 +1577,9 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `allowRemoteEndpoints` | booleano | não |  |
 | `remoteEndpointsConsentBy` | cadeia de caracteres, anulável | não |  |
 | `remoteEndpointsConsentAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `allowPrivateNetworkHttp` | booleano | não |  |
+| `privateNetworkHttpConsentBy` | cadeia de caracteres, anulável | não |  |
+| `privateNetworkHttpConsentAt` | cadeia de caracteres (date-time), anulável | não |  |
 
 ### `ChatUsageDay` {#schema-chatusageday}
 
@@ -2120,6 +2135,8 @@ Um campo de definições tipado com que uma estratégia contribui para as defini
 | `useMirror` | booleano | não |  |
 | `licenseAcceptedBy` | cadeia de caracteres, anulável | não |  |
 | `licenseAcceptedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), anulável | não |  |
+| `totalBytes` | inteiro (int64) | não |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 
@@ -2146,6 +2163,7 @@ Um campo de definições tipado com que uma estratégia contribui para as defini
 |---|---|---|---|
 | `settings` | [`ChatSettings`](#schema-chatsettings) | sim |  |
 | `remoteEndpointsConsent` | booleano | não |  |
+| `privateNetworkHttpConsent` | booleano | não |  |
 | `webSearchConsent` | booleano | não |  |
 | `confirmConversationCleanup` | booleano | não |  |
 

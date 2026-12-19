@@ -38,7 +38,7 @@
     }
     else
     {
-        <PathInput data-ui-id="projects.id.folders.folder-editor.path" data-ui-key="@Folder.Id" Label="@L["AbsolutePath"]" Value="@Folder.Path" ValueChanged="PathChanged" OnBlur="CheckNowAsync" State="PathStateNow"
+        <PathInput data-ui-id="projects.id.folders.folder-editor.path" data-ui-key="@Folder.Id" Label="@L["AbsolutePath"]" Value="@ShownPath" ValueChanged="PathChanged" OnBlur="CheckNowAsync" State="PathStateNow"
                    Message="@PathMessage" HelperText="@PathHelperText" Placeholder="@PathPlaceholder" ReadOnly="@(ReadOnly || LocationReadOnly)" Compact="true" Id="@FieldId("Path")">
             <Actions>
                 @if (LocationChecked && liveViolation?.SuggestedEnvironmentVariable is { } env)
@@ -50,6 +50,12 @@
                     <Button Variant="ButtonVariant.Link" OnClick="() => OnRemove.InvokeAsync()">@L["RemoveDuplicate"]</Button>
                 }
             </Actions>
+            <Trailing>
+                @if (LiveValidation && Browse is not null)
+                {
+                    <FolderBrowseButton Browse="Browse" Value="@Folder.Path" OnSelected="PathChanged" FieldLabel="@L["AbsolutePath"]" UiId="projects.id.folders.folder-editor.browse" UiKey="@Folder.Id.ToString()" />
+                }
+            </Trailing>
         </PathInput>
     }
 
@@ -312,9 +318,18 @@
             await CheckNowAsync();
     }
 
+    /// <summary>Translates between host paths and server paths of folders mounted from the Docker host (null: none).</summary>
+    [Parameter] public SourcePathPolicy? HostPaths { get; set; }
+    /// <summary>Lists folders for the Browse button (SourcePolicyService.BrowseFolders); null: no Browse button.</summary>
+    [Parameter] public Func<string?, CancellationToken, Task<FolderListing>>? Browse { get; set; }
+
+    /// <summary>The path as the user knows it: the host path of a folder mounted from the Docker host, else the server path.</summary>
+    private string ShownPath => HostPaths?.ToHostPath(Folder.Path) ?? Folder.Path;
+
     private async Task PathChanged(string? value)
     {
-        Folder.Path = value ?? "";
+        // A host path typed or pasted in Docker (or chosen with Browse) is stored as its container path.
+        Folder.Path = HostPaths?.ToServerPath(value ?? "") ?? value ?? "";
         await LocationEditedAsync();
     }
 

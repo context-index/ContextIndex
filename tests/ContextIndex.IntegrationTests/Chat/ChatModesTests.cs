@@ -176,6 +176,26 @@ public sealed class ChatModesTests(ChatModesFixture fixture) : IClassFixture<Cha
     }
 
     [Fact]
+    public async Task Documentation_mode_never_searches_the_web()
+    {
+        await fixture.EnableWebAsync();
+        try
+        {
+            var alice = await fixture.ScopeAsync(fixture.AliceId);
+            var conversation = await CreateAsync(alice, new CreateConversationRequest { WebSearch = true, DocumentationOnly = true });
+            Assert.False(conversation.Conversation.WebSearch);
+            var searchesBefore = fixture.Searxng.Requests.Count;
+            var events = await fixture.AskAsync(alice, conversation.Conversation.Id, "Search the web for the latest async streams news");
+            Assert.DoesNotContain(events, e => e.Type == ChatStreamEventTypes.Web);
+            Assert.Equal(searchesBefore, fixture.Searxng.Requests.Count);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
+
+    [Fact]
     public async Task Answers_can_be_rated_by_their_owner_only()
     {
         var alice = await fixture.ScopeAsync(fixture.AliceId);

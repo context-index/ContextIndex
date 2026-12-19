@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Collections.Concurrent;
 using System.Threading.Channels;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
@@ -33,6 +34,12 @@ public sealed class IndexingOptions
     /// <summary>Disable the background scheduler/watchers (CLI and MCP processes).</summary>
     public bool EnableBackgroundScheduling { get; set; } = true;
     public TimeSpan SchedulerInterval { get; set; } = TimeSpan.FromSeconds(30);
+    /// <summary>
+    /// Folders whose file system does not deliver change notifications reliably (folders mounted from a Windows host into Docker): in watch
+    /// mode their files are checked every <see cref="WatchPollInterval"/> and a change queues an indexing run. Null: none.
+    /// </summary>
+    public Func<string, bool>? PollForChanges { get; set; }
+    public TimeSpan WatchPollInterval { get; set; } = TimeSpan.FromMinutes(1);
 }
 
 public interface IIndexingCoordinator
@@ -82,6 +89,9 @@ public sealed class IndexingCoordinator(
     private readonly ConcurrentDictionary<Guid, byte> pausing = new();
     private readonly ConcurrentDictionary<string, List<FileSystemWatcher>> watchers = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Timer> debounce = new(StringComparer.Ordinal);
+    // Folders in watch mode that are checked periodically (no change notifications), with the fingerprint of their files at the last check.
+    private volatile IReadOnlyList<PolledFolder> polled = [];
+    private readonly ConcurrentDictionary<string, long> fingerprints = new(StringComparer.Ordinal);
     // Per project: a folder that is not watched. Replaced by every setup of the watchers (after a project or settings change, and
     // after a watcher stopped with an error), so a folder that is watched again no longer has a problem.
     private readonly ConcurrentDictionary<string, WatchProblem> watchProblems = new(StringComparer.Ordinal);
@@ -138,7 +148,7 @@ public sealed class IndexingCoordinator(
                 await queue.Writer.WriteAsync(paused.Id, cancellationToken);
                 await AuditAsync(scope, IndexRunAudit.Resumed(paused, byRequest: false), cancellationToken);
                 Engine.IndexingUsage.Resumed(scope.ServiceProvider);
-                logger.LogInformation("Resumed paused indexing run {RunId} for {Project} ({Trigger})", paused.Id, projectId, trigger);
+                logger.LogInformation("Resumed paused indexing run {RunId} for {Project} ({Trigger})", paused.Id, LogText.OneLine(projectId), trigger);
                 return paused;
             }
             var run = new IndexRun { ProjectId = projectId, Trigger = trigger, FullRebuild = fullRebuild, RequestedBy = requestedBy };
@@ -147,7 +157,7 @@ public sealed class IndexingCoordinator(
             await queue.Writer.WriteAsync(run.Id, cancellationToken);
             await PublishAsync(scope, new IndexRunQueued(run), cancellationToken);
             await AuditAsync(scope, IndexRunAudit.Queued(run, merged: false), cancellationToken);
-            logger.LogInformation("Queued indexing run {RunId} for {Project} ({Trigger}, full={Full})", run.Id, projectId, trigger, fullRebuild);
+            logger.LogInformation("Queued indexing run {RunId} for {Project} ({Trigger}, full={Full})", run.Id, LogText.OneLine(projectId), trigger, fullRebuild);
             return run;
         }
         finally
@@ -233,6 +243,7 @@ public sealed class IndexingCoordinator(
         await RecoverAsync(stoppingToken);
         var workers = Enumerable.Range(0, Math.Max(1, options.MaxConcurrentRuns)).Select(_ => WorkerAsync(stoppingToken)).ToList();
         if (options.EnableBackgroundScheduling) workers.Add(SchedulerAsync(stoppingToken));
+        if (options.EnableBackgroundScheduling && options.PollForChanges is not null) workers.Add(PollAsync(stoppingToken));
         try
         {
             await Task.WhenAll(workers);
@@ -455,12 +466,15 @@ public sealed class IndexingCoordinator(
             .Include(p => p.Folders).Where(p => p.Enabled).ToListAsync(cancellationToken);
         DisposeWatchers();
         var problems = new Dictionary<string, WatchProblem>(StringComparer.Ordinal);
+        var toPoll = new List<PolledFolder>();
         foreach (var project in projects.Where(p => EffectiveMode(p, settings) == IndexingMode.Watch))
         {
             var list = new List<FileSystemWatcher>();
             foreach (var folder in project.Folders.Where(f => f.Enabled && f.GitMode is GitMode.Auto or GitMode.WorkingTree or GitMode.None && Directory.Exists(f.Path)))
             {
                 var filter = FileFilter.Create(folder, settings);
+                if (options.PollForChanges?.Invoke(folder.Path) == true)
+                    toPoll.Add(new PolledFolder(project.Id, folder.Path, filter, TimeSpan.FromSeconds(Math.Max(1, settings.WatchDebounceSeconds))));
                 try
                 {
                     var watcher = CreateWatcher(folder.Path);
@@ -506,9 +520,77 @@ public sealed class IndexingCoordinator(
             }
             if (list.Count > 0) watchers[project.Id] = list;
         }
+        polled = toPoll;
         // The problems of this setup replace the earlier ones (a folder that is watched again no longer has a problem).
         foreach (var stale in watchProblems.Keys.Where(k => !problems.ContainsKey(k))) watchProblems.TryRemove(stale, out _);
         foreach (var (projectId, problem) in problems) watchProblems[projectId] = problem;
+    }
+
+    /// <summary>A folder in watch mode whose changes are found by checking its files (<see cref="IndexingOptions.PollForChanges"/>).</summary>
+    private sealed record PolledFolder(string ProjectId, string Root, FileFilter Filter, TimeSpan Debounce);
+
+    /// <summary>
+    /// Checks the polled folders every <see cref="IndexingOptions.WatchPollInterval"/>: a changed fingerprint of their files (path, size, time of
+    /// the last change of every included file) queues an indexing run like a change notification. The first check only records the fingerprint.
+    /// </summary>
+    private async Task PollAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(options.WatchPollInterval);
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            var current = polled;
+            foreach (var key in fingerprints.Keys.Where(k => current.All(f => Key(f) != k))) fingerprints.TryRemove(key, out _);
+            foreach (var folder in current)
+            {
+                try
+                {
+                    var fingerprint = await Task.Run(() => Fingerprint(folder.Root, folder.Filter, stoppingToken), stoppingToken);
+                    if (fingerprints.TryGetValue(Key(folder), out var previous) && previous != fingerprint && !IsRunning(folder.ProjectId))
+                        ScheduleDebounced(folder.ProjectId, folder.Debounce);
+                    // Changes made while a run is in progress are found at the next check (the stored fingerprint stays the old one).
+                    if (!IsRunning(folder.ProjectId) || !fingerprints.ContainsKey(Key(folder))) fingerprints[Key(folder)] = fingerprint;
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    logger.LogWarning(ex, "Cannot check folder {Folder} of {Project} for changes", folder.Root, folder.ProjectId);
+                }
+            }
+        }
+
+        static string Key(PolledFolder folder) => folder.ProjectId + "\n" + folder.Root;
+    }
+
+    /// <summary>Fingerprint of the included files of a folder (not following links, skipping .git and excluded folders).</summary>
+    internal static long Fingerprint(string root, FileFilter filter, CancellationToken cancellationToken)
+    {
+        var hash = new HashCode();
+        var pending = new Stack<DirectoryInfo>();
+        pending.Push(new DirectoryInfo(root));
+        var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        while (pending.Count > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var directory = pending.Pop();
+            foreach (var entry in directory.EnumerateFileSystemInfos("*", options).OrderBy(e => e.Name, StringComparer.Ordinal))
+            {
+                var relative = Path.GetRelativePath(root, entry.FullName).Replace('\\', '/');
+                if (entry is DirectoryInfo sub)
+                {
+                    if (sub.Name != ".git" && !filter.IsDirectoryExcluded(relative)) pending.Push(sub);
+                }
+                else if (entry is FileInfo file && filter.IsIncluded(relative))
+                {
+                    hash.Add(relative, StringComparer.Ordinal);
+                    hash.Add(file.Length);
+                    hash.Add(file.LastWriteTimeUtc.Ticks);
+                }
+            }
+        }
+        return hash.ToHashCode();
     }
 
     /// <summary>Why a folder cannot be watched: the operating system's limit of file watches (Linux inotify), or the error.</summary>
@@ -584,7 +666,7 @@ public sealed class IndexingCoordinator(
         if (completions.TryGetValue(runId, out var done))
         {
             try { await done.Task.WaitAsync(TimeSpan.FromMinutes(2), cancellationToken); }
-            catch (TimeoutException) { logger.LogWarning("Indexing run {RunId} did not stop within 2 minutes; deleting project {Project} anyway", runId, projectId); }
+            catch (TimeoutException) { logger.LogWarning("Indexing run {RunId} did not stop within 2 minutes; deleting project {Project} anyway", runId, LogText.OneLine(projectId)); }
         }
     }
 

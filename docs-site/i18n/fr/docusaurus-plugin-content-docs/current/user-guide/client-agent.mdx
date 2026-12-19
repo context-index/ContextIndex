@@ -124,3 +124,18 @@ personnels sans dossier synchronisé sont listés sous le tableau ; la barre de 
 
 En ligne de commande : `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` et
 `contextindex agents devices revoke <id>` ([Référence CLI](../cli/reference)).
+
+## Utilisation {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="La carte d'utilisation de la page de l'agent client avec la période et les totaux"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentUsageTitle">Votre utilisation</span> montre ce que vos ordinateurs ont fait au cours des 7, 30 ou 90 derniers jours : synchronisations et
+synchronisations en échec, fichiers synchronisés, octets envoyés, exécutions d'indexation de vos projets personnels et leur durée.
+Uniquement des chiffres. En ligne de commande : `contextindex agents usage show --days 90`.

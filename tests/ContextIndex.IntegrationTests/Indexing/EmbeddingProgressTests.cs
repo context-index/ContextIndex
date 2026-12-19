@@ -310,7 +310,7 @@ public sealed class EmbeddingProgressTests(SqliteTestDatabase database) : IClass
             clock.Advance(TimeSpan.FromSeconds(step % 2 == 0 ? 8 : 12));
             meter.Add(192);
             var snapshot = meter.Snapshot();
-            if (step * 10 < StageMeter.WarmUp.TotalSeconds - 10) Assert.True(snapshot.Estimating, $"still estimating after {step * 10} s");
+            if (step * 10.0 < StageMeter.WarmUp.TotalSeconds - 10) Assert.True(snapshot.Estimating, $"still estimating after {step * 10} s");
             if (snapshot.EtaSeconds is { } eta) etas.Add(eta);
         }
         var last = meter.Snapshot();

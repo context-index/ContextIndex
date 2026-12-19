@@ -20,6 +20,7 @@ public partial class ClientAgentsPage
         public List<string> AllowedRoles { get; set; } = [];
         public string? AllowedGroups { get; set; }
         public string? AllowedUsers { get; set; }
+        public string? GroupQuotas { get; set; }
         public long QuotaMb { get; set; }
         public long MaxFileMb { get; set; }
         public int MaxFilesPerSource { get; set; }
@@ -44,6 +45,7 @@ public partial class ClientAgentsPage
         public static PolicyForm From(ClientAgentPolicy p) => new()
         {
             Enabled = p.Enabled, AllowedRoles = [.. p.AllowedRoles], AllowedGroups = Lines(p.AllowedGroups), AllowedUsers = Lines(p.AllowedUsers),
+            GroupQuotas = Lines([.. p.GroupQuotaBytes.OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => $"{g.Key} = {g.Value / ClientAgentPolicy.MiB}")]),
             QuotaMb = p.QuotaBytesPerUser / ClientAgentPolicy.MiB, MaxFileMb = p.MaxFileBytes / ClientAgentPolicy.MiB, MaxFilesPerSource = p.MaxFilesPerSource,
             MaxSourcesPerUser = p.MaxSourcesPerUser, MaxDevicesPerUser = p.MaxDevicesPerUser, ExtraExcludePatterns = Lines(p.ExtraExcludePatterns), SecretScan = p.SecretScan,
             EnrollmentCodeMinutes = p.EnrollmentCodeMinutes, InstallerCodeDays = p.InstallerCodeDays, TokenRotationDays = p.TokenRotationDays,
@@ -67,7 +69,22 @@ public partial class ClientAgentsPage
                 MaxConcurrentRuns = MaxConcurrentRuns, CpuLimitPercent = CpuLimitPercent, DebounceSeconds = DebounceSeconds, StorageProvider = StorageProvider,
             },
             AutoUpdate = AutoUpdate, MinimumAgentVersion = string.IsNullOrWhiteSpace(MinimumAgentVersion) ? null : MinimumAgentVersion.Trim(),
+            GroupQuotaBytes = ParseGroupQuotas(GroupQuotas) ?? current.GroupQuotaBytes,
         };
+
+        /// <summary>The lines "group = MB" (the last '=', a group name may contain one); null when a line is not that.</summary>
+        internal static Dictionary<string, long>? ParseGroupQuotas(string? text)
+        {
+            var quotas = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var line in Split(text))
+            {
+                var at = line.LastIndexOf('=');
+                if (at < 1 || !long.TryParse(line[(at + 1)..].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var mb) || mb > long.MaxValue / ClientAgentPolicy.MiB
+                    || !quotas.TryAdd(line[..at].Trim(), mb * ClientAgentPolicy.MiB))
+                    return null;
+            }
+            return quotas;
+        }
 
         private static string Lines(IReadOnlyList<string> values) => string.Join("\n", values);
 
@@ -80,6 +97,7 @@ public partial class ClientAgentsPage
         new("overview", "AgentTabOverview") { Icon = Icons.Overview },
         new("devices", "AgentTabDevices") { Icon = Icons.Server },
         new("areas", "AgentTabAreas") { Icon = Icons.Users },
+        new("usage", "AgentTabUsage") { Icon = Icons.Activity },
         new("policy", "AgentTabPolicy") { Icon = Icons.Sliders },
         new("downloads", "AgentTabDownloads") { Icon = Icons.Download },
     ];
@@ -88,12 +106,15 @@ public partial class ClientAgentsPage
     private PolicyForm? form;
     private string? savedForm;
     private bool showRevoked;
+    // The usage report is read (and counted) when its tab is opened, not with the page.
+    private bool usageViewed;
     private bool saving;
     private bool dismissing;
     private string? deviceFilter;
     private bool quotaOpen;
     private bool quotaUsePolicy;
     private long quotaMb;
+    private long quotaPolicyBytes;
     private bool savingQuota;
     private string? quotaOwner;
     private string quotaOwnerName = "";
@@ -110,7 +131,7 @@ public partial class ClientAgentsPage
     private IReadOnlyList<ClientAgentFolderDiagnostics> DiagnosticsFolders =>
         userDiagnostics is { } user ? user.Devices.SelectMany(d => d.Folders).ToList() : deviceDiagnostics?.Folders ?? [];
 
-    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "administration/client-agents", CircuitCulture.UiCulture);
+    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "administration/client-agents", CircuitCulture.UiCulture, Options.Documentation.ResolveVersion());
 
     private bool IsDirty => form is not null && savedForm is not null && JsonSerializer.Serialize(form) != savedForm;
 
@@ -123,6 +144,7 @@ public partial class ClientAgentsPage
         new("AllowedGroups", L["AgentPolicyAllowedGroups"], "agent-policy-groups"),
         new("AllowedUsers", L["AgentPolicyAllowedUsers"], "agent-policy-users"),
         new("QuotaBytesPerUser", L["AgentPolicyQuota"], "agent-policy-quota"),
+        new("GroupQuotaBytes", L["AgentPolicyGroupQuotas"], "agent-policy-group-quotas"),
         new("MaxFileBytes", L["AgentPolicyMaxFileSize"], "agent-policy-max-file"),
         new("MaxFilesPerSource", L["AgentPolicyMaxFiles"], "agent-policy-max-files"),
         new("MaxSourcesPerUser", L["AgentPolicyMaxFolders"], "agent-policy-max-folders"),
@@ -148,6 +170,8 @@ public partial class ClientAgentsPage
         if (Prerendering) return;
         await LoadAsync(resetForm: true);
     }
+
+    private void TabViewed(string key) => usageViewed |= key == "usage";
 
     private async Task LoadAsync(bool resetForm)
     {
@@ -175,6 +199,13 @@ public partial class ClientAgentsPage
     private async Task SaveAsync()
     {
         if (form is null || view is null) return;
+        if (PolicyForm.ParseGroupQuotas(form.GroupQuotas) is null)
+        {
+            FieldErrors.Clear();
+            FieldErrors["GroupQuotaBytes"] = [L["AgentPolicyGroupQuotasInvalid"]];
+            ValidationFailed();
+            return;
+        }
         saving = true;
         var policy = form.To(view.Policy);
         ClientAgentPolicy? saved = null;
@@ -241,6 +272,13 @@ public partial class ClientAgentsPage
             await LoadAsync(resetForm: false);
     }
 
+    private string QuotaSourceText(PersonalAreaMetadata area) => area.QuotaSource switch
+    {
+        ClientAgentQuotaSources.User => L["AgentAreaQuotaOwn"],
+        ClientAgentQuotaSources.Group => L["AgentAreaQuotaFromGroup", area.QuotaGroup ?? ""],
+        _ => L["AgentAreaQuotaFromPolicy"],
+    };
+
     private void OpenQuota(PersonalAreaMetadata area)
     {
         FieldErrors.Clear();
@@ -248,6 +286,7 @@ public partial class ClientAgentsPage
         quotaOwnerName = AreaName(area);
         quotaUsePolicy = area.QuotaOverrideBytes is null;
         quotaMb = (area.QuotaOverrideBytes ?? area.QuotaBytes) / ClientAgentPolicy.MiB;
+        quotaPolicyBytes = area.PolicyQuotaBytes;
         quotaOpen = true;
     }
 

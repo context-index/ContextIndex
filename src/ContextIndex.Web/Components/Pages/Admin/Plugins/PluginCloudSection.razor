@@ -12,7 +12,9 @@
 @* The ContextIndex Cloud (release switch ContextIndex:Commerce:Enabled, off by default: then nothing is rendered and no request is made).
    Its store entries are also browsed in the plugin store (PluginStoreBrowse, merged with the catalog by plugin id): the section reports its
    store, link, running purchase and reachability (OnStoreChanged) and runs the store's buy, trial, free licence and download actions (RunAsync)
-   with its own dialogs.
+   with its own dialogs. Opening the page fetches the signed catalog first when none was fetched for this version or the last fetch is older
+   than an hour (CloudService.OpenStoreAsync); the background service checks it daily. Both only while "Check the plugin catalog
+   automatically" is on (default; saved with the licence e-mail).
    The connection (device-flow link to an account, the licence e-mail, the account's licences), the cloud's remote switches, and the store of the
    signed cloud catalog of exactly this version: free Personal licences (non-commercial confirmation with the licence terms, renewed automatically
    while online), trials (the cloud's length) and the editions with their CHF/USD prices ("+ tax" when the cloud says they exclude tax; with Stripe
@@ -103,7 +105,9 @@
                         <TextField @bind-Value="licenseEmail" Immediate="true" Type="email" Label="@L["CloudLicenseEmail"]" HelperText="@L["CloudLicenseEmailHint"]"
                                    Id="plugin-cloud-license-email" MaxLength="254" Error="@ErrorFor("licenseEmail")" data-testid="plugin-cloud-license-email"
                                    data-ui-id="admin.plugins.cloud.license-email" />
-                        <SettingsSaveBar UiId="admin.plugins.cloud.save-bar" Dirty="@(licenseEmail != overview?.LicenseEmail)" Busy="busy" Save="SaveSettingsAsync" Discard="DiscardEmail"
+                        <Checkbox Switch="true" Value="@catalogAutoCheck" ValueChanged="v => catalogAutoCheck = v" Disabled="busy" Label="@L["CloudCatalogAutoCheck"]"
+                                  Description="@L["CloudCatalogAutoCheckHint"]" data-testid="plugin-cloud-catalog-auto-check" data-ui-id="admin.plugins.cloud.catalog-auto-check" />
+                        <SettingsSaveBar UiId="admin.plugins.cloud.save-bar" Dirty="@(licenseEmail != overview?.LicenseEmail || catalogAutoCheck != (overview?.CatalogAutoCheck ?? true))" Busy="busy" Save="SaveSettingsAsync" Discard="DiscardEmail"
                          SaveTestId="plugin-cloud-save-settings" SaveId="admin.plugins.cloud.save-settings" ErrorCount="@(ErrorFor("licenseEmail") is null ? 0 : 1)" SummaryId="plugin-cloud-license-email" />
                     </div>
                     @if (ErrorFor("cloud") is { } cloudError)
@@ -754,6 +758,7 @@
     private string? incompatibleName;
     private PluginCompatibilityInfo? incompatibleVerdict;
     private string? licenseEmail, freePlugin, freeName, trialEmail;
+    private bool catalogAutoCheck = true;
     private bool busy, freeOpen, trialOpen, nonCommercial, polling, disposed;
     private CloudStoreItem? buyItem;
     private string? buyEdition = "Business", buyPeriod, buyCurrency = "", buyEmail, recoverKey, recoverEmail;
@@ -771,18 +776,20 @@
     protected override async Task OnInitializedAsync()
     {
         if (!ProductOptions.Commerce.Enabled) return;
-        await LoadAsync(refresh: false);
+        await LoadAsync(refresh: false, open: true);
     }
 
-    private async Task LoadAsync(bool refresh)
+    /// <param name="open">The page opens: the signed catalog is fetched first when it was never fetched for this version or is older than an hour.</param>
+    private async Task LoadAsync(bool refresh, bool open = false)
     {
         await TryAsync(async () =>
         {
             overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, refresh, ct));
-            store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetStoreAsync(scope, ct));
+            store = await QueryAdminAsync((sp, scope, ct) => open ? sp.Get<CloudService>().OpenStoreAsync(scope, ct) : sp.Get<CloudService>().GetStoreAsync(scope, ct));
             subscriptions = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetSubscriptionsAsync(scope, ct));
         });
         licenseEmail = overview?.LicenseEmail;
+        catalogAutoCheck = overview?.CatalogAutoCheck ?? true;
         if (overview?.PendingLink is not null && !polling) _ = PollLoopAsync();
         if (overview?.PendingPurchase is not null && !purchasePolling) _ = PurchasePollLoopAsync();
         if (overview?.Linked == true) await LoadDownloadsAsync();
@@ -869,7 +876,7 @@
     {
         busy = true;
         FieldErrors.Clear();
-        var request = new CloudSettingsRequest(licenseEmail);
+        var request = new CloudSettingsRequest(licenseEmail, catalogAutoCheck);
         await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SetSettingsAsync(scope, request, ct)), L["CloudSettingsSaved"]);
         busy = false;
     }

@@ -27,6 +27,10 @@ adjunto: puede abrirlo en el navegador o descargarlo.
 El reconocimiento de texto en imágenes y en páginas de PDF escaneadas (OCR) no forma parte de esto: un PDF
 escaneado se indexa solo con su nombre y su estructura de páginas (su ejecución lo indica con la nota de que no tiene capa de texto).
 
+El texto árabe, hebreo, persa y urdu de los archivos PDF se indexa en el orden de lectura. Un PDF suele guardar una línea así tal como se dibuja,
+de izquierda a derecha; ContextIndex restablece el orden y convierte las formas de presentación árabes en letras normales, para que una búsqueda
+encuentre sus palabras.
+
 ## Qué se indexa {#what-is-indexed}
 
 | Tipo | Archivos | Se indexa | Ancla de un pasaje | Tamaño máximo predeterminado |

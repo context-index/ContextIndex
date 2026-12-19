@@ -174,8 +174,21 @@ Sunucuda zaten bulunan içerik asla iki kez yüklenmez ve yarıda kesilen bir y�
 sunucu klasörü kişisel projeler için ayrılmış kendi kulvarında dizinler (varsayılan olarak son eşitlemeden yaklaşık bir dakika sonra);
 ardından klasörü aramada, yapay zekâ sohbetinde ve MCP üzerinden bulursunuz.
 
+**Git farkındalıklı eşitleme.** Bir klasör, sunucuda aynı zamanda bir şirket projesi olan (sunucunun o deponun kopyasından dizinlenen)
+bir deponun Git çalışma kopyasıysa ve siz o projeyi okuyabiliyorsanız, araç çalışma kopyanızın dayandığı commit'leri bildirir; sunucu da
+değiştirmediğiniz her dosyayı istemek yerine kendi kopyasından alır. Yalnızca farklı olanlar (değişiklikleriniz, yeni dosyalar) yüklenir;
+bu, büyük bir deponun ilk yüklemesinin büyük kısmını kazandırır. Bunun için bilgisayarınızdan yalnızca commit kimlikleri çıkar.
+Okuyamadığınız bir projeden ya da o projenin dizinlemediği bir dosya için hiçbir şey alınmaz.
+
 `contextindex-agent status`; sunucuyu, hesabınızı, cihazı, bekleyen değişiklikleri, atlanan dosyaları ve dizin durumuyla birlikte her
 klasörü ve depolama alanınızı gösterir. `contextindex-agent pause` ve `resume`, bir klasörün eşitlenmesini durdurur ve yeniden başlatır.
+
+**Bağlantı yokken** (ağ yok, VPN bağlı değil, sunucu kapalı veya meşgul) `run` klasörlerinizi izlemeyi sürdürür: değişen dosyaları
+bilgisayarınızda kaydeder (yalnızca yollar ve özetler, asla içerik) ve `status` bunları, sunucunun ne zamandan beri yanıt vermediğiyle
+birlikte kuyruktaki değişiklikler olarak gösterir. Bu durumdaki bir klasör *beklemededir*, hata durumunda değildir. Ağ değiştiğinde
+(örneğin VPN bağlandığında) araç hemen yeniden dener; aksi hâlde giderek uzayan ve en fazla 15 dakikaya varan aralarla yeniden dener.
+Yeniden herhangi bir şey yüklemeden önce sunucunun güncel kurallarını alır; böylece bu arada ayarlanan dışlamalar veya daha sıkı bir gizli
+bilgi taraması kuyruktaki değişikliklere de uygulanır.
 
 Aracın asla yüklemediği ve bunun yerine bildirdiği dosyalar:
 
@@ -212,6 +225,60 @@ siz oturum açıkken çalışır; `loginctl enable-linger` onu oturum olmadan da
 Yöneticiler bunu `--all-users` ile bilgisayarın tüm kullanıcıları için ayarlayabilir (yükseltilmiş komut istemi veya `sudo`):
 Kullanıcılar grubu için zamanlanmış bir görev, `/Library/LaunchAgents` içinde bir LaunchAgent, `/etc/systemd/user` içinde bir birim.
 Araç, her kullanıcının bir sonraki oturum açışında o kullanıcı olarak başlar.
+
+## Sistem tepsisi simgesi {#tray-icon}
+
+Masaüstünde arka plandaki istemci aracı, Windows bildirim alanında, macOS menü çubuğunda veya bir Linux panelinde bir simge gösterir.
+Menüsü sunucuyu, hesabı, eşitlenen klasör sayısını, bekleyen değişiklikleri ve son eşitlemeyi gösterir ve **Bu bilgisayarı bağla…**
+(sunucu adresi yapılandırılmışsa [tarayıcıda onay](#enroll-browser)), **Eşitlemeyi duraklat**, **Eşitlemeyi sürdür**, **Panoyu aç** ve
+**Bu simgeyi gizle** (bir sonraki oturum açılışına kadar) seçeneklerini sunar. Metinleri bilgisayarın görüntüleme dilini izler.
+
+```bash
+contextindex-agent tray   # simgeyi şimdi gösterir
+```
+
+- `run --background`, masaüstü varsa simgeyi başlatır. Sunucular ve SSH oturumları eskisi gibi, simge olmadan çalışır.
+- Kapatmak için `CONTEXTINDEX_AGENT_TRAY` ortam değişkenini `0` yapın.
+- Simge ayrı bir süreçtir: istemci aracının durumunu komutlar gibi okur ve yazar; masaüstündeki bir hata eşitlemeyi asla durdurmaz.
+
+## Yapay zekâ araçlarınızı kurma {#ai-tools}
+
+Aracı, şirketinizin ContextIndex MCP sunucusunu bilgisayarınızdaki yapay zekâ araçlarına ekleyebilir; böylece bu araçlar sunucudaki
+bilgide sizin hesabınızla arama yapar. `tools setup` komutunu çalıştırana kadar hiçbir şeyi değiştirmez:
+
+```bash
+contextindex-agent tools list                    # bulunan araçlar ve girdinin olup olmadığı
+contextindex-agent tools setup all --dry-run     # değişecek dosyaları gösterir, hiçbir şey yazmaz
+contextindex-agent tools setup all               # bulunan tüm araçlar; ya da tek biri: claude, vscode, cursor
+contextindex-agent tools remove all              # girdiyi yeniden kaldırır
+```
+
+| Araç | Dosya |
+|---|---|
+| Claude Code | `~/.claude.json` (`CLAUDE_CONFIG_DIR` ayarlıysa: o klasördeki `.claude.json`) |
+| VS Code (varsayılan profil) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Yalnızca `contextindex` adlı girdi eklenir, değiştirilir veya kaldırılır; diğer sunucular ve ayarlar kalır, önceki dosya yanında
+`<file>.contextindex-backup-<time>` olarak saklanır. Düz JSON olmayan (yorum içerenler dahil) bir dosyaya dokunulmaz; bu durumda
+sunucuyu elle ekleyin ([Bir kodlama ajanını bağlama](../mcp/connect-a-client)). Başka bir yeri gösteren `contextindex` adlı sunucu,
+`--replace` eklemediğiniz sürece olduğu gibi bırakılır.
+
+Araçlar, yalnızca eşitleme yapabilen aracı cihaz belirtecini almaz; kendileri oturum açar. `--auth` olmadan aracı sunucuya sorar:
+uygulamalar kendilerini kaydedebiliyorsa (veya `--client-id` verilirse) OAuth, aksi halde API anahtarı.
+
+- **OAuth** (`--auth oauth`): girdi yalnızca adresi içerir. Araç ilk bağlandığında tarayıcıyı açar (Claude Code'da: `/mcp`) ve okuma
+  erişimine izin verirsiniz. Sunucu, uygulamaların kendilerini kaydetmesine izin vermelidir
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`); ya da bir yönetici bir istemci kaydeder ve siz kimliğini `--client-id` ile verirsiniz.
+- **API anahtarı** (`--auth api-key`): dosyaya anahtar yazılmaz. <span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> → <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> altında erişimi
+  <span class="ci-ui" data-key="ApiKeyAccessRead">Salt okunur</span> olan bir anahtar oluşturun. VS Code onu bir kez sorar ve gizli bilgi deposunda tutar. Claude Code ve Cursor ise
+  anahtarı kullanıcınızın `CONTEXTINDEX_API_KEY` ortam değişkeninden okur: değişkeni ayarlayıp aracı yeniden başlatın.
+
+[<span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span>](../administration/oauth-clients) altında üç araç için tek bir istemci kaydeden
+yöneticiler şu yönlendirme URI'lerini girer: `http://localhost/callback`, `http://127.0.0.1/`,
+`https://vscode.dev/redirect` ve `http://localhost:8787/callback`.
+
+`logout` bu dosyalara dokunmaz; `tools remove` kullanın.
 
 ## Bir klasörü veya bilgisayarı kaldırma {#remove}
 
