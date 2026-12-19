@@ -88,10 +88,9 @@ public sealed class FakeUsageReceiver : HttpMessageHandler
             Requests.Add((request.RequestUri!.AbsolutePath, body, headers));
             if (request.RequestUri.AbsolutePath == "/v1/pow-challenge" && (ChallengeAnswer is not null || PowBits is not null))
             {
-                if (ChallengeAnswer is { } answer)
-                    return new(answer.Status) { Content = new StringContent(answer.Body, Encoding.UTF8, "application/json") };
+                if (ChallengeAnswer is { } answer) return Raw(answer.Status, answer.Body);
                 return PowBits == 0
-                    ? Json(HttpStatusCode.OK, new { challenge = (string?)null, bits = 0, expires = (long?)null })
+                    ? Raw(HttpStatusCode.OK, """{"challenge":null,"bits":0,"expires":null}""")
                     : Json(HttpStatusCode.OK, new { challenge = IssueChallenge(), bits = PowBits, expires = Now + 600 });
             }
             if (request.RequestUri.AbsolutePath == "/v1/register")
@@ -126,6 +125,8 @@ public sealed class FakeUsageReceiver : HttpMessageHandler
         }
     }
 
-    private static HttpResponseMessage Json(HttpStatusCode status, object body) =>
-        new(status) { Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json") };
+    private static HttpResponseMessage Json(HttpStatusCode status, object body) => Raw(status, JsonSerializer.Serialize(body));
+
+    private static HttpResponseMessage Raw(HttpStatusCode status, string json) =>
+        new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 }
