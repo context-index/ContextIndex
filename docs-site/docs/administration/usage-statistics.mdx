@@ -478,6 +478,10 @@ Before the first send the section shows <span class="ci-ui" data-key="UsageStats
   `ContextIndex-UsageStatistics/1`. The client sends no location.
 - **Registration**: at the first send the installation registers with the receiver, which issues the `installationId` and a secret; every
   report is then signed with that secret (HMAC-SHA-256). When the receiver no longer accepts the signature, ContextIndex registers again.
+- **Proof of work**: when the receiver asks for it, ContextIndex solves a small computing task before it registers. The receiver sends a
+  random challenge; ContextIndex looks for a number that solves it and sends both back. This makes it expensive to register thousands of
+  invented installations; a typical computer needs less than a second, once. The registration contains only the format number (`schema`),
+  the product version (`productVersion`) and, when the receiver asks for it, this answer (`pow`): nothing about the computer or the user.
 - **Protection**: every bucket's hash covers its counters and the previous bucket's hash (a hash chain); a local HMAC with a key protected
   by the installation's Data Protection keys detects changes to the stored buckets. A client whose source code is public cannot be made
   fully tamper-proof; the receiver's checks (signature per installation, report ids counted once, chain continuity, plausibility and size
