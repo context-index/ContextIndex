@@ -102,6 +102,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 | `CONTEXTINDEX_TEST_GPU_PLACEMENT=1` | Εκτελεί τις δοκιμές τοποθέτησης μοντέλων· το `CONTEXTINDEX_TEST_SECOND_MODEL` ορίζει το δεύτερο μοντέλο (προεπιλογή `qwen3-4b-q4km`). |
 | `CONTEXTINDEX_TEST_PINNED_MODELS_DIR` | Ένας φάκελος με τα αρχεία Qwen3 4B και Gemma 3 4B του καταλόγου: σταθερή ανάθεση συσκευής ανά μοντέλο. |
 | `CONTEXTINDEX_TEST_PARALLEL_MODELS_DIR` | Ένας φάκελος με τα αρχεία Qwen3 1.7B και Gemma 3 4B του καταλόγου: δύο μοντέλα και παράλληλες συνομιλίες. |
+| `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | Ένας φάκελος με τα αρχεία Qwen3-VL 2B του καταλόγου (μοντέλο και προβολέας)· μαζί με το `CONTEXTINDEX_TEST_VISION_IMAGE` (ένα PNG που δείχνει τον αριθμό 4417): ένα πραγματικό μοντέλο διαβάζει μια συνημμένη εικόνα. Με `CONTEXTINDEX_TEST_VISION_CPU=1` εκτελείται χωρίς την GPU. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | Οι δοκιμές προόδου φόρτωσης μοντέλου (`CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS` για τα αποτελέσματα). |
 
 Αυτές οι δοκιμές δεν κάνουν καμία λήψη: τοποθετήστε εσείς τα αρχεία μοντέλων εκεί (για παράδειγμα με το CLI, [`contextindex models`](../cli/models.md), ή

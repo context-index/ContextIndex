@@ -261,6 +261,17 @@ Kurallar:
   uyarı kutusu başlıklarını ve metni çevirin.
 - Her çeviriyi gözden geçirin: yapı korunmuş, bağlantılar ve çapalar çalışıyor olmalı (`npm run build` bunları denetler), hiçbir şey eklenmemiş veya atlanmamış olmalıdır.
 
+## Sürümler {#versions}
+
+Site, her alt sürüm için belgelerin bir sürümünü tutar (0.9, 0.10, …). `/docs/…` en son yayımlanan sürümdür, `/docs/0.9/…` daha eski bir sürümdür, `/docs/next/…` ise `main` dalındaki sayfalardır (*Sonraki sürüm*). Üst çubuğun altındaki sürüm menüsü bunlar arasında geçiş yapar ve her iki sürümde de bulunan sayfada kalır. Hiçbir sürüm oluşturulmadığı sürece sitede sürüm yoktur ve `/docs`, `main` dalıdır.
+
+- **Düzenlediğiniz yer** her zaman `main` dalıdır: `docs/` ve `i18n/<code>/docusaurus-plugin-content-docs/current/`. Oluşturulmuş bir sürüm dondurulmuş bir kopyadır; onu yalnızca yayımlanmış bir sürümdeki hatayı düzeltmek için değiştirin ve `main` dalını da değiştirin.
+- **Oluşturma** her yayımda bir kez, sürüm notlarının bulunduğu çekme isteğinde yapılır ([Belge sürümünü oluşturma](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` sayfaları, çevirileri, kenar çubuklarını ve sayfaların gösterdiği ekran görüntülerini kopyalar. Aynı alt sürümün sonraki bir yayımı (bir beta, kararlı sürüm, bir yama) bu kopyayı günceller.
+- **Bileşenler** (`src/components`, `src/theme`) tüm sürümler tarafından paylaşılır, çünkü oluşturulmuş bir sürüm kendi kaynağından derlenmez: özelliklerini geriye dönük uyumlu tutun.
+- **Ekran görüntüleri** içeriklerine göre yayımlanır (`img/docs/<hash>.webp`); bu nedenle bir sürümün maliyeti yalnızca diğer tüm sürümlerden farklı olan görsellerdir. Bir sürüm oluşturulduktan sonra değişen görseller, görsel dalının `docs-screenshots-<version>` etiketinden gelir (`npm run fetch-version-screenshots`).
+- **Boyut.** GitHub Pages en fazla 1 GB'lık bir siteyi kabul eder. Her derleme baytların nerede olduğunu gösterir ve 950 MB'ın üzerinde başarısız olur (`DOCS_MAX_SITE_MB`); bu durumda daha az sürüm derleyin (`DOCS_ONLY_VERSIONS`, virgülle ayrılmış liste; `current`, *Sonraki sürüm* demektir).
+- **Uygulama** kendi sürümünün sayfalarını açar (`ContextIndex:Documentation:Version` bunu değiştirir; [Yapılandırma başvurusu](../administration/configuration-reference#documentation)).
+
 ## Docusaurus sürümünü yükseltme {#upgrading-docusaurus}
 
 Sürümü bilinçli olarak yükseltin: en az iki hafta önce yayımlanmış sürümleri seçin, `package.json` dosyasını değiştirin, `npm install` ve `npm run build` komutlarını çalıştırın ve

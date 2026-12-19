@@ -121,3 +121,18 @@ storage bar shows how much of your quota you use.
 
 From the command line: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` and
 `contextindex agents devices revoke <id>` ([CLI reference](../cli/reference)).
+
+## Usage {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="The usage card of the client agent page with the period and the totals"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentUsageTitle">Your usage</span> shows what your computers did in the last 7, 30 or 90 days: syncs and failed syncs, files synced,
+uploaded bytes, index runs of your personal projects and the time they took. Numbers only. From the command line:
+`contextindex agents usage show --days 90`.

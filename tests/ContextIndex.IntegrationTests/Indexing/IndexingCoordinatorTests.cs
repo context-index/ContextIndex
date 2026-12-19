@@ -277,7 +277,59 @@ public sealed class IndexingCoordinatorTests
         Assert.Single(await RunsAsync(env, "w"), r => r.Trigger == IndexTrigger.Watch);
     }
 
-    private const string InotifyLimit = "The configured user limit (128) on the number of inotify instances has been reached, or the per-process limit on " +
+    /// <summary>
+    /// A folder mounted from a Windows host into Docker delivers no change notifications: in watch mode its files are checked periodically and a
+    /// change queues the run the notification would have queued. Here the watcher watches another folder, so it never reports the change.
+    /// </summary>
+    [Fact]
+    public async Task Folders_without_change_notifications_are_checked_periodically_in_watch_mode()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await SettingsAsync(env, s => { s.IndexOnStartup = false; s.WatchDebounceSeconds = 1; });
+        var folder = await DocsAsync(env, "polled");
+        await CreateAsync(env, "polled", folder, IndexingMode.Watch);
+        var silent = Directory.CreateDirectory(Path.Combine(env.Root, "silent")).FullName;
+        using var coordinator = new IndexingCoordinator(env.Services.GetRequiredService<IServiceScopeFactory>(), env.Services.GetRequiredService<IIndexProgressTracker>(),
+            new IndexingOptions
+            {
+                EnableBackgroundScheduling = true, SchedulerInterval = TimeSpan.FromMilliseconds(100), MaxConcurrentRuns = 1,
+                PollForChanges = _ => true, WatchPollInterval = TimeSpan.FromMilliseconds(200),
+            },
+            NullLogger<IndexingCoordinator>.Instance) { CreateWatcher = _ => new FileSystemWatcher(silent) };
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            await WaitForAsync(() => Task.FromResult(WatcherCount(coordinator) > 0 ? "ready" : null), "the watchers");
+            // Several checks record the unchanged folder: no run without a change.
+            await Task.Delay(TimeSpan.FromSeconds(1.5), Ct);
+            Assert.Empty(await RunsAsync(env, "polled"));
+
+            await File.WriteAllTextAsync(Path.Combine(folder, "doc-1.md"), "# Doc 1\n\nChanged on the host.\n", Ct);
+            var run = await WaitForRunAsync(env, "polled", r => r.Trigger == IndexTrigger.Watch && Finished(r), "the run queued by the periodic check");
+            Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public void The_fingerprint_of_a_folder_changes_with_its_included_files_only()
+    {
+        var root = Directory.CreateTempSubdirectory("ci-fingerprint-").FullName;
+        File.WriteAllText(Path.Combine(root, "a.md"), "# A");
+        Directory.CreateDirectory(Path.Combine(root, ".git"));
+        var filter = ContextIndex.Modules.Indexing.FileSelection.FileFilter.Create(
+            new SourceFolder { Name = "docs", Path = root, Kind = SourceKind.Documentation, GitMode = GitMode.None }, new SystemSettings());
+        var first = IndexingCoordinator.Fingerprint(root, filter, Ct);
+        File.WriteAllText(Path.Combine(root, ".git", "index"), "git internals");
+        Assert.Equal(first, IndexingCoordinator.Fingerprint(root, filter, Ct));
+        File.WriteAllText(Path.Combine(root, "b.md"), "# B");
+        Assert.NotEqual(first, IndexingCoordinator.Fingerprint(root, filter, Ct));
+    }
+
+    private const string InotifyLimit ="The configured user limit (128) on the number of inotify instances has been reached, or the per-process limit on " +
         "the number of open file descriptors has been reached.";
 
     /// <summary>A watcher whose errors the test raises (a stopped watcher: a removed network share, a lost handle).</summary>

@@ -207,6 +207,7 @@ Lesezugriffe (Exporte und Downloads).
 | `setup.token-rejected` | Eine Einrichtungsanfrage mit einem fehlenden, falschen oder abgelaufenen Einrichtungs-Token wurde abgelehnt. |
 | `setup.token-accepted` | Das Einrichtungs-Token wurde auf der Einrichtungsseite eingegeben und akzeptiert; der Browser bewahrt bis zum Abschluss der Einrichtung einen verschlüsselten Nachweis auf (das Token wird nie protokolliert). |
 | `setup.email-skipped` | Der E-Mail-Schritt der Ersteinrichtung wurde übersprungen. |
+| `setup.models-chosen` | In der Ersteinrichtung wurden die Standardmodelle für Embeddings und Chat gewählt und ihre Lizenzen akzeptiert (Modell-IDs). |
 
 **user**
 
@@ -512,6 +513,8 @@ Lesezugriffe (Exporte und Downloads).
 
 | Aktion | Protokolliert |
 |---|---|
+| `chat.attachment-added` | Eine Datei oder ein Bild wurde an eine Chat-Unterhaltung angehängt (Art und Grösse; kein Name, kein Inhalt). |
+| `chat.attachment-removed` | Ein Anhang wurde vor dem Senden aus einer Chat-Unterhaltung entfernt. |
 | `chat.conversation-created` | Eine Chat-Unterhaltung wurde erstellt (Modell, Geltungsbereich). |
 | `chat.conversation-updated` | Die Einstellungen einer Unterhaltung wurden geändert (Modell, Projekte, Websuche, Reasoning, Optionen: alt → neu; bei einem neuen Titel wird nur die Änderung vermerkt). |
 | `chat.conversation-deleted` | Eine Unterhaltung wurde gelöscht. |
@@ -531,6 +534,7 @@ Lesezugriffe (Exporte und Downloads).
 | `chat.analytics-exported` | *(Lesezugriff)* Ein Administrator hat die Chat-Analyse exportiert (CSV). |
 | `chat.settings-changed` | Die Chat-Einstellungen wurden geändert (alt → neu). |
 | `chat.remote-endpoints-consented` | Ein Administrator hat zugestimmt, Fragen und Auszüge an Modellendpunkte auf anderen Rechnern zu senden. |
+| `chat.private-network-http-consented` | Ein Administrator hat zugestimmt, Fragen, Auszüge und den API-Schlüssel unverschlüsselt (HTTP ohne TLS) an Modellendpunkte im privaten Netzwerk zu senden. |
 | `chat.web-search-consented` | Ein Administrator hat zugestimmt, Fragen an den Websuchanbieter zu senden. |
 | `chat.web-search-tested` | Der Websuchanbieter wurde getestet. |
 | `chat.secret-stored` | Ein geheimer Wert für den Chat (Hugging-Face-Token, OpenAI-Schlüssel) wurde gespeichert; der Wert wird nie protokolliert. |

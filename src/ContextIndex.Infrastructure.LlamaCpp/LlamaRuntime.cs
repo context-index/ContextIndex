@@ -85,7 +85,8 @@ public sealed record LlamaLoadOptions(string Path, int GpuLayers, string? Device
 }
 
 /// <summary>Per generation: context length, CPU threads, and whether the GPU computes (offloads the cache and host operations).</summary>
-public sealed record LlamaGenerateOptions(int ContextLength, int Threads, bool Gpu);
+/// <param name="ProjectorPath">The model's image projector (mmproj), for requests with images.</param>
+public sealed record LlamaGenerateOptions(int ContextLength, int Threads, bool Gpu, string? ProjectorPath = null);
 
 /// <summary>A loaded model (weights held once per process).</summary>
 public interface ILlamaModel : IDisposable

@@ -268,6 +268,12 @@ public sealed partial class AppServer : IAsyncDisposable
             builder.UseSetting("Logging:LogLevel:Microsoft.AspNetCore", "Warning");
             // Browser tests never send usage statistics to a real receiver.
             builder.UseSetting("ContextIndex:UsageStatistics:Endpoint", "");
+            // The first-run setup starts the chosen models' downloads: browser tests point them at a closed port, never at the internet.
+            if (!options.SeedAdministrator)
+            {
+                builder.UseSetting("ContextIndex:Models:DownloadBaseUrl", "http://127.0.0.1:9");
+                builder.UseSetting("ContextIndex:Chat:DownloadBaseUrl", "http://127.0.0.1:9");
+            }
             foreach (var (key, value) in options.Settings) builder.UseSetting(key, value);
             if (string.IsNullOrWhiteSpace(builder.GetSetting("ContextIndex:DataProtection:CertificatePath")))
                 TestKeyProtection.Configure(this.DataDirectory, (key, value) => builder.UseSetting(key, value));

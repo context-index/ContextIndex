@@ -14,6 +14,156 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.7] - 2026-12-17
+
+### Highlights
+
+- **Help with ContextIndex:** questions about ContextIndex and its dashboard are answered from its own documentation, which every
+  release includes, with links to the pages; a chat mode of its own answers from the documentation only. Coding agents search the
+  same pages with the MCP tool `search_documentation`.
+- **Images in the chat:** the chat takes images and files through the new chat attachments plugin point, and local chat models can
+  read images: the model catalog has Qwen3-VL 2B and Qwen3-VL 8B.
+- **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`; one start file creates the
+  passwords, starts ContextIndex with PostgreSQL and opens it in the browser. Every new project then gets its own PostgreSQL database.
+- **An easier first start:** the first-run setup recommends and downloads an embedding model and a chat model that fit the server,
+  the chat is on by default, and the top bar shows running model downloads and indexing runs.
+- **Client agent:** it keeps working offline and catches up when the network returns, uploads only what differs from a company Git
+  repository, sets up the company MCP server in Claude Code, VS Code and Cursor, shows its status in a tray icon, and administrators
+  see usage reports per user and per team.
+- **Arabic text in PDF files can be searched:** right-to-left text (Arabic, Hebrew, Persian, Urdu) of a PDF is indexed in reading
+  order. **After the update, each project's next indexing run reads its PDF files again**; projects without automatic runs need one run
+  started by hand.
+- **Documentation per release:** the documentation site keeps one version per minor release (`docs.contextindex.ch/docs/0.9/…`), the
+  latest release at the usual address and the work in progress as *Next*; a version menu below the top bar switches between them. The Help
+  icon of the application opens the page of the version you are running.
+
+### Added
+
+- **Chat with the documentation:** every release includes ContextIndex's own documentation as a ready search source. A question about
+  ContextIndex or its dashboard is answered from it first, with links to the pages, in the nine UI languages (English where a page is
+  missing); when the documentation does not cover it, the assistant says so. Nothing has to be added or indexed, and no embedding model
+  or network is needed. Questions about your own code are never answered from it.
+- **Help with ContextIndex:** a chat mode of its own, offered as a card on a new conversation (with example questions) and as a button under
+  the question. Every question is answered from the documentation only: no project search, no web search, no access request. Also over the
+  REST API (`documentationOnly`) and the command line (`--documentation-only`).
+- **MCP tool `search_documentation`:** coding agents search the same pages; the server instructions tell them to use it first for
+  questions about ContextIndex.
+- **Images and files in the chat (plugin point):** the composer has **Add image** and **Add file**, and takes pasted and dropped
+  files. A plugin of the new extension point `chat-attachments` (plugin API 1.10) decides what is accepted and what the model receives;
+  without one the buttons name the plugin that is needed. Attachments are stored per conversation on the server, checked by content,
+  limited in size and number, audited, and deleted with their conversation.
+  Also over the API (`/api/v1/chat/conversations/{id}/attachments`) and the CLI (`chat attachments list|add|remove`).
+- Local chat models read attached images: the catalog has Qwen3-VL 2B and Qwen3-VL 8B (Apache-2.0), downloaded and verified with their
+  image projector.
+- **One start file for Docker with PostgreSQL:** each release has `contextindex-<version>-docker.zip`. `start-contextindex.ps1` (Windows)
+  or `start-contextindex.sh` (Linux, macOS) generates the database passwords into `.env`, starts ContextIndex of that version with
+  PostgreSQL, waits until it answers and opens it in the browser. Running it again keeps the passwords and the data.
+  On such a new installation every new project gets its own PostgreSQL database with no step under Administration: the first start
+  saves the bundled server as the database connection (runtime role without CREATEDB) and makes it the default for new projects
+  (audited). A later start never overwrites an administrator's choice; installations made without the start file are unchanged.
+- **Your folders in Docker without editing a file:** at the first start the start file asks which folder holds your projects (a Windows
+  folder dialog; on Linux and macOS a question in the terminal; skippable) and mounts it read-only, through a generated
+  `compose.host-folders.yaml`; running it again offers to add another folder (default no, never asked without a console). A whole drive,
+  system folders and the folder with `.env` are refused, the whole user folder only after a confirmation. The data volumes are kept.
+- **Browse button for folder paths:** next to every folder field (adding a project, a project's sources) a server-side folder browser lists
+  the folders the source policy lets an administrator choose, folder names only. In Docker it shows the paths of your computer, and a pasted
+  Windows path is translated to its container path; a folder that is not shared says to run the start file again. API
+  `GET /api/v1/admin/source-policy/folders`, CLI `contextindex source-policy folders` (administrators; read-only API keys are refused).
+- **Watch mode on folders mounted from Windows:** they deliver no file change notifications, so projects in watch mode check their files
+  every minute and index when something changed.
+- **NVIDIA GPU in Docker:** the start file uses the GPU when an NVIDIA card works in Docker (a test container decides; otherwise, or when
+  that start fails, the CPU), with `compose.release.gpu.yaml` and the same data and model volumes. Each release publishes the image
+  `<version>-gpu-nvidia` (`linux/amd64`) with the same vulnerability scan, SBOM, provenance and signature as the main image.
+- **Default models in the first-run setup:** a new step chooses the embedding model for new projects and the default chat model, each
+  with a recommendation preselected from the server's memory, processor threads, graphics card and free disk space. The downloads start
+  after the administrator is created and run in the background; a server without internet access still finishes the setup.
+- **The version is shown on every page of the first-run setup.**
+- **Model downloads in the top bar** (administrators): the running and recently ended chat and embedding model downloads with their
+  progress, next to the notifications, with links to the model pages.
+- **Indexing runs in the top bar:** a badge counts the runs that are indexing now in the projects you can read; the list (at most 100)
+  shows project, stage and progress and links to each run.
+- **Client agent usage reports:** administrators see, per user and per team (identity-provider group), the devices, projects, folders,
+  files and storage and the syncs, uploads, index runs and indexing time of the last 7, 30 or 90 days, on *Client agents* > *Usage*;
+  each user sees their own numbers on their *Client agents* page. Also `contextindex agents usage show [--all] [--days]` and
+  `GET /api/v1/admin/client-agents/usage` / `GET /api/v1/account/agent/usage`. Numbers only: no names of folders or files, no paths, no
+  content. Finished sync sessions older than the usage retention are now deleted (the last 7 days are kept for the diagnostics).
+- **Client agent tray icon:** `contextindex-agent tray` (started by `run --background` on a desktop) shows the status of the agent in the
+  Windows notification area, the macOS menu bar or a Linux panel, with connect, pause, resume, open the dashboard and hide, in the nine
+  UI languages. No third-party UI library; servers without a desktop are unchanged (`CONTEXTINDEX_AGENT_TRAY=0` switches it off).
+  Linux needs GTK 3 with `libayatana-appindicator3`; the packages add an XDG autostart entry.
+- **Git-aware sync for the client agent:** a folder that is a Git working copy of a repository the server also indexes as a company
+  project (a remote-mirror folder) uploads only what differs from it. The agent names the commits its working copy is based on (commit
+  ids only), and the server takes every unchanged file from its own copy of the repository, but only from a project the owner can read,
+  only for paths that project indexes, and only when the content's hash is the one the agent reported. CRLF checkouts match too.
+- **Client agent sets up AI tools:** `contextindex-agent tools setup` adds the company server's MCP entry to Claude Code, VS Code and
+  Cursor of the OS user, `tools list` shows it and `tools remove` takes it out again. Opt-in, with a dry run; other servers stay, the
+  previous file is backed up, and no password, device token or API key is written (OAuth sign-in, or a reference to your own read-only
+  API key).
+- **Client agent storage quota per group:** the policy takes quotas for identity-provider groups (dashboard, the policy API and
+  `agents policy set --group-quota-mb developers=20480`), next to the default and each user's own quota. A user's own quota comes first,
+  then the largest quota of their groups, then the default. The personal areas, the diagnostics, the API and `agents areas list` show
+  the effective quota and where it comes from. Lowering a quota below what is used blocks new uploads and deletes nothing.
+- **Plain HTTP to chat model servers in the private network:** a new administrator setting, *Allow plain HTTP in the private network*
+  (`allowPrivateNetworkHttp`, off by default), lets Ollama and OpenAI-compatible endpoints on other machines use `http://` when every
+  address their name resolves to is private (RFC 1918 or IPv6 unique local `fc00::/7`; never link-local/cloud metadata, `0.0.0.0`,
+  multicast, carrier-grade NAT or public addresses). It needs endpoints on other machines to be allowed and its own consent in a
+  warning dialog (`privateNetworkHttpConsent=true` over the API, `chat settings set --consent-private-network-http` in the CLI), audited
+  as `chat.private-network-http-consented` and `chat.settings-changed` (old -> new). Every connection resolves the name again, checks
+  every address and connects to the checked address itself (no DNS rebinding), never through a proxy and never following a redirect,
+  so neither the text nor the API key reach a public address unencrypted. Saving refuses a name that resolves outside the private
+  network.
+- **Versioned documentation:** the documentation site uses Docusaurus' versioning: `/docs/…` is the latest release, `/docs/<minor>/…`
+  an older one and `/docs/next/…` the pages of `main`. The release step `npm run docs-version -- cut <release>` in `docs-site/` creates the
+  version of a release or, for a later release of the same minor, updates it (pages, translations, sidebars, screenshots); it is
+  rehearsed by `npm test` on a throwaway site and described in the developer guide (*Contributing and releases → Cutting the documentation
+  version*, *Documentation and screenshots → Versions*). No version is cut yet.
+- **Screenshots published once per content:** the site serves every screenshot as `img/docs/<hash>.webp`, shared by all languages and
+  versions, so a new version costs only the images that changed; `npm run fetch-version-screenshots` brings the images of a version that
+  no longer exist among the current ones from the tag `docs-screenshots-<version>`. The build prints where the bytes are and fails above
+  `DOCS_MAX_SITE_MB` (950), the margin below the 1 GB of GitHub Pages; `DOCS_ONLY_VERSIONS` builds fewer versions.
+- **`ContextIndex:Documentation:Version`:** the documentation version the Help links open; empty (default) is the version of the running
+  build (`0.9` for any 0.9 release, `next` for a development build), `latest` the unprefixed address of the latest release.
+
+### Changed
+
+- **The chat is on by default.** An installation where an administrator saved chat settings keeps the stored value; one that never saved
+  them now has the chat on. Without a downloaded chat model the chat page says what to do next, and no model or native runtime is loaded.
+- **Sidebar sections open and close.** Only the first section and the one of the current page start open, plugin pages included; the
+  browser remembers what you open and close. The collapsed icon-only sidebar shows every entry.
+- **The plugin store checks the signed catalog by itself:** when the store opens (at most once an hour) and once a day in the
+  background, also right after an update to another version. A server without internet access skips the check quietly and keeps the
+  last verified catalog. Administrators can switch this off in the ContextIndex Cloud section (also `catalogAutoCheck` in
+  `PUT /api/v1/admin/cloud/settings` and `contextindex cloud settings --catalog-auto-check on|off`); **Check the catalog** still works.
+- **Client agent offline queue:** while the server cannot be reached or is busy, `contextindex-agent run` records the changed files
+  locally (paths and hashes, no content) and `status` shows them as queued with the time since when the server has not answered; such a
+  folder is *waiting*, not in error. A network change (for example a VPN connecting) ends the wait at once, and the first attempt after
+  an outage fetches the server's current rules before anything is uploaded, so exclusions or a stricter secret scan set meanwhile apply
+  to the queued changes.
+- On wide screens the page content is centred instead of staying at the side.
+- **Help links include the version:** the Help icon, the setup page, the release notes page and the other links into the documentation open
+  the page of the version you run (`docs/0.9/user-guide/…`) instead of the latest release.
+
+### Fixed
+
+- **Right-to-left text in PDF files** (for example printed to PDF by a browser) was indexed as the PDF draws it: words and letters
+  reversed and Arabic as presentation forms, so no query found it. Such lines are now put into logical order glyph by glyph (ligatures
+  included), presentation forms become ordinary letters and no space is left before an offset vowel mark; lines without right-to-left
+  text are unchanged. The PDF analyzer's version is now 1.1.0, which has indexed PDF files analyzed again.
+- A model download that just finished or failed can be started again at once; before, a retry in that moment was refused
+  with "already running".
+- The setup wizard's PostgreSQL password field shows that a password is stored, instead of looking empty after a failed test.
+- The link to ContextIndex Cloud could be lost when the page, the link check and the background worker saved the connection state at
+  the same time.
+
+### Security
+
+- On Windows the Vulkan loader is loaded from System32 only; before, a machine without Vulkan could load a `vulkan-1.dll` from
+  the default search path.
+- The chat also defuses Llama 2, Mistral and DeepSeek control tokens that project files or web pages contain.
+- **Running indexing runs are listed only for readable projects:** the *Indexing* page could show the running runs of projects a user
+  may not read, and the Overview, the navigation badge and the system monitor counted or listed them; the live model usage (cards and
+  `GET /api/v1/admin/live-usage`) named them, also other users' personal projects to administrators.
+
 ## [0.9.0-beta.6] - 2026-12-12
 
 ### Highlights

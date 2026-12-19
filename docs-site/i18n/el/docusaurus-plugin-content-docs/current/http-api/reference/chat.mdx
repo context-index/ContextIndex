@@ -25,6 +25,9 @@ toc_max_heading_level: 2
 | [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Μετονομασία μιας συνομιλίας ή αλλαγή του μοντέλου, του εύρους, των λειτουργιών απάντησης (projectSearch, webSearch) ή των επιλογών παραγωγής της (τα πεδία null δεν αλλάζουν· ένα κενό μοντέλο επιλέγει την προεπιλογή· το επιλεγμένο μοντέλο προεπιλέγεται για την επόμενη συνομιλία του καλούντος). | Συνεδρία |
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Διαγραφή μιας συνομιλίας με όλα τα μηνύματά της. | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Υποβολή ερώτησης (ή regenerate=true: αντικατάσταση της τελευταίας απάντησης)· η απάντηση μεταδίδεται ως server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Συνεδρία |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](#get-chat-conversations-id-attachments) | Τα συνημμένα μιας συνομιλίας, από το παλαιότερο: σε αναμονή για την επόμενη ερώτηση (messageId null) ή απεσταλμένα με κάποια. Ποτέ το περιεχόμενό τους. | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](#post-chat-conversations-id-attachments) | Επισύναψη εικόνας ή αρχείου (multipart/form-data, ένα αρχείο) στην επόμενη ερώτηση· ο τύπος κρίνεται από το περιεχόμενο. Απαιτεί ενεργή πρόσθετη λειτουργία του σημείου επέκτασης chat-attachments. | Συνεδρία |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](#delete-chat-conversations-id-attachments-attachmentid) | Αφαίρεση συνημμένου που δεν έχει σταλεί ακόμη (τα απεσταλμένα διαγράφονται μαζί με τη συνομιλία τους). | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Διακοπή της απάντησης που παράγεται (η μερική απάντηση αποθηκεύεται με status stopped). | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Σήμανση της συνομιλίας ως αναγνωσμένης: η τελευταία απάντησή της δεν θεωρείται πλέον αδιάβαστη (η λίστα συνομιλιών και το σήμα της συνομιλίας ενημερώνονται ανάλογα). | Συνεδρία |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Οι σημειώσεις μνήμης της συνομιλίας (Markdown) και αν δίνονται στο μοντέλο. | Συνεδρία |
@@ -399,6 +402,126 @@ curl -X POST \
   -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
   -N \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages"
+```
+
+## `GET /api/v1/chat/conversations/{id}/attachments` {#get-chat-conversations-id-attachments}
+
+Τα συνημμένα μιας συνομιλίας, από το παλαιότερο: σε αναμονή για την επόμενη ερώτηση (messageId null) ή απεσταλμένα με κάποια. Ποτέ το περιεχόμενό τους.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: πίνακας από [`ChatAttachment`](#schema-chatattachment) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments"
+```
+
+## `POST /api/v1/chat/conversations/{id}/attachments` {#post-chat-conversations-id-attachments}
+
+Επισύναψη εικόνας ή αρχείου (multipart/form-data, ένα αρχείο) στην επόμενη ερώτηση· ο τύπος κρίνεται από το περιεχόμενο. Απαιτεί ενεργή πρόσθετη λειτουργία του σημείου επέκτασης chat-attachments.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `201` | Δημιουργήθηκε | `application/json`: [`ChatAttachment`](#schema-chatattachment) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` {#delete-chat-conversations-id-attachments-attachmentid}
+
+Αφαίρεση συνημμένου που δεν έχει σταλεί ακόμη (τα απεσταλμένα διαγράφονται μαζί με τη συνομιλία τους).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνομιλίας. |
+| `attachmentId` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό συνημμένου εντός της συνομιλίας. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
 ## `POST /api/v1/chat/conversations/{id}/stop` {#post-chat-conversations-id-stop}
@@ -1038,6 +1161,18 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `fragment` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
 
+### `ChatAttachment` {#schema-chatattachment}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `mediaType` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | ναι |  |
+| `messageId` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `createdAt` | συμβολοσειρά (date-time) | ναι |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1117,6 +1252,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `messageCount` | ακέραιος (int32) | ναι |  |
 | `projectSearch` | λογική τιμή | όχι |  |
 | `webSearch` | λογική τιμή | όχι |  |
+| `documentationOnly` | λογική τιμή | όχι |  |
 | `memoryEnabled` | λογική τιμή | όχι |  |
 | `showReasoning` | λογική τιμή | όχι |  |
 | `generating` | λογική τιμή | όχι |  |
@@ -1457,6 +1593,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), με δυνατότητα null | όχι |  |
 | `projectSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
 | `webSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `documentationOnly` | λογική τιμή, με δυνατότητα null | όχι |  |
 | `showReasoning` | λογική τιμή, με δυνατότητα null | όχι |  |
 
 ### `DeletedCount` {#schema-deletedcount}
@@ -1464,6 +1601,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `deleted` | ακέραιος (int32) | ναι |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Τύπος: συμβολοσειρά (binary).
 
 ### `ModelLoadProgress` {#schema-modelloadprogress}
 
@@ -1509,6 +1650,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), με δυνατότητα null | όχι |  |
 | `projectSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
 | `webSearch` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `documentationOnly` | λογική τιμή, με δυνατότητα null | όχι |  |
 | `showReasoning` | λογική τιμή, με δυνατότητα null | όχι |  |
 
 ### `UpdateMemoryRequest` {#schema-updatememoryrequest}

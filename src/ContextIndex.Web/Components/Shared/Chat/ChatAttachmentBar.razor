@@ -1,0 +1,167 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Core.Text
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Modules.Chat.Attachments
+@using Microsoft.Extensions.DependencyInjection
+@* "Add image" and "Add file" of the composer with the attachments waiting for the next question. Paste and drop on the chat put files into
+   the same inputs (js/ci.js, bindComposer). Which files are taken is the decision of the active chat-attachments plugin; without one for a
+   kind, the button opens a dialog that names the plugin and links to the store. Nothing is ever served back to the browser. *@
+
+@if (support is not null)
+{
+    <div class="ci-chat-attach-bar" data-testid="chat-attachments" data-ui-id="chat.composer.attachments" aria-busy="@(uploading ? "true" : null)">
+        @if (support.ImageExtensions.Count > 0)
+        {
+            <label class="ci-btn ci-btn-ghost ci-btn-sm ci-chat-attach" data-testid="chat-add-image" data-ui-id="chat.composer.attachments.add-image">
+                <Icon Path="@Icons.Image" Size="14" StrokeWidth="2" /><span class="ci-btn-label">@L["ChatAddImage"]</span>
+                <InputFile @key="picks" class="visually-hidden" multiple accept="@string.Join(',', support.ImageExtensions)" OnChange="UploadAsync" disabled="@(Disabled || uploading)"
+                           data-ci-attach="image" />
+            </label>
+        }
+        else
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Image" Disabled="Disabled" OnClick="() => missing = ChatAttachmentKinds.Image"
+                    data-testid="chat-add-image" data-ci-attach-button="image" data-ui-id="chat.composer.attachments.add-image">@L["ChatAddImage"]</Button>
+        }
+        @if (support.FileExtensions.Count > 0)
+        {
+            <label class="ci-btn ci-btn-ghost ci-btn-sm ci-chat-attach" data-testid="chat-add-file" data-ui-id="chat.composer.attachments.add-file">
+                <Icon Path="@Icons.File" Size="14" StrokeWidth="2" /><span class="ci-btn-label">@L["ChatAddFile"]</span>
+                <InputFile @key="(picks, 1)" class="visually-hidden" multiple accept="@string.Join(',', support.FileExtensions)" OnChange="UploadAsync" disabled="@(Disabled || uploading)"
+                           data-ci-attach="file" />
+            </label>
+        }
+        else
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.File" Disabled="Disabled" OnClick="() => missing = ChatAttachmentKinds.File"
+                    data-testid="chat-add-file" data-ci-attach-button="file" data-ui-id="chat.composer.attachments.add-file">@L["ChatAddFile"]</Button>
+        }
+        @foreach (var item in items.Where(a => a.MessageId is null))
+        {
+            <span class="ci-chat-attached" @key="item.Id" data-testid="chat-attachment">
+                <Badge Icon="@(item.Kind == ChatAttachmentKinds.Image ? Icons.Image : Icons.File)" Title="@item.Name">
+                    <bdi class="ci-chat-attached-name">@item.Name</bdi> <span>@FileSizeLimits.FormatBytes(item.SizeBytes)</span>
+                </Badge>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@L["ChatAttachmentRemove", item.Name]"
+                        OnClick="() => RemoveAsync(item.Id)" data-testid="chat-attachment-remove" data-ui-id="chat.composer.attachments.remove" data-ui-key="@item.Id" />
+            </span>
+        }
+    </div>
+}
+
+<Dialog Open="missing is not null" OpenChanged="_ => missing = null" Size="DialogSize.Small" TestId="chat-attachment-plugin-dialog"
+        Title="@L[missing == ChatAttachmentKinds.Image ? "ChatAttachmentsNeededImages" : "ChatAttachmentsNeededFiles"]">
+    <ChildContent>
+        <p data-ui-id="chat.attachments-plugin-dialog">@L[CurrentScope?.IsAdministrator == true ? "ChatAttachmentsNeededAdmin" : "ChatAttachmentsNeededUser"]</p>
+    </ChildContent>
+    <Footer>
+        <Button OnClick="() => missing = null">@L["Close"]</Button>
+        @if (CurrentScope?.IsAdministrator == true)
+        {
+            <Button Variant="ButtonVariant.Primary" Href="@PluginStoreLinks.Store" data-testid="chat-attachment-store"
+                    data-ui-id="chat.attachments-plugin-dialog.store">@L["ChatAttachmentsOpenStore"]</Button>
+        }
+    </Footer>
+</Dialog>
+
+@code {
+    /// <summary>The open conversation (null: a new one, created with the first attachment).</summary>
+    [Parameter] public Guid? ConversationId { get; set; }
+
+    /// <summary>The newest question's id: the list is read again when it changes (waiting attachments were sent).</summary>
+    [Parameter] public long LastQuestionId { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Creates the conversation when there is none and returns its id (null: it could not be created).</summary>
+    [Parameter, EditorRequired] public Func<Task<Guid?>> EnsureConversation { get; set; } = default!;
+
+    /// <summary>The conversation's attachments, sent ones included (the page names them under their questions).</summary>
+    [Parameter] public EventCallback<IReadOnlyList<ChatAttachment>> Changed { get; set; }
+
+    private ChatAttachmentSupport? support;
+    private long maxBytes;
+    private IReadOnlyList<ChatAttachment> items = [];
+    private (Guid?, long)? loaded;
+    private string? missing;
+    private bool uploading;
+    /// <summary>New inputs after each upload, so the same file can be picked again.</summary>
+    private int picks;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loaded == (ConversationId, LastQuestionId)) return;
+        loaded = (ConversationId, LastQuestionId);
+        await TryAsync(ReloadAsync);
+    }
+
+    private async Task ReloadAsync()
+    {
+        var id = ConversationId;
+        var (found, limit, list) = await QueryAsync(async (sp, scope, ct) =>
+        {
+            // Hosts without the chat's attachment services show no buttons.
+            if (sp.GetService<ChatAttachmentService>() is not { } service) return ((ChatAttachmentSupport?)null, 0L, (IReadOnlyList<ChatAttachment>)[]);
+            var attachments = id is { } conversation ? await service.ListAsync(scope, conversation, ct) : [];
+            return (service.GetSupport(), sp.GetRequiredService<ContextIndex.Modules.Chat.Models.ChatOptions>().MaxAttachmentBytes, attachments);
+        });
+        if (id != ConversationId) return;
+        (support, maxBytes, items) = (found, limit, list);
+        await Changed.InvokeAsync(items);
+    }
+
+    private async Task UploadAsync(InputFileChangeEventArgs args)
+    {
+        if (Disabled || uploading || args.FileCount == 0) return;
+        uploading = true;
+        try
+        {
+            await TryAsync(async () =>
+            {
+                if (args.FileCount > ChatAttachmentService.MaxPerQuestion)
+                    throw Invalid(ServiceMessages.Format(ServiceMessages.ChatAttachmentCount, ChatAttachmentService.MaxPerQuestion));
+                if (await EnsureConversation() is not { } id) return;
+                try
+                {
+                    foreach (var file in args.GetMultipleFiles(ChatAttachmentService.MaxPerQuestion))
+                    {
+                        if (file.Size > maxBytes) throw Invalid(ServiceMessages.Format(ServiceMessages.ChatAttachmentTooLarge, FileSizeLimits.FormatBytes(maxBytes)));
+                        using var buffer = new MemoryStream();
+                        await using (var stream = file.OpenReadStream(maxBytes, Aborted)) await stream.CopyToAsync(buffer, Aborted);
+                        var bytes = buffer.ToArray();
+                        await ExecuteAsync((sp, scope, ct) => sp.GetRequiredService<ChatAttachmentService>().AddAsync(scope, id, file.Name, bytes, ct));
+                    }
+                }
+                finally
+                {
+                    // Also the files taken before one was refused.
+                    ConversationId = id;
+                    await ReloadAsync();
+                }
+            });
+        }
+        finally
+        {
+            uploading = false;
+            picks++;
+        }
+    }
+
+    private async Task RemoveAsync(Guid attachmentId)
+    {
+        if (ConversationId is not { } id) return;
+        await TryAsync(async () =>
+        {
+            await ExecuteAsync((sp, scope, ct) => sp.GetRequiredService<ChatAttachmentService>().RemoveAsync(scope, id, attachmentId, ct));
+            await ReloadAsync();
+        });
+    }
+
+    private static ValidationException Invalid(string message) => ValidationException.For("Question", message);
+}

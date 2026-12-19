@@ -152,10 +152,64 @@ public sealed class SideNavUiTests : IAsyncDisposable
         Assert.Single(NavCatalog.Sections.SelectMany(s => s.Entries), e => e.NewTab);
     }
 
+    /// <summary>The heading keys of the open sections.</summary>
+    private static string[] Open(IRenderedComponent<SideNav> cut) =>
+        All(cut, "details.ci-sidenav-section[open] > summary").Select(s => s.Id!["nav-".Length..]).ToArray();
+
+    [Fact]
+    public void Only_the_first_section_and_the_one_of_the_current_page_start_open()
+    {
+        var cut = Render(administrator: true);
+        Assert.Equal(["NavWorkspace"], Open(cut));
+        // Every section's heading is its toggle, with a stable UI id.
+        Assert.Equal(AdminLayout.Select(s => s.Section), All(cut, "summary[data-ui-id='layout.sidebar.section-toggle']").Select(s => s.GetAttribute("data-ui-key")));
+
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("/admin/settings?tab=general");
+        cut.WaitForAssertion(() => Assert.Equal(["NavWorkspace", "Administration"], Open(cut)), TestHost.Wait);
+        // A full load of such a page opens its section at once.
+        Assert.Equal(["NavWorkspace", "Administration"], Open(Render(administrator: true)));
+    }
+
+    [Fact]
+    public void A_toggle_is_kept_across_navigation_and_stored_and_the_icon_rail_shows_every_entry()
+    {
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        var cut = Render(administrator: true);
+        cut.Find("#nav-Monitoring").Click();
+        cut.Find("#nav-NavWorkspace").Click();
+        Assert.Equal(["Monitoring"], Open(cut));
+        Assert.Contains(context.JSInterop.Invocations["localStorage.setItem"], i => Equals(i.Arguments[0], "ci-nav-Monitoring") && Equals(i.Arguments[1], "1"));
+        Assert.Contains(context.JSInterop.Invocations["localStorage.setItem"], i => Equals(i.Arguments[0], "ci-nav-NavWorkspace") && Equals(i.Arguments[1], "0"));
+
+        // Navigation opens the target's section and closes none.
+        navigation.NavigateTo("/developers");
+        cut.WaitForAssertion(() => Assert.Equal(["Monitoring", "NavDevelopers"], Open(cut)), TestHost.Wait);
+        // Closed by hand, the current page's section stays closed until the page moves to another entry.
+        cut.Find("#nav-NavDevelopers").Click();
+        navigation.NavigateTo("/developers?tab=mcp");
+        Assert.Equal(["Monitoring"], Open(cut));
+
+        var rail = Render(administrator: true, collapsed: true);
+        Assert.Equal(AdminLayout.Select(s => s.Section), Open(rail));
+        Assert.All(All(rail, "summary"), s => Assert.Equal("-1", s.GetAttribute("tabindex")));
+    }
+
+    [Fact]
+    public void A_stored_choice_is_restored_but_never_hides_the_current_page()
+    {
+        context.JSInterop.Setup<string?>("localStorage.getItem", "ci-nav-NavWorkspace").SetResult("0");
+        context.JSInterop.Setup<string?>("localStorage.getItem", "ci-nav-NavAi").SetResult("1");
+        context.JSInterop.Setup<string?>("localStorage.getItem", "ci-nav-Administration").SetResult("0");
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("/admin/users");
+        var cut = Render(administrator: true);
+        cut.WaitForAssertion(() => Assert.Equal(["NavAi", "Administration"], Open(cut)), TestHost.Wait);
+    }
+
     [Fact]
     public void Headings_use_the_accent_text_colour_with_a_divider_above_every_section_but_the_first()
     {
-        var css = File.ReadAllText(Path.Combine(WebRoot, "Components", "UI", "SideNav.razor.css"));
+        var css = File.ReadAllText(Path.Combine(WebRoot, "Components", "UI", "SideNavSection.razor.css"));
+        var links = File.ReadAllText(Path.Combine(WebRoot, "Components", "UI", "SideNav.razor.css"));
         string Rule(string selector)
         {
             var match = Regex.Match(css, "^" + Regex.Escape(selector) + @" \{([^}]*)\}", RegexOptions.Multiline);
@@ -167,7 +221,7 @@ public sealed class SideNavUiTests : IAsyncDisposable
         // Collapsed: the heading stays the 1 px divider and the section draws no second line; links keep their colour.
         Assert.Contains("border-top: 0", Rule(".ci-sidenav-collapsed .ci-sidenav-section + .ci-sidenav-section"), StringComparison.Ordinal);
         Assert.Contains("height: 1px", Rule(".ci-sidenav-collapsed .ci-sidenav-heading"), StringComparison.Ordinal);
-        Assert.Contains("color: var(--ci-text-2)", css, StringComparison.Ordinal);
+        Assert.Contains("color: var(--ci-text-2)", links, StringComparison.Ordinal);
     }
 
     [Theory]

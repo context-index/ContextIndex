@@ -101,7 +101,7 @@ public sealed class PasswordResetMailer(
         {
             await audit.WriteAsync(new AuditEvent
             {
-                Actor = Short(request.NameOrEmail), Action = "user.password-reset-requested", Success = false, IpAddress = request.IpAddress,
+                Actor = TypedAccountName.ForAudit(request.NameOrEmail), Action = "user.password-reset-requested", Success = false, IpAddress = request.IpAddress,
                 Details = "no enabled local account with an e-mail address matches; nothing sent",
             }, cancellationToken);
             return;
@@ -170,7 +170,6 @@ public sealed class PasswordResetMailer(
     private string? BaseUrl(NotificationSettings settings, string? fallback) =>
         settings.PublicBaseUrl ?? configuredBaseUrl.Value ?? (string.IsNullOrWhiteSpace(fallback) ? null : fallback.TrimEnd('/'));
 
-    private static string Short(string value) => value.Length <= 100 ? value : value[..100];
 }
 
 /// <summary>Sends the queued password reset e-mails (web host).</summary>

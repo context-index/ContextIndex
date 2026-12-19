@@ -19,7 +19,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/chat/users/{user}`](#get-admin-chat-users-user) | Πόσες συνομιλίες έχει ένας χρήστης (μόνο ο αριθμός, ποτέ τίτλοι ή κείμενο): η διαγραφή του λογαριασμού τις διαγράφει μαζί του. | Διαχειριστής |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Κοινόχρηστο περιβάλλον εκτέλεσης: παραγωγές σε εξέλιξη και σε αναμονή, φορτωμένο μοντέλο, εγγενής βιβλιοθήκη, τελευταία ρυθμαπόδοση και σφάλματα ανά πάροχο. | Διαχειριστής |
 | [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Νέα προσπάθεια GPU: παράβλεψη μιας αποθηκευμένης αποτυχίας GPU (αποτυχημένη αρχικοποίηση, αποτυχημένος ή πιο αργός αυτοέλεγχος, απώλεια συσκευής) και νέος έλεγχος των συσκευών Vulkan· η επόμενη φόρτωση μοντέλου σχεδιάζεται ξανά (με καταγραφή ελέγχου). | Διαχειριστής |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, περιβάλλον, CPU/GPU, ταυτοχρονισμός, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true. | Διαχειριστής |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, περιβάλλον, CPU/GPU, ταυτοχρονισμός, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η αποδοχή μη κρυπτογραφημένου HTTP προς τελικά σημεία του ιδιωτικού δικτύου (allowPrivateNetworkHttp) απαιτεί privateNetworkHttpConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true. | Διαχειριστής |
 | [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Επίλυση ενός id καταλόγου, αρχείου αποθετηρίου ή συνδέσμου Hugging Face στο καρφιτσωμένο commit, μέγεθος, SHA-256 και άδεια (εμφανίζονται πριν από την αποδοχή της άδειας). | Διαχειριστής |
 | [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Λήψεις σε εξέλιξη, σε παύση (με δυνατότητα συνέχισης), αποτυχημένες και ολοκληρωμένες. | Διαχειριστής |
 | [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Έναρξη ή συνέχιση μιας λήψης (απαιτείται licenseAccepted=true· με καταγραφή ελέγχου). Μόνο HTTPS από το Hugging Face, επαλήθευση SHA-256, ατομική εγκατάσταση. | Διαχειριστής |
@@ -173,7 +173,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, περιβάλλον, CPU/GPU, ταυτοχρονισμός, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true.
+Ενεργοποίηση της συνομιλίας· προεπιλεγμένα, ενεργοποιημένα και ανά έργο μοντέλα· προεπιλογές παραγωγής και όρια ανά συνομιλία, περιβάλλον, CPU/GPU, ταυτοχρονισμός, ουρά, χρονικό όριο, διατήρηση, μνήμη, αναζήτηση στον ιστό και ρυθμίσεις τελικών σημείων (με καταγραφή ελέγχου). Η αποδοχή απομακρυσμένων τελικών σημείων απαιτεί remoteEndpointsConsent=true· η αποδοχή μη κρυπτογραφημένου HTTP προς τελικά σημεία του ιδιωτικού δικτύου (allowPrivateNetworkHttp) απαιτεί privateNetworkHttpConsent=true· η ενεργοποίηση της αναζήτησης στον ιστό απαιτεί webSearchConsent=true.
 
 settings.retentionDays: το 0 (προεπιλογή) διατηρεί τις συνομιλίες μέχρι να τις διαγράψει ο χρήστης τους. Η ενεργοποίηση ή η σύντμηση της αυτόματης διαγραφής τους απαιτεί τη δεύτερη επιβεβαίωση confirmConversationCleanup=true (χωρίς αυτήν: 400 στο RetentionDays)· η αλλαγή και κάθε εκκαθάριση καταγράφονται.
 
@@ -201,7 +201,7 @@ settings.retentionDays: το 0 (προεπιλογή) διατηρεί τις σ
 ```json
 {
   "settings": {
-    "enabled": false,
+    "enabled": true,
     "projectModels": {},
     "activeModels": [],
     "defaultProjectSearch": false,
@@ -271,9 +271,11 @@ settings.retentionDays: το 0 (προεπιλογή) διατηρεί τις σ
       "models": [],
       "hasApiKey": false
     },
-    "allowRemoteEndpoints": false
+    "allowRemoteEndpoints": false,
+    "allowPrivateNetworkHttp": false
   },
   "remoteEndpointsConsent": false,
+  "privateNetworkHttpConsent": false,
   "webSearchConsent": false,
   "confirmConversationCleanup": false
 }
@@ -297,7 +299,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
+  -d '{"settings":{"enabled":true,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false,"allowPrivateNetworkHttp":false},"remoteEndpointsConsent":false,"privateNetworkHttpConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
   "http://127.0.0.1:5184/api/v1/admin/chat/settings"
 ```
 
@@ -1394,6 +1396,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `reasoningSwitch` | λογική τιμή | όχι |  |
 | `tools` | λογική τιμή | όχι |  |
 | `vision` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), με δυνατότητα null | όχι |  |
+| `downloadBytes` | ακέραιος (int64) | όχι |  |
 | `reasoningTemperature` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `reasoningTopP` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | όχι |  |
@@ -1407,6 +1411,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `notes` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `ref` | συμβολοσειρά | όχι |  |
 | `repositoryId` | συμβολοσειρά | όχι |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `fileName` | συμβολοσειρά | ναι |  |
+| `sha256` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | ναι |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -1565,6 +1577,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `allowRemoteEndpoints` | λογική τιμή | όχι |  |
 | `remoteEndpointsConsentBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `remoteEndpointsConsentAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `allowPrivateNetworkHttp` | λογική τιμή | όχι |  |
+| `privateNetworkHttpConsentBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `privateNetworkHttpConsentAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 
 ### `ChatUsageDay` {#schema-chatusageday}
 
@@ -2120,6 +2135,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `useMirror` | λογική τιμή | όχι |  |
 | `licenseAcceptedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `licenseAcceptedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector), με δυνατότητα null | όχι |  |
+| `totalBytes` | ακέραιος (int64) | όχι |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 
@@ -2146,6 +2163,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 |---|---|---|---|
 | `settings` | [`ChatSettings`](#schema-chatsettings) | ναι |  |
 | `remoteEndpointsConsent` | λογική τιμή | όχι |  |
+| `privateNetworkHttpConsent` | λογική τιμή | όχι |  |
 | `webSearchConsent` | λογική τιμή | όχι |  |
 | `confirmConversationCleanup` | λογική τιμή | όχι |  |
 

@@ -24,8 +24,12 @@ public interface IDatabaseProviderModule
     Core.Storage.IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize);
     /// <summary>Provider services such as the external database connector (PostgreSQL).</summary>
     void AddProviderServices(IServiceCollection services);
-    /// <summary>Validates that the server is reachable and has the required extensions.</summary>
-    Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken);
+    /// <summary>
+    /// Validates that the server is reachable and has the required extensions. The string is checked with
+    /// <see cref="CheckEnteredConnectionString"/> (SQLite: only a file directly in the data directory of <paramref name="paths"/>;
+    /// PostgreSQL: one host and the documented keywords) and only the rebuilt string is opened; a refused string is reported, never opened.
+    /// </summary>
+    Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, DataPaths paths, CancellationToken cancellationToken);
 
     /// <summary>
     /// The database creation privileges of the connection string's role (PostgreSQL: <c>rolcreatedb</c> and <c>rolsuper</c> of
@@ -77,6 +81,21 @@ public interface IDatabaseProviderModule
     /// Returns true when a stale lock was removed.
     /// </summary>
     Task<bool> ClearStaleMigrationLockAsync(string connectionString, CancellationToken cancellationToken) => Task.FromResult(false);
+
+    /// <summary>
+    /// Checks a connection string an administrator entered for the management database (Administration → Database, its HTTP API and
+    /// CLI) before it is tested or saved: the accepted string is rebuilt from the checked values, a refused one carries the reason (a
+    /// service message). SQLite accepts only a file directly in the data directory and a few settings, PostgreSQL one host and the
+    /// documented keywords; other providers: unchanged.
+    /// </summary>
+    EnteredConnectionString CheckEnteredConnectionString(string connectionString, DataPaths paths) => EnteredConnectionString.Accepted(connectionString);
+}
+
+/// <summary>The result of <see cref="IDatabaseProviderModule.CheckEnteredConnectionString"/>: the string to use, or why it was refused.</summary>
+public sealed record EnteredConnectionString(string? ConnectionString, string? Refusal)
+{
+    public static EnteredConnectionString Accepted(string connectionString) => new(connectionString, null);
+    public static EnteredConnectionString Refused(string reason) => new(null, reason);
 }
 
 /// <summary>Database creation privileges of a database role.</summary>

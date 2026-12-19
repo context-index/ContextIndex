@@ -64,6 +64,9 @@ Kurulumun modu, adresi ve verilerini nerede tuttuğu.
 | `ContextIndex:AllowInsecureHttp` | mantıksal | `false` | Yalnızca Merkezi mod: şifrelenmemiş HTTP'ye izin verir. Yalnızca TLS'yi sonlandıran bir proxy'nin arkasında kullanın. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | boole | `false` | `admin` kapsamlı API anahtarlarının veritabanı altyapısını değiştirmesine izin verir: veritabanı bağlantıları (oluşturma, değiştirme, silme, test), yönetim veritabanı (test, seçim), yeni projelerin varsayılan veritabanı ve proje veritabanları (taşıma, geri alma, kaldırma). Kapalı: bunları yalnızca yöneticilerin tarayıcı oturumları ve sunucuda yerel modda çalışan CLI değiştirir; okuma etkilenmez. Bir değişiklik başlangıçta denetim kaydına yazılır (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | metin listesi | (yok) | Kaynak klasörlerin kaydedilebileceği üst klasörler. Boşsa: Yerel mod herhangi bir yerel sabit yolu kabul eder, Merkezi mod hiçbirini kabul etmez. UNC yolları yalnızca açıkça belirtilmiş bir UNC kökü altında kabul edilir; veri dizini her zaman reddedilir. |
+| `ContextIndex:HostFolders:n:HostPath` | metin | (boş) | Kapsayıcıya bağlanan, Docker ana makinesindeki bir klasör, kullanıcının bildiği biçimiyle (örneğin `C:\Users\me\source`). Başlatma dosyası bunu `compose.host-folders.yaml` dosyasına yazar. Klasör alanları bu yolu gösterir ve yapıştırılan bir yolu çevirir; `AllowedSourceRoots` ayarının izin vermediği hiçbir şeye izin vermez. |
+| `ContextIndex:HostFolders:n:ContainerPath` | metin | (boş) | Bu klasörün kapsayıcıda bağlandığı yer (örneğin `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | mantıksal | `false` | Bağlama dosya değişikliklerini bildirmez (Windows üzerinde Docker Desktop): izleme modundaki projeler bunun yerine klasörü her dakika denetler. |
 
 ## Veritabanı {#database}
 
@@ -96,6 +99,13 @@ Her projenin kendi veritabanı vardır: bir SQLite dosyası veya [Veritabanı ba
 | `ContextIndex:Storage:FederatedQueryConcurrency` | tam sayı | 32 | Projeler arası tek bir aramada paralel sorgulanan proje veritabanları. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | tam sayı | 30 | Projeler arası bir aramada tek bir proje veritabanının süre sınırı; daha yavaş projeler kısmi başarısızlık olarak bildirilir. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | tam sayı | 15 | Projelerin veritabanlarına atanmasının ne kadar süre önbelleğe alındığı (bu sürecin yaptığı değişiklikler hemen uygulanır). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | mantıksal | `false` | [Docker başlatma dosyası](../installation/docker#start-file) tarafından ayarlanır. PostgreSQL yönetim veritabanıyla `true`: ilk başlatma, aşağıdaki anahtarların sunucusunu [Veritabanı bağlantıları](./database-connections) altında kaydeder ve yeni projeler için varsayılan yapar. Bu varsayılan kaydedildikten sonra hiçbir şey değişmez. |
+| `ContextIndex:Storage:BundledPostgres:Host` | metin | `postgres` | Paketle gelen PostgreSQL sunucusunun Compose ağı içindeki sunucu adı. |
+| `ContextIndex:Storage:BundledPostgres:Port` | tam sayı | 5432 | Bu sunucunun bağlantı noktası. |
+| `ContextIndex:Storage:BundledPostgres:Username` | metin | `contextindex` | Proje veritabanlarını oluşturan rol (CREATEDB gerektirir). |
+| `ContextIndex:Storage:BundledPostgres:Password` | metin | (yok) | Bu rolün parolası. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | metin | `contextindex_runtime` | Proje veritabanlarında okuyup yazan, CREATEDB yetkisi olmayan rol; parolası ayarlandığında kullanılır. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | metin | (yok) | Çalışma zamanı rolünün parolası. Ayarlanmamışsa veritabanlarını oluşturan rol bunlarda okur ve yazar. |
 
 ## Oturum açma, oturumlar, proxy'ler ve hız sınırları {#security}
 
@@ -197,6 +207,9 @@ Yapay zekâ sohbetinin politikası; bununla ilgili diğer her şey (modeller, en
 | `ContextIndex:Chat:DownloadBaseUrl` | metin | (yok) | Katalogdaki sohbet modelleri için Hugging Face uyumlu bir yansı. Ayarlandığında yalnızca katalog modelleri (sabitlenmiş sağlama toplamları) indirilebilir. Şifrelenmemiş HTTP yalnızca geri döngü yansıları için kullanılabilir. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | metin listesi | (yok) | İndirmelerin ve yönlendirmelerinin kullanabileceği ana bilgisayarlar: tam adlar veya `*.domain`; yalnızca HTTPS; genel erişime açık olmayan adresler her zaman reddedilir. Boşsa: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | tam sayı | 42949672960 | İndirilebilecek en büyük model dosyası (bayt; 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | metin | (yok) | Sohbet sorularına eklenen resim ve dosyaların klasörü. Ayarlanmazsa: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | tam sayı | 20971520 | Eklenebilecek en büyük resim veya dosya (bayt; 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | tam sayı | 524288000 | Bir kullanıcının eklerinin diskte kaplayabileceği alan (bayt; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | mantıksal | `true` | `false`, web aramasını sohbetten tamamen kaldırır; yöneticiler etkinleştiremez. |
 
 ## Ek sohbet kataloğu girdileri {#chat-catalog}
@@ -232,6 +245,9 @@ Operatör tarafından yönetilen katalog girdileri; örneğin, yerleşik katalo�
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | mantıksal | `false` | Akıl yürütme, istemde her istek için açılır veya kapatılır (`/think`, `/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | mantıksal | `false` | Hermes/Qwen biçiminde işlev çağırma (salt okunur proje araçları). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | mantıksal | (yok) | Model, görüntüleri çok kipli projektör dosyası (`mmproj`) aracılığıyla okur: model kartında belirtildiği gibi `true` veya `false`; ayarlanmamışsa: bilinmiyor. Kurulduktan sonra model, projektör dosyası model dosyasının yanında bulunduğunda görüntüleri okur. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | metin | (yok) | Aynı depoda ve aynı revizyonda bulunan görsel projektörü (`mmproj`) dosyası; modelin görselleri okuyabilmesi için modelle birlikte indirilir. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | metin | (yok) | Projektör dosyasının SHA-256 değeri. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | tam sayı | 0 | Projektör dosyasının bayt cinsinden boyutu. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | sayı | (yok) | Akıl yürütme sırasında örnekleme: sıcaklık. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | sayı | (yok) | Akıl yürütme sırasında örnekleme: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | mantıksal | `true` | Sorudan sonra kaynak gösterme kuralını tekrarlar. |
@@ -432,6 +448,7 @@ Alıcı ve yerel saklama. İstatistiklerin toplanıp toplanmayacağını yöneti
 | Anahtar | Tür | Varsayılan | Etki |
 |---|---|---|---|
 | `ContextIndex:Documentation:BaseUrl` | metin | `https://docs.contextindex.ch/` | Dokümantasyon sitesinin adresi. Yardım simgesi, geçerli ekranın sayfasını kullanıcının dilinde (İngilizce için `<BaseUrl>docs/…`, Türkçe için `<BaseUrl>tr/docs/…` vb.) yeni bir sekmede açar; *Dokümantasyon* sitenin başlangıç sayfasını açar. İnternet erişimi olmayan bir ağda, sitenin kendi kopyanızı (`docs-site/` klasöründen derlenmiş) buraya girin. Bu sunucuya eklenti yüklenemiyorsa, önerilen bir hızlandırma eklentisinin <span class="ci-ui" data-key="AccPackSuggestDocsButton">Kılavuzu oku</span> düğmesi eklentinin belgesini aynı sitede açar. Boş bir değer simgeyi, öğeyi ve bu düğmeyi gizler. Bu adresten hiçbir şey indirilmez: bağlantıyı yalnızca tarayıcı izler. |
+| `ContextIndex:Documentation:Version` | metin | (yok) | Yardım bağlantılarının açtığı belge sürümü. Site her alt sürüm için bir sürüm tutar (`docs/0.9/…`), en son yayımı önek olmadan ve `main` dalını `docs/next/…` altında. Ayarlanmamışsa: bu derlemenin sürümü (0.9.3 için `0.9`, geliştirme derlemesi için `next`). `latest` öneksiz adresi (en son yayımı) açar; yalnızca tek sürüm içeren bir site kopyası içindir. `next` veya `0.9` gibi bir alt sürüm, bir sürümü sabitler. |
 
 ## Diğer ortam değişkenleri ve ana makine ayarları {#other-environment-variables}
 

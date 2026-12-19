@@ -77,6 +77,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 بالنسبة إلى SQLite، يمكن ترك سلسلة الاتصال فارغة: <span class="ci-ui" data-key="SqliteConnectionHint">فارغ = contextindex.db في دليل البيانات</span>.
 
+لا يجوز لسلسلة اتصال SQLite المُدخلة إلا أن تسمّي ملفًا موجودًا مباشرةً في دليل البيانات (مثل `contextindex.db` أو `management.sqlite`)، وأن تضبط `Mode` (`ReadWriteCreate` أو `ReadWrite`) و`Cache` (`Default` أو `Private`) و`Foreign Keys` و`Pooling`. وتُرفض المجلدات الأخرى ومسارات الشبكة والروابط الرمزية و`..` وعناوين `file:` وقواعد البيانات في الذاكرة والإعدادات الأخرى مثل `Password`، سواء عند الاختبار أو عند الحفظ. ولإبقاء قاعدة بيانات SQLite في موضع آخر، اضبط `ContextIndex__Database__ConnectionString` في [الإعدادات](./configuration-reference).
+
+تحدّد سلسلة اتصال PostgreSQL المُدخلة خادمًا واحدًا: قيمة `Host` اسم مضيف واحد أو عنوان IP واحد (مثل `postgres` في Docker Compose، أو `localhost` مع `Port` آخر، أو اسم مضيف قاعدة بيانات سحابية)، دون قائمة مضيفين ودون منفذ داخل اسم المضيف ودون مسار مقبس Unix. ويجوز لها إلى جانب `Host` و`Port` أن تضبط `Database` و`Username` و`Password` و`SSL Mode` و`Trust Server Certificate` و`Root Certificate` (ملف في مجلد `certificates` في دليل البيانات، كما في [اتصالات قواعد البيانات](./database-connections)) و`Timeout` (1–300) و`Command Timeout` (1–3600) و`Maximum Pool Size` (1–1000). أما الإعدادات التي تقرأ ملفات على الخادم أو تغيّر الجلسة، مثل `Passfile` و`SSL Certificate` و`SSL Key` و`Options` و`Search Path`، فتُرفض عند الاختبار وعند الحفظ؛ وما يُختبر ويُحفظ هو السلسلة المُعاد بناؤها من القيم التي جرى التحقق منها. ويمكن ضبط الإعدادات الأخرى في `ContextIndex__Database__ConnectionString` في [الإعدادات](./configuration-reference).
+
 ## الاختبار والحفظ وإعادة التشغيل {#test-save-and-restart}
 
 1. يُجري **اختبار الاتصال** اتصالًا باستخدام القيم المُدخلة، ويعرض النتيجة بلغة الواجهة، مثل

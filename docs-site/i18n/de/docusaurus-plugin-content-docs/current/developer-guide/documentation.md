@@ -262,6 +262,17 @@ Konventionen:
   Titel der Hinweisboxen und den Text.
 - Prüfe jede Übersetzung: Struktur intakt, Links und Anker funktionsfähig (`npm run build` prüft sie), nichts hinzugefügt oder ausgelassen.
 
+## Versionen {#versions}
+
+Die Website führt pro Minor-Release eine Version der Dokumentation (0.9, 0.10, …). `/docs/…` ist das neueste Release, `/docs/0.9/…` ein älteres und `/docs/next/…` sind die Seiten von `main` (*Nächste Version*). Das Versionsmenü unter der oberen Leiste wechselt zwischen ihnen und bleibt auf derselben Seite, wenn beide Versionen sie haben. Solange keine Version erstellt ist, hat die Website keine Versionen und `/docs` ist `main`.
+
+- **Bearbeitet** wird immer `main`: `docs/` und `i18n/<code>/docusaurus-plugin-content-docs/current/`. Eine erstellte Version ist eine eingefrorene Kopie; ändere sie nur, um einen Fehler in einem veröffentlichten Release zu korrigieren, und ändere dann auch `main`.
+- **Erstellt** wird sie einmal pro Release, im Pull Request mit den Versionshinweisen ([Die Dokumentationsversion erstellen](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` kopiert die Seiten, die Übersetzungen, die Seitenleisten und die Screenshots, die die Seiten zeigen. Ein späteres Release derselben Minor-Version (eine Beta, das stabile Release, ein Patch) aktualisiert diese Kopie.
+- **Komponenten** (`src/components`, `src/theme`) teilen sich alle Versionen, weil eine erstellte Version nicht aus ihrem eigenen Quelltext gebaut wird: Halte ihre Eigenschaften abwärtskompatibel.
+- **Screenshots** werden nach ihrem Inhalt veröffentlicht (`img/docs/<hash>.webp`); eine Version kostet daher nur die Bilder, die sich von allen anderen Versionen unterscheiden. Die Bilder, die sich seit dem Erstellen einer Version geändert haben, kommen aus dem Tag `docs-screenshots-<version>` des Bilder-Branches (`npm run fetch-version-screenshots`).
+- **Grösse.** GitHub Pages akzeptiert eine Website bis 1 GB. Jeder Build zeigt, wo die Bytes liegen, und schlägt über 950 MB fehl (`DOCS_MAX_SITE_MB`); baue dann weniger Versionen (`DOCS_ONLY_VERSIONS`, kommagetrennte Liste; `current` ist die *Nächste Version*).
+- **Die Anwendung** öffnet die Seiten ihrer eigenen Version (`ContextIndex:Documentation:Version` ändert das; [Konfigurationsreferenz](../administration/configuration-reference#documentation)).
+
 ## Docusaurus aktualisieren {#upgrading-docusaurus}
 
 Aktualisiere bewusst: Wähle Versionen, die mindestens zwei Wochen alt sind, ändere `package.json`, führe `npm install` und `npm run build` aus und

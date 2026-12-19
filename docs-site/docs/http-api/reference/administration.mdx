@@ -57,6 +57,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | Project permission grants (users, roles, groups). | Administrator |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | Effective source-folder policy (allowed roots, denied data directory, remote hosts) and the registered folders that violate it, with the configuration that fixes them. | Administrator |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | Check a folder path (or a remote URL with gitMode=RemoteMirror) against the source policy without saving anything. | Administrator |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | List the folders an administrator may choose as source folders, one level at a time (folder names only, never files). | Administrator |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | Audit log (newest first), filterable by actor, action, area, channel, target and time. | Administrator |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | Export the audit log as CSV (default) or JSON with the filters of GET /admin/audit (newest first, at most 100,000 entries; audited). | Administrator |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | Search Hugging Face for embedding models with an ONNX export (feature-extraction and sentence-similarity; two outbound HTTPS requests): filters for language, multilingual, permissive license, estimated size and precision; sort by downloads, likes or updated. | Administrator |
@@ -128,7 +129,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Start linking this installation to a ContextIndex Cloud account (device flow): returns the code to approve in the browser. | Administrator |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Unlink this installation from the ContextIndex Cloud account (or cancel a link in progress); installed licences are kept. | Administrator |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Check once whether the link was approved (respects the cloud's interval); when it was, the instance token is stored encrypted. | Administrator |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Set the licence e-mail: the account of this installation that seats are activated for (empty: the acting administrator). | Administrator |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Set the licence e-mail (the account of this installation that seats are activated for; empty: the acting administrator) and whether the signed catalog is checked automatically (catalogAutoCheck, on by default; omitted: unchanged). | Administrator |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | The cloud store: the verified catalog of exactly this ContextIndex version with what is installed and licensed here. | Administrator |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Fetch the signed cloud catalog of this ContextIndex version and verify it with the cloud's licence key (nothing is installed). | Administrator |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | The current licence terms (version and link), shown with the non-commercial confirmation of a free Personal licence. | Administrator |
@@ -2124,6 +2125,42 @@ Check a folder path (or a remote URL with gitMode=RemoteMirror) against the sour
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+List the folders an administrator may choose as source folders, one level at a time (folder names only, never files).
+
+Without path: the starting folders (the folders mounted from the Docker host, else the allowed source roots, else the local drives). With path (a server path, or a host path of a mounted folder): its subfolders. displayPath is the host path in Docker; register path. selectable: the source policy accepts the folder. Links that leave the starting folder, network paths and protected locations are never listed. Read-only API keys are refused.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `path` | query | string | no |  | The folder whose subfolders are listed (a server path, or the host path of a folder mounted from the Docker host); empty: the starting folders. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -5187,7 +5224,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Set the licence e-mail: the account of this installation that seats are activated for (empty: the acting administrator).
+Set the licence e-mail (the account of this installation that seats are activated for; empty: the acting administrator) and whether the signed catalog is checked automatically (catalogAutoCheck, on by default; omitted: unchanged).
 
 | | |
 |---|---|
@@ -7947,6 +7984,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `tokenUnreadable` | boolean | yes |  |
 | `freeLicenses` | array of [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | yes |  |
 | `suggestedEmail` | string, nullable | no |  |
+| `catalogAutoCheck` | boolean | no | Default: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +8030,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `licenseEmail` | string, nullable | yes |  |
+| `catalogAutoCheck` | boolean, nullable | no |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
@@ -9003,6 +9042,33 @@ A provider the pack can use for a device.
 |---|---|---|---|
 | `keys` | array of string, nullable | yes |  |
 | `projectId` | string, nullable | yes |  |
+
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `path` | string | yes |  |
+| `displayPath` | string | yes |  |
+| `selectable` | boolean | yes |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+Type: one of `Invalid`, `NotAllowed`, `NotFound`, nullable.
+
+### `FolderListing` {#schema-folderlisting}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `path` | string, nullable | no |  |
+| `displayPath` | string, nullable | no |  |
+| `parent` | string, nullable | no |  |
+| `selectable` | boolean | no |  |
+| `folders` | array of [`FolderBrowseEntry`](#schema-folderbrowseentry) | no |  |
+| `truncated` | boolean | no |  |
+| `hostFolders` | boolean | no |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem), nullable | no |  |
+| `message` | string, nullable | no |  |
 
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
@@ -10904,7 +10970,7 @@ An aggregate of measured calls.
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-Type: one of `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`.
+Type: one of `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`, `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

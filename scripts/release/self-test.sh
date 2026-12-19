@@ -59,6 +59,17 @@ with tarfile.open(root / "stage.tar.gz") as archive:
 with zipfile.ZipFile(root / "stage.zip") as archive:
     assert "stage/.pack-test" in archive.namelist()
 PYTEST
+# The Docker start archive: the start files, everything the Compose files need and the version of the image.
+scripts/release/build-docker-bundle.sh 1.2.3-beta.1 "$TMP/docker" >/dev/null
+"$PY" - "$TMP/docker/contextindex-1.2.3-beta.1-docker.zip" <<'PYTEST'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    root = "contextindex-1.2.3-beta.1-docker/"
+    files = {name[len(root):] for name in archive.namelist() if not name.endswith("/")}
+    assert files == {"start-contextindex.ps1", "start-contextindex.sh", "compose.release.yaml", "compose.release.postgres.yaml", "compose.release.gpu.yaml",
+                     "docker/postgres/initdb/10-contextindex.sh", "LICENSE.md", "VERSION"}, files
+    assert archive.read(root + "VERSION").strip() == b"1.2.3-beta.1"
+PYTEST
 mkdir "$TMP/dist"; printf 'a' > "$TMP/dist/one.zip"; printf 'b' > "$TMP/dist/two.tar.gz"
 scripts/release/checksums.sh "$TMP/dist" >/dev/null
 [ "$(wc -l < "$TMP/dist/SHA256SUMS.txt")" -eq 2 ] || fail "checksum count"
@@ -80,8 +91,8 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
       printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
     done
   done
-  for tool in ContextIndex.Cli ContextIndex.Agent; do
-    name="$tool.$2.nupkg"; printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
+  for name in "ContextIndex.Cli.$2.nupkg" "ContextIndex.Agent.$2.nupkg" "contextindex-$2-docker.zip"; do
+    printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
   done
   for name in win-x64.msi win-arm64.msi osx-arm64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
     printf '%s' "$name" > "$1/contextindex-$2-$name"
@@ -97,8 +108,9 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
 V=1.2.3-beta.1; REL="$TMP/release"
 release_folder "$REL" "$V"
 # 5 server platforms x (archive, CLI tool package) + 6 agent platforms x (archive, tool package) + 2 pointer packages = 24 assets with
-# 24 SBOMs, 7 installer packages and 8 client agent packages (with the agent MSIs for win-x64 and win-arm64).
-[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 63 ] || fail "checksums: 24 assets, 24 SBOMs, 7 installer packages and 8 client agent packages listed"
+# the Docker start archive = 25 assets with 25 SBOMs, 7 installer packages and 8 client agent packages (with the agent MSIs for win-x64
+# and win-arm64).
+[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 65 ] || fail "checksums: 25 assets, 25 SBOMs, 7 installer packages and 8 client agent packages listed"
 checksums "$REL" --version "$V" >/dev/null || fail "checksums: a complete release folder is rejected"
 must_fail_checksums "a missing signature bundle" "$REL" --signed
 must_fail_checksums "another version" "$REL" --version 1.2.3
@@ -122,7 +134,7 @@ scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "a release without the osx-arm64 client agent archive" "$REL" --version "$V"
 for missing in "contextindex-$V-win-arm64.zip" "contextindex-$V-win-arm64.msi" "ContextIndex.Cli.win-arm64.$V.nupkg" \
     "contextindex-agent-$V-win-arm64.zip" "contextindex-agent-$V-osx-x64.tar.gz" "contextindex-agent-$V-osx-x64.pkg" "ContextIndex.Agent.osx-x64.$V.nupkg" \
-    "ContextIndex.Agent.$V.nupkg" "ContextIndex.Agent.win-arm64.$V.nupkg"; do
+    "ContextIndex.Agent.$V.nupkg" "ContextIndex.Agent.win-arm64.$V.nupkg" "contextindex-$V-docker.zip"; do
   release_folder "$REL" "$V"; rm "$REL/$missing"; rm -f "$REL/$missing.spdx.json"; scripts/release/checksums.sh "$REL" >/dev/null
   must_fail_checksums "a release without $missing (Windows ARM64, Intel Macs, the client agent's tool packages)" "$REL" --version "$V"
 done

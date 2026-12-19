@@ -58,7 +58,7 @@
         {
         <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" Id="runtime" data-testid="ai-status">
             <div class="ci-ai-status">
-                <Checkbox Switch="true" data-ui-id="admin.ai-models.status.enable-chat" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@settings.Enabled" ValueChanged="ToggleEnabledAsync"
+                <Checkbox Switch="true" data-ui-id="admin.ai-models.status.enable-chat" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@ChatOn" ValueChanged="ToggleEnabledAsync"
                           Disabled="@(!overview.AllowedByConfiguration)" data-testid="ai-enable" />
                 <dl class="ci-ai-facts">
                     <div class="ci-ai-fact-wide">
@@ -86,7 +86,7 @@
                     @if (settings.DefaultModel is { } defaultModel && !IsLoaded(defaultModel))
                     {
                         @* Shown only while the default model is not loaded (or loading); loaded models are ejected in the panel below. *@
-                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="LoadDefaultAsync" Loading="loading" Disabled="@(!settings.Enabled)"
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="LoadDefaultAsync" Loading="loading" Disabled="@(!ChatOn)"
                                 data-testid="ai-load">@L["AiLoadDefault"]</Button>
                     }
                     @if (runtimeStatus is { LoadedModels: > 1 })
@@ -161,7 +161,7 @@
                                 <div><dt>@L["AiProvider"]</dt><dd>@model.Provider@(model.QuantizedBy is { } by ? $" · {L["AiQuantizedBy", by]}" : "")</dd></div>
                                 <div><dt>@L["AiParameters"]</dt><dd>@model.Parameters</dd></div>
                                 <div><dt>@L["AiQuantization"]</dt><dd class="ci-mono">@model.Quantization</dd></div>
-                                <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(model.SizeBytes)</dd></div>
+                                <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(model.DownloadBytes)</dd></div>
                                 <div><dt>@L["AiEstimatedMemory"]</dt><dd>@L["AiEstimatedMemoryValue", Ui.Bytes(entry.EstimatedMemoryBytes), Math.Min(settings.ContextLength, model.ContextLength).ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
                                 <div><dt>@L["AiContextLength"]</dt><dd>@model.ContextLength.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</dd></div>
                                 <div><dt>@L["AiLanguages"]</dt><dd>@model.Languages</dd></div>
@@ -221,7 +221,7 @@
                                         <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="() => EjectAsync((installed.Ref, false))"
                                                 Disabled="@(busyModel == installed.Ref)" data-testid="ai-eject">@L["AiRtEject"]</Button>
                                     }
-                                    else if (settings.Enabled)
+                                    else if (ChatOn)
                                     {
                                         <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Play" OnClick="() => ReloadModelAsync(installed.Ref)"
                                                 Disabled="@(busyModel == installed.Ref)" Loading="@(busyModel == installed.Ref)" data-testid="ai-load-model">@L["AiRtLoad"]</Button>
@@ -270,7 +270,7 @@
                             <ModelDeviceSelect Model="@model.Ref" ModelName="@model.DisplayName" Device="@settings.Runtime.For(model.Ref).Device"
                                                DeviceName="@settings.Runtime.For(model.Ref).DeviceName" Settings="settings" Devices="@Gpus" HideLabel="true"
                                                Busy="@(busyModel == model.Ref)" OnChange="d => SetDeviceAsync(model.Ref, d)" />
-                            <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Chat" Model="@model.Ref" DisplayName="@(model.DisplayName ?? model.Ref)" />
+                            <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Chat" Model="@model.Ref" DisplayName="@NameText.Or(model.DisplayName, model.Ref)" />
                         </td>
                         <td class="ci-ai-row-actions">
                             @if (settings.DefaultModel != model.Ref)
@@ -604,6 +604,16 @@
                     {
                         <p class="ci-help">@L["AiRemoteConsentBy", by, Ui.Date(settings.RemoteEndpointsConsentAt)]</p>
                     }
+                    <Checkbox data-ui-id="admin.ai-models.settings.endpoints.allow-private-http" Switch="true" Label="@L["AiAllowPrivateHttp"]" Description="@L["AiAllowPrivateHttpHint"]"
+                              Value="draft.AllowPrivateNetworkHttp" ValueChanged="SetAllowPrivateHttp" Disabled="@(!draft.AllowRemoteEndpoints)" data-testid="ai-allow-private-http" />
+                    @if (draft.AllowPrivateNetworkHttp)
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-ui-id="admin.ai-models.settings.endpoints.private-http-warning">@L["AiPrivateHttpWarning"]</Callout>
+                    }
+                    @if (settings.PrivateNetworkHttpConsentBy is { } privateBy)
+                    {
+                        <p class="ci-help">@L["AiPrivateHttpConsentBy", privateBy, Ui.Date(settings.PrivateNetworkHttpConsentAt)]</p>
+                    }
                 </fieldset>
                 <SettingsSaveBar GuardTabChanges="true" Submit="true" UiId="admin.ai-models.settings.save-bar" Dirty="SettingsDirty" Busy="savingSettings" Save="SaveSettingsAsync" Discard="ResetDraft"
                          SaveTestId="ai-settings-save" SaveId="admin.ai-models.settings.save" DiscardId="admin.ai-models.settings.reset" ErrorCount="@FieldErrors.Count" ErrorContainerId="ai-settings-form" SummaryId="ai-settings-form" />
@@ -681,6 +691,19 @@
     </Footer>
 </Dialog>
 
+<Dialog @bind-Open="privateHttpConsentOpen" Title="@L["AiPrivateHttpConsentTitle"]" Icon="@Icons.Warning" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="ai-private-http-dialog"
+        OnClose="PrivateHttpDialogClosed">
+    <ChildContent>
+        <p class="ci-m0">@L["AiPrivateHttpConsentText"]</p>
+        <Checkbox data-ui-id="admin.ai-models.private-http-consent.acknowledge" Label="@L["AiPrivateHttpConsentCheck"]" @bind-Value="privateHttpConsent" data-testid="ai-private-http-consent" />
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="PrivateHttpDialogClosed">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="ConfirmPrivateHttp" Disabled="@(!privateHttpConsent)" data-testid="ai-private-http-confirm"
+                data-ui-id="admin.ai-models.private-http-consent.confirm">@L["AiAllowRemoteConfirm"]</Button>
+    </Footer>
+</Dialog>
+
 <Dialog @bind-Open="webConsentOpen" Title="@L["AiWebConsentTitle"]" Icon="@Icons.Globe" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="ai-web-dialog"
         OnClose="WebDialogClosed">
     <ChildContent>
@@ -700,6 +723,8 @@
     private ChatModelsOverview? overview;
     private bool loadFailed;
     private ChatSettings settings = new();
+    /// <summary>The chat is on: enabled in the settings (the default) and allowed by the server's configuration.</summary>
+    private bool ChatOn => settings.Enabled && overview?.AllowedByConfiguration == true;
     private ChatSettings draft = new();
     private IReadOnlyList<Project> projects = [];
     private string? announcement;
@@ -775,6 +800,9 @@
     private bool remoteConsentOpen;
     private bool remoteConsent;
     private bool remoteConsentGiven;
+    private bool privateHttpConsentOpen;
+    private bool privateHttpConsent;
+    private bool privateHttpConsentGiven;
     private string? newProject;
     private string? newProjectModel;
     private string? hfToken;
@@ -797,7 +825,7 @@
                     <div><dt>@L["AiRepository"]</dt><dd class="ci-mono">@resolved.Repository</dd></div>
                     <div><dt>@L["AiRevision"]</dt><dd class="ci-mono ci-break">@resolved.Revision</dd></div>
                     <div><dt>@L["AiFile"]</dt><dd class="ci-mono ci-break">@resolved.RemotePath</dd></div>
-                    <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(resolved.SizeBytes)</dd></div>
+                    <div><dt>@L["AiDownloadSize"]</dt><dd>@Ui.Bytes(resolved.TotalBytes)</dd></div>
                     <div><dt>SHA-256</dt><dd class="ci-mono ci-break" data-testid="ai-license-sha">@resolved.Sha256</dd></div>
                     <div><dt>@L["AiLicense"]</dt><dd><a href="@resolved.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link" data-testid="ai-license-link">@resolved.License</a></dd></div>
                 </dl>
@@ -1207,12 +1235,14 @@
                 settings = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SaveSettingsAsync(scope,
                     new SaveChatSettingsRequest
                     {
-                        Settings = next, RemoteEndpointsConsent = remoteConsentGiven, WebSearchConsent = webConsentGiven, ConfirmConversationCleanup = confirmCleanup,
+                        Settings = next, RemoteEndpointsConsent = remoteConsentGiven, PrivateNetworkHttpConsent = privateHttpConsentGiven, WebSearchConsent = webConsentGiven,
+                        ConfirmConversationCleanup = confirmCleanup,
                     }, ct));
                 draft = settings;
             }, message))
         {
             remoteConsentGiven = false;
+            privateHttpConsentGiven = false;
             webConsentGiven = false;
             saved = true;
             await RefreshAsync();
@@ -1267,11 +1297,37 @@
     {
         // The switch shows the pending choice; it is reverted unless the consent is confirmed.
         draft = draft with { AllowRemoteEndpoints = allow };
+        // Plain HTTP in the private network needs remote endpoints: switching them off switches it off too.
+        if (!allow) draft = draft with { AllowPrivateNetworkHttp = false };
         if (allow && !settings.AllowRemoteEndpoints && !remoteConsentGiven)
         {
             remoteConsent = false;
             remoteConsentOpen = true;
         }
+    }
+
+    private void SetAllowPrivateHttp(bool allow)
+    {
+        // The switch shows the pending choice; it is reverted unless the consent (text and API key travel unencrypted) is confirmed.
+        draft = draft with { AllowPrivateNetworkHttp = allow };
+        if (allow && !settings.AllowPrivateNetworkHttp && !privateHttpConsentGiven)
+        {
+            privateHttpConsent = false;
+            privateHttpConsentOpen = true;
+        }
+    }
+
+    private void ConfirmPrivateHttp()
+    {
+        privateHttpConsentGiven = true;
+        privateHttpConsentOpen = false;
+        draft = draft with { AllowPrivateNetworkHttp = true };
+    }
+
+    private void PrivateHttpDialogClosed()
+    {
+        privateHttpConsentOpen = false;
+        if (!privateHttpConsentGiven) draft = draft with { AllowPrivateNetworkHttp = settings.AllowPrivateNetworkHttp && draft.AllowRemoteEndpoints };
     }
 
     private void ConfirmRemote()
@@ -1284,7 +1340,11 @@
     private void RemoteDialogClosed()
     {
         remoteConsentOpen = false;
-        if (!remoteConsentGiven) draft = draft with { AllowRemoteEndpoints = settings.AllowRemoteEndpoints };
+        if (!remoteConsentGiven)
+        {
+            draft = draft with { AllowRemoteEndpoints = settings.AllowRemoteEndpoints };
+            if (!draft.AllowRemoteEndpoints) draft = draft with { AllowPrivateNetworkHttp = false };
+        }
     }
 
     private void AddProjectModel()

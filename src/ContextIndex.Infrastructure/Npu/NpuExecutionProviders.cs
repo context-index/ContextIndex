@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Resources;
 using ContextIndex.Infrastructure.Configuration;
@@ -265,7 +266,7 @@ public sealed class NpuExecutionProviders
         if (!options.Enabled) throw new InvalidOperationException("NPU support is switched off (ContextIndex:Embeddings:Npu:Enabled = false).");
         var handle = Pack() ?? throw new InvalidOperationException("NPU acceleration needs a plugin of the npu-acceleration extension point.");
         var detection = Run(() => handle.Pack.InstallAsync(Request(handle, prepare: true), provider, cancellationToken));
-        logger.LogInformation("NPU execution provider {Provider} installed: {State}.", provider, detection.Providers.FirstOrDefault(p => p.Name == provider)?.State);
+        logger.LogInformation("NPU execution provider {Provider} installed: {State}.", LogText.OneLine(provider), detection.Providers.FirstOrDefault(p => p.Name == provider)?.State);
         lock (gate) failures.Remove(provider);
         var environment = Detect(register: true);
         Interlocked.Increment(ref version);

@@ -60,6 +60,10 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["POST /account/setup/usage"] =
             "Keeps the usage statistics choice of the first-run setup in the browser's setup draft (server memory, nothing stored); creating the " +
             "administrator applies the choice and audits it (usage-statistics.*, channel setup). A missing or wrong setup token is audited as setup.token-rejected.",
+        ["POST /account/setup/models"] =
+            "Keeps the model choice of the first-run setup in the browser's setup draft (server memory, nothing stored or downloaded); creating the " +
+            "administrator applies it and audits it (setup.models-chosen, the model and embedding-profile events). A missing or wrong setup token is " +
+            "audited as setup.token-rejected.",
         ["POST /account/passkeys/reauthenticate/options"] =
             "Starts confirming the identity with a passkey (a challenge in memory, nothing stored); the response endpoint audits the outcome.",
         // Client agent: content transfer inside a sync session, audited once per session with totals (agent.sync-started, agent.sync-committed,
@@ -112,6 +116,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "notifications.plugin-type.available", "notifications.plugin-type.raised", "notifications.plugin-type.registered", "token-analytics.reader.names-resolved",
         // Usage counts of the NPU support (feature usage keys, not audit actions).
         "npu.model.removed", "npu.provider.install-failed",
+        // Usage counts of the setup's models step (feature usage keys; the audit action is setup.models-chosen).
+        "setup.chat-model.other", "setup.chat-model.recommended", "setup.embedding-model.other", "setup.embedding-model.recommended",
         // Usage counts of the acceleration packs and the catalog install (feature usage keys, not audit actions).
         "execution-provider.device.auto", "execution-provider.device.built-in", "execution-provider.install.started", "execution-provider.install.succeeded",
         "execution-provider.install.failed", "execution-provider.license.accepted", "plugin-catalog.install.ok", "plugin-catalog.install.failed",

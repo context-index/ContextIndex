@@ -171,8 +171,21 @@ The first sync uploads every selected file; later syncs send only what changed, 
 is never uploaded twice, and an interrupted upload resumes. After a sync, the server indexes the folder in its own lane for personal
 projects (by default about a minute after the last sync), then you find it in search, the AI chat and through MCP.
 
+**Git-aware sync.** When a folder is a Git working copy of a repository that is also a company project on the server (indexed from
+the server's copy of that repository), and you can read that project, the agent names the commits your working copy is based on, and the
+server takes every file you have unchanged from its own copy instead of asking for it. Only what differs (your changes, new files) is
+uploaded, which saves most of the first upload of a large repository. For this only the commit ids leave your computer. Nothing is taken
+from a project you cannot read, or for a file that project does not index.
+
 `contextindex-agent status` shows the server, your account, the device, every folder with its pending changes, skipped files and
 index state, and your storage. `contextindex-agent pause` and `resume` stop and restart syncing of a folder.
+
+**Without a connection** (no network, the VPN not connected, the server down or busy), `run` keeps watching your folders: it records
+the changed files on your computer (paths and hashes only, never content), and `status` shows them as queued, together with the time
+since when the server has not answered. A folder in this state is *waiting*, not in error. When the network changes (for example the
+VPN connects) the agent tries again at once; otherwise it retries after growing pauses of up to 15 minutes. Before it uploads anything
+again it fetches the server's current rules, so exclusions or a stricter secret scan set in the meantime also apply to the queued
+changes.
 
 What the agent never uploads, and reports instead:
 
@@ -209,6 +222,61 @@ signed in; `loginctl enable-linger` keeps it running without a session.
 Administrators can set it up for every user of the computer with `--all-users` (elevated prompt or `sudo`): a scheduled task for
 the group Users, a LaunchAgent in `/Library/LaunchAgents`, a unit in `/etc/systemd/user`. It starts at each user's next sign-in, as
 that user.
+
+## Tray icon {#tray-icon}
+
+On a desktop the background agent shows an icon in the Windows notification area, the macOS menu bar or a Linux panel. Its menu shows
+the server, the account, the number of synced folders, the changes that wait and the last sync, and offers **Connect this computer…**
+(the [browser approval](#enroll-browser), when a server address is configured), **Pause syncing**, **Resume syncing**, **Open the
+dashboard** and **Hide this icon** (until the next sign-in). Its texts follow the display language of the computer.
+
+```bash
+contextindex-agent tray   # shows the icon now
+```
+
+- `run --background` starts the icon when there is a desktop. Servers and SSH sessions work as before, without an icon.
+- To switch it off, set the environment variable `CONTEXTINDEX_AGENT_TRAY` to `0`.
+- The icon is a process of its own: it reads and writes the agent's state like the commands do, and a fault of the desktop never stops the
+  syncing.
+
+## Set up your AI tools {#ai-tools}
+
+The agent can add your company's ContextIndex MCP server to the AI tools on your computer, so that they can search the server's
+knowledge with your account. It changes nothing until you run `tools setup`:
+
+```bash
+contextindex-agent tools list                    # the tools found, and whether they have the entry
+contextindex-agent tools setup all --dry-run     # shows the files that would change, writes nothing
+contextindex-agent tools setup all               # every tool found; or one: claude, vscode, cursor
+contextindex-agent tools remove all              # removes the entry again
+```
+
+| Tool | File |
+|---|---|
+| Claude Code | `~/.claude.json` (with `CLAUDE_CONFIG_DIR` set: `.claude.json` in that folder) |
+| VS Code (default profile) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Only the entry named `contextindex` is added, changed or removed; other servers and settings stay, and the previous file is kept
+next to it as `<file>.contextindex-backup-<time>`. A file that is not plain JSON (comments included) is left untouched; add the
+server by hand then ([Connect a coding agent](../mcp/connect-a-client)). A server named `contextindex` that points somewhere else is left
+alone unless you add `--replace`.
+
+The tools do not get the agent's device token, which can only sync. They sign in on their own. Without `--auth` the agent asks the
+server: OAuth when applications may register themselves (or with `--client-id`), otherwise an API key.
+
+- **OAuth** (`--auth oauth`): the entry holds only the address. The tool opens the browser when it connects for the first time (in
+  Claude Code: `/mcp`), and you allow read access. The server has to let applications register themselves
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), or an administrator registers a client and you pass its ID with `--client-id`.
+- **API key** (`--auth api-key`): no key is written into the file. Create a key with the access <span class="ci-ui" data-key="ApiKeyAccessRead">Read only</span> under
+  <span class="ci-ui" data-key="NavDevelopers">Developers</span> → <span class="ci-ui" data-key="NavApiAccess">API Access</span>. VS Code asks for it once and keeps it in its secret storage. Claude Code and
+  Cursor read it from the environment variable `CONTEXTINDEX_API_KEY` of your user: set it and restart the tool.
+
+Administrators who register one client for all three tools under [<span class="ci-ui" data-key="OAuthClients">OAuth clients</span>](../administration/oauth-clients)
+enter these redirect URIs: `http://localhost/callback`, `http://127.0.0.1/`, `https://vscode.dev/redirect` and
+`http://localhost:8787/callback`.
+
+`logout` does not touch these files; use `tools remove`.
 
 ## Remove a folder or the computer {#remove}
 
