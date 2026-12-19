@@ -202,6 +202,13 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-msg">يتداخل المجلد مع دليل بيانات ContextIndex (…)، الذي يحتوي على المفاتيح وقاعدة البيانات ونسخ Git المرآتية. …</span> | اختر مجلدًا خارج [دليل البيانات](../administration/data-directory). |
 | <span class="ci-msg">يتداخل المجلد مع موقع محمي من تثبيت ContextIndex (…) …</span> | اختر مجلدًا خارج مجلد التثبيت. |
 | <span class="ci-msg">المجلد ارتباط رمزي أو نقطة وصل (junction) تؤدي إلى …، وهو خارج جذور المصادر المسموح بها (…). …</span> | سجّل مجلدًا داخل أحد الجذور. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs مجلد على حاسوبك لا يستطيع ContextIndex في Docker رؤيته. شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضف هذا المجلد أو مجلدًا أعلى منه، أو اربطه في ملف Compose، ثم اختره مرة أخرى.</span> | شغّل [ملف التشغيل](../installation/docker#start-file) مرة أخرى وأضف المجلد، أو اربطه في ملف Compose. |
+
+**الاستعراض.** يفتح <span class="ci-ui" data-key="FolderBrowse">استعراض</span> بجوار المسار (في المعالج وفي مصادر المشروع) نافذة <span class="ci-ui" data-key="FolderBrowseTitle">اختيار مجلد</span>: مستوى واحدًا في كل مرة، المجلدات التي يُسمح
+لهذا الخادم بفهرستها، وأسماء المجلدات فقط (ولا ملفات أبدًا). ويُعلَّم المجلد الذي لا تقبله سياسة المصادر نفسه بعبارة <span class="ci-ui" data-key="FolderBrowseNotSelectable">غير مسموح به</span>؛ افتح أحد
+مجلداته الفرعية. ويملأ <span class="ci-ui" data-key="FolderBrowseChoose">اختيار هذا المجلد</span> المسار. وفي Docker تكون مجلدات البداية هي المجلدات التي شاركتها عبر [ملف التشغيل](../installation/docker#start-file)، وتظهر
+بمساراتها على حاسوبك؛ ويُحوَّل مسار حاسوبك الذي تكتبه أو تلصقه إلى مساره داخل الحاوية. ولا يستطيع الاستعراض إلا المسؤولون (API
+`GET /api/v1/admin/source-policy/folders`، CLI `contextindex source-policy folders`).
 
 في أسفل الخطوة، <span class="ci-ui" data-key="FileTypesExclusions">أنواع الملفات والاستثناءات</span>:
 

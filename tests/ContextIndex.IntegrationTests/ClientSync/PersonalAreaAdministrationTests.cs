@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Security.Cryptography;
 using System.Text;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.ClientAgents;
@@ -171,6 +172,42 @@ public sealed class PersonalAreaAdministrationTests
     {
         var (status, code, _) = await ProblemAsync(response);
         return (status, code);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_group_quota_applies_and_lowering_it_blocks_uploads_without_deleting_anything(bool postgres)
+    {
+        var policy = new ClientAgentPolicy
+        {
+            Enabled = true, QuotaBytesPerUser = 2 * ClientAgentPolicy.MiB, MaxFileBytes = ClientAgentPolicy.MiB,
+            GroupQuotaBytes = new Dictionary<string, long> { ["developers"] = 8 * ClientAgentPolicy.MiB },
+        };
+        await using var setup = await CreateAsync(postgres, policy);
+        var host = setup.Host;
+        var alice = await host.CreateUserAsync("alice", Roles.Reader);
+        var device = await host.AddDeviceAsync(alice);
+        var (_, source) = await host.AddSourceAsync(alice, device);
+        var client = host.Device(device);
+        await setup.AreasAsync(async a => { await a.RecordGroupsAsync(alice, ["developers"], CancellationToken.None); return 0; });
+
+        // Beyond the default, within the group's quota.
+        var files = Enumerable.Range(0, 3).Select(i => ($"data/part{i}.bin", RandomNumberGenerator.GetBytes(900 * 1024))).ToArray();
+        var synced = await SyncAsync(client, source, 0, files);
+        Assert.True(synced.IsSuccessStatusCode, await synced.Content.ReadAsStringAsync());
+        var stored = (await setup.StorageAsync(alice))!.StoredBytes;
+
+        await setup.WithAsync(async sp => await sp.GetRequiredService<ClientAgentPolicyService>().SaveAsync(
+            policy with { GroupQuotaBytes = new Dictionary<string, long> { ["developers"] = ClientAgentPolicy.MiB } }, "admin", null, CancellationToken.None));
+        var area = await setup.WithAsync(sp => sp.GetRequiredService<PersonalAreaService>().GetAsync(Admin, alice, CancellationToken.None));
+        Assert.Equal((ClientAgentPolicy.MiB, "group", "developers"), (area!.QuotaBytes, area.QuotaSource, area.QuotaGroup));
+        Assert.Contains(await setup.AuditAsync("agent.policy-changed"),
+            a => a.Details!.Contains("groupQuotaBytes.developers: 8388608 → 1048576", StringComparison.Ordinal));
+
+        Assert.Equal((507, ClientAgentErrorCodes.QuotaExceeded),
+            await StatusAsync(await SyncAsync(client, source, 1, [.. files, ("data/more.bin", RandomNumberGenerator.GetBytes(1024))])));
+        Assert.Equal(stored, (await setup.StorageAsync(alice))!.StoredBytes);
     }
 
     // ---- Offboarding ----------------------------------------------------------------------------------------------------------------------

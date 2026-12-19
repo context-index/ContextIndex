@@ -7,19 +7,105 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-تشغّل صورة الحاوية مضيف الويب (الواجهة وAPI وMCP عن بُعد والفهرسة في الخلفية)، وتتضمن CLI. يحتوي المستودع على أربعة
+## الحزمة الكاملة بملف تشغيل واحد {#the-full-stack}
+
+يشغّل ملف تشغيل واحد كل شيء، دون أي ملف تحتاج إلى تعديله:
+
+| الجزء | ما تحصل عليه |
+|---|---|
+| ContextIndex | الصورة المنشورة للإصدار، مقوّاة (نظام ملفات جذري للقراءة فقط، بلا صلاحيات capabilities)، على **http://127.0.0.1:5184** فقط. |
+| PostgreSQL مع pgvector | حاوية مستقلة، بكلمات مرور عشوائية في `.env`؛ ويحصل كل مشروع جديد على قاعدة بيانات خاصة به. |
+| مجلداتك | عند التشغيل الأول نافذة لاختيار مجلد (Windows) أو سؤال (Linux وmacOS): *ما المجلد الذي يحتوي على مشاريعك؟* يُربط المجلد **للقراءة فقط**؛ شغّل ملف التشغيل مرة أخرى لإضافة مجلد آخر. |
+| GPU | مع بطاقة NVIDIA تعمل في Docker، الصورة `<version>-gpu-nvidia` بالبيانات نفسها؛ وإلا فالمعالج المركزي CPU. |
+
+شغّل `start-contextindex.ps1` (Windows) أو `start-contextindex.sh` (Linux وmacOS) من الملف `contextindex-<version>-docker.zip` الخاص
+بالإصدار: راجع [أسهل طريقة](#start-file).
+
+تشغّل صورة الحاوية مضيف الويب (الواجهة وAPI وMCP عن بُعد والفهرسة في الخلفية)، وتتضمن CLI. يحتوي المستودع على خمسة
 ملفات Compose:
 
 | الملف | الاستخدام |
 |---|---|
 | `compose.release.yaml` | صورة **منشورة** بإصدار محدد، مع SQLite وإعدادات لتعزيز الأمان (نظام ملفات جذر للقراءة فقط، ومن دون أي قدرات Linux (capabilities)). للاستخدام اليومي. |
 | `compose.release.postgres.yaml` | ملف يُطبّق فوق `compose.release.yaml`: يضيف PostgreSQL مع pgvector، ودورًا مخصصًا للتطبيق. |
+| `compose.release.gpu.yaml` | طبقة إضافية لـ `compose.release.yaml`: صورة GPU من NVIDIA `<version>-gpu-nvidia` مع وحدات تخزين البيانات والنماذج **نفسها**. يضيفها ملف التشغيل تلقائيًا. |
 | `compose.yaml` | الصورة **المبنية من المصدر** (`docker/Dockerfile`)، مع SQLite. للتطوير والاختبارات. |
 | `compose.postgres.yaml` | ملف يُطبّق فوق `compose.yaml`: يضيف PostgreSQL مع pgvector. |
 
 تربط ملفات PostgreSQL الإضافية برنامج التهيئة النصي `docker/postgres/initdb/10-contextindex.sh` من المستودع: أبقِ مجلد `docker/`
-بجوار ملفات Compose. أسهل طريقة لوضع جميع الملفات في أماكنها الصحيحة هي استخدام أرشيف المصدر للإصدار (أو
-استنساخ المستودع عند وسم الإصدار).
+بجوار ملفات Compose.
+يضم الأرشيف `contextindex-<version>-docker.zip` في الإصدار هذه الملفات في أماكنها الصحيحة، ومعها
+[ملفات التشغيل](#start-file)؛ ويمكن أيضًا استنساخ المستودع عند وسم الإصدار.
+
+## أسهل طريقة: ملف تشغيل واحد (PostgreSQL) {#start-file}
+
+تحتاج إلى Docker: ‏Docker Desktop على Windows وmacOS، أو Docker Engine مع إضافة Compose بالإصدار 2.17 أو أحدث على Linux.
+نزّل `contextindex-<version>-docker.zip` من الإصدار، وفك ضغطه، ثم شغّل ملف التشغيل داخل المجلد الناتج.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-contextindex.ps1
+```
+
+Linux وmacOS:
+
+```bash
+sh start-contextindex.sh
+```
+
+ينفّذ ملف التشغيل ما يلي:
+
+1. يكتب ملف `.env` برقم الإصدار المنزَّل وبكلمات مرور عشوائية لقاعدة البيانات، ولا يستطيع قراءته إلا المستخدم الحالي؛ ولا يعرض كلمات المرور أبدًا؛
+2. يسأل عن المجلد الذي يحتوي على مشاريعك: في Windows تُفتح نافذة لاختيار مجلد (*ما المجلد الذي يحتوي على مشاريعك؟*؛ يتخطى زر
+   الإلغاء هذه الخطوة)، وفي Linux وmacOS تكتب المسار (يتخطاها الحقل الفارغ). يربط المجلد **للقراءة فقط** تحت `/sources/<name>`. ويرفض
+   محركًا كاملًا ومجلدات نظام التشغيل وأي مجلد يحتوي على مجلد التشغيل (مع `.env`)، ويسأل قبل مشاركة مجلد المستخدم بأكمله؛
+3. يستخدم GPU عندما تعمل بطاقة NVIDIA في Docker (تقرر ذلك حاوية اختبار قصيرة): الصورة `<version>-gpu-nvidia` مع
+   `compose.release.gpu.yaml` ووحدات تخزين البيانات نفسها؛ وإلا، أو إذا فشل ذلك التشغيل، فالمعالج المركزي CPU. يُبقي
+   `CONTEXTINDEX_GPU=off` على المعالج المركزي؛
+4. ينزّل الصور ويشغّل ContextIndex مع PostgreSQL (‏`compose.release.yaml` مع `compose.release.postgres.yaml`)؛
+5. ينتظر حتى يستجيب ContextIndex، ثم يفتح **http://127.0.0.1:5184** ويعرض أوامر الحصول على
+   [رمز الإعداد](../getting-started/first-run-setup#the-setup-token) وأمر الإيقاف.
+
+يمكنك تشغيله مرة أخرى في أي وقت: يبقى ملف `.env` وتبقى البيانات. كلمات المرور في `.env` هي مفتاح قاعدة البيانات: إذا فُقد
+الملف يتوقف ملف التشغيل بدلًا من إنشاء كلمات مرور جديدة. إذا كان المنفذ 5184 مشغولًا، فاضبط `CONTEXTINDEX_PORT` في `.env`
+ثم شغّله مرة أخرى. وللترقية، انسخ `.env` إلى مجلد التنزيل الجديد واتبع [الترقية](./upgrading#docker).
+
+يحفظ PostgreSQL قاعدة بيانات الإدارة في ContextIndex، وكذلك قواعد بيانات المشاريع في التثبيت المنشأ بملف التشغيل: يحصل
+كل مشروع جديد على قاعدة بيانات خاصة به من دون أي خطوة إضافية. عند التشغيل الأول يُحفظ الخادم المرفق ضمن **الإدارة ← اتصالات
+قواعد البيانات** (الدور `contextindex` ينشئ قواعد البيانات، والدور `contextindex_runtime`، الذي لا يستطيع إنشاء أي منها، يقرأ
+فيها ويكتب)، ويصبح الخيار الافتراضي للمشاريع الجديدة. يمكنك تغيير ذلك هناك في أي وقت: لا يستبدل أي تشغيل لاحق ما اخترته، وتبقى
+المشاريع الموجودة في أماكنها. أما المجلد الذي كتبت ملف `.env` فيه بنفسك فلا يتغير فيه شيء؛ راجع
+[قواعد بيانات المشاريع على PostgreSQL](#project-databases-on-postgresql).
+
+**مجلداتك.** يسأل كل تشغيل لاحق عمّا إذا كنت تريد إضافة مجلد آخر (Enter: لا)؛ ومع مجلد جديد تُنشأ حاوية ContextIndex من جديد
+وتبقى وحدات تخزين البيانات. ودون وحدة تحكم (مهمة مجدولة، `-NonInteractive`) لا يسأل شيئًا؛ ويضيف `CONTEXTINDEX_ADD_FOLDER=<path>` مجلدًا
+من سكربت. تُسرد المجلدات في `host-folders.txt`، مجلد في كل سطر (احذف سطرًا وشغّل ملف التشغيل مرة أخرى لإزالة مجلد)؛ ومنه يكتب ملف
+التشغيل `compose.host-folders.yaml`.
+
+في ContextIndex، يفتح <span class="ci-ui" data-key="FolderBrowse">استعراض</span> بجوار كل حقل مجلد (عند إضافة مشروع، وفي مصادر المشروع) نافذة <span class="ci-ui" data-key="FolderBrowseTitle">اختيار مجلد</span>: المجلدات التي شاركتها، بمساراتها
+على حاسوبك (`C:\Users\me\source\shop`)، وأسماء المجلدات فقط. ويُحوَّل مسار حاسوبك الذي تلصقه إلى مساره داخل الحاوية
+(`/sources/source/shop`). ولمجلد لم تشاركه تظهر الرسالة <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs مجلد على حاسوبك لا يستطيع ContextIndex في Docker رؤيته. شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضف هذا المجلد أو مجلدًا أعلى منه، أو اربطه في ملف Compose، ثم اختره مرة أخرى.</span> لا تُبلغ مجلدات Windows المربوطة في Docker عن تغييرات الملفات، لذلك
+تفحصها المشاريع في وضع *المراقبة* كل دقيقة.
+
+:::warning
+لا يشمل `contextindex backup` المشاريع المخزنة في PostgreSQL: انسخها احتياطيًا باستخدام `pg_dump` ([النسخ الاحتياطي والاستعادة](./backup-and-restore#docker)).
+:::
+
+:::info[عدد أقل من المعالجات أو لا توجد بطاقة رسوميات في Docker على Windows]
+
+يرى ContextIndex في Docker معالجات الآلة الافتراضية Linux التابعة لـ Docker وذاكرتها وبطاقة رسومياتها، لا تلك الخاصة بالحاسوب. فإذا
+أظهر عددًا من المعالجات أقل مما في الحاسوب، أو لم يُظهر أي بطاقة رسوميات، فالأرجح أن الحد مصدره Docker:
+- **المعالجات والذاكرة** (Docker Desktop مع WSL 2، وهو الإعداد الافتراضي): اضبطها في `%UserProfile%\.wslconfig`، في القسم `[wsl2]`،
+  بالمفتاحين `processors=` و`memory=`، ثم شغّل `wsl --shutdown` وأعد تشغيل Docker Desktop. ودون هذا الملف يحصل WSL 2 على جميع
+  المعالجات المنطقية ونصف الذاكرة. ومع الواجهة الخلفية Hyper-V: في Docker Desktop، **Settings → Resources → Advanced**.
+- **بطاقة الرسوميات:** يستخدم ملف التشغيل بطاقة NVIDIA تلقائيًا عندما تعمل في Docker (برنامج تشغيل NVIDIA حديث، وDocker Desktop مع
+  WSL 2). ولا يمرّر Docker Desktop إلى الحاويات سوى بطاقات NVIDIA؛ ومع بطاقة رسوميات من AMD أو Intel تبقى الحاوية على المعالج المركزي CPU.
+- **أو شغّل ContextIndex مباشرة على Windows**، حيث يرى كل المعالجات وبطاقة الرسوميات: فالأرشيف الذي يبدأ عند تسجيل الدخول
+  ([مهمة مجدولة](./windows#5-start-automatically-at-sign-in)) يحتفظ بـ GPU لمحادثة الذكاء الاصطناعي، أما حزمة MSI فتثبّت خدمة Windows
+  غالبًا ما تشغّل محادثة الذكاء الاصطناعي على المعالج المركزي ([التشغيل كخدمة Windows](./windows#run-as-a-windows-service)).
+
+:::
 
 ## البدء السريع {#quick-start}
 
@@ -57,6 +143,7 @@ docker logs contextindex     # ContextIndex has no users yet. First-run setup to
 |---|---|
 | الاسم | `ghcr.io/context-index/contextindex`، بالوسوم `X.Y.Z` (و`X.Y` و`latest` لأحدث إصدار مستقر؛ لا تستخدم ملفات Compose الوسم `latest` أبدًا)، و`X.Y.Z-beta.N` للإصدار التجريبي، مثل `0.9.0-beta.4` |
 | المنصات | `linux/amd64`، `linux/arm64` |
+| GPU من NVIDIA | `X.Y.Z-gpu-nvidia` (`linux/amd64`): الصورة نفسها لبطاقات NVIDIA، موقّعة وموثّقة مثل غيرها؛ ويختارها [ملف التشغيل](#start-file) تلقائيًا |
 | الأساس | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04)، مثبّت ببصمة المحتوى |
 | المستخدم | المستخدم `app` الذي لا يملك صلاحيات root (UID 1654) |
 | المنفذ | `8080` داخل الحاوية (`ASPNETCORE_URLS=http://+:8080`) |
@@ -69,6 +156,10 @@ docker logs contextindex     # ContextIndex has no users yet. First-run setup to
 تعتمد التضمينات والمحادثة المحلية على وحدة المعالجة المركزية في الحاوية افتراضيًا. لاستخدام وحدة رسومات فعلية من AMD أو Intel، اختر ملف التعريف `gpu-vulkan`. وبالنسبة إلى NVIDIA، اختر `gpu-nvidia` مع NVIDIA Container Toolkit وبرنامج تشغيل Vulkan ICD.
 
 يستخدم NVIDIA Container Toolkit الإعداد `compute,utility` افتراضيًا. لذا قد يعرض الأمر `nvidia-smi` البطاقة حتى عند غياب مشغّل Vulkan الخاص ببطاقات NVIDIA وملف تعريفه (ICD). تحتاج المحادثة المحلية والتضمينات عبر WebGPU إلى هذا المشغّل. عند إنشاء الحاوية، أضف `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` إلى الأمر `docker run`. على Kaggle أو في عنقود Kubernetes يفرض إمكانات محددة للمشغّل، استخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.
+
+مع [ملف التشغيل](#start-file) لا تحتاج إلى أي من ذلك: فهو يكتشف بطاقة NVIDIA تعمل في Docker ويضيف `compose.release.gpu.yaml` (الصورة
+`<version>-gpu-nvidia`، وجميع وحدات GPU، وبرنامج تشغيل Vulkan). ويحتفظ بوحدات تخزين البيانات والنماذج الخاصة بـ `compose.release.yaml`،
+فيحافظ التبديل بين المعالج المركزي وGPU على كل شيء (أما `compose.gpu.yaml` فيبني من الكود البرمجي المصدري وله وحدات تخزين خاصة به).
 
 تحقّق من الصورة المنشورة قبل استخدامها (اختياري):
 
@@ -180,7 +271,8 @@ CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser
 | `CONTEXTINDEX_DB_PASSWORD` | – (مطلوب) | كلمة مرور **دور التطبيق** الذي يتصل ContextIndex باستخدامه |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (مطلوب) | كلمة مرور المستخدم الفائق `postgres`، للإدارة فقط (`psql` و`pg_dump`)؛ لا يستخدمها ContextIndex أبدًا |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | اسم دور التطبيق |
-| `CONTEXTINDEX_DB_RUNTIME_USER`، `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | غير محددَين (معلّقان في الملف) | دور اختياري لوقت التشغيل من دون CREATEDB (راجع أدناه) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`، `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`، من دون كلمة مرور (ينشئها [ملف التشغيل](#start-file)) | دور اختياري لوقت التشغيل من دون CREATEDB، يُنشأ عند تحديد كلمة المرور (راجع أدناه) |
+| `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` (يكتب [ملف التشغيل](#start-file) القيمة `true`) | `true`: عند التشغيل الأول يصبح الخادم المرفق قاعدة البيانات الافتراضية للمشاريع الجديدة |
 
 ### التشغيل {#start}
 
@@ -218,6 +310,8 @@ docker compose $F logs contextindex          # the setup token
 :::
 
 ### قواعد بيانات المشاريع على PostgreSQL {#project-databases-on-postgresql}
+
+في التثبيت الجديد المنشأ بواسطة [ملف التشغيل](#start-file) يكون هذا منجزًا مسبقًا.
 
 يضبط الملف الإضافي قاعدة بيانات **الإدارة** فقط. تحصل المشاريع الجديدة على قواعد بيانات SQLite في `/data` إلى أن تحفظ خادم PostgreSQL
 ضمن **الإدارة ← اتصالات قواعد البيانات**:
@@ -260,8 +354,9 @@ docker compose logs contextindex                                          # the 
   يُقرأ مجلد شجرة العمل في صورة ملفات عادية (من دون فروع أو إيداعات أو مؤشرات للتغييرات غير المودَعة). شغّل الحاوية باستخدام
   UID المالك (`user: "1000:1000"` في الخدمة)، أو أضف، **للمستودعات الموثوقة فقط**،
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` إلى قسم `environment` في الخدمة. ولا تضبطه الصورة.
-- يحتاج وضع المراقبة إلى أحداث نظام الملفات من المضيف. في Docker Desktop (Windows وmacOS)، قد لا تنقل عمليات الربط (bind mounts) هذه الأحداث بموثوقية؛ استخدم
-  وضع *فاصل زمني* هناك.
+- يحتاج وضع المراقبة إلى أحداث نظام الملفات من المضيف. ولا تُرسلها مجلدات محرك Windows المربوطة في Docker Desktop، لذلك تُفحص
+  المجلدات التي يربطها [ملف التشغيل](#start-file) في Windows كل دقيقة في وضع *المراقبة*. وللمجلدات التي تربطها بنفسك في Windows، وفي
+  macOS إذا لم تُكتشف التغييرات، استخدم وضع *فاصل زمني*.
 
 ## إعدادات التهيئة {#configuration}
 
@@ -309,6 +404,8 @@ docker compose logs contextindex                                          # the 
 | يظل ContextIndex ينتظر `postgres` إلى ما لا نهاية | فشل برنامج التهيئة النصي، لذلك لا ينجح فحص السلامة أبدًا. | نفّذ `docker compose $F logs postgres`، وصحّح المتغيرات، ثم أزل وحدة التخزين غير المكتملة التي تتركها التهيئة الفاشلة. |
 | يمنع تغيير `CONTEXTINDEX_DB_PASSWORD` اتصال ContextIndex | ضُبطت كلمة مرور الدور مرة واحدة عند التهيئة. | غيّرها في PostgreSQL أيضًا: `ALTER ROLE contextindex PASSWORD '…'` (بصفتك `postgres`)، ثم أعد التشغيل. |
 | لا يُفهرَس مجلد مربوط | المجلد غير مربوط، أو مساره داخل الحاوية خاطئ، أو لا يملك UID 1654 إذن القراءة. | افحص `volumes`، وسجّل `/sources/...`، وتحقّق من الأذونات. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs مجلد على حاسوبك لا يستطيع ContextIndex في Docker رؤيته. شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضف هذا المجلد أو مجلدًا أعلى منه، أو اربطه في ملف Compose، ثم اختره مرة أخرى.</span> | مجلد حاسوبك غير مربوط في الحاوية. | شغّل [ملف التشغيل](#start-file) مرة أخرى وأضفه (أو مجلدًا أعلى منه)، أو اربطه في ملف Compose. |
+| `Not added: … holds this folder with the database passwords (.env)` أو `… is a whole drive` | يرفض ملف التشغيل المحرك الكامل ومجلد نظام التشغيل وأي مجلد يحتوي على مجلد التشغيل. | اختر المجلد الذي يحتوي على مشاريعك. |
 | معلومات Git مفقودة لمستودع | فحص الملكية في Git. | راجع [المصادر وGit](#sources-and-git). |
 | *400 Bad Request* | فُتح باسم مضيف آخر في الوضع المحلي. | استخدم `http://127.0.0.1:5184` أو اضبط `AllowedHosts`. |
 

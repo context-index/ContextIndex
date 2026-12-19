@@ -120,6 +120,8 @@ public sealed record ChatConversationSummary(Guid Id, string Title, string? Mode
     public bool ProjectSearch { get; init; } = true;
     /// <summary>Answers also use web search results (only when an administrator enabled web search).</summary>
     public bool WebSearch { get; init; }
+    /// <summary>Answers come from the ContextIndex documentation only (no project search, no web search).</summary>
+    public bool DocumentationOnly { get; init; }
     /// <summary>The conversation's memory notes are given to the model.</summary>
     public bool MemoryEnabled { get; init; }
     /// <summary>Models that can reason show their thinking in a collapsible panel (otherwise thinking stays off for speed).</summary>
@@ -157,6 +159,11 @@ public sealed record CreateConversationRequest
     public bool? ProjectSearch { get; init; }
     /// <summary>Use web search (null = the administrator's default; refused while web search is not enabled).</summary>
     public bool? WebSearch { get; init; }
+    /// <summary>
+    /// Answer from the ContextIndex documentation only ("Help with ContextIndex" mode). True turns project search and web search off,
+    /// whatever the request says about them. Null = off.
+    /// </summary>
+    public bool? DocumentationOnly { get; init; }
     /// <summary>Show the reasoning of models that can reason (null = the user's last choice, else the administrator's default).</summary>
     public bool? ShowReasoning { get; init; }
 }
@@ -178,6 +185,10 @@ public sealed record UpdateConversationRequest
     public ChatGenerationOptions? Options { get; init; }
     public bool? ProjectSearch { get; init; }
     public bool? WebSearch { get; init; }
+    /// <summary>
+    /// Answer from the ContextIndex documentation only. True turns project search and web search off; turning one of those on ends this mode.
+    /// </summary>
+    public bool? DocumentationOnly { get; init; }
     public bool? ShowReasoning { get; init; }
 }
 

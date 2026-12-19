@@ -20,7 +20,7 @@
 
     <Section Title="@L["IndexingNow"]" data-testid="indexing-now" data-ui-id="indexing.indexing-now">
         @{
-            var running = Progress.Current;
+            var running = Progress.CurrentFor(CurrentScope);
             var accents = RunAccents.Assign(running.Select(p => p.ProjectId));
             // What the runs use (devices, CPU, GPUs) is the system monitor's data: administrators only, like the system monitor itself.
             var resources = CurrentScope?.IsAdministrator == true;
@@ -34,7 +34,7 @@
         }
         @* Each running project is a card of its own with its accent colour. *@
         <div class="ci-running-runs" role="status" aria-live="polite" aria-relevant="additions text">
-            @if (running.Count == 0)
+            @if (running.Count == 0 && CurrentScope is not null)
             {
                 <EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NothingIndexing"]" />
             }

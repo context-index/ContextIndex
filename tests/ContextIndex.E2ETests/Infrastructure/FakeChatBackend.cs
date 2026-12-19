@@ -22,6 +22,7 @@ public sealed partial class FakeChatBackend : IChatBackend
     public const string Second = "fake:second";
     public const string Thinker = "fake:thinker";
     public string Provider => "fake";
+    public bool AcceptsImages => true;
 
     /// <summary>
     /// Set by a test that checks the thinking phase: <c>fake:thinker</c> stays in it (the reasoning so far is shown) until the task completes,

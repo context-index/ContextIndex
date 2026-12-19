@@ -198,6 +198,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | `setup.token-rejected` | رُفض طلب إعداد برمز إعداد مفقود أو خاطئ أو منتهي الصلاحية. |
 | `setup.token-accepted` | أُدخل رمز الإعداد في صفحة الإعداد وقُبل، ويحتفظ المتصفح بإثبات مشفّر حتى يكتمل الإعداد (ولا يُسجَّل الرمز مطلقًا). |
 | `setup.email-skipped` | جرى تخطي خطوة البريد الإلكتروني في إعداد التشغيل الأول. |
+| `setup.models-chosen` | اختيرت في الإعداد الأول نماذج التضمين والدردشة الافتراضية وقُبلت تراخيصها (معرّفات النماذج). |
 
 **المستخدم**
 
@@ -503,6 +504,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الإجراء | ما يُسجَّل |
 |---|---|
+| `chat.attachment-added` | أُرفق ملف أو صورة بمحادثة (النوع والحجم؛ من دون الاسم أو المحتوى). |
+| `chat.attachment-removed` | أُزيل مرفق من محادثة قبل إرساله. |
 | `chat.conversation-created` | أُنشئت محادثة (النموذج، النطاق). |
 | `chat.conversation-updated` | غُيّرت إعدادات محادثة (النموذج، المشاريع، البحث في الويب، الاستدلال، الخيارات: القديم ← الجديد؛ لا يُسجَّل من العنوان الجديد سوى أنه تغيّر). |
 | `chat.conversation-deleted` | حُذفت محادثة. |
@@ -522,6 +525,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | `chat.analytics-exported` | *(قراءة)* صدّر مسؤول تحليلات المحادثة (CSV). |
 | `chat.settings-changed` | غُيّرت إعدادات المحادثة (القديم ← الجديد). |
 | `chat.remote-endpoints-consented` | وافق مسؤول على إرسال الأسئلة والمقتطفات إلى نقاط نهاية النماذج على أجهزة أخرى. |
+| `chat.private-network-http-consented` | وافق مسؤول على إرسال الأسئلة والمقتطفات ومفتاح API دون تشفير (عبر HTTP العادي) إلى نقاط نهاية النماذج في الشبكة الخاصة. |
 | `chat.web-search-consented` | وافق مسؤول على إرسال الأسئلة إلى موفّر البحث في الويب. |
 | `chat.web-search-tested` | اختُبر موفّر البحث في الويب. |
 | `chat.secret-stored` | خُزّنت قيمة سرية للمحادثة (رمز Hugging Face، مفتاح OpenAI)؛ لا تُسجَّل القيمة مطلقًا. |

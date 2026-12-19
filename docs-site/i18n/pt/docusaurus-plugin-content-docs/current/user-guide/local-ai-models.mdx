@@ -44,14 +44,13 @@ o ContextIndex pode **descarregar modelos inativos** para poupar memória e ener
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Modelos carregados</span>: os [blocos de resumo](#summary-tiles) e um [cartão por modelo](#anatomy-of-a-model-card).
    Atualiza-se a cada 2 segundos enquanto o separador do navegador está visível e de imediato quando um modelo muda de estado.
 
-A secção tem o título <span class="ci-ui" data-key="AiStatus">Estado</span>, com a nota <span class="ci-ui" data-key="AiStatusHint">O chat está desativado até o ativar. Enquanto estiver
-desativado, não é carregado nenhum modelo nem nenhum runtime nativo; o MCP e a pesquisa não são afetados.</span>
+A secção tem o título <span class="ci-ui" data-key="AiStatus">Estado</span>, com a nota <span class="ci-ui" data-key="AiStatusHint">O chat está ativado por predefinição. Sem um modelo de chat instalado, e enquanto o chat estiver desativado, não é carregado nenhum modelo nem nenhum runtime nativo; o MCP e a pesquisa não são afetados.</span>
 
 ### Ativar o chat de IA {#enable-the-ai-chat}
 
 | Elemento | O que faz |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Ativar o chat de IA</span> | Ativa o chat de IA para todos: <span class="ci-ui" data-key="AiEnableChatHint">Os utilizadores com sessão iniciada podem então fazer perguntas sobre os projetos que podem ler.</span> Desativado por predefinição. Ao desativá-lo, todos os modelos são descarregados (cada um após terminar as respostas em curso). |
+| <span class="ci-ui" data-key="AiEnableChat">Ativar o chat de IA</span> | Ativa o chat de IA para todos: <span class="ci-ui" data-key="AiEnableChatHint">Os utilizadores com sessão iniciada podem então fazer perguntas sobre os projetos que podem ler.</span> Ativado por predefinição (uma definição guardada é mantida). Ao desativá-lo, todos os modelos são descarregados (cada um após terminar as respostas em curso). |
 
 O interruptor fica desativado e uma nota indica <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">O chat de IA está desativado pela configuração do servidor
 (ContextIndex:Chat:Allowed=false).</span>, quando a configuração do servidor proíbe o chat. Só a configuração pode alterar isso.
@@ -594,7 +593,7 @@ cartões do catálogo, na tabela dos outros modelos instalados e nos resultados 
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="O catálogo filtrado pelos modelos que leem imagens: o filtro, o contador e o Gemma 3 com o distintivo Lê imagens"
+  alt="O catálogo filtrado pelos modelos que leem imagens: o filtro, o contador e um modelo com o distintivo Lê imagens"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -617,7 +616,7 @@ desconhecida e não é mostrado nenhum distintivo.
 | Ollama | As capacidades do modelo segundo `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Aceita imagens segundo o Ollama (as capacidades do modelo).</span> |
 | Endpoint compatível com OpenAI | As informações do modelo de `/v1/models`, quando o servidor as fornece (modalidades de entrada, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Aceita imagens segundo as informações do modelo do endpoint.</span> |
 
-O catálogo só descarrega o ficheiro do modelo. O Gemma 3 lê imagens assim que o seu ficheiro de projetor estiver na pasta do modelo:
+Os modelos Qwen3-VL do catálogo (2B para PCs mais pequenos, 8B para PCs maiores) são descarregados com o respetivo projetor e leem imagens de imediato. No caso do Gemma 3, o catálogo só descarrega o ficheiro do modelo. O Gemma 3 lê imagens assim que o seu ficheiro de projetor estiver na pasta do modelo:
 descarregue `mmproj-model-f16.gguf` do repositório do modelo no Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) e copie-o para junto do ficheiro
 do modelo. Até lá, o cartão indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta o projetor</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo só lê imagens com o seu ficheiro de projetor multimodal (mmproj), que não está instalado: coloque-o ao lado do ficheiro do modelo, na pasta do modelo.</span>
 
@@ -824,6 +823,48 @@ usar HTTPS. O consentimento fica registado na auditoria e a secção mostra depo
   name="ai-models/remote-consent"
   pending
   alt="A caixa de confirmação para pontos finais noutras máquinas"
+/>
+
+#### HTTP não encriptado na rede privada {#private-network-http}
+
+Um servidor de modelos na sua própria rede muitas vezes não tem certificado. Para um servidor assim, ative <span class="ci-ui" data-key="AiAllowPrivateHttp">Permitir HTTP não encriptado na rede privada</span>
+(disponível enquanto os endpoints noutras máquinas estiverem permitidos; desativá-los também o desativa). O interruptor abre
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Permitir HTTP não encriptado na rede privada?</span>; selecione
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Compreendo que o texto e a chave de API circulam sem encriptação na rede privada.</span> e confirme com
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">Permitir</span>; caso contrário, o interruptor volta atrás. O consentimento fica registado na auditoria
+(`chat.private-network-http-consented`, e a própria alteração como `chat.settings-changed` com o valor antigo e o novo), e a secção mostra depois
+<span class="ci-ui" data-key="AiPrivateHttpConsentBy">HTTP não encriptado na rede privada permitido por … em ….</span>
+
+As perguntas, os excertos de origem, as respostas e a chave de API circulam então sem encriptação: qualquer pessoa no caminho de rede pode lê-los
+e alterá-los. Utilize-o apenas numa rede que controla; o HTTPS continua a ser a opção mais segura. O ContextIndex limita o resto:
+
+- Um endpoint `http://` só é utilizado quando **todos** os endereços para os quais o respetivo nome é resolvido estão numa rede privada:
+  `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` ou `fc00::/7` (endereços IPv6 locais únicos, também escritos como endereços IPv6 mapeados
+  em IPv4), ou nesta máquina (loopback). Os endereços de ligação local (`169.254.0.0/16`, `fe80::/10`, onde respondem os serviços de metadados
+  das clouds), `0.0.0.0`, multicast, NAT de operador (`100.64.0.0/10`) e endereços públicos são recusados; um nome que é resolvido para um único
+  endereço público entre endereços privados é recusado por completo.
+- O nome é resolvido e verificado em cada nova ligação, e a ligação é feita para o próprio endereço verificado, pelo que uma resposta DNS
+  alterada (DNS rebinding) não a pode redirecionar.
+- Estas ligações nunca utilizam um proxy e os redirecionamentos nunca são seguidos.
+- Por isso, a chave de API nunca é enviada sem encriptação para um endereço público. Quando o endpoint muda de esquema, anfitrião ou porta, a
+  chave guardada é removida e tem de ser introduzida novamente.
+- Ao guardar, o nome é verificado uma vez: se for resolvido para um endereço fora da rede privada, o campo de URL mostra
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">O HTTP não encriptado só é permitido para endereços da rede privada (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); llm.example.org não é um deles.</span>
+  Um nome que não pode ser resolvido nesse momento é guardado e verificado ao ligar.
+
+Através da API HTTP, `allowPrivateNetworkHttp=true` requer `privateNetworkHttpConsent=true`; na CLI:
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="A caixa de diálogo de confirmação para HTTP não encriptado para endpoints de modelos da rede privada"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="Os endpoints de modelos opcionais com HTTP não encriptado na rede privada ativado e o respetivo aviso"
 />
 
 ### Pesquisa na Web {#web-search}

@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
@@ -90,7 +91,7 @@ public sealed class VectorSearchDispatcher(IExtensionPointResolver resolver, ISe
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                logger.LogWarning(ex, "The vector search backend {Backend} could not prepare project {Project}", backend.Key, projectId);
+                logger.LogWarning(ex, "The vector search backend {Backend} could not prepare project {Project}", backend.Key, LogText.OneLine(projectId));
                 resolver.ReportFallback(PluginExtensionPoints.VectorSearch, backend.Key, "Preparing a project failed: " + ex.GetType().Name);
             }
         });

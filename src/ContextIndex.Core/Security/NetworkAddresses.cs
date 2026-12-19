@@ -59,6 +59,86 @@ public static class NetworkAddresses
     }
 
     /// <summary>
+    /// True for addresses of a private network: IPv4 RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) and IPv6 unique local
+    /// addresses (fc00::/7), also written as IPv4-mapped IPv6 (::ffff:10.0.0.1). Not link-local (169.254.0.0/16, fe80::/10: cloud
+    /// metadata), not carrier-grade NAT (100.64.0.0/10), not the deprecated site-local fec0::/10, not loopback, unspecified,
+    /// multicast or broadcast; IPv6 addresses that embed an IPv4 address (NAT64, 6to4, IPv4-compatible) are not private either.
+    /// </summary>
+    public static bool IsPrivateNetwork(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        if (address.AddressFamily == AddressFamily.InterNetwork)
+        {
+            var b = address.GetAddressBytes();
+            return b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168);
+        }
+        return address.AddressFamily == AddressFamily.InterNetworkV6 && address.IsIPv6UniqueLocal;
+    }
+
+    /// <summary>
+    /// The addresses a plain-HTTP connection to a model server in the private network may use: <see cref="IsPrivateNetwork"/> or
+    /// loopback (the traffic does not leave this machine).
+    /// </summary>
+    public static bool IsPrivateNetworkOrLoopback(IPAddress address) =>
+        IsPrivateNetwork(address) || IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
+
+    /// <summary>
+    /// A handler for plain HTTP to servers in the private network (chat model endpoints): every address the host resolves to must be
+    /// accepted by <see cref="IsPrivateNetworkOrLoopback"/>, otherwise nothing is connected to (a name that resolves to one public
+    /// address among private ones is refused as a whole). The connection is made to the checked address itself, so a second DNS
+    /// answer (rebinding) cannot redirect it; every new connection resolves and checks again. No proxy (it would receive the text and
+    /// the API key unencrypted and hide the destination), no redirects. <paramref name="resolve"/> replaces DNS (tests).
+    /// </summary>
+    public static SocketsHttpHandler CreatePrivateNetworkHandler(TimeSpan connectTimeout,
+        Func<string, CancellationToken, Task<IPAddress[]>>? resolve = null) => new()
+    {
+        AllowAutoRedirect = false,
+        ConnectTimeout = connectTimeout,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+        UseProxy = false,
+        ConnectCallback = (context, cancellationToken) => ConnectPrivateAsync(context, resolve ?? ((host, ct) => Dns.GetHostAddressesAsync(host, ct)), cancellationToken),
+    };
+
+    /// <summary>
+    /// The addresses <paramref name="host"/> resolves to when all of them are in the private network (or loopback); otherwise an
+    /// <see cref="HttpRequestException"/> naming the first refused address.
+    /// </summary>
+    public static async Task<IPAddress[]> ResolvePrivateNetworkAsync(string host, Func<string, CancellationToken, Task<IPAddress[]>> resolve,
+        CancellationToken cancellationToken)
+    {
+        var addresses = IPAddress.TryParse(host.Trim('[', ']'), out var literal) ? [literal] : await resolve(host, cancellationToken);
+        if (addresses.Length == 0) throw new HttpRequestException($"Refusing to connect to {host} over plain HTTP: it resolves to no address.");
+        if (addresses.FirstOrDefault(a => !IsPrivateNetworkOrLoopback(a)) is { } refused)
+            throw new HttpRequestException($"Refusing to connect to {host} over plain HTTP: it resolves to {refused}, which is not in a private network " +
+                                           "(10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7).");
+        return addresses;
+    }
+
+    private static async ValueTask<Stream> ConnectPrivateAsync(SocketsHttpConnectionContext context, Func<string, CancellationToken, Task<IPAddress[]>> resolve,
+        CancellationToken cancellationToken)
+    {
+        var host = context.DnsEndPoint.Host;
+        var addresses = await ResolvePrivateNetworkAsync(host, resolve, cancellationToken);
+        Exception? last = null;
+        foreach (var address in addresses)
+        {
+            var target = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+            var socket = new Socket(target.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+            try
+            {
+                await socket.ConnectAsync(new IPEndPoint(target, context.DnsEndPoint.Port), cancellationToken);
+                return new NetworkStream(socket, ownsSocket: true);
+            }
+            catch (SocketException ex)
+            {
+                socket.Dispose();
+                last = ex;
+            }
+        }
+        throw new HttpRequestException($"Could not connect to {host}.", last);
+    }
+
+    /// <summary>
     /// A handler whose connections only reach addresses accepted by <paramref name="isAllowed"/> (checked on every address the
     /// host resolves to, at connect time, so DNS rebinding cannot bypass it). Redirects are never followed. A configured HTTP
     /// proxy is connected to as configured when <paramref name="useProxy"/> is set.

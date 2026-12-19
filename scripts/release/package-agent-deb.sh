@@ -8,6 +8,7 @@
 #   /usr/bin/contextindex-agent                        the archive's single-file executable, unchanged
 #   /usr/lib/systemd/user/contextindex-agent.service   the user unit (packaging/agent-linux), enabled for every user by postinst
 #   /etc/contextindex-agent/agent.json                 the machine configuration, a conffile (upgrades keep the administrator's changes)
+#   /etc/xdg/autostart/contextindex-agent-tray.desktop the tray icon on desktops (packaging/agent-linux), a conffile
 #   /usr/share/doc/contextindex-agent/                 README.md, THIRD-PARTY-NOTICES.md, copyright, changelog.gz
 #   maintainer scripts                                 packaging/deb-agent (postinst, prerm, postrm): the users' data is never touched
 # Version: X.Y.Z stays X.Y.Z, X.Y.Z-PRE becomes X.Y.Z~PRE ("~" sorts before everything, so 0.9.0~beta.1 < 0.9.0~rc.1 < 0.9.0).
@@ -26,7 +27,7 @@ mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 STAGE=$WORK/stage; PKG=$WORK/pkg; DOC=$PKG/usr/share/doc/contextindex-agent
-mkdir -p "$STAGE" "$PKG/usr/bin" "$PKG/usr/lib/systemd/user" "$PKG/etc/contextindex-agent" "$DOC" "$PKG/usr/share/lintian/overrides" "$PKG/DEBIAN"
+mkdir -p "$STAGE" "$PKG/usr/bin" "$PKG/usr/lib/systemd/user" "$PKG/etc/contextindex-agent" "$PKG/etc/xdg/autostart" "$DOC" "$PKG/usr/share/lintian/overrides" "$PKG/DEBIAN"
 tar -xzf "$ARCHIVE" -C "$STAGE" --strip-components=1 --no-same-owner
 for file in contextindex-agent README.md LICENSE.md THIRD-PARTY-NOTICES.md VERSION; do
   [ -f "$STAGE/$file" ] || { echo "error: $ARCHIVE is not a client agent archive (no $file)" >&2; exit 1; }
@@ -37,6 +38,7 @@ ARCHIVE_VERSION=$(tr -d '\r\n' < "$STAGE/VERSION")
 install -m 0755 "$STAGE/contextindex-agent" "$PKG/usr/bin/contextindex-agent"
 install -m 0644 "$ROOT/packaging/agent-linux/contextindex-agent.service" "$PKG/usr/lib/systemd/user/contextindex-agent.service"
 install -m 0644 "$ROOT/packaging/agent-linux/agent.json" "$PKG/etc/contextindex-agent/agent.json"
+install -m 0644 "$ROOT/packaging/agent-linux/contextindex-agent-tray.desktop" "$PKG/etc/xdg/autostart/contextindex-agent-tray.desktop"
 install -m 0644 "$STAGE/README.md" "$STAGE/THIRD-PARTY-NOTICES.md" "$DOC/"
 find "$PKG" -type d -exec chmod 0755 {} +
 
@@ -69,7 +71,7 @@ Description: ContextIndex client agent: syncs folders to a ContextIndex server
  /etc/contextindex-agent/agent.json. Each user connects the computer once with
  "contextindex-agent enroll". Removing the package keeps every user's data.
 EOF
-echo "/etc/contextindex-agent/agent.json" > "$PKG/DEBIAN/conffiles"
+printf '%s\n' /etc/contextindex-agent/agent.json /etc/xdg/autostart/contextindex-agent-tray.desktop > "$PKG/DEBIAN/conffiles"
 install -m 0755 "$ROOT/packaging/deb-agent/postinst.sh" "$PKG/DEBIAN/postinst"
 install -m 0755 "$ROOT/packaging/deb-agent/prerm.sh" "$PKG/DEBIAN/prerm"
 install -m 0755 "$ROOT/packaging/deb-agent/postrm.sh" "$PKG/DEBIAN/postrm"

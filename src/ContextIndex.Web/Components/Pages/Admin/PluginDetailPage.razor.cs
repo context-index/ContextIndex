@@ -80,7 +80,7 @@ public partial class PluginDetailPage
         await TryAsync(async () =>
         {
             var overview = await QueryAdminAsync((sp, scope, ct) => sp.GetRequiredService<PluginAdministrationService>().GetOverviewAsync(scope, ct));
-            if (id == this.PluginId) this.plugin = overview.Plugins.FirstOrDefault(p => (p.PluginId ?? p.ExpectedPluginId) == id);
+            if (id == this.PluginId) this.plugin = overview.Plugins.FirstOrDefault(p => NameText.Or(p.PluginId, p.ExpectedPluginId) == id);
         });
         if (id == this.PluginId) this.loading = false;
     }

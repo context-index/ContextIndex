@@ -19,6 +19,7 @@ Bir çözümleyici bağlantılı bir proje belirttiğinde `get_entity_relationsh
 
 | Araç | Sağladığı yanıtlar | Tipik soru |
 |---|---|---|
+| [`search_documentation`](#search_documentation) | Sayfa bağlantılarıyla birlikte ContextIndex dokümantasyonundan bölümler | "Kontrol panelinde nasıl proje eklerim?" |
 | [`search_knowledge`](#search_knowledge) | Kaynak atıflarıyla birlikte belge ve kod bölümleri | "Sipariş durumu nerede değiştiriliyor?" |
 | [`get_document`](#get_document) | Satır aralıklarına göre tek bir belgenin metni | "schema.sql dosyasının 40–80. satırlarını gösterin." |
 | [`get_json_value`](#get_json_value) | Dosyayı okumadan, JSON Pointer ile bir JSON belgesinin tek bir değeri | "evidence.json içinde 12. vakanın sonucu nedir?" |
@@ -182,6 +183,21 @@ bilgiye dayanması gereken ajanlar `approvedOnly=true` ve/veya `committedOnly=tr
 
 Üst sınırın üzerindeki değerler bu sınıra düşürülür (hata verilmez); 1'in altındaki değerler 1'e yükseltilir. Bu ayarlar,
 yöneticilerin sistem ayarlarıdır (bkz. [Ayarlar](../administration/settings.mdx)).
+
+## search_documentation {#search_documentation}
+
+> Search ContextIndex's own documentation (the version of this server): how ContextIndex and its dashboard work, their
+> pages, settings and features, installation, MCP, API and CLI. Use it first for every question about ContextIndex
+> itself and give the page url with the answer; when no result covers the question, say that the documentation does not
+> cover it instead of guessing. It never searches the user's projects (use search_knowledge for those).
+
+| Bağımsız değişken | Tür | Varsayılan | Kurallar |
+|---|---|---|---|
+| `query` | string | **zorunlu** | Aranacak sözcükler. Ürün adı ve soru sözcükleri dikkate alınmaz. |
+| `language` | string | `en` | `en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el` veya `ar`. Bilinmeyen kod İngilizce sayılır; bir dilde eşleşme yoksa İngilizce sayfalarla yanıt verilir. |
+| `limit` | integer | `5` | 1–10 aralığına sınırlanır. |
+
+**Sonuç.** `query`, `results[]` (`title`, `url`, `text`) ve hiçbir şey eşleşmediğinde `note`. Sayfalar, sunucunun kendi sürümünün dokümantasyonudur ve sunucuyla birlikte gelir: hiçbir proje okunmaz, model veya ağ gerekmez. `url` dokümantasyon sitesini gösterir (`ContextIndex:Documentation:BaseUrl`) ve dokümantasyon bağlantıları kapalıysa boştur.
 
 ## search_knowledge {#search_knowledge}
 

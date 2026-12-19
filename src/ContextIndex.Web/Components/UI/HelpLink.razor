@@ -17,9 +17,11 @@
 @code {
     /// <summary>Address of the documentation site; empty or invalid hides the icon.</summary>
     [Parameter] public string? BaseUrl { get; set; }
+    /// <summary>The documentation version the page link opens (<c>0.9</c>, <c>next</c>; DocumentationOptions.ResolveVersion); null: the latest release.</summary>
+    [Parameter] public string? Version { get; set; }
     [Parameter] public string? Class { get; set; }
 
-    private string? Href => DocumentationLinks.For(BaseUrl, Navigation.ToBaseRelativePath(Navigation.Uri), CircuitCulture.UiCulture);
+    private string? Href => DocumentationLinks.For(BaseUrl, Navigation.ToBaseRelativePath(Navigation.Uri), CircuitCulture.UiCulture, Version);
 
     // The page of the docs follows the screen: re-render when an interactive page changes the address.
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;

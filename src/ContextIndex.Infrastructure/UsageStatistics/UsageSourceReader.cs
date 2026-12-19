@@ -120,7 +120,7 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
             .Where(u => u.Timestamp >= from && u.Timestamp < to)
             .Select(u => new
             {
-                u.Timestamp, u.Model, u.Status, u.NewConversation, u.ProjectSearch, u.PromptTokens, u.CompletionTokens, u.DurationMs, u.FirstTokenMs,
+                u.Timestamp, u.Model, u.Status, u.NewConversation, u.ProjectSearch, u.DocumentationOnly, u.PromptTokens, u.CompletionTokens, u.DurationMs, u.FirstTokenMs,
                 u.ToolCalls, u.WebSearches,
             })
             .ToListAsync(cancellationToken);
@@ -138,6 +138,7 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
             set.Add(UsageMetrics.ChatTools, a.ToolCalls, ("kind", "project_tools"));
             set.Add(UsageMetrics.ChatTools, a.WebSearches, ("kind", "web_search"));
             if (a.ProjectSearch) set.Add(UsageMetrics.ChatTools, 1, ("kind", "project_search"));
+            if (a.DocumentationOnly) set.Add(UsageMetrics.ChatTools, 1, ("kind", "documentation_mode"));
         }
 
         var loads = await db.ChatModelEvents.AsNoTracking()

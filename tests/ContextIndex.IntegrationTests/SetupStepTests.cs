@@ -3,6 +3,10 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Net;
+using ContextIndex.Core.Settings;
+using ContextIndex.Core.Versioning;
+using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Web.Security;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +27,15 @@ public sealed class SetupStepTests
     private sealed class ContainerFactory : WebTestFactory
     {
         protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?> { ["DOTNET_RUNNING_IN_CONTAINER"] = "true" };
+    }
+
+    /// <summary>A server without internet access: the model downloads go to a closed port.</summary>
+    private sealed class OfflineFactory : WebTestFactory
+    {
+        protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+        {
+            ["ContextIndex:Models:DownloadBaseUrl"] = "http://127.0.0.1:9", ["ContextIndex:Chat:DownloadBaseUrl"] = "http://127.0.0.1:9",
+        };
     }
 
     private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, Dictionary<string, string> form)
@@ -65,7 +78,8 @@ public sealed class SetupStepTests
         var database = await client.GetStringAsync("/account/setup?step=database");
         Assert.Contains("data-step=\"database\"", database, StringComparison.Ordinal);
         Assert.Contains("data-enhance", database, StringComparison.Ordinal);
-        Assert.Contains("data-step=\"administrator\"", await client.GetStringAsync("/account/setup?step=administrator"), StringComparison.Ordinal);
+        // The administrator step opens once the models were chosen.
+        Assert.Contains("data-step=\"models\"", await client.GetStringAsync("/account/setup?step=administrator"), StringComparison.Ordinal);
         var actions = await AuditActionsAsync(factory);
         Assert.Contains("setup.token-rejected", actions);
         Assert.Contains("setup.token-accepted", actions);
@@ -164,7 +178,12 @@ public sealed class SetupStepTests
         await VerifyTokenAsync(factory, client);
 
         var usage = await PostAsync(client, "/account/setup/usage", new() { ["usageStatistics"] = "true" });
-        Assert.Equal("/account/setup?step=administrator", usage.Headers.Location?.ToString());
+        Assert.Equal("/account/setup?step=models", usage.Headers.Location?.ToString());
+        var models = await PostAsync(client, "/account/setup/models", new()
+        {
+            ["embeddingModel"] = SetupModels.SmallestEmbedding, ["chatModel"] = SetupModels.SmallestChat, ["acceptModelLicenses"] = "true",
+        });
+        Assert.Equal("/account/setup?step=administrator", models.Headers.Location?.ToString());
         var administrator = await client.GetStringAsync("/account/setup?step=administrator");
         Assert.Contains("name=\"usageStatistics\" value=\"true\"", administrator, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"usageFeatureUsage\"", administrator, StringComparison.Ordinal);
@@ -196,6 +215,66 @@ public sealed class SetupStepTests
         Assert.Contains(created.Headers.GetValues("Set-Cookie"), c => c.StartsWith(SetupDrafts.CookieName + "=;", StringComparison.Ordinal));
         using var scope = factory.Services.CreateScope();
         Assert.False(await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync());
+    }
+
+    [Fact]
+    public async Task The_chosen_models_become_the_defaults_and_the_setup_finishes_without_internet_access()
+    {
+        await using var factory = new OfflineFactory();
+        await factory.InitializeDatabaseAsync();
+        var client = factory.CreateClientFrom("203.0.113.54");
+        // Without the token the step (and this server's hardware) is not shown.
+        Assert.Contains("data-step=\"token\"", await client.GetStringAsync("/account/setup?step=models"), StringComparison.Ordinal);
+        await VerifyTokenAsync(factory, client);
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/account/setup?step=models"));
+        Assert.Contains("data-step=\"models\"", page, StringComparison.Ordinal);
+        // A model of each kind is preselected (which one depends on the hardware), and the version is shown.
+        Assert.Matches("name=\"embeddingModel\" value=\"[^\"]+\" checked", page);
+        Assert.Matches("name=\"chatModel\" value=\"[^\"]+\" checked", page);
+        Assert.Contains("ContextIndex " + ProductInfo.Current.Version, page, StringComparison.Ordinal);
+
+        var refused = await PostAsync(client, "/account/setup/models", new() { ["embeddingModel"] = "no-such-model" });
+        var location = refused.Headers.Location?.ToString() ?? "";
+        Assert.StartsWith("/account/setup?step=models&error=models&result=", location, StringComparison.Ordinal);
+        var problems = await client.GetStringAsync(location);
+        foreach (var field in new[] { "embeddingModel", "chatModel", "acceptModelLicenses" })
+            Assert.Contains($"href=\"#{field}\"", problems, StringComparison.Ordinal);
+        Assert.Contains("data-step=\"models\"", await client.GetStringAsync("/account/setup?step=administrator"), StringComparison.Ordinal);
+
+        Dictionary<string, string> Choice() => new()
+        {
+            ["embeddingModel"] = ModelCatalog.Fp16ModelId, ["chatModel"] = SetupModels.SmallestChat, ["acceptModelLicenses"] = "true",
+        };
+        var chosen = await PostAsync(client, "/account/setup/models", Choice());
+        Assert.Equal("/account/setup?step=administrator", chosen.Headers.Location?.ToString());
+        Assert.Contains($"name=\"embeddingModel\" value=\"{ModelCatalog.Fp16ModelId}\"", await client.GetStringAsync("/account/setup?step=administrator"),
+            StringComparison.Ordinal);
+        // Nothing is downloaded or changed before the administrator exists.
+        Assert.DoesNotContain(await AuditActionsAsync(factory), a => a.StartsWith("model.", StringComparison.Ordinal) || a.StartsWith("chat.", StringComparison.Ordinal)
+                                                                      || a == "setup.models-chosen");
+
+        var form = Choice();
+        (form["userName"], form["password"], form["confirmPassword"]) = ("owner", WebTestFactory.AdminPassword, WebTestFactory.AdminPassword);
+        var created = await PostAsync(client, "/account/setup", form);
+        Assert.Equal(WebTestFactory.AfterSetupLocation, created.Headers.Location?.ToString());
+
+        using var scope = factory.Services.CreateScope();
+        var profile = await scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>().GetDefaultAsync();
+        Assert.Equal(ModelCatalog.Fp16ModelId, profile?.Model);
+        var settings = await scope.ServiceProvider.GetRequiredService<IChatSettingsStore>().GetAsync();
+        Assert.Equal("local:" + SetupModels.SmallestChat, settings.DefaultModel);
+        var actions = await AuditActionsAsync(factory);
+        foreach (var action in new[] { "setup.models-chosen", "embedding-profile.created", "model.download-started", "chat.model-license-accepted", "chat.model-download-started" })
+            Assert.Contains(action, actions);
+        // Both downloads fail in the background (no internet access); they can be retried under Administration.
+        for (var i = 0; i < 600 && !(actions.Contains("model.download-failed") && actions.Contains("chat.model-download-failed")); i++)
+        {
+            await Task.Delay(200);
+            actions = await AuditActionsAsync(factory);
+        }
+        Assert.Contains("model.download-failed", actions);
+        Assert.Contains("chat.model-download-failed", actions);
     }
 
     [Theory]

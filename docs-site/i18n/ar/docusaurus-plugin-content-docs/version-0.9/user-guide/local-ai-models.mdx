@@ -1,0 +1,993 @@
+---
+title: نماذج الذكاء الاصطناعي المحلية
+description: تحميل نماذج المحادثة المحلية ومراقبتها وضبطها. قسم الحالة ولوحة GPU وكل جزء من بطاقة النموذج وإعدادات كل نموذج وأحداث النماذج.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**نماذج الذكاء الاصطناعي المحلية** هي الصفحة التي يشغّل فيها المسؤول النماذج اللغوية التي تستخدمها [محادثة الذكاء الاصطناعي](./ai-chat) على هذا الخادم. تعمل النماذج
+داخل ContextIndex باستخدام llama.cpp، على CPU أو على GPU عبر Vulkan. لا يغادر الجهاز أي شيء، ولا يُنزَّل أو يُحمَّل أي شيء
+دون إجراء منك.
+
+افتحها من الشريط الجانبي ضمن **الذكاء الاصطناعي ← نماذج الذكاء الاصطناعي المحلية** (العنوان `/admin/ai-models`). لا تظهر إلا للمسؤولين.
+
+تعرض علامة التبويب <span class="ci-ui" data-key="AiRtFilterLoaded">المحمّلة</span> حالة التشغيل وتفاصيل معالج الرسومات وبطاقات النماذج. لإدارة الملفات على القرص، افتح <span class="ci-ui" data-key="AiInstalled">مثبَّت</span>. ولتصفح الدليل أو البحث في Hugging Face، افتح <span class="ci-ui" data-key="AiModelsTabFind">البحث عن نماذج</span>. تجد حدود التشغيل ورموز الوصول والموافقات وتعليمات التثبيت دون اتصال في <span class="ci-ui" data-key="AiSettings">الإعدادات</span>.
+
+:::info[ما المقصود بالنموذج «المحمَّل»]
+
+النموذج المنزَّل هو ملف على القرص (ملف GGUF). ولكي يجيب، يجب **تحميله**: أي قراءته إلى الذاكرة، وإلى GPU عند
+استخدامها. يستغرق التحميل من ثوانٍ إلى دقيقة؛ أما النموذج المحمَّل فيجيب فورًا. تستهلك النماذج المحمَّلة الذاكرة حتى عندما لا يطرح أحد أي سؤال، ولذلك
+يمكن لـ ContextIndex **إلغاء تحميل النماذج الخاملة** لتوفير الذاكرة والطاقة (توفير الطاقة)، ثم تحميلها مجددًا عند الحاجة.
+
+:::
+
+## قسم الحالة {#the-status-section}
+
+<Screenshot
+  name="ai-models/status"
+  alt="قسم الحالة: المفتاح والمعلومات ولوحة GPU والنماذج المحمَّلة مع بطاقاتها"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'facts'},
+    {n: 3, region: 'gpu'},
+    {n: 4, region: 'panel'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiEnableChat">تفعيل محادثة الذكاء الاصطناعي</span>: المفتاح الرئيسي.
+2. المعلومات: النموذج الافتراضي وبيئة التشغيل الأصلية والذاكرة والمعالجات.
+3. [لوحة GPU (Vulkan)](#the-gpu-vulkan-panel).
+4. <span class="ci-ui" data-key="AiRtLoadedModels">النماذج المحمَّلة</span>: [مربعات الملخص](#summary-tiles) و[بطاقة لكل نموذج](#anatomy-of-a-model-card).
+   يُحدَّث هذا الجزء كل 2 ثانية ما دامت علامة تبويب المتصفح ظاهرة، وفور تغيّر حالة أحد النماذج.
+
+يحمل القسم عنوان <span class="ci-ui" data-key="AiStatus">الحالة</span>، مع الملاحظة <span class="ci-ui" data-key="AiStatusHint">المحادثة مفعّلة افتراضيًا. ما دام لا يوجد نموذج محادثة مثبَّت، أو كانت المحادثة متوقفة، لا يُحمَّل أي نموذج ولا أي بيئة تشغيل أصلية؛ ولا يتأثر MCP والبحث.</span>
+
+### تفعيل محادثة الذكاء الاصطناعي {#enable-the-ai-chat}
+
+| العنصر | وظيفته |
+|---|---|
+| <span class="ci-ui" data-key="AiEnableChat">تفعيل محادثة الذكاء الاصطناعي</span> | يفعّل محادثة الذكاء الاصطناعي للجميع: <span class="ci-ui" data-key="AiEnableChatHint">يمكن بعد ذلك للمستخدمين الذين سجّلوا الدخول طرح أسئلة عن المشاريع التي يمكنهم قراءتها.</span> تكون مفعّلة افتراضيًا (ويبقى الإعداد المحفوظ كما هو). يؤدي إيقافها إلى إلغاء تحميل كل النماذج (كل نموذج بعد انتهاء الإجابات التي يولّدها حاليًا). |
+
+يكون المفتاح معطَّلًا، وتظهر الملاحظة <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">محادثة الذكاء الاصطناعي معطَّلة في إعدادات الخادم (ContextIndex:Chat:Allowed=false).</span>، عندما يمنع تكوين الخادم المحادثة. لا يمكن تغيير ذلك إلا من خلال التكوين.
+
+### المعلومات {#the-facts}
+
+| المعلومة | ما تعرضه |
+|---|---|
+| <span class="ci-ui" data-key="AiDefaultModel">النموذج الافتراضي</span> | النموذج الذي تستخدمه المحادثة عندما لا يختار أحد نموذجًا آخر، مثل `local:granite-3.3-2b-instruct-q4km`، مع حالته. تظهر <span class="ci-ui" data-key="AiNoneSelected">لم يُختر أي نموذج</span> حتى تعيّن نموذجًا. |
+| <span class="ci-ui" data-key="AiNativeRuntime">بيئة التشغيل الأصلية</span> | بنية llama.cpp المستخدمة، مثل `llama.cpp Vulkan` أو `llama.cpp CPU (AVX512)`. تظهر <span class="ci-ui" data-key="AiNativeNotLoaded">غير محمَّلة</span> قبل تحميل أول نموذج. |
+| <span class="ci-ui" data-key="AiMemory">الذاكرة وCPU</span> | <span class="ci-ui">… متاحة، … معالجات منطقية</span>: الذاكرة التي يُسمح لهذه العملية باستخدامها (الذاكرة الفعلية أو حد الحاوية) وعدد المعالجات المنطقية. |
+
+### الأزرار {#the-buttons}
+
+| الزر | متى يظهر | وظيفته |
+|---|---|---|
+| <span class="ci-ui" data-key="AiLoadDefault">تحميل النموذج الافتراضي</span> | عند تعيين نموذج افتراضي غير محمَّل | يحمّله الآن. يكون معطَّلًا أثناء توقف المحادثة. ثم تظهر: <span class="ci-ui">… محمَّل.</span> |
+| <span class="ci-ui" data-key="AiRtEjectAll">إلغاء تحميل الكل</span> | عند تحميل أكثر من نموذج واحد | يلغي تحميل كل النماذج، كل نموذج بعد انتهاء الإجابات التي يولّدها حاليًا. |
+| <span class="ci-ui" data-key="Refresh">تحديث</span> | دائمًا | يعيد قراءة لوحة GPU والمعلومات. لا تُحدَّث هذه البيانات تلقائيًا، بخلاف البطاقات. |
+
+## لوحة GPU (Vulkan) {#the-gpu-vulkan-panel}
+
+<Screenshot
+  name="ai-models/gpu-panel"
+  alt="لوحة GPU: الواجهة الخلفية والجهاز والطبقات على GPU وذاكرة الرسوميات ومؤشرات ترابط CPU والاختبار الذاتي ووحدات GPU المكتشفة"
+  marks={[
+    {n: 1, region: 'backend'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'layers'},
+    {n: 4, region: 'vram'},
+    {n: 5, region: 'threads'},
+    {n: 6, region: 'selftest'},
+    {n: 7, region: 'devices'},
+  ]}
+/>
+
+1. **الواجهة الخلفية**: <span class="ci-ui" data-key="AiGpuBackendGpu">GPU (Vulkan)</span> أو <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>، تليها
+   <span class="ci-ui" data-key="AiGpuEffective">يستخدمها النموذج المحمّل</span> (آخر نموذج حُمِّل) أو <span class="ci-ui" data-key="AiGpuPlanned">مخطط للتحميل التالي</span>
+   (لم يُحمَّل أي نموذج بعد: ما سيستخدمه التحميل التالي للنموذج الافتراضي). يوضّح زر **ⓘ**
+   <span class="ci-ui" data-key="AiGpuPlatformInfo">ما الأنظمة التي تدعم تسريع GPU؟</span>: <span class="ci-ui" data-key="AiGpuPlatformSupport">يعمل تسريع GPU (Vulkan) على Windows وLinux في أجهزة x64 مع برنامج تشغيل رسوميات حديث. أما على macOS وأجهزة ARM وصورة الحاوية فتعمل النماذج على CPU.</span>
+2. <span class="ci-ui" data-key="AiGpuDeviceLabel">الجهاز</span>: الاسم الكامل لوحدة GPU ونوعها (منفصلة أو مدمجة (ذاكرة مشتركة) أو افتراضية أو عارض
+   برمجي).
+3. <span class="ci-ui" data-key="AiGpuLayersLabel">الطبقات على GPU</span>: عدد طبقات النموذج التي تعمل على GPU، مثل `41 of 41`. تعمل الطبقات المتبقية على
+   CPU. يكون الأداء أسرع عندما تعمل كل الطبقات على GPU.
+4. <span class="ci-ui" data-key="AiGpuVram">ذاكرة الرسوميات</span>: بعد التحميل، <span class="ci-ui">… مستخدمة · … حرة من …</span> (مقيسة)؛ وقبله،
+   <span class="ci-ui">≈ … مطلوبة · … حرة</span> (تقديرية).
+5. <span class="ci-ui" data-key="AiGpuThreads">مؤشرات ترابط CPU</span>: مؤشرات الترابط التي تستخدمها llama.cpp: قيمة إعداد *مؤشرات الترابط* إن كانت محدَّدة؛ وإلا فتكون 4 على الأكثر إذا كان
+   النموذج بأكمله على GPU، أو نصف المعالجات المنطقية في غير ذلك (أي ما يقارب عدد الأنوية الفعلية؛ وجميعها إذا كان عددها 4 أو أقل؛ و32 على
+   الأكثر). ويظهر هذا العدد التلقائي لهذا الخادم تحت إعداد *مؤشرات الترابط*.
+6. <span class="ci-ui" data-key="AiGpuSelfTest">الاختبار الذاتي</span>: <span class="ci-ui">GPU … · CPU … وحدة نصية/ث</span> والنموذج الذي أُجري القياس باستخدامه (انظر
+   أدناه).
+7. <span class="ci-ui">وحدات GPU المكتشفة (n)</span>: كل جهاز Vulkan على الجهاز، مع نوعه وإصدار Vulkan والذاكرة والذاكرة الحرة
+   وما إذا كان قابلًا للاستخدام.
+
+### الاختبار الذاتي {#the-self-test}
+
+عند تحميل نموذج على GPU لأول مرة، يقيس ContextIndex ما إذا كانت GPU تحسّن الأداء فعلًا: يطلب من النموذج كتابة
+إجابة قصيرة (32 وحدة نصية، tokens) عن سؤال ثابت، مرة على GPU ومرة على CPU. لا تُستخدم GPU إلا إذا بلغت سرعتها 90 % على الأقل من
+سرعة CPU. تُحفَظ النتيجة لكل تركيبة من GPU وإصدار برنامج التشغيل وإصدار ContextIndex، ولذلك يُجرى الاختبار مجددًا بعد تحديث برنامج التشغيل أو
+التطبيق. وأثناء إجرائه، تعرض مرحلة التحميل <span class="ci-ui" data-key="ModelLoadPhase_self_test">اختبار GPU (عند التحميل الأول فقط)</span>.
+
+### عندما لا تُستخدم GPU {#when-the-gpu-is-not-used}
+
+تعرض اللوحة عندئذٍ السبب، وتحته تفصيل تقني:
+
+| الرسالة | ما يمكنك فعله |
+|---|---|
+| <span class="ci-msg" data-key="AiGpuReason_off">تسريع GPU متوقف في الإعدادات.</span> | اضبط *تسريع GPU* على تلقائي في الإعدادات أدناه. |
+| <span class="ci-msg" data-key="AiGpuReason_no_backend">لا تملك هذه المنصة واجهة GPU خلفية: يُسرَّع فقط Windows وLinux على x64؛ أما macOS وARM64 وصورة الحاوية فتعمل على CPU.</span> | هذا متوقَّع على هذه الأنظمة. |
+| <span class="ci-msg" data-key="AiGpuReason_no_loader">لم يُعثر على برنامج تشغيل Vulkan: ثبّت برنامج تشغيل GPU أو حدّثه (يتضمن Vulkan).</span> | ثبّت أحدث برنامج تشغيل من الشركة المصنّعة لوحدة GPU. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_failed">تعذّرت تهيئة برنامج تشغيل Vulkan (مشكلة في برنامج التشغيل أو جلسة سطح مكتب بعيد أو حساب خدمة بلا وصول إلى GPU).</span> | حدّث برنامج التشغيل؛ وشغّل ContextIndex في جلسة عادية أو باستخدام حساب يملك وصولًا إلى GPU. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">لم يستجب برنامج تشغيل Vulkan في الوقت المناسب.</span> | حدّث برنامج التشغيل، ثم اختر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_no_device">لا توجد GPU يمكن لـ llama.cpp استخدامها (لا توجد أصلًا، أو عارض برمجي، أو أقدم من Vulkan 1.2).</span> | يلزم توفر GPU تدعم Vulkan 1.2 أو أحدث. |
+| <span class="ci-msg" data-key="AiGpuReason_device_missing">لم يُعثر على GPU المختارة؛ يُستخدم الاختيار التلقائي.</span> | اختر GPU أخرى في الإعدادات أو على بطاقة النموذج. |
+| <span class="ci-msg" data-key="AiGpuReason_no_memory">لا تتسع ولو طبقة واحدة في ذاكرة الرسوميات الحرة.</span> | أغلق البرامج الأخرى التي تستخدم GPU، أو استخدم نموذجًا أصغر. |
+| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">وحدة GPU مدمجة: الذاكرة الحرة للنظام غير كافية (فهي تستخدم ذاكرة النظام، لذا فالحد هو ذاكرة النظام الحرة لا الذاكرة التي تراها وحدة GPU).</span> | حرّر ذاكرة النظام، أو استخدم GPU المخصصة. |
+| <span class="ci-msg" data-key="AiGpuReason_few_layers">يتسع أقل من نصف النموذج في ذاكرة الرسوميات الحرة؛ ونادرًا ما يكون ذلك أسرع من CPU.</span> | استخدم نموذجًا أصغر أو تكميمًا أقل حجمًا، أو حرّر ذاكرة الرسوميات. |
+| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">فشل الاختبار الذاتي لـ GPU على هذا الجهاز.</span> / <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">كانت GPU أبطأ بوضوح من CPU في الاختبار الذاتي.</span> | حدّث برنامج التشغيل، ثم اختر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_load_failed">فشل تحميل النموذج على GPU (غالبًا بسبب قلة ذاكرة الرسوميات)، لذا يعمل على CPU.</span> | حرّر ذاكرة الرسوميات، ثم اختر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_device_lost">تعطلت GPU أثناء إجابة (إعادة ضبط برنامج التشغيل أو إزالة الجهاز)؛ تُستخدم CPU حتى تعيد المحاولة.</span> | افحص برنامج التشغيل، ثم اختر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">لم تكتمل خطوة GPU سابقة (انتهت العملية أثناءها). تبقى GPU متوقفة حتى تعيد المحاولة.</span> | <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_restart_required">بدأ ContextIndex دون GPU صالحة للاستخدام، فيعمل بإصدار CPU من llama.cpp. أعد تشغيل ContextIndex لاستخدام GPU.</span> | أعد تشغيل ContextIndex. |
+
+يظهر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span> عندما تكون إعادة المحاولة مفيدة. يمحو حالات الفشل ونتائج الاختبار المحفوظة،
+ويفحص وحدات GPU مجددًا؛ وتستمر النماذج المحمَّلة في العمل، وتستخدم الخطة الجديدة عند تحميلها التالي. ثم تظهر:
+<span class="ci-ui" data-key="AiGpuRetried">أُعيد فحص GPU؛ سيستخدمها التحميل التالي للنموذج إذا كانت تعمل.</span>
+لمزيد من المساعدة: [لا تُستخدم GPU](../troubleshooting/gpu-not-used).
+
+## النماذج المحمَّلة {#loaded-models}
+
+### بطاقات الملخص {#summary-tiles}
+
+<Screenshot
+  name="ai-models/totals"
+  alt="مربعات الملخص: الإجابات والنماذج المحمَّلة والذاكرة المخصصة للنماذج وتوفير الطاقة وحِمل الجهاز"
+  marks={[
+    {n: 1, region: 'generations'},
+    {n: 2, region: 'loaded'},
+    {n: 3, region: 'memory'},
+    {n: 4, region: 'energy'},
+    {n: 5, region: 'machine'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiRtGenerations">الإجابات (كل النماذج)</span>: عدد الإجابات التي تُكتَب الآن من الحد المحدَّد في *عمليات التوليد المتزامنة* (افتراضيًا 4)،
+   وعدد الأسئلة المنتظرة (<span class="ci-ui" data-key="AiRtNoneWaiting">لا أحد في الانتظار</span> أو <span class="ci-ui">… في الانتظار</span>).
+2. <span class="ci-ui" data-key="AiRtLoadedModels">النماذج المحمَّلة</span>: عدد النماذج المحمَّلة من الحد المحدَّد في *أقصى عدد للنماذج المحمَّلة* (افتراضيًا 2)، وما إذا كانت النماذج
+   تُحمَّل تلقائيًا: <span class="ci-ui" data-key="AiRtAutoLoadOn">تُحمَّل النماذج تلقائيًا عند الحاجة</span> أو <span class="ci-ui" data-key="AiRtAutoLoadOff">التحميل التلقائي متوقف</span>.
+3. <span class="ci-ui" data-key="AiRtMemory">الذاكرة المخصصة للنماذج</span>: <span class="ci-ui">… محجوزة من …</span> و<span class="ci-ui">ميزانية من إجمالي ذاكرة قدره …</span>.
+   تحجز النماذج المحمَّلة مقدار الذاكرة المقدَّر لها (RAM، لا ذاكرة الرسوميات) ضمن ميزانية تبلغ افتراضيًا 75 % من
+   الذاكرة. يتحول الشريط إلى اللون الكهرماني عند تجاوز 90 %.
+4. <span class="ci-ui" data-key="AiRtEnergy">توفير الطاقة</span>: القاعدة السارية، مثل <span class="ci-ui">مُفعَّل: يُلغى تحميل النماذج الخاملة بعد 30 دقيقةً؛
+   كل ليلة (20:00–06:00)</span>، والجدول التالي أو النشط (<span class="ci-ui">الجدول التالي: … في …</span>،
+   <span class="ci-ui">الجدول … نشط حتى …</span>) والمنطقة الزمنية للخادم التي تُنفَّذ وفقها الجداول. عندما يكون توفير الطاقة
+   متوقفًا: <span class="ci-ui" data-key="AiRtEnergyOff">متوقف: تبقى النماذج محمَّلة حتى يُلغى تحميلها يدويًا</span>. ينقلك <span class="ci-ui" data-key="Edit">تعديل</span> إلى
+   الإعدادات.
+5. <span class="ci-ui" data-key="AiRtSystem">حِمل الجهاز</span>: <span class="ci-ui" data-key="MonProcessCpuChart">معالج ContextIndex</span> و<span class="ci-ui">CPU للنظام</span>
+   و<span class="ci-ui" data-key="AccelerationDevice">وحدة GPU</span> بالنسب المئوية. <span class="ci-ui" data-key="AiRtSystemHint">إجماليات هذا الجهاز: تعمل كل النماذج داخل عملية ContextIndex، لذلك لا يمكن نسبة استهلاك المعالج وGPU إلى نموذج واحد.</span> قيمة CPU هي نفسها التي يعرضها مراقب نظام التشغيل.
+
+عندما لا توجد بطاقة لأي نموذج، تعرض اللوحة <span class="ci-ui" data-key="AiRtEmptyAuto">لا يوجد نموذج محمَّل. يُحمَّل النموذج تلقائيًا لأول سؤال يحتاج إليه.</span>
+(أو، عندما يكون التحميل التلقائي متوقفًا، <span class="ci-ui" data-key="AiRtEmptyManual">لا يوجد نموذج محمَّل. التحميل التلقائي متوقف: حمِّل نموذجًا هنا أو في الكتالوج.</span>).
+
+تظهر بطاقة للنموذج عندما يكون محمَّلًا أو قيد التحميل أو قيد إلغاء التحميل أو في حالة فشل، وأثناء معالجة أسئلته أو انتظارها، ولمدة 24 ساعة بعد
+آخر نشاط له (تبقى أحداثه الأخيرة ظاهرة). تُرتَّب البطاقات حسب الحالة: النماذج التي تولّد إجابات أولًا، ثم المحمَّلة ثم التي يجري تحميلها ثم التي يجري إلغاء تحميلها ثم التي فشلت ثم
+غير المحمَّلة.
+
+## مكوّنات بطاقة النموذج {#anatomy-of-a-model-card}
+
+<Screenshot
+  name="ai-models/card-idle"
+  alt="بطاقة نموذج: الاسم وشارة الحالة وشارة افتراضي والجهاز وفتحات المحادثات والقياسات وتوفير الطاقة والمثيلات والأحداث الأخيرة والأزرار"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'chip'},
+    {n: 3, region: 'default'},
+    {n: 4, region: 'device-select'},
+    {n: 5, region: 'activity'},
+    {n: 6, region: 'chats'},
+    {n: 7, region: 'speed'},
+    {n: 8, region: 'uptime'},
+    {n: 9, region: 'per-chat'},
+    {n: 10, region: 'device'},
+    {n: 11, region: 'memory'},
+    {n: 12, region: 'unload'},
+    {n: 13, region: 'energy-rule'},
+    {n: 14, region: 'instances'},
+    {n: 15, region: 'events'},
+    {n: 16, region: 'actions'},
+  ]}
+/>
+
+1. **الاسم والمرجع**: اسم النموذج ومرجعه (`local:<id>`)؛ وهو المعرّف المستخدم في الإعدادات والسجلات وAPI.
+2. **شارة الحالة**: ما يفعله النموذج حاليًا. راجع [الحالات](#states).
+3. **الشارات**: <span class="ci-ui" data-key="AiIsDefault">افتراضي</span> للنموذج الافتراضي. لمزيد من الشارات، راجع [الشارات](#badges).
+4. <span class="ci-ui" data-key="AiGpuDeviceLabel">الجهاز</span>: الجهاز الذي يعمل عليه هذا النموذج. راجع [الجهاز](#device).
+5. **النشاط**: مربع لكل محادثة متوازية؛ تشير المربعات الممتلئة إلى الإجابات التي تُكتب، ويشير `+n` إلى الأسئلة المنتظرة. أثناء تحميل النموذج،
+   يحلّ [تقدّم التحميل](#loading-progress-and-phases) محل المربعات.
+6. <span class="ci-ui" data-key="AiRtChats">المحادثات</span>: <span class="ci-ui">… من … قيد التشغيل · … في الانتظار</span>. العدد الثاني هو سعة النموذج
+   (المحادثات المتوازية × المثيلات).
+7. <span class="ci-ui" data-key="AiRtSpeed">وحدات نصية في الثانية</span>: <span class="ci-ui">الآن … · الأخيرة …</span>. تشير *الآن* إلى مجموع سرعات كتابة الإجابات
+   الجارية؛ وتشير *الأخيرة* إلى سرعة آخر إجابة مكتملة. لا يُحتسب الوقت الذي يسبق الكلمة الأولى (قراءة السؤال
+   والمصادر). تظهر `–` عندما تكون السرعة غير معروفة.
+8. <span class="ci-ui" data-key="AiRtUptime">محمَّل منذ</span>: المدة التي مضت منذ تحميل النموذج، و<span class="ci-ui">خامل …</span>: المدة التي مضت منذ
+   آخر إجابة له.
+9. <span class="ci-ui" data-key="AiRtPerChat">لكل محادثة متوازية</span>: <span class="ci-ui">≈ … عند … وحدة نصية</span>: الذاكرة التي تتطلبها محادثة متوازية إضافية
+   عند طول سياق النموذج (ذاكرة التخزين المؤقت الخاصة بسياقها، إضافةً إلى نحو 300 MB من المخازن المؤقتة).
+10. <span class="ci-ui" data-key="AiGpuDeviceLabel">الجهاز</span> (مقيس): وحدة GPU والطبقات الموجودة عليها (<span class="ci-ui">41/41 طبقةً</span>)، أو
+    <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>؛ وتظهر <span class="ci-ui" data-key="AiPlPinnedShort">مثبّت</span> عندما يكون للنموذج إعداد جهاز خاص به. تشير أيقونة التحذير
+    إلى أن النموذج لجأ إلى CPU؛ ويوضّح تلميحها السبب.
+11. <span class="ci-ui" data-key="AiRtRamVram">الذاكرة</span>: <span class="ci-ui">RAM ≈ …</span> و<span class="ci-ui">VRAM … (مقيسة)</span> أو
+    <span class="ci-ui">VRAM ≈ …</span> (تقديرية).
+12. <span class="ci-ui" data-key="AiRtEnergy">توفير الطاقة</span>: العد التنازلي لإلغاء التحميل تلقائيًا. راجع [العد التنازلي لتوفير الطاقة](#energy-saving-countdown).
+13. <span class="ci-ui" data-key="AiRtEnergyRuleLabel">توفير الطاقة لهذا النموذج</span>: القاعدة التي تنطبق على هذا النموذج،
+    و<span class="ci-ui" data-key="AiRtEnergyModelEdit">التغيير لهذا النموذج</span>، الذي يفتح [إعدادات هذا النموذج](#settings-of-one-model).
+14. <span class="ci-ui">المثيلات (1)</span>: النسخ العاملة من النموذج. راجع [المثيلات](#instances).
+15. <span class="ci-ui">الأحداث الأخيرة (n)</span>: آخر خمسة أحداث، بدءًا من الأحدث، والرابط
+    <span class="ci-ui" data-key="AiRtAllEvents">كل أحداث هذا النموذج</span>. راجع [أحداث النماذج](#model-events).
+16. **الأزرار**: إلغاء التحميل يدويًا، أو إعادة التحميل أو التحميل، أو تعيينه افتراضيًا. راجع [الأزرار](#buttons).
+
+### الاستخدام المباشر {#live-usage}
+
+تحتوي كل بطاقة أيضًا على **جزء مباشر**: <span class="ci-ui" data-key="LuAnswering">يجيب عن المحادثات</span> (متحرك) أثناء بث الإجابة،
+أو <span class="ci-ui" data-key="LuReady">محمَّل، خامل</span> أو <span class="ci-ui" data-key="LuIdle">خامل</span>؛ و<span class="ci-ui" data-key="EmbSpeedColDevice">يعمل على</span> مع اسم الشركة المصنّعة لوحدة GPU
+(أو CPU، أو خادم النموذج نفسه)؛ و<span class="ci-ui" data-key="LuGpuLoad">حمل GPU</span> وذاكرة وحدة GPU **تلك** من
+[مراقب النظام](./system-monitor) (أو <span class="ci-ui" data-key="LuNotAvailable">غير متاح على هذا النظام</span> عندما لا يُبلغ النظام عن هذه البيانات)؛
+و<span class="ci-ui" data-key="LuProcessCpu">CPU (العملية)</span> للعملية؛ وتقدير ذاكرة النموذج بجوار مجموعة عمل العملية. الصفوف هي
+نفسها الموجودة في بطاقات نماذج التضمين: [الاستخدام المباشر](./models-and-embeddings#live-usage).
+
+تُظهر الصورة ضمن [الإجابة](#answering-running-and-waiting-chats) بطاقةً أثناء الإجابة، مع جزئها المباشر.
+
+### الحالات {#states}
+
+| الشارة | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="AiStateGenerating">يجيب</span> | يكتب إجابة واحدة على الأقل. تُضاف إلى الشارة <span class="ci-ui">مشغول: … محادثات</span> و<span class="ci-ui">… في الانتظار</span>. |
+| <span class="ci-ui" data-key="AiStateLoading">جارٍ التحميل</span> | يجري تحميله؛ يعرض شريط التقدّم المرحلة. |
+| <span class="ci-ui" data-key="AiStateReady">محمَّل</span> | جاهز. تظهر <span class="ci-ui">محمَّل · خامل</span> عندما لا يستخدمه أحد. |
+| <span class="ci-ui" data-key="AiStateUnloading">جارٍ إلغاء التحميل</span> | يجري إلغاء تحميله، وقد يحدث ذلك بعد انتهاء إجاباته الجارية. |
+| <span class="ci-ui" data-key="AiStateFailed">فشل التحميل</span> | فشل التحميل الأخير؛ وتعرض البطاقة الخطأ. |
+| <span class="ci-ui" data-key="AiStateExternal">نقطة نهاية خارجية</span> | نموذج يقدّمه Ollama أو خادم متوافق مع OpenAI؛ تظهر هذه الحالة أثناء معالجة الأسئلة أو انتظارها. |
+| <span class="ci-ui" data-key="AiStateNotLoaded">غير محمَّل</span> | مثبَّت، لكنه غير موجود في الذاكرة. |
+
+يلخّص تلميح الشارة الحالة: <span class="ci-ui">محمَّل: 0 من أصل 2 من المحادثات المتوازية قيد التشغيل، و0 في الانتظار</span>. تُعرض الحالة دائمًا
+نصيًا، ولا يُكتفى باللون وحده.
+
+### الشارات {#badges}
+
+| الشارة | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="AiIsDefault">افتراضي</span> | النموذج الافتراضي للمحادثة. |
+| <span class="ci-ui">مثبّت: …</span> | للنموذج جهاز خاص به: <span class="ci-ui" data-key="AiPlPinnedCpu">مثبّت: CPU</span> أو <span class="ci-ui">مثبّت: Radeon 890M</span>. <span class="ci-ui" data-key="AiPlPinnedHint">لهذا النموذج إعداد جهاز خاص به.</span> يُتعرّف على وحدة GPU المثبّت عليها من خلال هويتها، لا موضعها، لذا يبقى التثبيت بعد تحديثات برنامج التشغيل. |
+| <span class="ci-ui">يُلغى تحميله بعد انتهاء … إجابات جارية</span> | ألغى أحدهم تحميل النموذج يدويًا أثناء إجابته؛ ويُلغى تحميله عند اكتمال تلك الإجابات. |
+| <span class="ci-ui" data-key="AiRtReloadPending">إعادة التحميل معلّقة</span> | <span class="ci-ui" data-key="AiRtReloadPendingHint">حُمِّل بإعدادات أخرى (السياق أو GPU أو المحادثات المتوازية) وسيُعاد تحميله عندما يصبح خاملًا ويُستخدم مجددًا.</span> |
+| <span class="ci-ui">التوزيع: …</span> | حدّد مكوّن إضافي للتوزيع الجهاز الذي يعمل عليه النموذج (تظهر فقط عند وجود مكوّن إضافي من هذا النوع). |
+
+### الجهاز {#device}
+
+تحدّد قائمة <span class="ci-ui" data-key="AiGpuDeviceLabel">الجهاز</span> في البطاقة الجهاز الذي يعمل عليه هذا النموذج. يُحفظ الاختيار فورًا.
+
+| الخيار | المعنى |
+|---|---|
+| <span class="ci-ui">تلقائي (يتبع الإعداد العام: …)</span> | الإعداد الافتراضي لجميع النماذج: *وحدة GPU الافتراضية للنماذج المضبوطة على تلقائي*، وإلا فأفضل وحدة GPU (وحدة GPU منفصلة أولًا، ثم الوحدة ذات أكبر ذاكرة متاحة)، وإلا فـ CPU. يوضّح النص بعد النقطتين الجهاز المختار. |
+| <span class="ci-ui" data-key="AiPlCpuOnly">CPU فقط</span> | يعمل دائمًا على CPU. |
+| إدخال لكل وحدة GPU | مثل <span class="ci-ui">Radeon 890M · مدمجة (ذاكرة مشتركة) · 14.8 GB متاحة</span>. تُدرج وحدات GPU التي لا تستطيع تشغيل النماذج، لكن لا يمكنك اختيارها (<span class="ci-ui" data-key="AiDevUnusableSoftware">غير قابل للاستخدام: عارض برمجي</span>، <span class="ci-ui">غير قابل للاستخدام: يتطلب Vulkan 1.2 أو أحدث (الموجود …)</span>). |
+| <span class="ci-ui">… (غير مكتشفة)</span> | وحدة GPU مثبّت عليها النموذج لكنها غير موجودة حاليًا. يستخدم النموذج عندئذٍ التوزيع التلقائي حتى تعود وحدة GPU. |
+
+<Screenshot
+  name="ai-models/card-pinned"
+  alt="نموذج ثانٍ مثبّت على وحدة GPU المدمجة لكنه يعمل على وحدة GPU المنفصلة، مع التحذير وجهازه وتلميح المحادثة الواحدة في كل مرة"
+  marks={[
+    {n: 1, region: 'pinned'},
+    {n: 2, region: 'pin-fallback'},
+    {n: 3, region: 'device'},
+    {n: 4, region: 'one-slot'},
+  ]}
+/>
+
+ثُبّت هذا النموذج الثاني الصغير على وحدة GPU المدمجة، لترك وحدة GPU المنفصلة للنموذج الافتراضي:
+
+1. الشارة <span class="ci-ui">مثبّت: Radeon 890M</span>: للنموذج جهاز خاص به.
+2. تعذّر استخدام الجهاز المثبّت عليه في هذا التحميل، وتوضّح البطاقة السبب: <span class="ci-ui">مثبّت على Radeon 890M، ويعمل على RTX
+   5080</span>، لأن التحميل على وحدة GPU المدمجة فشل هنا (<span class="ci-msg">فشل تحميل النموذج على GPU (غالبًا بسبب قلة
+   ذاكرة الرسوميات)</span>؛ فقد رفض برنامج التشغيل في هذا الجهاز استخدام الوحدة). عندما يرصد المخطِّط مسبقًا عدم كفاية الذاكرة،
+   يكون السبب <span class="ci-msg" data-key="AiGpuReason_no_system_memory">وحدة GPU مدمجة: الذاكرة الحرة للنظام غير كافية (فهي تستخدم ذاكرة النظام، لذا فالحد هو ذاكرة النظام الحرة لا الذاكرة التي تراها وحدة GPU).</span> يمكن لوحدة GPU المدمجة استخدام ذاكرة النظام المتاحة بعد طرح احتياطي لنظام
+   التشغيل (20 % من الذاكرة، وبحد أدنى 2 GB). يفتح <span class="ci-ui" data-key="AiDevChange">تغيير الجهاز</span> إعدادات النموذج؛ وتعرض <span class="ci-ui" data-key="AiRtTechnicalDetails">تفاصيل
+   تقنية</span> التفاصيل التي يقدّمها المخطِّط بالإنجليزية. يحتفظ النموذج بالتثبيت ويستخدم الجهاز مجددًا في تحميل لاحق عندما تتوفر
+   ذاكرة كافية.
+3. قائمة أجهزته، وتعرض وحدة GPU المثبّت عليها.
+4. نموذج بمحادثة متوازية واحدة: <span class="ci-ui" data-key="AiRtOneSlotHint">محادثة واحدة فقط في الوقت نفسه: تنتظر الطلبات الأخرى منك أو من مستخدمين آخرين في قائمة الانتظار.</span>
+   يفتح <span class="ci-ui" data-key="AiRtIncreaseParallel">زيادة المحادثات المتوازية</span> الإعداد، ويليه مقدار الذاكرة التي تتطلبها محادثة إضافية.
+
+عندما تغيّر جهاز نموذج محمَّل، ينتظر التغيير وقتًا مناسبًا لتطبيقه؛ ولا تُقاطع الإجابات الجارية مطلقًا:
+
+| الحالة | الرسالة |
+|---|---|
+| غير محمَّل | <span class="ci-ui">يستخدم … الجهاز … بدءًا من التحميل التالي.</span> |
+| محمَّل وخامل | <span class="ci-ui">يستخدم … الجهاز … بعد إعادة التحميل، ويطبّقه زر «إعادة التحميل» فورًا.</span> تعرض البطاقة <span class="ci-ui" data-key="AiDevReloadPrompt">أعد التحميل الآن لاستخدام الجهاز الجديد.</span> مع زر <span class="ci-ui" data-key="AiDevReloadNow">إعادة التحميل</span>. |
+| يجيب أو يجري تحميله | <span class="ci-ui">يستخدم … الجهاز … بعد انتهاء الإجابات الجارية.</span> |
+
+| الخطأ | الحل |
+|---|---|
+| <span class="ci-msg">لم تُكتشف وحدة GPU '…' على هذا الخادم: اختر تلقائي أو CPU فقط أو وحدة GPU مكتشفة.</span> | وحدة GPU غير موجودة (بسبب برنامج التشغيل أو إزالة الجهاز). اختر جهازًا آخر. |
+| <span class="ci-msg">لا تستطيع وحدة GPU '…' تشغيل النماذج (…): اختر جهازًا آخر.</span> | وحدة GPU غير قابلة للاستخدام (راجع السبب). |
+| <span class="ci-msg">يحتاج النموذج '…' إلى نحو … عندما يكون عدد المحادثات المتوازية … وطول السياق بالوحدات النصية …، لكن ميزانية الذاكرة للنماذج …. قلّل محادثاته المتوازية أو طول السياق.</span> | تتجاوز متطلبات النموذج بإعداداته الحالية ميزانية الذاكرة. |
+
+إذا تعذّر استخدام جهاز مثبّت عليه النموذج، تعرض البطاقة <span class="ci-ui">مثبّت على …، ويعمل على …</span> (أو، قبل تحميل
+النموذج، <span class="ci-ui">مثبّت على …، لكن لا يمكن استخدامه الآن</span>) مع السبب وزر <span class="ci-ui" data-key="AiDevChange">تغيير الجهاز</span>،
+كما في لقطة الشاشة أعلاه.
+
+### التحميل: التقدّم والمراحل {#loading-progress-and-phases}
+
+<Screenshot
+  name="ai-models/card-loading"
+  alt="بطاقة نموذج أثناء تحميله: شريط التقدّم والنسبة المئوية والمرحلة"
+  marks={[
+    {n: 1, region: 'progress'},
+    {n: 2, region: 'phase'},
+  ]}
+/>
+
+1. التقدّم: يمتلئ شعار ContextIndex مع عرض النسبة المئوية، وعند توفر التقدير، <span class="ci-ui">يتبقى نحو … ث</span>. بمجرد
+   تحديد موضع الطبقات أثناء التحميل، يعرض صف رفيع أسفله **خلية لكل طبقة** من النموذج، تمتلئ أثناء تحميل الأوزان: طبقات GPU
+   بلون التمييز، وطبقات CPU بالبنفسجي مع تهشير (مؤشر تهيئة النموذج؛ يحتفظ الصف بارتفاعه قبل معرفة التوزيع حتى لا
+   تتحرك البطاقة). يعرض السؤال الذي ينتظر التحميل المؤشر نفسه بحجمه الكامل مع خطواته في
+   [المحادثة](./ai-chat#model-warm-up).
+2. المرحلة:
+
+| المرحلة | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="ModelLoadPhase_queued">بانتظار التحميل</span> | يجري تحميل آخر أولًا، أو يُلغى تحميل نماذج خاملة لإفساح المجال. تُنفّذ التحميلات واحدًا تلو الآخر. |
+| <span class="ci-ui" data-key="ModelLoadPhase_reading">قراءة ملف النموذج</span> | التحميل إلى الذاكرة (دون GPU). |
+| <span class="ci-ui" data-key="ModelLoadPhase_offloading">تحميل الأوزان إلى GPU</span> | التحميل مع وضع طبقات على GPU. |
+| <span class="ci-ui" data-key="ModelLoadPhase_creating_context">تجهيز السياق</span> | تجهيز الذاكرة للإجابات؛ وتُقاس ذاكرة الرسوميات. |
+| <span class="ci-ui" data-key="ModelLoadPhase_self_test">اختبار GPU (عند التحميل الأول فقط)</span> | [الاختبار الذاتي](#the-self-test). |
+| <span class="ci-ui" data-key="AccelerationState_ready">جاهز</span> | اكتمل التحميل؛ وتحل مربعات المحادثات محل الشريط. |
+
+عندما لا يُبلغ llama.cpp عن أي تقدّم، يُقدَّر الشريط استنادًا إلى مدة التحميل الأخيرة أو حجم الملف، وتظهر عليه علامة
+<span class="ci-ui" data-key="ModelLoadEstimated">تقديري</span> (<span class="ci-ui" data-key="ModelLoadEstimatedHint">لم يُبلغ llama.cpp عن أي تقدّم، لذا يُقدَّر من مدة التحميل الأخيرة أو من حجم الملف.</span>).
+لا يتراجع التقدّم مطلقًا، حتى عند الانتقال من التحميل على GPU إلى CPU. تُعلنه قارئات الشاشة عند 25 و50 و75
+و100 % فقط؛ وعند تفعيل *تقليل الحركة* في نظام التشغيل، يستمر تحديث التقدّم دون تنعيم الانتقالات
+([الرسوم المتحركة وتقليل الحركة](./interface#reduced-motion)).
+
+### الإجابة: المحادثات الجارية والمنتظرة {#answering-running-and-waiting-chats}
+
+<Screenshot
+  name="ai-models/card-generating"
+  alt="النموذج الافتراضي يجيب عن سؤالين بينما ينتظر سؤال ثالث"
+  marks={[
+    {n: 1, region: 'chip'},
+    {n: 2, region: 'activity'},
+    {n: 3, region: 'chats'},
+    {n: 4, region: 'speed'},
+  ]}
+/>
+
+وصلت ثلاثة أسئلة في الوقت نفسه إلى نموذج يدعم محادثتين متوازيتين:
+
+1. <span class="ci-ui">يجيب · مشغول: محادثتان · 1 في الانتظار</span>.
+2. كلا المربعين ممتلئ، ويشير `+1` إلى السؤال المنتظر.
+3. <span class="ci-ui">2 من 2 قيد التشغيل · 1 في الانتظار</span>.
+4. السرعة الآن (الإجابتان معًا) وسرعة آخر إجابة مكتملة.
+
+يبدأ السؤال المنتظر بمجرد اكتمال إحدى الإجابتين. يحتفظ كل نموذج بعدد أسئلة لا يتجاوز قيمة *الأسئلة المنتظرة (قائمة الانتظار)*
+(افتراضيًا 8)؛ وتُرفض الأسئلة الإضافية مع الرسالة <span class="ci-msg">النموذج مشغول، وعدد الأسئلة المنتظرة حاليًا …. حاول مرة أخرى بعد قليل.</span>
+
+### العد التنازلي لتوفير الطاقة {#energy-saving-countdown}
+
+يوضّح صف <span class="ci-ui" data-key="AiRtEnergy">توفير الطاقة</span> متى يُلغى تحميل النموذج تلقائيًا:
+
+| النص | المعنى |
+|---|---|
+| <span class="ci-ui">يُلغى تحميله خلال … إن بقي خاملًا (بعد … دقيقة)</span> | النموذج خامل؛ ويبدأ العد التنازلي من آخر إجابة له. يعيد أي سؤال بدء العد. |
+| <span class="ci-ui">يُلغى تحميله بعد … دقيقة من الخمول</span> | النموذج مشغول؛ ويبدأ العد التنازلي عندما يصبح خاملًا مجددًا. |
+| <span class="ci-ui" data-key="AiRtNeverUnload">لا يُلغى تحميله تلقائيًا أبدًا</span> | ضُبط النموذج على *عدم إلغاء التحميل أبدًا*. |
+| <span class="ci-ui" data-key="AiRtUnloadManual">فقط عند إلغاء تحميله يدويًا</span> | لا تنطبق مدة خمول (توفير الطاقة متوقف ولا توجد مدة خمول خاصة). |
+| <span class="ci-ui" data-key="AiRtUnloadSchedulesOnly">وفق الجداول فقط</span> | لا تُلغي تحميله إلا جداول توفير الطاقة. |
+
+يحدث إلغاء التحميل نفسه عند الفحص التالي، الذي يُجرى كل 30 ثانية، أي بعد وصول العد التنازلي إلى الصفر بمدة تصل إلى نصف دقيقة.
+لا يشمل العد التنازلي الجداول: ضمن الفترة الزمنية لأحد الجداول، يُلغى تحميل النماذج الخاملة بعد انقضاء مدة
+*خامل على الأقل* الخاصة بذلك الجدول.
+
+يسمّي صف <span class="ci-ui" data-key="AiRtEnergyRuleLabel">توفير الطاقة لهذا النموذج</span> القاعدة:
+<span class="ci-ui">يتبع الإعداد الافتراضي: يُلغى تحميله بعد 30 دقيقةً دون استخدام وضمن الجداول الزمنية</span>، أو <span class="ci-ui">مهلة خاصة: يُلغى تحميله بعد … دقيقة دون استخدام</span>،
+أو <span class="ci-ui" data-key="AiRtRuleNever">لا يُلغى تحميله أبدًا (إعداد خاص)</span>، أو <span class="ci-ui" data-key="AiRtRuleInheritsOff">يتبع الإعداد الافتراضي: توفير الطاقة متوقف ويبقى النموذج محمَّلًا</span>.
+تنطبق مدة الخمول الخاصة بالنموذج حتى عندما يكون توفير الطاقة متوقفًا لجميع النماذج.
+
+### المثيلات {#instances}
+
+يسرد <span class="ci-ui">المثيلات (1)</span> النسخ العاملة من النموذج، مع حالتها وجهازها ومحادثاتها
+(<span class="ci-ui">… من أصل … من المحادثات</span>) وسرعتها (<span class="ci-ui">… وحدة نصية/ث</span>). يشغّل ContextIndex مثيلًا واحدًا لكل نموذج
+(`#0`). لا توجد مثيلات متعددة إلا مع مكوّن إضافي للتوزيع يشغّل نسخًا متماثلة؛ وعندئذٍ يعرض كل مثيل أيضًا حصته من الأسئلة.
+
+### الأزرار {#buttons}
+
+| الحالة | الأزرار |
+|---|---|
+| قيد التحميل (ويشمل ذلك انتظار توفر مساحة) | يوقف <span class="ci-ui" data-key="AiRtCancelLoad">إلغاء التحميل</span> التحميل (ويعرض <span class="ci-ui" data-key="AiRtCancellingLoad">جارٍ الإلغاء…</span> إلى أن يتوقف التحميل، وعادةً خلال ثانية)، ويحرّر الذاكرة التي شغلها، ويترك النموذج غير محمَّل. وتنتهي الأسئلة التي كانت تنتظره بالرسالة <span class="ci-msg">ألغى أحد المسؤولين تحميل النموذج '…'.</span> ويتاح ذلك أيضًا عبر `POST /api/v1/admin/chat/runtime/cancel-load` و`contextindex chat models cancel-load <model>`، ويُسجَّل في سجل التدقيق باسم `chat.model-load-cancelled`. |
+| محمَّل وخامل | <span class="ci-ui" data-key="AiRtEject">إلغاء التحميل</span> يلغي تحميله. <span class="ci-ui" data-key="AiDevReloadNow">إعادة التحميل</span> يعيد تحميله بالإعدادات الحالية وخطة GPU جديدة. |
+| محمَّل ويجيب | <span class="ci-ui" data-key="AiRtEjectWait">إلغاء التحميل عند الانتهاء</span> (<span class="ci-ui" data-key="AiRtEjectWaitHint">ينتظر انتهاء الإجابات الجارية، وتنتظر الأسئلة الجديدة ثم تعيد تحميل النموذج إذا سمح التحميل التلقائي بذلك.</span>) و<span class="ci-ui" data-key="AiRtEjectNow">إيقاف وإلغاء التحميل</span>. |
+| إلغاء التحميل معلّق | <span class="ci-ui" data-key="AiRtEjectNow">إيقاف وإلغاء التحميل</span> فقط. |
+| غير محمَّل أو فشل تحميله | <span class="ci-ui" data-key="AiRtLoad">تحميل</span>. |
+| ليس النموذج الافتراضي | <span class="ci-ui" data-key="AiSetAsDefault">تعيينه افتراضيًا</span>. |
+
+يطلب <span class="ci-ui" data-key="AiRtEjectNow">إيقاف وإلغاء التحميل</span> التأكيد أولًا: <span class="ci-ui" data-key="AiRtEjectNowTitle">هل تريد إيقاف الإجابات الجارية؟</span> — <span class="ci-ui">… يجيب الآن. ستتوقف إجاباته الجارية فورًا مع رسالة تفيد بأن المسؤول ألغى تحميل النموذج.</span> ثم يرى المستخدمون
+<span class="ci-msg">ألغى المسؤول تحميل النموذج '…' أثناء هذه الإجابة.</span>
+
+### التحذيرات على البطاقة {#warnings-on-a-card}
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| <span class="ci-msg">الذاكرة لا تكفي لتحميل النموذج '…': يحتاج إلى نحو …، لكن المتاح من ميزانية الذاكرة للنماذج … فقط. اختر نموذجًا آخر أو حاول لاحقًا.</span> | تستهلك النماذج المحمَّلة بالفعل الميزانية. | ألغِ تحميل نموذج، أو ارفع *ميزانية الذاكرة للنماذج*، أو فعّل *إلغاء تحميل النماذج الخاملة لإفساح المجال*. |
+| <span class="ci-msg">لا يمكن تحميل النموذج '…' الآن: عدد النماذج المحمَّلة … (الحد الأقصى)، وليس بينها نموذج خامل. اختر نموذجًا آخر أو حاول لاحقًا.</span> | بُلغ *أقصى عدد للنماذج المحمَّلة*. | انتظر، أو ألغِ تحميل نموذج، أو ارفع الحد الأقصى. |
+| <span class="ci-ui" data-key="AiRtMakeRoomSuggest">لم تكن هناك مساحة لهذا النموذج. عند تفعيل «إلغاء تحميل النماذج الخاملة لإفساح المجال» يُلغى تحميل النماذج الخاملة تلقائيًا من أجله.</span> | رُفض التحميل لعدم وجود مساحة كافية. | ينقلك <span class="ci-ui" data-key="AiRtMakeRoomTurnOn">تفعيله</span> إلى الإعداد. |
+| <span class="ci-msg">تعذّر تحميل النموذج '…': …</span> | الملف تالف، أو التنسيق غير مدعوم، أو فشل llama.cpp. | تحقّق من النموذج في الكتالوج (التحقق)، أو نزّله مجددًا، أو افحص سجل الخادم. |
+| <span class="ci-msg">النموذج '…' يولّد إجابة؛ حاول مرة أخرى عند انتهائه.</span> | استخدام <span class="ci-ui" data-key="AiDevReloadNow">إعادة التحميل</span> أثناء إجابته. | انتظر، أو استخدم <span class="ci-ui" data-key="AiRtEjectWait">إلغاء التحميل عند الانتهاء</span>. |
+
+## إعدادات نموذج واحد {#settings-of-one-model}
+
+تفتح خيارات <span class="ci-ui" data-key="AiRtEnergyModelEdit">التغيير لهذا النموذج</span> و<span class="ci-ui" data-key="AiRtIncreaseParallel">زيادة المحادثات المتوازية</span> و<span class="ci-ui" data-key="AiDevChange">تغيير الجهاز</span> على البطاقة، وخيار *تعديل* في قائمة *لكل نموذج* ضمن الإعدادات، مربع الحوار <span class="ci-ui">إعدادات …</span>: <span class="ci-ui" data-key="AiRtModelEditHint">تنطبق هذه القيم على هذا النموذج فقط؛ الحقول الفارغة تستخدم الإعدادات الافتراضية لكل النماذج.</span>
+
+<Screenshot
+  name="ai-models/model-editor"
+  alt="مربع حوار إعدادات نموذج واحد: استهلاك الذاكرة والمحادثات المتوازية والتحميل التلقائي ومدة الخمول الخاصة وعدم إلغاء التحميل والجداول والجهاز"
+  marks={[
+    {n: 1, region: 'cost'},
+    {n: 2, region: 'parallel'},
+    {n: 3, region: 'auto-load'},
+    {n: 4, region: 'idle'},
+    {n: 5, region: 'never'},
+    {n: 6, region: 'schedules'},
+    {n: 7, region: 'device'},
+  ]}
+/>
+
+| # | الحقل | القيم | التأثير |
+|---|---|---|---|
+| 1 | الذاكرة | <span class="ci-ui">≈ … مع … محادثات متوازية، … لكل محادثة</span> | ذاكرة النموذج وفق القيم في مربع الحوار؛ تتغير أثناء الكتابة. |
+| 2 | <span class="ci-ui" data-key="AiRtParallel">المحادثات المتوازية</span> | 1–16؛ فارغ = القيمة الافتراضية (1) | عدد الإجابات التي يكتبها هذا النموذج في الوقت نفسه. تحتاج كل إجابة إلى ذاكرة تخزين مؤقت خاصة بها: راجع *لكل محادثة متوازية* على البطاقة. عند تجاوز النطاق: <span class="ci-msg">يجب أن تكون القيمة بين 1 و16.</span> |
+| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">التحميل التلقائي</span> | <span class="ci-ui" data-key="AiRtDefaultOn">الافتراضي (مفعَّل)</span>، <span class="ci-ui" data-key="AiRtOn">مفعَّل</span>، <span class="ci-ui" data-key="AiRtOff">متوقف</span> | متوقف: إذا وُجّه سؤال إلى هذا النموذج وهو غير محمَّل، تظهر الرسالة <span class="ci-msg">النموذج '…' غير محمَّل والتحميل التلقائي متوقف. يُرجى التواصل مع المسؤول.</span> |
+| 4 | <span class="ci-ui" data-key="AiRtModelIdle">مدة خمول خاصة</span> | 1–10080 دقيقة؛ فارغ = القيمة الافتراضية | يُلغى التحميل بعد مدة الخمول هذه، حتى عند إيقاف توفير الطاقة لكل النماذج. يُعطَّل عند اختيار *عدم إلغاء التحميل أبدًا*. |
+| 5 | <span class="ci-ui" data-key="AiRtNeverUnloadLabel">عدم إلغاء التحميل أبدًا</span> | مفعَّل / متوقف | لا يُلغى تحميله أبدًا لتوفير الطاقة أو لإفساح المجال؛ لا يُلغى تحميله إلا عندما يستخدم المسؤول زر إلغاء التحميل. |
+| 6 | <span class="ci-ui" data-key="AiRtIgnoreSchedules">لا يُلغى تحميله وفق الجداول</span> | مفعَّل / متوقف | لا تؤثر الجداول في هذا النموذج؛ وتظل مدة الخمول سارية. |
+| 7 | <span class="ci-ui" data-key="AiGpuDeviceLabel">الجهاز</span> | تلقائي، CPU فقط، وحدة GPU | الخيارات نفسها المتاحة على البطاقة. يسري الاختيار عند التحميل التالي. |
+
+يحفظ <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> **نموذج الإعدادات كاملًا** في الصفحة، بما في ذلك أي تغييرات أخرى غير محفوظة، ويؤكد ذلك بالرسالة
+<span class="ci-ui" data-key="AiSettingsSaved" data-quote="partial">حُفظت الإعدادات</span>. يعيد كل من <span class="ci-ui" data-key="Cancel">إلغاء</span> ومفتاح Escape وزر الإغلاق قيم هذا النموذج إلى حالتها السابقة.
+عند وجود قيم غير صالحة، يبقى مربع الحوار مفتوحًا ويعرض الرسالة أسفل الحقل.
+
+مع مكوّن إضافي لتوزيع النماذج (أو استراتيجية مخزنة) تحتوي نافذة الحوار أيضًا على <span class="ci-ui" data-key="AiPlStrategy">التوزيع</span>: <span class="ci-ui" data-key="AiPlStrategyAutomatic">تلقائي (مدمج)</span> أو استراتيجية من المكوّن الإضافي. <span class="ci-ui" data-key="AiPlStrategyHint">يمكن لمكوّنات التوزيع الإضافية تقسيم النموذج على عدة GPU أو تشغيل نسخ متماثلة.</span> تظهر تحتها حقول الاستراتيجية المختارة (مفاتيح التبديل أو الخيارات أو وحدات GPU أو الأرقام أو النصوص)، ويُتحقق منها مقابل المكوّن الإضافي وبطاقات الرسوميات المكتشفة عند الحفظ. يُسجَّل تغيير الاستراتيجية في سجل التدقيق (`chat.model-placement-strategy-changed`).
+
+## أحداث النماذج {#model-events}
+
+يُسجَّل كل تحميل وإلغاء تحميل وفشل واستخدام لخيار بديل. تعرض البطاقة آخر خمسة أحداث؛ ويفتح <span class="ci-ui" data-key="AiRtAllEvents">كل أحداث هذا النموذج</span> صفحة **أحداث النماذج** (`/admin/ai-models/events`).
+
+<Screenshot
+  name="ai-models/events"
+  alt="صفحة أحداث النماذج مع النطاق الزمني وعوامل تصفية النموذج والحدث وقائمة الأحداث"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'model'},
+    {n: 3, region: 'kind'},
+    {n: 4, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="TimeRange">النطاق الزمني</span>: <span class="ci-ui" data-key="Range24h">24 ساعة</span>، <span class="ci-ui" data-key="Range7d">7 أيام</span>، <span class="ci-ui" data-key="Range30d">30 يومًا</span> (الافتراضي)، <span class="ci-ui" data-key="Range90d">90 يومًا</span>، <span class="ci-ui" data-key="AiEventKeep1Year">سنة واحدة</span> أو <span class="ci-ui" data-key="RangeCustom">مخصص</span>.
+   تُعطَّل النطاقات التي تتجاوز مدة الاحتفاظ.
+2. <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span>: <span class="ci-ui" data-key="ChatUsageAllModels">كل النماذج</span> أو نموذج واحد.
+3. <span class="ci-ui" data-key="AiEventsKind">الحدث</span>: <span class="ci-ui" data-key="AiEventsAllKinds">كل الأحداث</span> أو نوع واحد.
+4. الأحداث، من الأحدث إلى الأقدم: <span class="ci-ui" data-key="LogsTimeRange">الوقت</span> و<span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> و<span class="ci-ui" data-key="AiEventsEvent">ما الذي حدث</span> مع التفاصيل (الجهاز ومدة التحميل والخطأ). 50 حدثًا لكل صفحة.
+
+| الحدث (اسم عامل التصفية) | النص في القائمة |
+|---|---|
+| حمّله مسؤول | <span class="ci-ui">حمَّله …</span> |
+| حُمّل تلقائيًا | <span class="ci-ui" data-key="AiEvtAutoLoaded">حُمِّل تلقائيًا لسؤال</span> |
+| أُعيد تحميله | <span class="ci-ui">أُعيد تحميله (…)</span> |
+| فشل التحميل | <span class="ci-ui" data-key="AiEvtKind_load_failed">فشل التحميل</span> |
+| طُلب إلغاء التحميل | <span class="ci-ui">طلب … إلغاء تحميله: بانتظار الإجابات الجارية</span> |
+| ألغى مسؤول تحميله | <span class="ci-ui">ألغى … تحميله</span> |
+| أُلغي تحميله وأُوقفت الإجابات | <span class="ci-ui">ألغى … تحميله؛ وأُوقفت الإجابات الجارية</span> |
+| أُلغي تحميله عند الخمول | <span class="ci-ui">أُلغي تحميله بعد … دقيقة دون استخدام (توفير الطاقة)</span> |
+| أُلغي تحميله حسب جدول | <span class="ci-ui">أُلغي تحميله وفق الجدول …</span> |
+| أُلغي تحميله لإفساح المجال | <span class="ci-ui">أُلغي تحميله لإفساح المجال لـ …</span> |
+| رُفض سؤال | <span class="ci-ui" data-key="AiEvtRefused">تعذّرت الإجابة عن سؤال</span> |
+| لم يُستخدم مكوّن التوزيع الإضافي | <span class="ci-ui" data-key="AiEvtPlacementFallback">لم يُستخدم مكوّن التوزيع الإضافي: توزيع تلقائي</span> |
+| لم يُستخدم الجهاز المثبّت | <span class="ci-ui" data-key="AiEvtDevicePinFallback">لم يُستخدم الجهاز المثبّت: توزيع تلقائي</span> |
+
+يشير `…` إلى اسم عرض المسؤول، أو إلى <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> عندما يتصرف ContextIndex تلقائيًا. يُحتفَظ بالأحداث وفق المدة التي يسمح بها إعداد *احذف أحداث النماذج الأقدم من* (الافتراضي <span class="ci-ui" data-key="AiEventKeepNever">أبدًا</span>)، وتُكتب أيضًا في سجل التدقيق.
+
+| الرسالة | الحل |
+|---|---|
+| <span class="ci-ui" data-key="AiEventsNone">لا توجد أحداث في هذه الفترة.</span> | اختر نطاقًا أطول أو <span class="ci-ui" data-key="AiEventsAllKinds">كل الأحداث</span>. |
+| <span class="ci-msg" data-key="AiEventsLoadFailed">تعذّر تحميل الأحداث.</span> | حاول مجددًا؛ وافحص سجل الخادم. |
+| <span class="ci-msg" data-key="RangeErrorOrder">يجب أن تكون النهاية بعد البداية.</span>، <span class="ci-msg" data-key="RangeErrorFuture">لا يمكن أن تكون البداية في المستقبل.</span>، <span class="ci-msg">لا يمكن أن يتجاوز النطاق … أيام</span>، <span class="ci-msg">يُحتفظ بهذه البيانات لمدة … أيام: اختر بداية لاحقة.</span> | صحّح النطاق المخصص. |
+
+عندما يزيد عدد الأحداث عن سعة صفحة واحدة، تنقلك الأزرار أسفل القائمة بين الصفحات.
+
+## الكتالوج {#the-catalog}
+
+يسرد الكتالوج، أسفل النماذج المحمَّلة، كل نماذج المحادثة التي يستطيع ContextIndex تنزيلها، بطاقةً لكل نموذج، مع إبراز النماذج المثبَّتة.
+
+<Screenshot
+  name="ai-models/catalog-entry"
+  pending
+  alt="بطاقة نموذج المحادثة الافتراضي المثبَّت في الكتالوج: شاراته، وتوافقه مع هذا الحاسوب، والمراجعة المثبَّتة"
+  marks={[
+    {n: 1, region: 'installed'},
+    {n: 2, region: 'compatibility'},
+    {n: 3, region: 'version'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiInstalled">مثبَّت</span>، إلى جانب <span class="ci-ui" data-key="AiIsDefault">افتراضي</span> و
+   <span class="ci-ui" data-key="AiActiveInChat">في المحادثة</span> عند انطباقهما.
+2. مدى ملاءمة النموذج لهذا الحاسوب (الذاكرة، وGPU)، ويُفحص ذلك قبل التنزيل.
+3. المراجعة المثبَّتة، وتاريخها، وما إذا جرى التحقق من التنزيل.
+
+
+### تفعيل نموذج للمحادثة {#activate-for-chat}
+
+يختار المستخدمون في المحادثة بين النموذج الافتراضي والنماذج المفعّلة. في بطاقة النموذج المثبّت (وفي صفّه ضمن <span class="ci-ui" data-key="AiOtherModels">نماذج مثبَّتة أخرى</span>) يضيف الزر
+<span class="ci-ui" data-key="AiActivate">تفعيل في المحادثة</span> النموذج إلى هذا الاختيار، ويزيله الزر <span class="ci-ui" data-key="AiDeactivate">إزالة من المحادثة</span>. يُحفظ الإجراءان فورًا ويظهر تأكيد بالرسالة <span class="ci-ui" data-key="AiActivated">أصبح … متاحًا في المحادثة.</span> أو
+<span class="ci-ui" data-key="AiDeactivated">لم يعد … معروضًا في المحادثة.</span> أما النموذج الافتراضي فمفعّل دائمًا، ولذلك لا يظهر له أي من الزرين. وتوجد القائمة نفسها في الإعدادات ضمن
+<span class="ci-ui" data-key="AiActiveModels">النماذج في المحادثة</span>.
+
+<Screenshot
+  name="ai-models/catalog-activate"
+  pending
+  alt="بطاقة نموذج مثبّت ليس هو الافتراضي: تعيينه افتراضيًا وتفعيله في المحادثة"
+  marks={[
+    {n: 1, region: 'default'},
+    {n: 2, region: 'activate'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiSetAsDefault">تعيينه افتراضيًا</span>: يجعله النموذج الافتراضي للمحادثة.
+2. <span class="ci-ui" data-key="AiActivate">تفعيل في المحادثة</span> أو <span class="ci-ui" data-key="AiDeactivate">إزالة من المحادثة</span>: يحدد ما إذا كان يمكن للمستخدمين اختياره.
+
+### قبول ترخيص التنزيل {#license-step}
+
+يعرض كل تنزيل أولًا النافذة <span class="ci-ui" data-key="AiLicenseTitle">مراجعة الترخيص</span>: المستودع والمراجعة المثبتة والملف وحجمه وقيمة SHA-256 والترخيص مع رابط إلى نصه. ويظهر تحذير
+عندما يتضمن الترخيص شروطًا تتجاوز التراخيص المتساهلة المعتادة، وكذلك للنماذج غير الموجودة في القائمة المختارة بعناية. حدّد
+<span class="ci-ui" data-key="AiAcceptLicense">لقد قرأت الترخيص (…) وأوافق عليه لهذا التثبيت.</span>، وعندها فقط يصبح الزر <span class="ci-ui" data-key="AiAcceptAndDownload">الموافقة والتنزيل</span> متاحًا.
+
+<Screenshot
+  name="ai-models/license-dialog"
+  pending
+  alt="نافذة الترخيص لتنزيل من الكتالوج: الملف المثبت وخانة الاختيار وزر التنزيل"
+  marks={[
+    {n: 1, region: 'accept'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. خانة تأكيد قراءة الترخيص وقبوله.
+2. يبدأ <span class="ci-ui" data-key="AiAcceptAndDownload">الموافقة والتنزيل</span> التنزيل.
+
+### النماذج التي تقرأ الصور {#models-that-read-images}
+
+تقبل بعض نماذج المحادثة الصور إلى جانب النص. وتميّزها الشارة <span class="ci-ui" data-key="ModelReadsImages">يقرأ الصور</span> على بطاقات الكتالوج، وفي جدول
+النماذج المثبَّتة الأخرى، وفي نتائج Hugging Face. ويعرض عامل التصفية <span class="ci-ui" data-key="AiFilterReadsImages">يقرأ الصور</span> أعلى الكتالوج هذه النماذج وحدها، وإذا
+اجتمع مع <span class="ci-ui" data-key="AiFilterCanThink">يمكنه التفكير</span> طُبِّق الاثنان معًا.
+
+<Screenshot
+  name="ai-models/catalog-vision"
+  pending
+  alt="الكتالوج بعد تصفيته على النماذج التي تقرأ الصور: عامل التصفية، والعدّاد، ونموذج مع شارة يقرأ الصور"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'count'},
+    {n: 3, region: 'badge'},
+  ]}
+/>
+
+1. عامل التصفية <span class="ci-ui" data-key="AiFilterReadsImages">يقرأ الصور</span>.
+2. عدد نماذج الكتالوج المعروضة.
+3. الشارة، ويوضّح تلميحها مصدر هذه المعلومة.
+
+لا تظهر الشارة إلا عندما يذكر ذلك مصدرٌ ما، ولا تُستنتج أبدًا من اسم النموذج. وإذا لم يذكر أي مصدر شيئًا، تبقى القدرة مجهولة ولا تظهر
+أي شارة.
+
+| النموذج | المصدر | التلميح |
+|---|---|---|
+| نموذج GGUF محلي | ملف إسقاط متعدد الوسائط (`*mmproj*.gguf`) في مجلد النموذج، بجوار ملف النموذج | <span class="ci-ui" data-key="ModelReadsImagesHint_projector">يقبل الصور: ملف الإسقاط متعدد الوسائط (mmproj) موجود بجوار ملف النموذج.</span> |
+| نموذج من الكتالوج | الحقل `vision` في الكتالوج | <span class="ci-ui" data-key="ModelReadsImagesHint_catalog">يقبل الصور وفقًا لكتالوج النماذج، متى وُضع ملف الإسقاط متعدد الوسائط (mmproj) بجوار ملف النموذج.</span> |
+| نتيجة من Hugging Face | وسم خط المعالجة `image-text-to-text`، أو `vision_config` في إعدادات النموذج، أو ملف إسقاط في المستودع | <span class="ci-ui" data-key="ModelReadsImagesHint_huggingface">يقبل الصور وفقًا لـ Hugging Face (وسم خط المعالجة أو إعدادات النموذج أو ملف إسقاط في المستودع).</span> |
+| Ollama | قدرات النموذج من `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">يقبل الصور وفقًا لـ Ollama (قدرات النموذج).</span> |
+| نقطة نهاية متوافقة مع OpenAI | معلومات النموذج من `/v1/models` إن قدّمها الخادم (وسائط الإدخال، `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">يقبل الصور وفقًا لمعلومات النموذج التي تقدّمها نقطة النهاية.</span> |
+
+تُنزَّل نماذج Qwen3-VL في الكتالوج (2B للأجهزة الأصغر و8B للأجهزة الأكبر) مع ملف الإسقاط، فتقرأ الصور مباشرةً. أما في حالة Gemma 3 فلا ينزّل الكتالوج إلا ملف النموذج. ويقرأ Gemma 3 الصور متى وُضع ملف الإسقاط الخاص به في مجلد النموذج: نزّل
+`mmproj-model-f16.gguf` من مستودع النموذج على Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) وانسخه بجوار ملف النموذج. وإلى أن يتم ذلك تعرض
+البطاقة <span class="ci-ui" data-key="ModelVisionNeedsProjector">ملف الإسقاط غير موجود</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">لا يقرأ هذا النموذج الصور إلا بملف الإسقاط متعدد الوسائط (mmproj)، وهو غير مثبّت: ضعه بجوار ملف النموذج في مجلد النموذج.</span>
+
+وتُرجع قوائم النماذج في واجهة HTTP البرمجية (`GET /api/v1/chat/status`، `GET /api/v1/admin/chat/models`) وفي سطر الأوامر (`contextindex chat
+status`، `contextindex chat models list`) المعلومة نفسها: `vision` (`true` أو `false` أو `null` عندما تكون مجهولة) و`visionSource` (`projector` أو
+`catalog` أو `huggingface` أو `ollama` أو `endpoint`). وتُرجع النماذج المثبَّتة أيضًا `projectorFileName`.
+
+## البحث عن نموذج في Hugging Face {#find-model}
+
+استخدم هذا البحث عندما لا تتضمن القائمة المختارة بعناية نموذجًا مناسبًا. في علامة التبويب <span class="ci-ui" data-key="AiModelsTabFind">البحث عن نماذج</span> يفتح الزر <span class="ci-ui" data-key="AiHfOpenSearch">ابحث عن نموذج في Hugging Face</span>
+نافذة كبيرة: نتائج البحث في جانب، والمستودع المحدد في الجانب الآخر. ابحث بالاسم، أو اختر أحد الاقتراحات، أو أدخل مستودعًا أو رابط ملف في
+<span class="ci-ui" data-key="AiRepositoryOrLink">المستودع أو رابط الملف</span>. وتظهر التنزيلات التي تبدأ من هناك في علامة التبويب. وعندما ينزّل الخادم من مرآة تظهر بدل الزر الرسالة
+<span class="ci-msg" data-key="Svc_ChatDownloadMirrorCatalogOnly">أُعدّت مرآة تنزيل، لذا لا يمكن تنزيل إلا نماذج الكتالوج (تحتاج المستودعات المخصصة إلى Hugging Face API).</span>
+
+<Screenshot
+  name="ai-models/hf-search"
+  pending
+  alt="نافذة البحث في Hugging Face: نتيجة مع زر تنزيلها وملفات المستودع المحدد"
+  marks={[
+    {n: 1, region: 'download'},
+    {n: 2, region: 'files'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiHfDownloadVariant">تنزيل … · …</span>: تنزّل نقرة واحدة الملف الموصى به للنتيجة بعد [خطوة الترخيص](#license-step) التي تُفتح في جانب التفاصيل. والملف
+   الموصى به هو التكميم المحدد في عوامل التصفية (وإلا `Q4_K_M`) إذا اتسعت له الذاكرة، وإلا فأصغر ملف تتسع له. يكون الزر معطلًا أثناء تنزيل
+   من هذا المستودع وعندما يكون التنزيل غير مسموح.
+2. ملفات المستودع المحدد، ولكل منها حجمه والذاكرة التقديرية وزر <span class="ci-ui" data-key="AiDownload">تنزيل</span> خاص به. يعرضها الزر <span class="ci-ui" data-key="AiHfDetails">الملفات والتفاصيل</span> في النتيجة، ويفتح
+   <span class="ci-ui" data-key="AiHfOpenOnHub">فتح على Hugging Face</span> المستودع في علامة تبويب جديدة.
+
+على الشاشات الضيقة تحلّ التفاصيل محل القائمة، ويعيد الزر <span class="ci-ui" data-key="AiHfBack">العودة إلى النتائج</span> إليها مع تحديد النتيجة السابقة.
+
+<Screenshot
+  name="ai-models/hf-license"
+  pending
+  alt="خطوة الترخيص في جانب التفاصيل من نافذة البحث"
+  marks={[
+    {n: 1, region: 'accept'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. اقبل ترخيص المستودع.
+2. يبدأ <span class="ci-ui" data-key="AiAcceptAndDownload">الموافقة والتنزيل</span> التنزيل، ويعيد <span class="ci-ui" data-key="Cancel">إلغاء</span> إلى التفاصيل.
+
+### عوامل تصفية البحث {#search-filters}
+
+افتح <span class="ci-ui" data-key="AiHfFilters">عوامل التصفية</span> أسفل حقل البحث لتضييق النتائج.
+
+<Screenshot
+  name="ai-models/search-filters"
+  pending
+  alt="عوامل تصفية البحث في Hugging Face"
+  marks={[
+    {n: 1, region: 'params'},
+    {n: 2, region: 'max-size'},
+    {n: 3, region: 'task'},
+    {n: 4, region: 'fits-memory'},
+    {n: 5, region: 'permissive'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiHfMinParams">المعلمات من</span> و<span class="ci-ui" data-key="AiHfMaxParams">المعلمات حتى</span>: حجم النموذج بمليارات المعاملات (من 0 إلى 1000). وعند تحديد أي منهما تُستبعد المستودعات التي لا
+   يُعرف عدد معاملاتها.
+2. <span class="ci-ui" data-key="AiHfMaxFileSize">حجم الملف حتى</span>: من 0.1 إلى 500 غيغابايت. يجب ألا يتجاوزه أصغر ملف قابل للتشغيل، وتقديره من عدد المعاملات والتكميم.
+3. <span class="ci-ui" data-key="AiHfTask">المهمة</span>: <span class="ci-ui" data-key="AiHfTaskChat">نماذج المحادثة والتعليمات</span> (الافتراضي) أو <span class="ci-ui" data-key="AiHfTaskAny">أي نموذج GGUF</span>.
+4. <span class="ci-ui" data-key="AiHfFitsMemory">تكفيه ذاكرة هذا الجهاز</span>: النتائج التي يتسع لأصغر ملف قابل للتشغيل منها، بتقدير سياق من 8192 رمزًا، مقدار الذاكرة المذكور أسفل المفتاح
+   (<span class="ci-ui" data-key="AiHfMemoryAvailable">… من الذاكرة متاحة للخادم</span>).
+5. <span class="ci-ui" data-key="AiHfPermissive">التراخيص المتساهلة فقط</span>: التراخيص الخالية من قيود الاستخدام فقط، مثل Apache-2.0 وMIT وBSD.
+
+ويمكن أيضًا ضبط <span class="ci-ui" data-key="AiHfSort">الترتيب حسب</span> و<span class="ci-ui" data-key="AiHfQuantization">التكميم</span> و<span class="ci-ui" data-key="AiHfLanguage">اللغة</span>.
+
+## الإعدادات المرتبطة بالبطاقات {#the-settings-behind-the-cards}
+
+تربط البطاقات بهذه الإعدادات الموجودة أسفل الصفحة (قسم *الإعدادات*، الذي تحفظه بزر <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> فيه):
+
+| الإعداد | القيمة الافتراضية | النطاق | التأثير |
+|---|---|---|---|
+| <span class="ci-ui" data-key="AiMaxConcurrent">عمليات التوليد المتزامنة</span> | 4 | 1–64 | عدد الإجابات التي تُكتب في الوقت نفسه لجميع النماذج مجتمعة. |
+| <span class="ci-ui" data-key="AiMaxQueue">الأسئلة المنتظرة (قائمة الانتظار)</span> | 8 | 0–256 | لكل نموذج؛ تُرفض الأسئلة الإضافية بسبب الانشغال. |
+| <span class="ci-ui" data-key="AiRtDefaultParallel">المحادثات المتوازية لكل نموذج</span> | 1 | 1–16 | القيمة الافتراضية لكل نموذج. |
+| <span class="ci-ui" data-key="AiRtMaxLoaded">أقصى عدد للنماذج المحمَّلة</span> | 2 | 1–16 | |
+| <span class="ci-ui" data-key="AiRtBudget">ميزانية الذاكرة للنماذج</span> | 75 % | 20–95 % | نسبة الذاكرة التي يُسمح للنماذج المحمَّلة بحجزها. |
+| <span class="ci-ui" data-key="AiRtAutoLoad">تحميل النماذج تلقائيًا عند الحاجة</span> | مفعَّل | | متوقف: يُطلَب من المستخدمين التواصل مع مسؤول. |
+| <span class="ci-ui" data-key="AiRtMakeRoom">إلغاء تحميل النماذج الخاملة لإفساح المجال</span> | متوقف | | مفعَّل: يُلغى تحميل النموذج الخامل الذي مضى أطول وقت على آخر استخدام له عندما لا تتسع المساحة لنموذج جديد. لا يُلغى تحميل النماذج التي تجيب أبدًا. |
+| <span class="ci-ui" data-key="AiRtEnergyEnable">إلغاء تحميل النماذج الخاملة</span> (توفير الطاقة) | مفعَّل | | تسري مدة الخمول والجداول. |
+| <span class="ci-ui" data-key="AiIdleUnload">إلغاء التحميل بعد مدة الخمول</span> | 30 دقيقة | 1–10080 | |
+| <span class="ci-ui" data-key="AiRtSchedules">الجداول</span> | لا شيء | حتى 20 | فترات زمنية (وفق المنطقة الزمنية للخادم) يُلغى خلالها تحميل النماذج الخاملة في وقت أقرب. ينشئ <span class="ci-ui" data-key="AiRtAddNightly">إضافة جدول ليلي 20:00–06:00</span> و<span class="ci-ui" data-key="AiRtAddWeekend">إضافة جدول لعطلات نهاية الأسبوع</span> جداول شائعة الاستخدام. |
+| <span class="ci-ui" data-key="AccelerationTitle">تسريع GPU</span> | تلقائي | تلقائي، متوقف | يستخدم الوضع التلقائي وحدة GPU عندما يكون ذلك مفيدًا. |
+| <span class="ci-ui" data-key="AiGpuDefaultDevice">وحدة GPU الافتراضية للنماذج المضبوطة على تلقائي</span> | تلقائي | | تُفضَّل وحدة GPU منفصلة أولًا، ثم الوحدة ذات أكبر ذاكرة متاحة. |
+| <span class="ci-ui" data-key="AiEventRetention">احذف أحداث النماذج الأقدم من</span> | أبدًا | من شهر واحد إلى سنتين | |
+
+إعدادات الخادم (`appsettings.json` أو متغيرات البيئة) التي تؤثر في هذا الجزء من الصفحة:
+
+| المفتاح | القيمة الافتراضية | التأثير |
+|---|---|---|
+| `ContextIndex:Chat:Allowed` | `true` | تعطل القيمة `false` المحادثة وجميع عمليات التحميل. |
+| `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | مكان تخزين النماذج؛ وتُخزَّن فيه أيضًا نتائج الاختبار الذاتي لوحدات GPU. |
+| `ContextIndex:Monitoring:Enabled` | `true` | تحتاج إليه لوحة *حِمل الجهاز*. |
+| `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | بيانات GPU في *حِمل الجهاز*. |
+| `GGML_VK_VISIBLE_DEVICES` (متغير بيئة) | غير معيّن | عند تعيينه، يحدد وحدات GPU التي يراها llama.cpp بدلًا من ContextIndex. |
+
+يتجاهل <span class="ci-ui" data-key="Reset">إعادة تعيين</span> تغييرات الإعدادات التي لم تُحفظ بعد، ويعرض القيم المخزنة من جديد.
+
+## إعدادات المحادثة {#chat-settings}
+
+تتضمن علامة التبويب <span class="ci-ui" data-key="AiSettings">الإعدادات</span> أيضًا إعدادات المحادثة نفسها. تسري كلها عند حفظ النموذج، ويتجاهل الزر <span class="ci-ui" data-key="Reset">إعادة تعيين</span> التغييرات غير المحفوظة.
+
+### أوضاع الإجابة وحدود المستخدمين {#answer-modes-and-limits}
+
+يحدد القسم <span class="ci-ui" data-key="AiChatDefaults">أنماط الإجابة والحدود للمستخدمين</span> كيف تبدأ المحادثات الجديدة وما يمكن للمستخدمين اختياره في كل محادثة.
+
+<Screenshot
+  name="ai-models/chat-defaults"
+  pending
+  alt="أوضاع الإجابة وحدود المستخدمين"
+/>
+
+| الإعداد | الافتراضي | الأثر |
+|---|---|---|
+| <span class="ci-ui" data-key="AiDefaultProjectsMode">بدء المحادثات الجديدة في وضع «مشاريعي»</span> | متوقف | متوقف: تبدأ المحادثات الجديدة محادثةً عامة، وينتقل المستخدمون إلى المشاريع بنقرة واحدة. مفعّل: تبحث منذ البداية في المشاريع الواقعة ضمن نطاقها. |
+| <span class="ci-ui" data-key="AiDefaultShowReasoning">تفعيل «فكّر» في المحادثات الجديدة</span> | متوقف | يفكر النموذج خطوة بخطوة قبل الإجابة: أفضل للأسئلة الصعبة لكنه أبطأ. للنماذج القادرة على التفكير فقط، ويغيّره المستخدمون لكل محادثة. |
+| <span class="ci-ui" data-key="AiReasoningBudget">ميزانية التفكير (وحدات نصية)</span> | 2048 | رموز إضافية يمكن للنموذج استخدامها في التفكير، من 0 إلى 16384. |
+| <span class="ci-ui" data-key="AiProjectTools">أدوات المشروع</span> | مفعّل | في وضع المشاريع يمكن للإجابات الاطلاع على بيانات المشاريع للقراءة فقط، مثل الإحصاءات والكيانات ومقتطفات الملفات. ويُصرَّح بكل استعلام لكل مشروع على حدة. |
+| <span class="ci-ui" data-key="AiProjectToolsDisk">قراءة مجلدات المصدر على القرص أيضًا</span> | مفعّل | يحصي أيضًا الملفات بكل أنواعها ويعرض مقتطفات من ملفات غير مفهرسة: للقراءة فقط، داخل المجلدات المحلية المسجلة فقط، مع رفض ملفات الأسرار، وبحد أقصى 1 ميغابايت لكل ملف. يعمل عند تفعيل أدوات المشاريع فقط. |
+| <span class="ci-ui" data-key="AiLimitOutput">أقصى طول للإجابة يمكن للمستخدمين اختياره</span> | 4096 | الحد الأعلى لطول الإجابة، من 16 إلى 8192 رمزًا. |
+| <span class="ci-ui" data-key="AiLimitBudget">أقصى ميزانية أدلة يمكن للمستخدمين اختيارها</span> | 16384 | الحد الأعلى لميزانية المصادر، من 256 إلى 65536 رمزًا. |
+| <span class="ci-ui" data-key="AiLimitEvidence">أقصى عدد من المقاطع النصية يمكن للمستخدمين اختياره</span> | 20 | الحد الأعلى لعدد المقاطع، من 1 إلى 30. |
+| <span class="ci-ui" data-key="AiLimitHistory">أقصى عدد من جولات المحادثة السابقة يمكن للمستخدمين اختياره</span> | 20 | الحد الأعلى للأدوار السابقة في الموجّه، من 0 إلى 20. |
+
+يجب ألا تقل الحدود عن القيم الافتراضية للمحادثات، وإلا فشل الحفظ مع الرسالة <span class="ci-msg" data-key="Svc_ChatLimitsBelowDefaults">يجب ألا تقل حدود المحادثات عن القيم الافتراضية.</span>
+
+### الملاحظات والكيانات المرتبطة والمحادثات القديمة {#memory-settings}
+
+<Screenshot
+  name="ai-models/memory-settings"
+  pending
+  alt="إعدادات الذاكرة في المحادثة"
+/>
+
+| الإعداد | الافتراضي | الأثر |
+|---|---|---|
+| <span class="ci-ui" data-key="AiConversationMemory">السماح بملاحظات الذاكرة لكل محادثة</span> | مفعّل | يمكن للمستخدمين الاحتفاظ [بملاحظات الذاكرة](./ai-chat#memory) لكل محادثة. وتُستبدل القيم الشبيهة بالأسرار. |
+| <span class="ci-ui" data-key="AiUserMemory">السماح بذاكرة لجميع محادثات المستخدم</span> | متوقف | يمكن لكل مستخدم الاحتفاظ بملاحظات شخصية تُقدَّم إلى النموذج في جميع المحادثات التي تخصه. |
+| <span class="ci-ui" data-key="AiMemoryBudget">ميزانية الذاكرة (وحدات نصية لكل سؤال)</span> | 600 | عدد رموز الملاحظات المقدَّمة إلى النموذج لكل سؤال، من 64 إلى 8192. |
+| <span class="ci-ui" data-key="AiRelationshipExpansion">التوسيع عبر العلاقات</span> | مفعّل | يتلقى النموذج أيضًا المقاطع التي تعرّف الكيانات المذكورة في السؤال والكيانات المرتبطة بها. |
+| <span class="ci-ui" data-key="AiRetentionDays">حذف المحادثات غير النشطة بعد</span> | <span class="ci-ui" data-key="AiEventKeepNever">أبدًا</span> | يُبقي الخيار «أبدًا» كل محادثة محفوظة إلى أن يحذفها المستخدم صاحبها. ومع شهر واحد أو 3 أشهر أو 6 أشهر أو سنة أو سنتين تحذف الصيانة اليومية نهائيًا المحادثات التي لم يطرأ عليها نشاط طوال تلك المدة، مع رسائلها وملاحظات ذاكرتها؛ وتُعرض بالأيام أي قيمة تُضبط عبر واجهة API أو CLI (من 1 إلى 3650 يومًا). ويتطلب تفعيل الحذف أو تقصير مدته تأكيدًا ثانيًا (<span class="ci-ui" data-key="AiRetentionConfirmTitle">حذف المحادثات تلقائيًا</span>؛ وفي واجهة API القيمة `confirmConversationCleanup=true`، وفي CLI سؤال أو `--yes`)، وتُسجَّل كل عملية تنظيف في سجل التدقيق (`chat.conversations-expired` مع العدد). أما الإعدادات المحفوظة برقم الإصدار 0.9.0-beta.5 أو ما قبله فقد خُزّنت فيها القيمة الافتراضية القديمة 90 يومًا مع كل حفظ: تحوّل الترقية هذه القيمة إلى «أبدًا»، وتبقى أي قيمة أخرى كما هي. |
+
+### جداول توفير الطاقة {#energy-schedules}
+
+تُلغي الجداول تحميل النماذج الخاملة في وقت أبكر خلال ساعات معينة، ليلًا مثلًا. وهي جزء من إعدادات توفير الطاقة وتعمل وفق المنطقة الزمنية
+للخادم. ينشئ الزران <span class="ci-ui" data-key="AiRtAddNightly">إضافة جدول ليلي 20:00–06:00</span> و<span class="ci-ui" data-key="AiRtAddWeekend">إضافة جدول لعطلات نهاية الأسبوع</span> الجداول المعتادة، ويمكن إنشاء ما يصل إلى 20 جدولًا.
+
+<Screenshot
+  name="ai-models/energy-schedules"
+  pending
+  alt="إعدادات توفير الطاقة مع جدول"
+/>
+
+| الحقل | القيم |
+|---|---|
+| <span class="ci-ui" data-key="Name">الاسم</span> | من 1 إلى 60 حرفًا. |
+| <span class="ci-ui" data-key="AiRtFrom">من</span> و<span class="ci-ui" data-key="AiRtTo">حتى</span> | الفترة الزمنية (ساعات ودقائق). إذا سبق وقت النهاية وقت البداية انتهت الفترة في اليوم التالي، وتعني تطابق الوقتين 24 ساعة. |
+| <span class="ci-ui" data-key="AiRtMinIdle">خامل على الأقل</span> | من 0 إلى 1440 دقيقة بلا استخدام قبل إلغاء تحميل النموذج داخل الفترة. |
+| <span class="ci-ui" data-key="AiRtDays">أيام الأسبوع</span> | الأيام التي تبدأ فيها الفترة، يوم واحد على الأقل. |
+| <span class="ci-ui" data-key="AiRtScheduleEnabled">نشط</span> | يوقف الجدول دون حذفه. |
+| <span class="ci-ui" data-key="Remove">إزالة</span> | يزيل الجدول من النموذج، ويصبح ذلك نهائيًا عند الحفظ. |
+
+يلخّص سطرٌ أسفلَ كل جدول مضمونَه، أو يعرض <span class="ci-msg" data-key="AiRtScheduleIncomplete">اختر يومًا واحدًا على الأقل وأدخل الأوقات بصيغة HH:mm.</span> ما دام شيء ناقصًا. وتعرض القائمة <span class="ci-ui" data-key="AiRtPerModel">لكل نموذج</span> أدناه 10 نماذج
+في الصفحة، ويمكن تغيير ذلك عبر <span class="ci-ui" data-key="RowsPerPage">عدد الصفوف في الصفحة</span>.
+
+### نموذج لكل مشروع {#model-per-project}
+
+استخدم هذا عندما يحتاج مشروع إلى نموذج مختلف، كنموذج أكبر لقاعدة كبيرة من الكود البرمجي. في <span class="ci-ui" data-key="AiProjectModels">نموذج لكل مشروع</span> اختر <span class="ci-ui" data-key="Project">المشروع</span> و
+<span class="ci-ui" data-key="ChatModel">النموذج</span> ثم اضغط <span class="ci-ui" data-key="Add">إضافة</span>. يجيب هذا النموذج عن المحادثات المتعلقة بذلك المشروع تحديدًا والتي ليس لها نموذج خاص، ويكون مفعّلًا دائمًا
+في المحادثة. وتزيل علامة الإغلاق بجانب أي إدخال ذلك الإدخال.
+
+<Screenshot
+  name="ai-models/project-models"
+  pending
+  alt="نموذج لكل مشروع: مشروع ونموذج وزر الإضافة"
+/>
+
+### نقاط نهاية اختيارية للنماذج {#model-endpoints}
+
+إلى جانب النماذج المحلية يمكن للمحادثة استخدام نماذج Ollama أو خادم متوافق مع OpenAI (خادم llama.cpp أو LM Studio أو vLLM). وكلاهما متوقف
+افتراضيًا. فعّل أحدهما، وأدخل العنوان في <span class="ci-ui" data-key="AiEndpointUrl">URL</span>، واكتب في <span class="ci-ui" data-key="AiEndpointModels">النماذج</span> أسماء النماذج مفصولة بفواصل. ويُحفظ مفتاح API
+للخادم المتوافق مع OpenAI ضمن <span class="ci-ui" data-key="AiSecrets">رموز الوصول</span>.
+
+<Screenshot
+  name="ai-models/endpoints"
+  pending
+  alt="نقاط النهاية الاختيارية مع العنوان والنماذج، ومفتاح الأجهزة الأخرى"
+/>
+
+يجب أن تعمل نقطة النهاية على هذا الجهاز ما لم يُفعَّل <span class="ci-ui" data-key="AiAllowRemote">السماح بنقاط النهاية على أجهزة أخرى</span>. يفتح المفتاح النافذة <span class="ci-ui" data-key="AiRemoteConsentTitle">هل تريد السماح بنقاط نهاية النماذج البعيدة؟</span>، فحدّد
+<span class="ci-ui" data-key="AiRemoteConsentCheck">أدرك أن مقتطفات المصادر ستغادر هذا الخادم.</span> وأكّد بالزر <span class="ci-ui" data-key="AiAllowRemoteConfirm">السماح</span>، وإلا عاد المفتاح إلى وضعه السابق. ويجب أن تستخدم نقاط النهاية البعيدة HTTPS.
+تُسجَّل الموافقة في سجل التدقيق، ويعرض القسم بعدها <span class="ci-ui" data-key="AiRemoteConsentBy">سمح … بنقاط النهاية البعيدة في ….</span>
+
+<Screenshot
+  name="ai-models/remote-consent"
+  pending
+  alt="نافذة التأكيد لنقاط النهاية على أجهزة أخرى"
+/>
+
+#### اتصال HTTP غير المشفّر داخل الشبكة الخاصة {#private-network-http}
+
+كثيرًا ما يفتقر خادم النماذج في شبكتك الخاصة إلى شهادة. ولمثل هذا الخادم فعّل <span class="ci-ui" data-key="AiAllowPrivateHttp">السماح باتصال HTTP غير المشفّر داخل الشبكة الخاصة</span>
+(يتاح ما دام السماح بنقاط النهاية على أجهزة أخرى مفعّلًا، ويتوقف تلقائيًا عند إيقافه). يفتح المفتاح النافذة
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">هل تريد السماح باتصال HTTP غير المشفّر داخل الشبكة الخاصة؟</span>، فحدّد
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">أدرك أن النصوص ومفتاح API تنتقل دون تشفير داخل الشبكة الخاصة.</span> وأكّد بالزر
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">السماح</span>، وإلا عاد المفتاح إلى وضعه السابق. تُسجَّل الموافقة في سجل التدقيق
+(`chat.private-network-http-consented`، ويُسجَّل التغيير نفسه بوصفه `chat.settings-changed` مع القيمة السابقة والجديدة)، ويعرض القسم بعدها
+<span class="ci-ui" data-key="AiPrivateHttpConsentBy">سمح … باتصال HTTP غير المشفّر داخل الشبكة الخاصة في ….</span>
+
+وعندئذٍ تنتقل الأسئلة ومقتطفات المصادر والإجابات ومفتاح API دون تشفير، فيستطيع أي طرف على مسار الشبكة قراءتها وتعديلها. لا تستخدمه إلا في شبكة
+تتحكم فيها، ويظل HTTPS الخيار الأكثر أمانًا. ويحدّ ContextIndex مما تبقى من مخاطر على النحو التالي:
+
+- لا تُستخدم نقطة نهاية `http://` إلا إذا كان **كل** عنوان يُحَلّ إليه اسمها ضمن شبكة خاصة: `10.0.0.0/8` أو `172.16.0.0/12` أو
+  `192.168.0.0/16` أو `fc00::/7` (عناوين IPv6 المحلية الفريدة، بما في ذلك كتابتها عناوينَ IPv6 مقابلة لعناوين IPv4)، أو على هذا الجهاز نفسه
+  (loopback). وتُرفض عناوين الارتباط المحلي (`169.254.0.0/16` و`fe80::/10`، حيث تستجيب خدمات البيانات الوصفية في السحابة) و`0.0.0.0`
+  وعناوين البث المتعدد وعناوين NAT على مستوى المشغّل (`100.64.0.0/10`) والعناوين العامة؛ ويُرفض بالكامل أي اسم يُحَلّ إلى عنوان عام واحد بين
+  عناوين خاصة.
+- يُحَلّ الاسم ويُفحص عند كل اتصال جديد، ويُوجَّه الاتصال إلى العنوان الذي جرى فحصه نفسه، فلا يمكن لإجابة DNS معدّلة (DNS rebinding) أن تعيد
+  توجيهه.
+- لا تستخدم هذه الاتصالات أي خادم وكيل مطلقًا، ولا تُتبَع عمليات إعادة التوجيه أبدًا.
+- لذلك لا يُرسَل مفتاح API دون تشفير إلى عنوان عام أبدًا. وعند نقل نقطة النهاية إلى مخطط أو مضيف أو منفذ آخر يُحذف المفتاح المحفوظ ويلزم إدخاله
+  من جديد.
+- عند الحفظ يُفحص الاسم مرة واحدة: فإذا حُلّ إلى عنوان خارج الشبكة الخاصة يعرض حقل عنوان URL الرسالة
+  <span class="ci-msg" data-key="Svc_ChatEndpointHttpNotPrivate">لا يُسمح باتصال HTTP غير المشفّر إلا بعناوين الشبكة الخاصة (10.0.0.0/8، 172.16.0.0/12، 192.168.0.0/16، fc00::/7)، وllm.example.org ليس منها.</span>
+  أما الاسم الذي يتعذّر حلّه في تلك اللحظة فيُحفظ ويُفحص عند الاتصال.
+
+عبر واجهة HTTP API يتطلب `allowPrivateNetworkHttp=true` القيمة `privateNetworkHttpConsent=true`، وفي واجهة سطر الأوامر:
+`contextindex chat settings set --set allowPrivateNetworkHttp=true --consent-private-network-http`.
+
+<Screenshot
+  name="ai-models/private-http-consent"
+  pending
+  alt="نافذة التأكيد لاتصال HTTP غير المشفّر بنقاط نهاية النماذج في الشبكة الخاصة"
+/>
+
+<Screenshot
+  name="ai-models/endpoints-private-http"
+  pending
+  alt="نقاط النهاية الاختيارية للنماذج مع تفعيل اتصال HTTP غير المشفّر داخل الشبكة الخاصة وتحذيره"
+/>
+
+### البحث في الويب {#web-search}
+
+يتيح البحث في الويب للمستخدمين إضافة نتائج من الإنترنت إلى الإجابة. وهو اختياري ومتوقف افتراضيًا، ويتطلب نسخة خاصة من
+[SearXNG](https://docs.searxng.org/) مع تفعيل صيغة JSON، ويشرح الدليل <span class="ci-ui" data-key="AiWebGuideTitle">إعداد مثيل SearXNG محلي</span> في القسم كيفية تشغيلها. لا يُرسل إلى مزود البحث
+سوى سؤال المستخدم، ولا يُرسل محتوى المشاريع أبدًا.
+
+<Screenshot
+  name="ai-models/web-search"
+  pending
+  alt="إعدادات البحث في الويب مع عنوان SearXNG والحدود وزر الاختبار"
+/>
+
+يفتح تفعيل <span class="ci-ui" data-key="AiWebSearchEnable">تفعيل البحث على الويب</span> النافذة <span class="ci-ui" data-key="AiWebConsentTitle">هل تريد إرسال الأسئلة إلى مزوّد بحث على الويب؟</span>: حدّد <span class="ci-ui" data-key="AiWebConsentCheck">أدرك أن الأسئلة تغادر هذا الخادم عندما يفعّل المستخدمون البحث على الويب.</span> واختر <span class="ci-ui" data-key="AiWebConsentConfirm">تفعيل البحث على الويب</span>، وإلا عاد المفتاح
+إلى وضعه السابق. ثم احفظ النموذج. تُسجَّل الموافقة في سجل التدقيق، ويعرض القسم <span class="ci-ui" data-key="AiWebConsentBy">فعّله … في ….</span> ويمكن لإعدادات الخادم منع البحث في
+الويب (`ContextIndex:Chat:WebSearchAllowed=false`).
+
+<Screenshot
+  name="ai-models/web-consent"
+  pending
+  alt="نافذة تأكيد البحث في الويب"
+/>
+
+| الإعداد | الافتراضي | الأثر |
+|---|---|---|
+| <span class="ci-ui" data-key="AiWebProvider">مزوّد البحث</span> | SearXNG | المزود الوحيد حاليًا. |
+| <span class="ci-ui" data-key="AiWebEndpoint">عنوان URL لـ SearXNG</span> | فارغ | عنوان النسخة الخاصة، مثل `http://127.0.0.1:8888`: عنوان HTTP أو HTTPS بلا بيانات اعتماد أو استعلام أو جزء. |
+| <span class="ci-ui" data-key="AiWebMaxResults">النتائج لكل سؤال</span> | 5 | نتائج البحث المقدَّمة إلى النموذج، من 1 إلى 10. |
+| <span class="ci-ui" data-key="AiWebFetchPages">الصفحات المقروءة لكل سؤال</span> | 3 | النتائج الأولى التي تُقرأ صفحاتها، من 0 إلى 5، وتسهم البقية بمقتطفاتها. |
+| <span class="ci-ui" data-key="AiWebTimeout">المهلة لكل صفحة</span> | 8 ثوانٍ | لكل صفحة، من 2 إلى 30. |
+| <span class="ci-ui" data-key="AiWebPageSize">حد الحجم لكل صفحة</span> | 1024 كيلوبايت | المقدار المقروء من كل صفحة، من 16 إلى 5120. |
+| <span class="ci-ui" data-key="AiWebBudget">ميزانية نص الويب (وحدات نصية لكل سؤال)</span> | 1500 | رموز نص الويب لكل سؤال، من 128 إلى 16384. |
+| <span class="ci-ui" data-key="AiDefaultWebSearch">البحث على الويب مفعَّل افتراضيًا</span> | متوقف | تبدأ المحادثات الجديدة مع تشغيل البحث في الويب، ويمكن للمستخدمين إيقافه. يعمل ما دام البحث في الويب مفعّلًا فقط. |
+| <span class="ci-ui" data-key="AiWebSafeSearch">البحث الآمن</span> | مفعّل | يطلب من المزود نتائج البحث الآمن. |
+| <span class="ci-ui" data-key="AiWebAllowHttp">قراءة صفحات HTTP غير المشفّرة أيضًا</span> | متوقف | متوقف: تُقرأ صفحات HTTPS فقط، وتسهم نتائج HTTP بمقتطفاتها. |
+
+يرسل الزر <span class="ci-ui" data-key="AiWebTest">اختبار SearXNG</span> استعلام اختبار إلى العنوان المكتوب في النموذج، حتى قبل الحفظ، ويبيّن ما إذا كان يستجيب. وإذا رفضت النسخة صيغة JSON
+أضافت النتيجة: <span class="ci-ui" data-key="AiWebTestJsonHint">معظم المثيلات العامة تحظر تنسيق JSON؛ شغّل مثيلًا محليًا (راجع الدليل أعلاه).</span>
+
+## التثبيت دون اتصال {#offline-installation}
+
+على خادم بلا اتصال بالإنترنت يمكن تثبيت نموذج بنسخ ملفه. يعرض القسم <span class="ci-ui" data-key="AiOffline">التثبيت دون اتصال</span> في نهاية علامة التبويب <span class="ci-ui" data-key="AiSettings">الإعدادات</span> المجلد الدقيق
+للتثبيت الحالي:
+
+1. انسخ ملف GGUF إلى مجلد خاص به داخل مجلد النماذج (`<مجلد النماذج>/<معرّف النموذج>/<الملف>.gguf`).
+2. أعد تحميل الصفحة: يظهر النموذج ضمن <span class="ci-ui" data-key="AiOtherModels">نماذج مثبَّتة أخرى</span> أو في القائمة المختارة بعناية.
+3. اختر <span class="ci-ui" data-key="AiVerify">التحقق</span> لحساب قيمة SHA-256. ويصبح الملف المطابق لنموذج من القائمة المختارة تثبيتًا متحققًا منه.
+
+<Screenshot
+  name="ai-models/offline"
+  pending
+  alt="تعليمات التثبيت دون اتصال مع مجلد النماذج"
+/>
+
+## حالات الاستخدام {#use-cases}
+
+- **حاسوب محمول.** أبقِ توفير الطاقة مفعَّلًا وأضف الجدول الليلي: يحرر النموذج الذاكرة ويوفّر الطاقة عندما تتوقف عن العمل، ويُحمَّل
+  مجددًا مع أول سؤال.
+- **نموذج جاهز دائمًا.** افتح إعداداته واختر *عدم إلغاء التحميل أبدًا*: لن تنتظر عند طرح أول سؤال في اليوم.
+- **عدة مستخدمين في الوقت نفسه.** ارفع قيمة *المحادثات المتوازية* للنموذج الافتراضي إلى 2 أو 3، وراقب *الذاكرة المخصصة للنماذج*: تستهلك كل محادثة
+  المقدار المعروض في *لكل محادثة متوازية*.
+- **وحدتا GPU.** أبقِ النموذج الافتراضي الكبير على وحدة GPU المخصصة، وثبّت نموذجًا صغيرًا على وحدة GPU المدمجة. تحتاج وحدة GPU المدمجة
+  إلى ذاكرة نظام متاحة: إذا لم تكن كافية، يعمل النموذج على جهاز آخر وتوضح البطاقة ذلك، كما في لقطة الشاشة أعلاه.
+- **إجابة بطيئة.** قارن *وحدات نصية في الثانية* بنتيجة الاختبار الذاتي في لوحة GPU؛ فالنموذج الذي يعمل على CPU، أو الذي يعمل جزء فقط من طبقاته
+  على GPU، يكتب ببطء أكبر بكثير.
+
+## صفحات ذات صلة {#related-pages}
+
+- [محادثة الذكاء الاصطناعي](./ai-chat): طرح الأسئلة.
+- [لا تُستخدم GPU](../troubleshooting/gpu-not-used).
+- [مشاريع نموذجية](../about/example-projects): المشاريع الظاهرة في لقطات الشاشة.
+
+## تسريع GPU {#gpu-acceleration}
+
+يسرد <span class="ci-ui" data-key="AccelerationTitle">تسريع GPU</span> كل وحدة GPU في هذا الحاسوب مع مزوّد التنفيذ الذي تستخدمه نماذج
+التضمين المحلية عليها. وتضيف حزم التسريع ([NVIDIA](../plugins/nvidia-acceleration)، و[AMD](../plugins/amd-acceleration)، و[Intel](../plugins/intel-acceleration))
+مزوّدات الشركات المصنّعة؛ ويمكن أن تعمل عدة حزم معًا، كلٌّ منها لوحدات GPU الخاصة بشركتها.
+
+<Screenshot
+  name="plugins/acceleration"
+  pending
+  alt="تسريع GPU دون حزمة تسريع: الإرشاد إلى مكان الحصول على حزمة، وكل وحدات GPU على المزوّد المدمج"
+  marks={[
+    {n: 1, region: 'refresh'},
+    {n: 2, region: 'none'},
+    {n: 3, region: 'provider'},
+    {n: 4, region: 'effective'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AccelerationRefresh">إعادة الاكتشاف</span>: يكتشف وحدات GPU ومكوّنات الحزم من جديد.
+2. دون حزمة: <span class="ci-ui" data-key="AccelerationNoPack">لم تُختر أي حزمة تسريع. ثبّت حزمة من دليل المكوّنات الإضافية، ثم اعتمدها
+   واخترها ضمن نقاط التوسعة (التسريع العتادي).</span> مع <span class="ci-ui" data-key="AccelerationOpenCatalog">فتح الدليل</span>.
+3. <span class="ci-ui" data-key="AccelerationProvider">مزوّد التنفيذ</span> لكل وحدة GPU:
+   <span class="ci-ui" data-key="AccelerationAuto">تلقائي (أول حزمة يمكنها استخدامه)</span>، أو المزوّد المدمج، أو مزوّد إحدى الحزم.
+   ويُسجَّل التغيير في سجل التدقيق.
+4. <span class="ci-ui" data-key="AccelerationInEffect">قيد الاستخدام</span>: المزوّد الذي يعمل الآن، وسبب عدم استخدام مزوّد آخر.
+
+ومع وجود حزمة، تسرد كل حزمة المكوّنات التي تحتاجها على هذا الحاسوب (بيئة تشغيل من الشركة المصنّعة، أو حزمة Windows ML) مع حالتها وزر
+<span class="ci-ui" data-key="AccelerationInstall">تثبيت</span>، الذي يعرض تراخيص الشركة المصنّعة لقبولها قبل التنزيل. وتشرح صفحات الحزم
+تفاصيلها.
+
+## التضمين المتوازي {#parallel-embedding}
+
+يظهر القسم <span class="ci-ui" data-key="DevicePoolTitle">التضمين المتوازي: الأجهزة</span> في علامة التبويب <span class="ci-ui" data-key="AiSettings">الإعدادات</span> أسفل <span class="ci-ui" data-key="AiSecrets">رموز الوصول</span> ما دام مثبّتًا مكوّن إضافي يتضمن مجدولًا لمجموعة الأجهزة. وبه تستخدم مرحلة التضمين في عملية الفهرسة عدة أجهزة معًا:
+المعالج وكل وحدات GPU ووحدة NPU مجهّزة. ويبيّن السطر أسفل المقدمة ما إذا كان المجدول قيد الاستخدام أو سبب عدم استخدامه، كأن يكون مجدول
+آخر محددًا أو أن الترخيص قد انتهى، ويبقى الاختيار محفوظًا. يحصي العدد بجانب العنوان الأجهزة المستخدمة، ويعيد الزر <span class="ci-ui" data-key="Refresh">تحديث</span> اكتشافها.
+
+<Screenshot
+  name="ai-models/device-pool"
+  alt="أجهزة التضمين المتوازي مع استخدام جميع الأجهزة المناسبة"
+/>
+
+- <span class="ci-ui" data-key="DevicePoolAllDevices">استخدام جميع الأجهزة المناسبة</span> (مفعّل افتراضيًا): يُستخدم كل جهاز يستطيع تشغيل النموذج وينتج المتجهات نفسها، بما في ذلك الأجهزة المضافة لاحقًا.
+- عند إيقافه تُختار الأجهزة بخانات الاختيار، جهاز واحد على الأقل (<span class="ci-msg" data-key="DevicePoolChooseOne">اختر جهازًا واحدًا على الأقل.</span>). أما الأجهزة التي لا يمكن استخدامها فلا يمكن
+  تحديدها، ويُذكر السبب.
+
+<Screenshot
+  name="ai-models/device-pool-selection"
+  pending
+  alt="إيقاف استخدام جميع الأجهزة المناسبة: لكل جهاز خانة اختيار خاصة"
+  marks={[
+    {n: 1, region: 'all'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+1. المفتاح في وضع الإيقاف.
+2. إدخال لكل جهاز مع خانة الاختيار.
+
+| ما يظهر على الجهاز | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="DevicePoolKindCpu">CPU</span> أو <span class="ci-ui" data-key="DevicePoolKindGpu">GPU</span> أو <span class="ci-ui" data-key="DevicePoolKindNpu">NPU</span>، والشركة المصنّعة، و<span class="ci-ui" data-key="DevicePoolIntegrated">مدمجة</span> | نوع الجهاز. |
+| <span class="ci-ui" data-key="DevicePoolReference">فضاء المتجهات</span> | هذا الجهاز هو الذي أنشأ فضاء المتجهات، وتُقارن به الأجهزة الأخرى. |
+| <span class="ci-ui" data-key="DevicePoolVectorsMatch">المتجهات نفسها</span> أو <span class="ci-ui" data-key="DevicePoolVectorsDiffer">متجهات مختلفة</span> | مدى تطابق المتجهات، ويعرض التلميح أدنى تشابه. لا يُستخدم جهاز ينتج متجهات مختلفة في فضاء المتجهات هذا أبدًا. |
+| <span class="ci-ui" data-key="DevicePoolMeasured">آخر عملية: … نص/ث، و… % من النصوص (…)</span> | سرعة الجهاز وحصته في آخر تشغيل. وقبل التشغيل الأول: <span class="ci-ui" data-key="DevicePoolNotMeasured">لم يُقَس بعد: تقيسه أول عملية تستخدم هذا الجهاز.</span> |
+| <span class="ci-ui" data-key="DevicePoolLastRun_failed">فشل في آخر عملية</span>، <span class="ci-ui" data-key="DevicePoolLastRun_refused">لم يُستخدم في آخر عملية</span>، <span class="ci-ui" data-key="DevicePoolLastRun_paused">توقف مؤقتًا في آخر عملية</span> | سبب عدم مشاركة الجهاز في آخر تشغيل. |
+
+ينبّه التحذير أسفل الجهاز إلى خطر محتمل، مثل أن Windows يعيد ضبط وحدة GPU المدمجة التي يطول عملها أكثر من اللازم. تُحفظ التغييرات بالشريط
+الذي يظهر أسفل القائمة (<span class="ci-msg" data-key="DevicePoolSaved">حُفظت أجهزة التضمين المتوازي.</span>)، وتُسجَّل في سجل التدقيق، وتستخدمها عملية الفهرسة التالية.
+
+<Screenshot
+  name="ai-models/device-pool-save-bar"
+  alt="شريط حفظ اختيار الأجهزة"
+/>

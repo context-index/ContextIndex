@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
@@ -175,7 +176,7 @@ public sealed class StorageJobService(
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Reading the current database of {Project} failed", projectId);
+                logger.LogWarning(ex, "Reading the current database of {Project} failed", LogText.OneLine(projectId));
                 if (chosen == StorageJobMethods.Copy) blockers.Add(ServiceMessages.StorageCopySourceUnreadable);
                 else warnings.Add(ServiceMessages.StorageReindexSourceUnreadable);
             }
@@ -328,7 +329,7 @@ public sealed class StorageJobService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "Creating the new database of {Project} failed", projectId);
+            logger.LogWarning(ex, "Creating the new database of {Project} failed", LogText.OneLine(projectId));
             await DiscardTargetAsync(row);
             throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.StorageTargetCreateFailed, ProjectStorageProviders.For(provider), ex is System.Data.Common.DbException or InvalidOperationException ? ex.Message : ex.GetType().Name));
         }

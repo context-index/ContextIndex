@@ -1,6 +1,6 @@
 ---
 title: Configuration au premier démarrage
-description: Le jeton de configuration, la base de données, les statistiques d'utilisation et le premier administrateur, étape par étape, puis les codes de récupération et l'étape facultative de configuration de l'e-mail. Tous les champs, toutes les vérifications et tous les messages de la configuration au premier démarrage.
+description: Le jeton de configuration, la base de données, les statistiques d'utilisation, les modèles par défaut et le premier administrateur, étape par étape, puis les codes de récupération et l'étape facultative de configuration de l'e-mail. Tous les champs, toutes les vérifications et tous les messages de la configuration au premier démarrage.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -14,7 +14,7 @@ la **page de configuration** (`/account/setup`). Le premier démarrage comporte 
 
 1. La **page de configuration** (<span class="ci-ui" data-key="SetupTitle">Bienvenue dans ContextIndex</span>), une partie à la fois : le **jeton de
    configuration** à usage unique provenant de la console ou du journal du serveur, la **base de données** qui stocke les utilisateurs, les paramètres et les
-   projets, le choix des **statistiques d'utilisation** et le **compte administrateur**.
+   projets, le choix des **statistiques d'utilisation**, les **modèles** par défaut et le **compte administrateur**.
 2. Les **codes de récupération** de l'administrateur (<span class="ci-ui" data-key="SetupStepCodes">Premier démarrage · étape 2 sur 3</span>).
 3. Facultativement, la configuration de l'**e-mail (SMTP)** avec un message de test (<span class="ci-ui" data-key="SetupStepEmail">Premier démarrage · étape 3 sur 3 (facultative)</span>).
 
@@ -58,6 +58,7 @@ La plupart des installations ne nécessitent que le jeton et un mot de passe : 
   (<span class="ci-ui" data-key="ValidationProblemsOne">1 problème à corriger</span>), et chaque champ affiche son propre message.
   La liste reçoit le focus (les lecteurs d'écran la lisent) ; chaque entrée mène à son champ. Le résultat d'un test de connexion s'affiche juste
   sous le bouton de test.
+- **La version est affichée.** Chaque page de la configuration indique en bas la version de ContextIndex.
 
 ## Avant de commencer {#before-you-start}
 
@@ -200,6 +201,7 @@ ContextIndex, comme lors du [choix de PostgreSQL](#after-choosing-postgresql-the
 Après un test, la page affiche à nouveau vos valeurs. Le champ du mot de passe reste vide : le mot de passe saisi est conservé sur le serveur,
 chiffré, pour cette configuration uniquement, et utilisé lorsque le champ reste vide
 (<span class="ci-ui" data-key="SetupPasswordKept">Un mot de passe est conservé pour cette configuration (chiffré, jamais renvoyé) : laissez le champ vide pour l'utiliser.</span>).
+Le champ vide affiche alors <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (enregistré)</span>.
 Saisissez-en un nouveau pour le remplacer. La conservation prend fin lorsque PostgreSQL est enregistré, lorsque vous revenez à SQLite, lorsque la configuration
 est terminée, après 30 minutes sans utilisation ou lorsque ContextIndex redémarre.
 
@@ -447,7 +449,44 @@ L'aperçu est le JSON réel du prochain rapport de cette installation, avant tou
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Retour à la configuration</span>. L'aperçu n'existe que tant que la configuration est
    requise ; ensuite, Administration → Statistiques d'utilisation l'affiche.
 
-### 4. Administrateur {#step-1--administrator}
+### 4. Modèles {#models-step}
+
+<span class="ci-ui" data-key="SetupModelsIntro">Choisissez les modèles locaux que ContextIndex utilise par défaut : un pour la recherche (embeddings) et un pour le chat. Ceux recommandés pour ce serveur sont déjà sélectionnés.</span>
+
+<Screenshot
+  name="setup/models"
+  pending
+  alt="La partie des modèles : le matériel de ce serveur, le modèle d'embedding et le modèle de chat avec les modèles recommandés sélectionnés, la case des licences et Continuer"
+  marks={[
+    {n: 1, region: 'hardware'},
+    {n: 2, region: 'embedding'},
+    {n: 3, region: 'chat'},
+    {n: 4, region: 'accept'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. Le matériel détecté par ContextIndex : mémoire, threads de processeur et, quand il peut l'utiliser, la carte graphique.
+2. <span class="ci-ui" data-key="EmbeddingModel">Modèle d'embedding</span> : utilisé pour la recherche. Chaque entrée indique la taille du téléchargement (ou que le modèle est installé), la licence et ce à quoi le modèle convient ; l'entrée présélectionnée porte la mention <span class="ci-ui" data-key="AiRecommended">Recommandé</span> et la raison.
+3. <span class="ci-ui" data-key="SetupModelsChat">Modèle de chat</span> : le modèle par défaut du chat. Les modèles qui ne tiennent pas dans les trois quarts de la mémoire sont omis. Quand la configuration désactive le chat (`ContextIndex:Chat:Allowed=false`), seul le modèle d'embedding est choisi.
+4. <span class="ci-ui" data-key="SetupModelsAccept">J'accepte les licences des modèles choisis</span> est obligatoire. <span class="ci-ui" data-key="SetupModelsLicenses">Licences des modèles</span> donne le lien de chaque licence.
+5. <span class="ci-ui" data-key="Continue">Continuer</span> : le choix est conservé et appliqué à la création de l'administrateur.
+
+La présélection dépend du serveur :
+
+| Ce serveur | Modèle d'embedding | Modèle de chat |
+|---|---|---|
+| Matériel inconnu, moins de 7 Go de mémoire ou moins de 4 threads de processeur | multilingual-e5-small (int8, environ 130 MB) | Qwen2.5 0.5B Instruct (environ 0.5 GB) |
+| Une carte graphique dédiée | multilingual-e5-small (fp16, environ 240 MB) | Qwen3 8B avec au moins 7,5 Go de mémoire vidéo et 15 Go de mémoire, sinon comme dans les lignes suivantes |
+| Sans carte graphique, au moins 30 Go de mémoire et 16 threads de processeur | Snowflake Arctic Embed L v2.0 (environ 560 MB) | Qwen3 4B (environ 2.3 GB) |
+| Au moins 15 Go de mémoire et 8 threads de processeur | multilingual-e5-small (int8, environ 130 MB) | Qwen3 4B (environ 2.3 GB) |
+| Tout autre serveur | multilingual-e5-small (int8, environ 130 MB) | Qwen3 1.7B (environ 1.7 GB) |
+
+Quand le disque n'a pas assez d'espace libre pour les modèles recommandés, les deux plus petits sont présélectionnés. Un modèle avec ses propres conditions de licence (EmbeddingGemma) n'est jamais présélectionné.
+
+Rien n'est téléchargé avant que l'administrateur existe. Les modèles choisis deviennent alors les modèles par défaut et leurs téléchargements se font **en arrière-plan** : la configuration continue aussitôt. Suivez-les, et relancez un téléchargement échoué, sous <span class="ci-ui" data-key="Administration">Administration</span> → <span class="ci-ui" data-key="NavModels">Modèles et embeddings</span> et <span class="ci-ui" data-key="NavAiModels">Modèles d'IA locaux</span> ; un téléchargement terminé ou échoué génère aussi une notification. **Sans accès à internet**, la configuration se termine quand même ; téléchargez les modèles plus tard sur ces pages. La commande `contextindex setup-admin` ne choisit aucun modèle.
+
+### 5. Administrateur {#step-1--administrator}
 
 <span class="ci-ui" data-key="SetupIntro">Créez le premier compte administrateur. Le mot de passe doit comporter au moins 12 caractères.</span>
 
@@ -469,7 +508,7 @@ L'aperçu est le JSON réel du prochain rapport de cette installation, avant tou
 | 2 | <span class="ci-ui" data-key="DisplayName">Nom d'affichage</span> | non | `Administrator` | Jusqu'à 120 caractères. Affiché dans l'interface et le journal d'audit. Champ vide : le nom d'utilisateur est utilisé. |
 | 3 | <span class="ci-ui" data-key="Password">Mot de passe</span> | oui | – | <span class="ci-ui" data-key="PasswordRules">Au moins 12 caractères, dont au moins 4 caractères différents.</span> Jusqu'à 256 caractères. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Confirmer le mot de passe</span> | oui | – | Le même mot de passe, une seconde fois. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">Créer l'administrateur</span> | | | Crée le compte avec le rôle Administrateur et le choix des statistiques d'utilisation, vous connecte et ouvre [les codes de récupération](#step-2--recovery-codes). |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">Créer l'administrateur</span> | | | Crée le compte avec le rôle Administrateur, le choix des statistiques d'utilisation et les modèles choisis, vous connecte et ouvre [les codes de récupération](#step-2--recovery-codes). |
 
 Un formulaire refusé conserve le nom d'utilisateur et le nom d'affichage ; les deux champs de mot de passe sont vides
 (<span class="ci-ui" data-key="SetupPasswordAgain">Saisissez à nouveau le mot de passe : il n'est jamais renvoyé au navigateur.</span>) :

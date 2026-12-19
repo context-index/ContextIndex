@@ -118,9 +118,14 @@ else
                 <div class="ci-lu-wide">
                     <dt>@L["LuProjects"]</dt>
                     <dd data-testid="live-usage-projects" data-count="@usage.Indexing.ProjectIds.Count">
-                        @if (usage.Indexing.ProjectIds.Count == 0)
+                        @if (!usage.Indexing.Running)
                         {
                             <span class="ci-muted">@L["LuNotIndexing"]</span>
+                        }
+                        else if (usage.Indexing.ProjectIds.Count == 0)
+                        {
+                            @* Runs of projects this user may not read: counted in the progress below, never named. *@
+                            <span class="ci-muted">–</span>
                         }
                         else
                         {

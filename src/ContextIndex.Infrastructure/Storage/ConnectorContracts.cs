@@ -26,7 +26,48 @@ public sealed record ConnectorSettings
 
     public bool HasRuntimeRole => !string.IsNullOrWhiteSpace(RuntimeUsername);
 
-    public override string ToString() => $"{Username}@{Host}:{Port} (ssl={SslMode}, validation={CertificateValidation})";
+    /// <summary>
+    /// <c>user@host:port (ssl=…, validation=…)</c> for logs and audit entries, without the passwords. Every part is rebuilt from fixed
+    /// characters and the known option values (any other character becomes <c>?</c>), so nothing of the settings reaches a log as it
+    /// was entered.
+    /// </summary>
+    public override string ToString() =>
+        $"{LogName(Username)}@{LogServer(Host, Port)} " +
+        $"(ssl={Known(SslMode, ConnectorSslModes.All)}, validation={Known(CertificateValidation, ConnectorCertificateValidation.All)})";
+
+    /// <summary>
+    /// <c>host:port</c> for logs, rebuilt like <see cref="ToString"/> (any other character becomes <c>?</c>): only the characters a
+    /// server name consists of reach a log, never other text that was entered with it.
+    /// </summary>
+    public static string LogServer(string? host, int port) =>
+        $"{Printable(host, NameCharacters)}:{Printable(port.ToString(System.Globalization.CultureInfo.InvariantCulture), Digits)}";
+
+    /// <summary>A role (user) name for logs, rebuilt like <see cref="ToString"/> (any other character becomes <c>?</c>).</summary>
+    public static string LogName(string? name) => Printable(name, NameCharacters);
+
+    private const string Digits = "0123456789";
+
+    /// <summary>Characters of host names, IP addresses (also IPv6 in brackets) and role names.</summary>
+    private const string NameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" + Digits + "._-@$:[]";
+
+    private const int MaxPrintable = 253;
+
+    /// <summary><paramref name="value"/> copied character by character from <paramref name="alphabet"/> (others become <c>?</c>), at most 253 characters.</summary>
+    private static string Printable(string? value, string alphabet)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        var text = new char[Math.Min(value.Length, MaxPrintable)];
+        for (var i = 0; i < text.Length; i++)
+        {
+            var index = alphabet.IndexOf(value[i], StringComparison.Ordinal);
+            text[i] = index < 0 ? '?' : alphabet[index];
+        }
+        return new string(text);
+    }
+
+    /// <summary>The known value equal to <paramref name="value"/> (taken from <paramref name="known"/>), or <c>?</c>.</summary>
+    private static string Known(string? value, IReadOnlyList<string> known) =>
+        known.FirstOrDefault(k => string.Equals(k, value, StringComparison.Ordinal)) ?? "?";
 }
 
 /// <summary>Outcome of one connection check.</summary>
@@ -97,9 +138,19 @@ public sealed record ConnectorTestReport
     public CheckStatus Status(string id) => Checks.FirstOrDefault(c => c.Id == id)?.Status ?? CheckStatus.Unknown;
 
     /// <summary>Messages of the checks that block provisioning (for the SQLite fallback explanation).</summary>
-    public IReadOnlyList<string> BlockingProblems() => Checks
-        .Where(c => c.Status is CheckStatus.Failed or CheckStatus.NotPermitted && c.Id is not ConnectorCheckIds.ProjectDatabases and not ConnectorCheckIds.ProvisioningProbe)
-        .Select(c => c.Message).ToList();
+    public IReadOnlyList<string> BlockingProblems() => Checks.Where(Blocks).Select(c => c.Message).ToList();
+
+    /// <summary>
+    /// The ids of the checks that block provisioning, for logs. They are taken from <see cref="ConnectorCheckIds.All"/> (in that order),
+    /// so a log names the failed checks without their messages (those name roles and servers; administrators see them in the
+    /// notification and on the connection page).
+    /// </summary>
+    public IReadOnlyList<string> BlockingCheckIds() =>
+        ConnectorCheckIds.All.Where(id => Checks.Any(c => Blocks(c) && string.Equals(c.Id, id, StringComparison.Ordinal))).ToList();
+
+    private static bool Blocks(ConnectorCheck check) =>
+        check.Status is CheckStatus.Failed or CheckStatus.NotPermitted
+        && check.Id is not ConnectorCheckIds.ProjectDatabases and not ConnectorCheckIds.ProvisioningProbe;
 }
 
 /// <summary>The operating systems of a PostgreSQL server, read from <c>version()</c> (<see cref="PostgresSetupFacts.OperatingSystem"/>).</summary>

@@ -461,7 +461,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         var pathHint = Page.Locator("[data-ui-id='developers.local.cli-path-hint']");
         await Expect(pathHint).ToContainTextAsync("PATH");
         var installDocs = pathHint.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("^Installing the CLI") });
-        await Expect(installDocs).ToHaveAttributeAsync("href", new Regex("/docs/cli/install$"));
+        await Expect(installDocs).ToHaveAttributeAsync("href", new Regex("/docs/" + Regex.Escape(new ContextIndex.Infrastructure.Configuration.DocumentationOptions().ResolveVersion() ?? "") + "/cli/install$"));
         await Expect(installDocs).ToHaveAttributeAsync("target", "_blank");
         var mcpUrl = Server.BaseUrl + "/mcp";
         // The remote (HTTP) tab shows this host's MCP endpoint.

@@ -27,6 +27,10 @@ consigo: pode abri-lo no navegador ou transferi-lo.
 O reconhecimento de texto em imagens e em páginas PDF digitalizadas (OCR) não faz parte disto: um PDF digitalizado é
 indexado apenas com o nome e a estrutura de páginas (a respetiva execução indica-o com a nota de que não tem camada de texto).
 
+O texto árabe, hebraico, persa e urdu dos ficheiros PDF é indexado pela ordem de leitura. Um PDF guarda normalmente uma linha assim tal como é
+desenhada, da esquerda para a direita; o ContextIndex repõe a ordem e converte as formas de apresentação árabes em letras normais, para que uma
+pesquisa encontre as suas palavras.
+
 ## O que é indexado {#what-is-indexed}
 
 | Tipo | Ficheiros | Indexado | Âncora de uma passagem | Tamanho máximo predefinido |

@@ -202,6 +202,7 @@ reads (exports and downloads).
 | `setup.token-rejected` | A setup request with a missing, wrong or expired setup token was rejected. |
 | `setup.token-accepted` | The setup token was entered on the setup page and accepted; the browser keeps an encrypted proof until setup completes (the token is never recorded). |
 | `setup.email-skipped` | The e-mail step of the first-run setup was skipped. |
+| `setup.models-chosen` | The default embedding and chat models were chosen in the first-run setup and their licences accepted (model ids). |
 
 **user**
 
@@ -507,6 +508,8 @@ reads (exports and downloads).
 
 | Action | Records |
 |---|---|
+| `chat.attachment-added` | A file or image was attached to a chat conversation (kind and size; no name, no content). |
+| `chat.attachment-removed` | An attachment was removed from a chat conversation before it was sent. |
 | `chat.conversation-created` | A chat conversation was created (model, scope). |
 | `chat.conversation-updated` | A conversation's settings were changed (model, projects, web search, reasoning, options: old → new; a new title only as changed). |
 | `chat.conversation-deleted` | A conversation was deleted. |
@@ -526,6 +529,7 @@ reads (exports and downloads).
 | `chat.analytics-exported` | *(read)* An administrator exported the chat analytics (CSV). |
 | `chat.settings-changed` | The chat settings were changed (old → new). |
 | `chat.remote-endpoints-consented` | An administrator consented to send questions and excerpts to model endpoints on other machines. |
+| `chat.private-network-http-consented` | An administrator consented to send questions, excerpts and the API key unencrypted (plain HTTP) to model endpoints in the private network. |
 | `chat.web-search-consented` | An administrator consented to send questions to the web search provider. |
 | `chat.web-search-tested` | The web search provider was tested. |
 | `chat.secret-stored` | A chat secret (Hugging Face token, OpenAI key) was stored; the value is never recorded. |

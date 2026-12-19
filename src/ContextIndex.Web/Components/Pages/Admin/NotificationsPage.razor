@@ -349,7 +349,7 @@
                                     <div>@(TypeAvailability?.Find(context.EventType) is { PluginId: not null } pluginType ? NotificationUi.TypeName(L, pluginType) : NotificationUi.TypeName(L, context.EventType))</div>
                                     <div class="ci-cell-sub" dir="auto">@context.Title</div>
                                     <div class="ci-cell-sub ci-merge-lg"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(context.Channel)" Size="12" /> @NotificationUi.ChannelName(L, context.Channel)</span></div>
-                                    <div class="ci-cell-sub ci-mono ci-merge-md"><Truncated Text="@(context.UserName ?? context.Target)" Title="@context.Target" /></div>
+                                    <div class="ci-cell-sub ci-mono ci-merge-md"><Truncated Text="@NameText.Or(context.UserName, context.Target)" Title="@context.Target" /></div>
                                 </td>
                                 <td class="ci-col-lg"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(context.Channel)" /> @NotificationUi.ChannelName(L, context.Channel)</span></td>
                                 <td class="ci-col-md">
@@ -395,7 +395,7 @@
                     @foreach (var type in MatchingTypes(templateQuery))
                     {
                         <div>
-                            <dt>@(type.Name ?? NotificationUi.TypeName(L, type.Id)) <Badge>@(type.PluginName ?? type.PluginId ?? L["AccelerationSource_built-in"].Value)</Badge></dt>
+                            <dt>@NameText.Or(type.Name, NotificationUi.TypeName(L, type.Id)) <Badge>@NameText.Or(type.PluginName, NameText.Or(type.PluginId, L["AccelerationSource_built-in"].Value))</Badge></dt>
                             <dd>@(type.PluginId is null ? L[NotificationTextKeys.Body(type.Id)].Value : type.Description)</dd>
                         </div>
                     }

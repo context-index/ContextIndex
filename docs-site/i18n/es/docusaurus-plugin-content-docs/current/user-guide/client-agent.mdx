@@ -122,3 +122,18 @@ personales sin carpeta sincronizada aparecen debajo de la tabla; la barra de alm
 
 Desde la línea de comandos: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` y
 `contextindex agents devices revoke <id>` ([Referencia de la CLI](../cli/reference)).
+
+## Uso {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="La tarjeta de uso de la página del agente cliente con el periodo y los totales"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentUsageTitle">Su uso</span> muestra lo que hicieron sus ordenadores en los últimos 7, 30 o 90 días: sincronizaciones y
+sincronizaciones fallidas, archivos sincronizados, bytes subidos, ejecuciones de indexación de sus proyectos personales y su duración.
+Solo cifras. Desde la línea de comandos: `contextindex agents usage show --days 90`.
