@@ -162,7 +162,7 @@ guaranteed disk; at most 20 jobs run at the same time on the Free plan, and one 
 at a time (`max-parallel`), so that CI and releases keep runners.
 
 **Measured** (trial of 2026-12-19, `full`, 360 screenshots per pair): seed 26 to 41 minutes (the hosted machines differ in speed), each language and theme 21 to
-28 minutes with a memory peak of 46 %, merge 2 minutes; about one hour in total with 18 jobs in parallel. When a job fails for a
+29 minutes with a memory peak of 46 %, merge 2 minutes; about one hour in total with 18 jobs in parallel. When a job fails for a
 network reason, *Re-run failed jobs* repeats only that job and the merge (within one day, while the seed artifacts exist).
 
 ## How it works
