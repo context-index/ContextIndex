@@ -149,14 +149,21 @@ never writes to `main`.
 
 **Not taken on hosted runners** (default `exclude`; take them on a PC with a GPU and a PostgreSQL 18 server with pgvector):
 
-- `gpu`: `ai-models/*`, `chat/*`, `troubleshooting/gpu-off`. They show the machine's accelerators, or answers of a local model with the
-  accelerator and its speed; a runner would show the CPU.
-- `postgres`: the setup step's PostgreSQL states, `troubleshooting/checks-*`, `database-connections/*`, `projects/database` and
+- `gpu` (114 screenshots): `ai-models/*`, `chat/*`, `system-monitor/*` and the settings, embedding and plugin pages listed in
+  `scripts/ci/docs-screenshots-plan.py`. They show the machine's processor, memory and GPUs, or answers of a local model with the
+  accelerator and its speed; a runner would show "no GPU". Part of the plugin, update and usage statistics pages is in the group only
+  because the capture code (`DocsPartC.Developers.cs`) waits for a GPU's entry on the acceleration card before it reaches them.
+- `postgres` (17 screenshots): the setup step's PostgreSQL states, `troubleshooting/checks-*`, `database-connections/*`, `projects/database` and
   `projects/change-database`. The runner image has PostgreSQL 17 without pgvector; without a server the database pages show an empty form.
 
 **Limits** (GitHub documentation, December 2026): a standard Windows runner of a public repository has 4 CPUs, 16 GB of memory and 14 GB of
 guaranteed disk; at most 20 jobs run at the same time on the Free plan, and one job may run 6 hours. The trial branch is named
-`maintainer/…` because the branch rules admit direct pushes only to `docs-screenshots` and `maintainer/**`.
+`maintainer/…` because the branch rules admit direct pushes only to `docs-screenshots` and `maintainer/**`. The matrix runs at most 12 jobs
+at a time (`max-parallel`), so that CI and releases keep runners.
+
+**Measured** (trial of 2026-12-19, `full`, 360 screenshots per pair): seed 26 to 41 minutes (the hosted machines differ in speed), each language and theme 21 to
+28 minutes with a memory peak of 46 %, merge 2 minutes; about one hour in total with 18 jobs in parallel. When a job fails for a
+network reason, *Re-run failed jobs* repeats only that job and the merge (within one day, while the seed artifacts exist).
 
 ## How it works
 
