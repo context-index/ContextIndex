@@ -43818,7 +43818,7 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (68)
+### Pages whose features changed since the page was last edited (67)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
@@ -43837,7 +43837,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods` (1): admin.ai-models: sources, settings
 - `administration/single-sign-on` (2): account.setup.database.postgres-form.password: sources, strings; admin.diagnostics.system: sources, settings
 - `administration/updates` (6): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings; chat.log.answer.attribution: sources, strings; chat.log.answer.source-cards: sources, strings; config.database: sources, settings
-- `administration/usage-statistics` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
 - `administration/users-and-access` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
 - `cli/backup` (1): config.database: sources, settings
 - `cli/index` (3): config.database: sources, settings; config.database.connection-string: sources, settings; config.models: sources, settings
@@ -43891,7 +43890,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (3): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (4): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings; admin.client-agents.areas.delete: sources, strings; developers.credentials: sources, strings
 
-### Pages with changed source files only (116)
+### Pages with changed source files only (115)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 6 feature(s)
@@ -43922,7 +43921,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods`: 50 feature(s)
 - `administration/single-sign-on`: 23 feature(s)
 - `administration/updates`: 124 feature(s)
-- `administration/usage-statistics`: 30 feature(s)
 - `administration/users-and-access`: 54 feature(s)
 - `cli/backup`: 2 feature(s)
 - `cli/index`: 11 feature(s)
