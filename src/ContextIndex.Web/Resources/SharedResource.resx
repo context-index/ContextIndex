@@ -5141,6 +5141,11 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} with FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} lacks FTS5 (full-text search), which ContextIndex requires.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>The SQLite database cannot be opened: {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>The SQLite database must be a file directly in the data directory, with a name of letters, digits, '.', '_' or '-' that ends in .db, .sqlite or .sqlite3, for example contextindex.db. Other folders, network paths, links and in-memory databases are not allowed; a database elsewhere can be set in the configuration (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>This SQLite connection string setting is not allowed here. Only Data Source, Mode (ReadWriteCreate or ReadWrite), Cache (Default or Private), Foreign Keys and Pooling can be set.</value></data>
+  <data name="Svc_DbPgSettingRefused" xml:space="preserve"><value>This PostgreSQL connection string setting is not allowed here. Only Host, Port, Database, Username, Password, SSL Mode, Trust Server Certificate, Root Certificate (a file in the certificates folder of the data directory), Timeout, Command Timeout and Maximum Pool Size can be set, each once; other settings can be set in the configuration (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>Host must be one host name or IP address, for example postgres, localhost or db.example.org. Lists of hosts, a port in Host and Unix socket paths are not allowed; set the port with Port.</value></data>
+  <data name="Svc_DbPgPoolSizeRange" xml:space="preserve"><value>Maximum Pool Size must be between 1 and 1000.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Starting</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Changes are not watched.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Watching {0} for changes failed</value></data>

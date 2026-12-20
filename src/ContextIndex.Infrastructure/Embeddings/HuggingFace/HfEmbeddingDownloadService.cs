@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Plugins;
@@ -653,7 +654,7 @@ public sealed class HfEmbeddingDownloadService(
         if (!Directory.Exists(directory)) return false;
         TryDeleteDirectory(directory);
         if (Directory.Exists(directory)) throw new IOException($"The folder of '{modelId}' could not be removed completely; it is probably still in use.");
-        logger.LogInformation("Embedding model {Model} removed", modelId);
+        logger.LogInformation("Embedding model {Model} removed", LogText.OneLine(modelId));
         return true;
     }
 

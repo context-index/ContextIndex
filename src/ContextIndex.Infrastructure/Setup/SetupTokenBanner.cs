@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Globalization;
 using System.Text;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Modules.Identity;
 using Microsoft.Extensions.Logging;
 
@@ -52,7 +53,7 @@ public static class SetupTokenBanner
     {
         logger.LogWarning("ContextIndex has no users yet. First-run setup token: {SetupToken} (valid until {ExpiresAt:u}). " +
                           "Open {SetupUrl} and enter the token. A new token: 'contextindex setup-token --new'.",
-            token.Value, token.ExpiresAt, setupUrl ?? "/account/setup");
+            token.Value, token.ExpiresAt, LogText.OneLine(setupUrl ?? "/account/setup"));
         if (console is null) return;
         try
         {

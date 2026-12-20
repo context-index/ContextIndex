@@ -1,0 +1,1045 @@
+---
+title: Projektdatenbanken
+description: Die Endpunkte für Projektdatenbanken der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Die Datenbank jedes Projekts. Mit der Berechtigung Verwalten für ein Projekt liest du den Status seiner Datenbank und prüfst die Verbindung;
+das Verschieben eines Projekts in eine andere Datenbank (Planen, Wechseln, Zurücksetzen, Entfernen der in der gemeinsamen Datenbank verbliebenen Kopie) erfordert die Administratorrolle.
+Die Endpunkte unter `/api/v1/admin/storage` listen alle Projektdatenbanken, die Verbindungen, die Datenbank neuer Projekte und die
+Migrationsjobs auf. In der Weboberfläche: [Datenbankverbindungen](../../administration/database-connections).
+
+So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Datenbankverbindungen: effektive Pool-Einstellungen (nie Passwörter), belegte Verbindungen, die Grenzen des Servers und das Verbindungsbudget im ungünstigsten Fall. | Administrator |
+| [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | Der Datenbankanbieter neuer Projekte. | Administrator |
+| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Den Datenbankanbieter neuer Projekte festlegen (sqlite, postgresql oder shared im Kompatibilitätsmodus). | Administrator |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Projektdatenbanken (aktiv, nach einer Migration stillgelegt, fehlgeschlagen) mit Anbieter, Speicherort und Zustand. | Administrator |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Eine stillgelegte oder fehlgeschlagene Projektdatenbank endgültig entfernen (confirmProjectName muss dem Projektnamen entsprechen). | Administrator |
+| [`GET /api/v1/admin/storage/orphans`](#get-admin-storage-orphans) | Reste von Projektlöschungen: nicht abgeschlossene Löschungen, Datenbankeinträge ohne Projekt sowie Projektdatenbankdateien oder PostgreSQL-Datenbanken dieser Installation ohne Eintrag. | Administrator |
+| [`POST /api/v1/admin/storage/orphans/remove`](#post-admin-storage-orphans-remove) | Verwaiste Projektdatenbanken entfernen (Schlüssel aus GET /orphans oder all=true) nach der getippten Bestätigung REMOVE. | Administrator |
+| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Datenbankwechsel und Neuindizierungsjobs (neueste zuerst). | Administrator |
+| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Fortschritt, Prüfbericht und Fehler eines Datenbankwechsels. | Administrator |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung, Indizierungs- und Migrationsstatus eines Projekts (location: nur Administratoren). | Sitzung |
+| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Die Verbindung zur Datenbank des Projekts jetzt prüfen. | Sitzung |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Vor dem Wechsel der Projektdatenbank das Ziel prüfen, Grösse und Dauer schätzen und Warnungen auflisten. | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Das Projekt in eine neue Datenbank verschieben: copy (Daten migrieren) oder reindex (aus den Quellen neu aufbauen), als Hintergrundjob. | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Zu einer stillgelegten Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf holt den Rückstand auf. | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Die Zeilen entfernen, die ein Projekt nach dem Umzug in seine eigene Datenbank in der gemeinsamen Datenbank zurückgelassen hat. | Administrator |
+
+## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
+
+Datenbankverbindungen: effektive Pool-Einstellungen (nie Passwörter), belegte Verbindungen, die Grenzen des Servers und das Verbindungsbudget im ungünstigsten Fall.
+
+PostgreSQL: pro Server die Pools dieses Prozesses (Verwaltungsdatenbank, gemeinsame Wissenstabellen, Projektdatenbanken, Schemabesitzer) mit Max/Min Pool Size, Timeouts, Multiplexing und den belegten und freien Verbindungen (Npgsql-Poolstatistik), max_connections, superuser_reserved_connections und reserved_connections sowie die Sitzungen der ContextIndex-Datenbanken nach Anwendung und Zustand (pg_stat_activity). budgets vergleicht den ungünstigsten Fall (Poolgrössen x Prozesse) mit den verfügbaren Verbindungen; canExceed=true bedeutet, dass dem Server die Verbindungen ausgehen können. SQLite: die Datei der Verwaltungsdatenbank, Journal-Modus und Busy-Timeout.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `processes` | Abfrage | Ganzzahl (int32) | nein | `2` | ContextIndex-Prozesse, die sich mit denselben Servern verbinden (Web-Hosts, CLI-Befehle im Hintergrund, stdio-MCP-Server); jeder hat eigene Pools.<br/>Bereich: 1 bis 1000. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/connections"
+```
+
+## `GET /api/v1/admin/storage/defaults` {#get-admin-storage-defaults}
+
+Der Datenbankanbieter neuer Projekte.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `PUT /api/v1/admin/storage/defaults` {#put-admin-storage-defaults}
+
+Den Datenbankanbieter neuer Projekte festlegen (sqlite, postgresql oder shared im Kompatibilitätsmodus).
+
+postgresql setzt die gespeicherte PostgreSQL-Verbindung voraus; kann deren Bereitstellungsrolle keine Datenbanken anlegen (kein CREATEDB), wird die Anfrage mit 409 und dem Code create-database-privilege-missing abgelehnt (jedes Projekt kann eine eigene Datenbank erhalten).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`ProjectStorageDefaults`](#schema-projectstoragedefaults) |
+
+Beispiel (Neue Projekte verwenden SQLite):
+
+```json
+{
+  "defaultProvider": "sqlite"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"defaultProvider":"sqlite"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
+
+Projektdatenbanken (aktiv, nach einer Migration stillgelegt, fehlgeschlagen) mit Anbieter, Speicherort und Zustand.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`ProjectDatabaseView`](#schema-projectdatabaseview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases"
+```
+
+## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
+
+Eine stillgelegte oder fehlgeschlagene Projektdatenbank endgültig entfernen (confirmProjectName muss dem Projektnamen entsprechen).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID der Projektdatenbank (id in GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | Abfrage | Zeichenfolge | nein |  | Der Name des Projekts, zur Bestätigung des endgültigen Entfernens erneut eingegeben. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/orphans` {#get-admin-storage-orphans}
+
+Reste von Projektlöschungen: nicht abgeschlossene Löschungen, Datenbankeinträge ohne Projekt sowie Projektdatenbankdateien oder PostgreSQL-Datenbanken dieser Installation ohne Eintrag.
+
+Aufgeführt werden nur Namen, die diese Installation erzeugt (der Hash im Namen enthält die Installations-ID); andere Dateien und Datenbanken werden nie aufgeführt oder angetastet (unrecognized zählt Doppelgänger). Nur lesend.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageCleanupReport`](#schema-storagecleanupreport) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans"
+```
+
+## `POST /api/v1/admin/storage/orphans/remove` {#post-admin-storage-orphans-remove}
+
+Verwaiste Projektdatenbanken entfernen (Schlüssel aus GET /orphans oder all=true) nach der getippten Bestätigung REMOVE.
+
+Jedes Entfernen wird protokolliert (project.storage.orphan-removed, alt → neu). Einträge, deren Datei fehlt, werden abgeschlossen; Dateien und Datenbanken werden entfernt. Das Entfernen hängt nicht an der Anfrage: Es läuft zu Ende, auch wenn der Client die Verbindung trennt.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`StorageCleanupRequest`](#schema-storagecleanuprequest) |
+
+Beispiel (Zwei aufgeführte Reste entfernen):
+
+```json
+{
+  "keys": [
+    "row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+    "sqlite:shop-backend-3f2a9c1b.db"
+  ],
+  "all": false,
+  "confirmation": "REMOVE"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageCleanupResult`](#schema-storagecleanupresult) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"keys":["row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","sqlite:shop-backend-3f2a9c1b.db"],"all":false,"confirmation":"REMOVE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans/remove"
+```
+
+## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
+
+Datenbankwechsel und Neuindizierungsjobs (neueste zuerst).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Elemente.<br/>Bereich: 1 bis zum Serverlimit. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`StorageJobView`](#schema-storagejobview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs"
+```
+
+## `GET /api/v1/admin/storage/jobs/{id}` {#get-admin-storage-jobs-id}
+
+Fortschritt, Prüfbericht und Fehler eines Datenbankwechsels.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Speicherjobs (Datenbankwechsel oder Neuindizierung). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
+
+Datenbankanbieter, Zustand, Grösse, letzte Verbindungsprüfung, Indizierungs- und Migrationsstatus eines Projekts (location: nur Administratoren).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/check` {#post-manage-projects-projectid-storage-check}
+
+Die Verbindung zur Datenbank des Projekts jetzt prüfen.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/check"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
+
+Vor dem Wechsel der Projektdatenbank das Ziel prüfen, Grösse und Dauer schätzen und Warnungen auflisten.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`StoragePlanRequest`](#schema-storageplanrequest) |
+
+Beispiel (Nach PostgreSQL kopieren):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/plan"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
+
+Das Projekt in eine neue Datenbank verschieben: copy (Daten migrieren) oder reindex (aus den Quellen neu aufbauen), als Hintergrundjob.
+
+Erfordert confirmed=true und confirmProjectName gleich dem Projektnamen. Die ursprüngliche Datenbank bleibt aktiv, bis die neue validiert ist, der Wechsel ist atomar, Fehler werden zurückgerollt, und die ursprüngliche Datenbank wird nie automatisch gelöscht.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
+
+Beispiel (Die Daten nach PostgreSQL kopieren):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy",
+  "confirmed": true,
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `202` | Akzeptiert | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy","confirmed":true,"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/change"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
+
+Zu einer stillgelegten Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf holt den Rückstand auf.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
+
+Beispiel (Zurück zu einer stillgelegten Datenbank):
+
+```json
+{
+  "storageId": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"storageId":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/revert"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
+
+Die Zeilen entfernen, die ein Projekt nach dem Umzug in seine eigene Datenbank in der gemeinsamen Datenbank zurückgelassen hat.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`StorageConfirmationRequest`](#schema-storageconfirmationrequest) |
+
+Beispiel (Mit dem Projektnamen bestätigen):
+
+```json
+{
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/purge-shared-copy"
+```
+
+## Schemas {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `ConnectionBudget` {#schema-connectionbudget}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `processes` | Ganzzahl (int32) | ja |  |
+| `worstCasePerProcess` | Ganzzahl (int32) | ja |  |
+| `worstCase` | Ganzzahl (int32) | ja |  |
+| `available` | Ganzzahl (int32), null zulässig | ja |  |
+| `canExceed` | boolesch | ja |  |
+
+### `ConnectionPoolView` {#schema-connectionpoolview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `kind` | Zeichenfolge | ja |  |
+| `database` | Zeichenfolge, null zulässig | nein |  |
+| `settings` | [`PoolSettingsView`](#schema-poolsettingsview) | ja |  |
+| `pools` | Ganzzahl (int32) | nein |  |
+| `worstCase` | Ganzzahl (int32) | nein |  |
+| `inUse` | Ganzzahl (int32), null zulässig | nein |  |
+| `idle` | Ganzzahl (int32), null zulässig | nein |  |
+
+### `DatabaseConnectionsReport` {#schema-databaseconnectionsreport}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `managementProvider` | Zeichenfolge | ja |  |
+| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), null zulässig | nein |  |
+| `servers` | Array von [`PostgresServerConnections`](#schema-postgresserverconnections) | nein |  |
+| `postgresProjectDatabases` | Ganzzahl (int32) | nein |  |
+| `postgresMaxOpenDatabases` | Ganzzahl (int32) | nein |  |
+| `postgresMaxPoolSizePerDatabase` | Ganzzahl (int32) | nein |  |
+| `poolStatisticsAvailable` | boolesch | nein |  |
+| `generatedAt` | Zeichenfolge (date-time) | nein |  |
+
+### `DatabaseConnectionsResponse` {#schema-databaseconnectionsresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | ja |  |
+| `budgets` | Zuordnung von Zeichenfolgen zu Werten vom Typ [`ConnectionBudget`](#schema-connectionbudget) | ja |  |
+
+### `KnowledgeCounts` {#schema-knowledgecounts}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `documents` | Ganzzahl (int64) | nein |  |
+| `chunks` | Ganzzahl (int64) | nein |  |
+| `sections` | Ganzzahl (int64) | nein |  |
+| `entities` | Ganzzahl (int64) | nein |  |
+| `relations` | Ganzzahl (int64) | nein |  |
+| `resolvedRelations` | Ganzzahl (int64) | nein |  |
+| `embeddingsByModel` | Zuordnung von Zeichenfolgen zu Werten vom Typ Ganzzahl (int64) | nein |  |
+| `contentBytes` | Ganzzahl (int64) | nein |  |
+| `documentFingerprint` | Zeichenfolge | nein |  |
+
+### `PoolSettingsView` {#schema-poolsettingsview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `pooling` | boolesch | nein |  |
+| `maxPoolSize` | Ganzzahl (int32) | nein |  |
+| `minPoolSize` | Ganzzahl (int32) | nein |  |
+| `connectionTimeoutSeconds` | Ganzzahl (int32) | nein |  |
+| `commandTimeoutSeconds` | Ganzzahl (int32) | nein |  |
+| `connectionIdleLifetimeSeconds` | Ganzzahl (int32) | nein |  |
+| `connectionLifetimeSeconds` | Ganzzahl (int32) | nein |  |
+| `multiplexing` | boolesch | nein |  |
+| `applicationName` | Zeichenfolge, null zulässig | nein |  |
+
+### `PostgresServerConnections` {#schema-postgresserverconnections}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `server` | Zeichenfolge | ja |  |
+| `pools` | Array von [`ConnectionPoolView`](#schema-connectionpoolview) | nein |  |
+| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `available` | Ganzzahl (int32), null zulässig | nein |  |
+| `worstCasePerProcess` | Ganzzahl (int32) | nein |  |
+| `contextIndexConnections` | Ganzzahl (int32), null zulässig | nein |  |
+| `statesHidden` | boolesch | nein |  |
+
+### `PostgresServerFacts` {#schema-postgresserverfacts}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `maxConnections` | Ganzzahl (int32) | nein |  |
+| `superuserReservedConnections` | Ganzzahl (int32) | nein |  |
+| `reservedConnections` | Ganzzahl (int32) | nein |  |
+| `clientConnections` | Ganzzahl (int32) | nein |  |
+| `activity` | Array von [`ServerActivityRow`](#schema-serveractivityrow) | nein |  |
+| `version` | Zeichenfolge, null zulässig | nein |  |
+
+### `ProjectDatabaseView` {#schema-projectdatabaseview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `provider` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `location` | Zeichenfolge | ja |  |
+| `slot` | Ganzzahl (int32) | nein |  |
+| `fallbackReason` | Zeichenfolge, null zulässig | nein |  |
+| `createdAt` | Zeichenfolge (date-time) | nein |  |
+| `activatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `retiredAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `retiredReason` | Zeichenfolge, null zulässig | nein |  |
+| `lastCheckedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `lastCheckHealthy` | boolesch, null zulässig | nein |  |
+| `lastCheckMessage` | Zeichenfolge, null zulässig | nein |  |
+
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `projectName` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `requestedAt` | Zeichenfolge (date-time) | nein |  |
+| `requestedBy` | Zeichenfolge | ja |  |
+| `attempts` | Ganzzahl (int32) | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `completedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `summary` | Zeichenfolge, null zulässig | nein |  |
+| `done` | boolesch | nein |  |
+
+### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `defaultProvider` | Zeichenfolge | nein |  |
+
+### `ProjectStorageInfo` {#schema-projectstorageinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | nein |  |
+| `layout` | [`StorageLayout`](#schema-storagelayout) | nein |  |
+| `storageId` | Zeichenfolge (uuid), null zulässig | nein |  |
+| `state` | Zeichenfolge | nein |  |
+| `fallbackReason` | Zeichenfolge, null zulässig | nein |  |
+| `label` | Zeichenfolge | nein |  |
+
+### `ProjectStorageStatus` {#schema-projectstoragestatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `storage` | Zeichenfolge | ja |  |
+| `provider` | Zeichenfolge | ja |  |
+| `layout` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `healthy` | boolesch, null zulässig | nein |  |
+| `healthMessage` | Zeichenfolge, null zulässig | nein |  |
+| `lastCheckedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `sizeBytes` | Ganzzahl (int64), null zulässig | nein |  |
+| `location` | Zeichenfolge, null zulässig | nein |  |
+| `databaseId` | Zeichenfolge (uuid), null zulässig | nein |  |
+| `fallbackReason` | Zeichenfolge, null zulässig | nein |  |
+| `activatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `schemaVersion` | Ganzzahl (int32) | nein |  |
+| `indexingRunning` | boolesch | nein |  |
+| `lastIndexStatus` | Zeichenfolge, null zulässig | nein |  |
+| `lastIndexedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `migration` | [`StorageJobView`](#schema-storagejobview), null zulässig | nein |  |
+| `sharedCopyDocuments` | Ganzzahl (int64), null zulässig | nein |  |
+| `chunks` | Ganzzahl (int64), null zulässig | nein |  |
+| `largeSqliteTier` | Ganzzahl (int32) | nein |  |
+
+### `ServerActivityRow` {#schema-serveractivityrow}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `database` | Zeichenfolge | ja |  |
+| `applicationName` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `connections` | Ganzzahl (int32) | ja |  |
+
+### `SqliteDatabaseView` {#schema-sqlitedatabaseview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `file` | Zeichenfolge, null zulässig | nein |  |
+| `sizeBytes` | Ganzzahl (int64), null zulässig | nein |  |
+| `journalMode` | Zeichenfolge, null zulässig | nein |  |
+| `busyTimeoutMilliseconds` | Ganzzahl (int32), null zulässig | nein |  |
+| `commandTimeoutSeconds` | Ganzzahl (int32) | nein |  |
+| `projectDatabases` | Ganzzahl (int32) | nein |  |
+| `projectDirectory` | Zeichenfolge, null zulässig | nein |  |
+
+### `StorageChangePlan` {#schema-storagechangeplan}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `projectName` | Zeichenfolge | ja |  |
+| `current` | [`ProjectStorageInfo`](#schema-projectstorageinfo) | ja |  |
+| `targetProvider` | Zeichenfolge | ja |  |
+| `method` | Zeichenfolge | ja |  |
+| `canStart` | boolesch | nein |  |
+| `blockers` | Array von Zeichenfolgen | nein |  |
+| `warnings` | Array von Zeichenfolgen | nein |  |
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | ja |  |
+| `estimatedBytes` | Ganzzahl (int64) | nein |  |
+| `freeBytes` | Ganzzahl (int64), null zulässig | nein |  |
+| `estimatedSeconds` | Ganzzahl (int32) | nein |  |
+| `embeddingModels` | Array von Zeichenfolgen | nein |  |
+
+### `StorageChangeRequest` {#schema-storagechangerequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `targetProvider` | Zeichenfolge, null zulässig | nein |  |
+| `method` | Zeichenfolge, null zulässig | nein |  |
+| `confirmed` | boolesch | nein |  |
+| `confirmProjectName` | Zeichenfolge, null zulässig | nein |  |
+
+### `StorageCleanupOutcome` {#schema-storagecleanupoutcome}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `location` | Zeichenfolge | ja |  |
+| `outcome` | Zeichenfolge | ja |  |
+| `error` | Zeichenfolge, null zulässig | ja |  |
+
+### `StorageCleanupReport` {#schema-storagecleanupreport}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `unfinishedDeletions` | Array von [`ProjectDeletionStatus`](#schema-projectdeletionstatus) | ja |  |
+| `orphans` | Array von [`StorageOrphan`](#schema-storageorphan) | ja |  |
+| `unrecognized` | Ganzzahl (int32) | ja |  |
+| `warnings` | Array von Zeichenfolgen | ja |  |
+| `checkedAt` | Zeichenfolge (date-time) | ja |  |
+
+### `StorageCleanupRequest` {#schema-storagecleanuprequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `keys` | Array von Zeichenfolgen, null zulässig | ja |  |
+| `all` | boolesch | ja |  |
+| `confirmation` | Zeichenfolge, null zulässig | ja |  |
+
+### `StorageCleanupResult` {#schema-storagecleanupresult}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `outcomes` | Array von [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | ja |  |
+| `removed` | Ganzzahl (int32) | nein |  |
+| `scheduled` | Ganzzahl (int32) | nein |  |
+| `failed` | Ganzzahl (int32) | nein |  |
+
+### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `confirmProjectName` | Zeichenfolge, null zulässig | ja |  |
+
+### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `defaultProvider` | Zeichenfolge | ja |  |
+| `sharedStorageAllowed` | boolesch | ja |  |
+| `providers` | Array von Zeichenfolgen | ja |  |
+
+### `StorageJobView` {#schema-storagejobview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `method` | Zeichenfolge | ja |  |
+| `status` | Zeichenfolge | ja |  |
+| `targetProvider` | Zeichenfolge | ja |  |
+| `sourceStorageId` | Zeichenfolge (uuid), null zulässig | nein |  |
+| `targetStorageId` | Zeichenfolge (uuid) | nein |  |
+| `progress` | Ganzzahl (int32) | nein |  |
+| `phase` | Zeichenfolge, null zulässig | nein |  |
+| `message` | Zeichenfolge, null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `requestedBy` | Zeichenfolge | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), null zulässig | nein |  |
+
+### `StorageLayout` {#schema-storagelayout}
+
+Typ: einer der Werte `Shared`, `Dedicated`.
+
+### `StorageOrphan` {#schema-storageorphan}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `provider` | Zeichenfolge | ja |  |
+| `location` | Zeichenfolge | ja |  |
+| `projectId` | Zeichenfolge, null zulässig | nein |  |
+| `state` | Zeichenfolge, null zulässig | nein |  |
+| `exists` | boolesch | nein |  |
+| `sizeBytes` | Ganzzahl (int64), null zulässig | nein |  |
+| `createdAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `deletionPending` | boolesch | nein |  |
+
+### `StoragePlanRequest` {#schema-storageplanrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `targetProvider` | Zeichenfolge, null zulässig | ja |  |
+| `method` | Zeichenfolge, null zulässig | ja |  |
+
+### `StorageProviderKind` {#schema-storageproviderkind}
+
+Typ: einer der Werte `Sqlite`, `PostgreSql`.
+
+### `StorageRevertRequest` {#schema-storagerevertrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `storageId` | Zeichenfolge (uuid), null zulässig | ja |  |
+| `confirmProjectName` | Zeichenfolge, null zulässig | ja |  |
+
+### `StorageValidationCheck` {#schema-storagevalidationcheck}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `passed` | boolesch | ja |  |
+| `detail` | Zeichenfolge | ja |  |
+
+### `StorageValidationReport` {#schema-storagevalidationreport}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | ja |  |
+| `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | ja |  |
+| `checks` | Array von [`StorageValidationCheck`](#schema-storagevalidationcheck) | nein |  |
+| `passed` | boolesch | nein |  |
+
+{/* END GENERATED API REFERENCE */}

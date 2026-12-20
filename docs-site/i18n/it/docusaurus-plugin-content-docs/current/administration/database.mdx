@@ -77,6 +77,10 @@ Dopo aver salvato una selezione non ancora attiva: <span class="ci-ui">… è st
 
 Per SQLite la stringa di connessione può rimanere vuota: <span class="ci-ui" data-key="SqliteConnectionHint">Vuoto = contextindex.db nella directory dei dati</span>.
 
+Una stringa di connessione SQLite inserita può indicare solo un file direttamente nella directory dei dati (per esempio `contextindex.db` o `management.sqlite`) e impostare `Mode` (`ReadWriteCreate` o `ReadWrite`), `Cache` (`Default` o `Private`), `Foreign Keys` e `Pooling`. Altre cartelle, percorsi di rete, collegamenti simbolici, `..`, URI `file:`, database in memoria e altre impostazioni come `Password` vengono rifiutati, nel test e al salvataggio. Per tenere il database SQLite altrove, imposta `ContextIndex__Database__ConnectionString` nella [configurazione](./configuration-reference).
+
+Una stringa di connessione PostgreSQL inserita indica un solo server: `Host` è un solo nome host o indirizzo IP (per esempio `postgres` in Docker Compose, `localhost` con un'altra `Port` o il nome host di un database nel cloud), senza elenchi di host, senza porta nel nome host e senza percorso di socket Unix. Oltre a `Host` e `Port` può impostare `Database`, `Username`, `Password`, `SSL Mode`, `Trust Server Certificate`, `Root Certificate` (un file nella cartella `certificates` della directory dei dati, come in [Connessioni ai database](./database-connections)), `Timeout` (1–300), `Command Timeout` (1–3600) e `Maximum Pool Size` (1–1000). Le impostazioni che leggono file sul server o modificano la sessione, come `Passfile`, `SSL Certificate`, `SSL Key`, `Options` o `Search Path`, vengono rifiutate dal test e al salvataggio; ciò che viene testato e salvato è la stringa ricostruita dai valori verificati. Le altre impostazioni si possono definire in `ContextIndex__Database__ConnectionString` nella [configurazione](./configuration-reference).
+
 ## Verifica, salvataggio e riavvio {#test-save-and-restart}
 
 1. **Verifica connessione** si connette con i valori inseriti e riporta il risultato nella lingua dell'interfaccia, ad esempio

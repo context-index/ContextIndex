@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using System.Security.Cryptography;
 using System.Text;
@@ -224,7 +225,7 @@ public sealed class ProjectStorageProvisioner(
 
     private async Task MarkFailedAsync(ProjectDatabase row, Exception ex)
     {
-        logger.LogWarning(ex, "Provisioning the {Provider} database of project {Project} failed", row.Provider, row.ProjectId);
+        logger.LogWarning(ex, "Provisioning the {Provider} database of project {Project} failed", row.Provider, LogText.OneLine(row.ProjectId));
         row.State = ProjectDatabaseStates.Failed;
         row.RetiredAt = DateTimeOffset.UtcNow;
         row.RetiredReason = "Provisioning failed.";
@@ -294,7 +295,7 @@ public sealed class ProjectStorageProvisioner(
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Removing the database {Location} of the deleted project {Project} failed", row.Location, projectId);
+                logger.LogWarning(ex, "Removing the database {Location} of the deleted project {Project} failed", row.Location, LogText.OneLine(projectId));
                 await db.SaveChangesAsync(CancellationToken.None);
                 var reason = ex switch
                 {
@@ -439,7 +440,7 @@ public sealed class ProjectStorageProvisioner(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Removing the unused database of project {Project} failed", row.ProjectId);
+            logger.LogWarning(ex, "Removing the unused database of project {Project} failed", LogText.OneLine(row.ProjectId));
         }
         row.State = ProjectDatabaseStates.Failed;
         row.RetiredAt = DateTimeOffset.UtcNow;

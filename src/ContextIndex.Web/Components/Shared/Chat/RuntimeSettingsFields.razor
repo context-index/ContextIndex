@@ -25,7 +25,7 @@
         <NumberField data-ui-id="admin.ai-models.settings.runtime.max-loaded" TValue="int" Label="@L["AiRtMaxLoaded"]" Value="Runtime.MaxLoadedModels" ValueChanged="v => ChangeRuntime(Runtime with { MaxLoadedModels = v })"
                      Min="1" Max="16" Error="@Error("Runtime.MaxLoadedModels")" data-testid="ai-rt-max-loaded" />
         <NumberField data-ui-id="admin.ai-models.settings.runtime.memory-budget" TValue="int" Label="@L["AiRtBudget"]" Value="Runtime.MemoryBudgetPercent" ValueChanged="v => ChangeRuntime(Runtime with { MemoryBudgetPercent = v })"
-                     Min="20" Max="95" Suffix="%" HelperText="@L["AiRtBudgetHint", Ui.Bytes((long)(MemoryTotalBytes * Runtime.MemoryBudgetPercent / 100.0)), Ui.Bytes(MemoryTotalBytes)]"
+                     Min="20" Max="95" Suffix="%" HelperText="@L["AiRtBudgetHint", Ui.Bytes((long)((double)MemoryTotalBytes * Runtime.MemoryBudgetPercent / 100.0)), Ui.Bytes(MemoryTotalBytes)]"
                      Error="@Error("Runtime.MemoryBudgetPercent")" data-testid="ai-rt-budget" />
         <NumberField data-ui-id="admin.ai-models.settings.runtime.max-background" TValue="int" Label="@L["AiMaxBackgroundAnswers"]" Value="Settings.MaxBackgroundAnswersPerUser" ValueChanged="v => Change(Settings with { MaxBackgroundAnswersPerUser = v })"
                      Min="1" Max="20" HelperText="@L["AiMaxBackgroundAnswersHint"]" Error="@Error("MaxBackgroundAnswersPerUser")"

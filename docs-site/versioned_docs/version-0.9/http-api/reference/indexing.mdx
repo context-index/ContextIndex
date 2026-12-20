@@ -1,0 +1,408 @@
+---
+title: Indexing
+description: The Indexing endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The recent indexing runs and the indexing diagnostics of the projects you can manage, and cancelling a run. The detailed view of a run
+with its timings and its log is in the [Monitoring](./monitoring) group; in the web interface:
+[Indexing jobs](../../user-guide/indexing-jobs).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/manage/runs`](#get-manage-runs) | Recent indexing runs of the projects the caller can manage. | Session |
+| [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Cancel a queued or running indexing run. | Session |
+| [`POST /api/v1/manage/runs/{runId}/pause`](#post-manage-runs-runid-pause) | Pause a running or queued indexing run. | Session |
+| [`POST /api/v1/manage/runs/{runId}/resume`](#post-manage-runs-runid-resume) | Resume a paused indexing run (it continues where it stopped). | Session |
+| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Indexing diagnostics (per file and stage) of the projects the caller can manage, filterable by project, run and severity. | Session |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Whether Git is available on the server, and the watch state of the readable projects with the folders that are not watched now. | Read |
+
+## `GET /api/v1/manage/runs` {#get-manage-runs}
+
+Recent indexing runs of the projects the caller can manage.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `limit` | query | integer (int32) | no |  | Maximum number of items to return.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/runs"
+```
+
+## `POST /api/v1/manage/runs/{runId}/cancel` {#post-manage-runs-runid-cancel}
+
+Cancel a queued or running indexing run.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `202` | Accepted | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `POST /api/v1/manage/runs/{runId}/pause` {#post-manage-runs-runid-pause}
+
+Pause a running or queued indexing run.
+
+The run stops handing out work, writes what is in flight (documents, vectors) and keeps its checkpoints; its status becomes Paused. Resume continues the same run without redoing finished work. A new indexing request for the project (UI, API, CLI) resumes it as well; the scheduler, watcher and startup leave it paused.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `202` | Accepted | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/pause"
+```
+
+## `POST /api/v1/manage/runs/{runId}/resume` {#post-manage-runs-runid-resume}
+
+Resume a paused indexing run (it continues where it stopped).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `202` | Accepted | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/resume"
+```
+
+## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
+
+Indexing diagnostics (per file and stage) of the projects the caller can manage, filterable by project, run and severity.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `runId` | query | string (uuid) | no |  | Indexing run id. |
+| `severity` | query | string | no |  | Minimum severity of the diagnostics to return.<br/>Common values:<br/>- `info`: All diagnostics.<br/>- `warning`: Warnings and errors.<br/>- `error`: Errors only. |
+| `offset` | query | integer (int32) | no | `0` | Number of items to skip (paging).<br/>Range: 0 to the server limit. |
+| `limit` | query | integer (int32) | no |  | Maximum number of items to return.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Whether Git is available on the server, and the watch state of the readable projects with the folders that are not watched now.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `DiagnosticSummary` {#schema-diagnosticsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer (int64) | yes |  |
+| `runId` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `path` | string, nullable | yes |  |
+| `stage` | string | yes |  |
+| `component` | string, nullable | yes |  |
+| `severity` | string | yes |  |
+| `message` | string | yes |  |
+| `line` | integer (int32), nullable | yes |  |
+| `attempts` | integer (int32) | yes |  |
+| `createdAt` | string (date-time) | yes |  |
+
+### `DiagnosticsResponse` {#schema-diagnosticsresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `total` | integer (int32) | yes |  |
+| `items` | array of [`DiagnosticSummary`](#schema-diagnosticsummary) | yes |  |
+
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `label` | string | yes |  |
+| `kind` | string | yes |  |
+| `state` | string | yes |  |
+| `done` | integer (int64) | yes |  |
+| `perSecond` | number (double), nullable | yes |  |
+| `utilization` | number (double), nullable | yes |  |
+| `sessions` | integer (int32) | yes |  |
+| `note` | string, nullable | no |  |
+| `share` | number (double) | no |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `status` | string | yes |  |
+| `trigger` | string | yes |  |
+| `fullRebuild` | boolean | no |  |
+| `queuedAt` | string (date-time) | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
+| `durationSeconds` | number (double), nullable | no |  |
+| `filesDiscovered` | integer (int32) | no |  |
+| `filesAdded` | integer (int32) | no |  |
+| `filesChanged` | integer (int32) | no |  |
+| `filesUnchanged` | integer (int32) | no |  |
+| `filesDeleted` | integer (int32) | no |  |
+| `filesRenamed` | integer (int32) | no |  |
+| `filesFailed` | integer (int32) | no |  |
+| `filesSkipped` | integer (int32) | no |  |
+| `chunksEmbedded` | integer (int32) | no |  |
+| `embeddingsPending` | integer (int32) | no |  |
+| `entitiesExtracted` | integer (int32) | no |  |
+| `relationsExtracted` | integer (int32) | no |  |
+| `summary` | string, nullable | no |  |
+| `error` | string, nullable | no |  |
+| `requestedBy` | string, nullable | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+| `phase` | string, nullable | no |  |
+| `filesProcessed` | integer (int32) | no |  |
+| `embeddingsTotal` | integer (int32) | no |  |
+| `progressUpdatedAt` | string (date-time), nullable | no |  |
+| `stages` | array of [`IndexStageProgress`](#schema-indexstageprogress), nullable | no |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `queueWaitMs` | number (double), nullable | no |  |
+| `scanMs` | integer (int64) | no |  |
+| `readMs` | integer (int64) | no |  |
+| `parseMs` | integer (int64) | no |  |
+| `storeMs` | integer (int64) | no |  |
+| `corpusMs` | integer (int64) | no |  |
+| `linkMs` | integer (int64) | no |  |
+| `embedMs` | integer (int64) | no |  |
+| `bytesRead` | integer (int64) | no |  |
+| `cpuTimeMs` | integer (int64) | no |  |
+| `cpuPercent` | number (double), nullable | no |  |
+| `peakWorkingSetBytes` | integer (int64) | no |  |
+| `filesPerSecond` | number (double), nullable | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `stage` | string | yes |  |
+| `state` | string | yes |  |
+| `done` | integer (int64) | yes |  |
+| `total` | integer (int64), nullable | yes |  |
+| `perSecond` | number (double), nullable | yes |  |
+| `etaSeconds` | number (double), nullable | yes |  |
+| `queueDepth` | integer (int32) | no | Default: `0`. |
+| `unit` | string | no | Default: `items`. |
+| `workers` | array of [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+| `devices` | array of [`IndexDeviceProgress`](#schema-indexdeviceprogress) | no |  |
+| `note` | string, nullable | no |  |
+| `queuedItems` | integer (int64) | no |  |
+| `queueDevice` | string, nullable | no |  |
+| `elapsedSeconds` | number (double), nullable | no |  |
+| `step` | string, nullable | no |  |
+| `current` | string, nullable | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
+| `estimatedTotal` | integer (int64), nullable | no |  |
+| `computedAhead` | integer (int64) | no |  |
+| `parallelism` | integer (int32) | no |  |
+| `expectedTotal` | integer (int64), nullable | no |  |
+| `workerCount` | integer (int32) | no |  |
+| `busyWorkers` | integer (int32) | no |  |
+| `percent` | number (double), nullable | no |  |
+| `estimating` | boolean | no |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `label` | string | yes |  |
+| `state` | string | yes |  |
+| `done` | integer (int64) | yes |  |
+| `perSecond` | number (double), nullable | yes |  |
+| `current` | string, nullable | no |  |
+| `device` | string, nullable | no |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `gitAvailable` | boolean | yes |  |
+| `projects` | array of [`ProjectWatchState`](#schema-projectwatchstate) | yes |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `mode` | string | yes |  |
+| `watched` | boolean | yes |  |
+| `problems` | array of [`WatchProblem`](#schema-watchproblem) | yes |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `folder` | string | yes |  |
+| `message` | string | yes |  |
+| `at` | string (date-time) | yes |  |
+
+{/* END GENERATED API REFERENCE */}

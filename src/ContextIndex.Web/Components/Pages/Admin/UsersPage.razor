@@ -215,7 +215,7 @@
                     <td>@(context.ProjectId == "*" ? L["AllProjectsWildcard"] : context.ProjectId)</td>
                     <td class="ci-col-md">@PrincipalTypeLabel(context.PrincipalType)</td>
                     <td>
-                        @(context.PrincipalName ?? context.PrincipalId)
+                        @NameText.Or(context.PrincipalName, context.PrincipalId)
                         <div class="ci-cell-sub ci-merge-md">@PrincipalTypeLabel(context.PrincipalType)</div>
                     </td>
                     <td><GrantLevel Permission="context" /></td>
@@ -223,7 +223,7 @@
                     <td class="ci-actions">
                         <RowActions LabelsFrom="md">
                             <RowAction Icon="@Icons.Ban" Label="@L["Revoke"]" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context)"
-                                       AriaLabel="@($"{L["Revoke"]}: {context.PrincipalName ?? context.PrincipalId} · {context.ProjectId}")" />
+                                       AriaLabel="@($"{L["Revoke"]}: {NameText.Or(context.PrincipalName, context.PrincipalId)} · {context.ProjectId}")" />
                         </RowActions>
                     </td>
                 </RowTemplate>
