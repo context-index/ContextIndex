@@ -92,11 +92,13 @@ internal sealed class HookedLanes(Func<int, Task> before) : IIndexingLanes
     }
 }
 
-/// <summary>A progress tracker that throws when the pipeline reports the end of the first run: an exception the pipeline does not handle itself.</summary>
+/// <summary>A progress tracker that throws when the pipeline reports the end of the first run (after it is armed): an exception the pipeline does not handle itself.</summary>
 internal sealed class ThrowingProgressTracker : IIndexProgressTracker
 {
     private readonly IndexProgressTracker inner = new();
     private int thrown;
+
+    public bool Armed { get; set; } = true;
 
     public event Action<IndexProgress>? Changed { add => inner.Changed += value; remove => inner.Changed -= value; }
     public event Action<string>? Completed { add => inner.Completed += value; remove => inner.Completed -= value; }
@@ -106,7 +108,7 @@ internal sealed class ThrowingProgressTracker : IIndexProgressTracker
 
     public void Report(IndexProgress progress)
     {
-        if (progress.Phase is IndexPhases.Completed or IndexPhases.Failed && Interlocked.Exchange(ref thrown, 1) == 0)
+        if (Armed && progress.Phase is IndexPhases.Completed or IndexPhases.Failed && Interlocked.Exchange(ref thrown, 1) == 0)
             throw new InvalidOperationException("simulated: the progress tracker failed");
         inner.Report(progress);
     }
