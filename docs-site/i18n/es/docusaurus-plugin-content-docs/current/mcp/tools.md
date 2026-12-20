@@ -10,7 +10,7 @@ description: Todas las herramientas MCP de ContextIndex con sus argumentos (tipo
 ContextIndex registra las **herramientas integradas** que se enumeran a continuación; todas ellas son de solo lectura. Son las mismas en el servidor stdio local y
 en el endpoint remoto `/mcp`, y la página [Integraciones y MCP](./connect-a-client.md#the-integrations-mcp-page) las enumera en
 <span class="ci-ui" data-key="McpTools">Herramientas MCP</span>. Las herramientas de los plugins solo se enumeran junto a ellas mientras un administrador tenga habilitado un
-proveedor con licencia; consulte [Herramientas de plugins](#plugin-tools).
+proveedor con licencia; consulta [Herramientas de plugins](#plugin-tools).
 Esta página describe cada argumento y cada campo de resultado tal como los implementa el servidor. Las descripciones de las herramientas entre comillas son las que
 reciben los agentes en `tools/list`.
 
@@ -71,7 +71,7 @@ los clientes.
   `projectId`, `source`, `path`, `startLine`, `endLine`, `citation`, el `resourceUri` del pasaje y, cuando están disponibles, `dashboardUrl`,
   `localUri` (una copia local coincidente entre las carpetas de trabajo del cliente), `freshness`, `excerpt` y un enlace Markdown ya preparado
   (`markdown`). Las primeras 20 citas también siguen al texto como bloques `resource_link`. Los enlaces que aparecen dependen de la opción que el usuario
-  eligió en el perfil (archivo local, panel o ambos); consulte [Fuentes con enlaces](./clickable-citations.md). Las demás herramientas solo devuelven el
+  eligió en el perfil (archivo local, panel o ambos); consulta [Fuentes con enlaces](./clickable-citations.md). Las demás herramientas solo devuelven el
   texto JSON. No hay `outputSchema`.
 - Cada ubicación incluye el proyecto, la carpeta de origen (`source`), la ruta relativa a esa carpeta y las líneas numeradas a partir de 1. Los resultados de búsqueda
   también incluyen una `citation` ya preparada (`project/source/path:start-end`).
@@ -157,7 +157,7 @@ conocimientos revisados pasan `approvedOnly=true` y/o `committedOnly=true`.
 | Campo | Contenido |
 |---|---|
 | `view` | `architecture`, `files` o `cross-project` |
-| `nodes[]` | `id` (estable dentro de la vista, por ejemplo, `m:shop/backend`; páselo en `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (miembros por tipo), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `nodes[]` | `id` (estable dentro de la vista, por ejemplo, `m:shop/backend`; pásalo en `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (miembros por tipo), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
 | `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (relaciones agregadas en la arista), `aggregated`, `crossProject`, `crossBoundary` (entre módulos o proyectos), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
 | `focusId` | El nodo del archivo o proyecto en el que se centra la vista |
 | `cycles` | Listas de identificadores de nodos que forman un ciclo |
@@ -183,7 +183,7 @@ conocimientos revisados pasan `approvedOnly=true` y/o `committedOnly=true`.
 | Subproyectos y carpetas de `get_project_structure` | 200 | 1000 | – |
 
 Los valores superiores a un máximo se reducen hasta ese máximo (sin error); los valores inferiores a 1 se elevan a 1. Los ajustes pertenecen a la configuración del sistema de los
-administradores (consulte [Configuración](../administration/settings.mdx)).
+administradores (consulta [Configuración](../administration/settings.mdx)).
 
 ## search_documentation {#search_documentation}
 
@@ -227,7 +227,7 @@ administradores (consulte [Configuración](../administration/settings.mdx)).
 **Resultado.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` o `failed`, `error`),
 `failedProjects[]` (`projectId`, `reason`), `partial` y, solo mientras hay un reordenador de búsqueda seleccionado para los proyectos,
-`reranking` (`status`: `applied`, `fallback` o `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; consulte
+`reranking` (`status`: `applied`, `fallback` o `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; consulta
 [Reordenación](../user-guide/search#reranking)).
 
 Cada resultado: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` o
@@ -280,7 +280,7 @@ request.</span>
 `truncated`, `nextStartLine` (cuando está truncado: la línea que debe solicitarse a continuación), `content` y, si se solicita, `outline[]` (`numbering`, `title`,
 `level`, `startLine`, `endLine`). Para los adjuntos, además, `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
 `parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) y `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
-`fileName`, `mediaType`, `sizeBytes`): consulte [Adjuntos](../user-guide/attachments.md#download-links). Cada enlace emitido se audita
+`fileName`, `mediaType`, `sizeBytes`): consulta [Adjuntos](../user-guide/attachments.md#download-links). Cada enlace emitido se audita
 (`attachment.download-link-issued`). Los resultados de búsqueda (`search_knowledge`) incluyen `attachment` para los pasajes de adjuntos y
 `attachments[]` para las imágenes y los archivos que un pasaje de Markdown o HTML muestra o enlaza.
 
@@ -389,7 +389,7 @@ parcial) es una sola entrada; su `primaryLocation` es la definición más sólid
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
-| `entity` | string | **obligatorio** | Clave o nombre; consulte [Claves de entidad](#entity-keys). |
+| `entity` | string | **obligatorio** | Clave o nombre; consulta [Claves de entidad](#entity-keys). |
 | `projectIds` | string[] | todos con permiso de lectura | |
 | `includeInferred` | boolean | `false` | Con este argumento también se enumeran las referencias sin resolver. |
 | `limit` | integer | `50` | Relaciones por dirección, limitado al intervalo 1–500. |
@@ -450,7 +450,7 @@ only. Absence of a result does not prove absence of a dependency.</span> Cada el
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
 | `entity` | string | **obligatorio** | Clave o nombre. |
-| `direction` | string | `upstream` | `upstream`, `downstream` o `both` (tenga en cuenta que el valor predeterminado es distinto). |
+| `direction` | string | `upstream` | `upstream`, `downstream` o `both` (ten en cuenta que el valor predeterminado es distinto). |
 | `depth` | integer | `3` | Se limita al intervalo 1–8. |
 | `includeInferred` | boolean | `false` | |
 | `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |

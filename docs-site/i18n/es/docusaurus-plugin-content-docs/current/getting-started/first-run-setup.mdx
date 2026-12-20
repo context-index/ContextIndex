@@ -48,12 +48,12 @@ En la mayoría de las instalaciones solo se necesitan el token y una contraseña
 ## Cómo funciona la página de configuración inicial {#how-the-setup-page-works}
 
 - **Una parte cada vez.** Cada parte tiene una frase de orientación; las explicaciones más largas están en
-  <span class="ci-ui" data-key="SetupMoreHelp">Más ayuda</span>, que permanece cerrada hasta que la abra e incluye un enlace a esta página.
-- **No se pierde nada de lo que introduce.** La página envía cada parte sin recargarse. El servidor conserva los valores de este navegador
+  <span class="ci-ui" data-key="SetupMoreHelp">Más ayuda</span>, que permanece cerrada hasta que la abras e incluye un enlace a esta página.
+- **No se pierde nada de lo que introduces.** La página envía cada parte sin recargarse. El servidor conserva los valores de este navegador
   durante la configuración: tras una prueba de conexión fallida, un formulario rechazado o una recarga de la página, los campos muestran lo que
-  introdujo.
+  introdujiste.
 - **Las contraseñas nunca se devuelven.** La contraseña de PostgreSQL se conserva en el servidor, cifrada con las claves de la instalación, solo
-  mientras dura la configuración, para que pueda probar el servidor y después usarlo sin volver a escribirla: el campo queda vacío e indica
+  mientras dura la configuración, para que puedas probar el servidor y después usarlo sin volver a escribirla: el campo queda vacío e indica
   <span class="ci-ui" data-key="SetupPasswordKept">Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deje el campo vacío para usarla.</span>
   La contraseña del administrador nunca se conserva: tras un formulario rechazado, vuelve a introducirla.
 - **Los errores se muestran donde miras.** Un formulario rechazado muestra una lista de los problemas al principio de la parte
@@ -68,7 +68,7 @@ En la mayoría de las instalaciones solo se necesitan el token y una contraseña
 |---|---|
 | ¿Qué base de datos elegir? | **SQLite** para un solo equipo: no hay nada que instalar ni que introducir. **PostgreSQL con pgvector** para un servidor de equipo o muchos proyectos grandes. Consulta [la comparación](#sqlite-or-postgresql) más abajo. |
 | ¿Necesito el token de configuración? | Sí, siempre, también en un navegador del mismo equipo. Está en la consola o en el registro del servidor: consulta [El token de configuración](#the-setup-token). |
-| ¿ContextIndex se ejecuta en Docker y PostgreSQL también? | El host de la base de datos **no** es `localhost`: consulte [¿Qué host? Docker y localhost](#which-host-docker-and-localhost). |
+| ¿ContextIndex se ejecuta en Docker y PostgreSQL también? | El host de la base de datos **no** es `localhost`: consulta [¿Qué host? Docker y localhost](#which-host-docker-and-localhost). |
 | ¿Qué contraseña elegir? | Al menos 12 caracteres, con al menos 4 caracteres distintos. |
 | ¿Necesito correo electrónico? | No. Con un servidor SMTP, ContextIndex envía notificaciones y los usuarios pueden restablecer una contraseña olvidada por correo electrónico; sin él, los [códigos de recuperación](#step-2--recovery-codes) siguen funcionando. Puedes configurarlo más adelante. |
 
@@ -188,13 +188,13 @@ ContextIndex, al igual que ocurre al [elegir PostgreSQL](#after-choosing-postgre
 
 | # | Campo o botón | Obligatorio | Predeterminado | Reglas y mensajes |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="HostOrIp">Nombre de host o dirección IP</span> | sí | – | Hasta 253 caracteres. No válido o vacío: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Introduce un nombre de host o una dirección IP.</span> En un contenedor, no `localhost`: consulte [¿Qué host?](#which-host-docker-and-localhost) |
+| 1 | <span class="ci-ui" data-key="HostOrIp">Nombre de host o dirección IP</span> | sí | – | Hasta 253 caracteres. No válido o vacío: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Introduce un nombre de host o una dirección IP.</span> En un contenedor, no `localhost`: consulta [¿Qué host?](#which-host-docker-and-localhost) |
 | 2 | <span class="ci-ui" data-key="Port">Puerto</span> | sí | 5432 | De 1 a 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">El puerto debe estar entre 1 y 65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Usuario de aprovisionamiento</span> | sí | – | Un rol de PostgreSQL, de hasta 63 caracteres. Texto de ayuda: <span class="ci-ui" data-key="ProvisioningUserHint">Necesita CREATEDB; es propietario de las bases de datos de proyecto y de su esquema.</span> No válido: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Introduce un nombre de rol de PostgreSQL válido.</span> |
 | 4 | <span class="ci-ui" data-key="Password">Contraseña</span> | sí, la primera vez | – | Hasta 1024 caracteres. Vacía sin una contraseña conservada: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Se requiere una contraseña.</span> Demasiado larga: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">La contraseña es demasiado larga.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Nombre de la base de datos de gestión</span> | sí | `contextindex` | De 1 a 63 caracteres: letras, dígitos, `_` y `-`. Las migraciones la crean si no existe. No válido: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Introduce un nombre de base de datos válido.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | no | Preferir | Consulta [Modos TLS](#tls-modes). |
-| 7 | Las notas sobre el host | | | Tres notas cerradas sobre los errores habituales con el host: consulte [¿Qué host?](#which-host-docker-and-localhost) |
+| 7 | Las notas sobre el host | | | Tres notas cerradas sobre los errores habituales con el host: consulta [¿Qué host?](#which-host-docker-and-localhost) |
 | 8 | <span class="ci-ui" data-key="TestConnection">Probar conexión</span> | | | Ejecuta [las comprobaciones](#what-test-connection-checks). No guarda nada ni cambia nada en el servidor. |
 | 9 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Probar y usar PostgreSQL</span> | | | Vuelve a ejecutar las comprobaciones. Cuando se superan todas las comprobaciones obligatorias, guarda PostgreSQL y [reinicia ContextIndex](#after-choosing-postgresql-the-automatic-restart); en caso contrario, se [rechaza](#test-and-use-postgresql-was-refused). |
 | 10 | <span class="ci-ui" data-key="SetupBackToSqlite">Volver a SQLite</span> | | | Vuelve a la vista de SQLite. No se guarda nada. |
@@ -392,7 +392,7 @@ base de datos en uso.
 
 El reinicio suele tardar unos segundos. Si la página sigue esperando, selecciona <span class="ci-ui" data-key="Continue">Continuar</span> debajo del mensaje.
 Si el registro del servidor indica que no se ha podido guardar la conexión en Conexiones de base de datos (`First-run setup: the PostgreSQL
-connection could not be saved under Database connections; enter it there`), la base de datos de gestión funciona; añada la conexión
+connection could not be saved under Database connections; enter it there`), la base de datos de gestión funciona; añade la conexión
 en Administración → Conexiones de base de datos después de la configuración inicial.
 
 :::
@@ -571,14 +571,14 @@ antes de continuar: solo se muestran ahora.</span>
 <span class="ci-ui" data-key="RecoveryCodesExplanation">Si olvidas tu contraseña, solo podrás restablecerla con uno de estos códigos (cada uno sirve una vez), mediante un administrador o en el servidor
 con el comando 'contextindex reset-password'. Un enlace por correo electrónico solo existe si el correo (SMTP) está configurado.</span>
 
-Hasta que confirme, ContextIndex solo muestra esta página (y <span class="ci-ui" data-key="SignOut">Cerrar sesión</span>). Al recargar la página, se muestra un conjunto nuevo; el
+Hasta que confirmes, ContextIndex solo muestra esta página (y <span class="ci-ui" data-key="SignOut">Cerrar sesión</span>). Al recargar la página, se muestra un conjunto nuevo; el
 anterior, sin guardar, deja de funcionar. Más información sobre los códigos: [Inicio de sesión y seguridad de la cuenta](../user-guide/signing-in#recovery-codes).
 
 ## Paso 3 · Correo electrónico (opcional) {#step-3--e-mail-optional}
 
 <span class="ci-ui" data-key="SetupEmailTitle">Correo electrónico (opcional)</span> (`/account/setup/email`, <span class="ci-ui" data-key="SetupStepEmail">Primer inicio · paso 3 de 3 (opcional)</span>):
-<span class="ci-ui" data-key="SetupEmailIntro">Con un servidor SMTP, ContextIndex envía notificaciones por correo electrónico y los usuarios pueden restablecer una contraseña olvidada con un enlace («¿Ha
-olvidado su contraseña?» en la página de inicio de sesión). Sin él, los códigos de recuperación siguen funcionando.</span>
+<span class="ci-ui" data-key="SetupEmailIntro">Con un servidor SMTP, ContextIndex envía notificaciones por correo electrónico y los usuarios pueden restablecer una contraseña olvidada con un enlace («¿Has
+olvidado tu contraseña?» en la página de inicio de sesión). Sin él, los códigos de recuperación siguen funcionando.</span>
 
 <Screenshot
   name="setup/email"

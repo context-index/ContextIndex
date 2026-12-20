@@ -174,7 +174,7 @@ Más ayuda: [No se utiliza la GPU](../troubleshooting/gpu-not-used).
    la CPU y la GPU no se pueden atribuir a un solo modelo.</span> El valor de CPU es el mismo que aparece en el monitor del propio sistema operativo.
 
 Cuando ningún modelo tiene tarjeta, el panel indica <span class="ci-ui" data-key="AiRtEmptyAuto">No hay ningún modelo cargado. Un modelo se carga automáticamente para la primera pregunta
-que lo necesita.</span> (o, con la carga automática desactivada, <span class="ci-ui" data-key="AiRtEmptyManual">No hay ningún modelo cargado. La carga automática está desactivada: cargue un modelo
+que lo necesita.</span> (o, con la carga automática desactivada, <span class="ci-ui" data-key="AiRtEmptyManual">No hay ningún modelo cargado. La carga automática está desactivada: carga un modelo
 aquí o en el catálogo.</span>).
 
 Un modelo tiene una tarjeta mientras está cargado, cargándose, descargándose de la memoria o en estado de fallo, mientras se procesan preguntas para él o hay preguntas en espera, y durante las 24 horas posteriores a su
@@ -616,7 +616,7 @@ desconocida y no se muestra ningún distintivo.
 
 Los modelos Qwen3-VL del catálogo (2B para equipos pequeños, 8B para equipos grandes) se descargan junto con su proyector y leen imágenes de inmediato. En el caso de Gemma 3, el catálogo solo descarga el archivo del modelo. Gemma 3 lee imágenes en cuanto su archivo de proyector está en la carpeta del modelo:
 descarga `mmproj-model-f16.gguf` del repositorio del modelo en Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) y cópialo junto al archivo del
-modelo. Hasta entonces la tarjeta indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta el proyector</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colóquelo junto al archivo del modelo, en la carpeta del modelo.</span>
+modelo. Hasta entonces la tarjeta indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta el proyector</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colócalo junto al archivo del modelo, en la carpeta del modelo.</span>
 
 Las listas de modelos de la API HTTP (`GET /api/v1/chat/status`, `GET /api/v1/admin/chat/models`) y de la línea de comandos (`contextindex chat
 status`, `contextindex chat models list`) devuelven la misma información: `vision` (`true`, `false` o `null` si se desconoce) y `visionSource`

@@ -60,7 +60,7 @@ Al principio de `docs-site/docusaurus.config.ts`:
 | `src/components/` | `Screenshot` (capturas de pantalla que se adaptan al tema y al idioma y comprueban sus marcas numeradas) y `MadeInSwitzerland` (la línea del pie de página) |
 | `src/theme/` | Dos extensiones del tema: `Navbar` (la barra superior del sitio web, las pestañas de sección que siguen visibles al desplazarse y la búsqueda) y `Footer` (el pie de página del sitio web) |
 | `src/pages/` | La página de inicio; `/docs` redirige a ella |
-| `src/data/screenshots.json` | Lo escribe el generador de capturas de pantalla: tamaño, tipo y marcas numeradas de cada captura. Nunca lo edite a mano. |
+| `src/data/screenshots.json` | Lo escribe el generador de capturas de pantalla: tamaño, tipo y marcas numeradas de cada captura. Nunca lo edites a mano. |
 | `screenshots/` | Ignorada por Git, solo para trabajar en las capturas de pantalla: las imágenes del generador, obtenidas de la rama `docs-screenshots` (consulta [Dónde se guardan las imágenes](#where-the-images-live)) |
 | `scripts/` | Entre otros, las comprobaciones de las capturas de pantalla, `check-screenshots.mjs` y `check-built-images.mjs`, y `fetch-screenshots.mjs` (consulta [Dónde se guardan las imágenes](#where-the-images-live)) |
 | `static/img/brand/` | Copias de los logotipos de `docs/brand` |
@@ -77,7 +77,7 @@ causa y su solución, de forma comprensible para los usuarios y para los nuevos 
   uso y páginas relacionadas. Las páginas de referencia (CLI, MCP, API HTTP) siguen el código: cada comando, opción, herramienta y error.
 - **Cita el producto con exactitud.** Las etiquetas proceden de `src/ContextIndex.Web/Resources/SharedResource.resx` (los textos en inglés) y los mensajes,
   del código (`ServiceMessages.cs`, los archivos de recursos y las excepciones). Marca las etiquetas de la interfaz con `<span class="ci-ui">…</span>`
-  y los mensajes citados con `<span class="ci-msg">…</span>`. Nunca invente comportamientos, límites, valores predeterminados ni mensajes: compruebe cada uno en
+  y los mensajes citados con `<span class="ci-msg">…</span>`. Nunca inventes comportamientos, límites, valores predeterminados ni mensajes: comprueba cada uno en
   `src/` y `tests/`.
 - **Avisos**: `:::tip`, `:::info`, `:::note`, `:::warning`, `:::danger`, con un título entre corchetes: `:::warning[Choose now]`.
 - **Encabezados** con anclas explícitas, `## The data directory {#the-data-directory}`, para que los enlaces sigan funcionando cuando un encabezado se
@@ -177,7 +177,7 @@ construye con él todas las direcciones.
 | `npm run check-built-images` | Abre en Chrome cinco páginas de la compilación terminada, una de ellas en árabe y con el tema oscuro, y comprueba que sus imágenes se cargan. |
 | `npm run check-screenshots` | Cuenta las capturas que muestra cada versión antes de cada compilación de producción. |
 | `npm run fetch-screenshots` | Una copia de las imágenes del generador (`img/docs` de la rama `docs-screenshots`) en `docs-site/screenshots/`, para revisar las capturas nuevas antes de publicarlas: mientras exista la carpeta, el servidor de desarrollo las muestra en *Próxima versión*. Utiliza la rama local cuando va por delante. Opciones: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
-| `npm run fetch-screenshots -- --worktree` | Un worktree de Git de la rama, para el generador: haga allí el commit de las imágenes nuevas. |
+| `npm run fetch-screenshots -- --worktree` | Un worktree de Git de la rama, para el generador: haz allí el commit de las imágenes nuevas. |
 
 El flujo de trabajo `.github/workflows/docs-site.yml` ejecuta las comprobaciones, compila todos los idiomas y despliega el sitio en GitHub Pages
 mientras el repositorio sea público. En una solicitud de incorporación de cambios solo compila y comprueba.
@@ -205,7 +205,7 @@ orden; sin ella, se numeran todas las regiones en el orden indicado.
    intactas.
 4. Utiliza la imagen con `<Screenshot name="<area>/<shot>" marks={…} />` y explica cada número en una lista numerada debajo de ella.
 5. Revisa las variantes de cada imagen (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) antes de incluirlas en un commit: las imágenes, en
-   `docs-site/screenshots` (rama `docs-screenshots`), y `screenshots.json`, en main; haga primero push de la rama.
+   `docs-site/screenshots` (rama `docs-screenshots`), y `screenshots.json`, en main; haz primero push de la rama.
 
 Para trabajar en las plantillas, `--compose-only --only <area>/` vuelve a renderizar las imágenes a partir de las capturas en segundos. La plantilla de composición es
 `tools/showcase/templates/docs/shot.html`, renderizada por `Docs/DocsComposer.cs` y codificada como WebP
@@ -264,10 +264,10 @@ Convenciones:
   formal actual hasta su conversión. **Árabe**: árabe estándar moderno.
 - **Etiquetas de la interfaz**: se escriben exactamente como las muestra el producto en ese idioma; tómalas de
   `SharedResource.<lang>.resx`, para que la documentación coincida con la pantalla.
-- Mantenga sin cambios el código, los comandos, los identificadores, las claves de configuración, los nombres de archivo, las URL, las claves de los metadatos iniciales, las propiedades de los componentes (`name`, `region`),
-  las anclas de los encabezados, los tipos de aviso y la estructura de Markdown. Traduzca `title`, `description`, `alt`, `caption`, los
+- Mantén sin cambios el código, los comandos, los identificadores, las claves de configuración, los nombres de archivo, las URL, las claves de los metadatos iniciales, las propiedades de los componentes (`name`, `region`),
+  las anclas de los encabezados, los tipos de aviso y la estructura de Markdown. Traduce `title`, `description`, `alt`, `caption`, los
   títulos de los avisos y el texto.
-- Revise cada traducción: estructura intacta, enlaces y anclas que funcionen (`npm run build` los comprueba), sin añadir ni omitir nada.
+- Revisa cada traducción: estructura intacta, enlaces y anclas que funcionen (`npm run build` los comprueba), sin añadir ni omitir nada.
 
 ## Versiones {#versions}
 
@@ -283,7 +283,7 @@ El sitio conserva una versión de la documentación por cada versión menor (0.9
 ## Actualizar Docusaurus {#upgrading-docusaurus}
 
 Actualiza de forma deliberada: elige versiones que tengan al menos dos semanas de antigüedad, modifica `package.json`, ejecuta `npm install`, `npm run build` y
-compruebe las páginas en modo claro, oscuro y en árabe.
+comprueba las páginas en modo claro, oscuro y en árabe.
 
 ## Páginas relacionadas {#related-pages}
 

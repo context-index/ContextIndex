@@ -30,7 +30,7 @@ la CPU. Los Mac con Intel solo disponen del [agente cliente](./installation/clie
 
 | Componente | Ubicación | Se sustituye al actualizar |
 |---|---|---|
-| El programa: `web/` (host web) y `cli/` (herramienta de línea de comandos y servidor MCP local) | La carpeta en la que extraiga el archivo, o la imagen del contenedor | sí: una carpeta nueva por versión |
+| El programa: `web/` (host web) y `cli/` (herramienta de línea de comandos y servidor MCP local) | La carpeta en la que extraigas el archivo, o la imagen del contenedor | sí: una carpeta nueva por versión |
 | Los datos: bases de datos, anillo de claves, modelos, réplicas de Git, plugins, copias de seguridad | El [directorio de datos](./administration/data-directory) | no: se conservan y se actualizan en su ubicación |
 | Bases de datos PostgreSQL (solo con PostgreSQL) | Tu servidor PostgreSQL | no: se actualizan con `contextindex migrate --confirm-backup` |
 

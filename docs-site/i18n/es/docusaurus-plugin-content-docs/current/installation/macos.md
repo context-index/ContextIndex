@@ -146,7 +146,7 @@ Para obtener más información, también sobre las aplicaciones iniciadas desde 
 
 ContextIndex no tiene ningún elemento en la barra de menús ni ningún ítem de inicio propio. Un agente de launchd lo inicia cuando inicias sesión y lo reinicia si se detiene.
 (El ejemplo incluido en el archivo, `contrib/launchd/local.contextindex.plist`, es un demonio para todo el sistema, descrito en
-[Ejecución como servicio](../administration/running-as-a-service.md#macos-launchd).) Para la carpeta utilizada en esta página, cree el agente
+[Ejecución como servicio](../administration/running-as-a-service.md#macos-launchd).) Para la carpeta utilizada en esta página, crea el agente
 de la siguiente manera:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"

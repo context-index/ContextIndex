@@ -15,7 +15,7 @@ las cifras medidas durante el desarrollo.
 
 | | Mínimo | Recomendado |
 |---|---|---|
-| Sistema operativo | Windows x64 o ARM64, Linux x64 o ARM64, macOS en Apple Silicon (consulte [más abajo](#operating-systems)) | Windows 10/11 x64 o una distribución actual de Linux x64 |
+| Sistema operativo | Windows x64 o ARM64, Linux x64 o ARM64, macOS en Apple Silicon (consulta [más abajo](#operating-systems)) | Windows 10/11 x64 o una distribución actual de Linux x64 |
 | Procesador | Cualquier procesador x64 o ARM64 | 8 núcleos o más para repositorios grandes y el chat de IA local |
 | Memoria (RAM) | 4 GB para la indexación y la búsqueda | 16 GB con el chat de IA local (modelos de 4B) |
 | Disco | Aproximadamente 1 GB para el programa, el modelo de embeddings predeterminado y proyectos pequeños | Varios GB por repositorio grande, más los modelos de chat (de 0.5 a 5 GB cada uno) |
@@ -168,7 +168,7 @@ Si no se utiliza la GPU aunque haya una instalada, consulta [No se utiliza la GP
 | El programa (archivo de versión, extraído) | Aplicación .NET autónoma con las bibliotecas nativas de su plataforma. El entorno de ejecución de IA local añade entre 6 MB (macOS ARM64) y 30 MB (Linux x64); el backend de GPU Vulkan añade 52 MB (Windows x64) o 55 MB (Linux x64). |
 | Modelo de embeddings predeterminado (multilingual-e5-small, int8) | Aproximadamente 135 MB de descarga |
 | Otros modelos de embeddings del catálogo | De 217 MB (EmbeddingGemma 300M) a 2.4 GB (Qwen3-Embedding 0.6B) |
-| Modelos de chat | De 0.46 GB a 4.68 GB cada uno (consulte la tabla anterior) |
+| Modelos de chat | De 0.46 GB a 4.68 GB cada uno (consulta la tabla anterior) |
 | Índice de un proyecto | Depende de las fuentes y del modelo de embeddings. Mediciones: dotnet/efcore con 5530 documentos y 72 340 fragmentos (vectores de 384 dimensiones) = base de datos SQLite de **853 MB**; un proyecto con 16 000 documentos y 117 000 fragmentos (vectores de 768 dimensiones) = **1.4 GB** |
 | Copias de seguridad | Una copia de seguridad antes de cada actualización de la base de datos y cada vez que se ejecuta `contextindex backup`: una copia completa de las bases de datos SQLite. Las copias de seguridad nunca se eliminan automáticamente. |
 

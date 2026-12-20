@@ -117,7 +117,7 @@ primero un certificado.
 `contextindex backup` escribe una copia coherente y verificada de la base de datos de gestión SQLite, opcionalmente de las bases de datos de los proyectos SQLite
 (sin `--management-only`), del anillo de claves y de `database.json` en `backups/` (o `--output <dir>`); `contextindex backup verify
 <dir>` vuelve a comprobar una copia. Una copia de seguridad se escribe como `<name>.partial` y solo se cambia su nombre después de verificarla, de modo que una copia interrumpida nunca
-se confunda con una completa. ContextIndex nunca copia las bases de datos PostgreSQL (así se indica en el archivo `manifest.json` de la copia de seguridad): haga copias de seguridad de ellas
+se confunda con una completa. ContextIndex nunca copia las bases de datos PostgreSQL (así se indica en el archivo `manifest.json` de la copia de seguridad): haz copias de seguridad de ellas
 con `pg_dump` o con las copias de seguridad de tu servicio de base de datos. Los modelos y las réplicas de Git no necesitan copia de seguridad: se descargan y se clonan de nuevo.
 Los archivos de registro (`logs/`, o la carpeta establecida en [Observabilidad](./observability#local-log-store)) no forman parte de `contextindex backup`:
 incluye esa carpeta en tus copias de seguridad de archivos cuando deban conservarse los registros, por ejemplo, para el registro de seguridad.

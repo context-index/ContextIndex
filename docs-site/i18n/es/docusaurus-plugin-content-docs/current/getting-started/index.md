@@ -31,7 +31,7 @@ consulta ContextIndex en lugar de leer tus archivos uno a uno.
 | Un servidor para un equipo | [Linux](./installation/linux) o [Docker](./installation/docker), modo central | [PostgreSQL con pgvector](./installation/postgresql) |
 
 Todas las instalaciones ofrecen las mismas funciones. Solo la aceleración por GPU del chat de IA local depende de la plataforma (Windows y Linux en
-x64; consulte [Requisitos del sistema](./getting-started/system-requirements#gpu-optional)).
+x64; consulta [Requisitos del sistema](./getting-started/system-requirements#gpu-optional)).
 
 ## Después del inicio {#after-the-start}
 

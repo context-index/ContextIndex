@@ -39,10 +39,10 @@ Para cada proyecto:
 
 Las ejecuciones **incrementales** (la opción predeterminada) utilizan hashes del contenido e identificadores de blobs de Git: se omiten los archivos sin cambios, se reconocen los archivos
 renombrados y eliminados, y nunca se vuelven a generar embeddings del texto que no ha cambiado. Por tanto, una segunda ejecución sin cambios solo informa de archivos `unchanged`. Utiliza
-`--full` después de cambiar la configuración relacionada con los analizadores o cuando desee reconstruir un proyecto desde cero.
+`--full` después de cambiar la configuración relacionada con los analizadores o cuando quieras reconstruir un proyecto desde cero.
 
 **Embeddings:** la ejecución genera embeddings de los fragmentos nuevos con el modelo de embeddings del proyecto cuando ese modelo está instalado en el directorio de datos.
-De lo contrario, los fragmentos quedan pendientes (`… chunks embedded, N pending`) y la búsqueda por palabras clave ya funciona; instale el modelo con
+De lo contrario, los fragmentos quedan pendientes (`… chunks embedded, N pending`) y la búsqueda por palabras clave ya funciona; instala el modelo con
 [`contextindex models download`](./models.md) y vuelve a indexar.
 
 La programación de un proyecto (*Manual*, *Intervalo*, *Supervisión*) no influye aquí: la CLI indexa cuando la invocas.
@@ -102,7 +102,7 @@ La primera ejecución de un repositorio grande está limitada por la CPU. Ejecut
 
 ## Páginas relacionadas {#related-pages}
 
-- [contextindex projects](./projects.md): cree los proyectos que se van a indexar.
+- [contextindex projects](./projects.md): crea los proyectos que se van a indexar.
 - [contextindex models](./models.md): el modelo de embeddings para la búsqueda semántica.
 - [Trabajos de indexación](../user-guide/indexing-jobs.mdx) y [Proyectos](../user-guide/projects.mdx) en la guía del usuario.
 - [Referencia de la CLI](./index.md): configuración, directorio de datos, códigos de salida.

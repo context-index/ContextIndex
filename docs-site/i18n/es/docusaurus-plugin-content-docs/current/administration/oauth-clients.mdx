@@ -96,7 +96,7 @@ Siempre se solicita el consentimiento del usuario. La creación, modificación y
 1. <span class="ci-ui" data-key="OAuthMcpUrl">Endpoint MCP</span>: `<base URL>/mcp`. Es todo lo que necesitan la mayoría de los clientes: descubren el resto por sí mismos.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Metadatos del servidor de autorización</span>: `<base URL>/.well-known/oauth-authorization-server`, para los clientes que se
    configuran manualmente.
-3. El estado del **registro dinámico de clientes**: <span class="ci-ui" data-key="OAuthDcrDisabled">El registro dinámico de clientes está deshabilitado; registre los clientes
+3. El estado del **registro dinámico de clientes**: <span class="ci-ui" data-key="OAuthDcrDisabled">El registro dinámico de clientes está deshabilitado; registra los clientes
    aquí.</span> (predeterminado) o, cuando la configuración lo permite, <span class="ci-ui" data-key="OAuthDcrEnabled">El registro dinámico de clientes está habilitado (solo URI de redirección de bucle invertido/HTTPS).</span> (como advertencia).
 
 La URL base es `ContextIndex:PublicBaseUrl` si se ha establecido; de lo contrario, es la dirección con la que se abrió la página.
@@ -210,7 +210,7 @@ se elimina el cliente. Las claves de firma y cifrado se generan una sola vez y s
 | <span class="ci-msg">At least one redirect URI is required.</span> | El campo está vacío. | Introduce la URI de redirección indicada en la documentación del cliente. |
 | <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Hay más de 10 líneas. | Quita las URI que no se utilicen. |
 | <span class="ci-msg">'…' is not an absolute URI.</span> | Es una ruta relativa o contiene un error de escritura. | Escribe la URI completa con el esquema y el host. |
-| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | La URI contiene `#…` o `user@`. | Quítelos. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | La URI contiene `#…` o `user@`. | Quítalos. |
 | <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP sin cifrar a otro host o un esquema no compatible. | Usa HTTPS o una dirección de bucle invertido. |
 | <span class="ci-msg">OAuth client not found.</span> | El cliente se ha eliminado entretanto. | Recarga la página. |
 

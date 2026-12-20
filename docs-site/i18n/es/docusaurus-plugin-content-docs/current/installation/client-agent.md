@@ -45,7 +45,7 @@ ordenador, lo ejecutan en segundo plano y reciben una configuración del equipo 
 
 Cada archivo comprimido contiene un único ejecutable autocontenido (`contextindex-agent`, en Windows `contextindex-agent.exe`; no requiere
 instalar .NET), un breve `README.md`, los archivos de licencia y `VERSION`. El `SHA256SUMS.txt` de la versión enumera la suma de
-comprobación de cada archivo comprimido; compruébela antes de ejecutar el agente ([Verificar una descarga](./verify-download)):
+comprobación de cada archivo comprimido; compruébala antes de ejecutar el agente ([Verificar una descarga](./verify-download)):
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 256 -c SHA256SUMS.txt --ignore-missing
@@ -59,7 +59,7 @@ Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # co
 
 Cuando tu administrador ha guardado el agente en el servidor, la página del panel ofrece sus instaladores (`.msi`, `.pkg`, `.deb`, `.rpm`)
 y archivos comprimidos desde el servidor, con el mismo `SHA256SUMS.txt`. Junto a ellos, **Archivo de configuración para el instalador** descarga
-`contextindex-agent.json` con la dirección del servidor (y, si lo solicita, un código de registro de un solo uso); colóquelo junto al instalador
+`contextindex-agent.json` con la dirección del servidor (y, si lo solicitas, un código de registro de un solo uso); colócalo junto al instalador
 antes de ejecutarlo.
 
 ## Instalación {#install}

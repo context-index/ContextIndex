@@ -55,7 +55,7 @@ Puedes probar cada endpoint con el cliente de solicitudes de la página. Estas s
 
 - Las solicitudes que modifican el estado (`POST`, `PUT`, `PATCH`, `DELETE`) y utilizan la sesión del navegador también deben enviar el encabezado
   `X-Requested-With: ContextIndex`. La página lo rellena de forma predeterminada en estas operaciones; protege frente a solicitudes entre sitios.
-- **No se almacena nada**: la página no guarda las claves que pegue y estas desaparecen al cerrarla.
+- **No se almacena nada**: la página no guarda las claves que pegues y estas desaparecen al cerrarla.
 - Las solicitudes solo se envían a este servidor. La página no carga nada desde fuera del servidor: no hay telemetría ni fuentes web, y el agente de IA
   y la integración MCP de Scalar están desactivados.
 
@@ -76,8 +76,8 @@ La referencia utiliza el idioma de la interfaz que hayas seleccionado en Context
 - **El contenido** (introducción, nombres de áreas, resúmenes y descripciones de endpoints, parámetros y esquemas, nombres de ejemplos, descripciones
   de errores): la página carga el documento OpenAPI como `/openapi/v1.json?lang=<code>`, traducido a tu idioma.
 - **El árabe** se muestra de derecha a izquierda.
-- **Nunca se traducen**: rutas, identificadores de operaciones, nombres de parámetros, nombres de esquemas, valores de enumeraciones y ejemplos JSON, para que lo que lea sea
-  lo que envíe.
+- **Nunca se traducen**: rutas, identificadores de operaciones, nombres de parámetros, nombres de esquemas, valores de enumeraciones y ejemplos JSON, para que lo que leas sea
+  lo que envíes.
 
 El documento **sin** `lang` (o con `lang=en`) siempre está en inglés, lo que lo mantiene estable para los generadores de código.
 

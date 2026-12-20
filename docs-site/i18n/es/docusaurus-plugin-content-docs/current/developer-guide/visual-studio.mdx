@@ -201,7 +201,7 @@ Las compilaciones Debug y Release utilizan el **mismo** directorio de datos; sol
 :::warning[Mantén separados los datos de desarrollo]
 
 Si también utilizas ContextIndex para trabajo real en el mismo equipo, asigna una carpeta propia a tus ejecuciones de desarrollo. Añade una variable
-de entorno al perfil de inicio en `src/ContextIndex.Web/Properties/launchSettings.json` (no incluya el cambio en un commit), o establézcala para
+de entorno al perfil de inicio en `src/ContextIndex.Web/Properties/launchSettings.json` (no incluyas el cambio en un commit), o establécela para
 la sesión de shell:
 
 ```json
@@ -283,14 +283,14 @@ Cada clase de pruebas crea su propia base de datos `ci_test_<random>` y la elimi
 | `CONTEXTINDEX_TEST_GPU=1` con `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Ejecuta las pruebas con la GPU y los modelos de chat reales. |
 | `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | Ejecuta las pruebas de capturas de pantalla. |
 
-Las pruebas de rendimiento llevan el rasgo `Category=Performance`. Exclúyalas con `-- --filter-not-trait "Category=Performance"`.
+Las pruebas de rendimiento llevan el rasgo `Category=Performance`. Exclúyelas con `-- --filter-not-trait "Category=Performance"`.
 
 ## Solución de problemas {#troubleshooting}
 
 | Problema | Solución |
 |---|---|
 | `A compatible .NET SDK was not found` / errores de `global.json` | Instala el SDK de .NET 11 (11.0.100 o posterior). Visual Studio debe ser una versión compatible con .NET 11. |
-| La compilación falla por una advertencia | Las advertencias se tratan como errores por diseño: corrija la advertencia. |
+| La compilación falla por una advertencia | Las advertencias se tratan como errores por diseño: corrige la advertencia. |
 | El puerto 5184 ya está en uso | Hay otro ContextIndex en ejecución (quizá uno instalado o una sesión de depuración anterior). Detenlo o inicia este con otra URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
 | El navegador muestra una advertencia sobre el certificado en `https://localhost:7184` o en el panel de Aspire | Ejecuta `dotnet dev-certs https --trust` una vez. |
 | El perfil de PostgreSQL de Aspire falla | Docker (o Podman) debe estar en ejecución. El perfil de SQLite no necesita ninguno de los dos. |

@@ -25,7 +25,7 @@ Descarga el archivo comprimido para tu sistema desde la página **GitHub Release
 | Linux ARM64 | `contextindex-<version>-linux-arm64.tar.gz` |
 | macOS (Apple Silicon) | `contextindex-<version>-osx-arm64.tar.gz` |
 
-En Windows ARM64, el chat de IA local solo se ejecuta en la CPU. Los Mac con Intel solo disponen del agente cliente, no del servidor: consulte
+En Windows ARM64, el chat de IA local solo se ejecuta en la CPU. Los Mac con Intel solo disponen del agente cliente, no del servidor: consulta
 [Windows ARM64 y Mac con Intel](system-requirements.md#windows-arm64-and-intel-macs).
 
 Comprueba la descarga (opcional, recomendado):
@@ -133,7 +133,7 @@ La búsqueda por palabras clave funciona sin un modelo. Para la búsqueda semán
 2. En el catálogo de modelos, selecciona <span class="ci-ui" data-key="AiDownload">Descargar</span> para **multilingual-e5-small** (unos 135 MB; el archivo se verifica
    mediante SHA-256).
 
-Hágalo antes de indexar: los embeddings de los proyectos que se indexan después de la descarga se generan de inmediato. Los embeddings de los proyectos indexados anteriormente se
+Hazlo antes de indexar: los embeddings de los proyectos que se indexan después de la descarga se generan de inmediato. Los embeddings de los proyectos indexados anteriormente se
 generan automáticamente en la siguiente ejecución de indexación tras la descarga (opción <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Indexar automáticamente tras descargar un
 modelo</span>, activada de forma predeterminada).
 
@@ -145,22 +145,22 @@ modelo</span>, activada de forma predeterminada).
 2. **Detalles**: un <span class="ci-ui" data-key="ProjectId">Id del proyecto</span> (letras minúsculas, dígitos, `-` o `_`; no se puede cambiar después) y un
    <span class="ci-ui" data-key="DiagRptName">Nombre</span>.
 3. **Orígenes**: en <span class="ci-ui" data-key="CodeFolders">Carpetas de código</span> o <span class="ci-ui" data-key="DocumentationFolders">Carpetas de documentación</span>, selecciona
-   <span class="ci-ui" data-key="AddFolder">Añadir carpeta</span> e introduzca un <span class="ci-ui" data-key="FolderName">Nombre de carpeta</span> (un identificador corto, como `src` o `docs`)
+   <span class="ci-ui" data-key="AddFolder">Añadir carpeta</span> e introduce un <span class="ci-ui" data-key="FolderName">Nombre de carpeta</span> (un identificador corto, como `src` o `docs`)
    y la <span class="ci-ui" data-key="AbsolutePath">Ruta absoluta</span> de una carpeta de este equipo, por ejemplo, `C:\src\my-service` o
    `/home/me/src/my-service`. Los repositorios Git se reconocen automáticamente. La carpeta solo se lee, nunca se modifica.
-4. **Indexación**: mantenga la programación <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predeterminado del sistema</span> (de forma predeterminada, cada 30 minutos y solo los archivos modificados)
+4. **Indexación**: mantén la programación <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predeterminado del sistema</span> (de forma predeterminada, cada 30 minutos y solo los archivos modificados)
    o elige <span class="ci-ui" data-key="ScheduleOnChange">Al detectar cambios</span> para indexar poco después de cada cambio.
-5. **Revisión**: seleccione <span class="ci-ui" data-key="CreateAndIndex">Crear e iniciar la indexación</span>.
+5. **Revisión**: selecciona <span class="ci-ui" data-key="CreateAndIndex">Crear e iniciar la indexación</span>.
 
 Sigue el progreso en **Supervisión → Trabajos de indexación**: los recuentos de archivos, embeddings y errores se actualizan en tiempo real. Cuando la ejecución muestra
 <span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, ya se pueden realizar búsquedas en el proyecto. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span> significa que se pueden realizar
-búsquedas, pero no se han podido leer algunos archivos o carpetas: los diagnósticos indican cuáles (consulte
+búsquedas, pero no se han podido leer algunos archivos o carpetas: los diagnósticos indican cuáles (consulta
 [Problemas de indexación](../troubleshooting/indexing-problems)).
 
 ## 6. Buscar {#6-search}
 
 Abre **Buscar**, escribe una pregunta o un nombre, por ejemplo, `how is an order cancelled` u `OrderStatus`, y pulsa Intro. Los resultados
-muestran el proyecto, el archivo, los números de línea y un extracto; seleccione uno para leer el documento. La búsqueda híbrida (predeterminada) combina
+muestran el proyecto, el archivo, los números de línea y un extracto; selecciona uno para leer el documento. La búsqueda híbrida (predeterminada) combina
 la búsqueda por palabras clave y la búsqueda semántica. Consulta [Buscar](../user-guide/search).
 
 ## 7. Conectar tu agente de programación (MCP) {#7-connect-your-coding-agent-mcp}

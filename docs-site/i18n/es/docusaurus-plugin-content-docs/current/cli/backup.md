@@ -87,7 +87,7 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 | Mensaje | Código de salida | Causa |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | No se ha indicado ninguna carpeta. |
-| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Carpeta incorrecta (indique la propia carpeta de la copia de seguridad, no `backups/`) o una carpeta `.partial` incompleta. |
+| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Carpeta incorrecta (indica la propia carpeta de la copia de seguridad, no `backups/`) o una carpeta `.partial` incompleta. |
 | <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Manifiesto dañado. |
 | <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Se ha eliminado un archivo. |
 | <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | El hash es diferente. |

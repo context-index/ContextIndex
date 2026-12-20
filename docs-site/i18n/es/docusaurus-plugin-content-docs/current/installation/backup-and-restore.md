@@ -14,7 +14,7 @@ claves de API, configuración, definiciones de proyectos, registro de auditoría
 
 | Parte | Ubicación | En `contextindex backup` |
 |---|---|---|
-| Base de datos de gestión (usuarios, permisos, proyectos, configuración, auditoría, …) | SQLite `<data>/contextindex.db`, o una base de datos PostgreSQL | SQLite: **sí**. PostgreSQL: **no**, use `pg_dump` |
+| Base de datos de gestión (usuarios, permisos, proyectos, configuración, auditoría, …) | SQLite `<data>/contextindex.db`, o una base de datos PostgreSQL | SQLite: **sí**. PostgreSQL: **no**, usa `pg_dump` |
 | Bases de datos de conocimiento de los proyectos | SQLite `<data>/projects/*.db`, o bases de datos PostgreSQL `ci_<project>_<hash>` | SQLite: **sí**. PostgreSQL: **no** |
 | Anillo de claves | `<data>/keys/` | **sí**. Permite descifrar `database.json`, las contraseñas guardadas de las bases de datos, las claves de firma de OAuth y las cookies de inicio de sesión. |
 | Selección de base de datos | `<data>/database.json` (cadena de conexión cifrada) | **sí** |
@@ -124,14 +124,14 @@ Los nombres de las bases de datos de los proyectos también aparecen en Administ
 
 ## Docker {#docker}
 
-**SQLite** (`compose.release.yaml`): la copia de seguridad se escribe en el volumen de datos; cópiela fuera de él:
+**SQLite** (`compose.release.yaml`): la copia de seguridad se escribe en el volumen de datos; cópiala fuera de él:
 
 ```bash
 docker compose -f compose.release.yaml exec contextindex contextindex backup
 docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextindex-backups
 ```
 
-**Archivo complementario de PostgreSQL:** cree volcados de las bases de datos desde el contenedor `postgres` (el superusuario es `postgres` en los volúmenes creados con los
+**Archivo complementario de PostgreSQL:** crea volcados de las bases de datos desde el contenedor `postgres` (el superusuario es `postgres` en los volúmenes creados con los
 archivos actuales y `contextindex` en los antiguos) y haz una copia de seguridad del anillo de claves del volumen de datos:
 
 ```bash
@@ -180,7 +180,7 @@ pg_restore -U contextindex --clean --if-exists -d contextindex contextindex.dump
 pg_restore -U contextindex --clean --if-exists -d ci_orders_3f2a9c1b07 ci_orders_3f2a9c1b07.dump
 ```
 
-Si una base de datos ya no existe, créela primero con el usuario de aprovisionamiento como propietario:
+Si una base de datos ya no existe, créala primero con el usuario de aprovisionamiento como propietario:
 `createdb -U contextindex ci_orders_3f2a9c1b07` (pgvector procede de `template1`). Restaura `keys/` y `database.json` desde la
 copia de seguridad de `--management-only` si es necesario y, a continuación, inicia ContextIndex.
 

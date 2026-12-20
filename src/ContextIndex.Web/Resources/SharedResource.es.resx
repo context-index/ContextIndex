@@ -1181,7 +1181,7 @@
   <data name="OAuthMcpUrl" xml:space="preserve"><value>Endpoint MCP</value></data>
   <data name="OAuthDiscovery" xml:space="preserve"><value>Metadatos del servidor de autorización</value></data>
   <data name="OAuthDcrEnabled" xml:space="preserve"><value>El registro dinámico de clientes está habilitado (solo URI de redirección de bucle invertido/HTTPS).</value></data>
-  <data name="OAuthDcrDisabled" xml:space="preserve"><value>El registro dinámico de clientes está deshabilitado; registre los clientes aquí.</value></data>
+  <data name="OAuthDcrDisabled" xml:space="preserve"><value>El registro dinámico de clientes está deshabilitado; registra los clientes aquí.</value></data>
   <data name="OAuthRegisteredClients" xml:space="preserve"><value>Clientes registrados</value></data>
   <data name="OAuthDynamicClient" xml:space="preserve"><value>dinámico</value></data>
   <data name="OAuthNoClients" xml:space="preserve"><value>No hay clientes OAuth registrados.</value></data>
@@ -1200,7 +1200,7 @@
   <data name="OAuthScopeOpenId" xml:space="preserve"><value>confirmar tu identidad</value></data>
   <data name="OAuthScopeProfile" xml:space="preserve"><value>tu nombre de usuario</value></data>
   <data name="OAuthScopeOffline" xml:space="preserve"><value>permanecer conectado hasta que se revoque (tokens de actualización)</value></data>
-  <data name="WorktreeMixingWarning" xml:space="preserve"><value>Las carpetas {0} son worktrees o ramas distintos ({1}) del mismo repositorio Git. Sus documentos se mezclan en este proyecto; filtre las búsquedas por rama o use proyectos separados.</value></data>
+  <data name="WorktreeMixingWarning" xml:space="preserve"><value>Las carpetas {0} son worktrees o ramas distintos ({1}) del mismo repositorio Git. Sus documentos se mezclan en este proyecto; filtra las búsquedas por rama o usa proyectos separados.</value></data>
   <data name="UnhandledError" xml:space="preserve"><value>Se ha producido un error no controlado.</value></data>
   <data name="Reload" xml:space="preserve"><value>Recargar</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Descartar</value></data>
@@ -1267,8 +1267,8 @@
   <data name="SourcePathRelative" xml:space="preserve"><value>La ruta debe ser absoluta (tal como la ve el servidor).</value></data>
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>El servidor no puede resolver la ruta: un vínculo simbólico o una unión que contiene está dañado o no es accesible. Corrige el vínculo o registra directamente su carpeta de destino.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Las rutas de red (UNC) solo se aceptan bajo una raíz UNC permitida explícitamente. Raíces permitidas: {2}. Para permitir este recurso compartido, un administrador lo añade a ContextIndex:AllowedSourceRoots, p. ej., {4}, y reinicia el servidor.</value></data>
-  <data name="SourcePathDataDirectory" xml:space="preserve"><value>La carpeta se solapa con el directorio de datos de ContextIndex ({3}), que contiene las claves, la base de datos y las réplicas de Git. El directorio de datos, sus carpetas primarias y sus subcarpetas nunca se indexan; elija una carpeta fuera de él.</value></data>
-  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>La carpeta se solapa con una ubicación protegida de la instalación de ContextIndex ({3}: el programa, su base de datos, copias de seguridad o certificados), que nunca se indexa; elija una carpeta fuera de ella.</value></data>
+  <data name="SourcePathDataDirectory" xml:space="preserve"><value>La carpeta se solapa con el directorio de datos de ContextIndex ({3}), que contiene las claves, la base de datos y las réplicas de Git. El directorio de datos, sus carpetas primarias y sus subcarpetas nunca se indexan; elige una carpeta fuera de él.</value></data>
+  <data name="SourcePathInstallationDirectory" xml:space="preserve"><value>La carpeta se solapa con una ubicación protegida de la instalación de ContextIndex ({3}: el programa, su base de datos, copias de seguridad o certificados), que nunca se indexa; elige una carpeta fuera de ella.</value></data>
   <data name="SourcePathOutsideAllowedRoots" xml:space="preserve"><value>La carpeta no está dentro de una raíz de origen permitida de este servidor. Raíces permitidas: {2}. Para permitirla, un administrador añade una raíz a ContextIndex:AllowedSourceRoots, p. ej., {4}, y reinicia el servidor.</value></data>
   <data name="SourcePathLinkOutsideAllowedRoots" xml:space="preserve"><value>La carpeta es un vínculo simbólico o una unión que se resuelve en {1}, que está fuera de las raíces de origen permitidas ({2}). Registra una carpeta dentro de una raíz o pide a un administrador que añada el destino del vínculo a ContextIndex:AllowedSourceRoots, p. ej., {4}, y reinicie el servidor.</value></data>
   <data name="SourcePathNoRootsConfigured" xml:space="preserve"><value>Las implementaciones centrales solo indexan carpetas bajo ContextIndex:AllowedSourceRoots, y no hay raíces configuradas. Un administrador debe añadir una, p. ej., {4}, y reiniciar el servidor.</value></data>
@@ -2232,7 +2232,7 @@
   <data name="Svc_JobDatabaseError" xml:space="preserve"><value>Se ha producido un error de base de datos: {0}</value></data>
   <data name="Svc_JobUnexpectedError" xml:space="preserve"><value>Se ha producido un error inesperado ({0}); consulte el registro del servidor.</value></data>
   <data name="Svc_StorageBeingProvisioned" xml:space="preserve"><value>La base de datos de conocimiento del proyecto «{0}» aún se está aprovisionando.</value></data>
-  <data name="Svc_StorageDatabaseUnavailable" xml:space="preserve"><value>La base de datos de conocimiento {0} del proyecto «{1}» no está disponible. No se ha sustituido por otra base de datos; compruebe el servidor de base de datos y el perfil de conexión.</value></data>
+  <data name="Svc_StorageDatabaseUnavailable" xml:space="preserve"><value>La base de datos de conocimiento {0} del proyecto «{1}» no está disponible. No se ha sustituido por otra base de datos; comprueba el servidor de base de datos y el perfil de conexión.</value></data>
   <data name="Svc_StorageQueryTimeout" xml:space="preserve"><value>La base de datos de conocimiento del proyecto no respondió en {0} segundos.</value></data>
   <data name="Svc_StorageQueryError" xml:space="preserve"><value>La base de datos de conocimiento del proyecto devolvió un error.</value></data>
   <data name="Svc_StorageProjectNotManageable" xml:space="preserve"><value>No se encontró el proyecto «{0}» o no puedes administrarlo.</value></data>
@@ -2303,7 +2303,7 @@
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>La comprobación de actualizaciones está deshabilitada por la configuración del servidor (ContextIndex:Updates:Allowed=false). No se realiza ninguna conexión saliente.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} está disponible. Instalada: {1}.</value></data>
   <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} está disponible y sus notas de la versión incluyen correcciones de seguridad. Instalada: {1}. Planifica la actualización pronto.</value></data>
-  <data name="UpdNeverChecked" xml:space="preserve"><value>Aún no se ha realizado ninguna comprobación. La comprobación periódica está habilitada; use «Comprobar ahora» para comprobar de inmediato.</value></data>
+  <data name="UpdNeverChecked" xml:space="preserve"><value>Aún no se ha realizado ninguna comprobación. La comprobación periódica está habilitada; usa «Comprobar ahora» para comprobar de inmediato.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>La comprobación de actualizaciones está desactivada: ContextIndex no realiza ninguna conexión saliente para actualizaciones hasta que la habilites a continuación o pulses «Comprobar ahora».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} está actualizado.</value></data>
   <data name="UpdInstalled" xml:space="preserve"><value>Versión instalada</value></data>
@@ -2346,7 +2346,7 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Configuración de actualizaciones guardada.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>Actualizar a {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>Esta instancia se ejecuta desde una imagen de contenedor. Actualízala cambiando la versión de la imagen; ContextIndex nunca controla Docker por sí mismo.</value></data>
-  <data name="UpdPackageIntro" xml:space="preserve"><value>Esta instancia se instaló con un paquete de instalación ({0}). Sus archivos de programa pertenecen al gestor de paquetes, por lo que ContextIndex no los sustituye: haga una copia de seguridad y luego instale el nuevo paquete de la versión con el gestor de paquetes.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>Esta instancia se instaló con un paquete de instalación ({0}). Sus archivos de programa pertenecen al gestor de paquetes, por lo que ContextIndex no los sustituye: haz una copia de seguridad y luego instala el nuevo paquete de la versión con el gestor de paquetes.</value></data>
   <data name="UpdCmdPackage" xml:space="preserve"><value>Actualizar con el gestor de paquetes</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandos (archivos Compose de producción)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Volver a la versión anterior no revierte las migraciones de la base de datos: restaure la copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING.md). Una actualización nunca elimina los datos persistentes.</value></data>
@@ -2395,7 +2395,7 @@
   <data name="UpdInstBlockNoRestartHost" xml:space="preserve"><value>Este proceso no puede reiniciarse por sí mismo.</value></data>
   <data name="UpdInstWarnRestartUnverified" xml:space="preserve"><value>No se pudo leer la configuración de reinicio del gestor de servicios. La configuración de servicio documentada reinicia el servidor; compruébela si el servidor permanece detenido.</value></data>
   <data name="UpdInstWarnPostgresNoBackup" xml:space="preserve"><value>PostgreSQL con AutomaticUpgrade=Always: ContextIndex no hace copias de seguridad de las bases de datos antes de que la nueva versión las actualice. Asegúrate de que tus copias de seguridad están al día.</value></data>
-  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>La cuenta de servicio puede modificar su propia carpeta del programa. La instalación desde la aplicación lo necesita; una carpeta del programa de solo lectura es más segura, pero entonces instale las actualizaciones manualmente.</value></data>
+  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>La cuenta de servicio puede modificar su propia carpeta del programa. La instalación desde la aplicación lo necesita; una carpeta del programa de solo lectura es más segura, pero entonces instala las actualizaciones manualmente.</value></data>
   <data name="NotifyUpdateInstalled" xml:space="preserve"><value>Actualización instalada: {0}</value></data>
   <data name="NotifyUpdateInstallFailed" xml:space="preserve"><value>La actualización falló: {0}</value></data>
   <data name="UpdNoAsset" xml:space="preserve"><value>Esta versión no tiene ningún archivo comprimido para esta plataforma ({0}).</value></data>
@@ -2430,7 +2430,7 @@
   <data name="UpdErrorNoRepository" xml:space="preserve"><value>No se conoce ningún repositorio de versiones para esta compilación. Establece ContextIndex:Updates:Repository (owner/name).</value></data>
   <data name="UpdErrorHttp" xml:space="preserve"><value>La comprobación de actualizaciones ha fallado. Inténtalo de nuevo más tarde.</value></data>
   <data name="UpdWarnDevelopment" xml:space="preserve"><value>Esta es una compilación de desarrollo. Nunca se ofrece como versión publicada y las comparaciones de versión con las publicadas son aproximadas.</value></data>
-  <data name="UpdWarnMajor" xml:space="preserve"><value>La versión más reciente es una nueva versión principal: lea sus notas de la versión para conocer los pasos de migración manual antes de actualizar.</value></data>
+  <data name="UpdWarnMajor" xml:space="preserve"><value>La versión más reciente es una nueva versión principal: lee sus notas de la versión para conocer los pasos de migración manual antes de actualizar.</value></data>
   <data name="UpdWarnNotPublished" xml:space="preserve"><value>La versión instalada no figura entre las versiones publicadas (puede que se haya retirado).</value></data>
   <data name="UpdWarnSkipped" xml:space="preserve"><value>Algunas versiones tienen etiquetas de versión no válidas y se han ignorado.</value></data>
   <data name="Svc_UpdateChannelInvalid" xml:space="preserve"><value>El canal de actualización debe ser stable o prerelease.</value></data>
@@ -3055,7 +3055,7 @@
   <data name="PluginPolicyAllowUnverifiedHint" xml:space="preserve"><value>Desactivado (recomendado): solo se pueden instalar paquetes firmados por un editor de confianza. En cualquier caso, todo paquete necesita una aprobación.</value></data>
   <data name="PluginPolicyLocked" xml:space="preserve"><value>La implementación exige firmas de confianza (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
   <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>Se pueden instalar paquetes no verificados. Se marcan como no verificados y siguen necesitando tu aprobación.</value></data>
-  <data name="PluginPolicyConfirm" xml:space="preserve"><value>A partir de entonces se podrán instalar paquetes sin una firma de confianza. Su origen no se puede verificar; revise cada uno antes de aprobarlo.</value></data>
+  <data name="PluginPolicyConfirm" xml:space="preserve"><value>A partir de entonces se podrán instalar paquetes sin una firma de confianza. Su origen no se puede verificar; revisa cada uno antes de aprobarlo.</value></data>
   <data name="PluginPolicyAllow" xml:space="preserve"><value>Permitir</value></data>
   <data name="PluginPolicySaved" xml:space="preserve"><value>Se ha guardado la directiva de paquetes.</value></data>
   <data name="PluginLicenseTitle" xml:space="preserve"><value>Licencia</value></data>
@@ -3672,7 +3672,7 @@
   <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>La instancia de SearXNG rechazó el formato JSON (HTTP 403). La mayoría de las instancias públicas lo bloquean: ejecute una instancia local con search.formats: [html, json] (consulte la configuración de la búsqueda web en la configuración del chat).</value></data>
   <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>La instancia de SearXNG rechazó la solicitud (HTTP 429, limitador). Para una instancia privada, configura server.limiter: false.</value></data>
   <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>SearXNG responde en formato JSON: {0} resultados para la consulta de prueba.</value></data>
-  <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>SearXNG responde en formato JSON, pero no devolvió resultados para la consulta de prueba; revise sus buscadores.</value></data>
+  <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>SearXNG responde en formato JSON, pero no devolvió resultados para la consulta de prueba; revisa sus buscadores.</value></data>
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>SearXNG en {0} no está accesible: {1}</value></data>
   <data name="Svc_ChatWebTestFailed" xml:space="preserve"><value>La prueba de SearXNG falló: {0}</value></data>
   <data name="Svc_ChatToolRoundsExhausted" xml:space="preserve"><value>El modelo pidió más datos del proyecto de los que permite una respuesta; la respuesta usa los datos consultados hasta ahora.</value></data>
@@ -3731,7 +3731,7 @@
   <data name="ChatThink" xml:space="preserve"><value>Pensar</value></data>
   <data name="ChatThinkHint" xml:space="preserve"><value>El modelo piensa paso a paso antes de responder: mejor para preguntas difíciles, más lento. Solo modelos que admiten pensar. Se recuerda para tus próximas conversaciones.</value></data>
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Este modelo siempre piensa primero; Pensar muestra su razonamiento. Se recuerda para tus próximas conversaciones.</value></data>
-  <data name="ChatThinkUnsupported" xml:space="preserve"><value>Este modelo no piensa paso a paso: elija un modelo que pueda pensar.</value></data>
+  <data name="ChatThinkUnsupported" xml:space="preserve"><value>Este modelo no piensa paso a paso: elige un modelo que pueda pensar.</value></data>
   <data name="ChatThinkUseModel" xml:space="preserve"><value>Usar {0}</value></data>
   <data name="ChatThinkGetModel" xml:space="preserve"><value>Obtener un modelo que piensa (Qwen3)</value></data>
   <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Pide a un administrador que añada uno, por ejemplo Qwen3.</value></data>
@@ -3748,7 +3748,7 @@
   <data name="ModelReadsImagesHint_ollama" xml:space="preserve"><value>Acepta imágenes según Ollama (las capacidades del modelo).</value></data>
   <data name="ModelReadsImagesHint_endpoint" xml:space="preserve"><value>Acepta imágenes según la información del modelo que da el endpoint.</value></data>
   <data name="ModelVisionNeedsProjector" xml:space="preserve"><value>Falta el proyector</value></data>
-  <data name="ModelVisionNeedsProjectorHint" xml:space="preserve"><value>Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colóquelo junto al archivo del modelo, en la carpeta del modelo.</value></data>
+  <data name="ModelVisionNeedsProjectorHint" xml:space="preserve"><value>Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colócalo junto al archivo del modelo, en la carpeta del modelo.</value></data>
   <data name="AiFilterReadsImages" xml:space="preserve"><value>Lee imágenes</value></data>
   <data name="AiFilterReadsImagesHint" xml:space="preserve"><value>Solo los modelos que aceptan imágenes: según el catálogo, o instalados con su archivo de proyector.</value></data>
   <data name="AiNoVisionModels" xml:space="preserve"><value>Ninguno de estos modelos lee imágenes.</value></data>
@@ -3942,7 +3942,7 @@
   <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
   <data name="AiRtSystemHint" xml:space="preserve"><value>Totales de este equipo: todos los modelos se ejecutan en el proceso de ContextIndex, por lo que la CPU y la GPU no se pueden atribuir a un solo modelo.</value></data>
   <data name="AiRtEmptyAuto" xml:space="preserve"><value>No hay ningún modelo cargado. Un modelo se carga automáticamente para la primera pregunta que lo necesita.</value></data>
-  <data name="AiRtEmptyManual" xml:space="preserve"><value>No hay ningún modelo cargado. La carga automática está desactivada: cargue un modelo aquí o en el catálogo.</value></data>
+  <data name="AiRtEmptyManual" xml:space="preserve"><value>No hay ningún modelo cargado. La carga automática está desactivada: carga un modelo aquí o en el catálogo.</value></data>
   <data name="AiRtEjectPending" xml:space="preserve"><value>Se descarga de memoria tras {0, plural, one {# respuesta en curso} other {# respuestas en curso}}</value></data>
   <data name="AiRtReloadPending" xml:space="preserve"><value>Recarga pendiente</value></data>
   <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Se cargó con otros ajustes (contexto, GPU o chats paralelos) y se vuelve a cargar en cuanto esté inactivo y se use de nuevo.</value></data>
@@ -4747,7 +4747,7 @@
   <data name="AiGpuDefaultDevice" xml:space="preserve"><value>GPU predeterminada para los modelos en Automático</value></data>
   <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Para usar otra GPU en un modelo, elíjala en la tarjeta de ese modelo.</value></data>
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>La GPU «{0}» no se detecta en este servidor: elija Automático, Solo CPU o una GPU detectada.</value></data>
-  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>La GPU «{0}» no puede ejecutar modelos ({1}): elija otro dispositivo.</value></data>
+  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>La GPU «{0}» no puede ejecutar modelos ({1}): elige otro dispositivo.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>GPU integrada: muy poca memoria del sistema libre (usa la memoria del sistema; el límite es la memoria del sistema libre, no la memoria visible para la GPU).</value></data>
   <data name="AiRtModelSearch" xml:space="preserve"><value>Buscar modelos</value></data>
   <data name="AiRtModelFilter" xml:space="preserve"><value>Mostrar modelos</value></data>
@@ -4868,7 +4868,7 @@
   <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>PostgreSQL todavía no puede usarse para proyectos nuevos: cada proyecto puede tener su propia base de datos, así que el usuario de aprovisionamiento necesita CREATEDB. Concédelo (consulta la comprobación CREATEDB) y vuelve a probar.</value></data>
   <data name="ConnectorLastCheck" xml:space="preserve"><value>Última comprobación {0} ({1}): {2}.</value></data>
   <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>listo para aprovisionar bases de datos de proyectos</value></data>
-  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>no está listo (vea las comprobaciones)</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>no está listo (consulta las comprobaciones)</value></data>
   <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Se comprueba automáticamente cada {0, plural, one {# minuto} other {# minutos}}; se avisa a los administradores cuando falla una comprobación.</value></data>
   <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Las comprobaciones automáticas están desactivadas (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
   <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automática</value></data>
@@ -4932,7 +4932,7 @@
   <data name="PgvWinStep2" xml:space="preserve"><value>Abre «x64 Native Tools Command Prompt for VS» desde el menú Inicio como administrador (clic derecho, Ejecutar como administrador).</value></data>
   <data name="PgvWinStep3" xml:space="preserve"><value>Ejecuta estos comandos. PGROOT es la carpeta de instalación de PostgreSQL (se muestra el valor predeterminado del instalador de EDB):</value></data>
   <data name="PgvWinStep4" xml:space="preserve"><value>No hace falta reiniciar PostgreSQL. Continúa con el paso 2.</value></data>
-  <data name="PgvReleaseTag" xml:space="preserve"><value>{0} es la versión de pgvector vigente cuando se compiló esta versión de ContextIndex; puede que exista una etiqueta más reciente (consulte el README de pgvector).</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>{0} es la versión de pgvector vigente cuando se compiló esta versión de ContextIndex; puede que exista una etiqueta más reciente (consulta el README de pgvector).</value></data>
   <data name="PgvWinTrouble" xml:space="preserve"><value>Si la compilación falla con «Cannot open include file: 'postgres.h'», comprueba PGROOT. Con «error C2196», usa el símbolo del sistema x64, ejecuta nmake /F Makefile.win clean y repite. Con «Access is denied», ejecuta el símbolo del sistema como administrador.</value></data>
   <data name="PgvDebianHint" xml:space="preserve"><value>El paquete procede del repositorio APT de PostgreSQL (PGDG). Configúralo como se describe allí y después ejecuta:</value></data>
   <data name="PgvRhelHint" xml:space="preserve"><value>El paquete procede del repositorio Yum de PostgreSQL. Configúralo para tu distribución como se describe allí y después ejecuta:</value></data>
@@ -5091,15 +5091,15 @@
   <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>La base de datos SQLite debe ser un archivo directamente en el directorio de datos, con un nombre de letras, dígitos, '.', '_' o '-' que termine en .db, .sqlite o .sqlite3, por ejemplo contextindex.db. No se permiten otras carpetas, rutas de red, enlaces ni bases de datos en memoria; una base de datos en otro lugar se puede establecer en la configuración (ContextIndex__Database__ConnectionString).</value></data>
   <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>Este ajuste de la cadena de conexión de SQLite no está permitido aquí. Solo se pueden establecer Data Source, Mode (ReadWriteCreate o ReadWrite), Cache (Default o Private), Foreign Keys y Pooling.</value></data>
   <data name="Svc_DbPgSettingRefused" xml:space="preserve"><value>Este ajuste de la cadena de conexión de PostgreSQL no está permitido aquí. Solo se pueden establecer Host, Port, Database, Username, Password, SSL Mode, Trust Server Certificate, Root Certificate (un archivo de la carpeta de certificados del directorio de datos), Timeout, Command Timeout y Maximum Pool Size, cada uno una sola vez; otros ajustes se pueden establecer en la configuración (ContextIndex__Database__ConnectionString).</value></data>
-  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>Host debe ser un único nombre de host o una única dirección IP, por ejemplo postgres, localhost o db.example.org. No se permiten listas de hosts, un puerto en Host ni rutas de sockets Unix; establezca el puerto con Port.</value></data>
+  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>Host debe ser un único nombre de host o una única dirección IP, por ejemplo postgres, localhost o db.example.org. No se permiten listas de hosts, un puerto en Host ni rutas de sockets Unix; establece el puerto con Port.</value></data>
   <data name="Svc_DbPgPoolSizeRange" xml:space="preserve"><value>Maximum Pool Size debe estar entre 1 y 1000.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Iniciando</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Los cambios no se supervisan.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Error al supervisar los cambios de {0}</value></data>
   <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Error al supervisar cambios</value></data>
   <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Error al supervisar los cambios de {0}</value></data>
-  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} El proyecto está en modo de supervisión: inicie la indexación manualmente para recoger los cambios hasta que la supervisión vuelva a funcionar.</value></data>
-  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>La carpeta «{0}» no se puede supervisar: se ha alcanzado el límite de supervisiones de archivos del sistema operativo (Linux: aumente fs.inotify.max_user_watches y fs.inotify.max_user_instances). Hasta que se supervise, los cambios se indexan con ejecuciones manuales.</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} El proyecto está en modo de supervisión: inicia la indexación manualmente para recoger los cambios hasta que la supervisión vuelva a funcionar.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>La carpeta «{0}» no se puede supervisar: se ha alcanzado el límite de supervisiones de archivos del sistema operativo (Linux: aumenta fs.inotify.max_user_watches y fs.inotify.max_user_instances). Hasta que se supervise, los cambios se indexan con ejecuciones manuales.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>La carpeta «{0}» no se puede supervisar: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>Se detuvo la supervisión de cambios de la carpeta «{0}»: {1}</value></data>
   <data name="TestFilePenalty" xml:space="preserve"><value>Penalización de archivos de prueba</value></data>
@@ -5436,7 +5436,7 @@
   <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Creados: {0}</value></data>
   <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Cada código sirve una vez. ¿Has olvidado tu contraseña? En la página de inicio de sesión, elige «Usar un código de recuperación» e introduce tu nombre de usuario, un código y una contraseña nueva. Guarda estos códigos lejos de tu contraseña.</value></data>
   <data name="PasswordChangedSignIn" xml:space="preserve"><value>Tu contraseña se ha cambiado y se han cerrado todas las sesiones. Inicia sesión con la contraseña nueva.</value></data>
-  <data name="ForgotPassword" xml:space="preserve"><value>¿Ha olvidado su contraseña?</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>¿Has olvidado tu contraseña?</value></data>
   <data name="UseRecoveryCode" xml:space="preserve"><value>Usar un código de recuperación</value></data>
   <data name="RecoverTitle" xml:space="preserve"><value>Restablecer la contraseña con un código de recuperación</value></data>
   <data name="RecoverIntro" xml:space="preserve"><value>Introduce tu nombre de usuario, uno de tus códigos de recuperación y una contraseña nueva. Cada código sirve una vez.</value></data>
@@ -5463,7 +5463,7 @@
   <data name="ResetLinkInvalid" xml:space="preserve"><value>Este enlace no es válido, ya se ha usado o ha caducado (los enlaces son válidos durante 30 minutos).</value></data>
   <data name="RequestNewLink" xml:space="preserve"><value>Solicitar un enlace nuevo</value></data>
   <data name="SetupEmailTitle" xml:space="preserve"><value>Correo electrónico (opcional)</value></data>
-  <data name="SetupEmailIntro" xml:space="preserve"><value>Con un servidor SMTP, ContextIndex envía notificaciones por correo electrónico y los usuarios pueden restablecer una contraseña olvidada con un enlace («¿Ha olvidado su contraseña?» en la página de inicio de sesión). Sin él, los códigos de recuperación siguen funcionando.</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Con un servidor SMTP, ContextIndex envía notificaciones por correo electrónico y los usuarios pueden restablecer una contraseña olvidada con un enlace («¿Has olvidado tu contraseña?» en la página de inicio de sesión). Sin él, los códigos de recuperación siguen funcionando.</value></data>
   <data name="SetupEmailPasswordHint" xml:space="preserve"><value>No se vuelve a mostrar. Déjalo vacío para conservar una contraseña guardada.</value></data>
   <data name="SetupEmailYourAddress" xml:space="preserve"><value>Tu dirección de correo electrónico</value></data>
   <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Recibe el mensaje de prueba y se guarda en tu cuenta (notificaciones, restablecimiento de contraseña).</value></data>
@@ -5471,7 +5471,7 @@
   <data name="SetupEmailSkip" xml:space="preserve"><value>Omitir por ahora</value></data>
   <data name="SetupEmailLater" xml:space="preserve"><value>Puedes configurar el correo electrónico más adelante en cualquier momento:</value></data>
   <data name="SetupEmailLaterLink" xml:space="preserve"><value>Administración → Notificaciones → Canales → Correo electrónico</value></data>
-  <data name="SetupEmailSuccess" xml:space="preserve"><value>El mensaje de prueba se ha enviado a {0}. El correo funciona: las notificaciones y «¿Ha olvidado su contraseña?» están disponibles.</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>El mensaje de prueba se ha enviado a {0}. El correo funciona: las notificaciones y «¿Has olvidado tu contraseña?» están disponibles.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>No se pudo enviar el mensaje de prueba: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>Continuar a ContextIndex</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Códigos de un solo uso para restablecer una contraseña olvidada sin correo electrónico.</value></data>
@@ -5492,7 +5492,7 @@
   <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>Los códigos de recuperación actuales de {0} dejan de funcionar de inmediato. {0} verá y guardará un juego nuevo en el próximo inicio de sesión.</value></data>
   <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>Los códigos de recuperación de {0} se han invalidado; los nuevos se muestran en el próximo inicio de sesión.</value></data>
   <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Restablecimiento de contraseña por correo</value></data>
-  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>«¿Ha olvidado su contraseña?» en la página de inicio de sesión envía un enlace a las cuentas locales con dirección de correo. Solo se ofrece tras un mensaje de prueba correcto con la configuración actual.</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>«¿Has olvidado tu contraseña?» en la página de inicio de sesión envía un enlace a las cuentas locales con dirección de correo. Solo se ofrece tras un mensaje de prueba correcto con la configuración actual.</value></data>
   <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>La contraseña actual no es correcta.</value></data>
   <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Los códigos de recuperación solo están disponibles para cuentas locales; las cuentas de un proveedor de identidad restablecen su contraseña allí.</value></data>
   <data name="MailSentBy" xml:space="preserve"><value>Enviado por ContextIndex en {0}</value></data>
@@ -5607,7 +5607,7 @@
   <data name="SecurityTwoStepOff" xml:space="preserve"><value>La verificación en dos pasos está desactivada: basta tu contraseña para iniciar sesión.</value></data>
   <data name="SecurityConfirmIntro" xml:space="preserve"><value>Confirma tu identidad para añadir, cambiar de nombre o quitar métodos de inicio de sesión.</value></data>
   <data name="SecurityConfirm" xml:space="preserve"><value>Confirmar</value></data>
-  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Identidad confirmada: puede hacer cambios hasta {0}.</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Identidad confirmada: puedes hacer cambios hasta {0}.</value></data>
   <data name="SecurityNoMethods" xml:space="preserve"><value>Aún no hay claves de acceso ni segundos factores.</value></data>
   <data name="SecurityAdded" xml:space="preserve"><value>añadido: {0}</value></data>
   <data name="SecurityLastUsed" xml:space="preserve"><value>último uso: {0}</value></data>
@@ -5674,7 +5674,7 @@
   <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>No se pudo verificar la clave de acceso.</value></data>
   <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Elige quién necesita un segundo factor: nadie, los administradores o todos.</value></data>
   <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Permite al menos un segundo factor para poder exigirlo.</value></data>
-  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>El SMS no puede ser el único segundo factor permitido: permita también aplicaciones de autenticación, claves de acceso o códigos por correo electrónico.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>El SMS no puede ser el único segundo factor permitido: permite también aplicaciones de autenticación, claves de acceso o códigos por correo electrónico.</value></data>
   <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Elige ningún proveedor, Twilio o una pasarela HTTP.</value></data>
   <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Introduce el SID de la cuenta de Twilio (empieza por AC).</value></data>
   <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Introduce el remitente como número de teléfono en formato internacional o como SID de un servicio de mensajería (MG…).</value></data>
@@ -6057,7 +6057,7 @@
   <data name="EmbHwDirectMlLicenseAccept" xml:space="preserve"><value>Acepto los términos de la licencia de Microsoft DirectML</value></data>
   <data name="EmbHwDirectMlInstall" xml:space="preserve"><value>Aceptar e instalar</value></data>
   <data name="EmbHwDirectMlInstalledToast" xml:space="preserve"><value>DirectML está instalado: ya se pueden usar los embeddings en GPU.</value></data>
-  <data name="EmbHwDirectMlInstalledRestartToast" xml:space="preserve"><value>DirectML está instalado: reinicie ContextIndex para usarlo.</value></data>
+  <data name="EmbHwDirectMlInstalledRestartToast" xml:space="preserve"><value>DirectML está instalado: reinicia ContextIndex para usarlo.</value></data>
   <data name="EmbHwDirectMlRemovedToast" xml:space="preserve"><value>Se ha quitado el redistribuible de DirectML.</value></data>
   <data name="EmbHwDirectMlRemovedRestartToast" xml:space="preserve"><value>El redistribuible de DirectML se quitará cuando ContextIndex se reinicie.</value></data>
   <data name="Svc_DirectMlAdminOnly" xml:space="preserve"><value>Solo los administradores pueden instalar o quitar el redistribuible de DirectML.</value></data>
@@ -6351,7 +6351,7 @@
   <data name="PluginSeatHardware" xml:space="preserve"><value>Vinculación al hardware: deben coincidir {0} de los componentes vinculados · esta máquina: {1}</value></data>
   <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>contenedor: mantenga la carpeta de datos en un volumen persistente</value></data>
   <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>máquina virtual: la clave de instancia de la carpeta de datos cuenta como componente</value></data>
-  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>El puesto {0} de esta instalación está vinculado a otro hardware: coinciden {1} de {2} componentes y se necesitan {3}. Transfiera el puesto a esta máquina en línea (se necesita una conexión a Internet; el editor limita las transferencias por periodo).</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>El puesto {0} de esta instalación está vinculado a otro hardware: coinciden {1} de {2} componentes y se necesitan {3}. Transfiere el puesto a esta máquina en línea (se necesita una conexión a Internet; el editor limita las transferencias por periodo).</value></data>
   <data name="PluginSeatTransfer" xml:space="preserve"><value>Transferir a este hardware</value></data>
   <data name="PluginSeatTransferred" xml:space="preserve"><value>El puesto se ha transferido a este hardware.</value></data>
   <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Los puestos se activan en línea a través del servicio de licencias del editor, también los reservados. Al liberar un puesto se notifica al servicio y se conserva un recibo firmado.</value></data>
@@ -6361,9 +6361,9 @@
   <data name="PluginSeatActivateHint" xml:space="preserve"><value>La solicitud se firma con la clave de esta instalación y solo contiene hashes de los componentes de hardware de esta máquina. El servicio de licencias del editor devuelve el certificado de puesto; después, el plugin funciona sin conexión hasta que termine la licencia.</value></data>
   <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Activar en línea</value></data>
   <data name="PluginSeatOtherHardware" xml:space="preserve"><value>otro hardware</value></data>
-  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>La activación sin conexión está desactivada en este servidor: active el puesto en línea (se necesita una conexión a Internet). Solo de acuerdo con el editor pueden las instalaciones sin acceso a Internet activar ContextIndex:Plugins:Licensing:AllowOfflineActivation.</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>La activación sin conexión está desactivada en este servidor: activa el puesto en línea (se necesita una conexión a Internet). Solo de acuerdo con el editor pueden las instalaciones sin acceso a Internet activar ContextIndex:Plugins:Licensing:AllowOfflineActivation.</value></data>
   <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>La licencia {0} solo permite la activación en línea; la activación sin conexión requiere una licencia que el editor haya emitido para uso sin conexión.</value></data>
-  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Los puestos reservados solo se pueden reclamar en línea: active el puesto {0} en línea (se necesita una conexión a Internet).</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Los puestos reservados solo se pueden reclamar en línea: activa el puesto {0} en línea (se necesita una conexión a Internet).</value></data>
   <data name="Svc_LicenseNoService" xml:space="preserve"><value>La licencia {0} no indica ningún servicio de licencias, así que no se puede activar ningún puesto en línea. Pide al editor una licencia con activación en línea.</value></data>
   <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>No hay conexión con el servicio de licencias {0}. Instalar y activar este plugin requiere una conexión a Internet: conecta este servidor a Internet e inténtalo de nuevo.</value></data>
   <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>El servicio de licencias {0} no está disponible en este momento ({1}); inténtalo de nuevo más tarde.</value></data>
@@ -6372,7 +6372,7 @@
   <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Este puesto se ha transferido a otro hardware tantas veces como permite la licencia; la próxima transferencia será posible a partir del {0}.</value></data>
   <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>El servicio de licencias {0} ya no acepta la licencia {1} ({2}); ponte en contacto con el editor.</value></data>
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>El servicio de licencias {0} envió una respuesta que no corresponde a la solicitud; no se ha cambiado nada.</value></data>
-  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Esta instalación no tiene ningún puesto vinculado a otro hardware; active un puesto en su lugar.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Esta instalación no tiene ningún puesto vinculado a otro hardware; activa un puesto en su lugar.</value></data>
   <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>La activación en línea no está disponible en este proceso.</value></data>
   <data name="PauseRun" xml:space="preserve"><value>Pausar</value></data>
   <data name="ResumeRun" xml:space="preserve"><value>Reanudar</value></data>
@@ -6706,7 +6706,7 @@
   <data name="NpuPluginShort" xml:space="preserve"><value>Tu NPU puede ejecutar este modelo con un plugin de NPU. Al elegir «activada» se muestra dónde obtenerlo.</value></data>
   <data name="NpuPluginText" xml:space="preserve"><value>Tu NPU puede ejecutar este modelo. La aceleración por NPU la proporciona un plugin.</value></data>
   <data name="NpuPluginTitle" xml:space="preserve"><value>Aceleración por NPU</value></data>
-  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>El plugin está instalado, pero no tiene una licencia válida: añada su licencia en Administración › Plugins › Licencias.</value></data>
+  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>El plugin está instalado, pero no tiene una licencia válida: añade su licencia en Administración › Plugins › Licencias.</value></data>
   <data name="NpuPrepare" xml:space="preserve"><value>Preparar para la NPU</value></data>
   <data name="NpuPrepareAgain" xml:space="preserve"><value>Preparar de nuevo</value></data>
   <data name="NpuPrepareStarted" xml:space="preserve"><value>Preparando {0} para la NPU. Tarda minutos; el resultado se muestra aquí.</value></data>
@@ -6788,7 +6788,7 @@
   <data name="AccelerationCpu" xml:space="preserve"><value>el procesador</value></data>
   <data name="AccelerationDevice" xml:space="preserve"><value>GPU</value></data>
   <data name="AccelerationDevices" xml:space="preserve"><value>GPU</value></data>
-  <data name="AccelerationHint" xml:space="preserve"><value>Los paquetes de aceleración añaden proveedores de ejecución de GPU para los modelos de embeddings locales (NVIDIA CUDA y TensorRT for RTX, AMD MIGraphX, Intel OpenVINO). Varios paquetes funcionan juntos; elija el proveedor de cada GPU. Todos los proveedores se ejecutan en el ONNX Runtime {0} de ContextIndex; sin paquete, o cuando no se puede usar, se usa {1}.</value></data>
+  <data name="AccelerationHint" xml:space="preserve"><value>Los paquetes de aceleración añaden proveedores de ejecución de GPU para los modelos de embeddings locales (NVIDIA CUDA y TensorRT for RTX, AMD MIGraphX, Intel OpenVINO). Varios paquetes funcionan juntos; elige el proveedor de cada GPU. Todos los proveedores se ejecutan en el ONNX Runtime {0} de ContextIndex; sin paquete, o cuando no se puede usar, se usa {1}.</value></data>
   <data name="AccelerationInEffect" xml:space="preserve"><value>En uso</value></data>
   <data name="AccelerationInstall" xml:space="preserve"><value>Instalar</value></data>
   <data name="AccelerationInstallStarted" xml:space="preserve"><value>Instalando {0} en segundo plano.</value></data>
@@ -7113,7 +7113,7 @@
   <data name="Svc_CloudDisabled" xml:space="preserve"><value>ContextIndex Cloud está desactivado en este servidor (ContextIndex:Commerce:Enabled).</value></data>
   <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>Las pruebas no están disponibles para direcciones de correo electrónico desechables.</value></data>
   <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>La licencia gratuita de esta instalación pertenece a otra cuenta de ContextIndex Cloud: vincula esta instalación a esa cuenta o introduce su correo electrónico.</value></data>
-  <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>A la vinculación con ContextIndex Cloud le falta el permiso {0}; vuelva a vincular esta instalación.</value></data>
+  <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>A la vinculación con ContextIndex Cloud le falta el permiso {0}; vuelve a vincular esta instalación.</value></data>
   <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>ContextIndex Cloud {0} no envió una respuesta válida; inténtalo de nuevo más tarde.</value></data>
   <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>El correo electrónico {0} no coincide con ninguna cuenta habilitada de esta instalación: {1}</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>ContextIndex Cloud envió una licencia que no se puede leer.</value></data>
@@ -7125,7 +7125,7 @@
   <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>No hay ninguna vinculación en curso; inicie primero la vinculación.</value></data>
   <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>Confirma que usas {0} exclusivamente con fines no comerciales: la licencia Personal gratuita solo cubre el uso no comercial por parte de particulares.</value></data>
   <data name="Svc_CloudPersonalNonCommercialRequired" xml:space="preserve"><value>Confirma que usas {0} solo con fines no comerciales: la edición Personal cubre únicamente el uso no comercial por parte de una persona.</value></data>
-  <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Esta instalación no está vinculada a ninguna cuenta de ContextIndex Cloud; vincúlela primero.</value></data>
+  <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Esta instalación no está vinculada a ninguna cuenta de ContextIndex Cloud; vincúlala primero.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>{0} no ofrece ninguna licencia Personal gratuita.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>{0} ya no ofrece una licencia Personal gratuita. La licencia actual sigue vigente hasta que caduque.</value></data>
   <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>El catálogo de la nube no incluye ningún plugin «{0}» para ContextIndex {1}; consulte primero el catálogo.</value></data>
@@ -7135,10 +7135,10 @@
   <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Las condiciones de licencia han cambiado (versión {0}); léalas y confírmelas de nuevo.</value></data>
   <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Lee las condiciones de licencia y confírmalas (falta la versión de las condiciones que se mostraron).</value></data>
   <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>ContextIndex Cloud ya no acepta la vinculación de esta instalación (revocada o caducada); vuelva a vincularla.</value></data>
-  <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>La vinculación guardada con ContextIndex Cloud ya no se puede leer (las claves de cifrado han cambiado); vuelva a vincular esta instalación.</value></data>
+  <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>La vinculación guardada con ContextIndex Cloud ya no se puede leer (las claves de cifrado han cambiado); vuelve a vincular esta instalación.</value></data>
   <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>Este equipo, esta cuenta o esta instalación ya tuvo una prueba de {0}.</value></data>
   <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Introduce el correo electrónico del administrador (o vincula esta instalación a una cuenta de ContextIndex Cloud) para iniciar una prueba.</value></data>
-  <data name="Svc_CloudTrialPaymentRequired" xml:space="preserve"><value>Una prueba de {0} necesita un método de pago (sin cargo hasta que termine la prueba); continúe en el navegador: {1}</value></data>
+  <data name="Svc_CloudTrialPaymentRequired" xml:space="preserve"><value>Una prueba de {0} necesita un método de pago (sin cargo hasta que termine la prueba); continúa en el navegador: {1}</value></data>
   <data name="Svc_CloudTrialRateLimited" xml:space="preserve"><value>Demasiadas pruebas desde esta red; inténtalo de nuevo más tarde o ponte en contacto con el soporte.</value></data>
   <data name="Svc_CloudTrialRefused" xml:space="preserve"><value>Las pruebas no están disponibles para esta cuenta; ponte en contacto con el soporte.</value></data>
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} no ofrece ninguna prueba.</value></data>
@@ -7171,7 +7171,7 @@
   <data name="PluginDataDeleteNamed" xml:space="preserve"><value>Eliminar los datos de {0}</value></data>
   <data name="PluginDataDeleteProjectNamed" xml:space="preserve"><value>Eliminar los datos del proyecto {0}</value></data>
   <data name="PluginDataDeleteTitle" xml:space="preserve"><value>Eliminar datos del plugin</value></data>
-  <data name="PluginDataDeleteConfirm" xml:space="preserve"><value>¿Eliminar todos los datos de {0} ({1, plural, one {# entrada} other {# entradas}}, {2})? No se puede deshacer, así que expórtelos primero.</value></data>
+  <data name="PluginDataDeleteConfirm" xml:space="preserve"><value>¿Eliminar todos los datos de {0} ({1, plural, one {# entrada} other {# entradas}}, {2})? No se puede deshacer, así que expórtalos primero.</value></data>
   <data name="PluginDataDeleteProjectConfirm" xml:space="preserve"><value>¿Eliminar los datos que {0} almacenó para el proyecto {1} ({2, plural, one {# entrada} other {# entradas}}, {3})? No se puede deshacer.</value></data>
   <data name="PluginDataDeleted" xml:space="preserve"><value>{0, plural, one {Se eliminó # entrada} other {Se eliminaron # entradas}} ({1}).</value></data>
   <data name="PluginDataEntries" xml:space="preserve"><value>Entradas</value></data>
@@ -7275,7 +7275,7 @@
   <data name="Svc_CloudDownloadSessionExpired" xml:space="preserve"><value>La sesión de descarga caducó (tras 72 horas); vuelva a iniciar la descarga (se cobra de nuevo).</value></data>
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>ContextIndex Cloud no conoce esta descarga.</value></data>
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Esta descarga es para ContextIndex {0}, no para esta versión {1}.</value></data>
-  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} no tiene ninguna edición {1} a la venta; elija Business o Professional.</value></data>
+  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} no tiene ninguna edición {1} a la venta; elige Business o Professional.</value></data>
   <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>La edición {1} de {0} no se vende para este periodo de facturación; elija uno de los periodos que muestra la tienda.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Introduce la clave de licencia y el correo electrónico usado al pagar.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Ninguna licencia coincide con esta clave y esta dirección de correo electrónico.</value></data>
@@ -7495,7 +7495,7 @@
   <data name="Svc_CloudPackageDownloadFailed" xml:space="preserve"><value>No se pudo descargar el paquete de {0}: {1}</value></data>
   <data name="Svc_CloudPackageDamaged" xml:space="preserve"><value>El paquete descargado de {0} no coincide con el catálogo firmado de la nube (tamaño o SHA-256); no se instaló nada.</value></data>
   <data name="Svc_CloudPackageNotEntitled" xml:space="preserve"><value>La cuenta de ContextIndex Cloud vinculada no tiene ninguna licencia que permita descargar {0}.</value></data>
-  <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>La cuota de descargas de la cuenta de ContextIndex Cloud vinculada está agotada (faltan {0}); compre más crédito de descarga en la tienda.</value></data>
+  <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>La cuota de descargas de la cuenta de ContextIndex Cloud vinculada está agotada (faltan {0}); compra más crédito de descarga en la tienda.</value></data>
   <data name="Svc_CloudPackageVersionMismatch" xml:space="preserve"><value>ContextIndex Cloud no tiene ningún paquete de {0} para ContextIndex {1} (ofrece la versión {2}).</value></data>
   <data name="PluginSettingNumberRange" xml:space="preserve"><value>De {0} a {1}</value></data>
   <data name="PluginSettingNumberMin" xml:space="preserve"><value>Como mínimo {0}</value></data>
@@ -7717,7 +7717,7 @@
   <data name="PluginLifecycleStep_hidden" xml:space="preserve"><value>Oculto para todos</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>El paquete descargado no coincide con el catálogo firmado (SHA-256), incluso después de volver a cargar el catálogo; no se ha instalado nada. Actualiza el catálogo e inténtalo de nuevo; si sigue fallando, el paquete del servidor del catálogo se modificó después de firmar el catálogo.</value></data>
   <data name="PrivacyScopeTitle" xml:space="preserve"><value>Registros que se guardan en este servidor</value></data>
-  <data name="PrivacyScopeLocal" xml:space="preserve"><value>Esta sección define cuánto tiempo guarda este servidor sus propios registros: eventos de uso, analítica de tokens, diagnósticos de indexación y el registro de auditoría. El historial de chat y los archivos de registro tienen su propia retención (vea abajo). Todo permanece en la base de datos y en la carpeta de registros de esta instalación.</value></data>
+  <data name="PrivacyScopeLocal" xml:space="preserve"><value>Esta sección define cuánto tiempo guarda este servidor sus propios registros: eventos de uso, analítica de tokens, diagnósticos de indexación y el registro de auditoría. El historial de chat y los archivos de registro tienen su propia retención (consulta más abajo). Todo permanece en la base de datos y en la carpeta de registros de esta instalación.</value></data>
   <data name="PrivacyScopeWho" xml:space="preserve"><value>Quién los ve: los administradores ven el registro de auditoría, los registros, los diagnósticos y el uso de todos; cada usuario ve sus propios chats y su propio uso en Mi uso.</value></data>
   <data name="PrivacyScopeShared" xml:space="preserve"><value>Lo que se comparte de forma anónima con el desarrollador, si lo permites, es una configuración aparte: Estadísticas de uso.</value></data>
   <data name="PrivacyScopeChatRetention" xml:space="preserve"><value>Retención del chat</value></data>
@@ -7938,7 +7938,7 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' no es una entrada válida (de 1 a 256 caracteres, sin caracteres de control ni espacios al principio o al final) o aparece dos veces.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' no es uno de los valores permitidos: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>La cuota de almacenamiento por usuario debe ser al menos el tamaño máximo de archivo.</value></data>
-  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Un dispositivo debe considerarse no visto antes de revocarse por inactividad: indique menos días que para revocar dispositivos inactivos, o 0.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Un dispositivo debe considerarse no visto antes de revocarse por inactividad: indica menos días que para revocar dispositivos inactivos, o 0.</value></data>
   <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>El aviso de cuota debe ser 0 (desactivado) o estar entre el {0} y el {1} por ciento.</value></data>
   <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>Este usuario no tiene área personal.</value></data>
   <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>La cuota debe estar entre {0} MB y {1} MB.</value></data>
@@ -8071,7 +8071,7 @@
   <data name="AgentStorageFiles" xml:space="preserve"><value>Archivos sincronizados: {0}</value></data>
   <data name="AgentRenameDevice" xml:space="preserve"><value>Cambiar el nombre del dispositivo</value></data>
   <data name="AgentDeviceRenamed" xml:space="preserve"><value>Se ha cambiado el nombre del dispositivo a {0}.</value></data>
-  <data name="AgentRevokeConfirm" xml:space="preserve"><value>¿Revocar el dispositivo {0}? Su agente cliente deja de sincronizar de inmediato; para volver a usarlo, conéctelo con un nuevo código de registro.</value></data>
+  <data name="AgentRevokeConfirm" xml:space="preserve"><value>¿Revocar el dispositivo {0}? Su agente cliente deja de sincronizar de inmediato; para volver a usarlo, conéctalo con un nuevo código de registro.</value></data>
   <data name="AgentDeviceRevokedToast" xml:space="preserve"><value>Se ha revocado el dispositivo {0}.</value></data>
   <data name="AgentState_active" xml:space="preserve"><value>Activa</value></data>
   <data name="AgentState_paused" xml:space="preserve"><value>En pausa</value></data>
@@ -8192,7 +8192,7 @@
   <data name="AgentPackagesRemove" xml:space="preserve"><value>Quitar</value></data>
   <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>¿Quitar los paquetes del agente de este servidor? Los usuarios vuelven a recibir los enlaces al release.</value></data>
   <data name="AgentPackagesUnavailable" xml:space="preserve"><value>Este servidor no puede guardar paquetes del agente.</value></data>
-  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Obtener desde el release está desactivado en este servidor (comprobación de actualizaciones desactivada o sin repositorio de releases). Importe los paquetes en su lugar.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Obtener desde el release está desactivado en este servidor (comprobación de actualizaciones desactivada o sin repositorio de releases). Importa los paquetes en su lugar.</value></data>
   <data name="AgentPackagesFetching" xml:space="preserve"><value>Obteniendo los paquetes del agente</value></data>
   <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{0} de {1} paquetes, {2}</value></data>
   <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>La obtención falló: {0}</value></data>
@@ -8207,9 +8207,9 @@
   <data name="AgentPackagesImporting" xml:space="preserve"><value>Comprobando y guardando los paquetes</value></data>
   <data name="AgentPackagesImported" xml:space="preserve"><value>Se importaron {0} paquetes del agente.</value></data>
   <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>Ninguna solicitud de conexión en espera tiene este código. Comprueba el código que muestra el agente o vuelve a empezar: puede que la solicitud haya caducado o ya se haya decidido.</value></data>
-  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>No hay ningún repositorio de releases configurado, así que no se pueden obtener los paquetes del agente. Impórtelos en su lugar.</value></data>
+  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>No hay ningún repositorio de releases configurado, así que no se pueden obtener los paquetes del agente. Impórtalos en su lugar.</value></data>
   <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>Los paquetes del agente ya se están obteniendo.</value></data>
-  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>No se encontró el release {0}. Importe los paquetes del agente en su lugar.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>No se encontró el release {0}. Importa los paquetes del agente en su lugar.</value></data>
   <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>El release {0} no contiene paquetes del agente cliente.</value></data>
   <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>{0} no figura en SHA256SUMS.txt.</value></data>
   <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>La suma de comprobación de {0} no coincide con SHA256SUMS.txt. No se guardó nada.</value></data>

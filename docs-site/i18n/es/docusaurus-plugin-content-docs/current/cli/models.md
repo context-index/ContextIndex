@@ -23,7 +23,7 @@ sin argumentos equivale a `models list`.
 
 :::note[Solo modelos de embeddings]
 
-Los modelos del chat de IA (archivos GGUF para llama.cpp) no se gestionan con la CLI: descárguelos y asígnelos en la aplicación web, en
+Los modelos del chat de IA (archivos GGUF para llama.cpp) no se gestionan con la CLI: descárgalos y asígnalos en la aplicación web, en
 [Modelos de IA locales](../user-guide/local-ai-models).
 
 :::

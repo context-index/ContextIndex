@@ -23,13 +23,13 @@ solo las lee.
 | Instalación | Detener y quitar el inicio automático |
 |---|---|
 | Inicio manual | Cierra la ventana de la consola o pulsa <kbd>Ctrl</kbd>+<kbd>C</kbd>. |
-| Tarea programada de Windows | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (y `'ContextIndex backup'` si la creó) |
-| Servicio de Windows | `contextindex service uninstall` en un terminal con privilegios elevados (detiene y quita el servicio; se conserva el directorio de datos `C:\ProgramData\ContextIndex`). Si el servicio se configuró con un wrapper, quítelo con las herramientas del wrapper. |
+| Tarea programada de Windows | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (y `'ContextIndex backup'` si la creaste) |
+| Servicio de Windows | `contextindex service uninstall` en un terminal con privilegios elevados (detiene y quita el servicio; se conserva el directorio de datos `C:\ProgramData\ContextIndex`). Si el servicio se configuró con un wrapper, quítalo con las herramientas del wrapper. |
 | Servicio de usuario de Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
 | Servicio del sistema de Linux | `sudo contextindex service uninstall`, o manualmente con `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. El usuario de servicio `contextindex` y `/var/lib/contextindex` se conservan: ejecuta `sudo userdel contextindex` y elimina el directorio de datos como se indica más abajo. |
 | Agente de inicio de macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` |
 | Demonio de launchd de macOS | `sudo contextindex service uninstall`, o manualmente con `sudo launchctl bootout system/local.contextindex; sudo rm /Library/LaunchDaemons/local.contextindex.plist`. El usuario de servicio `_contextindex`, `/Library/Application Support/ContextIndex` y `/Library/Logs/ContextIndex` se conservan: ejecuta `sudo dscl . -delete /Users/_contextindex; sudo dscl . -delete /Groups/_contextindex` y elimina el directorio de datos como se indica más abajo. |
-| Docker | `docker compose -f compose.release.yaml down` (añada el archivo complementario de PostgreSQL si lo utiliza) |
+| Docker | `docker compose -f compose.release.yaml down` (añade el archivo complementario de PostgreSQL si lo utilizas) |
 
 Quita también ContextIndex de la configuración de MCP de tus agentes de programación (para Claude Code: `claude mcp remove contextindex`), o
 intentarán iniciar `contextindex mcp`.
@@ -108,7 +108,7 @@ SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE '
 ```
 
 `contextindex` es el nombre predeterminado de la base de datos de gestión (el tuyo puede ser distinto); `ci_<project>_<hash>` son las bases de datos de los proyectos,
-incluidas las de los proyectos eliminados, que ContextIndex conserva hasta que un administrador las elimina. Elimínelas como superusuario o
+incluidas las de los proyectos eliminados, que ContextIndex conserva hasta que un administrador las elimina. Elimínalas como superusuario o
 como su propietario, y elimina también los roles si nadie más los utiliza:
 
 ```sql

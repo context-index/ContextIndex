@@ -65,7 +65,7 @@ el repositorio sea público; hasta entonces, la misma verificación se ejecuta l
 
 Las pruebas que necesitan algo que el equipo no tiene de forma predeterminada se **omiten indicando el motivo** cuando su variable no está establecida (por ejemplo,
 <span class="ci-msg">Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (with pgvector) connection string to run this test.</span>). Una
-prueba omitida no es una prueba superada: indique en la solicitud de incorporación de cambios qué conjuntos de pruebas opcionales se han ejecutado.
+prueba omitida no es una prueba superada: indica en la solicitud de incorporación de cambios qué conjuntos de pruebas opcionales se han ejecutado.
 
 ### Pruebas de PostgreSQL {#postgresql-tests}
 
@@ -76,7 +76,7 @@ prueba omitida no es una prueba superada: indique en la solicitud de incorporaci
 | `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT` | Opcional: el certificado raíz para las comprobaciones de TLS de las pruebas del conector. |
 | `CONTEXTINDEX_TEST_EVAL_POSTGRES=1` | Ejecuta también la evaluación de la calidad de recuperación en PostgreSQL (con `CONTEXTINDEX_TEST_MODEL_DIR`). |
 
-Un servidor local: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Nunca apunte estas variables a una
+Un servidor local: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Nunca apuntes estas variables a una
 base de datos con datos reales.
 
 ### Modelos de embeddings y relevancia {#embedding-models-and-relevance}
@@ -132,8 +132,8 @@ capturas de pantalla](./documentation.md)).
   archivos), también cuando falle la prueba.
 - **Sin esperas fijas.** En las pruebas de navegador, espera mediante aserciones de Playwright (`Expect(…).ToHaveTextAsync`), nunca mediante `Task.Delay`.
   `GotoAsync`, de la infraestructura E2E, espera a que Blazor esté en modo interactivo (`#ci-interactive[data-interactive=true]`). En las pruebas de integración,
-  espere a que se cumpla una condición con un tiempo de espera máximo, no a que transcurra un tiempo fijo.
-- **Selectores.** Dé preferencia a los selectores por rol y etiqueta (`GetByRole`, `GetByLabel`) con los textos de la interfaz en inglés; añada atributos `data-testid` a
+  espera a que se cumpla una condición con un tiempo de espera máximo, no a que transcurra un tiempo fijo.
+- **Selectores.** Da preferencia a los selectores por rol y etiqueta (`GetByRole`, `GetByLabel`) con los textos de la interfaz en inglés; añade atributos `data-testid` a
   los elementos estructurales que no tengan un nombre accesible.
 - **El conjunto de pruebas E2E falla si se producen errores inesperados en la consola, fallan solicitudes o aparece el aviso de error de Blazor.** Corrige la causa en lugar de filtrar
   el mensaje.
@@ -144,7 +144,7 @@ capturas de pantalla](./documentation.md)).
 - **Las pruebas de analizadores** comprueban los números de línea exactos y el grado de certeza; cuando cambies un analizador, incrementa su `Version` ([Analizadores y
   lenguajes](./analyzers.md#where-the-code-is)).
 - **Los fallos de las pruebas de navegador** generan una captura de pantalla de la página completa y una traza de Playwright en
-  `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; abra una traza con
+  `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; abre una traza con
   `pwsh tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright.ps1 show-trace <file>.trace.zip`.
 
 ## Pruebas inestables {#flaky-tests}

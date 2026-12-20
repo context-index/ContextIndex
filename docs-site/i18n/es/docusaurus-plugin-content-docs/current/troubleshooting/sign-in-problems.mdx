@@ -37,7 +37,7 @@ La página de inicio de sesión es `/account/login`. Todas las páginas de la in
    (`ContextIndex:Oidc:DisplayName`, de forma predeterminada <span class="ci-ui">Company sign-in</span>).
 
 La imagen muestra la página sin los elementos opcionales. Según el servidor, también incluye <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sesión con una
-clave de acceso</span>, <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Usar un código de recuperación</span> (siempre) y
+clave de acceso</span>, <span class="ci-ui" data-key="ForgotPassword">¿Has olvidado tu contraseña?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Usar un código de recuperación</span> (siempre) y
 <span class="ci-ui" data-key="SignInLinkOffer">Enviarme un enlace por correo</span>; cada uno se explica en [Inicio de sesión y seguridad de la
 cuenta](../user-guide/signing-in#the-sign-in-page). No existe la opción *Recordarme*: la sesión dura hasta que la cierres, cierres el navegador
 o permanezcas inactivo durante 8 horas. (*Recordar este dispositivo* en el segundo paso solo permite omitir el segundo factor.)
@@ -86,7 +86,7 @@ simplemente termina al cabo de 15 minutos.
 | Quién | Cómo | Efecto |
 |---|---|---|
 | El usuario, con un código de recuperación | Página de inicio de sesión → <span class="ci-ui" data-key="UseRecoveryCode">Usar un código de recuperación</span>: nombre de usuario, un código y la nueva contraseña dos veces | Nueva contraseña, fin del bloqueo y finalización de todas las sesiones. El código queda consumido. [Detalles](../user-guide/signing-in#reset-with-a-recovery-code). |
-| El usuario, por correo electrónico | Página de inicio de sesión → <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span> (solo mientras el correo electrónico funcione, consulta [más abajo](#forgot-password-is-missing)) | Un enlace válido durante 30 minutos y de un solo uso; el mismo efecto. |
+| El usuario, por correo electrónico | Página de inicio de sesión → <span class="ci-ui" data-key="ForgotPassword">¿Has olvidado tu contraseña?</span> (solo mientras el correo electrónico funcione, consulta [más abajo](#forgot-password-is-missing)) | Un enlace válido durante 30 minutos y de un solo uso; el mismo efecto. |
 | Un administrador, en la interfaz | **Usuarios y acceso**, el icono de llave <span class="ci-ui" data-key="ResetPassword">Restablecer contraseña</span> del usuario: nueva contraseña dos veces | <span class="ci-ui">Se ha restablecido la contraseña de ….</span> Las sesiones del usuario terminan. También pone fin a un bloqueo (la lista muestra <span class="ci-ui" data-key="Active">Activo</span> de inmediato). El usuario guarda nuevos códigos de recuperación en el siguiente inicio de sesión. No está disponible para cuentas externas (SSO). |
 | Un administrador, en el servidor | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` También desbloquea la cuenta; nuevos códigos de recuperación en el siguiente inicio de sesión. No habilita una cuenta deshabilitada. |
 | El usuario, con la sesión iniciada | Perfil → <span class="ci-ui" data-key="ChangePassword">Cambiar contraseña</span>: <span class="ci-ui" data-key="CurrentPassword">Contraseña actual</span>, <span class="ci-ui" data-key="NewPassword">Nueva contraseña</span>, <span class="ci-ui" data-key="ConfirmPassword">Confirmar contraseña</span> | <span class="ci-ui" data-key="PasswordChanged">Se ha cambiado tu contraseña. Tus sesiones terminan en un minuto, también esta: vuelve a iniciar sesión con la nueva contraseña.</span> Todas las sesiones de la cuenta terminan en aproximadamente un minuto (al comprobarse las sesiones), en todos los navegadores, y también los tokens OAuth de los clientes MCP conectados; las claves de API siguen funcionando. |
@@ -255,10 +255,10 @@ Otros datos que explican comportamientos inesperados:
   dominio de autenticación) crea cuentas nuevas; las cuentas locales nunca se vinculan a cuentas SSO.
 - **El rol se establece a partir de los grupos en cada inicio de sesión**: Administrador si un grupo está en `AdministratorGroups`; si no, Mantenedor si alguno
   está en `MaintainerGroups`; en caso contrario, Lector. Un rol establecido manualmente en ContextIndex se sobrescribe en el siguiente inicio de sesión. Los grupos proceden de la
-  declaración indicada en `GroupsClaim` (valor predeterminado `groups`); solicite el ámbito que la proporciona.
+  declaración indicada en `GroupsClaim` (valor predeterminado `groups`); solicita el ámbito que la proporciona.
 - **Cerrar sesión en ContextIndex no cierra la sesión en el proveedor de identidad.** El siguiente inicio de sesión de empresa puede completarse sin pedir
   una contraseña.
-- **Error de inicio** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: complete la configuración.
+- **Error de inicio** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: completa la configuración.
 
 ## La configuración inicial {#the-first-run-setup}
 

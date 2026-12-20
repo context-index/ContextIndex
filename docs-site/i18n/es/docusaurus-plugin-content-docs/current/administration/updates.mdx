@@ -53,7 +53,7 @@ El subtítulo es <span class="ci-ui" data-key="UpdSubtitle">Versión instalada, 
 | Mensaje | Cuándo |
 |---|---|
 | <span class="ci-ui" data-key="UpdOffByDefault">La comprobación de actualizaciones está desactivada: ContextIndex no realiza ninguna conexión saliente para actualizaciones hasta que la habilites a continuación o pulses «Comprobar ahora».</span> | La comprobación periódica está desactivada y no se ha realizado ninguna comprobación: un administrador la desactivó, o la instalación se actualizó desde una versión en la que la comprobación estaba desactivada de forma predeterminada. |
-| <span class="ci-ui" data-key="UpdNeverChecked">Aún no se ha realizado ninguna comprobación. La comprobación periódica está habilitada; use «Comprobar ahora» para comprobar de inmediato.</span> | Está habilitada (el valor predeterminado de una instalación nueva), pero aún no se ha ejecutado la primera comprobación; se ejecuta poco después del inicio. |
+| <span class="ci-ui" data-key="UpdNeverChecked">Aún no se ha realizado ninguna comprobación. La comprobación periódica está habilitada; usa «Comprobar ahora» para comprobar de inmediato.</span> | Está habilitada (el valor predeterminado de una instalación nueva), pero aún no se ha ejecutado la primera comprobación; se ejecuta poco después del inicio. |
 | <span class="ci-ui">ContextIndex … está actualizado.</span> | La última comprobación no encontró ninguna versión más reciente. |
 | <span class="ci-ui">ContextIndex … está disponible. Instalada: ….</span> | Existe una versión más reciente; aparece la [sección de actualización](#upgrading). |
 | <span class="ci-ui">ContextIndex … está disponible y sus notas de la versión incluyen correcciones de seguridad. Instalada: …. Planifique la actualización pronto.</span> | Una versión más reciente (la última o una intermedia) es una [versión de seguridad](#security-releases); se muestra como advertencia. |
@@ -65,7 +65,7 @@ Advertencias debajo del mensaje:
 | Advertencia | Significado |
 |---|---|
 | <span class="ci-ui" data-key="UpdWarnDevelopment">Esta es una compilación de desarrollo. Nunca se ofrece como versión publicada y las comparaciones de versión con las publicadas son aproximadas.</span> | Una compilación a partir del código fuente (como en las capturas de pantalla). |
-| <span class="ci-ui" data-key="UpdWarnMajor">La versión más reciente es una nueva versión principal: lea sus notas de la versión para conocer los pasos de migración manual antes de actualizar.</span> | Cambia la versión principal. |
+| <span class="ci-ui" data-key="UpdWarnMajor">La versión más reciente es una nueva versión principal: lee sus notas de la versión para conocer los pasos de migración manual antes de actualizar.</span> | Cambia la versión principal. |
 | <span class="ci-ui" data-key="UpdWarnNotPublished">La versión instalada no figura entre las versiones publicadas (puede que se haya retirado).</span> | Tu versión ya no aparece en GitHub. |
 | <span class="ci-ui" data-key="UpdWarnSkipped">Algunas versiones tienen etiquetas de versión no válidas y se han ignorado.</span> | Se omitieron las etiquetas que no siguen el formato `vMAJOR.MINOR.PATCH[-PRE]`. |
 
@@ -339,7 +339,7 @@ sí mismo)</span>) y los <span class="ci-ui" data-key="UpdManualCommands">Comand
 | <span class="ci-ui" data-key="UpdInstBlockContainer">Esta instancia se ejecuta en un contenedor.</span> | Consulta [Contenedores](#containers). | Cambia la etiqueta de la imagen. |
 
 Advertencias que no impiden la instalación: <span class="ci-ui" data-key="UpdInstWarnWritableProgramFolder">La cuenta de servicio puede modificar su propia carpeta del programa. La instalación desde la
-aplicación lo necesita; una carpeta del programa de solo lectura es más segura, pero entonces instale las actualizaciones manualmente.</span> (una contrapartida
+aplicación lo necesita; una carpeta del programa de solo lectura es más segura, pero entonces instala las actualizaciones manualmente.</span> (una contrapartida
 deliberada: un proceso del servidor comprometido podría modificar sus propios programas), <span class="ci-ui" data-key="UpdInstWarnRestartUnverified">No se pudo leer la configuración de reinicio del
 gestor de servicios. La configuración de servicio documentada reinicia el servidor; compruébela si el servidor permanece detenido.</span> y, para PostgreSQL con
 `AutomaticUpgrade=Always`, <span class="ci-ui" data-key="UpdInstWarnPostgresNoBackup">PostgreSQL con AutomaticUpgrade=Always: ContextIndex no hace copias de seguridad de las bases de datos antes de
@@ -429,7 +429,7 @@ La implementación determina si se permiten las comprobaciones (`ContextIndex:Up
   a los administradores*); la comprobación sigue ejecutándose y esta página muestra las nuevas versiones.
 - **Probar versiones candidatas en un servidor de preproducción.** Selecciona allí el canal *Versión preliminar* y *Estable* en producción.
 - **Actualizar un servicio de Windows o Linux sin un terminal.** Concede una vez a la cuenta de servicio su carpeta del programa (consulta
-  [más arriba](#when-a-server-cannot-install-by-itself)) y, después, use *Instalar actualización* y *Reiniciar e instalar*.
+  [más arriba](#when-a-server-cannot-install-by-itself)) y, después, usa *Instalar actualización* y *Reiniciar e instalar*.
 - **Un parque de servidores gestionado.** Establece `ContextIndex:Updates:InAppInstall` en `false`; tus herramientas de implementación instalan las versiones.
 
 ## Páginas relacionadas {#related-pages}

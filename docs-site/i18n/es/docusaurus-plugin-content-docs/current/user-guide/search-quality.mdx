@@ -137,7 +137,7 @@ Las operaciones de añadir y eliminar consultas de referencia se registran en el
 |---|---|---|
 | <span class="ci-msg" data-key="ReferenceQueryRequired">Introduce la consulta.</span> | *Consulta* está vacío. | Introduce la consulta. |
 | <span class="ci-msg" data-key="ExpectedPathRequired">Introduce la ruta del documento que debería encontrarse.</span> | *Ruta del documento esperado* está vacío. | Introduce la ruta tal como aparece en los resultados de búsqueda. |
-| <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Un valor es demasiado largo. | Acórtelo. |
+| <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Un valor es demasiado largo. | Acórtalo. |
 | <span class="ci-msg">At most 200 reference queries are supported.</span> | El conjunto está completo. | Elimina las consultas que ya no necesites. |
 | <span class="ci-msg" data-key="ReferenceQueryNotFound">Consulta de referencia no encontrada.</span> | Otra persona la ha eliminado entretanto. | No es necesario hacer nada. |
 | <span class="ci-ui" data-key="NoReferenceQueries">Aún no hay consultas de referencia</span> — <span class="ci-ui" data-key="NoReferenceQueriesHint">Añade consultas que hacen tus usuarios, con el documento que esperan, para seguir la calidad de la recuperación a lo largo del tiempo.</span> | El conjunto está vacío. | Añade las preguntas que hacen realmente tus usuarios. |
@@ -152,7 +152,7 @@ Las operaciones de añadir y eliminar consultas de referencia se registran en el
 ## Casos de uso {#use-cases}
 
 - **Los usuarios no encuentran documentos.** Activa el registro del texto de las consultas durante una semana y, después, consulta *Consultas sin resultados más frecuentes*: indexa la
-  documentación que falta o añádale las palabras que usan los usuarios.
+  documentación que falta o añádele las palabras que usan los usuarios.
 - **Elegir un modelo de embeddings.** Crea un conjunto de 20–50 consultas de referencia a partir de preguntas reales, pulsa *Evaluar ahora*, cambia el modelo en
   [Modelos y embeddings](./models-and-embeddings), vuelve a generar los embeddings, evalúa de nuevo y compara *Hit@3* y el rango recíproco medio.
 - **La búsqueda se ha vuelto más lenta.** *Latencia por modo*: un modo `semantic` lento apunta al modelo de embeddings o a un proyecto SQLite grande; un

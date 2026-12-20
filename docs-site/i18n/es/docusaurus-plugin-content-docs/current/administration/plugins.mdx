@@ -132,7 +132,7 @@ De forma predeterminada (`ContextIndex:Plugins:PackageInstallAvailable = true`),
 | <span class="ci-ui" data-key="PluginInstanceId">Id de instalación</span> | Se muestra cuando se pueden instalar paquetes o hay un plugin presente: <span class="ci-ui" data-key="PluginInstanceIdHint">Los editores de plugins vinculan las licencias a este id. Identifica esta instalación de ContextIndex (no tu hardware) y no es secreto.</span> Con un botón para copiar. |
 
 Mientras la carga de plugins está deshabilitada, la zona de subida se muestra, pero está deshabilitada. También se pueden instalar paquetes en el servidor con
-`contextindex plugins install` (consulte [CLI: plugins](../cli/plugins)).
+`contextindex plugins install` (consulta [CLI: plugins](../cli/plugins)).
 
 **Instalación desactivada.** Un administrador puede bloquear la subida de paquetes con `ContextIndex:Plugins:PackageInstallAvailable = false`.
 La sección muestra entonces <span class="ci-ui" data-key="PluginInstallUnavailableTitle">La instalación de plugins está desactivada</span>: <span class="ci-ui" data-key="PluginInstallUnavailableText">La instalación de paquetes de plugins está desactivada en este servidor (ContextIndex:Plugins:PackageInstallAvailable). Los plugins instalados siguen funcionando. Los nuevos plugins se anuncian en la página de versiones.</span>
@@ -153,7 +153,7 @@ Un texto modificado recibe una versión nueva que un administrador confirma una 
 
 Mientras ContextIndex Cloud tenga condiciones de licencia publicadas, el texto enlaza con ellas: <span class="ci-ui" data-key="FreePluginLicenceTermsLink">Condiciones de licencia (versión …)</span>. Si no hay ninguna publicada, o ContextIndex Cloud está desactivado o no se puede contactar, el texto se muestra solo. La versión de las condiciones de licencia enlazadas se guarda con tu confirmación y queda auditada; la vista de detalle de la tienda de plugins la muestra: <span class="ci-ui" data-key="FreePluginTermsAcceptedLicenceTerms">Condiciones de plugin gratuito aceptadas el … por … (versión …; versión de las condiciones de licencia …)</span>.
 
-Tras una subida, <span class="ci-ui" data-key="PluginUploadInstallAccepted">Instalar …</span> permanece desactivado hasta que marque <span class="ci-ui" data-key="FreePluginTermsAccept">Lo he leído y quiero continuar</span>; entonces vuelve a enviar el mismo archivo junto con la versión de las condiciones aceptadas.
+Tras una subida, <span class="ci-ui" data-key="PluginUploadInstallAccepted">Instalar …</span> permanece desactivado hasta que marques <span class="ci-ui" data-key="FreePluginTermsAccept">Lo he leído y quiero continuar</span>; entonces vuelve a enviar el mismo archivo junto con la versión de las condiciones aceptadas.
 
 <Screenshot
   name="plugins/upload-free-terms"
@@ -427,8 +427,8 @@ manipulación</span> (se atrasó el reloj) y <span class="ci-ui" data-key="Plugi
 conexión a Internet una sola vez; después, el plugin funciona sin conexión hasta que terminan el plazo de la licencia y su periodo de gracia. El
 vencimiento y el periodo de gracia se comprueban sin conexión: no se necesita acceso a la red para que una licencia termine.
 
-Una renovación, puestos adicionales o una asignación de puestos modificada son un **archivo de licencia nuevo** del editor. Aplíquelo con
-<span class="ci-ui" data-key="PluginLicenseReplace">Sustituir archivo de licencia</span> o <span class="ci-ui" data-key="PluginLicensePaste">Pegar licencia</span> (pegue el contenido del archivo `.cilic`,
+Una renovación, puestos adicionales o una asignación de puestos modificada son un **archivo de licencia nuevo** del editor. Aplícalo con
+<span class="ci-ui" data-key="PluginLicenseReplace">Sustituir archivo de licencia</span> o <span class="ci-ui" data-key="PluginLicensePaste">Pegar licencia</span> (pega el contenido del archivo `.cilic`,
 por ejemplo de un correo electrónico): el plugin vuelve a comprobar su licencia de inmediato y sigue funcionando; nunca se reinstala. Una
 licencia que cubre varios plugins (un paquete) se aplica a todos ellos. ContextIndex rechaza una licencia de la misma suscripción emitida
 antes que la instalada. Las renovaciones se auditan como `plugin.license.renewed` con la licencia anterior y la nueva, el vencimiento y los
@@ -479,7 +479,7 @@ puesto</span> (la respuesta, `.ciseat`, como máximo 16 KB), <span class="ci-ui"
 (<span class="ci-msg">La activación sin conexión está desactivada en este servidor: active el puesto en línea …</span>,
 <span class="ci-msg">Los puestos reservados solo se pueden reclamar en línea: …</span>).
 
-**Trasladar un puesto a otro dispositivo**: libere el puesto en la instalación antigua (la liberación se comunica en línea) y después active un
+**Trasladar un puesto a otro dispositivo**: libera el puesto en la instalación antigua (la liberación se comunica en línea) y después activa un
 puesto en la nueva. Si el dispositivo antiguo se ha perdido, el editor revoca su certificado en el siguiente archivo de licencia.
 
 **Licencias con varios puestos.** Al activar un puesto de una licencia de ContextIndex Cloud, el diálogo muestra <span class="ci-ui" data-key="PluginSeatChooser">Puestos de la suscripción</span>: cada puesto está marcado como <span class="ci-ui" data-key="PluginSeatChooserThis">esta instalación</span>, <span class="ci-ui" data-key="PluginSeatChooserFree">libre</span> o <span class="ci-ui" data-key="PluginSeatChooserTaken">en uso desde el …</span>, y eliges uno libre. <span class="ci-ui" data-key="PluginSeatClaimOnline">Activar en línea</span> junto a un puesto reservado lo reclama y lo confirma con <span class="ci-msg" data-key="PluginSeatActivated">El puesto está activo en esta instalación.</span>

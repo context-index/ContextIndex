@@ -65,7 +65,7 @@ la ejecución informa de un error:
 | *device paths (\\?\…, \\.\…) are not accepted. …* | Una ruta de dispositivo de Windows. | Introduce una ruta de unidad (`C:\…`) o una ruta UNC. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Un enlace roto en la ruta. | Corrige el enlace o registra su destino directamente. |
 
-Las raíces se leen al iniciar: reinicie después de cambiarlas. **Administración → Diagnóstico → Directiva de carpetas de origen** enumera todas las
+Las raíces se leen al iniciar: reinicia después de cambiarlas. **Administración → Diagnóstico → Directiva de carpetas de origen** enumera todas las
 carpetas registradas que incumplen la directiva (<span class="ci-ui">… carpetas registradas infringen la directiva de orígenes y no se
 indexan</span>) junto con la entrada de configuración que permitiría indexarlas. Las ubicaciones que ninguna configuración puede permitir muestran
 <span class="ci-ui" data-key="SourcePolicyNotFixable">La configuración no puede permitir esta ubicación: cambia la ruta de la carpeta o quita la carpeta.</span>
@@ -82,7 +82,7 @@ indexan</span>) junto con la entrada de configuración que permitiría indexarla
 
 Al guardar una carpeta, se comprueba la ruta: <span class="ci-msg" data-key="SourcePathDoesNotExist">La carpeta no existe o el servidor no puede acceder a ella.</span>
 Recuerda que la ruta está **en el servidor** (en Docker: la ruta dentro del contenedor, `/sources/...`). ContextIndex no examina la carpeta
-antes de que la guarde: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex no examina las carpetas antes de guardar: el número de archivos, los archivos omitidos y los errores se
+antes de que la guardes: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex no examina las carpetas antes de guardar: el número de archivos, los archivos omitidos y los errores se
 notifican en la primera ejecución de indexación.</span>
 
 ### Git {#git}
@@ -100,7 +100,7 @@ notifican en la primera ejecución de indexación.</span>
 
 ## Archivos que faltan en el índice {#files-that-are-missing-from-the-index}
 
-La mayoría de las exclusiones son intencionadas y no generan mensajes. Compruébelas en este orden:
+La mayoría de las exclusiones son intencionadas y no generan mensajes. Compruébalas en este orden:
 
 | Motivo | Detalles | Qué cambiar |
 |---|---|---|
@@ -186,8 +186,8 @@ Un plugin analizador puede crear relaciones hacia un proyecto vinculado. Cuando 
 | `Indexing <id>...` seguido de `<id>: Succeeded — …` | 0 | Listo (`CompletedWithErrors` también devuelve 0). |
 | `<id>: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.` | 1 | El host web está indexando el proyecto en este momento; los demás proyectos continúan. |
 | `<id>: Failed — …` o `Cancelled` | 1 | Consulta el mensaje. |
-| `error: No projects to index. Create one with 'contextindex projects add'.` | 2 | No hay ningún proyecto (habilitado) en este directorio de datos: compruebe `--data` / `ContextIndex__DataDirectory`. |
-| `error: …` | 2 | Un error de configuración o de base de datos, por ejemplo, un esquema antiguo (ejecute `contextindex migrate`). |
+| `error: No projects to index. Create one with 'contextindex projects add'.` | 2 | No hay ningún proyecto (habilitado) en este directorio de datos: comprueba `--data` / `ContextIndex__DataDirectory`. |
+| `error: …` | 2 | Un error de configuración o de base de datos, por ejemplo, un esquema antiguo (ejecuta `contextindex migrate`). |
 
 Las ejecuciones de la CLI aparecen en el historial de ejecuciones de la interfaz web, pero sin progreso en tiempo real. Si el host web se inicia mientras una ejecución de la CLI
 sigue en curso, la marca como Interrumpido.

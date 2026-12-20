@@ -31,15 +31,15 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 
 ### Red y TLS {#network-and-tls}
 
-- Ejecute en **modo central**: `ContextIndex__DeploymentMode=Central` ([Modos local y central](./deployment-modes)).
+- Ejecuta en **modo central**: `ContextIndex__DeploymentMode=Central` ([Modos local y central](./deployment-modes)).
 - Ofrece acceso únicamente mediante **HTTPS**. Termina TLS en un proxy inverso (nginx, Traefik, IIS, un equilibrador de carga en la nube) o proporciona un certificado a Kestrel
   (`Kestrel:Certificates:Default:Path`).
 - Si utilizas un proxy, inclúyelo en `ContextIndex__TrustedProxies__0` o `ContextIndex__TrustedNetworks__0` (CIDR). Establece
   `ContextIndex__AllowInsecureHttp=true` **solo** cuando el proxy se comunique con ContextIndex mediante HTTP sin cifrar en una red privada.
-- Establezca `ContextIndex__PublicBaseUrl` en la dirección externa. Este valor fija el emisor OAuth y el recurso MCP; si no se establece, se obtienen
+- Establece `ContextIndex__PublicBaseUrl` en la dirección externa. Este valor fija el emisor OAuth y el recurso MCP; si no se establece, se obtienen
   del encabezado `Host` de la solicitud.
-- Establezca `AllowedHosts` en los nombres del servidor (por ejemplo, `contextindex.example.org`) para que se rechacen las solicitudes dirigidas a otros nombres de host.
-- No exponga el servidor a Internet salvo que sea necesario; una VPN o una red interna es la opción predeterminada más segura.
+- Establece `AllowedHosts` en los nombres del servidor (por ejemplo, `contextindex.example.org`) para que se rechacen las solicitudes dirigidas a otros nombres de host.
+- No expongas el servidor a Internet salvo que sea necesario; una VPN o una red interna es la opción predeterminada más segura.
 
 ### Inicio de sesión y acceso {#sign-in-and-access}
 
@@ -52,11 +52,11 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
   de la parte de confianza (`PublicBaseUrl` o `ContextIndex:Passkeys`) antes de que los usuarios registren claves de acceso.
 - Configura y prueba el correo electrónico ([Notificaciones](./notifications#e-mail-smtp)) para que los usuarios puedan restablecer por sí mismos las contraseñas olvidadas y mantén al
   menos dos administradores que hayan guardado sus códigos de recuperación ([Recuperación de contraseña](./password-recovery)).
-- Complete la configuración inicial justo después de la instalación: hasta entonces, el token de configuración del registro del servidor es la clave de acceso a la instalación.
-- Establezca `ContextIndex:Oidc:MaxSessionLifetime` en un plazo lo bastante breve para que las bajas de los grupos surtan efecto (un día de forma predeterminada).
+- Completa la configuración inicial justo después de la instalación: hasta entonces, el token de configuración del registro del servidor es la clave de acceso a la instalación.
+- Establece `ContextIndex:Oidc:MaxSessionLifetime` en un plazo lo bastante breve para que las bajas de los grupos surtan efecto (un día de forma predeterminada).
 - Mantén `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` desactivado y registra los clientes MCP de forma explícita
   ([Clientes OAuth](./oauth-clients)).
-- Pida a los usuarios que establezcan una fecha de caducidad y una restricción de proyectos para las claves de API, y que las mantengan de solo lectura salvo que un script deba cambiar algo
+- Pide a los usuarios que establezcan una fecha de caducidad y una restricción de proyectos para las claves de API, y que las mantengan de solo lectura salvo que un script deba cambiar algo
   ([Acceso a la API](../user-guide/api-access)).
 - Activa el [agente cliente](./client-agents) solo para los usuarios que lo necesiten (roles, grupos o usuarios permitidos de su directiva). Sus
   tokens de dispositivo solo funcionan en el protocolo del agente, se comprueban en la base de datos en cada solicitud, rotan cada 7 días y revocan el
@@ -68,20 +68,20 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
   dedicadas para los clones, en lugar de directorios personales.
 - Para las réplicas de repositorios remotos, restringe los hosts mediante `ContextIndex:Git:AllowedRemoteHosts` y utiliza una clave de despliegue a través de
   `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`), nunca una clave personal.
-- Ejecute ContextIndex como propietario de los repositorios en lugar de establecer `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
-- Mantenga la directiva de worktrees en *Automático*: bloquea los proyectos que mezclan worktrees de un mismo repositorio en modo central
+- Ejecuta ContextIndex como propietario de los repositorios en lugar de establecer `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
+- Mantén la directiva de worktrees en *Automático*: bloquea los proyectos que mezclan worktrees de un mismo repositorio en modo central
   ([Configuración](./settings#indexing-defaults)).
 - Agente cliente: coloca el almacén de contenido (`ContextIndex:ClientAgents:StorageDirectory`) en un volumen cifrado y haz su copia de seguridad con el directorio de datos; contiene el código fuente sincronizado de todos los empleados. Cada usuario tiene un área propia, con el nombre de un hash con clave de su id, y ninguna solicitud revela lo que almacena otro usuario ([Protocolo de sincronización del agente cliente](../developer-guide/client-agent-protocol#isolation)).
 
 ### Bases de datos {#databases}
 
-- Utilice PostgreSQL para un servidor de equipo, con un rol propio para ContextIndex en lugar del superusuario.
+- Utiliza PostgreSQL para un servidor de equipo, con un rol propio para ContextIndex en lugar del superusuario.
 - Para las bases de datos de los proyectos, utiliza un rol de aprovisionamiento con `CREATEDB` (sin ser superusuario) y un **rol en tiempo de ejecución** independiente sin ese privilegio
   ([Conexiones de base de datos](./database-connections)). ContextIndex solo lee y escribe en las bases de datos de los proyectos con el rol en tiempo de ejecución.
 - Cifre la conexión con el servidor de base de datos: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> en *Exigir* con
   <span class="ci-ui" data-key="CertificateValidation">Validación de certificados</span> en *Entidad de certificación y nombre de host*, y el certificado raíz del servidor en
   `<data>/certificates` cuando no esté en el almacén de confianza del sistema.
-- Guarde la cadena de conexión en una variable de entorno o en un almacén de secretos, nunca en un archivo `appsettings.json` bajo control de versiones.
+- Guarda la cadena de conexión en una variable de entorno o en un almacén de secretos, nunca en un archivo `appsettings.json` bajo control de versiones.
 - Mantén `ContextIndex:Database:Migrations:AutomaticUpgrade` en `Safe`, para que el esquema de PostgreSQL solo se actualice después de que confirmes una
   copia de seguridad.
 
@@ -89,18 +89,18 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 
 - Restrinja el acceso al [directorio de datos](./data-directory) a la cuenta de servicio: contiene la base de datos, las réplicas y el anillo de claves.
 - En Linux y macOS, configura `ContextIndex:DataProtection:CertificatePath` (PFX) para que el anillo de claves esté cifrado en reposo. En Windows,
-  DPAPI lo protege para la cuenta de servicio; conserve esa cuenta cuando migre.
+  DPAPI lo protege para la cuenta de servicio; conserva esa cuenta cuando migres.
 - Si quieres, proporciona certificados propios al servidor OAuth (`ContextIndex:OAuth:SigningCertificatePath`,
   `…:EncryptionCertificatePath`).
-- Haga copias de seguridad de `keys/` junto con las bases de datos y protéjalas tanto como al propio servidor: contienen el anillo de claves.
+- Haz copias de seguridad de `keys/` junto con las bases de datos y protégelas tanto como al propio servidor: contienen el anillo de claves.
 
 ### Conexiones salientes {#outbound-connections}
 
 - En entornos aislados de la red o regulados: `ContextIndex:Updates:Allowed=false` (la comprobación de actualizaciones está activada de forma predeterminada), `ContextIndex:Chat:WebSearchAllowed=false`, las
   estadísticas de uso desactivadas ([Estadísticas de uso anónimas](./usage-statistics), o `ContextIndex:UsageStatistics:Endpoint` establecido en un
   valor vacío), y `ContextIndex:Models:DownloadBaseUrl` y `ContextIndex:Chat:DownloadBaseUrl` apuntando a una réplica interna.
-- Restrinja las descargas de modelos a hosts de confianza (`ContextIndex:Chat:AllowedDownloadHosts`).
-- Utilice endpoints HTTPS para los webhooks y TLS para SMTP ([Notificaciones](./notifications)).
+- Restringe las descargas de modelos a hosts de confianza (`ContextIndex:Chat:AllowedDownloadHosts`).
+- Utiliza endpoints HTTPS para los webhooks y TLS para SMTP ([Notificaciones](./notifications)).
 - ONNX Runtime, que ejecuta los modelos de embedding locales, recopila de forma predeterminada en sus compilaciones oficiales datos de uso para Microsoft. ContextIndex lo desactiva antes de que se inicie ONNX Runtime en Linux y macOS y en las compilaciones de Windows con el runtime de CPU. La compilación predeterminada de Windows (DirectML) no tiene ese interruptor: su evento de inicio (versión del runtime, CPU, memoria) se sigue escribiendo en el seguimiento de eventos de Windows; los eventos posteriores están desactivados.
 
 ### Plugins {#plugins}

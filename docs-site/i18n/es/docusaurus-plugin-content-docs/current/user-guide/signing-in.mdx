@@ -41,7 +41,7 @@ no has iniciado sesión.
    <span class="ci-ui" data-key="SignIn">Iniciar sesión</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sesión con una clave de acceso</span>: solo cuando un administrador permite las claves de acceso **y** la dirección que utiliza las admite
    (HTTPS, o `http://localhost` en el propio equipo; consulta [Claves de acceso](#passkeys)). No se necesita un nombre de usuario.
-3. <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span> (solo mientras funcione el correo electrónico, consulta [más abajo](#forgot-password)) y
+3. <span class="ci-ui" data-key="ForgotPassword">¿Has olvidado tu contraseña?</span> (solo mientras funcione el correo electrónico, consulta [más abajo](#forgot-password)) y
    <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar un código de recuperación</span> (siempre).
 4. <span class="ci-ui" data-key="SignInLinkOffer">Enviarme un enlace por correo</span>: solo cuando un administrador permite los [enlaces de inicio de sesión](#sign-in-links) y funciona el correo electrónico.
 5. El botón de inicio de sesión de la empresa, cuando está configurado el inicio de sesión único.
@@ -68,7 +68,7 @@ Hay cuatro formas de recuperar el acceso. Las que estén disponibles dependen de
 | Forma | Requisitos | Dónde |
 |---|---|---|
 | Un **código de recuperación** | Uno de tus 10 códigos guardados. Siempre disponible para las cuentas locales. | <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar un código de recuperación</span> ([más abajo](#reset-with-a-recovery-code)) |
-| Un **enlace de restablecimiento por correo electrónico** | Correo electrónico configurado y probado por un administrador, y una dirección de correo electrónico en tu cuenta. | <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span> ([más abajo](#forgot-password)) |
+| Un **enlace de restablecimiento por correo electrónico** | Correo electrónico configurado y probado por un administrador, y una dirección de correo electrónico en tu cuenta. | <span class="ci-ui" data-key="ForgotPassword">¿Has olvidado tu contraseña?</span> ([más abajo](#forgot-password)) |
 | Un **administrador** | Otro administrador que pueda iniciar sesión. | [Usuarios y acceso](../administration/users-and-access#reset-a-password) |
 | El **servidor** | Acceso al servidor que ejecuta ContextIndex. | [`contextindex reset-password`](../cli/users#reset-password) |
 
@@ -113,7 +113,7 @@ El código queda consumido. Tras usar tu último código, ContextIndex muestra u
 
 ### ¿Has olvidado tu contraseña? {#forgot-password}
 
-El enlace <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span> aparece en la página de inicio de sesión solo si un administrador ha configurado el correo electrónico (SMTP),
+El enlace <span class="ci-ui" data-key="ForgotPassword">¿Has olvidado tu contraseña?</span> aparece en la página de inicio de sesión solo si un administrador ha configurado el correo electrónico (SMTP),
 el último mensaje de prueba con la configuración actual se ha enviado correctamente, *Restablecimiento de contraseña por correo* está activado y ContextIndex conoce su dirección pública
 para el enlace. En caso contrario, el enlace no aparece; los códigos de recuperación siguen funcionando. Los administradores pueden ver el motivo en
 [Usuarios y acceso](../administration/users-and-access#password-reset-by-e-mail-is-not-available).
@@ -269,7 +269,7 @@ solo permite acceder a esta página y a <span class="ci-ui" data-key="SignOut">C
 />
 
 1. <span class="ci-ui" data-key="SignInKindPasskey">Clave de acceso</span>: un nombre (opcional) y <span class="ci-ui" data-key="PasskeyAdd">Añadir una clave de acceso</span>.
-2. <span class="ci-ui" data-key="SignInKindAuthenticator">Aplicación de autenticación</span>: instale una aplicación (por ejemplo, Microsoft Authenticator, Google Authenticator, Aegis o un
+2. <span class="ci-ui" data-key="SignInKindAuthenticator">Aplicación de autenticación</span>: instala una aplicación (por ejemplo, Microsoft Authenticator, Google Authenticator, Aegis o un
    gestor de contraseñas).
 3. El código QR y la <span class="ci-ui" data-key="AuthenticatorManualKey">Clave para introducción manual</span> (<span class="ci-ui" data-key="AuthenticatorManualDetails">Basado en el tiempo, 6 dígitos, cada 30 segundos
    (SHA-1).</span>).

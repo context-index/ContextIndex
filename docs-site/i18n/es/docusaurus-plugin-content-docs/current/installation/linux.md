@@ -20,7 +20,7 @@ Los comandos utilizan los nombres de los paquetes de Debian y Ubuntu; otras dist
 | `libvulkan1` y un controlador de GPU | Aceleración por GPU del chat de IA local, **solo en x64** (opcional) | `sudo apt install libvulkan1 mesa-vulkan-drivers` (AMD, Intel) o el controlador de NVIDIA |
 
 Los archivos se compilan para distribuciones basadas en glibc. Los archivos de versión no son compatibles con Alpine ni con otras
-distribuciones basadas en musl (utilice la [imagen de Docker](./docker) en ellas). En ARM64, el chat de IA local se ejecuta solo en la CPU.
+distribuciones basadas en musl (utiliza la [imagen de Docker](./docker) en ellas). En ARM64, el chat de IA local se ejecuta solo en la CPU.
 
 ```bash
 sudo apt update
@@ -82,7 +82,7 @@ host web o ejecutar más tarde `sudo contextindex service install`. La unidad, s
 [Instalar como servidor](#3-install-as-a-server-systemd-system-service) y en
 [Ejecutar como servicio](../administration/running-as-a-service.md#linux-systemd).
 
-**Actualización:** instale el paquete de la nueva versión con el mismo comando; los archivos se sustituyen y el servicio se reinicia (un servicio
+**Actualización:** instala el paquete de la nueva versión con el mismo comando; los archivos se sustituyen y el servicio se reinicia (un servicio
 que hayas detenido o desactivado sigue así en Debian y Ubuntu). [Actualización](./upgrading#installer-packages) detalla los pasos.
 
 **Desinstalación:**
@@ -105,7 +105,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Recomendado: compruebe la firma de `SHA256SUMS.txt` con cosign ([Verificar una descarga](./verify-download#signature)).
+Recomendado: comprueba la firma de `SHA256SUMS.txt` con cosign ([Verificar una descarga](./verify-download#signature)).
 
 ## 2. Instalar para uso personal {#2-install-for-your-own-use}
 
@@ -218,7 +218,7 @@ El servicio escucha en `127.0.0.1:5184`; desde otro equipo, utiliza un túnel SS
 `http://127.0.0.1:5184` en tu navegador. El token de configuración para la configuración inicial se encuentra en el registro de systemd
 (`sudo journalctl -u contextindex | grep 'setup token'`); para generar uno nuevo:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex`. Como alternativa,
-cree el administrador sin navegador:
+crea el administrador sin navegador:
 
 ```bash
 sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
@@ -237,7 +237,7 @@ las variables de `contextindex.env`, si utiliza ese archivo), por ejemplo:
 ### Proteger el anillo de claves {#protect-the-key-ring}
 
 En Linux, el anillo de claves de `<data>/keys` (que cifra las contraseñas guardadas de las bases de datos, la conexión PostgreSQL de `database.json`, las claves
-de OAuth y las cookies de inicio de sesión) se almacena **sin cifrar**, salvo que proporcione un certificado a ContextIndex. ContextIndex establece los permisos
+de OAuth y las cookies de inicio de sesión) se almacena **sin cifrar**, salvo que proporciones un certificado a ContextIndex. ContextIndex establece los permisos
 del directorio de datos y de `keys/` en `0700`. En un servidor, añade un certificado PFX:
 
 ```bash
@@ -310,7 +310,7 @@ vulkaninfo --summary                                            # lists the devi
 
 Se necesita una GPU compatible con Vulkan 1.2 o posterior; no se utilizan renderizadores por software como llvmpipe. Un servicio de sistema necesita acceso a los nodos
 de dispositivo de la GPU: el usuario del servicio debe pertenecer al grupo propietario de estos nodos, normalmente `render` (en sistemas antiguos: `video`); `service install` lo añade.
-La unidad no utiliza los ajustes que ocultarían la GPU (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`); consulte
+La unidad no utiliza los ajustes que ocultarían la GPU (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`); consulta
 [Acceso a la GPU](../administration/running-as-a-service.md#gpu-access). En ARM64, el
 chat se ejecuta en la CPU. Consulta [No se utiliza la GPU](../troubleshooting/gpu-not-used).
 

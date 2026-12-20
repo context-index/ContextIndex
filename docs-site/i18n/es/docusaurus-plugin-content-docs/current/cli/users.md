@@ -31,7 +31,7 @@ ejecuta el host web y con su directorio de datos: de lo contrario, modificarán 
 definida; de lo contrario, la solicitan en el terminal sin mostrar lo que se escribe (la tecla Retroceso funciona e Intro finaliza la entrada).
 
 - Mensajes de solicitud: <span class="ci-msg">Administrator password (min. 12 characters):</span> y <span class="ci-msg">New password (min. 12
-  characters):</span>. La contraseña se solicita **una sola vez**; no hay confirmación, así que escríbala con cuidado.
+  characters):</span>. La contraseña se solicita **una sola vez**; no hay confirmación, así que escríbela con cuidado.
 - Cuando la entrada está redirigida (un script, una tubería, `docker compose exec -T`), no se solicita la contraseña y el comando se detiene con
   <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - Las reglas de contraseña son las mismas que en la aplicación web: al menos **12 caracteres** con al menos **4 caracteres diferentes**; no

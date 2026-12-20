@@ -308,7 +308,7 @@ volumen existente.
 :::info[Volúmenes creados antes del rol dedicado]
 
 Los volúmenes creados con archivos de Compose anteriores no tienen un rol para la aplicación: en ellos ContextIndex se conecta como el superusuario `contextindex`.
-Siguen funcionando. Para migrarlos a un rol independiente para la aplicación, siga
+Siguen funcionando. Para migrarlos a un rol independiente para la aplicación, sigue
 [Actualización → PostgreSQL en Docker: cambiar a un rol dedicado para la aplicación](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
 
 :::

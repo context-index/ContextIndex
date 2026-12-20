@@ -85,7 +85,7 @@ La referencia de la API en `/api/docs` rellena de antemano el encabezado para la
 
 ## Claves de API {#api-keys}
 
-Las claves de API están destinadas a scripts, trabajos de CI y clientes MCP que solo realizan lecturas. Créelas y revóquelas en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> en
+Las claves de API están destinadas a scripts, trabajos de CI y clientes MCP que solo realizan lecturas. Créalas y revócalas en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> en
 la interfaz web (consulta [Acceso a la API](../user-guide/api-access.mdx)) o mediante la propia API.
 
 ### Formato y almacenamiento {#key-format}

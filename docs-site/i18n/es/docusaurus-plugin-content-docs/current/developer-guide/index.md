@@ -31,10 +31,10 @@ administradores encontrarán los temas que les corresponden en la [guía del usu
 | [Pruebas](./testing.md) | ejecutes, escribas o depures pruebas, o configures PostgreSQL, los modelos o la GPU para las conjuntos de pruebas opcionales. |
 | [Migraciones de bases de datos](./database-migrations.md) | modifique el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
 | [Protocolo de sincronización del agente cliente](./client-agent-protocol.md) | trabajes en el agente cliente o en su lado del servidor: sesiones, manifiestos, paquetes, subidas reanudables, traspaso, cuotas, limpieza. |
-| [Localización](./localization.md) | añada o modifique un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
-| [Sistema de diseño](./design-system.md) | cree o modifique componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
+| [Localización](./localization.md) | añadas o modifiques un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
+| [Sistema de diseño](./design-system.md) | crees o modifiques componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
 | [Documentación y capturas de pantalla](./documentation.md) | escribas páginas de este sitio o regeneres sus capturas de pantalla y las imágenes del README. |
-| [Contribuciones y versiones](./contributing.md) | abra una solicitud de incorporación de cambios, firme el acuerdo de contribución o publique una versión beta o estable. |
+| [Contribuciones y versiones](./contributing.md) | abras una solicitud de incorporación de cambios, firmes el acuerdo de contribución o publiques una versión beta o estable. |
 
 ## Dónde se han trasladado las antiguas notas de `docs/` {#former-notes}
 

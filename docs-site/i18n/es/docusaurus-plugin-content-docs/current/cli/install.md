@@ -21,16 +21,16 @@ El `PATH` también es importante para los agentes de programación: las configur
 
 | Instalación | La CLI | ¿En el `PATH`? |
 |---|---|---|
-| Archivo de versión para Windows (`contextindex-<version>-win-x64.zip`) | `cli\contextindex.exe`, junto a `web\` | No: [añada la carpeta](#windows) |
-| Archivo de versión para Linux (`contextindex-<version>-linux-x64.tar.gz`, `linux-arm64`) | `cli/contextindex`, junto a `web/` | No: [cree un enlace](#linux) |
-| Archivo de versión para macOS (`contextindex-<version>-osx-arm64.tar.gz`) | `cli/contextindex`, junto a `web/` | No: [cree un enlace](#macos) |
+| Archivo de versión para Windows (`contextindex-<version>-win-x64.zip`) | `cli\contextindex.exe`, junto a `web\` | No: [añade la carpeta](#windows) |
+| Archivo de versión para Linux (`contextindex-<version>-linux-x64.tar.gz`, `linux-arm64`) | `cli/contextindex`, junto a `web/` | No: [crea un enlace](#linux) |
+| Archivo de versión para macOS (`contextindex-<version>-osx-arm64.tar.gz`) | `cli/contextindex`, junto a `web/` | No: [crea un enlace](#macos) |
 | Imagen de Docker | `/usr/local/bin/contextindex` dentro del contenedor | Dentro del contenedor, sí ([Docker](#docker)) |
 | Herramienta de .NET (`dotnet tool install -g`) | `~/.dotnet/tools` (en Windows, `%USERPROFILE%\.dotnet\tools`) | Sí, si el SDK de .NET añadió esa carpeta al `PATH` ([Herramienta de .NET](#net-tool)) |
 | Copia del código fuente | El proyecto `src/ContextIndex.Cli` | No: [instálala como herramienta de .NET](#from-source) o utiliza `dotnet run` |
 
 La carpeta `cli` de un archivo es **autónoma**: incluye su propio entorno de ejecución de .NET, por lo que no es necesario instalar .NET. No es un único
 archivo: el entorno de ejecución, los controladores de base de datos y las bibliotecas nativas (ONNX Runtime, SQLite) se encuentran junto al ejecutable. Añade la
-**carpeta** al `PATH` o cree un enlace al ejecutable; no copie solo el ejecutable a otro lugar.
+**carpeta** al `PATH` o crea un enlace al ejecutable; no copies solo el ejecutable a otro lugar.
 
 Tras cualquier cambio en el `PATH`, abre un terminal **nuevo**. Los terminales, editores y agentes de programación que ya estaban en ejecución conservan el `PATH`
 anterior hasta que los reinicies. Después, compruébalo:
@@ -71,7 +71,7 @@ contextindex --help
 
 - **Actualizaciones:** el nombre de la carpeta contiene la versión. Tras una [actualización](../installation/upgrading.md), cambia la entrada para que apunte a la
   nueva carpeta; de lo contrario, se seguirá ejecutando la CLI anterior (`contextindex --version` lo indica).
-- **Archivos bloqueados:** quite la marca de descarga del archivo comprimido **antes** de extraerlo (`Unblock-File .\contextindex-<version>-win-x64.zip`);
+- **Archivos bloqueados:** quita la marca de descarga del archivo comprimido **antes** de extraerlo (`Unblock-File .\contextindex-<version>-win-x64.zip`);
   de lo contrario, SmartScreen también puede bloquear `contextindex.exe` ([SmartScreen](../installation/windows.md#smartscreen)).
 - **winget, Scoop, Chocolatey:** ContextIndex no tiene paquetes en ellos. Utiliza el archivo de versión o, donde esté instalado el SDK de .NET 11, la
   [herramienta de .NET](#net-tool).
@@ -99,7 +99,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 ```
 
 Para todas las cuentas, y para un servidor instalado como [servicio de systemd](../installation/linux.md#3-install-as-a-server-systemd-system-service),
-cree el enlace en `/usr/local/bin`. Con el enlace `current` de esa estructura, el comando sigue automáticamente cada actualización:
+crea el enlace en `/usr/local/bin`. Con el enlace `current` de esa estructura, el comando sigue automáticamente cada actualización:
 
 ```bash
 sudo ln -sf /opt/contextindex/current/cli/contextindex /usr/local/bin/contextindex
@@ -114,7 +114,7 @@ Notas:
 - **El usuario del servicio:** el servicio de systemd se ejecuta como el usuario `contextindex` con el directorio de datos `/var/lib/contextindex`. La unidad
   inicia el host web mediante su ruta completa y no necesita el `PATH`. La CLI solo lee las variables de entorno y `--data`: ejecútala como usuario del
   servicio con `--data /var/lib/contextindex`, como se muestra arriba ([Ejecuta la CLI como usuario del servicio](../installation/linux.md#3-install-as-a-server-systemd-system-service)).
-- `ls -l "$(command -v contextindex)"` muestra adónde apunta el enlace; tras una actualización sin el enlace `current`, cree un enlace a la nueva carpeta.
+- `ls -l "$(command -v contextindex)"` muestra adónde apunta el enlace; tras una actualización sin el enlace `current`, crea un enlace a la nueva carpeta.
 
 ## macOS {#macos}
 

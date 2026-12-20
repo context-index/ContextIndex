@@ -64,7 +64,7 @@ mismo programa que el de `cli/` de los archivos de versión, pero depende del fr
 
 Cada versión incluye seis paquetes: `ContextIndex.Cli.<version>.nupkg` (el paquete que debes indicar al instalar) y un paquete por
 plataforma, `ContextIndex.Cli.<rid>.<version>.nupkg`, para `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` y `osx-arm64`, que contiene únicamente
-las bibliotecas nativas de esa plataforma (ONNX Runtime, SQLite). `dotnet tool install` elige el adecuado, así que descargue los seis (o, al menos, el
+las bibliotecas nativas de esa plataforma (ONNX Runtime, SQLite). `dotnet tool install` elige el adecuado, así que descarga los seis (o, al menos, el
 primero y el de tu plataforma) en una misma carpeta y verifícalos (`sha256sum -c SHA256SUMS.txt --ignore-missing` y la firma de `SHA256SUMS.txt`,
 [Verificar una descarga](../installation/verify-download.md#net-tool)).
 
@@ -82,7 +82,7 @@ no se publican allí. `--tool-path <dir>` en lugar de `-g` instala en una carpet
 La herramienta utiliza el mismo directorio de datos que el host web y la CLI del archivo de versión (`--data`, `ContextIndex__DataDirectory` o el valor
 predeterminado de la plataforma). Mantén la herramienta y el host web en la **misma versión**: los comandos habituales y el servidor MCP mediante stdio nunca actualizan un
 esquema de base de datos existente y rechazan uno más reciente ([Reglas del esquema](#schema-rules), [Actualización](../installation/upgrading.md)). Otras
-plataformas (por ejemplo, `osx-x64` o Alpine/musl) no disponen de un paquete de herramienta; utilice los archivos de versión o compile desde el código fuente.
+plataformas (por ejemplo, `osx-x64` o Alpine/musl) no disponen de un paquete de herramienta; utiliza los archivos de versión o compila desde el código fuente.
 
 :::tip[Añádela al PATH]
 
@@ -256,7 +256,7 @@ en [contextindex migrate](./migrate.md).
 | `2` | El comando no se ha podido ejecutar; una línea `error: …` explica el motivo (comando desconocido, opción desconocida u opción sin su valor, argumento ausente, error de validación, elemento no encontrado, conflicto, migración rechazada, copia de seguridad fallida, otro error de base de datos, falta `--yes` sin terminal, …). `migrate status`: la base de datos es de una versión más reciente. |
 | `3` | **No se ha podido conectar con un servidor** o este no ha respondido a tiempo: el servidor de base de datos PostgreSQL, el servidor de descarga de modelos o, en modo remoto, el servidor de ContextIndex (también sus respuestas `5xx` y `429`). Una línea `error:` indica con qué no se ha podido conectar y qué debes comprobar, por ejemplo, <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> Volver a intentarlo más tarde puede ayudar. |
 | `4` | Modo remoto: el servidor ha rechazado la clave de API (`401`: clave desconocida, caducada o revocada, o propietario deshabilitado) o su permiso (`403`: por ejemplo, una clave sin el ámbito `write` o `admin`). |
-| `service status` | `3`: instalado pero sin ejecutar; `4`: no instalado (consulte [contextindex service](./service.md#exit-codes)). |
+| `service status` | `3`: instalado pero sin ejecutar; `4`: no instalado (consulta [contextindex service](./service.md#exit-codes)). |
 
 Los scripts pueden interpretar `0` como éxito, volver a intentarlo con `3`, comprobar la clave con `4` y leer la salida para cualquier otro código.
 

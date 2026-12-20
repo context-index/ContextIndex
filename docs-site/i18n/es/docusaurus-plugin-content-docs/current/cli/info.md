@@ -54,7 +54,7 @@ camelCase.
 | `runtime` | El entorno de ejecución de .NET, por ejemplo, `.NET 11.0.0`. |
 | `runtimeIdentifier` | El identificador del entorno de ejecución de la compilación: `win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`, … |
 | `pluginApi` | La versión de la API de plugins con la que se comprueba la compatibilidad de los plugins. |
-| `dataDirectory` | El directorio de datos en uso (consulte [el directorio de datos](./index.md#the-data-directory)). |
+| `dataDirectory` | El directorio de datos en uso (consulta [el directorio de datos](./index.md#the-data-directory)). |
 | `database` | `Sqlite` o `PostgreSql`. |
 | `databaseSource` | De dónde procede la elección: `configuration` (variables de entorno), `database.json` (guardado por la configuración inicial o desde *Administración → Base de datos*) o `default` (SQLite en el directorio de datos). |
 | `connection` | La cadena de conexión de la base de datos de gestión, con la contraseña **ocultada**. |

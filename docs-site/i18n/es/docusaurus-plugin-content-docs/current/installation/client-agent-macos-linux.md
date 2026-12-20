@@ -148,7 +148,7 @@ herramienta de despliegue o con `sudo contextindex-agent configure --scope machi
    configuración del equipo bloqueada.
 3. **Registro.** Cada usuario conecta el ordenador una vez con `contextindex-agent enroll` y un código del panel
    (<span class="ci-ui" data-key="NavClientAgent">Agente cliente</span>); la dirección del servidor procede del perfil. Un código de
-   registro pertenece a un solo usuario y funciona una sola vez, así que nunca lo ponga en un perfil ni en un archivo de configuración
+   registro pertenece a un solo usuario y funciona una sola vez, así que nunca lo pongas en un perfil ni en un archivo de configuración
    compartido.
 
 **Permisos de privacidad.** macOS protege las carpetas de Escritorio, Documentos y Descargas: el agente puede necesitar el permiso del

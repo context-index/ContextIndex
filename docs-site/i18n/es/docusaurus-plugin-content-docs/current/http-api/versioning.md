@@ -36,7 +36,7 @@ versión MINOR. Estos se señalan en el CHANGELOG (en la aplicación: <span clas
 ContextIndex no envía encabezados de obsolescencia ni de retirada. Para mantener la compatibilidad:
 
 - lee las notas de la versión antes de actualizar y comprueba la versión con `/api/v1/health`;
-- genere los clientes a partir del documento `/openapi/v1.json` de la versión que ejecute (se genera a partir del código de esa versión);
+- genera los clientes a partir del documento `/openapi/v1.json` de la versión que ejecutes (se genera a partir del código de esa versión);
 - ignora las propiedades de respuesta que tu cliente no reconozca: pueden aparecer nuevas propiedades en las versiones MINOR, y las propiedades cuyo valor sea
   `null` se omiten de las respuestas.
 
@@ -65,7 +65,7 @@ Los límites de solicitudes protegen al servidor frente a scripts descontrolados
   (`InteractiveConcurrency`); las operaciones adicionales se ponen en cola y, cuando se supera la capacidad de la cola, la interfaz muestra
   <span class="ci-msg">Too many operations are running for your account. Please wait and try again.</span>
 - **Los cambios** en estos ajustes surten efecto tras reiniciar.
-- Las solicitudes rechazadas se contabilizan en el análisis de solicitudes (`rateLimited`); consulte [Análisis de la API](../user-guide/api-analytics.mdx).
+- Las solicitudes rechazadas se contabilizan en el análisis de solicitudes (`rateLimited`); consulta [Análisis de la API](../user-guide/api-analytics.mdx).
 
 :::tip[Muchas solicitudes desde un solo script]
 
@@ -125,7 +125,7 @@ límites, también figuran en `/api/docs`.
 | Notas de memoria del chat | 20 000 caracteres |
 | Cualquier otro cuerpo de solicitud | El límite predeterminado del servidor web (30 000 000 bytes, aproximadamente 28.6 MB) |
 
-Las solicitudes de mayor tamaño reciben una respuesta `413`; consulte [Errores](./errors.md#too-large).
+Las solicitudes de mayor tamaño reciben una respuesta `413`; consulta [Errores](./errors.md#too-large).
 
 ## Operaciones de larga duración y tiempos de espera {#long-running-operations}
 
