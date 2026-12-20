@@ -13,7 +13,7 @@ El **Panel de operaciones** ofrece al administrador una visión general: si los 
 si el equipo está sometido a carga, si hay errores o alertas abiertas y cuánto espacio se utiliza. Cada apartado enlaza a la página con los
 detalles.
 
-Ábralo en la barra lateral, en **Supervisión → Panel de operaciones** (dirección `/operations`). Solo lo ven los administradores. Se actualiza
+Ábrelo en la barra lateral, en **Supervisión → Panel de operaciones** (dirección `/operations`). Solo lo ven los administradores. Se actualiza
 automáticamente cada 30 segundos mientras la pestaña del navegador está visible; <span class="ci-ui" data-key="Refresh">Actualizar</span> carga los datos de inmediato y
 <span class="ci-ui" data-key="NavOverview">Resumen</span> vuelve al [Resumen](./overview).
 
@@ -62,7 +62,7 @@ automáticamente cada 30 segundos mientras la pestaña del navegador está visib
 La línea bajo el título muestra <span class="ci-ui">Versión … · modo … · activo desde hace … · actualizado …</span>: la versión de ContextIndex, el
 [modo de despliegue](../administration/deployment-modes) (Local o Central), cuánto tiempo lleva el proceso en funcionamiento y cuándo se
 cargaron los datos del panel. Cuando se desactiva la recopilación en la [configuración de supervisión](../administration/monitoring), aparece una nota que indica
-<span class="ci-ui" data-key="MonitoringDisabledTitle">La supervisión está deshabilitada</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">No se registran nuevas métricas. Habilite la recopilación en la
+<span class="ci-ui" data-key="MonitoringDisabledTitle">La supervisión está deshabilitada</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">No se registran nuevas métricas. Habilita la recopilación en la
 configuración de supervisión.</span>
 
 ## Tarjetas {#tiles}
@@ -121,19 +121,19 @@ la barra superior.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg" data-key="OperationsLoadFailed">No se pudo cargar el panel de operaciones.</span> | No se ha podido leer la base de datos. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; compruebe el registro del servidor y [Diagnóstico](../administration/diagnostics). Si falla una actualización automática, se conservan los últimos datos del panel y se vuelve a intentar 30 segundos después. |
-| <span class="ci-ui" data-key="HistoryEmpty">Aún no hay muestras en este periodo.</span> | No hay muestras de recursos en la última hora (la supervisión acaba de iniciarse o está desactivada). | Espere un minuto; compruebe que la supervisión esté habilitada. |
+| <span class="ci-msg" data-key="OperationsLoadFailed">No se pudo cargar el panel de operaciones.</span> | No se ha podido leer la base de datos. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; comprueba el registro del servidor y [Diagnóstico](../administration/diagnostics). Si falla una actualización automática, se conservan los últimos datos del panel y se vuelve a intentar 30 segundos después. |
+| <span class="ci-ui" data-key="HistoryEmpty">Aún no hay muestras en este periodo.</span> | No hay muestras de recursos en la última hora (la supervisión acaba de iniciarse o está desactivada). | Espera un minuto; comprueba que la supervisión esté habilitada. |
 | <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span> | No hay solicitudes a la API ni llamadas MCP en las últimas 24 horas. | Es lo previsto hasta que se conecte un cliente: consulte [Conectar un cliente](../mcp/connect-a-client). |
 
 ## Casos de uso {#use-cases}
 
 - **La comprobación matutina.** *Estado del índice* con <span class="ci-ui">0 con errores</span>, *Actualidad del índice* con <span class="ci-ui" data-key="Fresh">Actualizado</span>,
   *Alertas abiertas* con <span class="ci-ui" data-key="NoneOpen">Ninguna abierta</span>: no hay nada que hacer.
-- **Un proyecto tiene errores.** Haga clic en *Proyectos* o en la fila *Ejecuciones de indexación*, abra la ejecución fallida y lea su diagnóstico (consulte
+- **Un proyecto tiene errores.** Haz clic en *Proyectos* o en la fila *Ejecuciones de indexación*, abre la ejecución fallida y lee su diagnóstico (consulta
   [Problemas de indexación](../troubleshooting/indexing-problems)).
-- **La búsqueda no encuentra documentos nuevos.** Hay *Embeddings pendientes*: los embeddings aún se están calculando; supervise su evolución en [Rendimiento de los
+- **La búsqueda no encuentra documentos nuevos.** Hay *Embeddings pendientes*: los embeddings aún se están calculando; supervisa su evolución en [Rendimiento de los
   modelos](./model-performance).
-- **Los agentes indican que ContextIndex va lento.** Compare *Tendencias de la API y de MCP* con *Uso de recursos* y, a continuación, abra [Análisis de
+- **Los agentes indican que ContextIndex va lento.** Compara *Tendencias de la API y de MCP* con *Uso de recursos* y, a continuación, abre [Análisis de
   MCP](./mcp-analytics).
 - **Espacio.** *Libre en el volumen de datos* y *Tamaño de la base de datos y del índice*: consulte [El directorio de datos](../administration/data-directory).
 

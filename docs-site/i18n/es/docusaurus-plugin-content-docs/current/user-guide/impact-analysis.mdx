@@ -1,6 +1,6 @@
 ---
 title: Análisis de impacto
-description: Qué se rompe si cambia una tabla, una clase o una funcionalidad. Los parámetros, el grafo de dependencias con sus evidencias, el informe con el impacto confirmado y posible, las referencias sin resolver, los ciclos, la exportación Mermaid y lo que demuestra y no demuestra el resultado.
+description: Qué se rompe si cambias una tabla, una clase o una funcionalidad. Los parámetros, el grafo de dependencias con sus evidencias, el informe con el impacto confirmado y posible, las referencias sin resolver, los ciclos, la exportación Mermaid y lo que demuestra y no demuestra el resultado.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -10,10 +10,10 @@ description: Qué se rompe si cambia una tabla, una clase o una funcionalidad. L
 import Screenshot from '@site/src/components/Screenshot';
 
 **Análisis de impacto** responde a una pregunta: *Si cambio esto, ¿qué se rompe?* A partir de una entidad (una tabla, una clase, una funcionalidad, un
-endpoint, …), sigue las relaciones indexadas hasta todo lo que depende de ella, en todos los proyectos que usted puede leer, y separa
+endpoint, …), sigue las relaciones indexadas hasta todo lo que depende de ella, en todos los proyectos que puedes leer, y separa
 el impacto **confirmado** del impacto **posible**.
 
-Abra <span class="ci-ui" data-key="NavImpactAnalysis">Análisis de impacto</span> en la barra lateral (dirección `/impact`), o utilice el botón Impacto de una entidad, una tabla o una
+Abre <span class="ci-ui" data-key="NavImpactAnalysis">Análisis de impacto</span> en la barra lateral (dirección `/impact`), o utiliza el botón Impacto de una entidad, una tabla o una
 entidad relacionada de un resultado de búsqueda.
 
 <Screenshot
@@ -39,13 +39,13 @@ entidad relacionada de un resultado de búsqueda.
    - <span class="ci-ui" data-key="GraphMaxDepth">Profundidad máxima</span>: cuántas relaciones se pueden recorrer desde el destino, desde 1 hasta el límite del administrador (límites del grafo en
      [Configuración](../administration/settings)); el valor predeterminado procede de esa misma configuración.
    - <span class="ci-ui" data-key="MinimumCertainty">Certeza mínima</span>: <span class="ci-ui" data-key="CertaintyVerified">verificado</span>, <span class="ci-ui" data-key="CertaintyDocumented">documentado</span> (predeterminado) o
-     <span class="ci-ui" data-key="CertaintyInferred">inferido</span>. Solo se siguen las relaciones con al menos este nivel de certeza (véase [Certeza](./knowledge-explorer#certainty)).
+     <span class="ci-ui" data-key="CertaintyInferred">inferido</span>. Solo se siguen las relaciones con al menos este nivel de certeza (consulta [Certeza](./knowledge-explorer#certainty)).
    - <span class="ci-ui" data-key="Analyze">Analizar</span>.
 4. <span class="ci-ui" data-key="GraphDirection">Dirección del grafo</span> del grafo que aparece debajo: <span class="ci-ui" data-key="DirectionUpstream">Ascendente (usado por)</span> (predeterminado: lo que depende del
    destino), <span class="ci-ui" data-key="DirectionDownstream">Descendente (depende de)</span> o <span class="ci-ui" data-key="DirectionBoth">Ambas direcciones</span>. Solo cambia el grafo, no
    el informe.
 5. El <span class="ci-ui" data-key="DependencyGraph">Grafo de dependencias</span> (<span class="ci-ui">profundidad ≤ …</span>), con las vistas <span class="ci-ui" data-key="GraphTab">Grafo</span> y <span
-   class="ci-ui" data-key="ListTab">Lista</span>. Ajuste el zoom con − / + y encuadre el grafo con el botón del marco; arrastre o use el desplazamiento para moverse; haga clic en un nodo para seleccionarlo. Cada nodo
+   class="ci-ui" data-key="ListTab">Lista</span>. Ajusta el zoom con − / + y encuadra el grafo con el botón del marco; arrastra o usa el desplazamiento para moverte; haz clic en un nodo para seleccionarlo. Cada nodo
    muestra su tipo, nombre, proyecto y cómo se relaciona. La leyenda inferior identifica los estilos de línea (<span class="ci-ui" data-key="LegendVerified">Arista verificada</span>, <span
    class="ci-ui" data-key="LegendDocumented">Solo documentada</span>, <span class="ci-ui" data-key="LegendInferred">Inferida</span>). Debajo: <span class="ci-ui">… ciclos contraídos</span>, <span class="ci-ui">…
    entidades</span> y <span class="ci-ui" data-key="GraphTruncatedShort">truncado</span> cuando se ha alcanzado el límite.
@@ -55,7 +55,7 @@ entidad relacionada de un resultado de búsqueda.
 
 Cada análisis es un enlace (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); se omiten los valores que coinciden con los predeterminados.
 
-Antes de elegir un destino: <span class="ci-ui" data-key="ImpactEmptyTitle">Elija una entidad de destino</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Introduzca la clave o el nombre exacto de una tabla, clase,
+Antes de elegir un destino: <span class="ci-ui" data-key="ImpactEmptyTitle">Elige una entidad de destino</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Introduce la clave o el nombre exacto de una tabla, clase,
 funcionalidad u otra entidad para ver qué depende de ella.</span>
 
 ## El informe {#the-report}
@@ -78,7 +78,7 @@ funcionalidad u otra entidad para ver qué depende de ella.</span>
    posibles</span> y los <span class="ci-ui" data-key="AffectedProjects">Proyectos afectados</span>. <span class="ci-ui">Incluye … partes</span> enumera los miembros que
    pertenecen al destino (las columnas de una tabla, por ejemplo), que se analizan junto con él.
 3. <span class="ci-ui" data-key="ConfirmedImpact">Impacto confirmado</span>: <span class="ci-ui" data-key="ConfirmedImpactHint">Todas las relaciones de la ruta de dependencias están verificadas en el código o el esquema.</span>
-4. <span class="ci-ui" data-key="PossibleImpact">Impacto posible</span>: <span class="ci-ui" data-key="PossibleImpactHint">Al menos una relación de la ruta solo está documentada o inferida. Compruebe las
+4. <span class="ci-ui" data-key="PossibleImpact">Impacto posible</span>: <span class="ci-ui" data-key="PossibleImpactHint">Al menos una relación de la ruta solo está documentada o inferida. Comprueba las
    evidencias antes de confiar en ella.</span>
 
 Ambas tablas tienen las columnas <span class="ci-ui" data-key="AccelerationComponent">Componente</span> (con su ubicación y <span class="ci-ui" data-key="Uncommitted">sin confirmar</span> cuando la ruta
@@ -106,16 +106,16 @@ entidad con la certeza seleccionada. Esto no demuestra que nada dependa de ella.
 
 | Mensaje | Causa | Qué hacer |
 |---|---|---|
-| Una lista <span class="ci-ui" data-key="AmbiguousEntity">Varias entidades coinciden con este nombre.</span> | El nombre coincide con varias entidades. | Elija una; el análisis se ejecuta con su clave. |
-| Una entidad que no se ha encontrado, con <span class="ci-ui" data-key="ImpactNotFoundHint">Compruebe la ortografía o busque entidades similares en el explorador de conocimiento.</span> | Clave o nombre desconocidos, o un proyecto que usted no puede leer. | <span class="ci-ui" data-key="SearchSimilarEntities">Buscar entidades similares</span>. |
-| <span class="ci-msg">… tuvo … archivos con errores en su último índice, por lo que los resultados de ese proyecto pueden estar incompletos.</span> | La última ejecución de un proyecto afectado no pudo leer algunos archivos. | Corrija los archivos ([Trabajos de indexación](./indexing-jobs)) y vuelva a indexar. |
+| Una lista <span class="ci-ui" data-key="AmbiguousEntity">Varias entidades coinciden con este nombre.</span> | El nombre coincide con varias entidades. | Elige una; el análisis se ejecuta con su clave. |
+| Una entidad que no se ha encontrado, con <span class="ci-ui" data-key="ImpactNotFoundHint">Comprueba la ortografía o busca entidades similares en el explorador de conocimiento.</span> | Clave o nombre desconocidos, o un proyecto que no puedes leer. | <span class="ci-ui" data-key="SearchSimilarEntities">Buscar entidades similares</span>. |
+| <span class="ci-msg">… tuvo … archivos con errores en su último índice, por lo que los resultados de ese proyecto pueden estar incompletos.</span> | La última ejecución de un proyecto afectado no pudo leer algunos archivos. | Corrige los archivos ([Trabajos de indexación](./indexing-jobs)) y vuelve a indexar. |
 
 ## Casos de uso {#use-cases}
 
 - **Antes de un cambio de esquema.** Destino `table:orders`, certeza mínima *verificado*: el código que lee o escribe en la tabla, confirmado por el
   analizador sintáctico. Después, *documentado* para los informes y documentos que la describen.
-- **Antes de quitar una clase.** Seleccione la clave de la clase como destino, profundidad 3, *Ascendente*: todo lo que la llama o hereda de ella, también en proyectos vinculados.
-- **Para una revisión o una solicitud de cambio.** *Copiar Mermaid* y pegue el diagrama en el ticket.
+- **Antes de quitar una clase.** Selecciona la clave de la clase como destino, profundidad 3, *Ascendente*: todo lo que la llama o hereda de ella, también en proyectos vinculados.
+- **Para una revisión o una solicitud de cambio.** *Copiar Mermaid* y pega el diagrama en el ticket.
 
 ## Páginas relacionadas {#related}
 

@@ -16,19 +16,19 @@ muestra cada componente con el tema vigente (el tema claro o el tema de plugin e
 | Archivo | Finalidad |
 |---|---|
 | `wwwroot/css/tokens.css` | Tokens de diseño (propiedades personalizadas `--ci-*`) del tema claro, el único tema de ContextIndex (`:root`, `[data-theme="light"]`) |
-| `wwwroot/css/fonts.css` | Reglas `@font-face` de las fuentes autoalojadas en `wwwroot/fonts` (SIL OFL 1.1, consulte [Localización: Fuentes](./localization.md#fonts)) |
+| `wwwroot/css/fonts.css` | Reglas `@font-face` de las fuentes autoalojadas en `wwwroot/fonts` (SIL OFL 1.1, consulta [Localización: Fuentes](./localization.md#fonts)) |
 | `wwwroot/css/base.css` | Valores predeterminados de los elementos, contorno de foco, selección, barras de desplazamiento, movimiento reducido (las animaciones terminan de inmediato y las transiciones se desactivan), enlace para saltar al contenido |
 | `wwwroot/css/layout.css` | Estructura de la aplicación (barra lateral, panel lateral, barra superior), contenedor de página, cuadrículas de página, tarjeta de inicio de sesión, reglas de impresión |
 | `wwwroot/css/forms.css` | Campos, etiquetas, campos de entrada, selectores, casillas de verificación e interruptores, botones de opción, grupos de campos, cuadrículas de formulario |
 | `wwwroot/css/utilities.css` | Pequeñas utilidades de disposición y texto (`ci-stack`, `ci-cluster`, `ci-grid`, `ci-mono`, `ci-muted` …) y la regla de Cytoscape del explorador de grafos |
 | `wwwroot/css/tables.css` | [Tablas adaptables](#responsive-tables): prioridades de columna (`ci-col-*`), valores combinados (`ci-merge-*`), valores truncados (`Truncated`) y acciones de fila (`RowActions`), según la anchura del contenedor de la tabla |
-| `wwwroot/css/rtl.css` | Lo que las propiedades lógicas no pueden expresar para las páginas de derecha a izquierda (consulte [Localización: De derecha a izquierda](./localization.md#right-to-left-arabic)) |
+| `wwwroot/css/rtl.css` | Lo que las propiedades lógicas no pueden expresar para las páginas de derecha a izquierda (consulta [Localización: De derecha a izquierda](./localization.md#right-to-left-arabic)) |
 | `wwwroot/css/motion.css` | El [catálogo de movimiento](#motion): las quince animaciones de carga, sus versiones con movimiento reducido y la pausa fuera de pantalla |
 | `wwwroot/js/theme-init.js` | Aplica el tema antes del primer renderizado (`data-theme`, `data-ci-theme` en `<html>`: la elección guardada, el tema oscuro de plugin con un sistema operativo oscuro o, en su defecto, el claro; la migración de la antigua elección oscura), y `ci-rm` con `prefers-reduced-motion` |
 | `wwwroot/js/motion.js` | Mantiene `ci-rm` actualizado, pausa las animaciones que están fuera de pantalla (`data-offscreen`) o en una pestaña oculta (`ci-tab-hidden`), incluidas las de SMIL |
 | `wwwroot/js/ci.js` | Módulo ES: tema, portapapeles, utilidades de `<dialog>`, atajos de teclado, foco itinerante, utilidades para cuadros de lista y paletas, desplazamiento del grafo |
 | `wwwroot/js/graph-explorer.js` | El explorador de grafos |
-| `wwwroot/js/api-docs-csp.js` | Asigna el nonce de la página a los elementos de estilo que crea la referencia de la API (consulte [Content-Security-Policy](#content-security-policy)) |
+| `wwwroot/js/api-docs-csp.js` | Asigna el nonce de la página a los elementos de estilo que crea la referencia de la API (consulta [Content-Security-Policy](#content-security-policy)) |
 | `Components/UI/*` | La biblioteca de componentes (espacio de nombres `ContextIndex.Web.Components.UI`) |
 | `*.razor.css` | Estilos de ámbito de componente (aislamiento de CSS). Las páginas envuelven su marcado en `<div class="ci-page">` para que funcione `::deep`. |
 
@@ -70,7 +70,7 @@ El movimiento reducido (`prefers-reduced-motion`, `ci-rm`) y los colores forzado
 | Espaciado, radio, movimiento | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (el brillo del esqueleto de carga, adaptado al tema) y `motion-glow` (la intensidad del resplandor del aura de las tareas largas) |
 | Disposición | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
-Utilice tokens, nunca colores literales, en los estilos de los componentes.
+Utiliza tokens, nunca colores literales, en los estilos de los componentes.
 
 ### Contraste (WCAG 2.2 AA) {#contrast}
 
@@ -81,17 +81,17 @@ marcas de los gráficos), sobre las superficies en las que se sitúan (3:1): 122
 |---|---|---|
 | Claro | `text-dim` / `line-number` sobre `surface-3`: 4.77 | `chart-1` sobre `surface`: 3.30 |
 
-Cuando cambie un token, vuelva a comprobar los pares. Un tema de plugin lo comprueba su plugin (el plugin Dark Mode comprueba los mismos pares).
+Cuando cambies un token, vuelve a comprobar los pares. Un tema de plugin lo comprueba su plugin (el plugin Dark Mode comprueba los mismos pares).
 
 ## Marca {#brand}
 
 El símbolo, las composiciones de marca y los iconos están en `docs/brand` (su `README.md` es la guía de marca: archivos, colores, logotipo tipográfico, área de protección y
-tamaños mínimos). Utilice los archivos tal como están; no los redibuje, cambie de color ni altere sus proporciones. En la interfaz, los colores de marca son los
+tamaños mínimos). Utiliza los archivos tal como están; no los redibujes, cambies de color ni alteres sus proporciones. En la interfaz, los colores de marca son los
 tokens `--ci-brand-*`, por lo que el símbolo utiliza la variante clara en el tema claro y la variante oscura en un tema oscuro de plugin. El logotipo tipográfico utiliza
 Space Grotesk SemiBold, siempre en alfabeto latino, también en las páginas en árabe.
 
 Las imágenes ráster que sirve la aplicación web (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
-`site.webmanifest` en `wwwroot`) se generan a partir de `favicon.svg` y `app-icon.svg`: cuando cambie un archivo de origen, vuelva a renderizarlas con sus
+`site.webmanifest` en `wwwroot`) se generan a partir de `favicon.svg` y `app-icon.svg`: cuando cambies un archivo de origen, vuelve a renderizarlas con sus
 tamaños exactos en píxeles. El sitio de documentación utiliza copias de las composiciones de marca en `docs-site/static/img/brand`.
 
 ## Componentes {#components}
@@ -112,7 +112,7 @@ tamaños exactos en píxeles. El sitio de documentación utiliza copias de las c
 | Estados | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
 | Datos en tiempo real | `PageVisibility` (la API Page Visibility mediante `ci.visibility`) y `Poller` (actualización periódica que se pausa mientras la pestaña está oculta y se ejecuta una vez cuando vuelve a estar visible) |
 
-Nunca abra un cuadro de diálogo encima de otro: muestre el siguiente paso dentro de él.
+Nunca abras un cuadro de diálogo encima de otro: muestra el siguiente paso dentro de él.
 
 ### Gráficos {#charts}
 
@@ -231,9 +231,9 @@ Las acciones y la información nunca deben tener el mismo aspecto:
 Cada problema de validación se muestra donde se produce y nada depende solo del color:
 
 - **Campo:** `TextField`, `NumberField`, `Select` y `PathInput` reciben `Error` (o un `State` de error): borde de error, mensaje debajo del
-  campo con un icono, `aria-invalid="true"` y `aria-describedby` apuntando al mensaje. Asigne un `Id` estable a los campos validados.
+  campo con un icono, `aria-invalid="true"` y `aria-describedby` apuntando al mensaje. Asigna un `Id` estable a los campos validados.
 - **Sección:** `Section ErrorCount="n"` dibuja el borde de error y un marcador en el borde inicial (a la derecha en árabe) y añade una etiqueta «n
-  problemas» al encabezado (consulte [Localización: Recuentos y plurales](./localization.md#counts-and-plurals)).
+  problemas» al encabezado (consulta [Localización: Recuentos y plurales](./localization.md#counts-and-plurals)).
 - **Asistente:** `Stepper Invalid` marca los pasos con problemas («!» y «Requiere atención» en lugar de la marca de verificación).
 - **Resumen:** `ErrorSummary Issues=… Attempt=…` es un aviso de alerta que enumera cada problema como un botón «Etiqueta: mensaje» que desplaza la vista hasta
   el campo y sitúa el foco en él (`ci.form.focusField`). Cuando cambia `Attempt` (ha fallado un envío), el campo del primer problema recibe el
@@ -315,15 +315,15 @@ con `sandbox` (sin scripts ni acceso al mismo origen).
   `PageTitle`: el componente añade `· ContextIndex`, o el nombre de producto de un plugin de imagen de marca (marca blanca). Una prueba
   falla con cualquier otro `PageTitle`.
 - **Secretos y rutas.** Los secretos se muestran una sola vez (al crear una clave de API) y nunca más; las rutas del servidor solo se muestran a los administradores.
-- **Localización.** Todo el texto procede de los archivos de recursos; la prueba de integridad falla si encuentra texto en inglés escrito directamente en el marcado (consulte
+- **Localización.** Todo el texto procede de los archivos de recursos; la prueba de integridad falla si encuentra texto en inglés escrito directamente en el marcado (consulta
   [Localización](./localization.md)).
-- **De derecha a izquierda.** Utilice únicamente propiedades lógicas; los iconos direccionales se reflejan automáticamente; el código, las rutas, los identificadores y los números de las tablas mantienen la dirección
-  de izquierda a derecha (consulte [Localización: De derecha a izquierda](./localization.md#right-to-left-arabic)).
+- **De derecha a izquierda.** Utiliza únicamente propiedades lógicas; los iconos direccionales se reflejan automáticamente; el código, las rutas, los identificadores y los números de las tablas mantienen la dirección
+  de izquierda a derecha (consulta [Localización: De derecha a izquierda](./localization.md#right-to-left-arabic)).
 - **Diseño adaptable.** La barra lateral se convierte en un panel desplegable por debajo de 1024 px; las páginas no deben presentar desplazamiento horizontal a 390 px. Las tablas se ajustan al contenedor en el que
   se encuentran a partir de 1200 px ([tablas adaptables](#responsive-tables)); el desplazamiento dentro de la región propia de una tabla es el último recurso en
   teléfonos.
 - **Páginas sin márgenes interiores.** Una página cuyo elemento raíz tiene `ci-page-fullbleed` (el chat de IA) ocupa toda el área de contenido situada bajo la barra superior sin
-  relleno y se desplaza dentro de sus propias regiones; aplique `position: relative` a los contenedores con desplazamiento para que los textos ocultos visualmente permanezcan dentro de
+  relleno y se desplaza dentro de sus propias regiones; aplica `position: relative` a los contenedores con desplazamiento para que los textos ocultos visualmente permanezcan dentro de
   ellos.
 
 ## Tablas adaptables {#responsive-tables}
@@ -332,7 +332,7 @@ Un `DataTable` se ajusta al contenedor en el que se encuentra: su región de des
 se adaptan al ancho del contenedor de la tabla, no al de la ventana: la misma tabla se ajusta a una sección de ancho completo a 1200 px, a una tarjeta de la mitad del ancho
 a 1440 px y a un teléfono. `ResponsiveTableTests` (E2E) comprueba todas las páginas con tablas a 1200 y 1440 px.
 
-- **Prioridad de las columnas.** Marque las columnas menos importantes en el encabezado y en la celda de cada fila con `ci-col-{tier}`: la columna solo se muestra
+- **Prioridad de las columnas.** Marca las columnas menos importantes en el encabezado y en la celda de cada fila con `ci-col-{tier}`: la columna solo se muestra
   mientras el contenedor tenga al menos el ancho correspondiente: `sm` 480 px, `md` 640 px, `lg` 860 px (una tabla de ancho completo a 1200 px), `xl` 1060 px (una
   tabla de ancho completo a 1440 px), `xxl` 1240 px. Las columnas sin marcar se muestran siempre.
 - **Valores combinados.** `ci-merge-{tier}` muestra un elemento solo mientras las columnas `ci-col-{tier}` están ocultas, de modo que el valor de una columna oculta
@@ -343,7 +343,7 @@ a 1440 px y a un teléfono. `ResponsiveTableTests` (E2E) comprueba todas las pá
   `LabelsFrom` (la etiqueta se mantiene como nombre accesible y se convierte en la información emergente; `Labels="false"`: siempre iconos), un único menú *Acciones*
   por debajo de `MenuBelow`. Los atributos adicionales (`data-testid`) se aplican únicamente al botón de la fila.
 - **MinWidth.** `DataTable MinWidth` es el recurso para teléfonos (por debajo de ese ancho, la tabla se desplaza dentro de su región), no el ancho para escritorio:
-  manténgalo bajo (320 px) y deje que las prioridades ajusten la tabla.
+  mantenlo bajo (320 px) y deja que las prioridades ajusten la tabla.
 
 ## Pruebas {#tests}
 

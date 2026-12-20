@@ -1,6 +1,6 @@
 ---
 title: "contextindex models"
-description: "Liste, descargue, verifique y elimine los modelos de embeddings locales desde la línea de comandos, con aceptación de licencias, réplicas e instalación sin conexión."
+description: "Lista, descarga, verifica y elimina los modelos de embeddings locales desde la línea de comandos, con aceptación de licencias, réplicas e instalación sin conexión."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -71,21 +71,21 @@ URL) antes de que comience la descarga.
 
 ### Réplicas e instalación sin conexión {#mirrors-and-offline-installation}
 
-De forma predeterminada, los archivos proceden del repositorio original del modelo en Hugging Face. Para redes corporativas, establezca
+De forma predeterminada, los archivos proceden del repositorio original del modelo en Hugging Face. Para redes corporativas, establece
 `ContextIndex__Models__DownloadBaseUrl` en una réplica compatible con Hugging Face (con la misma estructura de rutas,
 `{base}/{organization}/{repository}/resolve/{revision}/{file}`). La comprobación SHA-256 se aplica en ambos casos.
 
-Si no dispone de acceso a la red, copie los archivos del modelo (para el modelo predeterminado, `model.onnx` y `tokenizer.json`) en
-`<data>/models/<model>` y ejecute `contextindex models verify <model>`.
+Si no dispones de acceso a la red, copia los archivos del modelo (para el modelo predeterminado, `model.onnx` y `tokenizer.json`) en
+`<data>/models/<model>` y ejecuta `contextindex models verify <model>`.
 
 ### Errores {#download-errors}
 
 | Mensaje | Código de salida | Causa y solución |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | No es un identificador del catálogo. `contextindex models list` muestra los identificadores. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | La descarga (o la réplica) proporcionó bytes distintos. No se ha instalado nada; vuelva a intentarlo y compruebe la réplica. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | La descarga (o la réplica) proporcionó bytes distintos. No se ha instalado nada; vuelve a intentarlo y comprueba la réplica. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | El servidor envió más datos de los permitidos por el catálogo. No se ha instalado nada. |
-| `Unhandled exception. System.Net.Http.HttpRequestException: …` | otro | No hay conexión con el servidor de descargas (sin conexión, proxy, cortafuegos, URL incorrecta de la réplica). Compruebe la red o utilice una réplica o la instalación sin conexión. |
+| `Unhandled exception. System.Net.Http.HttpRequestException: …` | otro | No hay conexión con el servidor de descargas (sin conexión, proxy, cortafuegos, URL incorrecta de la réplica). Comprueba la red o utiliza una réplica o la instalación sin conexión. |
 
 ## models verify {#models-verify}
 

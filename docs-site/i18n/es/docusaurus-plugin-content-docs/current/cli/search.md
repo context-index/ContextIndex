@@ -1,6 +1,6 @@
 ---
 title: "contextindex search"
-description: "Busque en el índice desde la línea de comandos: modos, filtro por proyecto, número de resultados, formato de salida y advertencias."
+description: "Busca en el índice desde la línea de comandos: modos, filtro por proyecto, número de resultados, formato de salida y advertencias."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -16,7 +16,7 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 
 | Argumento / opción | Predeterminado | Efecto |
 |---|---|---|
-| `<query>` | obligatorio | El texto de búsqueda. Varias palabras forman una sola consulta (`search order status` busca «order status»); escríbala entre comillas para conservar los caracteres del shell. |
+| `<query>` | obligatorio | El texto de búsqueda. Varias palabras forman una sola consulta (`search order status` busca «order status»); escríbela entre comillas para conservar los caracteres del shell. |
 | `--project <id>` | todos los proyectos | Busca en un proyecto. La CLI lee todos los proyectos (actúa como lector local). |
 | `--mode <mode>` | `hybrid` | `hybrid` (palabras clave y embeddings combinados), `keyword` (solo búsqueda de texto completo) o `semantic` (solo embeddings). |
 | `--limit <n>` | `10` | Resultados que se muestran: el tamaño de página de la primera página, limitado al intervalo entre 1 y el tamaño máximo de página configurado (*Configuración*, predeterminado `50`). Si no es un número: `10`. |
@@ -43,7 +43,7 @@ solo aprobados, solo con commit) no están disponibles aquí.
 
 - La primera línea: el número **total** de coincidencias (no solo las que se muestran), el modo **utilizado** y el tiempo en
   milisegundos. Mientras hay un plugin reordenador de búsqueda seleccionado, termina con `, reranked by <name>` o, cuando el reordenador no se
-  usó esta vez, `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Consulte
+  usó esta vez, `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Consulta
   [Reordenación](../user-guide/search#reranking).
 - Cada resultado: `[score] project:source/path:start-end  (matched by) title`, seguido de un máximo de **seis líneas** del extracto, con una sangría
   de cuatro espacios. `source` es el nombre de la carpeta de origen y `start-end`, el intervalo de líneas del extracto. «Matched by» es `keyword`,
@@ -78,7 +78,7 @@ contextindex search "order status" --project shop --mode keyword --limit 3
 contextindex search "Kündigung Vertrag" --mode semantic        # multilingual embeddings
 ```
 
-PowerShell no requiere una sintaxis distinta; escriba la consulta entre comillas de la misma forma.
+PowerShell no requiere una sintaxis distinta; escribe la consulta entre comillas de la misma forma.
 
 ## Páginas relacionadas {#related-pages}
 

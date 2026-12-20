@@ -42,7 +42,7 @@ confirmación con el registro de instalación.
 CUDA no se puede usar en WSL 2 (Subsistema de Windows para Linux): la detección de dispositivos de ONNX Runtime lee `/sys/class/drm`,
 que WSL 2 no tiene (solo `/dev/dxg`), así que el proveedor de ejecución CUDA no encontraría ninguna GPU allí. *Aceleración por GPU* marca
 la oferta y el componente del runtime de CUDA como **No disponible** con este motivo y no descarga el runtime (unos 0,7 GB) en vano.
-Para embeddings en la GPU, ejecute ContextIndex en Windows (DirectML está integrado, o el CUDA de este plugin) o en Linux nativo con el
+Para embeddings en la GPU, ejecuta ContextIndex en Windows (DirectML está integrado, o el CUDA de este plugin) o en Linux nativo con el
 controlador de NVIDIA. El Monitor del sistema sigue mostrando la GPU de NVIDIA en WSL 2 — mediante `nvidia-smi`, `/proc/driver/nvidia` del
 controlador del núcleo de NVIDIA, o la biblioteca del controlador de Windows en `/usr/lib/wsl/lib` — y marca el entorno junto a ella como
 **WSL 2**. Tampoco se ofrece en WSL 2 la compilación CUDA de llama.cpp para los modelos de chat (no se ha verificado allí): los modelos de chat se ejecutan en el procesador.
@@ -58,18 +58,18 @@ En Linux, *Aceleración por GPU* muestra CUDA como **No disponible**, con el con
   directorio de datos.
 - **TensorRT** (el proveedor para centros de datos) no se ofrece: ONNX Runtime solo lo publica como una biblioteca que debe estar junto a su propia
   biblioteca principal, algo que un plugin no puede hacer sin un segundo ONNX Runtime. Ejecutarlo requeriría un proceso de trabajo aparte con la compilación
-  para GPU de ONNX Runtime; solicítelo si lo necesita.
+  para GPU de ONNX Runtime; solicítalo si lo necesitas.
 - Arm64 y macOS: NVIDIA no publica ninguna compilación CUDA de ONNX Runtime para ellos; en un Mac, CoreML viene integrado en ContextIndex.
 
 ## Instalación {#install}
 
 1. *Administración → Plugins → Catálogo de plugins*: el catálogo indica para cada plugin si es adecuado para este equipo (sistema operativo,
-   arquitectura del procesador, una GPU NVIDIA) y por qué no. Haga clic en **Instalar** en *NVIDIA acceleration*, confirme las condiciones de plugin gratuito y
+   arquitectura del procesador, una GPU NVIDIA) y por qué no. Haz clic en **Instalar** en *NVIDIA acceleration*, confirma las condiciones de plugin gratuito y
    **apruebe** el plugin.
-2. *Puntos de extensión → Aceleración por hardware*: active *NVIDIA acceleration*. Varios paquetes de aceleración pueden estar activos a la vez (NVIDIA, AMD,
+2. *Puntos de extensión → Aceleración por hardware*: activa *NVIDIA acceleration*. Varios paquetes de aceleración pueden estar activos a la vez (NVIDIA, AMD,
    Intel); cada uno atiende las GPU de su fabricante.
 3. *Aceleración por GPU* (en la misma página) indica lo que el plugin necesita en este equipo:
-   - **Runtime de CUDA** (Windows: unos 2,8 GB; Linux: unos 0,7 GB; no se ofrece en WSL 2, véase [arriba](#support)): el proveedor CUDA de ONNX Runtime y el runtime de CUDA redistribuible de
+   - **Runtime de CUDA** (Windows: unos 2,8 GB; Linux: unos 0,7 GB; no se ofrece en WSL 2, consulta [arriba](#support)): el proveedor CUDA de ONNX Runtime y el runtime de CUDA redistribuible de
      NVIDIA, cuBLAS (y en Windows cuFFT y cuDNN). **Instalar** muestra las licencias de NVIDIA (CUDA Toolkit EULA, licencia de cuDNN) y la
      licencia de ONNX Runtime; después de aceptarlas, todo se descarga de NVIDIA y NuGet en el directorio de datos
      (`acceleration/contextindex.nvidia-acceleration/runtimes`), cada archivo se comprueba con el SHA-256 que incluye el plugin y no se instala nada
@@ -95,16 +95,16 @@ Los vectores de CUDA coinciden con los del procesador (coseno 1,0000 con multili
 
 ## Docker {#docker}
 
-La imagen de ContextIndex ejecuta el proveedor CUDA cuando el contenedor ve la GPU: instale el **NVIDIA Container Toolkit** en el host e inicie
+La imagen de ContextIndex ejecuta el proveedor CUDA cuando el contenedor ve la GPU: instala el **NVIDIA Container Toolkit** en el host e inicia
 el contenedor con las GPU (`--gpus all`, o `deploy.resources.reservations.devices` con la capacidad `gpu` en Docker Compose). El
 toolkit monta la biblioteca del controlador en el contenedor; el plugin descarga el runtime de CUDA en el directorio de datos, así que mantenga el directorio de datos
 en un volumen. Sin el toolkit, el plugin informa de que no se encontró `libcuda.so.1`.
 
 ## Sin Internet {#offline}
 
-Establezca `ContextIndex:Acceleration:AllowDownloads` en `false` para prohibir las descargas del fabricante. Para instalar el runtime de CUDA sin conexión, copie los archivos
+Establece `ContextIndex:Acceleration:AllowDownloads` en `false` para prohibir las descargas del fabricante. Para instalar el runtime de CUDA sin conexión, copia los archivos
 que indica el plugin (el nombre de archivo y el SHA-256 aparecen en el error) en `acceleration/contextindex.nvidia-acceleration/runtimes/downloads` del
-directorio de datos y haga clic en **Instalar**: se comprueban y se usan en lugar de una descarga, y se quedan allí. Como alternativa, indique una biblioteca
+directorio de datos y haz clic en **Instalar**: se comprueban y se usan en lugar de una descarga, y se quedan allí. Como alternativa, indica una biblioteca
 del proveedor CUDA existente de la misma versión de ONNX Runtime en `ContextIndex:Acceleration:ProviderLibraries:CUDAExecutionProvider` (con su runtime de CUDA
 localizable por el sistema).
 

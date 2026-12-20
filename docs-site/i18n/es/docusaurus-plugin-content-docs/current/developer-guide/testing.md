@@ -45,7 +45,7 @@ dotnet test --project tests/ContextIndex.E2ETests -- --filter-method "*Folders*"
 dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait "Category=Performance"
 ```
 
-Las pruebas de rendimiento llevan el rasgo `Category=Performance`; exclúyalas si el equipo tiene mucha carga.
+Las pruebas de rendimiento llevan el rasgo `Category=Performance`; exclúyelas si el equipo tiene mucha carga.
 
 ### Qué ejecuta la CI {#what-ci-runs}
 
@@ -85,7 +85,7 @@ base de datos con datos reales.
 |---|---|
 | `CONTEXTINDEX_TEST_MODEL_DIR` | Una carpeta con `model.onnx` y `tokenizer.json` de multilingual-e5-small. Ejecuta las pruebas del modelo de embeddings real, las comprobaciones de los límites de calidad de recuperación y, en el conjunto de pruebas E2E, la prueba de descarga del modelo (servido desde una réplica local mediante `ContextIndex:Models:DownloadBaseUrl`, sin Internet). |
 | `CONTEXTINDEX_TEST_MODELS_ROOT` | Una carpeta con una subcarpeta por cada ID de modelo del catálogo: los ID de referencia del tokenizador y los vectores de referencia de los demás modelos del catálogo. |
-| `CONTEXTINDEX_TEST_COMPARE_MODELS` | Los ID de modelos del catálogo, separados por comas, para la comparación de modelos (`EmbeddingModelComparisonTests`); necesita `CONTEXTINDEX_TEST_MODELS_ROOT` y `CONTEXTINDEX_TEST_EFCORE_DIR`. Solo realiza mediciones, sin umbrales; escribe `eval-<id>.json` y `throughput.txt` en `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` (de forma predeterminada: el directorio temporal). Ejecute cada método de prueba por separado para obtener una medida significativa de la tasa de procesamiento. |
+| `CONTEXTINDEX_TEST_COMPARE_MODELS` | Los ID de modelos del catálogo, separados por comas, para la comparación de modelos (`EmbeddingModelComparisonTests`); necesita `CONTEXTINDEX_TEST_MODELS_ROOT` y `CONTEXTINDEX_TEST_EFCORE_DIR`. Solo realiza mediciones, sin umbrales; escribe `eval-<id>.json` y `throughput.txt` en `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` (de forma predeterminada: el directorio temporal). Ejecuta cada método de prueba por separado para obtener una medida significativa de la tasa de procesamiento. |
 | `CONTEXTINDEX_TEST_EFCORE_DIR` | Una copia de trabajo de `https://github.com/dotnet/efcore` (las cifras se registraron en el commit `f1dcd5a7bea8d821c39f3784fbd95e4e9a81a98c`): el corpus del control de calidad de recuperación (`RetrievalQualityTests`, con `CONTEXTINDEX_TEST_MODEL_DIR`; Recall@10 y MRR@10 no deben desviarse más de un punto de `TestData/retrieval-eval/baseline.json`) y de la comparación de modelos. Su indexación tarda unos minutos. |
 | `CONTEXTINDEX_TEST_EVAL_REPORT` | Un archivo para el informe por consulta de la evaluación de la calidad de recuperación. |
 | `CONTEXTINDEX_TEST_COMPARE_PRECISION=1` | Compara las precisiones de los modelos (con `CONTEXTINDEX_TEST_FP16_MODEL_DIR` para el modelo fp16). |
@@ -105,7 +105,7 @@ base de datos con datos reales.
 | `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | Una carpeta con los archivos de Qwen3-VL 2B del catálogo (modelo y proyector); junto con `CONTEXTINDEX_TEST_VISION_IMAGE` (un PNG que muestra el número 4417): un modelo real lee una imagen adjunta. `CONTEXTINDEX_TEST_VISION_CPU=1` la ejecuta sin la GPU. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | Las pruebas de progreso de carga de modelos (`CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS` para los resultados). |
 
-Estas pruebas no descargan nada: coloque usted mismo los archivos de los modelos en esas carpetas (por ejemplo, con la CLI, [`contextindex models`](../cli/models.md), o
+Estas pruebas no descargan nada: coloca tú mismo los archivos de los modelos en esas carpetas (por ejemplo, con la CLI, [`contextindex models`](../cli/models.md), o
 la página *Modelos de IA locales* de una instalación de pruebas).
 
 ### Mediciones, pruebas de rendimiento y capturas de pantalla {#measurements-benchmarks-and-screenshots}
@@ -128,20 +128,20 @@ capturas de pantalla](./documentation.md)).
 ## Escribir pruebas fiables {#writing-reliable-tests}
 
 - **Aislamiento.** Cada prueba dispone de sus propios datos: un directorio de datos temporal, su propia base de datos PostgreSQL (`ci_test_<random>`) y su propio servidor
-  en el conjunto de pruebas E2E. Nunca dependa del orden de las pruebas ni del directorio de datos del desarrollador. Elimine lo que cree (bases de datos, roles,
+  en el conjunto de pruebas E2E. Nunca dependas del orden de las pruebas ni del directorio de datos del desarrollador. Elimina lo que crees (bases de datos, roles,
   archivos), también cuando falle la prueba.
-- **Sin esperas fijas.** En las pruebas de navegador, espere mediante aserciones de Playwright (`Expect(…).ToHaveTextAsync`), nunca mediante `Task.Delay`.
+- **Sin esperas fijas.** En las pruebas de navegador, espera mediante aserciones de Playwright (`Expect(…).ToHaveTextAsync`), nunca mediante `Task.Delay`.
   `GotoAsync`, de la infraestructura E2E, espera a que Blazor esté en modo interactivo (`#ci-interactive[data-interactive=true]`). En las pruebas de integración,
   espere a que se cumpla una condición con un tiempo de espera máximo, no a que transcurra un tiempo fijo.
 - **Selectores.** Dé preferencia a los selectores por rol y etiqueta (`GetByRole`, `GetByLabel`) con los textos de la interfaz en inglés; añada atributos `data-testid` a
   los elementos estructurales que no tengan un nombre accesible.
-- **El conjunto de pruebas E2E falla si se producen errores inesperados en la consola, fallan solicitudes o aparece el aviso de error de Blazor.** Corrija la causa en lugar de filtrar
+- **El conjunto de pruebas E2E falla si se producen errores inesperados en la consola, fallan solicitudes o aparece el aviso de error de Blazor.** Corrige la causa en lugar de filtrar
   el mensaje.
 - **Embeddings deterministas.** Las pruebas E2E y la mayoría de las pruebas de integración utilizan embeddings de prueba deterministas; solo las pruebas marcadas para el modelo real
   necesitan `CONTEXTINDEX_TEST_MODEL_DIR`.
 - **Los límites de las aserciones de tiempo** son amplios (equipos de CI con mucha carga); los valores medidos deben ir en una variable de informe, no en la
   aserción.
-- **Las pruebas de analizadores** comprueban los números de línea exactos y el grado de certeza; cuando cambie un analizador, incremente su `Version` ([Analizadores y
+- **Las pruebas de analizadores** comprueban los números de línea exactos y el grado de certeza; cuando cambies un analizador, incrementa su `Version` ([Analizadores y
   lenguajes](./analyzers.md#where-the-code-is)).
 - **Los fallos de las pruebas de navegador** generan una captura de pantalla de la página completa y una traza de Playwright en
   `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; abra una traza con
@@ -151,12 +151,12 @@ capturas de pantalla](./documentation.md)).
 
 Una prueba que falla a veces sin que haya cambios en el código indica un defecto, ya sea en la prueba o en el producto. La política es la siguiente:
 
-1. **Trate inicialmente cada fallo como real.** Lea el fallo y examine la captura de pantalla y la traza antes de volver a ejecutar nada.
-2. **Vuelva a ejecutar la prueba que falla de forma aislada** (`--filter-class` / `--filter-method`). Si se supera de forma aislada y solo falla junto con otras o
+1. **Trata inicialmente cada fallo como real.** Lee el fallo y examina la captura de pantalla y la traza antes de volver a ejecutar nada.
+2. **Vuelve a ejecutar la prueba que falla de forma aislada** (`--filter-class` / `--filter-method`). Si se supera de forma aislada y solo falla junto con otras o
    bajo carga, es inestable: hay una suposición sobre los tiempos, un estado compartido o una espera que falta.
-3. **Informe de ello.** La descripción de la solicitud de incorporación de cambios debe enumerar las repeticiones de pruebas inestables conocidas e indicar cuántas veces se han repetido (la plantilla lo solicita en
-   *Verification*). Abra una incidencia si detecta una nueva prueba inestable.
-4. **Corrija la causa** (una espera que falta, un recurso compartido, una condición de carrera en el producto). No añada reintentos, esperas fijas más largas ni omisiones
+3. **Informa de ello.** La descripción de la solicitud de incorporación de cambios debe enumerar las repeticiones de pruebas inestables conocidas e indicar cuántas veces se han repetido (la plantilla lo solicita en
+   *Verification*). Abre una incidencia si detectas una nueva prueba inestable.
+4. **Corrige la causa** (una espera que falta, un recurso compartido, una condición de carrera en el producto). No añadas reintentos, esperas fijas más largas ni omisiones
    indiscriminadas; una prueba que no se pueda corregir de inmediato solo se omite con un motivo explícito que indique la incidencia.
 5. Un fallo que se reproduce de forma aislada es un fallo real: bloquea la integración.
 

@@ -14,17 +14,17 @@ que se puede iniciar. Todo lo que se describe aquí también funciona desde la l
 
 | Qué | Versión y notas |
 |---|---|
-| .NET SDK | **11.0.100** o una banda de características 11.0 posterior. `global.json` fija `11.0.100` con `rollForward: latestFeature` y sin versiones preliminares. Compruébelo con `dotnet --list-sdks`. |
+| .NET SDK | **11.0.100** o una banda de características 11.0 posterior. `global.json` fija `11.0.100` con `rollForward: latestFeature` y sin versiones preliminares. Compruébalo con `dotnet --list-sdks`. |
 | IDE | **Visual Studio 2026** con la carga de trabajo *ASP.NET y desarrollo web*. VS Code con C# Dev Kit y JetBrains Rider también funcionan. |
 | .NET Aspire | **No se necesita ninguna carga de trabajo.** AppHost obtiene la CLI de Aspire correspondiente mediante `dotnet dnx` en su primer inicio (se necesita acceso a la red una vez; se almacena en caché en `~/.aspire`). |
 | Git | Recomendado: el indexador lee el historial de Git y algunas pruebas se omiten si no está disponible el comando `git`. |
 | Docker o Podman | Solo para el perfil de Aspire con PostgreSQL y para los archivos de Compose. No se necesita para el inicio normal. |
-| Node.js | **No se necesita** para la aplicación web: las bibliotecas de la interfaz web se incluyen en `src/ContextIndex.Web/wwwroot/lib`, y el paquete de Playwright de las pruebas de navegador incluye su propio controlador. Se necesita (con `npx`) para el [servidor de correo de desarrollo](#development-mail-server-maildev) de AppHost, salvo que lo desactive, y para compilar este sitio de documentación en `docs-site/`. |
+| Node.js | **No se necesita** para la aplicación web: las bibliotecas de la interfaz web se incluyen en `src/ContextIndex.Web/wwwroot/lib`, y el paquete de Playwright de las pruebas de navegador incluye su propio controlador. Se necesita (con `npx`) para el [servidor de correo de desarrollo](#development-mail-server-maildev) de AppHost, salvo que lo desactives, y para compilar este sitio de documentación en `docs-site/`. |
 | GPU | Opcional. La IA local utiliza el backend Vulkan de llama.cpp en Windows y Linux x64 con un controlador de GPU actualizado; sin él, los modelos se ejecutan en la CPU. |
 
 ## La solución {#the-solution}
 
-Abra **`ContextIndex.sln`** en la raíz del repositorio. Sus carpetas de solución:
+Abre **`ContextIndex.sln`** en la raíz del repositorio. Sus carpetas de solución:
 
 | Carpeta | Proyectos |
 |---|---|
@@ -41,8 +41,8 @@ El generador de capturas de pantalla `tools/showcase` **no** se incluye en la so
 - **Gestión centralizada de paquetes**: todas las versiones de los paquetes están en `Directory.Packages.props`; los archivos de proyecto hacen referencia a los paquetes
   sin indicar versiones.
 - El SDK de plugins, las utilidades auxiliares de licencias, la herramienta para desarrolladores de plugins y los plugins de ejemplo también se compilan para `net10.0`, para que los plugins
-  de la versión anterior de .NET sigan compilándose. La propia aplicación tiene como destino `net11.0`. No elimine esas carpetas `bin/*/net10.0`.
-- Restaure las herramientas locales una vez: `dotnet tool restore` (instala `dotnet-ef` para las migraciones).
+  de la versión anterior de .NET sigan compilándose. La propia aplicación tiene como destino `net11.0`. No elimines esas carpetas `bin/*/net10.0`.
+- Restaura las herramientas locales una vez: `dotnet tool restore` (instala `dotnet-ef` para las migraciones).
 
 :::
 
@@ -54,11 +54,11 @@ El generador de capturas de pantalla `tools/showcase` **no** se incluye en la so
 | Lo mismo con HTTPS | ContextIndex.Web | `ContextIndex (local, mail capture, https)` | `https://localhost:7184` y `http://127.0.0.1:5184` |
 | Registros, trazas y métricas en un panel; correo electrónico en una bandeja de entrada local | **ContextIndex.AppHost** | `Aspire (SQLite)` | El panel de Aspire, MailDev y la aplicación web |
 | Lo mismo con PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | También un contenedor de PostgreSQL con pgvector |
-| La herramienta de línea de comandos | **ContextIndex.Cli** | – (sin perfil) | `contextindex` con los argumentos que indique |
+| La herramienta de línea de comandos | **ContextIndex.Cli** | – (sin perfil) | `contextindex` con los argumentos que indiques |
 | El servidor MCP local (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
 
-`ContextIndex.Web` es el primer proyecto de la solución, por lo que Visual Studio lo inicia de forma predeterminada. Para cambiarlo, haga clic con el botón derecho en un proyecto
-→ **Establecer como proyecto de inicio** y, a continuación, elija el perfil en la lista desplegable junto al botón de inicio.
+`ContextIndex.Web` es el primer proyecto de la solución, por lo que Visual Studio lo inicia de forma predeterminada. Para cambiarlo, haz clic con el botón derecho en un proyecto
+→ **Establecer como proyecto de inicio** y, a continuación, elige el perfil en la lista desplegable junto al botón de inicio.
 
 :::tip[Dos configuraciones de inicio listas para usar]
 
@@ -73,8 +73,8 @@ El generador de capturas de pantalla `tools/showcase` **no** se incluye en la so
 El host de todo lo que ve el usuario: la interfaz de Blazor, la API HTTP bajo `/api/v1` con su referencia en `/api/docs`, el endpoint
 MCP remoto `/mcp`, `/health` y la indexación en segundo plano.
 
-Ambos perfiles establecen `ASPNETCORE_ENVIRONMENT=Development` y abren el navegador. Pulse **F5** (con el depurador) o **Ctrl+F5**
-(sin él). El primer inicio muestra la [configuración inicial](../getting-started/first-run-setup): copie el token de configuración del aviso enmarcado de la
+Ambos perfiles establecen `ASPNETCORE_ENVIRONMENT=Development` y abren el navegador. Pulsa **F5** (con el depurador) o **Ctrl+F5**
+(sin él). El primer inicio muestra la [configuración inicial](../getting-started/first-run-setup): copia el token de configuración del aviso enmarcado de la
 ventana de consola (o del registro de consola de `web` en el panel de Aspire).
 
 Línea de comandos:
@@ -100,13 +100,13 @@ para enviar los datos a una pila local de Grafana).
 | `Aspire (PostgreSQL + pgvector, requires Docker)` | el mismo | Establece `ContextIndex__UsePostgres=true`: añade un contenedor `pgvector/pgvector:pg17` con el volumen de datos `contextindex-postgres` y una base de datos `contextindex`, y pasa la conexión a la aplicación web. |
 
 - La propia aplicación web sigue respondiendo en `http://127.0.0.1:5184`.
-- Las ejecuciones de Aspire utilizan **su propio directorio de datos**, `src/ContextIndex.AppHost/.data` (ignorado por Git), por lo que nunca se mezclan con su
+- Las ejecuciones de Aspire utilizan **su propio directorio de datos**, `src/ContextIndex.AppHost/.data` (ignorado por Git), por lo que nunca se mezclan con tu
   instalación habitual.
 - Con PostgreSQL, la base de datos se establece mediante la configuración: la configuración inicial muestra el paso de la base de datos en modo
   [solo lectura](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
 - El panel utiliza HTTPS: confíe en el certificado de desarrollo una vez con `dotnet dev-certs https --trust`.
 - Otros puertos de los perfiles: `21184` (el endpoint OTLP del panel) y `22184` (su servicio de recursos).
-- MailDev escucha en `127.0.0.1:1025` (SMTP) y `http://127.0.0.1:1080` (su bandeja de entrada); véase [más abajo](#development-mail-server-maildev).
+- MailDev escucha en `127.0.0.1:1025` (SMTP) y `http://127.0.0.1:1080` (su bandeja de entrada); consulta [más abajo](#development-mail-server-maildev).
 
 Línea de comandos:
 
@@ -133,7 +133,7 @@ SMTP `127.0.0.1:1025` · [MailDev](http://127.0.0.1:1080)
 La herramienta de línea de comandos `contextindex` trabaja directamente con el directorio de datos y la base de datos, dentro del propio proceso; no se comunica con una
 aplicación web en ejecución. Lee su configuración de las variables de entorno y de `--data`, no de `appsettings.json`.
 
-En Visual Studio, establezca los argumentos en **Proyecto → Propiedades de ContextIndex.Cli → Depuración → Abrir la interfaz de usuario de perfiles de inicio de depuración →
+En Visual Studio, establece los argumentos en **Proyecto → Propiedades de ContextIndex.Cli → Depuración → Abrir la interfaz de usuario de perfiles de inicio de depuración →
 Argumentos de la línea de comandos**, por ejemplo, `info` o `search "token validation" --mode hybrid`.
 
 ```bash
@@ -156,7 +156,7 @@ la utilizan tanto el servidor stdio como el endpoint `/mcp` de la aplicación we
 }
 ```
 
-Si el índice no está en el directorio de datos predeterminado, añada `"env": {"ContextIndex__DataDirectory": "<path>"}`.
+Si el índice no está en el directorio de datos predeterminado, añade `"env": {"ContextIndex__DataDirectory": "<path>"}`.
 
 ### ContextIndex.TestIdentityProvider {#contextindextestidentityprovider}
 
@@ -166,7 +166,7 @@ Un proveedor OpenID Connect simulado para probar el inicio de sesión único de 
 dotnet run --project tests/ContextIndex.TestIdentityProvider
 ```
 
-Escucha en `http://127.0.0.1:5199`, espera que ContextIndex esté en `http://127.0.0.1:5184/signin-oidc`, muestra la configuración que debe establecer en
+Escucha en `http://127.0.0.1:5199`, espera que ContextIndex esté en `http://127.0.0.1:5184/signin-oidc`, muestra la configuración que debes establecer en
 ContextIndex (`ContextIndex__Oidc__Enabled=true`, autoridad, identificador y secreto del cliente) y tiene definidos los usuarios `alice`, `bob`, `carol` y
 `dave` (contraseña = nombre de usuario).
 
@@ -198,9 +198,9 @@ ContextIndex guarda sus bases de datos, modelos, claves y plugins en una sola ca
 
 Las compilaciones Debug y Release utilizan el **mismo** directorio de datos; solo Aspire utiliza el suyo propio (`src/ContextIndex.AppHost/.data`).
 
-:::warning[Mantenga separados los datos de desarrollo]
+:::warning[Mantén separados los datos de desarrollo]
 
-Si también utiliza ContextIndex para trabajo real en el mismo equipo, asigne una carpeta propia a sus ejecuciones de desarrollo. Añada una variable
+Si también utilizas ContextIndex para trabajo real en el mismo equipo, asigna una carpeta propia a tus ejecuciones de desarrollo. Añade una variable
 de entorno al perfil de inicio en `src/ContextIndex.Web/Properties/launchSettings.json` (no incluya el cambio en un commit), o establézcala para
 la sesión de shell:
 
@@ -218,8 +218,8 @@ la sesión de shell:
 Los archivos de proyecto no tienen ajustes específicos para Debug o Release; la diferencia está en la optimización del compilador y el depurador.
 
 - **Debug con el depurador conectado (F5)** es mucho más lento al indexar repositorios grandes: las excepciones de primera oportunidad, las cargas de módulos y
-  las herramientas de diagnóstico consumen tiempo, y el código no está optimizado. Utilícelo para recorrer el código paso a paso.
-- **Release** para el uso diario, las mediciones y las capturas de pantalla: `dotnet build -c Release`, o cambie la configuración en la barra de herramientas.
+  las herramientas de diagnóstico consumen tiempo, y el código no está optimizado. Utilízalo para recorrer el código paso a paso.
+- **Release** para el uso diario, las mediciones y las capturas de pantalla: `dotnet build -c Release`, o cambia la configuración en la barra de herramientas.
   Los scripts de verificación y la integración continua compilan en Release.
 - `ASPNETCORE_ENVIRONMENT=Development` (establecido por los perfiles) omite las páginas de error simplificadas de la interfaz, por lo que las excepciones se muestran
   con detalles. La API HTTP responde con detalles del problema en todos los entornos.
@@ -227,7 +227,7 @@ Los archivos de proyecto no tienen ajustes específicos para Debug o Release; la
 ## Pruebas {#tests}
 
 Los cuatro conjuntos de pruebas utilizan **xUnit v3** sobre **Microsoft.Testing.Platform** (`global.json`). En Visual Studio aparecen en el **Explorador de
-pruebas** después de una compilación. En la línea de comandos, compile una vez y ejecute cada conjunto de pruebas:
+pruebas** después de una compilación. En la línea de comandos, compila una vez y ejecuta cada conjunto de pruebas:
 
 ```bash
 dotnet build ContextIndex.sln -c Release
@@ -246,17 +246,17 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 
 Todo de una vez: `pwsh ./scripts/verify.ps1` (Windows PowerShell 5.1:
 `powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) o `bash scripts/verify.sh`. Restauran las herramientas, compilan en Release
-y ejecutan los conjuntos de pruebas. Establezca `CONTEXTINDEX_SKIP_E2E=1` para omitir las pruebas de navegador.
+y ejecutan los conjuntos de pruebas. Establece `CONTEXTINDEX_SKIP_E2E=1` para omitir las pruebas de navegador.
 
 ### Pruebas de navegador (E2E) {#browser-tests-e2e}
 
-Instale Chromium para Playwright una vez, después de compilar (el script se encuentra en la salida de compilación y necesita PowerShell 7):
+Instala Chromium para Playwright una vez, después de compilar (el script se encuentra en la salida de compilación y necesita PowerShell 7):
 
 ```bash
 pwsh tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chromium
 ```
 
-En Linux, añada `--with-deps`. Si se produce un fallo, la prueba guarda una captura de pantalla y una traza en
+En Linux, añade `--with-deps`. Si se produce un fallo, la prueba guarda una captura de pantalla y una traza en
 `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`. `CONTEXTINDEX_E2E_HEADED=1` muestra el navegador mientras
 se ejecutan las pruebas.
 
@@ -270,7 +270,7 @@ $env:CONTEXTINDEX_TEST_POSTGRES = "Host=127.0.0.1;Port=5432;Database=contextinde
 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
 ```
 
-El usuario necesita CREATEDB y debe poder habilitar pgvector (véase [pgvector no está disponible](../troubleshooting/pgvector-not-available)).
+El usuario necesita CREATEDB y debe poder habilitar pgvector (consulta [pgvector no está disponible](../troubleshooting/pgvector-not-available)).
 Cada clase de pruebas crea su propia base de datos `ci_test_<random>` y la elimina después. Un servidor local en Docker:
 `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`.
 
@@ -289,16 +289,16 @@ Las pruebas de rendimiento llevan el rasgo `Category=Performance`. Exclúyalas c
 
 | Problema | Solución |
 |---|---|
-| `A compatible .NET SDK was not found` / errores de `global.json` | Instale el SDK de .NET 11 (11.0.100 o posterior). Visual Studio debe ser una versión compatible con .NET 11. |
+| `A compatible .NET SDK was not found` / errores de `global.json` | Instala el SDK de .NET 11 (11.0.100 o posterior). Visual Studio debe ser una versión compatible con .NET 11. |
 | La compilación falla por una advertencia | Las advertencias se tratan como errores por diseño: corrija la advertencia. |
-| El puerto 5184 ya está en uso | Hay otro ContextIndex en ejecución (quizá uno instalado o una sesión de depuración anterior). Deténgalo o inicie este con otra URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
-| El navegador muestra una advertencia sobre el certificado en `https://localhost:7184` o en el panel de Aspire | Ejecute `dotnet dev-certs https --trust` una vez. |
+| El puerto 5184 ya está en uso | Hay otro ContextIndex en ejecución (quizá uno instalado o una sesión de depuración anterior). Detenlo o inicia este con otra URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
+| El navegador muestra una advertencia sobre el certificado en `https://localhost:7184` o en el panel de Aspire | Ejecuta `dotnet dev-certs https --trust` una vez. |
 | El perfil de PostgreSQL de Aspire falla | Docker (o Podman) debe estar en ejecución. El perfil de SQLite no necesita ninguno de los dos. |
 | El primer inicio de Aspire se queda bloqueado | Descarga la CLI de Aspire una vez; necesita acceso a la red. |
 | El correo electrónico no llega a MailDev | Elige `capture` para la bandeja local, `saved` para el SMTP guardado u `off` para desactivar el envío. |
-| Las pruebas E2E fallan con «Executable doesn't exist» | Instale Chromium con el comando `playwright.ps1` anterior (para la configuración que haya compilado). |
+| Las pruebas E2E fallan con «Executable doesn't exist» | Instala Chromium con el comando `playwright.ps1` anterior (para la configuración que hayas compilado). |
 | Las pruebas de PostgreSQL se omiten | Es lo previsto si no se ha establecido `CONTEXTINDEX_TEST_POSTGRES`. |
-| La indexación es muy lenta con el depurador | Utilice Release o Ctrl+F5 (sin depurador). |
+| La indexación es muy lenta con el depurador | Utiliza Release o Ctrl+F5 (sin depurador). |
 
 ## Páginas relacionadas {#related-pages}
 

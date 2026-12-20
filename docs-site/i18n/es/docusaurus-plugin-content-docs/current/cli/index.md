@@ -16,7 +16,7 @@ Funciona en dos modos:
 
 - **Modo local** (el predeterminado): en el propio proceso, **directamente sobre el directorio de datos y la base de datos**. No necesita servidor, clave de API
   ni inicio de sesión: cualquier persona que pueda ejecutarla con acceso al directorio de datos actúa como administrador local. Una aplicación web que se ejecute al mismo tiempo
-  sobre el mismo directorio de datos verá los cambios (consulte [Ejecución junto con la aplicación web](#running-next-to-the-web-app)).
+  sobre el mismo directorio de datos verá los cambios (consulta [Ejecución junto con la aplicación web](#running-next-to-the-web-app)).
 - **Modo remoto**: con `--server <url>` (o `CONTEXTINDEX_SERVER`), el comando llama a la API HTTP de un servidor en ejecución con una clave de API
   ([Modo remoto](./remote-mode.md)). Los comandos que modifican lo que un servidor en ejecución mantiene en memoria (dispositivos, modelos cargados, ejecuciones de indexación,
   registros, la directiva de inicio de sesión, canales de notificación, supervisión) solo funcionan de este modo.
@@ -36,13 +36,13 @@ Los comandos tienen la forma `contextindex <noun> <verb> [arguments] [options]`.
 | `projects …` | Crear, mostrar, actualizar, habilitar, deshabilitar y quitar proyectos; carpetas, reglas de archivos, enlaces, Git, estructura, modelo de embeddings, base de datos | ambos / remoto | [contextindex projects](./projects.md) |
 | `api-keys …` | Crear (usuario, ámbitos, caducidad), enumerar y revocar claves de API | ambos | [Modo remoto](./remote-mode.md#api-keys) |
 | `users …`, `permissions …`, `sign-in …`, `oauth-clients …` | Usuarios, permisos de proyecto, la directiva de inicio de sesión, clientes OAuth; `setup-admin`, `reset-password`, `unlock`, `reset-sign-in-methods` | ambos / remoto | [Usuarios](./users.md) |
-| `account …`, `alerts …` | Sus propias notificaciones, idioma y uso; la campana de notificaciones | remoto | [referencia de comandos](./reference.mdx#account) |
+| `account …`, `alerts …` | Tus propias notificaciones, idioma y uso; la campana de notificaciones | remoto | [referencia de comandos](./reference.mdx#account) |
 | `models …`, `embedding …` | Modelos de embeddings (catálogo y Hugging Face), perfiles, hardware (dispositivos, fijación, descarga de memoria por inactividad, carga y descarga de memoria), DirectML | ambos / remoto | [contextindex models](./models.md) |
 | `chat …` | Conversaciones y los modelos de chat (descarga, carga, expulsión, dispositivos, configuración, secretos) | remoto | [referencia de comandos](./reference.mdx#chat) |
 | `monitoring …`, `logs …`, `observability …`, `audit …` | Supervisión, el almacén de registros, la exportación de telemetría, el registro de auditoría | remoto (audit: ambos) | [referencia de comandos](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Administración | ambos / remoto | [referencia de comandos](./reference.mdx#settings) |
 | `plugins …` | Paquetes de plugins, aprobaciones, licencias, claves de editores | ambos / remoto | [contextindex plugins](./plugins.md) |
-| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Análisis de tokens, diagnóstico, puntos de extensión y aceleración, la barra superior, páginas y acciones de plugins, ContextIndex Cloud | véase la referencia | [referencia de comandos](./reference.mdx#token-analytics) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Análisis de tokens, diagnóstico, puntos de extensión y aceleración, la barra superior, páginas y acciones de plugins, ContextIndex Cloud | consulta la referencia | [referencia de comandos](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Configuración inicial, migraciones del esquema, copias de seguridad, detalles de la instalación, el servicio | local | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Muestra el texto de uso | – | [más abajo](#usage-text) |
 
@@ -62,10 +62,10 @@ En los equipos donde esté instalado el SDK de .NET 11 (equipos de desarrollo), 
 mismo programa que el de `cli/` de los archivos de versión, pero depende del framework: se ejecuta sobre los entornos de ejecución de .NET 11 y ASP.NET Core 11 del SDK, y
 `dotnet tool update` lo sustituye.
 
-Cada versión incluye seis paquetes: `ContextIndex.Cli.<version>.nupkg` (el paquete que debe indicar al instalar) y un paquete por
+Cada versión incluye seis paquetes: `ContextIndex.Cli.<version>.nupkg` (el paquete que debes indicar al instalar) y un paquete por
 plataforma, `ContextIndex.Cli.<rid>.<version>.nupkg`, para `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` y `osx-arm64`, que contiene únicamente
 las bibliotecas nativas de esa plataforma (ONNX Runtime, SQLite). `dotnet tool install` elige el adecuado, así que descargue los seis (o, al menos, el
-primero y el de su plataforma) en una misma carpeta y verifíquelos (`sha256sum -c SHA256SUMS.txt --ignore-missing` y la firma de `SHA256SUMS.txt`,
+primero y el de tu plataforma) en una misma carpeta y verifícalos (`sha256sum -c SHA256SUMS.txt --ignore-missing` y la firma de `SHA256SUMS.txt`,
 [Verificar una descarga](../installation/verify-download.md#net-tool)).
 
 | Tarea | Comando |
@@ -75,18 +75,18 @@ primero y el de su plataforma) en una misma carpeta y verifíquelos (`sha256sum 
 | Comprobar | `contextindex --version` |
 | Desinstalar | `dotnet tool uninstall -g ContextIndex.Cli` |
 
-Utilice **`--source <folder>`**: instala únicamente a partir de los paquetes descargados, funciona sin conexión y no puede obtener un paquete con el mismo
+Utiliza **`--source <folder>`**: instala únicamente a partir de los paquetes descargados, funciona sin conexión y no puede obtener un paquete con el mismo
 nombre de otro origen. `--add-source <folder>` también funciona, pero consulta además los orígenes configurados, como nuget.org; los paquetes
-no se publican allí. `--tool-path <dir>` en lugar de `-g` instala en una carpeta de su elección.
+no se publican allí. `--tool-path <dir>` en lugar de `-g` instala en una carpeta de tu elección.
 
 La herramienta utiliza el mismo directorio de datos que el host web y la CLI del archivo de versión (`--data`, `ContextIndex__DataDirectory` o el valor
-predeterminado de la plataforma). Mantenga la herramienta y el host web en la **misma versión**: los comandos habituales y el servidor MCP mediante stdio nunca actualizan un
+predeterminado de la plataforma). Mantén la herramienta y el host web en la **misma versión**: los comandos habituales y el servidor MCP mediante stdio nunca actualizan un
 esquema de base de datos existente y rechazan uno más reciente ([Reglas del esquema](#schema-rules), [Actualización](../installation/upgrading.md)). Otras
 plataformas (por ejemplo, `osx-x64` o Alpine/musl) no disponen de un paquete de herramienta; utilice los archivos de versión o compile desde el código fuente.
 
-:::tip[Añádala al PATH]
+:::tip[Añádela al PATH]
 
-Los agentes de programación inician `contextindex mcp` por sí mismos. Facilíteles la ruta completa del ejecutable o añada la carpeta `cli` de la
+Los agentes de programación inician `contextindex mcp` por sí mismos. Facilítales la ruta completa del ejecutable o añade la carpeta `cli` de la
 instalación al `PATH`, para que el comando `contextindex` funcione en cualquier intérprete de comandos. [Instalar la CLI](./install.md) explica
 cómo hacerlo en Windows, Linux, macOS y Docker, y qué hacer cuando el comando *no se reconoce*.
 
@@ -207,7 +207,7 @@ Se elige en este orden:
    `$XDG_DATA_HOME/contextindex` o, en su defecto, `~/.local/share/contextindex`.
 
 El valor predeterminado depende del **usuario** que ejecuta el comando. Si la aplicación web se ejecuta como servicio con otra cuenta, o con un directorio de
-datos establecido en su configuración, indique a la CLI el mismo directorio mediante `--data` o `ContextIndex__DataDirectory`. Consulte
+datos establecido en su configuración, indica a la CLI el mismo directorio mediante `--data` o `ContextIndex__DataDirectory`. Consulta
 [El directorio de datos](../administration/data-directory.md) para conocer el contenido de la carpeta.
 
 ### La base de datos {#the-database}
@@ -224,8 +224,8 @@ La CLI utiliza la misma base de datos que la aplicación web, elegida en este or
 :::warning[Misma cuenta, mismas claves]
 
 La CLI descifra `database.json` con el anillo de claves de la instalación. En Windows, las claves se protegen con DPAPI para la **cuenta de
-usuario** que las creó (salvo que se haya configurado un certificado): ejecute la CLI con la cuenta del servicio de la aplicación web; de lo contrario,
-no se podrá leer el anillo de claves. En Linux y macOS, configure el mismo `ContextIndex__DataProtection__CertificatePath` que para la aplicación
+usuario** que las creó (salvo que se haya configurado un certificado): ejecuta la CLI con la cuenta del servicio de la aplicación web; de lo contrario,
+no se podrá leer el anillo de claves. En Linux y macOS, configura el mismo `ContextIndex__DataProtection__CertificatePath` que para la aplicación
 web.
 
 :::
@@ -235,7 +235,7 @@ web.
 La mayoría de los comandos pueden **crear** una base de datos nueva y vacía, pero nunca **actualizan** una existente. Si la base de datos fue escrita por una
 versión anterior, se detienen con <span class="ci-msg">The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations:
 &lt;list&gt;). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> Todos los comandos rechazan una base de datos de una versión **más reciente**. Solo `migrate` (y la aplicación web) realiza actualizaciones;
-`migrate status` y `backup` funcionan con bases de datos antiguas, nuevas y aún sin inicializar. `mcp` nunca crea ni modifica una base de datos. Encontrará más información
+`migrate status` y `backup` funcionan con bases de datos antiguas, nuevas y aún sin inicializar. `mcp` nunca crea ni modifica una base de datos. Encontrarás más información
 en [contextindex migrate](./migrate.md).
 
 ## Salida {#output}
@@ -254,7 +254,7 @@ en [contextindex migrate](./migrate.md).
 | `0` | Correcto. También: `help`, `--help`, `-h`; una búsqueda sin resultados; `index` cuando todos los proyectos terminaron con el estado *Succeeded* o *CompletedWithErrors*. |
 | `1` | No se ha indicado ningún comando (se muestra el texto de uso). `index`: al menos un proyecto falló, se canceló o estaba siendo indexado por otro proceso. `runs show --watch`: la ejecución no se ha completado correctamente. `models verify`: falta un archivo o su suma de comprobación es incorrecta. `models delete`: el modelo no está instalado. `migrate`: no se ha podido comprobar o actualizar la base de datos de un proyecto. Se ha respondido que no a una confirmación. |
 | `2` | El comando no se ha podido ejecutar; una línea `error: …` explica el motivo (comando desconocido, opción desconocida u opción sin su valor, argumento ausente, error de validación, elemento no encontrado, conflicto, migración rechazada, copia de seguridad fallida, otro error de base de datos, falta `--yes` sin terminal, …). `migrate status`: la base de datos es de una versión más reciente. |
-| `3` | **No se ha podido conectar con un servidor** o este no ha respondido a tiempo: el servidor de base de datos PostgreSQL, el servidor de descarga de modelos o, en modo remoto, el servidor de ContextIndex (también sus respuestas `5xx` y `429`). Una línea `error:` indica con qué no se ha podido conectar y qué debe comprobar, por ejemplo, <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> Volver a intentarlo más tarde puede ayudar. |
+| `3` | **No se ha podido conectar con un servidor** o este no ha respondido a tiempo: el servidor de base de datos PostgreSQL, el servidor de descarga de modelos o, en modo remoto, el servidor de ContextIndex (también sus respuestas `5xx` y `429`). Una línea `error:` indica con qué no se ha podido conectar y qué debes comprobar, por ejemplo, <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> Volver a intentarlo más tarde puede ayudar. |
 | `4` | Modo remoto: el servidor ha rechazado la clave de API (`401`: clave desconocida, caducada o revocada, o propietario deshabilitado) o su permiso (`403`: por ejemplo, una clave sin el ámbito `write` o `admin`). |
 | `service status` | `3`: instalado pero sin ejecutar; `4`: no instalado (consulte [contextindex service](./service.md#exit-codes)). |
 
@@ -275,7 +275,7 @@ Los scripts pueden interpretar `0` como éxito, volver a intentarlo con `3`, com
   de inicio de sesión, los canales de notificación, la supervisión) no se puede cambiar desde otro proceso: esos comandos son solo remotos y lo indican
   si se ejecutan sin `--server`.
 - Los **cambios del esquema** se ejecutan de forma secuencial mediante un bloqueo (SQLite: `<database file>.schema.lock`; PostgreSQL: un bloqueo consultivo).
-- Con **PostgreSQL**, cada proceso de la CLI tiene sus propios pools de conexiones. Deje capacidad para ellos en el valor `max_connections` del servidor.
+- Con **PostgreSQL**, cada proceso de la CLI tiene sus propios pools de conexiones. Deja capacidad para ellos en el valor `max_connections` del servidor.
 - Todos los cambios en modo local se escriben en el registro de auditoría con el actor `cli:<operating-system user>` en el canal `cli`; en modo
   remoto, el actor es el propietario de la clave de API, en el canal `api`.
 

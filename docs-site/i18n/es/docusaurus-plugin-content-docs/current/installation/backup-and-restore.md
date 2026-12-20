@@ -8,7 +8,7 @@ description: "Qué incluir en las copias de seguridad, contextindex backup y bac
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 El conocimiento de ContextIndex siempre se puede reconstruir a partir de los orígenes mediante una nueva indexación. Lo que no se puede reconstruir son los **usuarios, permisos,
-claves de API, configuración, definiciones de proyectos, registro de auditoría** y las **claves** que cifran las contraseñas. Haga una copia de seguridad de estos datos.
+claves de API, configuración, definiciones de proyectos, registro de auditoría** y las **claves** que cifran las contraseñas. Haz una copia de seguridad de estos datos.
 
 ## Qué incluir en las copias de seguridad {#what-to-back-up}
 
@@ -19,17 +19,17 @@ claves de API, configuración, definiciones de proyectos, registro de auditoría
 | Anillo de claves | `<data>/keys/` | **sí**. Permite descifrar `database.json`, las contraseñas guardadas de las bases de datos, las claves de firma de OAuth y las cookies de inicio de sesión. |
 | Selección de base de datos | `<data>/database.json` (cadena de conexión cifrada) | **sí** |
 | Modelos de embeddings y de chat | `<data>/models`, `<data>/chat-models` | no: se pueden descargar de nuevo |
-| Adjuntos del chat | `<data>/chat-attachments` | no: copie usted la carpeta si tiene que conservarlos |
+| Adjuntos del chat | `<data>/chat-attachments` | no: copia tú la carpeta si tienes que conservarlos |
 | Plugins, réplicas de Git, informes | `<data>/plugins`, `git-mirrors`, `reports` | no: se pueden volver a generar |
 | Datos de los plugins (reloj de licencia y otros valores de los plugins; hay una segunda copia en la base de datos de gestión) | `<data>/plugin-data` | no |
-| Registros ([almacén de registros](../administration/observability#local-log-store)) | `<data>/logs`, o la carpeta elegida en Observabilidad | no: cópielos usted si debe conservarlos |
-| El certificado PFX del anillo de claves, si ha configurado uno (Linux, macOS) | Donde apunte `ContextIndex:DataProtection:CertificatePath` | no: consérvelo junto con las copias de seguridad |
-| Su configuración (variables de entorno, `appsettings.json`, `.env`) | Fuera del directorio de datos | no |
+| Registros ([almacén de registros](../administration/observability#local-log-store)) | `<data>/logs`, o la carpeta elegida en Observabilidad | no: cópialos tú si debes conservarlos |
+| El certificado PFX del anillo de claves, si has configurado uno (Linux, macOS) | Donde apunte `ContextIndex:DataProtection:CertificatePath` | no: consérvalo junto con las copias de seguridad |
+| Tu configuración (variables de entorno, `appsettings.json`, `.env`) | Fuera del directorio de datos | no |
 
-:::danger[Conserve el anillo de claves junto con las bases de datos]
+:::danger[Conserva el anillo de claves junto con las bases de datos]
 
 Una copia de seguridad sin la carpeta `keys/` correspondiente no permite descifrar `database.json`, las contraseñas guardadas de las bases de datos ni las claves de OAuth. Una copia de seguridad
-**con** el anillo de claves es tan sensible como el propio directorio de datos: guárdela cifrada y con acceso restringido. Las copias de seguridad nunca
+**con** el anillo de claves es tan sensible como el propio directorio de datos: guárdala cifrada y con acceso restringido. Las copias de seguridad nunca
 forman parte de los paquetes de diagnóstico.
 
 :::
@@ -69,9 +69,9 @@ Una carpeta de copia de seguridad tiene este aspecto:
 ```
 
 Las copias de seguridad previas a una actualización se crean automáticamente y se llaman `<timestamp>-pre-upgrade-<version>`. Las copias de seguridad **nunca se eliminan
-automáticamente**: elimine usted mismo las antiguas de `<data>/backups` y `<data>/projects/backups`.
+automáticamente**: elimina tú mismo las antiguas de `<data>/backups` y `<data>/projects/backups`.
 
-Ejecute la CLI con el **mismo directorio de datos y la misma cuenta** que el host web (consulte [Linux](./linux#3-install-as-a-server-systemd-system-service)
+Ejecuta la CLI con el **mismo directorio de datos y la misma cuenta** que el host web (consulta [Linux](./linux#3-install-as-a-server-systemd-system-service)
 y [Windows](./windows#run-as-a-windows-service)); de lo contrario, hará una copia de seguridad de otro directorio de datos, que podría estar vacío.
 
 ### Verificar una copia de seguridad {#verify-a-backup}
@@ -81,7 +81,7 @@ contextindex backup verify <backup-folder>
 # Backup verified: 14 file(s), created 2026-11-22 08:15:00Z by ContextIndex <version> (manual).
 ```
 
-Comprueba cada hash, la integridad de los archivos SQLite y el historial de migraciones registrado. Verifique las copias después de trasladarlas a
+Comprueba cada hash, la integridad de los archivos SQLite y el historial de migraciones registrado. Verifica las copias después de trasladarlas a
 otro almacenamiento.
 
 ### Copias de seguridad programadas {#scheduled-backups}
@@ -102,12 +102,12 @@ $trigger = New-ScheduledTaskTrigger -Daily -At 2:30am
 Register-ScheduledTask -TaskName 'ContextIndex backup' -Action $action -Trigger $trigger
 ```
 
-Elimine las carpetas de copias de seguridad antiguas según su política de retención habitual y cópielas a otro equipo o soporte.
+Elimina las carpetas de copias de seguridad antiguas según tu política de retención habitual y cópialas a otro equipo o soporte.
 
 ## PostgreSQL {#postgresql}
 
-ContextIndex no hace copias de seguridad de las bases de datos PostgreSQL. Haga una copia de seguridad de la base de datos de gestión **y de todas las bases de datos de los proyectos** con `pg_dump`, o
-utilice las copias de seguridad o la recuperación a un punto en el tiempo de su plataforma:
+ContextIndex no hace copias de seguridad de las bases de datos PostgreSQL. Haz una copia de seguridad de la base de datos de gestión **y de todas las bases de datos de los proyectos** con `pg_dump`, o
+utiliza las copias de seguridad o la recuperación a un punto en el tiempo de tu plataforma:
 
 ```bash
 # the databases of this installation
@@ -132,7 +132,7 @@ docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextin
 ```
 
 **Archivo complementario de PostgreSQL:** cree volcados de las bases de datos desde el contenedor `postgres` (el superusuario es `postgres` en los volúmenes creados con los
-archivos actuales y `contextindex` en los antiguos) y haga una copia de seguridad del anillo de claves del volumen de datos:
+archivos actuales y `contextindex` en los antiguos) y haz una copia de seguridad del anillo de claves del volumen de datos:
 
 ```bash
 F="-f compose.release.yaml -f compose.release.postgres.yaml"
@@ -155,9 +155,9 @@ docker compose -f compose.release.yaml start
 
 ### En el mismo equipo (SQLite) {#on-the-same-machine-sqlite}
 
-1. Detenga todos los procesos de ContextIndex (host web, CLI, servidores MCP de sus agentes de programación).
-2. Verifique la copia de seguridad: `contextindex backup verify <backup-folder>`.
-3. Copie los archivos a su ubicación original y elimine los archivos WAL antiguos:
+1. Detén todos los procesos de ContextIndex (host web, CLI, servidores MCP de tus agentes de programación).
+2. Verifica la copia de seguridad: `contextindex backup verify <backup-folder>`.
+3. Copia los archivos a su ubicación original y elimina los archivos WAL antiguos:
 
    ```bash
    cp <backup-folder>/management/contextindex.db <data>/contextindex.db
@@ -167,13 +167,13 @@ docker compose -f compose.release.yaml start
    cp <backup-folder>/database.json <data>/                    # if present
    ```
 
-4. Inicie la **misma versión** con la que se creó la copia de seguridad (o una más reciente; una versión anterior rechaza una base de datos más reciente).
+4. Inicia la **misma versión** con la que se creó la copia de seguridad (o una más reciente; una versión anterior rechaza una base de datos más reciente).
 
 Los cambios realizados después de la copia de seguridad se pierden. Los proyectos que hayan cambiado desde entonces se pondrán al día en su siguiente ejecución de indexación.
 
 ### PostgreSQL {#postgresql-restore}
 
-Detenga todos los procesos y, a continuación, restaure cada volcado, por ejemplo:
+Detén todos los procesos y, a continuación, restaura cada volcado, por ejemplo:
 
 ```bash
 pg_restore -U contextindex --clean --if-exists -d contextindex contextindex.dump
@@ -181,31 +181,31 @@ pg_restore -U contextindex --clean --if-exists -d ci_orders_3f2a9c1b07 ci_orders
 ```
 
 Si una base de datos ya no existe, créela primero con el usuario de aprovisionamiento como propietario:
-`createdb -U contextindex ci_orders_3f2a9c1b07` (pgvector procede de `template1`). Restaure `keys/` y `database.json` desde la
-copia de seguridad de `--management-only` si es necesario y, a continuación, inicie ContextIndex.
+`createdb -U contextindex ci_orders_3f2a9c1b07` (pgvector procede de `template1`). Restaura `keys/` y `database.json` desde la
+copia de seguridad de `--management-only` si es necesario y, a continuación, inicia ContextIndex.
 
 ### En otro equipo {#restore-on-another-machine}
 
-1. Instale la misma versión de ContextIndex (o una más reciente).
-2. Restaure el directorio de datos como se indica más arriba, en el directorio de datos del nuevo equipo (o establezca `ContextIndex__DataDirectory` en la
+1. Instala la misma versión de ContextIndex (o una más reciente).
+2. Restaura el directorio de datos como se indica más arriba, en el directorio de datos del nuevo equipo (o establece `ContextIndex__DataDirectory` en la
    carpeta restaurada).
-3. Restaure su configuración (variables de entorno, `.env`) y, en Linux y macOS, el certificado PFX del anillo de claves.
-4. Compruebe las **carpetas de origen**: sus rutas se almacenan tal como estaban en el equipo anterior. Si los orígenes están ahora en otra ubicación, cambie las
+3. Restaura tu configuración (variables de entorno, `.env`) y, en Linux y macOS, el certificado PFX del anillo de claves.
+4. Comprueba las **carpetas de origen**: sus rutas se almacenan tal como estaban en el equipo anterior. Si los orígenes están ahora en otra ubicación, cambia las
    rutas de las carpetas en los proyectos (solo los administradores) y, a continuación, indexe.
 
 :::warning[Windows: el anillo de claves pertenece a la cuenta]
 
 En Windows, el anillo de claves se protege con DPAPI para la cuenta de usuario que ejecuta ContextIndex. En otro equipo o con otra
 cuenta no se puede descifrar: todos los usuarios deben iniciar sesión de nuevo, y las contraseñas guardadas de las bases de datos y un `database.json` cifrado (una
-base de datos de gestión PostgreSQL elegida durante la configuración) no se pueden leer. En ese caso, vuelva a introducir la conexión PostgreSQL (o establézcala mediante
-la configuración) y vuelva a guardar la contraseña en Conexiones de base de datos. En Linux y macOS, utilice un certificado PFX
+base de datos de gestión PostgreSQL elegida durante la configuración) no se pueden leer. En ese caso, vuelve a introducir la conexión PostgreSQL (o establécela mediante
+la configuración) y vuelve a guardar la contraseña en Conexiones de base de datos. En Linux y macOS, utiliza un certificado PFX
 (`ContextIndex:DataProtection:CertificatePath`) para que el anillo de claves sea portátil y esté cifrado.
 
 :::
 
-## Pruebe sus copias de seguridad {#test-your-backups}
+## Prueba tus copias de seguridad {#test-your-backups}
 
-Restaure de vez en cuando una copia de seguridad en un equipo de prueba (o en un directorio de datos temporal con `--data`) e inicie sesión. Una copia de seguridad que
+Restaura de vez en cuando una copia de seguridad en un equipo de prueba (o en un directorio de datos temporal con `--data`) e inicia sesión. Una copia de seguridad que
 nunca se ha restaurado es una esperanza, no una copia de seguridad.
 
 ```bash

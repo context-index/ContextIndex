@@ -16,8 +16,8 @@ ContextIndex mantiene dos tipos de bases de datos:
 - una **base de datos de proyecto** por proyecto con su índice (archivos, fragmentos, vectores, el grafo de conocimiento), que se gestiona en
   [Conexiones de base de datos](./database-connections) y en la página de cada proyecto.
 
-Esta página trata sobre la **base de datos de gestión**. Ábrala en la barra lateral, en **Administración → Base de datos** (dirección
-`/admin/database`). Solo los administradores pueden verla. Subtítulo: <span class="ci-ui" data-key="DatabaseSubtitle">Elija dónde almacena ContextIndex su índice, los usuarios y la
+Esta página trata sobre la **base de datos de gestión**. Ábrela en la barra lateral, en **Administración → Base de datos** (dirección
+`/admin/database`). Solo los administradores pueden verla. Subtítulo: <span class="ci-ui" data-key="DatabaseSubtitle">Elige dónde almacena ContextIndex su índice, los usuarios y la
 configuración.</span> La elección suele hacerse una sola vez, durante la [configuración inicial](../getting-started/first-run-setup).
 
 <Screenshot
@@ -31,7 +31,7 @@ configuración.</span> La elección suele hacerse una sola vez, durante la [conf
   ]}
 />
 
-1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Un cambio es una migración, no un intercambio en caliente</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Elija con cuidado al configurar
+1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Un cambio es una migración, no un intercambio en caliente</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Elige con cuidado al configurar
    ContextIndex. Cambiar la base de datos de gestión más adelante no traslada usuarios, configuración, claves de API, proyectos, historial ni otros datos de gestión: la nueva base de datos empieza vacía y el cambio surte efecto tras un reinicio.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">Las bases de conocimiento
    de los proyectos son independientes: cada proyecto puede moverse más adelante entre SQLite y PostgreSQL con «Cambiar base de datos» en su página.</span>
 2. <span class="ci-ui" data-key="AiProvider">Proveedor</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Predeterminado, local, no requiere
@@ -48,7 +48,7 @@ configuración.</span> La elección suele hacerse una sola vez, durante la [conf
 | <span class="ci-ui" data-key="AiProvider">Proveedor</span> | SQLite o PostgreSQL. |
 | <span class="ci-ui" data-key="ConfigurationSource">Configurado por</span> | <span class="ci-ui" data-key="SourceDefault">Predeterminado (SQLite en el directorio de datos)</span>, <span class="ci-ui" data-key="SourceSelection">Selección del administrador (database.json)</span> o <span class="ci-ui" data-key="SourceConfiguration">Configuración (appsettings / entorno)</span>. |
 | <span class="ci-ui" data-key="ConnectionString">Cadena de conexión</span> | Con la contraseña sustituida. Para la base de datos SQLite predeterminada: el archivo `contextindex.db` en el directorio de datos. |
-| <span class="ci-ui" data-key="DataDirectory">Directorio de datos</span> | Consulte [El directorio de datos](./data-directory). |
+| <span class="ci-ui" data-key="DataDirectory">Directorio de datos</span> | Consulta [El directorio de datos](./data-directory). |
 
 Tras guardar una selección que aún no está activa: <span class="ci-ui">… fue seleccionado el … por …; surte efecto tras un reinicio.</span>
 
@@ -77,8 +77,8 @@ Tras guardar una selección que aún no está activa: <span class="ci-ui">… fu
    - <span class="ci-ui" data-key="DbEnterConnectionString">Introducir la cadena de conexión manualmente</span> — <span class="ci-ui" data-key="DbEnterConnectionStringHint">Cualquier servidor PostgreSQL con pgvector, también con
      otras credenciales.</span>
 
-   Sin un servidor guardado: <span class="ci-ui" data-key="DbNoSavedConnectionTitle">No hay ninguna conexión PostgreSQL guardada</span> — <span class="ci-ui" data-key="DbNoSavedConnection">Guarde el servidor una vez en
-   Conexiones de base de datos para seleccionarlo aquí sin volver a introducir la contraseña, o introduzca una cadena de conexión a continuación.</span> con
+   Sin un servidor guardado: <span class="ci-ui" data-key="DbNoSavedConnectionTitle">No hay ninguna conexión PostgreSQL guardada</span> — <span class="ci-ui" data-key="DbNoSavedConnection">Guarda el servidor una vez en
+   Conexiones de base de datos para seleccionarlo aquí sin volver a introducir la contraseña, o introduce una cadena de conexión a continuación.</span> con
    <span class="ci-ui" data-key="DbCreateSavedConnection">Crear una conexión guardada</span>.
 4. Con la conexión guardada, <span class="ci-ui" data-key="DbManagementDatabaseName">Nombre de la base de datos de gestión</span> (por defecto `contextindex`, como máximo 63 caracteres):
    <span class="ci-ui" data-key="DbManagementDatabaseNameHint">Base de datos para los datos de administración en el servidor guardado (las migraciones la crean si no existe).
@@ -87,9 +87,9 @@ Tras guardar una selección que aún no está activa: <span class="ci-ui">… fu
 
 Para SQLite, la cadena de conexión puede dejarse vacía: <span class="ci-ui" data-key="SqliteConnectionHint">Vacío = contextindex.db en el directorio de datos</span>.
 
-Una cadena de conexión de SQLite introducida solo puede nombrar un archivo directamente en el directorio de datos (por ejemplo `contextindex.db` o `management.sqlite`) y establecer `Mode` (`ReadWriteCreate` o `ReadWrite`), `Cache` (`Default` o `Private`), `Foreign Keys` y `Pooling`. Otras carpetas, rutas de red, enlaces simbólicos, `..`, URI `file:`, bases de datos en memoria y otros ajustes como `Password` se rechazan, en la prueba y al guardar. Para guardar la base de datos SQLite en otro lugar, establezca `ContextIndex__Database__ConnectionString` en la [configuración](./configuration-reference).
+Una cadena de conexión de SQLite introducida solo puede nombrar un archivo directamente en el directorio de datos (por ejemplo `contextindex.db` o `management.sqlite`) y establecer `Mode` (`ReadWriteCreate` o `ReadWrite`), `Cache` (`Default` o `Private`), `Foreign Keys` y `Pooling`. Otras carpetas, rutas de red, enlaces simbólicos, `..`, URI `file:`, bases de datos en memoria y otros ajustes como `Password` se rechazan, en la prueba y al guardar. Para guardar la base de datos SQLite en otro lugar, establece `ContextIndex__Database__ConnectionString` en la [configuración](./configuration-reference).
 
-Una cadena de conexión de PostgreSQL introducida nombra un solo servidor: `Host` es un único nombre de host o dirección IP (por ejemplo `postgres` en Docker Compose, `localhost` con otro `Port` o el nombre de host de una base de datos en la nube), sin listas de hosts, sin puerto en el host y sin ruta de socket Unix. Además de `Host` y `Port` puede establecer `Database`, `Username`, `Password`, `SSL Mode`, `Trust Server Certificate`, `Root Certificate` (un archivo de la carpeta `certificates` del directorio de datos, como en [Conexiones de bases de datos](./database-connections)), `Timeout` (1–300), `Command Timeout` (1–3600) y `Maximum Pool Size` (1–1000). Los ajustes que leen archivos en el servidor o cambian la sesión, como `Passfile`, `SSL Certificate`, `SSL Key`, `Options` o `Search Path`, se rechazan en la prueba y al guardar; lo que se prueba y se guarda es la cadena reconstruida a partir de los valores comprobados. Otros ajustes se pueden establecer en `ContextIndex__Database__ConnectionString` en la [configuración](./configuration-reference).
+Una cadena de conexión de PostgreSQL introducida nombra un solo servidor: `Host` es un único nombre de host o dirección IP (por ejemplo `postgres` en Docker Compose, `localhost` con otro `Port` o el nombre de host de una base de datos en la nube), sin listas de hosts, sin puerto en el host y sin ruta de socket Unix. Además de `Host` y `Port` puedes establecer `Database`, `Username`, `Password`, `SSL Mode`, `Trust Server Certificate`, `Root Certificate` (un archivo de la carpeta `certificates` del directorio de datos, como en [Conexiones de bases de datos](./database-connections)), `Timeout` (1–300), `Command Timeout` (1–3600) y `Maximum Pool Size` (1–1000). Los ajustes que leen archivos en el servidor o cambian la sesión, como `Passfile`, `SSL Certificate`, `SSL Key`, `Options` o `Search Path`, se rechazan en la prueba y al guardar; lo que se prueba y se guarda es la cadena reconstruida a partir de los valores comprobados. Otros ajustes se pueden establecer en `ContextIndex__Database__ConnectionString` en la [configuración](./configuration-reference).
 
 ## Probar, guardar y reiniciar {#test-save-and-restart}
 
@@ -100,13 +100,13 @@ Una cadena de conexión de PostgreSQL introducida nombra un solo servidor: `Host
    crear bases de datos: <span class="ci-msg">'…' puede crear bases de datos (CREATEDB), como requieren las bases de datos de proyectos.</span> o
    <span class="ci-msg">'…' no puede crear bases de datos. Cada proyecto puede tener su propia base de datos PostgreSQL, así que este rol necesita CREATEDB.
    Concédalo con: ALTER ROLE … CREATEDB;</span>
-   Cuando la prueba detecta que falta pgvector, la guía <span class="ci-ui" data-key="PgvGuideTitle">Cómo solucionarlo</span> aparece debajo del resultado: consulte
+   Cuando la prueba detecta que falta pgvector, la guía <span class="ci-ui" data-key="PgvGuideTitle">Cómo solucionarlo</span> aparece debajo del resultado: consulta
    [la guía de pgvector](./database-connections#the-pgvector-how-to-fix-guide).
 2. **Guardar selección**, en la barra de guardado, pregunta <span class="ci-ui">¿Cambiar la base de datos de gestión a …? Tras el reinicio, ContextIndex empieza con una base de datos de gestión
    vacía: no se trasladan usuarios, configuración, claves de API, proyectos ni historial.</span> Almacena la elección cifrada en
-   `database.json`, en el directorio de datos, y confirma: <span class="ci-ui" data-key="DatabaseSelectionSaved">Selección guardada. Reinicie ContextIndex y, después, vuelva a indexar todos los
+   `database.json`, en el directorio de datos, y confirma: <span class="ci-ui" data-key="DatabaseSelectionSaved">Selección guardada. Reinicia ContextIndex y, después, vuelve a indexar todos los
    proyectos – los datos existentes no se migran.</span> (acción de auditoría `database.selection-saved`).
-3. **Reinicie** ContextIndex. Al iniciarse utiliza la nueva base de datos (si la base de datos PostgreSQL está vacía, se crea su esquema), y la
+3. **Reinicia** ContextIndex. Al iniciarse utiliza la nueva base de datos (si la base de datos PostgreSQL está vacía, se crea su esquema), y la
    [configuración inicial](../getting-started/first-run-setup) vuelve a solicitar un administrador.
 
 Un servidor inaccesible no impide guardar: el problema se comunica al reiniciar. Se rechaza un rol de PostgreSQL sin CREATEDB (acción de auditoría
@@ -115,7 +115,7 @@ Un servidor inaccesible no impide guardar: el problema se comunica al reiniciar.
 :::danger[Antes de cambiar]
 
 No se traslada nada de la base de datos de gestión actual: usuarios, permisos, claves de API, proyectos, configuración, registro de auditoría e historial de
-supervisión. Exporte lo que necesite o conserve el directorio de datos anterior. Si vuelve al proveedor anterior más adelante, solo volverá a encontrar sus datos antiguos
+supervisión. Exporta lo que necesites o conserva el directorio de datos anterior. Si vuelves al proveedor anterior más adelante, solo volverás a encontrar sus datos antiguos
 si esa base de datos sigue existiendo.
 
 :::
@@ -124,7 +124,7 @@ si esa base de datos sigue existiendo.
 
 Cuando `ContextIndex:Database:Provider` (o una cadena de conexión) está definido en `appsettings.json` o en variables de entorno, la página muestra
 <span class="ci-ui" data-key="DatabaseLocked">La base de datos está definida por la configuración (appsettings o variables de entorno) y no se puede cambiar aquí.</span> y
-todos los controles están deshabilitados. Cambie la configuración y reinicie:
+todos los controles están deshabilitados. Cambia la configuración y reinicia:
 
 ```bash
 ContextIndex__Database__Provider=PostgreSql
@@ -132,7 +132,7 @@ ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username
 ```
 
 `ContextIndex:Database:Migrations:AutomaticUpgrade` determina si el servidor actualiza por sí solo el esquema de una base de datos existente
-(`Safe`, el valor predeterminado: SQLite tras una copia de seguridad verificada, PostgreSQL nunca; `Always`; `Never`). Consulte [Actualización](../installation/upgrading)
+(`Safe`, el valor predeterminado: SQLite tras una copia de seguridad verificada, PostgreSQL nunca; `Always`; `Never`). Consulta [Actualización](../installation/upgrading)
 y la [referencia de configuración](./configuration-reference).
 
 ## Búsqueda por palabras clave en PostgreSQL {#keyword-search-on-postgresql}
@@ -167,8 +167,8 @@ Medido con un corpus de prueba de 4000 fragmentos (prosa, identificadores de có
 
 SQLite responde a las mismas búsquedas en 2–3 / 8–11 ms. Las frecuencias exactas de los términos suponen un coste algo mayor en el percentil 95.
 
-**La actualización.** Una base de datos PostgreSQL existente requiere confirmar la actualización: haga una copia de seguridad y, a continuación, ejecute `contextindex migrate
---confirm-backup` (o establezca `AutomaticUpgrade=Always`); consulte [Actualización](../installation/upgrading#knowledge-schema-version-2). El
+**La actualización.** Una base de datos PostgreSQL existente requiere confirmar la actualización: haz una copia de seguridad y, a continuación, ejecuta `contextindex migrate
+--confirm-backup` (o establece `AutomaticUpgrade=Always`); consulta [Actualización](../installation/upgrading#knowledge-schema-version-2). El
 paso solo añade las dos columnas, por lo que únicamente cambia el catálogo: no se reescribe la tabla ni se produce un bloqueo prolongado. A continuación, el servidor rellena los datos de los fragmentos existentes
 en segundo plano, 1000 por transacción (las lecturas, las escrituras y los demás procesos continúan; si el proceso de rellenado se interrumpe, se reanuda), crea el índice
 GIN con `CREATE INDEX CONCURRENTLY` y ejecuta `ANALYZE`. Hasta que termina, la búsqueda por palabras clave sigue utilizando la columna anterior con la nueva
@@ -178,20 +178,20 @@ ordenación por relevancia, por lo que la búsqueda funciona durante todo el pro
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg" data-key="ConnectionStringRequired">Se requiere una cadena de conexión.</span> | PostgreSQL con una conexión manual y un campo vacío. | Introduzca la cadena de conexión o utilice la conexión guardada. |
-| <span class="ci-msg">No se cambió la base de datos de gestión. '…' no puede crear bases de datos. …</span> | El rol carece de CREATEDB. | Ejecute `ALTER ROLE … CREATEDB;` como superusuario y vuelva a guardar. |
-| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">La base de datos de gestión está fijada por la configuración (appsettings o variables de entorno) y no se puede cambiar aquí.</span> | Consulte más arriba. | Cambie la configuración. |
-| <span class="ci-msg" data-key="Svc_ManagementConnectionStringRequired">Introduzca una cadena de conexión o use la conexión PostgreSQL guardada con un nombre de base de datos.</span> | No hay ni una cadena de conexión ni un nombre de base de datos. | Introduzca uno de los dos. |
+| <span class="ci-msg" data-key="ConnectionStringRequired">Se requiere una cadena de conexión.</span> | PostgreSQL con una conexión manual y un campo vacío. | Introduce la cadena de conexión o utiliza la conexión guardada. |
+| <span class="ci-msg">No se cambió la base de datos de gestión. '…' no puede crear bases de datos. …</span> | El rol carece de CREATEDB. | Ejecuta `ALTER ROLE … CREATEDB;` como superusuario y vuelve a guardar. |
+| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">La base de datos de gestión está fijada por la configuración (appsettings o variables de entorno) y no se puede cambiar aquí.</span> | Consulta más arriba. | Cambia la configuración. |
+| <span class="ci-msg" data-key="Svc_ManagementConnectionStringRequired">Introduce una cadena de conexión o usa la conexión PostgreSQL guardada con un nombre de base de datos.</span> | No hay ni una cadena de conexión ni un nombre de base de datos. | Introduce uno de los dos. |
 | <span class="ci-msg" data-key="Svc_ManagementSavedConnectionPostgresOnly">La conexión guardada solo puede usarse para PostgreSQL.</span> | Solicitud de API con SQLite y la conexión guardada. | |
-| <span class="ci-ui" data-key="PostgresNotAvailable">PostgreSQL no forma parte de esta instalación. Implemente el ensamblado del proveedor de PostgreSQL junto con el host para habilitarlo.</span> | Una compilación sin el proveedor de PostgreSQL. | Utilice los paquetes estándar. |
-| Los errores de conexión de la prueba (host no encontrado, fallo de autenticación, falta pgvector…) | | Consulte [Qué comprueba Probar conexión](../getting-started/first-run-setup#what-test-connection-checks), [Conexión PostgreSQL](../troubleshooting/postgresql-connection) y [pgvector no está disponible](../troubleshooting/pgvector-not-available). |
+| <span class="ci-ui" data-key="PostgresNotAvailable">PostgreSQL no forma parte de esta instalación. Implementa el ensamblado del proveedor de PostgreSQL junto con el host para habilitarlo.</span> | Una compilación sin el proveedor de PostgreSQL. | Utiliza los paquetes estándar. |
+| Los errores de conexión de la prueba (host no encontrado, fallo de autenticación, falta pgvector…) | | Consulta [Qué comprueba Probar conexión](../getting-started/first-run-setup#what-test-connection-checks), [Conexión PostgreSQL](../troubleshooting/postgresql-connection) y [pgvector no está disponible](../troubleshooting/pgvector-not-available). |
 
 ## Casos de uso {#use-cases}
 
-- **De una prueba a un servidor de equipo.** Configure el servidor del equipo con PostgreSQL desde el principio (configuración inicial) y vuelva a crear los proyectos
+- **De una prueba a un servidor de equipo.** Configura el servidor del equipo con PostgreSQL desde el principio (configuración inicial) y vuelve a crear los proyectos
   allí; cambiar la instalación existente también haría que comenzase vacía.
-- **Proyectos grandes en SQLite.** Mantenga la base de datos de gestión y traslade solo los proyectos grandes a PostgreSQL con *Cambiar base de datos* en
-  su página de proyecto; consulte [Conexiones de base de datos](./database-connections).
+- **Proyectos grandes en SQLite.** Mantén la base de datos de gestión y traslada solo los proyectos grandes a PostgreSQL con *Cambiar base de datos* en
+  su página de proyecto; consulta [Conexiones de base de datos](./database-connections).
 
 ## Páginas relacionadas {#related-pages}
 

@@ -14,7 +14,7 @@ temperaturas de todo el equipo y, junto a estos datos, los recursos que utiliza 
 forma predeterminada) y conserva un historial de hasta cinco años. Todos los datos se leen mediante interfaces del sistema operativo, sin
 derechos de administrador, y permanecen en este servidor.
 
-Ábralo en la barra lateral, en **Supervisión → Monitor del sistema** (dirección `/monitoring/system`), o haga clic en la cifra de CPU de la barra
+Ábrelo en la barra lateral, en **Supervisión → Monitor del sistema** (dirección `/monitoring/system`), o haz clic en la cifra de CPU de la barra
 superior. Solo los administradores pueden verlo.
 
 La vista general muestra indicadores en directo, tráfico de red, sensores y secciones de plugins. Procesador incluye el proceso de ContextIndex y Memoria muestra los límites del contenedor cuando están disponibles. GPU reúne los procesadores gráficos y neuronales. Disco muestra unidades, volúmenes y tamaño de la base de datos. El intervalo, la pausa y la vista de gráficos o tablas se aplican a todas las pestañas.
@@ -69,7 +69,7 @@ supervisión](../administration/monitoring):
 | <span class="ci-ui" data-key="ContainerMemoryTitle">Casi se ha alcanzado el límite de memoria del contenedor</span> — <span class="ci-msg">El contenedor usa … de su límite de ….</span> | En un contenedor, la memoria alcanza o supera el umbral de memoria respecto a su límite. |
 | <span class="ci-ui" data-key="NotifyTemperatureHigh">Temperatura alta</span> — <span class="ci-msg">El sensor más caliente indica … (umbral …).</span> | Hay un umbral de temperatura configurado (desactivado de forma predeterminada) y se alcanza. |
 
-Estas advertencias describen la muestra mostrada. El servidor evalúa las alertas (notificaciones a los administradores) por separado: consulte
+Estas advertencias describen la muestra mostrada. El servidor evalúa las alertas (notificaciones a los administradores) por separado: consulta
 [Notificaciones](../administration/notifications).
 
 ## CPU {#cpu}
@@ -329,17 +329,17 @@ situada debajo de las secciones permite elegir de qué instancia se muestra el h
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-ui" data-key="MonitoringDisabledTitle">La supervisión está deshabilitada</span> — <span class="ci-msg" data-key="MonitoringDisabledText">La supervisión de recursos está desactivada por la configuración (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Quite la opción de configuración o establézcala en `true` y reinicie. |
-| <span class="ci-msg" data-key="SystemMonitorLoadFailed">No se pudieron cargar los datos de recursos.</span> | No se ha podido leer la primera muestra o la configuración. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; compruebe el registro del servidor. |
-| <span class="ci-msg" data-key="ResourceHistoryLoadFailed">No se pudo cargar el historial de recursos.</span> | No se ha podido leer el historial guardado. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>, o seleccione otro intervalo. |
-| <span class="ci-msg" data-key="MonitorRefreshFailed">La última actualización automática ha fallado; los valores mostrados pueden estar desactualizados.</span> | Una actualización en directo no ha podido volver a comprobar el rol de administrador o leer los datos. | Recargue la página; compruebe que el servidor esté en funcionamiento. |
-| <span class="ci-ui" data-key="LiveUsageEmpty">Esperando muestras…</span> | La ventana en directo aún está vacía. | Espere un segundo. |
+| <span class="ci-ui" data-key="MonitoringDisabledTitle">La supervisión está deshabilitada</span> — <span class="ci-msg" data-key="MonitoringDisabledText">La supervisión de recursos está desactivada por la configuración (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Quita la opción de configuración o establécela en `true` y reinicia. |
+| <span class="ci-msg" data-key="SystemMonitorLoadFailed">No se pudieron cargar los datos de recursos.</span> | No se ha podido leer la primera muestra o la configuración. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; comprueba el registro del servidor. |
+| <span class="ci-msg" data-key="ResourceHistoryLoadFailed">No se pudo cargar el historial de recursos.</span> | No se ha podido leer el historial guardado. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>, o selecciona otro intervalo. |
+| <span class="ci-msg" data-key="MonitorRefreshFailed">La última actualización automática ha fallado; los valores mostrados pueden estar desactualizados.</span> | Una actualización en directo no ha podido volver a comprobar el rol de administrador o leer los datos. | Recarga la página; comprueba que el servidor esté en funcionamiento. |
+| <span class="ci-ui" data-key="LiveUsageEmpty">Esperando muestras…</span> | La ventana en directo aún está vacía. | Espera un segundo. |
 | <span class="ci-ui" data-key="MonNaPlatform">No disponible en este sistema operativo.</span> | El valor no existe en esta plataforma (por ejemplo, la carga media en Windows). | Previsto. |
 | <span class="ci-ui" data-key="MonNaContainer">No visible dentro de este contenedor.</span> | El contenedor lo oculta. | Previsto. |
 | <span class="ci-ui" data-key="MonNaNone">El sistema operativo no informa de ninguno.</span> | No hay nada de este tipo (ni swap ni sensores). | Previsto. |
-| <span class="ci-ui" data-key="MonNaDisabled">Desactivado en la configuración.</span> | `CollectGpu` o `CollectSensors` está en `false`. | Establézcalo en `true` si necesita los valores. |
-| <span class="ci-ui" data-key="MonNaWarmup">Esperando la segunda medición (las tasas necesitan dos).</span> | Las tasas necesitan dos muestras. | Espere a la siguiente muestra. |
-| <span class="ci-ui" data-key="MonNaError">No se pudo leer.</span> | La interfaz del sistema operativo ha fallado. | Compruebe el registro del servidor. |
+| <span class="ci-ui" data-key="MonNaDisabled">Desactivado en la configuración.</span> | `CollectGpu` o `CollectSensors` está en `false`. | Establécelo en `true` si necesitas los valores. |
+| <span class="ci-ui" data-key="MonNaWarmup">Esperando la segunda medición (las tasas necesitan dos).</span> | Las tasas necesitan dos muestras. | Espera a la siguiente muestra. |
+| <span class="ci-ui" data-key="MonNaError">No se pudo leer.</span> | La interfaz del sistema operativo ha fallado. | Comprueba el registro del servidor. |
 
 ## Privacidad {#privacy}
 
@@ -349,14 +349,14 @@ solo se muestran a los administradores.
 
 ## Casos de uso {#use-cases}
 
-- **¿Es ContextIndex la causa?** Compare *Todo el ordenador* con *ContextIndex* en la sección de CPU: cuando *Otros programas* representa la
+- **¿Es ContextIndex la causa?** Compara *Todo el ordenador* con *ContextIndex* en la sección de CPU: cuando *Otros programas* representa la
   mayor parte, algo más está generando carga en el equipo.
-- **La indexación ralentiza el equipo.** Observe *ContextIndex* mientras haya una ejecución activa (aparece en *Ejecuciones de indexación activas*) y establezca
-  un presupuesto de CPU o memoria para la indexación (`ContextIndex:Monitoring:Budgets`, consulte la [referencia de
+- **La indexación ralentiza el equipo.** Observa *ContextIndex* mientras haya una ejecución activa (aparece en *Ejecuciones de indexación activas*) y establece
+  un presupuesto de CPU o memoria para la indexación (`ContextIndex:Monitoring:Budgets`, consulta la [referencia de
   configuración](../administration/configuration-reference)).
 - **El disco se está llenando.** *Volúmenes* marca el volumen del directorio de datos; el [Panel de operaciones](./operations-dashboard) también muestra
   el espacio libre, y se genera una alerta al alcanzar el umbral.
-- **El pico de la semana pasada.** Seleccione <span class="ci-ui" data-key="Range7d">7 días</span> y sitúe el puntero sobre el pico: la información emergente muestra el máximo de ese punto.
+- **El pico de la semana pasada.** Selecciona <span class="ci-ui" data-key="Range7d">7 días</span> y sitúa el puntero sobre el pico: la información emergente muestra el máximo de ese punto.
 
 ## Páginas relacionadas {#related-pages}
 

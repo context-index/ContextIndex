@@ -1,6 +1,6 @@
 ---
 title: "Implantar el agente cliente (Windows)"
-description: "Distribuya el paquete de Windows Installer del agente cliente con Intune o la directiva de grupo: propiedades MSI, instalación por usuario o por equipo, códigos de registro, configuración bloqueada y la plantilla administrativa."
+description: "Distribuye el paquete de Windows Installer del agente cliente con Intune o la directiva de grupo: propiedades MSI, instalación por usuario o por equipo, códigos de registro, configuración bloqueada y la plantilla administrativa."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -13,9 +13,9 @@ Instala el agente, lo añade al `PATH`, establece la dirección del servidor, op
 segundo plano en cada inicio de sesión. Antes, el servidor debe permitir el agente cliente ([Agentes cliente](../administration/client-agents));
 está desactivado de forma predeterminada.
 
-Al igual que el propio agente, el paquete **no tiene firma de código**. Compruébelo con el `SHA256SUMS.txt` firmado de la versión
+Al igual que el propio agente, el paquete **no tiene firma de código**. Compruébalo con el `SHA256SUMS.txt` firmado de la versión
 ([Verificar una descarga](./verify-download)) antes de subirlo a Intune o a un recurso compartido de software. Las implementaciones
-mediante Intune o la directiva de grupo no muestran SmartScreen; si usa AppLocker o Control de aplicaciones de Windows Defender, permita
+mediante Intune o la directiva de grupo no muestran SmartScreen; si usas AppLocker o Control de aplicaciones de Windows Defender, permite
 el agente por su ruta o por su hash.
 
 ## Qué hace el paquete {#what-it-does}
@@ -66,7 +66,7 @@ msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=ht
 msiexec /x contextindex-agent-<version>-win-x64.msi /qn
 ```
 
-El código de salida `0` significa éxito; `3010`, éxito con un reinicio pendiente; cualquier otro, un error (consulte el archivo de
+El código de salida `0` significa éxito; `3010`, éxito con un reinicio pendiente; cualquier otro, un error (consulta el archivo de
 registro).
 
 ## Códigos de registro para instaladores {#codes}
@@ -79,10 +79,10 @@ la asignación de la aplicación y el siguiente inicio de sesión del usuario. C
 contextindex agents codes create --user jane --purpose installer
 ```
 
-Por tanto, un código no puede registrar muchos ordenadores. Para una implantación amplia, distribuya el paquete solo con `SERVER_URL` (o
-bloquee la dirección, véase más abajo): entonces cada usuario se registra una vez con un código del panel (<span class="ci-ui" data-key="NavClientAgent">Agente cliente</span>, después
+Por tanto, un código no puede registrar muchos ordenadores. Para una implantación amplia, distribuye el paquete solo con `SERVER_URL` (o
+bloquea la dirección, consulta más abajo): entonces cada usuario se registra una vez con un código del panel (<span class="ci-ui" data-key="NavClientAgent">Agente cliente</span>, después
 `contextindex-agent enroll --code …`), y el inicio en segundo plano, que ya está en ejecución, detecta el registro en menos de un minuto.
-Use `ENROLL_CODE` para instalaciones concretas, por ejemplo cuando el servicio de asistencia prepara el ordenador de un usuario.
+Usa `ENROLL_CODE` para instalaciones concretas, por ejemplo cuando el servicio de asistencia prepara el ordenador de un usuario.
 
 ## Bloquear la configuración {#locked-settings}
 
@@ -92,7 +92,7 @@ Hay dos formas de establecer la configuración del agente para todo el equipo de
   escriben en `HKLM\SOFTWARE\Policies\ContextIndex\Agent`, que el agente lee antes que cualquier otra fuente: dirección del servidor,
   proxy, certificado raíz adicional, patrones de exclusión adicionales y los intervalos de sincronización. La plantilla está en el
   repositorio de código fuente, con sus textos en los nueve idiomas de ContextIndex (`contrib/policies/<language>/ContextIndexAgent.adml`).
-- **`contextindex-agent.json` junto al paquete** (instalaciones por equipo): coloque junto al `.msi` un archivo de configuración con los
+- **`contextindex-agent.json` junto al paquete** (instalaciones por equipo): coloca junto al `.msi` un archivo de configuración con los
   mismos nombres que `agent.json`; el instalador lo importa en `%ProgramData%\ContextIndex Agent\agent.json`. Con `"locked": true`, esa
   configuración del equipo prevalece sobre todo lo que establezcan los usuarios:
 
@@ -113,7 +113,7 @@ muestra cada ajuste efectivo y su procedencia (`policy`, `option`, `environment`
 
 **Aplicación de línea de negocio** (el `.msi` subido directamente): Intune reconoce el paquete de doble propósito y pide el *Contexto de
 instalación de la aplicación*: *Dispositivo* instala por equipo en el contexto del sistema; *Usuario*, por usuario para cada usuario
-asignado. Introduzca las propiedades en *Argumentos de la línea de comandos*, por ejemplo `SERVER_URL=https://contextindex.example.org`.
+asignado. Introduce las propiedades en *Argumentos de la línea de comandos*, por ejemplo `SERVER_URL=https://contextindex.example.org`.
 `ENROLL_CODE` no tiene efecto en el contexto de dispositivo; los usuarios se registran por su cuenta.
 
 **Aplicación Win32** (el `.msi` empaquetado con Microsoft Win32 Content Prep Tool), para tener más control:
@@ -127,17 +127,17 @@ asignado. Introduzca las propiedades en *Argumentos de la línea de comandos*, p
 | Requisitos | *Arquitectura del sistema operativo*: x64 para la aplicación x64, ARM64 para la aplicación ARM64 (una aplicación Win32 por paquete) |
 | Regla de detección | Código de producto MSI, o el archivo `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
-Si bloquea la configuración de esa forma, coloque `contextindex-agent.json` en la misma carpeta que el `.msi` antes de empaquetarlo. Para
-usar la plantilla administrativa, importe `ContextIndexAgent.admx` con su `.adml` `en-US` en *Dispositivos → Configuración → Importar
-ADMX* y, después, cree un perfil a partir de la plantilla importada.
+Si bloqueas la configuración de esa forma, coloca `contextindex-agent.json` en la misma carpeta que el `.msi` antes de empaquetarlo. Para
+usar la plantilla administrativa, importa `ContextIndexAgent.admx` con su `.adml` `en-US` en *Dispositivos → Configuración → Importar
+ADMX* y, después, crea un perfil a partir de la plantilla importada.
 
 ## Directiva de grupo {#group-policy}
 
-- **Instalación de software** (Configuración del equipo → Directivas → Configuración de software): asigne el paquete a los equipos; se
-  instala por equipo en el siguiente arranque. La directiva de grupo no puede pasar propiedades en la línea de comandos: ponga la
-  configuración en un `contextindex-agent.json` junto al paquete en el recurso compartido, o cree una transformación (`.mst`, por ejemplo
-  con Orca) que establezca `SERVER_URL` y añádala en la pestaña *Modificaciones*.
-- **Plantilla administrativa**: copie `ContextIndexAgent.admx` en `PolicyDefinitions` del almacén central (o en
+- **Instalación de software** (Configuración del equipo → Directivas → Configuración de software): asigna el paquete a los equipos; se
+  instala por equipo en el siguiente arranque. La directiva de grupo no puede pasar propiedades en la línea de comandos: pon la
+  configuración en un `contextindex-agent.json` junto al paquete en el recurso compartido, o crea una transformación (`.mst`, por ejemplo
+  con Orca) que establezca `SERVER_URL` y añádela en la pestaña *Modificaciones*.
+- **Plantilla administrativa**: copia `ContextIndexAgent.admx` en `PolicyDefinitions` del almacén central (o en
   `%SystemRoot%\PolicyDefinitions`) y cada carpeta de idioma con su `.adml` en `PolicyDefinitions\<language>`. Las directivas aparecen
   en Configuración del equipo → Plantillas administrativas → ContextIndex → Agente cliente.
 
@@ -157,7 +157,7 @@ entrada de auditoría `agent.device-enrolled`).
 
 - Una desinstalación que realiza el propio Windows (Intune o la directiva de grupo quitan una instalación por equipo) no tiene usuario:
   quita el programa y el inicio en segundo plano para todos, pero no puede cerrar la sesión de los dispositivos de los usuarios.
-  Revóquelos en la administración, o deje que los revoque el período de inactividad de la directiva (90 días de forma predeterminada).
+  Revócalos en la administración, o deja que los revoque el período de inactividad de la directiva (90 días de forma predeterminada).
 - Una actualización por equipo detiene los agentes en ejecución de los usuarios; vuelven a iniciarse en el siguiente inicio de sesión
   (una actualización por usuario vuelve a iniciar el agente de inmediato).
 - Hay un paquete para Windows x64 y otro para Windows sobre ARM (ARM64, sin emulación). Los ordenadores con macOS y Linux usan los archivos

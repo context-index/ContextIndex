@@ -10,7 +10,7 @@ description: "Qué registra la supervisión integrada, durante cuánto tiempo lo
 import Screenshot from '@site/src/components/Screenshot';
 
 En **Configuración de supervisión**, el administrador ajusta la supervisión integrada: qué se registra, durante cuánto tiempo se conserva y cuándo se
-generan alertas. También se muestran los límites vigentes y se ofrece el paquete de diagnóstico para soporte. Abra la página en la barra lateral, en
+generan alertas. También se muestran los límites vigentes y se ofrece el paquete de diagnóstico para soporte. Abre la página en la barra lateral, en
 **Administración → Configuración de supervisión** (dirección `/admin/monitoring`). Solo pueden verla los administradores. Subtítulo: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Muestreo,
 retención y umbrales de alerta de la supervisión integrada; presupuestos vigentes; paquete de diagnóstico.</span>
 
@@ -39,7 +39,7 @@ Más abajo: <span class="ci-ui" data-key="AlertThresholds">Umbrales de alerta</s
 
 <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span>, en la barra inferior, guarda las tres secciones a la vez (<span class="ci-ui" data-key="MonitoringSettingsSaved">Configuración de supervisión
 guardada.</span>); <span class="ci-ui" data-key="DiscardChanges">Descartar cambios</span> vuelve a cargarlas. Si un valor está fuera del intervalo permitido, se señala en su campo con
-<span class="ci-msg">Introduzca un valor entre … y ….</span> y el aviso emergente <span class="ci-msg" data-key="ValidationFailedMessage">Corrija los campos
+<span class="ci-msg">Introduzca un valor entre … y ….</span> y el aviso emergente <span class="ci-msg" data-key="ValidationFailedMessage">Corrige los campos
 resaltados.</span>; en ese caso no se guarda nada. La barra de guardado muestra entonces además <span class="ci-ui" data-key="ValidationProblemsOne">1 problema por corregir</span> (o
 <span class="ci-ui" data-key="ValidationProblemsMany">… problemas por corregir</span>), y un resumen en la página los enumera. Cada guardado queda registrado en el registro de auditoría (`monitoring-settings.updated`, con cada cambio en el formato
 `Name: old → new`). Si no se puede leer la configuración, la página muestra <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">No se pudo cargar la configuración de
@@ -76,7 +76,7 @@ supervisión.</span> con un botón para reintentarlo.
 2. <span class="ci-ui" data-key="RetentionRequestAnalytics">Análisis de API y MCP</span>: los mismos tres niveles para los análisis de solicitudes.
 3. <span class="ci-ui" data-key="RetentionRecords">Registros</span>: ejecuciones de indexación, notificaciones resueltas y texto de consultas registrado.
 4. <span class="ci-ui" data-key="StorageEstimateTitle">Almacenamiento estimado</span>: para cada tipo de datos, <span class="ci-ui" data-key="StorageRowsPerDay">Filas por día</span> (medidas durante los últimos días;
-   `~` indica una estimación), <span class="ci-ui" data-key="StorageKept">Se conserva</span> y <span class="ci-ui" data-key="StorageEstimated">Tamaño estimado</span>. Cambia mientras introduce los valores.
+   `~` indica una estimación), <span class="ci-ui" data-key="StorageKept">Se conserva</span> y <span class="ci-ui" data-key="StorageEstimated">Tamaño estimado</span>. Cambia mientras introduces los valores.
    Los datos cuya retención se configura en otro lugar incluyen un enlace a esa configuración mediante <span class="ci-ui" data-key="StorageEditElsewhere">Cambiar en su configuración</span>.
 5. El total: <span class="ci-ui">Total de unos … (…). Las estimaciones incluyen los índices; tras eliminar datos, el archivo de la base de datos solo se reduce al
    compactarlo.</span>
@@ -95,13 +95,13 @@ Debajo del campo de cada nivel, <span class="ci-ui">… con unas … filas por d
 | <span class="ci-ui" data-key="NotificationRetention">Notificaciones resueltas</span> | 90 días | 1–3650 |
 | <span class="ci-ui" data-key="QueryTextRetention">Texto de consultas registrado</span> | 7 días | 1–365. Solo se aplica cuando está activado el registro del texto de las consultas ([Configuración](./settings)). |
 
-Se rechaza una retención de agregados más corta que la del nivel inferior: <span class="ci-msg" data-key="RollupRetentionError">Introduzca como mínimo la retención de los intervalos por minuto y como máximo
-3650 días.</span> o <span class="ci-msg" data-key="DayRollupRetentionError">Introduzca al menos la retención de los agregados por hora y como máximo 3650 días.</span> La retención más larga
+Se rechaza una retención de agregados más corta que la del nivel inferior: <span class="ci-msg" data-key="RollupRetentionError">Introduce como mínimo la retención de los intervalos por minuto y como máximo
+3650 días.</span> o <span class="ci-msg" data-key="DayRollupRetentionError">Introduce al menos la retención de los agregados por hora y como máximo 3650 días.</span> La retención más larga
 también limita hasta dónde pueden retroceder las páginas de supervisión al mostrar un intervalo personalizado.
 
 La estimación de almacenamiento también enumera los datos que se conservan según otros ajustes: eventos de uso, el registro de auditoría, el uso del chat de IA y las conversaciones. Su
 retención se configura en [Configuración](./settings) y en la configuración del chat de IA. Las entradas de auditoría se conservan indefinidamente a menos que un administrador active allí
-la retención de auditoría (con doble confirmación, consulte [Seguridad y auditoría](./security-and-audit)). Los archivos de registro en disco tienen sus propios límites en
+la retención de auditoría (con doble confirmación, consulta [Seguridad y auditoría](./security-and-audit)). Los archivos de registro en disco tienen sus propios límites en
 [Observabilidad](./observability#local-log-store), también con «conservar indefinidamente» de forma predeterminada.
 
 ## Umbrales de alerta {#alert-thresholds}
@@ -147,7 +147,7 @@ webhooks según lo configurado en [Notificaciones](./notifications) (grupos de e
   ]}
 />
 
-1. <span class="ci-ui" data-key="RunRetentionNow">Aplicar retención ahora</span>: <span class="ci-ui" data-key="RunRetentionHint">Aplique ahora los periodos de retención en lugar de esperar al mantenimiento
+1. <span class="ci-ui" data-key="RunRetentionNow">Aplicar retención ahora</span>: <span class="ci-ui" data-key="RunRetentionHint">Aplica ahora los periodos de retención en lugar de esperar al mantenimiento
    diario.</span> Solicita confirmación con <span class="ci-ui" data-key="RunRetentionConfirm">¿Eliminar ahora los datos de supervisión anteriores a los periodos de retención? Esta acción no se puede
    deshacer.</span> y después informa <span class="ci-ui">Se eliminaron … intervalos por minuto, … agregados por hora y … diarios, … notificaciones y …
    ejecuciones de indexación; se borraron … textos de consulta.</span> (acción de auditoría `monitoring.retention-completed`).
@@ -172,7 +172,7 @@ webhooks según lo configurado en [Notificaciones](./notifications) (grupos de e
 | <span class="ci-ui" data-key="BudgetSignIn">Intentos de inicio de sesión por ventana</span> | 10 por cada 5 minutos y dirección | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 | <span class="ci-ui" data-key="BudgetPluginAdmin">Solicitudes de administración de plugins</span> | 30 por minuto y usuario | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
-Cambie estos valores en la configuración y reinicie; consulte la [referencia de configuración](./configuration-reference) y
+Cambia estos valores en la configuración y reinicia; consulta la [referencia de configuración](./configuration-reference) y
 [Configuración](./settings).
 
 ## El paquete de diagnóstico {#the-diagnostics-package}
@@ -193,7 +193,7 @@ configuración del sistema y de supervisión, las notificaciones abiertas, un re
 registra como `diagnostics.exported`. El mismo paquete está disponible en `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf`.
 Sus etiquetas utilizan el idioma de la interfaz indicado en la cookie de referencia cultural que establece el [selector de idioma](../user-guide/interface#language)
 (`.AspNetCore.Culture`), o inglés si no existe. Los antiguos parámetros `?culture=` y `?ui-culture=` ya no existen: para obtener el paquete en
-otro idioma mediante la API, envíe la cookie, por ejemplo `-b ".AspNetCore.Culture=c=de|uic=de"` con `curl`.
+otro idioma mediante la API, envía la cookie, por ejemplo `-b ".AspNetCore.Culture=c=de|uic=de"` con `curl`.
 
 ## Configuración {#configuration}
 
@@ -204,17 +204,17 @@ Los ajustes de esta página permiten modificar la supervisión en tiempo de ejec
 | `ContextIndex:Monitoring:Enabled` | `true` | `false`: sin muestreo, análisis de solicitudes ni alertas. |
 | `ContextIndex:Monitoring:InstanceName` | el nombre del equipo | Nombre de esta instancia en las métricas. |
 | `ContextIndex:Monitoring:MaxSeriesPerMinute` | `5000` | Combinaciones distintas por minuto en los análisis de solicitudes; las que superan este límite se agrupan en `(other)`. |
-| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, sensores e interfaces de red del monitor del sistema; consulte la [referencia de configuración](./configuration-reference). |
+| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, sensores e interfaces de red del monitor del sistema; consulta la [referencia de configuración](./configuration-reference). |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | sin establecer | El endpoint OTLP para exportar métricas, trazas y registros mientras no haya ningún endpoint guardado en [Observabilidad](./observability#where-the-settings-come-from), donde se configura la exportación en tiempo de ejecución (sin reiniciar). Prometheus recibe las métricas mediante OTLP; no hay ningún endpoint `/metrics`. |
 
 ## Casos de uso {#use-cases}
 
-- **Un disco pequeño.** Reduzca la retención de los agregados por hora y diarios y observe el total de *Almacenamiento estimado*; después, seleccione *Aplicar retención ahora*.
-- **Un servidor con una GPU muy ocupada.** Active *Aviso de memoria de GPU* solo si los modelos no deben llenar la GPU; establezca *Aviso de temperatura* en unos
+- **Un disco pequeño.** Reduce la retención de los agregados por hora y diarios y observa el total de *Almacenamiento estimado*; después, selecciona *Aplicar retención ahora*.
+- **Un servidor con una GPU muy ocupada.** Activa *Aviso de memoria de GPU* solo si los modelos no deben llenar la GPU; establece *Aviso de temperatura* en unos
   85 °C.
-- **La indexación ralentiza el servidor.** Establezca `IndexingCpuLimitPercent` (por ejemplo, 50) y compruebe las pausas por limitación en la descripción
+- **La indexación ralentiza el servidor.** Establece `IndexingCpuLimitPercent` (por ejemplo, 50) y comprueba las pausas por limitación en la descripción
   de los presupuestos.
-- **Un caso de soporte.** Descargue el informe HTML y adjúntelo; no contiene secretos ni rutas.
+- **Un caso de soporte.** Descarga el informe HTML y adjúntalo; no contiene secretos ni rutas.
 
 ## Páginas relacionadas {#related-pages}
 

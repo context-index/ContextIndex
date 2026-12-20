@@ -10,7 +10,7 @@ description: La lista de proyectos, el asistente Añadir un proyecto con todos l
 import Screenshot from '@site/src/components/Screenshot';
 
 Un **proyecto** es una aplicación o un área de conocimiento: un conjunto de **carpetas de origen** de solo lectura (código, documentación o ambos),
-indexadas en una base de datos de conocimiento. La búsqueda, los exploradores, el chat de IA y las herramientas MCP trabajan con proyectos. Abra
+indexadas en una base de datos de conocimiento. La búsqueda, los exploradores, el chat de IA y las herramientas MCP trabajan con proyectos. Abre
 <span class="ci-ui" data-key="DiagRptProjects">Proyectos</span> en la barra lateral (dirección `/projects`).
 
 :::info[Quién puede hacer qué]
@@ -63,7 +63,7 @@ Los archivos de código fuente no se han tocado.</span> **Indexar ahora** confir
 
 La eliminación se ejecuta en el servidor y también quita las bases de datos del proyecto; salir de la página no la detiene. Si tarda más de 20 segundos, el aviso indica <span class="ci-ui">El proyecto «…» se está eliminando en segundo plano. Ya no aparece en las listas y la eliminación termina en el servidor aunque salga de esta página.</span> Una eliminación fallida aparece con su motivo en [Limpieza del almacenamiento](../administration/database-connections#storage-cleanup), donde se puede reintentar.
 
-Los lectores sin ningún proyecto ven <span class="ci-ui" data-key="NoProjectsYet">Aún no hay proyectos.</span> y <span class="ci-msg" data-key="NoProjectsReaderHint">Pida a un administrador que le conceda
+Los lectores sin ningún proyecto ven <span class="ci-ui" data-key="NoProjectsYet">Aún no hay proyectos.</span> y <span class="ci-msg" data-key="NoProjectsReaderHint">Pide a un administrador que te conceda
 acceso a un proyecto.</span>
 
 ## Añadir un proyecto {#add-a-project}
@@ -84,17 +84,17 @@ pasos: **Detalles**, **Orígenes**, **Indexación** y **Revisión**. No se guard
   ]}
 />
 
-1. **Los pasos**. Puede abrir directamente un paso al que ya haya llegado; los pasos con problemas aparecen marcados. No puede avanzar más allá de un paso si
+1. **Los pasos**. Puedes abrir directamente un paso al que ya hayas llegado; los pasos con problemas aparecen marcados. No puedes avanzar más allá de un paso si
    faltan valores obligatorios.
 2. <span class="ci-ui" data-key="DiagRptName">Nombre</span> (obligatorio, como máximo 120 caracteres).
 3. <span class="ci-ui" data-key="ProjectId">Id del proyecto</span> (obligatorio, como máximo 63 caracteres): <span class="ci-ui" data-key="ProjectIdHint">Letras minúsculas, dígitos, '-' o '_'.
-   No se puede cambiar más adelante.</span> Se rellena a partir del nombre (`Gin (v1.12)` se convierte en `gin-v1-12`) hasta que usted lo edite. El id
+   No se puede cambiar más adelante.</span> Se rellena a partir del nombre (`Gin (v1.12)` se convierte en `gin-v1-12`) hasta que lo edites. El id
    aparece en las direcciones, las llamadas a la API y las herramientas MCP.
 4. <span class="ci-ui" data-key="Description">Descripción</span> (opcional, como máximo 2000 caracteres). Se muestra en las listas y ayuda al chat de IA y a los clientes MCP
    a distinguir los proyectos.
 5. El **resumen**: el nombre y el id, y cuántas carpetas están <span class="ci-ui" data-key="FoldersAccepted">aceptadas</span>, <span class="ci-ui" data-key="FoldersUnchecked">aún sin comprobar</span>
    o <span class="ci-ui" data-key="FoldersRejected">rechazadas</span>. <span class="ci-ui" data-key="WizardSummaryHint">Cada carpeta se comprueba con la directiva de orígenes del servidor mientras
-   escribe.</span>
+   escribes.</span>
 6. <span class="ci-ui" data-key="Back">Atrás</span> y <span class="ci-ui" data-key="Next">Siguiente</span>; en el último paso, <span class="ci-ui" data-key="CreateOnly">Crear proyecto</span> y
    <span class="ci-ui" data-key="CreateAndIndex">Crear e iniciar la indexación</span>.
 
@@ -123,11 +123,11 @@ Un id no válido se indica mientras escribe; los valores que faltan solo se indi
 | Campo | Mensaje | Regla |
 |---|---|---|
 | Nombre | <span class="ci-msg" data-key="Svc_ProjectNameRequired">Se requiere un nombre de 1 a 120 caracteres.</span> | De 1 a 120 caracteres |
-| Id del proyecto | <span class="ci-msg" data-key="Svc_ProjectIdInvalid">Use de 1 a 63 letras minúsculas, dígitos, '-' o '_' (empezando por una letra o un dígito).</span> | `a-z`, `0-9`, `-`, `_`; empieza por una letra o un dígito |
+| Id del proyecto | <span class="ci-msg" data-key="Svc_ProjectIdInvalid">Usa de 1 a 63 letras minúsculas, dígitos, '-' o '_' (empezando por una letra o un dígito).</span> | `a-z`, `0-9`, `-`, `_`; empieza por una letra o un dígito |
 | Id del proyecto | <span class="ci-msg">Ya existe un proyecto con el id «…».</span> | Se indica al crear el proyecto |
 | Descripción | <span class="ci-msg" data-key="Svc_ProjectDescriptionTooLong">La descripción está limitada a 2000 caracteres.</span> | |
-| Ruta de carpeta | <span class="ci-msg" data-key="FolderPathRequiredOrRemove">Introduzca una ruta para esta carpeta o quítela.</span> | Una fila de carpeta vacía tras un intento fallido de avanzar con Siguiente; <span class="ci-ui" data-key="RemoveEmptyFolder">Quitar carpeta vacía</span> la elimina |
-| Nombre de carpeta | <span class="ci-msg" data-key="Svc_FolderNameInvalid">Use de 1 a 63 letras minúsculas, dígitos, '-' o '_'.</span> | |
+| Ruta de carpeta | <span class="ci-msg" data-key="FolderPathRequiredOrRemove">Introduce una ruta para esta carpeta o quítala.</span> | Una fila de carpeta vacía tras un intento fallido de avanzar con Siguiente; <span class="ci-ui" data-key="RemoveEmptyFolder">Quitar carpeta vacía</span> la elimina |
+| Nombre de carpeta | <span class="ci-msg" data-key="Svc_FolderNameInvalid">Usa de 1 a 63 letras minúsculas, dígitos, '-' o '_'.</span> | |
 | Nombre de carpeta | <span class="ci-msg" data-key="FolderNamesUnique">Los nombres de carpeta deben ser únicos dentro del proyecto.</span> | |
 | Intervalo | <span class="ci-msg" data-key="IntervalRangeHint">De 1 a 10.080 minutos (una semana).</span> | Solo para el intervalo personalizado |
 | Carpetas | <span class="ci-msg" data-key="Svc_ProjectTooManyFolders">Un proyecto puede tener como máximo 64 carpetas de origen.</span> | |
@@ -147,7 +147,7 @@ Un id no válido se indica mientras escribe; los valores que faltan solo se indi
 
 1. <span class="ci-ui" data-key="SourceLocation">Ubicación de los orígenes</span>. En modo local: <span class="ci-ui" data-key="LocalPathsTitle">Modo local: carpetas en este equipo</span> —
    <span class="ci-ui" data-key="LocalPathsText">Las rutas son carpetas del equipo que ejecuta ContextIndex. Se leen, nunca se modifican.</span> En modo central:
-   <span class="ci-ui" data-key="CentralPathsTitle">Modo central: rutas del servidor</span> — <span class="ci-ui" data-key="CentralPathsText">Las rutas son carpetas del servidor de ContextIndex, no de su
+   <span class="ci-ui" data-key="CentralPathsTitle">Modo central: rutas del servidor</span> — <span class="ci-ui" data-key="CentralPathsText">Las rutas son carpetas del servidor de ContextIndex, no de tu
    equipo. Solo se pueden añadir carpetas dentro de AllowedSourceRoots.</span> Debajo se muestran las <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Raíces de origen permitidas</span> del
    servidor, o <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">cualquier ruta fija local (modo local, ContextIndex:AllowedSourceRoots está vacío)</span>.
 2. <span class="ci-ui" data-key="CodeFolders">Carpetas de código</span>: <span class="ci-ui" data-key="CodeFoldersHint">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP,
@@ -175,7 +175,7 @@ poder **indexarse**: <span class="ci-ui" data-key="CreateOnly">Crear proyecto</s
 1. <span class="ci-ui">Carpeta de código 1: ruta del servidor</span> / <span class="ci-ui">Carpeta de documentación 1: ruta del servidor</span>: la ruta
    absoluta tal como la ve el **servidor** (texto de ejemplo `C:\repos\product\src`, en Linux y macOS `/srv/repos/product/src`). La ✕ del final
    quita la carpeta.
-2. El **estado**, que se comprueba 0.4 segundos después de que deje de escribir y cuando sale del campo:
+2. El **estado**, que se comprueba 0.4 segundos después de que dejes de escribir y cuando sales del campo:
 
    | Estado | Significado |
    |---|---|
@@ -192,30 +192,30 @@ poder **indexarse**: <span class="ci-ui" data-key="CreateOnly">Crear proyecto</s
 3. El **mensaje** del servidor (tabla siguiente). Cuando un cambio de configuración permitiría aceptar la carpeta, <span class="ci-ui" data-key="CopySettingsSnippet">Copiar fragmento de
    configuración</span> copia el ajuste para el administrador, por ejemplo `ContextIndex__AllowedSourceRoots__0=C:\repos`.
 4. <span class="ci-ui" data-key="FolderName">Nombre de carpeta</span>: <span class="ci-ui" data-key="FolderNameHint">Identificador corto usado en rutas, p. ej., docs</span>. Se sugiere a partir de la última parte de
-   la ruta (`gin`, `docs`, `code-2` si ya está en uso), hasta que usted lo edite. Aparece en las citas: `gin/code/tree.go:120`.
+   la ruta (`gin`, `docs`, `code-2` si ya está en uso), hasta que lo edites. Aparece en las citas: `gin/code/tree.go:120`.
 
 Los mensajes de la directiva de orígenes:
 
 | Mensaje | Qué hacer |
 |---|---|
-| <span class="ci-msg" data-key="SourcePathRequired">Se requiere una ruta de carpeta absoluta.</span> | Introduzca la ruta completa. |
-| <span class="ci-msg" data-key="SourcePathRelative">La ruta debe ser absoluta (tal como la ve el servidor).</span> | Se rechazan `src` y `..\repo`; introduzca `C:\repos\shop\src` o `/srv/repos/shop/src`. |
-| <span class="ci-msg" data-key="SourcePathInvalidCharacters">La ruta contiene caracteres no válidos.</span> | Quite los caracteres que no permite el sistema operativo. |
-| <span class="ci-msg" data-key="SourcePathDoesNotExist">La carpeta no existe o el servidor no puede acceder a ella.</span> | Compruebe la ruta en el servidor y que la cuenta que ejecuta ContextIndex tenga permiso para leerla. |
-| <span class="ci-msg" data-key="SourcePathUnresolvable">El servidor no puede resolver la ruta: un vínculo simbólico o una unión que contiene está dañado o no es accesible. Corrija el vínculo o registre directamente su carpeta de destino.</span> | Corrija el vínculo o utilice la carpeta de destino. |
-| <span class="ci-msg" data-key="SourcePathDevicePath">No se aceptan rutas de dispositivo (\\?\…, \\.\…). Introduzca la carpeta como ruta de unidad (C:\…) o, si está permitido, como ruta UNC (\\server\share\…).</span> | Utilice una ruta de unidad. |
-| <span class="ci-msg">La carpeta no está dentro de una raíz de origen permitida de este servidor. Raíces permitidas: …. Para permitirla, un administrador añade una raíz a ContextIndex:AllowedSourceRoots, p. ej., …, y reinicia el servidor.</span> | Utilice una carpeta dentro de una raíz o añada una raíz ([Refuerzo de la seguridad](../administration/security-hardening)). |
-| <span class="ci-msg">Las implementaciones centrales solo indexan carpetas bajo ContextIndex:AllowedSourceRoots, y no hay raíces configuradas. Un administrador debe añadir una, p. ej., …, y reiniciar el servidor.</span> | Configure las raíces. |
-| <span class="ci-msg">Las rutas de red (UNC) solo se aceptan bajo una raíz UNC permitida explícitamente. …</span> | Añada el recurso compartido como raíz. |
-| <span class="ci-msg">Sin raíces de origen configuradas, solo se aceptan carpetas en unidades fijas locales; esta carpeta está en una unidad de red, óptica o desconocida. …</span> | Copie los archivos a una unidad local o añada la unidad como raíz. |
-| <span class="ci-msg">La carpeta se solapa con el directorio de datos de ContextIndex (…), que contiene las claves, la base de datos y las réplicas de Git. …</span> | Elija una carpeta fuera del [directorio de datos](../administration/data-directory). |
-| <span class="ci-msg">La carpeta se solapa con una ubicación protegida de la instalación de ContextIndex (…) …</span> | Elija una carpeta fuera de la instalación. |
-| <span class="ci-msg">La carpeta es un vínculo simbólico o una unión que se resuelve en …, que está fuera de las raíces de origen permitidas (…). …</span> | Registre una carpeta dentro de una raíz. |
-| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs es una carpeta de su equipo que ContextIndex en Docker no puede ver. Ejecute de nuevo el archivo de inicio (start-contextindex) y añada esta carpeta o una superior, o móntela en su archivo de Compose; después vuelva a elegirla.</span> | Vuelva a ejecutar el [archivo de inicio](../installation/docker#start-file) y añada la carpeta, o móntela en su archivo de Compose. |
+| <span class="ci-msg" data-key="SourcePathRequired">Se requiere una ruta de carpeta absoluta.</span> | Introduce la ruta completa. |
+| <span class="ci-msg" data-key="SourcePathRelative">La ruta debe ser absoluta (tal como la ve el servidor).</span> | Se rechazan `src` y `..\repo`; introduce `C:\repos\shop\src` o `/srv/repos/shop/src`. |
+| <span class="ci-msg" data-key="SourcePathInvalidCharacters">La ruta contiene caracteres no válidos.</span> | Quita los caracteres que no permite el sistema operativo. |
+| <span class="ci-msg" data-key="SourcePathDoesNotExist">La carpeta no existe o el servidor no puede acceder a ella.</span> | Comprueba la ruta en el servidor y que la cuenta que ejecuta ContextIndex tenga permiso para leerla. |
+| <span class="ci-msg" data-key="SourcePathUnresolvable">El servidor no puede resolver la ruta: un vínculo simbólico o una unión que contiene está dañado o no es accesible. Corrige el vínculo o registra directamente su carpeta de destino.</span> | Corrige el vínculo o utiliza la carpeta de destino. |
+| <span class="ci-msg" data-key="SourcePathDevicePath">No se aceptan rutas de dispositivo (\\?\…, \\.\…). Introduce la carpeta como ruta de unidad (C:\…) o, si está permitido, como ruta UNC (\\server\share\…).</span> | Utiliza una ruta de unidad. |
+| <span class="ci-msg">La carpeta no está dentro de una raíz de origen permitida de este servidor. Raíces permitidas: …. Para permitirla, un administrador añade una raíz a ContextIndex:AllowedSourceRoots, p. ej., …, y reinicia el servidor.</span> | Utiliza una carpeta dentro de una raíz o añade una raíz ([Refuerzo de la seguridad](../administration/security-hardening)). |
+| <span class="ci-msg">Las implementaciones centrales solo indexan carpetas bajo ContextIndex:AllowedSourceRoots, y no hay raíces configuradas. Un administrador debe añadir una, p. ej., …, y reiniciar el servidor.</span> | Configura las raíces. |
+| <span class="ci-msg">Las rutas de red (UNC) solo se aceptan bajo una raíz UNC permitida explícitamente. …</span> | Añade el recurso compartido como raíz. |
+| <span class="ci-msg">Sin raíces de origen configuradas, solo se aceptan carpetas en unidades fijas locales; esta carpeta está en una unidad de red, óptica o desconocida. …</span> | Copia los archivos a una unidad local o añade la unidad como raíz. |
+| <span class="ci-msg">La carpeta se solapa con el directorio de datos de ContextIndex (…), que contiene las claves, la base de datos y las réplicas de Git. …</span> | Elige una carpeta fuera del [directorio de datos](../administration/data-directory). |
+| <span class="ci-msg">La carpeta se solapa con una ubicación protegida de la instalación de ContextIndex (…) …</span> | Elige una carpeta fuera de la instalación. |
+| <span class="ci-msg">La carpeta es un vínculo simbólico o una unión que se resuelve en …, que está fuera de las raíces de origen permitidas (…). …</span> | Registra una carpeta dentro de una raíz. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs es una carpeta de tu equipo que ContextIndex en Docker no puede ver. Ejecuta de nuevo el archivo de inicio (start-contextindex) y añade esta carpeta o una superior, o móntala en tu archivo de Compose; después vuelve a elegirla.</span> | Vuelve a ejecutar el [archivo de inicio](../installation/docker#start-file) y añade la carpeta, o móntala en tu archivo de Compose. |
 
 **Examinar.** <span class="ci-ui" data-key="FolderBrowse">Examinar</span> junto a la ruta (en el asistente y en las fuentes de un proyecto) abre <span class="ci-ui" data-key="FolderBrowseTitle">Elegir una carpeta</span>: nivel a nivel, las carpetas que
-este servidor puede indexar, solo nombres de carpetas (nunca archivos). Una carpeta que la política de fuentes no acepta en sí se marca como <span class="ci-ui" data-key="FolderBrowseNotSelectable">No permitida</span>; abra una de sus subcarpetas. <span class="ci-ui" data-key="FolderBrowseChoose">Elegir esta carpeta</span> rellena la ruta. En Docker, las carpetas de inicio son las que compartió con el
-[archivo de inicio](../installation/docker#start-file), mostradas con sus rutas en su equipo; una ruta de su equipo que escriba o pegue se traduce a su ruta en el
+este servidor puede indexar, solo nombres de carpetas (nunca archivos). Una carpeta que la política de fuentes no acepta en sí se marca como <span class="ci-ui" data-key="FolderBrowseNotSelectable">No permitida</span>; abre una de sus subcarpetas. <span class="ci-ui" data-key="FolderBrowseChoose">Elegir esta carpeta</span> rellena la ruta. En Docker, las carpetas de inicio son las que compartiste con el
+[archivo de inicio](../installation/docker#start-file), mostradas con sus rutas en tu equipo; una ruta de tu equipo que escribas o pegues se traduce a su ruta en el
 contenedor. Solo los administradores pueden examinar (API `GET /api/v1/admin/source-policy/folders`, CLI
 `contextindex source-policy folders`).
 
@@ -228,7 +228,7 @@ En la parte inferior del paso, <span class="ci-ui" data-key="FileTypesExclusions
 
 - <span class="ci-ui" data-key="DefaultCodeExtensions">Tipos de archivo de código (predeterminados)</span> y <span class="ci-ui" data-key="DefaultDocumentationExtensions">Tipos de archivo de documentación (predeterminados)</span>: las extensiones
   que se leen en las carpetas, procedentes de la [configuración](../administration/settings). <span class="ci-ui" data-key="PluginExtensionsHint">Los plugins aprobados pueden añadir más tipos de
-  archivo.</span> Más adelante puede restringirlos por carpeta en la página del proyecto.
+  archivo.</span> Más adelante puedes restringirlos por carpeta en la página del proyecto.
 - <span class="ci-ui" data-key="ExcludePatterns">Patrones de exclusión</span>: <span class="ci-ui" data-key="ExcludePatternsAllHint">Un patrón de estilo gitignore por línea, aplicado a todas las carpetas de este
   proyecto.</span> Por ejemplo, `drafts/` o `*.generated.cs`.
 - <span class="ci-ui" data-key="RespectGitIgnore">Respetar .gitignore</span> (activado): <span class="ci-ui" data-key="RespectGitIgnoreHint">Los archivos ignorados por Git no se indexan.</span>
@@ -260,7 +260,7 @@ En la parte inferior del paso, <span class="ci-ui" data-key="FileTypesExclusions
    | <span class="ci-ui" data-key="ScheduleCustom">Intervalo personalizado</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Cualquier intervalo entre 1 minuto y una semana.</span> Campo <span class="ci-ui" data-key="IntervalMinutes">Intervalo (minutos)</span>, de 1 a 10 080. |
 
 2. <span class="ci-ui" data-key="KnowledgeDatabase">Base de datos de conocimiento</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Cada proyecto obtiene su propia base de datos. PostgreSQL usa la conexión
-   configurada; nada cambia a otra base de datos sin su confirmación.</span>
+   configurada; nada cambia a otra base de datos sin tu confirmación.</span>
 
    | Opción | Significado |
    |---|---|
@@ -285,7 +285,7 @@ En la parte inferior del paso, <span class="ci-ui" data-key="FileTypesExclusions
   ]}
 />
 
-1. Todo lo que ha elegido: nombre e id, descripción, las carpetas de código y documentación (nombre · ruta), modo de indexación, modelo de embeddings y
+1. Todo lo que has elegido: nombre e id, descripción, las carpetas de código y documentación (nombre · ruta), modo de indexación, modelo de embeddings y
    base de datos.
 2. Dos notas: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex no examina las carpetas antes de guardar: el número de archivos, los archivos omitidos y los errores se
    notifican en la primera ejecución de indexación.</span> y <span class="ci-ui" data-key="SourcesReadOnlyHint">Los orígenes son de solo lectura: ContextIndex nunca modifica ni elimina archivos en estas
@@ -293,18 +293,18 @@ En la parte inferior del paso, <span class="ci-ui" data-key="FileTypesExclusions
 3. <span class="ci-ui" data-key="CreateOnly">Crear proyecto</span> lo guarda; <span class="ci-ui" data-key="CreateAndIndex">Crear e iniciar la indexación</span> (deshabilitado si no hay carpetas)
    también pone en cola la primera ejecución. Ambos abren la página del nuevo proyecto y confirman <span class="ci-ui" data-key="ProjectCreatedIndexing">Proyecto creado. La indexación se ha puesto
    en cola.</span>, <span class="ci-ui" data-key="ProjectCreatedWithFolders">Proyecto creado con sus carpetas de origen.</span> o <span class="ci-ui" data-key="ProjectCreated">Proyecto creado. A continuación,
-   añada carpetas de origen.</span>
+   añade carpetas de origen.</span>
 
 Si se detecta un problema al crear el proyecto (un id que ya existe, una carpeta rechazada desde la última comprobación), el asistente abre el paso con el
 problema y lo incluye en la lista.
 
 :::warning[PostgreSQL no ha podido aprovisionar la base de datos]
 
-Si ha elegido PostgreSQL y el servidor no puede crear la base de datos del proyecto, **no se crea nada** y la revisión muestra <span
+Si has elegido PostgreSQL y el servidor no puede crear la base de datos del proyecto, **no se crea nada** y la revisión muestra <span
 class="ci-ui" data-key="PostgresUnavailableTitle">PostgreSQL no está disponible para este proyecto</span> — <span class="ci-ui" data-key="PostgresUnavailableText">PostgreSQL no pudo aprovisionar la base de datos del
 proyecto, por lo que el proyecto no se creó:</span> con los motivos. <span class="ci-ui" data-key="UseSqliteInstead">Usar SQLite en su lugar</span> pregunta <span
 class="ci-ui">¿Crear el proyecto con su propia base de datos SQLite en su lugar? Motivo: … La elección se registra en el registro de auditoría; puede trasladar
-el proyecto a PostgreSQL más adelante.</span> Corrija la conexión en [Conexiones de base de datos](../administration/database-connections) o consulte
+el proyecto a PostgreSQL más adelante.</span> Corrige la conexión en [Conexiones de base de datos](../administration/database-connections) o consulta
 [Problemas de conexión con PostgreSQL](../troubleshooting/postgresql-connection).
 
 :::
@@ -316,7 +316,7 @@ La vista general muestra los totales y la estructura. En las fuentes puedes edit
 Al hacer clic en un proyecto, se abre su página (`/projects/<id>`). Los lectores ven la misma página en modo de solo lectura, con la nota <span
 class="ci-ui" data-key="ProjectReadOnly">Puede leer este proyecto, pero no cambiar su configuración.</span>
 
-En la pestaña de indexación, <span class="ci-ui" data-key="ResLimProjectTitle">Límites de recursos (este proyecto)</span> tiene el campo <span class="ci-ui" data-key="ResLimCpu">Límite de CPU</span> (de 10 a 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Reduce los trabajadores de este proyecto; el límite de CPU de la indexación compartido por todas las ejecuciones sigue aplicándose.</span> Si se deja vacío, muestra el valor heredado (<span class="ci-ui" data-key="ResLimInherited">Heredado: …</span>). El guardado queda auditado (`project.updated`); véase [Límites de recursos](../administration/resource-limits).
+En la pestaña de indexación, <span class="ci-ui" data-key="ResLimProjectTitle">Límites de recursos (este proyecto)</span> tiene el campo <span class="ci-ui" data-key="ResLimCpu">Límite de CPU</span> (de 10 a 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Reduce los trabajadores de este proyecto; el límite de CPU de la indexación compartido por todas las ejecuciones sigue aplicándose.</span> Si se deja vacío, muestra el valor heredado (<span class="ci-ui" data-key="ResLimInherited">Heredado: …</span>). El guardado queda auditado (`project.updated`); consulta [Límites de recursos](../administration/resource-limits).
 
 <Screenshot
   name="projects/tab-indexing"
@@ -347,7 +347,7 @@ En la pestaña de indexación, <span class="ci-ui" data-key="ResLimProjectTitle"
    | <span class="ci-ui" data-key="FullRebuild">Reconstrucción completa</span> | Pregunta <span class="ci-ui" data-key="FullRebuildConfirm">¿Volver a leer, analizar y generar los embeddings de todos los archivos de este proyecto? En proyectos grandes, puede tardar un rato.</span> y después pone en cola una ejecución que vuelve a leerlo todo |
    | <span class="ci-ui" data-key="IndexNow">Indexar ahora</span> | Pone en cola una ejecución que lee solo lo que ha cambiado |
 
-   Los dos últimos requieren permiso de gestión y al menos una carpeta. Si hay cambios sin guardar, primero muestran: <span class="ci-ui" data-key="IndexWithUnsavedChanges">Tiene
+   Los dos últimos requieren permiso de gestión y al menos una carpeta. Si hay cambios sin guardar, primero muestran: <span class="ci-ui" data-key="IndexWithUnsavedChanges">Tienes
    cambios sin guardar. La indexación usa la configuración guardada.</span> (<span class="ci-ui" data-key="IndexAnyway">Indexar de todos modos</span>). Mientras hay una ejecución activa, <span
    class="ci-ui" data-key="IndexingNow">Indexando ahora</span> muestra su progreso, con <span class="ci-ui" data-key="CancelRun">Cancelar ejecución</span> para quienes pueden gestionar el proyecto.
 3. <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Entities">Entidades</span>, <span class="ci-ui" data-key="Edges">Relaciones</span> (<span
@@ -375,7 +375,7 @@ y sus datos indexados. Las carpetas de origen y los repositorios son de solo lec
 
 En el modo de supervisión, una carpeta cuyos cambios no se pueden supervisar (por ejemplo, cuando se alcanza el límite de inotify de Linux) o cuyo proceso de supervisión
 se ha detenido aparece en la parte superior de la página del proyecto como <span class="ci-ui" data-key="WatchProblemTitle">Los cambios no se supervisan.</span> junto con el motivo, y los lectores
-del proyecto reciben una notificación. Consulte [Error al supervisar cambios](../troubleshooting/indexing-problems#watch-failed).
+del proyecto reciben una notificación. Consulta [Error al supervisar cambios](../troubleshooting/indexing-problems#watch-failed).
 
 Cuando selecciona otro modelo de embeddings, una nota indica las consecuencias antes de guardar, por ejemplo <span class="ci-ui">Cambiar a … requiere
 nuevos vectores para … fragmentos de este proyecto (≈ … en este equipo). Los vectores antiguos se conservan hasta que el mantenimiento elimine los que no se usan;
@@ -386,7 +386,7 @@ guardar.</span> Cuando todos los fragmentos ya tienen vectores de ese modelo: <s
 
 ### Carpetas de origen {#source-folders}
 
-<span class="ci-ui" data-key="FoldersHint">Las carpetas se indexan en modo de solo lectura. Al quitar una carpeta, sus datos indexados se eliminan cuando guarde.</span> El encabezado muestra el número de
+<span class="ci-ui" data-key="FoldersHint">Las carpetas se indexan en modo de solo lectura. Al quitar una carpeta, sus datos indexados se eliminan cuando guardes.</span> El encabezado muestra el número de
 carpetas. Los administradores ven primero la directiva de orígenes efectiva (<span class="ci-ui" data-key="SourcePolicyAllowedRoots">Raíces de origen permitidas</span> y <span
 class="ci-ui" data-key="SourcePolicyDenied">Nunca se indexa</span>: <span class="ci-ui" data-key="SourcePolicyDeniedHint">el directorio de datos, sus carpetas primarias y sus subcarpetas</span>) y <span
 class="ci-ui" data-key="AddFolder">Añadir carpeta</span>. <span class="ci-ui" data-key="RefreshGitInfo">Actualizar información de Git</span> vuelve a leer el estado de Git de todas las carpetas.
@@ -436,10 +436,10 @@ class="ci-ui" data-key="AddFolder">Añadir carpeta</span>. <span class="ci-ui" d
 8. <span class="ci-ui" data-key="MaxFileSizeKb">Tamaño máximo de archivo (KB)</span>, 0 o de 1 a 4 194 304 (4 GB): 0 (el valor predeterminado de las carpetas nuevas) usa el límite del proyecto
    o, si no lo hay, el predeterminado del servidor (la indicación lo muestra, por ejemplo <span class="ci-ui">0: el límite del proyecto o del servidor (256 MB).</span>).
    Los archivos más grandes se omiten y se listan en la página de la ejecución con <span class="ci-ui">Subir a …</span>; por encima de 50 MB, una advertencia explica el coste.
-   <span class="ci-msg" data-key="Svc_FolderMaxFileSizeInheritRange">El tamaño máximo de archivo debe ser 0 (el límite del proyecto o del servidor) o estar entre 1 KB y 4 GB.</span> Consulte
+   <span class="ci-msg" data-key="Svc_FolderMaxFileSizeInheritRange">El tamaño máximo de archivo debe ser 0 (el límite del proyecto o del servidor) o estar entre 1 KB y 4 GB.</span> Consulta
    [Archivos grandes](./large-files.md).
 9. <span class="ci-ui" data-key="IncludeExtensions">Extensiones incluidas</span>: <span class="ci-ui" data-key="IncludeExtensionsHint">Vacío = valores predeterminados para el tipo de carpeta</span>; por ejemplo `.md, .txt,
-   .sql`. Cada extensión se convierte en una etiqueta que puede quitar. <span class="ci-msg">'…' no es una extensión de archivo válida (p. ej., .md).</span>
+   .sql`. Cada extensión se convierte en una etiqueta que puedes quitar. <span class="ci-msg">'…' no es una extensión de archivo válida (p. ej., .md).</span>
 10. <span class="ci-ui" data-key="RespectGitIgnore">Respetar .gitignore</span>.
 11. <span class="ci-ui" data-key="ExcludePatterns">Patrones de exclusión</span>: <span class="ci-ui" data-key="ExcludePatternsHint">Un patrón de estilo gitignore por línea, p. ej., drafts/ o *.tmp</span>. <span
     class="ci-msg" data-key="Svc_FolderExcludesTooMany">Hay demasiados patrones de exclusión o son demasiado largos.</span>
@@ -457,7 +457,7 @@ class="ci-ui" data-key="FolderLocationAdminOnly">Solo los administradores pueden
 
 Cuando dos carpetas son distintas ramas o worktrees del mismo repositorio, la sección advierte: <span class="ci-ui">Las carpetas … son
 worktrees o ramas distintos (…) del mismo repositorio Git. Sus documentos se mezclan en este proyecto; filtre las búsquedas por rama o use proyectos separados.</span> Si la opción *Mezcla de worktrees* lo bloquea, el mensaje lo indica y el proyecto no se puede guardar hasta que
-use proyectos separados, indexe la otra rama con el modo Git <span class="ci-ui" data-key="GitModeRef">Rama / etiqueta / commit</span> o deshabilite una carpeta.
+uses proyectos separados, indexes la otra rama con el modo Git <span class="ci-ui" data-key="GitModeRef">Rama / etiqueta / commit</span> o deshabilites una carpeta.
 
 :::
 
@@ -505,7 +505,7 @@ desconocido o sin permiso para vincularlo: …</span>
 3. <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> confirma <span class="ci-ui" data-key="ProjectSaved">Proyecto guardado.</span> Los problemas se enumeran encima de las secciones, cada uno vinculado
    a su campo, como en el asistente.
 
-Al salir de la página con cambios sin guardar, se pregunta <span class="ci-ui" data-key="LeaveWithUnsavedChanges">Tiene cambios sin guardar. ¿Salir de esta página y descartarlos?</span> (<span
+Al salir de la página con cambios sin guardar, se pregunta <span class="ci-ui" data-key="LeaveWithUnsavedChanges">Tienes cambios sin guardar. ¿Salir de esta página y descartarlos?</span> (<span
 class="ci-ui" data-key="LeaveWithoutSaving">Salir sin guardar</span> / <span class="ci-ui" data-key="StayOnPage">Permanecer en esta página</span>); al cerrar la pestaña del navegador, se muestra la pregunta del propio
 navegador.
 
@@ -530,7 +530,7 @@ navegador.
 />
 
 1. <span class="ci-ui" data-key="CheckConnection">Comprobar conexión</span>: abre y lee la base de datos en ese momento.
-2. <span class="ci-ui" data-key="ChangeDatabase">Cambiar base de datos</span> (administradores): véase más abajo.
+2. <span class="ci-ui" data-key="ChangeDatabase">Cambiar base de datos</span> (administradores): consulta más abajo.
 3. <span class="ci-ui" data-key="DatabaseProvider">Proveedor de base de datos</span>.
 4. <span class="ci-ui" data-key="DatabaseHealth">Estado de la base de datos</span>: <span class="ci-ui" data-key="NotChecked">Sin comprobar</span>, <span class="ci-ui" data-key="DatabaseHealthy">Correcta</span> (el texto de ayuda indica, por
    ejemplo, <span class="ci-ui">Conectado y esquema de conocimiento leído en … ms.</span>) o <span class="ci-ui" data-key="DatabaseUnhealthy">No disponible</span> con el
@@ -551,7 +551,7 @@ Aparecen notas adicionales cuando corresponde:
 |---|---|
 | <span class="ci-ui" data-key="LargeSqliteHintTitle">Proyecto grande en SQLite</span> | <span class="ci-ui">Este proyecto tiene … fragmentos en una base de datos SQLite de …. Para proyectos de este tamaño se recomienda PostgreSQL con pgvector: los vectores permanecen en la base de datos con un índice HNSW en lugar de cargarse en memoria para la búsqueda semántica.</span> Con <span class="ci-ui" data-key="ChangeDatabase">Cambiar base de datos</span>. |
 | <span class="ci-ui" data-key="SqliteFallbackRecorded">Se eligió SQLite porque PostgreSQL no estaba disponible</span> | El motivo registrado por el que se recurrió a SQLite en el asistente. |
-| Base de datos compartida | <span class="ci-ui" data-key="SharedStorageHint">Este proyecto sigue usando la base de datos compartida de la instalación. Trasládelo a su propia base de datos con Cambiar base de datos.</span> |
+| Base de datos compartida | <span class="ci-ui" data-key="SharedStorageHint">Este proyecto sigue usando la base de datos compartida de la instalación. Trasládalo a su propia base de datos con Cambiar base de datos.</span> |
 | Copia compartida | <span class="ci-ui">… documentos de este proyecto siguen en la base de datos compartida (conservados tras el traslado).</span> <span class="ci-ui" data-key="RemoveSharedCopy">Quitar copia compartida</span> los elimina después de que introduzca el nombre del proyecto. |
 | <span class="ci-ui" data-key="OtherDatabasesOfProject">Bases de datos anteriores de este proyecto</span> | Bases de datos que el proyecto usó anteriormente, con el estado <span class="ci-ui" data-key="DatabaseRetired">Retirada</span> o <span class="ci-ui" data-key="AccelerationState_failed">Error</span>: <span class="ci-ui" data-key="ReactivateDatabase">Reactivar</span> (<span class="ci-ui" data-key="ReactivateDatabaseHint">El proyecto vuelve a usar esta base de datos. Los cambios indexados desde que se retiró se reconstruyen con una ejecución de indexación.</span>) o <span class="ci-ui" data-key="RemoveDatabase">Quitar base de datos</span> (<span class="ci-ui" data-key="RemoveDatabaseHint">La base de datos se elimina de forma permanente (archivo SQLite o base de datos PostgreSQL). Esta acción no se puede deshacer.</span>). Ambas acciones solicitan el nombre del proyecto. |
 
@@ -592,22 +592,22 @@ la nueva y se conserva después.</span>
 7. <span class="ci-ui" data-key="MigrationFirstConfirmation">He leído la advertencia y quiero trasladar este proyecto a una nueva base de datos.</span> (solo si no hay impedimentos) y después <span
    class="ci-ui" data-key="Continue">Continuar</span>.
 
-El segundo paso, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Segunda confirmación</span>, le pide que introduzca el nombre del proyecto: <span class="ci-ui">Escriba el nombre del proyecto «…»
+El segundo paso, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Segunda confirmación</span>, te pide que introduzcas el nombre del proyecto: <span class="ci-ui">Escriba el nombre del proyecto «…»
 para iniciar el cambio. Solo los administradores pueden hacerlo; queda registrado en el registro de auditoría.</span> <span class="ci-ui" data-key="StartDatabaseChange">Iniciar cambio de
 base de datos</span> confirma <span class="ci-ui" data-key="DatabaseChangeStarted">Se ha iniciado el cambio de base de datos; el progreso se muestra en el proyecto.</span>
 
 | Impedimento o advertencia | Significado |
 |---|---|
-| <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">No hay ninguna conexión PostgreSQL configurada (Administración → Conexiones de base de datos).</span> | Configure [Conexiones de base de datos](../administration/database-connections). |
+| <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">No hay ninguna conexión PostgreSQL configurada (Administración → Conexiones de base de datos).</span> | Configura [Conexiones de base de datos](../administration/database-connections). |
 | <span class="ci-msg">PostgreSQL: …</span> | Ha fallado una comprobación de la conexión (por ejemplo, falta pgvector: [pgvector no está disponible](../troubleshooting/pgvector-not-available)). |
-| <span class="ci-msg" data-key="Svc_StorageChangeRunning">Ya hay otro cambio de base de datos de este proyecto en curso.</span> | Espere a que termine. |
-| <span class="ci-msg" data-key="Svc_StorageCopySourceUnreadable">No se puede leer la base de datos actual, por lo que sus datos no se pueden copiar. Use la reindexación en su lugar.</span> | Seleccione *Reindexar desde el origen*. |
-| <span class="ci-msg">No hay suficiente espacio libre en disco para la nueva base de datos SQLite (se necesitan unos … MB, hay … MB libres).</span> | Libere espacio en disco. |
+| <span class="ci-msg" data-key="Svc_StorageChangeRunning">Ya hay otro cambio de base de datos de este proyecto en curso.</span> | Espera a que termine. |
+| <span class="ci-msg" data-key="Svc_StorageCopySourceUnreadable">No se puede leer la base de datos actual, por lo que sus datos no se pueden copiar. Usa la reindexación en su lugar.</span> | Selecciona *Reindexar desde el origen*. |
+| <span class="ci-msg">No hay suficiente espacio libre en disco para la nueva base de datos SQLite (se necesitan unos … MB, hay … MB libres).</span> | Libera espacio en disco. |
 | <span class="ci-msg" data-key="Svc_StorageNoSourceFolders">El proyecto no tiene carpetas de origen habilitadas a partir de las cuales reconstruir.</span> | La reindexación requiere carpetas. |
 | <span class="ci-msg" data-key="Svc_StorageAlreadySqlite">El proyecto ya usa una base de datos SQLite dedicada; el cambio la reconstruye en un nuevo archivo SQLite.</span> | Solo una advertencia. |
-| <span class="ci-msg" data-key="Svc_StorageNotEncrypted">La conexión PostgreSQL no está cifrada con TLS.</span> | Advertencia: considere usar TLS. |
+| <span class="ci-msg" data-key="Svc_StorageNotEncrypted">La conexión PostgreSQL no está cifrada con TLS.</span> | Advertencia: considera usar TLS. |
 | <span class="ci-msg" data-key="Svc_StorageCopyWarning">La copia conserva documentos, fragmentos, hechos, relaciones, estado de los analizadores y vectores con sus identificadores dentro de la nueva base de datos. Los id de conocimiento que aparecen en enlaces o marcadores cambian porque incluyen la ranura de la base de datos.</span> | Los enlaces antiguos a entidades pueden dejar de funcionar. |
-| <span class="ci-msg" data-key="Svc_StorageOriginalKept">La base de datos actual se mantiene sin cambios hasta que se valide la nueva, y después no se elimina automáticamente.</span> | Quítela más adelante en *Bases de datos anteriores*. |
+| <span class="ci-msg" data-key="Svc_StorageOriginalKept">La base de datos actual se mantiene sin cambios hasta que se valide la nueva, y después no se elimina automáticamente.</span> | Quítala más adelante en *Bases de datos anteriores*. |
 
 ### Estructura {#structure}
 
@@ -749,13 +749,13 @@ Se utiliza el mismo selector en todas las páginas de supervisión.
    class="ci-ui">Más largo que la retención de … días</span>.
 2. <span class="ci-ui" data-key="RangeFrom">Desde</span> y 3. <span class="ci-ui" data-key="RangeUntil">Hasta</span>: fecha y hora. Al abrir Personalizado, se parte del intervalo del
    valor predefinido actual.
-4. <span class="ci-ui" data-key="RangeApply">Aplicar</span> o <span class="ci-ui" data-key="Cancel">Cancelar</span>. Un intervalo personalizado aplicado se muestra como un botón con sus fechas (haga clic
+4. <span class="ci-ui" data-key="RangeApply">Aplicar</span> o <span class="ci-ui" data-key="Cancel">Cancelar</span>. Un intervalo personalizado aplicado se muestra como un botón con sus fechas (haz clic
    para editarlo).
 5. <span class="ci-ui">Horas en …. Hasta … días atrás (la retención de estos datos).</span> La zona horaria es la del servidor.
 
 | Mensaje | Causa |
 |---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Introduzca una fecha y una hora.</span> | Un campo está vacío o incompleto. |
+| <span class="ci-msg" data-key="RangeErrorDate">Introduce una fecha y una hora.</span> | Un campo está vacío o incompleto. |
 | <span class="ci-msg" data-key="RangeErrorOrder">El fin debe ser posterior al inicio.</span> | |
 | <span class="ci-msg">El intervalo puede durar como máximo … días.</span> | Supera el período de retención. |
 | <span class="ci-msg">Estos datos se conservan … días: elija un inicio posterior.</span> | El inicio es anterior a los datos más antiguos conservados. |
@@ -795,7 +795,7 @@ anterior sigue disponible para una reversión.
 3. <span class="ci-ui" data-key="VectorSpaceProfile">Modelo de embeddings del nuevo espacio vectorial</span> y <span class="ci-ui" data-key="VectorSpaceBuild">Construir espacio vectorial</span>:
    inicia la construcción con el plugin seleccionado (<span class="ci-ui" data-key="VectorSpaceBuildStarted">El espacio vectorial se está construyendo en segundo
    plano.</span>). Sin ese plugin, la sección indica <span class="ci-ui" data-key="VectorSpacesNoBuilder">Construir un nuevo espacio vectorial requiere un plugin de
-   construcción de espacios vectoriales (selecciónelo en Puntos de extensión). Las versiones existentes se pueden seguir activando,
+   construcción de espacios vectoriales (selecciónalo en Puntos de extensión). Las versiones existentes se pueden seguir activando,
    revirtiendo y eliminando.</span> La primera construcción registra el espacio vectorial en uso como versión 1.
 4. <span class="ci-ui" data-key="VectorSpaceRollback">Revertir</span>: devuelve el proyecto a su versión anterior tras una confirmación.
 5. Las versiones, de la más reciente a la más antigua, con el modelo de embeddings, el estado (<span class="ci-ui" data-key="VectorSpaceState_building">En construcción</span>,
@@ -820,13 +820,13 @@ indica y conserva las composiciones guardadas (vuelven a funcionar cuando el plu
   <span class="ci-ui" data-key="CompositionId">Id de la composición</span> (se usa como un id de proyecto: de 1 a 64 letras minúsculas, dígitos, `-` o `_`, pero
   no el id de un proyecto), <span class="ci-ui" data-key="DiagRptName">Nombre</span> y <span class="ci-ui" data-key="CompositionMembers">Proyectos miembro</span> (de 1 a 200).
 - <span class="ci-ui" data-key="Delete">Eliminar</span> elimina la composición tras una confirmación; los proyectos miembro se conservan.
-- <span class="ci-ui" data-key="CompositionProposalTitle">Propuesta de partición</span>: elija un proyecto y <span class="ci-ui" data-key="CompositionPropose">Proponer particiones</span> para ver cómo
+- <span class="ci-ui" data-key="CompositionProposalTitle">Propuesta de partición</span>: elige un proyecto y <span class="ci-ui" data-key="CompositionPropose">Proponer particiones</span> para ver cómo
   lo dividiría el plugin (proyecto propuesto, carpeta y rutas, responsable). No se crea nada.
 
 Los cambios se auditan (`project-composition.saved` con los miembros anteriores y nuevos, `project-composition.deleted`).
 
 Las mismas acciones están disponibles en la API HTTP (`/api/v1/admin/extension-points/…`) y en la CLI (`contextindex extensions …`),
-consulte [Complementos](../administration/plugins).
+consulta [Complementos](../administration/plugins).
 
 ## <span class="ci-ui" data-key="FeatureMapTitle">Mapa de funcionalidades</span> {#feature-map}
 

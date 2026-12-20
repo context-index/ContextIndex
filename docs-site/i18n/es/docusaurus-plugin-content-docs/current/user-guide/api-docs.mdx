@@ -11,10 +11,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Documentación de la API** es la referencia interactiva de la API HTTP de ContextIndex: incluye todos los endpoints con sus parámetros, ejemplos de solicitudes y
 respuestas y respuestas de error, además de un cliente que envía solicitudes reales a este servidor desde la página. Se genera a partir del propio
-documento OpenAPI del servidor, por lo que siempre describe exactamente la versión que ejecuta. Para consultar la referencia sin un servidor en ejecución, utilice la
+documento OpenAPI del servidor, por lo que siempre describe exactamente la versión que ejecuta. Para consultar la referencia sin un servidor en ejecución, utiliza la
 [Referencia de la API](../http-api/reference) de esta documentación, generada a partir del mismo documento OpenAPI.
 
-Ábrala desde la barra lateral, en **Desarrolladores → Documentación de la API** (dirección `/api/docs`); se abre en una pestaña nueva. La
+Ábrela desde la barra lateral, en **Desarrolladores → Documentación de la API** (dirección `/api/docs`); se abre en una pestaña nueva. La
 página [Integraciones y MCP](./integrations) también incluye un enlace (<span class="ci-ui" data-key="NavApiDocs">Documentación de la API</span> en el panel *API HTTP*). Todos los
 usuarios que hayan iniciado sesión pueden abrirla.
 
@@ -38,19 +38,19 @@ La introducción situada al principio de la referencia forma parte del documento
 - **Autenticación**, en una tabla con los tres métodos que se indican a continuación.
 - **¿401 o 403?** 401: no hay credenciales válidas (no se ha iniciado sesión, la sesión ha caducado, la clave es desconocida, está revocada o ha caducado). 403: las credenciales son válidas, pero no
   suficientes (el endpoint requiere una sesión del navegador o una clave con el ámbito necesario, otro rol, permiso sobre el proyecto o el encabezado `X-Requested-With: ContextIndex`
-  ). También se devuelve 404 para los proyectos que no puede leer: no se revela su existencia.
-- **Errores**: cada error es un problema conforme a RFC 7807 (`application/problem+json`) con `title`, `status`, `detail` y un `traceId` que puede facilitar a
+  ). También se devuelve 404 para los proyectos que no puedes leer: no se revela su existencia.
+- **Errores**: cada error es un problema conforme a RFC 7807 (`application/problem+json`) con `title`, `status`, `detail` y un `traceId` que puedes facilitar a
   un administrador; 400 identifica cada campo no válido en `errors`; 409 informa de un conflicto de estado; 429 indica el límite de solicitudes con `Retry-After`.
   Detalles: [Errores](../http-api/errors).
 
 ## Envío de solicitudes desde la página {#sending-requests}
 
-Puede probar cada endpoint con el cliente de solicitudes de la página. Estas son las credenciales que incluye cada solicitud:
+Puedes probar cada endpoint con el cliente de solicitudes de la página. Estas son las credenciales que incluye cada solicitud:
 
 | Método | Qué hacer en la página | Qué permite hacer |
 |---|---|---|
-| Sesión del navegador | Nada. Ya ha iniciado sesión; el navegador envía su cookie de sesión (`ContextIndex.Auth`, HttpOnly) con cada solicitud de la página. Deje vacío el campo del token. | Todo lo que permitan sus roles y permisos sobre los proyectos. Es la única forma de cambiar su contraseña, sus códigos de recuperación y sus métodos de inicio de sesión. |
-| Clave de API | Seleccione **Bearer** en el panel de autenticación (es la opción preseleccionada) y pegue la clave (`cix_…`). `X-Api-Key` también funciona. | Depende de los [ámbitos](../http-api/authentication#key-scopes) de la clave: `read` (predeterminado) llega a los endpoints de conocimiento y del explorador de grafos de los proyectos que la clave permite leer; `write` y `admin` añaden la gestión y la administración, nunca más de lo que puede hacer el propietario. |
+| Sesión del navegador | Nada. Ya has iniciado sesión; el navegador envía tu cookie de sesión (`ContextIndex.Auth`, HttpOnly) con cada solicitud de la página. Deja vacío el campo del token. | Todo lo que permitan tus roles y permisos sobre los proyectos. Es la única forma de cambiar tu contraseña, tus códigos de recuperación y tus métodos de inicio de sesión. |
+| Clave de API | Selecciona **Bearer** en el panel de autenticación (es la opción preseleccionada) y pega la clave (`cix_…`). `X-Api-Key` también funciona. | Depende de los [ámbitos](../http-api/authentication#key-scopes) de la clave: `read` (predeterminado) llega a los endpoints de conocimiento y del explorador de grafos de los proyectos que la clave permite leer; `write` y `admin` añaden la gestión y la administración, nunca más de lo que puede hacer el propietario. |
 | Token de acceso OAuth | El mismo encabezado `Authorization: Bearer` con un token emitido para un cliente MCP. | Solo lectura, como una clave con el ámbito `read`. |
 
 - Las solicitudes que modifican el estado (`POST`, `PUT`, `PATCH`, `DELETE`) y utilizan la sesión del navegador también deben enviar el encabezado
@@ -61,20 +61,20 @@ Puede probar cada endpoint con el cliente de solicitudes de la página. Estas so
 
 :::warning[Las solicitudes de prueba son reales]
 
-Una solicitud enviada desde la página se ejecuta en su instalación con sus permisos. Con una sesión de administrador, un endpoint de administración
+Una solicitud enviada desde la página se ejecuta en tu instalación con tus permisos. Con una sesión de administrador, un endpoint de administración
 modifica realmente la configuración, los usuarios o los proyectos, y el cambio se escribe en el registro de auditoría.
 
 :::
 
 ## Idioma {#language}
 
-La referencia utiliza el idioma de la interfaz que haya seleccionado en ContextIndex (en el menú de idioma, almacenado en la cookie de idioma):
+La referencia utiliza el idioma de la interfaz que hayas seleccionado en ContextIndex (en el menú de idioma, almacenado en la cookie de idioma):
 
 - **Los textos de la propia página** (botones, etiquetas del cliente de solicitudes): Scalar incluye inglés, alemán, francés, español, portugués y
   árabe; ContextIndex proporciona las traducciones al italiano, turco y griego. Los textos de una versión más reciente de Scalar que aún no se hayan
   traducido aparecen en inglés.
 - **El contenido** (introducción, nombres de áreas, resúmenes y descripciones de endpoints, parámetros y esquemas, nombres de ejemplos, descripciones
-  de errores): la página carga el documento OpenAPI como `/openapi/v1.json?lang=<code>`, traducido a su idioma.
+  de errores): la página carga el documento OpenAPI como `/openapi/v1.json?lang=<code>`, traducido a tu idioma.
 - **El árabe** se muestra de derecha a izquierda.
 - **Nunca se traducen**: rutas, identificadores de operaciones, nombres de parámetros, nombres de esquemas, valores de enumeraciones y ejemplos JSON, para que lo que lea sea
   lo que envíe.
@@ -83,7 +83,7 @@ El documento **sin** `lang` (o con `lang=en`) siempre está en inglés, lo que l
 
 ## El documento OpenAPI {#the-openapi-document}
 
-`/openapi/v1.json` es el documento OpenAPI de la API (título *ContextIndex API*, versión `v1`). Utilícelo para generar clientes o para importar
+`/openapi/v1.json` es el documento OpenAPI de la API (título *ContextIndex API*, versión `v1`). Utilízalo para generar clientes o para importar
 la API en herramientas como Postman. <span class="ci-ui">OpenAPI (JSON)</span> en [Integraciones y MCP](./integrations) lo abre.
 
 | Dirección | Quién puede abrirla |
@@ -96,11 +96,11 @@ la API en herramientas como Postman. <span class="ci-ui">OpenAPI (JSON)</span> e
 
 | Problema | Causa | Solución |
 |---|---|---|
-| `/api/docs` abre la página de inicio de sesión. | No ha iniciado sesión o la sesión ha caducado. | Inicie sesión; la página se abrirá después. |
-| Una solicitud desde la página devuelve 401. | Hay una clave incorrecta, revocada o caducada en el campo del token. | Corrija la clave o vacíe el campo para utilizar su sesión. |
-| Una solicitud con una clave de API devuelve 403. | La clave no tiene el ámbito que necesita el endpoint, su propietario no tiene el permiso o el endpoint requiere una sesión del navegador. | Use una clave con el ámbito necesario, o vacíe el campo del token y envíe la solicitud con su sesión. |
-| Un `POST` con la sesión devuelve 403. | Se ha quitado `X-Requested-With: ContextIndex` de la solicitud. | Envíe el encabezado (está rellenado de forma predeterminada). |
-| La referencia está en inglés aunque la interfaz esté en otro idioma. | La cookie de idioma no está configurada en este navegador (por ejemplo, en una pestaña nueva de una ventana privada). | Seleccione el idioma en ContextIndex una vez y vuelva a abrir la referencia. |
+| `/api/docs` abre la página de inicio de sesión. | No has iniciado sesión o la sesión ha caducado. | Inicia sesión; la página se abrirá después. |
+| Una solicitud desde la página devuelve 401. | Hay una clave incorrecta, revocada o caducada en el campo del token. | Corrige la clave o vacía el campo para utilizar tu sesión. |
+| Una solicitud con una clave de API devuelve 403. | La clave no tiene el ámbito que necesita el endpoint, su propietario no tiene el permiso o el endpoint requiere una sesión del navegador. | Usa una clave con el ámbito necesario, o vacía el campo del token y envía la solicitud con tu sesión. |
+| Un `POST` con la sesión devuelve 403. | Se ha quitado `X-Requested-With: ContextIndex` de la solicitud. | Envía el encabezado (está rellenado de forma predeterminada). |
+| La referencia está en inglés aunque la interfaz esté en otro idioma. | La cookie de idioma no está configurada en este navegador (por ejemplo, en una pestaña nueva de una ventana privada). | Selecciona el idioma en ContextIndex una vez y vuelve a abrir la referencia. |
 
 ## Páginas relacionadas {#related-pages}
 

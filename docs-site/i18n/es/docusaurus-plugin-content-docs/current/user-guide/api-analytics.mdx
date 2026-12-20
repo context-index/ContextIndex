@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 con qué rapidez se responden y qué endpoints, usuarios, claves de API o clientes OAuth las generan. Solo se conservan datos agregados: ninguna URL
 con sus parámetros de consulta, ningún cuerpo de solicitud o respuesta, ningún secreto, token, dirección IP ni agente de usuario.
 
-Abra la página desde la barra lateral, en **Supervisión → Análisis de la API** (dirección `/monitoring/api`). Solo los administradores pueden verla.
+Abre la página desde la barra lateral, en **Supervisión → Análisis de la API** (dirección `/monitoring/api`). Solo los administradores pueden verla.
 
 Esta página también explica dos componentes que comparten otras páginas de supervisión: el [selector de intervalo de tiempo](#the-time-range) y el
 [análisis de solicitudes](#the-request-analytics) situado debajo de los filtros (que también utiliza [Análisis de MCP](./mcp-analytics)).
@@ -31,7 +31,7 @@ Esta página también explica dos componentes que comparten otras páginas de su
   ]}
 />
 
-1. <span class="ci-ui" data-key="ExportCsv">Exportar CSV</span>, <span class="ci-ui" data-key="ExportJson">Exportar JSON</span> y <span class="ci-ui" data-key="Refresh">Actualizar</span> (consulte
+1. <span class="ci-ui" data-key="ExportCsv">Exportar CSV</span>, <span class="ci-ui" data-key="ExportJson">Exportar JSON</span> y <span class="ci-ui" data-key="Refresh">Actualizar</span> (consulta
    [Exportación](#export)). La página no se actualiza automáticamente: <span class="ci-ui" data-key="Refresh">Actualizar</span> vuelve a leer las cifras.
 2. Los [filtros](#filters), con el intervalo de tiempo en primer lugar.
 3. El periodo y el canal mostrados: <span class="ci-ui">… – … · API HTTP</span>.
@@ -61,7 +61,7 @@ un punto por minuto.
 
 | # | Filtro | Valores | Efecto |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span> | Intervalos predefinidos y <span class="ci-ui" data-key="RangeCustom">Personalizado</span> | Consulte [El intervalo de tiempo](#the-time-range). Valor predeterminado: <span class="ci-ui" data-key="Range24h">24 h</span>. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span> | Intervalos predefinidos y <span class="ci-ui" data-key="RangeCustom">Personalizado</span> | Consulta [El intervalo de tiempo](#the-time-range). Valor predeterminado: <span class="ci-ui" data-key="Range24h">24 h</span>. |
 | 2 | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> (predeterminado), <span class="ci-ui" data-key="ChannelMcpEndpoint">Endpoint MCP (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">Servidor OAuth</span> | Qué solicitudes se incluyen: las de la API HTTP (`/api`), las solicitudes HTTP al endpoint MCP (`/mcp`: autenticación, límites de solicitudes, errores de transporte; las llamadas a herramientas propiamente dichas se encuentran en [Análisis de MCP](./mcp-analytics)) o las del servidor de autorización OAuth (`/connect`). |
 | 3 | <span class="ci-ui" data-key="GroupBy">Agrupar por</span> | <span class="ci-ui" data-key="GroupBy_operation">Endpoint / herramienta</span> (predeterminado), <span class="ci-ui" data-key="GroupBy_status">Código de estado</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Clase de estado</span>, <span class="ci-ui" data-key="GroupBy_user">Usuario</span>, <span class="ci-ui" data-key="ApiKey">Clave de API</span>, <span class="ci-ui" data-key="GroupBy_client">Cliente OAuth</span>, <span class="ci-ui" data-key="GroupBy_caller">Llamador</span>, <span class="ci-ui" data-key="GroupBy_project">Proyecto</span>, <span class="ci-ui" data-key="AuthMethod">Método de autenticación</span>, <span class="ci-ui" data-key="GroupBy_instance">Instancia</span> | La dimensión de la [tabla](#the-table) y de *Más lentos por*. *Clase de estado* corresponde a `2xx`, `4xx`, `5xx`, etc. *Llamador* es quien realiza la llamada autenticada: el cliente OAuth; en su defecto, la clave de API; y, en su defecto, el usuario. *Instancia* separa los procesos cuando varios escriben en la misma base de datos. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">Usuario</span> | <span class="ci-ui" data-key="AllUsers">Todos los usuarios</span> o un usuario | Solo las solicitudes de este usuario. |
@@ -114,11 +114,11 @@ predeterminado de la página.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Introduzca una fecha y una hora.</span> | Un campo está vacío o no contiene una fecha y una hora válidas. | Rellene ambos campos. |
-| <span class="ci-msg" data-key="RangeErrorOrder">El fin debe ser posterior al inicio.</span> | *Hasta* no es posterior a *Desde*. | Corrija uno de los dos. |
-| <span class="ci-msg">El intervalo puede durar como máximo … días.</span> | El intervalo supera el periodo durante el que se conservan los datos. | Elija un intervalo más corto. |
-| <span class="ci-msg">Estos datos se conservan … días: elija un inicio posterior.</span> | *Desde* es anterior a los datos más antiguos que se conservan. | Elija un inicio posterior o conserve los datos durante más tiempo en la [configuración de supervisión](../administration/monitoring). |
-| <span class="ci-msg" data-key="RangeErrorFuture">El inicio no puede estar en el futuro.</span> | *Desde* es posterior al momento actual. | Elija un inicio anterior. |
+| <span class="ci-msg" data-key="RangeErrorDate">Introduce una fecha y una hora.</span> | Un campo está vacío o no contiene una fecha y una hora válidas. | Rellena ambos campos. |
+| <span class="ci-msg" data-key="RangeErrorOrder">El fin debe ser posterior al inicio.</span> | *Hasta* no es posterior a *Desde*. | Corrige uno de los dos. |
+| <span class="ci-msg">El intervalo puede durar como máximo … días.</span> | El intervalo supera el periodo durante el que se conservan los datos. | Elige un intervalo más corto. |
+| <span class="ci-msg">Estos datos se conservan … días: elija un inicio posterior.</span> | *Desde* es anterior a los datos más antiguos que se conservan. | Elige un inicio posterior o conserva los datos durante más tiempo en la [configuración de supervisión](../administration/monitoring). |
+| <span class="ci-msg" data-key="RangeErrorFuture">El inicio no puede estar en el futuro.</span> | *Desde* es posterior al momento actual. | Elige un inicio anterior. |
 
 ### Resolución {#resolution}
 
@@ -175,7 +175,7 @@ Advertencias encima de las cifras:
 |---|---|
 | <span class="ci-msg">La tasa de errores de … supera el umbral configurado.</span> | Se alcanza al menos el número mínimo de solicitudes (20 de forma predeterminada) y la tasa de errores es igual o superior al umbral (10 % de forma predeterminada) de la [configuración de supervisión](../administration/monitoring). |
 | <span class="ci-msg">La latencia P95 de … supera el umbral configurado.</span> | El percentil 95 es igual o superior al umbral de solicitud lenta (3000 ms de forma predeterminada). |
-| <span class="ci-msg" data-key="AnalyticsTruncated">Coinciden más intervalos de los que se pueden analizar; acote el intervalo de tiempo o los filtros para obtener resultados completos.</span> | Hay demasiadas combinaciones de endpoints, llamadores y proyectos en el intervalo. Acote el intervalo o los filtros. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">Coinciden más intervalos de los que se pueden analizar; acote el intervalo de tiempo o los filtros para obtener resultados completos.</span> | Hay demasiadas combinaciones de endpoints, llamadores y proyectos en el intervalo. Acota el intervalo o los filtros. |
 
 ### Gráficos {#charts}
 
@@ -190,7 +190,7 @@ Advertencias encima de las cifras:
   ]}
 />
 
-1. <span class="ci-ui" data-key="RequestTrend">Solicitudes y errores</span>: solicitudes, errores y solicitudes rechazadas por punto (consulte
+1. <span class="ci-ui" data-key="RequestTrend">Solicitudes y errores</span>: solicitudes, errores y solicitudes rechazadas por punto (consulta
    [Resolución](#resolution)).
 2. <span class="ci-ui" data-key="LatencyTrend">Tendencia de latencia</span>: P95 y media por punto, con el <span class="ci-ui" data-key="SlowRequestThreshold">Umbral de solicitud lenta</span>
    representado como una línea.
@@ -199,7 +199,7 @@ Advertencias encima de las cifras:
 4. <span class="ci-ui">Más lentos por …</span>: los ocho grupos (de *Agrupar por*) con el P95 más alto, en milisegundos
    (<span class="ci-ui" data-key="SlowestGroupsHint">Latencia P95 estimada a partir de histogramas.</span>).
 
-Sitúe el puntero sobre un punto para ver su valor. Un gráfico sin datos muestra <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span>
+Sitúa el puntero sobre un punto para ver su valor. Un gráfico sin datos muestra <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span>
 
 ### La tabla {#the-table}
 
@@ -226,18 +226,18 @@ mismos datos agregados que la página, nunca el contenido de las solicitudes.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos. | Pulse <span class="ci-ui" data-key="AiRetry">Reintentar</span>; consulte el registro del servidor y [Diagnóstico](../administration/diagnostics). |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span> | No se ha realizado ninguna solicitud en el intervalo o los filtros las excluyen todas. | Elija un intervalo más largo o pulse <span class="ci-ui" data-key="ClearFilters">Borrar filtros</span>. Si nunca se registra nada, compruebe que la supervisión esté activada (`ContextIndex:Monitoring:Enabled` y el interruptor de recopilación de la [configuración de supervisión](../administration/monitoring)). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos. | Pulsa <span class="ci-ui" data-key="AiRetry">Reintentar</span>; consulta el registro del servidor y [Diagnóstico](../administration/diagnostics). |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span> | No se ha realizado ninguna solicitud en el intervalo o los filtros las excluyen todas. | Elige un intervalo más largo o pulsa <span class="ci-ui" data-key="ClearFilters">Borrar filtros</span>. Si nunca se registra nada, comprueba que la supervisión esté activada (`ContextIndex:Monitoring:Enabled` y el interruptor de recopilación de la [configuración de supervisión](../administration/monitoring)). |
 
 ## Casos de uso {#use-cases}
 
-- **Una integración informa de errores.** Filtre por su clave de API y agrupe por <span class="ci-ui" data-key="GroupBy_status">Código de estado</span>: `401` indica una clave incorrecta o
+- **Una integración informa de errores.** Filtra por su clave de API y agrupa por <span class="ci-ui" data-key="GroupBy_status">Código de estado</span>: `401` indica una clave incorrecta o
   revocada; `403`, una clave sin acceso al proyecto; `404`, un proyecto o documento que no existe; `429`, el límite de solicitudes.
-- **Una integración lenta.** Agrupe por <span class="ci-ui" data-key="GroupBy_operation">Endpoint / herramienta</span> y consulte *Más lentos por*: un endpoint de búsqueda con un
+- **Una integración lenta.** Agrupa por <span class="ci-ui" data-key="GroupBy_operation">Endpoint / herramienta</span> y consulta *Más lentos por*: un endpoint de búsqueda con un
   P95 alto suele indicar páginas de resultados grandes o un proyecto en una base de datos con mucha actividad.
-- **¿Qué claves siguen en uso?** Agrupe por <span class="ci-ui" data-key="ApiKey">Clave de API</span> durante <span class="ci-ui" data-key="Range90d">90 días</span>: una clave
+- **¿Qué claves siguen en uso?** Agrupa por <span class="ci-ui" data-key="ApiKey">Clave de API</span> durante <span class="ci-ui" data-key="Range90d">90 días</span>: una clave
   sin solicitudes se puede revocar en [Acceso a la API](./api-access).
-- **Un pico anoche.** Elija *Personalizado* para un intervalo en torno a esa hora y compare *Solicitudes y errores* con la *Tendencia de latencia*.
+- **Un pico anoche.** Elige *Personalizado* para un intervalo en torno a esa hora y compara *Solicitudes y errores* con la *Tendencia de latencia*.
 
 ## Páginas relacionadas {#related-pages}
 

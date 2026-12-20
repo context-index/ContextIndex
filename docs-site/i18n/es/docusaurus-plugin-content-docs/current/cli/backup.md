@@ -58,16 +58,16 @@ A continuación se muestran las notas del manifiesto como líneas `note: …`:
 
 :::danger[Una copia de seguridad es tan sensible como el directorio de datos]
 
-El anillo de claves descifra los secretos almacenados. Mantenga las copias de seguridad tan protegidas como el propio directorio de datos y siempre junto con las copias
+El anillo de claves descifra los secretos almacenados. Mantén las copias de seguridad tan protegidas como el propio directorio de datos y siempre junto con las copias
 de las bases de datos: una base de datos sin su correspondiente `keys/` no puede descifrar `database.json`, las contraseñas de los conectores ni las claves de OAuth. Las copias de seguridad
-nunca se eliminan automáticamente; elimine usted mismo las antiguas (`<data>/backups`, `<data>/projects/backups`).
+nunca se eliminan automáticamente; elimina tú mismo las antiguas (`<data>/backups`, `<data>/projects/backups`).
 
 :::
 
 ### Con PostgreSQL {#with-postgresql}
 
-ContextIndex no puede crear por sí mismo copias de seguridad de PostgreSQL. Utilice `pg_dump` (o las copias de seguridad y la recuperación a un momento dado de su plataforma) para la
-base de datos de gestión y cada base de datos de proyecto, y ejecute `contextindex backup --management-only` para `keys/` y `database.json`:
+ContextIndex no puede crear por sí mismo copias de seguridad de PostgreSQL. Utiliza `pg_dump` (o las copias de seguridad y la recuperación a un momento dado de tu plataforma) para la
+base de datos de gestión y cada base de datos de proyecto, y ejecuta `contextindex backup --management-only` para `keys/` y `database.json`:
 
 ```bash
 pg_dump -Fc -f contextindex.dump contextindex
@@ -78,7 +78,7 @@ contextindex backup --management-only
 
 Comprueba una copia de seguridad con respecto a su manifiesto: que todos los archivos estén presentes y tengan el SHA-256 registrado, que cada copia de SQLite supere la comprobación
 de integridad y que la copia de la base de datos de gestión tenga el historial de migraciones registrado en el manifiesto. Funciona con la versión que creó la
-copia de seguridad y con versiones posteriores, por lo que puede comprobar una copia de seguridad antes de restaurarla.
+copia de seguridad y con versiones posteriores, por lo que puedes comprobar una copia de seguridad antes de restaurarla.
 
 ```text
 Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (manual).
@@ -97,8 +97,8 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 
 | Mensaje | Solución |
 |---|---|
-| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Libere espacio o utilice `--output` para indicar una ubicación en otro disco. |
-| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | No se ha podido verificar la copia; no se ha conservado nada. Vuelva a ejecutar el comando y compruebe el disco. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Libera espacio o utiliza `--output` para indicar una ubicación en otro disco. |
+| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | No se ha podido verificar la copia; no se ha conservado nada. Vuelve a ejecutar el comando y comprueba el disco. |
 
 ## Ejemplos {#examples}
 

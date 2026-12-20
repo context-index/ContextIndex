@@ -9,7 +9,7 @@ description: "Qué muestra contextindex info sobre una instalación y las dos fo
 
 ## info {#info}
 
-`contextindex info` muestra, en formato JSON en stdout, los datos de la instalación que ve esta invocación de la CLI. Es el primer comando que debe ejecutar
+`contextindex info` muestra, en formato JSON en stdout, los datos de la instalación que ve esta invocación de la CLI. Es el primer comando que debes ejecutar
 cuando la CLI, el servidor MCP y la aplicación web parecen discrepar: muestra qué directorio de datos y qué base de datos utiliza realmente
 la CLI.
 
@@ -17,7 +17,7 @@ la CLI.
 contextindex info [--json] [--data <data-directory>]
 ```
 
-JSON es el único formato; puede indicar `--json` para especificarlo de forma explícita (los scripts que lo incluyen siguen funcionando). Todos los nombres de las propiedades están en
+JSON es el único formato; puedes indicar `--json` para especificarlo de forma explícita (los scripts que lo incluyen siguen funcionando). Todos los nombres de las propiedades están en
 camelCase.
 
 ```json
@@ -64,12 +64,12 @@ camelCase.
 Los campos de `buildTime` a `pluginApi` contienen los datos que muestra `contextindex version`, por lo que basta con `info` para describir una instalación en un informe de
 errores. Las versiones anteriores no los incluían, escribían `"Id"` junto a `"installed"` y representaban el `+` de la versión mediante una secuencia de escape.
 
-`info` necesita una base de datos que pueda abrir: si el esquema está desactualizado, se detiene con el [mensaje sobre el esquema](./index.md#schema-rules); en ese caso, utilice
+`info` necesita una base de datos que pueda abrir: si el esquema está desactualizado, se detiene con el [mensaje sobre el esquema](./index.md#schema-rules); en ese caso, utiliza
 `contextindex migrate status`.
 
-:::tip[Compare con la aplicación web]
+:::tip[Compara con la aplicación web]
 
-Ejecute `info` en el mismo entorno que el proceso que esté comprobando, por ejemplo, con las variables de la
+Ejecuta `info` en el mismo entorno que el proceso que estés comprobando, por ejemplo, con las variables de la
 configuración del cliente MCP o dentro del contenedor (`docker compose exec contextindex contextindex info`). Si `dataDirectory` o `connection`
 difieren de lo que aparece en *Administración → Base de datos* en la aplicación web, la CLI o el servidor MCP están trabajando con otros datos.
 

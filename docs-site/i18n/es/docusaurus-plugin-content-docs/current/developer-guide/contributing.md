@@ -16,7 +16,7 @@ página y esos archivos difieren, prevalecen los archivos.
 ## Licencia y acuerdo de contribución {#license-and-contributor-agreement}
 
 ContextIndex Core se distribuye bajo la **ContextIndex Source Available License (CISAL) 1.1**. Es de código fuente disponible; **no** es una
-licencia aprobada por la OSI. Lea `LICENSE.md` antes de contribuir.
+licencia aprobada por la OSI. Lee `LICENSE.md` antes de contribuir.
 
 :::warning[No se incorpora ninguna contribución sin un acuerdo aceptado]
 
@@ -30,12 +30,12 @@ de aceptación electrónica, no se incorporan contribuciones de autoría externa
 
 Antes de enviar una contribución:
 
-- Confirme si una empresa empleadora, un cliente contratante, una empresa, un coautor u otro tercero posee o controla derechos sobre su código o
-  documentación; si es así, obtenga su autorización o pídale que acepte el acuerdo a través de un representante autorizado.
-- Identifique a todos los colaboradores cuyo material protegido por derechos de autor esté incluido en la pull request, incluidos los coautores y los autores de los commits
-  que importe o seleccione mediante cherry-pick. La aceptación de la persona que abre la pull request no cubre automáticamente a todas las demás.
-- Declare el material de terceros y su licencia, así como el material de procedencia incierta (incluido el código creado con herramientas externas).
-- Nunca envíe material confidencial sin autorización, secretos comerciales, contraseñas, tokens, otros secretos ni información personal divulgada
+- Confirma si una empresa empleadora, un cliente contratante, una empresa, un coautor u otro tercero posee o controla derechos sobre tu código o
+  documentación; si es así, obtén su autorización o pídele que acepte el acuerdo a través de un representante autorizado.
+- Identifica a todos los colaboradores cuyo material protegido por derechos de autor esté incluido en la pull request, incluidos los coautores y los autores de los commits
+  que importes o selecciones mediante cherry-pick. La aceptación de la persona que abre la pull request no cubre automáticamente a todas las demás.
+- Declara el material de terceros y su licencia, así como el material de procedencia incierta (incluido el código creado con herramientas externas).
+- Nunca envíes material confidencial sin autorización, secretos comerciales, contraseñas, tokens, otros secretos ni información personal divulgada
   ilícitamente.
 
 ContextIndex solo acepta complementos firmados por ContextIndex.
@@ -76,7 +76,7 @@ y no cambia nada más), la comprobación solo acepta la frase de la versión vig
 - **Nadie envía cambios directamente a `main`**: ni los responsables de mantenimiento, ni la automatización, ni Dependabot. Cada cambio
   se realiza en una rama y se incorpora mediante una pull request a `main`. Los colaboradores trabajan en un fork; los responsables de
   mantenimiento envían sus ramas a este repositorio bajo `maintainer/…`, el único prefijo con el que el conjunto de reglas de ramas les
-  permite crearlas ([configuración inicial](#one-time-setup)); Dependabot usa `dependabot/…`. Para cambios sustanciales, abra primero
+  permite crearlas ([configuración inicial](#one-time-setup)); Dependabot usa `dependabot/…`. Para cambios sustanciales, abre primero
   una incidencia.
 - **Antes de la revisión, se ejecuta la verificación completa** sobre la rama fusionada con el estado actual de `main`: una compilación Release sin advertencias y las
   cuatro suites de pruebas (unitarias, de integración con PostgreSQL, bUnit y de extremo a extremo; [Pruebas](./testing.md)). GitHub Actions la ejecuta para cada
@@ -91,25 +91,25 @@ y no cambia nada más), la comprobación solo acepta la frase de la versión vig
   ni cherry-pick. Los nuevos commits o autores pueden requerir una nueva comprobación.
 - **Las actualizaciones de dependencias** (Dependabot) se agrupan semanalmente por ecosistema (`.github/dependabot.yml`), se verifican como cualquier otro cambio y
   solo llegan a una versión estable tras pasar por una beta. Las actualizaciones de versión mayor se presentan en pull requests independientes y requieren una decisión explícita; las actualizaciones
-  de acciones cambian los SHA de los commits fijados y las de imágenes base cambian los resúmenes criptográficos fijados, por lo que debe revisar sus diferencias.
+  de acciones cambian los SHA de los commits fijados y las de imágenes base cambian los resúmenes criptográficos fijados, por lo que debes revisar sus diferencias.
 - Los mensajes de commit están en inglés y describen el cambio.
 
 ### Configuración inicial {#setup}
 
-1. Instale el SDK de .NET 11 (`global.json` fija 11.0.100 y acepta bandas de características 11.0 posteriores) y Git. Opcional: PostgreSQL con
+1. Instala el SDK de .NET 11 (`global.json` fija 11.0.100 y acepta bandas de características 11.0 posteriores) y Git. Opcional: PostgreSQL con
    pgvector y Docker. Detalles: [Ejecutar desde Visual Studio](./visual-studio#prerequisites).
 2. `dotnet tool restore && dotnet build ContextIndex.sln` (las advertencias se tratan como errores).
-3. Ejecute las pruebas ([Pruebas](./testing.md#running-the-tests)).
+3. Ejecuta las pruebas ([Pruebas](./testing.md#running-the-tests)).
 
 ### Directrices de código {#code-guidelines}
 
-- Mantenga los módulos desacoplados: Core no tiene dependencias, los módulos dependen de los puertos de Core y la infraestructura los implementa
+- Mantén los módulos desacoplados: Core no tiene dependencias, los módulos dependen de los puertos de Core y la infraestructura los implementa
   ([Arquitectura](./architecture.md#project-dependencies)).
-- Nunca escriba en los orígenes indexados; nunca presente relaciones inferidas como verificadas; mantenga las herramientas MCP en modo de solo lectura y con un uso eficiente de tokens.
-- Cambios en analizadores: incremente la `Version` del analizador para que los documentos existentes se vuelvan a analizar, mantenga estables las claves de las entidades y añada pruebas con
+- Nunca escribas en los orígenes indexados; nunca presentes relaciones inferidas como verificadas; mantén las herramientas MCP en modo de solo lectura y con un uso eficiente de tokens.
+- Cambios en analizadores: incrementa la `Version` del analizador para que los documentos existentes se vuelvan a analizar, mantén estables las claves de las entidades y añade pruebas con
   números de línea exactos y grado de certeza ([Analizadores y lenguajes](./analyzers.md)).
 - Cambios en la base de datos: migraciones para ambos proveedores y el historial registrado ([Migraciones de bases de datos](./database-migrations.md)).
-- Cabecera de licencia: todo archivo nuevo empieza con la cabecera de licencia. Active una vez el hook pre-commit versionado (`git config core.hooksPath scripts/git-hooks`) y cada commit la añade a los archivos preparados; a mano: `python3 tools/release/licence_headers.py --fix <paths>`. La comprobación de licencia (`LicenceHeaderTests` y CI) falla sin ella.
+- Cabecera de licencia: todo archivo nuevo empieza con la cabecera de licencia. Activa una vez el hook pre-commit versionado (`git config core.hooksPath scripts/git-hooks`) y cada commit la añade a los archivos preparados; a mano: `python3 tools/release/licence_headers.py --fix <paths>`. La comprobación de licencia (`LicenceHeaderTests` y CI) falla sin ella.
 - Textos de la interfaz: en `SharedResource.resx` y en las ocho traducciones ([Localización](./localization.md)); los componentes de la interfaz siguen el
   [sistema de diseño](./design-system.md).
 - La versión de cada paquete se encuentra en `Directory.Packages.props` (gestión centralizada de paquetes); las nuevas dependencias necesitan una licencia compatible y una
@@ -167,8 +167,8 @@ que todos estos valores coincidan.
 | Versión estable 0.9 | `v0.9.0`, promovida a partir de la beta o RC validada | `0.9.0` (canal `stable`) | se incrementa después (`0.9.1`, `0.10.0` o `1.0.0`) |
 | Primera versión mayor estable | `v1.0.0`, promovida a partir de `v1.0.0-rc.N` | `1.0.0` | `1.0.0` antes de sus versiones preliminares |
 
-- La etiqueta determina la versión publicada; el prefijo solo identifica las compilaciones de desarrollo. Mantenga el prefijo igual a `MAJOR.MINOR.PATCH` de
-  la siguiente etiqueta e increméntelo una vez publicada esa versión.
+- La etiqueta determina la versión publicada; el prefijo solo identifica las compilaciones de desarrollo. Mantén el prefijo igual a `MAJOR.MINOR.PATCH` de
+  la siguiente etiqueta e increméntalo una vez publicada esa versión.
 - Las versiones preliminares solo reciben la etiqueta de imagen `X.Y.Z-PRE`; las etiquetas `X.Y` y `latest` solo avanzan con una versión estable.
 - Mientras la versión mayor sea `0`, el producto es una beta pública: todavía pueden introducirse cambios incompatibles en una versión MINOR, que se señalan
   en el registro de cambios. `0.9.x` → `1.0.0` se considera una actualización de versión mayor en la comprobación de actualizaciones. La versión de la API de plugins (`1`) tiene sus propias reglas
@@ -233,7 +233,7 @@ Una ejecución se inicia con **Ejecutar flujo de trabajo** en la pestaña Accion
 
 ### Crear la versión de la documentación {#documentation-version}
 
-La documentación existe una vez por versión menor (`0.9` para 0.9.0-beta.2, 0.9.0 y 0.9.1) y como *Próxima versión* para `main` ([Versiones](./documentation.md#versions)). Cree o actualice la versión de una publicación **en la solicitud de incorporación de cambios que añade sus notas de la versión**: en el primer paso de [Publicar una beta](#publishing-a-beta) y de [Promover una beta a estable](#promoting-a-beta-to-stable), y en la corrección de [Correcciones urgentes desde una rama de versión](#hotfixes). Así, el commit que compila el flujo de publicación lleva su propia documentación. Ejecute el comando sobre el commit que se publica (en una corrección urgente, sobre su rama `release/X.Y`, no sobre `main`):
+La documentación existe una vez por versión menor (`0.9` para 0.9.0-beta.2, 0.9.0 y 0.9.1) y como *Próxima versión* para `main` ([Versiones](./documentation.md#versions)). Crea o actualiza la versión de una publicación **en la solicitud de incorporación de cambios que añade sus notas de la versión**: en el primer paso de [Publicar una beta](#publishing-a-beta) y de [Promover una beta a estable](#promoting-a-beta-to-stable), y en la corrección de [Correcciones urgentes desde una rama de versión](#hotfixes). Así, el commit que compila el flujo de publicación lleva su propia documentación. Ejecuta el comando sobre el commit que se publica (en una corrección urgente, sobre su rama `release/X.Y`, no sobre `main`):
 
 ```bash
 cd docs-site
@@ -242,13 +242,13 @@ npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates 
 npm run docs-version -- check
 ```
 
-Incluya en el commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` y las carpetas `version-0.9` de `i18n/`. Incluya también `docs-images.config.json`: el comando anota en él la etiqueta del repositorio de imágenes que muestra la versión (la de *Próxima versión* o `--images-tag <tag>`). Esa etiqueta debe existir antes de compilar el sitio y nunca se mueve, para que las imágenes sigan disponibles para esta versión. El icono de ayuda de una compilación de versión publicada abre `docs/0.9/…` y el de una compilación de desarrollo `docs/next/…`.
+Incluye en el commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` y las carpetas `version-0.9` de `i18n/`. Incluye también `docs-images.config.json`: el comando anota en él la etiqueta del repositorio de imágenes que muestra la versión (la de *Próxima versión* o `--images-tag <tag>`). Esa etiqueta debe existir antes de compilar el sitio y nunca se mueve, para que las imágenes sigan disponibles para esta versión. El icono de ayuda de una compilación de versión publicada abre `docs/0.9/…` y el de una compilación de desarrollo `docs/next/…`.
 
 ### Publicar una beta {#publishing-a-beta}
 
-1. **Notas de la versión.** En una solicitud de incorporación de cambios a `main`, mueva las entradas de `## [Unreleased]` de `CHANGELOG.md` a
+1. **Notas de la versión.** En una solicitud de incorporación de cambios a `main`, mueve las entradas de `## [Unreleased]` de `CHANGELOG.md` a
    `## [0.9.0-beta.2] - YYYY-MM-DD`, con `### Highlights` en primer lugar; destaque las migraciones y los pasos manuales de actualización. Fusione la solicitud.
-2. **Inicie el flujo de publicación**: *Acciones → Release pipeline → Ejecutar flujo de trabajo* con *Usar flujo de trabajo de* `main` (o `release/X.Y` para una corrección urgente),
+2. **Inicia el flujo de publicación**: *Acciones → Release pipeline → Ejecutar flujo de trabajo* con *Usar flujo de trabajo de* `main` (o `release/X.Y` para una corrección urgente),
    *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* vacío (el último commit de la rama) o un commit anterior de esa rama, y *Dry run*
    sin marcar. La ejecución aparece como «Prerelease 0.9.0-beta.2».
 3. **La fase test se ejecuta automáticamente**: el plan; toda la CI sobre ese commit; los archivos de distribución autocontenidos de las cuatro plataformas, del servidor y del agente cliente (cada uno debe
@@ -259,8 +259,8 @@ Incluya en el commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, 
    verifica la firma de inmediato ([Sumas de comprobación y firmas](#checksums-and-signatures)). Los archivos, el archivo de sumas de comprobación y su firma
    se suben como artefactos de la ejecución; posteriormente se publican exactamente estos archivos. Nada más sale de la ejecución (la firma se registra en
    el registro público de transparencia de Sigstore).
-4. **Revise** el resumen de la ejecución (el plan de publicación y las notas exactas de la versión), los trabajos, la tabla de Trivy y los artefactos.
-5. **Aprobar**: *Revisar despliegues* → marque **prerelease** → **Aprobar y desplegar**. *Rechazar* finaliza la ejecución; no se publica nada.
+4. **Revisa** el resumen de la ejecución (el plan de publicación y las notas exactas de la versión), los trabajos, la tabla de Trivy y los artefactos.
+5. **Aprobar**: *Revisar despliegues* → marca **prerelease** → **Aprobar y desplegar**. *Rechazar* finaliza la ejecución; no se publica nada.
 6. **La fase prerelease** vuelve a comprobar los artefactos con el `SHA256SUMS.txt` firmado de la fase de pruebas y verifica su firma,
    certifica la procedencia de compilación de cada artefacto, crea la etiqueta anotada en el commit probado (o reutiliza una etiqueta enviada), envía la
    imagen para varias arquitecturas `ghcr.io/<owner>/contextindex:0.9.0-beta.2` (nunca `latest` ni `0.9`) a partir de la caché de compilación de la fase de pruebas, comprueba
@@ -272,9 +272,9 @@ El prefijo de `Directory.Build.props` se mantiene (`0.9.0` abarca todas las vers
 
 ### Promover una beta a estable {#promoting-a-beta-to-stable}
 
-1. **Notas de la versión estable (obligatorias).** En una solicitud de incorporación de cambios a la rama, añada `## [0.9.0] - YYYY-MM-DD`, con lo más destacado en primer lugar; puede
+1. **Notas de la versión estable (obligatorias).** En una solicitud de incorporación de cambios a la rama, añade `## [0.9.0] - YYYY-MM-DD`, con lo más destacado en primer lugar; puedes
    resumir las betas. El plan falla si falta esta sección.
-2. **Inicie la promoción**: *Ejecutar flujo de trabajo* desde `main` (o la rama `release/X.Y` de la beta), *action* `promote`, *version*
+2. **Inicia la promoción**: *Ejecutar flujo de trabajo* desde `main` (o la rama `release/X.Y` de la beta), *action* `promote`, *version*
    `v0.9.0-beta.2` (la etiqueta de la beta).
 3. **La fase test verifica la beta y después vuelve a compilarla y probarla.** La beta existe y es una versión preliminar publicada, su commit está en la rama,
    `v0.9.0` aún no existe (o apunta al mismo commit tras una ejecución fallida), la sección `## [0.9.0]` existe, los artefactos de la beta están
@@ -282,12 +282,12 @@ El prefijo de `Directory.Build.props` se mantiene (`0.9.0` abarca todas las vers
    de este repositorio y el digest de la imagen registrado en la versión beta está firmado por este flujo de publicación y también tiene su
    certificación. A continuación, el commit de la beta se vuelve a compilar como `0.9.0` y se prueba exactamente igual que una beta, incluido un nuevo
    `SHA256SUMS.txt` firmado.
-4. **Apruebe** el despliegue en **release**.
+4. **Aprueba** el despliegue en **release**.
 5. **La fase release** crea la etiqueta `v0.9.0` en el **mismo commit**, publica exactamente los archivos compilados en esta ejecución (con el `SHA256SUMS.txt` y
    la firma de la fase de pruebas de esta ejecución, comprobados de nuevo), envía la imagen como `0.9.0` (además de `0.9` cuando es la versión `0.9.x` más reciente y
    `latest` cuando es la versión estable más reciente), la comprueba, certifica su procedencia, la firma y la verifica, y publica la versión estable (primero como borrador,
    con los artefactos adjuntos comprobados). Solo pasa a ser la *Versión más reciente* del repositorio cuando es la versión estable más reciente.
-6. **Después**, aumente `ContextIndexVersionPrefix` a la siguiente versión prevista (mediante una solicitud de incorporación de cambios).
+6. **Después**, aumenta `ContextIndexVersionPrefix` a la siguiente versión prevista (mediante una solicitud de incorporación de cambios).
 
 Todos los programas de una versión promovida indican la versión estable (`--version`, la interfaz de usuario, `/api/v1/health`, `serverInfo.version` de MCP, la
 etiqueta de la imagen y los nombres de los archivos de distribución `contextindex-0.9.0-<rid>.*`). Las notas de la versión de la aplicación proceden del `CHANGELOG.md` de ese commit; la
@@ -295,12 +295,12 @@ versión de GitHub muestra la nueva sección `## [0.9.0]` e identifica la beta c
 
 ### Correcciones urgentes desde una rama de versión {#hotfixes}
 
-1. Cree `release/0.9` una sola vez a partir de la etiqueta estable `v0.9.0` (nombres de rama `release/X.Y`; el flujo de publicación solo acepta versiones `X.Y.*`
+1. Crea `release/0.9` una sola vez a partir de la etiqueta estable `v0.9.0` (nombres de rama `release/X.Y`; el flujo de publicación solo acepta versiones `X.Y.*`
    de esa rama).
-2. Aplique la corrección mediante una solicitud de incorporación de cambios a `release/0.9`, incluyendo `ContextIndexVersionPrefix` `0.9.1` y una sección `## [0.9.1-beta.1] - YYYY-MM-DD`.
+2. Aplica la corrección mediante una solicitud de incorporación de cambios a `release/0.9`, incluyendo `ContextIndexVersionPrefix` `0.9.1` y una sección `## [0.9.1-beta.1] - YYYY-MM-DD`.
    Lleve la corrección a `main` mediante una segunda solicitud de incorporación de cambios.
-3. Beta: *Ejecutar flujo de trabajo* desde `release/0.9`, `prerelease`, `0.9.1-beta.1`; apruebe el despliegue.
-4. Estable: *Ejecutar flujo de trabajo* desde `release/0.9`, `promote`, `v0.9.1-beta.1`; apruebe el despliegue. `0.9` pasa a apuntar a `0.9.1`; `latest` solo si `0.9.1` es
+3. Beta: *Ejecutar flujo de trabajo* desde `release/0.9`, `prerelease`, `0.9.1-beta.1`; aprueba el despliegue.
+4. Estable: *Ejecutar flujo de trabajo* desde `release/0.9`, `promote`, `v0.9.1-beta.1`; aprueba el despliegue. `0.9` pasa a apuntar a `0.9.1`; `latest` solo si `0.9.1` es
    la versión estable más reciente de todas.
 
 El flujo de publicación siempre exige una beta, también para las correcciones urgentes. Una rama `release/X.Y` conserva el flujo de trabajo y los scripts de publicación existentes cuando
@@ -355,7 +355,7 @@ python3 scripts/ci/check-workflows.py
 docker buildx build -f docker/Dockerfile --platform linux/amd64 --build-arg CONTEXTINDEX_RELEASE_VERSION=1.2.3-local.1 -t contextindex:local .
 ```
 
-Al compilar una versión de prueba, esta se escribe en las carpetas compartidas `bin` y `obj`; ejecute un `dotnet build` normal después.
+Al compilar una versión de prueba, esta se escribe en las carpetas compartidas `bin` y `obj`; ejecuta un `dotnet build` normal después.
 
 ### Notas de la versión {#release-notes}
 
@@ -363,14 +363,14 @@ Al compilar una versión de prueba, esta se escribe en las carpetas compartidas 
 (`## [Unreleased]` para el trabajo en curso), con secciones `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` y
 `### Security` formadas por elementos de lista `-`, redactados para desarrolladores y administradores. Una sección `### Security` no vacía marca la
 versión como una versión de seguridad en la comprobación de actualizaciones: la notificación de actualización de los administradores se convierte en una advertencia
-([Actualizaciones](../administration/updates#security-releases)). Utilícela solo para correcciones de seguridad reales, para que la advertencia conserve su significado.
+([Actualizaciones](../administration/updates#security-releases)). Utilízala solo para correcciones de seguridad reales, para que la advertencia conserve su significado.
 
 Cada versión puede tener una sección **`### Highlights`**, justo debajo del encabezado de la versión (el flujo de publicación la rechaza en cualquier otra ubicación):
 
 - Entre 3 y 10 puntos en lenguaje sencillo para las personas que usan ContextIndex: qué pueden hacer ahora y qué ha mejorado. Sin nombres de clases, claves
   de configuración, endpoints ni migraciones; una o dos frases por punto.
 - Solo cambios visibles para el usuario. Únicamente Markdown en línea (negrita, cursiva, código y enlaces http(s)); sin HTML ni imágenes.
-- Siga añadiendo aspectos destacados a `[Unreleased]` mientras trabaja; se trasladan con la versión cuando esta se prepara para su publicación.
+- Sigue añadiendo aspectos destacados a `[Unreleased]` mientras trabajas; se trasladan con la versión cuando esta se prepara para su publicación.
 
 Las notas aparecen en la versión de GitHub (`changelog-notes.sh` junto con `release-body.sh`, que añade la etiqueta y el digest de la imagen y los
 comandos de verificación), en la aplicación (*Notas de la versión*, `/release-notes`, a partir del `CHANGELOG.md` integrado en `ContextIndex.Web`, por lo que funciona
@@ -572,20 +572,20 @@ una ejecución de prueba.
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
-   profile)` y `cca` (la [comprobación del CCA](#the-cca-check)), cada una de GitHub Actions; *Bloquear los pushes forzados*. No exija
+   profile)` y `cca` (la [comprobación del CCA](#the-cca-check)), cada una de GitHub Actions; *Bloquear los pushes forzados*. No exijas
    `Build & test (macos-latest)` (macOS solo se ejecuta para los pushes a `main`, la puerta de publicación y las ejecuciones manuales,
    nunca para una solicitud de incorporación de cambios, por lo que una comprobación obligatoria de macOS bloquearía todas ellas) ni
    `CodeQL (C#)` (solo se ejecuta para las solicitudes de incorporación de cambios a `main`).
-   Una lista de excepciones vacía significa que las reglas se aplican a todo el mundo, incluido el propietario. Si un único responsable de mantenimiento queda bloqueado, añada al propietario *solo para solicitudes
+   Una lista de excepciones vacía significa que las reglas se aplican a todo el mundo, incluido el propietario. Si un único responsable de mantenimiento queda bloqueado, añade al propietario *solo para solicitudes
    de incorporación de cambios*, nunca *Siempre*.
-2. **Conjunto de reglas de etiquetas** `release-tags` para `v*`: *Restringir actualizaciones*, *Restringir eliminaciones*, *Bloquear los pushes forzados*; deje *Restringir creaciones*
+2. **Conjunto de reglas de etiquetas** `release-tags` para `v*`: *Restringir actualizaciones*, *Restringir eliminaciones*, *Bloquear los pushes forzados*; deja *Restringir creaciones*
    sin marcar (el flujo de publicación crea etiquetas con `GITHUB_TOKEN`). Excepción: el propietario, *Siempre*, únicamente para eliminar una etiqueta errónea que nunca se haya
    publicado.
 3. **Configuración de Acciones**: *Permisos del flujo de trabajo* **Permisos de lectura del contenido del repositorio y de los paquetes**; *Permitir que GitHub Actions cree y
    apruebe solicitudes de incorporación de cambios* sin marcar; la aprobación más estricta para los flujos de trabajo de solicitudes de incorporación de cambios desde forks de colaboradores externos; solo ejecutores alojados
    en GitHub. Un ejecutor autoalojado conserva el estado entre trabajos, por lo que una solicitud de incorporación de cambios maliciosa podría dejar algo que afectase a un trabajo posterior de publicación
    de versiones; los ejecutores alojados en GitHub se descartan después de cada trabajo.
-   GitHub bloquea `pull_request_target` en los repositorios públicos salvo que una política de eventos de Actions lo permita: añada la
+   GitHub bloquea `pull_request_target` en los repositorios públicos salvo que una política de eventos de Actions lo permita: añade la
    política del repositorio *Allow pull_request_target for the CCA check only* (REST: `POST /repos/{owner}/{repo}/actions/policies`) con
    la ruta del flujo de trabajo `.github/workflows/cla.yml` y los eventos permitidos `issue_comment` y `pull_request_target`. Ningún
    otro flujo de trabajo puede usar `pull_request_target` (`scripts/ci/check-workflows.py`), y sin la política la comprobación del CCA
@@ -594,19 +594,19 @@ una ejecución de prueba.
    del repositorio `CODE_SCANNING_ENABLED` = `true`.
 5. **Entornos** `test` (sin revisores), `prerelease` y `release` (revisores obligatorios: el propietario y, más adelante, los responsables de mantenimiento; *Impedir
    la autorrevisión* desactivado mientras haya un único responsable de mantenimiento; los administradores **no** pueden eludir las reglas), cada uno limitado a las ramas `main` y
-   `release/*` y a la etiqueta `v*`. Créelos **antes** del paso 7: GitHub crea sin avisar un entorno sin protección cuando un flujo de trabajo hace referencia a
+   `release/*` y a la etiqueta `v*`. Créalos **antes** del paso 7: GitHub crea sin avisar un entorno sin protección cuando un flujo de trabajo hace referencia a
    uno que no existe.
 6. **Ejecución de prueba**: *Ejecutar flujo de trabajo*, `prerelease`, la siguiente versión beta, *Dry run* marcado; la fase de pruebas debe aparecer en verde.
 7. **Habilitar la publicación**: la variable del repositorio `RELEASE_PUBLISHING_ENABLED` = `true`.
 8. **Primera beta** ([Publicar una beta](#publishing-a-beta)): `v0.9.0-beta.1`.
-9. **GHCR** después de la primera beta: haga público el paquete `ghcr.io/<owner>/contextindex`, vincúlelo al repositorio y conceda al
+9. **GHCR** después de la primera beta: haz público el paquete `ghcr.io/<owner>/contextindex`, vincúlalo al repositorio y concede al
    repositorio *Escritura* en *Administrar el acceso de Acciones*.
 10. Opcional: **Versiones inmutables** (*Configuración → General → Versiones*, donde esté disponible).
 11. **Comprobación de CCA**: el secreto `PERSONAL_ACCESS_TOKEN` para `cla.yml` ([más arriba](#the-cca-check)).
 
 ## Notificar vulnerabilidades {#reporting-vulnerabilities}
 
-Notifique las vulnerabilidades de forma privada a los responsables de mantenimiento (consulte la política de seguridad del repositorio) en lugar de abrir una incidencia pública.
+Notifica las vulnerabilidades de forma privada a los responsables de mantenimiento (consulta la política de seguridad del repositorio) en lugar de abrir una incidencia pública.
 
 ## Páginas relacionadas {#related-pages}
 

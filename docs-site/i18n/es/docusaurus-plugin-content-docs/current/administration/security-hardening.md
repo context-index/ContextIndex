@@ -32,9 +32,9 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 ### Red y TLS {#network-and-tls}
 
 - Ejecute en **modo central**: `ContextIndex__DeploymentMode=Central` ([Modos local y central](./deployment-modes)).
-- Ofrezca acceso únicamente mediante **HTTPS**. Termine TLS en un proxy inverso (nginx, Traefik, IIS, un equilibrador de carga en la nube) o proporcione un certificado a Kestrel
+- Ofrece acceso únicamente mediante **HTTPS**. Termina TLS en un proxy inverso (nginx, Traefik, IIS, un equilibrador de carga en la nube) o proporciona un certificado a Kestrel
   (`Kestrel:Certificates:Default:Path`).
-- Si utiliza un proxy, inclúyalo en `ContextIndex__TrustedProxies__0` o `ContextIndex__TrustedNetworks__0` (CIDR). Establezca
+- Si utilizas un proxy, inclúyelo en `ContextIndex__TrustedProxies__0` o `ContextIndex__TrustedNetworks__0` (CIDR). Establece
   `ContextIndex__AllowInsecureHttp=true` **solo** cuando el proxy se comunique con ContextIndex mediante HTTP sin cifrar en una red privada.
 - Establezca `ContextIndex__PublicBaseUrl` en la dirección externa. Este valor fija el emisor OAuth y el recurso MCP; si no se establece, se obtienen
   del encabezado `Host` de la solicitud.
@@ -43,54 +43,54 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 
 ### Inicio de sesión y acceso {#sign-in-and-access}
 
-- Utilice el proveedor de identidad de la empresa ([Inicio de sesión único](./single-sign-on)) y asigne los grupos a roles (`AdministratorGroups`,
-  `MaintainerGroups`). Mantenga `AutoProvisionUsers` activado solo si todos los miembros del directorio pueden iniciar sesión como Lector.
-- Limite el número de administradores, conceda a los responsables de mantenimiento *Administrar* solo en sus proyectos y otorgue *Leer* por proyecto o grupo
+- Utiliza el proveedor de identidad de la empresa ([Inicio de sesión único](./single-sign-on)) y asigna los grupos a roles (`AdministratorGroups`,
+  `MaintainerGroups`). Mantén `AutoProvisionUsers` activado solo si todos los miembros del directorio pueden iniciar sesión como Lector.
+- Limita el número de administradores, concede a los responsables de mantenimiento *Administrar* solo en sus proyectos y otorga *Leer* por proyecto o grupo
   en lugar de para todos los proyectos ([Usuarios y acceso](./users-and-access)).
-- Para las cuentas locales, exija un segundo factor al menos a los administradores en [Métodos de inicio de sesión](./sign-in-methods); dé preferencia a las claves de acceso y
-  las aplicaciones de autenticación y mantenga los SMS desactivados salvo que no haya una opción mejor. Ofrezca acceso mediante HTTPS con un nombre de host para que funcionen las claves de acceso y establezca el identificador
+- Para las cuentas locales, exige un segundo factor al menos a los administradores en [Métodos de inicio de sesión](./sign-in-methods); da preferencia a las claves de acceso y
+  las aplicaciones de autenticación y mantén los SMS desactivados salvo que no haya una opción mejor. Ofrece acceso mediante HTTPS con un nombre de host para que funcionen las claves de acceso y establece el identificador
   de la parte de confianza (`PublicBaseUrl` o `ContextIndex:Passkeys`) antes de que los usuarios registren claves de acceso.
-- Configure y pruebe el correo electrónico ([Notificaciones](./notifications#e-mail-smtp)) para que los usuarios puedan restablecer por sí mismos las contraseñas olvidadas y mantenga al
+- Configura y prueba el correo electrónico ([Notificaciones](./notifications#e-mail-smtp)) para que los usuarios puedan restablecer por sí mismos las contraseñas olvidadas y mantén al
   menos dos administradores que hayan guardado sus códigos de recuperación ([Recuperación de contraseña](./password-recovery)).
 - Complete la configuración inicial justo después de la instalación: hasta entonces, el token de configuración del registro del servidor es la clave de acceso a la instalación.
 - Establezca `ContextIndex:Oidc:MaxSessionLifetime` en un plazo lo bastante breve para que las bajas de los grupos surtan efecto (un día de forma predeterminada).
-- Mantenga `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` desactivado y registre los clientes MCP de forma explícita
+- Mantén `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` desactivado y registra los clientes MCP de forma explícita
   ([Clientes OAuth](./oauth-clients)).
 - Pida a los usuarios que establezcan una fecha de caducidad y una restricción de proyectos para las claves de API, y que las mantengan de solo lectura salvo que un script deba cambiar algo
   ([Acceso a la API](../user-guide/api-access)).
-- Active el [agente cliente](./client-agents) solo para los usuarios que lo necesiten (roles, grupos o usuarios permitidos de su directiva). Sus
+- Activa el [agente cliente](./client-agents) solo para los usuarios que lo necesiten (roles, grupos o usuarios permitidos de su directiva). Sus
   tokens de dispositivo solo funcionan en el protocolo del agente, se comprueban en la base de datos en cada solicitud, rotan cada 7 días y revocan el
-  dispositivo si se reutiliza un token sustituido. Revoque de inmediato los dispositivos de un ordenador perdido; eliminar un usuario revoca todos sus dispositivos.
+  dispositivo si se reutiliza un token sustituido. Revoca de inmediato los dispositivos de un ordenador perdido; eliminar un usuario revoca todos sus dispositivos.
 
 ### Orígenes {#sources}
 
-- Configure `ContextIndex:AllowedSourceRoots`: en modo central no se acepta ninguna carpeta de origen hasta que se establecen las raíces. Utilice carpetas
+- Configura `ContextIndex:AllowedSourceRoots`: en modo central no se acepta ninguna carpeta de origen hasta que se establecen las raíces. Utiliza carpetas
   dedicadas para los clones, en lugar de directorios personales.
-- Para las réplicas de repositorios remotos, restrinja los hosts mediante `ContextIndex:Git:AllowedRemoteHosts` y utilice una clave de despliegue a través de
+- Para las réplicas de repositorios remotos, restringe los hosts mediante `ContextIndex:Git:AllowedRemoteHosts` y utiliza una clave de despliegue a través de
   `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`), nunca una clave personal.
 - Ejecute ContextIndex como propietario de los repositorios en lugar de establecer `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
 - Mantenga la directiva de worktrees en *Automático*: bloquea los proyectos que mezclan worktrees de un mismo repositorio en modo central
   ([Configuración](./settings#indexing-defaults)).
-- Agente cliente: coloque el almacén de contenido (`ContextIndex:ClientAgents:StorageDirectory`) en un volumen cifrado y haga su copia de seguridad con el directorio de datos; contiene el código fuente sincronizado de todos los empleados. Cada usuario tiene un área propia, con el nombre de un hash con clave de su id, y ninguna solicitud revela lo que almacena otro usuario ([Protocolo de sincronización del agente cliente](../developer-guide/client-agent-protocol#isolation)).
+- Agente cliente: coloca el almacén de contenido (`ContextIndex:ClientAgents:StorageDirectory`) en un volumen cifrado y haz su copia de seguridad con el directorio de datos; contiene el código fuente sincronizado de todos los empleados. Cada usuario tiene un área propia, con el nombre de un hash con clave de su id, y ninguna solicitud revela lo que almacena otro usuario ([Protocolo de sincronización del agente cliente](../developer-guide/client-agent-protocol#isolation)).
 
 ### Bases de datos {#databases}
 
 - Utilice PostgreSQL para un servidor de equipo, con un rol propio para ContextIndex en lugar del superusuario.
-- Para las bases de datos de los proyectos, utilice un rol de aprovisionamiento con `CREATEDB` (sin ser superusuario) y un **rol en tiempo de ejecución** independiente sin ese privilegio
+- Para las bases de datos de los proyectos, utiliza un rol de aprovisionamiento con `CREATEDB` (sin ser superusuario) y un **rol en tiempo de ejecución** independiente sin ese privilegio
   ([Conexiones de base de datos](./database-connections)). ContextIndex solo lee y escribe en las bases de datos de los proyectos con el rol en tiempo de ejecución.
 - Cifre la conexión con el servidor de base de datos: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> en *Exigir* con
   <span class="ci-ui" data-key="CertificateValidation">Validación de certificados</span> en *Entidad de certificación y nombre de host*, y el certificado raíz del servidor en
   `<data>/certificates` cuando no esté en el almacén de confianza del sistema.
 - Guarde la cadena de conexión en una variable de entorno o en un almacén de secretos, nunca en un archivo `appsettings.json` bajo control de versiones.
-- Mantenga `ContextIndex:Database:Migrations:AutomaticUpgrade` en `Safe`, para que el esquema de PostgreSQL solo se actualice después de que usted confirme una
+- Mantén `ContextIndex:Database:Migrations:AutomaticUpgrade` en `Safe`, para que el esquema de PostgreSQL solo se actualice después de que confirmes una
   copia de seguridad.
 
 ### Secretos y el anillo de claves {#secrets-and-the-key-ring}
 
 - Restrinja el acceso al [directorio de datos](./data-directory) a la cuenta de servicio: contiene la base de datos, las réplicas y el anillo de claves.
-- En Linux y macOS, configure `ContextIndex:DataProtection:CertificatePath` (PFX) para que el anillo de claves esté cifrado en reposo. En Windows,
+- En Linux y macOS, configura `ContextIndex:DataProtection:CertificatePath` (PFX) para que el anillo de claves esté cifrado en reposo. En Windows,
   DPAPI lo protege para la cuenta de servicio; conserve esa cuenta cuando migre.
-- Si lo desea, proporcione certificados propios al servidor OAuth (`ContextIndex:OAuth:SigningCertificatePath`,
+- Si quieres, proporciona certificados propios al servidor OAuth (`ContextIndex:OAuth:SigningCertificatePath`,
   `…:EncryptionCertificatePath`).
 - Haga copias de seguridad de `keys/` junto con las bases de datos y protéjalas tanto como al propio servidor: contienen el anillo de claves.
 
@@ -105,18 +105,18 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 
 ### Plugins {#plugins}
 
-- Desactive `ContextIndex:Plugins:Enabled` (`false`) si no necesita ningún plugin: los plugins se ejecutan dentro del proceso de ContextIndex con sus mismos permisos. Solo se cargan los plugins que un administrador ha aprobado.
-- Apruebe los plugins por su hash y establezca `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` con las claves de sus editores
+- Desactiva `ContextIndex:Plugins:Enabled` (`false`) si no necesitas ningún plugin: los plugins se ejecutan dentro del proceso de ContextIndex con sus mismos permisos. Solo se cargan los plugins que un administrador ha aprobado.
+- Aprueba los plugins por su hash y establece `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` con las claves de sus editores
   ([Plugins](./plugins)).
 
 ### Supervisión y auditoría {#monitoring-and-audit}
 
-- Configure un canal de notificación para los administradores y mantenga habilitados los eventos de seguridad (bloqueos de inicio de sesión, cambios administrativos)
+- Configura un canal de notificación para los administradores y mantén habilitados los eventos de seguridad (bloqueos de inicio de sesión, cambios administrativos)
   ([Notificaciones](./notifications)).
-- Revise el [registro de auditoría](./security-and-audit) periódicamente y ajuste *Retención de auditoría* a su directiva
+- Revisa el [registro de auditoría](./security-and-audit) periódicamente y ajusta *Retención de auditoría* a tu directiva
   ([Configuración](./settings#privacy-and-retention)).
-- Mantenga *Registrar el texto de las búsquedas* desactivado salvo que lo necesite: las consultas pueden contener términos sensibles.
-- Mantenga ContextIndex actualizado: mantenga activada la comprobación de actualizaciones (el valor predeterminado) o consulte las versiones publicadas ([Actualizaciones](./updates)).
+- Mantén *Registrar el texto de las búsquedas* desactivado salvo que lo necesites: las consultas pueden contener términos sensibles.
+- Mantén ContextIndex actualizado: mantén activada la comprobación de actualizaciones (el valor predeterminado) o consulta las versiones publicadas ([Actualizaciones](./updates)).
 
 ## Páginas relacionadas {#related-pages}
 
