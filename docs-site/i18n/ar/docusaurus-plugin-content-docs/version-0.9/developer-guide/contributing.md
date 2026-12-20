@@ -178,12 +178,11 @@ flowchart LR
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots
 npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
 npm run docs-version -- check
 ```
 
-أودِع الملفات `versions.json` و`versioned_docs/` و`versioned_sidebars/` و`versioned_screenshots/` ومجلدات `version-0.9` ضمن `i18n/`. ويطبع الأمر أيضًا أمرَي `git` لفرع الصور (وسمًا باسم `docs-screenshots-0.9`)؛ ينفّذهما المالك قبل بناء الموقع، لتبقى الصور التي تتغير لاحقًا متاحة لهذا الإصدار. تفتح أيقونة المساعدة في إصدار منشور `docs/0.9/…`، وفي بناء تطويري `docs/next/…`.
+أودِع الملفات `versions.json` و`versioned_docs/` و`versioned_sidebars/` و`versioned_screenshots/` ومجلدات `version-0.9` ضمن `i18n/`. وأودِع أيضًا `docs-images.config.json`: إذ يسجّل الأمر فيه وسم مستودع الصور الذي يعرضه الإصدار (وسم *الإصدار القادم* أو `--images-tag <tag>`). ويجب أن يكون هذا الوسم موجودًا قبل بناء الموقع، ولا يُنقل أبدًا، لتبقى الصور متاحة لهذا الإصدار. تفتح أيقونة المساعدة في إصدار منشور `docs/0.9/…`، وفي بناء تطويري `docs/next/…`.
 
 ### نشر إصدار بيتا {#publishing-a-beta}
 
@@ -491,7 +490,7 @@ MB، مع تثبيت المستخدم لـ CUDA/cuDNN)، وWindows ML (يتطل�
 تشغيلًا تجريبيًا.
 
 1. **مجموعة قواعد الفروع** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*)، بحالة *Active*، وقائمة تجاوز
-   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**` و`docs-screenshots` (الصور المنشورة التي تُستبدل عند كل إعادة توليد)
+   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**` و`docs-screenshots` (صور مولّد لقطات الشاشة التي تُستبدل عند كل إعادة توليد)
    و`maintainer/**` (فروع العمل الخاصة بالقائمين على الصيانة؛ ومع ذلك لا تصل إلى `main` إلا عبر طلب سحب يجتاز كل الفحوصات المطلوبة).
    القواعد: *Restrict deletions*؛ و*Require a pull request
    before merging* مع ضبط *Required approvals* على **0 ما دام هناك قائم واحد على الصيانة** (لا يسمح GitHub أبدًا لمؤلف طلب السحب بالموافقة على
