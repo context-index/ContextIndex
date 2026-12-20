@@ -69,7 +69,7 @@
   <data name="Administration_4b42c669" xml:space="preserve"><value>Administración</value></data>
   <data name="Administrators_list_the_keys_dc2b8cda" xml:space="preserve"><value>Administradores: mostrar las claves de todos los usuarios en lugar de solo las propias.</value></data>
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>Todos los diagnósticos.</value></data>
-  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responda de nuevo a la pregunta con consentMessageId en POST .../messages.</value></data>
+  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responde de nuevo a la pregunta con consentMessageId en POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Permitir endpoints que no sean de loopback. Desactivado de forma predeterminada para que el texto fuente nunca salga del equipo de forma involuntaria.</value></data>
   <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Permitir una vez (solo esta respuesta)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>Permitir la búsqueda en dos proyectos</value></data>
@@ -184,13 +184,13 @@
   <data name="Model_files_802ee412" xml:space="preserve"><value>Archivos de modelos</value></data>
   <data name="Models_d17d2d78" xml:space="preserve"><value>Modelos</value></data>
   <data name="Name_of_a_credential_c9b577c0" xml:space="preserve"><value>Nombre de una credencial que declara el plugin (credential:&lt;name&gt; en GET /api/v1/admin/plugins/permissions/{pluginId}).</value></data>
-  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>Solo descargas de este tipo; omítalo para todos los tipos.</value></data>
+  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>Solo descargas de este tipo; omítelo para todos los tipos.</value></data>
   <data name="Only_entries_of_this_28514df8" xml:space="preserve"><value>Solo entradas de esta colección.</value></data>
   <data name="Only_entries_whose_key_604d8649" xml:space="preserve"><value>Solo entradas cuya clave empieza por este texto.</value></data>
   <data name="Only_entries_with_this_37d05380" xml:space="preserve"><value>Solo entradas con esta etiqueta.</value></data>
   <data name="Only_the_plugin_wide_c2d89722" xml:space="preserve"><value>Solo las entradas de todo el plugin (no las de un proyecto).</value></data>
   <data name="Other_files_f456eff6" xml:space="preserve"><value>Otros archivos</value></data>
-  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>Cursor de paginación: next de la página anterior; omítalo para la primera página.</value></data>
+  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>Cursor de paginación: next de la página anterior; omítelo para la primera página.</value></data>
   <data name="Plugin_id_id_in_06e21dd9" xml:space="preserve"><value>Id del plugin (id en el manifiesto del plugin y en la tienda de la nube).</value></data>
   <data name="Prepared_index_bundles_853b3bf8" xml:space="preserve"><value>Paquetes de índice preparados</value></data>
   <data name="Seconds_of_in_memory_567ce5d7" xml:space="preserve"><value>Segundos de muestras en memoria que abarca el uso medio de cada dispositivo (1-900).</value></data>
@@ -362,7 +362,7 @@
   <data name="JSON_array_5b60f47a" xml:space="preserve"><value>Matriz JSON</value></data>
   <data name="JSON_db1a21a0" xml:space="preserve"><value>JSON</value></data>
   <data name="Key_for_a_CI_0dcb34a7" xml:space="preserve"><value>Clave para una canalización de CI, un proyecto, 90 días</value></data>
-  <data name="Key_for_an_AI_12c52c9f" xml:space="preserve"><value>Clave para un asistente de IA, todos sus proyectos, sin caducidad</value></data>
+  <data name="Key_for_an_AI_12c52c9f" xml:space="preserve"><value>Clave para un asistente de IA, todos tus proyectos, sin caducidad</value></data>
   <data name="Keyword_and_semantic_default_b6aaa300" xml:space="preserve"><value>Palabras clave y semántica (predeterminado)</value></data>
   <data name="Keyword_and_semantic_search_7856b49c" xml:space="preserve"><value>Búsqueda por palabras clave y semántica combinadas (reciprocal rank fusion); recurre a palabras clave cuando no hay ningún modelo de embeddings disponible.</value></data>
   <data name="Knowledge_dcb3e1c0" xml:space="preserve"><value>Conocimiento</value></data>
@@ -378,7 +378,7 @@
   <data name="Last_7_days_0603deca" xml:space="preserve"><value>Últimos 7 días</value></data>
   <data name="Last_90_days_9902d7ae" xml:space="preserve"><value>Últimos 90 días</value></data>
   <data name="Last_hour_a8dfe9d8" xml:space="preserve"><value>Última hora</value></data>
-  <data name="Last_line_to_return_4534b0b9" xml:space="preserve"><value>Última línea que se devuelve (incluida). Omítala para leer maxLines líneas desde startLine.</value></data>
+  <data name="Last_line_to_return_4534b0b9" xml:space="preserve"><value>Última línea que se devuelve (incluida). Omítela para leer maxLines líneas desde startLine.</value></data>
   <data name="Last_year_58227547" xml:space="preserve"><value>Último año</value></data>
   <data name="Least_certain_facts_to_2a78906b" xml:space="preserve"><value>Certeza mínima de los hechos que se usan.</value></data>
   <data name="Lines_per_page_when_1752769e" xml:space="preserve"><value>Líneas por página cuando se omite endLine (predeterminado 400, como máximo 2000).</value></data>
@@ -488,7 +488,7 @@
   <data name="Only_this_OAuth_MCP_86bc2664" xml:space="preserve"><value>Solo este cliente OAuth/MCP (id del cliente).</value></data>
   <data name="Only_this_chat_model_a290a67a" xml:space="preserve"><value>Solo este modelo de chat (id del modelo).</value></data>
   <data name="Only_this_operation_route_4b38e7c4" xml:space="preserve"><value>Solo esta operación: plantilla de ruta de un endpoint o nombre de una herramienta MCP.</value></data>
-  <data name="Only_this_project_project_0a2e3faf" xml:space="preserve"><value>Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso.</value></data>
+  <data name="Only_this_project_project_0a2e3faf" xml:space="preserve"><value>Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso.</value></data>
   <data name="Only_this_transport_c75555c0" xml:space="preserve"><value>Solo este transporte.</value></data>
   <data name="Only_this_user_user_2bbec486" xml:space="preserve"><value>Solo este usuario (id del usuario).</value></data>
   <data name="Only_this_web_host_45fc43ba" xml:space="preserve"><value>Solo esta instancia del host web (nombre del equipo; varias en modo central).</value></data>
@@ -525,9 +525,9 @@
   <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>Bases de datos de proyectos (activas, retiradas tras una migración, con error) con proveedor, ubicación y estado.</value></data>
   <data name="Project_details_436170c9" xml:space="preserve"><value>Detalles del proyecto.</value></data>
   <data name="Project_id_lowercase_slug_3fd8b40b" xml:space="preserve"><value>Id del proyecto (slug en minúsculas).</value></data>
-  <data name="Project_id_lowercase_slug_87516c92" xml:space="preserve"><value>Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&amp;project=b); omítalo para todos los proyectos que puede leer.</value></data>
+  <data name="Project_id_lowercase_slug_87516c92" xml:space="preserve"><value>Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&amp;project=b); omítelo para todos los proyectos que puedes leer.</value></data>
   <data name="Project_id_lowercase_slug_fa4a33a3" xml:space="preserve"><value>Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos).</value></data>
-  <data name="Project_id_repeat_for_2c7a9c2a" xml:space="preserve"><value>Id del proyecto (repita el parámetro para varios: project=a&amp;project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer.</value></data>
+  <data name="Project_id_repeat_for_2c7a9c2a" xml:space="preserve"><value>Id del proyecto (repite el parámetro para varios: project=a&amp;project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puedes leer.</value></data>
   <data name="Project_management_329b3c46" xml:space="preserve"><value>Gestión de proyectos</value></data>
   <data name="Project_permission_grants_users_2ff8b509" xml:space="preserve"><value>Concesiones de permisos del proyecto (usuarios, roles, grupos).</value></data>
   <data name="Projects_and_the_relations_03a9d5d5" xml:space="preserve"><value>Proyectos y las relaciones entre ellos.</value></data>
@@ -555,12 +555,12 @@ cadenas, valores null omitidos.
 
 | Método | Cómo enviarlo | Qué permite |
 |---|---|---|
-| Sesión del navegador | No hay que introducir nada: si ha iniciado sesión en ContextIndex en este navegador, cada solicitud enviada desde esta página lleva automáticamente su cookie de sesión (`ContextIndex.Auth`, HttpOnly). | Todo lo que permitan sus roles y permisos de proyecto. Es la única forma de cambiar su contraseña, sus códigos de recuperación y sus métodos de inicio de sesión. Las solicitudes que modifican el estado (POST, PUT, PATCH, DELETE) también deben enviar `X-Requested-With: ContextIndex`; el encabezado ya está rellenado en esas operaciones. |
-| Clave de API | `Authorization: Bearer cix_...` — elija **Bearer** en el panel de autenticación de esta página y pegue la clave. `X-Api-Key: cix_...` también funciona. | **Solo lectura** de forma predeterminada: endpoints de conocimiento y del explorador de grafos de los proyectos que la clave puede leer (los proyectos del propietario, opcionalmente restringidos por clave). El ámbito `write` añade la gestión de proyectos, el chat y la supervisión, el ámbito `admin` la administración; nunca más de lo que puede hacer el propietario. |
+| Sesión del navegador | No hay que introducir nada: si has iniciado sesión en ContextIndex en este navegador, cada solicitud enviada desde esta página lleva automáticamente tu cookie de sesión (`ContextIndex.Auth`, HttpOnly). | Todo lo que permitan tus roles y permisos de proyecto. Es la única forma de cambiar tu contraseña, tus códigos de recuperación y tus métodos de inicio de sesión. Las solicitudes que modifican el estado (POST, PUT, PATCH, DELETE) también deben enviar `X-Requested-With: ContextIndex`; el encabezado ya está rellenado en esas operaciones. |
+| Clave de API | `Authorization: Bearer cix_...` — elige **Bearer** en el panel de autenticación de esta página y pega la clave. `X-Api-Key: cix_...` también funciona. | **Solo lectura** de forma predeterminada: endpoints de conocimiento y del explorador de grafos de los proyectos que la clave puede leer (los proyectos del propietario, opcionalmente restringidos por clave). El ámbito `write` añade la gestión de proyectos, el chat y la supervisión, el ámbito `admin` la administración; nunca más de lo que puede hacer el propietario. |
 | Token de acceso OAuth | `Authorization: Bearer &lt;access token&gt;` emitido por el servidor de autorización integrado (clientes MCP remotos). | Solo lectura, como una clave de API sin el ámbito write o admin. |
 
-**Crear una clave de API:** en la interfaz web, abra **Acceso a la API** (`/account/api-keys`) → *Crear clave de API*, elija un nombre,
-proyectos opcionales y una caducidad, y copie el secreto: se muestra una sola vez y solo se almacena como hash. Con una sesión del navegador, lo mismo funciona con
+**Crear una clave de API:** en la interfaz web, abre **Acceso a la API** (`/account/api-keys`) → *Crear clave de API*, elige un nombre,
+proyectos opcionales y una caducidad, y copia el secreto: se muestra una sola vez y solo se almacena como hash. Con una sesión del navegador, lo mismo funciona con
 `POST /api/v1/account/api-keys`. Las claves se pueden revocar en cualquier momento (`DELETE /api/v1/account/api-keys/{id}`).
 
 **Endpoints públicos:** solo `GET /api/v1/health`. Todos los demás endpoints necesitan una de las credenciales anteriores; esta misma página y
@@ -568,16 +568,16 @@ proyectos opcionales y una caducidad, y copie el secreto: se muestra una sola ve
 
 ## ¿401 o 403?
 
-- **401 Unauthorized** — no hay credenciales válidas: no ha iniciado sesión, la sesión ha caducado o la clave de API es desconocida, está revocada o
-  ha caducado. Vuelva a iniciar sesión o envíe una clave válida.
+- **401 Unauthorized** — no hay credenciales válidas: no has iniciado sesión, la sesión ha caducado o la clave de API es desconocida, está revocada o
+  ha caducado. Vuelve a iniciar sesión o envía una clave válida.
 - **403 Forbidden** — las credenciales son válidas, pero no suficientes: el endpoint necesita una sesión del navegador o una clave de API con el ámbito write
   o admin (los tokens OAuth son de solo lectura), otro rol (administrador, gestor de proyectos), permiso sobre el proyecto, o falta el encabezado
   `X-Requested-With: ContextIndex`.
-- **404 Not found** — también para los proyectos que usted no puede leer: no se revela su existencia.
+- **404 Not found** — también para los proyectos que no puedes leer: no se revela su existencia.
 
 ## Errores
 
-Todos los errores son un problem de RFC 7807 (`application/problem+json`) con `title`, `status`, `detail` y un `traceId` que puede facilitar
+Todos los errores son un problem de RFC 7807 (`application/problem+json`) con `title`, `status`, `detail` y un `traceId` que puedes facilitar
 a un administrador. Los parámetros y cuerpos no válidos son un **400** cuyo objeto `errors` nombra cada campo, por ejemplo
 `{"detail": "q: The search text is required.", "errors": {"q": ["The search text is required."]}}`; el JSON mal formado indica la
 línea y la posición. Un **409** notifica un estado en conflicto (con `candidates` para nombres ambiguos) y un **429**, el límite de frecuencia
@@ -688,7 +688,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>Probar el perfil guardado (comprobaciones de solo lectura)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>Probar el perfil guardado o valores sin guardar: conectividad, autenticación, versión, TLS, CREATEDB, pgvector, privilegios.</value></data>
   <data name="Test_the_web_search_d001a4f4" xml:space="preserve"><value>Probar el proveedor de búsqueda web con la consulta "test" (no es necesario guardar la configuración): formato JSON deshabilitado, frecuencia limitada, inaccesible o el número de resultados.</value></data>
-  <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>Prueba a su propia dirección</value></data>
+  <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>Prueba a tu propia dirección</value></data>
   <data name="Tested_before_saving_like_edf91d53" xml:space="preserve"><value>Se prueba antes de guardar, como en POST: un rol de aprovisionamiento sin CREATEDB se rechaza con 409 (create-database-privilege-missing), salvo que ya haya bases de datos de proyecto que usen el perfil; en ese caso el cambio se guarda y el perfil sigue sin poder aprovisionar.</value></data>
   <data name="The_Git_working_tree_cc0cd0d7" xml:space="preserve"><value>El árbol de trabajo de Git, incluidos los cambios sin confirmar.</value></data>
   <data name="The_SQLite_file_in_07ce1eca" xml:space="preserve"><value>El archivo SQLite en el directorio de datos</value></data>
@@ -718,7 +718,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Las tablas compartidas de la base de datos de gestión (modo de compatibilidad; debe estar permitido).</value></data>
   <data name="Three_levels_8acf2152" xml:space="preserve"><value>Tres niveles</value></data>
   <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Tres instancias web y dos trabajos de CLI</value></data>
-  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Intervalo de tiempo que termina ahora (o indique from y to en su lugar).</value></data>
+  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Intervalo de tiempo que termina ahora (o indica from y to en su lugar).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Demasiadas solicitudes</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>Los diez primeros</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>Archivos de certificados raíz de confianza a los que puede hacer referencia un perfil (de la carpeta certificates del directorio de datos).</value></data>
@@ -733,7 +733,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="UI_7c32699f" xml:space="preserve"><value>Interfaz de usuario</value></data>
   <data name="Unauthenticated_76f4e015" xml:space="preserve"><value>No autenticado</value></data>
   <data name="Unauthorized_d089c8a9" xml:space="preserve"><value>No autorizado</value></data>
-  <data name="Unknown_or_a_project_7eefad27" xml:space="preserve"><value>Desconocido, o un proyecto que usted no puede leer</value></data>
+  <data name="Unknown_or_a_project_7eefad27" xml:space="preserve"><value>Desconocido, o un proyecto que no puedes leer</value></data>
   <data name="Unload_every_loaded_model_f74b2f52" xml:space="preserve"><value>Descargar de memoria todos los modelos cargados (cada uno espera a que terminen sus respuestas en curso).</value></data>
   <data name="Unload_now_stopping_a_3c3a712f" xml:space="preserve"><value>Descargar de memoria ahora, deteniendo una respuesta en curso</value></data>
   <data name="Unload_one_model_It_c131dc8b" xml:space="preserve"><value>Descargar de memoria un modelo. Espera a que terminen las respuestas en curso del modelo (las preguntas nuevas esperan y vuelven a cargarlo cuando la carga automática lo permite); force=true las detiene de inmediato con un mensaje claro. Auditado.</value></data>
@@ -783,7 +783,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="files_a_file_path_9ee98a16" xml:space="preserve"><value>files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto.</value></data>
   <data name="knowledge_view_also_follow_c77c344e" xml:space="preserve"><value>vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones).</value></data>
   <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>postgresql requiere la conexión de PostgreSQL guardada; si su rol de aprovisionamiento no puede crear bases de datos (sin CREATEDB), la solicitud se rechaza con 409 y el código create-database-privilege-missing (cada proyecto puede tener su propia base de datos).</value></data>
-  <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>search filtra por nombre o id del proyecto, perfil, proveedor o modelo. choices enumera el predeterminado (proyectos sin perfil propio), cada perfil y cada modelo del catálogo sin perfil (installed=false: descárguelo primero).</value></data>
+  <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>search filtra por nombre o id del proyecto, perfil, proveedor o modelo. choices enumera el predeterminado (proyectos sin perfil propio), cada perfil y cada modelo del catálogo sin perfil (installed=false: descárgalo primero).</value></data>
   <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la predeterminada de la instalación). Si PostgreSQL no puede aprovisionar la base de datos, no se crea nada y 409 storage-unavailable enumera los motivos; repita con storage=sqlite&amp;fallbackConfirmed=true (y fallbackReason) para usar SQLite en su lugar. La alternativa se audita y se registra en el proyecto. Modelo de embeddings: embeddingProfileId en el cuerpo selecciona un perfil (null: el predeterminado del sistema); embeddingModel=&lt;catalog model id&gt; selecciona en su lugar un modelo del catálogo instalado (su perfil predefinido se crea cuando todavía ningún perfil usa el modelo).</value></data>
   <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false con canCreateDatabases=false y privilege (la corrección ALTER ROLE ... CREATEDB;) cuando el rol de PostgreSQL no puede crear bases de datos: cada proyecto puede tener su propia base de datos. useSavedConnection=true crea la conexión en el servidor a partir de la conexión de PostgreSQL guardada (la contraseña nunca se devuelve).</value></data>
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>el límite del servidor</value></data>
@@ -806,13 +806,13 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>Un OpenTelemetry Collector local, con los encabezados conservados</value></data>
   <data name="A_local_folder_2856f09e" xml:space="preserve"><value>Una carpeta local</value></data>
   <data name="A_network_share_6c54db16" xml:space="preserve"><value>Un recurso compartido de red</value></data>
-  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Ruta absoluta de la carpeta (local, unidad asignada o recurso compartido UNC); omítala para usar la carpeta predeterminada.</value></data>
+  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Ruta absoluta de la carpeta (local, unidad asignada o recurso compartido UNC); omítela para usar la carpeta predeterminada.</value></data>
   <data name="Application_log_61d83bc0" xml:space="preserve"><value>Registro de la aplicación</value></data>
   <data name="Application_log_files_before_657a706b" xml:space="preserve"><value>Archivos del registro de la aplicación anteriores a un día</value></data>
   <data name="Background_work_db08291c" xml:space="preserve"><value>Trabajo en segundo plano</value></data>
   <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV para hojas de cálculo</value></data>
   <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>Solo errores críticos</value></data>
-  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Cursor de la entrada más reciente ya mostrada (latest de la llamada anterior); omítalo para el archivo más reciente.</value></data>
+  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Cursor de la entrada más reciente ya mostrada (latest de la llamada anterior); omítelo para el archivo más reciente.</value></data>
   <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Depuración y niveles superiores</value></data>
   <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>Eliminar archivos de registro (todos o los de los días anteriores a olderThan) tras escribir la confirmación "DELETE"; queda registrado en el registro de auditoría.</value></data>
   <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>Descargar las entradas filtradas como JSON Lines (format=jsonl) o CSV para hojas de cálculo (format=csv); auditado.</value></data>
@@ -909,7 +909,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Download_the_DirectML_redistributable_09e1099b" xml:space="preserve"><value>Descarga el redistribuible de DirectML (Microsoft.AI.DirectML) donde el DirectML del propio Windows es demasiado antiguo para los embeddings en GPU (Windows 10); devuelve su licencia.</value></data>
   <data name="Extracts_only_DirectML_dll_1d7f557c" xml:space="preserve"><value>Extrae solo DirectML.dll de esta arquitectura y la licencia en &lt;data&gt;/native/directml/1.15.4 y lo carga desde allí; los embeddings en GPU funcionan entonces sin reiniciar, salvo que ya se hubiera cargado otro DirectML (restartRequired).</value></data>
   <data name="Install_the_downloaded_DirectML_f0325ee3" xml:space="preserve"><value>Instala el redistribuible de DirectML descargado una vez aceptada su licencia (licenseAccepted y el licenseSha256 de la descarga).</value></data>
-  <data name="Only_when_the_overview_9086255f" xml:space="preserve"><value>Solo cuando directMl.canInstall del resumen es true. El paquete procede del feed de NuGet configurado (ContextIndex:Embeddings:DirectMlFeed, nuget.org por defecto) y debe coincidir con el SHA-512 del catálogo del feed (en nuget.org también con el hash que espera ContextIndex); espera en el directorio de datos hasta que se instale o se quite. Muestre licenseText y envíe licenseSha256 al endpoint de instalación para aceptar la licencia.</value></data>
+  <data name="Only_when_the_overview_9086255f" xml:space="preserve"><value>Solo cuando directMl.canInstall del resumen es true. El paquete procede del feed de NuGet configurado (ContextIndex:Embeddings:DirectMlFeed, nuget.org por defecto) y debe coincidir con el SHA-512 del catálogo del feed (en nuget.org también con el hash que espera ContextIndex); espera en el directorio de datos hasta que se instale o se quite. Muestra licenseText y envía licenseSha256 al endpoint de instalación para aceptar la licencia.</value></data>
   <data name="Remove_the_installed_DirectML_0dded222" xml:space="preserve"><value>Quita el redistribuible de DirectML instalado y una descarga en espera (si está cargado, se elimina en el siguiente inicio; los embeddings en GPU vuelven a necesitar Windows 11).</value></data>
   <data name="refresh_true_detects_the_9f025c14" xml:space="preserve"><value>refresh=true vuelve a detectar las GPU. Cada opción indica si puede funcionar aquí (enabled), si no, el motivo (unsupported-os, no-directml, directml-outdated, no-coreml, configuration-cpu, gpu-memory, integrated-fp16), una advertencia donde funciona pero suele ser más lenta o no está verificada (integrated-gpu, cpu-model, untested-model, coreml-unverified) y dónde se ejecuta el modelo con ella. Los ID de GPU son estables (gpu:&lt;id&gt;), los mismos que en los modelos de chat; adapterIndex es el ID de dispositivo de DirectML; backend es DirectML (Windows) o CoreML (macOS con Apple Silicon, un único dispositivo gpu:coreml). directMl indica qué biblioteca DirectML se usa y si se necesita el redistribuible (Windows 10). La selección automática de dispositivo muestra el estado de la calibración y la aceleración medida de la GPU.</value></data>
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>Aceptar la licencia mostrada por la descarga</value></data>
@@ -1046,7 +1046,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Clear_a_sign_in_b8951ed5" xml:space="preserve"><value>Eliminar un bloqueo de inicio de sesión (auditado).</value></data>
   <data name="Create_a_local_user_d475f185" xml:space="preserve"><value>Crear un usuario local con un rol (auditado).</value></data>
   <data name="Create_an_API_key_46f9b6d1" xml:space="preserve"><value>Crear una clave de API (de solo lectura de forma predeterminada; ámbitos write y admin). El secreto se devuelve una sola vez.</value></data>
-  <data name="Delete_a_user_their_5db0094d" xml:space="preserve"><value>Eliminar un usuario, sus claves de API, sus concesiones de permisos y sus conversaciones del chat (no su propia cuenta; auditado).</value></data>
+  <data name="Delete_a_user_their_5db0094d" xml:space="preserve"><value>Eliminar un usuario, sus claves de API, sus concesiones de permisos y sus conversaciones del chat (no tu propia cuenta; auditado).</value></data>
   <data name="How_many_conversations_a_f2a89680" xml:space="preserve"><value>Cuántas conversaciones tiene un usuario (solo el número, nunca títulos ni texto): eliminar la cuenta las elimina con ella.</value></data>
   <data name="Delete_an_embedding_profile_283d2324" xml:space="preserve"><value>Eliminar un perfil de embeddings; sus proyectos usan el perfil predeterminado y se olvida su elección de hardware (auditado). Los vectores almacenados se conservan hasta que el mantenimiento elimina los que no se usan.</value></data>
   <data name="Embed_a_test_sentence_c7a1da98" xml:space="preserve"><value>Generar el embedding de una frase de prueba con el proveedor del perfil e informar del resultado y de la longitud del vector (carga un modelo local; auditado).</value></data>
@@ -1123,8 +1123,8 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Warn_60_days_ahead_8dc0791e" xml:space="preserve"><value>Avisar con 60 días de antelación; el correo de la licencia debe ser el de la cuenta elegida</value></data>
   <data name="Activate_a_reserved_seat_12ae1d5a" xml:space="preserve"><value>Activar localmente un puesto reservado de una licencia de formato 2 (solo activación sin conexión; en otro caso, los puestos reservados se reclaman en línea).</value></data>
   <data name="Move_this_installation_s_1b6684f8" xml:space="preserve"><value>Transferir en línea a esta máquina el puesto de esta instalación vinculado a otro hardware (estado hardware-changed).</value></data>
-  <data name="Offline_activation_only_see_b8263da9" xml:space="preserve"><value>Solo activación sin conexión (véase la solicitud de activación). Se rechaza cuando el certificado es para otra instalación, supera los puestos de la licencia, está revocado o su firma no se verifica con una clave de editor de confianza. Un certificado más reciente sustituye al anterior de la misma instalación (o servidor).</value></data>
-  <data name="Offline_activation_only_server_2d3489bc" xml:space="preserve"><value>Solo activación sin conexión (ajuste del servidor ContextIndex:Plugins:Licensing:AllowOfflineActivation y una licencia emitida para uso sin conexión, de acuerdo con el editor): envíe el archivo al editor y luego importe el certificado de puesto (.ciseat) que reciba. Sustitución de puesto: adjunte el recibo de desactivación en Base64 del puesto liberado (replacesReceipt).</value></data>
+  <data name="Offline_activation_only_see_b8263da9" xml:space="preserve"><value>Solo activación sin conexión (consulta la solicitud de activación). Se rechaza cuando el certificado es para otra instalación, supera los puestos de la licencia, está revocado o su firma no se verifica con una clave de editor de confianza. Un certificado más reciente sustituye al anterior de la misma instalación (o servidor).</value></data>
+  <data name="Offline_activation_only_server_2d3489bc" xml:space="preserve"><value>Solo activación sin conexión (ajuste del servidor ContextIndex:Plugins:Licensing:AllowOfflineActivation y una licencia emitida para uso sin conexión, de acuerdo con el editor): envía el archivo al editor y luego importa el certificado de puesto (.ciseat) que recibas. Sustitución de puesto: adjunta el recibo de desactivación en Base64 del puesto liberado (replacesReceipt).</value></data>
   <data name="Refused_unless_the_server_93072fc4" xml:space="preserve"><value>Se rechaza salvo que el servidor permita la activación sin conexión (ContextIndex:Plugins:Licensing:AllowOfflineActivation, desactivada de forma predeterminada) y el editor haya emitido la licencia para uso sin conexión. El correo del puesto debe pertenecer a una cuenta activa de esta instalación.</value></data>
   <data name="Seat_activation_needs_an_d512d54e" xml:space="preserve"><value>La activación de puestos requiere conexión a Internet: la solicitud, firmada con la clave de instalación, contiene la vinculación al hardware de esta máquina (hashes con sal de los componentes, nunca valores de hardware); el certificado devuelto se comprueba con la solicitud. Un puesto reservado se reclama con su número (seat). Sin conexión: 400 con el motivo, tras reintentos (límite de tiempo e intentos: ContextIndex:Plugins:Licensing).</value></data>
   <data name="The_plugin_stops_using_e18d5ce3" xml:space="preserve"><value>El plugin deja de usar el puesto de inmediato; sus datos se conservan. La liberación se notifica al servicio de licencias cuando la licencia indica uno (online=false: no; el recibo se puede enviar más tarde).</value></data>
@@ -1349,7 +1349,7 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="The_token_of_POST_6c80d4a2" xml:space="preserve"><value>El token de POST /api/v1/documents/{id}/download-link. 403 cuando el token no es válido o ha caducado o su usuario perdió el acceso, 404 cuando el archivo se volvió a indexar con otro contenido (solicite un enlace nuevo).</value></data>
   <data name="The_token_of_a_5acc96f4" xml:space="preserve"><value>El token de un enlace de descarga (POST /api/v1/documents/{id}/download-link): firmado, vinculado a su usuario y a la versión indexada, válido durante unos minutos.</value></data>
   <data name="A_refused_or_expired_6e4a06ad" xml:space="preserve"><value>Un código rechazado o caducado termina la vinculación (400 con el motivo).</value></data>
-  <data name="Activate_a_chosen_seat_000fa91e" xml:space="preserve"><value>Active un puesto elegido con POST /api/v1/admin/plugins/licenses/{pluginId}/seats/activate-online y su número de puesto.</value></data>
+  <data name="Activate_a_chosen_seat_000fa91e" xml:space="preserve"><value>Activa un puesto elegido con POST /api/v1/admin/plugins/licenses/{pluginId}/seats/activate-online y su número de puesto.</value></data>
   <data name="Activate_seats_for_this_8a642566" xml:space="preserve"><value>Activar puestos para esta cuenta</value></data>
   <data name="After_this_time_the_e09ba91f" xml:space="preserve"><value>Después de este momento hay que repetir la confirmación (cada año).</value></data>
   <data name="Check_once_whether_the_61e14a9e" xml:space="preserve"><value>Comprobar una vez si se aprobó la vinculación (respeta el intervalo de la nube); si se aprobó, el token de instancia se guarda cifrado.</value></data>
@@ -1358,8 +1358,8 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="Non_commercial_use_confirmed_28e3679e" xml:space="preserve"><value>Uso no comercial confirmado para las condiciones mostradas</value></data>
   <data name="Not_linked_the_administrator_fb86c6b2" xml:space="preserve"><value>Sin vincular: el correo electrónico del administrador</value></data>
   <data name="Request_the_free_Personal_53bd17f3" xml:space="preserve"><value>Solicitar la licencia Personal gratuita de un plugin (solo para uso no comercial; sin necesidad de cuenta) y activar su puesto en línea.</value></data>
-  <data name="ContextIndex_requests_this_licence_ee244bfc" xml:space="preserve"><value>ContextIndex solicita esta licencia automáticamente cuando se instala un plugin gratuito y la renueva mientras el servidor esté en línea. Un plugin gratuito sin una licencia válida se carga, pero permanece inactivo; una vez activada, la licencia también funciona sin conexión hasta que caduca más los días de gracia. Envíe la declaración para las licencias gratuitas en el cuerpo opcional {use, termsVersion} o hágala antes (PUT free-license-declaration); sin ella, y sin una guardada para las condiciones de licencia actuales, la solicitud se rechaza (400, use) y no se envía nada a ContextIndex Cloud.</value></data>
-  <data name="Make_or_change_the_c742c59d" xml:space="preserve"><value>Haga o cambie la declaración para las licencias gratuitas: use = person-private, person-project u organisation, para las condiciones de licencia mostradas (termsVersion; de forma predeterminada, la versión actual).</value></data>
+  <data name="ContextIndex_requests_this_licence_ee244bfc" xml:space="preserve"><value>ContextIndex solicita esta licencia automáticamente cuando se instala un plugin gratuito y la renueva mientras el servidor esté en línea. Un plugin gratuito sin una licencia válida se carga, pero permanece inactivo; una vez activada, la licencia también funciona sin conexión hasta que caduca más los días de gracia. Envía la declaración para las licencias gratuitas en el cuerpo opcional {use, termsVersion} o hazla antes (PUT free-license-declaration); sin ella, y sin una guardada para las condiciones de licencia actuales, la solicitud se rechaza (400, use) y no se envía nada a ContextIndex Cloud.</value></data>
+  <data name="Make_or_change_the_c742c59d" xml:space="preserve"><value>Haz o cambia la declaración para las licencias gratuitas: use = person-private, person-project u organisation, para las condiciones de licencia mostradas (termsVersion; de forma predeterminada, la versión actual).</value></data>
   <data name="Sent_to_the_ContextIndex_f5a81594" xml:space="preserve"><value>Se envía a ContextIndex Cloud con cada solicitud de licencia gratuita, renovaciones incluidas; las licencias gratuitas de esta instalación se vuelven a solicitar con ella en la siguiente pasada de mantenimiento mientras el servidor esté en línea. Solo se registra: los plugins gratuitos siguen siendo gratuitos para cualquier uso.</value></data>
   <data name="The_free_licence_declaration_84b57dd5" xml:space="preserve"><value>La declaración para las licencias gratuitas de esta instalación: quién usa ContextIndex (un particular con fines privados o para un proyecto, o una empresa u organización).</value></data>
   <data name="required_true_none_was_54ecf046" xml:space="preserve"><value>required=true: no se hizo ninguna o las condiciones de licencia han cambiado desde entonces. Hasta que se haga, una solicitud de licencia gratuita sin use se rechaza (400) y no se solicita automáticamente ninguna licencia gratuita nueva; las licencias solicitadas antes se renuevan. La declaración se registra con las licencias gratuitas; no cambia lo que permiten.</value></data>
@@ -1410,7 +1410,7 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="The_paid_subscriptions_of_35859741" xml:space="preserve"><value>Las suscripciones de pago de este servidor: la licencia con su periodo de gracia, los traslados de dispositivo gratuitos restantes y el plazo y el estado del reembolso.</value></data>
   <data name="The_plugin_package_of_13bc0d8e" xml:space="preserve"><value>El paquete de plugin de esta versión</value></data>
   <data name="With_a_reason_for_5f729c3b" xml:space="preserve"><value>Con un motivo para el revisor</value></data>
-  <data name="email_is_the_licence_a697cef0" xml:space="preserve"><value>email es el correo electrónico de la licencia con el que se rellena previamente Stripe Checkout; emailConfirmed debe ser true. En el modo de cuentas, la instalación debe estar vinculada primero. deviceAlreadyLicensed en la respuesta: este dispositivo ya tiene un puesto del plugin y el nuevo puesto es para otro dispositivo. Después, consulte POST /api/v1/admin/cloud/purchase/poll.</value></data>
+  <data name="email_is_the_licence_a697cef0" xml:space="preserve"><value>email es el correo electrónico de la licencia con el que se rellena previamente Stripe Checkout; emailConfirmed debe ser true. En el modo de cuentas, la instalación debe estar vinculada primero. deviceAlreadyLicensed en la respuesta: este dispositivo ya tiene un puesto del plugin y el nuevo puesto es para otro dispositivo. Después, consulta POST /api/v1/admin/cloud/purchase/poll.</value></data>
   <data name="kind_plugin_package_index_6b9f8bea" xml:space="preserve"><value>kind: plugin-package, index-bundle, model u other (opcional).</value></data>
   <data name="Enter_or_replace_a_efe57df5" xml:space="preserve"><value>Introducir o sustituir una credencial que declara el plugin; se cifra al instante y nunca se devuelve, se registra ni se audita.</value></data>
   <data name="Grant_or_deny_declared_f4532a70" xml:space="preserve"><value>Conceder o denegar permisos declarados de un plugin; el plugin se activa o se desactiva cuando cambian sus permisos obligatorios.</value></data>
@@ -1428,7 +1428,7 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="A_paragraph_at_most_9ac48a01" xml:space="preserve"><value>Un párrafo (como máximo 2000 caracteres; se conservan los saltos de línea).</value></data>
   <data name="A_question_the_user_166bdb19" xml:space="preserve"><value>Una pregunta que el usuario confirma antes de que se ejecute la acción (null: sin confirmación).</value></data>
   <data name="A_row_of_key_51497f56" xml:space="preserve"><value>Una fila de cifras clave (como máximo 8).</value></data>
-  <data name="A_settings_section_of_fc2b8b8b" xml:space="preserve"><value>Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los suyos o, para los administradores, los de la instalación).</value></data>
+  <data name="A_settings_section_of_fc2b8b8b" xml:space="preserve"><value>Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los tuyos o, para los administradores, los de la instalación).</value></data>
   <data name="A_sub_heading_at_5ad27f99" xml:space="preserve"><value>Un subtítulo (como máximo 120 caracteres).</value></data>
   <data name="A_table_of_plain_5f66b326" xml:space="preserve"><value>Una tabla de celdas de texto sin formato (como máximo 12 columnas y 200 filas; las celdas que faltan quedan vacías).</value></data>
   <data name="At_most_40_blocks_15f858bd" xml:space="preserve"><value>Como máximo 40 bloques.</value></data>
@@ -1474,7 +1474,7 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Solo las llamadas de este canal.</value></data>
   <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Solo las llamadas de este tipo de cliente.</value></data>
   <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Solo las llamadas de este usuario (id de usuario local).</value></data>
-  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Periodo que termina hoy (días UTC), o indique from y to en su lugar.</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Periodo que termina hoy (días UTC), o indica from y to en su lugar.</value></data>
   <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Registros sin procesar</value></data>
   <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Búsquedas en la interfaz web</value></data>
   <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Desde la instalación</value></data>
@@ -1486,15 +1486,15 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>La analítica de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal.</value></data>
   <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>La interfaz web</value></data>
   <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Qué exportar.</value></data>
-  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Su propio uso de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal.</value></data>
-  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range es 7d, 30d (predeterminado), 90d, 365d o all; o indique from y to (yyyy-MM-dd, días UTC, ambos incluidos). Filtros: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (id de la clave de API, id del cliente OAuth o nombre del cliente MCP), channel (ui, api, mcp, chat). Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.</value></data>
-  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range es 7d, 30d (predeterminado), 90d, 365d o all; o indique from y to (yyyy-MM-dd, días UTC, ambos incluidos); projectId lo limita a un proyecto. Solo se cuentan sus propias llamadas. Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Tu propio uso de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range es 7d, 30d (predeterminado), 90d, 365d o all; o indica from y to (yyyy-MM-dd, días UTC, ambos incluidos). Filtros: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (id de la clave de API, id del cliente OAuth o nombre del cliente MCP), channel (ui, api, mcp, chat). Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range es 7d, 30d (predeterminado), 90d, 365d o all; o indica from y to (yyyy-MM-dd, días UTC, ambos incluidos); projectId lo limita a un proyecto. Solo se cuentan tus propias llamadas. Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.</value></data>
   <data name="A_free_plugin_with_0bdd69e4" xml:space="preserve"><value>Un plugin gratuito con condiciones de plugin gratuito: condiciones aceptadas</value></data>
   <data name="A_plugin_that_is_6a703e85" xml:space="preserve"><value>Un plugin que no es compatible con este ContextIndex (consulte la compatibilidad en la tienda) se rechaza con el mismo motivo.</value></data>
   <data name="Download_and_install_the_f19b5da1" xml:space="preserve"><value>Descargar e instalar el paquete de esta versión</value></data>
   <data name="Download_every_matching_version_82395d6a" xml:space="preserve"><value>Descargar todas las versiones correspondientes (consentimiento dado)</value></data>
-  <data name="Download_the_plugin_s_ad867a7f" xml:space="preserve"><value>Descargar de la tienda de la nube el paquete del plugin para exactamente esta versión de ContextIndex e instalarlo (apruébelo después).</value></data>
-  <data name="Needs_a_linked_account_52347f69" xml:space="preserve"><value>Necesita una cuenta vinculada (sesión de descarga, permiso downloads). Las partes se comprueban con el catálogo firmado de esta versión (tamaños y SHA-256) y se instalan como una carga. Un plugin que no es compatible se rechaza con su motivo ("Este plugin no es compatible: su versión de ContextIndex es X y el plugin requiere la versión Y ..."). Un plugin gratuito con condiciones de plugin gratuito necesita acceptFreeTerms con la versión de las condiciones, salvo que ya se hayan aceptado antes para él las condiciones vigentes.</value></data>
+  <data name="Download_the_plugin_s_ad867a7f" xml:space="preserve"><value>Descargar de la tienda de la nube el paquete del plugin para exactamente esta versión de ContextIndex e instalarlo (apruébalo después).</value></data>
+  <data name="Needs_a_linked_account_52347f69" xml:space="preserve"><value>Necesita una cuenta vinculada (sesión de descarga, permiso downloads). Las partes se comprueban con el catálogo firmado de esta versión (tamaños y SHA-256) y se instalan como una carga. Un plugin que no es compatible se rechaza con su motivo ("Este plugin no es compatible: tu versión de ContextIndex es X y el plugin requiere la versión Y ..."). Un plugin gratuito con condiciones de plugin gratuito necesita acceptFreeTerms con la versión de las condiciones, salvo que ya se hayan aceptado antes para él las condiciones vigentes.</value></data>
   <data name="Only_one_plugin_fdeee226" xml:space="preserve"><value>Solo un plugin</value></data>
   <data name="Download_the_file_a_6796789a" xml:space="preserve"><value>Descargar el archivo que generó un botón de un plugin (el enlace del resultado de la acción).</value></data>
   <data name="Numbers_and_texts_an_3e3b77f6" xml:space="preserve"><value>Números y textos: se rechaza un valor vacío.</value></data>
@@ -1511,7 +1511,7 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="Allowed_ports_empty_the_b1aff01a" xml:space="preserve"><value>Puertos permitidos; vacío: el puerto predeterminado de cada esquema (443 para https, 80 para http). Para un endpoint: los puertos que el administrador puede
 introducir; vacío: cualquier puerto.</value></data>
   <data name="An_exact_host_name_2c1015ab" xml:space="preserve"><value>Un nombre de host exacto (`api.github.com`), un comodín para sus subdominios (`*.atlassian.net`: coincide con `acme.atlassian.net`
-y con nombres más profundos, no con el propio `atlassian.net`), una dirección IPv4 o una dirección IPv6 entre corchetes. En minúsculas. Establezca esto o
+y con nombres más profundos, no con el propio `atlassian.net`), una dirección IPv4 o una dirección IPv6 entre corchetes. En minúsculas. Establece esto o
 string? PluginNetworkPermission.Endpoint.</value></data>
   <data name="An_example_address_of_af2591a7" xml:space="preserve"><value>Una dirección de ejemplo de un string? PluginNetworkPermission.Endpoint que se muestra como indicación (`http://localhost:6333`).</value></data>
   <data name="Hosts_the_plugin_connects_5039705d" xml:space="preserve"><value>Hosts a los que se conecta el plugin (nombres de host exactos o `*.domain`, con esquemas y puertos).</value></data>
@@ -1519,7 +1519,7 @@ string? PluginNetworkPermission.Endpoint.</value></data>
 separados por '.' o '-'). El administrador introduce su dirección (`http://qdrant.internal:6333`) al concederlo y puede cambiarla
 más tarde; el plugin la lee con Uri? IPluginPermissions.GetEndpoint(string name) y el cliente HTTP del host llega exactamente a ese esquema, host
 y puerto. Id del permiso: `network:@&amp;lt;name&amp;gt;`.</value></data>
-  <data name="Mark_a_plugin_of_8592564c" xml:space="preserve"><value>Marcar un plugin de la tienda como uno de sus favoritos.</value></data>
+  <data name="Mark_a_plugin_of_8592564c" xml:space="preserve"><value>Marcar un plugin de la tienda como uno de tus favoritos.</value></data>
   <data name="Named_credentials_tokens_passwords_02e151fc" xml:space="preserve"><value>Credenciales con nombre (tokens, contraseñas) que el plugin solicita al administrador.</value></data>
   <data name="One_credential_the_plugin_59d8b720" xml:space="preserve"><value>Una credencial que el plugin pide al administrador que introduzca (el host la guarda cifrada).</value></data>
   <data name="One_network_permission_a_8bd32796" xml:space="preserve"><value>Un permiso de red: un string? PluginNetworkPermission.Host fijo al que el plugin se conecta siempre, o un string? PluginNetworkPermission.Endpoint con nombre cuya dirección introduce el
@@ -1527,7 +1527,7 @@ administrador al concederlo (un servidor que el plugin no puede conocer de antem
   <data name="One_of_IReadOnlyList_lt_635abb27" xml:space="preserve"><value>Uno de IReadOnlyList&amp;lt;string&amp;gt; PluginSensitiveCapabilities.All, o un nombre personalizado `x-&amp;lt;vendor&amp;gt;.&amp;lt;name&amp;gt;`.</value></data>
   <data name="One_other_sensitive_capability_d4f114be" xml:space="preserve"><value>Otra capacidad sensible.</value></data>
   <data name="Other_sensitive_capabilities_PluginSensi_7b88b5ae" xml:space="preserve"><value>Otras capacidades sensibles (PluginSensitiveCapabilities, o un nombre `x-` personalizado).</value></data>
-  <data name="Remove_a_plugin_from_c15638b1" xml:space="preserve"><value>Quitar un plugin de sus favoritos de la tienda.</value></data>
+  <data name="Remove_a_plugin_from_c15638b1" xml:space="preserve"><value>Quitar un plugin de tus favoritos de la tienda.</value></data>
   <data name="Stable_name_lower_case_ef21c200" xml:space="preserve"><value>Nombre estable: letras minúsculas y dígitos separados por '.' o '-', como máximo 64 caracteres (`github-token`).</value></data>
   <data name="The_label_of_an_946c3147" xml:space="preserve"><value>La etiqueta de un string? PluginNetworkPermission.Endpoint que se muestra al administrador (`Qdrant server`).</value></data>
   <data name="The_label_shown_to_d78611cc" xml:space="preserve"><value>La etiqueta que se muestra al administrador (`GitHub personal access token`).</value></data>
@@ -1539,7 +1539,7 @@ declaraciones son una capa de aprobación y de políticas, no un entorno aislado
   <data name="The_plugin_works_without_629f5c12" xml:space="preserve"><value>El plugin funciona sin él (de forma limitada): denegarlo mantiene el plugin en ejecución.</value></data>
   <data name="True_when_nothing_is_bc2eff07" xml:space="preserve"><value>true cuando no se declara nada.</value></data>
   <data name="Why_the_plugin_needs_82d632d0" xml:space="preserve"><value>Por qué lo necesita el plugin (se muestra al administrador).</value></data>
-  <data name="Your_favourite_plugins_of_f69aa471" xml:space="preserve"><value>Sus plugins favoritos de la tienda de plugins y si se sincronizan con la cuenta de ContextIndex Cloud vinculada.</value></data>
+  <data name="Your_favourite_plugins_of_f69aa471" xml:space="preserve"><value>Tus plugins favoritos de la tienda de plugins y si se sincronizan con la cuenta de ContextIndex Cloud vinculada.</value></data>
   <data name="https_the_default_and_5c331982" xml:space="preserve"><value>`https` (el predeterminado) y/o `http`. Para un endpoint: los esquemas que el administrador puede introducir.</value></data>
   <data name="A_value_set_by_661e0d7f" xml:space="preserve"><value>Un valor establecido por la configuración (ContextIndex:Plugins:Catalog:Enabled, ContextIndex:Plugins:Catalog:Url) no se puede cambiar aquí, y en el contenedor oficial la dirección solo procede de la configuración: ese cambio se rechaza con 409 y el código de problema plugin-catalog-locked (con setting y reason; GET muestra enabledLocked, urlLocked y urlLockReason). Activar o desactivar el catálogo sigue estando permitido salvo que la configuración lo establezca. Desarrollo: se acepta http en 127.0.0.1, localhost o [::1] en el entorno Development o con ContextIndex:Plugins:Catalog:AllowLoopbackHttp, nunca en el contenedor.</value></data>
   <data name="What_the_telemetry_export_e0ceb6a6" xml:space="preserve"><value>Lo que envía la exportación de telemetría: el estado de las métricas, las trazas, los registros y el registro de seguridad, cada métrica registrada por grupo (nombre, medidor, tipo, unidad, si se exporta o no) y lo que nunca se exporta.</value></data>
@@ -1564,11 +1564,11 @@ declaraciones son una capa de aprobación y de políticas, no un entorno aislado
   <data name="Client_agent_6aaa8f5c" xml:space="preserve"><value>Agente cliente</value></data>
   <data name="Create_a_one_time_6c6b3059" xml:space="preserve"><value>Crear un código de registro de un solo uso para el agente cliente (solo en sesiones del navegador; el código se devuelve una sola vez).</value></data>
   <data name="Every_user_s_client_6d7809dc" xml:space="preserve"><value>Los dispositivos del agente cliente de todos los usuarios (solo metadatos: propietario, nombre, plataforma, versión del agente, registro, última actividad, revocación).</value></data>
-  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>Cambiar el nombre de uno de sus dispositivos del agente cliente (auditado anterior → nuevo).</value></data>
+  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>Cambiar el nombre de uno de tus dispositivos del agente cliente (auditado anterior → nuevo).</value></data>
   <data name="Revoke_any_user_s_636da2e1" xml:space="preserve"><value>Revocar el dispositivo del agente cliente de cualquier usuario: su token de dispositivo deja de funcionar con su siguiente solicitud.</value></data>
-  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>Revocar uno de sus dispositivos del agente cliente: su token de dispositivo deja de funcionar con su siguiente solicitud.</value></data>
+  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>Revocar uno de tus dispositivos del agente cliente: su token de dispositivo deja de funcionar con su siguiente solicitud.</value></data>
   <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>Retirar un código de registro sin usar antes de que caduque.</value></data>
-  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>Sus dispositivos del agente cliente: nombre, plataforma, versión del agente, última actividad, cómo se registraron (los revocados con includeRevoked=true).</value></data>
+  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>Tus dispositivos del agente cliente: nombre, plataforma, versión del agente, última actividad, cómo se registraron (los revocados con includeRevoked=true).</value></data>
   <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>purpose interactive (predeterminado) es válido durante los minutos de la directiva del agente cliente, installer durante sus días. El código funciona una vez, solo para quien lo llama y solo mientras la directiva del agente cliente esté activada y lo permita.</value></data>
   <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>Reemplaza la directiva del agente cliente (validada; los errores de campo indican la propiedad que debe cambiar; auditada antes → después).</value></data>
   <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>La directiva del agente cliente: activada o desactivada, quién puede usarlo, cuotas y límites, exclusiones, análisis de secretos, vigencia de códigos y tokens, indexación personal, actualizaciones.</value></data>
@@ -1581,14 +1581,14 @@ declaraciones son una capa de aprobación y de políticas, no un entorno aislado
   <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Id del código de registro (id en la respuesta que creó el código; no el código).</value></data>
   <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Activado para los miembros de un grupo</value></data>
   <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Solo los dispositivos de este usuario: id o nombre de usuario.</value></data>
-  <data name="Approve_a_client_agent_4f47c487" xml:space="preserve"><value>Aprobar la solicitud de conexión de un agente cliente: el agente pasa a ser su dispositivo y recibe su token de dispositivo una sola vez (solo sesiones del navegador).</value></data>
+  <data name="Approve_a_client_agent_4f47c487" xml:space="preserve"><value>Aprobar la solicitud de conexión de un agente cliente: el agente pasa a ser tu dispositivo y recibe su token de dispositivo una sola vez (solo sesiones del navegador).</value></data>
   <data name="Deny_a_client_agent_57671f9f" xml:space="preserve"><value>Rechazar la solicitud de conexión de un agente cliente: el agente deja de esperar y no recibe ningún token de dispositivo (solo sesiones del navegador).</value></data>
   <data name="Download_a_client_agent_b981f0b8" xml:space="preserve"><value>Descargar un paquete del agente cliente (o SHA256SUMS.txt) desde la réplica de este servidor; el paquete es el archivo de la versión publicada, sin modificar.</value></data>
   <data name="Fetch_the_client_agent_74b30246" xml:space="preserve"><value>Obtener en segundo plano los paquetes del agente cliente de la versión de este servidor desde su publicación (verificados con SHA256SUMS.txt y, si está publicada, con la firma del propietario; siga el progreso con GET .../packages).</value></data>
   <data name="Import_client_agent_packages_94ce30f3" xml:space="preserve"><value>Importar paquetes del agente cliente (sitios sin conexión): multipart/form-data con el SHA256SUMS.txt de la publicación, opcionalmente SHA256SUMS.txt.sig, y los archivos contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt; de la versión de este servidor. Todos los archivos se verifican antes de ofrecer ninguno.</value></data>
-  <data name="Refused_when_the_client_cb9526e3" xml:space="preserve"><value>Se rechaza cuando el agente cliente está desactivado o no se le permite, cuando ya tiene el número máximo de dispositivos o cuando el código es desconocido, ha caducado o ya se decidió.</value></data>
+  <data name="Refused_when_the_client_cb9526e3" xml:space="preserve"><value>Se rechaza cuando el agente cliente está desactivado o no se te permite, cuando ya tienes el número máximo de dispositivos o cuando el código es desconocido, ha caducado o ya se decidió.</value></data>
   <data name="Remove_the_client_agent_d2d96673" xml:space="preserve"><value>Quitar los paquetes del agente cliente de este servidor: los usuarios vuelven a recibir los enlaces a la publicación.</value></data>
-  <data name="The_client_agent_downloads_1e061694" xml:space="preserve"><value>Las descargas del agente cliente para su equipo: los paquetes de este servidor (con su SHA-256) o, si no hay, los enlaces a la publicación.</value></data>
+  <data name="The_client_agent_downloads_1e061694" xml:space="preserve"><value>Las descargas del agente cliente para tu equipo: los paquetes de este servidor (con su SHA-256) o, si no hay, los enlaces a la publicación.</value></data>
   <data name="The_client_agent_packages_d91b9e77" xml:space="preserve"><value>Los paquetes del agente cliente en este servidor: versión, origen (obtenidos o importados), firma del propietario verificada, archivos con SHA-256 y progreso de la obtención.</value></data>
   <data name="The_waiting_connect_request_dbde88b4" xml:space="preserve"><value>La solicitud de conexión pendiente de un agente cliente con este código de usuario: nombre del dispositivo, plataforma, versión del agente y dirección (solo sesiones del navegador).</value></data>
   <data name="The_code_the_client_212fdef1" xml:space="preserve"><value>El código que muestra el agente cliente mientras espera la aprobación en el navegador (XXXX-XXXX; se aceptan minúsculas y la falta del guion).</value></data>
