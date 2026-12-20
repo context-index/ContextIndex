@@ -13,6 +13,8 @@ namespace ContextIndex.Showcase.Docs;
 /// trace (an error entry of the logs) are shown as a release build with deterministic source paths shows them (<see cref="BuildRoot"/>).
 /// The model cache (<c>--cache</c>, often outside the work folder and shared by several runs) is shown as the data directory's
 /// <c>chat-models</c> and <c>models</c> folders, where an installation keeps them (a log entry of a model that failed to load names it).
+/// The hardware UUID of a graphics card (the acceleration card prints it below the card's name) identifies one physical card for good: every
+/// capture shows its digits as zeros.
 /// </summary>
 public sealed class ShownPaths(string workDirectory, string? repositoryRoot = null, string? cacheDirectory = null)
 {
@@ -26,8 +28,8 @@ public sealed class ShownPaths(string workDirectory, string? repositoryRoot = nu
     public const string BuildRoot = "/_";
 
     /// <summary>
-    /// Replaces the local paths in the page (texts, field values, placeholders and tooltips). Both slash forms and any letter case are
-    /// matched; a data directory is matched with its suffix (<c>data-admin</c>), the rest of a path (<c>\gin\docs</c>) is kept.
+    /// Replaces the local paths and the hardware UUIDs in the page (texts, field values, placeholders and tooltips).
+    /// Both slash forms and any letter case are matched; a data directory is matched with its suffix (<c>data-admin</c>), the rest of a path (<c>\gin\docs</c>) is kept.
     /// </summary>
     public Task ApplyAsync(IPage page) => page.EvaluateAsync("""
         ([work, data, sources, checkout, build, aliases, cache]) => {
@@ -44,6 +46,10 @@ public sealed class ShownPaths(string workDirectory, string? repositoryRoot = nu
             if (checkout) rules.push([new RegExp(pathOf(checkout) + '((?:[\\\\/][^\\s\\\\/:"\']+)*)', 'gi'), (_, rest) => build + rest.replace(/\\/g, '/')]);
             // Run-specific texts shown as their usual form (a fallback port, a role name with the run's suffix): longest first.
             for (const [from, to] of aliases) rules.push([new RegExp(esc(from), 'g'), () => to]);
+            // The UUID of a graphics card (uuid:<32 hex digits>, the driver's GPU-<uuid>): zeros, the same length and dashes. One that only
+            // holds the PCI bus number (AMD: 00000000bb0000000000000000000000) names no card and stays, so two cards keep two ids.
+            rules.push([/\b(uuid:|nvidia:(?:GPU-)?|GPU-|MIG-)([0-9a-f]{8}(-?)[0-9a-f]{4}\3[0-9a-f]{4}\3[0-9a-f]{4}\3[0-9a-f]{12})(?![0-9a-f-])/gi,
+                (all, kind, id) => /^0{8}[0-9a-f]{2}0{22}$/i.test(id) ? all : kind + id.replace(/[0-9a-f]/gi, '0')]);
             const swap = t => { for (const [from, to] of rules) t = t.replace(from, to); return t; };
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             while (walker.nextNode()) {

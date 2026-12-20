@@ -287,7 +287,7 @@ Chromium of the pinned `Microsoft.Playwright` package, 1200 × 900 CSS px at dev
 a wide table widens the window up to 2000 px), time zone Europe/Zurich, the language's browser locale, reduced motion and disabled
 animations, the product's self-hosted fonts, fresh data directories with public example repositories at pinned commits and local chat
 models from the catalog, readiness checks (interactive marker, `document.fonts.ready`, the states a capture waits for) before the short
-settle delay, and local paths, user and machine names replaced or refused before a capture is taken. No customer data, credentials or
+settle delay, and local paths, user and machine names and the UUIDs of graphics cards replaced or refused before a capture is taken. No customer data, credentials or
 keys are used; the demo installations are created and destroyed by the generator.
 
 ## Keeping media in sync
