@@ -9,7 +9,8 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// Style of the translations (docs/LOCALIZATION.md) in the UI texts (<c>SharedResource</c>), the API reference (<c>ApiDocs</c>) and
-/// the API reference viewer (<c>ScalarUi</c>): no English prose left untranslated, one form of address per language, and the
+/// the API reference viewer (<c>ScalarUi</c>): no English prose left untranslated, one form of address per language (with
+/// <see cref="FormOfAddressTests"/>), and the
 /// question marks and ellipsis of each language. <see cref="LanguageTests"/> checks keys, placeholders, plurals and German.
 /// </summary>
 public sealed partial class TranslationStyleTests
@@ -25,23 +26,22 @@ public sealed partial class TranslationStyleTests
     };
 
     /// <summary>
-    /// The other form of address per language (whole words): French, Spanish, Portuguese, Greek and Turkish address the user
-    /// formally (vous, usted, the third person, εσείς, siz), Italian informally (tu). German is checked in <see cref="LanguageTests"/>.
+    /// The informal form of address of the languages that are not converted yet (whole words): until its conversion, a language keeps
+    /// its current formal register in every text (vous, the third person, εσείς, siz), so that no page mixes both. A converted language
+    /// (<see cref="FormOfAddressTests.Converted"/>) is checked the other way round by <see cref="FormOfAddressTests"/>.
     /// </summary>
     private static readonly Dictionary<string, Regex> OtherAddress = new(StringComparer.Ordinal)
     {
         ["fr"] = new(@"\b(?:tu|toi|ton|tes)\b", RegexOptions.IgnoreCase),
-        ["es"] = new(@"\b(?:tú|tus|puedes|tienes|quieres|debes)\b", RegexOptions.IgnoreCase),
         ["pt"] = new(@"\b(?:tu|teu|tua|teus|tuas|podes|tens|queres|você|vocês)\b", RegexOptions.IgnoreCase),
-        // Lei, Suo … mid-sentence (capitalised: the polite pronoun, not "lei" = she).
-        ["it"] = new(@"(?<![.!?:]\s)(?<!^)\b(?:Lei|Suo|Sua|Suoi|Sue)\b"),
         ["el"] = new(@"(?<!\w)(?:σου|μπορείς|έχεις|θέλεις|Επίλεξε|Πάτησε)(?!\w)"),
         ["tr"] = new(@"\b(?:sen|senin|sana|seni)\b", RegexOptions.IgnoreCase),
     };
 
     public static TheoryData<string> Translations() => new(UiLanguages.All.Where(l => l.Code != UiLanguages.DefaultCode).Select(l => l.Code));
 
-    public static TheoryData<string> AddressLanguages() => new(OtherAddress.Keys);
+    public static TheoryData<string> AddressLanguages() =>
+        new(OtherAddress.Keys.Where(code => !FormOfAddressTests.EnforcedLanguages().Contains(code, StringComparer.Ordinal)));
 
     private static Dictionary<string, string>? Load(string set, string code)
     {

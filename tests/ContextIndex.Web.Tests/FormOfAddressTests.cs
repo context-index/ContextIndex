@@ -1,0 +1,286 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>
+/// Every language addresses the user informally (developer guide, Localization, "Translation rules"): du, tu, tú, εσύ, sen, and Arabic in
+/// the masculine singular second person. The languages are converted one by one: a language in <see cref="Converted"/> fails on every
+/// formal marker in its UI texts (<c>SharedResource</c>), API reference (<c>ApiDocs</c>), CLI reference texts and documentation pages; the
+/// others are counted (<see cref="Formal_markers_left_per_language"/>) and keep their current register (<see cref="TranslationStyleTests"/>)
+/// so that no page mixes both. German is checked in <see cref="LanguageTests"/>. While converting a language, set
+/// <c>CONTEXTINDEX_ADDRESS_LANGUAGES=fr,pt</c> to enforce it before it joins <see cref="Converted"/>.
+/// </summary>
+public sealed partial class FormOfAddressTests
+{
+    /// <summary>The languages whose texts are informal everywhere (German: <see cref="LanguageTests"/>).</summary>
+    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es" };
+
+    /// <summary>Environment variable with more languages to enforce (comma-separated) while they are being converted.</summary>
+    public const string ExtraLanguagesVariable = "CONTEXTINDEX_ADDRESS_LANGUAGES";
+
+    /// <summary>
+    /// The start of a sentence, a list item, a table cell, a heading, a quote or a label: where an imperative stands. A lookbehind, so the
+    /// match is the word itself.
+    /// </summary>
+    private const string SentenceStart = @"(?<=(?:^|[.!?:;¿¡]\s+|[«""“„'(\[|>*#–—→]\s*|\n\s*(?:[-+*]|\d+\.)\s+|\n\s*))";
+
+    /// <summary>Spanish formal imperatives (usted); the tú form is the third person indicative (Elige, Introduce, Consulta, Haz).</summary>
+    private static readonly string[] SpanishImperatives =
+    [
+        "Abra", "Acepte", "Active", "Actualice", "Agregue", "Añada", "Aplique", "Apruebe", "Arrastre", "Asigne", "Busque", "Cambie",
+        "Cancele", "Cargue", "Cierre", "Compruebe", "Conceda", "Configure", "Confirme", "Conecte", "Consulte", "Copie", "Corrija", "Cree",
+        "Defina", "Descargue", "Descarte", "Desactive", "Deshabilite", "Detenga", "Edite", "Ejecute", "Elija", "Elimine", "Envíe",
+        "Escriba", "Espere", "Establezca", "Evite", "Exporte", "Genere", "Guarde", "Habilite", "Haga", "Indique", "Inicie", "Instale",
+        "Introduzca", "Lea", "Limpie", "Mantenga", "Marque", "Mueva", "Pegue", "Pida", "Ponga", "Pruebe", "Pulse", "Quite", "Rechace",
+        "Recargue", "Reconstruya", "Registre", "Reinicie", "Renueve", "Repita", "Restablezca", "Revise", "Seleccione", "Siga", "Solicite",
+        "Sustituya", "Tenga", "Utilice", "Use", "Verifique", "Visite", "Vuelva", "Acorte", "Agrupe", "Anote", "Apoye", "Apunte",
+        "Autorice", "Aumente", "Averigüe", "Cite", "Coloque", "Compare", "Complete", "Conserve", "Contacte", "Continúe", "Deje",
+        "Describa", "Eleve", "Enumere", "Escanee", "Excluya", "Exija", "Expanda", "Explore", "Extraiga", "Filtre", "Formule",
+        "Implemente", "Incluya", "Libere", "Muestre", "Notifique", "Obtenga", "Ofrezca", "Omita", "Ordene", "Pase", "Permita",
+        "Planifique", "Pregunte", "Proporcione", "Reduzca", "Rellene", "Resuelva", "Responda", "Restaure", "Revoque", "Suba", "Suelte",
+    ];
+
+    /// <summary>Spanish formal imperatives with a pronoun attached (tú: Inténtalo, Ábrelo, Déjalo, Úsalo).</summary>
+    private static readonly string[] SpanishImperativesWithPronoun =
+    [
+        "Inténtelo", "Omítalo", "Omítala", "Ábralo", "Ábrala", "Concédalo", "Concédale", "Concédaselo", "Déjelo", "Actívelo", "Actívela",
+        "Compruébelo", "Utilícelo", "Instálelo", "Instálela", "Descárguelo", "Úselo", "Úsela", "Guárdela", "Guárdelo", "Escanéelo",
+        "Ejecútela", "Ejecútelo", "Deténgalo", "Envíela", "Envíelo", "Envíele", "Revíselo", "Cárguelo", "Configúrelo", "Cámbielo",
+        "Solicítelo", "Añádala", "Añádalo", "Inícielo", "Pídaselo", "Pídale", "Dígale", "Habilítelo", "Habilítela", "Conviértalo",
+        "Edítela", "Edítelo", "Trasládelo", "Actualícela", "Actualícelo", "Péguelo", "Introdúzcalo", "Apruébelo", "Establézcalo",
+        "Auméntelo", "Léala", "Léalo", "Corríjala", "Corríjalo", "Elimínelo", "Elimínela", "Cópielo", "Selecciónelo", "Ejecútelos",
+    ];
+
+    /// <summary>European Portuguese formal imperatives (the third person); the tu form: Seleciona, Clica, Introduz, Escolhe, Abre.</summary>
+    private static readonly string[] PortugueseImperatives =
+    [
+        "Abra", "Aceite", "Adicione", "Aguarde", "Altere", "Aplique", "Aprove", "Arraste", "Atualize", "Ative", "Cancele", "Carregue",
+        "Clique", "Cole", "Conceda", "Configure", "Confirme", "Consulte", "Contacte", "Copie", "Corrija", "Crie", "Defina", "Descarregue",
+        "Desative", "Edite", "Elimine", "Envie", "Escolha", "Escreva", "Evite", "Execute", "Exporte", "Faça", "Feche", "Gere", "Guarde",
+        "Indique", "Inicie", "Instale", "Introduza", "Leia", "Limpe", "Mantenha", "Marque", "Mova", "Peça", "Pesquise", "Prima",
+        "Procure", "Registe", "Reinicie", "Rejeite", "Remova", "Repita", "Retire", "Reveja", "Saiba", "Selecione", "Siga", "Solicite",
+        "Substitua", "Tenha", "Tente", "Transfira", "Use", "Utilize", "Veja", "Verifique", "Visite", "Volte",
+    ];
+
+    /// <summary>Italian formal imperatives (Lei); the tu form: Seleziona, Fai clic, Inserisci, Scegli, Apri.</summary>
+    private static readonly string[] ItalianImperatives =
+    [
+        "Selezioni", "Clicchi", "Inserisca", "Scelga", "Apra", "Verifichi", "Utilizzi", "Esegua", "Installi", "Aggiunga", "Attenda",
+        "Indichi", "Definisca", "Avvii", "Salvi", "Scriva", "Faccia", "Chieda", "Confermi", "Attivi", "Disattivi", "Torni", "Consulti",
+    ];
+
+    private static string Imperatives(string[] words) =>
+        SentenceStart + @"(?:(?-i:" + string.Join("|", words) + @")|(?-i:No|Não|Non)\s+(?-i:" + string.Join("|", words.Select(w => w.ToLowerInvariant())) + @"))(?!\p{L})";
+
+    /// <summary>
+    /// The formal markers of each language: words that only the formal register uses. Words that are also the third person of a
+    /// sentence about something else ("puede", "su", "o seu", "pode") are not markers: they are converted by reading the text.
+    /// </summary>
+    private static readonly Dictionary<string, Regex[]> FormalMarkers = new(StringComparer.Ordinal)
+    {
+        ["es"] =
+        [
+            new(@"\b(?:usted|ustedes|haga clic)\b", RegexOptions.IgnoreCase),
+            new(@"(?<!\p{L})(?:" + string.Join("|", SpanishImperativesWithPronoun) + @")(?!\p{L})", RegexOptions.IgnoreCase),
+            new(Imperatives(SpanishImperatives)),
+            // After "y", "o" or a comma: "Abra la página y haga …".
+            new(@"(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant()).Where(w => w is not ("cree" or "lea" or "use" or "siga" or "pase" or "complete" or "deje" or "suba"))) + @")(?!\p{L})"),
+            // Reflexive formal imperatives: asegúrese, conéctese, regístrese (tú: asegúrate).
+            new(@"(?<!\p{L})\p{L}*[áéíóú]\p{L}*[ae]se(?!\p{L})", RegexOptions.IgnoreCase),
+            new(@"¿\s*(?:Desea|Quiere|Necesita|Está segur[oa])\b|\b(?:[Ss]i (?:lo )?desea|le (?:recomendamos|aconsejamos|sugerimos|pedimos|rogamos))\b"),
+        ],
+        ["fr"] =
+        [
+            new(@"\b(?:vous|votre|vos|vôtre|vôtres)\b", RegexOptions.IgnoreCase),
+            // Second person plural: Sélectionnez, cliquez, veuillez (not chez, assez, nez).
+            new(@"(?<!\p{L})(?!(?:chez|assez|nez|rez)(?!\p{L}))\p{L}{2,}ez(?!\p{L})", RegexOptions.IgnoreCase),
+        ],
+        ["pt"] =
+        [
+            new(@"\b(?:você|vocês|o senhor|a senhora)\b", RegexOptions.IgnoreCase),
+            new(Imperatives(PortugueseImperatives)),
+            new(SentenceStart + @"(?:Deseja|Pretende|Tem a certeza)\b"),
+        ],
+        ["el"] =
+        [
+            new(@"(?<!\p{L})(?:σας|εσείς|εσάς)(?!\p{L})", RegexOptions.IgnoreCase),
+            // Second person plural: Επιλέξτε, μπορείτε, έχετε (not είτε, ούτε, τότε, πότε, ώστε …).
+            new(@"(?<!\p{L})(?!(?:είτε|ούτε|μήτε|τότε|πότε|όποτε|κάποτε|πάντοτε|ώστε|οτιδήποτε|οποτεδήποτε|ποτέ)(?!\p{L}))\p{IsGreek}{2,}τε(?!\p{L})", RegexOptions.IgnoreCase),
+        ],
+        ["tr"] =
+        [
+            new(@"(?<!\p{L})(?:siz|sizin|size|sizi|sizde|sizden|sizinle|kendiniz|kendinizi)(?!\p{L})", RegexOptions.IgnoreCase),
+            // Second person plural endings: projeniz, seçebilirsiniz, deneyiniz (not yalnız, yalnızca, deniz).
+            new(@"(?<!\p{L})(?!(?:yalnız|yalnızca|deniz|Deniz|Yalnız|Yalnızca)(?!\p{L}))\p{L}+(?:n[iıuü]z|s[iıuü]n[iıuü]z)\p{L}*(?!\p{L})"),
+        ],
+        ["it"] =
+        [
+            // Lei, Suo … mid-sentence (capitalised: the polite pronoun, not "lei" = she).
+            new(@"(?<![.!?:]\s)(?<!^)(?<!\n\s*)\b(?:Lei|Suo|Sua|Suoi|Sue)\b"),
+            new(Imperatives(ItalianImperatives)),
+        ],
+    };
+
+    /// <summary>
+    /// Formal words that stay: a quoted text that is not the product's own (a legal name, a third-party message). Each entry is the
+    /// source as the finding prints it (file or "Set key") and the matched word.
+    /// </summary>
+    private static readonly HashSet<(string Source, string Word)> Allowed = [];
+
+    public static IEnumerable<string> EnforcedLanguages()
+    {
+        var extra = (Environment.GetEnvironmentVariable(ExtraLanguagesVariable) ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return Converted.Concat(extra).Where(FormalMarkers.ContainsKey).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+    }
+
+    public static TheoryData<string> ConvertedLanguages() => new(Converted.Where(FormalMarkers.ContainsKey).Order(StringComparer.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(ConvertedLanguages))]
+    public void Converted_languages_address_the_user_informally_everywhere(string code)
+    {
+        var findings = Findings(code).Where(f => !Allowed.Contains((f.Source, f.Word))).Select(f => f.ToString()).ToList();
+        Assert.True(findings.Count == 0, $"{code}: formal address ({findings.Count}):\n" + string.Join("\n", findings.Take(400)));
+    }
+
+    /// <summary>The languages being converted (<see cref="ExtraLanguagesVariable"/>); nothing to do when the variable is not set.</summary>
+    [Fact]
+    public void Languages_being_converted_address_the_user_informally()
+    {
+        var findings = EnforcedLanguages().Where(c => !Converted.Contains(c))
+            .SelectMany(c => Findings(c).Where(f => !Allowed.Contains((f.Source, f.Word))).Select(f => $"{c} {f}")).ToList();
+        Assert.True(findings.Count == 0, $"formal address ({findings.Count}):\n" + string.Join("\n", findings.Take(400)));
+    }
+
+    /// <summary>Proves that the markers find the old formal forms and leave the informal ones and ordinary words alone.</summary>
+    [Theory]
+    [InlineData("es", "Elija un modelo para el chat.", true)]
+    [InlineData("es", "No cierre esta ventana.", true)]
+    [InlineData("es", "Abra la página y haga clic en «Guardar».", true)]
+    [InlineData("es", "¿Desea eliminar el proyecto?", true)]
+    [InlineData("es", "Asegúrese de que el servidor está en marcha.", true)]
+    [InlineData("es", "El índice que usted creó.", true)]
+    [InlineData("es", "Elige un modelo para el chat.", false)]
+    [InlineData("es", "No cierres esta ventana. Haz clic en «Guardar».", false)]
+    [InlineData("es", "¿Quieres eliminar el proyecto? Asegúrate de que el servidor está en marcha.", false)]
+    [InlineData("es", "El servidor puede tardar; su índice se reconstruye. Proyecto creado con sus carpetas.", false)]
+    [InlineData("es", "Introduce `Elija` en la terminal.", false)]
+    [InlineData("fr", "Sélectionnez votre projet.", true)]
+    [InlineData("fr", "Vous pouvez le supprimer.", true)]
+    [InlineData("fr", "Sélectionne ton projet chez toi, assez vite.", false)]
+    [InlineData("pt", "Selecione o modelo.", true)]
+    [InlineData("pt", "Tem a certeza de que pretende eliminar?", true)]
+    [InlineData("pt", "Seleciona o modelo. Tens a certeza?", false)]
+    [InlineData("el", "Επιλέξτε το έργο σας.", true)]
+    [InlineData("el", "Μπορείτε να το διαγράψετε.", true)]
+    [InlineData("el", "Επίλεξε το έργο σου, είτε τώρα είτε τότε.", false)]
+    [InlineData("tr", "Projenizi seçin ve kaydedebilirsiniz.", true)]
+    [InlineData("tr", "Size bir bağlantı gönderdik.", true)]
+    [InlineData("tr", "Projeni seç; yalnızca yöneticiler görebilir.", false)]
+    [InlineData("it", "Per continuare, Selezioni il Suo progetto.", true)]
+    [InlineData("it", "Seleziona il tuo progetto. Lei è qui.", false)]
+    public void The_markers_find_the_formal_forms(string code, string text, bool formal) =>
+        Assert.Equal(formal, FormalMarkers[code].Any(m => m.IsMatch(Prose(text))));
+
+    /// <summary>
+    /// How many texts and documentation pages still carry a formal marker, per language (written to the test output, and to the file
+    /// named by <c>CONTEXTINDEX_ADDRESS_REPORT</c>): the size of each language's conversion.
+    /// </summary>
+    [Fact]
+    public void Formal_markers_left_per_language()
+    {
+        var table = new StringBuilder("| Language | UI texts | API texts | CLI texts | Docs pages | Docs markers |\n|---|---|---|---|---|---|\n");
+        foreach (var code in FormalMarkers.Keys.Order(StringComparer.Ordinal))
+        {
+            var findings = Findings(code).ToList();
+            int Texts(string kind) => findings.Where(f => f.Kind == kind).Select(f => f.Source).Distinct(StringComparer.Ordinal).Count();
+            table.Append($"| {code} | {Texts("ui")} | {Texts("api")} | {Texts("cli")} | {Texts("docs")} | {findings.Count(f => f.Kind == "docs")} |\n");
+        }
+        TestContext.Current.TestOutputHelper?.WriteLine(table.ToString());
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_ADDRESS_REPORT") is { Length: > 0 } report) File.WriteAllText(report, table.ToString());
+        Assert.Contains("| es |", table.ToString(), StringComparison.Ordinal);
+    }
+
+    private sealed record Finding(string Kind, string Source, string Word, string Excerpt)
+    {
+        public override string ToString() => $"{Source}: '{Word}' in '…{Excerpt}…'";
+    }
+
+    /// <summary>Every formal marker of a language in its UI texts, API reference, CLI reference texts and documentation pages.</summary>
+    private static IEnumerable<Finding> Findings(string code)
+    {
+        var root = TestHost.RepositoryRoot();
+        foreach (var (set, kind) in new[] { ("SharedResource", "ui"), ("ApiDocs", "api") })
+        {
+            var file = Path.Combine(root, "src", "ContextIndex.Web", "Resources", $"{set}.{code}.resx");
+            foreach (var data in XDocument.Load(file).Root!.Elements("data"))
+                foreach (var finding in Scan(code, kind, $"{set} {(string)data.Attribute("name")!}", (string?)data.Element("value") ?? ""))
+                    yield return finding;
+        }
+        var cli = Path.Combine(root, "tests", "ContextIndex.IntegrationTests", "CliReference", "Translations", $"{code}.json");
+        foreach (var (english, text) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(cli))!)
+            foreach (var finding in Scan(code, "cli", $"CLI '{english[..Math.Min(50, english.Length)]}'", text)) yield return finding;
+        // As in the German check: the generated release notes quote the changelog and the cut versions are frozen copies.
+        var site = Path.Combine(root, "docs-site");
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(site, "i18n", code), "*", SearchOption.AllDirectories)
+            .Where(f => !GeneratedDocsPages.IsGenerated(site, f) && !f.Replace('\\', '/').Contains("/docusaurus-plugin-content-docs/version-", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal))
+        {
+            var shown = Path.GetRelativePath(root, file).Replace('\\', '/');
+            if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var (key, message) in DocusaurusMessages(JsonNode.Parse(File.ReadAllText(file)), ""))
+                    foreach (var finding in Scan(code, "docs", shown, message)) yield return finding with { Source = shown };
+            }
+            else if (file.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".mdx", StringComparison.OrdinalIgnoreCase))
+                foreach (var finding in Scan(code, "docs", shown, File.ReadAllText(file))) yield return finding;
+        }
+    }
+
+    private static IEnumerable<Finding> Scan(string code, string kind, string source, string value)
+    {
+        var text = Prose(value);
+        foreach (var marker in FormalMarkers[code])
+            foreach (Match match in marker.Matches(text))
+            {
+                // A word quoted as a word («usted», „Sie“) is not an address.
+                var end = match.Index + match.Length;
+                if (match.Index > 0 && end < text.Length && text[match.Index - 1] is '«' or '"' or '“' or '„' && text[end] is '»' or '"' or '”' or '“') continue;
+                yield return new(kind, source, match.Value, text[Math.Max(0, match.Index - 50)..Math.Min(text.Length, end + 50)].ReplaceLineEndings(" "));
+            }
+    }
+
+    /// <summary>The prose of a text: fenced code blocks, code spans, URLs, HTML comments, tags and placeholders are removed.</summary>
+    private static string Prose(string value) =>
+        NotProse().Replace(value.ReplaceLineEndings("\n"), m => m.Value.StartsWith("```", StringComparison.Ordinal) ? "\n\n" : "0");
+
+    [GeneratedRegex(@"```[\s\S]*?```|`[^`\n]*`|https?://[^\s)\]>""']+|<!--[\s\S]*?-->|</?[A-Za-z][^<>]*>|\{\d+(?:[,:][^{}]*)?\}")]
+    private static partial Regex NotProse();
+
+    /// <summary>The translated texts of a Docusaurus translation file: every "message" value with its key.</summary>
+    private static IEnumerable<(string Key, string Message)> DocusaurusMessages(JsonNode? node, string key)
+    {
+        switch (node)
+        {
+            case JsonObject entry:
+                foreach (var (name, child) in entry)
+                {
+                    if (name == "message" && child is JsonValue message) yield return (key, (string?)message ?? "");
+                    else if (name != "description") foreach (var nested in DocusaurusMessages(child, name)) yield return nested;
+                }
+                break;
+            case JsonArray items:
+                foreach (var item in items) foreach (var nested in DocusaurusMessages(item, key)) yield return nested;
+                break;
+        }
+    }
+}

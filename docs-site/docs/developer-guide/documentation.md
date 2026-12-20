@@ -259,8 +259,9 @@ existing translations and adds new keys with the English text).
 
 Conventions:
 
-- **German**: informal "du" and Swiss spelling (no "ß"). **Arabic**: Modern Standard Arabic. The other languages follow the tone of the
-  product's own translation (see [Localization](./localization.md#translation-rules)).
+- **Every language addresses the reader informally**, as the product does (see [Localization](./localization.md#translation-rules)):
+  German "du" and Swiss spelling (no "ß"), Italian "tu", Spanish "tú"; French, Portuguese, Greek and Turkish keep their current formal
+  register until their conversion. **Arabic**: Modern Standard Arabic.
 - **Interface labels** are written exactly as the product shows them in that language: take them from
   `SharedResource.<lang>.resx`, so the documentation matches the screen.
 - Keep code, commands, identifiers, configuration keys, file names, URLs, front matter keys, component props (`name`, `region`),
