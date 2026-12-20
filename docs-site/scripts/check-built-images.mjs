@@ -14,7 +14,7 @@
 //   - and, when it is visible in the theme, have a natural width above 0 in the browser.
 // A last page is opened with the images blocked: it must show the fallback text instead of a broken image.
 import {createServer} from 'node:http';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
@@ -41,7 +41,9 @@ export function builtFile(build, pathname) {
   const root = path.resolve(build);
   const base = path.resolve(root, `.${path.posix.normalize(`/${decodeURIComponent(pathname)}`)}`);
   if (base !== root && !base.startsWith(root + path.sep)) return null;
-  return [base, `${base}.html`, path.join(base, 'index.html')].find(file => path.extname(file) !== '' && existsSync(file)) ?? null;
+  const index = path.join(base, 'index.html');
+  return (pathname.endsWith('/') ? [index] : [base, `${base}.html`, index])
+    .find(file => statSync(file, {throwIfNoEntry: false})?.isFile()) ?? null;
 }
 
 /** The page with the most current captures of a language and theme in a version: {version, route, count}; null when none has any. */

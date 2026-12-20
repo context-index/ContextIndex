@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: LicenseRef-CISAL-1.1
 name: Docs site
 
-# Build all nine locales. Only the public upstream main branch can publish,
+# Build all nine locales and check in a browser that the pages load their screenshots from the images repository
+# (docs-site/docs-images.config.json). Pull requests build and check only. Only the public upstream main branch can publish,
 # after the owner selects GitHub Actions as the Pages source.
 on:
   push:
@@ -14,6 +15,14 @@ on:
       # The release notes page is generated from the changelog (docs-site/scripts/release-notes.cjs).
       - "CHANGELOG.md"
       - "tools/media/screenshots/screenshots.registry.json"
+      - "scripts/check-docs-images.mjs"
+      - ".github/workflows/docs-site.yml"
+  pull_request:
+    paths:
+      - "docs-site/**"
+      - "CHANGELOG.md"
+      - "tools/media/screenshots/screenshots.registry.json"
+      - "scripts/check-docs-images.mjs"
       - ".github/workflows/docs-site.yml"
   workflow_dispatch:
 
@@ -21,7 +30,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: docs-site
+  # A pull request or a manual run on a branch never cancels the build that publishes main.
+  group: docs-site-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -48,19 +58,14 @@ jobs:
           cache-dependency-path: docs-site/package-lock.json
       - name: Install
         run: npm ci
-      - name: Read the screenshot branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: docs-screenshots
-          path: docs-site/screenshots
-          sparse-checkout: img/docs
-          persist-credentials: false
-      - name: Read the screenshots of the documentation versions
-        # The images the cut versions show and the current ones no longer have, from the tags docs-screenshots-<version> (docs-site/README.md,
-        # "Versions"). Nothing to do while no version is cut.
-        env:
-          GIT_FETCH_TOKEN: ${{ github.token }}
-        run: npm run fetch-version-screenshots -- --strict
+      - name: Test and typecheck
+        run: |
+          npm test
+          npm run typecheck
+      - name: Check the screenshots against the images repository
+        # Lists the tags of docs-images.config.json and looks every image up that a page shows; downloads none of them. A registered
+        # screenshot without a capture is a warning: its page shows the "being prepared" notice.
+        run: npm run check-images -- --remote --allow-missing
       - name: Build all languages
         env:
           # GitHub Pages with the custom domain docs.contextindex.ch at the root path; also the defaults of docusaurus.config.ts.
@@ -68,6 +73,9 @@ jobs:
           DOCS_BASE_URL: /
         # The build checks the version files first (prebuild) and the size of the site last (postbuild: DOCS_MAX_SITE_MB, default 950).
         run: npm run build
+      - name: Check the screenshots in the built pages
+        # Five pages (one of them Arabic and dark) and the fallback text, in the Chrome of the runner image.
+        run: npm run check-built-images
       - name: Check Pages publishing source
         id: pages
         if: github.repository == 'context-index/ContextIndex' && github.event.repository.private == false && github.ref == 'refs/heads/main'
@@ -92,7 +100,7 @@ jobs:
     needs: build
     if: github.repository == 'context-index/ContextIndex' && github.event.repository.private == false && github.ref == 'refs/heads/main' && needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
-    # Pages processes the whole site (all 9 languages with the screenshots, about 1.4 GB and 12k files): more than 10 minutes.
+    # Pages processes the whole site (all 9 languages and versions, about 650 MB without the screenshots): can take more than 10 minutes.
     timeout-minutes: 45
     permissions:
       pages: write
