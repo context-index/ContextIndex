@@ -15,7 +15,8 @@
     "typecheck": "tsc",
     "fetch-screenshots": "node scripts/fetch-screenshots.mjs",
     "check-screenshots": "node scripts/check-screenshots.mjs",
-    "fetch-version-screenshots": "node scripts/fetch-version-screenshots.mjs",
+    "check-images": "node ../scripts/check-docs-images.mjs",
+    "check-built-images": "node scripts/check-built-images.mjs",
     "docs-version": "node scripts/docs-version.mjs",
     "test": "node --test tests/*.test.mjs"
   },
@@ -34,11 +35,20 @@
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
+    "playwright-core": "1.65.2",
     "typescript": "7.0.2"
   },
   "browserslist": {
-    "production": [">0.5%", "not dead", "not op_mini all"],
-    "development": ["last 3 chrome version", "last 3 firefox version", "last 5 safari version"]
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 3 chrome version",
+      "last 3 firefox version",
+      "last 5 safari version"
+    ]
   },
   "engines": {
     "node": ">=20.19.0"
