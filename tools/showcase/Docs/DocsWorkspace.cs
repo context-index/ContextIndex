@@ -658,10 +658,10 @@ public sealed partial class DocsScenario
             await page.Locator("[data-testid=folder-browse-dialog] [data-testid=folder-browse-location]").WaitForAsync();
             await page.WaitForTimeoutAsync(600);
             await SettleAsync(page);
-            await shots.DetailAsync(page, variant, "projects/wizard-browse", "[data-testid=folder-browse-dialog]", new Regions
+            await shots.DetailAsync(page, variant, "projects/wizard-browse", "[data-testid=folders-documentation] [data-testid=folder-browse-dialog]", new Regions
             {
                 { "location", "[data-testid=folder-browse-location]" },
-                { "list", "[data-testid=folder-browse-dialog] .ci-fb-body" },
+                { "list", ".ci-fb-body" },
                 { "choose", "[data-testid=folder-browse-choose]" },
             }, pad: 20);
             await page.Keyboard.PressAsync("Escape");
