@@ -345,13 +345,14 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
 
     /// <summary>Detail view (see <see cref="DocsShots.DetailAsync"/>), with the machine name refused.</summary>
     private async Task DetailAsync(IPage page, DocsVariant variant, string name, string selector, Regions? regions = null, string[]? marks = null,
-        double pad = 0, bool focus = false)
+        double pad = 0, bool focus = false, bool hidePciAddresses = false)
     {
         if (!shots.Wanted(name) || !variant.Takes(name)) return;
         var resized = false;
         try
         {
             await PrepareAsync(page, name);
+            if (hidePciAddresses) await HidePciAddressesAsync(page);
             // A component that is nearly as tall as the window would be cut at the window's bottom once it is scrolled into view:
             // the window is made tall enough to show all of it (only its height changes, so the layout stays the same).
             var height = await page.Locator(selector).First.EvaluateAsync<double>("e => e.getBoundingClientRect().height");
@@ -373,16 +374,21 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     /// <summary>The PCI address every graphics device is shown with: the form the product prints, all digits zero.</summary>
     private const string ShownPciAddress = "pci:0000:00:00.0";
 
+    /// <summary>The id of an integrated graphics device whose UUID holds only its PCI bus number, all digits zero.</summary>
+    private static readonly string ShownPciUuid = "uuid:" + new string('0', 32);
+
     /// <summary>
     /// The PCI addresses of this computer's graphics devices (<c>pci:&lt;domain&gt;:&lt;bus&gt;:&lt;device&gt;.&lt;function&gt;</c>, the key below a device's
-    /// name) are shown as <see cref="ShownPciAddress"/>. <see cref="DocsShots"/> replaces them before every capture, also after the window was
+    /// name) are shown as <see cref="ShownPciAddress"/>, and the UUIDs that hold only the PCI bus number (<see cref="ShownPaths"/> leaves them) as
+    /// <see cref="ShownPciUuid"/>. <see cref="DocsShots"/> replaces them before every capture, also after the window was
     /// resized; they stay replaced for the rest of the run, because the variants of a language share the list.
     /// </summary>
     private async Task HidePciAddressesAsync(IPage page)
     {
         var found = await page.EvaluateAsync<string[]>(
-            @"() => [...new Set(document.body.textContent.match(/pci:[0-9a-f]{4,8}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]/gi) ?? [])]");
-        foreach (var address in found) shots.Paths.ShowAs(address, ShownPciAddress);
+            @"() => [...new Set(document.body.textContent.match(/pci:[0-9a-f]{4,8}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]|uuid:0{8}[0-9a-f]{2}0{22}(?![0-9a-f])/gi) ?? [])]");
+        foreach (var address in found)
+            shots.Paths.ShowAs(address, address.StartsWith("uuid:", StringComparison.OrdinalIgnoreCase) ? ShownPciUuid : ShownPciAddress);
     }
 
     /// <summary>Refuses a capture whose page shows the machine name (the local paths are replaced by <see cref="DocsShots"/>).</summary>
