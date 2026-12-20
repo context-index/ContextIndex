@@ -239,12 +239,11 @@ La documentation existe une fois par version mineure (`0.9` pour 0.9.0-beta.2, 0
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots
 npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
 npm run docs-version -- check
 ```
 
-Validez `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` et les dossiers `version-0.9` sous `i18n/`. La commande affiche aussi deux commandes `git` pour la branche des images (un tag `docs-screenshots-0.9`) ; le propriétaire les exécute avant la construction du site, afin que les images modifiées plus tard restent disponibles pour cette version. L'icône d'aide d'une version publiée ouvre `docs/0.9/…`, celle d'une version de développement `docs/next/…`.
+Validez `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` et les dossiers `version-0.9` sous `i18n/`. Validez aussi `docs-images.config.json` : la commande y inscrit le tag du dépôt des images que la version affiche (celui de *À venir* ou `--images-tag <tag>`). Ce tag doit exister avant la construction du site et n'est jamais déplacé, afin que les images restent disponibles pour cette version. L'icône d'aide d'une version publiée ouvre `docs/0.9/…`, celle d'une version de développement `docs/next/…`.
 
 ### Publier une bêta {#publishing-a-beta}
 
@@ -564,7 +563,7 @@ Pour le propriétaire du dépôt, dans l'interface web de GitHub (*Paramètres* 
 une simulation.
 
 1. **Ensemble de règles de branches** `all-branches-pull-requests-only` (*Paramètres → Règles → Ensembles de règles → Nouvel ensemble de règles de branches*), *Actif*, liste de contournement
-   vide, cibles *Inclure toutes les branches* et *Exclure par motif* `dependabot/**`, `docs-screenshots` (les images publiées,
+   vide, cibles *Inclure toutes les branches* et *Exclure par motif* `dependabot/**`, `docs-screenshots` (les images du générateur de captures d'écran,
    remplacées à chaque régénération) et `maintainer/**` (les branches de travail des mainteneurs ; elles n'atteignent tout de même `main`
    que par une pull request avec toutes les vérifications requises).
    Règles : *Restreindre les suppressions* ; *Exiger une pull request

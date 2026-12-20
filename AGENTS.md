@@ -47,6 +47,8 @@ Every new or changed text is translated **in the same ticket**, into all eight o
 
 ## Screenshots and videos (mandatory when you change the UI)
 
+**Read `tools/showcase/LESSONS.md` before any capture or regeneration, run its pilot gate before every batch, and add every new mistake there in the same commit as its fix.**
+
 **Run `media sync` before committing any change to the product** (`dotnet run --project tools/media/ContextIndex.Media -- sync`, or
 `--base main` for a whole branch) and commit what it writes (`tools/media/**`) with the change. It marks the affected screenshots and catalog entries, updates the feature catalog (SQLite, JSON Lines, CATALOG.md) and lists the gaps you must close: a `data-ui-id`
 without a catalog entry (an error: `media validate` fails), changed components without a catalog entry or without a `data-ui-id`. It
@@ -74,7 +76,8 @@ language) or the screenshot generator (`tools/showcase`):
 7. **Validate:** `media validate` (and `media validate --published` when the screenshot branch is fetched); after a regeneration look at
    a sample of the regenerated images, at least one right-to-left (Arabic) variant.
 8. **Update registries and indexes:** `media scan` after changing capture code or adding a screenshot. Commit the registries, indexes and `docs-site/src/data/screenshots.json` with your change; images go to the
-   `docs-screenshots` branch; video inputs (footage, voice takes, stills) to the `media-assets` branch and renders to the
+   `docs-screenshots` branch (the generator's working set; the documentation shows the published set in the images repository, one tag per
+   release: `docs-site/README.md`, "Screenshots"); video inputs (footage, voice takes, stills) to the `media-assets` branch and renders to the
    `media-renders` release, both of the private repository `context-index/ContextIndex-Media-Production` (never a branch or release
    of this repository: it becomes public; the owner pushes).
 9. **Keep the feature catalog current:** a new or changed page, section, element, setting or action gets its entry in

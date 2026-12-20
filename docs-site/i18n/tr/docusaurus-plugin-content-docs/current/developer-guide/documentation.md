@@ -18,7 +18,7 @@ için kısa sürüm `docs-site/README.md` dosyasındadır.
 | Oluşturucu | `docs-site/` içinde TypeScript ile [Docusaurus](https://docusaurus.io/) 3. Sürümler tam olarak sabitlenir (`.npmrc` dosyasında `save-exact=true` bulunur) ve `package-lock.json` ile birlikte commit edilir. |
 | Node.js | 20 veya üzeri (`package.json` dosyasındaki `engines`; geliştirme için Node 24 kullanılır). Site, deponun Node gerektiren tek bölümüdür. |
 | Diller | Ürünün dokuz dili (`docusaurus.config.ts` dosyasındaki `LOCALES`): kaynak dil İngilizcedir, Arapça sağdan sola yazılır. |
-| Çevrimdışı | Site üçüncü taraflardan hiçbir şey yüklemez: yazı tipleri ürünün kendi dosyalarıdır (derleme sırasında `src/ContextIndex.Web/wwwroot/fonts` konumundan paketlenir), arama siteyle birlikte oluşturulan yerel bir dizindir ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)), analiz takibi yoktur. |
+| Çevrimdışı | Site üçüncü taraflardan yazı tipi, betik veya arama hizmeti yüklemez; yalnızca ekran görüntüleri GitHub'daki herkese açık depolarından gelir (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)). Yazı tipleri ürünün kendi dosyalarıdır (derleme sırasında `src/ContextIndex.Web/wwwroot/fonts` konumundan paketlenir), arama siteyle birlikte oluşturulan yerel bir dizindir ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)), analiz takibi yoktur. |
 | Dizinleme | Site önizleme aşamasındayken `noIndex: true` kullanılır: arama motorlarından siteyi dizine eklememeleri istenir. |
 | Katılık | `onBrokenLinks`, `onBrokenAnchors`, `onDuplicateRoutes` ile Markdown bağlantı ve görsel kancalarının tümü `throw` olarak ayarlanır: bozuk bir bağlantı veya çapa derlemenin başarısız olmasına neden olur. |
 
@@ -61,8 +61,8 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 | `src/theme/` | İki tema uzantısı: `Navbar` (web sitesinin üst çubuğu, sayfa kaydırılırken görünür kalan bölüm sekmeleri ve arama) ve `Footer` (web sitesinin alt bilgisi) |
 | `src/pages/` | Ana sayfa; `/docs` buraya yönlendirir |
 | `src/data/screenshots.json` | Ekran görüntüsü oluşturucusu tarafından yazılır: her ekran görüntüsünün boyutu, türü ve numaralı işaretleri. Asla elle düzenlemeyin. |
-| `screenshots/` | main dalında değildir (Git tarafından yok sayılır): `docs-screenshots` dalından getirilen ekran görüntüleri, `img/docs/<name>.<lang>.<theme>.webp` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
-| `scripts/` | `fetch-screenshots.mjs` ve `check-screenshots.mjs` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
+| `screenshots/` | Git tarafından yok sayılır, yalnızca ekran görüntüleri üzerinde çalışmak içindir: oluşturucunun `docs-screenshots` dalından getirilen görselleri (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
+| `scripts/` | Diğerlerinin yanı sıra ekran görüntüsü denetimleri `check-screenshots.mjs` ve `check-built-images.mjs` ile `fetch-screenshots.mjs` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
 | `static/img/brand/` | `docs/brand` konumundaki logoların kopyaları |
 
 ## Sayfa yazma {#writing-pages}
@@ -112,7 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Yaptıkları:
 
 - Her iki tema çeşidini de oluşturur ve sitenin renk moduyla eşleşeni CSS aracılığıyla gösterir (`ci-only-light`, `ci-only-dark`).
-- Dosyanın sağlama toplamı kayıttaki değerle ve numaralı bölgeler `marks` listesiyle eşleştiğinde sayfa, okuyucunun dilinde güncel bir ekran görüntüsü gösterir. Görüntü eksikse, güncelliğini yitirmişse veya eşleşmiyorsa sayfada okuyucunun dilinde bir bildirim görünür. Görselin açıklaması görünür kalır.
+- Kayıt, ekran görüntüsünü güncel olarak gösterdiğinde ve numaralı bölgeler `marks` listesiyle eşleştiğinde sayfa, görüntüyü okuyucunun dilinde gösterir. Görüntü eksikse, güncelliğini yitirmişse veya eşleşmiyorsa sayfada okuyucunun dilinde bir bildirim görünür. Görselin açıklaması görünür kalır. Bir görsel yüklenemezse yerinde, alternatif metinle birlikte çevrilmiş bir metin görünür.
 - Her görsel, tam boyutlu dosyasına bağlantı verir.
 
 ## Ekran görüntüsü oluşturucusu {#the-screenshot-generator}
@@ -161,19 +161,25 @@ Gerçek olanlar:
 
 ### Görsellerin bulunduğu yer {#where-the-images-live}
 
-Görseller **main dalında değildir**: her arayüz değişikliğiyle değişen yaklaşık 2.000 dosya (dokuz dil, iki tema) her klonu
-ağırlaştırırdı. Görseller yalnızca `img/docs/<name>.<lang>.<theme>.webp` dosyalarını ve bir README içeren yetim (orphan) `docs-screenshots` dalında bulunur;
-main dalında `src/data/screenshots.json` (boyutlar ve işaretler) tutulur. Yerelde görseller `docs-site/screenshots/` klasöründe (Git tarafından yok sayılır) bulunur:
+Görseller **main dalında değildir ve sitenin parçası değildir**: her arayüz değişikliğiyle değişen yaklaşık 9.000 dosya (dokuz dil, iki tema) her klonu
+ağırlaştırır ve siteyi GitHub Pages'in izin verdiğinden daha büyük yapardı. Görseller, yalnızca `img/docs/<name>.<lang>.<theme>.webp` dosyalarını,
+bir README'yi ve lisansı içeren, her yayım için bir etiketi olan herkese açık `context-index/contextindex-docs-screenshots` deposunda bulunur.
+Her sayfa görsellerine oradan bağlantı verir ve tarayıcı onları sayfanın içine yükler. main dalında `src/data/screenshots.json` (boyutlar ve işaretler)
+tutulur; böylece bir görsel yüklenirken metin kaymaz.
+
+Görsellerin nerede olduğunu yalnızca `docs-site/docs-images.config.json` belirtir: `repository`, `base` (`{repository}`, `{owner}`, `{name}` ve `{tag}` yer tutucularını
+içeren adres) ve `tags` (her sürümün etiketi; `current`, *Sonraki sürüm* demektir). `src/components/imageUrl.ts` tüm adresleri bu dosyadan oluşturur.
 
 | Komut (`docs-site/` içinde) | Kullanımı |
 |---|---|
-| `npm run fetch-screenshots` | Derleme ve önizleme için dalın `img/docs` klasörünün bir kopyası. Dalı `origin` üzerinden getirir; yerel dal daha ilerideyse yerel dalı kullanır. Seçenekler: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
+| `npm run check-images` | Her sayfanın yalnızca görseli olan kayıtlı ekran görüntülerini andığını derleme yapmadan denetler. `-- --images <dir>` bir klasörü kayıtlı sağlama toplamlarıyla karşılaştırır, `-- --remote` görselleri görsel deposunun etiketlerinde arar. |
+| `npm run check-built-images` | Tamamlanmış derlemenin biri Arapça ve koyu temalı olmak üzere beş sayfasını Chrome'da açar ve görsellerinin yüklendiğini denetler. |
+| `npm run check-screenshots` | Her üretim derlemesinden önce her sürümün gösterdiği ekran görüntülerini sayar. |
+| `npm run fetch-screenshots` | Yeni görüntülere yayımlanmadan önce bakmak için oluşturucunun görsellerinin (`docs-screenshots` dalının `img/docs` klasörü) `docs-site/screenshots/` içindeki bir kopyası: klasör var olduğu sürece geliştirme sunucusu bunları *Sonraki sürüm* içinde gösterir. Yerel dal daha ilerideyse yerel dalı kullanır. Seçenekler: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | Oluşturucu için dalın bir Git çalışma ağacı (worktree): yeni görselleri orada commit edin. |
-| `npm run check-screenshots` | Her üretim derlemesinden önce doğrulanan görüntüleri ve çekim bekleyen çeşitleri sayar. |
 
-Üretim derlemesi görselleri bir kez `build/img/docs` konumuna kopyalar ve tüm diller onlara oradan bağlantı verir (statik klasör, derlemede
-her dilin bölümüne, yani dokuz kez kopyalanırdı). Geliştirme sunucusu `screenshots/` klasörünü statik klasör olarak sunar. `.github/workflows/docs-site.yml`
-iş akışı dalı tek commit derinliğinde getirir, tüm dilleri derler ve depo herkese açık olduğu sürece GitHub Pages'e dağıtır.
+`.github/workflows/docs-site.yml` iş akışı denetimleri çalıştırır, tüm dilleri derler ve depo herkese açık olduğu sürece GitHub Pages'e dağıtır.
+Bir çekme isteğinde yalnızca derler ve denetler.
 
 ### Görsel türleri {#image-types}
 
@@ -268,7 +274,7 @@ Site, her alt sürüm için belgelerin bir sürümünü tutar (0.9, 0.10, …). 
 - **Düzenlediğiniz yer** her zaman `main` dalıdır: `docs/` ve `i18n/<code>/docusaurus-plugin-content-docs/current/`. Oluşturulmuş bir sürüm dondurulmuş bir kopyadır; onu yalnızca yayımlanmış bir sürümdeki hatayı düzeltmek için değiştirin ve `main` dalını da değiştirin.
 - **Oluşturma** her yayımda bir kez, sürüm notlarının bulunduğu çekme isteğinde yapılır ([Belge sürümünü oluşturma](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` sayfaları, çevirileri, kenar çubuklarını ve sayfaların gösterdiği ekran görüntülerini kopyalar. Aynı alt sürümün sonraki bir yayımı (bir beta, kararlı sürüm, bir yama) bu kopyayı günceller.
 - **Bileşenler** (`src/components`, `src/theme`) tüm sürümler tarafından paylaşılır, çünkü oluşturulmuş bir sürüm kendi kaynağından derlenmez: özelliklerini geriye dönük uyumlu tutun.
-- **Ekran görüntüleri** içeriklerine göre yayımlanır (`img/docs/<hash>.webp`); bu nedenle bir sürümün maliyeti yalnızca diğer tüm sürümlerden farklı olan görsellerdir. Bir sürüm oluşturulduktan sonra değişen görseller, görsel dalının `docs-screenshots-<version>` etiketinden gelir (`npm run fetch-version-screenshots`).
+- **Ekran görüntüleri** sitenin parçası değildir; bu nedenle bir sürüm yalnızca kendi sayfalarını ekler. `docs-images.config.json`, her sürümün gösterdiği görsel deposu etiketini belirtir; `main` dalının görselleri değiştiğinde sürüm kendi görsellerini korur.
 - **Boyut.** GitHub Pages en fazla 1 GB'lık bir siteyi kabul eder. Her derleme baytların nerede olduğunu gösterir ve 950 MB'ın üzerinde başarısız olur (`DOCS_MAX_SITE_MB`); bu durumda daha az sürüm derleyin (`DOCS_ONLY_VERSIONS`, virgülle ayrılmış liste; `current`, *Sonraki sürüm* demektir).
 - **Uygulama** kendi sürümünün sayfalarını açar (`ContextIndex:Documentation:Version` bunu değiştirir; [Yapılandırma başvurusu](../administration/configuration-reference#documentation)).
 
