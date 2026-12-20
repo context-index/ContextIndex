@@ -162,7 +162,7 @@ Was echt ist:
 ### Wo die Bilder liegen {#where-the-images-live}
 
 Die Bilder sind **weder in main noch Teil der Website**: Rund 9000 Dateien (neun Sprachen, zwei Themes), die sich mit jeder Änderung der
-Benutzeroberfläche ändern, würden jeden Klon schwerer und die Website grösser machen, als GitHub Pages erlaubt. Sie liegen im öffentlichen
+Benutzeroberfläche ändern, würden jeden Klon schwerer und die Website grösser machen, als GitHub Pages erlaubt. Die Bilder liegen im öffentlichen
 Repository `context-index/contextindex-docs-screenshots`, das nur `img/docs/<name>.<lang>.<theme>.webp`, eine README und die Lizenz enthält, mit einem
 Tag pro Release. Jede Seite verlinkt ihre Bilder dort, und der Browser lädt sie in die Seite. main behält `src/data/screenshots.json`
 (Grössen und Markierungen), damit der Text beim Laden eines Bildes nicht springt.
