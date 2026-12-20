@@ -35,7 +35,8 @@ test('addresses, home folders, e-mail addresses and keys are errors; a random id
   assert.deepEqual(kindsIn(at('someone', 'mail.ch')), ['error an e-mail address']);
   assert.deepEqual(kindsIn(`ghp${'_'}${'a1'.repeat(12)}`), ['error a key or token']);
   assert.deepEqual(kindsIn(uuid), ['look a UUID']);
-  assert.deepEqual(kindsIn(['pci', '0000', '64', '00.0'].join(':')), ['look a PCI address']);
+  assert.deepEqual(kindsIn(['pci', '0000', '64', '00.0'].join(':')), ['error a PCI address']);
+  assert.deepEqual(kindsIn('pci:0000:00:00.0'), []);
 });
 
 test('what the documentation shows on purpose is accepted', () => {
