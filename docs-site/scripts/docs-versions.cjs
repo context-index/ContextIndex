@@ -11,12 +11,10 @@
  *   versioned_docs/version-<name>/             the English pages of the version
  *   versioned_sidebars/version-<name>-sidebars.json
  *   i18n/<code>/docusaurus-plugin-content-docs/version-<name>/ and version-<name>.json   the translations
- *   versioned_screenshots/version-<name>.json  the screenshots the pages showed when the version was cut (see below)
+ *   versioned_screenshots/version-<name>.json  the screenshots the pages showed when the version was cut
  *
- * Screenshots are content-addressed: the site serves every image once, as img/docs/<first 16 hex digits of its SHA-256>.webp, whatever
- * the number of versions and languages that show it. A version therefore costs only the images that differ from every other version.
- * The images of a version that no longer match the current ones come from the branch docs-screenshots at the tag
- * docs-screenshots-<name> (scripts/fetch-version-screenshots.mjs).
+ * The images are in a repository of their own, with one tag per release; docs-images.config.json names the tag each version shows, so the
+ * pages of a version keep their images when those of main change. A version adds no image to the site.
  *
  * This module has no dependencies (CommonJS: docusaurus.config.ts, the screenshot plugin and the scripts share it).
  */
@@ -103,20 +101,6 @@ function versionRoutes(siteDir, env = process.env) {
     .map(name => ({name, path: name === names[0] ? '' : name === 'current' ? 'next' : name, last: name === names[0]}));
 }
 
-/** Where the site serves an image of the given content: shared by every version and language that shows it. */
-function servedPath(sha256) {
-  if (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error(`Not a SHA-256: ${sha256}`);
-  return `img/docs/${sha256.slice(0, 16)}.webp`;
-}
-
-/** Where the fetched image of a cut version is kept below docs-site/screenshots when the current branch no longer has that content. */
-function versionImagePath(sha256) {
-  return `versions/${sha256.slice(0, 16)}.webp`;
-}
-
-/** The Git tag of the docs-screenshots branch that keeps the images of a version reachable. */
-const screenshotsTag = name => `docs-screenshots-${name}`;
-
 /** The problems of the version files in a site folder (empty: consistent). The release step and CI run this. */
 function checkVersions(siteDir) {
   const problems = [];
@@ -135,6 +119,13 @@ function checkVersions(siteDir) {
       need.push(localeLabelsFile(siteDir, locale, name));
     }
     for (const item of need) if (!fs.existsSync(item)) problems.push(`Version ${name}: missing ${path.relative(siteDir, item)}.`);
+  }
+  // Every version names the tag of its images, and no tag is left of a version that is gone (src/components/imageUrl.ts checks the values).
+  const imagesFile = path.join(siteDir, 'docs-images.config.json');
+  const tags = fs.existsSync(imagesFile) ? JSON.parse(fs.readFileSync(imagesFile, 'utf8')).tags ?? {} : {};
+  for (const name of ['current', ...names]) if (!tags[name]) problems.push(`docs-images.config.json: no tag for the images of "${name}".`);
+  for (const name of Object.keys(tags)) {
+    if (name !== 'current' && !names.includes(name)) problems.push(`docs-images.config.json: "${name}" is not listed in versions.json.`);
   }
   // A folder of a version that versions.json does not list would be ignored by Docusaurus and silently go stale.
   const listed = new Set(names);
@@ -167,8 +158,5 @@ module.exports = {
   writeVersions,
   docsVersionOptions,
   versionRoutes,
-  servedPath,
-  versionImagePath,
-  screenshotsTag,
   checkVersions,
 };

@@ -9,15 +9,14 @@
 //   node scripts/docs-version.mjs check                 verify that the version files are complete and consistent
 //   node scripts/docs-version.mjs list                  the cut versions, newest first
 //
-// Options: --site <dir> (default: the docs-site folder of this script; use a copy to rehearse), --screenshots-ref <git ref>
-// (the docs-screenshots commit the pages' images come from; default: this checkout's origin/docs-screenshots), --allow-missing-screenshots
-// (rehearsals only: variants whose image is not fetched become "being prepared" notices), --dry-run.
+// Options: --site <dir> (default: the docs-site folder of this script; use a copy to rehearse), --images-tag <tag> (the tag of the images
+// repository with the images of this release; default: the one main shows, docs-images.config.json), --allow-missing-screenshots
+// (rehearsals only: cut although no screenshot is valid), --dry-run.
 //
 // The version is the minor of the release: 0.9.0-beta.7, 0.9.0 and 0.9.3 are all "0.9". Cutting takes the pages as they are in this
 // checkout, so run it on the commit that is being released (for a patch release of an older minor: on its release branch, not on main).
 // It writes versions.json, versioned_docs/, versioned_sidebars/, the translations below i18n/<code>/docusaurus-plugin-content-docs/
-// and versioned_screenshots/ (the captures the pages show), and prints what is left to do by hand (the Git tag for the images).
-import {spawnSync} from 'node:child_process';
+// and versioned_screenshots/ (the captures the pages show), and sets the version's images tag in docs-images.config.json.
 import {copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -56,27 +55,11 @@ function copyPages(from, to, dryRun) {
   return files.length;
 }
 
-function git(args, cwd) {
-  const result = spawnSync('git', args, {cwd, encoding: 'utf8'});
-  return result.status === 0 ? result.stdout.trim() : null;
-}
-
-/** The docs-screenshots commit the images of this cut come from: the option, the checkout in docs-site/screenshots, or origin's branch. */
-function screenshotsCommit(site, option) {
-  if (option) return git(['rev-parse', '--verify', `${option}^{commit}`], site) ?? option;
-  const checkout = path.join(site, 'screenshots');
-  if (existsSync(path.join(checkout, '.git'))) {
-    const head = git(['rev-parse', 'HEAD'], checkout);
-    if (head) return head;
-  }
-  return git(['rev-parse', '--verify', 'refs/remotes/origin/docs-screenshots^{commit}'], site);
-}
-
 function args(argv) {
   const options = {flags: new Set(), values: {}, positional: []};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (['--site', '--screenshots-ref'].includes(arg)) options.values[arg.slice(2)] = argv[++i];
+    if (['--site', '--images-tag'].includes(arg)) options.values[arg.slice(2)] = argv[++i];
     else if (arg.startsWith('--')) options.flags.add(arg.slice(2));
     else options.positional.push(arg);
   }
@@ -88,7 +71,7 @@ async function sidebars(site) {
   return module.default;
 }
 
-export async function cut(site, release, {screenshotsRef, allowMissingScreenshots = false, dryRun = false, log = console.log} = {}) {
+export async function cut(site, release, {imagesTag, allowMissingScreenshots = false, dryRun = false, log = console.log} = {}) {
   const name = versions.versionNameOf(release);
   const known = versions.readVersions(site);
   const existed = known.includes(name);
@@ -96,10 +79,12 @@ export async function cut(site, release, {screenshotsRef, allowMissingScreenshot
 
   const snapshot = screenshots.snapshotScreenshots(site);
   if (snapshot.available === 0 && !allowMissingScreenshots) {
-    throw new Error('No screenshot is available: run `npm run fetch-screenshots` first (rehearsals: --allow-missing-screenshots).');
+    throw new Error('No screenshot of the registry is valid: capture them first (rehearsals: --allow-missing-screenshots).');
   }
-  const commit = screenshotsCommit(site, screenshotsRef);
-  if (!commit) log('Warning: no docs-screenshots commit found; the manifest records none (--screenshots-ref <ref>).');
+  const images = screenshots.readImagesConfig(site);
+  const tags = {...images.tags, [name]: imagesTag ?? images.tags.current};
+  const {imageBase} = await import('../src/components/imageUrl.ts');
+  imageBase({...images, tags}, name); // a tag that cannot be used stops the cut before anything is written
 
   const pages = copyPages(path.join(site, 'docs'), versions.docsDir(site, name), dryRun);
   const translated = [];
@@ -123,21 +108,15 @@ export async function cut(site, release, {screenshotsRef, allowMissingScreenshot
       schema: 1,
       version: name,
       release: String(release).replace(/^v/, ''),
-      screenshotsCommit: commit,
-      screenshotsTag: versions.screenshotsTag(name),
       shots: snapshot.shots,
     }, null, 1) + '\n', 'utf8');
     versions.writeVersions(site, versions.withVersion(known, name));
+    writeFileSync(screenshots.imagesConfigFile(site), JSON.stringify({...images, tags}, null, 2) + '\n', 'utf8');
   }
 
   log(`${dryRun ? '[dry run] ' : ''}Documentation version ${name} ${existed ? 'updated' : 'cut'} for ${release}: ${pages} English files, translations (${translated.join(', ')}), ` +
     `${snapshot.available} of ${snapshot.total} screenshots.`);
-  if (commit) {
-    log('');
-    log('Keep the images of this version reachable (once per cut; the owner pushes), then commit the version files:');
-    log(`  git tag -f ${versions.screenshotsTag(name)} ${commit}`);
-    log(`  git push -f origin ${versions.screenshotsTag(name)}`);
-  }
+  log(`Its images: tag ${tags[name]} of ${images.repository}. Check them: node scripts/check-docs-images.mjs --remote (at the top of the repository).`);
   return {name, existed, pages, screenshots: snapshot};
 }
 
@@ -146,7 +125,7 @@ async function main() {
   const site = path.resolve(values.site ?? path.join(here, '..'));
   const [command, release] = positional;
   if (command === 'cut' && release) {
-    await cut(site, release, {screenshotsRef: values['screenshots-ref'], allowMissingScreenshots: flags.has('allow-missing-screenshots'), dryRun: flags.has('dry-run')});
+    await cut(site, release, {imagesTag: values['images-tag'], allowMissingScreenshots: flags.has('allow-missing-screenshots'), dryRun: flags.has('dry-run')});
   } else if (command === 'check') {
     const problems = versions.checkVersions(site);
     for (const problem of problems) console.error(problem);
@@ -155,7 +134,7 @@ async function main() {
   } else if (command === 'list') {
     for (const name of versions.readVersions(site)) console.log(name);
   } else {
-    console.error('Usage: node scripts/docs-version.mjs cut <X.Y.Z[-pre]> | check | list   [--site <dir>] [--screenshots-ref <ref>] [--allow-missing-screenshots] [--dry-run]');
+    console.error('Usage: node scripts/docs-version.mjs cut <X.Y.Z[-pre]> | check | list   [--site <dir>] [--images-tag <tag>] [--allow-missing-screenshots] [--dry-run]');
     process.exit(2);
   }
 }
