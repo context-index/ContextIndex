@@ -158,7 +158,8 @@ async function main() {
     const blocked = pageFor(CASES[0], site, build);
     if (blocked) {
       const page = await open(blocked.route, 'light', imageBase(config, blocked.version));
-      await page.locator('img[data-screenshot]:visible, [data-screenshot-failed]:visible').first().scrollIntoViewIfNeeded();
+      // A blocked image is swapped for the fallback text while it scrolls into view, so the element may detach: the wait below decides.
+      await page.locator('img[data-screenshot]:visible, [data-screenshot-failed]:visible').first().scrollIntoViewIfNeeded().catch(() => {});
       const shown = await page.locator('[data-screenshot-failed]:visible').first().waitFor({timeout: 30000}).then(() => true, () => false);
       report(`fallback text with the images blocked: ${blocked.route}`, shown ? [] : ['no fallback text appeared']);
       await page.close();
