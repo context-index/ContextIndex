@@ -16,6 +16,7 @@ on:
       - "CHANGELOG.md"
       - "tools/media/screenshots/screenshots.registry.json"
       - "scripts/check-docs-images.mjs"
+      - "scripts/docs-images/**"
       - ".github/workflows/docs-site.yml"
   pull_request:
     paths:
@@ -23,6 +24,7 @@ on:
       - "CHANGELOG.md"
       - "tools/media/screenshots/screenshots.registry.json"
       - "scripts/check-docs-images.mjs"
+      - "scripts/docs-images/**"
       - ".github/workflows/docs-site.yml"
   workflow_dispatch:
 

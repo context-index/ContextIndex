@@ -206,6 +206,10 @@ the pixels may differ). Then:
 The site metadata (`docs-site/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
 screenshot branch and the registry, index and metadata on the working branch (see *Storage*).
 
+The documentation site does not read that branch: its pages link the published images in their own repository, at the tag named in
+`docs-site/docs-images.config.json`. Only variants that are `valid` in the registry are shown and published. Publishing a set:
+`docs-site/README.md`, "Screenshots" (`scripts/check-docs-images.mjs`, `scripts/docs-images/`).
+
 #### A run that survives a stop
 
 A run never has to start again from the beginning, whatever stopped it (an error, Ctrl+C, a crash, a blue screen, a reboot). Every

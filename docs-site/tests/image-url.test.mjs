@@ -6,6 +6,7 @@
 // the repository, scripts/docs-pages.mjs, scripts/check-built-images.mjs). No build and no network. Run: npm test in docs-site/
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -17,6 +18,8 @@ import versions from '../scripts/docs-versions.cjs';
 import {screenshotsOf} from '../scripts/docs-pages.mjs';
 import {builtFile, problemsOf} from '../scripts/check-built-images.mjs';
 import {check} from '../../scripts/check-docs-images.mjs';
+import {findingsIn, readTerms, webpProblems} from '../../scripts/docs-images/scan-images.mjs';
+import {release} from '../../scripts/docs-images/release-images.mjs';
 
 const siteDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const config = {
@@ -234,4 +237,67 @@ test('the check of the built pages names every kind of problem', () => {
   assert.match(problems({...page({}), failed: ['a/one']}), /fallback text/);
   assert.match(problems({...page({}), theme: 'light'}), /theme is light/);
   assert.match(problems({...page({}), dir: 'ltr'}), /direction is ltr/);
+});
+
+test('the scan for private data finds terms, home folders, addresses, keys and metadata, and names no term', () => {
+  const terms = readTerms('# private\nSecret Garden\nzed\n', [{label: 'the user name of this PC', text: 'husam'}]);
+  const found = text => findingsIn(text, terms);
+  assert.deepEqual(found('Projects\nsecret garden\n12 files'), ['term in line 2']);
+  assert.deepEqual(found('SecretGarden.Web'), ['term in line 2'], 'written together');
+  assert.deepEqual(found('zed'), ['term in line 3']);
+  assert.deepEqual(found('organized'), [], 'a short term only as a word');
+  assert.deepEqual(found('Copyright 2026 Husam Ebish'), [], 'the licensor is public');
+  assert.deepEqual(found('D:\\work\\husam\\x'), ['the user name of this PC']);
+  assert.deepEqual(found('C:\\Users\\somebody\\source'), ['a home folder']);
+  assert.deepEqual(found('/home/somebody/x and /home/contextindex/x'), ['a home folder']);
+  assert.deepEqual(found('/home/contextindex/data'), []);
+  assert.deepEqual(found('admin@example.com, admin@exampte.org, a@b.example, me@host.invalid'), []);
+  assert.deepEqual(found('me@real-company.ch'), ['an e-mail address']);
+  assert.deepEqual(found('ghp_' + '0123456789abcdef'), ['a key or token']);
+
+  const part = (name, data) => Buffer.concat([Buffer.from(name), Buffer.from(new Uint32Array([data.length]).buffer), data, Buffer.alloc(data.length % 2)]);
+  const webp = (...parts) => { const body = Buffer.concat([Buffer.from('WEBP'), ...parts]); return Buffer.concat([Buffer.from('RIFF'), Buffer.from(new Uint32Array([body.length]).buffer), body]); };
+  assert.deepEqual(webpProblems(webp(part('VP8 ', Buffer.alloc(11)))), []);
+  assert.deepEqual(webpProblems(webp(part('VP8X', Buffer.alloc(10)), part('VP8 ', Buffer.alloc(8)), part('EXIF', Buffer.from('path')))), ['holds "EXIF" data beside the picture']);
+  assert.deepEqual(webpProblems(Buffer.concat([webp(part('VP8 ', Buffer.alloc(8))), Buffer.from('more')])), ['data after the end of the picture']);
+  assert.deepEqual(webpProblems(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')), ['not a WebP file']);
+});
+
+test('release-images makes one commit and one tag with exactly the images the pages show, and never replaces a tag', () => {
+  const source = makeCheckout(parts => { parts.images['img/docs/old/gone.en.light.webp'] = Buffer.from('old'); });
+  const repo = path.join(source, 'clone');
+  const template = path.join(source, 'template');
+  const git = (...args) => {
+    const result = spawnSync('git', args, {cwd: repo, encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const run = options => release({source, images: path.join(source, 'images'), repo, tag: 'docs-1', log: () => {}, ...options});
+  try {
+    for (const dir of [repo, template]) mkdirSync(dir);
+    for (const file of ['README.md', 'LICENSE.md', '.gitattributes']) writeFileSync(path.join(template, file), `${file}\n`);
+    git('init', '-q', '-b', 'main');
+    for (const [key, value] of [['user.name', 'Docs test'], ['user.email', 'docs@example.invalid'], ['commit.gpgsign', 'false'], ['core.hooksPath', '.none']]) git('config', key, value);
+
+    assert.throws(() => run({}), /has no README\.md: use --template/);
+    run({template});
+    assert.deepEqual(git('ls-tree', '-r', '--name-only', 'docs-1').split('\n'),
+      ['.gitattributes', 'LICENSE.md', 'README.md', 'img/docs/a/one.en.dark.webp', 'img/docs/a/one.en.light.webp']);
+    assert.equal(git('rev-list', '--count', 'HEAD'), '1');
+    assert.throws(() => run({}), /The tag docs-1 exists/);
+    assert.throws(() => run({tag: 'docs-9'}), /No version of the documentation shows the tag docs-9/);
+
+    const config = path.join(source, 'docs-site/docs-images.config.json');
+    writeFileSync(config, readFileSync(config, 'utf8').replaceAll('docs-1', 'docs-2'));
+    writeFileSync(path.join(repo, 'build.js'), 'code');
+    assert.throws(() => run({tag: 'docs-2'}), /uncommitted changes/);
+    git('add', '-A');
+    git('commit', '-q', '-m', 'code');
+    assert.throws(() => run({tag: 'docs-2'}), /only pictures and their license, found: build\.js/);
+
+    writeFileSync(path.join(source, 'images/img/docs/a/one.en.dark.webp'), 'changed');
+    assert.throws(() => run({tag: 'docs-2'}), /another image than the registry/);
+  } finally {
+    rmSync(source, {recursive: true, force: true});
+  }
 });
