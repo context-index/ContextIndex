@@ -96,7 +96,7 @@ function remoteImages(repository, tag) {
   }
 }
 
-/** All checks of a checkout; returns {errors, warnings, info}. `remote(repository, tag)` lists a tag (tests replace it). */
+/** All checks of a checkout; returns {errors, warnings, info, byTag: tag → (file → sha256)}. `remote(repository, tag)` lists a tag (tests replace it). */
 export function check(source, {images, tag, remote, allowMissing = false} = {}) {
   const site = path.join(source, 'docs-site');
   const config = screenshots.readImagesConfig(site);
@@ -144,7 +144,7 @@ export function check(source, {images, tag, remote, allowMissing = false} = {}) 
       info.push(`${config.repository}, tag ${remoteTag}: ${wanted.size} images looked up.`);
     }
   }
-  return {errors, warnings, info};
+  return {errors, warnings, info, byTag};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

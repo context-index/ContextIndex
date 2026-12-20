@@ -74,7 +74,8 @@ language) or the screenshot generator (`tools/showcase`):
 7. **Validate:** `media validate` (and `media validate --published` when the screenshot branch is fetched); after a regeneration look at
    a sample of the regenerated images, at least one right-to-left (Arabic) variant.
 8. **Update registries and indexes:** `media scan` after changing capture code or adding a screenshot. Commit the registries, indexes and `docs-site/src/data/screenshots.json` with your change; images go to the
-   `docs-screenshots` branch; video inputs (footage, voice takes, stills) to the `media-assets` branch and renders to the
+   `docs-screenshots` branch (the generator's working set; the documentation shows the published set in the images repository, one tag per
+   release: `docs-site/README.md`, "Screenshots"); video inputs (footage, voice takes, stills) to the `media-assets` branch and renders to the
    `media-renders` release, both of the private repository `context-index/ContextIndex-Media-Production` (never a branch or release
    of this repository: it becomes public; the owner pushes).
 9. **Keep the feature catalog current:** a new or changed page, section, element, setting or action gets its entry in
