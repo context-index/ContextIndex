@@ -189,6 +189,225 @@ public sealed class IndexingCoordinatorTests
         Assert.NotNull(interrupted.FinishedAt);
     }
 
+    // ------------------------------------------------------------------ every started run reaches one final state
+
+    private static async Task<IndexRun> WaitForEndAsync(TestEnvironment env, IndexingCoordinator coordinator, IndexRun run)
+    {
+        await WaitForRunAsync(env, run.ProjectId, r => r.Id == run.Id && Finished(r) && r.FinishedAt is not null, "the final state");
+        await WaitForAsync(() => Task.FromResult(coordinator.IsRunning(run.ProjectId) ? null : "idle"), "the project to become idle");
+        // Read again after the worker left the run: nothing changes a final state.
+        return await IndexRunFaults.RunAsync(env, run.Id, Ct);
+    }
+
+    private static async Task AssertNextRunSucceedsAsync(TestEnvironment env, IndexingCoordinator coordinator, IndexRun previous)
+    {
+        var next = await coordinator.EnqueueAsync(previous.ProjectId, IndexTrigger.Api, false, "a", Ct);
+        Assert.NotEqual(previous.Id, next.Id);
+        Assert.Equal(IndexRunStatus.Succeeded, (await WaitForEndAsync(env, coordinator, next)).Status);
+    }
+
+    [Fact]
+    public async Task An_exception_before_the_pipeline_fails_the_run()
+    {
+        var throws = 1;
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddEventHook(e =>
+            e is IndexRunStarted && Interlocked.Exchange(ref throws, 0) == 1 ? throw new IOException("simulated: no event bus") : Task.CompletedTask));
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            var ended = await WaitForEndAsync(env, coordinator, run);
+            Assert.Equal(IndexRunStatus.Failed, ended.Status);
+            Assert.Equal("simulated: no event bus", ended.Error);
+            Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+            await AssertNextRunSucceedsAsync(env, coordinator, run);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task An_exception_that_leaves_the_pipeline_fails_the_run()
+    {
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s =>
+            s.Replace(ServiceDescriptor.Singleton<IIndexProgressTracker>(new ThrowingProgressTracker())));
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            var ended = await WaitForEndAsync(env, coordinator, run);
+            Assert.Equal(IndexRunStatus.Failed, ended.Status);
+            Assert.Equal("simulated: the progress tracker failed", ended.Error);
+            Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+            await AssertNextRunSucceedsAsync(env, coordinator, run);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task An_exception_after_the_pipeline_keeps_the_final_state_and_its_audit_entry()
+    {
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddEventHook(e =>
+            e is IndexRunCompleted ? throw new IOException("simulated: no event bus") : Task.CompletedTask));
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            var ended = await WaitForEndAsync(env, coordinator, run);
+            Assert.Equal(IndexRunStatus.Succeeded, ended.Status);
+            Assert.Null(ended.Error);
+            Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+            await AssertNextRunSucceedsAsync(env, coordinator, run);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
+    /// <summary>A queued run whose start fails stayed queued with nobody working on it, and absorbed every later request for the project.</summary>
+    [Theory]
+    [InlineData(2, IndexRunStatus.Succeeded)] // twice: the recovery at start may offer the run a second time
+    [InlineData(int.MaxValue, IndexRunStatus.Failed)]
+    public async Task A_queued_run_that_cannot_start_is_tried_again_and_then_fails(int failures, IndexRunStatus expected)
+    {
+        var lanes = new HookedLanes(call => call <= failures ? throw new IOException("simulated: no lane") : Task.CompletedTask);
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddSingleton<IIndexingLanes>(lanes));
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            await WaitForEndAsync(env, coordinator, run);
+        }
+        finally
+        {
+            // Waits for the worker, which writes the audit entry after the final state.
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        var ended = Assert.Single(await RunsAsync(env, "p"));
+        Assert.Equal(expected, ended.Status);
+        Assert.Equal(expected == IndexRunStatus.Failed ? "simulated: no lane" : null, ended.Error);
+        Assert.True(lanes.Calls > 1, "the start was tried again");
+        Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, ended.Id, "indexing.run-finished", Ct));
+    }
+
+    /// <summary>A cancellation while a worker holds the run, at each step around the pipeline (during it: <see cref="Running_runs_can_be_cancelled"/>).</summary>
+    [Theory]
+    [InlineData("admission", false, IndexRunStatus.Cancelled)]
+    [InlineData("started", false, IndexRunStatus.Cancelled)]
+    [InlineData("started", true, IndexRunStatus.Cancelled)]
+    [InlineData("completed", false, IndexRunStatus.Succeeded)]
+    public async Task A_cancellation_at_any_step_leaves_one_final_state(string step, bool pauseFirst, IndexRunStatus expected)
+    {
+        var reached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task AtAsync(string current)
+        {
+            if (current != step) return Task.CompletedTask;
+            reached.TrySetResult();
+            return release.Task;
+        }
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s =>
+        {
+            s.AddSingleton<IIndexingLanes>(new HookedLanes(_ => AtAsync("admission")));
+            s.AddEventHook(e => e switch
+            {
+                IndexRunStarted => AtAsync("started"),
+                IndexRunCompleted => AtAsync("completed"),
+                _ => Task.CompletedTask,
+            });
+        });
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            await reached.Task.WaitAsync(Generous, Ct);
+            if (pauseFirst) Assert.True(await coordinator.PauseAsync(run.Id, Ct));
+            Assert.True(await coordinator.CancelAsync(run.Id, Ct));
+            release.TrySetResult();
+            // The only worker takes the next run after it is done with the cancelled one.
+            await AssertNextRunSucceedsAsync(env, coordinator, run);
+            var ended = await IndexRunFaults.RunAsync(env, run.Id, Ct);
+            Assert.Equal(expected, ended.Status);
+            Assert.NotNull(ended.FinishedAt);
+            Assert.Equal(step == "admission", ended.StartedAt is null);
+            Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-cancelled", Ct));
+            Assert.Equal(step == "admission" ? 0 : 1, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+        }
+        finally
+        {
+            release.TrySetResult();
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task A_run_that_is_starting_when_the_application_stops_is_interrupted()
+    {
+        var reached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddEventHook(e =>
+        {
+            if (e is not IndexRunStarted) return Task.CompletedTask;
+            reached.TrySetResult();
+            return release.Task;
+        }));
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+        await reached.Task.WaitAsync(Generous, Ct);
+        var stop = coordinator.StopAsync(CancellationToken.None);
+        release.TrySetResult();
+        await stop;
+        var ended = await IndexRunFaults.RunAsync(env, run.Id, Ct);
+        Assert.Equal(IndexRunStatus.Interrupted, ended.Status);
+        Assert.NotNull(ended.FinishedAt);
+        Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+    }
+
+    /// <summary>The client goes away right after its run was stored: the stored run is still worked on, and its audit entry is written.</summary>
+    [Fact]
+    public async Task A_stored_run_is_processed_when_its_request_is_cancelled()
+    {
+        using var request = new CancellationTokenSource();
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddInterceptor(new AfterSave(db =>
+        {
+            if (db.ChangeTracker.Entries<IndexRun>().Any(e => e.Entity.Status == IndexRunStatus.Queued)) request.Cancel();
+        })));
+        await CreateAsync(env, "p", await DocsAsync(env, "p"), IndexingMode.Manual);
+        using var coordinator = Coordinator(env, scheduling: false);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            try { await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", request.Token); }
+            catch (OperationCanceledException) { /* the caller is gone */ }
+            Assert.True(request.IsCancellationRequested);
+            var ended = await WaitForRunAsync(env, "p", Finished, "the stored run");
+            Assert.Equal(IndexRunStatus.Succeeded, ended.Status);
+            Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, ended.Id, "indexing.run-queued", Ct));
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
     [Fact]
     public async Task Startup_indexing_queues_scheduled_projects_but_not_manual_ones()
     {
