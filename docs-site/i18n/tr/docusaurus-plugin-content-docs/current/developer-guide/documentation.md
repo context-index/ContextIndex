@@ -258,8 +258,9 @@ veya alt bilginin metinlerini değiştirdikten sonra JSON dosyalarını `npm run
 
 Kurallar:
 
-- **Almanca**: samimi "du" hitabı ve İsviçre yazımı ("ß" kullanılmaz). **Arapça**: Modern Standart Arapça. Diğer diller ürünün
-  kendi çevirisinin üslubunu izler (bkz. [Yerelleştirme](./localization.md#translation-rules)).
+- **Tüm diller, ürünün yaptığı gibi okura samimi hitap eder** (bkz. [Yerelleştirme](./localization.md#translation-rules)):
+  Almanca "du" ve İsviçre yazımı ("ß" kullanılmaz), İtalyanca "tu", İspanyolca "tú"; Fransızca, Portekizce, Yunanca ve Türkçe, dönüştürülene
+  kadar mevcut resmî hitaplarını korur. **Arapça**: Modern Standart Arapça.
 - **Arayüz etiketleri**, ürünün ilgili dilde gösterdiği biçimde aynen yazılır:
   `SharedResource.<lang>.resx` dosyasından alınır; böylece belgeler ekranla eşleşir.
 - Kodu, komutları, tanımlayıcıları, yapılandırma anahtarlarını, dosya adlarını, URL'leri, ön bilgi anahtarlarını, bileşen prop'larını (`name`, `region`),

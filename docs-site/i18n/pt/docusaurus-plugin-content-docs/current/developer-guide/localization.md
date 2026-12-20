@@ -180,11 +180,28 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
 - **Alemão**: o tratamento informal («du», «dein», «dir»; imperativos como «Wähle», «Speichere»; «du» em minúsculas) e a ortografia
   suíça: nunca «ß» («Grösse», «schliessen»). As formas «Sie», «Ihr» e «Ihnen» com maiúscula não são permitidas em lado nenhum: uma frase que comece
   com «Sie» no sentido de «eles/elas» deve antes nomear o sujeito («Diese Ordner werden …»), para não poder ser interpretada como tratamento formal.
-- **Italiano** trata o utilizador por «tu» (imperativos como «Seleziona», «puoi», «tuo»); as etiquetas e instruções nas
-  páginas de administração podem usar o infinitivo impessoal.
-- **Francês, espanhol, português, grego e turco** usam o registo formal (vous, usted, a terceira pessoa «Selecione»/«pode»,
-  εσείς, siz). **Árabe** usa o árabe-padrão moderno na segunda pessoa do singular masculino (botões com nomes verbais: حذف، حفظ).
-  `pt` usa vocabulário do português europeu. **Turco**: nunca acrescente um sufixo de caso a um marcador de posição; reformule a frase.
+- **Todos os idiomas tratam o utilizador de forma informal**, no painel, na referência da API e da CLI, na documentação, no site, na loja
+  e nos e-mails: alemão «du», italiano «tu», francês «tu», espanhol «tú», português «tu», grego «εσύ», turco «sen»; o árabe continua a ser
+  o árabe-padrão moderno na segunda pessoa do singular masculino. As formas aprovadas constam da entrada `you` do glossário:
+  - **Italiano**: «tu» (imperativos como «Seleziona», «puoi», «tuo»); as etiquetas e instruções nas páginas de administração podem usar o
+    infinitivo impessoal. Nunca «Lei», «Suo» nem o imperativo formal («Selezioni»).
+  - **Espanhol**: «tú» (imperativos «Elige», «Introduce», «Haz clic», «Consulta»; «puedes», «tu proyecto»; na negativa «No cierres»;
+    «¿Quieres…?», «Asegúrate», «Inténtalo»). Nunca «usted», «Elija», «Haga clic», «¿Desea…?», «Asegúrese». «Su» mantém-se quando significa
+    «seu», «sua» ou «deles».
+  - **Francês** (em conversão): «tu» («Sélectionne», «tu peux», «ton projet»), nunca «vous», «votre» nem imperativos em «-ez».
+  - **Português** (europeu, em conversão): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), nunca «você», «o seu»
+    referido ao leitor nem o imperativo da terceira pessoa («Selecione»).
+  - **Grego** (em conversão): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), nunca «εσείς», «σας» nem «Επιλέξτε».
+  - **Turco** (em conversão): «sen» («Seç», «seçebilirsin», «projen»), nunca «siz», «-iniz» nem imperativos em «-in». Nunca acrescente um
+    sufixo de caso a um marcador de posição; reformule a frase.
+  - **Árabe**: botões com nomes verbais (حذف، حفظ). `pt` usa vocabulário do português europeu.
+
+  Um idioma que ainda não foi convertido mantém o seu registo formal atual em todos os textos até à sua conversão, para que nenhuma página
+  misture os dois. `FormOfAddressTests` falha perante um indicador formal em qualquer texto da interface, texto da referência da API e da CLI
+  e página de documentação de um idioma convertido (a lista `FormOfAddressTests.Converted`; durante a conversão de outro idioma,
+  `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` verifica-o também) e conta os indicadores que restam nos outros (`Formal_markers_left_per_language`,
+  também escrito no ficheiro indicado por `CONTEXTINDEX_ADDRESS_REPORT`). As palavras que também são formas da terceira pessoa («puede», «su»,
+  «pode») não são indicadores: converta-as lendo a frase.
 - Os textos que o utilizador envia a um assistente de IA (prompts sugeridos no chat, o prompt gerado para o pgvector) podem dirigir-se ao assistente
   de forma informal.
 - Pontuação do idioma: espanhol `¿…?`, grego `;` como ponto de interrogação, árabe `؟ ؛ ،`, francês com espaço inseparável antes de
@@ -233,7 +250,8 @@ A interface em árabe deve ler-se como se tivesse sido escrita em árabe, e não
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Use o texto no componente através de `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Nunca
    escreva texto em inglês na marcação: `LocalizationTests` falha quando o encontra (os nomes de produtos e protocolos constam de uma pequena lista de permissões). `TranslationStyleTests`
-   falha quando uma tradução mantém prosa em inglês, um idioma mistura formas de tratamento, o espanhol, o grego ou o árabe não usam os seus próprios
+   falha quando uma tradução mantém prosa em inglês, um idioma mistura formas de tratamento (`FormOfAddressTests`: um idioma convertido usa
+   uma forma de tratamento formal), o espanhol, o grego ou o árabe não usam os seus próprios
    pontos de interrogação (no árabe, também a vírgula e o ponto e vírgula), ou o árabe usa «شيفرة» em vez de «الكود» (consulte
    [Estilo do árabe](#arabic-style)).
 4. Execute as verificações dos recursos:
@@ -283,6 +301,7 @@ A referência da API em `/api/docs` (Scalar) segue o idioma da interface do pedi
 | Classe de testes | Conjunto de testes | Verificações |
 |---|---|---|
 | `LanguageTests` | Web (bUnit) | Nove idiomas com bandeiras, nomes nativos e um ficheiro de recursos para cada um; para cada idioma, nenhuma chave que o inglês não tenha (uma chave que falte ao idioma fica pendente), sem valores vazios e com os mesmos marcadores de posição; todas as cadeias de formatação são apresentadas com argumentos de exemplo (sem `FormatException`; os textos com plurais também com as contagens 0, 1, 2, 3, 11, 100 e 1234); todos os textos com plurais fornecem exatamente as categorias do respetivo idioma; todas as mensagens dos serviços são traduzidas; o alemão usa «du» e a ortografia suíça; as chaves em falta recorrem ao inglês; o árabe usa formatação com algarismos latinos e o calendário gregoriano; o seletor lista todos os idiomas e apresenta o atual; `<html>` tem o idioma e a direção; os ícones direcionais são espelhados; os tipos de letra abrangem grego e árabe |
+| `FormOfAddressTests` | Web (bUnit) | Cada idioma convertido (`Converted`, mais `CONTEXTINDEX_ADDRESS_LANGUAGES`) não usa nenhum indicador formal nos textos da interface, nos textos da referência da API e da CLI e nas páginas de documentação; os indicadores de cada idioma encontram as formas formais e deixam as informais; os indicadores que restam em cada idioma são contados |
 | `LocalizationTests` | Web (bUnit) | As mensagens dos serviços têm recursos com os mesmos marcadores de posição e são apresentadas na cultura da interface; a marcação dos componentes não contém inglês escrito diretamente no código |
 | `PageAndResourceTests` | Web (bUnit) | Todas as chaves usadas num componente existem em inglês (noutro idioma, uma chave em falta fica pendente) |
 | `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` nos nove idiomas sem chaves a mais (uma em falta fica pendente), com trechos de código, marcadores de posição e linhas Markdown correspondentes; ortografia suíça no alemão; interface do Scalar incorporada ou fornecida para cada idioma |

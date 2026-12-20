@@ -180,11 +180,29 @@ Les autres écritures utilisent les polices du système en repli. Les textes qui
 - **Allemand** : utilisez le tutoiement (« du », « dein », « dir » ; des impératifs comme « Wähle », « Speichere » ; « du » en minuscules) et l'orthographe
   suisse : jamais de « ß » (« Grösse », « schliessen »). Les formes avec majuscule « Sie », « Ihr » et « Ihnen » sont interdites partout : une phrase qui commence
   par « Sie » au sens de « ils/elles » nomme son sujet à la place (« Diese Ordner werden … »), pour éviter toute lecture comme vouvoiement.
-- **Italien** : adressez-vous à l'utilisateur avec « tu » (des impératifs comme « Seleziona », « puoi », « tuo ») ; les libellés et les instructions des
-  pages d'administration peuvent employer l'infinitif impersonnel.
-- **Français, espagnol, portugais, grec et turc** : utilisez le registre formel (vous, usted, la troisième personne « Selecione »/« pode »,
-  εσείς, siz). **Arabe** : utilisez l'arabe standard moderne à la deuxième personne du masculin singulier (boutons sous forme de noms verbaux : حذف، حفظ).
-  `pt` utilise le vocabulaire du portugais européen. **Turc** : n'ajoutez jamais de suffixe de cas à un paramètre de substitution ; reformulez.
+- **Toutes les langues s'adressent à l'utilisateur de manière informelle**, dans le tableau de bord, la référence de l'API et de la CLI, la
+  documentation, le site web, la boutique et les e-mails : allemand « du », italien « tu », français « tu », espagnol « tú », portugais « tu », grec « εσύ »,
+  turc « sen » ; l'arabe reste l'arabe standard moderne à la deuxième personne du masculin singulier. Les formes approuvées figurent dans l'entrée `you`
+  du glossaire :
+  - **Italien** : « tu » (des impératifs comme « Seleziona », « puoi », « tuo ») ; les libellés et les instructions des pages d'administration peuvent
+    employer l'infinitif impersonnel. Jamais « Lei », « Suo » ni l'impératif de politesse (« Selezioni »).
+  - **Espagnol** : « tú » (impératifs « Elige », « Introduce », « Haz clic », « Consulta » ; « puedes », « tu proyecto » ; à la forme négative « No cierres » ;
+    « ¿Quieres…? », « Asegúrate », « Inténtalo »). Jamais « usted », « Elija », « Haga clic », « ¿Desea…? », « Asegúrese ». « Su » reste là où il signifie
+    « son », « sa » ou « leur ».
+  - **Français** (en cours de conversion) : « tu » (« Sélectionne », « tu peux », « ton projet »), jamais « vous », « votre » ni d'impératifs en « -ez ».
+  - **Portugais** (européen, en cours de conversion) : « tu » (« Seleciona », « podes », « o teu projeto », « Tens a certeza? »), jamais « você », « o seu »
+    au sens de « votre » ni l'impératif à la troisième personne (« Selecione »).
+  - **Grec** (en cours de conversion) : « εσύ » (« Επίλεξε », « μπορείς », « το έργο σου »), jamais « εσείς », « σας » ni « Επιλέξτε ».
+  - **Turc** (en cours de conversion) : « sen » (« Seç », « seçebilirsin », « projen »), jamais « siz », « -iniz » ni d'impératifs en « -in ». N'ajoutez
+    jamais de suffixe de cas à un paramètre de substitution ; reformulez.
+  - **Arabe** : boutons sous forme de noms verbaux (حذف، حفظ). `pt` utilise le vocabulaire du portugais européen.
+
+  Une langue qui n'est pas encore convertie conserve son registre formel actuel dans tous les textes jusqu'à sa conversion, afin qu'aucune page ne
+  mélange les deux. `FormOfAddressTests` échoue en présence d'un marqueur formel dans tout texte de l'interface, tout texte de la référence de l'API
+  et de la CLI et toute page de documentation d'une langue convertie (la liste `FormOfAddressTests.Converted` ; pendant la conversion d'une autre
+  langue, `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` la vérifie aussi) et compte les marqueurs restants dans les autres (`Formal_markers_left_per_language`,
+  également écrit dans le fichier indiqué par `CONTEXTINDEX_ADDRESS_REPORT`). Les mots qui sont aussi des formes de la troisième personne (« puede »,
+  « su », « pode ») ne sont pas des marqueurs : convertissez-les en lisant la phrase.
 - Les textes que l'utilisateur envoie à un assistant IA (suggestions de prompts de chat, prompt pgvector généré) peuvent s'adresser à l'assistant
   de manière informelle.
 - Respectez la ponctuation de la langue : espagnol `¿…?`, grec `;` comme point d'interrogation, arabe `؟ ؛ ،`, espace insécable en français avant
@@ -233,7 +251,8 @@ L'interface arabe doit se lire comme si elle avait été écrite en arabe, et no
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Utilisez le texte dans le composant via `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). N'écrivez jamais
    de texte anglais dans le balisage : `LocalizationTests` échoue dans ce cas (les noms de produits et de protocoles figurent dans une courte liste d'autorisation). `TranslationStyleTests`
-   échoue lorsqu'une traduction conserve de la prose anglaise, qu'une langue mélange tutoiement et vouvoiement, que l'espagnol, le grec ou l'arabe n'utilisent pas leurs propres
+   échoue lorsqu'une traduction conserve de la prose anglaise, qu'une langue mélange tutoiement et vouvoiement (`FormOfAddressTests` : une langue convertie
+   emploie une forme de politesse), que l'espagnol, le grec ou l'arabe n'utilisent pas leurs propres
    points d'interrogation (ainsi que la virgule et le point-virgule pour l'arabe) ou que l'arabe utilise « شيفرة » au lieu de « الكود » (voir
    [Style arabe](#arabic-style)).
 4. Exécutez les vérifications des ressources :
@@ -283,6 +302,7 @@ La référence de l'API à l'adresse `/api/docs` (Scalar) suit la langue de l'in
 | Classe de test | Suite | Vérifications |
 |---|---|---|
 | `LanguageTests` | Web (bUnit) | Neuf langues avec drapeaux, noms natifs et un fichier de ressources chacune ; pour chaque langue, aucune clé absente de l'anglais (une clé qui manque à la langue est en attente), aucune valeur vide et mêmes paramètres de substitution ; chaque chaîne de format s'affiche avec des arguments d'exemple (aucune `FormatException` ; les textes au pluriel sont aussi testés avec les nombres 0, 1, 2, 3, 11, 100 et 1234) ; chaque texte au pluriel fournit exactement les catégories de sa langue ; chaque message de service est traduit ; l'allemand utilise « du » et l'orthographe suisse ; les clés manquantes utilisent l'anglais en repli ; l'arabe utilise des chiffres latins et le calendrier grégorien pour le formatage ; le sélecteur répertorie toutes les langues et affiche la langue actuelle ; `<html>` indique la langue et le sens d'écriture ; les icônes directionnelles s'inversent ; les polices couvrent le grec et l'arabe |
+| `FormOfAddressTests` | Web (bUnit) | Chaque langue convertie (`Converted`, plus `CONTEXTINDEX_ADDRESS_LANGUAGES`) n'utilise aucun marqueur formel dans ses textes d'interface, ses textes de la référence de l'API et de la CLI et ses pages de documentation ; les marqueurs de chaque langue trouvent les formes formelles et laissent les formes informelles ; les marqueurs restants par langue sont comptés |
 | `LocalizationTests` | Web (bUnit) | Les messages de service disposent de ressources avec les mêmes paramètres de substitution et s'affichent dans la culture de l'interface ; le balisage des composants ne contient aucun texte anglais codé en dur |
 | `PageAndResourceTests` | Web (bUnit) | Chaque clé utilisée dans un composant existe en anglais (dans une autre langue, une clé manquante est en attente) |
 | `ApiDocsResourceTests` | Web (bUnit) | Fichiers `ApiDocs.*.resx` dans les neuf langues sans clés résiduelles (une clé manquante est en attente), avec des passages de code, paramètres de substitution et lignes Markdown correspondants ; orthographe suisse en allemand ; interface de Scalar intégrée ou fournie pour chaque langue |

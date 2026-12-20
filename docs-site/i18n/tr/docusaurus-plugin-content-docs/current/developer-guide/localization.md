@@ -180,11 +180,28 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
 - **Almanca**: samimi hitap ("du", "dein", "dir"; "Wähle", "Speichere" gibi emir kipleri; küçük harfle "du") ve İsviçre
   yazımı: asla "ß" kullanmayın ("Grösse", "schliessen"). Büyük harfle başlayan "Sie", "Ihr" ve "Ihnen" hiçbir yerde kullanılamaz:
   "onlar" anlamındaki "Sie" ile başlayan bir cümlede bunun yerine özne açıkça belirtilir ("Diese Ordner werden …"); böylece cümle resmî hitap olarak okunamaz.
-- **İtalyanca**, kullanıcıya "tu" ile hitap eder ("Seleziona" gibi emir kipleri, "puoi", "tuo"); yönetim sayfalarındaki etiketler ve talimatlar
-  kişisiz mastar biçimini kullanabilir.
-- **Fransızca, İspanyolca, Portekizce, Yunanca ve Türkçe**, resmî hitap kullanır (vous, usted, üçüncü kişi "Selecione"/"pode",
-  εσείς, siz). **Arapça**, eril tekil ikinci kişiyle Modern Standart Arapçadır (düğmelerde fiil isimleri: حذف، حفظ).
-  `pt`, Avrupa Portekizcesi sözcük dağarcığını kullanır. **Türkçe**: yer tutucuya asla hâl eki eklemeyin; bunun yerine ifadeyi yeniden kurun.
+- **Tüm diller kullanıcıya samimi hitap eder**; bu kural panoyu, API ve CLI başvurusunu, belgeleri, web sitesini, mağazayı ve e-postaları
+  kapsar: Almanca "du", İtalyanca "tu", Fransızca "tu", İspanyolca "tú", Portekizce "tu", Yunanca "εσύ", Türkçe "sen"; Arapça, eril tekil
+  ikinci kişiyle Modern Standart Arapça olarak kalır. Onaylanmış biçimler sözlükteki `you` maddesinde yer alır:
+  - **İtalyanca**: "tu" ("Seleziona" gibi emir kipleri, "puoi", "tuo"); yönetim sayfalarındaki etiketler ve talimatlar kişisiz mastar
+    biçimini kullanabilir. Asla "Lei", "Suo" veya resmî emir kipi ("Selezioni") kullanılmaz.
+  - **İspanyolca**: "tú" ("Elige", "Introduce", "Haz clic", "Consulta" emir kipleri; "puedes", "tu proyecto"; olumsuz "No cierres";
+    "¿Quieres…?", "Asegúrate", "Inténtalo"). Asla "usted", "Elija", "Haga clic", "¿Desea…?", "Asegúrese" kullanılmaz. "Su", "onun" veya
+    "onların" anlamına geldiği yerlerde kalır.
+  - **Fransızca** (dönüştürülüyor): "tu" ("Sélectionne", "tu peux", "ton projet"); asla "vous", "votre" veya "-ez" emir kipleri kullanılmaz.
+  - **Portekizce** (Avrupa Portekizcesi, dönüştürülüyor): "tu" ("Seleciona", "podes", "o teu projeto", "Tens a certeza?"); asla "você",
+    "sizin" anlamında "o seu" veya üçüncü kişi emir kipi ("Selecione") kullanılmaz.
+  - **Yunanca** (dönüştürülüyor): "εσύ" ("Επίλεξε", "μπορείς", "το έργο σου"); asla "εσείς", "σας" veya "Επιλέξτε" kullanılmaz.
+  - **Türkçe** (dönüştürülüyor): "sen" ("Seç", "seçebilirsin", "projen"); asla "siz", "-iniz" veya "-in" emir kipleri kullanılmaz. Yer tutucuya
+    asla hâl eki eklemeyin; bunun yerine ifadeyi yeniden kurun.
+  - **Arapça**: düğmelerde fiil isimleri (حذف، حفظ). `pt`, Avrupa Portekizcesi sözcük dağarcığını kullanır.
+
+  Henüz dönüştürülmemiş bir dil, hiçbir sayfada iki hitap biçimi karışmasın diye dönüştürülene kadar her metinde mevcut resmî hitabını
+  korur. `FormOfAddressTests`, dönüştürülmüş bir dilin herhangi bir arayüz metninde, API ve CLI başvurusu metninde veya belge sayfasında resmî
+  hitap işareti bulduğunda başarısız olur (`FormOfAddressTests.Converted` listesi; başka bir dil dönüştürülürken
+  `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` o dili de denetler) ve diğer dillerde kalan işaretleri sayar (`Formal_markers_left_per_language`; sonuç
+  ayrıca `CONTEXTINDEX_ADDRESS_REPORT` ile belirtilen dosyaya yazılır). Aynı zamanda üçüncü kişi biçimi olan sözcükler ("puede", "su", "pode")
+  işaret sayılmaz: bunları cümleyi okuyarak dönüştürün.
 - Kullanıcının bir yapay zekâ asistanına gönderdiği metinler (önerilen sohbet istemleri, oluşturulan pgvector istemi), asistana
   samimi bir dille hitap edebilir.
 - Dilin noktalama işaretleri: İspanyolcada `¿…?`, Yunancada soru işareti olarak `;`, Arapçada `؟ ؛ ،`, Fransızca arayüz metinlerinde
@@ -232,7 +249,8 @@ Arapça arayüz, İngilizceden sözcük sözcük çevrilmiş gibi değil, Arapç
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullanın (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
    İngilizce metin yazmayın: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
-   bir çeviride İngilizce düz metin kaldığında, bir dilde hitap biçimleri karıştığında veya İspanyolca, Yunanca ya da Arapçada dile özgü
+   bir çeviride İngilizce düz metin kaldığında, bir dilde hitap biçimleri karıştığında (`FormOfAddressTests`: dönüştürülmüş
+   bir dil resmî bir biçim kullandığında) veya İspanyolca, Yunanca ya da Arapçada dile özgü
    soru işaretleri eksik olduğunda (Arapçada ayrıca virgül ve noktalı virgül) ya da Arapça "الكود" yerine "شيفرة" kullandığında başarısız olur
    (bkz. [Arapça üslup](#arabic-style)).
 4. Kaynak denetimlerini çalıştırın:
@@ -282,6 +300,7 @@ gerektiren metinleri belirtir. Bkz. [API başvurusu](#the-api-reference).
 | Test sınıfı | Test paketi | Denetimler |
 |---|---|---|
 | `LanguageTests` | Web (bUnit) | Bayrakları, kendi dilindeki adları ve her biri için bir kaynak dosyasıyla dokuz dil; her dil için İngilizcede olmayan anahtar bulunmaması (dilde eksik olan anahtar beklemededir), boş değer bulunmaması ve aynı yer tutucular; her biçim dizesinin örnek argümanlarla oluşturulması (`FormatException` olmaması; çoğul metinler için ayrıca 0, 1, 2, 3, 11, 100 ve 1234 sayıları); her çoğul metnin tam olarak kendi dilinin kategorilerini sağlaması; her servis mesajının çevrilmesi; Almancanın "du" hitabını ve İsviçre yazımını kullanması; eksik anahtarlar için İngilizce kullanılması; Arapçanın Latin rakamları ve Miladi takvimle biçimlendirilmesi; seçicinin her dili listelemesi ve geçerli dili göstermesi; `<html>` öğesinin dil ve yön içermesi; yön belirten simgelerin aynalanması; yazı tiplerinin Yunan ve Arap yazı sistemlerini kapsaması |
+| `FormOfAddressTests` | Web (bUnit) | Dönüştürülmüş her dilin (`Converted` ve ayrıca `CONTEXTINDEX_ADDRESS_LANGUAGES`) arayüz metinlerinde, API ve CLI başvurusu metinlerinde ve belge sayfalarında resmî hitap işareti kullanmaması; her dilin işaretlerinin resmî biçimleri bulması ve samimi biçimlere dokunmaması; dil başına kalan işaretlerin sayılması |
 | `LocalizationTests` | Web (bUnit) | Servis mesajlarının aynı yer tutucuları içeren kaynaklara sahip olması ve arayüz kültüründe gösterilmesi; bileşen işaretlemesinin doğrudan yazılmış İngilizce içermemesi |
 | `PageAndResourceTests` | Web (bUnit) | Bir bileşende kullanılan her anahtarın İngilizcede bulunması (başka bir dilde eksik olan beklemededir) |
 | `ApiDocsResourceTests` | Web (bUnit) | Dokuz dilin tümünde artık anahtar içermeyen (eksik olan beklemededir) ve kod aralıkları, yer tutucular ve Markdown satırları eşleşen `ApiDocs.*.resx`; Almancada İsviçre yazımı; Scalar arayüzünün her dil için yerleşik olması veya sağlanması |

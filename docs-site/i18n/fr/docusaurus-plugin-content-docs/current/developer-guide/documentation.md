@@ -259,8 +259,9 @@ les traductions existantes et ajoute les nouvelles clés avec le texte anglais).
 
 Conventions :
 
-- **Allemand** : tutoiement « du » et orthographe suisse (sans « ß »). **Arabe** : arabe standard moderne. Les autres langues suivent le ton de la
-  traduction du produit lui-même (voir [Localisation](./localization.md#translation-rules)).
+- **Toutes les langues s'adressent au lecteur de manière informelle**, comme le produit (voir [Localisation](./localization.md#translation-rules)) :
+  allemand « du » et orthographe suisse (sans « ß »), italien « tu », espagnol « tú » ; le français, le portugais, le grec et le turc conservent leur
+  registre formel actuel jusqu'à leur conversion. **Arabe** : arabe standard moderne.
 - **Les libellés de l'interface** sont écrits exactement comme le produit les affiche dans la langue concernée : reprenez-les dans
   `SharedResource.<lang>.resx`, afin que la documentation corresponde à l'écran.
 - Conservez le code, les commandes, les identifiants, les clés de configuration, les noms de fichiers, les URL, les clés de l'en-tête de métadonnées, les propriétés des composants (`name`, `region`),
