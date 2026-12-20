@@ -110,7 +110,7 @@ check in the pilot all the same.
 | B1 | Every variant became `outdated` although nothing looked different | Shared code changed (`ci.js`, side navigation); package versions were suspected, but are not in the fingerprint | Compare a sample, then `media confirm` | `media affected` before the change is merged | `media-bind`, `agent-p1-integration` |
 | B2 | One edit in the capture code made hundreds or thousands of variants outdated | `DocsShots.cs` counts for all, `DocsScenario.cs` for 39 screenshots, a line outside a capture call for its whole file (`DocsWorkspace.cs`: 1,908 variants) | Edit inside the capture call; put new code into a new file | `media affected` before and after the edit | `shots-userguard`, `wizard-investigation` |
 | B3 | A wrong picture was marked `valid` | `valid` says that the sources have not changed. It does not say that the picture is right | Open the picture | The pilot and the sample of 6 | `shots-pc1-gpu` |
-| B4 | The old, wrong picture stayed after a new capture | A nearly equal picture is `preserved` (at most 0.05 % of the pixels differ) | Put a **valid** 1×1 WebP in its place first | The log says "preserved" for a picture you wanted to replace | `shots-finish` |
+| B4 | The old, wrong picture stayed after a new capture | A nearly equal picture is `preserved` (at most 0.05 % of the pixels differ). A masked id is that small: three PCI addresses were 0.011 % | Put a **valid** 1×1 WebP in its place first | The log says "preserved" for a picture you wanted to replace | `shots-finish` |
 | B5 | All 40 variants failed in composition | The placeholder of B4 could not be decoded as a picture | A valid WebP, then `--compose-only`: the captures were good | "The source image cannot be decoded" in the log | `shots-finish`, log `hw-en` |
 | B6 | A broken or old picture was accepted as new | The capture was missing, and the composer used the mark positions or the capture of an earlier run | The composer refuses it; old captures are deleted first | The log has a "captured" line for every picture | `e26b18533`, `d5d334109` |
 | B7 | A changed page stayed `valid` (`notifications/types`) | Its content comes from backend data, which the fingerprint does not contain | Regenerate it by `--id` | Ask which pages list the thing you added | `beta4-integration` |
@@ -127,14 +127,15 @@ check in the pilot all the same.
 
 | Id | Problem | Cause | Fix | Early check | Source |
 |---|---|---|---|---|---|
-| C1 | `plugins/acceleration` shows the real hardware id of the graphics card, in 18 pictures | The page prints the device id, and nothing masks it | **Open:** mask it in the capture code, retake the 18 pictures | `check-identifiers.mjs --captures` | `shots-finish`; `PluginAccelerationSection.razor` |
+| C1 | `plugins/acceleration` shows the real hardware id of the graphics card, in 18 pictures | The page prints the device id, and nothing masked it | `ShownPaths.cs` shows its digits as zeros in every capture; the 18 pictures were taken again | `check-identifiers.mjs --captures` | `shots-finish`; `c2966210d`, `f9c06bd9e` |
 | C2 | No scan reported C1; it was found by eye | The text scan and the OCR scan have no pattern for ids. The page prints `uuid:` and 32 digits **without dashes**, so a usual UUID pattern misses it too | `check-identifiers.mjs` knows both forms | Its test | logs `staging-scan`, `privacy.mjs` |
-| C3 | The page text of three more pages holds the same id, but the English pictures do not show it (`ai-models/tab-settings`, `embeddings/hardware`, `embeddings/tab-acceleration`) | The text is in a closed section or below the faded edge | Do not retake them for that; mask the id when you edit those captures | Open the picture before you act on a finding | `check-identifiers.mjs`, 2026-12-20 |
-| C4 | `settings/tab-indexing-search` shows the PCI addresses of the graphics cards | The page prints the device key | **Open** (a bus position, not a serial number) | `check-identifiers.mjs --captures` | as C3 |
+| C3 | The page text of three more pages holds the same id, but the English pictures do not show it (`ai-models/tab-settings`, `embeddings/hardware`, `embeddings/tab-acceleration`) | The text is in a closed section or below the faded edge | Do not retake them for that: all 54 pictures were checked, none shows it. New captures are masked (C1) | Open the picture before you act on a finding | `check-identifiers.mjs`, 2026-12-20 |
+| C4 | `settings/tab-indexing-search` shows the PCI addresses of the graphics cards | The page prints the device key; the scan reported it only as "look", and the OCR missed the small type | `hidePciAddresses: true` in the capture call: every address is shown as `pci:0000:00:00.0`. The scan reports an unmasked one as an error. The pictures are retaken after the owner has approved the pilot | `check-identifiers.mjs --captures` | as C3; `shots-pci-mask` |
 | C5 | Captures were refused because of the word "worker" | The Windows user name of the second computer is an ordinary word, and the guard looked for it anywhere | It counts only beside `\`, `/`, `@` or `~`, on `maintainer/shots-userguard` | Use an account whose name is not a word | `b9e1dc751` |
 | C6 | 16 of 6,228 pictures were reported for "an e-mail address" | False alarms: in 13 pictures the OCR read the `01` of the file name `concurrent-burgers-01.png` as an at sign and a letter; the other 3 show no address | None needed | Open the picture before you retake it | log `staging-scan` |
 | C7 | The list of private names held only two project names | Nobody had added the names of the second computer | Extended | Read the list before the scan: every computer and user that made pictures | `docs-images-url` |
 | C8 | A real path was in an `aria-label` | `ShownPaths` replaces texts, field values, placeholders and tooltips, not other attributes | **Open**; not visible in a picture, but in an HTML snapshot | Never publish a snapshot without its own scan | `docs-html-snapshots` |
+| C9 | `plugins/acceleration` shows `uuid:00000000…` of the integrated graphics card, which contains its PCI bus number | `ShownPaths.cs` leaves this form on purpose, so that two cards keep two ids | **Open:** the owner decides whether it is masked like C4 | `check-identifiers.mjs --captures` reports it as a hardware id | `shots-uuid-mask`, `shots-pci-mask` |
 
 ### D. Hardware
 
@@ -170,7 +171,7 @@ check in the pilot all the same.
 
 **Must never appear in a published picture, its file name or its metadata:**
 
-- hardware ids: `uuid:` with 32 digits, `GPU-…`, `luid:`, serial numbers, MAC addresses
+- hardware ids: `uuid:` with 32 digits, `GPU-…`, `luid:`, serial numbers, MAC addresses, PCI addresses (`pci:0000:…`, owner decision 2026-12-20)
 - names of computers and users; names of private projects and customers
 - real paths (home folder, work folder, checkout), addresses of the local network
 - licence keys, API keys, tokens, passwords, connection strings with a password
@@ -188,7 +189,8 @@ shortened demo keys, and the licensor's name on the licence page.
 | User name, home folder, work folder, checkout, computer name | `DocsScenario.cs` (list), `DocsShots.AssertClean` | the capture is **refused** |
 | Computer name on Diagnostics | `AdminHideMachineNameAsync` in `DocsPartC.Administration.cs` | replaced by the instance name |
 | Drives and their sizes | `Docs/DocsResourceProbe.cs` | an example computer |
-| Hardware ids | nowhere yet (C1) | replace the value in the page just before the capture, with zeros in the same form: `uuid:` and 32 zeros |
+| Hardware ids (`uuid:`, `GPU-…`, `nvidia:…`, `MIG-…`) | `Docs/ShownPaths.cs`, every capture | zeros in the same form: `uuid:` and 32 zeros |
+| PCI addresses of the graphics devices | `HidePciAddressesAsync` in `DocsPartC.cs`, for a page capture with `hidePciAddresses: true` | shown as `pci:0000:00:00.0` |
 
 Mask in the capture code, never in the product. `ShownPaths.cs` and `DocsShots.cs` belong to the capture engine: a change there makes all pictures outdated
 (B2), so mask a single page inside its own capture.

@@ -40,7 +40,7 @@ export const KINDS = [
   {what: 'a hardware id (uuid:, luid:, nvidia: or GPU-)', pattern: new RegExp(`\\b(?:(?:uuid|luid|nvidia):(?:GPU-)?(?:${UUID}|(?:0x)?${HEX}{8,32})|GPU-${UUID})\\b`, 'gi'), harmless: isPlaceholder, source: 'error', capture: 'error'},
   {what: 'a UUID', pattern: new RegExp(`(?<![\\w:-])${UUID}(?![\\w-])`, 'gi'), harmless: isPlaceholder, source: 'error', capture: 'look'},
   {what: 'a MAC address', pattern: new RegExp(`(?<![0-9a-z:-])(?:${HEX}{2}:){5}${HEX}{2}(?![0-9a-z:-])|(?<![0-9a-z:-])(?:${HEX}{2}-){5}${HEX}{2}(?![0-9a-z:-])`, 'gi'), harmless: value => isPlaceholder(value) || isExampleMac(value), source: 'error', capture: 'error'},
-  {what: 'a PCI address', pattern: new RegExp(`\\bpci:${HEX}{4}:${HEX}{2}:${HEX}{2}\\.[0-7]\\b`, 'gi'), harmless: isPlaceholder, source: 'error', capture: 'look'},
+  {what: 'a PCI address', pattern: new RegExp(`\\bpci:${HEX}{4}:${HEX}{2}:${HEX}{2}\\.[0-7]\\b`, 'gi'), harmless: isPlaceholder, source: 'error', capture: 'error'},
   {what: 'a private network address', pattern: /(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d.]*\d)/g, harmless: isExampleAddress, source: 'error', capture: 'error'},
   {what: 'a home folder', pattern: /\b[a-z]:[\\/]+users[\\/]+(?!public\b|[<{$%])[\w.-]+|(?<![\w.])\/(?:home|Users)\/(?!contextindex\b|app\b|user\b|you\b)[a-z][\w.-]*/gi, source: 'error', capture: 'error'},
   {what: 'an e-mail address', pattern: /(?<![\w.+-])[\w.+-]+@(?!(?:[\w-]+\.)*(?:example|invalid|test|localhost)\b)[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/gi, source: 'error', capture: 'error'},

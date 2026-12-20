@@ -331,12 +331,13 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
 
     /// <summary>Page view (see <see cref="DocsShots.PageAsync"/>), with the machine name refused.</summary>
     private async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
-        string? until = null, double below = 0, bool fade = false)
+        string? until = null, double below = 0, bool fade = false, bool hidePciAddresses = false)
     {
         if (!shots.Wanted(name) || !variant.Takes(name)) return;
         try
         {
             await PrepareAsync(page, name);
+            if (hidePciAddresses) await HidePciAddressesAsync(page);
             await shots.PageAsync(page, variant, name, url, regions, marks, until, below, fade);
         }
         catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail($"{name} [{variant}]", ex); }
@@ -367,6 +368,21 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         {
             if (resized) await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
         }
+    }
+
+    /// <summary>The PCI address every graphics device is shown with: the form the product prints, all digits zero.</summary>
+    private const string ShownPciAddress = "pci:0000:00:00.0";
+
+    /// <summary>
+    /// The PCI addresses of this computer's graphics devices (<c>pci:&lt;domain&gt;:&lt;bus&gt;:&lt;device&gt;.&lt;function&gt;</c>, the key below a device's
+    /// name) are shown as <see cref="ShownPciAddress"/>. <see cref="DocsShots"/> replaces them before every capture, also after the window was
+    /// resized; they stay replaced for the rest of the run, because the variants of a language share the list.
+    /// </summary>
+    private async Task HidePciAddressesAsync(IPage page)
+    {
+        var found = await page.EvaluateAsync<string[]>(
+            @"() => [...new Set(document.body.textContent.match(/pci:[0-9a-f]{4,8}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]/gi) ?? [])]");
+        foreach (var address in found) shots.Paths.ShowAs(address, ShownPciAddress);
     }
 
     /// <summary>Refuses a capture whose page shows the machine name (the local paths are replaced by <see cref="DocsShots"/>).</summary>
