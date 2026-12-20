@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Collections.Concurrent;
 using System.Threading.Channels;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
@@ -147,7 +148,7 @@ public sealed class IndexingCoordinator(
                 await queue.Writer.WriteAsync(paused.Id, cancellationToken);
                 await AuditAsync(scope, IndexRunAudit.Resumed(paused, byRequest: false), cancellationToken);
                 Engine.IndexingUsage.Resumed(scope.ServiceProvider);
-                logger.LogInformation("Resumed paused indexing run {RunId} for {Project} ({Trigger})", paused.Id, projectId, trigger);
+                logger.LogInformation("Resumed paused indexing run {RunId} for {Project} ({Trigger})", paused.Id, LogText.OneLine(projectId), trigger);
                 return paused;
             }
             var run = new IndexRun { ProjectId = projectId, Trigger = trigger, FullRebuild = fullRebuild, RequestedBy = requestedBy };
@@ -156,7 +157,7 @@ public sealed class IndexingCoordinator(
             await queue.Writer.WriteAsync(run.Id, cancellationToken);
             await PublishAsync(scope, new IndexRunQueued(run), cancellationToken);
             await AuditAsync(scope, IndexRunAudit.Queued(run, merged: false), cancellationToken);
-            logger.LogInformation("Queued indexing run {RunId} for {Project} ({Trigger}, full={Full})", run.Id, projectId, trigger, fullRebuild);
+            logger.LogInformation("Queued indexing run {RunId} for {Project} ({Trigger}, full={Full})", run.Id, LogText.OneLine(projectId), trigger, fullRebuild);
             return run;
         }
         finally
@@ -665,7 +666,7 @@ public sealed class IndexingCoordinator(
         if (completions.TryGetValue(runId, out var done))
         {
             try { await done.Task.WaitAsync(TimeSpan.FromMinutes(2), cancellationToken); }
-            catch (TimeoutException) { logger.LogWarning("Indexing run {RunId} did not stop within 2 minutes; deleting project {Project} anyway", runId, projectId); }
+            catch (TimeoutException) { logger.LogWarning("Indexing run {RunId} did not stop within 2 minutes; deleting project {Project} anyway", runId, LogText.OneLine(projectId)); }
         }
     }
 

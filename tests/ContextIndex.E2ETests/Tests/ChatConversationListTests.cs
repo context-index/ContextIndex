@@ -41,8 +41,8 @@ public sealed class ChatConversationListTests(ChatServerFixture fixture, Playwri
                 {
                     UserId = admin.Id,
                     Title = $"Explain async and await in C# with a long example, part {i + 1}",
-                    CreatedAt = now.AddHours(-i * 20),
-                    UpdatedAt = now.AddHours(-i * 20),
+                    CreatedAt = now.AddHours(-i * 20.0),
+                    UpdatedAt = now.AddHours(-i * 20.0),
                 });
             }
             await db.SaveChangesAsync();

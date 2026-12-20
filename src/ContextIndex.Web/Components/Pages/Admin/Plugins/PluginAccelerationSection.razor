@@ -76,7 +76,7 @@
             @foreach (var pack in (report?.Packs ?? []).Where(p => MatchesPack(p.Name ?? p.PluginName) || MatchesPack(p.Key)))
             {
                 <div class="ci-stack ci-stack-sm" data-testid="plugin-acceleration-pack" data-pack="@pack.Key" data-ui-id="admin.ai-models.hardware.acceleration.pack" data-ui-key="@pack.Key">
-                    <h3 class="ci-h4 ci-m0">@(pack.Name ?? pack.PluginName) <span class="ci-mono ci-xs ci-muted">@pack.Version</span></h3>
+                    <h3 class="ci-h4 ci-m0">@NameText.Or(pack.Name, pack.PluginName) <span class="ci-mono ci-xs ci-muted">@pack.Version</span></h3>
                     @foreach (var problem in pack.Problems)
                     {
                         <p class="ci-m0 ci-small ci-text-2" data-testid="plugin-acceleration-problem">@problem</p>

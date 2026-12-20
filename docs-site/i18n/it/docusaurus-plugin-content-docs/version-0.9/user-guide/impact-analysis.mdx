@@ -1,0 +1,117 @@
+---
+title: Analisi d'impatto
+description: Cosa si rompe se cambia una tabella, una classe o una funzionalità. I parametri, il grafo delle dipendenze con le relative evidenze, il report con l'impatto confermato e possibile, i riferimenti non risolti, i cicli, l'esportazione Mermaid e cosa dimostra e non dimostra il risultato.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Analisi d'impatto** risponde a una domanda: *Se modifico questo elemento, cosa si rompe?* Partendo da un'entità (una tabella, una classe, una funzionalità, un
+endpoint, …), segue le relazioni indicizzate fino a individuare tutto ciò che ne dipende, in tutti i progetti a cui hai accesso in lettura, e distingue
+l'impatto **confermato** dall'impatto **possibile**.
+
+Apri <span class="ci-ui" data-key="NavImpactAnalysis">Analisi d'impatto</span> nella barra laterale (indirizzo `/impact`), oppure usa il pulsante Impatto di un'entità, di una tabella o di
+un'entità correlata in un risultato di ricerca.
+
+<Screenshot
+  name="impact/page"
+  alt="Analisi d'impatto della tabella owners di Spring PetClinic: la domanda, i parametri, la direzione del grafo, il grafo delle dipendenze e il relativo pannello delle evidenze"
+  marks={[
+    {n: 1, region: 'question'},
+    {n: 2, region: 'export'},
+    {n: 3, region: 'parameters'},
+    {n: 4, region: 'direction'},
+    {n: 5, region: 'graph'},
+    {n: 6, region: 'evidence'},
+  ]}
+/>
+
+1. La domanda, con la destinazione: <span class="ci-ui" data-key="ImpactQuestionPrefix">Se modifico</span> **owners**<span class="ci-ui" data-key="ImpactQuestionSuffix">, cosa si rompe?</span> e <span
+   class="ci-ui">Attraversamento limitato su … progetti. L'impatto confermato e quello possibile sono mantenuti separati.</span>
+2. <span class="ci-ui" data-key="DownloadMermaid">Scarica Mermaid</span> e <span class="ci-ui" data-key="CopyMermaid">Copia Mermaid</span>: il diagramma d'impatto come diagramma di flusso Mermaid per
+   Markdown, una wiki o un ticket.
+3. I **parametri**:
+   - <span class="ci-ui" data-key="TargetEntity">Entità di destinazione</span> (<span class="ci-ui" data-key="TargetEntityPlaceholder">table:dbo.orders o Orders</span>): una chiave o un nome esatto. <kbd>/</kbd>
+     porta il cursore in questo campo.
+   - <span class="ci-ui" data-key="GraphMaxDepth">Profondità massima</span>: il numero di relazioni da percorrere, da 1 fino al limite impostato dall'amministratore (limiti del grafo nelle
+     [Impostazioni](../administration/settings)); il valore predefinito proviene dalle stesse impostazioni.
+   - <span class="ci-ui" data-key="MinimumCertainty">Certezza minima</span>: <span class="ci-ui" data-key="CertaintyVerified">verificato</span>, <span class="ci-ui" data-key="CertaintyDocumented">documentato</span> (predefinito) o
+     <span class="ci-ui" data-key="CertaintyInferred">dedotto</span>. Vengono seguite solo le relazioni con un livello di certezza almeno pari a quello selezionato (vedi [Certezza](./knowledge-explorer#certainty)).
+   - <span class="ci-ui" data-key="Analyze">Analizza</span>.
+4. <span class="ci-ui" data-key="GraphDirection">Direzione del grafo</span> per il grafo sottostante: <span class="ci-ui" data-key="DirectionUpstream">A monte (usato da)</span> (predefinito: ciò che dipende dalla
+   destinazione), <span class="ci-ui" data-key="DirectionDownstream">A valle (dipende da)</span> o <span class="ci-ui" data-key="DirectionBoth">Entrambe le direzioni</span>. Modifica solo il grafo,
+   non il report.
+5. Il <span class="ci-ui" data-key="DependencyGraph">Grafo delle dipendenze</span> (<span class="ci-ui">profondità ≤ …</span>), con le viste <span class="ci-ui" data-key="GraphTab">Grafo</span> e <span
+   class="ci-ui" data-key="ListTab">Elenco</span>. Usa − / + per lo zoom e il pulsante con la cornice per adattare il grafo alla vista; trascina o scorri per spostarti; fai clic su un nodo per selezionarlo. Ogni nodo
+   mostra tipo, nome, progetto e modo in cui è correlato. La legenda sottostante indica gli stili delle linee (<span class="ci-ui" data-key="LegendVerified">Arco verificato</span>, <span
+   class="ci-ui" data-key="LegendDocumented">Solo documentato</span>, <span class="ci-ui" data-key="LegendInferred">Dedotto</span>). Sotto: <span class="ci-ui">… cicli compressi</span>, <span class="ci-ui">…
+   entità</span> e <span class="ci-ui" data-key="GraphTruncatedShort">troncato</span> quando è stato raggiunto il limite.
+6. Le **evidenze** del nodo selezionato: le sue relazioni presenti nella vista (<span class="ci-ui" data-key="NoRelationsInView">Nessuna relazione di questo nodo è presente nella vista corrente.</span> se non ce ne sono), ciascuna con certezza, risoluzione e posizione, e un estratto del sorgente con le righe evidenziate. I
+   pulsanti: <span class="ci-ui" data-key="OpenSourceFile">Apri file</span>, <span class="ci-ui" data-key="OpenEntity">Apri entità</span>, <span class="ci-ui" data-key="SearchRelated">Cerca correlati</span>.
+
+Ogni analisi è un link (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); i valori uguali a quelli predefiniti vengono omessi.
+
+Prima di scegliere una destinazione: <span class="ci-ui" data-key="ImpactEmptyTitle">Scegliere un'entità di destinazione</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Inserire la chiave o il nome esatto di una tabella, classe, funzionalità o altra entità per vedere cosa dipende da essa.</span>
+
+## Il report {#the-report}
+
+<Screenshot
+  name="impact/report"
+  alt="Il report d'impatto: completezza, riepilogo con i conteggi confermati e possibili e tabelle dell'impatto confermato e possibile"
+  marks={[
+    {n: 1, region: 'completeness'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'confirmed'},
+    {n: 4, region: 'possible'},
+  ]}
+/>
+
+1. **Completezza**: <span class="ci-ui" data-key="GraphComplete">Completo entro i limiti selezionati.</span>, oppure <span class="ci-ui" data-key="GraphIncomplete">Il risultato potrebbe essere incompleto</span> / <span class="ci-ui" data-key="GraphCompleteWithNotes">Completo, con note</span> con le motivazioni e i livelli di certezza inclusi (<span
+   class="ci-ui">inclusi: …</span>).
+2. Il riepilogo: <span class="ci-ui">… entità potenzialmente interessate</span>, <span class="ci-ui">… confermati</span>, <span class="ci-ui">…
+   possibili</span> e i <span class="ci-ui" data-key="AffectedProjects">Progetti interessati</span>. <span class="ci-ui">Include … parti</span> elenca i membri che
+   appartengono alla destinazione (ad esempio le colonne di una tabella), analizzati insieme a essa.
+3. <span class="ci-ui" data-key="ConfirmedImpact">Impatto confermato</span>: <span class="ci-ui" data-key="ConfirmedImpactHint">Ogni relazione nel percorso delle dipendenze è verificata nel codice o nello schema.</span>
+4. <span class="ci-ui" data-key="PossibleImpact">Impatto possibile</span>: <span class="ci-ui" data-key="PossibleImpactHint">Almeno una relazione nel percorso è solo documentata o dedotta. Verificare le evidenze prima di farvi affidamento.</span>
+
+Entrambe le tabelle hanno le colonne <span class="ci-ui" data-key="AccelerationComponent">Componente</span> (con la relativa posizione e <span class="ci-ui" data-key="Uncommitted">senza commit</span> quando il percorso
+attraversa file senza commit), <span class="ci-ui" data-key="GxGroupKind">Tipo</span>, <span class="ci-ui" data-key="GroupBy_project">Progetto</span>, <span class="ci-ui" data-key="Distance">Distanza</span>
+(`d2`: a due relazioni di distanza dalla destinazione), <span class="ci-ui" data-key="PathCertainty">Certezza del percorso</span> (il livello di certezza più basso lungo il percorso) e <span
+class="ci-ui" data-key="Why">Perché</span>: una frase che spiega la dipendenza, e <span class="ci-ui">Percorso delle dipendenze (… relazioni)</span> per espandere il
+percorso relazione per relazione, ciascuna con un link alle relative <span class="ci-ui" data-key="ChatEvidenceTitle">Evidenze</span>. 20 o 50 righe per pagina; una tabella vuota mostra <span
+class="ci-ui" data-key="NoneInThisGroup">Nessuno.</span>
+
+Più in basso: <span class="ci-ui" data-key="UnresolvedReferences">Riferimenti non risolti</span> — <span class="ci-ui" data-key="UnresolvedReferencesHint">Riferimenti che potrebbero puntare alla destinazione ma che non è stato possibile risolvere. L'analisi potrebbe essere incompleta.</span>, i <span class="ci-ui" data-key="Cycles">Cicli</span>, il <span class="ci-ui" data-key="ImpactDiagramMermaid">Diagramma d'impatto (Mermaid)</span> e l'avvertenza.
+
+:::warning[Cosa dimostra il risultato]
+
+<span class="ci-ui">Derivato esclusivamente da evidenze indicizzate e supportate dai sorgenti. L'assenza di un risultato non dimostra l'assenza di una dipendenza.</span>
+
+Il codice non indicizzato (un altro repository, SQL dinamico, reflection, configurazione letta in fase di esecuzione) è invisibile. Quando non viene trovato nulla:
+<span class="ci-ui" data-key="NoImpactFound">Nessuna entità dipendente trovata entro la profondità selezionata.</span> — <span class="ci-ui" data-key="NoImpactFoundHint">Nessuna relazione indicizzata porta a questa entità con la certezza selezionata. Ciò non dimostra che nulla dipenda da essa.</span> Prova una profondità maggiore o *dedotto*.
+
+:::
+
+## Messaggi {#messages}
+
+| Messaggio | Causa | Cosa fare |
+|---|---|---|
+| Un elenco <span class="ci-ui" data-key="AmbiguousEntity">Più entità corrispondono a questo nome.</span> | Il nome corrisponde a più entità. | Scegline una; l'analisi viene eseguita con la sua chiave. |
+| Un'entità non trovata, con <span class="ci-ui" data-key="ImpactNotFoundHint">Controllare l'ortografia o cercare entità simili in Esplora conoscenza.</span> | Chiave o nome sconosciuti, oppure un progetto a cui non hai accesso in lettura. | <span class="ci-ui" data-key="SearchSimilarEntities">Cerca entità simili</span>. |
+| <span class="ci-msg">… aveva … file non riusciti nell'ultimo indice, quindi i risultati per quel progetto potrebbero essere incompleti.</span> | L'ultima esecuzione di un progetto interessato non è riuscita a leggere alcuni file. | Correggi i file ([Processi di indicizzazione](./indexing-jobs)) ed esegui di nuovo l'indicizzazione. |
+
+## Casi d'uso {#use-cases}
+
+- **Prima di una modifica allo schema.** Imposta come destinazione `table:orders`, certezza minima *verificato*: il codice che legge o scrive nella tabella, confermato dal
+  parser. Poi *documentato* per i report e i documenti che la descrivono.
+- **Prima di rimuovere una classe.** Imposta come destinazione la chiave della classe, profondità 3, *A monte*: tutto ciò che la chiama o ne eredita, anche nei progetti collegati.
+- **Per una revisione o una richiesta di modifica.** Usa *Copia Mermaid* e incolla il diagramma nel ticket.
+
+## Pagine correlate {#related}
+
+- [Esplora conoscenza](./knowledge-explorer): l'entità, le sue relazioni e la scheda *Impatto*
+- [Esplora architettura e grafi](./graph-explorer): il grafo della conoscenza intorno a un'entità
+- [Strumenti MCP](../mcp/tools): `analyze_impact` fornisce agli agenti di programmazione la stessa analisi

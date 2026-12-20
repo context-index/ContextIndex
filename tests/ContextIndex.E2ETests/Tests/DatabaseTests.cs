@@ -37,9 +37,13 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
         await ConnectionString.FillAsync("Data Source=x.db;Bogus Keyword=1");
         await TestButton.ClickAsync();
         await Expect(Page.Locator(".ci-callout").Filter(new() { HasText = "Bogus Keyword" })).ToBeVisibleAsync();
-        await ConnectionString.FillAsync($"Data Source={Path.Combine(Server.Root, "missing", "dir", "x.db")};Mode=ReadOnly");
+        // Refused before SQLite sees them: a setting the product does not allow, and a file outside the data directory.
+        await ConnectionString.FillAsync("Data Source=x.db;Mode=ReadOnly");
         await TestButton.ClickAsync();
-        await Expect(Page.Locator(".ci-callout-error").Filter(new() { HasText = "SQLite Error" })).ToBeVisibleAsync();
+        await Expect(Page.Locator(".ci-callout-error").Filter(new() { HasText = "is not allowed here" })).ToBeVisibleAsync();
+        await ConnectionString.FillAsync($"Data Source={Path.Combine(Server.Root, "missing", "dir", "x.db")}");
+        await TestButton.ClickAsync();
+        await Expect(Page.Locator(".ci-callout-error").Filter(new() { HasText = "directly in the data directory" })).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
 

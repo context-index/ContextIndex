@@ -57,7 +57,7 @@
                             {
                                 <li data-source="cloud">
                                     @L["PluginStoreOfflineCloud"]
-                                    <span class="ci-xs ci-muted ci-break">@(cloudState.OfflineReason ?? cloudState.Store?.Error)</span>
+                                    <span class="ci-xs ci-muted ci-break">@NameText.Or(cloudState.OfflineReason, cloudState.Store?.Error)</span>
                                 </li>
                             }
                         </ul>
@@ -306,7 +306,7 @@
         await TryAsync(async () =>
         {
             var overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct));
-            installedPlugins = overview.Plugins.GroupBy(p => p.PluginId ?? p.ExpectedPluginId, StringComparer.Ordinal)
+            installedPlugins = overview.Plugins.GroupBy(p => NameText.Or(p.PluginId, p.ExpectedPluginId), StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         });
         await TryAsync(async () =>

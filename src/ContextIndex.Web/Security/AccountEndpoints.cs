@@ -176,7 +176,7 @@ public static class AccountEndpoints
             {
                 http.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
                     CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language.Code)),
-                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax });
+                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = http.Request.IsHttps });
                 // Notifications (e-mail, Telegram, webhooks) are written in the language the user last chose.
                 if (http.User.Identity?.IsAuthenticated == true && http.User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier) is { } userId)
                 {
