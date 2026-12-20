@@ -237,12 +237,11 @@ A documentação existe uma vez por versão secundária (`0.9` para 0.9.0-beta.2
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots
 npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
 npm run docs-version -- check
 ```
 
-Faça commit de `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` e das pastas `version-0.9` em `i18n/`. O comando imprime também dois comandos `git` para a branch das imagens (uma tag `docs-screenshots-0.9`); o proprietário executa-os antes de o site ser compilado, para que as imagens que mudarem mais tarde continuem disponíveis para esta versão. O ícone de ajuda de uma compilação de versão publicada abre `docs/0.9/…`, o de uma compilação de desenvolvimento `docs/next/…`.
+Faça commit de `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` e das pastas `version-0.9` em `i18n/`. Inclua também `docs-images.config.json`: o comando regista aí a tag do repositório das imagens que a versão apresenta (a de *Próxima* ou `--images-tag <tag>`). Essa tag tem de existir antes de o site ser compilado e nunca é movida, para que as imagens continuem disponíveis para esta versão. O ícone de ajuda de uma compilação de versão publicada abre `docs/0.9/…`, o de uma compilação de desenvolvimento `docs/next/…`.
 
 ### Publicar uma beta {#publishing-a-beta}
 
@@ -561,7 +560,7 @@ Para o proprietário do repositório, na interface web do GitHub (*Settings* exi
 simulações.
 
 1. **Conjunto de regras de branches** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, lista de exceções vazia, destinos *Include all branches*
-   e *Exclude by pattern* `dependabot/**`, `docs-screenshots` (as imagens publicadas, substituídas em
+   e *Exclude by pattern* `dependabot/**`, `docs-screenshots` (as imagens do gerador de capturas de ecrã, substituídas em
    cada regeneração) e `maintainer/**` (as branches de trabalho dos responsáveis pela manutenção; continuam a chegar a `main` apenas
    através de um pull request com todas as verificações obrigatórias).
    Regras: *Restrict deletions*; *Require a pull request before merging* com *Required approvals* **0 enquanto existir um único responsável pela manutenção** (o GitHub nunca permite que os autores aprovem o seu próprio pull

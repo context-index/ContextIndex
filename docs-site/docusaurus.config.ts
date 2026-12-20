@@ -2,11 +2,12 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
-import {copyFile, mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, writeFile} from 'node:fs/promises';
 import {existsSync, readFileSync} from 'node:fs';
-import {readScreenshots, readVersionScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
-import {docsVersionOptions, readVersions, versionRoutes, screenshotManifestFile} from './scripts/docs-versions.cjs';
+import {readImagesConfig, readScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
+import {docsVersionOptions, readVersions, versionRoutes} from './scripts/docs-versions.cjs';
 import {writeReleaseNotesPages} from './scripts/release-notes.cjs';
+import {imageBase} from './src/components/imageUrl';
 import {themeInlineScript} from './src/components/themeChoice';
 import path from 'node:path';
 import type {Config, LoadContext, Plugin} from '@docusaurus/types';
@@ -64,54 +65,36 @@ const codeTheme = {
 };
 
 /*
- * The screenshots (docs-site/README.md, "Screenshots") are not part of main: `npm run fetch-screenshots` puts the branch
- * docs-screenshots into docs-site/screenshots (img/docs/<name>.<lang>.<theme>.webp). A production build copies every distinct image once
- * to the root of the build output, as img/docs/<hash of its content>.webp, and every language and every version of the documentation links
- * it there (BASE_URL + img/docs/…): a static folder would be copied into the output of each of the nine languages, and a screenshot that
- * did not change between two versions would be stored twice. The development server serves the folder as a static directory of its own
- * language, under the files' own names.
+ * The screenshots (docs-site/README.md, "Screenshots") are not part of the site: they are in a public repository of their own, and every
+ * page links them there. docs-images.config.json names the repository, the host and the tag of each version; src/components/imageUrl.ts
+ * builds the addresses. Nothing is copied into the build.
  *
- * The global data of this plugin holds the screenshots per version of the documentation: `current` (Next, the registry of main) and each
- * cut version (versioned_screenshots/version-<name>.json, the captures its pages showed when it was cut; docs-versions.cjs).
+ * The global data of this plugin holds, per version of the documentation, the base address of its images and the screenshots with their
+ * path, size and marks: `current` (Next, the registry of main) and each cut version (versioned_screenshots/version-<name>.json, the
+ * captures its pages showed when it was cut; docs-versions.cjs).
+ *
+ * The development server prefers the local images of docs-site/screenshots (the generator's output, `npm run fetch-screenshots`) when the
+ * folder exists, so new captures can be looked at before they are published; only for Next, because the folder holds one set.
  */
-const SCREENSHOTS_DIR = 'screenshots';
-const DEVELOPMENT = process.env.NODE_ENV !== 'production';
+const LOCAL_SCREENSHOTS = 'screenshots';
+const USE_LOCAL_SCREENSHOTS = process.env.NODE_ENV !== 'production' && existsSync(path.join(__dirname, LOCAL_SCREENSHOTS));
 
-/** Publish the images of every version once, under the root shared by all locales. */
+/** Gives the pages the screenshots of every version in the build's language. */
 function screenshotsPlugin(context: LoadContext): Plugin {
-  const files = new Map<string, string>();
   return {
     name: 'ci-screenshots',
     getPathsToWatch: () => [registryPath, metadataPath],
-    loadContent() {
-      const {currentLocale} = context.i18n;
-      const current = readScreenshots(currentLocale, context.siteDir, DEVELOPMENT);
-      files.clear();
-      for (const {from, to} of current.available) files.set(to, from);
-      const data: Record<string, unknown> = {current: current.data};
-      for (const name of readVersions(context.siteDir)) {
-        if (!existsSync(screenshotManifestFile(context.siteDir, name))) continue;
-        const version = readVersionScreenshots(name, currentLocale, context.siteDir, DEVELOPMENT);
-        for (const {from, to} of version.available) files.set(to, from);
-        data[name] = version.data;
-        if (version.missing > 0) {
-          console.warn(`[ci-screenshots] Version ${name}: ${version.missing} of ${version.total} screenshots are missing (npm run fetch-version-screenshots).`);
-        }
+    async contentLoaded({actions}) {
+      const images = readImagesConfig(context.siteDir);
+      const data: Record<string, unknown> = {};
+      for (const version of ['current', ...readVersions(context.siteDir)]) {
+        const local = USE_LOCAL_SCREENSHOTS && version === 'current';
+        data[version] = {
+          base: local ? context.baseUrl : imageBase(images, version),
+          shots: readScreenshots(version, context.i18n.currentLocale, context.siteDir),
+        };
       }
-      return data;
-    },
-    async contentLoaded({content, actions}) {
-      actions.setGlobalData(content as Record<string, unknown>);
-    },
-    async postBuild({outDir}) {
-      const {currentLocale, defaultLocale, localeConfigs} = context.i18n;
-      const inSubfolder = currentLocale !== defaultLocale && path.basename(outDir) === (localeConfigs[currentLocale]?.path ?? currentLocale);
-      const root = inSubfolder ? path.dirname(outDir) : outDir;
-      for (const [to, from] of files) {
-        const destination = path.join(root, to);
-        await mkdir(path.dirname(destination), {recursive: true});
-        await copyFile(path.join(context.siteDir, SCREENSHOTS_DIR, from), destination);
-      }
+      actions.setGlobalData(data);
     },
   };
 }
@@ -127,6 +110,24 @@ function themeSyncPlugin(context: LoadContext): Plugin {
     name: 'ci-theme-sync',
     getClientModules: () => [path.join(__dirname, 'src/clientModules/themeSync.ts')],
     injectHtmlTags: () => ({headTags: [{tagName: 'script', innerHTML: themeInlineScript(`theme${namespace}`, type)}]}),
+  };
+}
+
+/** The search reads its index compressed, as `npm run build` stores it (scripts/compress-search-index.mjs, scripts/search-index-loader.cjs). */
+function compressedSearchIndexPlugin(): Plugin {
+  return {
+    name: 'ci-compressed-search-index',
+    configureWebpack: () => ({
+      module: {
+        rules: [
+          {
+            test: /docusaurus-search-local[\\/]dist[\\/]client[\\/]client[\\/]theme[\\/]worker\.js$/,
+            enforce: 'pre',
+            use: [path.join(__dirname, 'scripts/search-index-loader.cjs')],
+          },
+        ],
+      },
+    }),
   };
 }
 
@@ -191,15 +192,13 @@ const config: Config = {
   title: 'ContextIndex',
   tagline: 'Project knowledge, ready for your AI agents.',
   favicon: 'img/brand/favicon.svg',
-  staticDirectories: DEVELOPMENT && existsSync(path.join(__dirname, SCREENSHOTS_DIR)) ? ['static', SCREENSHOTS_DIR] : ['static'],
-  // Where the screenshots are linked from: the root of the site in a build, the development server's own static folder otherwise.
+  staticDirectories: USE_LOCAL_SCREENSHOTS ? ['static', LOCAL_SCREENSHOTS] : ['static'],
   customFields: {
-    screenshotBaseUrl: DEVELOPMENT ? null : BASE_URL,
     websiteOrigin: WEBSITE_ORIGIN,
     performanceOrigin: PERFORMANCE_ORIGIN,
     licenseUrl: LICENSE_URL,
   },
-  plugins: [screenshotsPlugin, themeSyncPlugin, docsIndexPlugin],
+  plugins: [screenshotsPlugin, themeSyncPlugin, docsIndexPlugin, compressedSearchIndexPlugin],
   url: SITE_URL,
   baseUrl: BASE_URL,
   trailingSlash: false,
@@ -214,7 +213,8 @@ const config: Config = {
   },
 
   // Preview phase: not indexed by search engines. The site loads nothing from third parties (no analytics, no font CDN, no
-  // external search service). The one exception: the home page's intro video loads from YouTube, only after a click.
+  // external search service), with two exceptions: the screenshots come from their repository on GitHub (docs-images.config.json), and
+  // the home page's intro video loads from YouTube, only after a click.
   noIndex: true,
 
   i18n: {

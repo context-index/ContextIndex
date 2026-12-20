@@ -286,12 +286,15 @@ L'elenco <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> sull
 Questo secondo modello, di piccole dimensioni, era stato fissato alla GPU integrata per lasciare la GPU dedicata al modello predefinito:
 
 1. Il badge <span class="ci-ui">Fissato: Radeon 890M</span>: il modello ha un proprio dispositivo.
-2. Non è stato possibile usare il dispositivo fissato per questo caricamento e la scheda ne spiega il motivo: <span class="ci-ui">Fissato a Radeon 890M, in esecuzione su RTX
-   5080</span>, in questo caso perché il caricamento sulla GPU integrata non è riuscito (<span class="ci-msg">Caricamento del modello sulla GPU non riuscito (spesso
-   per memoria video insufficiente)</span>; il driver di questa macchina ha rifiutato il dispositivo). Quando il pianificatore rileva già una memoria insufficiente, il
-   motivo è <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrata: troppo poca memoria di sistema libera (usa la memoria di sistema; il limite è la memoria di sistema libera, non quella visibile alla GPU).</span> Una GPU integrata può usare la memoria di sistema libera meno una riserva per il sistema
-   operativo (il 20 % della memoria, almeno 2 GB). <span class="ci-ui" data-key="AiDevChange">Cambia dispositivo</span> apre le impostazioni del modello; <span class="ci-ui" data-key="AiRtTechnicalDetails">Dettagli tecnici</span> mostra i dettagli del pianificatore in inglese. Il modello mantiene il dispositivo fissato e lo usa di nuovo a un caricamento successivo quando c'è abbastanza
-   memoria libera.
+2. Non è stato possibile usare il dispositivo fissato per questo caricamento e la scheda ne spiega il motivo: <span class="ci-ui">Fissato
+   a Radeon 890M, in esecuzione su RTX 5080</span>, in questo caso perché il pianificatore ha rilevato troppo poca memoria libera:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrata: troppo poca memoria di sistema libera (usa la memoria di
+   sistema; il limite è la memoria di sistema libera, non quella visibile alla GPU).</span> Se invece non riesce il caricamento sulla GPU
+   fissata, la scheda indica quel motivo. Una GPU integrata può usare la memoria di sistema libera meno una riserva per il sistema
+   operativo (il 20 % della memoria, almeno 2 GB). <span class="ci-ui" data-key="AiDevChange">Cambia dispositivo</span> apre le
+   impostazioni del modello; <span class="ci-ui" data-key="AiRtTechnicalDetails">Dettagli tecnici</span> mostra i dettagli del
+   pianificatore in inglese. Il modello mantiene il dispositivo fissato e lo usa di nuovo a un caricamento successivo quando c'è
+   abbastanza memoria libera.
 3. Il suo elenco dei dispositivi, che mostra la GPU fissata.
 4. Un modello con una sola chat parallela: <span class="ci-ui" data-key="AiRtOneSlotHint">Solo 1 chat alla volta: le altre richieste, tue o di altri utenti, attendono in coda.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Aumenta le chat parallele</span> apre l'impostazione, seguita dal costo di una chat in più.
 

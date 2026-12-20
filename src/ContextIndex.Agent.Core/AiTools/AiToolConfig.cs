@@ -202,7 +202,11 @@ public static class AiToolConfig
                 File.Move(temp, path);
                 return null;
             }
-            var backup = path + ".contextindex-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+            // Two writes in the same millisecond (a fast machine) must not share a backup name: File.Replace would overwrite the older
+            // backup, and with it the user's original file.
+            var stamp = path + ".contextindex-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+            var backup = stamp;
+            for (var n = 2; File.Exists(backup); n++) backup = stamp + "-" + n.ToString(CultureInfo.InvariantCulture);
             File.Replace(temp, path, backup);
             return backup;
         }
