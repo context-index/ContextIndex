@@ -67,6 +67,10 @@ Minutes and RAM peak: <n> min, <n> %
 Verdict: clean, batch started | fixed (<commit>, lesson <id>), pilot repeated
 ```
 
+## Pictures of a pull request (owner decision 2026-12-20)
+
+Every pull request that changes any page, component, string or style opens a screenshot pull request with the same name, and the GitHub-hosted runner generates the affected pictures **at once**, from this file: the pilot gate first, the identifier scan on every picture, one language batch and then the rest. New pages are generated the same way. Pictures of shared components (side navigation, top bar) are regenerated last and captured on their own. Pictures that need a graphics card cannot come from a runner: they are taken on the maintainer's PC. A new mistake is added to *Never again* in the commit that fixes it.
+
 ## Never again
 
 ### A. What the picture shows
