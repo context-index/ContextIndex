@@ -238,12 +238,11 @@ La documentazione esiste una volta per versione minore (`0.9` per 0.9.0-beta.2, 
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots
 npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
 npm run docs-version -- check
 ```
 
-Includi nel commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` e le cartelle `version-0.9` sotto `i18n/`. Il comando stampa anche due comandi `git` per il branch delle immagini (un tag `docs-screenshots-0.9`); il proprietario li esegue prima della compilazione del sito, così le immagini che cambiano in seguito restano disponibili per questa versione. L'icona della guida di una build di rilascio apre `docs/0.9/…`, quella di una build di sviluppo `docs/next/…`.
+Includi nel commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` e le cartelle `version-0.9` sotto `i18n/`. Includi anche `docs-images.config.json`: il comando vi registra il tag del repository delle immagini mostrato dalla versione (quello di *Prossima versione* oppure `--images-tag <tag>`). Il tag deve esistere prima della compilazione del sito e non viene mai spostato, così le immagini restano disponibili per questa versione. L'icona della guida di una build di rilascio apre `docs/0.9/…`, quella di una build di sviluppo `docs/next/…`.
 
 ### Pubblicazione di una beta {#publishing-a-beta}
 
@@ -562,7 +561,7 @@ Per il proprietario del repository, nell'interfaccia web di GitHub (*Impostazion
 un'esecuzione di prova.
 
 1. **Set di regole per i branch** `all-branches-pull-requests-only` (*Impostazioni → Regole → Set di regole → Nuovo set di regole per i branch*), *Attivo*, elenco delle esenzioni
-   vuoto, destinazioni *Includi tutti i branch* ed *Escludi per modello* `dependabot/**`, `docs-screenshots` (le immagini pubblicate,
+   vuoto, destinazioni *Includi tutti i branch* ed *Escludi per modello* `dependabot/**`, `docs-screenshots` (le immagini del generatore di screenshot,
    sostituite a ogni rigenerazione) e `maintainer/**` (i branch di lavoro dei manutentori; raggiungono comunque `main` solo tramite una
    pull request con tutti i controlli obbligatori).
    Regole: *Limita le eliminazioni*; *Richiedi una pull request
