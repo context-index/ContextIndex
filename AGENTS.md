@@ -47,6 +47,8 @@ Every new or changed text is translated **in the same ticket**, into all eight o
 
 ## Screenshots and videos (mandatory when you change the UI)
 
+**Read `tools/showcase/LESSONS.md` before any capture or regeneration, run its pilot gate before every batch, and add every new mistake there in the same commit as its fix.**
+
 **Run `media sync` before committing any change to the product** (`dotnet run --project tools/media/ContextIndex.Media -- sync`, or
 `--base main` for a whole branch) and commit what it writes (`tools/media/**`) with the change. It marks the affected screenshots and catalog entries, updates the feature catalog (SQLite, JSON Lines, CATALOG.md) and lists the gaps you must close: a `data-ui-id`
 without a catalog entry (an error: `media validate` fails), changed components without a catalog entry or without a `data-ui-id`. It
