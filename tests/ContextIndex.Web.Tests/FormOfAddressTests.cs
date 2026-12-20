@@ -70,11 +70,13 @@ public sealed partial class FormOfAddressTests
         "Substitua", "Tenha", "Tente", "Transfira", "Use", "Utilize", "Veja", "Verifique", "Visite", "Volte",
     ];
 
-    /// <summary>Italian formal imperatives (Lei); the tu form: Seleziona, Fai clic, Inserisci, Scegli, Apri.</summary>
+    /// <summary>
+    /// Italian formal imperatives (Lei) of the second and third conjugation; the tu form: Inserisci, Scegli, Apri. The first conjugation
+    /// ("Selezioni", "Confermi") is also the tu indicative and an adjective ("Attivi"), so it is not a marker.
+    /// </summary>
     private static readonly string[] ItalianImperatives =
     [
-        "Selezioni", "Clicchi", "Inserisca", "Scelga", "Apra", "Verifichi", "Utilizzi", "Esegua", "Installi", "Aggiunga", "Attenda",
-        "Indichi", "Definisca", "Avvii", "Salvi", "Scriva", "Faccia", "Chieda", "Confermi", "Attivi", "Disattivi", "Torni", "Consulti",
+        "Inserisca", "Scelga", "Apra", "Esegua", "Aggiunga", "Attenda", "Definisca", "Scriva", "Faccia", "Chieda", "Prema", "Riavvii",
     ];
 
     private static string Imperatives(string[] words) =>
@@ -91,8 +93,10 @@ public sealed partial class FormOfAddressTests
             new(@"\b(?:usted|ustedes|haga clic)\b", RegexOptions.IgnoreCase),
             new(@"(?<!\p{L})(?:" + string.Join("|", SpanishImperativesWithPronoun) + @")(?!\p{L})", RegexOptions.IgnoreCase),
             new(Imperatives(SpanishImperatives)),
-            // After "y", "o" or a comma: "Abra la página y haga …".
-            new(@"(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant()).Where(w => w is not ("cree" or "lea" or "use" or "siga" or "pase" or "complete" or "deje" or "suba"))) + @")(?!\p{L})"),
+            // After "y", "o" or a comma: "Abra la página y haga …", but not a subjunctive after "que" ("pide a un administrador que
+            // instale y active …"), and not the words that are also nouns or English ("arrastre", "active").
+            new(@"(?<!\bque\b[^.;:!?¿]*)(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
+                .Where(w => w is not ("cree" or "lea" or "use" or "siga" or "pase" or "complete" or "deje" or "suba" or "arrastre" or "active" or "configure"))) + @")(?!\p{L})"),
             // Reflexive formal imperatives: asegúrese, conéctese, regístrese (tú: asegúrate).
             new(@"(?<!\p{L})\p{L}*[áéíóú]\p{L}*[ae]se(?!\p{L})", RegexOptions.IgnoreCase),
             new(@"¿\s*(?:Desea|Quiere|Necesita|Está segur[oa])\b|\b(?:[Ss]i (?:lo )?desea|le (?:recomendamos|aconsejamos|sugerimos|pedimos|rogamos))\b"),
@@ -186,8 +190,11 @@ public sealed partial class FormOfAddressTests
     [InlineData("tr", "Projenizi seçin ve kaydedebilirsiniz.", true)]
     [InlineData("tr", "Size bir bağlantı gönderdik.", true)]
     [InlineData("tr", "Projeni seç; yalnızca yöneticiler görebilir.", false)]
-    [InlineData("it", "Per continuare, Selezioni il Suo progetto.", true)]
-    [InlineData("it", "Seleziona il tuo progetto. Lei è qui.", false)]
+    [InlineData("it", "Per continuare, scelga il Suo progetto.", true)]
+    [InlineData("it", "Inserisca la chiave.", true)]
+    [InlineData("it", "Seleziona il tuo progetto. Lei è qui. Confermi di nuovo l'uso. Attivi nelle ultime 24 ore.", false)]
+    [InlineData("es", "Pide a un administrador que instale y active el plugin y reinicie el servidor.", false)]
+    [InlineData("es", "Cuando muevas el directorio, defina la variable.", true)]
     public void The_markers_find_the_formal_forms(string code, string text, bool formal) =>
         Assert.Equal(formal, FormalMarkers[code].Any(m => m.IsMatch(Prose(text))));
 
@@ -205,7 +212,7 @@ public sealed partial class FormOfAddressTests
             int Texts(string kind) => findings.Where(f => f.Kind == kind).Select(f => f.Source).Distinct(StringComparer.Ordinal).Count();
             table.Append($"| {code} | {Texts("ui")} | {Texts("api")} | {Texts("cli")} | {Texts("docs")} | {findings.Count(f => f.Kind == "docs")} |\n");
         }
-        TestContext.Current.TestOutputHelper?.WriteLine(table.ToString());
+        Xunit.TestContext.Current.TestOutputHelper?.WriteLine(table.ToString());
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_ADDRESS_REPORT") is { Length: > 0 } report) File.WriteAllText(report, table.ToString());
         Assert.Contains("| es |", table.ToString(), StringComparison.Ordinal);
     }
