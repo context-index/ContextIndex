@@ -4,6 +4,8 @@
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 # Documentation screenshots (`--scenario docs`)
 
+**Read [LESSONS.md](LESSONS.md) first:** the mistakes made so far, what must never be in a picture, and the pilot gate every batch has to pass.
+
 The screenshots of the documentation site (`docs-site/`) come from the same real application, with real public example projects, real
 local chat models and real failure states. Every screenshot exists in the nine UI languages (en, de, fr, es, it, pt, tr, el, ar) and in
 the light and the dark theme (owner decision 2026-12-04), as `img/docs/<name>.<lang>.<theme>.webp` on the orphan branch
@@ -109,4 +111,5 @@ Every capture also records the test ids, classes, data attributes and visible te
 tools/showcase -- media <command>` runs the media tool.
 
 `scripts/` holds review helpers (side-by-side gallery, WebP to PNG, crop sheets, region geometry, the text-box test); each file starts
-with its usage. Their output is never committed. Run the composition asset and marker geometry tests with `node --test tools/showcase/tests/*.test.mjs`.
+with its usage. Their output is never committed. `scripts/check-identifiers.mjs` looks for real hardware ids, addresses, paths and private
+names in the capture code and, with `--captures <work>`, in the page texts of a run. Run the composition asset and marker geometry tests with `node --test tools/showcase/tests/*.test.mjs`.
