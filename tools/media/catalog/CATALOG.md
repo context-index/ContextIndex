@@ -358,7 +358,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Curated models `admin.ai-models.catalog` (section): 5 / 0 / 0 — **changed**
       - Activate for chat / Remove from chat `admin.ai-models.catalog.activate` (action): 5 / 0 / 0 — **changed**
       - Cancel loading `admin.ai-models.catalog.cancel-load` (action): 14 / 0 / 0 — **changed**
-      - Capabilities `admin.ai-models.catalog.capabilities` (element): 21 / 0 / 0 — **changed**
+      - Capabilities `admin.ai-models.catalog.capabilities` (element): 21 / 0 / 0
       - Fits this machine / Tight on memory / Too large for this machine `admin.ai-models.catalog.compatibility` (element): 7 / 0 / 0 — **changed**
       - Default / In chat `admin.ai-models.catalog.default-badge` (element): 9 / 0 / 0 — **changed**
       - Delete `admin.ai-models.catalog.delete` (action): 6 / 0 / 0 — **changed**
@@ -370,7 +370,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Eject `admin.ai-models.catalog.eject` (action): 9 / 0 / 0 — **changed**
       - Catalog entry `admin.ai-models.catalog.entry` (section): 21 / 0 / 0 — **changed**
       - Can think `admin.ai-models.catalog.filter-can-think` (action): 5 / 0 / 0 — **changed**
-      - Reads images `admin.ai-models.catalog.filter-reads-images` (action): 10 / 0 / 0 — **changed**
+      - Reads images `admin.ai-models.catalog.filter-reads-images` (action): 10 / 0 / 0
       - GPU: all layers / GPU: x of y layers / CPU `admin.ai-models.catalog.gpu-fit` (element): 7 / 0 / 0 — **changed**
       - Installed `admin.ai-models.catalog.installed` (element): 9 / 0 / 0 — **changed**
       - Installed revision `admin.ai-models.catalog.installed-version` (element): 6 / 0 / 0 — **changed**
@@ -442,9 +442,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - GPU acceleration `admin.ai-models.hardware.acceleration` (section): 18 / 0 / 0 — **changed**
         - Execution provider of a GPU `admin.ai-models.hardware.acceleration.device.provider` (setting): 16 / 0 / 0 — **changed**
         - No acceleration pack `admin.ai-models.hardware.acceleration.none` (element): 16 / 0 / 0 — **changed**
-        - Acceleration pack `admin.ai-models.hardware.acceleration.pack` (element): 22 / 0 / 0 — **changed**
+        - Acceleration pack `admin.ai-models.hardware.acceleration.pack` (element): 22 / 0 / 0
           - Install a component `admin.ai-models.hardware.acceleration.component.install` (action): 14 / 0 / 0 — **changed**
-            - Install a component `admin.ai-models.hardware.acceleration.component.install.dialog` (dialog): 15 / 0 / 0 — **changed**
+            - Install a component `admin.ai-models.hardware.acceleration.component.install.dialog` (dialog): 15 / 0 / 0
               - Accept the licence terms `admin.ai-models.hardware.acceleration.component.install.accept` (setting): 14 / 0 / 0 — **changed**
               - Cancel `admin.ai-models.hardware.acceleration.component.install.cancel` (action): 18 / 0 / 0 — **changed**
               - Install `admin.ai-models.hardware.acceleration.component.install.confirm` (action): 14 / 0 / 0 — **changed**
@@ -475,7 +475,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - The repository details could not be loaded `admin.ai-models.hugging-face.find-model.details.error` (element): 2 / 0 / 0 — **changed**
           - Repository facts `admin.ai-models.hugging-face.find-model.details.facts` (element): 0 / 0 / 0
           - Files `admin.ai-models.hugging-face.find-model.details.files` (element): 0 / 0 / 0
-          - Gated repository `admin.ai-models.hugging-face.find-model.details.gated` (element): 21 / 0 / 0 — **changed**
+          - Gated repository `admin.ai-models.hugging-face.find-model.details.gated` (element): 21 / 0 / 0
           - Review the license (step) `admin.ai-models.hugging-face.find-model.details.license-step` (dialog): 6 / 0 / 0 — **changed**
           - Loading the repository… `admin.ai-models.hugging-face.find-model.details.loading` (element): 0 / 0 / 0
           - Model card `admin.ai-models.hugging-face.find-model.details.model-card` (element): 0 / 0 / 0
@@ -507,7 +507,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Suggested search `admin.ai-models.hugging-face.find-model.start.suggestion` (action): 21 / 0 / 0 — **changed**
       - Catalog only (mirror) `admin.ai-models.hugging-face.mirror-only` (element): 21 / 0 / 0 — **changed**
       - Find a model on Hugging Face `admin.ai-models.hugging-face.open-search` (action): 5 / 0 / 0 — **changed**
-    - Review the license `admin.ai-models.license-dialog` (dialog): 17 / 0 / 0 — **changed**
+    - Review the license `admin.ai-models.license-dialog` (dialog): 17 / 0 / 0
       - AiAcceptLicense `admin.ai-models.license-dialog.accept` (setting): 9 / 0 / 0 — **changed**
       - Special license terms `admin.ai-models.license-dialog.special-terms` (element): 2 / 0 / 0 — **changed**
       - Not a curated model `admin.ai-models.license-dialog.third-party` (element): 3 / 0 / 0 — **changed**
@@ -526,10 +526,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Warm-up meter `admin.ai-models.load-progress.warmup-meter` (element): 0 / 0 / 0
     - Model card `admin.ai-models.loaded-card` (section): 13 / 0 / 0 — **changed**
       - Busy model `admin.ai-models.loaded-card.busy` (behavior): 26 / 0 / 0 — **changed**
-      - Cancel loading `admin.ai-models.loaded-card.cancel-load` (action): 18 / 0 / 0 — **changed**
+      - Cancel loading `admin.ai-models.loaded-card.cancel-load` (action): 18 / 0 / 0
       - Default `admin.ai-models.loaded-card.default-badge` (element): 3 / 0 / 0 — **changed**
-      - Device selector on the card `admin.ai-models.loaded-card.device-select` (element): 26 / 0 / 0 — **changed**
-      - Eject `admin.ai-models.loaded-card.eject` (action): 18 / 0 / 0 — **changed**
+      - Device selector on the card `admin.ai-models.loaded-card.device-select` (element): 26 / 0 / 0
+      - Eject `admin.ai-models.loaded-card.eject` (action): 18 / 0 / 0
       - Unloads after n running answers `admin.ai-models.loaded-card.eject-pending` (element): 0 / 0 / 0 — **changed**
       - Eject when done `admin.ai-models.loaded-card.eject-when-done` (action): 3 / 0 / 0 — **changed**
       - Last error `admin.ai-models.loaded-card.error` (element): 5 / 0 / 0 — **changed**
@@ -562,10 +562,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Set as default `admin.ai-models.loaded-card.set-default` (action): 8 / 0 / 0 — **changed**
       - State chip `admin.ai-models.loaded-card.state` (element): 5 / 0 / 0 — **changed**
       - Stop and eject `admin.ai-models.loaded-card.stop-and-eject` (action): 3 / 0 / 0 — **changed**
-        - Stop the running answers? `admin.ai-models.loaded-card.stop-and-eject.confirm` (dialog): 2 / 0 / 0 — **changed**
+        - Stop the running answers? `admin.ai-models.loaded-card.stop-and-eject.confirm` (dialog): 2 / 0 / 0
       - Placement: {strategy} `admin.ai-models.loaded-card.strategy-badge` (element): 0 / 0 / 0
       - Activity row `admin.ai-models.loaded-card.warm-up` (element): 20 / 0 / 0
-    - Loaded models `admin.ai-models.loaded-models` (section): 5 / 0 / 0 — **changed**
+    - Loaded models `admin.ai-models.loaded-models` (section): 5 / 0 / 0
       - No model is loaded. `admin.ai-models.loaded-models.empty` (element): 0 / 0 / 0 — **changed**
       - Runtime totals `admin.ai-models.loaded-models.totals` (section): 5 / 0 / 0
         - Energy saving `admin.ai-models.loaded-models.totals.energy` (element): 5 / 0 / 0 — **changed**
@@ -588,8 +588,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Offline installation `admin.ai-models.offline` (section): 9 / 0 / 0 — **changed**
     - Open chat `admin.ai-models.open-chat` (action): 7 / 0 / 0 — **changed**
     - Other installed models `admin.ai-models.other-models` (section): 3 / 0 / 0 — **changed**
-      - Row actions `admin.ai-models.other-models.actions` (action): 8 / 0 / 0 — **changed**
-      - Columns `admin.ai-models.other-models.columns` (element): 14 / 0 / 0 — **changed**
+      - Row actions `admin.ai-models.other-models.actions` (action): 8 / 0 / 0
+      - Columns `admin.ai-models.other-models.columns` (element): 14 / 0 / 0
       - No other models are installed. `admin.ai-models.other-models.empty` (element): 3 / 0 / 0 — **changed**
     - Administrators only `admin.ai-models.permission` (behavior): 21 / 0 / 0 — **changed**
     - Allow unencrypted HTTP in the private network? `admin.ai-models.private-http-consent` (dialog): 6 / 0 / 0 — **changed**
@@ -606,26 +606,26 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Don't suggest again for this device `admin.ai-models.settings.accelerators.never` (action): 12 / 0 / 0 — **changed**
         - Not now `admin.ai-models.settings.accelerators.not-now` (action): 12 / 0 / 0 — **changed**
         - Show the hidden suggestions again `admin.ai-models.settings.accelerators.reset` (action): 12 / 0 / 0 — **changed**
-      - Models in the chat `admin.ai-models.settings.active-models` (setting): 13 / 0 / 0 — **changed**
+      - Models in the chat `admin.ai-models.settings.active-models` (setting): 13 / 0 / 0
       - Answer modes and limits for users `admin.ai-models.settings.chat-defaults` (section): 9 / 0 / 0 — **changed**
         - User limits `admin.ai-models.settings.chat-defaults.limits` (setting): 9 / 0 / 0 — **changed**
         - Project tools `admin.ai-models.settings.chat-defaults.project-tools` (setting): 9 / 0 / 0 — **changed**
         - Also read the source folders on disk `admin.ai-models.settings.chat-defaults.project-tools-disk` (setting): 9 / 0 / 0 — **changed**
         - Start new conversations in “My projects” mode `admin.ai-models.settings.chat-defaults.projects-mode` (setting): 9 / 0 / 0 — **changed**
         - Thinking budget (tokens) `admin.ai-models.settings.chat-defaults.reasoning-budget` (setting): 9 / 0 / 0 — **changed**
-        - Think in new conversations `admin.ai-models.settings.chat-defaults.think` (setting): 9 / 0 / 0 — **changed**
+        - Think in new conversations `admin.ai-models.settings.chat-defaults.think` (setting): 9 / 0 / 0
       - Context window (tokens) `admin.ai-models.settings.context-length` (setting): 13 / 0 / 0 — **changed**
       - Default model `admin.ai-models.settings.default-model` (setting): 10 / 0 / 0 — **changed**
-      - Optional model endpoints `admin.ai-models.settings.endpoints` (section): 9 / 0 / 0 — **changed**
+      - Optional model endpoints `admin.ai-models.settings.endpoints` (section): 9 / 0 / 0
         - Allow plain HTTP in the private network `admin.ai-models.settings.endpoints.allow-private-http` (setting): 7 / 0 / 0 — **changed**
         - Allow endpoints on other machines `admin.ai-models.settings.endpoints.allow-remote` (setting): 9 / 0 / 0 — **changed**
         - Ollama `admin.ai-models.settings.endpoints.ollama` (setting): 9 / 0 / 0 — **changed**
           - ollama AiEndpointModels `admin.ai-models.settings.endpoints.ollama.models` (setting): 9 / 0 / 0 — **changed**
           - ollama AiEndpointUrl `admin.ai-models.settings.endpoints.ollama.url` (setting): 9 / 0 / 0 — **changed**
-        - OpenAI-compatible endpoint `admin.ai-models.settings.endpoints.openai` (setting): 9 / 0 / 0 — **changed**
+        - OpenAI-compatible endpoint `admin.ai-models.settings.endpoints.openai` (setting): 9 / 0 / 0
           - openai AiEndpointModels `admin.ai-models.settings.endpoints.openai.models` (setting): 9 / 0 / 0 — **changed**
           - openai AiEndpointUrl `admin.ai-models.settings.endpoints.openai.url` (setting): 9 / 0 / 0 — **changed**
-        - Plain HTTP warning `admin.ai-models.settings.endpoints.private-http-warning` (element): 7 / 0 / 0 — **changed**
+        - Plain HTTP warning `admin.ai-models.settings.endpoints.private-http-warning` (element): 7 / 0 / 0
       - Energy saving `admin.ai-models.settings.energy` (section): 9 / 0 / 0 — **changed**
         - Unload idle models `admin.ai-models.settings.energy.enable` (setting): 0 / 0 / 0 — **changed**
         - Unload after idle time `admin.ai-models.settings.energy.idle` (setting): 1 / 0 / 0
@@ -639,7 +639,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Remove `admin.ai-models.settings.energy.schedules.remove` (action): 0 / 0 / 0 — **changed**
           - From / Until `admin.ai-models.settings.energy.schedules.times` (setting): 0 / 0 / 0 — **changed**
       - Delete model events older than `admin.ai-models.settings.event-retention` (setting): 8 / 0 / 0 — **changed**
-      - Evidence budget (tokens) `admin.ai-models.settings.evidence-budget` (setting): 8 / 0 / 0 — **changed**
+      - Evidence budget (tokens) `admin.ai-models.settings.evidence-budget` (setting): 8 / 0 / 0
       - Defaults for all models: GPU acceleration `admin.ai-models.settings.gpu` (section): 3 / 0 / 0 — **changed**
         - Default GPU for models set to Automatic `admin.ai-models.settings.gpu.default-device` (setting): 7 / 0 / 0 — **changed**
         - GPU layers `admin.ai-models.settings.gpu.layers` (setting): 7 / 0 / 0 — **changed**
@@ -657,7 +657,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Relationship expansion `admin.ai-models.settings.relationship-expansion` (setting): 8 / 0 / 0 — **changed**
       - Reset `admin.ai-models.settings.reset` (action): 1 / 0 / 0 — **changed**
       - Delete inactive conversations after `admin.ai-models.settings.retention-days` (setting): 8 / 0 / 0 — **changed**
-      - Model runtime `admin.ai-models.settings.runtime` (section): 3 / 0 / 0 — **changed**
+      - Model runtime `admin.ai-models.settings.runtime` (section): 3 / 0 / 0
         - Load models automatically when needed `admin.ai-models.settings.runtime.auto-load` (setting): 8 / 0 / 0 — **changed**
         - Unload idle models to make room `admin.ai-models.settings.runtime.make-room` (setting): 8 / 0 / 0 — **changed**
         - Answers per user at a time `admin.ai-models.settings.runtime.max-background` (setting): 8 / 0 / 0 — **changed**
@@ -713,7 +713,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Backend error `admin.ai-models.status.backend-errors` (element): 21 / 0 / 0 — **changed**
       - Default model `admin.ai-models.status.default-model` (element): 5 / 0 / 0 — **changed**
       - Eject all `admin.ai-models.status.eject-all` (action): 4 / 0 / 0 — **changed**
-      - Enable the AI chat `admin.ai-models.status.enable-chat` (setting): 9 / 0 / 0 — **changed**
+      - Enable the AI chat `admin.ai-models.status.enable-chat` (setting): 9 / 0 / 0
       - GPU acceleration status `admin.ai-models.status.gpu` (section): 30 / 0 / 0 — **changed**
         - GPU (Vulkan, CUDA) / CPU `admin.ai-models.status.gpu.backend` (element): 11 / 0 / 0 — **changed**
         - Crashed GPU initialization guard `admin.ai-models.status.gpu.crash-guard` (behavior): 0 / 0 / 0 — **changed**
@@ -731,7 +731,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - CPU threads `admin.ai-models.status.gpu.threads` (element): 11 / 0 / 0 — **changed**
         - Video memory `admin.ai-models.status.gpu.vram` (element): 10 / 0 / 0 — **changed**
       - Load default model `admin.ai-models.status.load-default` (action): 2 / 0 / 0 — **changed**
-      - Memory and CPU `admin.ai-models.status.memory-cpu` (element): 4 / 0 / 0 — **changed**
+      - Memory and CPU `admin.ai-models.status.memory-cpu` (element): 4 / 0 / 0
       - Native runtime `admin.ai-models.status.native-runtime` (element): 4 / 0 / 0 — **changed**
       - Refresh `admin.ai-models.status.refresh` (action): 4 / 0 / 0 — **changed**
     - Find tab `admin.ai-models.tab.find` (element): 7 / 0 / 0 — **changed**
@@ -739,8 +739,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Loaded tab `admin.ai-models.tab.loaded` (element): 9 / 0 / 0 — **changed**
     - Settings tab `admin.ai-models.tab.settings` (element): 12 / 0 / 0 — **changed**
       - Installed model licences `admin.ai-models.installed-licences` (element): 18 / 0 / 0 — **changed**
-    - Send questions to a web search provider? `admin.ai-models.web-consent` (dialog): 8 / 0 / 0 — **changed**
-      - AiWebConsentCheck `admin.ai-models.web-consent.acknowledge` (setting): 8 / 0 / 0 — **changed**
+    - Send questions to a web search provider? `admin.ai-models.web-consent` (dialog): 8 / 0 / 0
+      - AiWebConsentCheck `admin.ai-models.web-consent.acknowledge` (setting): 8 / 0 / 0
   - Audit log `admin.audit` (page): 2 / 0 / 0 — **changed**
     - What is audited `admin.audit.everything-audited` (behavior): 0 / 0 / 0
     - Export CSV `admin.audit.export` (action): 2 / 0 / 0 — **changed**
@@ -43904,13 +43904,14 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (3): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.diagnostics.system: sources, settings
 - `user-guide/token-analytics` (4): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings; admin.client-agents.areas.delete: sources, strings; developers.credentials: sources, strings
 
-### Pages with changed source files only (115)
+### Pages with changed source files only (116)
 
 - `about/accessibility`: 5 feature(s)
 - `administration/client-agents`: 6 feature(s)
 - `administration/configuration-reference`: 82 feature(s)
 - `administration/contextindex-cloud`: 45 feature(s)
 - `administration/data-directory`: 12 feature(s)
+- `administration/database`: 6 feature(s)
 - `administration/database-connections`: 92 feature(s)
 - `administration/deployment-modes`: 25 feature(s)
 - `administration/diagnostics`: 73 feature(s)
