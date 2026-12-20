@@ -3,10 +3,11 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
-// Fetches the documentation screenshots into docs-site/screenshots (ignored by Git). The images are not part of main: they live on the
-// orphan branch `docs-screenshots`, laid out as img/docs/<name>.<lang>.<theme>.webp (the path the site serves them at).
+// Fetches the working set of the screenshot generator into docs-site/screenshots (ignored by Git): the orphan branch `docs-screenshots`,
+// laid out as img/docs/<name>.<lang>.<theme>.webp. Building the site does not need it: the pages link the published images in their own
+// repository (docs-images.config.json). The development server shows the local images instead when the folder exists.
 //
-//   node scripts/fetch-screenshots.mjs                 a copy of img/docs of the branch, for building and previewing the site
+//   node scripts/fetch-screenshots.mjs                 a copy of img/docs of the branch, to preview new captures before they are published
 //   node scripts/fetch-screenshots.mjs --worktree      a Git worktree of the branch, for the screenshot generator (commit there)
 //
 // Options: --remote <name> (default origin), --branch <name> (default docs-screenshots), --depth <n> (a shallow fetch, for CI),

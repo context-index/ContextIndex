@@ -189,8 +189,7 @@ license text, and do not attribute others' code to the original author or vice v
 acquire rights in repositories or data merely processed with ContextIndex.
 
 6.5 **Authorship of the original project.** ContextIndex was conceived, specified, designed, directed, reviewed, and selected by Husam
-Ebish, who created it with the assistance of software tools, including AI-based coding assistants working under his instructions and
-review. To the extent copyright or related rights subsist in the original first-party Covered Software, including in its selection,
+Ebish. To the extent copyright or related rights subsist in the original first-party Covered Software, including in its selection,
 arrangement, documentation, and design, they belong to Husam Ebish, except for contributions of others, Third-Party Materials, and any
 superior right established by a legally effective agreement or by mandatory law. This statement is an assertion of the founder's
 rights, not a certification of title to every file.
