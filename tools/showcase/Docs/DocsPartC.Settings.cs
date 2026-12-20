@@ -24,7 +24,7 @@ public sealed partial class DocsPartC
             await PageAsync(page, variant, "settings/tab-general", "/admin/settings?tab=general");
             await GotoAsync(page, "/admin/settings?tab=indexing-search");
             await page.Locator("[data-ui-id='admin.settings.tab.indexing-search'][aria-selected=true]").WaitForAsync();
-            await PageAsync(page, variant, "settings/tab-indexing-search", "/admin/settings?tab=indexing-search");
+            await PageAsync(page, variant, "settings/tab-indexing-search", "/admin/settings?tab=indexing-search", hidePciAddresses: true);
             await GotoAsync(page, "/admin/settings?tab=privacy-retention");
             await page.Locator("[data-ui-id='admin.settings.tab.privacy-retention'][aria-selected=true]").WaitForAsync();
             await PageAsync(page, variant, "settings/tab-privacy-retention", "/admin/settings?tab=privacy-retention");
