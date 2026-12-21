@@ -14,7 +14,7 @@ temperaturas de todo o computador e, ao lado, o que o próprio ContextIndex usa.
 predefinição) e mantém um histórico de até cinco anos. Tudo é lido através das interfaces do sistema operativo, sem
 direitos de administrador, e permanece neste servidor.
 
-Abra-o na barra lateral em **Monitorização → Monitor do sistema** (endereço `/monitoring/system`) ou clique no valor da CPU na barra
+Abre-o na barra lateral em **Monitorização → Monitor do sistema** (endereço `/monitoring/system`) ou clica no valor da CPU na barra
 superior. Só os administradores o veem.
 
 A visão geral mostra indicadores em tempo real, tráfego de rede, sensores e secções de plugins. Processador inclui o processo ContextIndex. Memória apresenta os limites do contentor quando disponíveis. GPU reúne processadores gráficos e neuronais. Disco mostra unidades, volumes e tamanho da base de dados. O intervalo, a pausa e a vista de gráficos ou tabelas aplicam-se a todos os separadores.
@@ -237,7 +237,7 @@ listados em <span class="ci-ui">Mais dispositivos</span> como linhas compactas c
 | Sistema | Dispositivos | Utilização e memória | Temperatura e potência |
 |---|---|---|---|
 | Windows | DXCore, a lista de adaptadores do DirectML e do Gestor de Tarefas: cada GPU, NPU e acelerador de computação com o fabricante, a versão do controlador e se é integrada ou dedicada (os adaptadores de software, como o Microsoft Basic Render Driver, ficam de fora) | Os contadores de desempenho de GPU que o Gestor de Tarefas lê: por adaptador, a utilização de cada tipo de motor; o valor do dispositivo é o do mais ocupado (não a soma); memória dedicada e partilhada em uso | A temperatura que o controlador comunica ao Windows (a temperatura da GPU do Gestor de Tarefas); a potência, da biblioteca do controlador NVIDIA |
-| Linux | `/sys/class/drm` (cada GPU com um controlador do kernel) e `/sys/class/accel` (NPU) | amdgpu: a proporção de atividade do dispositivo, memória VRAM e GTT (partilhada); Intel (i915, xe) e outros controladores: o motor mais ocupado segundo os tempos de motor dos clientes em `/proc/*/fdinfo` (como o `intel_gpu_top`; só contam os processos que o ContextIndex pode ler, por isso execute-o como root ou no seu contentor para os ver todos); NVIDIA: a biblioteca do controlador; NPU Intel: o seu tempo de atividade | hwmon do dispositivo; NVIDIA: a biblioteca do controlador |
+| Linux | `/sys/class/drm` (cada GPU com um controlador do kernel) e `/sys/class/accel` (NPU) | amdgpu: a proporção de atividade do dispositivo, memória VRAM e GTT (partilhada); Intel (i915, xe) e outros controladores: o motor mais ocupado segundo os tempos de motor dos clientes em `/proc/*/fdinfo` (como o `intel_gpu_top`; só contam os processos que o ContextIndex pode ler, por isso executa-o como root ou no seu contentor para os ver todos); NVIDIA: a biblioteca do controlador; NPU Intel: o seu tempo de atividade | hwmon do dispositivo; NVIDIA: a biblioteca do controlador |
 | macOS | Aceleradores do IOKit | `Device Utilization %` (o histórico de GPU do Monitor de Atividade), renderer e tiler, memória em uso | – |
 
 A biblioteca do controlador NVIDIA é associada ao respetivo adaptador pelo endereço PCI (caso contrário, por um nome que só uma GPU tem), pelo que uma
@@ -329,17 +329,17 @@ abaixo das secções permite escolher o histórico apresentado. A vista em diret
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-ui" data-key="MonitoringDisabledTitle">A monitorização está desativada</span> — <span class="ci-msg" data-key="MonitoringDisabledText">A monitorização de recursos está desativada pela configuração (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Remova a definição ou defina-a como `true` e reinicie. |
+| <span class="ci-ui" data-key="MonitoringDisabledTitle">A monitorização está desativada</span> — <span class="ci-msg" data-key="MonitoringDisabledText">A monitorização de recursos está desativada pela configuração (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Remove a definição ou define-a como `true` e reinicia. |
 | <span class="ci-msg" data-key="SystemMonitorLoadFailed">Não foi possível carregar os dados de recursos.</span> | Não foi possível ler a primeira amostra ou as definições. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; consulte o registo do servidor. |
 | <span class="ci-msg" data-key="ResourceHistoryLoadFailed">Não foi possível carregar o histórico de recursos.</span> | Não foi possível ler o histórico guardado. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span> ou escolha outro intervalo. |
-| <span class="ci-msg" data-key="MonitorRefreshFailed">A última atualização automática falhou; os valores mostrados podem estar desatualizados.</span> | Uma atualização em direto não conseguiu voltar a verificar a função de administrador ou ler os dados. | Recarregue a página; verifique se o servidor está em execução. |
-| <span class="ci-ui" data-key="LiveUsageEmpty">A aguardar amostras…</span> | A janela em direto ainda está vazia. | Aguarde um segundo. |
+| <span class="ci-msg" data-key="MonitorRefreshFailed">A última atualização automática falhou; os valores mostrados podem estar desatualizados.</span> | Uma atualização em direto não conseguiu voltar a verificar a função de administrador ou ler os dados. | Recarrega a página; verifica se o servidor está em execução. |
+| <span class="ci-ui" data-key="LiveUsageEmpty">A aguardar amostras…</span> | A janela em direto ainda está vazia. | Aguarda um segundo. |
 | <span class="ci-ui" data-key="MonNaPlatform">Não disponível neste sistema operativo.</span> | O valor não existe nesta plataforma (por exemplo, a carga média no Windows). | É o comportamento esperado. |
 | <span class="ci-ui" data-key="MonNaContainer">Não visível dentro deste contentor.</span> | O contentor oculta-o. | É o comportamento esperado. |
 | <span class="ci-ui" data-key="MonNaNone">O sistema operativo não reporta nenhum.</span> | Não existe nada deste tipo (sem swap, sem sensores). | É o comportamento esperado. |
-| <span class="ci-ui" data-key="MonNaDisabled">Desativado na configuração.</span> | `CollectGpu` ou `CollectSensors` está definido como `false`. | Defina-o como `true` se precisar dos valores. |
-| <span class="ci-ui" data-key="MonNaWarmup">A aguardar a segunda medição (as taxas precisam de duas).</span> | As taxas precisam de duas amostras. | Aguarde a próxima amostra. |
-| <span class="ci-ui" data-key="MonNaError">Não foi possível ler.</span> | A interface do sistema operativo falhou. | Consulte o registo do servidor. |
+| <span class="ci-ui" data-key="MonNaDisabled">Desativado na configuração.</span> | `CollectGpu` ou `CollectSensors` está definido como `false`. | Define-o como `true` se precisares dos valores. |
+| <span class="ci-ui" data-key="MonNaWarmup">A aguardar a segunda medição (as taxas precisam de duas).</span> | As taxas precisam de duas amostras. | Aguarda a próxima amostra. |
+| <span class="ci-ui" data-key="MonNaError">Não foi possível ler.</span> | A interface do sistema operativo falhou. | Consulta o registo do servidor. |
 
 ## Privacidade {#privacy}
 
@@ -349,14 +349,14 @@ são apresentados apenas aos administradores.
 
 ## Casos de utilização {#use-cases}
 
-- **O ContextIndex é a causa?** Compare *Todo o computador* com *ContextIndex* na secção da CPU: quando *Outros programas* representa a
+- **O ContextIndex é a causa?** Compara *Todo o computador* com *ContextIndex* na secção da CPU: quando *Outros programas* representa a
   maior parte, é outra coisa que está a sobrecarregar o computador.
-- **A indexação torna o computador mais lento.** Observe *ContextIndex* enquanto uma execução está ativa (aparece em *Execuções de indexação ativas*) e defina
-  um orçamento de CPU ou memória para a indexação (`ContextIndex:Monitoring:Budgets`, consulte a [referência de
+- **A indexação torna o computador mais lento.** Observa *ContextIndex* enquanto uma execução está ativa (aparece em *Execuções de indexação ativas*) e define
+  um orçamento de CPU ou memória para a indexação (`ContextIndex:Monitoring:Budgets`, consulta a [referência de
   configuração](../administration/configuration-reference)).
 - **O disco está a ficar cheio.** *Volumes* assinala o volume do diretório de dados; o [Painel de operações](./operations-dashboard) também mostra
   o espaço livre e é emitido um alerta quando o limiar é atingido.
-- **O pico da semana passada.** Escolha <span class="ci-ui" data-key="Range7d">7 dias</span> e coloque o ponteiro sobre o pico: a descrição flutuante mostra o máximo desse ponto.
+- **O pico da semana passada.** Escolhe <span class="ci-ui" data-key="Range7d">7 dias</span> e coloca o ponteiro sobre o pico: a descrição flutuante mostra o máximo desse ponto.
 
 ## Páginas relacionadas {#related-pages}
 

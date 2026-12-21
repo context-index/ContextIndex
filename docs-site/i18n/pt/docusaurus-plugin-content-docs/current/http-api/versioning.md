@@ -35,9 +35,9 @@ Estas são assinaladas no CHANGELOG (na aplicação: <span class="ci-ui" data-ke
 
 O ContextIndex não envia cabeçalhos de descontinuação nem de fim de disponibilidade. Para manter a compatibilidade:
 
-- leia as notas de versão antes de uma atualização e verifique a versão com `/api/v1/health`;
+- lê as notas de versão antes de uma atualização e verifica a versão com `/api/v1/health`;
 - gere os clientes a partir do `/openapi/v1.json` da versão que executa (é gerado a partir do código dessa versão);
-- ignore as propriedades das respostas que o seu cliente não conhece: podem surgir novas propriedades nas versões MINOR, e as propriedades cujo valor é
+- ignora as propriedades das respostas que o teu cliente não conhece: podem surgir novas propriedades nas versões MINOR, e as propriedades cujo valor é
   `null` são omitidas das respostas.
 
 ## Limites de pedidos {#rate-limits}
@@ -56,7 +56,7 @@ Os limites de pedidos protegem o servidor de scripts descontrolados e de tentati
   sem chave são contabilizados por utilizador; os pedidos anónimos, por endereço do cliente. No modo Central, por trás de um proxy inverso, o endereço do cliente
   só é obtido de `X-Forwarded-For` para proxies de confiança (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`).
 - **Um minuto inteiro de uma só vez.** Por predefinição, quem faz chamadas pode enviar os 240 pedidos de um minuto sem esperar. As versões anteriores definiam a capacidade do balde
-  como metade do limite por minuto, pelo que os pedidos eram rejeitados após 120 pedidos; defina `ApiBurst` explicitamente se pretender que as rajadas curtas sejam
+  como metade do limite por minuto, pelo que os pedidos eram rejeitados após 120 pedidos; define `ApiBurst` explicitamente se pretenderes que as rajadas curtas sejam
   inferiores ao limite por minuto.
 - **Os pedidos em fila aguardam.** Quando o balde está vazio, até `ApiQueueLimit` pedidos de quem faz as chamadas aguardam (os mais antigos primeiro) até ao
   próximo reabastecimento, o que pode demorar até um minuto. Os clientes com tempos limite curtos interpretam estes casos como tempos limite excedidos, e não como `429`.
@@ -69,8 +69,8 @@ Os limites de pedidos protegem o servidor de scripts descontrolados e de tentati
 
 :::tip[Muitos pedidos de um único script]
 
-Atribua a cada script ou tarefa de CI a sua própria chave de API: recebe a sua própria quota e a análise mostra qual a chave que a utilizou. Leia `Retry-After` e aguarde
-o tempo indicado; não tente novamente de imediato. Quando uma única tarefa precisar realmente de mais, aumente `ApiRequestsPerMinute`; `ApiBurst` acompanha esse valor, a menos que o defina explicitamente.
+Atribui a cada script ou tarefa de CI a sua própria chave de API: recebe a sua própria quota e a análise mostra qual a chave que a utilizou. Lê `Retry-After` e aguarda
+o tempo indicado; não tentes novamente de imediato. Quando uma única tarefa precisar realmente de mais, aumenta `ApiRequestsPerMinute`; `ApiBurst` acompanha esse valor, a menos que o definas explicitamente.
 
 :::
 
@@ -130,7 +130,7 @@ Os pedidos maiores recebem a resposta `413`; consulte [Erros](./errors.md#too-la
 ## Operações de longa duração e tempos limite {#long-running-operations}
 
 A API não define um tempo limite próprio para os pedidos. As operações demoradas não mantêm o pedido aberto: iniciam uma tarefa em segundo plano e respondem
-com `202 Accepted` e a tarefa, cujo estado deve depois consultar periodicamente.
+com `202 Accepted` e a tarefa, cujo estado deves depois consultar periodicamente.
 
 | Operação | Iniciar | Acompanhar |
 |---|---|---|

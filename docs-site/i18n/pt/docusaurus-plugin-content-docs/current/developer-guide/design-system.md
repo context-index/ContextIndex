@@ -16,7 +16,7 @@ apresenta cada componente no tema em vigor (o tema claro ou o tema de plugin esc
 | Ficheiro | Finalidade |
 |---|---|
 | `wwwroot/css/tokens.css` | Tokens de design (propriedades personalizadas `--ci-*`) do tema claro, o único tema do ContextIndex (`:root`, `[data-theme="light"]`) |
-| `wwwroot/css/fonts.css` | Regras `@font-face` dos tipos de letra alojados localmente em `wwwroot/fonts` (SIL OFL 1.1, consulte [Localização: Tipos de letra](./localization.md#fonts)) |
+| `wwwroot/css/fonts.css` | Regras `@font-face` dos tipos de letra alojados localmente em `wwwroot/fonts` (SIL OFL 1.1, consulta [Localização: Tipos de letra](./localization.md#fonts)) |
 | `wwwroot/css/base.css` | Predefinições dos elementos, contorno de foco, seleção, barras de deslocamento, movimento reduzido (as animações terminam de imediato, as transições são desativadas), ligação para saltar para o conteúdo |
 | `wwwroot/css/layout.css` | A estrutura da aplicação (barra lateral, painel deslizante, barra superior), contentor da página, grelhas das páginas, cartão de início de sessão, regras de impressão |
 | `wwwroot/css/forms.css` | Campos, etiquetas, caixas de introdução, seletores, caixas de verificação e interruptores, botões de opção, grupos de campos, grelhas de formulários |
@@ -71,7 +71,7 @@ O movimento reduzido (`prefers-reduced-motion`, `ci-rm`) e as cores forçadas (`
 | Espaçamento, raio, movimento | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (o brilho do esqueleto, adaptado ao tema) e `motion-glow` (a intensidade do brilho da aura das tarefas longas) |
 | Disposição | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
-Utilize tokens, nunca cores literais, nos estilos dos componentes.
+Utiliza tokens, nunca cores literais, nos estilos dos componentes.
 
 ### Contraste (WCAG 2.2 AA) {#contrast}
 
@@ -82,18 +82,18 @@ gráficos) sobre as superfícies em que se encontram (3:1): 122 pares, sem falha
 |---|---|---|
 | Claro | `text-dim` / `line-number` sobre `surface-3`: 4.77 | `chart-1` sobre `surface`: 3.30 |
 
-Quando um token mudar, verifique novamente os pares. Um tema de plugin é verificado pelo seu plugin (o plugin Dark Mode verifica os mesmos
+Quando um token mudar, verifica novamente os pares. Um tema de plugin é verificado pelo seu plugin (o plugin Dark Mode verifica os mesmos
 pares).
 
 ## Marca {#brand}
 
 O símbolo, as composições e os ícones encontram-se em `docs/brand` (o respetivo `README.md` é o guia da marca: ficheiros, cores, logótipo tipográfico, área de proteção e
-tamanhos mínimos). Utilize os ficheiros tal como estão; não os redesenhe, não altere as cores nem as proporções. Na interface, as cores da marca são os
+tamanhos mínimos). Utiliza os ficheiros tal como estão; não os redesenhes, não alteres as cores nem as proporções. Na interface, as cores da marca são os
 tokens `--ci-brand-*`, pelo que o símbolo usa a variante clara no tema claro e a variante escura num tema de plugin escuro. O logótipo tipográfico usa
 Space Grotesk SemiBold, sempre em caracteres latinos, incluindo nas páginas em árabe.
 
 As imagens raster que a aplicação web disponibiliza (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
-`site.webmanifest` em `wwwroot`) são geradas a partir de `favicon.svg` e `app-icon.svg`: quando uma origem mudar, renderize-as novamente com as suas
+`site.webmanifest` em `wwwroot`) são geradas a partir de `favicon.svg` e `app-icon.svg`: quando uma origem mudar, renderiza-as novamente com as suas
 dimensões exatas em píxeis. O site de documentação utiliza cópias das composições em `docs-site/static/img/brand`.
 
 ## Componentes {#components}
@@ -233,7 +233,7 @@ As ações e a informação nunca devem ter o mesmo aspeto:
 Cada problema de validação é apresentado no local onde ocorre, e nada depende apenas da cor:
 
 - **Campo:** `TextField`, `NumberField`, `Select` e `PathInput` aceitam `Error` (ou um `State` de erro): contorno de erro, a mensagem sob o
-  campo com um ícone, `aria-invalid="true"` e `aria-describedby` a apontar para a mensagem. Atribua um `Id` estável aos campos validados.
+  campo com um ícone, `aria-invalid="true"` e `aria-describedby` a apontar para a mensagem. Atribui um `Id` estável aos campos validados.
 - **Secção:** `Section ErrorCount="n"` desenha o contorno de erro e um marcador na extremidade inicial (à direita em árabe) e acrescenta uma etiqueta «n
   problemas» ao título (consulte [Localização: Contagens e plurais](./localization.md#counts-and-plurals)).
 - **Assistente:** `Stepper Invalid` assinala os passos com problemas («!» e «Requer atenção» em vez da marca de verificação).
@@ -324,7 +324,7 @@ com `sandbox` (sem scripts, sem acesso à mesma origem).
   se encontram a partir de 1200 px ([tabelas adaptáveis](#responsive-tables)); o deslocamento dentro da própria região da tabela é o último recurso nos
   telemóveis.
 - **Páginas sem margens interiores.** Uma página cujo elemento raiz tenha `ci-page-fullbleed` (o Chat de IA) preenche a área de conteúdo abaixo da barra superior sem
-  espaçamento interior e tem deslocamento dentro das suas próprias regiões; atribua `position: relative` aos contentores com deslocamento para que os textos visualmente ocultos permaneçam dentro
+  espaçamento interior e tem deslocamento dentro das suas próprias regiões; atribui `position: relative` aos contentores com deslocamento para que os textos visualmente ocultos permaneçam dentro
   deles.
 
 ## Tabelas adaptáveis {#responsive-tables}

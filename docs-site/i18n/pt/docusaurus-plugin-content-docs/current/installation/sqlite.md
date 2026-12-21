@@ -17,7 +17,7 @@ Todos os ficheiros SQLite estão no [diretório de dados](../administration/data
 | Ficheiro | Conteúdo |
 |---|---|
 | `contextindex.db` | A **base de dados de gestão**: utilizadores, funções, permissões, chaves de API, definições, projetos e pastas, execuções de indexação, notificações, monitorização, registo de auditoria |
-| `contextindex.db-wal`, `contextindex.db-shm` | O registo de escrita antecipada do SQLite e o respetivo índice. Fazem parte da base de dados: nunca os elimine enquanto o ContextIndex estiver em execução. |
+| `contextindex.db-wal`, `contextindex.db-shm` | O registo de escrita antecipada do SQLite e o respetivo índice. Fazem parte da base de dados: nunca os elimines enquanto o ContextIndex estiver em execução. |
 | `projects/<project-id>-<hash>.db` | Uma **base de dados de conhecimento por projeto**: documentos, fragmentos, vetores, entidades e relações (cada uma com os seus próprios `-wal` e `-shm`) |
 | `projects/backups/` | Uma cópia de uma base de dados de projeto antes da atualização do respetivo esquema |
 | `backups/` | Cópias de segurança criadas por `contextindex backup` e antes de cada atualização da base de dados de gestão |
@@ -92,24 +92,24 @@ e todos os projetos têm de ser adicionados e indexados novamente. Decida desde 
 
 ## Cópias de segurança enquanto o ContextIndex está em execução {#backups-while-contextindex-runs}
 
-Não copie ficheiros `.db` enquanto o ContextIndex estiver em execução: sem o ficheiro WAL, a cópia pode ficar incompleta ou danificada. Utilize a funcionalidade integrada de cópia de segurança,
+Não copies ficheiros `.db` enquanto o ContextIndex estiver em execução: sem o ficheiro WAL, a cópia pode ficar incompleta ou danificada. Utiliza a funcionalidade integrada de cópia de segurança,
 que cria uma cópia consistente de uma base de dados em execução (`VACUUM INTO`) e a verifica:
 
 ```bash
 contextindex backup
 ```
 
-Copia a base de dados de gestão, todas as bases de dados de projetos em SQLite, o conjunto de chaves e `database.json`. Consulte
+Copia a base de dados de gestão, todas as bases de dados de projetos em SQLite, o conjunto de chaves e `database.json`. Consulta
 [Cópia de segurança e restauro](./backup-and-restore).
 
 ## Problemas {#problems}
 
 | Mensagem ou sintoma | Causa | Solução |
 |---|---|---|
-| `SQLite Error 13: 'database or disk is full'` num diagnóstico de indexação | A unidade do diretório de dados está cheia. | Liberte espaço ou mova as bases de dados dos projetos (`Storage:SqliteDirectory`). Remova cópias de segurança antigas em `backups/` e `projects/backups/` (nunca são eliminadas automaticamente). |
-| `SQLite Error 5: 'database is locked'` | Outro programa mantém o ficheiro aberto, por exemplo, uma ferramenta de cópia de segurança, um antivírus ou um cliente de sincronização (OneDrive, Dropbox) no diretório de dados. | Exclua o diretório de dados dos clientes de sincronização e das análises em tempo real; não abra os ficheiros com outras ferramentas enquanto o ContextIndex estiver em execução. |
-| Pesquisas lentas numa unidade de rede | O SQLite em sistemas de ficheiros de rede é lento e o seu bloqueio não é fiável. | Mantenha o diretório de dados numa unidade local. |
-| A primeira pesquisa semântica demora segundos | O modelo e os vetores são carregados a pedido. | É o comportamento esperado uma vez por arranque (e após o período de inatividade). Para projetos muito grandes, utilize PostgreSQL. |
+| `SQLite Error 13: 'database or disk is full'` num diagnóstico de indexação | A unidade do diretório de dados está cheia. | Liberta espaço ou move as bases de dados dos projetos (`Storage:SqliteDirectory`). Remove cópias de segurança antigas em `backups/` e `projects/backups/` (nunca são eliminadas automaticamente). |
+| `SQLite Error 5: 'database is locked'` | Outro programa mantém o ficheiro aberto, por exemplo, uma ferramenta de cópia de segurança, um antivírus ou um cliente de sincronização (OneDrive, Dropbox) no diretório de dados. | Exclui o diretório de dados dos clientes de sincronização e das análises em tempo real; não abras os ficheiros com outras ferramentas enquanto o ContextIndex estiver em execução. |
+| Pesquisas lentas numa unidade de rede | O SQLite em sistemas de ficheiros de rede é lento e o seu bloqueio não é fiável. | Mantém o diretório de dados numa unidade local. |
+| A primeira pesquisa semântica demora segundos | O modelo e os vetores são carregados a pedido. | É o comportamento esperado uma vez por arranque (e após o período de inatividade). Para projetos muito grandes, utiliza PostgreSQL. |
 
 ## Páginas relacionadas {#related-pages}
 

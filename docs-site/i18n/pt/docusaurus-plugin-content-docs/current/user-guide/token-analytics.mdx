@@ -13,7 +13,7 @@ A **Análise de tokens** mostra quanto contexto o ContextIndex devolveu aos clie
 sem o índice. Cada pesquisa, chamada de ferramenta MCP, resposta do Chat de IA e chamada à API HTTP que devolve contexto é registada uma
 vez, **apenas com contagens**: nenhuma consulta, pergunta, resposta, passagem, nome de ficheiro ou caminho é guardado.
 
-Abra a página na barra lateral em **Monitorização → Análise de tokens** (endereço `/monitoring/tokens`). Apenas os administradores a
+Abre a página na barra lateral em **Monitorização → Análise de tokens** (endereço `/monitoring/tokens`). Apenas os administradores a
 veem, e veem toda a instalação. Cada utilizador vê o mesmo resumo das suas próprias chamadas em
 [A minha utilização](./my-usage#the-tokens-tab).
 
@@ -84,10 +84,10 @@ existe um «ficheiro que um cliente teria lido em vez disso» que faça sentido,
 
 ## Como os tokens são contados {#how-tokens-are-counted}
 
-Tudo é contado no seu servidor; nada é enviado para lado nenhum.
+Tudo é contado no teu servidor; nada é enviado para lado nenhum.
 
 - **Os tokens devolvidos** são contados como **caracteres / 4** e marcados como estimativa (`chars4`): nenhum tokenizador do modelo do
-  seu cliente de IA (por exemplo, Claude ou GPT) está disponível offline. **As respostas do chat** usam a contagem de tokens que o modelo
+  teu cliente de IA (por exemplo, Claude ou GPT) está disponível offline. **As respostas do chat** usam a contagem de tokens que o modelo
   de chat indicou para o seu prompt (`model`), uma contagem real. Cada registo guarda o método utilizado.
 - **A estimativa sem o índice** (método `whole-files`, versão 1) soma o tamanho de cada documento distinto de onde provêm as passagens
   devolvidas, uma vez, em bytes / 4. É conservadora: um cliente sem o índice teria pelo menos aberto esses ficheiros; os ficheiros que
@@ -121,7 +121,7 @@ fórmula.
 
 <span class="ci-ui" data-key="Delete">Eliminar</span> abre <span class="ci-ui" data-key="TokenAnalyticsDeleteTitle">Eliminar a análise de tokens</span>: elimina os registos em bruto e os
 totais diários do período selecionado ou, com <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">Eliminar tudo, não apenas o período selecionado</span> (1), tudo o
-que foi recolhido desde a instalação, quando prime <span class="ci-ui" data-key="Delete">Eliminar</span> (2). Esta ação não pode ser anulada. A
+que foi recolhido desde a instalação, quando primes <span class="ci-ui" data-key="Delete">Eliminar</span> (2). Esta ação não pode ser anulada. A
 eliminação é registada na auditoria (`token-analytics.deleted`) com o período e o número de registos e totais diários removidos.
 
 ## Recolha {#collection}
@@ -156,7 +156,7 @@ campos:
 | Projeto | O id do projeto, quando a chamada dizia respeito a um único projeto. |
 | Utilizador | O id do utilizador local; nenhum para chamadas anónimas. |
 | Tipo, id e nome do cliente | `api-key` com o id da chave de API, `oauth` com o id do cliente OAuth, `mcp-client` com o nome do cliente MCP, ou `ui`, `chat`, `session`, `local`, `anonymous`. O nome do cliente é o que o cliente MCP diz de si próprio (ASCII imprimível, no máximo 64 caracteres). |
-| Tokens devolvidos, método de contagem | Consulte [Como os tokens são contados](#how-tokens-are-counted). |
+| Tokens devolvidos, método de contagem | Consulta [Como os tokens são contados](#how-tokens-are-counted). |
 | Tokens sem o índice, método, versão | A estimativa, ou nenhuma. |
 | Resultados, duração | O número de resultados (passagens, evidências) e a duração da chamada em milissegundos. |
 
@@ -184,10 +184,10 @@ cada seis horas; um registo em bruto nunca é eliminado antes de o seu dia ser c
 | Resumo (administradores) | `GET /api/v1/admin/token-analytics/summary` | `contextindex token-analytics summary` |
 | Exportação (administradores, auditada) | `GET /api/v1/admin/token-analytics/export?kind=records&format=csv` | `contextindex token-analytics export --kind daily --format json` |
 | Eliminação (administradores, auditada) | `DELETE /api/v1/admin/token-analytics?from=2026-11-01&to=2026-11-30` | `contextindex token-analytics delete --from 2026-11-01 --to 2026-11-30` (ou `--all`) |
-| A sua própria utilização | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
+| A tua própria utilização | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
 
 Os períodos são `range` (`7d`, `30d`, `90d`, `365d` ou `all`) ou `from` e `to` (dias UTC, ambos incluídos); os filtros são
-`projectId`, `userId`, `clientKind`, `clientId` e `channel`. Consulte a [referência da API HTTP](../http-api/reference/administration)
+`projectId`, `userId`, `clientKind`, `clientId` e `channel`. Consulta a [referência da API HTTP](../http-api/reference/administration)
 e a [referência da CLI](../cli/reference).
 
 Os clientes de IA podem pedir o mesmo resumo à ferramenta MCP só de leitura `get_token_usage_summary`: a sua própria utilização ou, para
@@ -195,7 +195,7 @@ os administradores, toda a instalação.
 
 ## Páginas relacionadas {#related-pages}
 
-- [A minha utilização](./my-usage): a sua própria utilização de tokens.
+- [A minha utilização](./my-usage): a tua própria utilização de tokens.
 - [Análise de MCP](./mcp-analytics): cada chamada de ferramenta MCP com a respetiva latência e erros.
 - [Análise do chat de IA](./chat-analytics): os tokens, a velocidade e as avaliações do chat.
 - [Definições](../administration/settings#privacy-and-retention): o interruptor e a retenção.

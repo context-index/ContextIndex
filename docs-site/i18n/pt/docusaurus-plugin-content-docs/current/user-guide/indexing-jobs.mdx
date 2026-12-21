@@ -1,6 +1,6 @@
 ---
 title: Tarefas de indexação
-description: Acompanhe as tarefas de indexação em curso, inicie uma, consulte a fila e o histórico de execuções, aplique filtros, abra o registo de uma execução, exporte-o e repita os ficheiros com falha.
+description: Acompanha as tarefas de indexação em curso, inicia uma, consulta a fila e o histórico de execuções, aplica filtros, abre o registo de uma execução, exporta-o e repete os ficheiros com falha.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -12,7 +12,7 @@ import Screenshot from '@site/src/components/Screenshot';
 **Tarefas de indexação** mostra o que o indexador faz: as tarefas em execução neste momento, o estado do índice de cada projeto, a fila e o
 histórico de todas as execuções, e os problemas registados pelo indexador. Cada execução tem uma página própria com os seus tempos e o registo completo.
 
-Abra a página na barra lateral em **Monitorização → Tarefas de indexação** (endereço `/indexing`). Todos os utilizadores com sessão iniciada podem aceder-lhe, mas apenas para os
+Abre a página na barra lateral em **Monitorização → Tarefas de indexação** (endereço `/indexing`). Todos os utilizadores com sessão iniciada podem aceder-lhe, mas apenas para os
 projetos que podem ler. Os botões para iniciar ou cancelar uma execução aparecem apenas nos projetos que o utilizador pode gerir (responsáveis de manutenção do
 projeto e administradores).
 
@@ -69,7 +69,7 @@ automaticamente (no máximo a cada 5 segundos) e mais uma vez quando termina.
    vetores, e <span class="ci-ui">… erros</span> a vermelho quando há ficheiros com falha.
 4. O progresso em percentagem: ficheiros processados mais embeddings concluídos, em relação ao total de ficheiros e embeddings. A barra abaixo mostra o mesmo
    valor; por baixo, o ficheiro em processamento, no formato *pasta de origem/caminho*.
-5. <span class="ci-ui" data-key="CancelRun">Cancelar execução</span> interrompe a execução (nos projetos que pode gerir). Em seguida: <span class="ci-ui" data-key="RunCancelRequested">Cancelamento pedido.</span>
+5. <span class="ci-ui" data-key="CancelRun">Cancelar execução</span> interrompe a execução (nos projetos que podes gerir). Em seguida: <span class="ci-ui" data-key="RunCancelRequested">Cancelamento pedido.</span>
    A execução termina com o estado <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span>; o que foi armazenado até esse momento mantém-se, e a execução seguinte continua
    a partir daí.
 
@@ -118,26 +118,26 @@ avança a cada lote; a análise de código indica que analisador trabalha em que
 
 ## Estado do projeto {#project-status}
 
-A tabela <span class="ci-ui" data-key="ProjectStatus">Estado do projeto</span> tem uma linha por projeto que pode ler:
+A tabela <span class="ci-ui" data-key="ProjectStatus">Estado do projeto</span> tem uma linha por projeto que podes ler:
 
 | Coluna | Apresenta |
 |---|---|
 | <span class="ci-ui" data-key="GroupBy_project">Projeto</span> | O identificador do projeto; a ligação abre a página do projeto. |
-| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="DeletionRunning">Em curso</span> enquanto uma execução está ativa; caso contrário, o estado da última execução terminada (consulte [Estados das execuções](#run-statuses)), ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. Um distintivo <span class="ci-ui">… em fila</span> conta as execuções em espera. |
+| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="DeletionRunning">Em curso</span> enquanto uma execução está ativa; caso contrário, o estado da última execução terminada (consulta [Estados das execuções](#run-statuses)), ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. Um distintivo <span class="ci-ui">… em fila</span> conta as execuções em espera. |
 | <span class="ci-ui" data-key="LastSuccessfulIndex">Último índice bem-sucedido</span> | Quando terminou a última execução com o estado *Concluída com êxito* ou *Concluída com erros*. |
 | <span class="ci-ui" data-key="Documents">Documentos</span> | Documentos (ficheiros) no índice. |
 | <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Fragmentos com um vetor / todos os fragmentos. Se houver menos vetores do que fragmentos: a geração de embeddings não terminou ou o modelo de embedding foi alterado (consulte [Modelos e embeddings](./models-and-embeddings)). |
 | <span class="ci-ui" data-key="Unresolved">Não resolvido</span> | Relações cujo destino não foi encontrado (por exemplo, uma chamada a uma biblioteca que não está indexada). |
 | <span class="ci-ui" data-key="RecentProblems">Problemas</span> | Avisos e erros da última execução e dos últimos 7 dias (no máximo 20). Um número superior a 0 é uma ligação: filtra o diagnóstico abaixo para este projeto. |
-| | <span class="ci-ui" data-key="IndexNow">Indexar agora</span> coloca uma execução incremental em fila (nos projetos que pode gerir). Em seguida: <span class="ci-ui">Indexação de … colocada em fila.</span> |
+| | <span class="ci-ui" data-key="IndexNow">Indexar agora</span> coloca uma execução incremental em fila (nos projetos que podes gerir). Em seguida: <span class="ci-ui">Indexação de … colocada em fila.</span> |
 
 Uma reconstrução completa é iniciada na [página do projeto](./projects) (<span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span>, após a pergunta
 <span class="ci-ui" data-key="FullRebuildConfirm">Voltar a ler, analisar e gerar embeddings de todos os ficheiros deste projeto? Isto pode demorar algum tempo em projetos grandes.</span>).
 
 ## Fila e histórico de execuções {#queue-and-run-history}
 
-<span class="ci-ui" data-key="RunHistory">Fila e histórico de execuções</span> lista as execuções dos projetos que pode ler, das mais recentes para as mais antigas: em fila, em curso e
-terminadas. <span class="ci-ui" data-key="RunHistoryHint">Clique numa execução para mostrar o respetivo diagnóstico.</span> Abaixo da tabela: <span class="ci-ui">… de … execuções correspondentes mostradas (mais recentes primeiro).</span>
+<span class="ci-ui" data-key="RunHistory">Fila e histórico de execuções</span> lista as execuções dos projetos que podes ler, das mais recentes para as mais antigas: em fila, em curso e
+terminadas. <span class="ci-ui" data-key="RunHistoryHint">Clica numa execução para mostrar o respetivo diagnóstico.</span> Abaixo da tabela: <span class="ci-ui">… de … execuções correspondentes mostradas (mais recentes primeiro).</span>
 A página carrega as 100 execuções correspondentes mais recentes e apresenta-as em grupos de 10 por página.
 
 ### Filtros {#filters}
@@ -157,7 +157,7 @@ A página carrega as 100 execuções correspondentes mais recentes e apresenta-a
 />
 
 1. <span class="ci-ui" data-key="AiStatus">Estado</span>: <span class="ci-ui" data-key="AllStatuses">Todos os estados</span> ou um [estado de execução](#run-statuses).
-2. <span class="ci-ui" data-key="Trigger">Trigger</span>: <span class="ci-ui" data-key="AllTriggers">Todos os acionadores</span> ou o que iniciou a execução (consulte [Acionadores](#triggers)).
+2. <span class="ci-ui" data-key="Trigger">Trigger</span>: <span class="ci-ui" data-key="AllTriggers">Todos os acionadores</span> ou o que iniciou a execução (consulta [Acionadores](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Tipo de execução</span>: <span class="ci-ui" data-key="AllRunKinds">Completas e incrementais</span>, <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> ou
    <span class="ci-ui" data-key="Incremental">Incremental</span>.
 4. <span class="ci-ui" data-key="FromDate">De</span>: execuções colocadas em fila neste dia ou depois.
@@ -187,7 +187,7 @@ tabelas. O endereço `/indexing?project=eshop` abre a página filtrada para um p
 1. <span class="ci-ui" data-key="AiStatus">Estado</span> e o distintivo <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> nas reconstruções completas.
 2. Os contadores (consulte a tabela abaixo).
 3. <span class="ci-ui" data-key="RunLog">Registo</span> abre a [página da execução](#the-run-page).
-4. <span class="ci-ui" data-key="Diagnostics">Diagnóstico</span> mostra abaixo apenas o diagnóstico desta execução (premido enquanto estiver selecionado; prima novamente para mostrar tudo).
+4. <span class="ci-ui" data-key="Diagnostics">Diagnóstico</span> mostra abaixo apenas o diagnóstico desta execução (premido enquanto estiver selecionado; prime novamente para mostrar tudo).
 
 | Coluna | Apresenta |
 |---|---|
@@ -207,14 +207,14 @@ tabelas. O endereço `/indexing?project=eshop` abre a página filtrada para um p
 
 | Estado | Significado |
 |---|---|
-| <span class="ci-ui" data-key="JobQueued">Em fila</span> | À espera de um lugar livre. Por predefinição, há duas execuções de projetos diferentes ativas em simultâneo, tanto com SQLite como com PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, consulte a [referência de configuração](../administration/configuration-reference)). Cancelar uma execução em fila termina-a de imediato com o resumo "Cancelled before start." |
+| <span class="ci-ui" data-key="JobQueued">Em fila</span> | À espera de um lugar livre. Por predefinição, há duas execuções de projetos diferentes ativas em simultâneo, tanto com SQLite como com PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, consulta a [referência de configuração](../administration/configuration-reference)). Cancelar uma execução em fila termina-a de imediato com o resumo "Cancelled before start." |
 | <span class="ci-ui" data-key="DeletionRunning">Em curso</span> | Ativa; consulte [A indexar agora](#indexing-now). |
 | <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span> | Terminou sem erros. |
 | <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> | Terminou, mas alguns ficheiros ou passos tiveram erros. O índice pode ser utilizado; os ficheiros com falha estão listados no diagnóstico e no registo da execução. |
 | <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> | A execução parou com um erro (apresentado como <span class="ci-ui" data-key="RunError">Erro da execução</span> na página da execução). |
 | <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span> | Interrompida por um utilizador. |
 | <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span> | O ContextIndex parou ou reiniciou durante a execução ("Interrupted by an application restart."). As execuções em fila voltam a ser iniciadas após um reinício. |
-| <span class="ci-ui" data-key="AiPaused">Em pausa</span> | Colocada em pausa por um utilizador depois de o trabalho em curso ter sido escrito; mantém o seu estado após reinícios e continua onde parou quando é retomada (consulte [Etapas, processos, pausa e retoma](#stages-workers-pause)). |
+| <span class="ci-ui" data-key="AiPaused">Em pausa</span> | Colocada em pausa por um utilizador depois de o trabalho em curso ter sido escrito; mantém o seu estado após reinícios e continua onde parou quando é retomada (consulta [Etapas, processos, pausa e retoma](#stages-workers-pause)). |
 
 ### Acionadores {#triggers}
 
@@ -248,7 +248,7 @@ O modo de indexação de um projeto (manual, agendado, por alterações de fiche
    <span class="ci-ui" data-key="LogLevel_Information">Informação</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Aviso</span> (predefinição) ou <span class="ci-ui" data-key="Error">Erro</span>.
 2. O filtro de execução: <span class="ci-ui">Execução …</span> com os primeiros oito caracteres do identificador da execução, definido por
    <span class="ci-ui" data-key="Diagnostics">Diagnóstico</span> no histórico de execuções; × remove-o. Selecionar uma execução também reduz a gravidade mínima para
-   <span class="ci-ui" data-key="LogLevel_Information">Informação</span>, para listar tudo o que pertence à execução. Sem uma execução: <span class="ci-ui" data-key="SelectRunHint">Selecione uma execução acima para mostrar apenas o respetivo diagnóstico.</span>
+   <span class="ci-ui" data-key="LogLevel_Information">Informação</span>, para listar tudo o que pertence à execução. Sem uma execução: <span class="ci-ui" data-key="SelectRunHint">Seleciona uma execução acima para mostrar apenas o respetivo diagnóstico.</span>
 3. O diagnóstico, das entradas mais recentes para as mais antigas, 25 por página: <span class="ci-ui" data-key="LogsTimeRange">Período</span>, <span class="ci-ui" data-key="Severity">Gravidade</span>,
    <span class="ci-ui" data-key="GroupBy_project">Projeto</span>, <span class="ci-ui" data-key="Stage">Fase</span> (com o componente, por exemplo, um analisador),
    <span class="ci-ui" data-key="GxFact_path">Caminho</span> (relativo à pasta de origem, com a linha quando conhecida) e <span class="ci-ui" data-key="LogsMessage">Mensagem</span>
@@ -317,7 +317,7 @@ ou desaparece enquanto a execução trabalha, e o cartão mantém o seu tamanho.
 ainda estão a ser guardados. A página de indexação e a página do projeto mostram as mesmas barras sem os processos e mantêm-nas quando a execução termina: a
 página de indexação em <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminadas recentemente</span>, a página do projeto e as suas
 estatísticas em <span class="ci-ui" data-key="LastRun">Última execução</span>, mesmo depois de o servidor ser reiniciado. <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminadas recentemente</span> está recolhida até a
-abrir (a página memoriza a sua escolha neste navegador): lista a última execução de cada projeto que não está a ser indexado agora numa linha compacta
+abrires (a página memoriza a tua escolha neste navegador): lista a última execução de cada projeto que não está a ser indexado agora numa linha compacta
 (resultado, projeto, quando terminou, quanto tempo demorou, ficheiros, embeddings, erros e <span class="ci-ui" data-key="Details">Detalhes</span> para a página da execução),
 as cinco mais recentes primeiro e as outras atrás de <span class="ci-ui" data-key="NtfLoadMore">Mostrar mais</span>; a seta no início de uma linha mostra as barras das fases dessa execução.
 
@@ -358,7 +358,7 @@ definições e o que acontece após uma falha grave: [Desempenho da indexação]
 
 Os filtros de ficheiro e texto são aplicados com <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>; os outros, de imediato. O registo mostra 100 entradas por página;
 por baixo: <span class="ci-ui">… entradas</span>. <span class="ci-ui" data-key="ToDate">Até</span> utilizadores que podem ler mas não gerir o projeto, os caminhos absolutos ficam ocultos:
-<span class="ci-ui" data-key="LogPathsRedacted">Os caminhos do servidor estão ocultos porque não pode gerir este projeto.</span>
+<span class="ci-ui" data-key="LogPathsRedacted">Os caminhos do servidor estão ocultos porque não podes gerir este projeto.</span>
 
 ### Repetir ficheiros com falha {#retry-failed-files}
 
@@ -371,12 +371,12 @@ com a ligação <span class="ci-ui" data-key="OpenQueuedRun">Abrir a execução 
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg" data-key="CannotManageProject">Não pode gerir este projeto.</span> | Indexar agora, cancelar ou repetir num projeto que apenas pode ler. | Contacte um responsável de manutenção do projeto ou um administrador. |
+| <span class="ci-msg" data-key="CannotManageProject">Não podes gerir este projeto.</span> | Indexar agora, cancelar ou repetir num projeto que apenas podes ler. | Contacta um responsável de manutenção do projeto ou um administrador. |
 | <span class="ci-msg" data-key="RunNotCancellable">A execução já não está em curso nem em fila.</span> | A execução terminou antes de o pedido de cancelamento chegar. | Não é necessário fazer nada. |
-| <span class="ci-ui" data-key="RunNotFound">Execução não encontrada</span> — <span class="ci-ui" data-key="RunNotFoundHint">A execução não existe (ou já não existe) ou pertence a um projeto que não pode ler.</span> | Uma ligação antiga (a execução foi eliminada com o seu histórico) ou um projeto ao qual não tem acesso. | <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span> regressa à lista. |
-| <span class="ci-msg" data-key="RunLoadFailed">Não foi possível carregar a execução.</span> | Não foi possível ler a base de dados. | Tente novamente; verifique o registo do servidor. |
-| *The project has no enabled source folders.* (aviso, fase `scan`) | Todas as pastas do projeto estão desativadas ou foram removidas. | Adicione ou ative uma pasta na página do projeto. |
-| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (erro da execução) | Duas pastas do projeto são worktrees ou branches diferentes do mesmo repositório. | Mantenha uma delas ou coloque-as em projetos separados. |
+| <span class="ci-ui" data-key="RunNotFound">Execução não encontrada</span> — <span class="ci-ui" data-key="RunNotFoundHint">A execução não existe (ou já não existe) ou pertence a um projeto que não podes ler.</span> | Uma ligação antiga (a execução foi eliminada com o seu histórico) ou um projeto ao qual não tens acesso. | <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span> regressa à lista. |
+| <span class="ci-msg" data-key="RunLoadFailed">Não foi possível carregar a execução.</span> | Não foi possível ler a base de dados. | Tenta novamente; verifica o registo do servidor. |
+| *The project has no enabled source folders.* (aviso, fase `scan`) | Todas as pastas do projeto estão desativadas ou foram removidas. | Adiciona ou ativa uma pasta na página do projeto. |
+| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (erro da execução) | Duas pastas do projeto são worktrees ou branches diferentes do mesmo repositório. | Mantém uma delas ou coloca-as em projetos separados. |
 
 Mais causas e soluções: [Problemas de indexação](../troubleshooting/indexing-problems).
 
@@ -387,13 +387,13 @@ As execuções e o respetivo diagnóstico são conservados durante 365 dias por 
 
 ## Casos de utilização {#use-cases}
 
-- **A minha alteração está no índice?** Encontre a execução mais recente do projeto no histórico; quando o estado é *Concluída com êxito* e a hora em *Em fila desde* é
-  posterior ao seu commit, a alteração está indexada.
-- **Porque falta um ficheiro?** Introduza parte do respetivo caminho em <span class="ci-ui" data-key="FileContains">O caminho do ficheiro contém</span>, aplique o filtro e abra o registo da execução:
+- **A minha alteração está no índice?** Encontra a execução mais recente do projeto no histórico; quando o estado é *Concluída com êxito* e a hora em *Em fila desde* é
+  posterior ao teu commit, a alteração está indexada.
+- **Porque falta um ficheiro?** Introduz parte do respetivo caminho em <span class="ci-ui" data-key="FileContains">O caminho do ficheiro contém</span>, aplica o filtro e abre o registo da execução:
   a entrada indica se o ficheiro foi ignorado (por exemplo, por ser código gerado) ou se houve uma falha.
-- **Uma execução está lenta.** Abra a página da execução: os tempos por fase mostram se é a leitura, a análise ou a geração de embeddings que demora. A geração de embeddings
+- **Uma execução está lenta.** Abre a página da execução: os tempos por fase mostram se é a leitura, a análise ou a geração de embeddings que demora. A geração de embeddings
   domina após uma alteração do modelo de embedding; um modelo mais rápido ou uma GPU ajuda (consulte [Modelos e embeddings](./models-and-embeddings)).
-- **Um relatório para um incidente.** Filtre o histórico pelo estado <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> e exporte o registo da execução como CSV.
+- **Um relatório para um incidente.** Filtra o histórico pelo estado <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> e exporta o registo da execução como CSV.
 
 ## Páginas relacionadas {#related-pages}
 

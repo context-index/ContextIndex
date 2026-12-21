@@ -34,8 +34,8 @@ ser utilizados ao mesmo tempo: vários agentes podem executar o seu próprio ser
 
 :::tip[Qual devo utilizar?]
 
-Se o ContextIndex for executado no seu próprio computador, utilize **local (stdio)**: sem chave, sem rede, apenas o comando para configurar. Se
-o ContextIndex for executado num servidor, em Docker ou para uma equipa, utilize **remoto (HTTP)** com uma chave de API, ou OAuth se o seu cliente o suportar.
+Se o ContextIndex for executado no teu próprio computador, utiliza **local (stdio)**: sem chave, sem rede, apenas o comando para configurar. Se
+o ContextIndex for executado num servidor, em Docker ou para uma equipa, utiliza **remoto (HTTP)** com uma chave de API, ou OAuth se o teu cliente o suportar.
 [Ligar um agente de programação](./connect-a-client.md) inclui a configuração pronta a utilizar para cada cliente.
 
 :::

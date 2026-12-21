@@ -10,10 +10,10 @@ description: "O que as estatísticas de utilização anónimas contêm e nunca c
 import Screenshot from '@site/src/components/Screenshot';
 
 O ContextIndex pode enviar **estatísticas de utilização anónimas**: contagens da sua utilização (pesquisas, pedidos da API e do MCP, execuções de indexação, respostas do chat, tokens de modelos e de embedding e, opcionalmente, as páginas e funcionalidades utilizadas) e classes da instalação (versão,
-sistema operativo, classes de hardware, tipo de base de dados). Ajudam a perceber quais as funcionalidades e plataformas relevantes, e nada mais. Pode ver
+sistema operativo, classes de hardware, tipo de base de dados). Ajudam a perceber quais as funcionalidades e plataformas relevantes, e nada mais. Podes ver
 **exatamente** o que seria enviado, antes do envio, e desativar esta opção a qualquer momento. Esta página enumera tudo o que um relatório pode conter.
 
-Abra a página na barra lateral em **Administração → Estatísticas de utilização** (endereço `/admin/usage-statistics`), ou em
+Abre a página na barra lateral em **Administração → Estatísticas de utilização** (endereço `/admin/usage-statistics`), ou em
 **Administração → Definições**, com o botão <span class="ci-ui" data-key="NavUsageStatistics">Estatísticas de utilização</span>. Apenas os administradores a podem ver.
 
 <Screenshot
@@ -27,21 +27,21 @@ Abra a página na barra lateral em **Administração → Estatísticas de utiliz
   ]}
 />
 
-1. O que é enviado, o que nunca é enviado e como é protegido. Consulte [O que é enviado](#what-is-sent).
+1. O que é enviado, o que nunca é enviado e como é protegido. Consulta [O que é enviado](#what-is-sent).
 2. <span class="ci-ui" data-key="UsageStatsEnable">Recolher e enviar estatísticas de utilização anónimas</span> e <span class="ci-ui" data-key="UsageStatsFeatureUsage">Incluir a utilização de funcionalidades</span>: os dois
-   interruptores. Consulte [Os interruptores](#the-switches).
-3. <span class="ci-ui" data-key="AiStatus">Estado</span>: o recetor, as horas guardadas, a verificação de integridade e o último envio. Consulte [Estado](#status).
-4. <span class="ci-ui" data-key="UsageStatsPreviewTitle">Próximo relatório (pré-visualização)</span>: o JSON real do próximo relatório. Consulte [A pré-visualização](#the-preview).
+   interruptores. Consulta [Os interruptores](#the-switches).
+3. <span class="ci-ui" data-key="AiStatus">Estado</span>: o recetor, as horas guardadas, a verificação de integridade e o último envio. Consulta [Estado](#status).
+4. <span class="ci-ui" data-key="UsageStatsPreviewTitle">Próximo relatório (pré-visualização)</span>: o JSON real do próximo relatório. Consulta [A pré-visualização](#the-preview).
 
 Entre o estado e a pré-visualização, <span class="ci-ui" data-key="UsageStatsLastSentTitle">Último relatório enviado</span> mostra o que foi realmente enviado da última vez e
-o que o recetor respondeu. Consulte [Último relatório enviado](#last-sent-report).
+o que o recetor respondeu. Consulta [Último relatório enviado](#last-sent-report).
 
-A página tem o título <span class="ci-ui" data-key="UsageStatsTitle">Estatísticas de utilização anónimas</span>: <span class="ci-ui" data-key="UsageStatsSubtitle">Contagens anónimas que ajudam a melhorar o ContextIndex. Pode ver exatamente o que é enviado e desativá-lo a qualquer momento.</span>
+A página tem o título <span class="ci-ui" data-key="UsageStatsTitle">Estatísticas de utilização anónimas</span>: <span class="ci-ui" data-key="UsageStatsSubtitle">Contagens anónimas que ajudam a melhorar o ContextIndex. Podes ver exatamente o que é enviado e desativá-lo a qualquer momento.</span>
 
 :::info[Ativadas por predefinição, com escolha durante a configuração]
 
 A [configuração inicial](../getting-started/first-run-setup) apresenta as opções <span class="ci-ui" data-key="UsageStatsSetupOption">Partilhar estatísticas de utilização anónimas</span>
-(<span class="ci-ui">Recomendado. Pode alterar isto a qualquer momento em Administração → Estatísticas de utilização.</span>) e
+(<span class="ci-ui">Recomendado. Podes alterar isto a qualquer momento em Administração → Estatísticas de utilização.</span>) e
 <span class="ci-ui" data-key="UsageStatsFeatureUsage">Incluir a utilização de funcionalidades</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Recomendado. Conta que páginas e funcionalidades são utilizadas; sem cliques nem conteúdo. Só se aplica se as estatísticas de utilização forem partilhadas.</span>), ambas assinaladas por predefinição. A ligação
 <span class="ci-ui" data-key="UsageStatsPreviewLink">Pré-visualizar o próximo relatório</span> (`/account/setup/usage-statistics`) mostra o relatório real (ainda sem contagens por hora)
 antes de decidir. Numa instalação em que nunca foi feita uma escolha, consideram-se **ativadas**.
@@ -315,7 +315,7 @@ Um relatório do esquema 2 (abreviado: um bloco horário):
 />
 
 1. <span class="ci-ui" data-key="UsageStatsEnable">Recolher e enviar estatísticas de utilização anónimas</span>: <span class="ci-ui" data-key="UsageStatsEnableHint">Ao desativar, a recolha e o envio param de imediato.
-   As estatísticas já guardadas ficam até as eliminar.</span> A alteração é confirmada com <span class="ci-ui" data-key="UsageStatsTurnedOn">As estatísticas de utilização estão ativadas.</span> ou
+   As estatísticas já guardadas ficam até as eliminares.</span> A alteração é confirmada com <span class="ci-ui" data-key="UsageStatsTurnedOn">As estatísticas de utilização estão ativadas.</span> ou
    <span class="ci-ui" data-key="UsageStatsTurnedOff">As estatísticas de utilização estão desativadas.</span> Enquanto estiver desativado: <span class="ci-ui" data-key="UsageStatsDisabledNote">As estatísticas de utilização estão desativadas: nada é
    recolhido nem enviado.</span> A desativação também elimina as contagens de utilização de funcionalidades.
 2. <span class="ci-ui" data-key="UsageStatsFeatureUsage">Incluir a utilização de funcionalidades</span>: <span class="ci-ui" data-key="UsageStatsFeatureUsageHint">Conta quantas vezes são utilizadas páginas, funcionalidades, ferramentas MCP, áreas da API e comandos
@@ -361,22 +361,21 @@ esquema 1, descarta as contagens de funcionalidades desse período e envia o esq
    |---|---|
    | Um nome de anfitrião | Os relatórios são enviados para esse anfitrião uma vez por dia. As compilações de lançamento enviam para o recetor gerido pelo projeto ContextIndex. |
    | <span class="ci-ui" data-key="UsageStatsReceiverPlaceholder">Esta compilação ainda não tem recetor: nada é enviado.</span> | O recetor integrado não está configurado nesta versão. |
-   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">Compilação de desenvolvimento: o recetor integrado não é usado, nada é enviado. Defina ContextIndex:UsageStatistics:Endpoint para enviar.</span> | Uma compilação a partir do código-fonte (como nas capturas de ecrã). |
+   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">Compilação de desenvolvimento: o recetor integrado não é usado, nada é enviado. Define ContextIndex:UsageStatistics:Endpoint para enviar.</span> | Uma compilação a partir do código-fonte (como nas capturas de ecrã). |
    | <span class="ci-ui" data-key="UsageStatsReceiverOff">O envio está desativado pela configuração (ContextIndex:UsageStatistics:Endpoint está vazio): nada é enviado.</span> | A configuração desativou o envio. |
    | <span class="ci-ui" data-key="UsageStatsReceiverInvalid">O recetor configurado (ContextIndex:UsageStatistics:Endpoint) não é um endereço HTTPS: nada é enviado.</span> | Um endereço incorreto na configuração. |
 
 2. <span class="ci-ui" data-key="UsageStatsPending">Horas à espera de envio</span>: blocos horários guardados mas ainda não enviados. Ao lado: <span class="ci-ui" data-key="PluginInstanceId">Id da
    instalação</span> (ou <span class="ci-ui" data-key="UsageStatsNotRegistered">Atribuído pelo recetor no primeiro envio</span>), <span class="ci-ui" data-key="UsageStatsCollectingSince">A recolher desde</span>,
    <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">Utilização de funcionalidades contada desde</span> e <span class="ci-ui">Horas enviadas (guardadas durante … dias)</span>.
-3. <span class="ci-ui" data-key="UsageStatsChain">Verificação de integridade</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Íntegra</span>, ou <span class="ci-ui">Quebrada na hora n.º …: as estatísticas
-   guardadas foram alteradas e não são enviadas. Elimine as estatísticas locais para recomeçar.</span> Outras informações: <span class="ci-ui" data-key="UsageStatsLastSend">Último
+3. <span class="ci-ui" data-key="UsageStatsChain">Verificação de integridade</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Íntegra</span>, ou <span class="ci-ui">Quebrada na hora n.º …: as estatísticas guardadas foram alteradas e não são enviadas. Elimina as estatísticas locais para recomeçar.</span> Outras informações: <span class="ci-ui" data-key="UsageStatsLastSend">Último
    envio</span> (ou <span class="ci-ui" data-key="UsageStatsNotYet">Ainda não</span>), <span class="ci-ui" data-key="Result">Resultado</span> e <span class="ci-ui" data-key="UsageStatsNextSend">Próximo envio</span>.
 4. <span class="ci-ui" data-key="UsageStatsSendNow">Enviar agora</span> envia de uma só vez todas as horas em espera (registado na auditoria como `usage-statistics.sent`); *Resultado* mostra depois o
    resultado do envio (os leitores de ecrã anunciam <span class="ci-ui" data-key="UsageStatsSendDone">Envio concluído.</span>). <span class="ci-ui" data-key="UsageStatsDelete">Eliminar estatísticas locais</span> pergunta <span class="ci-ui" data-key="UsageStatsDeleteConfirm">Eliminar todas as estatísticas de
    utilização guardadas neste servidor? Os relatórios já enviados ficam no recetor.</span> e confirma com
    <span class="ci-ui" data-key="UsageStatsDeleted">As estatísticas de utilização locais foram eliminadas.</span> (registado na auditoria como `usage-statistics.deleted`); começa uma nova cadeia e as
    contagens de funcionalidades e o [histórico dos últimos envios](#last-sent-report) também são eliminados.
-5. Motivo pelo qual <span class="ci-ui" data-key="UsageStatsSendNow">Enviar agora</span> está desativado: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">Ative as estatísticas de utilização para enviar.</span> ou
+5. Motivo pelo qual <span class="ci-ui" data-key="UsageStatsSendNow">Enviar agora</span> está desativado: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">Ativa as estatísticas de utilização para enviar.</span> ou
    <span class="ci-ui" data-key="UsageStatsSendNowNoReceiver">«Enviar agora» precisa de um recetor (ContextIndex:UsageStatistics:Endpoint).</span>
 
 Os resultados de um envio:
@@ -395,7 +394,7 @@ Os resultados de um envio:
 
 <span class="ci-ui" data-key="UsageStatsPreviewHint">Este é o JSON real que o próximo envio transmite. A hora em curso é adicionada quando terminar.</span> A pré-visualização é
 gerada a partir das horas guardadas e das contagens de funcionalidades atuais, exatamente como um relatório real (com o `batchId` de um relatório que aguarda
-uma nova tentativa, ou `null` nos restantes casos). <span class="ci-ui" data-key="UsageStatsRefreshPreview">Atualizar pré-visualização</span> volta a gerá-la. Leia-a antes de decidir: o que vê é tudo o que
+uma nova tentativa, ou `null` nos restantes casos). <span class="ci-ui" data-key="UsageStatsRefreshPreview">Atualizar pré-visualização</span> volta a gerá-la. Lê-a antes de decidires: o que vês é tudo o que
 é enviado.
 
 ## Último relatório enviado {#last-sent-report}
@@ -486,11 +485,11 @@ período de conservação).
 | `ContextIndex:UsageStatistics:MaxBatchesPerSend` | `10` | Relatórios por envio. |
 
 A recolha de estatísticas e de utilização de funcionalidades é determinada pela definição do administrador nesta página, não pela configuração. Para garantir que uma
-instalação nunca envia nada, defina `ContextIndex__UsageStatistics__Endpoint=off`.
+instalação nunca envia nada, define `ContextIndex__UsageStatistics__Endpoint=off`.
 
 As mesmas funções estão disponíveis na HTTP API para administradores (sessão do navegador, com cada alteração registada na auditoria):
 `GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` com
-`usage-statistics-disabled` ou `usage-statistics-no-endpoint`) e `DELETE …/data`. Consulte a
+`usage-statistics-disabled` ou `usage-statistics-no-endpoint`) e `DELETE …/data`. Consulta a
 [referência da API](../http-api/reference/administration).
 
 | Mensagem | Solução |

@@ -74,8 +74,8 @@ Os limites de utilização e de recursos em **Administração → Definições d
 | HSTS | Não. | O cabeçalho `Strict-Transport-Security` nas respostas HTTPS. |
 | Cabeçalhos do proxy inverso | Ignorados. | `X-Forwarded-For`, `X-Forwarded-Proto` e `X-Forwarded-Host` de proxies de confiança (ver abaixo). |
 | Pastas de origem | Sem `AllowedSourceRoots`: qualquer pasta numa unidade fixa local da máquina (exceto o diretório de dados). | Apenas pastas sob `AllowedSourceRoots`. Sem raízes, nenhuma pasta local pode ser indexada. |
-| Mistura de worktrees Git num projeto («Automático») | Permitir e avisar. | Bloquear. Consulte [Definições](./settings). |
-| Assistente de projetos | <span class="ci-ui" data-key="LocalPathsTitle">Modo local: pastas nesta máquina</span> | <span class="ci-ui" data-key="CentralPathsTitle">Modo central: caminhos no servidor</span> (<span class="ci-ui" data-key="CentralPathsText">Os caminhos são pastas no servidor do ContextIndex, não no seu computador. Só podem ser adicionadas pastas dentro de AllowedSourceRoots.</span>) |
+| Mistura de worktrees Git num projeto («Automático») | Permitir e avisar. | Bloquear. Consulta [Definições](./settings). |
+| Assistente de projetos | <span class="ci-ui" data-key="LocalPathsTitle">Modo local: pastas nesta máquina</span> | <span class="ci-ui" data-key="CentralPathsTitle">Modo central: caminhos no servidor</span> (<span class="ci-ui" data-key="CentralPathsText">Os caminhos são pastas no servidor do ContextIndex, não no teu computador. Só podem ser adicionadas pastas dentro de AllowedSourceRoots.</span>) |
 | Limites de pedidos da API e do MCP | <span class="ci-ui">Modo local: o servidor escuta apenas em loopback; os limites de pedidos protegem contra clientes locais descontrolados.</span> | <span class="ci-ui">Modo central: os limites da API e do MCP aplicam-se por chave de API, depois por utilizador e depois por endereço do cliente.</span> |
 | Servidor OAuth para clientes MCP remotos | Funciona através de loopback. | Requer `ContextIndex:PublicBaseUrl` (ou uma lista explícita em `AllowedHosts`), ver abaixo. |
 
@@ -84,7 +84,7 @@ Tudo o resto é igual nos dois modos: os mesmos utilizadores, funções e permis
 :::tip[Modo Central com SQLite]
 
 O modo Central funciona com SQLite, mas nesse caso o pacote de diagnóstico indica <span class="ci-msg">Central mode on SQLite: PostgreSQL is
-recommended for concurrent users and indexing.</span> O SQLite permite uma execução de indexação de cada vez; o PostgreSQL permite duas por predefinição. Consulte
+recommended for concurrent users and indexing.</span> O SQLite permite uma execução de indexação de cada vez; o PostgreSQL permite duas por predefinição. Consulta
 [Base de dados](./database) e [PostgreSQL](../installation/postgresql).
 
 :::
@@ -141,8 +141,8 @@ passam assim a corresponder ao cliente real, e não ao proxy. Uma entrada invál
 
 | Mensagem (registo do servidor) | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | O modo Central escuta em `http://` num endereço de rede sem `AllowInsecureHttp`. | Disponibilize HTTPS ou coloque um proxy TLS à frente e defina `AllowInsecureHttp=true`. |
-| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo Central com o servidor OAuth ativado, mas sem `PublicBaseUrl` nem uma lista explícita em `AllowedHosts`. Os endpoints OAuth são recusados. | Defina `ContextIndex:PublicBaseUrl`. |
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | O modo Central escuta em `http://` num endereço de rede sem `AllowInsecureHttp`. | Disponibiliza HTTPS ou coloca um proxy TLS à frente e define `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo Central com o servidor OAuth ativado, mas sem `PublicBaseUrl` nem uma lista explícita em `AllowedHosts`. Os endpoints OAuth são recusados. | Define `ContextIndex:PublicBaseUrl`. |
 
 O [pacote de diagnóstico](./monitoring#the-diagnostics-package) também lista problemas de configuração, por exemplo
 <span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
@@ -151,14 +151,14 @@ O [pacote de diagnóstico](./monitoring#the-diagnostics-package) também lista p
 
 ## Casos de utilização {#use-cases}
 
-- **Um portátil de programador.** Mantenha a predefinição. Nada a configurar; o servidor só está acessível a partir desta máquina e o Chat de IA,
+- **Um portátil de programador.** Mantém a predefinição. Nada a configurar; o servidor só está acessível a partir desta máquina e o Chat de IA,
   a pesquisa e os clientes MCP na mesma máquina funcionam de imediato.
 - **Uma pequena equipa num servidor.** Modo Central, PostgreSQL, um proxy inverso com HTTPS, `PublicBaseUrl` e
-  `AllowedSourceRoots` definido para a pasta onde os repositórios são obtidos por checkout. Adicione os utilizadores em
+  `AllowedSourceRoots` definido para a pasta onde os repositórios são obtidos por checkout. Adiciona os utilizadores em
   [Utilizadores e acesso](./users-and-access) ou ligue o fornecedor de identidade da empresa através do [início de sessão único](./single-sign-on).
 - **Docker.** A imagem do contentor funciona no modo Local e escuta na porta 8080 do contentor (`ASPNETCORE_URLS=http://+:8080`).
   O primeiro administrador precisa do token de configuração do registo do contentor (`docker compose logs contextindex`), como em qualquer
-  configuração inicial. Para uma equipa, defina `ContextIndex__DeploymentMode=Central`. Consulte [Docker](../installation/docker).
+  configuração inicial. Para uma equipa, define `ContextIndex__DeploymentMode=Central`. Consulta [Docker](../installation/docker).
 
 ## Páginas relacionadas {#related-pages}
 

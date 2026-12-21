@@ -23,7 +23,7 @@ Os administradores podem abrir os plug-ins na barra lateral. <span class="ci-ui"
 :::warning[Os plugins podem fazer tudo o que o ContextIndex pode fazer]
 
 <span class="ci-ui" data-key="PluginPermissionsWarning">Os plugins são executados dentro do ContextIndex com as respetivas permissões: podem ler todos os ficheiros e segredos que o ContextIndex consegue ler e
-aceder à rede e à base de dados. Aprove apenas plugins cujo código-fonte e compilação tenha revisto e nos quais confie.</span>
+aceder à rede e à base de dados. Aprova apenas plugins cujo código-fonte e compilação tenhas revisto e nos quais confies.</span>
 
 :::
 
@@ -69,8 +69,8 @@ Uma gravação bem-sucedida é confirmada com <span class="ci-msg" data-key="Plu
 3. <span class="ci-ui" data-key="PluginsDirectoryLabel">Diretório de plugins</span>: onde se procuram os plugins, `<data>/plugins`, a menos que
    `ContextIndex:Plugins:Directory` indique outro local. Só contam os ficheiros dentro deste diretório; não são seguidas ligações simbólicas nem junções.
 
-Enquanto estiver desativado: <span class="ci-ui" data-key="PluginEnableHowTo">O carregamento de plugins é uma decisão de implementação e não pode ser ativado aqui: defina
-ContextIndex:Plugins:Enabled como true no appsettings.json ou no ambiente e reinicie o ContextIndex. Depois, os plugins podem ser
+Enquanto estiver desativado: <span class="ci-ui" data-key="PluginEnableHowTo">O carregamento de plugins é uma decisão de implementação e não pode ser ativado aqui: define
+ContextIndex:Plugins:Enabled como true no appsettings.json ou no ambiente e reinicia o ContextIndex. Depois, os plugins podem ser
 aprovados nesta página.</span> <span class="ci-ui" data-key="PluginEnvironmentVariable">Variável de ambiente</span>: `ContextIndex__Plugins__Enabled=true`, pronta a copiar.
 
 :::info[Porque é que o interruptor não está nesta página]
@@ -81,18 +81,18 @@ O ContextIndex só aceita extensões assinadas pelo ContextIndex. As extensões 
 
 ### Aprovar um plugin {#approving-a-plugin}
 
-<span class="ci-ui" data-key="PluginApprovalSteps">Copie a pasta do plugin para o diretório de plugins, reveja-a e escolha Aprovar. A aprovação fica associada ao SHA-256
+<span class="ci-ui" data-key="PluginApprovalSteps">Copia a pasta do plugin para o diretório de plugins, revê-a e escolhe Aprovar. A aprovação fica associada ao SHA-256
 do assembly e de cada ficheiro de dependência. Os plugins de análise ficam ativos imediatamente; os plugins com conectores de origem ou fornecedores de embeddings,
 após um reinício. Se um ficheiro for alterado, o plugin não é carregado até ser aprovado novamente.</span>
 
-<span class="ci-ui" data-key="PluginReindexGuidance">Os analisadores só veem os ficheiros que uma pasta inclui: adicione as extensões de ficheiro do plugin (por exemplo .proto) às
-pastas. Os ficheiros existentes são analisados novamente na próxima execução de indexação (as execuções incrementais detetam os analisadores alterados), pelo que deve indexar novamente os
+<span class="ci-ui" data-key="PluginReindexGuidance">Os analisadores só veem os ficheiros que uma pasta inclui: adiciona as extensões de ficheiro do plugin (por exemplo .proto) às
+pastas. Os ficheiros existentes são analisados novamente na próxima execução de indexação (as execuções incrementais detetam os analisadores alterados), pelo que deves indexar novamente os
 projetos depois de aprovar ou revogar um plugin.</span>
 
 Nenhum código do plugin é executado antes da aprovação: o ContextIndex lê o id, o nome e a versão do plugin a partir dos metadados do assembly sem
 o executar.
 
-A caixa de diálogo de aprovação mostra o pacote, o seu editor e as permissões que pede. A confirmação faz-se de uma de duas formas: num pacote verificado com a assinatura de um editor fidedigno, assinale <span class="ci-ui" data-key="PluginFeaturesReviewed">Verifiquei o pacote e as respetivas permissões.</span>; em qualquer outro plugin, preencha <span class="ci-ui" data-key="PluginConfirmIdLabel">Escreva o id do plugin «…» para confirmar</span> com o ID do plugin (<span class="ci-ui" data-key="PluginConfirmIdHint">A aprovação abrange exatamente os hashes mostrados acima.</span>). Até lá, <span class="ci-ui" data-key="PluginApproveAndActivate">Aprovar</span> permanece desativado. <span class="ci-ui" data-key="PluginApprovalNote">Nota (opcional, p. ex. referência da revisão)</span> aceita até 1000 caracteres e é apresentada com a aprovação. Uma permissão de ponto final assinalada mostra o campo <span class="ci-ui" data-key="PluginEndpointAddressFor">Endereço de …</span> com um exemplo e os esquemas permitidos; a permissão só é concedida com um endereço.
+A caixa de diálogo de aprovação mostra o pacote, o seu editor e as permissões que pede. A confirmação faz-se de uma de duas formas: num pacote verificado com a assinatura de um editor fidedigno, assinala <span class="ci-ui" data-key="PluginFeaturesReviewed">Verifiquei o pacote e as respetivas permissões.</span>; em qualquer outro plugin, preenche <span class="ci-ui" data-key="PluginConfirmIdLabel">Escreve o id do plugin «…» para confirmar</span> com o ID do plugin (<span class="ci-ui" data-key="PluginConfirmIdHint">A aprovação abrange exatamente os hashes mostrados acima.</span>). Até lá, <span class="ci-ui" data-key="PluginApproveAndActivate">Aprovar</span> permanece desativado. <span class="ci-ui" data-key="PluginApprovalNote">Nota (opcional, p. ex. referência da revisão)</span> aceita até 1000 caracteres e é apresentada com a aprovação. Uma permissão de ponto final assinalada mostra o campo <span class="ci-ui" data-key="PluginEndpointAddressFor">Endereço de …</span> com um exemplo e os esquemas permitidos; a permissão só é concedida com um endereço.
 
 <Screenshot
   name="plugins/approve-permissions"
@@ -127,12 +127,12 @@ Por predefinição (`ContextIndex:Plugins:PackageInstallAvailable = true`), a se
 
 | Elemento | O que faz |
 |---|---|
-| <span class="ci-ui" data-key="PluginUploadTitle">Largue aqui um pacote de plugin (.cipkg)</span> | Largue o ficheiro ou selecione <span class="ci-ui" data-key="PluginUploadChoose">Escolher pacote…</span>. <span class="ci-ui" data-key="PluginUploadHint">Ou escolha um ficheiro. O pacote é validado e a assinatura do editor é verificada; nada é executado até ser aprovado. Depois de aprovadas, as atualizações substituem a versão em execução sem reinício.</span> |
+| <span class="ci-ui" data-key="PluginUploadTitle">Largue aqui um pacote de plugin (.cipkg)</span> | Larga o ficheiro ou seleciona <span class="ci-ui" data-key="PluginUploadChoose">Escolher pacote…</span>. <span class="ci-ui" data-key="PluginUploadHint">Ou escolhe um ficheiro. O pacote é validado e a assinatura do editor é verificada; nada é executado até ser aprovado. Depois de aprovadas, as atualizações substituem a versão em execução sem reinício.</span> |
 | <span class="ci-ui">Pacotes até … MB.</span> | `ContextIndex:Plugins:MaxPackageSizeMegabytes`, predefinição 64 (1–512). Para um ficheiro maior: <span class="ci-msg">O pacote tem mais de … MB.</span> |
 | Progresso | <span class="ci-ui">A carregar …: … de …</span>, depois <span class="ci-ui" data-key="PluginUploadValidating">A validar o pacote…</span> |
-| Resultado | <span class="ci-ui">… … foi instalado. Reveja-o e aprove-o para o ativar.</span>; para uma atualização, <span class="ci-ui">Foi instalada a versão … de …. A versão em execução mantém-se ativa até a atualização ser aprovada.</span>; para os mesmos ficheiros, <span class="ci-ui">… … já está instalado com exatamente estes ficheiros.</span> A caixa de diálogo de aprovação abre-se logo após o carregamento. |
-| Aviso a vermelho | <span class="ci-ui" data-key="PluginActivationInternetRequired">A instalação e a ativação deste plugin requerem uma ligação à Internet para a ativação; os lugares reservados só podem ser reclamados online.</span> Só é mostrado quando se aplica: um plugin licenciado sem uma licença utilizável cujo lugar não está ativo nesta instalação, a menos que a ativação offline seja permitida neste servidor; nunca para um plugin gratuito. Os plugins licenciados ativam o seu lugar online no serviço de licenças do editor (consulte [Lugares](#license-seats)). |
-| <span class="ci-ui" data-key="PluginInstanceId">Id da instalação</span> | Apresentado quando é possível instalar pacotes ou existe um plugin: <span class="ci-ui" data-key="PluginInstanceIdHint">Os editores de plugins associam as licenças a este id. Identifica esta instalação do ContextIndex (não o seu hardware) e não é secreto.</span> Com um botão para copiar. |
+| Resultado | <span class="ci-ui">… … foi instalado. Revê-o e aprova-o para o ativar.</span>; para uma atualização, <span class="ci-ui">Foi instalada a versão … de …. A versão em execução mantém-se ativa até a atualização ser aprovada.</span>; para os mesmos ficheiros, <span class="ci-ui">… … já está instalado com exatamente estes ficheiros.</span> A caixa de diálogo de aprovação abre-se logo após o carregamento. |
+| Aviso a vermelho | <span class="ci-ui" data-key="PluginActivationInternetRequired">A instalação e a ativação deste plugin requerem uma ligação à Internet para a ativação; os lugares reservados só podem ser reclamados online.</span> Só é mostrado quando se aplica: um plugin licenciado sem uma licença utilizável cujo lugar não está ativo nesta instalação, a menos que a ativação offline seja permitida neste servidor; nunca para um plugin gratuito. Os plugins licenciados ativam o seu lugar online no serviço de licenças do editor (consulta [Lugares](#license-seats)). |
+| <span class="ci-ui" data-key="PluginInstanceId">Id da instalação</span> | Apresentado quando é possível instalar pacotes ou existe um plugin: <span class="ci-ui" data-key="PluginInstanceIdHint">Os editores de plugins associam as licenças a este id. Identifica esta instalação do ContextIndex (não o teu hardware) e não é secreto.</span> Com um botão para copiar. |
 
 Enquanto o carregamento de plugins estiver desativado, a zona de carregamento é apresentada, mas está desativada. Os pacotes também podem ser instalados no servidor com
 `contextindex plugins install` (consulte [CLI: plugins](../cli/plugins)).
@@ -147,14 +147,14 @@ revogados e removidos como habitualmente.
 ### Termos de plugin gratuito {#free-plugin-terms}
 
 Um plugin gratuito com termos de plugin gratuito (declarados no `pricing` do manifesto, como os
-plugins de aceleração) só é instalado depois de confirmar <span class="ci-ui" data-key="FreePluginTermsText">Este plugin é gratuito. Precisa de uma licença gratuita para este computador, que o ContextIndex pede e renova automaticamente enquanto utilizar o plugin.</span> Após um carregamento, a secção mostra este texto com uma
-caixa de verificação e <span class="ci-ui" data-key="PluginUploadInstallAccepted">Instalar …</span>; a partir do catálogo, é mostrado antes de qualquer transferência. A sua confirmação (a versão
+plugins de aceleração) só é instalado depois de confirmares <span class="ci-ui" data-key="FreePluginTermsText">Este plugin é gratuito. Precisa de uma licença gratuita para este computador, que o ContextIndex pede e renova automaticamente enquanto utilizares o plugin.</span> Após um carregamento, a secção mostra este texto com uma
+caixa de verificação e <span class="ci-ui" data-key="PluginUploadInstallAccepted">Instalar …</span>; a partir do catálogo, é mostrado antes de qualquer transferência. A tua confirmação (a versão
 do texto, quem, quando, carregamento ou catálogo, o SHA-256 do pacote) é guardada com o registo de instalação do plugin e auditada
 (`plugin.free-terms.accepted`). Sem ela, a API responde 400 (`acceptFreeTerms=<terms version>` em `POST /api/v1/admin/plugins/packages`,
 `--accept-free-terms` na CLI).
 Um texto alterado recebe uma nova versão, que um administrador confirma mais uma vez; as confirmações anteriores mantêm o texto para o qual foram dadas.
 
-Enquanto o ContextIndex Cloud tiver termos de licença publicados, o texto inclui uma ligação para eles: <span class="ci-ui" data-key="FreePluginLicenceTermsLink">Termos de licença (versão …)</span>. Quando não há termos publicados, ou o ContextIndex Cloud está desativado ou inacessível, o texto é mostrado sozinho. A versão dos termos de licença ligados é guardada com a sua confirmação e auditada; a vista de detalhe da loja de plugins mostra-a: <span class="ci-ui" data-key="FreePluginTermsAcceptedLicenceTerms">Termos de plugin gratuito aceites em … por … (versão …; versão dos termos de licença …)</span>.
+Enquanto o ContextIndex Cloud tiver termos de licença publicados, o texto inclui uma ligação para eles: <span class="ci-ui" data-key="FreePluginLicenceTermsLink">Termos de licença (versão …)</span>. Quando não há termos publicados, ou o ContextIndex Cloud está desativado ou inacessível, o texto é mostrado sozinho. A versão dos termos de licença ligados é guardada com a tua confirmação e auditada; a vista de detalhe da loja de plugins mostra-a: <span class="ci-ui" data-key="FreePluginTermsAcceptedLicenceTerms">Termos de plugin gratuito aceites em … por … (versão …; versão dos termos de licença …)</span>.
 
 Após um carregamento, <span class="ci-ui" data-key="PluginUploadInstallAccepted">Instalar …</span> permanece desativado até assinalar <span class="ci-ui" data-key="FreePluginTermsAccept">Li isto e quero continuar</span>; depois volta a enviar o mesmo ficheiro com a versão das condições aceites.
 
@@ -171,19 +171,19 @@ Quando o catálogo assinado está ativado ([Origem do catálogo](#catalog-source
 *Sem requisitos indicados*. O veredicto vem dos requisitos que o manifesto do plugin declara (`requirements`: sistemas operativos,
 arquiteturas, a build do Windows mais antiga, o hardware de que precisa). Um plugin com uma transferência verificada que seja adequado é instalado com **Instalar** na respetiva vista de detalhe:
 é transferido, verificado em relação ao SHA-256 do catálogo assinado e instalado como um carregamento (`plugin.catalog.installed`); só é executado
-depois de o aprovar. Um plugin que não é adequado não pode ser instalado a partir do catálogo.
+depois de o aprovares. Um plugin que não é adequado não pode ser instalado a partir do catálogo.
 
-**Instalar** abre primeiro uma caixa de diálogo sobre o pacote. <span class="ci-ui" data-key="PluginCatalogInstallButton">Transferir e instalar</span> transfere-o, verifica-o, instala-o e confirma com <span class="ci-msg" data-key="PluginCatalogInstalledToast">Instalação de … … concluída. Reveja as permissões na loja.</span>; num plugin com condições de plugin gratuito, o botão permanece desativado até as aceitar. <span class="ci-ui" data-key="Cancel">Cancelar</span> fecha a caixa de diálogo e nada é transferido.
+**Instalar** abre primeiro uma caixa de diálogo sobre o pacote. <span class="ci-ui" data-key="PluginCatalogInstallButton">Transferir e instalar</span> transfere-o, verifica-o, instala-o e confirma com <span class="ci-msg" data-key="PluginCatalogInstalledToast">Instalação de … … concluída. Revê as permissões na loja.</span>; num plugin com condições de plugin gratuito, o botão permanece desativado até as aceitares. <span class="ci-ui" data-key="Cancel">Cancelar</span> fecha a caixa de diálogo e nada é transferido.
 
 O pacote deve corresponder à versão instalada do ContextIndex.
 
-**Um catálogo desatualizado.** A loja volta a carregar o catálogo ao abrir quando o guardado tem mais de uma hora (ou nunca foi carregado). Quando uma transferência não corresponde ao catálogo guardado (o servidor do catálogo foi reconstruído depois de este servidor o ter carregado), a instalação volta a carregar uma vez o catálogo assinado, verifica-o e tenta de novo com a sua entrada (`plugin.catalog.stale-retry`, sucesso). Só falha se continuar a não corresponder: <span class="ci-msg" data-key="Svc_PluginCatalogStale">O pacote transferido não corresponde ao catálogo assinado (SHA-256), mesmo depois de o catálogo ser carregado novamente; nada foi instalado. Atualize o catálogo e tente outra vez; se continuar a falhar, o pacote no servidor do catálogo foi alterado depois de o catálogo ser assinado.</span> A mensagem é mostrada uma única vez, na caixa de diálogo de instalação, com <span class="ci-ui" data-key="PluginCatalogRefresh">Consultar o catálogo</span>; a API HTTP responde `409` com o código de problema `plugin-catalog-stale`. Nesse caso nada é instalado (`plugin.catalog.stale-retry`, falha). Após a instalação, reveja o editor e as permissões no painel lateral da loja. O separador dos plugins instalados também mostra o próximo passo para cada pacote.
+**Um catálogo desatualizado.** A loja volta a carregar o catálogo ao abrir quando o guardado tem mais de uma hora (ou nunca foi carregado). Quando uma transferência não corresponde ao catálogo guardado (o servidor do catálogo foi reconstruído depois de este servidor o ter carregado), a instalação volta a carregar uma vez o catálogo assinado, verifica-o e tenta de novo com a sua entrada (`plugin.catalog.stale-retry`, sucesso). Só falha se continuar a não corresponder: <span class="ci-msg" data-key="Svc_PluginCatalogStale">O pacote transferido não corresponde ao catálogo assinado (SHA-256), mesmo depois de o catálogo ser carregado novamente; nada foi instalado. Atualiza o catálogo e tenta outra vez; se continuar a falhar, o pacote no servidor do catálogo foi alterado depois de o catálogo ser assinado.</span> A mensagem é mostrada uma única vez, na caixa de diálogo de instalação, com <span class="ci-ui" data-key="PluginCatalogRefresh">Consultar o catálogo</span>; a API HTTP responde `409` com o código de problema `plugin-catalog-stale`. Nesse caso nada é instalado (`plugin.catalog.stale-retry`, falha). Após a instalação, revê o editor e as permissões no painel lateral da loja. O separador dos plugins instalados também mostra o próximo passo para cada pacote.
 
 ### Catálogo de plugins através da configuração {#plugin-catalog-by-configuration}
 
-O interruptor e o endereço também podem vir da configuração: `ContextIndex:Plugins:Catalog:Enabled` e `ContextIndex:Plugins:Catalog:Url`. Um valor definido tem prioridade sobre a definição guardada aqui: é escrito na base de dados no arranque (auditado como `plugin.catalog.settings-configured`, ator `configuration`), a secção mostra <span class="ci-ui" data-key="PluginCatalogLockedConfiguration">Definido pela configuração (ContextIndex:Plugins:Catalog): só de leitura aqui. Altere-o na configuração e reinicie o ContextIndex.</span> e qualquer alteração através da página, de `PUT /api/v1/admin/plugins/catalog` ou de `contextindex plugins catalog-set` é recusada com `409` e o código de problema `plugin-catalog-locked` (com `setting` e `reason`; a tentativa recusada é auditada). `GET /api/v1/admin/plugins/catalog` mostra `enabledLocked`, `urlLocked` e `urlLockReason` (`configuration` ou `container`).
+O interruptor e o endereço também podem vir da configuração: `ContextIndex:Plugins:Catalog:Enabled` e `ContextIndex:Plugins:Catalog:Url`. Um valor definido tem prioridade sobre a definição guardada aqui: é escrito na base de dados no arranque (auditado como `plugin.catalog.settings-configured`, ator `configuration`), a secção mostra <span class="ci-ui" data-key="PluginCatalogLockedConfiguration">Definido pela configuração (ContextIndex:Plugins:Catalog): só de leitura aqui. Altera-o na configuração e reinicia o ContextIndex.</span> e qualquer alteração através da página, de `PUT /api/v1/admin/plugins/catalog` ou de `contextindex plugins catalog-set` é recusada com `409` e o código de problema `plugin-catalog-locked` (com `setting` e `reason`; a tentativa recusada é auditada). `GET /api/v1/admin/plugins/catalog` mostra `enabledLocked`, `urlLocked` e `urlLockReason` (`configuration` ou `container`).
 
-Na imagem de contentor oficial (`DOTNET_RUNNING_IN_CONTAINER=true`) o endereço vem apenas da configuração (ou do endereço oficial incorporado quando for publicado), e a secção mostra <span class="ci-ui" data-key="PluginCatalogLockedContainer">O ContextIndex está a ser executado no contentor oficial: o endereço do catálogo vem apenas da configuração (ContextIndex:Plugins:Catalog:Url) e não pode ser alterado aqui. Pode continuar a ativar ou desativar o catálogo.</span> Consulte [Docker](../installation/docker#plugin-catalog).
+Na imagem de contentor oficial (`DOTNET_RUNNING_IN_CONTAINER=true`) o endereço vem apenas da configuração (ou do endereço oficial incorporado quando for publicado), e a secção mostra <span class="ci-ui" data-key="PluginCatalogLockedContainer">O ContextIndex está a ser executado no contentor oficial: o endereço do catálogo vem apenas da configuração (ContextIndex:Plugins:Catalog:Url) e não pode ser alterado aqui. Podes continuar a ativar ou desativar o catálogo.</span> Consulta [Docker](../installation/docker#plugin-catalog).
 
 Os endereços de catálogo e de transferência são apenas https, e um redirecionamento para http é recusado. Para um catálogo de desenvolvimento local, `http://127.0.0.1`, `http://localhost` e `http://[::1]` são aceites no ambiente `Development` ou com `ContextIndex:Plugins:Catalog:AllowLoopbackHttp=true` (predefinição `false`), nunca no contentor.
 
@@ -220,7 +220,7 @@ Após uma atualização do ContextIndex, a secção **Plugins para esta versão 
 | Versão correspondente | A versão lançada com este ContextIndex que a loja do ContextIndex Cloud disponibiliza, ou *Ainda não disponibilizada*. |
 | Estado | O estado acima; para *Não compatível*, o motivo e o que fazer. |
 
-Os cartões destes plugins mostram o mesmo estado com uma ligação para esta secção. <span class="ci-ui" data-key="PluginCompatAcknowledge">Manter em execução sem teste</span> confirma que os plugins não testados continuam em execução com esta versão (`plugin.compatibility.untested-acknowledged`): o aviso deixa de perguntar até a versão do ContextIndex ou do plugin mudar, e a atualização continua disponível. <span class="ci-ui" data-key="PluginHostVersionUpdate">Transferir as versões correspondentes</span> lista os pacotes e só os transfere depois de confirmar **Concordo em transferir estes pacotes do ContextIndex Cloud.** Cada pacote é verificado com o catálogo assinado da nuvem e instalado como um carregamento; a versão instalada continua em execução até aprovar a nova (`plugin.host-version.updated`, `cloud.package.installed`). As licenças não dependem da versão, pelo que não é necessária uma nova licença. A transferência requer que o [ContextIndex Cloud](./contextindex-cloud#after-an-update) esteja ativado e o servidor associado; sem isso, instale o pacote por carregamento.
+Os cartões destes plugins mostram o mesmo estado com uma ligação para esta secção. <span class="ci-ui" data-key="PluginCompatAcknowledge">Manter em execução sem teste</span> confirma que os plugins não testados continuam em execução com esta versão (`plugin.compatibility.untested-acknowledged`): o aviso deixa de perguntar até a versão do ContextIndex ou do plugin mudar, e a atualização continua disponível. <span class="ci-ui" data-key="PluginHostVersionUpdate">Transferir as versões correspondentes</span> lista os pacotes e só os transfere depois de confirmares **Concordo em transferir estes pacotes do ContextIndex Cloud.** Cada pacote é verificado com o catálogo assinado da nuvem e instalado como um carregamento; a versão instalada continua em execução até aprovares a nova (`plugin.host-version.updated`, `cloud.package.installed`). As licenças não dependem da versão, pelo que não é necessária uma nova licença. A transferência requer que o [ContextIndex Cloud](./contextindex-cloud#after-an-update) esteja ativado e o servidor associado; sem isso, instala o pacote por carregamento.
 
 A partir da API e da CLI: `GET /api/v1/admin/plugins/host-version` (`contextindex plugins host-version`; `compatibility.state` é `tested`, `untested` ou `incompatible`), `POST /api/v1/admin/plugins/host-version/acknowledge` (`contextindex plugins host-version-acknowledge [--plugin <id>]`) e `POST /api/v1/admin/plugins/host-version/update` com `consent: true` (`contextindex plugins host-version-update --consent [--plugin <id>]`).
 
@@ -238,7 +238,7 @@ Antes de uma versão do ContextIndex ser publicada, a tarefa de lançamento exec
   alt="Assemblies de plugins: uma linha compacta por plugin instalado com a pesquisa, os filtros, o estado, a licença em resumo e Aprovar"
 />
 
-O filtro <span class="ci-ui" data-key="PluginFilter_all">Todos</span> mostra os pacotes instalados e os componentes incluídos no ContextIndex, mesmo numa instalação nova. Selecione <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span> para ver apenas os analisadores, os conectores de fontes, os fornecedores de embeddings, as opções de aceleração, os motores de pesquisa vetorial e o tema claro. Pode pesquisar por nome ou categoria. O nome de cada componente abre as respetivas definições. Para as fontes e a pesquisa vetorial, escolha primeiro um projeto. As linhas dos componentes integrados são só de leitura.
+O filtro <span class="ci-ui" data-key="PluginFilter_all">Todos</span> mostra os pacotes instalados e os componentes incluídos no ContextIndex, mesmo numa instalação nova. Seleciona <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span> para ver apenas os analisadores, os conectores de fontes, os fornecedores de embeddings, as opções de aceleração, os motores de pesquisa vetorial e o tema claro. Podes pesquisar por nome ou categoria. O nome de cada componente abre as respetivas definições. Para as fontes e a pesquisa vetorial, escolhe primeiro um projeto. As linhas dos componentes integrados são só de leitura.
 
 O botão <span class="ci-ui" data-key="PluginStoreOpen">Abrir a loja de plugins</span> abre a [loja de plugins](./plugin-store). O menu ⋯ de uma linha oferece <span class="ci-ui" data-key="PluginInstalledShowDetails">Mostrar detalhes</span>, que abre a página do plugin.
 
@@ -254,7 +254,7 @@ O botão <span class="ci-ui" data-key="PluginStoreOpen">Abrir a loja de plugins<
 |---|---|
 | Pesquisa e filtros | Pesquisa por nome, editor ou contributo. Usa os filtros para encontrares os plugins que requerem atenção e abre a próxima ação na linha. Usa o botão de carregamento para instalares um pacote. |
 | Linha | Cada linha mostra o nome, a versão, o editor e o estado do plugin. Abre os detalhes para consultar a licença. |
-| Dados técnicos | Abra o separador técnico para consultar os caminhos, os hashes, as dependências e os registos de aprovação. |
+| Dados técnicos | Abre o separador técnico para consultar os caminhos, os hashes, as dependências e os registos de aprovação. |
 
 <Screenshot
   name="plugins/installed-details"
@@ -262,22 +262,22 @@ O botão <span class="ci-ui" data-key="PluginStoreOpen">Abrir a loja de plugins<
   alt="Uma linha aberta: o editor, os hashes abreviados com os botões de cópia, os ficheiros de dependências atrás de um resumo e as permissões"
 />
 
-Após a instalação, reveja o editor e as permissões no painel lateral da loja. O separador dos plugins instalados também mostra o próximo passo para cada pacote.
+Após a instalação, revê o editor e as permissões no painel lateral da loja. O separador dos plugins instalados também mostra o próximo passo para cada pacote.
 
 **Em direto.** Cada secção da página e da loja de plugins atualiza-se sozinha depois de um plugin ser instalado, aprovado, revogado ou removido, ou de mudar uma licença, uma permissão ou uma seleção de pontos de extensão, onde quer que tenha acontecido (esta página, a loja, outro navegador, a API HTTP ou a CLI); não é preciso recarregar a página.
 
 | Estado | Significado | O que fazer |
 |---|---|---|
-| <span class="ci-ui" data-key="PluginState_blocked-by-configuration">Bloqueado pela configuração</span> | O carregamento de plugins está desativado. | Ative `ContextIndex:Plugins:Enabled` e reinicie. |
-| <span class="ci-ui" data-key="NotApproved">Não aprovado</span> | Encontrado, nunca aprovado. | Reveja-o e selecione <span class="ci-ui" data-key="PluginApprove">Aprovar</span>. |
+| <span class="ci-ui" data-key="PluginState_blocked-by-configuration">Bloqueado pela configuração</span> | O carregamento de plugins está desativado. | Ativa `ContextIndex:Plugins:Enabled` e reinicia. |
+| <span class="ci-ui" data-key="NotApproved">Não aprovado</span> | Encontrado, nunca aprovado. | Revê-o e seleciona <span class="ci-ui" data-key="PluginApprove">Aprovar</span>. |
 | <span class="ci-ui" data-key="Approved">Aprovado</span> | Aprovado, mas não carregado: *Approved but not loaded. Use Re-scan to activate it.* | <span class="ci-ui" data-key="PluginRescan">Analisar novamente</span>. |
 | <span class="ci-ui" data-key="Active">Ativo</span> | Carregado: *Loaded at startup.* ou *Activated without a restart.* | — |
-| <span class="ci-ui" data-key="PluginState_requires-restart">Reinício necessário</span> | O plugin acrescenta conectores ou fornecedores de embeddings, que são registados no arranque, ou a sua aprovação foi revogada e permanece ativo até um reinício. | Reinicie o ContextIndex. |
-| <span class="ci-ui" data-key="PluginState_update-available">Atualização instalada – aprovar para mudar</span> | Está instalada uma nova versão; a versão em execução mantém-se ativa. | Reveja e aprove a nova versão. |
-| <span class="ci-ui" data-key="PluginState_changed">Alterado desde a aprovação – aprovar novamente</span> | Um ficheiro difere do aprovado, ou foi adicionado ou removido um ficheiro. O plugin não é carregado (uma versão carregada antes da alteração permanece ativa até ser revogada ou o ContextIndex reiniciar). | Descubra por que motivo o ficheiro foi alterado; reveja e aprove novamente. |
-| <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> | O carregamento ou o registo falhou; o detalhe apresenta o erro. O ContextIndex arranca na mesma. | Corrija o plugin ou remova-o. |
-| <span class="ci-ui" data-key="PluginState_permissions-pending">Permissões necessárias</span> | Aprovado, mas ainda não foi tomada uma decisão sobre uma permissão de que o plugin precisa (uma permissão nova, ou uma atualização pede mais). O plugin não é carregado. | Conceda-a ou recuse-a no cartão ([Permissões](#permissions)). |
-| <span class="ci-ui" data-key="PluginState_permissions-denied">Desativado (permissão recusada)</span> | Aprovado, mas uma permissão de que o plugin precisa foi recusada. Permanece desativado. | Conceda a permissão se quiser que o plugin seja executado. |
+| <span class="ci-ui" data-key="PluginState_requires-restart">Reinício necessário</span> | O plugin acrescenta conectores ou fornecedores de embeddings, que são registados no arranque, ou a sua aprovação foi revogada e permanece ativo até um reinício. | Reinicia o ContextIndex. |
+| <span class="ci-ui" data-key="PluginState_update-available">Atualização instalada – aprovar para mudar</span> | Está instalada uma nova versão; a versão em execução mantém-se ativa. | Revê e aprova a nova versão. |
+| <span class="ci-ui" data-key="PluginState_changed">Alterado desde a aprovação – aprovar novamente</span> | Um ficheiro difere do aprovado, ou foi adicionado ou removido um ficheiro. O plugin não é carregado (uma versão carregada antes da alteração permanece ativa até ser revogada ou o ContextIndex reiniciar). | Descobre por que motivo o ficheiro foi alterado; revê e aprova novamente. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> | O carregamento ou o registo falhou; o detalhe apresenta o erro. O ContextIndex arranca na mesma. | Corrige o plugin ou remove-o. |
+| <span class="ci-ui" data-key="PluginState_permissions-pending">Permissões necessárias</span> | Aprovado, mas ainda não foi tomada uma decisão sobre uma permissão de que o plugin precisa (uma permissão nova, ou uma atualização pede mais). O plugin não é carregado. | Concede-a ou recusa-a no cartão ([Permissões](#permissions)). |
+| <span class="ci-ui" data-key="PluginState_permissions-denied">Desativado (permissão recusada)</span> | Aprovado, mas uma permissão de que o plugin precisa foi recusada. Permanece desativado. | Concede a permissão se quiseres que o plugin seja executado. |
 
 O ContextIndex só aceita extensões assinadas pelo ContextIndex.
 
@@ -303,7 +303,7 @@ Cada aprovação, revogação, carregamento, falha, descarregamento, nova análi
 ### Permissões {#permissions}
 
 Desde a API de plugins 1.6, um plugin declara aquilo de que precisa além de ler as origens indexadas: **hosts de rede**, **pontos de extremidade de
-rede** cujo endereço é introduzido por si (por exemplo, o URL do seu próprio serviço de pesquisa), **credenciais** e **capacidades sensíveis** (iniciar
+rede** cujo endereço é introduzido por ti (por exemplo, o URL do teu próprio serviço de pesquisa), **credenciais** e **capacidades sensíveis** (iniciar
 programas, ler ficheiros fora das suas pastas). O cartão apresenta então <span class="ci-ui" data-key="PluginPermissionsTitle">Permissões</span> com cada uma, a sua finalidade e o seu estado,
 e um resumo: <span class="ci-ui" data-key="PluginPermissionSummary_granted">Todas concedidas</span>, <span class="ci-ui" data-key="PluginPermissionSummary_limited">Limitado</span> (uma permissão opcional não está concedida; o plugin é
 executado sem essa funcionalidade), <span class="ci-ui" data-key="PluginPermissionSummary_pending">Decisão necessária</span> ou <span class="ci-ui" data-key="PluginPermissionSummary_denied">Recusado</span>.
@@ -337,7 +337,7 @@ executado sem essa funcionalidade), <span class="ci-ui" data-key="PluginPermissi
 Trata-se de uma camada de aprovação e de políticas, não de uma sandbox: os plugins continuam a ser executados dentro do ContextIndex com as permissões
 dele. O cliente HTTP do anfitrião só chega ao que concedeu e cada utilização é auditada, mas um plugin que contorne o anfitrião não é travado.
 
-Ao conceder um ponto final, abre-se uma caixa de diálogo para o seu endereço. <span class="ci-ui" data-key="PluginEndpointDialogHint">O plugin liga-se a um servidor escolhido por si. O respetivo cliente HTTP alcança exatamente o esquema, o host e a porta deste endereço. Introduza nomes de utilizador, palavras-passe e chaves como credenciais, não no endereço.</span>
+Ao conceder um ponto final, abre-se uma caixa de diálogo para o seu endereço. <span class="ci-ui" data-key="PluginEndpointDialogHint">O plugin liga-se a um servidor escolhido por ti. O respetivo cliente HTTP alcança exatamente o esquema, o host e a porta deste endereço. Introduz nomes de utilizador, palavras-passe e chaves como credenciais, não no endereço.</span>
 
 <Screenshot
   name="plugins/permission-endpoint"
@@ -366,8 +366,8 @@ Uma credencial guardada é eliminada com <span class="ci-ui" data-key="PluginCre
 
 A tabela lista todas as aprovações: <span class="ci-ui" data-key="Plugin">Plugin</span> (nome e caminho), SHA-256 e <span class="ci-ui" data-key="PluginApproval">Aprovação</span>.
 As aprovações feitas na página apresentam <span class="ci-ui">Aprovado por … em …</span> e podem ser revogadas; as aprovações da configuração apresentam
-<span class="ci-ui" data-key="PluginApprovedByConfiguration">Aprovado pela configuração</span> e <span class="ci-ui" data-key="PluginConfigurationReadOnly">Só de leitura aqui: altere ContextIndex:Plugins:ApprovedSha256 e
-reinicie.</span> Uma aprovação sem um ficheiro correspondente indica <span class="ci-ui" data-key="PluginApprovalNoFile">Nenhum ficheiro correspondente no diretório de plugins.</span> Sem
+<span class="ci-ui" data-key="PluginApprovedByConfiguration">Aprovado pela configuração</span> e <span class="ci-ui" data-key="PluginConfigurationReadOnly">Só de leitura aqui: altera ContextIndex:Plugins:ApprovedSha256 e
+reinicia.</span> Uma aprovação sem um ficheiro correspondente indica <span class="ci-ui" data-key="PluginApprovalNoFile">Nenhum ficheiro correspondente no diretório de plugins.</span> Sem
 aprovações: <span class="ci-ui" data-key="PluginNoApprovals">Nenhum plugin está aprovado.</span>
 
 ## Licenças {#licenses}
@@ -386,7 +386,7 @@ aceita ficheiros `.cilic`, `.json` e `.lic` até 64 KB; <span class="ci-ui" data
 Quando a licença não pode ser utilizada: <span class="ci-ui" data-key="PluginLicenseDegraded">As funcionalidades sujeitas a licença estão desativadas; os dados existentes e os resultados do índice são mantidos.</span>
 Antes da primeira verificação: <span class="ci-ui" data-key="PluginLicenseNotChecked">O plugin ainda não verificou a sua licença (fá-lo logo após ser ativado, após um carregamento e a cada hora).</span>
 
-**A primeira verificação.** A verificação de licença de um plugin é executada uma vez logo após a sua ativação (instalado e aprovado, atualizado ou carregado no arranque), em segundo plano, e novamente após cada carregamento ou remoção e na passagem horária; por isso, uma licença carregada antes da aprovação é válida assim que o plugin fica ativo (`plugin.license.checked`, ator sistema). Um plugin licenciado sem licença indica que precisa de uma (carregue um ficheiro de licença). Um plugin **gratuito** (`pricing.model` `free` no manifesto, por exemplo o Dark Mode) precisa da respetiva [licença gratuita](#free-licence) enquanto o ContextIndex Cloud estiver ligado; o ContextIndex pede-a por si.
+**A primeira verificação.** A verificação de licença de um plugin é executada uma vez logo após a sua ativação (instalado e aprovado, atualizado ou carregado no arranque), em segundo plano, e novamente após cada carregamento ou remoção e na passagem horária; por isso, uma licença carregada antes da aprovação é válida assim que o plugin fica ativo (`plugin.license.checked`, ator sistema). Um plugin licenciado sem licença indica que precisa de uma (carrega um ficheiro de licença). Um plugin **gratuito** (`pricing.model` `free` no manifesto, por exemplo o Dark Mode) precisa da respetiva [licença gratuita](#free-licence) enquanto o ContextIndex Cloud estiver ligado; o ContextIndex pede-a por ti.
 
 ### Plugins gratuitos e a respetiva licença gratuita {#free-licence}
 
@@ -412,7 +412,7 @@ O painel <span class="ci-ui" data-key="PluginLicenseTitle">Licença</span> de um
 | <span class="ci-ui" data-key="PluginFreeLicenseRequestFailed">Gratuito · ainda não foi possível obter a licença gratuita (…): o plugin fica inativo até ter uma; o ContextIndex tenta novamente de forma automática</span> | O pedido falhou: não foi possível contactar a cloud, <span class="ci-ui" data-key="PluginFreeLicenseReason_no-seat-email">nenhuma conta desta instalação tem um endereço de e-mail para o lugar</span>, ou a cloud recusou-o com o código apresentado. O ContextIndex tenta novamente na verificação seguinte. |
 | <span class="ci-ui" data-key="PluginFreeLicenseFailed">Gratuito · não foi possível renovar a licença gratuita: …</span> | A última renovação falhou: não foi possível contactar a cloud, o plugin já não é gratuito ou a cloud recusou-a com o código apresentado. A licença instalada vale até ao seu termo. |
 | <span class="ci-ui" data-key="PluginFreeLicenseExpired">Gratuito · a licença gratuita expirou em …: o plugin fica inativo até ser renovada</span> | A licença e o respetivo período de tolerância expiraram, por exemplo porque o servidor ficou offline. A renovação seguinte com o servidor online volta a ativar o plugin. |
-| <span class="ci-ui" data-key="PluginFreeLicenseInstalledUntil">Gratuito · licença válida até … (sem renovação automática)</span> | Um ficheiro de licença que enviou: o ContextIndex não o renova. |
+| <span class="ci-ui" data-key="PluginFreeLicenseInstalledUntil">Gratuito · licença válida até … (sem renovação automática)</span> | Um ficheiro de licença que enviaste: o ContextIndex não o renova. |
 | <span class="ci-ui" data-key="PluginFreeLicenseOff">Gratuito · sem licença gratuita enquanto o ContextIndex Cloud estiver desligado</span> | O ContextIndex Cloud está desligado (`ContextIndex:Commerce:Enabled=false`, instalações offline): nenhuma licença gratuita é pedida nem renovada, e os plugins gratuitos funcionam sem ela. |
 | <span class="ci-ui" data-key="PluginFreeLicenseNotOffered">Gratuito · o ContextIndex Cloud não oferece uma licença gratuita para este plugin</span> | A loja da cloud não oferece uma licença gratuita para este plugin, por exemplo um plugin gratuito de outro editor. |
 
@@ -429,7 +429,7 @@ atrasado) e <span class="ci-ui" data-key="PluginLicenseState_signature-invalid">
 uma única vez; depois disso, o plugin funciona sem ligação até terminarem o prazo da licença e o respetivo período de tolerância. A expiração
 e o período de tolerância são verificados sem ligação: não é necessário acesso à rede para que uma licença termine.
 
-Uma renovação, lugares adicionais ou uma atribuição de lugares alterada constituem um **novo ficheiro de licença** do editor. Aplique-o com
+Uma renovação, lugares adicionais ou uma atribuição de lugares alterada constituem um **novo ficheiro de licença** do editor. Aplica-o com
 <span class="ci-ui" data-key="PluginLicenseReplace">Substituir ficheiro de licença</span> ou <span class="ci-ui" data-key="PluginLicensePaste">Colar licença</span> (cole o conteúdo do ficheiro `.cilic`,
 por exemplo de um e-mail): o plugin volta a verificar a licença de imediato e continua a funcionar; nunca é reinstalado. Uma licença que
 abrange vários plugins (um pacote) aplica-se a todos eles. O ContextIndex recusa uma licença da mesma subscrição emitida antes da que está
@@ -443,7 +443,7 @@ As licenças no formato 2 mostram <span class="ci-ui" data-key="PluginLicenseCus
 subscrição</span> (o identificador da licença, a licença que renova e o identificador da subscrição).
 
 A licença está associada ao e-mail do titular da licença: tem de pertencer a uma conta desta instalação (por predefinição, um administrador ativo;
-consulte as [definições de licenças](#license-settings)). Mais tarde, uma conta na nuvem ContextIndex poderá assumir esta função; até lá,
+consulta as [definições de licenças](#license-settings)). Mais tarde, uma conta na nuvem ContextIndex poderá assumir esta função; até lá,
 decidem as contas locais. Cada lugar tem também um e-mail que tem de pertencer a uma conta ativa. Uma licença gratuita que a ContextIndex Cloud
 emite para esta instalação sem conta traz, em vez disso, um e-mail de substituição; a própria instalação confirma-o através do seu lugar associado
 ao hardware, pelo que nenhuma conta precisa de um e-mail.
@@ -458,8 +458,7 @@ verificação da assinatura e os recibos de libertação.
 reservado), passam pelo serviço de licenças do editor indicado na licença; o aviso a vermelho <span class="ci-ui" data-key="PluginActivationInternetRequired">A instalação e a ativação deste
 plugin requerem uma ligação à Internet para a ativação; os lugares reservados só podem ser reclamados online.</span> indica-o no painel da
 licença, na caixa de diálogo de ativação e no carregamento. Sem ligação, a ativação falha após algumas novas tentativas com uma mensagem clara
-(<span class="ci-msg">Sem ligação ao serviço de licenças …. A instalação e a ativação deste plugin requerem uma ligação à Internet: ligue este
-servidor à Internet e tente novamente.</span>) e nada é alterado. Uma vez ativo, o lugar funciona sem ligação até a licença terminar.
+(<span class="ci-msg">Sem ligação ao serviço de licenças …. A instalação e a ativação deste plugin requerem uma ligação à Internet: liga este servidor à Internet e tenta novamente.</span>) e nada é alterado. Uma vez ativo, o lugar funciona sem ligação até a licença terminar.
 
 | Ação | O que acontece |
 |---|---|
@@ -478,12 +477,12 @@ lugar reservado, localmente) e <span class="ci-ui" data-key="PluginSeatAttachRec
 recusados (<span class="ci-msg">A ativação sem ligação está desativada neste servidor: ative o lugar online …</span>,
 <span class="ci-msg">Os lugares reservados só podem ser reclamados online: …</span>).
 
-**Transferir um lugar para outro dispositivo**: liberte o lugar na instalação antiga (a libertação é comunicada online) e, depois, ative um lugar
+**Transferir um lugar para outro dispositivo**: liberta o lugar na instalação antiga (a libertação é comunicada online) e, depois, ativa um lugar
 na nova. Se o dispositivo antigo se perdeu, o editor revoga o respetivo certificado no ficheiro de licença seguinte.
 
 **Licenças com vários lugares.** Ao ativar um lugar de uma licença ContextIndex Cloud, a caixa de diálogo mostra <span class="ci-ui" data-key="PluginSeatChooser">Lugares da subscrição</span>: cada lugar está marcado como <span class="ci-ui" data-key="PluginSeatChooserThis">esta instalação</span>, <span class="ci-ui" data-key="PluginSeatChooserFree">livre</span> ou <span class="ci-ui" data-key="PluginSeatChooserTaken">em utilização desde …</span>, e escolhe um livre. <span class="ci-ui" data-key="PluginSeatClaimOnline">Ativar online</span> junto de um lugar reservado reclama-o e confirma com <span class="ci-msg" data-key="PluginSeatActivated">O lugar está ativo nesta instalação.</span>
 
-<span class="ci-ui" data-key="PluginSeatDeactivate">Libertar lugar</span> abre a caixa de diálogo <span class="ci-ui" data-key="PluginSeatDeactivateTitle">Libertar este lugar</span>, que avisa: <span class="ci-msg" data-key="PluginSeatDeactivateWarning">… deixa de imediato o trabalho sujeito a licença nesta instalação; os respetivos dados são mantidos. Envie o recibo ao editor para que o lugar possa ser utilizado noutra instalação.</span> Pode preencher o campo <span class="ci-ui" data-key="PluginSeatDeactivateReason">Motivo (opcional)</span> e, quando a licença indica um serviço de licenças, assinalar <span class="ci-ui" data-key="PluginSeatDeactivateOnline">Comunicar também a libertação ao serviço de licenças do editor</span>. <span class="ci-ui" data-key="PluginSeatDeactivateConfirm">Libertar e transferir recibo</span> liberta o lugar e transfere o recibo (`.ciseatrcpt`, auditado como `plugin.license.seat-deactivated`). Se a transferência falhar (<span class="ci-msg" data-key="PluginSeatDownloadFailed">Não foi possível transferir o ficheiro.</span>), <span class="ci-ui" data-key="PluginSeatReceiptDownload">Transferir recibo</span> permite obtê-lo mais tarde.
+<span class="ci-ui" data-key="PluginSeatDeactivate">Libertar lugar</span> abre a caixa de diálogo <span class="ci-ui" data-key="PluginSeatDeactivateTitle">Libertar este lugar</span>, que avisa: <span class="ci-msg" data-key="PluginSeatDeactivateWarning">… deixa de imediato o trabalho sujeito a licença nesta instalação; os respetivos dados são mantidos. Envia o recibo ao editor para que o lugar possa ser utilizado noutra instalação.</span> Podes preencher o campo <span class="ci-ui" data-key="PluginSeatDeactivateReason">Motivo (opcional)</span> e, quando a licença indica um serviço de licenças, assinalar <span class="ci-ui" data-key="PluginSeatDeactivateOnline">Comunicar também a libertação ao serviço de licenças do editor</span>. <span class="ci-ui" data-key="PluginSeatDeactivateConfirm">Libertar e transferir recibo</span> liberta o lugar e transfere o recibo (`.ciseatrcpt`, auditado como `plugin.license.seat-deactivated`). Se a transferência falhar (<span class="ci-msg" data-key="PluginSeatDownloadFailed">Não foi possível transferir o ficheiro.</span>), <span class="ci-ui" data-key="PluginSeatReceiptDownload">Transferir recibo</span> permite obtê-lo mais tarde.
 
 ### Associação ao hardware {#license-hardware}
 
@@ -531,9 +530,9 @@ Quando um valor destas definições não é válido, a barra de gravação mostr
 
 ## Funcionalidades {#extension-points}
 
-Abra o separador Funcionalidades na página de plugins. Pesquise pela funcionalidade, pelo plugin ou pelo nome técnico. Cada cartão descreve o comportamento integrado e mostra a seleção atual. Selecione uma opção ou use o interruptor para aplicar a alteração a todos. Pode desfazer a alteração para repor a seleção anterior. Na mesma página pode rever um pacote, adicionar a licença e alterar a visibilidade dos elementos da interface.
+Abre o separador Funcionalidades na página de plugins. Pesquisa pela funcionalidade, pelo plugin ou pelo nome técnico. Cada cartão descreve o comportamento integrado e mostra a seleção atual. Seleciona uma opção ou usa o interruptor para aplicar a alteração a todos. Podes desfazer a alteração para repor a seleção anterior. Na mesma página podes rever um pacote, adicionar a licença e alterar a visibilidade dos elementos da interface.
 
-Depois de aprovar o [modo escuro](../plugins/dark-mode.mdx), abra o menu de temas para o ativar para todos e utilizar neste navegador. Pode desfazer a alteração na mesma caixa de diálogo.
+Depois de aprovares o [modo escuro](../plugins/dark-mode.mdx), abre o menu de temas para o ativar para todos e utilizar neste navegador. Podes desfazer a alteração na mesma caixa de diálogo.
 
 `/admin/plugins/features?point=ui-contributions` · `extension-point.selection-changed`
 
@@ -593,15 +592,15 @@ Depois de aprovar o [modo escuro](../plugins/dark-mode.mdx), abra o menu de tema
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Tentativa de aprovação ou instalação com o carregamento desativado. | Ative o carregamento de plugins e reinicie. |
-| <span class="ci-msg">Type the plugin id '…' exactly to confirm the approval.</span> | A confirmação não corresponde. | Escreva o id tal como é apresentado. |
-| <span class="ci-msg">The plugin assembly changed since it was displayed (SHA-256 is now …). Review it again before approving.</span> | O ficheiro foi substituído enquanto a caixa de diálogo estava aberta. | Analise novamente e reveja de novo. |
-| <span class="ci-msg">The plugin's dependency files changed since they were displayed. Review them again before approving.</span> | Um ficheiro de dependência foi alterado. | Analise novamente e reveja de novo. |
+| <span class="ci-msg">Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Tentativa de aprovação ou instalação com o carregamento desativado. | Ativa o carregamento de plugins e reinicia. |
+| <span class="ci-msg">Type the plugin id '…' exactly to confirm the approval.</span> | A confirmação não corresponde. | Escreve o id tal como é apresentado. |
+| <span class="ci-msg">The plugin assembly changed since it was displayed (SHA-256 is now …). Review it again before approving.</span> | O ficheiro foi substituído enquanto a caixa de diálogo estava aberta. | Analisa novamente e revê de novo. |
+| <span class="ci-msg">The plugin's dependency files changed since they were displayed. Review them again before approving.</span> | Um ficheiro de dependência foi alterado. | Analisa novamente e revê de novo. |
 | <span class="ci-msg">This plugin is already approved by configuration (ContextIndex:Plugins:ApprovedSha256).</span> | Nada a aprovar. | — |
-| <span class="ci-msg">The package signature is invalid: the files were modified after the publisher signed them.</span> | O pacote foi alterado. | Obtenha novamente o pacote junto do editor. |
-| <span class="ci-msg">This plugin is approved by configuration (ContextIndex:Plugins:ApprovedSha256) and cannot be revoked here.</span> | Tentativa de revogação de uma aprovação por configuração. | Remova o hash da configuração e reinicie. |
-| <span class="ci-msg">The plugin is not compatible with this ContextIndex: …</span> | O pacote requer outra versão da API de plugins ou do anfitrião. | Utilize uma versão do plugin compatível com este ContextIndex. |
-| <span class="ci-msg" data-key="Svc_PluginCatalogStale">O pacote transferido não corresponde ao catálogo assinado (SHA-256), mesmo depois de o catálogo ser carregado novamente; nada foi instalado. Atualize o catálogo e tente outra vez; se continuar a falhar, o pacote no servidor do catálogo foi alterado depois de o catálogo ser assinado.</span> | A transferência continua a não corresponder ao catálogo assinado depois de o voltar a carregar. | Escolha <span class="ci-ui" data-key="PluginCatalogRefresh">Consultar o catálogo</span> e instale outra vez; se continuar a falhar, peça ao editor do catálogo que o volte a assinar. |
+| <span class="ci-msg">The package signature is invalid: the files were modified after the publisher signed them.</span> | O pacote foi alterado. | Obtém novamente o pacote junto do editor. |
+| <span class="ci-msg">This plugin is approved by configuration (ContextIndex:Plugins:ApprovedSha256) and cannot be revoked here.</span> | Tentativa de revogação de uma aprovação por configuração. | Remove o hash da configuração e reinicia. |
+| <span class="ci-msg">The plugin is not compatible with this ContextIndex: …</span> | O pacote requer outra versão da API de plugins ou do anfitrião. | Utiliza uma versão do plugin compatível com este ContextIndex. |
+| <span class="ci-msg" data-key="Svc_PluginCatalogStale">O pacote transferido não corresponde ao catálogo assinado (SHA-256), mesmo depois de o catálogo ser carregado novamente; nada foi instalado. Atualiza o catálogo e tenta outra vez; se continuar a falhar, o pacote no servidor do catálogo foi alterado depois de o catálogo ser assinado.</span> | A transferência continua a não corresponder ao catálogo assinado depois de o voltar a carregar. | Escolhe <span class="ci-ui" data-key="PluginCatalogRefresh">Consultar o catálogo</span> e instala outra vez; se continuar a falhar, pede ao editor do catálogo que o volte a assinar. |
 
 ## Configuração {#configuration}
 

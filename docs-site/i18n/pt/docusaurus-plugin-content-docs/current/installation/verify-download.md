@@ -1,6 +1,6 @@
 ---
 title: "Verificar uma transferência"
-description: "Verifique se uma transferência do ContextIndex é exatamente o ficheiro criado pelo pipeline de publicação: a soma de verificação SHA-256, a assinatura sem chave de SHA256SUMS.txt, a proveniência da compilação, a assinatura da imagem Docker e os avisos do SmartScreen e do Gatekeeper."
+description: "Verifica se uma transferência do ContextIndex é exatamente o ficheiro criado pelo pipeline de publicação: a soma de verificação SHA-256, a assinatura sem chave de SHA256SUMS.txt, a proveniência da compilação, a assinatura da imagem Docker e os avisos do SmartScreen e do Gatekeeper."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -21,14 +21,14 @@ ficheiro é exatamente aquele que o pipeline de publicação do projeto criou:
 Os programas do ContextIndex **não são assinados com um certificado pago de assinatura de código** (sem assinatura Windows Authenticode, sem Apple Developer ID
 nem notarização). É uma escolha deliberada para um produto gratuito; o programa funciona da mesma forma em qualquer dos casos. O efeito visível é um
 aviso do Windows SmartScreen ou do macOS Gatekeeper na primeira vez que inicia um programa a partir de um arquivo transferido
-([abaixo](#windows-smartscreen)). As verificações desta página substituem a confiança que um certificado lhe daria.
+([abaixo](#windows-smartscreen)). As verificações desta página substituem a confiança que um certificado te daria.
 
 Os comandos usam a versão `0.9.0` como exemplo; use a versão que transferiu.
 
 ## 1. Transferir apenas a partir da página da versão {#download}
 
-Transfira os ficheiros de `https://github.com/context-index/ContextIndex/releases`, juntamente com `SHA256SUMS.txt` (e, para o passo 3,
-`SHA256SUMS.txt.sigstore.json`), para uma única pasta. Não use cópias de outros sites ou espelhos.
+Transfere os ficheiros de `https://github.com/context-index/ContextIndex/releases`, juntamente com `SHA256SUMS.txt` (e, para o passo 3,
+`SHA256SUMS.txt.sigstore.json`), para uma única pasta. Não uses cópias de outros sites ou espelhos.
 
 ## 2. Verificar a soma de verificação {#checksum}
 
@@ -67,7 +67,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 # contextindex-0.9.0-linux-x64.tar.gz: OK
 ```
 
-Qualquer resultado diferente de `OK` (ou `MISMATCH` no PowerShell) significa: elimine o ficheiro e transfira-o novamente da página da versão. Se continuar
+Qualquer resultado diferente de `OK` (ou `MISMATCH` no PowerShell) significa: elimina o ficheiro e transfere-o novamente da página da versão. Se continuar
 a não corresponder, não o use e [comunique o problema](../developer-guide/contributing#reporting-vulnerabilities).
 
 ## 3. Verificar a assinatura de SHA256SUMS.txt (recomendado) {#signature}
@@ -75,10 +75,10 @@ a não corresponder, não o use e [comunique o problema](../developer-guide/cont
 Uma soma de verificação, por si só, apenas comprova que o ficheiro corresponde a `SHA256SUMS.txt`. A assinatura comprova que o próprio `SHA256SUMS.txt` foi criado pelo
 pipeline de publicação do repositório, pelo que, em conjunto, abrangem todos os ficheiros da versão. A assinatura é *sem chave*: foi criada com um
 certificado de curta duração emitido para a execução do workflow do GitHub Actions e está registada no registo público de transparência do Sigstore
-([Rekor](https://search.sigstore.dev/)). Não existe nenhuma chave do projeto que tenha de transferir ou em que tenha de confiar.
+([Rekor](https://search.sigstore.dev/)). Não existe nenhuma chave do projeto que tenhas de transferir ou em que tenhas de confiar.
 
-Instale o [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3.0 ou posterior (por exemplo, `brew install cosign`, ou o
-binário para a sua plataforma disponível nas [versões do cosign](https://github.com/sigstore/cosign/releases)) e, em seguida, na pasta de transferências:
+Instala o [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3.0 ou posterior (por exemplo, `brew install cosign`, ou o
+binário para a tua plataforma disponível nas [versões do cosign](https://github.com/sigstore/cosign/releases)) e, em seguida, na pasta de transferências:
 
 ```bash
 cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
@@ -97,7 +97,7 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
 
 O que significa a identidade: apenas o workflow `.github/workflows/release.yml` do repositório `context-index/ContextIndex`, iniciado a partir de
 `main`, de uma branch de manutenção `release/X.Y` ou por uma tag de pré-lançamento `vX.Y.Z-…`, assinado pelo GitHub Actions (o emissor OIDC). Uma
-assinatura de qualquer outro repositório, fork, workflow ou branch falha a verificação. Execute depois o [passo 2](#checksum): um ficheiro que corresponda a um
+assinatura de qualquer outro repositório, fork, workflow ou branch falha a verificação. Executa depois o [passo 2](#checksum): um ficheiro que corresponda a um
 `SHA256SUMS.txt` corretamente assinado é o ficheiro que o pipeline criou.
 
 Opcionalmente, com a [CLI do GitHub](https://cli.github.com/): a proveniência da compilação identifica o repositório, o workflow e o commit exato:
@@ -110,11 +110,11 @@ gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/C
 
 O passo 3 prova qual pipeline criou a versão. Além disso, o proprietário do projeto assina offline o `SHA256SUMS.txt` de cada versão
 oficial com a chave de assinatura de versões do próprio projeto, depois de a versão ser publicada. O pipeline de lançamento nunca tem
-esta chave, por isso esta assinatura continua válida mesmo que o pipeline ou uma conta do GitHub fossem usados indevidamente. Transfira
+esta chave, por isso esta assinatura continua válida mesmo que o pipeline ou uma conta do GitHub fossem usados indevidamente. Transfere
 `SHA256SUMS.txt.sig` da página da versão para a mesma pasta. Se uma versão ainda não tiver `SHA256SUMS.txt.sig`, o proprietário ainda
 não a assinou: volte a verificar mais tarde e, entretanto, confie nos passos 2 e 3.
 
-A chave pública (ECDSA P-256) também está no repositório como [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Guarde-a como
+A chave pública (ECDSA P-256) também está no repositório como [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Guarda-a como
 `release-signing.pem`:
 
 ```text
@@ -124,7 +124,7 @@ ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
 -----END PUBLIC KEY-----
 ```
 
-A sua impressão digital (SHA-256 da chave) tem de ser `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. Compare-a com uma segunda fonte (esta página e o repositório) antes de confiar na chave.
+A sua impressão digital (SHA-256 da chave) tem de ser `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. Compara-a com uma segunda fonte (esta página e o repositório) antes de confiares na chave.
 
 **Linux e macOS** (OpenSSL ou LibreSSL), na pasta de transferência:
 
@@ -155,21 +155,21 @@ de `SHA256SUMS.txt`, codificada em DER.
 
 ## Windows SmartScreen {#windows-smartscreen}
 
-Quando inicia `web\ContextIndex.Web.exe` ou `cli\contextindex.exe` a partir do arquivo para Windows pela primeira vez, o Windows pode mostrar:
+Quando inicias `web\ContextIndex.Web.exe` ou `cli\contextindex.exe` a partir do arquivo para Windows pela primeira vez, o Windows pode mostrar:
 
 > **Windows protected your PC**
 > Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.
 > App: ContextIndex.Web.exe · Publisher: Unknown publisher
 
-Isto acontece porque o programa não tem uma assinatura Authenticode e é novo para o SmartScreen; não se trata de uma deteção de malware. Continue apenas
-se tiver transferido o arquivo da página da versão **e** a soma de verificação (e, idealmente, a assinatura) tiver sido validada:
+Isto acontece porque o programa não tem uma assinatura Authenticode e é novo para o SmartScreen; não se trata de uma deteção de malware. Continua apenas
+se tiveres transferido o arquivo da página da versão **e** a soma de verificação (e, idealmente, a assinatura) tiver sido validada:
 
 - clique em **Mais informações** e depois em **Executar mesmo assim** (uma vez por programa e versão), ou
 - de preferência, antes de extrair: clique com o botão direito do rato no `.zip` → **Propriedades** → selecione **Desbloquear** → **OK** (PowerShell:
   `Unblock-File .\contextindex-0.9.0-win-x64.zip`). Os ficheiros extraídos ficam assim sem a marca «transferido da Internet» e o
   SmartScreen não pede confirmação para cada programa.
 
-Com o **Controlo Inteligente de Aplicações** ativado (Windows 11), os programas não assinados podem ser bloqueados sem um botão *Executar mesmo assim*. Use a
+Com o **Controlo Inteligente de Aplicações** ativado (Windows 11), os programas não assinados podem ser bloqueados sem um botão *Executar mesmo assim*. Usa a
 [ferramenta .NET](#net-tool) ou a [imagem Docker](#docker-image) em alternativa; desativar o Controlo Inteligente de Aplicações é uma decisão que afeta todo o sistema e que
 não se recomenda apenas por causa do ContextIndex.
 
@@ -181,7 +181,7 @@ transfere o arquivo, o macOS marca-o como estando em quarentena, e iniciar `web/
 > **"contextindex" Not Opened** - Apple could not verify "contextindex" is free of malware that may harm your Mac or compromise your
 > privacy. (Older versions: *"contextindex" cannot be opened because the developer cannot be verified.*)
 
-Continue apenas depois de validar a soma de verificação (e, idealmente, a assinatura). Remova a marca de quarentena da pasta extraída uma única vez:
+Continua apenas depois de validares a soma de verificação (e, idealmente, a assinatura). Remove a marca de quarentena da pasta extraída uma única vez:
 
 ```bash
 xattr -dr com.apple.quarantine ~/Applications/contextindex-0.9.0-osx-arm64
@@ -193,13 +193,13 @@ Os ficheiros transferidos com `curl` ou `gh release download` não são colocado
 
 ## Linux {#linux}
 
-Não é mostrado nada; o sistema não verifica assinaturas. Ainda assim, verifique a soma de verificação (e a assinatura) antes de extrair o arquivo.
+Não é mostrado nada; o sistema não verifica assinaturas. Ainda assim, verifica a soma de verificação (e a assinatura) antes de extrair o arquivo.
 
 ## Ferramenta .NET {#net-tool}
 
 A CLI como ferramenta .NET (`ContextIndex.Cli*.nupkg`, [instalação da CLI](../cli/index.md#net-tool)) não é verificada pelo SmartScreen nem pelo
 Gatekeeper e não mostra qualquer aviso: é executada através de `dotnet` (sem um executável próprio não assinado), e os pacotes não são assinados pelo NuGet.
-Verifique os ficheiros `.nupkg` que transferiu com o [passo 2](#checksum) e o [passo 3](#signature) (estão listados em `SHA256SUMS.txt`) e depois
+Verifica os ficheiros `.nupkg` que transferiste com o [passo 2](#checksum) e o [passo 3](#signature) (estão listados em `SHA256SUMS.txt`) e depois
 instale **apenas** a partir dessa pasta:
 
 ```bash
@@ -211,7 +211,7 @@ dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-
 ## Imagem Docker {#docker-image}
 
 A imagem `ghcr.io/context-index/contextindex` é assinada por digest (as notas de versão indicam a tag e o digest). O próprio Docker não mostra
-qualquer aviso nem verifica a assinatura, pelo que deve verificá-la antes de usar uma nova versão:
+qualquer aviso nem verifica a assinatura, pelo que deves verificá-la antes de usares uma nova versão:
 
 ```bash
 cosign verify ghcr.io/context-index/contextindex@sha256:<digest from the release notes> \
@@ -220,7 +220,7 @@ cosign verify ghcr.io/context-index/contextindex@sha256:<digest from the release
 gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Após `docker compose … pull`, confirme que a tag que executa corresponde ao digest verificado:
+Após `docker compose … pull`, confirma que a tag que executas corresponde ao digest verificado:
 
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
@@ -239,15 +239,15 @@ por origem:
   atualize as regras em cada versão. Os ficheiros copiados de uma partilha interna ou instalados a partir do `.msi` pelo Intune ou pelo
   Configuration Manager não têm a marca «transferido da Internet», pelo que o SmartScreen não pergunta. O Smart App Control não tem
   exceções por programa; os dispositivos geridos costumam usar o App Control for Business em vez dele.
-- **macOS.** Os ficheiros que a sua ferramenta de gestão de dispositivos copia ou instala não ficam em quarentena, pelo que o Gatekeeper
+- **macOS.** Os ficheiros que a tua ferramenta de gestão de dispositivos copia ou instala não ficam em quarentena, pelo que o Gatekeeper
   não pergunta. Quando os utilizadores transferem o arquivo eles próprios, removem a marca de quarentena depois das verificações
   ([acima](#macos-gatekeeper)).
-- **Docker e Kubernetes.** Execute a imagem pelo seu digest verificado (`image@sha256:…`), não pela etiqueta. Uma política de admissão
+- **Docker e Kubernetes.** Executa a imagem pelo seu digest verificado (`image@sha256:…`), não pela etiqueta. Uma política de admissão
   (por exemplo o Sigstore policy-controller ou o Kyverno) pode exigir a assinatura sem chave com a identidade do [passo 3](#signature).
-- **Redes sem acesso à Internet.** Copie `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` e a chave pública juntamente com os ficheiros: os passos
+- **Redes sem acesso à Internet.** Copia `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` e a chave pública juntamente com os ficheiros: os passos
   2 e 4 funcionam offline.
 
-## O que as verificações não lhe dizem {#limits}
+## O que as verificações não te dizem {#limits}
 
 Comprovam que um ficheiro ou uma imagem não sofreu alterações e foi criado pelo pipeline de publicação de `context-index/ContextIndex` a partir de um commit do
 repositório. Não constituem uma revisão de segurança do código. Como as versões são criadas e aprovadas:

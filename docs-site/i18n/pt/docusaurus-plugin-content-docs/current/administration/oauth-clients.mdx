@@ -1,6 +1,6 @@
 ---
 title: "Clientes OAuth"
-description: "Registe os clientes MCP, agentes de CLI e extensões de IDE que podem iniciar sessão em nome dos utilizadores com OAuth e obter acesso só de leitura (ou, com o âmbito mcp:write, às ferramentas MCP dos plugins que alteram dados): todos os campos, as regras dos URIs de redirecionamento, o registo dinâmico, a página de consentimento e as mensagens."
+description: "Regista os clientes MCP, agentes de CLI e extensões de IDE que podem iniciar sessão em nome dos utilizadores com OAuth e obter acesso só de leitura (ou, com o âmbito mcp:write, às ferramentas MCP dos plugins que alteram dados): todos os campos, as regras dos URIs de redirecionamento, o registo dinâmico, a página de consentimento e as mensagens."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -15,7 +15,7 @@ para as [ferramentas MCP dos plugins que alteram dados](../mcp/tools.md#plugin-t
 para este fim: o cliente abre o navegador, o utilizador inicia sessão e permite o acesso, e o cliente recebe um token para o endpoint MCP e
 a API de leitura.
 
-Abra a página na barra lateral em **Programadores → Clientes OAuth** (endereço `/admin/oauth-clients`). Apenas os administradores a veem; a
+Abre a página na barra lateral em **Programadores → Clientes OAuth** (endereço `/admin/oauth-clients`). Apenas os administradores a veem; a
 página [Integrações e MCP](../user-guide/integrations#your-credentials) inclui uma ligação para ela para os administradores.
 
 <Screenshot
@@ -28,10 +28,10 @@ página [Integrações e MCP](../user-guide/integrations#your-credentials) inclu
   ]}
 />
 
-1. <span class="ci-ui" data-key="OAuthNewClient">Registar cliente</span> (ou <span class="ci-ui" data-key="OAuthEditClient">Editar cliente</span>): o formulário. Consulte
+1. <span class="ci-ui" data-key="OAuthNewClient">Registar cliente</span> (ou <span class="ci-ui" data-key="OAuthEditClient">Editar cliente</span>): o formulário. Consulta
    [Registar um cliente](#registering-a-client).
-2. <span class="ci-ui" data-key="OAuthConnectionInfo">Ligar clientes MCP</span>: os endereços de que um cliente precisa. Consulte [Ligar clientes MCP](#connecting-mcp-clients).
-3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clientes registados</span>: todos os clientes, com os respetivos URIs de redirecionamento. Consulte [Clientes registados](#registered-clients).
+2. <span class="ci-ui" data-key="OAuthConnectionInfo">Ligar clientes MCP</span>: os endereços de que um cliente precisa. Consulta [Ligar clientes MCP](#connecting-mcp-clients).
+3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clientes registados</span>: todos os clientes, com os respetivos URIs de redirecionamento. Consulta [Clientes registados](#registered-clients).
 
 O subtítulo apresenta <span class="ci-ui" data-key="OAuthClientsSubtitle">Aplicações (clientes MCP, agentes de CLI, extensões de IDE) que podem pedir acesso em nome dos utilizadores: só de leitura ou, com o âmbito mcp:write, também através das ferramentas MCP dos plugins que alteram dados.</span>
 
@@ -95,7 +95,7 @@ Todos os clientes registados aqui recebem as seguintes características fixas: u
 1. <span class="ci-ui" data-key="OAuthMcpUrl">Endpoint MCP</span>: `<base URL>/mcp`. É tudo de que a maioria dos clientes precisa: descobrem o resto por si próprios.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Metadados do servidor de autorização</span>: `<base URL>/.well-known/oauth-authorization-server`, para clientes
    configurados manualmente.
-3. O estado do **registo dinâmico de clientes**: <span class="ci-ui" data-key="OAuthDcrDisabled">O registo dinâmico de clientes está desativado; registe os clientes aqui.</span>
+3. O estado do **registo dinâmico de clientes**: <span class="ci-ui" data-key="OAuthDcrDisabled">O registo dinâmico de clientes está desativado; regista os clientes aqui.</span>
    (predefinição) ou, quando a configuração o permite, <span class="ci-ui" data-key="OAuthDcrEnabled">O registo dinâmico de clientes está ativado (apenas URIs de redirecionamento de loopback/HTTPS).</span>
    (como aviso).
 
@@ -155,13 +155,13 @@ Quando um cliente inicia o processo de início de sessão, o utilizador inicia s
 
 Acima das marcações: <span class="ci-ui">… pede acesso ao ContextIndex como ….</span> com o nome a apresentar do cliente e o nome de utilizador.
 
-1. <span class="ci-ui">ID de cliente …; será redirecionado para ….</span>: o identificador do cliente e a origem do URI de redirecionamento. Se esta não for a
-   aplicação que iniciou, recuse.
-2. Os âmbitos, cada um com o respetivo significado: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">pesquisar e ler o conhecimento dos seus projetos</span>, `openid`
-   <span class="ci-ui" data-key="OAuthScopeOpenId">confirmar a sua identidade</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">o seu nome de utilizador</span>, `offline_access`
+1. <span class="ci-ui">ID de cliente …; serás redirecionado para ….</span>: o identificador do cliente e a origem do URI de redirecionamento. Se esta não for a
+   aplicação que iniciaste, recusa.
+2. Os âmbitos, cada um com o respetivo significado: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">pesquisar e ler o conhecimento dos teus projetos</span>, `openid`
+   <span class="ci-ui" data-key="OAuthScopeOpenId">confirmar a tua identidade</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">o teu nome de utilizador</span>, `offline_access`
    <span class="ci-ui" data-key="OAuthScopeOffline">manter a ligação até ser revogada (tokens de atualização)</span>. `contextindex.read` faz sempre parte do pedido.
-3. <span class="ci-ui" data-key="OAuthConsentReadOnly">O acesso é só de leitura: a aplicação pode pesquisar e ler os projetos a que tem acesso, mas nunca pode alterar dados nem
-   administrar o ContextIndex. O acesso termina quando alterar a sua palavra-passe ou quando um administrador remover a aplicação.</span>
+3. <span class="ci-ui" data-key="OAuthConsentReadOnly">O acesso é só de leitura: a aplicação pode pesquisar e ler os projetos a que tens acesso, mas nunca pode alterar dados nem
+   administrar o ContextIndex. O acesso termina quando alterares a tua palavra-passe ou quando um administrador remover a aplicação.</span>
 4. <span class="ci-ui" data-key="OAuthConsentDeny">Recusar</span> ou <span class="ci-ui" data-key="OAuthConsentApprove">Permitir acesso só de leitura</span>.
 
 Um cliente que se registou a si próprio recebe um aviso adicional:
@@ -172,7 +172,7 @@ Um cliente que se registou a si próprio recebe um aviso adicional:
   marks={[{n: 1, region: 'warning'}]}
 />
 
-1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Esta aplicação registou-se a si própria e não foi revista por um administrador. Continue apenas se tiver sido o próprio a iniciar este
+1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Esta aplicação registou-se a si própria e não foi revista por um administrador. Continua apenas se tiveres sido tu a iniciar este
    início de sessão.</span>
 
 Para os clientes registados por um administrador, o ContextIndex memoriza a decisão: um início de sessão posterior com os mesmos âmbitos não volta a pedir consentimento.
@@ -194,33 +194,33 @@ o cliente é eliminado. As chaves de assinatura e de encriptação são geradas 
 
 ## Quando a página não está disponível {#when-not-available}
 
-| O que vê | Causa | Solução |
+| O que vês | Causa | Solução |
 |---|---|---|
-| <span class="ci-ui" data-key="OAuthDisabledTitle">O OAuth está desativado</span>: <span class="ci-ui" data-key="OAuthDisabledHint">O servidor de autorização OAuth está desativado (ContextIndex:OAuth:Enabled=false).</span> | A configuração desativou o servidor OAuth. Os clientes MCP passam a utilizar apenas chaves de API. | Defina `ContextIndex:OAuth:Enabled` como `true` e reinicie. |
-| Os clientes recebem um erro de `/connect/…` num servidor central: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo Central sem um URL base público. | Defina `ContextIndex:PublicBaseUrl` (por exemplo, `https://contextindex.example.org`) e reinicie. |
-| O início de sessão falha através de HTTP simples a partir de outra máquina. | Os endpoints OAuth exigem HTTPS, exceto a partir da mesma máquina (loopback). | Utilize HTTPS ou, se estiver atrás de um proxy que termina TLS, defina `ContextIndex:AllowInsecureHttp`. |
+| <span class="ci-ui" data-key="OAuthDisabledTitle">O OAuth está desativado</span>: <span class="ci-ui" data-key="OAuthDisabledHint">O servidor de autorização OAuth está desativado (ContextIndex:OAuth:Enabled=false).</span> | A configuração desativou o servidor OAuth. Os clientes MCP passam a utilizar apenas chaves de API. | Define `ContextIndex:OAuth:Enabled` como `true` e reinicia. |
+| Os clientes recebem um erro de `/connect/…` num servidor central: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo Central sem um URL base público. | Define `ContextIndex:PublicBaseUrl` (por exemplo, `https://contextindex.example.org`) e reinicia. |
+| O início de sessão falha através de HTTP simples a partir de outra máquina. | Os endpoints OAuth exigem HTTPS, exceto a partir da mesma máquina (loopback). | Utiliza HTTPS ou, se estiveres atrás de um proxy que termina TLS, define `ContextIndex:AllowInsecureHttp`. |
 
 ## Mensagens e soluções {#messages-and-solutions}
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">A display name of 1-100 characters is required.</span> | O nome está vazio ou é demasiado longo. | Introduza um nome mais curto. |
-| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Contém outro carácter ou é demasiado curto. | Corrija o identificador ou deixe-o vazio. |
-| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | O identificador já está em utilização. | Escolha outro identificador ou edite o cliente existente. |
-| <span class="ci-msg">At least one redirect URI is required.</span> | O campo está vazio. | Introduza o URI de redirecionamento indicado na documentação do cliente. |
-| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Mais de 10 linhas. | Remova os URIs não utilizados. |
-| <span class="ci-msg">'…' is not an absolute URI.</span> | Um caminho relativo ou um erro de escrita. | Escreva o URI completo com o esquema e o anfitrião. |
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | O nome está vazio ou é demasiado longo. | Introduz um nome mais curto. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Contém outro carácter ou é demasiado curto. | Corrige o identificador ou deixa-o vazio. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | O identificador já está em utilização. | Escolhe outro identificador ou edita o cliente existente. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | O campo está vazio. | Introduz o URI de redirecionamento indicado na documentação do cliente. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Mais de 10 linhas. | Remove os URIs não utilizados. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | Um caminho relativo ou um erro de escrita. | Escreve o URI completo com o esquema e o anfitrião. |
 | <span class="ci-msg">'…' must not contain a fragment or user info.</span> | `#…` ou `user@` no URI. | Remova-os. |
-| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP simples para outro anfitrião ou um esquema não suportado. | Utilize HTTPS ou um endereço de loopback. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP simples para outro anfitrião ou um esquema não suportado. | Utiliza HTTPS ou um endereço de loopback. |
 | <span class="ci-msg">OAuth client not found.</span> | O cliente foi entretanto eliminado. | Recarregue a página. |
 
 ## Casos de utilização {#use-cases}
 
-- **VS Code para toda a equipa.** Registe *VS Code (MCP)* com o identificador de cliente `vscode-mcp` e o respetivo URI de redirecionamento de loopback; cada programador
+- **VS Code para toda a equipa.** Regista *VS Code (MCP)* com o identificador de cliente `vscode-mcp` e o respetivo URI de redirecionamento de loopback; cada programador
   inicia sessão com a sua própria conta, sem que ninguém tenha de lidar com uma chave.
-- **Um cliente pede o seu identificador de cliente.** Registe-o sem identificador de cliente, copie da lista o identificador `mcp-…` gerado e introduza-o no
+- **Um cliente pede o seu identificador de cliente.** Regista-o sem identificador de cliente, copia da lista o identificador `mcp-…` gerado e introdu-lo no
   cliente.
-- **Perdeu-se um portátil.** Elimine o cliente (todos os respetivos tokens deixam de funcionar) ou peça ao utilizador que altere a palavra-passe (os tokens desse utilizador deixam de funcionar).
+- **Perdeu-se um portátil.** Elimina o cliente (todos os respetivos tokens deixam de funcionar) ou pede ao utilizador que altere a palavra-passe (os tokens desse utilizador deixam de funcionar).
 
 ## Páginas relacionadas {#related-pages}
 

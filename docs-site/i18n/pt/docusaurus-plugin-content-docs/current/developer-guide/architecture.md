@@ -365,7 +365,7 @@ As ferramentas, os seus parâmetros e resultados: [Referência das ferramentas](
 `ContextIndex.Api` mapeia a API com versões em `/api/v1` como APIs mínimas (`ApiEndpoints.cs` e um ficheiro por área), valida
 parâmetros, devolve erros no formato de detalhes de problemas (`ApiProblems.cs`) e descreve-se num documento OpenAPI (`/openapi/v1.json`, a
 referência traduzida em `/api/docs`). A autenticação (cookie de sessão, chave de API, token bearer OAuth) e a regra CSRF são tratadas pelo anfitrião
-web (`src/ContextIndex.Web/Security`). Consulte [HTTP API](../http-api/index.md).
+web (`src/ContextIndex.Web/Security`). Consulta [HTTP API](../http-api/index.md).
 
 ## O anfitrião de plugins {#the-plugin-host}
 

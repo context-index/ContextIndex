@@ -9,13 +9,13 @@ description: "Da transferência à primeira pesquisa e ao primeiro agente de pro
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Esta página segue o caminho mais curto: o arquivo da versão na sua própria máquina, SQLite, modo Local. Os passos demoram cerca de cinco minutos;
+Esta página segue o caminho mais curto: o arquivo da versão na tua própria máquina, SQLite, modo Local. Os passos demoram cerca de cinco minutos;
 a indexação demora mais em repositórios grandes (alguns segundos para um pequeno, cerca de três minutos para um repositório com 6 000 ficheiros).
-Para Docker, consulte [Docker e Docker Compose](../installation/docker); para todos os detalhes de uma plataforma, consulte [Instalação](../installation/).
+Para Docker, consulta [Docker e Docker Compose](../installation/docker); para todos os detalhes de uma plataforma, consulta [Instalação](../installation/).
 
 ## 1. Transferir {#1-download}
 
-Transfira o arquivo para o seu sistema a partir da página **GitHub Releases** do projeto, juntamente com o ficheiro `SHA256SUMS.txt`:
+Transfere o arquivo para o teu sistema a partir da página **GitHub Releases** do projeto, juntamente com o ficheiro `SHA256SUMS.txt`:
 
 | Sistema | Arquivo |
 |---|---|
@@ -28,7 +28,7 @@ Transfira o arquivo para o seu sistema a partir da página **GitHub Releases** d
 No Windows ARM64, o chat de IA local é executado apenas na CPU. Os Macs Intel recebem apenas o agente cliente, não o servidor: consulte
 [Windows ARM64 e Macs Intel](system-requirements.md#windows-arm64-and-intel-macs).
 
-Verifique a transferência (opcional, recomendado):
+Verifica a transferência (opcional, recomendado):
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archive>$' SHA256SUMS.txt | shasum -a 256 -c
@@ -43,7 +43,7 @@ A assinatura de `SHA256SUMS.txt`, a imagem Docker e os avisos do SmartScreen e d
 
 ## 2. Extrair e iniciar {#2-extract-and-start}
 
-Extraia o arquivo para uma pasta à sua escolha. Contém uma pasta, `contextindex-<version>-<platform>`, com `web/` (o anfitrião
+Extrai o arquivo para uma pasta à tua escolha. Contém uma pasta, `contextindex-<version>-<platform>`, com `web/` (o anfitrião
 web) e `cli/` (a ferramenta de linha de comandos e o servidor MCP local).
 
 ```powershell
@@ -65,7 +65,7 @@ xattr -dr com.apple.quarantine ~/Applications/contextindex-<version>-osx-arm64
 ~/Applications/contextindex-<version>-osx-arm64/web/ContextIndex.Web
 ```
 
-No Linux, instale `libgomp1` uma vez se pretender utilizar mais tarde o Chat de IA local (`sudo apt install libgomp1`).
+No Linux, instala `libgomp1` uma vez se pretenderes utilizar mais tarde o Chat de IA local (`sudo apt install libgomp1`).
 
 O terminal mostra onde os dados são guardados e onde o servidor está à escuta:
 
@@ -87,15 +87,15 @@ info: Microsoft.Hosting.Lifetime[14]
 +-----------------------------------------------------------------------+
 ```
 
-O painel emoldurado mostra o **token de configuração** de utilização única de que precisa no passo seguinte (o token acima é um exemplo). É válido durante 30
+O painel emoldurado mostra o **token de configuração** de utilização única de que precisas no passo seguinte (o token acima é um exemplo). É válido durante 30
 minutos; a página de configuração permite pedir um novo.
 
-Mantenha a janela aberta: fechá-la termina o ContextIndex. Para o executar em segundo plano ou no arranque, consulte a página da sua plataforma em
+Mantém a janela aberta: fechá-la termina o ContextIndex. Para o executar em segundo plano ou no arranque, consulta a página da tua plataforma em
 [Instalação](../installation/).
 
 ## 3. Criar o administrador {#3-create-the-administrator}
 
-Abra **http://127.0.0.1:5184** no seu navegador. Todas as páginas abrem a configuração inicial até existir o primeiro administrador.
+Abre **http://127.0.0.1:5184** no teu navegador. Todas as páginas abrem a configuração inicial até existir o primeiro administrador.
 
 <Screenshot
   name="setup/page"
@@ -109,43 +109,43 @@ Abra **http://127.0.0.1:5184** no seu navegador. Todas as páginas abrem a confi
 
 A página mostra um passo de cada vez (1):
 
-1. **<span class="ci-ui" data-key="SetupToken">Token de configuração</span>** (2): copie-o do terminal e selecione
+1. **<span class="ci-ui" data-key="SetupToken">Token de configuração</span>** (2): copia-o do terminal e seleciona
    <span class="ci-ui" data-key="Continue">Continuar</span> (3).
 2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Base de dados</span>**: mantenha SQLite. Não é necessário introduzir nada; selecione
    <span class="ci-ui" data-key="Continue">Continuar</span>.
-3. **<span class="ci-ui" data-key="SetupStepUsage">Estatísticas de utilização</span>**: mantenha ou altere a escolha e selecione
+3. **<span class="ci-ui" data-key="SetupStepUsage">Estatísticas de utilização</span>**: mantém ou altera a escolha e seleciona
    <span class="ci-ui" data-key="Continue">Continuar</span>.
-4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Administrador</span>**: mantenha o nome de utilizador `admin`, introduza duas vezes uma
-   palavra-passe com pelo menos 12 caracteres (com pelo menos 4 caracteres diferentes) e selecione
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Administrador</span>**: mantém o nome de utilizador `admin`, introduz duas vezes uma
+   palavra-passe com pelo menos 12 caracteres (com pelo menos 4 caracteres diferentes) e seleciona
    <span class="ci-ui" data-key="CreateAdministrator">Criar administrador</span>.
 
 Os dados introduzidos são mantidos se um passo indicar um problema, mesmo depois de recarregar a página.
 
-Em seguida, guarde os 10 **códigos de recuperação** do administrador (transfira-os, copie-os ou imprima-os: permitem recuperar o acesso se se esquecer da
-palavra-passe) e configure o e-mail ou ignore esse passo. A sessão é iniciada e é apresentada a Vista geral.
+Em seguida, guarda os 10 **códigos de recuperação** do administrador (transfere-os, copia-os ou imprime-os: permitem recuperar o acesso se te esqueceres da
+palavra-passe) e configura o e-mail ou ignora esse passo. A sessão é iniciada e é apresentada a Vista geral.
 Todos os campos e mensagens desta página: [Configuração inicial](./first-run-setup).
 
 ## 4. Transferir o modelo de embedding (para pesquisa semântica) {#4-download-the-embedding-model-for-semantic-search}
 
-A pesquisa por palavras-chave funciona sem um modelo. Para a pesquisa semântica e híbrida, transfira uma vez o modelo de embedding predefinido:
+A pesquisa por palavras-chave funciona sem um modelo. Para a pesquisa semântica e híbrida, transfere uma vez o modelo de embedding predefinido:
 
-1. Abra **IA → Modelos e embeddings** na navegação.
-2. No catálogo de modelos, selecione <span class="ci-ui" data-key="AiDownload">Transferir</span> para **multilingual-e5-small** (cerca de 135 MB; o ficheiro é verificado
+1. Abre **IA → Modelos e embeddings** na navegação.
+2. No catálogo de modelos, seleciona <span class="ci-ui" data-key="AiDownload">Transferir</span> para **multilingual-e5-small** (cerca de 135 MB; o ficheiro é verificado
    por SHA-256).
 
-Faça isto antes de indexar: os embeddings dos projetos indexados após a transferência são gerados de imediato. Os embeddings dos projetos indexados anteriormente são
+Faz isto antes de indexar: os embeddings dos projetos indexados após a transferência são gerados de imediato. Os embeddings dos projetos indexados anteriormente são
 gerados automaticamente na execução de indexação seguinte à transferência (definição <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Indexar automaticamente após a transferência de um modelo</span>,
 ativada por predefinição).
 
 ## 5. Adicionar um projeto e indexá-lo {#5-add-a-project-and-index-it}
 
-1. Abra **Projetos** e selecione <span class="ci-ui" data-key="NewProject">Novo projeto</span>. O assistente tem quatro passos:
+1. Abre **Projetos** e seleciona <span class="ci-ui" data-key="NewProject">Novo projeto</span>. O assistente tem quatro passos:
    <span class="ci-ui" data-key="Details">Detalhes</span>, <span class="ci-ui" data-key="ChatSourcesTitle">Fontes</span>, <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexação</span> e
    <span class="ci-ui" data-key="ReviewProject">Rever</span>.
 2. **Detalhes**: um <span class="ci-ui" data-key="ProjectId">Id do projeto</span> (letras minúsculas, algarismos, `-` ou `_`; não pode ser alterado posteriormente) e um
    <span class="ci-ui" data-key="DiagRptName">Nome</span>.
-3. **Origens**: em <span class="ci-ui" data-key="CodeFolders">Pastas de código</span> ou <span class="ci-ui" data-key="DocumentationFolders">Pastas de documentação</span>, selecione
-   <span class="ci-ui" data-key="AddFolder">Adicionar pasta</span> e introduza um <span class="ci-ui" data-key="FolderName">Nome da pasta</span> (um identificador curto, como `src` ou `docs`)
+3. **Origens**: em <span class="ci-ui" data-key="CodeFolders">Pastas de código</span> ou <span class="ci-ui" data-key="DocumentationFolders">Pastas de documentação</span>, seleciona
+   <span class="ci-ui" data-key="AddFolder">Adicionar pasta</span> e introduz um <span class="ci-ui" data-key="FolderName">Nome da pasta</span> (um identificador curto, como `src` ou `docs`)
    e o <span class="ci-ui" data-key="AbsolutePath">Caminho absoluto</span> de uma pasta nesta máquina, por exemplo `C:\src\my-service` ou
    `/home/me/src/my-service`. Um repositório Git é reconhecido automaticamente. A pasta é apenas lida, nunca modificada.
 4. **Indexação**: mantenha o agendamento <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinição do sistema</span> (por predefinição, a cada 30 minutos, apenas os ficheiros alterados)
@@ -159,17 +159,17 @@ possível pesquisá-lo, mas não foi possível ler alguns ficheiros ou pastas: o
 
 ## 6. Pesquisar {#6-search}
 
-Abra **Pesquisar**, escreva uma pergunta ou um nome, por exemplo `how is an order cancelled` ou `OrderStatus`, e prima Enter. Os resultados
+Abre **Pesquisar**, escreve uma pergunta ou um nome, por exemplo `how is an order cancelled` ou `OrderStatus`, e prime Enter. Os resultados
 mostram o projeto, o ficheiro, os números de linha e um excerto; selecione um para ler o documento. A pesquisa híbrida (a predefinição) combina
-a pesquisa por palavras-chave e a pesquisa semântica. Consulte [Pesquisar](../user-guide/search).
+a pesquisa por palavras-chave e a pesquisa semântica. Consulta [Pesquisar](../user-guide/search).
 
-## 7. Ligar o seu agente de programação (MCP) {#7-connect-your-coding-agent-mcp}
+## 7. Ligar o teu agente de programação (MCP) {#7-connect-your-coding-agent-mcp}
 
-O seu agente de programação inicia por si próprio o servidor MCP local do ContextIndex (`contextindex mcp`, stdio) e lê o mesmo índice. O anfitrião web não
+O teu agente de programação inicia por si próprio o servidor MCP local do ContextIndex (`contextindex mcp`, stdio) e lê o mesmo índice. O anfitrião web não
 precisa de estar em execução para isto, mas mantém o índice atualizado.
 
-Abra **Programadores → Integrações e MCP**. O separador <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> mostra excertos prontos a utilizar com o caminho do
-seu diretório de dados. Utilize o **caminho absoluto** de `cli/contextindex` (`cli\contextindex.exe` no Windows) na pasta que extraiu.
+Abre **Programadores → Integrações e MCP**. O separador <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> mostra excertos prontos a utilizar com o caminho do
+teu diretório de dados. Utiliza o **caminho absoluto** de `cli/contextindex` (`cli\contextindex.exe` no Windows) na pasta que extraíste.
 
 **Claude Code:**
 
@@ -200,17 +200,17 @@ claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>
 }
 ```
 
-Se o seu diretório de dados não for o predefinido (por exemplo, porque definiu `ContextIndex__DataDirectory`), passe-o também ao
+Se o teu diretório de dados não for o predefinido (por exemplo, porque definiste `ContextIndex__DataDirectory`), passa-o também ao
 servidor: `--env ContextIndex__DataDirectory=<folder>` para Claude Code, ou `"env": { "ContextIndex__DataDirectory": "<folder>" }` nos
 ficheiros JSON.
 
-**Verifique:** peça ao seu agente *«Use o ContextIndex: que projetos conhece?»*. O agente chama a ferramenta `get_project_information` e lista
-o seu projeto. A partir daí, pode pesquisar o seu código e documentação, seguir dependências e analisar o impacto de uma alteração.
+**Verifica:** pede ao teu agente *«Usa o ContextIndex: que projetos conheces?»*. O agente chama a ferramenta `get_project_information` e lista
+o teu projeto. A partir daí, podes pesquisar o teu código e documentação, seguir dependências e analisar o impacto de uma alteração.
 
 :::tip[Agentes remotos]
 
 Um agente noutro computador liga-se por HTTP a `http(s)://<host>/mcp` com uma chave de API (**Programadores → Acesso à API**) ou OAuth.
-O separador <span class="ci-ui" data-key="RemoteHttpTab">Remoto · HTTP</span> da mesma página contém os excertos. Consulte [Ligar um cliente](../mcp/connect-a-client).
+O separador <span class="ci-ui" data-key="RemoteHttpTab">Remoto · HTTP</span> da mesma página contém os excertos. Consulta [Ligar um cliente](../mcp/connect-a-client).
 
 :::
 
@@ -222,4 +222,4 @@ O separador <span class="ci-ui" data-key="RemoteHttpTab">Remoto · HTTP</span> d
 | Compreender os projetos, as pastas, os fragmentos e o grafo | [Conceitos e glossário](./concepts) |
 | Fazer perguntas num chat com um modelo local | [Modelos de IA locais](../user-guide/local-ai-models), [Chat de IA](../user-guide/ai-chat) |
 | Configurar um servidor para uma equipa | [Modos de implementação](../administration/deployment-modes), [PostgreSQL com pgvector](../installation/postgresql) |
-| Fazer uma cópia de segurança da sua instalação | [Cópia de segurança e restauro](../installation/backup-and-restore) |
+| Fazer uma cópia de segurança da tua instalação | [Cópia de segurança e restauro](../installation/backup-and-restore) |

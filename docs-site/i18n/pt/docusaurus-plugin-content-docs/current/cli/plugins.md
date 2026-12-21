@@ -94,7 +94,7 @@ Todos com código de saída `2`; um pacote rejeitado é registado no registo de 
 | Mensagem | Causa e solução |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Caminho de ficheiro incorreto. |
-| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | O pacote foi alterado ou está danificado. Obtenha-o novamente junto do editor. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | O pacote foi alterado ou está danificado. Obtém-no novamente junto do editor. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | O plugin necessita de outra versão da API de plugins ou do ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Um ficheiro danificado ou demasiado grande. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | O pacote não corresponde ao respetivo manifesto. |
@@ -135,7 +135,7 @@ contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--add
 | Comando | O que faz |
 |---|---|
 | `permissions` | Um bloco por plugin: o resumo (`none`, `granted`, `limited`, `pending`, `denied`) e, em seguida, uma linha por permissão com o estado, o id (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), os esquemas e portas ou o endereço do ponto de extremidade, se existe um valor guardado para uma credencial (nunca o valor) e a finalidade. |
-| `permission-grant` | Concede permissões; um ponto de extremidade de rede precisa do respetivo endereço (`--address http://search.internal:8080`; execute-o novamente com outro endereço para o mudar). Um plugin cujas permissões obrigatórias estejam agora todas concedidas é ativado se estiver aprovado. |
+| `permission-grant` | Concede permissões; um ponto de extremidade de rede precisa do respetivo endereço (`--address http://search.internal:8080`; executa-o novamente com outro endereço para o mudar). Um plugin cujas permissões obrigatórias estejam agora todas concedidas é ativado se estiver aprovado. |
 | `permission-deny` | Recusa permissões (pede confirmação primeiro); uma permissão obrigatória recusada mantém o plugin desativado. |
 | `credential-set` | Introduz ou substitui uma credencial: o valor vem de um pedido interativo (sem eco) ou de `CONTEXTINDEX_SECRET`, é cifrado no servidor e nunca é impresso. |
 | `credential-remove` | Remove uma credencial guardada (pede confirmação primeiro). |

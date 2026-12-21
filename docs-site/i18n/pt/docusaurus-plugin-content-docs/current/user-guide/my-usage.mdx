@@ -1,6 +1,6 @@
 ---
 title: A minha utilização
-description: A sua utilização do chat de IA (perguntas, tokens, velocidade, avaliações, chamadas de ferramentas) e as suas chamadas de ferramentas MCP por chave de API e cliente OAuth, ao longo de um intervalo de tempo.
+description: A tua utilização do chat de IA (perguntas, tokens, velocidade, avaliações, chamadas de ferramentas) e as tuas chamadas de ferramentas MCP por chave de API e cliente OAuth, ao longo de um intervalo de tempo.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,15 +9,15 @@ description: A sua utilização do chat de IA (perguntas, tokens, velocidade, av
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**A minha utilização** mostra o que utilizou: as suas perguntas ao [Chat de IA](./ai-chat) com os respetivos tokens, tempos de resposta e avaliações, e
-as chamadas de ferramentas MCP das suas chaves de API, clientes OAuth e sessões. Os dados de outros utilizadores não aparecem aqui, e os administradores veem a mesma página
+**A minha utilização** mostra o que utilizaste: as tuas perguntas ao [Chat de IA](./ai-chat) com os respetivos tokens, tempos de resposta e avaliações, e
+as chamadas de ferramentas MCP das tuas chaves de API, clientes OAuth e sessões. Os dados de outros utilizadores não aparecem aqui, e os administradores veem a mesma página
 para si próprios; a utilização de todos os utilizadores encontra-se em [Análise do chat de IA](./chat-analytics) e [Análise de MCP](./mcp-analytics).
 
-Abra a página na barra lateral em **Monitorização → A minha utilização** (endereço `/account/usage`). Todos os utilizadores com sessão iniciada têm acesso à página.
+Abre a página na barra lateral em **Monitorização → A minha utilização** (endereço `/account/usage`). Todos os utilizadores com sessão iniciada têm acesso à página.
 
 :::info[O que é registado]
 
-Para cada resposta do chat, o ContextIndex guarda um registo de utilização: a hora, o modelo, as contagens de tokens, as durações, as chamadas de ferramentas e a sua
+Para cada resposta do chat, o ContextIndex guarda um registo de utilização: a hora, o modelo, as contagens de tokens, as durações, as chamadas de ferramentas e a tua
 avaliação. O texto da pergunta e da resposta não faz parte deste registo. Para MCP, são utilizadas as estatísticas de pedidos do endpoint HTTP
 (contagem, erros, durações, tamanho do texto devolvido).
 
@@ -37,7 +37,7 @@ avaliação. O texto da pergunta e da resposta não faz parte deste registo. Par
   ]}
 />
 
-1. <span class="ci-ui" data-key="ExportCsv">Exportar CSV</span> transfere os dados da sua utilização do chat no intervalo selecionado para `my-chat-usage.csv` (sem os textos das perguntas ou das respostas). Só aparece
+1. <span class="ci-ui" data-key="ExportCsv">Exportar CSV</span> transfere os dados da tua utilização do chat no intervalo selecionado para `my-chat-usage.csv` (sem os textos das perguntas ou das respostas). Só aparece
    no separador Chat de IA. <span class="ci-ui" data-key="Refresh">Atualizar</span>, ao lado, volta a ler os dados.
 2. O [intervalo de tempo](#time-range). Predefinição: <span class="ci-ui" data-key="Range30d">30 dias</span>.
 3. Os separadores <span class="ci-ui" data-key="MyUsageChat">Chat de IA</span> e <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>.
@@ -50,11 +50,11 @@ avaliação. O texto da pergunta e da resposta não faz parte deste registo. Par
 |---|---|
 | <span class="ci-ui" data-key="ChatConversations">Conversas</span> | Conversas com pelo menos uma pergunta no intervalo. |
 | <span class="ci-ui" data-key="ChatUsageQuestions">Perguntas</span> | Perguntas feitas. |
-| <span class="ci-ui" data-key="ChatUsageTokens">Tokens</span> | Todos os tokens; abaixo, <span class="ci-ui">… prompt · … resposta</span>. O prompt contém a sua pergunta, a conversa até ao momento e as passagens que o chat encontrou. |
+| <span class="ci-ui" data-key="ChatUsageTokens">Tokens</span> | Todos os tokens; abaixo, <span class="ci-ui">… prompt · … resposta</span>. O prompt contém a tua pergunta, a conversa até ao momento e as passagens que o chat encontrou. |
 | <span class="ci-ui" data-key="ChatUsageSpeed">Velocidade</span> | Tokens da resposta por segundo (<span class="ci-ui" data-key="ChatTokensPerSecond">tokens/s</span>). |
 | <span class="ci-ui" data-key="ChatUsageLatency">Tempo de resposta</span> | Tempo médio até a resposta estar completa; abaixo, <span class="ci-ui">p95 … · primeiro token …</span>. |
 | <span class="ci-ui" data-key="ChatUsageErrors">Erros</span> | Respostas que falharam; abaixo, <span class="ci-ui">… interrompidas</span> (respostas que interrompeu). |
-| <span class="ci-ui" data-key="ChatUsageFeedback">Útil / não útil</span> | As suas avaliações (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Avaliações das respostas</span>). |
+| <span class="ci-ui" data-key="ChatUsageFeedback">Útil / não útil</span> | As tuas avaliações (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Avaliações das respostas</span>). |
 | <span class="ci-ui" data-key="ChatUsageTools">Chamadas de ferramentas</span> | Pesquisas e consultas que o chat efetuou nos projetos; abaixo, <span class="ci-ui">… pesquisas na web</span>. |
 
 A tabela <span class="ci-ui" data-key="ChatUsageByModel">Por modelo</span> repete estes indicadores por modelo (<span class="ci-ui" data-key="AiRtModelColumn">Modelo</span>,
@@ -77,12 +77,12 @@ Sem perguntas no intervalo: <span class="ci-ui" data-key="ChatUsageEmpty">Nenhum
   ]}
 />
 
-<span class="ci-ui" data-key="MyUsageMcpHint">Chamadas de ferramentas MCP das suas chaves de API, clientes OAuth e sessões (tokens estimados do texto devolvido).</span>
+<span class="ci-ui" data-key="MyUsageMcpHint">Chamadas de ferramentas MCP das tuas chaves de API, clientes OAuth e sessões (tokens estimados do texto devolvido).</span>
 
 1. <span class="ci-ui" data-key="BudgetCategoryRequests">Pedidos</span>, <span class="ci-ui" data-key="ErrorRate">Taxa de erros</span>, <span class="ci-ui" data-key="LatencyP95">P95</span> (a duração abaixo da qual ficaram 95 %
    das chamadas) e <span class="ci-ui" data-key="MyUsageMcpTokens">Tokens (estimados)</span>: <span class="ci-ui" data-key="MyUsageMcpTokensHint">Texto devolvido aos clientes MCP,
    cerca de 4 caracteres por token</span>.
-2. A análise dos pedidos das suas chamadas, agrupada por <span class="ci-ui" data-key="GroupBy_operation">Endpoint / ferramenta</span>: totais, <span class="ci-ui" data-key="RequestTrend">Pedidos
+2. A análise dos pedidos das tuas chamadas, agrupada por <span class="ci-ui" data-key="GroupBy_operation">Endpoint / ferramenta</span>: totais, <span class="ci-ui" data-key="RequestTrend">Pedidos
    e erros</span>, <span class="ci-ui" data-key="LatencyTrend">Tendência da latência</span>, <span class="ci-ui" data-key="StatusDistribution">Códigos de estado</span>, as ferramentas mais lentas e a
    tabela de ferramentas. A mesma vista é explicada em detalhe em [Análise de MCP](./mcp-analytics).
 3. <span class="ci-ui" data-key="MyUsageMcpByClient">Por chave de API e cliente OAuth</span>: <span class="ci-ui" data-key="MyUsageMcpClient">Chave ou cliente</span> (<span class="ci-ui">Chave de API
@@ -105,9 +105,9 @@ As chamadas são contabilizadas para o utilizador que é proprietário da chave 
   ]}
 />
 
-<span class="ci-ui" data-key="MyUsageTokensHint">As suas próprias pesquisas, chamadas de ferramentas MCP, respostas do chat e leituras da API: o contexto que devolveram e os tokens que teria lido sem o índice.</span>
+<span class="ci-ui" data-key="MyUsageTokensHint">As tuas próprias pesquisas, chamadas de ferramentas MCP, respostas do chat e leituras da API: o contexto que devolveram e os tokens que terias lido sem o índice.</span>
 
-O separador mostra a [análise de tokens](./token-analytics) das suas próprias chamadas:
+O separador mostra a [análise de tokens](./token-analytics) das tuas próprias chamadas:
 
 1. <span class="ci-ui" data-key="LanguageFeatureCalls">Chamadas</span>, <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens devolvidos</span>, <span class="ci-ui" data-key="TokenAnalyticsNaive">Sem o índice (estimativa)</span>
    e <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens poupados (estimativa)</span>.
@@ -116,7 +116,7 @@ O separador mostra a [análise de tokens](./token-analytics) das suas próprias 
 
 [Como os tokens são contados](./token-analytics#how-tokens-are-counted) explica as estimativas. A análise de tokens conta dias UTC
 completos, pelo que as predefinições <span class="ci-ui" data-key="Range1h">1 h</span> e <span class="ci-ui" data-key="Range24h">24 h</span> mostram o dia de hoje. Quando um
-administrador desativou a recolha, o separador indica-o; os seus indicadores anteriores ficam guardados.
+administrador desativou a recolha, o separador indica-o; os teus indicadores anteriores ficam guardados.
 
 ## Intervalo de tempo {#time-range}
 
@@ -137,17 +137,17 @@ administrador desativou a recolha, o separador indica-o; os seus indicadores ant
    retenção de … dias</span>).
 2. <span class="ci-ui" data-key="RangeFrom">De</span>: data e hora.
 3. <span class="ci-ui" data-key="RangeUntil">Até</span>: data e hora; se o fim estiver no futuro, é definido para o momento atual.
-4. <span class="ci-ui" data-key="RangeApply">Aplicar</span> ou <span class="ci-ui" data-key="Cancel">Cancelar</span>. Abaixo: <span class="ci-ui">Horas em …. Até … dias para trás (retenção destes dados).</span> Um intervalo personalizado é depois apresentado como um botão com o início e o fim; selecione-o para o alterar.
+4. <span class="ci-ui" data-key="RangeApply">Aplicar</span> ou <span class="ci-ui" data-key="Cancel">Cancelar</span>. Abaixo: <span class="ci-ui">Horas em …. Até … dias para trás (retenção destes dados).</span> Um intervalo personalizado é depois apresentado como um botão com o início e o fim; seleciona-o para o alterar.
 
 O intervalo é guardado no endereço (`?range=7d`, ou `from` e `to` para um intervalo personalizado), pelo que uma ligação abre a mesma vista.
 
 | Mensagem | Solução |
 |---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Introduza uma data e uma hora.</span> | Preencha ambos os campos. |
-| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span> | Corrija a ordem. |
-| <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span> | Escolha um início anterior. |
-| <span class="ci-msg">O intervalo pode ter no máximo … dias.</span> | Encurte o intervalo. |
-| <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | Escolha um início dentro do período de retenção. |
+| <span class="ci-msg" data-key="RangeErrorDate">Introduz uma data e uma hora.</span> | Preenche ambos os campos. |
+| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span> | Corrige a ordem. |
+| <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span> | Escolhe um início anterior. |
+| <span class="ci-msg">O intervalo pode ter no máximo … dias.</span> | Encurta o intervalo. |
+| <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | Escolhe um início dentro do período de retenção. |
 
 ## Durante quanto tempo os dados são guardados {#retention}
 
@@ -161,9 +161,9 @@ A página permite usar o mais longo dos dois períodos como intervalo; os indica
 ## Casos de utilização {#use-cases}
 
 - **Quanto utilizo o chat?** <span class="ci-ui" data-key="Range30d">30 dias</span> e, depois, os cartões *Perguntas* e *Tokens*.
-- **Qual dos meus agentes tem mais atividade?** O separador MCP, tabela <span class="ci-ui" data-key="MyUsageMcpByClient">Por chave de API e cliente OAuth</span>. Atribua a cada agente a sua própria
+- **Qual dos meus agentes tem mais atividade?** O separador MCP, tabela <span class="ci-ui" data-key="MyUsageMcpByClient">Por chave de API e cliente OAuth</span>. Atribui a cada agente a sua própria
   chave de API (consulte [Acesso à API](./api-access)) para os distinguir.
-- **Há um modelo mais rápido para mim?** Compare *Velocidade* e *Tempo de resposta* na tabela *Por modelo*.
+- **Há um modelo mais rápido para mim?** Compara *Velocidade* e *Tempo de resposta* na tabela *Por modelo*.
 
 ## Páginas relacionadas {#related-pages}
 

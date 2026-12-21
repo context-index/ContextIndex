@@ -321,7 +321,7 @@ específicos de cada RID aumentam 21 a 22 MB após a instalação e 2,0 a 2,5 MB
 
 `BuiltInAnalyzers` (`src/ContextIndex.Analyzers/BuiltInAnalyzers.cs`) lista os analisadores de conteúdo, de corpus e de fragmentos e os
 analisadores sintáticos de diagramas incorporados; os anfitriões registam-nos como plugins, através do `AnalyzerRegistry` do módulo de indexação. Quando alterar um
-analisador, aumente a sua `Version` para que os documentos existentes sejam analisados novamente, mantenha as chaves das entidades estáveis e adicione testes com números de linha
+analisador, aumenta a sua `Version` para que os documentos existentes sejam analisados novamente, mantém as chaves das entidades estáveis e adiciona testes com números de linha
 exatos e certeza em `tests/ContextIndex.UnitTests/Analyzers` ([Testes](./testing.md)).
 
 ## Indicar um projeto ligado a partir de um plugin {#linked-project-targets}

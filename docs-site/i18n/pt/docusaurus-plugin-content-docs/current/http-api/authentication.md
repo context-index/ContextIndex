@@ -59,7 +59,7 @@ WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_desc
 
 Um token de acesso OAuth inválido em `/mcp` recebe o desafio OAuth com `resource_metadata` ([Tokens de acesso OAuth](#oauth-access-tokens)).
 
-Um script que precise de um endpoint de gestão pode iniciar sessão como o navegador (consulte o exemplo
+Um script que precise de um endpoint de gestão pode iniciar sessão como o navegador (consulta o exemplo
 [Desencadear a indexação](./index.md#example-indexing)). Prefira chaves de API sempre que o acesso de leitura for suficiente.
 
 ## O cabeçalho CSRF {#the-csrf-header}
@@ -72,7 +72,7 @@ X-Requested-With: ContextIndex
 ```
 
 Os navegadores não podem enviar este cabeçalho ao servidor de outro site sem um pedido preliminar CORS, e o ContextIndex não ativa CORS, pelo que uma
-página web de outro site não pode fazer com que o seu navegador altere dados no ContextIndex. Os pedidos autenticados com uma chave de API ou um token OAuth estão isentos (um
+página web de outro site não pode fazer com que o teu navegador altere dados no ContextIndex. Os pedidos autenticados com uma chave de API ou um token OAuth estão isentos (um
 navegador nunca os anexa por iniciativa própria), mas, de qualquer forma, não podem aceder a estes endpoints.
 
 Sem o cabeçalho, a resposta é `403`:
@@ -85,7 +85,7 @@ A referência da API em `/api/docs` preenche previamente o cabeçalho para as op
 
 ## Chaves de API {#api-keys}
 
-As chaves de API destinam-se a scripts, tarefas de CI e clientes MCP que apenas fazem leituras. Crie-as e revogue-as em <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> na
+As chaves de API destinam-se a scripts, tarefas de CI e clientes MCP que apenas fazem leituras. Cria-as e revoga-as em <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> na
 interface web (consulte [Acesso à API](../user-guide/api-access.mdx)) ou através da própria API.
 
 ### Formato e armazenamento {#key-format}
@@ -103,7 +103,7 @@ curl -H "X-Api-Key: cix_…" http://127.0.0.1:5184/api/v1/projects
 curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 ```
 
-Ambos os cabeçalhos são equivalentes. Em `Authorization`, escreva `Bearer` exatamente desta forma (B maiúsculo, um espaço) antes da chave.
+Ambos os cabeçalhos são equivalentes. Em `Authorization`, escreve `Bearer` exatamente desta forma (B maiúsculo, um espaço) antes da chave.
 
 ### O que uma chave pode fazer: âmbitos {#key-scopes}
 
@@ -150,27 +150,27 @@ emite uma chave sem navegador ([modo remoto da CLI](../cli/remote-mode.md)). A r
 
 | Mensagem | Estado | Causa | Solução |
 |---|---|---|---|
-| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">É necessário um nome com 1-100 caracteres.</span> | 400 (campo `name`) | Nome vazio ou com mais de 100 caracteres | Atribua um nome curto à chave. |
-| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">A expiração tem de estar entre 1 e 3650 dias.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferior a 1 ou superior a 3650 | Utilize um valor entre 1 e 3650, ou omita-o para não definir expiração. |
-| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Um identificador de projeto na lista não existe | Utilize os identificadores de projeto apresentados em <span class="ci-ui" data-key="DiagRptProjects">Projetos</span>. |
-| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Só pode limitar chaves a projetos que pode ler.</span> | 403 | A lista contém um projeto que não pode ler | Remova-o ou peça acesso de leitura a um administrador. |
-| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">As chaves de API só podem ser criadas por utilizadores com sessão iniciada.</span> | 403 | O pedido foi feito com um token OAuth ou uma chave de API sem o âmbito `admin` | Crie chaves com uma sessão do navegador ou uma chave `admin`. |
-| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Um âmbito diferente de `read`, `write`, `admin` | Utilize esses três. |
-| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Apenas as chaves de administradores podem ter o âmbito admin.</span> | 400 (campo `scopes`) | O proprietário não é administrador | Utilize `write`, ou emita a chave para um administrador. |
-| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">As chaves com o âmbito admin não podem ser limitadas a projetos.</span> | 400 (campo `projectIds`) | `admin` em conjunto com uma lista de projetos | Omita a lista. |
-| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Uma chave de API não pode criar uma chave com mais âmbitos do que os que ela própria tem.</span> | 403 | Uma chave `admin` pediu mais do que tem | Peça menos âmbitos. |
-| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Só os administradores podem criar chaves para outros utilizadores.</span> | 403 | Criação de uma chave para outro utilizador sem a função de administrador | Peça a um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">É necessário um nome com 1-100 caracteres.</span> | 400 (campo `name`) | Nome vazio ou com mais de 100 caracteres | Atribui um nome curto à chave. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">A expiração tem de estar entre 1 e 3650 dias.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferior a 1 ou superior a 3650 | Utiliza um valor entre 1 e 3650, ou omite-o para não definir expiração. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Um identificador de projeto na lista não existe | Utiliza os identificadores de projeto apresentados em <span class="ci-ui" data-key="DiagRptProjects">Projetos</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Só podes limitar chaves a projetos que podes ler.</span> | 403 | A lista contém um projeto que não podes ler | Remove-o ou pede acesso de leitura a um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">As chaves de API só podem ser criadas por utilizadores com sessão iniciada.</span> | 403 | O pedido foi feito com um token OAuth ou uma chave de API sem o âmbito `admin` | Cria chaves com uma sessão do navegador ou uma chave `admin`. |
+| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Um âmbito diferente de `read`, `write`, `admin` | Utiliza esses três. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Apenas as chaves de administradores podem ter o âmbito admin.</span> | 400 (campo `scopes`) | O proprietário não é administrador | Utiliza `write`, ou emite a chave para um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">As chaves com o âmbito admin não podem ser limitadas a projetos.</span> | 400 (campo `projectIds`) | `admin` em conjunto com uma lista de projetos | Omite a lista. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Uma chave de API não pode criar uma chave com mais âmbitos do que os que ela própria tem.</span> | 403 | Uma chave `admin` pediu mais do que tem | Pede menos âmbitos. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Só os administradores podem criar chaves para outros utilizadores.</span> | 403 | Criação de uma chave para outro utilizador sem a função de administrador | Pede a um administrador. |
 
 ### Listar e revogar {#listing-and-revoking}
 
 | Pedido | Efeito |
 |---|---|
-| `GET /api/v1/account/api-keys` | As suas chaves: `id`, `name`, `prefix`, `ownerUserId`, `projectIds`, `createdAt`, `expiresAt`, `lastUsedAt` (atualizado, no máximo, a cada 5 minutos), `revokedAt`. Nunca o segredo nem o respetivo hash. |
+| `GET /api/v1/account/api-keys` | As tuas chaves: `id`, `name`, `prefix`, `ownerUserId`, `projectIds`, `createdAt`, `expiresAt`, `lastUsedAt` (atualizado, no máximo, a cada 5 minutos), `revokedAt`. Nunca o segredo nem o respetivo hash. |
 | `GET /api/v1/account/api-keys?all=true` | Administradores: as chaves de todos os utilizadores. |
-| `DELETE /api/v1/account/api-keys/{id}` | Revoga a chave imediatamente (`204`). As suas próprias chaves; os administradores podem revogar qualquer chave. Revogar uma chave já revogada também devolve `204`. |
+| `DELETE /api/v1/account/api-keys/{id}` | Revoga a chave imediatamente (`204`). As tuas próprias chaves; os administradores podem revogar qualquer chave. Revogar uma chave já revogada também devolve `204`. |
 
-Mensagens de revogação: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Chave de API não encontrada.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Não pode revogar esta chave.</span>
-(`403`, a chave pertence a outro utilizador e não tem a função de administrador).
+Mensagens de revogação: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Chave de API não encontrada.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Não podes revogar esta chave.</span>
+(`403`, a chave pertence a outro utilizador e não tens a função de administrador).
 
 As chaves desconhecidas, expiradas e revogadas recebem a resposta `401`, tal como uma credencial em falta. A criação e a revogação de chaves são registadas no registo
 de auditoria (`apikey.created`, `apikey.revoked`).
@@ -219,10 +219,10 @@ limita todas as permissões concedidas, independentemente da forma como chegam a
 | `GET /api/v1/health` | sim (anónimo) | sim | sim |
 | Conhecimento, explorador de grafos, `/openapi/v1.json` | projetos com acesso de leitura | projetos com acesso de leitura, limitados pela lista de projetos da chave | projetos com acesso de leitura |
 | `/api/docs` (a página de referência) | sim | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projetos que pode ver (caminhos das pastas apenas para projetos que pode gerir) | `write` | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projetos que podes ver (caminhos das pastas apenas para projetos que podes gerir) | `write` | 403 |
 | `POST` e `DELETE /api/v1/manage/projects…` (criar, eliminar) | administradores | `admin` | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projetos que pode gerir | `write` | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (estado, verificação) | projetos que pode gerir | `write` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projetos que podes gerir | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (estado, verificação) | projetos que podes gerir | `write` | 403 |
 | `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administradores | `admin` | 403 |
 | `/api/v1/account/api-keys` | chaves próprias; administradores, todas as chaves | `write` (listar, revogar); `admin` (criar) | 403 |
 | `/api/v1/reports…` | projetos com acesso de leitura | `write` | 403 |
@@ -237,7 +237,7 @@ limita todas as permissões concedidas, independentemente da forma como chegam a
 |---|---|---|
 | `401 Unauthorized` | Nenhuma credencial válida | Sem cabeçalho nem sessão; uma chave de API mal escrita, expirada ou revogada; o proprietário da chave está desativado; um token OAuth expirado ou revogado |
 | `403 Forbidden` | Credencial válida, sem permissão | Uma chave de API sem o âmbito necessário, ou um token OAuth, num endpoint de gestão ou administração; falta de uma função ou permissão de projeto; falta do cabeçalho CSRF |
-| `404 Not Found` | Também utilizado para projetos e documentos que não pode ler | Para não revelar a existência de outros projetos |
+| `404 Not Found` | Também utilizado para projetos e documentos que não podes ler | Para não revelar a existência de outros projetos |
 
 Os detalhes dos problemas e os respetivos textos estão listados em [Erros](./errors.md#authentication-and-authorization).
 

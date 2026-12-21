@@ -1,6 +1,6 @@
 ---
 title: As minhas notificações
-description: Escolha que eventos recebe em cada canal (na aplicação, por e-mail, no Telegram, através de um webhook pessoal), ligue o Telegram, envie mensagens de teste e defina as horas de silêncio e o idioma das mensagens.
+description: Escolhe que eventos recebes em cada canal (na aplicação, por e-mail, no Telegram, através de um webhook pessoal), liga o Telegram, envia mensagens de teste e define as horas de silêncio e o idioma das mensagens.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -13,17 +13,17 @@ import Screenshot from '@site/src/components/Screenshot';
 e-mail, no Telegram ou através de um webhook pessoal. Os administradores configuram os canais e as predefinições em
 [Notificações](../administration/notifications); aqui, cada utilizador ajusta-os para si.
 
-Abra a página na barra lateral em **Monitorização → As minhas notificações** (endereço `/account/notifications`). Todos os utilizadores com sessão iniciada a veem.
+Abre a página na barra lateral em **Monitorização → As minhas notificações** (endereço `/account/notifications`). Todos os utilizadores com sessão iniciada a veem.
 Os administradores também dispõem do botão <span class="ci-ui" data-key="NavNotifications">Notificações</span> no cabeçalho, que abre a página de administração.
 
-A página indica <span class="ci-ui" data-key="NtfMySubtitle">Escolha que eventos lhe chegam e onde. Só vê os tipos de evento que está autorizado a
+A página indica <span class="ci-ui" data-key="NtfMySubtitle">Escolhe que eventos te chegam e onde. Só vês os tipos de evento que estás autorizado a
 receber.</span>
 
 ## A página {#the-page}
 
 <Screenshot
   name="my-notifications/page"
-  alt="As minhas notificações: onde recebe notificações, a matriz de subscrições e as horas de silêncio"
+  alt="As minhas notificações: onde recebes notificações, a matriz de subscrições e as horas de silêncio"
   marks={[
     {n: 1, region: 'targets'},
     {n: 2, region: 'subscriptions'},
@@ -31,11 +31,11 @@ receber.</span>
   ]}
 />
 
-1. [Onde recebe notificações](#where-you-receive-notifications): os seus destinos por canal, com botões de teste.
-2. [Subscrições](#subscriptions): que tipos de evento recebe em cada canal.
-3. [Horas de silêncio](#quiet-hours), o seu fuso horário e o idioma das mensagens.
+1. [Onde recebes notificações](#where-you-receive-notifications): os teus destinos por canal, com botões de teste.
+2. [Subscrições](#subscriptions): que tipos de evento recebes em cada canal.
+3. [Horas de silêncio](#quiet-hours), o teu fuso horário e o idioma das mensagens.
 
-## Onde recebe notificações {#where-you-receive-notifications}
+## Onde recebes notificações {#where-you-receive-notifications}
 
 <Screenshot
   name="my-notifications/targets"
@@ -47,16 +47,16 @@ receber.</span>
   ]}
 />
 
-<span class="ci-ui" data-key="NtfTargetsHint">As mensagens de teste só são enviadas para os seus próprios destinos.</span>
+<span class="ci-ui" data-key="NtfTargetsHint">As mensagens de teste só são enviadas para os teus próprios destinos.</span>
 
-1. <span class="ci-ui" data-key="Email">E-mail</span>: o endereço do seu perfil (<span class="ci-ui" data-key="NtfEmailFromProfile">O endereço do seu perfil.</span>) e
+1. <span class="ci-ui" data-key="Email">E-mail</span>: o endereço do teu perfil (<span class="ci-ui" data-key="NtfEmailFromProfile">O endereço do teu perfil.</span>) e
    <span class="ci-ui" data-key="NtfSendTest">Enviar teste</span>. Se um administrador não tiver configurado o e-mail: <span class="ci-ui" data-key="NtfChannelOff">Não configurado por um
-   administrador</span>. Sem um endereço no seu perfil: <span class="ci-ui" data-key="NtfNoEmail">O seu perfil não tem endereço de e-mail. Peça a um
+   administrador</span>. Sem um endereço no teu perfil: <span class="ci-ui" data-key="NtfNoEmail">O teu perfil não tem endereço de e-mail. Pede a um
    administrador que adicione um.</span>
-2. <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>: consulte [Ligar o Telegram](#connect-telegram). <span class="ci-ui" data-key="NtfLockChannel">Não disponível para si</span>
+2. <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>: consulta [Ligar o Telegram](#connect-telegram). <span class="ci-ui" data-key="NtfLockChannel">Não disponível para ti</span>
    quando um administrador reserva o canal aos administradores; <span class="ci-ui" data-key="NtfChannelOff">Não configurado por um administrador</span> quando não
    existe um bot configurado.
-3. <span class="ci-ui" data-key="NtfChannel_inapp">Na aplicação</span>: <span class="ci-ui" data-key="NtfInAppHint">As mensagens pessoais aparecem no sino de notificações; os alertas que pode ver aí
+3. <span class="ci-ui" data-key="NtfChannel_inapp">Na aplicação</span>: <span class="ci-ui" data-key="NtfInAppHint">As mensagens pessoais aparecem no sino de notificações; os alertas que podes ver aí
    não são repetidos.</span> Sempre disponível.
 
 Um quarto cartão, <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook pessoal</span>, aparece quando um administrador permite webhooks pessoais (consulte
@@ -67,24 +67,24 @@ enviar a mensagem de teste: …</span> com o motivo.
 
 ### Ligar o Telegram {#connect-telegram}
 
-1. <span class="ci-ui" data-key="NtfTelegramConnect">Ligar o Telegram</span> (<span class="ci-ui" data-key="NtfTelegramConnectHint">Ligue o seu chat do Telegram com um código de utilização única.</span>) cria um
+1. <span class="ci-ui" data-key="NtfTelegramConnect">Ligar o Telegram</span> (<span class="ci-ui" data-key="NtfTelegramConnectHint">Liga o teu chat do Telegram com um código de utilização única.</span>) cria um
    código. É válido durante 15 minutos (<span class="ci-ui">O código é válido até ….</span>).
-2. <span class="ci-ui" data-key="NtfTelegramStep1">Abra o bot</span> (a ligação indica o nome do bot) e, em seguida, <span class="ci-ui" data-key="NtfTelegramStep2">Envie-lhe esta mensagem:</span>
+2. <span class="ci-ui" data-key="NtfTelegramStep1">Abre o bot</span> (a ligação indica o nome do bot) e, em seguida, <span class="ci-ui" data-key="NtfTelegramStep2">Envia-lhe esta mensagem:</span>
    `/start <code>`. <span class="ci-ui" data-key="NtfOpenTelegram">Abrir o Telegram</span> abre o bot com a mensagem preparada.
-3. <span class="ci-ui" data-key="NtfTelegramStep3">Volte e selecione Verificar.</span> — <span class="ci-ui" data-key="NtfTelegramCheck">Verificar</span> procura o código nas mensagens recentes
+3. <span class="ci-ui" data-key="NtfTelegramStep3">Volta e seleciona Verificar.</span> — <span class="ci-ui" data-key="NtfTelegramCheck">Verificar</span> procura o código nas mensagens recentes
    do bot. Em seguida, <span class="ci-ui" data-key="NtfTelegramConnectedToast">O Telegram está ligado.</span> e o cartão apresenta <span class="ci-ui" data-key="NtfTelegramConnected">Ligado</span> com o
    ID da conversa, <span class="ci-ui" data-key="NtfSendTest">Enviar teste</span> e <span class="ci-ui" data-key="NtfDisconnect">Desligar</span> (<span class="ci-ui" data-key="NtfTelegramDisconnected">O Telegram foi
    desligado.</span>).
 
 | Mensagem | Solução |
 |---|---|
-| <span class="ci-msg" data-key="Svc_NtfTelegramCodeNotFound">O código ainda não foi encontrado nas mensagens recentes do bot. Envie-o ao bot e verifique novamente.</span> | Envie exatamente `/start <code>` ao bot indicado no cartão e, em seguida, selecione Verificar. Após 15 minutos, crie um novo código. |
-| <span class="ci-msg" data-key="Svc_NtfTelegramNotConnected">O Telegram ainda não está ligado.</span> | Um teste antes da ligação: ligue primeiro. |
+| <span class="ci-msg" data-key="Svc_NtfTelegramCodeNotFound">O código ainda não foi encontrado nas mensagens recentes do bot. Envia-o ao bot e verifica novamente.</span> | Envia exatamente `/start <code>` ao bot indicado no cartão e, em seguida, seleciona Verificar. Após 15 minutos, cria um novo código. |
+| <span class="ci-msg" data-key="Svc_NtfTelegramNotConnected">O Telegram ainda não está ligado.</span> | Um teste antes da ligação: liga primeiro. |
 
 ### Webhook pessoal {#personal-webhook}
 
-Quando os webhooks pessoais são permitidos, o cartão <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook pessoal</span> permite enviar as suas notificações para um serviço
-seu (um canal de conversa, uma automatização):
+Quando os webhooks pessoais são permitidos, o cartão <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook pessoal</span> permite enviar as tuas notificações para um serviço
+teu (um canal de conversa, uma automatização):
 
 | Campo | Significado |
 |---|---|
@@ -100,12 +100,12 @@ mantidas.</span> Enquanto edita um webhook guardado, <span class="ci-ui" data-ke
 
 | Mensagem | Causa e solução |
 |---|---|
-| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Introduza um URL https absoluto sem nome de utilizador nem palavra-passe.</span> | Introduza o endereço completo, por exemplo `https://hooks.example.com/…`. |
-| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Não são permitidos URLs de webhook em http simples; utilize https ou peça a um administrador que permita http.</span> | Utilize `https`. |
-| <span class="ci-msg">Não foi possível resolver o anfitrião ….</span> | Verifique o nome do anfitrião. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Introduz um URL https absoluto sem nome de utilizador nem palavra-passe.</span> | Introduz o endereço completo, por exemplo `https://hooks.example.com/…`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Não são permitidos URLs de webhook em http simples; utilize https ou peça a um administrador que permita http.</span> | Utiliza `https`. |
+| <span class="ci-msg">Não foi possível resolver o anfitrião ….</span> | Verifica o nome do anfitrião. |
 | <span class="ci-msg">O anfitrião … resolve para um endereço interno e os destinos de webhook internos não são permitidos.</span> | Os destinos internos estão bloqueados, a menos que um administrador os permita. |
-| <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">Os webhooks pessoais não são permitidos por um administrador.</span> | Peça a um administrador. |
-| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Os segredos estão limitados a 512 caracteres.</span> | Utilize uma chave de assinatura mais curta. |
+| <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">Os webhooks pessoais não são permitidos por um administrador.</span> | Pede a um administrador. |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Os segredos estão limitados a 512 caracteres.</span> | Utiliza uma chave de assinatura mais curta. |
 
 ## Subscrições {#subscriptions}
 
@@ -120,13 +120,13 @@ mantidas.</span> Enquanto edita um webhook guardado, <span class="ci-ui" data-ke
   ]}
 />
 
-<span class="ci-ui" data-key="NtfSubscriptionsHint">Ative ou desative tipos de evento por canal. As predefinições são definidas pelo seu administrador.</span>
+<span class="ci-ui" data-key="NtfSubscriptionsHint">Ativa ou desativa tipos de evento por canal. As predefinições são definidas pelo teu administrador.</span>
 
-1. <span class="ci-ui" data-key="NtfResetDefaults">Repor predefinições</span> pede confirmação com <span class="ci-ui" data-key="NtfResetConfirm">Todas as suas escolhas são removidas e voltam a aplicar-se as predefinições
+1. <span class="ci-ui" data-key="NtfResetDefaults">Repor predefinições</span> pede confirmação com <span class="ci-ui" data-key="NtfResetConfirm">Todas as tuas escolhas são removidas e voltam a aplicar-se as predefinições
    do administrador.</span>
 2. Uma coluna por canal: <span class="ci-ui" data-key="NtfChannel_inapp">Na aplicação</span>, <span class="ci-ui" data-key="Email">E-mail</span>, <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>,
    <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span>. Sob o nome: <span class="ci-ui">a partir de …</span> quando o canal só envia a partir de uma determinada
-   gravidade (por exemplo, *a partir de Aviso*), <span class="ci-ui" data-key="NtfNoTarget">ainda sem destino</span> quando não tem um destino nesse canal, ou <span class="ci-ui" data-key="NtfChannelOff">Não
+   gravidade (por exemplo, *a partir de Aviso*), <span class="ci-ui" data-key="NtfNoTarget">ainda sem destino</span> quando não tens um destino nesse canal, ou <span class="ci-ui" data-key="NtfChannelOff">Não
    configurado por um administrador</span>.
 3. Os grupos: <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span>, <span class="ci-ui" data-key="DiagRptResources">Recursos</span>, <span class="ci-ui" data-key="NtfGroup_usage">Utilização</span>,
    <span class="ci-ui" data-key="NtfGroup_ai">Modelos de IA</span>, <span class="ci-ui" data-key="NavUpdates">Atualizações</span> e <span class="ci-ui" data-key="NtfGroup_security">Segurança</span>.
@@ -137,8 +137,8 @@ Uma célula pode estar bloqueada:
 | Célula | Significado |
 |---|---|
 | <span class="ci-ui" data-key="NtfLockMandatory">Obrigatório</span> (caixa de verificação desativada) | Um administrador tornou o tipo obrigatório neste canal. |
-| `–` (<span class="ci-ui" data-key="NtfLockChannel">Não disponível para si</span>) | O canal está reservado aos administradores. |
-| Caixa de verificação desativada, <span class="ci-ui" data-key="NtfLockPluginUnavailable">Indisponível de momento</span> | O tipo provém de um plugin que não é utilizável de momento (ver abaixo). A sua escolha é mantida. |
+| `–` (<span class="ci-ui" data-key="NtfLockChannel">Não disponível para ti</span>) | O canal está reservado aos administradores. |
+| Caixa de verificação desativada, <span class="ci-ui" data-key="NtfLockPluginUnavailable">Indisponível de momento</span> | O tipo provém de um plugin que não é utilizável de momento (ver abaixo). A tua escolha é mantida. |
 
 <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> guarda as alterações (<span class="ci-ui">… alterações não guardadas</span> conta-as até esse momento) e confirma
 <span class="ci-ui" data-key="NtfSaved">As definições de notificações foram guardadas.</span>
@@ -188,7 +188,7 @@ outro tipo.
 
 Enquanto o plugin não for utilizável (a licença expirou ou foi removida, um administrador desativou-o ou removeu-o), os
 respetivos tipos permanecem na lista com o motivo, por exemplo *Indisponível: a licença de … não o permite de momento. …* Nada deles é enviado e as caixas de verificação não podem ser
-alteradas. As suas escolhas são mantidas e voltam a aplicar-se assim que o plugin voltar a ser utilizável.
+alteradas. As tuas escolhas são mantidas e voltam a aplicar-se assim que o plugin voltar a ser utilizável.
 
 ## Horas de silêncio {#quiet-hours}
 
@@ -222,26 +222,26 @@ Quando um valor não é válido, a barra de gravação mostra <span class="ci-ui
 
 | Mensagem | Solução |
 |---|---|
-| <span class="ci-msg" data-key="Svc_NtfQuietHoursInvalid">As horas de silêncio precisam de um início e de um fim entre 00:00 e 23:59.</span> | Introduza ambas as horas. |
-| <span class="ci-msg">Fuso horário desconhecido «…».</span> | Escolha um fuso da lista. |
-| <span class="ci-msg">Idioma desconhecido «…».</span> | Escolha um idioma da lista. |
+| <span class="ci-msg" data-key="Svc_NtfQuietHoursInvalid">As horas de silêncio precisam de um início e de um fim entre 00:00 e 23:59.</span> | Introduz ambas as horas. |
+| <span class="ci-msg">Fuso horário desconhecido «…».</span> | Escolhe um fuso da lista. |
+| <span class="ci-msg">Idioma desconhecido «…».</span> | Escolhe um idioma da lista. |
 
 ## Outras mensagens {#other-messages}
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-ui" data-key="NtfLoadFailed">Não foi possível carregar as definições de notificações.</span> | Não foi possível ler a base de dados. | Tente novamente; verifique o registo do servidor. |
-| <span class="ci-msg">O canal … não está configurado por um administrador.</span> | Um teste ou uma subscrição num canal sem configuração. | Peça a um administrador que o configure. |
-| <span class="ci-msg">O canal «…» não está disponível para si.</span> | O canal está reservado aos administradores. | Utilize outro canal. |
-| <span class="ci-msg">Não pode receber notificações do tipo «…».</span> | O tipo destina-se apenas aos administradores. | Peça a um administrador que o disponibilize. |
+| <span class="ci-ui" data-key="NtfLoadFailed">Não foi possível carregar as definições de notificações.</span> | Não foi possível ler a base de dados. | Tenta novamente; verifica o registo do servidor. |
+| <span class="ci-msg">O canal … não está configurado por um administrador.</span> | Um teste ou uma subscrição num canal sem configuração. | Pede a um administrador que o configure. |
+| <span class="ci-msg">O canal «…» não está disponível para ti.</span> | O canal está reservado aos administradores. | Utiliza outro canal. |
+| <span class="ci-msg">Não podes receber notificações do tipo «…».</span> | O tipo destina-se apenas aos administradores. | Pede a um administrador que o disponibilize. |
 | <span class="ci-msg">As notificações do tipo '…' foram definidas como obrigatórias neste canal por um administrador.</span> | Tentou desativar uma célula obrigatória. | Não é necessário fazer nada; mantém-se ativada. |
-| <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">O seu perfil não tem endereço de e-mail; peça a um administrador que adicione um.</span> | Teste de e-mail sem um endereço. | Peça a um administrador. |
-| <span class="ci-msg" data-key="Svc_NtfSignInRequired">Inicie sessão com a sua conta de utilizador para gerir as suas notificações.</span> | Um pedido sem um utilizador (por exemplo, com uma chave que não pertence a nenhum utilizador). | Inicie sessão. |
+| <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">O teu perfil não tem endereço de e-mail; pede a um administrador que adicione um.</span> | Teste de e-mail sem um endereço. | Pede a um administrador. |
+| <span class="ci-msg" data-key="Svc_NtfSignInRequired">Inicia sessão com a tua conta de utilizador para gerir as tuas notificações.</span> | Um pedido sem um utilizador (por exemplo, com uma chave que não pertence a nenhum utilizador). | Inicia sessão. |
 
 ## Casos de utilização {#use-cases}
 
-- **Apenas o que diz respeito aos meus projetos.** Mantenha *Falha na indexação* no e-mail e desative os outros tipos.
-- **De prevenção.** Ligue o Telegram e subscreva *Base de dados inacessível* e *Pouco espaço em disco* nesse canal; as horas de silêncio continuam a permitir a passagem de eventos
+- **Apenas o que diz respeito aos meus projetos.** Mantém *Falha na indexação* no e-mail e desativa os outros tipos.
+- **De prevenção.** Liga o Telegram e subscreve *Base de dados inacessível* e *Pouco espaço em disco* nesse canal; as horas de silêncio continuam a permitir a passagem de eventos
   críticos.
 - **Um canal de equipa.** Um webhook pessoal no formato *Microsoft Teams (Workflows)* ou *Compatível com Slack* publica no canal.
 

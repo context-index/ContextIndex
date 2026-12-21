@@ -40,8 +40,8 @@ Para cada projeto:
 
 As execuções **incrementais** (a predefinição) utilizam hashes de conteúdo e IDs de blobs do Git: os ficheiros sem alterações são
 ignorados, os ficheiros com nome alterado e os eliminados são reconhecidos, e nunca são gerados novamente embeddings para texto
-inalterado. Assim, uma segunda execução sem alterações indica apenas ficheiros `unchanged`. Utilize `--full` após alterar definições
-relacionadas com os analisadores ou quando pretender uma reconstrução de raiz de um projeto.
+inalterado. Assim, uma segunda execução sem alterações indica apenas ficheiros `unchanged`. Utiliza `--full` após alterar definições
+relacionadas com os analisadores ou quando pretenderes uma reconstrução de raiz de um projeto.
 
 **Embeddings:** a execução gera embeddings para os novos fragmentos com o modelo de embedding do projeto quando esse modelo está
 instalado no diretório de dados. Caso contrário, os fragmentos ficam pendentes (`… chunks embedded, N pending`) e a pesquisa por
@@ -67,13 +67,13 @@ pare o processo.
 
 | Saída | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | A aplicação web (ou uma segunda CLI) está a indexar este projeto neste momento. | Aguarde e execute novamente ou acompanhe a execução na aplicação web. |
+| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | A aplicação web (ou uma segunda CLI) está a indexar este projeto neste momento. | Aguarda e executa novamente ou acompanha a execução na aplicação web. |
 | <span class="ci-msg">nope: Failed — Project 'nope' no longer exists.</span> (com uma entrada de registo `fail:`) | O ID do projeto está incorreto. | `contextindex projects list` apresenta os IDs. |
-| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | As pastas do projeto combinam worktrees ou branches de um mesmo repositório, o que a política do servidor proíbe. | Altere as pastas na aplicação web (*Projetos → Editar*). |
-| Um diagnóstico <span class="ci-msg">The project has no enabled source folders.</span> na execução | Todas as pastas do projeto estão desativadas. | Ative uma pasta na aplicação web. |
+| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | As pastas do projeto combinam worktrees ou branches de um mesmo repositório, o que a política do servidor proíbe. | Altera as pastas na aplicação web (*Projetos → Editar*). |
+| Um diagnóstico <span class="ci-msg">The project has no enabled source folders.</span> na execução | Todas as pastas do projeto estão desativadas. | Ativa uma pasta na aplicação web. |
 
 Os detalhes de uma execução (diagnósticos por ficheiro, tempos) encontram-se na aplicação web, no projeto e em [Tarefas de indexação](../user-guide/indexing-jobs.mdx).
-Para execuções lentas ou com falhas, consulte [Problemas de indexação](../troubleshooting/indexing-problems.md).
+Para execuções lentas ou com falhas, consulta [Problemas de indexação](../troubleshooting/indexing-problems.md).
 
 ## Exemplos {#examples}
 

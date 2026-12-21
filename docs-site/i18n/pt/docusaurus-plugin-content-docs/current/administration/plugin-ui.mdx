@@ -1,6 +1,6 @@
 ---
 title: "Páginas, cartões e temas de plugins"
-description: "Onde os plugins acrescentam páginas, secções, cartões, elementos da barra superior, definições e temas ao ContextIndex, o que vê quando um plugin falha e como os administradores ocultam contribuições individuais para todos, na interface, com a API e com a CLI."
+description: "Onde os plugins acrescentam páginas, secções, cartões, elementos da barra superior, definições e temas ao ContextIndex, o que vês quando um plugin falha e como os administradores ocultam contribuições individuais para todos, na interface, com a API e com a CLI."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -26,10 +26,10 @@ resto da aplicação em todos os temas, nos idiomas que se escrevem da direita p
 | **Cartão** | Na **Vista geral**, abaixo dos valores-chave, ou no **Painel de operações** (administradores). |
 | **Secção** | No fim da **Vista geral**, do **Painel de operações**, da **página de um projeto** ou do **Monitor do sistema**. |
 | **Elemento da barra superior** | Na barra superior, antes do sino das notificações; um clique abre a página do plugin. |
-| **Definições** | As suas próprias na página **Perfil**; as da instalação em **Administração → Definições** (administradores). |
+| **Definições** | As tuas próprias na página **Perfil**; as da instalação em **Administração → Definições** (administradores). |
 | **Tema** | No seletor de temas da barra superior, ao lado do tema claro. |
 
-Algumas contribuições destinam-se apenas a administradores; uma secção de projeto só aparece nas páginas dos projetos que pode ler. Cada
+Algumas contribuições destinam-se apenas a administradores; uma secção de projeto só aparece nas páginas dos projetos que podes ler. Cada
 contribuição indica o seu plugin (*Do plugin …*).
 
 <Screenshot
@@ -68,14 +68,14 @@ do próprio ContextIndex (o título, o nome do plugin e a sua descrição); o co
   ]}
 />
 
-1. <span class="ci-ui" data-key="NavPluginPages">Páginas de plugins</span>: uma entrada por cada página de plugin que pode abrir.
+1. <span class="ci-ui" data-key="NavPluginPages">Páginas de plugins</span>: uma entrada por cada página de plugin que podes abrir.
 2. O cabeçalho com <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Do plugin</span> e o nome do plugin.
 3. Valores-chave.
 4. Uma tabela.
 5. Os botões executam uma ação do plugin; esta fica registada no registo de auditoria (`ui-contribution.action`).
 6. O elemento do plugin na barra superior.
 
-Quando o endereço indica uma página que não pode abrir (o respetivo plugin não está ativo ou não tem licença, um administrador ocultou-a ou é apenas
+Quando o endereço indica uma página que não podes abrir (o respetivo plugin não está ativo ou não tem licença, um administrador ocultou-a ou é apenas
 para administradores), a página indica <span class="ci-ui" data-key="PluginPageUnavailable">Esta página do plugin não está disponível</span>
 em vez de mostrar um erro.
 
@@ -99,9 +99,9 @@ A partir da versão 1.8 da API de plugins, um plugin pode chamar `UiRequest.GetP
 
 ### Ficheiros a partir de um botão {#downloads}
 
-Um botão pode gerar um ficheiro para si, por exemplo uma exportação em CSV, PDF ou JSON. A transferência começa de imediato; por baixo do conteúdo,
-<span class="ci-ui" data-key="PluginDownloadReady">O seu ficheiro está pronto.</span> indica o nome do ficheiro com o respetivo tamanho e mantém a ligação
-durante cinco minutos para uma segunda tentativa. A ligação só funciona para si, o ficheiro é sempre transferido (nunca aberto na página) e cada
+Um botão pode gerar um ficheiro para ti, por exemplo uma exportação em CSV, PDF ou JSON. A transferência começa de imediato; por baixo do conteúdo,
+<span class="ci-ui" data-key="PluginDownloadReady">O teu ficheiro está pronto.</span> indica o nome do ficheiro com o respetivo tamanho e mantém a ligação
+durante cinco minutos para uma segunda tentativa. A ligação só funciona para ti, o ficheiro é sempre transferido (nunca aberto na página) e cada
 transferência fica registada no registo de auditoria com o plugin, o nome do ficheiro, o tamanho e o respetivo SHA-256 (`ui-contribution.file-downloaded`).
 O ContextIndex só disponibiliza ficheiros CSV, JSON, PDF, de texto e do Excel com no máximo 10 MB.
 
@@ -113,7 +113,7 @@ A secção de definições de um plugin mostra os campos do plugin com os contro
 unidade e o intervalo permitido, por exemplo <span class="ci-ui" data-key="PluginSettingNumberRange" data-quote="partial">De</span> 1000 a 10 000 000)
 e textos (com o respetivo comprimento máximo). **Guardar** verifica cada valor no servidor, aceita apenas o que o plugin permite (uma opção que
 oferece, um número dentro do intervalo e dos incrementos, um texto dentro do comprimento e do formato) e, caso contrário, mostra o motivo junto ao
-campo; fica registado no registo de auditoria (`ui-contribution.settings-changed`, anterior → novo). Os seus valores na página Perfil são só seus;
+campo; fica registado no registo de auditoria (`ui-contribution.settings-changed`, anterior → novo). Os teus valores na página Perfil são só teus;
 os valores em **Administração → Definições** aplicam-se a toda a instalação. Os valores guardados são mantidos enquanto o plugin estiver desligado.
 
 <Screenshot name="plugin-ui/settings" alt="A secção de definições de um plugin na página Perfil com duas escolhas, um número com a respetiva unidade, um texto e Guardar" marks={[{n: 1, region: 'fields'}, {n: 2, region: 'number'}, {n: 3, region: 'text'}, {n: 4, region: 'save'}]} />
@@ -123,7 +123,7 @@ os valores em **Administração → Definições** aplicam-se a toda a instalaç
 O ContextIndex tem um único tema próprio, o tema claro. O seletor de temas da barra superior lista
 <span class="ci-ui" data-key="ThemeLight">Tema claro</span> e cada tema de plugin, assinalado com *(plugin)*; o tema escuro é o plugin
 [Dark Mode](../plugins/dark-mode.mdx). Um tema de plugin substitui as cores do tema claro; o ContextIndex escreve ele próprio a folha de estilo e só aceita
-cores. A sua escolha é guardada neste navegador. Quando o plugin é removido, ocultado ou deixa de ter licença, aplica-se o tema claro; a escolha
+cores. A tua escolha é guardada neste navegador. Quando o plugin é removido, ocultado ou deixa de ter licença, aplica-se o tema claro; a escolha
 continua guardada e volta com o plugin. O tema claro mantém-se sempre.
 
 <Screenshot name="plugin-ui/theme-switch" alt="O seletor de temas com o tema claro e um tema de plugin" />
@@ -143,7 +143,7 @@ hora por contribuição e motivo). Um elemento da barra superior de um plugin qu
 
 ## Ocultar contribuições {#hiding}
 
-No separador Funcionalidades, procure o plugin na funcionalidade que altera. Expanda a lista se necessário. Pode ocultar ou mostrar cada elemento para todos sem desativar o plugin. Cada alteração é registada como `ui-contribution.visibility-changed`.
+No separador Funcionalidades, procura o plugin na funcionalidade que altera. Expande a lista se necessário. Podes ocultar ou mostrar cada elemento para todos sem desativar o plugin. Cada alteração é registada como `ui-contribution.visibility-changed`.
 
 <Screenshot name="plugin-ui/admin-list" pending marks={[{n: 1, region: "item"}, {n: 2, region: "status"}, {n: 3, region: "toggle"}]} alt="Visibilidade" />
 
@@ -159,7 +159,7 @@ contextindex ui-contributions unhide example.insights/ui/token-savings
 
 O mesmo por HTTP: `GET /api/v1/admin/ui-contributions` e `PUT /api/v1/admin/ui-contributions/hidden` com
 `{"key": "example.insights/ui/token-savings", "hidden": true}`. A ferramenta MCP `list_ui_contributions` enumera as contribuições (apenas de leitura).
-Consulte a [referência da API HTTP](../http-api/reference/plugins.mdx) e a [referência da CLI](../cli/reference.mdx).
+Consulta a [referência da API HTTP](../http-api/reference/plugins.mdx) e a [referência da CLI](../cli/reference.mdx).
 
 ## Páginas relacionadas {#related-pages}
 

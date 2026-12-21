@@ -12,7 +12,7 @@ O ContextIndex executa modelos de embedding locais em qualquer GPU com o seu **D
 de embedding, e a build **CUDA** do llama.cpp para modelos de chat.
 
 :::note[Termos de plugin gratuito]
-Antes da transferência, o ContextIndex mostra os [termos de plugin gratuito](../administration/plugins#free-plugin-terms) e guarda a sua
+Antes da transferência, o ContextIndex mostra os [termos de plugin gratuito](../administration/plugins#free-plugin-terms) e guarda a tua
 confirmação com o registo de instalação.
 :::
 
@@ -24,9 +24,9 @@ confirmação com o registo de instalação.
 | **Compatibilidade** | Uma GPU NVIDIA com um controlador atual; Windows (x64) ou Linux (x64); o TensorRT for RTX precisa de uma GPU RTX e do Windows 11 24H2. Não em macOS nem Arm64: [O que suporta](#support). |
 | **Manifesto do pacote** | ContextIndex ≥ 0.9.0 · API 1.6. Windows / Linux · x64 · NVIDIA GPU Instale o pacote correspondente à [versão do servidor](../administration/plugins.mdx#version-lockstep). |
 | **Instalação** | A partir do [catálogo de plugins](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span>, confirmar as condições dos plugins gratuitos, aprovar o plugin. Detalhes: [Instalar](#install). |
-| **Definições** | Consulte [Escolher o fornecedor por GPU](#per-gpu), [Sem Internet](#offline). |
+| **Definições** | Consulta [Escolher o fornecedor por GPU](#per-gpu), [Sem Internet](#offline). |
 | **Licença** | CISAL 1.1 · [Condições de utilização](../administration/plugins.mdx#free-plugin-terms) |
-| **Medições** | Consulte [Medições](#measurements). [Relatório de desempenho](https://performance.contextindex.ch/pt/). |
+| **Medições** | Consulta [Medições](#measurements). [Relatório de desempenho](https://performance.contextindex.ch/pt/). |
 | **Limitações** | [O que suporta](#support) |
 | **Estatísticas de utilização** | `plugin.nvidia-acceleration.*`, apenas quando as estatísticas de utilização estão ativadas ([Contadores de plugins](../administration/usage-statistics#plugin-meters)). |
 
@@ -42,7 +42,7 @@ confirmação com o registo de instalação.
 O CUDA não pode ser usado no WSL 2 (Subsistema do Windows para Linux): a deteção de dispositivos do ONNX Runtime lê `/sys/class/drm`,
 que o WSL 2 não tem (apenas `/dev/dxg`), por isso o fornecedor de execução CUDA não encontraria lá nenhuma GPU. A *Aceleração por GPU*
 marca a oferta e o componente do runtime do CUDA como **Não disponível** com este motivo e não transfere o runtime (cerca de 0,7 GB) em
-vão. Para embeddings na GPU, execute o ContextIndex no Windows (o DirectML está incluído, ou o CUDA deste plugin) ou em Linux nativo com
+vão. Para embeddings na GPU, executa o ContextIndex no Windows (o DirectML está incluído, ou o CUDA deste plugin) ou em Linux nativo com
 o controlador da NVIDIA. O Monitor do sistema continua a listar a GPU da NVIDIA no WSL 2 — através do `nvidia-smi`, do
 `/proc/driver/nvidia` do controlador do kernel da NVIDIA, ou da biblioteca do controlador do Windows em `/usr/lib/wsl/lib` — e marca o
 ambiente ao lado como **WSL 2**. A build CUDA do llama.cpp para modelos de chat também não é oferecida no WSL 2 (não foi verificada lá): os modelos de chat executam-se no processador.
@@ -58,15 +58,15 @@ No Linux, a *Aceleração por GPU* mostra o CUDA como **Não disponível**, com 
   diretório de dados.
 - **TensorRT** (o fornecedor para centros de dados) não é oferecido: o ONNX Runtime só o publica como uma biblioteca que tem de ficar ao lado da sua
   biblioteca principal, o que um plugin não consegue fazer sem um segundo ONNX Runtime. Executá-lo exigiria um processo de trabalho separado com a
-  build para GPU do ONNX Runtime; peça-o se precisar dele.
+  build para GPU do ONNX Runtime; pede-o se precisares dele.
 - Arm64 e macOS: a NVIDIA não publica nenhuma build CUDA do ONNX Runtime para eles; num Mac, o CoreML está integrado no ContextIndex.
 
 ## Instalar {#install}
 
 1. *Administração → Plugins → Catálogo de plugins*: o catálogo mostra, para cada plugin, se é adequado a este computador (sistema operativo,
-   arquitetura do processador, uma GPU NVIDIA) e porque não. Clique em **Instalar** em *Aceleração NVIDIA*, confirme os termos de plugin gratuito
+   arquitetura do processador, uma GPU NVIDIA) e porque não. Clica em **Instalar** em *Aceleração NVIDIA*, confirma os termos de plugin gratuito
    e, depois, **aprove** o plugin.
-2. *Pontos de extensão → Aceleração por hardware*: ative *Aceleração NVIDIA*. Vários pacotes de aceleração podem estar ativos em conjunto (NVIDIA, AMD,
+2. *Pontos de extensão → Aceleração por hardware*: ativa *Aceleração NVIDIA*. Vários pacotes de aceleração podem estar ativos em conjunto (NVIDIA, AMD,
    Intel); cada um serve as GPU do seu fabricante.
 3. *Aceleração por GPU* (na mesma página) lista o que o plugin precisa neste computador:
    - **Runtime CUDA** (Windows: cerca de 2,8 GB; Linux: cerca de 0,7 GB; não é oferecido no WSL 2, ver [acima](#support)): o fornecedor CUDA do ONNX Runtime e o runtime CUDA redistribuível da
@@ -95,16 +95,16 @@ precisões (cosseno 0,996–1,000 medido): a proteção do espaço vetorial dete
 
 ## Docker {#docker}
 
-A imagem do ContextIndex executa o fornecedor CUDA quando o contentor vê a GPU: instale o **NVIDIA Container Toolkit** no anfitrião e inicie
+A imagem do ContextIndex executa o fornecedor CUDA quando o contentor vê a GPU: instala o **NVIDIA Container Toolkit** no anfitrião e inicia
 o contentor com as GPU (`--gpus all`, ou `deploy.resources.reservations.devices` com a capacidade `gpu` no Docker Compose). O
 toolkit monta a biblioteca do controlador no contentor; o plugin transfere o runtime CUDA para o diretório de dados, por isso mantenha o diretório de
 dados num volume. Sem o toolkit, o plugin indica que `libcuda.so.1` não foi encontrado.
 
 ## Sem Internet {#offline}
 
-Defina `ContextIndex:Acceleration:AllowDownloads` como `false` para proibir as transferências do fabricante. Para instalar o runtime CUDA sem Internet,
+Define `ContextIndex:Acceleration:AllowDownloads` como `false` para proibir as transferências do fabricante. Para instalar o runtime CUDA sem Internet,
 copie os arquivos que o plugin indica (o nome do ficheiro e o SHA-256 são mostrados no erro) para `acceleration/contextindex.nvidia-acceleration/runtimes/downloads`
-no diretório de dados e clique em **Instalar**: são verificados e usados em vez de uma transferência, e ficam lá. Em alternativa, indique uma biblioteca
+no diretório de dados e clica em **Instalar**: são verificados e usados em vez de uma transferência, e ficam lá. Em alternativa, indica uma biblioteca
 existente do fornecedor CUDA da mesma versão do ONNX Runtime em `ContextIndex:Acceleration:ProviderLibraries:CUDAExecutionProvider` (com o seu
 runtime CUDA localizável pelo sistema).
 

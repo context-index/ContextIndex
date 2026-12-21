@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 as execuções de indexação geraram embeddings, com que rapidez responderam as pesquisas semânticas, se cada modelo está disponível e quanta memória e espaço em disco ocupam.
 A página é só de leitura; os modelos e os perfis são alterados em [Modelos e embeddings](./models-and-embeddings).
 
-Abra-a na barra lateral em **IA → Desempenho dos modelos** (endereço `/monitoring/models`). Só os administradores a veem. A página
+Abre-a na barra lateral em **IA → Desempenho dos modelos** (endereço `/monitoring/models`). Só os administradores a veem. A página
 indica <span class="ci-ui" data-key="ModelPerformanceSubtitle">Perfis de embedding: cobertura, necessidades de reindexação, débito de indexação, latência das consultas e memória
 (só de leitura).</span>
 
@@ -80,17 +80,17 @@ Um projeto é contabilizado no perfil que selecionou, ou no perfil predefinido q
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-ui" data-key="Unavailable">Indisponível</span> com uma mensagem do fornecedor | Os ficheiros ONNX estão em falta ou danificados, ou o servidor não responde. | Para um modelo do catálogo, selecione <span class="ci-ui" data-key="AiVerify">Verificar</span> ou transfira-o novamente em Modelos e embeddings; para um servidor, verifique se está em execução no endpoint do perfil. |
-| *The availability check timed out.* | O fornecedor não respondeu a tempo. | Verifique o servidor e a rede. |
-| *The availability check failed.* | O fornecedor falhou com um erro (consulte o registo do servidor). | Verifique as definições do perfil com <span class="ci-ui" data-key="NtfTest">Testar</span> em Modelos e embeddings. |
-| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">Não foi possível carregar o desempenho dos modelos.</span> | Não foi possível ler a base de dados. | Tente novamente; consulte o registo do servidor. |
-| <span class="ci-ui" data-key="NoEmbeddingProfiles">Sem perfis de embedding.</span> | Não existe nenhum perfil. | Crie um em Modelos e embeddings. |
+| <span class="ci-ui" data-key="Unavailable">Indisponível</span> com uma mensagem do fornecedor | Os ficheiros ONNX estão em falta ou danificados, ou o servidor não responde. | Para um modelo do catálogo, seleciona <span class="ci-ui" data-key="AiVerify">Verificar</span> ou transfere-o novamente em Modelos e embeddings; para um servidor, verifica se está em execução no endpoint do perfil. |
+| *The availability check timed out.* | O fornecedor não respondeu a tempo. | Verifica o servidor e a rede. |
+| *The availability check failed.* | O fornecedor falhou com um erro (consulta o registo do servidor). | Verifica as definições do perfil com <span class="ci-ui" data-key="NtfTest">Testar</span> em Modelos e embeddings. |
+| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">Não foi possível carregar o desempenho dos modelos.</span> | Não foi possível ler a base de dados. | Tenta novamente; consulta o registo do servidor. |
+| <span class="ci-ui" data-key="NoEmbeddingProfiles">Sem perfis de embedding.</span> | Não existe nenhum perfil. | Cria um em Modelos e embeddings. |
 
 ## Casos de utilização {#use-cases}
 
 - **Após uma alteração de modelo.** Acompanhe a *Cobertura de embeddings* do novo perfil até o distintivo *pendentes* desaparecer; até lá, a pesquisa semântica
   desses projetos está incompleta.
-- **Vale a pena um modelo maior?** Compare *Embeddings/s* (tempo de indexação) e *Latência das consultas* de dois perfis que servem
+- **Vale a pena um modelo maior?** Compara *Embeddings/s* (tempo de indexação) e *Latência das consultas* de dois perfis que servem
   projetos diferentes.
 - **Espaço em disco.** *Vetores de modelos não utilizados* mostra o que a próxima manutenção irá libertar após uma mudança; voltar ao modelo anterior antes dessa manutenção não exige
   gerar novamente os embeddings.

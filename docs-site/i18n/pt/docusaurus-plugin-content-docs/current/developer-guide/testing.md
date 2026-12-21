@@ -85,7 +85,7 @@ base de dados com dados reais.
 |---|---|
 | `CONTEXTINDEX_TEST_MODEL_DIR` | Uma pasta com `model.onnx` e `tokenizer.json` do multilingual-e5-small. Executa os testes com o modelo de embedding real, os limites de qualidade da recuperação e, no conjunto E2E, o teste de transferência do modelo (servido a partir de um espelho local através de `ContextIndex:Models:DownloadBaseUrl`, sem Internet). |
 | `CONTEXTINDEX_TEST_MODELS_ROOT` | Uma pasta com uma subpasta por ID de modelo do catálogo: IDs de referência do tokenizador e vetores de referência dos outros modelos do catálogo. |
-| `CONTEXTINDEX_TEST_COMPARE_MODELS` | IDs de modelos do catálogo separados por vírgulas para a comparação de modelos (`EmbeddingModelComparisonTests`); requer `CONTEXTINDEX_TEST_MODELS_ROOT` e `CONTEXTINDEX_TEST_EFCORE_DIR`. Apenas medição, sem limiares; escreve `eval-<id>.json` e `throughput.txt` em `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` (predefinição: o diretório temporário). Execute cada método de teste individualmente para obter um débito significativo. |
+| `CONTEXTINDEX_TEST_COMPARE_MODELS` | IDs de modelos do catálogo separados por vírgulas para a comparação de modelos (`EmbeddingModelComparisonTests`); requer `CONTEXTINDEX_TEST_MODELS_ROOT` e `CONTEXTINDEX_TEST_EFCORE_DIR`. Apenas medição, sem limiares; escreve `eval-<id>.json` e `throughput.txt` em `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` (predefinição: o diretório temporário). Executa cada método de teste individualmente para obter um débito significativo. |
 | `CONTEXTINDEX_TEST_EFCORE_DIR` | Um checkout de `https://github.com/dotnet/efcore` (os valores foram registados no commit `f1dcd5a7bea8d821c39f3784fbd95e4e9a81a98c`): o corpus do critério de aprovação da qualidade da recuperação (`RetrievalQualityTests`, com `CONTEXTINDEX_TEST_MODEL_DIR`; Recall@10 e MRR@10 devem manter-se a menos de um ponto dos valores de `TestData/retrieval-eval/baseline.json`) e da comparação de modelos. A sua indexação demora alguns minutos. |
 | `CONTEXTINDEX_TEST_EVAL_REPORT` | Um ficheiro para o relatório por consulta da avaliação da qualidade da recuperação. |
 | `CONTEXTINDEX_TEST_COMPARE_PRECISION=1` | Compara as precisões dos modelos (com `CONTEXTINDEX_TEST_FP16_MODEL_DIR` para o modelo fp16). |
@@ -128,20 +128,20 @@ capturas de ecrã](./documentation.md)).
 ## Escrever testes fiáveis {#writing-reliable-tests}
 
 - **Isolamento.** Cada teste tem os seus próprios dados: um diretório de dados temporário, a sua própria base de dados PostgreSQL (`ci_test_<random>`), o seu próprio servidor
-  no conjunto E2E. Nunca dependa da ordem dos testes nem do diretório de dados do programador. Elimine o que criar (bases de dados, funções,
+  no conjunto E2E. Nunca dependas da ordem dos testes nem do diretório de dados do programador. Elimina o que criares (bases de dados, funções,
   ficheiros), mesmo quando o teste falhar.
-- **Sem atrasos fixos.** Nos testes de navegador, aguarde com asserções do Playwright (`Expect(…).ToHaveTextAsync`), nunca com `Task.Delay`.
+- **Sem atrasos fixos.** Nos testes de navegador, aguarda com asserções do Playwright (`Expect(…).ToHaveTextAsync`), nunca com `Task.Delay`.
   O `GotoAsync` da infraestrutura E2E aguarda pela interatividade do Blazor (`#ci-interactive[data-interactive=true]`). Nos testes de integração,
   aguarde por uma condição com um tempo limite, e não por um período de tempo.
 - **Seletores.** Prefira seletores de função e de etiqueta (`GetByRole`, `GetByLabel`) com os textos da interface em inglês; adicione atributos `data-testid` aos
   elementos estruturais que não tenham um nome acessível.
-- **O conjunto E2E falha perante erros inesperados na consola, pedidos falhados ou a faixa de erro do Blazor.** Corrija a causa em vez de filtrar
+- **O conjunto E2E falha perante erros inesperados na consola, pedidos falhados ou a faixa de erro do Blazor.** Corrige a causa em vez de filtrar
   a mensagem.
 - **Embeddings determinísticos.** Os testes E2E e a maioria dos testes de integração utilizam embeddings de teste determinísticos; apenas os testes assinalados para o modelo real
   precisam de `CONTEXTINDEX_TEST_MODEL_DIR`.
 - **Os limites das asserções temporais** são generosos (máquinas de CI com muita carga); os valores medidos devem ficar numa variável de relatório, e não na
   asserção.
-- **Os testes dos analisadores** verificam números de linha exatos e o grau de certeza; quando um analisador mudar, incremente a sua `Version` ([Analisadores e
+- **Os testes dos analisadores** verificam números de linha exatos e o grau de certeza; quando um analisador mudar, incrementa a sua `Version` ([Analisadores e
   linguagens](./analyzers.md#where-the-code-is)).
 - **As falhas dos testes de navegador** produzem uma captura de ecrã da página completa e um rastreio do Playwright em
   `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; abra um rastreio com
@@ -151,12 +151,12 @@ capturas de ecrã](./documentation.md)).
 
 Um teste que falha por vezes sem uma alteração ao código é um erro, no teste ou no produto. A política:
 
-1. **Trate primeiro cada falha como real.** Leia a falha, a captura de ecrã e o rastreio antes de voltar a executar o que quer que seja.
-2. **Volte a executar apenas o teste que falhou** (`--filter-class` / `--filter-method`). Se passar isoladamente e falhar apenas em conjunto com outros ou
+1. **Trata primeiro cada falha como real.** Lê a falha, a captura de ecrã e o rastreio antes de voltar a executar o que quer que seja.
+2. **Volta a executar apenas o teste que falhou** (`--filter-class` / `--filter-method`). Se passar isoladamente e falhar apenas em conjunto com outros ou
    sob carga, é instável: um pressuposto sobre os tempos, estado partilhado ou uma espera em falta.
 3. **Comunique-o.** A descrição do pull request enumera as novas execuções de testes instáveis conhecidos, com as respetivas contagens (o modelo pede esta informação em
-   *Verificação*). Abra uma issue para um novo teste instável.
-4. **Corrija a causa** (uma espera em falta, um recurso partilhado, uma condição de corrida no produto). Não adicione tentativas automáticas, atrasos fixos mais longos nem
+   *Verificação*). Abre uma issue para um novo teste instável.
+4. **Corrige a causa** (uma espera em falta, um recurso partilhado, uma condição de corrida no produto). Não adiciones tentativas automáticas, atrasos fixos mais longos nem
    exclusões indiscriminadas; um teste que não possa ser corrigido de imediato só é ignorado com um motivo explícito que identifique a issue.
 5. Uma falha que se reproduz isoladamente é uma falha real: bloqueia a integração.
 

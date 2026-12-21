@@ -16,7 +16,7 @@ Funciona em dois modos:
 
 - **Modo local** (a predefinição): no próprio processo, **diretamente sobre o diretório de dados e a base de dados**. Não precisa de servidor, de chave de API nem
   de início de sessão: quem a puder executar com acesso ao diretório de dados atua como administrador local. Uma aplicação web que esteja em execução ao mesmo tempo
-  sobre o mesmo diretório de dados vê as alterações (consulte [Executar em paralelo com a aplicação web](#running-next-to-the-web-app)).
+  sobre o mesmo diretório de dados vê as alterações (consulta [Executar em paralelo com a aplicação web](#running-next-to-the-web-app)).
 - **Modo remoto**: com `--server <url>` (ou `CONTEXTINDEX_SERVER`), o comando chama a HTTP API de um servidor em execução com uma chave de API
   ([Modo remoto](./remote-mode.md)). Os comandos que alteram o que um servidor em execução mantém em memória (dispositivos, modelos carregados, execuções de indexação,
   registos, a política de início de sessão, canais de notificação, monitorização) só funcionam desta forma.
@@ -36,7 +36,7 @@ Os comandos têm a forma `contextindex <noun> <verb> [arguments] [options]`. Os 
 | `projects …` | Cria, mostra, atualiza, ativa, desativa e remove projetos; pastas, regras de ficheiros, ligações, Git, estrutura, modelo de embedding, base de dados | ambos / remoto | [contextindex projects](./projects.md) |
 | `api-keys …` | Cria (utilizador, âmbitos, expiração), lista e revoga chaves de API | ambos | [Modo remoto](./remote-mode.md#api-keys) |
 | `users …`, `permissions …`, `sign-in …`, `oauth-clients …` | Utilizadores, permissões de projeto, a política de início de sessão, clientes OAuth; `setup-admin`, `reset-password`, `unlock`, `reset-sign-in-methods` | ambos / remoto | [Utilizadores](./users.md) |
-| `account …`, `alerts …` | As suas próprias notificações, idioma e utilização; o sino de notificações | remoto | [referência de comandos](./reference.mdx#account) |
+| `account …`, `alerts …` | As tuas próprias notificações, idioma e utilização; o sino de notificações | remoto | [referência de comandos](./reference.mdx#account) |
 | `models …`, `embedding …` | Modelos de embedding (catálogo e Hugging Face), perfis, hardware (dispositivos, fixação, descarregamento por inatividade, carregar e descarregar), DirectML | ambos / remoto | [contextindex models](./models.md) |
 | `chat …` | Conversas e os modelos de chat (transferência, carregamento, ejeção, dispositivos, definições, segredos) | remoto | [referência de comandos](./reference.mdx#chat) |
 | `monitoring …`, `logs …`, `observability …`, `audit …` | Monitorização, o armazenamento de registos, a exportação de telemetria, o registo de auditoria | remoto (audit: ambos) | [referência de comandos](./reference.mdx#monitoring) |
@@ -64,8 +64,8 @@ mesmo programa que se encontra em `cli/` nos pacotes, mas dependente da framewor
 
 Cada versão inclui seis pacotes: `ContextIndex.Cli.<version>.nupkg` (o pacote que se indica ao instalar) e um pacote por
 plataforma, `ContextIndex.Cli.<rid>.<version>.nupkg` para `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` e `osx-arm64`, apenas com as
-bibliotecas nativas dessa plataforma (ONNX Runtime, SQLite). `dotnet tool install` escolhe o adequado, pelo que deve transferir os seis (ou, pelo menos, o
-primeiro e o da sua plataforma) para uma única pasta e verificá-los (`sha256sum -c SHA256SUMS.txt --ignore-missing` e a assinatura de `SHA256SUMS.txt`,
+bibliotecas nativas dessa plataforma (ONNX Runtime, SQLite). `dotnet tool install` escolhe o adequado, pelo que deves transferir os seis (ou, pelo menos, o
+primeiro e o da tua plataforma) para uma única pasta e verificá-los (`sha256sum -c SHA256SUMS.txt --ignore-missing` e a assinatura de `SHA256SUMS.txt`,
 [Verificar uma transferência](../installation/verify-download.md#net-tool)).
 
 | Tarefa | Comando |
@@ -75,18 +75,18 @@ primeiro e o da sua plataforma) para uma única pasta e verificá-los (`sha256su
 | Verificar | `contextindex --version` |
 | Desinstalar | `dotnet tool uninstall -g ContextIndex.Cli` |
 
-Use **`--source <folder>`**: instala apenas a partir dos pacotes transferidos, funciona offline e não pode obter um pacote com o mesmo
+Usa **`--source <folder>`**: instala apenas a partir dos pacotes transferidos, funciona offline e não pode obter um pacote com o mesmo
 nome de outro feed. `--add-source <folder>` também funciona, mas consulta igualmente os feeds configurados, como nuget.org; os pacotes
-não são publicados nesses feeds. `--tool-path <dir>` em vez de `-g` instala numa pasta à sua escolha.
+não são publicados nesses feeds. `--tool-path <dir>` em vez de `-g` instala numa pasta à tua escolha.
 
 A ferramenta usa o mesmo diretório de dados que o anfitrião web e a CLI dos pacotes (`--data`, `ContextIndex__DataDirectory` ou a predefinição
-da plataforma). Mantenha a ferramenta e o anfitrião web na **mesma versão**: os comandos normais e o servidor MCP em stdio nunca atualizam um
+da plataforma). Mantém a ferramenta e o anfitrião web na **mesma versão**: os comandos normais e o servidor MCP em stdio nunca atualizam um
 esquema de base de dados existente e recusam um esquema mais recente ([Regras do esquema](#schema-rules), [Atualização](../installation/upgrading.md)). Outras
 plataformas (por exemplo, `osx-x64` ou Alpine/musl) não têm pacote de ferramenta; use os pacotes da versão ou compile a partir do código-fonte.
 
-:::tip[Adicione ao PATH]
+:::tip[Adiciona ao PATH]
 
-Os agentes de programação iniciam `contextindex mcp` por si próprios. Forneça-lhes o caminho completo do executável ou adicione a pasta `cli` da
+Os agentes de programação iniciam `contextindex mcp` por si próprios. Fornece-lhes o caminho completo do executável ou adiciona a pasta `cli` da
 instalação ao `PATH`, para que o comando simples `contextindex` funcione em qualquer shell. [Instalar a CLI](./install.md) mostra como fazê-lo
 no Windows, Linux, macOS e em Docker, e o que fazer quando o comando *não é reconhecido*.
 
@@ -126,9 +126,9 @@ contextindex <command> [arguments] [options]
   redirecionada) precisam de `--yes`; as confirmações escritas da interface (um id de projeto, `DELETE`, `CHANGE ALL`, um id de plugin) são escritas no pedido interativo
   ou indicadas com `--yes`.
 
-:::warning[Coloque os caminhos e as consultas entre aspas]
+:::warning[Coloca os caminhos e as consultas entre aspas]
 
-Coloque entre aspas os valores que contenham espaços, pontos e vírgulas ou caracteres da shell, por exemplo `--folder "docs=C:\My docs;kind=documentation"`. Em
+Coloca entre aspas os valores que contenham espaços, pontos e vírgulas ou caracteres da shell, por exemplo `--folder "docs=C:\My docs;kind=documentation"`. Em
 PowerShell e bash, um `;` sem aspas termina o comando.
 
 :::
@@ -207,7 +207,7 @@ Escolhido por esta ordem:
    `$XDG_DATA_HOME/contextindex` ou, na sua ausência, `~/.local/share/contextindex`.
 
 A predefinição depende do **utilizador** que executa o comando. Quando a aplicação web é executada como serviço sob outra conta ou com um diretório de dados
-definido na sua configuração, indique à CLI o mesmo diretório com `--data` ou `ContextIndex__DataDirectory`. Consulte
+definido na sua configuração, indica à CLI o mesmo diretório com `--data` ou `ContextIndex__DataDirectory`. Consulta
 [O diretório de dados](../administration/data-directory.md) para saber o que a pasta contém.
 
 ### A base de dados {#the-database}
@@ -224,8 +224,8 @@ A CLI usa a mesma base de dados que a aplicação web, escolhida por esta ordem:
 :::warning[Mesma conta, mesmas chaves]
 
 A CLI desencripta `database.json` com o conjunto de chaves da instalação. No Windows, as chaves são protegidas com DPAPI para a **conta
-de utilizador** que as criou (a menos que esteja configurado um certificado): execute a CLI com a conta do serviço da aplicação web; caso contrário,
-não é possível ler o conjunto de chaves. No Linux e no macOS, configure o mesmo `ContextIndex__DataProtection__CertificatePath` que para a aplicação
+de utilizador** que as criou (a menos que esteja configurado um certificado): executa a CLI com a conta do serviço da aplicação web; caso contrário,
+não é possível ler o conjunto de chaves. No Linux e no macOS, configura o mesmo `ContextIndex__DataProtection__CertificatePath` que para a aplicação
 Web.
 
 :::
@@ -276,7 +276,7 @@ Os scripts podem contar com `0` para sucesso, tentar novamente com `3`, verifica
   de início de sessão, os canais de notificação, a monitorização) não pode ser alterado a partir de outro processo: esses comandos são apenas remotos e indicam-no
   sem `--server`.
 - As **alterações do esquema** são serializadas por um bloqueio (SQLite: `<database file>.schema.lock`; PostgreSQL: um bloqueio consultivo).
-- Com **PostgreSQL**, cada processo da CLI tem os seus próprios pools de ligações. Reserve capacidade para eles no `max_connections` do servidor.
+- Com **PostgreSQL**, cada processo da CLI tem os seus próprios pools de ligações. Reserva capacidade para eles no `max_connections` do servidor.
 - Todas as alterações no modo local são escritas no registo de auditoria com o ator `cli:<operating-system user>` no canal `cli`; no modo remoto,
   o ator é o proprietário da chave de API, no canal `api`.
 

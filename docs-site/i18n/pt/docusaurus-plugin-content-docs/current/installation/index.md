@@ -1,6 +1,6 @@
 ---
 title: "Instalação"
-description: "Escolha como instalar o ContextIndex: arquivo da versão por plataforma, Docker, SQLite ou PostgreSQL; o que é instalado e onde."
+description: "Escolhe como instalar o ContextIndex: arquivo da versão por plataforma, Docker, SQLite ou PostgreSQL; o que é instalado e onde."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -15,8 +15,8 @@ tudo o que guarda está no seu **diretório de dados**.
 
 | Situação | Instalação | Base de dados | Modo |
 |---|---|---|---|
-| O seu próprio PC Windows | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Local |
-| A sua própria estação de trabalho Linux | [Linux](./installation/linux) | SQLite | Local |
+| O teu próprio PC Windows | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Local |
+| A tua própria estação de trabalho Linux | [Linux](./installation/linux) | SQLite | Local |
 | Um Mac com Apple Silicon | [macOS](./installation/macos) | SQLite | Local |
 | Um teste rápido, ou se utiliza habitualmente contentores | [Docker](./installation/docker) | SQLite | Local |
 | Um servidor para uma equipa | [Linux](./installation/linux) com um serviço systemd, ou [Docker](./installation/docker) com a sobreposição do PostgreSQL | [PostgreSQL com pgvector](./installation/postgresql) | [Central](./administration/deployment-modes) |
@@ -32,7 +32,7 @@ na CPU. Os Macs Intel recebem apenas o [agente cliente](./installation/client-ag
 |---|---|---|
 | O programa: `web/` (anfitrião web) e `cli/` (ferramenta de linha de comandos e servidor MCP local) | A pasta para onde extrai o arquivo, ou a imagem do contentor | sim: uma nova pasta por versão |
 | Os dados: bases de dados, conjunto de chaves, modelos, espelhos Git, plugins, cópias de segurança | O [diretório de dados](./administration/data-directory) | não: permanece e é atualizado no mesmo local |
-| Bases de dados PostgreSQL (apenas com PostgreSQL) | O seu servidor PostgreSQL | não: atualizadas com `contextindex migrate --confirm-backup` |
+| Bases de dados PostgreSQL (apenas com PostgreSQL) | O teu servidor PostgreSQL | não: atualizadas com `contextindex migrate --confirm-backup` |
 
 O diretório de dados predefinido:
 
@@ -43,7 +43,7 @@ O diretório de dados predefinido:
 | Linux | `$XDG_DATA_HOME/contextindex`, caso contrário `~/.local/share/contextindex` |
 | Docker | `/data` no contentor (o volume `contextindex-data`) |
 
-A predefinição depende da **conta de utilizador** que executa o ContextIndex. Para utilizar outra pasta, defina a variável de ambiente
+A predefinição depende da **conta de utilizador** que executa o ContextIndex. Para utilizar outra pasta, define a variável de ambiente
 `ContextIndex__DataDirectory` (ou `CONTEXTINDEX_DATA`) para o anfitrião web **e** para a CLI e o servidor MCP, ou passe `--data <folder>`
 à CLI.
 
@@ -62,8 +62,8 @@ pacotes ao lado dos arquivos:
 
 Todos os pacotes constam de `SHA256SUMS.txt` ([Verificar uma transferência](./installation/verify-download)). Os comandos e o que cada pacote faz
 estão nas páginas de cada plataforma: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
-[Linux](./installation/linux#installer-package). O serviço tem o seu **próprio diretório de dados**, e não o da sua conta de utilizador, e
-a remoção de um pacote nunca o apaga. Para uso pessoal com a sua própria conta, em que o ContextIndex mantém o seu diretório de dados (e, no
+[Linux](./installation/linux#installer-package). O serviço tem o seu **próprio diretório de dados**, e não o da tua conta de utilizador, e
+a remoção de um pacote nunca o apaga. Para uso pessoal com a tua própria conta, em que o ContextIndex mantém o teu diretório de dados (e, no
 Windows, a GPU), o arquivo continua a ser a melhor escolha. As instalações por pacote são atualizadas com o gestor de pacotes ou com um
 instalador mais recente ([Atualização](./installation/upgrading#installer-packages)); o atualizador da aplicação não as substitui.
 
@@ -125,11 +125,11 @@ iniciar pela primeira vez (consulte [Windows](./installation/windows#smartscreen
 
 ## Os passos de qualquer instalação {#the-steps-of-every-installation}
 
-1. Instale o programa (extraia o arquivo ou obtenha a imagem).
-2. Inicie o anfitrião web e abra `http://127.0.0.1:5184`.
-3. Conclua a [configuração inicial](./getting-started/first-run-setup): escolha a base de dados e crie o administrador.
+1. Instala o programa (extrai o arquivo ou obtém a imagem).
+2. Inicia o anfitrião web e abre `http://127.0.0.1:5184`.
+3. Conclui a [configuração inicial](./getting-started/first-run-setup): escolhe a base de dados e cria o administrador.
 4. Opcional: transfira o modelo de embedding (IA → Modelos e embeddings) para a pesquisa semântica.
-5. Adicione projetos, indexe-os e ligue os seus agentes de programação ([Início rápido](./getting-started/quick-start)).
+5. Adiciona projetos, indexa-os e liga os teus agentes de programação ([Início rápido](./getting-started/quick-start)).
 6. Para utilização permanente: execute o ContextIndex [como serviço](./administration/running-as-a-service) (`contextindex service install` no
    Windows e no Linux) ou no início de sessão, e planeie [cópias de segurança](./installation/backup-and-restore).
 

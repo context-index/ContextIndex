@@ -61,7 +61,7 @@ predefinição, os testes indicam as chaves pendentes (o seu número e as primei
 As chaves usam PascalCase e começam geralmente com o prefixo da respetiva área, para que os textos relacionados fiquem agrupados na ordenação. Os prefixos mais comuns:
 `Ai` (modelos de IA locais), `Chat`, `Ntf` (notificações), `Plugin`, `Mon` (monitorização), `Gx` (explorador de grafos), `Model`, `Project`,
 `Upd` (atualizações), `Diag` (diagnóstico), `Db`, `Database` e `Storage`, `Rn` (notas de versão), `Gs` (pesquisa global), `Nav`
-(navegação), `Setup` e `Svc_` para as mensagens dos serviços. Escolha o prefixo da página ou do componente a que o texto pertence.
+(navegação), `Setup` e `Svc_` para as mensagens dos serviços. Escolhe o prefixo da página ou do componente a que o texto pertence.
 
 ### Contagens e plurais {#counts-and-plurals}
 
@@ -76,10 +76,10 @@ Um texto com uma contagem usa um argumento de plural ao estilo ICU, para apresen
   as regras de plural do idioma da interface (`Localization/PluralFormat.cs`, CLDR). O inglês, o alemão, o turco, o espanhol, o italiano, o português
   europeu e o grego têm `one` (exatamente 1) e `other`; o francês tem `one` (0 e 1) e `other`; o árabe tem `zero`, `one`, `two`,
   `few` (3–10), `many` (11–99) e `other`. Uma forma exata `=0 {…}` tem prioridade sobre as categorias.
-- `#` é a contagem tal como foi passada (formatada como `{0}`); uma forma pode conter outros marcadores de posição (`{1}`). Use um argumento por
+- `#` é a contagem tal como foi passada (formatada como `{0}`); uma forma pode conter outros marcadores de posição (`{1}`). Usa um argumento por
   substantivo contado: `{0, plural, …} · {1, plural, …}`. O argumento pode ser um número ou um número já formatado («1,234»).
 - Cada idioma fornece exatamente as suas categorias e cada forma apresenta `#` (o árabe pode escrever zero, um e dois por extenso: «مشروع واحد»,
-  «مشروعان»). Faça a concordância dos verbos e dos adjetivos dentro da forma («1 ficheiro falhou» / «2 ficheiros falharam»). Nunca escreva «(s)».
+  «مشروعان»). Faz a concordância dos verbos e dos adjetivos dentro da forma («1 ficheiro falhou» / «2 ficheiros falharam»). Nunca escrevas «(s)».
 - As notificações usam as mesmas regras no idioma do destinatário (`ResxNotificationTextLocalizer`). As mensagens dos serviços (`Svc_*`) mantêm
   exatamente o texto em inglês do servidor, porque é usado na correspondência para encontrar a tradução. Os textos que outro módulo formata por si próprio
   (o relatório de diagnóstico, `DiagRpt*`) mantêm-se como cadeias de formatação simples.
@@ -145,11 +145,11 @@ apresenta sobretudo tamanhos, latências, versões, números de linha e carimbos
   e os painéis deslizantes, menus, notificações transitórias e listas pendentes abrem do lado espelhado. Os valores físicos são mantidos apenas onde a geometria não deve
   ser espelhada (números de linha do código, a área do grafo, áreas de traçado dos gráficos, uma sugestão centrada).
 - **Os ícones direcionais são espelhados.** `Icon` acrescenta `ci-icon-flip` às setas, divisas, ícones de recolher/expandir, enviar e terminar sessão
-  (`Icons.IsDirectional`), e `css/rtl.css` espelha-os. Use `ci-flip-rtl` para setas de texto que apontam «para a frente». O separador do
+  (`Icons.IsDirectional`), e `css/rtl.css` espelha-os. Usa `ci-flip-rtl` para setas de texto que apontam «para a frente». O separador do
   percurso de navegação também é espelhado.
 - **Ilhas da esquerda para a direita.** O código (`code`, `pre`, `kbd`, `samp`, blocos de código e o visualizador de código-fonte), os valores monoespaçados (`ci-mono`:
   caminhos, identificadores, chaves, versões), os números em tabelas (`ci-num`), o indicador de recursos, a área de desenho do grafo e as áreas de traçado dos gráficos mantêm-se
-  da esquerda para a direita (`direction: ltr; unicode-bidi: isolate`). Acrescente `ci-ltr` a outros elementos que não devam ser reordenados. Os excertos
+  da esquerda para a direita (`direction: ltr; unicode-bidi: isolate`). Acrescenta `ci-ltr` a outros elementos que não devam ser reordenados. Os excertos
   de pesquisa e as linhas dos documentos usam `unicode-bidi: plaintext`, para que cada linha assuma a direção do seu próprio texto.
 - **Sem espaçamento entre letras** no texto árabe: separaria as letras ligadas. `css/rtl.css` define `letter-spacing: 0` para
   tudo exceto código e `ci-mono`, e linhas ligeiramente mais altas. O logótipo tipográfico «ContextIndex» mantém-se em caracteres latinos e conserva o seu espaçamento.
@@ -201,7 +201,7 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
   e página de documentação de um idioma convertido (a lista `FormOfAddressTests.Converted`; durante a conversão de outro idioma,
   `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` verifica-o também) e conta os indicadores que restam nos outros (`Formal_markers_left_per_language`,
   também escrito no ficheiro indicado por `CONTEXTINDEX_ADDRESS_REPORT`). As palavras que também são formas da terceira pessoa («puede», «su»,
-  «pode») não são indicadores: converta-as lendo a frase.
+  «pode») não são indicadores: converte-as lendo a frase.
 - Os textos que o utilizador envia a um assistente de IA (prompts sugeridos no chat, o prompt gerado para o pgvector) podem dirigir-se ao assistente
   de forma informal.
 - Pontuação do idioma: espanhol `¿…?`, grego `;` como ponto de interrogação, árabe `؟ ؛ ،`, francês com espaço inseparável antes de
@@ -220,15 +220,15 @@ A interface em árabe deve ler-se como se tivesse sido escrita em árabe, e não
   المفهرسَين»، «كوده المصدري»).
 - **Sem possessivos literais.** Não traduza «your» de forma mecânica: nada de «الخاص بك / الخاصة بك», «كودك», «شيفرتك»,
   «وكيلك». Omita o possessivo quando o contexto é claro («ربط وكلاء البرمجة»، «أضف أول مشروع»، «اسم المستخدم»); mantenha um pronome
-  sufixo apenas quando a posse importa (os seus projetos por oposição aos projetos de outros utilizadores: «مشاريعك»، «محادثاتك»، «كلمة مرورك»).
+  sufixo apenas quando a posse importa (os teus projetos por oposição aos projetos de outros utilizadores: «مشاريعك»، «محادثاتك»، «كلمة مرورك»).
 - **Frases verbais.** Nas mensagens, prefira um verbo a «تم + nome verbal»: «حُفظت الإعدادات»، «أُنشئ المشروع»، «أُبطل المفتاح»
   em vez de «تم حفظ / تم إنشاء / تم إبطال». Prefira um verbo ou uma oração relativa a «بواسطة» («يستخدمه» para «Used by»,
   «طلبه» para «Requested by»).
-- **Conectores naturais.** Ligue as afirmações relacionadas com «و» «ف» «لذا» «إذ» «لكن» em vez de as enfileirar com dois pontos e
+- **Conectores naturais.** Liga as afirmações relacionadas com «و» «ف» «لذا» «إذ» «لكن» em vez de as enfileirar com dois pontos e
   pontos e vírgulas; evite «كـ» para «as» («بوصفه»، «في صورة»), «بشكل + adjetivo» (use o advérbio: «تطابقًا تامًا»، «على نحو سليم»)
   e «بدون» (use «دون»).
 - **As etiquetas são curtas.** Os botões e os itens de menu são nomes verbais («حذف»، «حفظ»، «تعيينه افتراضيًا»); os chips de estado são adjetivos
-  que concordam com o que descrevem («ناجح»، «فاشل»، «ملغى»; uma tarefa ou uma base de dados: «مكتملة»، «فاشلة»). Não acrescente palavras de que um
+  que concordam com o que descrevem («ناجح»، «فاشل»، «ملغى»; uma tarefa ou uma base de dados: «مكتملة»، «فاشلة»). Não acrescentes palavras de que um
   botão não precisa.
 - Apenas **árabe-padrão moderno**, sem formas coloquiais; a segunda pessoa do singular masculino quando se dirige ao utilizador.
 - **Termos coerentes**: «الرسم البياني للمعرفة / للملفات» (e não «رسم المعرفة البياني»)، «الملف التعريفي» para todos os perfis, incluindo o do próprio
@@ -236,25 +236,25 @@ A interface em árabe deve ler-se como se tivesse sido escrita em árabe, e não
   a seguir، «حلقة المفاتيح» para o anel de chaves do Data Protection، «عن بُعد» para o acesso MCP e HTTP remoto («MCP عن بُعد»، «عن بُعد · HTTP»)، «تشغيل الفهرسة» / «تشغيلات الفهرسة» para as execuções de indexação، «متقاعدة» para uma
   base de dados retirada، «الوحدات النصية» para os tokens de LLM e de embeddings (as contagens são textos com plurais, «وحدة نصية/ث» para as taxas; «الرموز» mantém-se para os
   símbolos do código, «رمز الوصول» / «رمز الإعداد» para os tokens de segurança)، «البناء» para uma build e «الإصدار» para uma versão، «عوامل التصفية» para os filtros، «الإحصاءات»، «المعلمات» para os parâmetros.
-- Mantenha todas as formas do plural gramaticais (um e dois por extenso, o nome contado no caso de que a frase precisa) e reordene os
+- Mantém todas as formas do plural gramaticais (um e dois por extenso, o nome contado no caso de que a frase precisa) e reordena os
   marcadores de posição para obter uma ordem natural das palavras. Uma contagem numa mensagem de serviço (`Svc_…`) ou no relatório de diagnóstico (`DiagRpt…`) não pode ser um
   texto com plurais: formule-a de modo que qualquer número se leia corretamente («المهلة المحددة (بالثواني: {0})»، «إجابات قيد الكتابة عددها {0}»).
 
 ## Adicionar ou alterar um texto {#adding-or-changing-a-text}
 
-1. Adicione ou altere o texto em inglês em `SharedResource.resx`, com uma chave que tenha o prefixo da respetiva área.
+1. Adiciona ou altera o texto em inglês em `SharedResource.resx`, com uma chave que tenha o prefixo da respetiva área.
 2. Traduza-o na mesma alteração para cada `SharedResource.<code>.resx` (leia primeiro `media translations context <key>` e respeite o glossário,
    `tools/media/README.md`). Os testes falham quando falta a chave num idioma (a CI executa-os com `CONTEXTINDEX_STRICT_TRANSLATIONS=1`) ou quando
    um idioma tem uma chave a mais, um valor vazio ou marcadores de posição diferentes. Um teste que verifica o texto em todos os idiomas ignora os
    idiomas em que uma chave mais antiga ainda está pendente:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
-3. Use o texto no componente através de `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Nunca
-   escreva texto em inglês na marcação: `LocalizationTests` falha quando o encontra (os nomes de produtos e protocolos constam de uma pequena lista de permissões). `TranslationStyleTests`
+3. Usa o texto no componente através de `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Nunca
+   escrevas texto em inglês na marcação: `LocalizationTests` falha quando o encontra (os nomes de produtos e protocolos constam de uma pequena lista de permissões). `TranslationStyleTests`
    falha quando uma tradução mantém prosa em inglês, um idioma mistura formas de tratamento (`FormOfAddressTests`: um idioma convertido usa
    uma forma de tratamento formal), o espanhol, o grego ou o árabe não usam os seus próprios
    pontos de interrogação (no árabe, também a vírgula e o ponto e vírgula), ou o árabe usa «شيفرة» em vez de «الكود» (consulte
    [Estilo do árabe](#arabic-style)).
-4. Execute as verificações dos recursos:
+4. Executa as verificações dos recursos:
 
    ```bash
    dotnet test --project tests/ContextIndex.Web.Tests -c Release -- --filter-class "ContextIndex.Web.Tests.LanguageTests"
@@ -264,21 +264,21 @@ Um texto da **referência da API** (um resumo ou uma descrição de endpoint, um
 (resumos de endpoints, `ApiParameterCatalog`, `ApiRequestExamples`, `OpenApiDocumentation`, `OpenApiSecurity`). A sua chave em
 `ApiDocs.resx` é derivada do texto em inglês (as primeiras palavras mais um hash, `ApiDocsLocalizer.KeyOf`), pelo que alterar o texto em inglês
 altera a chave; `ApiDocs.resx` lista todos os textos em inglês sob as respetivas chaves, e `ApiDocsLocalizationTests` identifica os textos que precisam de
-tradução. Consulte [A referência da API](#the-api-reference).
+tradução. Consulta [A referência da API](#the-api-reference).
 
 ## Adicionar um idioma {#adding-a-language}
 
-1. Copie `SharedResource.resx` para `SharedResource.<code>.resx` (código de duas letras) e traduza todos os valores. Faça o mesmo para
+1. Copia `SharedResource.resx` para `SharedResource.<code>.resx` (código de duas letras) e traduz todos os valores. Faz o mesmo para
    `ApiDocs.resx` e para `ScalarUi.resx` se o Scalar não incluir o idioma.
-2. Adicione o idioma a `UiLanguages.All` (código, nome nativo, ficheiro da bandeira, direção da direita para a esquerda) e copie o SVG da respetiva bandeira sem alterações de
-   flag-icons para `wwwroot/lib/flag-icons/flags/4x3/` (registe o seu SHA-256 em `THIRD-PARTY-NOTICES.md`).
-3. Se o sistema de escrita não estiver abrangido pelos tipos de letra alojados localmente (latim, grego, árabe), adicione um subconjunto de um tipo de letra web com licença OFL a `wwwroot/fonts`, uma
+2. Adiciona o idioma a `UiLanguages.All` (código, nome nativo, ficheiro da bandeira, direção da direita para a esquerda) e copia o SVG da respetiva bandeira sem alterações de
+   flag-icons para `wwwroot/lib/flag-icons/flags/4x3/` (regista o seu SHA-256 em `THIRD-PARTY-NOTICES.md`).
+3. Se o sistema de escrita não estiver abrangido pelos tipos de letra alojados localmente (latim, grego, árabe), adiciona um subconjunto de um tipo de letra web com licença OFL a `wwwroot/fonts`, uma
    declaração `@font-face` com o respetivo `unicode-range` a `css/fonts.css` e a família às listas de tipos de letra em `css/tokens.css`; registe a
    licença.
-4. Para um idioma da direita para a esquerda, verifique as [regras da direita para a esquerda](#right-to-left-arabic) e amplie `css/rtl.css` se necessário.
+4. Para um idioma da direita para a esquerda, verifica as [regras da direita para a esquerda](#right-to-left-arabic) e amplia `css/rtl.css` se necessário.
    As exceções de formatação (algarismos, calendário) devem ser colocadas em `UiLanguages.FormattingCulture`.
-5. Atualize as expectativas de `LanguageTests` (a lista de idiomas, os nomes nativos e as bandeiras) e execute os testes web e E2E.
-6. O site de documentação tem a sua própria lista de idiomas (`LOCALES` em `docs-site/docusaurus.config.ts`); consulte
+5. Atualiza as expectativas de `LanguageTests` (a lista de idiomas, os nomes nativos e as bandeiras) e executa os testes web e E2E.
+6. O site de documentação tem a sua própria lista de idiomas (`LOCALES` em `docs-site/docusaurus.config.ts`); consulta
    [Traduzir páginas](./documentation.md#translating-pages).
 
 ## A referência da API {#the-api-reference}

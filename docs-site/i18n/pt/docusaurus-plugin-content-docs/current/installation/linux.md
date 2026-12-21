@@ -1,6 +1,6 @@
 ---
 title: "Instalar no Linux"
-description: "Instale o ContextIndex a partir do arquivo da versão no Linux x64 ou ARM64: pacotes, transferência e verificação, um serviço systemd com um utilizador próprio, um proxy inverso, controladores de GPU e o diretório de dados."
+description: "Instala o ContextIndex a partir do arquivo da versão no Linux x64 ou ARM64: pacotes, transferência e verificação, um serviço systemd com um utilizador próprio, um proxy inverso, controladores de GPU e o diretório de dados."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -41,14 +41,14 @@ Os pacotes precisam de systemd e declaram as suas bibliotecas como dependências
 recomendadas. **Limite:** em `linux-arm64`, o chat de IA local precisa de glibc 2.38 (as bibliotecas do llama.cpp); com uma glibc mais antiga, como a do
 Debian 12 ou do RHEL 9 e derivados, só os modelos de chat locais não carregam e tudo o resto funciona.
 
-1. Transfira o pacote da sua distribuição e arquitetura e `SHA256SUMS.txt` da página GitHub Releases do projeto e verifique
+1. Transfere o pacote da tua distribuição e arquitetura e `SHA256SUMS.txt` da página GitHub Releases do projeto e verifica
    o ficheiro ([Verificar uma transferência](./verify-download)):
 
    ```bash
    sha256sum -c SHA256SUMS.txt --ignore-missing
    ```
 
-2. Instale-o com o gestor de pacotes. Debian e Ubuntu:
+2. Instala-o com o gestor de pacotes. Debian e Ubuntu:
 
    ```bash
    sudo apt install ./contextindex-0.9.0-beta.4-linux-x64.deb      # linux-arm64.deb on ARM64
@@ -60,14 +60,14 @@ Debian 12 ou do RHEL 9 e derivados, só os modelos de chat locais não carregam 
    sudo dnf install ./contextindex-0.9.0-beta.4-linux-x64.rpm      # linux-arm64.rpm on ARM64
    ```
 
-3. Verifique o serviço e leia no journal o token de configuração de utilização única de uma instalação nova:
+3. Verifica o serviço e lê no journal o token de configuração de utilização única de uma instalação nova:
 
    ```bash
    contextindex service status
    sudo journalctl -u contextindex -f
    ```
 
-4. Abra **http://127.0.0.1:5184** e conclua a [configuração inicial](../getting-started/first-run-setup).
+4. Abre **http://127.0.0.1:5184** e conclui a [configuração inicial](../getting-started/first-run-setup).
 
 | O quê | Onde |
 |---|---|
@@ -83,7 +83,7 @@ anfitrião web ou executar mais tarde `sudo contextindex service install`. A uni
 [Executar como serviço](../administration/running-as-a-service.md#linux-systemd).
 
 **Atualização:** instale o pacote da nova versão com o mesmo comando; os ficheiros são substituídos e o serviço reinicia (um serviço
-que tenha parado ou desativado continua assim no Debian e no Ubuntu). [Atualização](./upgrading#installer-packages) descreve os passos.
+que tenhas parado ou desativado continua assim no Debian e no Ubuntu). [Atualização](./upgrading#installer-packages) descreve os passos.
 
 **Remoção:**
 
@@ -93,11 +93,11 @@ sudo dnf remove contextindex      # Fedora, RHEL and compatible
 ```
 
 Isto para e remove o serviço e o programa. O utilizador de sistema `contextindex` e o diretório de dados `/var/lib/contextindex` são
-sempre mantidos, também com `apt purge`: apague-os você mesmo se já não precisar deles ([Desinstalação](./uninstall)).
+sempre mantidos, também com `apt purge`: apaga-os tu mesmo se já não precisares deles ([Desinstalação](./uninstall)).
 
 ## 1. Transferir e verificar {#1-download-and-verify}
 
-Transfira `contextindex-<version>-linux-x64.tar.gz` (ou `linux-arm64`) e `SHA256SUMS.txt` da página de versões do projeto no GitHub e, em seguida:
+Transfere `contextindex-<version>-linux-x64.tar.gz` (ou `linux-arm64`) e `SHA256SUMS.txt` da página de versões do projeto no GitHub e, em seguida:
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
@@ -124,10 +124,10 @@ info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://127.0.0.1:5184
 ```
 
-Abra **http://127.0.0.1:5184** e conclua a [configuração inicial](../getting-started/first-run-setup). <kbd>Ctrl</kbd>+<kbd>C</kbd>
+Abre **http://127.0.0.1:5184** e conclui a [configuração inicial](../getting-started/first-run-setup). <kbd>Ctrl</kbd>+<kbd>C</kbd>
 termina o ContextIndex.
 
-Coloque a CLI no seu `PATH`, para os agentes de programação e o terminal:
+Coloca a CLI no teu `PATH`, para os agentes de programação e o terminal:
 
 ```bash
 ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/bin/contextindex
@@ -158,7 +158,7 @@ systemctl --user enable --now contextindex
 journalctl --user -u contextindex -f        # the log
 ```
 
-O serviço de utilizador é executado com a sua conta e o seu diretório de dados (`~/.local/share/contextindex`) e para quando termina a sessão, a menos
+O serviço de utilizador é executado com a tua conta e o teu diretório de dados (`~/.local/share/contextindex`) e para quando terminas a sessão, a menos
 que a permanência após o fim da sessão esteja ativada (`loginctl enable-linger $USER`).
 
 ## 3. Instalar como servidor (serviço de sistema systemd) {#3-install-as-a-server-systemd-system-service}
@@ -196,8 +196,8 @@ o acesso à GPU e as atualizações: [Executar como serviço](../administration/
 
 :::warning[O serviço tem o seu próprio diretório de dados]
 
-O serviço usa `/var/lib/contextindex`, em vez do `~/.local/share/contextindex` da sua conta: o primeiro arranque é uma **nova
-instalação** com a sua própria configuração inicial. Para disponibilizar uma instalação que já criou, consulte
+O serviço usa `/var/lib/contextindex`, em vez do `~/.local/share/contextindex` da tua conta: o primeiro arranque é uma **nova
+instalação** com a sua própria configuração inicial. Para disponibilizar uma instalação que já criaste, consulta
 [Instalação existente](../administration/running-as-a-service.md#existing-installation).
 
 :::
@@ -214,7 +214,7 @@ sudo systemctl restart contextindex
 ```
 
 O serviço escuta em `127.0.0.1:5184`; a partir de outro computador, use um túnel SSH (`ssh -L 5184:127.0.0.1:5184 server`) e
-`http://127.0.0.1:5184` no seu navegador. O token de configuração para a configuração inicial encontra-se no journal
+`http://127.0.0.1:5184` no teu navegador. O token de configuração para a configuração inicial encontra-se no journal
 (`sudo journalctl -u contextindex | grep 'setup token'`); para gerar um novo:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex`. Em alternativa,
 crie o administrador sem navegador:
@@ -224,10 +224,10 @@ sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
   /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex setup-admin admin
 ```
 
-:::warning[Execute a CLI como utilizador do serviço]
+:::warning[Executa a CLI como utilizador do serviço]
 
 A CLI tem de usar o mesmo diretório de dados, a mesma base de dados e o mesmo conjunto de chaves que o serviço. Lê **apenas variáveis
-de ambiente** (e `--data`), sem ler `appsettings.json` nem a unidade. Execute-a como utilizador do serviço com o diretório de dados do serviço (e
+de ambiente** (e `--data`), sem ler `appsettings.json` nem a unidade. Executa-a como utilizador do serviço com o diretório de dados do serviço (e
 as variáveis de `contextindex.env`, caso use esse ficheiro), por exemplo
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info`.
 
@@ -237,18 +237,18 @@ as variáveis de `contextindex.env`, caso use esse ficheiro), por exemplo
 
 No Linux, o conjunto de chaves em `<data>/keys` (que encripta as palavras-passe de base de dados guardadas, a ligação PostgreSQL de `database.json`, as chaves
 OAuth e os cookies de início de sessão) é armazenado **sem encriptação**, a menos que forneça um certificado ao ContextIndex. O ContextIndex define as permissões do
-diretório de dados e de `keys/` como `0700`. Num servidor, adicione um certificado PFX:
+diretório de dados e de `keys/` como `0700`. Num servidor, adiciona um certificado PFX:
 
 ```bash
 ContextIndex__DataProtection__CertificatePath=/etc/contextindex/dataprotection.pfx
 ContextIndex__DataProtection__CertificatePassword=<password>
 ```
 
-Guarde o certificado com as suas cópias de segurança: sem ele, não é possível ler um conjunto de chaves restaurado.
+Guarda o certificado com as tuas cópias de segurança: sem ele, não é possível ler um conjunto de chaves restaurado.
 
 ### Um servidor de equipa: modo Central atrás de um proxy inverso {#a-team-server-central-mode-behind-a-reverse-proxy}
 
-Para uma equipa, o ContextIndex é executado em **modo Central** atrás de um proxy inverso que termina as ligações HTTPS. Adicione a `contextindex.env` (ou como
+Para uma equipa, o ContextIndex é executado em **modo Central** atrás de um proxy inverso que termina as ligações HTTPS. Adiciona a `contextindex.env` (ou como
 linhas `Environment=` da unidade):
 
 ```bash
@@ -261,7 +261,7 @@ AllowedHosts=contextindex.example.org
 ASPNETCORE_URLS=http://127.0.0.1:5184
 ```
 
-- O **modo Central** indexa apenas pastas sob `AllowedSourceRoots` e recusa todos os caminhos locais até serem configuradas as raízes. Coloque os
+- O **modo Central** indexa apenas pastas sob `AllowedSourceRoots` e recusa todos os caminhos locais até serem configuradas as raízes. Coloca os
   repositórios nessas pastas, com permissão de leitura para o utilizador `contextindex`.
 - O **proxy** tem de encaminhar ligações WebSocket (a interface web mantém uma ligação ativa). Um exemplo com nginx:
 
@@ -284,15 +284,15 @@ server {
 }
 ```
 
-Em seguida, escolha PostgreSQL ([PostgreSQL com pgvector](./postgresql)), configure o início de sessão único e as permissões dos projetos. Os detalhes do
+Em seguida, escolhe PostgreSQL ([PostgreSQL com pgvector](./postgresql)), configura o início de sessão único e as permissões dos projetos. Os detalhes do
 modo Central encontram-se em [Modos de implementação](../administration/deployment-modes) e [Reforço da segurança](../administration/security-hardening).
 
 ## Repositórios Git de outros utilizadores {#git-repositories-of-other-users}
 
 O Git recusa-se a trabalhar num repositório que pertença a outro utilizador do sistema operativo (*dubious ownership*). Quando o utilizador do serviço indexa
 repositórios que não lhe pertencem, a indexação com suporte para Git não funciona nesses repositórios: uma pasta da árvore de trabalho é então lida como ficheiros simples (sem branch,
-sem commit, sem indicadores de alterações sem commit), e uma pasta com o modo Git <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> falha. Faça com que
-o utilizador do serviço seja o proprietário dos repositórios (ou os clone) ou, **apenas para repositórios fidedignos**, defina
+sem commit, sem indicadores de alterações sem commit), e uma pasta com o modo Git <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> falha. Faz com que
+o utilizador do serviço seja o proprietário dos repositórios (ou os clone) ou, **apenas para repositórios fidedignos**, define
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` para o serviço (a verificação de propriedade do Git fica então desativada para o ContextIndex).
 
 ## Aceleração com GPU {#gpu-acceleration}
@@ -311,7 +311,7 @@ vulkaninfo --summary                                            # lists the devi
 nós de dispositivo da GPU: o utilizador do serviço tem de pertencer ao grupo proprietário desses nós, normalmente `render` (em sistemas mais antigos: `video`); `service install` adiciona-o.
 A unidade não usa as definições que ocultariam a GPU (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`); consulte
 [Acesso à GPU](../administration/running-as-a-service.md#gpu-access). Em ARM64, o
-chat é executado na CPU. Consulte [A GPU não é utilizada](../troubleshooting/gpu-not-used).
+chat é executado na CPU. Consulta [A GPU não é utilizada](../troubleshooting/gpu-not-used).
 
 ## Ficheiros e pastas {#files-and-folders}
 
@@ -319,19 +319,19 @@ chat é executado na CPU. Consulte [A GPU não é utilizada](../troubleshooting/
 |---|---|
 | Onde extraiu o arquivo da versão | O programa |
 | `~/.local/share/contextindex` (ou `$XDG_DATA_HOME/contextindex`, ou `ContextIndex__DataDirectory`) | O [diretório de dados](../administration/data-directory) |
-| O journal (`journalctl`) ou o seu terminal | O registo: o ContextIndex escreve-o apenas na consola |
+| O journal (`journalctl`) ou o teu terminal | O registo: o ContextIndex escreve-o apenas na consola |
 
 ## Resolução de problemas {#troubleshooting}
 
 | Sintoma | Causa | Solução |
 |---|---|---|
-| `Couldn't find a valid ICU package installed on the system.` | Falta o ICU. | Instale o pacote ICU da sua distribuição (`libicu*`). |
-| O Chat de IA não consegue carregar um modelo: *the native llama.cpp runtime could not be loaded on this platform* | Falta `libgomp1`. | `sudo apt install libgomp1`, reinicie o ContextIndex. |
-| *address already in use* | A porta 5184 está ocupada. | Pare o outro processo ou defina `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
-| O utilizador do serviço não consegue ler uma pasta de origem | Permissões dos ficheiros. | Conceda ao utilizador `contextindex` acesso de leitura (e de execução nas pastas) ou adicione-o ao grupo proprietário. |
-| O modo Monitorizar não reage a alterações em repositórios grandes | Foram atingidos os limites de inotify do kernel. A página do projeto mostra um aviso, os administradores recebem a notificação `indexing.watch_failed` e a mensagem indica `fs.inotify.max_user_watches` e `fs.inotify.max_user_instances`. | Aumente os dois limites (`sysctl`, consulte [O modo Monitorizar parou](../troubleshooting/indexing-problems#watch-failed)) ou use o modo *Intervalo*. |
-| O serviço arranca com uma instalação vazia | Usa o seu próprio diretório de dados, `/var/lib/contextindex`, em vez do da sua conta. | Consulte [Instalação existente](../administration/running-as-a-service.md#existing-installation). |
-| Todos têm de iniciar sessão novamente após um restauro ou uma mudança de localização | O conjunto de chaves está em falta ou foi substituído. | Restaure `keys/` juntamente com as bases de dados (e o certificado, caso use um). |
+| `Couldn't find a valid ICU package installed on the system.` | Falta o ICU. | Instala o pacote ICU da tua distribuição (`libicu*`). |
+| O Chat de IA não consegue carregar um modelo: *the native llama.cpp runtime could not be loaded on this platform* | Falta `libgomp1`. | `sudo apt install libgomp1`, reinicia o ContextIndex. |
+| *address already in use* | A porta 5184 está ocupada. | Para o outro processo ou define `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
+| O utilizador do serviço não consegue ler uma pasta de origem | Permissões dos ficheiros. | Concede ao utilizador `contextindex` acesso de leitura (e de execução nas pastas) ou adiciona-o ao grupo proprietário. |
+| O modo Monitorizar não reage a alterações em repositórios grandes | Foram atingidos os limites de inotify do kernel. A página do projeto mostra um aviso, os administradores recebem a notificação `indexing.watch_failed` e a mensagem indica `fs.inotify.max_user_watches` e `fs.inotify.max_user_instances`. | Aumenta os dois limites (`sysctl`, consulta [O modo Monitorizar parou](../troubleshooting/indexing-problems#watch-failed)) ou usa o modo *Intervalo*. |
+| O serviço arranca com uma instalação vazia | Usa o seu próprio diretório de dados, `/var/lib/contextindex`, em vez do da tua conta. | Consulta [Instalação existente](../administration/running-as-a-service.md#existing-installation). |
+| Todos têm de iniciar sessão novamente após um restauro ou uma mudança de localização | O conjunto de chaves está em falta ou foi substituído. | Restaura `keys/` juntamente com as bases de dados (e o certificado, caso uses um). |
 
 Mais: [Resolução de problemas](../troubleshooting/).
 

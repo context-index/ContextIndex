@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL com pgvector"
-description: "Use um servidor PostgreSQL para a base de dados de gestão e as bases de dados de projetos: requisitos do servidor, a função de aprovisionamento com CREATEDB, a função de execução opcional, pgvector em template1, TLS, o orçamento de ligações e como ligar o ContextIndex."
+description: "Usa um servidor PostgreSQL para a base de dados de gestão e as bases de dados de projetos: requisitos do servidor, a função de aprovisionamento com CREATEDB, a função de execução opcional, pgvector em template1, TLS, o orçamento de ligações e como ligar o ContextIndex."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -19,7 +19,7 @@ O PostgreSQL é utilizado em dois locais independentes:
 | **Base de dados de gestão** (utilizadores, definições, projetos, execuções) | Na [configuração inicial](../getting-started/first-run-setup#postgresql), através da configuração ou, mais tarde, em Administração → Base de dados | Uma base de dados, `contextindex` por predefinição. Alterá-la mais tarde implica começar com uma base de dados vazia. |
 | **Bases de dados de projetos** (uma por projeto) | O servidor guardado em **Administração → Ligações de base de dados**; por projeto, no assistente de projetos ou com *Mudar base de dados* | Cada projeto recebe a sua própria base de dados `ci_<project-id>_<hash>` nesse servidor. |
 
-Pode combiná-las: uma base de dados de gestão SQLite com bases de dados de projetos PostgreSQL, ou o inverso. A configuração inicial
+Podes combiná-las: uma base de dados de gestão SQLite com bases de dados de projetos PostgreSQL, ou o inverso. A configuração inicial
 também guarda o servidor indicado em Ligações de base de dados, para que os novos projetos o possam utilizar de imediato.
 
 ## Requisitos do servidor {#server-requirements}
@@ -46,11 +46,11 @@ A instalação de pgvector em Windows, Debian/Ubuntu, Red Hat, macOS, Docker e s
 | Docker | a imagem `pgvector/pgvector:pg17` (ou outra versão principal) | incluído; a sobreposição Compose do ContextIndex prepara tudo ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
 | Serviço de nuvem gerido | o PostgreSQL 13+ do fornecedor | ative a extensão `vector` nas definições do fornecedor |
 
-Substitua `17` pela sua versão principal. Qualquer versão a partir da 13 funciona; utilize uma versão atual.
+Substitui `17` pela tua versão principal. Qualquer versão a partir da 13 funciona; utiliza uma versão atual.
 
 ## 2. Criar as funções {#2-create-the-roles}
 
-Ligue-se como superutilizador (por exemplo, `sudo -u postgres psql`) e execute:
+Liga-te como superutilizador (por exemplo, `sudo -u postgres psql`) e executa:
 
 ```sql
 -- The provisioning user: creates and owns the project databases and their schema. Not a superuser.
@@ -98,22 +98,22 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 | <span class="ci-ui" data-key="TlsPrefer">Preferir (TLS quando disponível)</span> | Encriptado quando o servidor disponibiliza TLS; o certificado não é validado. |
 | <span class="ci-ui" data-key="TlsDisable">Desativar (sem encriptação)</span> | Sem TLS. Apenas na mesma máquina ou dentro de uma rede Docker. |
 
-Para um certificado de servidor emitido pela sua própria autoridade de certificação, coloque o certificado de raiz (`.crt`, `.pem` ou `.cer`) na
-pasta `certificates` do [diretório de dados](../administration/data-directory) e selecione-o como <span class="ci-ui" data-key="RootCertificate">Certificado de raiz</span>.
+Para um certificado de servidor emitido pela tua própria autoridade de certificação, coloca o certificado de raiz (`.crt`, `.pem` ou `.cer`) na
+pasta `certificates` do [diretório de dados](../administration/data-directory) e seleciona-o como <span class="ci-ui" data-key="RootCertificate">Certificado de raiz</span>.
 Caso contrário, é utilizado o arquivo de certificados fidedignos do sistema operativo. A configuração inicial disponibiliza os três modos com validação completa
-através do arquivo de certificados fidedignos do sistema operativo; pode escolher um certificado de raiz mais tarde em Ligações de base de dados.
+através do arquivo de certificados fidedignos do sistema operativo; podes escolher um certificado de raiz mais tarde em Ligações de base de dados.
 
 ## 5. Ligar o ContextIndex {#5-connect-contextindex}
 
 ### Na configuração inicial {#in-the-first-run-setup}
 
-Escolha <span class="ci-ui" data-key="SetupUsePostgres">Usar PostgreSQL em alternativa</span>, introduza o anfitrião, a porta, o utilizador de aprovisionamento, a respetiva palavra-passe, o nome da base de dados
-de gestão e o modo TLS, e selecione <span class="ci-ui" data-key="SetupUsePostgresSubmit">Testar e usar PostgreSQL</span>. Todos os campos e verificações são explicados em
+Escolhe <span class="ci-ui" data-key="SetupUsePostgres">Usar PostgreSQL em alternativa</span>, introduz o anfitrião, a porta, o utilizador de aprovisionamento, a respetiva palavra-passe, o nome da base de dados
+de gestão e o modo TLS, e seleciona <span class="ci-ui" data-key="SetupUsePostgresSubmit">Testar e usar PostgreSQL</span>. Todos os campos e verificações são explicados em
 [Configuração inicial](../getting-started/first-run-setup#postgresql).
 
 ### Através da configuração {#by-configuration}
 
-Para implementações automatizadas ou em contentores, defina a base de dados de gestão no ambiente:
+Para implementações automatizadas ou em contentores, define a base de dados de gestão no ambiente:
 
 ```bash
 ContextIndex__Database__Provider=PostgreSql
@@ -121,7 +121,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 ```
 
 A cadeia de ligação utiliza o formato Npgsql. Se a base de dados não existir, é criada pelas migrações no primeiro arranque.
-A configuração passa então a prevalecer sobre a página de configuração inicial e sobre Administração → Base de dados. Mantenha a palavra-passe em variáveis de ambiente ou num
+A configuração passa então a prevalecer sobre a página de configuração inicial e sobre Administração → Base de dados. Mantém a palavra-passe em variáveis de ambiente ou num
 cofre de segredos, não num ficheiro no repositório. A CLI lê as mesmas variáveis de ambiente.
 
 ### Bases de dados de projetos: Ligações de base de dados {#project-databases-database-connections}
@@ -161,24 +161,24 @@ Cada processo do ContextIndex (o anfitrião web, cada comando da CLI e cada serv
 | Bases de dados de projetos | `PostgresMaxOpenDatabases` (14) × (`PostgresMaxPoolSizePerDatabase` (5) + 1 para o proprietário do esquema quando existe um utilizador de execução) = **84** por processo (70 sem um utilizador de execução) |
 
 O PostgreSQL aceita 100 ligações por predefinição (`max_connections`), 3 das quais reservadas a superutilizadores. Vários processos podem exceder
-este limite; nesse caso, as novas ligações falham com `sorry, too many clients already`. Ligações de base de dados apresenta o pior caso da sua configuração na
+este limite; nesse caso, as novas ligações falham com `sorry, too many clients already`. Ligações de base de dados apresenta o pior caso da tua configuração na
 secção *Ligações* (<span class="ci-ui" data-key="DbConnBudgetExceeded">O servidor pode ficar sem ligações</span>), indicando o que alterar:
 
 - defina `Maximum Pool Size=20` (ou semelhante) na cadeia de ligação da base de dados de gestão;
 - reduza `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `ContextIndex:Storage:PostgresMaxOpenDatabases`;
-- aumente `max_connections` no servidor (a sobreposição Docker Compose define 200), ou coloque um gestor de pools como o PgBouncer à frente do servidor;
+- aumenta `max_connections` no servidor (a sobreposição Docker Compose define 200), ou coloca um gestor de pools como o PgBouncer à frente do servidor;
 - execute menos processos do ContextIndex ligados ao servidor ao mesmo tempo.
 
 ## Atualizações e cópias de segurança {#upgrades-and-backups}
 
-- O ContextIndex **não faz cópias de segurança das bases de dados PostgreSQL**. Faça cópias de segurança com `pg_dump` (ou com as cópias de segurança ou a recuperação para um ponto no tempo
-  da sua plataforma): da base de dados de gestão e de cada base de dados de projeto (`ci_…`).
-- Por predefinição, o anfitrião web **recusa** atualizar o esquema de uma base de dados PostgreSQL. Faça uma cópia de segurança e, em seguida, execute
-  `contextindex migrate --confirm-backup` com a nova versão. Consulte [Atualização](./upgrading#postgresql-direct-installation-or-server).
+- O ContextIndex **não faz cópias de segurança das bases de dados PostgreSQL**. Faz cópias de segurança com `pg_dump` (ou com as cópias de segurança ou a recuperação para um ponto no tempo
+  da tua plataforma): da base de dados de gestão e de cada base de dados de projeto (`ci_…`).
+- Por predefinição, o anfitrião web **recusa** atualizar o esquema de uma base de dados PostgreSQL. Faz uma cópia de segurança e, em seguida, executa
+  `contextindex migrate --confirm-backup` com a nova versão. Consulta [Atualização](./upgrading#postgresql-direct-installation-or-server).
 - A **versão 2 do esquema de conhecimento** (pesquisa por palavras-chave que encontra e ordena os resultados exatamente como o SQLite) também exige esta atualização confirmada:
   `contextindex migrate --confirm-backup`. Este passo apenas adiciona duas colunas; os fragmentos existentes são preenchidos em segundo plano, e
-  a pesquisa funciona durante todo o processo. Consulte [Pesquisa por palavras-chave no PostgreSQL](../administration/database#keyword-search-on-postgresql).
-- O conjunto de chaves no diretório de dados desencripta as palavras-passe guardadas: faça uma cópia de segurança do mesmo juntamente com os dumps. Consulte
+  a pesquisa funciona durante todo o processo. Consulta [Pesquisa por palavras-chave no PostgreSQL](../administration/database#keyword-search-on-postgresql).
+- O conjunto de chaves no diretório de dados desencripta as palavras-passe guardadas: faz uma cópia de segurança do mesmo juntamente com os dumps. Consulta
   [Cópia de segurança e restauro](./backup-and-restore#postgresql).
 
 ## Páginas relacionadas {#related-pages}

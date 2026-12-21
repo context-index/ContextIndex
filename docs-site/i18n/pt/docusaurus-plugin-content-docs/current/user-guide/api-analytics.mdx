@@ -13,7 +13,7 @@ A **Análise da API** mostra como é utilizada a HTTP API desta instalação: qu
 com que rapidez recebem resposta e quais os endpoints, utilizadores, chaves de API ou clientes OAuth que os originam. Apenas são guardados agregados: não são guardados URLs
 com as respetivas cadeias de consulta, corpos de pedidos ou respostas, segredos, tokens, endereços IP ou agentes de utilizador.
 
-Abra a página na barra lateral em **Monitorização → Análise da API** (endereço `/monitoring/api`). Apenas os administradores a veem.
+Abre a página na barra lateral em **Monitorização → Análise da API** (endereço `/monitoring/api`). Apenas os administradores a veem.
 
 Esta página também explica duas partes partilhadas com outras páginas de monitorização: o [seletor de intervalo de tempo](#the-time-range) e a
 [análise de pedidos](#the-request-analytics) abaixo dos filtros (também utilizada pela [Análise de MCP](./mcp-analytics)).
@@ -114,11 +114,11 @@ predefinição da página.
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Introduza uma data e uma hora.</span> | Um campo está vazio ou não contém uma data e hora válidas. | Preencha ambos os campos. |
-| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span> | *Até* não é posterior a *De*. | Corrija um dos dois. |
-| <span class="ci-msg">O intervalo pode ter no máximo … dias.</span> | O intervalo é superior ao período de retenção dos dados. | Escolha um intervalo mais curto. |
-| <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | *De* é anterior aos dados mais antigos que são mantidos. | Escolha um início posterior ou mantenha os dados durante mais tempo nas [Definições de monitorização](../administration/monitoring). |
-| <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span> | *De* é posterior ao momento atual. | Escolha um início anterior. |
+| <span class="ci-msg" data-key="RangeErrorDate">Introduz uma data e uma hora.</span> | Um campo está vazio ou não contém uma data e hora válidas. | Preenche ambos os campos. |
+| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span> | *Até* não é posterior a *De*. | Corrige um dos dois. |
+| <span class="ci-msg">O intervalo pode ter no máximo … dias.</span> | O intervalo é superior ao período de retenção dos dados. | Escolhe um intervalo mais curto. |
+| <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | *De* é anterior aos dados mais antigos que são mantidos. | Escolhe um início posterior ou mantém os dados durante mais tempo nas [Definições de monitorização](../administration/monitoring). |
+| <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span> | *De* é posterior ao momento atual. | Escolhe um início anterior. |
 
 ### Resolução {#resolution}
 
@@ -198,7 +198,7 @@ Avisos acima dos indicadores:
 4. <span class="ci-ui">Mais lentos por …</span>: os oito grupos (de *Agrupar por*) com o P95 mais elevado, em milissegundos
    (<span class="ci-ui" data-key="SlowestGroupsHint">Latência P95 estimada a partir de histogramas.</span>).
 
-Passe o rato sobre um ponto para ver o seu valor. Um gráfico sem dados apresenta <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span>
+Passa o rato sobre um ponto para ver o seu valor. Um gráfico sem dados apresenta <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span>
 
 ### A tabela {#the-table}
 
@@ -226,17 +226,17 @@ mesmos agregados que a página, nunca o conteúdo dos pedidos.
 | Mensagem | Causa | Solução |
 |---|---|---|
 | <span class="ci-msg" data-key="AnalyticsLoadFailed">Não foi possível carregar a análise.</span> | Não foi possível ler a base de dados. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; consulte o registo do servidor e o [Diagnóstico](../administration/diagnostics). |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span> | Não foram efetuados pedidos no intervalo ou os filtros excluem tudo. | Escolha um intervalo maior ou <span class="ci-ui" data-key="ClearFilters">Limpar filtros</span>. Se nunca for registado nada, verifique se a monitorização está ativada (`ContextIndex:Monitoring:Enabled` e o interruptor de recolha das [Definições de monitorização](../administration/monitoring)). |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span> | Não foram efetuados pedidos no intervalo ou os filtros excluem tudo. | Escolhe um intervalo maior ou <span class="ci-ui" data-key="ClearFilters">Limpar filtros</span>. Se nunca for registado nada, verifica se a monitorização está ativada (`ContextIndex:Monitoring:Enabled` e o interruptor de recolha das [Definições de monitorização](../administration/monitoring)). |
 
 ## Casos de utilização {#use-cases}
 
-- **Uma integração comunica erros.** Filtre pela respetiva chave de API e agrupe por <span class="ci-ui" data-key="GroupBy_status">Código de estado</span>: `401` indica uma chave errada ou
+- **Uma integração comunica erros.** Filtra pela respetiva chave de API e agrupa por <span class="ci-ui" data-key="GroupBy_status">Código de estado</span>: `401` indica uma chave errada ou
   revogada, `403` uma chave sem acesso ao projeto, `404` um projeto ou documento que não existe, `429` o limite de pedidos.
 - **Uma integração lenta.** Agrupe por <span class="ci-ui" data-key="GroupBy_operation">Endpoint / ferramenta</span> e observe *Mais lentos por*: um endpoint de pesquisa com um
   P95 elevado indica normalmente páginas de resultados grandes ou um projeto numa base de dados sobrecarregada.
 - **Que chaves ainda estão a ser utilizadas?** Agrupe por <span class="ci-ui" data-key="ApiKey">Chave de API</span> ao longo de <span class="ci-ui" data-key="Range90d">90 dias</span>: uma chave
   sem pedidos pode ser revogada em [Acesso à API](./api-access).
-- **Um pico na noite passada.** Escolha *Personalizado* para um intervalo em torno dessa hora e compare *Pedidos e erros* com a *Tendência da latência*.
+- **Um pico na noite passada.** Escolhe *Personalizado* para um intervalo em torno dessa hora e compara *Pedidos e erros* com a *Tendência da latência*.
 
 ## Páginas relacionadas {#related-pages}
 

@@ -10,7 +10,7 @@ description: "O que a monitorização integrada regista, durante quanto tempo ma
 import Screenshot from '@site/src/components/Screenshot';
 
 Em **Definições de monitorização**, um administrador ajusta a monitorização integrada: o que é registado, durante quanto tempo os dados são mantidos e quando são
-emitidos alertas. A página também apresenta os limites em vigor e disponibiliza o pacote de diagnóstico para suporte. Abra-a na barra lateral em
+emitidos alertas. A página também apresenta os limites em vigor e disponibiliza o pacote de diagnóstico para suporte. Abre-a na barra lateral em
 **Administração → Definições de monitorização** (endereço `/admin/monitoring`). Só os administradores a veem. Subtítulo: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Amostragem,
 retenção e limiares de alerta da monitorização integrada; orçamentos em vigor; pacote de diagnóstico.</span>
 
@@ -39,7 +39,7 @@ Mais abaixo: <span class="ci-ui" data-key="AlertThresholds">Limiares de alerta</
 
 <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> na barra inferior guarda as três secções em conjunto (<span class="ci-ui" data-key="MonitoringSettingsSaved">Definições de monitorização
 guardadas.</span>); <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> volta a carregá-las. Um valor fora do intervalo é assinalado no respetivo campo com
-<span class="ci-msg">Introduza um valor entre … e ….</span> e a notificação <span class="ci-msg" data-key="ValidationFailedMessage">Corrija os campos
+<span class="ci-msg">Introduz um valor entre … e ….</span> e a notificação <span class="ci-msg" data-key="ValidationFailedMessage">Corrige os campos
 assinalados.</span>; nesse caso, nada é guardado. A barra de gravação mostra então também <span class="ci-ui" data-key="ValidationProblemsOne">1 problema a corrigir</span> (ou
 <span class="ci-ui" data-key="ValidationProblemsMany">… problemas a corrigir</span>), e um resumo na página enumera-os. Cada gravação é registada no registo de auditoria (`monitoring-settings.updated`, com cada alteração no formato
 `Name: old → new`). Se não for possível ler as definições, a página apresenta <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Não foi possível carregar as definições de
@@ -96,8 +96,8 @@ Por baixo de cada campo de nível, <span class="ci-ui">… com cerca de … linh
 | <span class="ci-ui" data-key="NotificationRetention">Notificações resolvidas</span> | 90 dias | 1–3650 |
 | <span class="ci-ui" data-key="QueryTextRetention">Texto das consultas registado</span> | 7 dias | 1–365. Só se aplica quando o texto das consultas é registado ([Definições](./settings)). |
 
-Um período de retenção dos agregados inferior ao do nível abaixo é recusado: <span class="ci-msg" data-key="RollupRetentionError">Introduza, pelo menos, a retenção dos intervalos por minuto e, no máximo, 3650
-dias.</span> ou <span class="ci-msg" data-key="DayRollupRetentionError">Introduza pelo menos a retenção dos agregados horários e no máximo 3650 dias.</span> O período de retenção mais longo
+Um período de retenção dos agregados inferior ao do nível abaixo é recusado: <span class="ci-msg" data-key="RollupRetentionError">Introduz, pelo menos, a retenção dos intervalos por minuto e, no máximo, 3650
+dias.</span> ou <span class="ci-msg" data-key="DayRollupRetentionError">Introduz pelo menos a retenção dos agregados horários e no máximo 3650 dias.</span> O período de retenção mais longo
 também limita até quando as páginas de monitorização podem recuar ao apresentar um intervalo personalizado.
 
 A estimativa de armazenamento também inclui dados mantidos por outras definições: eventos de utilização, o registo de auditoria, a utilização do Chat de IA e as conversas. A respetiva
@@ -173,7 +173,7 @@ webhooks, conforme configurado em [Notificações](./notifications) (grupos de e
 | <span class="ci-ui" data-key="BudgetSignIn">Tentativas de início de sessão por janela</span> | 10 por 5 minutos e endereço | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 | <span class="ci-ui" data-key="BudgetPluginAdmin">Pedidos de administração de plugins</span> | 30 por minuto e utilizador | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
-Altere estes valores na configuração e reinicie; consulte a [referência de configuração](./configuration-reference) e
+Altera estes valores na configuração e reinicia; consulta a [referência de configuração](./configuration-reference) e
 [Definições](./settings).
 
 ## O pacote de diagnóstico {#the-diagnostics-package}
@@ -194,7 +194,7 @@ definições do sistema e de monitorização, as notificações em aberto, um re
 registada como `diagnostics.exported`. O mesmo pacote está disponível em `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf`.
 As etiquetas estão no idioma da interface definido no cookie de cultura que o [seletor de idioma](../user-guide/interface#language) configura
 (`.AspNetCore.Culture`); sem esse cookie, estão em inglês. Os antigos parâmetros `?culture=` e `?ui-culture=` foram removidos: para obter o pacote
-noutro idioma através da API, envie o cookie, por exemplo, `-b ".AspNetCore.Culture=c=de|uic=de"` com `curl`.
+noutro idioma através da API, envia o cookie, por exemplo, `-b ".AspNetCore.Culture=c=de|uic=de"` com `curl`.
 
 ## Configuração {#configuration}
 
@@ -210,12 +210,12 @@ As definições desta página ajustam a monitorização em tempo de execução. 
 
 ## Casos de utilização {#use-cases}
 
-- **Um disco pequeno.** Reduza a retenção dos agregados horários e diários e acompanhe o total de *Armazenamento estimado*; depois, selecione *Executar retenção agora*.
-- **Um servidor com utilização intensa da GPU.** Ative *Aviso de memória da GPU* apenas se os modelos não deverem preencher a memória da GPU; defina *Aviso de temperatura* para cerca de
+- **Um disco pequeno.** Reduz a retenção dos agregados horários e diários e acompanha o total de *Armazenamento estimado*; depois, seleciona *Executar retenção agora*.
+- **Um servidor com utilização intensa da GPU.** Ativa *Aviso de memória da GPU* apenas se os modelos não deverem preencher a memória da GPU; define *Aviso de temperatura* para cerca de
   85 °C.
-- **A indexação torna o servidor mais lento.** Defina `IndexingCpuLimitPercent` (por exemplo, 50) e verifique as pausas de limitação na descrição dos
+- **A indexação torna o servidor mais lento.** Define `IndexingCpuLimitPercent` (por exemplo, 50) e verifica as pausas de limitação na descrição dos
   orçamentos.
-- **Um pedido de suporte.** Transfira o relatório HTML e anexe-o; não contém segredos nem caminhos.
+- **Um pedido de suporte.** Transfere o relatório HTML e anexa-o; não contém segredos nem caminhos.
 
 ## Páginas relacionadas {#related-pages}
 

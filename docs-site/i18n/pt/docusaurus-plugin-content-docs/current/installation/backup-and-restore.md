@@ -8,28 +8,28 @@ description: "O que incluir nas cópias de segurança, contextindex backup e bac
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 O conhecimento do ContextIndex pode sempre ser reconstruído a partir das origens através de uma nova indexação. O que não pode ser reconstruído são os **utilizadores, permissões,
-chaves de API, definições, definições de projetos, registo de auditoria** e as **chaves** que encriptam as palavras-passe. Faça cópias de segurança destes elementos.
+chaves de API, definições, definições de projetos, registo de auditoria** e as **chaves** que encriptam as palavras-passe. Faz cópias de segurança destes elementos.
 
 ## O que incluir nas cópias de segurança {#what-to-back-up}
 
 | Parte | Localização | Em `contextindex backup` |
 |---|---|---|
-| Base de dados de gestão (utilizadores, permissões, projetos, definições, auditoria, …) | SQLite `<data>/contextindex.db`, ou uma base de dados PostgreSQL | SQLite: **sim**. PostgreSQL: **não**, utilize `pg_dump` |
+| Base de dados de gestão (utilizadores, permissões, projetos, definições, auditoria, …) | SQLite `<data>/contextindex.db`, ou uma base de dados PostgreSQL | SQLite: **sim**. PostgreSQL: **não**, utiliza `pg_dump` |
 | Bases de dados de conhecimento dos projetos | SQLite `<data>/projects/*.db`, ou bases de dados PostgreSQL `ci_<project>_<hash>` | SQLite: **sim**. PostgreSQL: **não** |
 | Conjunto de chaves | `<data>/keys/` | **sim**. Desencripta `database.json`, as palavras-passe guardadas das bases de dados, as chaves de assinatura OAuth e os cookies de início de sessão. |
 | Seleção da base de dados | `<data>/database.json` (cadeia de ligação encriptada) | **sim** |
 | Modelos de embedding e de chat | `<data>/models`, `<data>/chat-models` | não: podem ser transferidos novamente |
-| Anexos do chat | `<data>/chat-attachments` | não: copie você mesmo a pasta se tiver de os conservar |
+| Anexos do chat | `<data>/chat-attachments` | não: copia tu mesmo a pasta se tiveres de os conservar |
 | Plugins, espelhos Git, relatórios | `<data>/plugins`, `git-mirrors`, `reports` | não: são reproduzíveis |
 | Dados dos plugins (relógio da licença e outros valores dos plugins; existe uma segunda cópia na base de dados de gestão) | `<data>/plugin-data` | não |
-| Registos ([arquivo de registos](../administration/observability#local-log-store)) | `<data>/logs`, ou a pasta escolhida em Observabilidade | não: copie-os você mesmo se tiver de os conservar |
-| O certificado PFX do conjunto de chaves, se tiver configurado um (Linux, macOS) | Onde quer que `ContextIndex:DataProtection:CertificatePath` aponte | não: guarde-o com as cópias de segurança |
-| A sua configuração (variáveis de ambiente, `appsettings.json`, `.env`) | Fora do diretório de dados | não |
+| Registos ([arquivo de registos](../administration/observability#local-log-store)) | `<data>/logs`, ou a pasta escolhida em Observabilidade | não: copia-os tu mesmo se tiveres de os conservar |
+| O certificado PFX do conjunto de chaves, se tiveres configurado um (Linux, macOS) | Onde quer que `ContextIndex:DataProtection:CertificatePath` aponte | não: guarda-o com as cópias de segurança |
+| A tua configuração (variáveis de ambiente, `appsettings.json`, `.env`) | Fora do diretório de dados | não |
 
-:::danger[Guarde o conjunto de chaves com as bases de dados]
+:::danger[Guarda o conjunto de chaves com as bases de dados]
 
 Uma cópia de segurança sem a pasta `keys/` correspondente não permite desencriptar `database.json`, as palavras-passe guardadas das bases de dados nem as chaves OAuth. Uma cópia de segurança
-**com** o conjunto de chaves é tão sensível como o próprio diretório de dados: guarde-a encriptada e com acesso restrito. As cópias de segurança nunca
+**com** o conjunto de chaves é tão sensível como o próprio diretório de dados: guarda-a encriptada e com acesso restrito. As cópias de segurança nunca
 fazem parte dos pacotes de diagnóstico.
 
 :::
@@ -71,7 +71,7 @@ Uma pasta de cópia de segurança tem este aspeto:
 As cópias de segurança anteriores a uma atualização são criadas automaticamente e têm o nome `<timestamp>-pre-upgrade-<version>`. As cópias de segurança **nunca são eliminadas
 automaticamente**: remova manualmente as antigas em `<data>/backups` e `<data>/projects/backups`.
 
-Execute a CLI com o **mesmo diretório de dados e a mesma conta** que o anfitrião web (consulte [Linux](./linux#3-install-as-a-server-systemd-system-service)
+Executa a CLI com o **mesmo diretório de dados e a mesma conta** que o anfitrião web (consulta [Linux](./linux#3-install-as-a-server-systemd-system-service)
 e [Windows](./windows#run-as-a-windows-service)); caso contrário, cria uma cópia de segurança de outro diretório de dados, possivelmente vazio.
 
 ### Verificar uma cópia de segurança {#verify-a-backup}
@@ -81,7 +81,7 @@ contextindex backup verify <backup-folder>
 # Backup verified: 14 file(s), created 2026-11-22 08:15:00Z by ContextIndex <version> (manual).
 ```
 
-Verifica cada hash, a integridade dos ficheiros SQLite e o histórico de migrações registado. Verifique as cópias depois de as mover para
+Verifica cada hash, a integridade dos ficheiros SQLite e o histórico de migrações registado. Verifica as cópias depois de as moveres para
 outro local de armazenamento.
 
 ### Cópias de segurança agendadas {#scheduled-backups}
@@ -102,12 +102,12 @@ $trigger = New-ScheduledTaskTrigger -Daily -At 2:30am
 Register-ScheduledTask -TaskName 'ContextIndex backup' -Action $action -Trigger $trigger
 ```
 
-Elimine as pastas de cópias de segurança antigas de acordo com a sua política de retenção habitual e copie-as para outra máquina ou suporte.
+Elimina as pastas de cópias de segurança antigas de acordo com a tua política de retenção habitual e copia-as para outra máquina ou suporte.
 
 ## PostgreSQL {#postgresql}
 
-O ContextIndex não cria cópias de segurança das bases de dados PostgreSQL. Faça uma cópia de segurança da base de dados de gestão **e de cada base de dados de projeto** com `pg_dump`, ou
-utilize as cópias de segurança ou a recuperação para um ponto no tempo da sua plataforma:
+O ContextIndex não cria cópias de segurança das bases de dados PostgreSQL. Faz uma cópia de segurança da base de dados de gestão **e de cada base de dados de projeto** com `pg_dump`, ou
+utiliza as cópias de segurança ou a recuperação para um ponto no tempo da tua plataforma:
 
 ```bash
 # the databases of this installation
@@ -124,7 +124,7 @@ Os nomes das bases de dados dos projetos também estão listados em Administraç
 
 ## Docker {#docker}
 
-**SQLite** (`compose.release.yaml`): a cópia de segurança é escrita no volume de dados; copie-a para fora do volume:
+**SQLite** (`compose.release.yaml`): a cópia de segurança é escrita no volume de dados; copia-a para fora do volume:
 
 ```bash
 docker compose -f compose.release.yaml exec contextindex contextindex backup
@@ -132,7 +132,7 @@ docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextin
 ```
 
 **Sobreposição PostgreSQL:** crie dumps das bases de dados a partir do contentor `postgres` (o superutilizador é `postgres` nos volumes criados com os
-ficheiros atuais, `contextindex` nos mais antigos) e faça uma cópia de segurança do conjunto de chaves do volume de dados:
+ficheiros atuais, `contextindex` nos mais antigos) e faz uma cópia de segurança do conjunto de chaves do volume de dados:
 
 ```bash
 F="-f compose.release.yaml -f compose.release.postgres.yaml"
@@ -155,9 +155,9 @@ docker compose -f compose.release.yaml start
 
 ### Na mesma máquina (SQLite) {#on-the-same-machine-sqlite}
 
-1. Pare todos os processos do ContextIndex (anfitrião web, CLI, servidores MCP dos seus agentes de programação).
-2. Verifique a cópia de segurança: `contextindex backup verify <backup-folder>`.
-3. Copie os ficheiros de volta e remova os ficheiros WAL antigos:
+1. Para todos os processos do ContextIndex (anfitrião web, CLI, servidores MCP dos teus agentes de programação).
+2. Verifica a cópia de segurança: `contextindex backup verify <backup-folder>`.
+3. Copia os ficheiros de volta e remove os ficheiros WAL antigos:
 
    ```bash
    cp <backup-folder>/management/contextindex.db <data>/contextindex.db
@@ -167,45 +167,45 @@ docker compose -f compose.release.yaml start
    cp <backup-folder>/database.json <data>/                    # if present
    ```
 
-4. Inicie a **mesma versão** que criou a cópia de segurança (ou uma mais recente; uma versão mais antiga recusa uma base de dados mais recente).
+4. Inicia a **mesma versão** que criou a cópia de segurança (ou uma mais recente; uma versão mais antiga recusa uma base de dados mais recente).
 
 As alterações efetuadas após a cópia de segurança perdem-se. Os projetos que tenham sido alterados desde então são atualizados na execução de indexação seguinte.
 
 ### PostgreSQL {#postgresql-restore}
 
-Pare todos os processos e, em seguida, restaure cada dump, por exemplo:
+Para todos os processos e, em seguida, restaura cada dump, por exemplo:
 
 ```bash
 pg_restore -U contextindex --clean --if-exists -d contextindex contextindex.dump
 pg_restore -U contextindex --clean --if-exists -d ci_orders_3f2a9c1b07 ci_orders_3f2a9c1b07.dump
 ```
 
-Se uma base de dados já não existir, crie-a primeiro, tendo como proprietário o utilizador de aprovisionamento:
-`createdb -U contextindex ci_orders_3f2a9c1b07` (o pgvector provém de `template1`). Restaure `keys/` e `database.json` a partir da
-cópia de segurança `--management-only`, se necessário, e depois inicie o ContextIndex.
+Se uma base de dados já não existir, cria-a primeiro, tendo como proprietário o utilizador de aprovisionamento:
+`createdb -U contextindex ci_orders_3f2a9c1b07` (o pgvector provém de `template1`). Restaura `keys/` e `database.json` a partir da
+cópia de segurança `--management-only`, se necessário, e depois inicia o ContextIndex.
 
 ### Noutra máquina {#restore-on-another-machine}
 
-1. Instale a mesma versão do ContextIndex (ou uma mais recente).
-2. Restaure o diretório de dados conforme descrito acima, para o diretório de dados da nova máquina (ou defina `ContextIndex__DataDirectory` para a pasta
+1. Instala a mesma versão do ContextIndex (ou uma mais recente).
+2. Restaura o diretório de dados conforme descrito acima, para o diretório de dados da nova máquina (ou define `ContextIndex__DataDirectory` para a pasta
    restaurada).
-3. Restaure a sua configuração (variáveis de ambiente, `.env`) e, no Linux e no macOS, o certificado PFX do conjunto de chaves.
-4. Verifique as **pastas de origem**: os respetivos caminhos são guardados tal como estavam na máquina antiga. Se as origens estiverem agora noutro local, altere os
-   caminhos das pastas nos projetos (apenas administradores) e depois faça a indexação.
+3. Restaura a tua configuração (variáveis de ambiente, `.env`) e, no Linux e no macOS, o certificado PFX do conjunto de chaves.
+4. Verifica as **pastas de origem**: os respetivos caminhos são guardados tal como estavam na máquina antiga. Se as origens estiverem agora noutro local, altera os
+   caminhos das pastas nos projetos (apenas administradores) e depois faz a indexação.
 
 :::warning[Windows: o conjunto de chaves pertence à conta]
 
 No Windows, o conjunto de chaves é protegido com DPAPI para a conta de utilizador que executa o ContextIndex. Noutra máquina ou com outra
 conta, não pode ser desencriptado: todos têm de iniciar sessão novamente, e as palavras-passe guardadas das bases de dados e um `database.json` encriptado (uma
-base de dados de gestão PostgreSQL escolhida na configuração inicial) não podem ser lidos. Nesse caso, introduza novamente a ligação PostgreSQL (ou defina-a através da
-configuração) e volte a guardar a palavra-passe em Ligações de base de dados. No Linux e no macOS, utilize um certificado PFX
+base de dados de gestão PostgreSQL escolhida na configuração inicial) não podem ser lidos. Nesse caso, introduz novamente a ligação PostgreSQL (ou define-a através da
+configuração) e volta a guardar a palavra-passe em Ligações de base de dados. No Linux e no macOS, utiliza um certificado PFX
 (`ContextIndex:DataProtection:CertificatePath`) para tornar o conjunto de chaves portátil e encriptado.
 
 :::
 
-## Testar as suas cópias de segurança {#test-your-backups}
+## Testar as tuas cópias de segurança {#test-your-backups}
 
-De vez em quando, restaure uma cópia de segurança numa máquina de teste (ou num diretório de dados temporário com `--data`) e inicie sessão. Uma cópia de segurança que
+De vez em quando, restaura uma cópia de segurança numa máquina de teste (ou num diretório de dados temporário com `--data`) e inicia sessão. Uma cópia de segurança que
 nunca foi restaurada é uma esperança, não uma cópia de segurança.
 
 ```bash
