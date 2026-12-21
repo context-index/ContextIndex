@@ -260,7 +260,7 @@ les traductions existantes et ajoute les nouvelles clés avec le texte anglais).
 Conventions :
 
 - **Toutes les langues s'adressent au lecteur de manière informelle**, comme le produit (voir [Localisation](./localization.md#translation-rules)) :
-  allemand « du » et orthographe suisse (sans « ß »), italien « tu », espagnol « tú » ; le français, le portugais, le grec et le turc conservent leur
+  allemand « du » et orthographe suisse (sans « ß »), italien « tu », espagnol « tú », grec « εσύ » ; le français, le portugais et le turc conservent leur
   registre formel actuel jusqu'à leur conversion. **Arabe** : arabe standard moderne.
 - **Les libellés de l'interface** sont écrits exactement comme le produit les affiche dans la langue concernée : reprenez-les dans
   `SharedResource.<lang>.resx`, afin que la documentation corresponde à l'écran.

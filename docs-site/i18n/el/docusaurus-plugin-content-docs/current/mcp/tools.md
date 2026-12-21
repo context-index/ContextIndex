@@ -10,7 +10,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 Το ContextIndex καταχωρίζει τα **ενσωματωμένα εργαλεία** που παρατίθενται παρακάτω· όλα είναι μόνο για ανάγνωση. Είναι τα ίδια στον τοπικό διακομιστή stdio και
 στο απομακρυσμένο τελικό σημείο `/mcp`, και η σελίδα [Ενοποιήσεις &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) τα παραθέτει στην ενότητα
 <span class="ci-ui" data-key="McpTools">Εργαλεία MCP</span>. Τα εργαλεία προσθέτων παρατίθενται δίπλα τους μόνο όσο ένας διαχειριστής έχει ενεργοποιήσει έναν
-πάροχο με άδεια· δείτε τα [Εργαλεία προσθέτων](#plugin-tools).
+πάροχο με άδεια· δες τα [Εργαλεία προσθέτων](#plugin-tools).
 Αυτή η σελίδα περιγράφει κάθε όρισμα και κάθε πεδίο αποτελέσματος όπως τα υλοποιεί ο διακομιστής. Οι περιγραφές των εργαλείων σε εισαγωγικά είναι αυτές
 που λαμβάνουν οι πράκτορες μέσω του `tools/list`.
 
@@ -22,7 +22,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 |---|---|---|
 | [`search_documentation`](#search_documentation) | Ενότητες της τεκμηρίωσης του ContextIndex, με συνδέσμους προς τις σελίδες | «Πώς προσθέτω ένα έργο στον πίνακα ελέγχου;» |
 | [`search_knowledge`](#search_knowledge) | Αποσπάσματα τεκμηρίωσης και κώδικα, με παραπομπές | «Πού αλλάζει η κατάσταση της παραγγελίας;» |
-| [`get_document`](#get_document) | Το κείμενο ενός εγγράφου, ανά εύρος γραμμών | «Εμφανίστε τις γραμμές 40–80 του schema.sql.» |
+| [`get_document`](#get_document) | Το κείμενο ενός εγγράφου, ανά εύρος γραμμών | «Εμφάνισε τις γραμμές 40–80 του schema.sql.» |
 | [`get_json_value`](#get_json_value) | Μία τιμή ενός εγγράφου JSON με JSON Pointer, χωρίς ανάγνωση του αρχείου | «Ποιο είναι το αποτέλεσμα της περίπτωσης 12 στο evidence.json;» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | Το αριθμημένο δέντρο τεκμηρίωσης (1, 1.1, 1.1.2 …) | «Τι περιλαμβάνεται στο κεφάλαιο 1.2;» |
 | [`get_table_details`](#get_table_details) | Στήλες, κλειδιά, ευρετήρια, εναύσματα, χρήσεις ενός πίνακα ή μιας προβολής | «Ποια είναι η δομή του πίνακα Orders και ποιος γράφει σε αυτόν;» |
@@ -30,23 +30,23 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 | [`get_entity_relationships`](#get_entity_relationships) | Οι ορισμοί και οι άμεσες σχέσεις μιας οντότητας | «Τι καλεί το OrderService και τι το καλεί;» |
 | [`trace_dependencies`](#trace_dependencies) | Γράφος εξαρτήσεων πολλών επιπέδων | «Από τι εξαρτάται η ολοκλήρωση αγοράς, σε βάθος τριών επιπέδων;» |
 | [`analyze_impact`](#analyze_impact) | Τι μπορεί να επηρεαστεί από μια αλλαγή, ομαδοποιημένο κατά είδος | «Τι παύει να λειτουργεί αν αλλάξω τον πίνακα Orders;» |
-| [`get_impact_diagram`](#get_impact_diagram) | Διάγραμμα ροής Mermaid των σχέσεων | «Σχεδιάστε τι χρησιμοποιεί το Orders.» |
+| [`get_impact_diagram`](#get_impact_diagram) | Διάγραμμα ροής Mermaid των σχέσεων | «Σχεδίασε τι χρησιμοποιεί το Orders.» |
 | [`get_project_structure`](#get_project_structure) | Υποέργα, λύσεις, εξαρτήσεις, σημεία εισόδου, δοκιμές, δέντρο φακέλων | «Ποια έργα περιλαμβάνονται στη λύση;» |
 | [`get_project_information`](#get_project_information) | Έργα, φάκελοι πηγών, κατάσταση Git, σύνδεσμοι, στατιστικά | «Ποια έργα έχουν ευρετηριαστεί;» |
 | [`get_indexing_status`](#get_indexing_status) | Αν το ευρετήριο είναι ενημερωμένο, η ενεργή εκτέλεση ανά στάδιο και εργάτη με εκτιμώμενο χρόνο, εκτελέσεις σε παύση και πρόσφατες εκτελέσεις, κατάσταση του ευρετηρίου διανυσμάτων, προβλήματα | «Είναι ενημερωμένο το ευρετήριο;» |
-| [`get_architecture_map`](#get_architecture_map) | Μονάδες, υπηρεσίες, ελεγκτές, πρόσβαση σε δεδομένα και η μεταξύ τους επικοινωνία | «Εμφανίστε την αρχιτεκτονική του backend.» |
+| [`get_architecture_map`](#get_architecture_map) | Μονάδες, υπηρεσίες, ελεγκτές, πρόσβαση σε δεδομένα και η μεταξύ τους επικοινωνία | «Εμφάνισε την αρχιτεκτονική του backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | Από τι εξαρτάται ένα αρχείο και τι εξαρτάται από αυτό | «Ποιος χρησιμοποιεί το Orders.cs;» |
 | [`get_cross_project_map`](#get_cross_project_map) | Σχέσεις μεταξύ έργων | «Πώς συνδέονται η εφαρμογή για κινητά και το API;» |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Τα tokens που επέστρεψε το ευρετήριο και τα tokens που θα διάβαζε ένας πελάτης χωρίς αυτό, ανά ημέρα και κανάλι | «Πόσα tokens εξοικονόμησε το ευρετήριο αυτόν τον μήνα;» |
 | [`get_build_state`](#get_build_state) | Αν αυτός ο host είναι επίσημη έκδοση, έκδοση ανάπτυξης ή τροποποιημένη έκδοση | «Είναι αυτή επίσημη έκδοση;» |
 | [`list_ui_contributions`](#list_ui_contributions) | Οι σελίδες, οι ενότητες, οι κάρτες και οι ρυθμίσεις που προσθέτουν τα πρόσθετα στη διεπαφή | «Ποιες σελίδες προσθέτει το πρόσθετο insights;» |
 | [`list_plugin_data`](#list_plugin_data) | Τι αποθήκευσαν τα πρόσθετα στον χώρο αποθήκευσης δεδομένων τους, ανά πρόσθετο ή ανά καταχώριση | «Πόσα δεδομένα έχει αποθηκεύσει κάθε πρόσθετο;» |
-| [`export_plugin_data`](#export_plugin_data) | Οι αποθηκευμένες καταχωρίσεις ενός πρόσθετου με τις τιμές τους | «Εξαγάγετε ό,τι αποθήκευσε το πρόσθετο review για αυτό το έργο.» |
+| [`export_plugin_data`](#export_plugin_data) | Οι αποθηκευμένες καταχωρίσεις ενός πρόσθετου με τις τιμές τους | «Εξάγαγε ό,τι αποθήκευσε το πρόσθετο review για αυτό το έργο.» |
 
 ## Προτροπή και πόροι {#prompt-and-resources}
 
 Εκτός από τα εργαλεία, ο διακομιστής παρέχει μία **προτροπή** και **πόρους** για τα αποσπάσματα στα οποία παραπέμπει. Και τα δύο είναι πάντα ενεργά, στον
-διακομιστή stdio και στο `/mcp`· δεν υπάρχει ρύθμιση για αυτά. Δείτε τις [Παραπομπές με συνδέσμους στους βοηθούς προγραμματισμού](./clickable-citations.md) για το
+διακομιστή stdio και στο `/mcp`· δεν υπάρχει ρύθμιση για αυτά. Δες τις [Παραπομπές με συνδέσμους στους βοηθούς προγραμματισμού](./clickable-citations.md) για το
 πώς τα εμφανίζουν οι πελάτες.
 
 - **Προτροπή `cite_sources`** («Απάντηση με αριθμημένες πηγές με συνδέσμους.», χωρίς ορίσματα). Το `prompts/list` την παραθέτει και το `prompts/get`
@@ -58,7 +58,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
   ευρετηριασμένο κείμενο αυτών των γραμμών (το πολύ περίπου 4 MB· διαφορετικά <span class="ci-msg">This indexed passage is too large. Request a smaller line
   range.</span>). Τα άγνωστα, μη αναγνώσιμα ή αλλαγμένα αποσπάσματα απαντούν με το σφάλμα πρωτοκόλλου <span class="ci-msg">Indexed file not found.</span> Τα
   δικαιώματα έργων του καλούντος ισχύουν όπως και για τα εργαλεία. Δεν υπάρχει σταθερή λίστα πόρων: τα URI προέρχονται από τις παραπομπές.
-- **Παραπομπές στα αποτελέσματα εργαλείων.** Δείτε [Πώς επιστρέφονται τα αποτελέσματα](#result-format).
+- **Παραπομπές στα αποτελέσματα εργαλείων.** Δες [Πώς επιστρέφονται τα αποτελέσματα](#result-format).
 
 ## Πώς επιστρέφονται τα αποτελέσματα {#result-format}
 
@@ -71,7 +71,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
   `projectId`, `source`, `path`, `startLine`, `endLine`, `citation`, το `resourceUri` του αποσπάσματος και, όταν είναι διαθέσιμα, `dashboardUrl`,
   `localUri` (ένα αντίστοιχο αντίγραφο εργασίας ανάμεσα στους φακέλους εργασίας του πελάτη), `freshness`, `excerpt` και έναν έτοιμο σύνδεσμο Markdown
   (`markdown`). Οι πρώτες 20 παραπομπές ακολουθούν επίσης το κείμενο ως μπλοκ `resource_link`. Ποιοι σύνδεσμοι εμφανίζονται εξαρτάται από την επιλογή του χρήστη
-  στο προφίλ (τοπικό αρχείο, πίνακας ελέγχου ή και τα δύο)· δείτε τις [Παραπομπές με συνδέσμους](./clickable-citations.md). Τα υπόλοιπα εργαλεία επιστρέφουν μόνο
+  στο προφίλ (τοπικό αρχείο, πίνακας ελέγχου ή και τα δύο)· δες τις [Παραπομπές με συνδέσμους](./clickable-citations.md). Τα υπόλοιπα εργαλεία επιστρέφουν μόνο
   το κείμενο JSON. Δεν υπάρχει `outputSchema`.
 - Κάθε τοποθεσία περιλαμβάνει το έργο, τον φάκελο πηγών (`source`), τη διαδρομή ως προς αυτόν τον φάκελο και γραμμές με αρίθμηση από το 1. Τα αποτελέσματα αναζήτησης
   περιλαμβάνουν επίσης μια έτοιμη παραπομπή `citation` (`project/source/path:start-end`).
@@ -92,7 +92,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 Τα έγγραφα και οι ενότητες δεν επιλύονται κατά όνομα. Όταν ένα όνομα αντιστοιχεί σε πολλές οντότητες και καμία δεν αποτελεί σαφώς τον ισχυρότερο ορισμό, η
 κλήση αποτυγχάνει και επιστρέφει τις υποψήφιες οντότητες, για παράδειγμα:
 <span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
-(έως 25 υποψήφιες οντότητες). Καλέστε ξανά με ένα από τα κλειδιά ή περιορίστε το `projectIds`. Ένα κλειδί ή όνομα οντότητας πρέπει να έχει από 1 έως 512 χαρακτήρες.
+(έως 25 υποψήφιες οντότητες). Κάλεσε ξανά με ένα από τα κλειδιά ή περιόρισε το `projectIds`. Ένα κλειδί ή όνομα οντότητας πρέπει να έχει από 1 έως 512 χαρακτήρες.
 
 ### Βεβαιότητα {#certainty}
 
@@ -157,7 +157,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 | Πεδίο | Περιεχόμενο |
 |---|---|
 | `view` | `architecture`, `files` ή `cross-project` |
-| `nodes[]` | `id` (σταθερό εντός της προβολής, για παράδειγμα `m:shop/backend`· περάστε το στο `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (μέλη κατά είδος), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `nodes[]` | `id` (σταθερό εντός της προβολής, για παράδειγμα `m:shop/backend`· πέρασέ το στο `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (μέλη κατά είδος), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
 | `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (σχέσεις που συγκεντρώνονται στην ακμή), `aggregated`, `crossProject`, `crossBoundary` (μεταξύ μονάδων ή έργων), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
 | `focusId` | Ο κόμβος του αρχείου ή του έργου στο οποίο έχει γίνει εστίαση |
 | `cycles` | Λίστες αναγνωριστικών κόμβων που σχηματίζουν κύκλο |
@@ -202,11 +202,11 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 
 ## search_knowledge {#search_knowledge}
 
-> Αναζητήστε ευρετηριασμένη τεκμηρίωση και πηγαίο κώδικα (υβριδική αναζήτηση με λέξεις-κλειδιά + σημασιολογική αναζήτηση από προεπιλογή) σε ένα, περισσότερα ή όλα τα προσβάσιμα έργα, ακόμη και
+> Αναζήτησε ευρετηριασμένη τεκμηρίωση και πηγαίο κώδικα (υβριδική αναζήτηση με λέξεις-κλειδιά + σημασιολογική αναζήτηση από προεπιλογή) σε ένα, περισσότερα ή όλα τα προσβάσιμα έργα, ακόμη και
 > όταν χρησιμοποιούν διαφορετικές βάσεις δεδομένων. Κάθε αποτέλεσμα αναφέρει το έργο προέλευσής του (projectId, projectName), την πηγή, τη διαδρομή, τους ακριβείς αριθμούς
 > γραμμών και μια παραπομπή· το failedProjects παραθέτει τα έργα στις βάσεις δεδομένων των οποίων δεν ήταν δυνατή η αναζήτηση (μερικό αποτέλεσμα)· το reranking (υπάρχει όταν
 > έχει διαμορφωθεί αναταξινομητής αναζήτησης) δείχνει αν αναδιέταξε τα πρώτα αποτελέσματα (status applied, fallback ή skipped· τα αναταξινομημένα αποτελέσματα
-> φέρουν reranked και rerankScore). Χρησιμοποιήστε το get_document για το πλήρες κείμενο. Τα ερωτήματα μπορούν να είναι σε οποιαδήποτε γλώσσα υποστηρίζει το μοντέλο ενσωματώσεων (π.χ. Αγγλικά, Γερμανικά, Γαλλικά, Ιταλικά).
+> φέρουν reranked και rerankScore). Χρησιμοποίησε το get_document για το πλήρες κείμενο. Τα ερωτήματα μπορούν να είναι σε οποιαδήποτε γλώσσα υποστηρίζει το μοντέλο ενσωματώσεων (π.χ. Αγγλικά, Γερμανικά, Γαλλικά, Ιταλικά).
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
@@ -226,7 +226,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 **Αποτέλεσμα.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` ή `failed`, `error`),
 `failedProjects[]` (`projectId`, `reason`), `partial` και, μόνο όσο είναι επιλεγμένος αναταξινομητής αναζήτησης για τα έργα, `reranking`
-(`status`: `applied`, `fallback` ή `skipped`· `reranker`, `name`, `candidates`, `durationMs`, `reason`· δείτε
+(`status`: `applied`, `fallback` ή `skipped`· `reranker`, `name`, `candidates`, `durationMs`, `reason`· δες
 [Αναταξινόμηση](../user-guide/search#reranking)).
 
 Κάθε αποτέλεσμα: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` ή
@@ -259,7 +259,7 @@ the request.</span>
 
 ## get_document {#get_document}
 
-> Διαβάστε ένα ευρετηριασμένο έγγραφο (με documentId ή projectId + path) με σελιδοποίηση βάσει εύρους γραμμών. Το περιεχόμενο επιστρέφεται ακριβώς όπως ευρετηριάστηκε, με
+> Διάβασε ένα ευρετηριασμένο έγγραφο (με documentId ή projectId + path) με σελιδοποίηση βάσει εύρους γραμμών. Το περιεχόμενο επιστρέφεται ακριβώς όπως ευρετηριάστηκε, με
 > τη γραμμή έναρξής του να αριθμείται από το 1. Για ένα συνημμένο (αρχείο PDF, Word, PowerPoint, Excel ή εικόνα) το content είναι το εξαγόμενο
 > κείμενό του (τα τμήματα ξεκινούν με γραμμές όπως 'Page 3', 'Slide 4 › Title', 'Sheet Revenue')· το attachment περιγράφει το αρχείο (μορφή,
 > μέγεθος, σελίδες ή διαφάνειες, διαστάσεις εικόνας) και το downloadLink είναι ένας σύνδεσμος σύντομης διάρκειας προς το αρχικό αρχείο (δεν
@@ -277,15 +277,15 @@ the request.</span>
 
 **Αποτέλεσμα.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
-`truncated`, `nextStartLine` (όταν υπάρχει περικοπή: η γραμμή που θα ζητήσετε στη συνέχεια), `content` και, κατόπιν αιτήματος, `outline[]` (`numbering`, `title`,
+`truncated`, `nextStartLine` (όταν υπάρχει περικοπή: η γραμμή που θα ζητήσεις στη συνέχεια), `content` και, κατόπιν αιτήματος, `outline[]` (`numbering`, `title`,
 `level`, `startLine`, `endLine`). Για τα συνημμένα επίσης `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
 `parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) και `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
-`fileName`, `mediaType`, `sizeBytes`): δείτε [Συνημμένα](../user-guide/attachments.md#download-links). Κάθε σύνδεσμος που εκδίδεται καταγράφεται
+`fileName`, `mediaType`, `sizeBytes`): δες [Συνημμένα](../user-guide/attachments.md#download-links). Κάθε σύνδεσμος που εκδίδεται καταγράφεται
 στο αρχείο ελέγχου (`attachment.download-link-issued`). Τα αποτελέσματα αναζήτησης (`search_knowledge`) φέρουν `attachment` για αποσπάσματα
 συνημμένων και `attachments[]` για τις εικόνες και τα αρχεία που εμφανίζει ή στα οποία παραπέμπει ένα απόσπασμα Markdown ή HTML.
 
 Σφάλματα: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχεις πρόσβαση σε αυτό.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -309,7 +309,7 @@ the request.</span>
 δεν είναι έγκυρο πριν από αυτόν). Η τιμή διαβάζεται από το ευρετήριο ως ροή: ένα αρχείο JSON 45 MB δεν φορτώνεται ποτέ ολόκληρο. Μόνο για ανάγνωση.
 
 Σφάλματα: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχεις πρόσβαση σε αυτό.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -342,8 +342,8 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 | `table` | συμβολοσειρά | **Υποχρεωτικό** | Όνομα ή κλειδί: `Orders`, `dbo.Orders`, `table:dbo.orders`. |
 | `projectIds` | συμβολοσειρά[] | όλα τα έργα με δικαίωμα ανάγνωσης | |
 | `includeInferred` | λογική τιμή | `false` | Συμπερίληψη πιθανών χρήσεων, όπως αναφορές στο κείμενο. |
-| `minimumCertainty` | συμβολοσειρά | – | Δείτε [Βεβαιότητα](#certainty). |
-| `branch`, `approvedOnly`, `committedOnly` | | | Δείτε [Φίλτρα τεκμηρίων](#common-filters). |
+| `minimumCertainty` | συμβολοσειρά | – | Δες [Βεβαιότητα](#certainty). |
+| `branch`, `approvedOnly`, `committedOnly` | | | Δες [Φίλτρα τεκμηρίων](#common-filters). |
 
 **Αποτέλεσμα.** `table` (σύνοψη οντότητας), `definitions[]`, `columns[]` (`name`, `dataType`, `nullable`, `primaryKey`, `foreignKey`,
 `references` – το κλειδί της στήλης στην οποία γίνεται αναφορά, `description`, `sources` όπως `database/schema.sql:10 (verified, uncommitted)`),
@@ -352,7 +352,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 
 ## find_entities {#find_entities}
 
-> Βρείτε τεχνικές οντότητες (πίνακες, στήλες, εναύσματα, διαδικασίες, κλάσεις, μεθόδους, τελικά σημεία, λειτουργίες, υπηρεσίες, ...) βάσει ονόματος.
+> Βρες τεχνικές οντότητες (πίνακες, στήλες, εναύσματα, διαδικασίες, κλάσεις, μεθόδους, τελικά σημεία, λειτουργίες, υπηρεσίες, ...) βάσει ονόματος.
 > Οι θέσεις περιλαμβάνουν πεδίο εφαρμογής (τοπικό/εγκεκριμένο), κλάδο, commit και ένδειξη αλλαγών που δεν έχουν καταχωριστεί σε commit· οι οντότητες που ορίζονται μόνο σε αρχεία με αλλαγές που δεν έχουν καταχωριστεί σε commit επισημαίνονται ως
 > uncommittedOnly.
 
@@ -364,7 +364,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 | `exact` | λογική τιμή | `false` | Ακριβής αντιστοίχιση ονόματος, χωρίς διάκριση πεζών-κεφαλαίων. |
 | `page` | ακέραιος | `1` | |
 | `pageSize` | ακέραιος | `25` | Περιορίζεται στο εύρος 1–100. |
-| `branch`, `approvedOnly`, `committedOnly` | | | Δείτε [Φίλτρα τεκμηρίων](#common-filters). |
+| `branch`, `approvedOnly`, `committedOnly` | | | Δες [Φίλτρα τεκμηρίων](#common-filters). |
 
 **Αποτέλεσμα.** `page`, `pageSize`, `hasMore` και `entities[]` (συνόψεις οντοτήτων). Η απουσία αντιστοίχισης επιστρέφει κενή λίστα, όχι σφάλμα. Η σειρά:
 
@@ -389,11 +389,11 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
-| `entity` | συμβολοσειρά | **Υποχρεωτικό** | Κλειδί ή όνομα· δείτε [Κλειδιά οντοτήτων](#entity-keys). |
+| `entity` | συμβολοσειρά | **Υποχρεωτικό** | Κλειδί ή όνομα· δες [Κλειδιά οντοτήτων](#entity-keys). |
 | `projectIds` | συμβολοσειρά[] | όλα τα έργα με δικαίωμα ανάγνωσης | |
 | `includeInferred` | λογική τιμή | `false` | Όταν ενεργοποιείται, παρατίθενται και οι ανεπίλυτες αναφορές. |
 | `limit` | ακέραιος | `50` | Σχέσεις ανά κατεύθυνση, με περιορισμό στο εύρος 1–500. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δες παραπάνω. |
 
 **Αποτέλεσμα.** `entity` (σύνοψη), `definitions[]`, `outgoing[]`, `incoming[]` (σχέσεις), `children[]` (περιεχόμενες οντότητες, όπως οι
 στήλες ενός πίνακα), `truncated` (περισσότερες σχέσεις από το `limit`) και `notes[]`.
@@ -413,7 +413,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 | `includeInferred` | λογική τιμή | `false` | |
 | `includeUnresolved` | λογική τιμή | `false` | Προσθήκη ανεπίλυτων αναφορών ως κόμβων. |
 | `maxNodes` | ακέραιος | `100` | Περιορίζεται στο εύρος 1–1000. |
-| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δες παραπάνω. |
 
 **Αποτέλεσμα.** `root` (κόμβος), `direction`, `depth` (όπως εφαρμόστηκε), `nodes[]`, `edges[]`, `cycles[]` (λίστες κλειδιών), `unresolvedEdges[]`
 (έως 100), `completeness` και `includedCertainty`. Το `trace_dependencies` στο `module:<name>` ακολουθεί τις σχέσεις `depends_on` μεταξύ υποέργων.
@@ -432,7 +432,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 | `includeInferred` | boolean | `false` | |
 | `maxNodes` | integer | `100` | Επηρεαζόμενες οντότητες, περιορίζεται στο εύρος 1–1000. |
 | `includeDiagram` | boolean | `false` | Επιστρέφει επίσης ένα διάγραμμα Mermaid στο `mermaid`. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δες παραπάνω. |
 
 Μια αλλαγή σε μια οντότητα αλλάζει και τα μέρη της: η ανάλυση ξεκινά από την οντότητα **και** τα μέρη που περιέχει (τις στήλες ενός πίνακα, τα
 μέλη μιας κλάσης), τα οποία παρατίθενται στο `includedParts`.
@@ -450,10 +450,10 @@ source-backed evidence only. Absence of a result does not prove absence of a dep
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
 | `entity` | string | **Υποχρεωτικό** | Κλειδί ή όνομα. |
-| `direction` | string | `upstream` | `upstream`, `downstream` ή `both` (προσέξτε τη διαφορετική προεπιλογή). |
+| `direction` | string | `upstream` | `upstream`, `downstream` ή `both` (πρόσεξε τη διαφορετική προεπιλογή). |
 | `depth` | integer | `3` | Περιορίζεται στο εύρος 1–8. |
 | `includeInferred` | boolean | `false` | |
-| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δες παραπάνω. |
 
 **Αποτέλεσμα.** Κείμενο πηγής Mermaid (όχι JSON), για παράδειγμα:
 
@@ -475,7 +475,7 @@ flowchart LR
 > λύσεις και χώροι εργασίας με τα μέλη τους και τους φακέλους λύσης· ένα συνοπτικό δέντρο φακέλων με τα ευρετηριασμένα αρχεία ανά είδος· και τους φακέλους
 > πηγών που έχουν ρυθμιστεί στο ContextIndex. […] Τα δεδομένα προέρχονται από τα ευρετηριασμένα αρχεία δήλωσης δόμησης (.sln/.slnx, .csproj, package.json,
 > pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) και είναι επαληθευμένα. Περιορισμένο σε μέγεθος και οικονομικό ως προς τα token·
-> προσθέστε includePackages για να συμπεριλάβετε τα εξωτερικά πακέτα με τις εκδόσεις τους.
+> πρόσθεσε includePackages για να συμπεριλάβεις τα εξωτερικά πακέτα με τις εκδόσεις τους.
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
@@ -510,7 +510,7 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 > Χωρίς projectId: παραθέτει τα προσβάσιμα έργα με στατιστικά. Με projectId: φακέλους πηγών, κλάδο/commit Git, συνδέσεις με άλλα
 > έργα, στατιστικά εγγράφων/οντοτήτων/σχέσεων, μοντέλο ενσωματώσεων και μια σύντομη σύνοψη subProjects (ονόματα και τύπους των
 > υποέργων που βρέθηκαν στα αρχεία δήλωσης δόμησης). Οι ρυθμισμένοι φάκελοι πηγών δεν είναι τα υποέργα του έργου: για υποέργα,
-> λύσεις, λειτουργικές μονάδες, εξαρτήσεις μεταξύ τους και τη δομή φακέλων καλέστε το get_project_structure.
+> λύσεις, λειτουργικές μονάδες, εξαρτήσεις μεταξύ τους και τη δομή φακέλων κάλεσε το get_project_structure.
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
@@ -550,7 +550,7 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 > δόμησης), υπηρεσίες, διεργασίες παρασκηνίου, ελεγκτές API με τα τελικά σημεία τους, σημεία εισόδου, πρόσβαση σε δεδομένα, αντικείμενα βάσης δεδομένων και λειτουργίες, με
 > την επικοινωνία μεταξύ τους (συγκεντρωτικές σχέσεις με πλήθος και τεκμήρια). Οι ρόλοι επισημαίνονται ως επαληθευμένοι (επιλυμένος βασικός
 > τύπος πλαισίου), τεκμηριωμένοι ή συναγόμενοι (σύμβαση ονομασίας)· το crossBoundary επισημαίνει την επικοινωνία μεταξύ λειτουργικών μονάδων ή έργων. Περιορισμένο σε μέγεθος· οι μεγάλες
-> λειτουργικές μονάδες συμπτύσσονται (δώστε τα αναγνωριστικά τους στο expand). Για μια συνοπτική λίστα υποέργων, των εξαρτήσεών τους, των σημείων εισόδου και των δοκιμών χρησιμοποιήστε το
+> λειτουργικές μονάδες συμπτύσσονται (δώσε τα αναγνωριστικά τους στο expand). Για μια συνοπτική λίστα υποέργων, των εξαρτήσεών τους, των σημείων εισόδου και των δοκιμών χρησιμοποίησε το
 > get_project_structure.
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
@@ -558,7 +558,7 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 | `projectIds` | string[] | όλα τα αναγνώσιμα | |
 | `expand` | string[] | – | Αναγνωριστικά κόμβων λειτουργικών μονάδων ή ομάδων προς ανάπτυξη, από προηγούμενο αποτέλεσμα (για παράδειγμα `m:shop/backend`). |
 | `maxNodes` | integer | `150` | Περιορίζεται στο εύρος 1–1000. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δες παραπάνω. |
 
 **Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "architecture"`. Οι κόμβοι λειτουργικών μονάδων περιλαμβάνουν `role`, `roleCertainty`
 (`verified`, `documented` ή `inferred`) και `properties.boundary` (`folder` για φακέλους ανώτατου επιπέδου).
@@ -575,7 +575,7 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 | `path` | string | **Υποχρεωτικό** | `source/path`, μια διαδρομή ή ένα κλειδί εγγράφου. |
 | `direction` | string | `both` | `both`, `outgoing` (επίσης `downstream`) ή `incoming` (επίσης `upstream`). Διαφορετικά: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">Το direction πρέπει να είναι both, outgoing ή incoming.</span> |
 | `maxNodes` | integer | `150` | Περιορίζεται στο εύρος 1–1000. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δες παραπάνω. |
 
 **Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "files"` και `focusId` (ο κόμβος του αρχείου, για παράδειγμα
 `f:shop/backend/Orders.cs`). Οι φάκελοι πηγών εμφανίζονται ως κόμβοι ομάδων.
@@ -591,7 +591,7 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 |---|---|---|---|
 | `projectIds` | string[] | όλα τα αναγνώσιμα | |
 | `focusProjectId` | string | – | Παραθέτει τις σχέσεις μεταξύ έργων του συγκεκριμένου έργου ανά οντότητα. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δες παραπάνω. |
 
 **Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "cross-project"`· οι κόμβοι έργων περιλαμβάνουν `storage`, `status` και `counts`
 (`documents`, `entities`, `relations`). Με ένα μόνο αναγνώσιμο έργο, μια σημείωση αναφέρει <span class="ci-msg">Only one project is readable
@@ -601,7 +601,7 @@ or selected: there are no cross-project relations to show.</span>
 
 > Σύνοψη χρήσης tokens (μόνο ανάγνωση): για μια περίοδο, πόσες αναζητήσεις, κλήσεις εργαλείων, απαντήσεις συνομιλίας και αναγνώσεις API
 > επέστρεψαν πλαίσιο, τα tokens που επέστρεψαν, τα tokens που θα διάβαζε ένας πελάτης χωρίς το ευρετήριο (τα πλήρη αρχεία των αποτελεσμάτων,
-> μια συντηρητική εκτίμηση) και τα tokens που εξοικονομήθηκαν, ανά ημέρα και ανά κανάλι. Η δική σας χρήση· οι διαχειριστές βλέπουν όλη την
+> μια συντηρητική εκτίμηση) και τα tokens που εξοικονομήθηκαν, ανά ημέρα και ανά κανάλι. Η δική σου χρήση· οι διαχειριστές βλέπουν όλη την
 > εγκατάσταση και μπορούν να φιλτράρουν ανά έργο. Μόνο πλήθη: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
@@ -613,7 +613,7 @@ or selected: there are no cross-project relations to show.</span>
 `totals` (`calls`, `returnedTokens`, `naiveTokens`, `naiveCalls`, `naiveReturnedTokens`, `savedTokens`, `savedPercent`, `results`,
 `durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
 `totals`), `estimationMethod` και `estimationVersion`· για τους διαχειριστές επίσης `overhead` (το μετρημένο κόστος της συλλογής).
-Τα `returnedTokens` είναι χαρακτήρες / 4 (εκτίμηση), εκτός από τις απαντήσεις συνομιλίας, τις οποίες μέτρησε το μοντέλο συνομιλίας. Δείτε την
+Τα `returnedTokens` είναι χαρακτήρες / 4 (εκτίμηση), εκτός από τις απαντήσεις συνομιλίας, τις οποίες μέτρησε το μοντέλο συνομιλίας. Δες την
 [Ανάλυση tokens](../user-guide/token-analytics) για τον τρόπο υπολογισμού των αριθμών και για το τι αποθηκεύεται. Οι κλήσεις αυτού του
 εργαλείου δεν καταγράφονται οι ίδιες.
 
@@ -622,7 +622,7 @@ or selected: there are no cross-project relations to show.</span>
 > Ανάγνωση της κατάστασης έκδοσης αυτού του host του ContextIndex (επίσημη, ανάπτυξης ή τροποποιημένη).
 
 Χωρίς ορίσματα. **Αποτέλεσμα.** Το κείμενο `official`, `development` ή `modified` (όχι JSON). Την ίδια κατάσταση εμφανίζουν τα
-`GET /api/v1/admin/diagnostics` και `contextindex diagnostics`· τα πρόσθετα μπορούν να απαιτούν επίσημη έκδοση, δείτε τα
+`GET /api/v1/admin/diagnostics` και `contextindex diagnostics`· τα πρόσθετα μπορούν να απαιτούν επίσημη έκδοση, δες τα
 [Πρόσθετα](../administration/plugins.mdx).
 
 ## list_ui_contributions {#list_ui_contributions}
@@ -633,14 +633,14 @@ or selected: there are no cross-project relations to show.</span>
 > στο API ή στο CLI. Κενό χωρίς επιλεγμένο πρόσθετο με άδεια.
 
 Χωρίς ορίσματα. **Αποτέλεσμα.** Μια λίστα με `key`, `point`, `pluginId`, `pluginName`, `id`, `kind`, `title`, `description`, `slot`, `audience`,
-`icon`, `uiId`, `route`, `order`, `hidden`, `available` και `problem`. Δείτε τις [Σελίδες, κάρτες και θέματα προσθέτων](../administration/plugin-ui.mdx).
+`icon`, `uiId`, `route`, `order`, `hidden`, `available` και `problem`. Δες τις [Σελίδες, κάρτες και θέματα προσθέτων](../administration/plugin-ui.mdx).
 
 ## list_plugin_data {#list_plugin_data}
 
 > Παράθεση όσων αποθήκευσαν τα πρόσθετα στον χώρο αποθήκευσης δεδομένων τους (API προσθέτων 1.6), μόνο για ανάγνωση. Χωρίς pluginId: ανά πρόσθετο το πλήθος
 > καταχωρίσεων, το μέγεθος, τα έργα και αν μπορεί να γράφει (το writable είναι false μετά τη λήξη της άδειάς του: τα δεδομένα παραμένουν αναγνώσιμα). Με pluginId: οι
-> καταχωρίσεις (έργο, συλλογή, κλειδί, είδος, μέγεθος, SHA-256, έκδοση, ETag, ετικέτες, χρόνοι· ποτέ οι τιμές) σε σελίδες (δώστε το next ως after).
-> Οι διαχειριστές βλέπουν κάθε καταχώριση, οι άλλοι καλούντες τις καταχωρίσεις των έργων που επιτρέπεται να διαβάζουν. Διαβάστε τις τιμές με το export_plugin_data.
+> καταχωρίσεις (έργο, συλλογή, κλειδί, είδος, μέγεθος, SHA-256, έκδοση, ETag, ετικέτες, χρόνοι· ποτέ οι τιμές) σε σελίδες (δώσε το next ως after).
+> Οι διαχειριστές βλέπουν κάθε καταχώριση, οι άλλοι καλούντες τις καταχωρίσεις των έργων που επιτρέπεται να διαβάζουν. Διάβασε τις τιμές με το export_plugin_data.
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
@@ -652,13 +652,13 @@ or selected: there are no cross-project relations to show.</span>
 | `limit` | integer | `50` | το πολύ 500 καταχωρίσεις ανά σελίδα |
 | `after` | string | – | Η τιμή `next` της προηγούμενης σελίδας |
 
-Δείτε τα [Δεδομένα πρόσθετων](../administration/plugin-data.mdx).
+Δες τα [Δεδομένα πρόσθετων](../administration/plugin-data.mdx).
 
 ## export_plugin_data {#export_plugin_data}
 
 > Εξαγωγή των αποθηκευμένων καταχωρίσεων ενός πρόσθετου με τις τιμές τους (API προσθέτων 1.6), μόνο για ανάγνωση και με καταγραφή ελέγχου: τιμές JSON ως JSON (json), δυαδικές τιμές ως
 > Base64 (base64), με έργο, συλλογή, κλειδί, έκδοση, ETag, ετικέτες και χρόνους. Το πολύ limit καταχωρίσεις και περίπου ένα megabyte τιμών ανά
-> κλήση (valuesTruncated: ορισμένες τιμές παραλείφθηκαν· ζητήστε λιγότερες καταχωρίσεις)· δώστε το next ως after για την επόμενη σελίδα. Λειτουργεί μετά τη λήξη της
+> κλήση (valuesTruncated: ορισμένες τιμές παραλείφθηκαν· ζήτησε λιγότερες καταχωρίσεις)· δώσε το next ως after για την επόμενη σελίδα. Λειτουργεί μετά τη λήξη της
 > άδειας ενός πρόσθετου. Οι διαχειριστές βλέπουν κάθε καταχώριση, οι άλλοι καλούντες τις καταχωρίσεις των έργων που επιτρέπεται να διαβάζουν.
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
@@ -677,7 +677,7 @@ or selected: there are no cross-project relations to show.</span>
 τον πάροχο στα [Σημεία επέκτασης](../administration/plugins.mdx#extension-points) και η άδειά του το επιτρέπει· ένα πρόσθετο δεν μπορεί να αντικαταστήσει ένα
 ενσωματωμένο εργαλείο. Τα εργαλεία προσθέτων που μόνο διαβάζουν είναι διαθέσιμα σε κάθε καλούντα. Τα εργαλεία προσθέτων που αλλάζουν δεδομένα παρατίθενται και μπορούν να κληθούν μόνο
 στο `/mcp`, με κλειδί API ή token OAuth που φέρει το εύρος `mcp:write`, και ενεργούν εντός των έργων που επιτρέπεται να διαχειρίζεται ο χρήστης· ο τοπικός
-διακομιστής stdio δεν τα παρέχει ποτέ. Κάθε κλήση εργαλείου πρόσθετου καταγράφεται στο αρχείο ελέγχου (`plugin.mcp-tool-called`, `plugin.mcp-tool-denied`). Δείτε
+διακομιστής stdio δεν τα παρέχει ποτέ. Κάθε κλήση εργαλείου πρόσθετου καταγράφεται στο αρχείο ελέγχου (`plugin.mcp-tool-called`, `plugin.mcp-tool-denied`). Δες
 [Ποιοι μπορούν να το καλούν](./remote-mcp.md#authentication).
 
 ## Σφάλματα {#errors}
@@ -689,7 +689,7 @@ or selected: there are no cross-project relations to show.</span>
 | Μήνυμα | Αιτία |
 |---|---|
 | <span class="ci-msg">Καμία ευρετηριασμένη οντότητα δεν ταιριάζει με '…'.</span> | Δεν υπάρχει οντότητα με αυτό το κλειδί ή όνομα (στα έργα με πρόσβαση ανάγνωσης, μετά την εφαρμογή των φίλτρων). |
-| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Αμφίσημο όνομα· δείτε τα [Κλειδιά οντοτήτων](#entity-keys). |
+| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Αμφίσημο όνομα· δες τα [Κλειδιά οντοτήτων](#entity-keys). |
 | <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | Κενό ή υπερβολικά μεγάλο `entity`. |
 | <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Άγνωστο ή απενεργοποιημένο έργο ή έργο χωρίς πρόσβαση ανάγνωσης. |
 | <span class="ci-msg">The query must contain 1-1000 characters.</span> | Κενό ή υπερβολικά μεγάλο `query`. |
@@ -699,7 +699,7 @@ or selected: there are no cross-project relations to show.</span>
 | <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">Το direction πρέπει να είναι both, outgoing ή incoming.</span> | Μη έγκυρο `direction` (`get_file_dependencies`). |
 | <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">Το minimumCertainty πρέπει να είναι verified, documented ή inferred.</span> | Μη έγκυρο `minimumCertainty`. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` χωρίς καθορισμένο έγγραφο. |
-| <span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span> | Άγνωστο έγγραφο ή έγγραφο χωρίς πρόσβαση ανάγνωσης. |
+| <span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχεις πρόσβαση σε αυτό.</span> | Άγνωστο έγγραφο ή έγγραφο χωρίς πρόσβαση ανάγνωσης. |
 | <span class="ci-msg">Authentication is required.</span> | Ο λογαριασμός του καλούντος κατέστη μη χρησιμοποιήσιμος (για παράδειγμα, κλειδώθηκε), ενώ το διαπιστευτήριο εξακολουθούσε να γίνεται αποδεκτό. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Μη αναμενόμενο σφάλμα διακομιστή· οι λεπτομέρειες βρίσκονται μόνο στο αρχείο καταγραφής του διακομιστή. |
 
@@ -721,10 +721,10 @@ or selected: there are no cross-project relations to show.</span>
 |---|---|
 | `trace_relations` (`entityId`· άμεσες, τεκμηριωμένες υποψήφιες σχέσεις) | `get_entity_relationships` (άμεσες σχέσεις με βεβαιότητα και τεκμήρια) ή `trace_dependencies` (πολλαπλών επιπέδων) |
 | `get_index_statistics` | `get_project_information` (στατιστικά) και `get_indexing_status` (εκτελέσεις, ενσωματώσεις σε εκκρεμότητα, προβλήματα) |
-| `allProjects=true` στο `search_knowledge` | Παραλείψτε το `projectIds`: γίνεται αναζήτηση σε κάθε έργο με πρόσβαση ανάγνωσης |
+| `allProjects=true` στο `search_knowledge` | Παράλειψε το `projectIds`: γίνεται αναζήτηση σε κάθε έργο με πρόσβαση ανάγνωσης |
 | `projectId` στα `search_knowledge` / `find_entities`, με αυτόματη προσθήκη σχετικών έργων | `projectIds` (πίνακας)· συνδεδεμένα έργα μόνο με `includeLinkedProjects=true` |
 | `includeCandidates` στα `analyze_impact` / `get_impact_diagram` | `includeInferred` |
-| `entityId` (`<project>:table:<name>`) | `entity`: ένα κλειδί (`table:sales.orders`) ή ένα όνομα· περιορίστε τα έργα με το `projectIds` |
+| `entityId` (`<project>:table:<name>`) | `entity`: ένα κλειδί (`table:sales.orders`) ή ένα όνομα· περιόρισε τα έργα με το `projectIds` |
 | `limit` | `pageSize` + `page` (αναζήτηση, `find_entities`), `maxNodes` (εργαλεία γράφων), `limit` (`get_entity_relationships`) |
 | `get_document` με `id` / `full` | `documentId` ή `projectId` + `path`, με `startLine` / `endLine` / `maxLines` |
 | Σφάλματα ως `{ "error": … }` με `isError: false` | Σφάλματα ως αποτελέσματα εργαλείων με `isError: true` |

@@ -1,6 +1,6 @@
 ---
 title: "Εγκατάσταση"
-description: "Επιλέξτε πώς θα εγκαταστήσετε το ContextIndex: αρχείο έκδοσης ανά πλατφόρμα, Docker, SQLite ή PostgreSQL· τι εγκαθίσταται και πού."
+description: "Επίλεξε πώς θα εγκαταστήσεις το ContextIndex: αρχείο έκδοσης ανά πλατφόρμα, Docker, SQLite ή PostgreSQL· τι εγκαθίσταται και πού."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,18 +11,18 @@ description: "Επιλέξτε πώς θα εγκαταστήσετε το Conte
 την εκκίνηση ενός κοντέινερ. Το συμπιεσμένο αρχείο δεν απαιτεί πρόγραμμα εγκατάστασης, καταχώριση στο μητρώο ή αλλαγή σε όλο το σύστημα: το πρόγραμμα είναι ένας φάκελος και
 όλα όσα αποθηκεύει βρίσκονται στον **κατάλογο δεδομένων** του.
 
-## Επιλέξτε την εγκατάστασή σας {#choose-your-installation}
+## Επίλεξε την εγκατάστασή σου {#choose-your-installation}
 
 | Περίπτωση | Εγκατάσταση | Βάση δεδομένων | Λειτουργία |
 |---|---|---|---|
-| Ο προσωπικός σας υπολογιστής με Windows | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Τοπικός |
-| Ο προσωπικός σας σταθμός εργασίας με Linux | [Linux](./installation/linux) | SQLite | Τοπική |
+| Ο προσωπικός σου υπολογιστής με Windows | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Τοπικός |
+| Ο προσωπικός σου σταθμός εργασίας με Linux | [Linux](./installation/linux) | SQLite | Τοπική |
 | Ένας Mac με Apple Silicon | [macOS](./installation/macos) | SQLite | Τοπική |
-| Μια γρήγορη δοκιμή ή τα κοντέινερ αποτελούν τη συνήθη πρακτική σας | [Docker](./installation/docker) | SQLite | Τοπική |
+| Μια γρήγορη δοκιμή ή τα κοντέινερ αποτελούν τη συνήθη πρακτική σου | [Docker](./installation/docker) | SQLite | Τοπική |
 | Ένας διακομιστής για μια ομάδα | [Linux](./installation/linux) με υπηρεσία systemd ή [Docker](./installation/docker) με το αρχείο επικάλυψης PostgreSQL | [PostgreSQL με pgvector](./installation/postgresql) | [Κεντρική](./administration/deployment-modes) |
 
 Όλες οι εγκαταστάσεις έχουν τις ίδιες δυνατότητες. Η επιτάχυνση GPU της τοπικής Συνομιλίας AI είναι διαθέσιμη μόνο στα συμπιεσμένα αρχεία έκδοσης για
-Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματος](./getting-started/system-requirements#gpu-optional))· στα Windows ARM64 εκτελείται
+Windows x64 και Linux x64 (δες [Απαιτήσεις συστήματος](./getting-started/system-requirements#gpu-optional))· στα Windows ARM64 εκτελείται
 στη CPU. Τα Mac με Intel λαμβάνουν μόνο τον [πράκτορα πελάτη](./installation/client-agent), όχι τον διακομιστή
 ([Windows ARM64 και Mac με Intel](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
@@ -30,9 +30,9 @@ Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματ�
 
 | Μέρος | Τοποθεσία | Αντικαθίσταται κατά την αναβάθμιση |
 |---|---|---|
-| Το πρόγραμμα: `web/` (web host) και `cli/` (εργαλείο γραμμής εντολών και τοπικός διακομιστής MCP) | Ο φάκελος στον οποίο εξάγετε το συμπιεσμένο αρχείο ή η εικόνα του κοντέινερ | ναι: νέος φάκελος ανά έκδοση |
+| Το πρόγραμμα: `web/` (web host) και `cli/` (εργαλείο γραμμής εντολών και τοπικός διακομιστής MCP) | Ο φάκελος στον οποίο εξάγεις το συμπιεσμένο αρχείο ή η εικόνα του κοντέινερ | ναι: νέος φάκελος ανά έκδοση |
 | Τα δεδομένα: βάσεις δεδομένων, κλειδοθήκη, μοντέλα, κατοπτρισμοί Git, πρόσθετα, αντίγραφα ασφαλείας | Ο [κατάλογος δεδομένων](./administration/data-directory) | όχι: παραμένουν και αναβαθμίζονται στην ίδια θέση |
-| Βάσεις δεδομένων PostgreSQL (μόνο με το PostgreSQL) | Ο διακομιστής PostgreSQL σας | όχι: αναβαθμίζονται με την εντολή `contextindex migrate --confirm-backup` |
+| Βάσεις δεδομένων PostgreSQL (μόνο με το PostgreSQL) | Ο διακομιστής PostgreSQL σου | όχι: αναβαθμίζονται με την εντολή `contextindex migrate --confirm-backup` |
 
 Ο προεπιλεγμένος κατάλογος δεδομένων:
 
@@ -43,8 +43,8 @@ Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματ�
 | Linux | `$XDG_DATA_HOME/contextindex`, διαφορετικά `~/.local/share/contextindex` |
 | Docker | `/data` μέσα στο κοντέινερ (ο τόμος `contextindex-data`) |
 
-Η προεπιλογή εξαρτάται από τον **λογαριασμό χρήστη** που εκτελεί το ContextIndex. Για να χρησιμοποιήσετε άλλον φάκελο, ορίστε τη μεταβλητή περιβάλλοντος
-`ContextIndex__DataDirectory` (ή `CONTEXTINDEX_DATA`) για τον web host **και** για το CLI και τον διακομιστή MCP ή περάστε το `--data <folder>`
+Η προεπιλογή εξαρτάται από τον **λογαριασμό χρήστη** που εκτελεί το ContextIndex. Για να χρησιμοποιήσεις άλλον φάκελο, όρισε τη μεταβλητή περιβάλλοντος
+`ContextIndex__DataDirectory` (ή `CONTEXTINDEX_DATA`) για τον web host **και** για το CLI και τον διακομιστή MCP ή πέρασε το `--data <folder>`
 στο CLI.
 
 ## Πακέτα εγκατάστασης {#installer-packages}
@@ -62,8 +62,8 @@ Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματ�
 
 Όλα τα πακέτα αναφέρονται στο `SHA256SUMS.txt` ([Επαλήθευση λήψης](./installation/verify-download)). Οι εντολές και ό,τι κάνει κάθε πακέτο
 περιγράφονται στις σελίδες των πλατφορμών: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
-[Linux](./installation/linux#installer-package). Η υπηρεσία έχει **δικό της κατάλογο δεδομένων**, όχι τον κατάλογο του λογαριασμού χρήστη σας, και
-η αφαίρεση ενός πακέτου δεν τον διαγράφει ποτέ. Για προσωπική χρήση με τον δικό σας λογαριασμό, όπου το ContextIndex διατηρεί τον κατάλογο δεδομένων σας (και, στα
+[Linux](./installation/linux#installer-package). Η υπηρεσία έχει **δικό της κατάλογο δεδομένων**, όχι τον κατάλογο του λογαριασμού χρήστη σου, και
+η αφαίρεση ενός πακέτου δεν τον διαγράφει ποτέ. Για προσωπική χρήση με τον δικό σου λογαριασμό, όπου το ContextIndex διατηρεί τον κατάλογο δεδομένων σου (και, στα
 Windows, την GPU), το συμπιεσμένο αρχείο παραμένει η καλύτερη επιλογή. Οι εγκαταστάσεις με πακέτο αναβαθμίζονται με τον διαχειριστή πακέτων ή με ένα νεότερο
 πρόγραμμα εγκατάστασης ([Αναβάθμιση](./installation/upgrading#installer-packages)). Ο ενημερωτής της εφαρμογής δεν τις αντικαθιστά.
 
@@ -82,7 +82,7 @@ Windows, την GPU), το συμπιεσμένο αρχείο παραμένε�
 | `SHA256SUMS.txt` | Το άθροισμα ελέγχου SHA-256 κάθε αρχείου της έκδοσης |
 | `SHA256SUMS.txt.sigstore.json` | Η υπογραφή Sigstore χωρίς κλειδί του `SHA256SUMS.txt` |
 | `*.spdx.json` | Κατάλογοι συστατικών λογισμικού (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | Το CLI ως εργαλείο .NET: ένα πακέτο παραπομπής και ένα πακέτο ανά πλατφόρμα (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Προαιρετικό, για συστήματα με το .NET 11 SDK· δείτε [Αναφορά CLI](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | Το CLI ως εργαλείο .NET: ένα πακέτο παραπομπής και ένα πακέτο ανά πλατφόρμα (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Προαιρετικό, για συστήματα με το .NET 11 SDK· δες [Αναφορά CLI](../cli/index.md#net-tool) |
 
 Ένα συμπιεσμένο αρχείο περιέχει έναν φάκελο:
 
@@ -98,7 +98,7 @@ contextindex-<version>-<platform>/
 ```
 
 Τα συμπιεσμένα αρχεία είναι **αυτοτελή** (περιλαμβάνουν το περιβάλλον εκτέλεσης .NET 11· δεν χρειάζεται να εγκατασταθεί τίποτε άλλο) και **δεν αποτελούνται από ένα μόνο αρχείο**: οι
-εγγενείς βιβλιοθήκες και τα πρόσθετα φορτώνονται από τον φάκελο, οπότε διατηρήστε όλα τα περιεχόμενά του μαζί.
+εγγενείς βιβλιοθήκες και τα πρόσθετα φορτώνονται από τον φάκελο, οπότε διατήρησε όλα τα περιεχόμενά του μαζί.
 
 ### Επαλήθευση της λήψης {#verify-the-download}
 
@@ -116,22 +116,22 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 
 :::note[Υπογραφή κώδικα]
 
-Τα δυαδικά αρχεία macOS φέρουν υπογραφή ad-hoc, χωρίς επικύρωση από την Apple: το macOS τα αποκλείει μέχρι να αφαιρέσετε το χαρακτηριστικό καραντίνας (δείτε
+Τα δυαδικά αρχεία macOS φέρουν υπογραφή ad-hoc, χωρίς επικύρωση από την Apple: το macOS τα αποκλείει μέχρι να αφαιρέσεις το χαρακτηριστικό καραντίνας (δες
 [macOS](./installation/macos#gatekeeper-and-quarantine)). Τα δυαδικά αρχεία Windows δεν φέρουν υπογραφή Authenticode: το Windows SmartScreen ενδέχεται να εμφανίσει προειδοποίηση όταν τα
-εκκινήσετε για πρώτη φορά (δείτε [Windows](./installation/windows#smartscreen)). Και οι δύο προειδοποιήσεις εξηγούνται στη σελίδα
+εκκινήσεις για πρώτη φορά (δες [Windows](./installation/windows#smartscreen)). Και οι δύο προειδοποιήσεις εξηγούνται στη σελίδα
 [Επαλήθευση λήψης](./installation/verify-download#windows-smartscreen).
 
 :::
 
 ## Τα βήματα κάθε εγκατάστασης {#the-steps-of-every-installation}
 
-1. Εγκαταστήστε το πρόγραμμα (εξαγάγετε το συμπιεσμένο αρχείο ή λάβετε την εικόνα).
-2. Εκκινήστε τον web host και ανοίξτε το `http://127.0.0.1:5184`.
-3. Ολοκληρώστε την [αρχική ρύθμιση](./getting-started/first-run-setup): επιλέξτε τη βάση δεδομένων και δημιουργήστε τον διαχειριστή.
-4. Προαιρετικά: λάβετε το μοντέλο ενσωματώσεων (Τεχνητή νοημοσύνη → Μοντέλα & ενσωματώσεις) για σημασιολογική αναζήτηση.
-5. Προσθέστε έργα, ευρετηριάστε τα και συνδέστε τους πράκτορες προγραμματισμού σας ([Γρήγορη εκκίνηση](./getting-started/quick-start)).
-6. Για μόνιμη χρήση: εκτελέστε το ContextIndex [ως υπηρεσία](./administration/running-as-a-service) (`contextindex service install` σε
-   Windows και Linux) ή κατά τη σύνδεση και προγραμματίστε τη δημιουργία [αντιγράφων ασφαλείας](./installation/backup-and-restore).
+1. Εγκατάστησε το πρόγραμμα (εξάγαγε το συμπιεσμένο αρχείο ή λάβε την εικόνα).
+2. Εκκίνησε τον web host και άνοιξε το `http://127.0.0.1:5184`.
+3. Ολοκλήρωσε την [αρχική ρύθμιση](./getting-started/first-run-setup): επίλεξε τη βάση δεδομένων και δημιούργησε τον διαχειριστή.
+4. Προαιρετικά: λάβε το μοντέλο ενσωματώσεων (Τεχνητή νοημοσύνη → Μοντέλα & ενσωματώσεις) για σημασιολογική αναζήτηση.
+5. Πρόσθεσε έργα, ευρετηρίασέ τα και σύνδεσε τους πράκτορες προγραμματισμού σου ([Γρήγορη εκκίνηση](./getting-started/quick-start)).
+6. Για μόνιμη χρήση: εκτέλεσε το ContextIndex [ως υπηρεσία](./administration/running-as-a-service) (`contextindex service install` σε
+   Windows και Linux) ή κατά τη σύνδεση και προγραμμάτισε τη δημιουργία [αντιγράφων ασφαλείας](./installation/backup-and-restore).
 
 ## Σελίδες αυτής της ενότητας {#pages-of-this-section}
 

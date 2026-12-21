@@ -1,6 +1,6 @@
 ---
 title: "Πελάτες OAuth"
-description: "Καταχωρίστε τους πελάτες MCP, τους πράκτορες CLI και τις επεκτάσεις IDE που μπορούν να συνδέουν χρήστες μέσω OAuth και να αποκτούν πρόσβαση μόνο για ανάγνωση (ή, με το εύρος mcp:write, σε εργαλεία MCP προσθέτων που αλλάζουν δεδομένα): όλα τα πεδία, οι κανόνες για τα URI ανακατεύθυνσης, η δυναμική καταχώριση, η σελίδα συγκατάθεσης και τα μηνύματα."
+description: "Καταχώρισε τους πελάτες MCP, τους πράκτορες CLI και τις επεκτάσεις IDE που μπορούν να συνδέουν χρήστες μέσω OAuth και να αποκτούν πρόσβαση μόνο για ανάγνωση (ή, με το εύρος mcp:write, σε εργαλεία MCP προσθέτων που αλλάζουν δεδομένα): όλα τα πεδία, οι κανόνες για τα URI ανακατεύθυνσης, η δυναμική καταχώριση, η σελίδα συγκατάθεσης και τα μηνύματα."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -15,7 +15,7 @@ import Screenshot from '@site/src/components/Screenshot';
 για αυτόν τον σκοπό: ο πελάτης ανοίγει το πρόγραμμα περιήγησης, ο χρήστης συνδέεται και επιτρέπει την πρόσβαση και ο πελάτης λαμβάνει ένα token για το τελικό σημείο MCP και
 το API ανάγνωσης.
 
-Ανοίξτε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Προγραμματιστές → Πελάτες OAuth** (διεύθυνση `/admin/oauth-clients`). Μόνο οι διαχειριστές μπορούν να τη δουν· η
+Άνοιξε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Προγραμματιστές → Πελάτες OAuth** (διεύθυνση `/admin/oauth-clients`). Μόνο οι διαχειριστές μπορούν να τη δουν· η
 σελίδα [Ενοποιήσεις & MCP](../user-guide/integrations#your-credentials) περιλαμβάνει σύνδεσμο προς αυτήν για τους διαχειριστές.
 
 <Screenshot
@@ -28,10 +28,10 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="OAuthNewClient">Καταχώριση πελάτη</span> (ή <span class="ci-ui" data-key="OAuthEditClient">Επεξεργασία πελάτη</span>): η φόρμα. Δείτε την ενότητα
+1. <span class="ci-ui" data-key="OAuthNewClient">Καταχώριση πελάτη</span> (ή <span class="ci-ui" data-key="OAuthEditClient">Επεξεργασία πελάτη</span>): η φόρμα. Δες την ενότητα
    [Καταχώριση πελάτη](#registering-a-client).
-2. <span class="ci-ui" data-key="OAuthConnectionInfo">Σύνδεση πελατών MCP</span>: οι διευθύνσεις που χρειάζεται ένας πελάτης. Δείτε την ενότητα [Σύνδεση πελατών MCP](#connecting-mcp-clients).
-3. <span class="ci-ui" data-key="OAuthRegisteredClients">Καταχωρισμένοι πελάτες</span>: όλοι οι πελάτες, με τα URI ανακατεύθυνσής τους. Δείτε την ενότητα [Καταχωρισμένοι πελάτες](#registered-clients).
+2. <span class="ci-ui" data-key="OAuthConnectionInfo">Σύνδεση πελατών MCP</span>: οι διευθύνσεις που χρειάζεται ένας πελάτης. Δες την ενότητα [Σύνδεση πελατών MCP](#connecting-mcp-clients).
+3. <span class="ci-ui" data-key="OAuthRegisteredClients">Καταχωρισμένοι πελάτες</span>: όλοι οι πελάτες, με τα URI ανακατεύθυνσής τους. Δες την ενότητα [Καταχωρισμένοι πελάτες](#registered-clients).
 
 Ο υπότιτλος αναφέρει <span class="ci-ui" data-key="OAuthClientsSubtitle">Εφαρμογές (πελάτες MCP, πράκτορες CLI, επεκτάσεις IDE) που μπορούν να ζητούν πρόσβαση εκ μέρους χρηστών: μόνο για ανάγνωση ή, με το εύρος mcp:write, και μέσω εργαλείων MCP πρόσθετων που αλλάζουν δεδομένα.</span>
 
@@ -39,7 +39,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Και τα δύο παρέχουν την ίδια πρόσβαση: μόνο για ανάγνωση, εκτός αν επιλέχθηκε το `mcp:write` για το κλειδί ή επιτράπηκε για το token. Ένα **Κλειδί API** δημιουργείται από τον χρήστη και επικολλάται στον πελάτη· λειτουργεί με κάθε πελάτη. Το **OAuth**
 απαιτεί έναν πελάτη που το υποστηρίζει (πολλοί πελάτες MCP το υποστηρίζουν): ο χρήστης συνδέεται μέσω του προγράμματος περιήγησης, δεν αντιγράφεται τίποτα και η πρόσβαση τερματίζεται
-όταν ο χρήστης αλλάξει τον κωδικό πρόσβασής του ή ένας διαχειριστής αφαιρέσει τον πελάτη. Δείτε τη σελίδα [Πρόσβαση API](../user-guide/api-access).
+όταν ο χρήστης αλλάξει τον κωδικό πρόσβασής του ή ένας διαχειριστής αφαιρέσει τον πελάτη. Δες τη σελίδα [Πρόσβαση API](../user-guide/api-access).
 
 :::
 
@@ -95,7 +95,7 @@ import Screenshot from '@site/src/components/Screenshot';
 1. <span class="ci-ui" data-key="OAuthMcpUrl">Τελικό σημείο MCP</span>: `<base URL>/mcp`. Αυτό είναι το μόνο που χρειάζονται οι περισσότεροι πελάτες: βρίσκουν τα υπόλοιπα μόνοι τους.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Μεταδεδομένα διακομιστή εξουσιοδότησης</span>: `<base URL>/.well-known/oauth-authorization-server`, για πελάτες που
    ρυθμίζονται χειροκίνητα.
-3. Η κατάσταση της **δυναμικής καταχώρισης πελατών**: <span class="ci-ui" data-key="OAuthDcrDisabled">Η δυναμική καταχώριση πελατών είναι απενεργοποιημένη· καταχωρίστε τους πελάτες
+3. Η κατάσταση της **δυναμικής καταχώρισης πελατών**: <span class="ci-ui" data-key="OAuthDcrDisabled">Η δυναμική καταχώριση πελατών είναι απενεργοποιημένη· καταχώρισε τους πελάτες
    εδώ.</span> (προεπιλογή) ή, όταν το επιτρέπει η ρύθμιση, <span class="ci-ui" data-key="OAuthDcrEnabled">Η δυναμική καταχώριση πελατών είναι ενεργοποιημένη (μόνο URI ανακατεύθυνσης loopback/HTTPS).</span> (ως προειδοποίηση).
 
 Η βασική URL είναι η `ContextIndex:PublicBaseUrl` όταν έχει οριστεί, διαφορετικά είναι η διεύθυνση με την οποία ανοίχτηκε η σελίδα.
@@ -108,7 +108,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - μπορούν να χρησιμοποιούν μόνο URI ανακατεύθυνσης HTTPS ή HTTP βρόχου επιστροφής (χωρίς σχήματα ιδιωτικής χρήσης) και γίνονται δεκτοί μόνο δημόσιοι πελάτες χωρίς μυστικό·
 - εμφανίζονται στη λίστα με τη σήμανση <span class="ci-ui" data-key="OAuthDynamicClient">δυναμικός</span> (παραμένουν στη λίστα όταν η καταχώριση απενεργοποιηθεί ξανά)· το αρχείο ελέγχου καταγράφει
   το `oauth.client-registered` με τον εκτελούντα `anonymous`·
-- εμφανίζουν πάντα τη σελίδα συγκατάθεσης, με μια προειδοποίηση (δείτε παρακάτω), και η άδεια πρόσβασής τους δεν απομνημονεύεται ποτέ.
+- εμφανίζουν πάντα τη σελίδα συγκατάθεσης, με μια προειδοποίηση (δες παρακάτω), και η άδεια πρόσβασής τους δεν απομνημονεύεται ποτέ.
 
 Η απενεργοποίηση είναι η ασφαλέστερη επιλογή: οποιοσδήποτε μπορεί να αποκτήσει πρόσβαση στον διακομιστή θα μπορούσε να καταχωρίσει έναν πελάτη και να προσπαθήσει να παραπλανήσει έναν χρήστη ώστε να του επιτρέψει την πρόσβαση.
 
@@ -131,7 +131,7 @@ import Screenshot from '@site/src/components/Screenshot';
 1. <span class="ci-ui" data-key="OAuthDynamicClient">δυναμικός</span>: ο πελάτης καταχωρίστηκε αυτόματα.
 2. <span class="ci-ui" data-key="OAuthClientId">Client ID</span>.
 3. <span class="ci-ui" data-key="OAuthRedirectUris">URI ανακατεύθυνσης</span>, ένα ανά γραμμή.
-4. Η <span class="ci-ui" data-key="Edit">Επεξεργασία</span> (μολύβι) φορτώνει τον πελάτη στη φόρμα: μπορείτε να αλλάξετε το εμφανιζόμενο όνομα και τα URI ανακατεύθυνσης. Η <span class="ci-ui" data-key="Delete">Διαγραφή</span> (κάδος) ρωτά
+4. Η <span class="ci-ui" data-key="Edit">Επεξεργασία</span> (μολύβι) φορτώνει τον πελάτη στη φόρμα: μπορείς να αλλάξεις το εμφανιζόμενο όνομα και τα URI ανακατεύθυνσης. Η <span class="ci-ui" data-key="Delete">Διαγραφή</span> (κάδος) ρωτά
    <span class="ci-msg" data-key="OAuthDeleteConfirm">Διαγραφή του …; Οι συναινέσεις και τα tokens του ανακαλούνται αμέσως.</span> και επιβεβαιώνει με το μήνυμα <span class="ci-msg" data-key="OAuthClientDeleted">Ο πελάτης … διαγράφηκε.</span> Η σύνδεση κάθε χρήστη μέσω αυτού του πελάτη τερματίζεται αμέσως.
 
 Όταν δεν υπάρχουν πελάτες: <span class="ci-ui" data-key="OAuthNoClients">Δεν υπάρχουν καταχωρισμένοι πελάτες OAuth.</span>
@@ -154,12 +154,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Πάνω από τις επισημάνσεις: <span class="ci-ui">Η εφαρμογή … ζητά πρόσβαση στο ContextIndex ως ….</span> με το εμφανιζόμενο όνομα του πελάτη και το όνομα χρήστη.
 
-1. <span class="ci-ui">Client ID …· θα επιστρέψετε στο ….</span>: το αναγνωριστικό πελάτη και η προέλευση του URI ανακατεύθυνσης. Αν αυτή δεν είναι η
-   εφαρμογή που εκκινήσατε, αρνηθείτε.
-2. Τα πεδία πρόσβασης, το καθένα με τη σημασία του: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">αναζήτηση και ανάγνωση της γνώσης των έργων σας</span>, `openid`
-   <span class="ci-ui" data-key="OAuthScopeOpenId">επιβεβαίωση της ταυτότητάς σας</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">το όνομα χρήστη σας</span>, `offline_access`
+1. <span class="ci-ui">Client ID …· θα επιστρέψεις στο ….</span>: το αναγνωριστικό πελάτη και η προέλευση του URI ανακατεύθυνσης. Αν αυτή δεν είναι η
+   εφαρμογή που εκκίνησες, αρνήσου.
+2. Τα πεδία πρόσβασης, το καθένα με τη σημασία του: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">αναζήτηση και ανάγνωση της γνώσης των έργων σου</span>, `openid`
+   <span class="ci-ui" data-key="OAuthScopeOpenId">επιβεβαίωση της ταυτότητάς σου</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">το όνομα χρήστη σου</span>, `offline_access`
    <span class="ci-ui" data-key="OAuthScopeOffline">διατήρηση της σύνδεσης μέχρι την ανάκληση (refresh tokens)</span>. Το `contextindex.read` αποτελεί πάντα μέρος του αιτήματος.
-3. <span class="ci-ui" data-key="OAuthConsentReadOnly">Η πρόσβαση είναι μόνο για ανάγνωση: η εφαρμογή μπορεί να αναζητά και να διαβάζει τα έργα στα οποία έχετε πρόσβαση, αλλά δεν μπορεί ποτέ να αλλάξει δεδομένα ή να διαχειριστεί το ContextIndex. Η πρόσβαση λήγει όταν αλλάξετε τον κωδικό πρόσβασής σας ή όταν ένας διαχειριστής αφαιρέσει την εφαρμογή.</span>
+3. <span class="ci-ui" data-key="OAuthConsentReadOnly">Η πρόσβαση είναι μόνο για ανάγνωση: η εφαρμογή μπορεί να αναζητά και να διαβάζει τα έργα στα οποία έχεις πρόσβαση, αλλά δεν μπορεί ποτέ να αλλάξει δεδομένα ή να διαχειριστεί το ContextIndex. Η πρόσβαση λήγει όταν αλλάξεις τον κωδικό πρόσβασής σου ή όταν ένας διαχειριστής αφαιρέσει την εφαρμογή.</span>
 4. <span class="ci-ui" data-key="OAuthConsentDeny">Άρνηση</span> ή <span class="ci-ui" data-key="OAuthConsentApprove">Να επιτραπεί πρόσβαση μόνο για ανάγνωση</span>.
 
 Για έναν πελάτη που καταχωρίστηκε αυτόματα εμφανίζεται μια πρόσθετη προειδοποίηση:
@@ -170,7 +170,7 @@ import Screenshot from '@site/src/components/Screenshot';
   marks={[{n: 1, region: 'warning'}]}
 />
 
-1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Αυτή η εφαρμογή καταχωρίστηκε μόνη της και δεν έχει ελεγχθεί από διαχειριστή. Συνεχίστε μόνο αν ξεκινήσατε εσείς αυτήν τη σύνδεση.</span>
+1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Αυτή η εφαρμογή καταχωρίστηκε μόνη της και δεν έχει ελεγχθεί από διαχειριστή. Συνέχισε μόνο αν ξεκίνησες εσύ αυτήν τη σύνδεση.</span>
 
 Για πελάτες που καταχώρισε ένας διαχειριστής, το ContextIndex απομνημονεύει την απόφαση: μια μεταγενέστερη σύνδεση με τα ίδια πεδία πρόσβασης δεν ζητά ξανά συγκατάθεση.
 Για έναν άγνωστο πελάτη ή ένα URI ανακατεύθυνσης που δεν είναι καταχωρισμένο εμφανίζεται το μήνυμα <span class="ci-msg" data-key="OAuthConsentInvalid">Αυτό το αίτημα εξουσιοδότησης δεν είναι έγκυρο ή η
@@ -191,33 +191,33 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Όταν η σελίδα δεν είναι διαθέσιμη {#when-not-available}
 
-| Τι βλέπετε | Αιτία | Λύση |
+| Τι βλέπεις | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-ui" data-key="OAuthDisabledTitle">Το OAuth είναι απενεργοποιημένο</span>: <span class="ci-ui" data-key="OAuthDisabledHint">Ο διακομιστής εξουσιοδότησης OAuth είναι απενεργοποιημένος (ContextIndex:OAuth:Enabled=false).</span> | Η ρύθμιση απενεργοποίησε τον διακομιστή OAuth. Οι πελάτες MCP χρησιμοποιούν τότε μόνο κλειδιά API. | Ορίστε το `ContextIndex:OAuth:Enabled` σε `true` και κάντε επανεκκίνηση. |
-| Οι πελάτες λαμβάνουν σφάλμα από το `/connect/…` σε έναν κεντρικό διακομιστή: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Κεντρική λειτουργία χωρίς δημόσια βασική URL. | Ορίστε το `ContextIndex:PublicBaseUrl` (για παράδειγμα `https://contextindex.example.org`) και κάντε επανεκκίνηση. |
-| Η σύνδεση αποτυγχάνει μέσω απλού HTTP από άλλο σύστημα. | Τα τελικά σημεία OAuth απαιτούν HTTPS, εκτός αν η πρόσβαση γίνεται από το ίδιο σύστημα (βρόχος επιστροφής). | Χρησιμοποιήστε HTTPS ή, πίσω από διακομιστή μεσολάβησης που τερματίζει το TLS, ορίστε το `ContextIndex:AllowInsecureHttp`. |
+| <span class="ci-ui" data-key="OAuthDisabledTitle">Το OAuth είναι απενεργοποιημένο</span>: <span class="ci-ui" data-key="OAuthDisabledHint">Ο διακομιστής εξουσιοδότησης OAuth είναι απενεργοποιημένος (ContextIndex:OAuth:Enabled=false).</span> | Η ρύθμιση απενεργοποίησε τον διακομιστή OAuth. Οι πελάτες MCP χρησιμοποιούν τότε μόνο κλειδιά API. | Όρισε το `ContextIndex:OAuth:Enabled` σε `true` και κάνε επανεκκίνηση. |
+| Οι πελάτες λαμβάνουν σφάλμα από το `/connect/…` σε έναν κεντρικό διακομιστή: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Κεντρική λειτουργία χωρίς δημόσια βασική URL. | Όρισε το `ContextIndex:PublicBaseUrl` (για παράδειγμα `https://contextindex.example.org`) και κάνε επανεκκίνηση. |
+| Η σύνδεση αποτυγχάνει μέσω απλού HTTP από άλλο σύστημα. | Τα τελικά σημεία OAuth απαιτούν HTTPS, εκτός αν η πρόσβαση γίνεται από το ίδιο σύστημα (βρόχος επιστροφής). | Χρησιμοποίησε HTTPS ή, πίσω από διακομιστή μεσολάβησης που τερματίζει το TLS, όρισε το `ContextIndex:AllowInsecureHttp`. |
 
 ## Μηνύματα και λύσεις {#messages-and-solutions}
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">A display name of 1-100 characters is required.</span> | Το όνομα είναι κενό ή πολύ μεγάλο. | Εισαγάγετε ένα συντομότερο όνομα. |
-| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Περιέχει άλλον χαρακτήρα ή είναι πολύ σύντομο. | Διορθώστε το αναγνωριστικό ή αφήστε το κενό. |
-| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | Το αναγνωριστικό χρησιμοποιείται ήδη. | Επιλέξτε άλλο αναγνωριστικό ή επεξεργαστείτε τον υπάρχοντα πελάτη. |
-| <span class="ci-msg">At least one redirect URI is required.</span> | Το πεδίο είναι κενό. | Εισαγάγετε το URI ανακατεύθυνσης που αναφέρεται στην τεκμηρίωση του πελάτη. |
-| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Υπάρχουν περισσότερες από 10 γραμμές. | Αφαιρέστε τα URI που δεν χρησιμοποιούνται. |
-| <span class="ci-msg">'…' is not an absolute URI.</span> | Πρόκειται για σχετική διαδρομή ή υπάρχει σφάλμα πληκτρολόγησης. | Γράψτε ολόκληρο το URI με το σχήμα και το όνομα host. |
-| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | Υπάρχει `#…` ή `user@` στο URI. | Αφαιρέστε τα. |
-| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | Χρησιμοποιείται απλό HTTP προς άλλο σύστημα ή μη υποστηριζόμενο σχήμα. | Χρησιμοποιήστε HTTPS ή διεύθυνση loopback. |
-| <span class="ci-msg">OAuth client not found.</span> | Ο πελάτης διαγράφηκε στο μεταξύ. | Επαναφορτώστε τη σελίδα. |
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | Το όνομα είναι κενό ή πολύ μεγάλο. | Εισήγαγε ένα συντομότερο όνομα. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Περιέχει άλλον χαρακτήρα ή είναι πολύ σύντομο. | Διόρθωσε το αναγνωριστικό ή άφησέ το κενό. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | Το αναγνωριστικό χρησιμοποιείται ήδη. | Επίλεξε άλλο αναγνωριστικό ή επεξεργάσου τον υπάρχοντα πελάτη. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | Το πεδίο είναι κενό. | Εισήγαγε το URI ανακατεύθυνσης που αναφέρεται στην τεκμηρίωση του πελάτη. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Υπάρχουν περισσότερες από 10 γραμμές. | Αφαίρεσε τα URI που δεν χρησιμοποιούνται. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | Πρόκειται για σχετική διαδρομή ή υπάρχει σφάλμα πληκτρολόγησης. | Γράψε ολόκληρο το URI με το σχήμα και το όνομα host. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | Υπάρχει `#…` ή `user@` στο URI. | Αφαίρεσέ τα. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | Χρησιμοποιείται απλό HTTP προς άλλο σύστημα ή μη υποστηριζόμενο σχήμα. | Χρησιμοποίησε HTTPS ή διεύθυνση loopback. |
+| <span class="ci-msg">OAuth client not found.</span> | Ο πελάτης διαγράφηκε στο μεταξύ. | Επαναφόρτωσε τη σελίδα. |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **VS Code για όλη την ομάδα.** Καταχωρίστε το *VS Code (MCP)* με αναγνωριστικό πελάτη `vscode-mcp` και το URI ανακατεύθυνσης loopback που χρησιμοποιεί· κάθε προγραμματιστής
+- **VS Code για όλη την ομάδα.** Καταχώρισε το *VS Code (MCP)* με αναγνωριστικό πελάτη `vscode-mcp` και το URI ανακατεύθυνσης loopback που χρησιμοποιεί· κάθε προγραμματιστής
   συνδέεται με τον δικό του λογαριασμό και κανείς δεν διαχειρίζεται κλειδί.
-- **Ένας πελάτης ζητά το αναγνωριστικό πελάτη του.** Καταχωρίστε τον χωρίς αναγνωριστικό πελάτη, αντιγράψτε το αναγνωριστικό `mcp-…` που δημιουργήθηκε από τη λίστα και εισαγάγετέ το στον
+- **Ένας πελάτης ζητά το αναγνωριστικό πελάτη του.** Καταχώρισέ τον χωρίς αναγνωριστικό πελάτη, αντίγραψε το αναγνωριστικό `mcp-…` που δημιουργήθηκε από τη λίστα και εισήγαγέ το στον
   πελάτη.
-- **Χάθηκε ένας φορητός υπολογιστής.** Διαγράψτε τον πελάτη (λήγουν όλα τα token του) ή ζητήστε από τον χρήστη να αλλάξει τον κωδικό πρόσβασης (λήγουν τα token αυτού του χρήστη).
+- **Χάθηκε ένας φορητός υπολογιστής.** Διάγραψε τον πελάτη (λήγουν όλα τα token του) ή ζήτησε από τον χρήστη να αλλάξει τον κωδικό πρόσβασης (λήγουν τα token αυτού του χρήστη).
 
 ## Σχετικές σελίδες {#related-pages}
 

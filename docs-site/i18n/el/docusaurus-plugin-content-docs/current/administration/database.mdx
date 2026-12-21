@@ -16,8 +16,8 @@ import Screenshot from '@site/src/components/Screenshot';
 - μία **βάση δεδομένων έργου** ανά έργο με το ευρετήριό του (αρχεία, τμήματα, διανύσματα, τον γράφο γνώσης), η διαχείριση της οποίας γίνεται από τις
   [Συνδέσεις βάσεων δεδομένων](./database-connections) και από τη σελίδα κάθε έργου.
 
-Αυτή η σελίδα αφορά τη **βάση δεδομένων διαχείρισης**. Ανοίξτε την από την πλαϊνή στήλη στην ενότητα **Διαχείριση → Βάση δεδομένων** (διεύθυνση
-`/admin/database`). Τη βλέπουν μόνο οι διαχειριστές. Υπότιτλος: <span class="ci-ui" data-key="DatabaseSubtitle">Επιλέξτε πού αποθηκεύει το ContextIndex το ευρετήριο, τους χρήστες και τις
+Αυτή η σελίδα αφορά τη **βάση δεδομένων διαχείρισης**. Άνοιξέ την από την πλαϊνή στήλη στην ενότητα **Διαχείριση → Βάση δεδομένων** (διεύθυνση
+`/admin/database`). Τη βλέπουν μόνο οι διαχειριστές. Υπότιτλος: <span class="ci-ui" data-key="DatabaseSubtitle">Επίλεξε πού αποθηκεύει το ContextIndex το ευρετήριο, τους χρήστες και τις
 ρυθμίσεις του.</span> Η επιλογή γίνεται συνήθως μία φορά, κατά τη [ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup).
 
 <Screenshot
@@ -31,7 +31,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Η αλλαγή είναι μετάβαση, όχι άμεση αντικατάσταση</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Επιλέξτε προσεκτικά κατά την εγκατάσταση του ContextIndex. Η μεταγενέστερη αλλαγή της βάσης δεδομένων διαχείρισης δεν μεταφέρει χρήστες, ρυθμίσεις, κλειδιά API, έργα, ιστορικό ή άλλα δεδομένα διαχείρισης: η νέα βάση ξεκινά κενή και η αλλαγή ισχύει μετά από επανεκκίνηση.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">Οι βάσεις γνώσης των έργων είναι ξεχωριστές: κάθε έργο μπορεί αργότερα να μετακινηθεί μεταξύ SQLite και PostgreSQL με «Αλλαγή βάσης δεδομένων» στη σελίδα του.</span>
+1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Η αλλαγή είναι μετάβαση, όχι άμεση αντικατάσταση</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Επίλεξε προσεκτικά κατά την εγκατάσταση του ContextIndex. Η μεταγενέστερη αλλαγή της βάσης δεδομένων διαχείρισης δεν μεταφέρει χρήστες, ρυθμίσεις, κλειδιά API, έργα, ιστορικό ή άλλα δεδομένα διαχείρισης: η νέα βάση ξεκινά κενή και η αλλαγή ισχύει μετά από επανεκκίνηση.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">Οι βάσεις γνώσης των έργων είναι ξεχωριστές: κάθε έργο μπορεί αργότερα να μετακινηθεί μεταξύ SQLite και PostgreSQL με «Αλλαγή βάσης δεδομένων» στη σελίδα του.</span>
 2. <span class="ci-ui" data-key="AiProvider">Πάροχος</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Προεπιλογή, τοπικά, χωρίς διακομιστή.</span>) ή <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Κεντρική επιλογή με pgvector· απαιτεί
    διακομιστή.</span>).
 3. <span class="ci-ui" data-key="TestConnection">Δοκιμή σύνδεσης</span>. Μετά από μια αλλαγή εμφανίζεται η γραμμή αποθήκευσης με τις επιλογές <span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span> και
@@ -45,7 +45,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="AiProvider">Πάροχος</span> | SQLite ή PostgreSQL. |
 | <span class="ci-ui" data-key="ConfigurationSource">Διαμορφώθηκε από</span> | <span class="ci-ui" data-key="SourceDefault">Προεπιλογή (SQLite στον κατάλογο δεδομένων)</span>, <span class="ci-ui" data-key="SourceSelection">Επιλογή διαχειριστή (database.json)</span> ή <span class="ci-ui" data-key="SourceConfiguration">Διαμόρφωση (appsettings / περιβάλλον)</span>. |
 | <span class="ci-ui" data-key="ConnectionString">Συμβολοσειρά σύνδεσης</span> | Με τον κωδικό πρόσβασης αντικατεστημένο. Για την προεπιλεγμένη βάση δεδομένων SQLite: το αρχείο `contextindex.db` στον κατάλογο δεδομένων. |
-| <span class="ci-ui" data-key="DataDirectory">Κατάλογος δεδομένων</span> | Δείτε [Ο κατάλογος δεδομένων](./data-directory). |
+| <span class="ci-ui" data-key="DataDirectory">Κατάλογος δεδομένων</span> | Δες [Ο κατάλογος δεδομένων](./data-directory). |
 
 Μετά την αποθήκευση μιας επιλογής που δεν είναι ακόμη ενεργή: <span class="ci-ui">Το … επιλέχθηκε στις … από τον χρήστη …· τίθεται σε ισχύ μετά από επανεκκίνηση.</span>
 
@@ -71,31 +71,31 @@ import Screenshot from '@site/src/components/Screenshot';
    - <span class="ci-ui">Χρήση αποθηκευμένης σύνδεσης: host:port</span> — <span class="ci-ui">… από Συνδέσεις βάσεων δεδομένων, ρόλος …. Ο αποθηκευμένος κωδικός πρόσβασης παραμένει στον διακομιστή.</span> (η προεπιλογή)·
    - <span class="ci-ui" data-key="DbEnterConnectionString">Χειροκίνητη εισαγωγή συμβολοσειράς σύνδεσης</span> — <span class="ci-ui" data-key="DbEnterConnectionStringHint">Οποιοσδήποτε διακομιστής PostgreSQL με pgvector, και με άλλα διαπιστευτήρια.</span>
 
-   Χωρίς αποθηκευμένο διακομιστή: <span class="ci-ui" data-key="DbNoSavedConnectionTitle">Δεν υπάρχει αποθηκευμένη σύνδεση PostgreSQL</span> — <span class="ci-ui" data-key="DbNoSavedConnection">Αποθηκεύστε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγετε εδώ χωρίς να εισάγετε ξανά τον κωδικό πρόσβασης – ή εισαγάγετε παρακάτω μια συμβολοσειρά σύνδεσης.</span> με την επιλογή
+   Χωρίς αποθηκευμένο διακομιστή: <span class="ci-ui" data-key="DbNoSavedConnectionTitle">Δεν υπάρχει αποθηκευμένη σύνδεση PostgreSQL</span> — <span class="ci-ui" data-key="DbNoSavedConnection">Αποθήκευσε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγεις εδώ χωρίς να εισάγεις ξανά τον κωδικό πρόσβασης – ή εισήγαγε παρακάτω μια συμβολοσειρά σύνδεσης.</span> με την επιλογή
    <span class="ci-ui" data-key="DbCreateSavedConnection">Δημιουργία αποθηκευμένης σύνδεσης</span>.
 4. Με την αποθηκευμένη σύνδεση, <span class="ci-ui" data-key="DbManagementDatabaseName">Όνομα βάσης δεδομένων διαχείρισης</span> (προεπιλογή `contextindex`, έως 63 χαρακτήρες):
-   <span class="ci-ui" data-key="DbManagementDatabaseNameHint">Βάση δεδομένων για τα δεδομένα διαχείρισης στον αποθηκευμένο διακομιστή (δημιουργείται από τις μεταβάσεις αν δεν υπάρχει). Η σύνδεση χρησιμοποιεί τον αποθηκευμένο χρήστη παροχής· για την επανεκκίνηση αποθηκεύεται κρυπτογραφημένο αντίγραφο, οπότε αποθηκεύστε ξανά αφού αλλάξετε τον κωδικό πρόσβασης της σύνδεσης.</span> Για χειροκίνητη εισαγωγή: <span class="ci-ui" data-key="ConnectionString">Συμβολοσειρά σύνδεσης</span>, για παράδειγμα
+   <span class="ci-ui" data-key="DbManagementDatabaseNameHint">Βάση δεδομένων για τα δεδομένα διαχείρισης στον αποθηκευμένο διακομιστή (δημιουργείται από τις μεταβάσεις αν δεν υπάρχει). Η σύνδεση χρησιμοποιεί τον αποθηκευμένο χρήστη παροχής· για την επανεκκίνηση αποθηκεύεται κρυπτογραφημένο αντίγραφο, οπότε αποθήκευσε ξανά αφού αλλάξεις τον κωδικό πρόσβασης της σύνδεσης.</span> Για χειροκίνητη εισαγωγή: <span class="ci-ui" data-key="ConnectionString">Συμβολοσειρά σύνδεσης</span>, για παράδειγμα
    `Host=db;Database=contextindex;Username=contextindex;Password=…` (το κουμπί με το μάτι την εμφανίζει ή την αποκρύπτει).
 
 Για το SQLite, η συμβολοσειρά σύνδεσης μπορεί να παραμείνει κενή: <span class="ci-ui" data-key="SqliteConnectionHint">Κενό = contextindex.db στον κατάλογο δεδομένων</span>.
 
-Μια συμβολοσειρά σύνδεσης SQLite που εισάγεται μπορεί να ορίζει μόνο ένα αρχείο απευθείας στον κατάλογο δεδομένων (για παράδειγμα `contextindex.db` ή `management.sqlite`) και τις ρυθμίσεις `Mode` (`ReadWriteCreate` ή `ReadWrite`), `Cache` (`Default` ή `Private`), `Foreign Keys` και `Pooling`. Άλλοι φάκελοι, διαδρομές δικτύου, συμβολικοί σύνδεσμοι, `..`, URI `file:`, βάσεις δεδομένων στη μνήμη και άλλες ρυθμίσεις όπως `Password` απορρίπτονται, στον έλεγχο και κατά την αποθήκευση. Για να βρίσκεται η βάση SQLite αλλού, ορίστε το `ContextIndex__Database__ConnectionString` στη [διαμόρφωση](./configuration-reference).
+Μια συμβολοσειρά σύνδεσης SQLite που εισάγεται μπορεί να ορίζει μόνο ένα αρχείο απευθείας στον κατάλογο δεδομένων (για παράδειγμα `contextindex.db` ή `management.sqlite`) και τις ρυθμίσεις `Mode` (`ReadWriteCreate` ή `ReadWrite`), `Cache` (`Default` ή `Private`), `Foreign Keys` και `Pooling`. Άλλοι φάκελοι, διαδρομές δικτύου, συμβολικοί σύνδεσμοι, `..`, URI `file:`, βάσεις δεδομένων στη μνήμη και άλλες ρυθμίσεις όπως `Password` απορρίπτονται, στον έλεγχο και κατά την αποθήκευση. Για να βρίσκεται η βάση SQLite αλλού, όρισε το `ContextIndex__Database__ConnectionString` στη [διαμόρφωση](./configuration-reference).
 
 Μια συμβολοσειρά σύνδεσης PostgreSQL που εισάγεται ορίζει έναν διακομιστή: το `Host` είναι ένα μόνο όνομα host ή μία διεύθυνση IP (για παράδειγμα `postgres` στο Docker Compose, `localhost` με άλλο `Port` ή το όνομα host μιας βάσης δεδομένων στο cloud), χωρίς λίστα από hosts, χωρίς θύρα μέσα στο host και χωρίς διαδρομή Unix socket. Εκτός από τα `Host` και `Port` μπορεί να ορίζει τα `Database`, `Username`, `Password`, `SSL Mode`, `Trust Server Certificate`, `Root Certificate` (αρχείο στον φάκελο `certificates` του καταλόγου δεδομένων, όπως στις [Συνδέσεις βάσεων δεδομένων](./database-connections)), `Timeout` (1–300), `Command Timeout` (1–3600) και `Maximum Pool Size` (1–1000). Ρυθμίσεις που διαβάζουν αρχεία στον διακομιστή ή αλλάζουν τη συνεδρία, όπως `Passfile`, `SSL Certificate`, `SSL Key`, `Options` ή `Search Path`, απορρίπτονται κατά τον έλεγχο και κατά την αποθήκευση· ελέγχεται και αποθηκεύεται η συμβολοσειρά που ξαναχτίζεται από τις ελεγμένες τιμές. Άλλες ρυθμίσεις μπορούν να οριστούν στο `ContextIndex__Database__ConnectionString` στη [διαμόρφωση](./configuration-reference).
 
 ## Δοκιμή, αποθήκευση και επανεκκίνηση {#test-save-and-restart}
 
-1. Η **Δοκιμή σύνδεσης** συνδέεται με τις τιμές που εισαγάγατε και αναφέρει το αποτέλεσμα στη γλώσσα της διεπαφής, για παράδειγμα
+1. Η **Δοκιμή σύνδεσης** συνδέεται με τις τιμές που εισήγαγες και αναφέρει το αποτέλεσμα στη γλώσσα της διεπαφής, για παράδειγμα
    <span class="ci-msg">SQLite … με FTS5.</span> ή <span class="ci-msg">PostgreSQL … με pgvector ….</span>· σε περίπτωση αποτυχίας, παρέχεται εξήγηση
    όπως στους [ελέγχους σύνδεσης](../troubleshooting/postgresql-connection#administration--database-the-management-database) (ένας
    διακομιστής χωρίς διαθέσιμη χωρητικότητα, ένας διακομιστής που εκκινείται, λανθασμένος κωδικός πρόσβασης, …), αντί για το μη επεξεργασμένο σφάλμα του προγράμματος οδήγησης βάσης δεδομένων. Για το PostgreSQL αναφέρει επίσης αν ο ρόλος μπορεί να
    δημιουργεί βάσεις δεδομένων: <span class="ci-msg">Ο '…' μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB), όπως απαιτούν οι βάσεις έργων.</span> ή
-   <span class="ci-msg">Ο '…' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE … CREATEDB;</span>
-   Όταν η δοκιμή διαπιστώσει ότι λείπει το pgvector, ο οδηγός <span class="ci-ui" data-key="PgvGuideTitle">Πώς να το διορθώσετε</span> εμφανίζεται κάτω από το αποτέλεσμα: δείτε
+   <span class="ci-msg">Ο '…' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχώρησέ το με: ALTER ROLE … CREATEDB;</span>
+   Όταν η δοκιμή διαπιστώσει ότι λείπει το pgvector, ο οδηγός <span class="ci-ui" data-key="PgvGuideTitle">Πώς να το διορθώσεις</span> εμφανίζεται κάτω από το αποτέλεσμα: δες
    [τον οδηγό pgvector](./database-connections#the-pgvector-how-to-fix-guide).
 2. Η **Αποθήκευση επιλογής** στη γραμμή αποθήκευσης ρωτά <span class="ci-ui">Αλλαγή της βάσης δεδομένων διαχείρισης σε …; Μετά την επανεκκίνηση το ContextIndex ξεκινά με κενή βάση διαχείρισης: χρήστες, ρυθμίσεις, κλειδιά API, έργα και ιστορικό δεν μεταφέρονται.</span> Αποθηκεύει την επιλογή, κρυπτογραφημένη, στο
-   `database.json` στον κατάλογο δεδομένων και επιβεβαιώνει: <span class="ci-ui" data-key="DatabaseSelectionSaved">Η επιλογή αποθηκεύτηκε. Επανεκκινήστε το ContextIndex και, στη συνέχεια, ευρετηριάστε ξανά όλα τα έργα – τα υπάρχοντα δεδομένα δεν μεταφέρονται.</span> (ενέργεια ελέγχου `database.selection-saved`).
-3. **Επανεκκινήστε** το ContextIndex. Κατά την εκκίνηση χρησιμοποιεί τη νέα βάση δεδομένων (σε μια κενή βάση δεδομένων PostgreSQL δημιουργείται το σχήμα της) και η
+   `database.json` στον κατάλογο δεδομένων και επιβεβαιώνει: <span class="ci-ui" data-key="DatabaseSelectionSaved">Η επιλογή αποθηκεύτηκε. Επανεκκίνησε το ContextIndex και, στη συνέχεια, ευρετηρίασε ξανά όλα τα έργα – τα υπάρχοντα δεδομένα δεν μεταφέρονται.</span> (ενέργεια ελέγχου `database.selection-saved`).
+3. **Επανεκκίνησε** το ContextIndex. Κατά την εκκίνηση χρησιμοποιεί τη νέα βάση δεδομένων (σε μια κενή βάση δεδομένων PostgreSQL δημιουργείται το σχήμα της) και η
    [ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup) ζητά ξανά διαχειριστή.
 
 Ένας μη προσβάσιμος διακομιστής δεν απορρίπτεται κατά την αποθήκευση: το πρόβλημα αναφέρεται κατά την επανεκκίνηση. Ένας ρόλος PostgreSQL χωρίς CREATEDB απορρίπτεται (ενέργεια ελέγχου
@@ -104,7 +104,7 @@ import Screenshot from '@site/src/components/Screenshot';
 :::danger[Πριν από την αλλαγή]
 
 Δεν μεταφέρεται τίποτα από την τρέχουσα βάση δεδομένων διαχείρισης: χρήστες, δικαιώματα, κλειδιά API, έργα, ρυθμίσεις, αρχείο ελέγχου και ιστορικό
-παρακολούθησης. Εξαγάγετε ό,τι χρειάζεστε ή διατηρήστε τον παλιό κατάλογο δεδομένων. Η μεταγενέστερη επιστροφή στον προηγούμενο πάροχο βρίσκει ξανά τα παλιά δεδομένα του μόνο
+παρακολούθησης. Εξάγαγε ό,τι χρειάζεσαι ή διατήρησε τον παλιό κατάλογο δεδομένων. Η μεταγενέστερη επιστροφή στον προηγούμενο πάροχο βρίσκει ξανά τα παλιά δεδομένα του μόνο
 αν αυτή η βάση δεδομένων εξακολουθεί να υπάρχει.
 
 :::
@@ -113,7 +113,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Όταν το `ContextIndex:Database:Provider` (ή μια συμβολοσειρά σύνδεσης) έχει οριστεί στο `appsettings.json` ή σε μεταβλητές περιβάλλοντος, η σελίδα εμφανίζει
 <span class="ci-ui" data-key="DatabaseLocked">Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</span> και
-όλα τα στοιχεία ελέγχου είναι απενεργοποιημένα. Αλλάξτε τη διαμόρφωση και επανεκκινήστε:
+όλα τα στοιχεία ελέγχου είναι απενεργοποιημένα. Άλλαξε τη διαμόρφωση και επανεκκίνησε:
 
 ```bash
 ContextIndex__Database__Provider=PostgreSql
@@ -121,7 +121,7 @@ ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username
 ```
 
 Το `ContextIndex:Database:Migrations:AutomaticUpgrade` καθορίζει αν ο διακομιστής αναβαθμίζει αυτόματα το σχήμα μιας υπάρχουσας βάσης δεδομένων
-(`Safe`, η προεπιλογή: το SQLite μετά από επαληθευμένο αντίγραφο ασφαλείας, το PostgreSQL ποτέ· `Always`· `Never`). Δείτε την [Αναβάθμιση](../installation/upgrading)
+(`Safe`, η προεπιλογή: το SQLite μετά από επαληθευμένο αντίγραφο ασφαλείας, το PostgreSQL ποτέ· `Always`· `Never`). Δες την [Αναβάθμιση](../installation/upgrading)
 και την [αναφορά διαμόρφωσης](./configuration-reference).
 
 ## Αναζήτηση λέξεων-κλειδιών στο PostgreSQL {#keyword-search-on-postgresql}
@@ -156,8 +156,8 @@ ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username
 
 Το SQLite απαντά στις ίδιες αναζητήσεις σε 2–3 / 8–11 ms. Οι ακριβείς συχνότητες όρων έχουν λίγο μεγαλύτερο κόστος στο 95ο εκατοστημόριο.
 
-**Η αναβάθμιση.** Μια υπάρχουσα βάση δεδομένων στο PostgreSQL χρειάζεται αναβάθμιση με επιβεβαίωση: δημιουργήστε αντίγραφο ασφαλείας και, στη συνέχεια, εκτελέστε `contextindex migrate
---confirm-backup` (ή ορίστε `AutomaticUpgrade=Always`), δείτε την [Αναβάθμιση](../installation/upgrading#knowledge-schema-version-2). Το
+**Η αναβάθμιση.** Μια υπάρχουσα βάση δεδομένων στο PostgreSQL χρειάζεται αναβάθμιση με επιβεβαίωση: δημιούργησε αντίγραφο ασφαλείας και, στη συνέχεια, εκτέλεσε `contextindex migrate
+--confirm-backup` (ή όρισε `AutomaticUpgrade=Always`), δες την [Αναβάθμιση](../installation/upgrading#knowledge-schema-version-2). Το
 βήμα προσθέτει μόνο τις δύο στήλες, επομένως αλλάζει μόνο τον κατάλογο: χωρίς επανεγγραφή πίνακα ή κλείδωμα μεγάλης διάρκειας. Στη συνέχεια, ο διακομιστής συμπληρώνει τα υπάρχοντα τμήματα
 στο παρασκήνιο, 1.000 ανά συναλλαγή (οι αναγνώσεις, οι εγγραφές και οι άλλες διεργασίες συνεχίζονται· αν διακοπεί η συμπλήρωση, συνεχίζεται από το σημείο διακοπής), δημιουργεί το ευρετήριο GIN
 με `CREATE INDEX CONCURRENTLY` και εκτελεί `ANALYZE`. Μέχρι να ολοκληρωθεί, η αναζήτηση λέξεων-κλειδιών συνεχίζει να χρησιμοποιεί την προηγούμενη στήλη με τη νέα
@@ -167,20 +167,20 @@ ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg" data-key="ConnectionStringRequired">Απαιτείται συμβολοσειρά σύνδεσης.</span> | PostgreSQL με χειροκίνητη σύνδεση και κενό πεδίο. | Εισαγάγετε τη συμβολοσειρά σύνδεσης ή χρησιμοποιήστε την αποθηκευμένη σύνδεση. |
-| <span class="ci-msg">Η βάση δεδομένων διαχείρισης δεν άλλαξε. Ο '…' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. …</span> | Ο ρόλος δεν διαθέτει το δικαίωμα CREATEDB. | Εκτελέστε `ALTER ROLE … CREATEDB;` ως υπερχρήστης και, στη συνέχεια, αποθηκεύστε ξανά. |
-| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</span> | Δείτε παραπάνω. | Αλλάξτε τη διαμόρφωση. |
-| <span class="ci-msg" data-key="Svc_ManagementConnectionStringRequired">Εισαγάγετε συμβολοσειρά σύνδεσης ή χρησιμοποιήστε την αποθηκευμένη σύνδεση PostgreSQL με όνομα βάσης.</span> | Δεν έχει οριστεί ούτε συμβολοσειρά σύνδεσης ούτε όνομα βάσης δεδομένων. | Εισαγάγετε ένα από τα δύο. |
+| <span class="ci-msg" data-key="ConnectionStringRequired">Απαιτείται συμβολοσειρά σύνδεσης.</span> | PostgreSQL με χειροκίνητη σύνδεση και κενό πεδίο. | Εισήγαγε τη συμβολοσειρά σύνδεσης ή χρησιμοποίησε την αποθηκευμένη σύνδεση. |
+| <span class="ci-msg">Η βάση δεδομένων διαχείρισης δεν άλλαξε. Ο '…' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. …</span> | Ο ρόλος δεν διαθέτει το δικαίωμα CREATEDB. | Εκτέλεσε `ALTER ROLE … CREATEDB;` ως υπερχρήστης και, στη συνέχεια, αποθήκευσε ξανά. |
+| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</span> | Δες παραπάνω. | Άλλαξε τη διαμόρφωση. |
+| <span class="ci-msg" data-key="Svc_ManagementConnectionStringRequired">Εισήγαγε συμβολοσειρά σύνδεσης ή χρησιμοποίησε την αποθηκευμένη σύνδεση PostgreSQL με όνομα βάσης.</span> | Δεν έχει οριστεί ούτε συμβολοσειρά σύνδεσης ούτε όνομα βάσης δεδομένων. | Εισήγαγε ένα από τα δύο. |
 | <span class="ci-msg" data-key="Svc_ManagementSavedConnectionPostgresOnly">Η αποθηκευμένη σύνδεση μπορεί να χρησιμοποιηθεί μόνο για PostgreSQL.</span> | Αίτημα API με SQLite και την αποθηκευμένη σύνδεση. | |
-| <span class="ci-ui" data-key="PostgresNotAvailable">Το PostgreSQL δεν περιλαμβάνεται σε αυτήν την εγκατάσταση. Αναπτύξτε το συγκρότημα του παρόχου PostgreSQL μαζί με το σύστημα υποδοχής για να το ενεργοποιήσετε.</span> | Ένα build χωρίς τον πάροχο PostgreSQL. | Χρησιμοποιήστε τα τυπικά πακέτα. |
-| Τα σφάλματα σύνδεσης της δοκιμής (ο host δεν βρέθηκε, ο έλεγχος ταυτότητας απέτυχε, λείπει το pgvector …) | | Δείτε [Τι ελέγχει η Δοκιμή σύνδεσης](../getting-started/first-run-setup#what-test-connection-checks), [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection) και [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available). |
+| <span class="ci-ui" data-key="PostgresNotAvailable">Το PostgreSQL δεν περιλαμβάνεται σε αυτήν την εγκατάσταση. Ανάπτυξε το συγκρότημα του παρόχου PostgreSQL μαζί με το σύστημα υποδοχής για να το ενεργοποιήσεις.</span> | Ένα build χωρίς τον πάροχο PostgreSQL. | Χρησιμοποίησε τα τυπικά πακέτα. |
+| Τα σφάλματα σύνδεσης της δοκιμής (ο host δεν βρέθηκε, ο έλεγχος ταυτότητας απέτυχε, λείπει το pgvector …) | | Δες [Τι ελέγχει η Δοκιμή σύνδεσης](../getting-started/first-run-setup#what-test-connection-checks), [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection) και [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available). |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Από μια δοκιμαστική εγκατάσταση σε διακομιστή ομάδας.** Ρυθμίστε τον διακομιστή ομάδας με PostgreSQL από την αρχή (ρύθμιση πρώτης εκτέλεσης) και, στη συνέχεια, δημιουργήστε ξανά τα έργα
+- **Από μια δοκιμαστική εγκατάσταση σε διακομιστή ομάδας.** Ρύθμισε τον διακομιστή ομάδας με PostgreSQL από την αρχή (ρύθμιση πρώτης εκτέλεσης) και, στη συνέχεια, δημιούργησε ξανά τα έργα
   εκεί· η αλλαγή βάσης δεδομένων στην υπάρχουσα εγκατάσταση θα ξεκινούσε ούτως ή άλλως με κενή βάση.
-- **Μεγάλα έργα στο SQLite.** Διατηρήστε τη βάση δεδομένων διαχείρισης και μετακινήστε μόνο τα μεγάλα έργα στο PostgreSQL με την επιλογή *Αλλαγή βάσης δεδομένων* στη
-  σελίδα κάθε έργου· δείτε [Συνδέσεις βάσεων δεδομένων](./database-connections).
+- **Μεγάλα έργα στο SQLite.** Διατήρησε τη βάση δεδομένων διαχείρισης και μετακίνησε μόνο τα μεγάλα έργα στο PostgreSQL με την επιλογή *Αλλαγή βάσης δεδομένων* στη
+  σελίδα κάθε έργου· δες [Συνδέσεις βάσεων δεδομένων](./database-connections).
 
 ## Σχετικές σελίδες {#related-pages}
 
