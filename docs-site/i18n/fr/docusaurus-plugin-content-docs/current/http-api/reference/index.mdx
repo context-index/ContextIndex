@@ -5,9 +5,9 @@ description: Tous les points de terminaison de l'API HTTP de ContextIndex avec l
 
 Cette référence décrit chaque point de terminaison de l'API HTTP sous `/api/v1` : qui peut l'appeler, ses paramètres, le corps de la requête, les
 réponses avec leurs codes de statut et leurs corps, ainsi qu'un exemple `curl`. Elle est générée à partir du document OpenAPI de la version à laquelle cette
-documentation correspond, ce qui vous permet de la consulter sans installation en cours d'exécution. Pour envoyer des requêtes depuis le navigateur, utilisez la
-référence interactive de votre propre serveur, [Documentation de l'API](../user-guide/api-docs) à l'adresse `/api/docs` : elle décrit précisément la version que vous utilisez, dans
-la langue de votre interface.
+documentation correspond, ce qui te permet de la consulter sans installation en cours d'exécution. Pour envoyer des requêtes depuis le navigateur, utilise la
+référence interactive de ton propre serveur, [Documentation de l'API](../user-guide/api-docs) à l'adresse `/api/docs` : elle décrit précisément la version que tu utilises, dans
+la langue de ton interface.
 
 Les conventions (JSON, pagination, paramètres répétés) et les exemples détaillés figurent dans [API HTTP](../http-api), les identifiants dans
 [Authentification](./authentication), le format des erreurs et les codes de problème dans [Erreurs](./errors), les limites de débit et de taille dans
@@ -40,13 +40,13 @@ obligatoire et sa description. Comment lire les types :
 
 ## Les exemples curl {#the-curl-examples}
 
-Les exemples sont écrits pour un shell POSIX (bash, zsh, Git Bash ; dans PowerShell, appelez `curl.exe` et remplacez le `\` en fin de
+Les exemples sont écrits pour un shell POSIX (bash, zsh, Git Bash ; dans PowerShell, appelle `curl.exe` et remplace le `\` en fin de
 ligne par un accent grave). Ils utilisent une installation locale à l'adresse `http://127.0.0.1:5184` et deux variables d'environnement :
 
 | Variable | Utilisée par | Contenu |
 |---|---|---|
-| `CONTEXTINDEX_KEY` | Points de terminaison Lire | Une clé d'API (`cix_…`). Créez-la dans <span class="ci-ui" data-key="NavApiAccess">Accès API</span> ([Accès API](../user-guide/api-access)) ; le secret n'est affiché qu'une seule fois. |
-| `CONTEXTINDEX_COOKIE` | Points de terminaison de session et d'administration | Le cookie de session d'un navigateur connecté, écrit sous la forme `ContextIndex.Auth=<value>`. Copiez la valeur depuis les outils de développement de votre navigateur (*Application* ou *Stockage*, puis *Cookies*). Une session volumineuse est répartie entre plusieurs cookies (`ContextIndex.Auth`, `ContextIndex.AuthC1`, `ContextIndex.AuthC2`, …) : transmettez-les tous, séparés par `; `. Un script peut également se connecter comme le navigateur, voir [Déclencher l'indexation](../http-api#example-indexing). |
+| `CONTEXTINDEX_KEY` | Points de terminaison Lire | Une clé d'API (`cix_…`). Crée-la dans <span class="ci-ui" data-key="NavApiAccess">Accès API</span> ([Accès API](../user-guide/api-access)) ; le secret n'est affiché qu'une seule fois. |
+| `CONTEXTINDEX_COOKIE` | Points de terminaison de session et d'administration | Le cookie de session d'un navigateur connecté, écrit sous la forme `ContextIndex.Auth=<value>`. Copie la valeur depuis les outils de développement de ton navigateur (*Application* ou *Stockage*, puis *Cookies*). Une session volumineuse est répartie entre plusieurs cookies (`ContextIndex.Auth`, `ContextIndex.AuthC1`, `ContextIndex.AuthC2`, …) : transmets-les tous, séparés par `; `. Un script peut également se connecter comme le navigateur, voir [Déclencher l'indexation](../http-api#example-indexing). |
 
 ```bash
 export CONTEXTINDEX_KEY="cix_…"
@@ -56,9 +56,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 
 :::warning[Le cookie de session est un identifiant d'authentification]
 
-Toute personne disposant du cookie agit en votre nom, avec votre rôle. Un cookie copié reste valide jusqu'à l'expiration de la session (8 heures après sa dernière
-utilisation), même après votre déconnexion dans le navigateur ; un changement de mot de passe y met fin. Ne le placez pas dans des scripts, des journaux ou des tickets ; pour toute opération
-qui se limite à la lecture, utilisez plutôt une clé d'API.
+Toute personne disposant du cookie agit en ton nom, avec ton rôle. Un cookie copié reste valide jusqu'à l'expiration de la session (8 heures après sa dernière
+utilisation), même après ta déconnexion dans le navigateur ; un changement de mot de passe y met fin. Ne le place pas dans des scripts, des journaux ou des tickets ; pour toute opération
+qui se limite à la lecture, utilise plutôt une clé d'API.
 
 :::
 
