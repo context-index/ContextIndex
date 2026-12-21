@@ -5,9 +5,9 @@ description: Todos los endpoints de la API HTTP de ContextIndex con su acceso, p
 
 Esta referencia describe todos los endpoints de la API HTTP bajo `/api/v1`: quién puede llamarlos, sus parámetros, el cuerpo de la solicitud, las
 respuestas con sus códigos de estado y cuerpos, y un ejemplo de `curl`. Se genera a partir del documento OpenAPI de la versión a la que
-pertenece esta documentación, por lo que puede consultarla sin tener una instalación en ejecución. Para enviar solicitudes desde el navegador, utilice la referencia
-interactiva de su propio servidor, [Documentación de la API](../user-guide/api-docs), en `/api/docs`: describe exactamente la versión que utiliza, en
-el idioma de su interfaz.
+pertenece esta documentación, por lo que puedes consultarla sin tener una instalación en ejecución. Para enviar solicitudes desde el navegador, utiliza la referencia
+interactiva de tu propio servidor, [Documentación de la API](../user-guide/api-docs), en `/api/docs`: describe exactamente la versión que utilizas, en
+el idioma de tu interfaz.
 
 Las convenciones (JSON, paginación, parámetros repetidos) y los ejemplos desarrollados se encuentran en [API HTTP](../http-api); las credenciales, en
 [Autenticación](./authentication); el formato de los errores y los códigos de problema, en [Errores](./errors); y los límites de solicitudes y de tamaño, en
@@ -26,7 +26,7 @@ Cada grupo tiene su propia página. La descripción de un endpoint comienza con 
 | Parámetros | Parámetros de ruta, consulta y encabezado con su tipo, si son obligatorios, el valor predeterminado y la descripción con los valores y rangos permitidos. Un parámetro `array of string` se repite una vez por valor: `project=shop&project=erp`. |
 | Cuerpo de la solicitud | Los tipos de contenido aceptados con su esquema y un cuerpo de ejemplo. |
 | Respuestas | Todos los códigos de estado documentados para el endpoint, con el tipo de contenido y el esquema del cuerpo. Los errores son [detalles del problema](./errors#the-format) (`application/problem+json`); cualquier endpoint protegido puede devolver `400`, `401`, `403`, `404` y `429`. |
-| Ejemplo | Un comando `curl` con un valor de ejemplo para cada parámetro obligatorio (véase [más abajo](#the-curl-examples)). |
+| Ejemplo | Un comando `curl` con un valor de ejemplo para cada parámetro obligatorio (consulta [más abajo](#the-curl-examples)). |
 
 Al final de cada página, **Esquemas** describe los objetos JSON de sus solicitudes y respuestas: cada propiedad con su tipo, si
 es obligatoria y su descripción. Cómo interpretar los tipos:
@@ -40,13 +40,13 @@ es obligatoria y su descripción. Cómo interpretar los tipos:
 
 ## Los ejemplos de curl {#the-curl-examples}
 
-Los ejemplos están escritos para un intérprete de comandos POSIX (bash, zsh, Git Bash; en PowerShell, utilice `curl.exe` y sustituya el `\` al final de cada
+Los ejemplos están escritos para un intérprete de comandos POSIX (bash, zsh, Git Bash; en PowerShell, utiliza `curl.exe` y sustituye el `\` al final de cada
 línea por un acento grave). Utilizan una instalación local en `http://127.0.0.1:5184` y dos variables de entorno:
 
 | Variable | Usado por | Contenido |
 |---|---|---|
-| `CONTEXTINDEX_KEY` | Endpoints de lectura | Una clave de API (`cix_…`). Créela en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> ([Acceso a la API](../user-guide/api-access)); el secreto se muestra una sola vez. |
-| `CONTEXTINDEX_COOKIE` | Endpoints de sesión y de administrador | La cookie de sesión de un navegador con la sesión iniciada, escrita como `ContextIndex.Auth=<value>`. Copie el valor de las herramientas de desarrollo de su navegador (*Aplicación* o *Almacenamiento* y, a continuación, *Cookies*). Una sesión de gran tamaño se divide en varias cookies (`ContextIndex.Auth`, `ContextIndex.AuthC1`, `ContextIndex.AuthC2`, …): incluya todas, separadas por `; `. Un script también puede iniciar sesión como el navegador; consulte [Iniciar la indexación](../http-api#example-indexing). |
+| `CONTEXTINDEX_KEY` | Endpoints de lectura | Una clave de API (`cix_…`). Créala en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> ([Acceso a la API](../user-guide/api-access)); el secreto se muestra una sola vez. |
+| `CONTEXTINDEX_COOKIE` | Endpoints de sesión y de administrador | La cookie de sesión de un navegador con la sesión iniciada, escrita como `ContextIndex.Auth=<value>`. Copia el valor de las herramientas de desarrollo de tu navegador (*Aplicación* o *Almacenamiento* y, a continuación, *Cookies*). Una sesión de gran tamaño se divide en varias cookies (`ContextIndex.Auth`, `ContextIndex.AuthC1`, `ContextIndex.AuthC2`, …): incluye todas, separadas por `; `. Un script también puede iniciar sesión como el navegador; consulta [Iniciar la indexación](../http-api#example-indexing). |
 
 ```bash
 export CONTEXTINDEX_KEY="cix_…"
@@ -56,9 +56,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 
 :::warning[La cookie de sesión es una credencial]
 
-Quien tenga la cookie actúa en su nombre, con su rol. Una cookie copiada sigue siendo válida hasta que caduque la sesión (8 horas después de su último
-uso), incluso después de que usted cierre sesión en el navegador; cambiar su contraseña pone fin a la sesión. No la incluya en scripts, registros ni tickets; para cualquier operación
-que solo lea datos, utilice una clave de API en su lugar.
+Quien tenga la cookie actúa en tu nombre, con tu rol. Una cookie copiada sigue siendo válida hasta que caduque la sesión (8 horas después de su último
+uso), incluso después de que cierres sesión en el navegador; cambiar tu contraseña pone fin a la sesión. No la incluyas en scripts, registros ni tickets; para cualquier operación
+que solo lea datos, utiliza una clave de API en su lugar.
 
 :::
 

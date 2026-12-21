@@ -95,7 +95,7 @@ public sealed partial class FormOfAddressTests
             new(Imperatives(SpanishImperatives)),
             // After "y", "o" or a comma: "Abra la página y haga …", but not a subjunctive after "que" ("pide a un administrador que
             // instale y active …"), and not the words that are also nouns or English ("arrastre", "active").
-            new(@"(?<!\bque\b(?:[^.;:!?¿]|\.(?!\s+\p{Lu}))*)(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
+            new(@"(?<!\bque\b(?:[^.;:!?¿]|[.:](?!\s+\p{Lu}))*)(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
                 .Where(w => w is not ("cree" or "lea" or "use" or "siga" or "pase" or "complete" or "deje" or "suba" or "arrastre" or "active" or "configure"))) + @")(?!\p{L})"),
             // Reflexive formal imperatives: asegúrese, conéctese, regístrese (tú: asegúrate).
             new(@"(?<!\p{L})\p{L}*[áéíóú]\p{L}*[ae]se(?!\p{L})", RegexOptions.IgnoreCase),
@@ -141,6 +141,8 @@ public sealed partial class FormOfAddressTests
     [
         // Grafana Cloud's own English button, quoted as it is shown.
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/administration/observability.mdx", "Configure"),
+        // The CLI's own English validation messages, quoted as the CLI prints them.
+        ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/cli/projects.md", "Use"),
     ];
 
     public static IEnumerable<string> EnforcedLanguages()
@@ -199,7 +201,7 @@ public sealed partial class FormOfAddressTests
     [InlineData("it", "Seleziona il tuo progetto. Lei è qui. Confermi di nuovo l'uso. Attivi nelle ultime 24 ore.", false)]
     [InlineData("es", "Pide a un administrador que instale y active el plugin y reinicie el servidor.", false)]
     [InlineData("es", "Cuando muevas el directorio, defina la variable.", true)]
-    [InlineData("es", "Pide a un administrador que la añada, p. ej., la carpeta, y reinicie el servidor.", false)]
+    [InlineData("es", "Pide a un administrador que la añada a ContextIndex:AllowedSourceRoots, p. ej., la carpeta, y reinicie el servidor.", false)]
     [InlineData("es", "Nunca «usted», «Elija», «Haga clic» ni «¿Desea…?».", false)]
     [InlineData("es", "El servidor registra: Use HTTPS or a TLS-terminating reverse proxy and set the base URL.", false)]
     [InlineData("es", "## Cierre de sesión inesperado", false)]
