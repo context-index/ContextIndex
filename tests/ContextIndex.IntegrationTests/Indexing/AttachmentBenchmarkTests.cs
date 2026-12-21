@@ -107,7 +107,7 @@ public sealed class AttachmentBenchmarkTests(ITestOutputHelper output)
             {
                 var store = sp.GetRequiredService<Core.Settings.ISettingsStore>();
                 var settings = await store.GetAsync();
-                settings.AttachmentPdfPreviousReader = previous;
+                settings.AttachmentPdfEngineReader = !previous;
                 await store.SaveAsync(settings, "bench");
                 return true;
             });

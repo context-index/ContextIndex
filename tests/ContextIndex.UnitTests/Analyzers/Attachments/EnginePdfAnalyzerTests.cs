@@ -143,20 +143,21 @@ public sealed class EnginePdfAnalyzerTests
     }
 
     [Fact]
-    public async Task The_previous_reader_reads_while_the_setting_is_on_and_its_version_changes_the_fingerprint()
+    public async Task The_engine_reader_reads_only_while_the_setting_is_on_and_its_version_changes_the_fingerprint()
     {
-        var selection = new PdfReaderSelection();
-        var analyzer = new EnginePdfAnalyzer(selection);
-        Assert.Equal("2.0.0", analyzer.Version);
-        Assert.Equal("attachment-pdf", analyzer.Id);
-
-        selection.UsePreviousReader = true;
+        // The product's analyzer: the in-process reader by default (the engine's reader is much slower, docs: "Attachments").
+        var analyzer = Assert.Single(ContextIndex.Analyzers.BuiltInAnalyzers.ContentAnalyzers().OfType<EnginePdfAnalyzer>());
         Assert.Equal(new PdfAttachmentAnalyzer().Version, analyzer.Version);
+        var selection = new PdfReaderSelection();
+        analyzer = new EnginePdfAnalyzer(selection);
+        Assert.Equal(new PdfAttachmentAnalyzer().Version, analyzer.Version);
+        Assert.Equal("attachment-pdf", analyzer.Id);
         var previous = await AnalyzeAsync(analyzer, "a.pdf", AttachmentFixtures.Pdf(["One", "Two"]));
-        // Only the previous reader reports the PDF version of the file.
+        // Only the in-process reader reports the PDF version of the file.
         Assert.Contains(previous.Analysis.Entities, e => e.Kind == EntityKinds.Attachment && e.Properties!.ContainsKey("pdfVersion"));
 
-        selection.UsePreviousReader = false;
+        selection.UseEngineReader = true;
+        Assert.Equal("2.0.0", analyzer.Version);
         var engine = await AnalyzeAsync(analyzer, "a.pdf", AttachmentFixtures.Pdf(["One", "Two"]));
         Assert.DoesNotContain(engine.Analysis.Entities, e => e.Kind == EntityKinds.Attachment && e.Properties!.ContainsKey("pdfVersion"));
         Assert.Equal(previous.Text, engine.Text);

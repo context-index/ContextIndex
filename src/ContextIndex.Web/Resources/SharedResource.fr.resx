@@ -6988,8 +6988,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Fichiers Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Fichiers image (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Fichiers PDF</value></data>
-  <data name="AttachmentPdfPreviousReader" xml:space="preserve"><value>Utiliser l'ancien lecteur PDF</value></data>
-  <data name="AttachmentPdfPreviousReaderHint" xml:space="preserve"><value>Désactivé (recommandé) : chaque fichier PDF est lu dans un processus séparé avec des limites de mémoire, de temps et de pages, afin qu'un fichier endommagé ne puisse pas arrêter ContextIndex. Activé : l'ancien lecteur intégré à ContextIndex, conservé pour cette version. Un changement relit tous les fichiers PDF indexés.</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Lire les fichiers PDF dans un processus séparé</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Désactivé (par défaut) : les fichiers PDF sont lus dans ContextIndex. Activé : le lecteur PDF de ContextIndex Engine lit chaque fichier PDF dans un processus propre avec des limites de mémoire, de temps et de pages, afin qu'un fichier endommagé ne puisse pas arrêter ContextIndex ; l'indexation des fichiers PDF est alors beaucoup plus lente. Un changement relit tous les fichiers PDF indexés.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Fichiers PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Fichiers Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Classeur Excel</value></data>

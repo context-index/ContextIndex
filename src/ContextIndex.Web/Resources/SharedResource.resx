@@ -7048,8 +7048,8 @@
   <data name="AttachmentsEnabled" xml:space="preserve"><value>Index attachments</value></data>
   <data name="AttachmentsEnabledHint" xml:space="preserve"><value>Off: no attachment is indexed, and the next run removes the attachments indexed so far.</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF files</value></data>
-  <data name="AttachmentPdfPreviousReader" xml:space="preserve"><value>Use the previous PDF reader</value></data>
-  <data name="AttachmentPdfPreviousReaderHint" xml:space="preserve"><value>Off (recommended): every PDF file is read in a separate process with limits for memory, time and pages, so a damaged file cannot stop ContextIndex. On: the previous reader inside ContextIndex, kept for this release. A change reads every indexed PDF file again.</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Read PDF files in a separate process</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Off (default): PDF files are read inside ContextIndex. On: every PDF file is read by the PDF reader of ContextIndex Engine in a process of its own with limits for memory, time and pages, so a damaged file cannot stop ContextIndex; indexing PDF files is much slower. A change reads every indexed PDF file again.</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Word files (.docx)</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint files (.pptx)</value></data>
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel files (.xlsx)</value></data>

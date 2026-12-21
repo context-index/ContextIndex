@@ -77,9 +77,9 @@
                             <Checkbox data-ui-id="admin.settings.attachments.pdf" Switch="true" @bind-Value="settings.AttachmentPdfEnabled" Label="@L["AttachmentTypePdf"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-pdf" />
                             <NumberField Immediate="true" data-ui-id="admin.settings.attachments.pdf.max" TValue="int" @bind-Value="settings.AttachmentPdfMaxMb" Id="settings-attachments-pdf-max" Error="@ErrorFor("AttachmentPdfMaxMb")" Label="@L["AttachmentMaxSize"]"
                                          Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentPdfEnabled)" />
-                            <Checkbox data-ui-id="admin.settings.attachments.pdf.previous-reader" Switch="true" @bind-Value="settings.AttachmentPdfPreviousReader"
-                                      Label="@L["AttachmentPdfPreviousReader"]" Description="@L["AttachmentPdfPreviousReaderHint"]"
-                                      Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentPdfEnabled)" Id="settings-attachments-pdf-previous-reader" />
+                            <Checkbox data-ui-id="admin.settings.attachments.pdf.engine-reader" Switch="true" @bind-Value="settings.AttachmentPdfEngineReader"
+                                      Label="@L["AttachmentPdfEngineReader"]" Description="@L["AttachmentPdfEngineReaderHint"]"
+                                      Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentPdfEnabled)" Id="settings-attachments-pdf-engine-reader" />
                         </div>
                         <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.word">
                             <Checkbox data-ui-id="admin.settings.attachments.word" Switch="true" @bind-Value="settings.AttachmentWordEnabled" Label="@L["AttachmentTypeWord"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-word" />

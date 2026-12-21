@@ -6988,8 +6988,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>ملفات Excel ‏(.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>الصور (.png، .jpg، .gif، .webp، .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>ملفات PDF</value></data>
-  <data name="AttachmentPdfPreviousReader" xml:space="preserve"><value>استخدام قارئ PDF السابق</value></data>
-  <data name="AttachmentPdfPreviousReaderHint" xml:space="preserve"><value>عند الإيقاف (موصى به): يُقرأ كل ملف PDF في عملية منفصلة بحدود للذاكرة والوقت والصفحات، فلا يستطيع ملف تالف إيقاف ContextIndex. عند التشغيل: يُستخدم القارئ السابق داخل ContextIndex، ويبقى متاحًا في هذا الإصدار فقط. يؤدي التغيير إلى قراءة كل ملفات PDF المفهرسة من جديد.</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>قراءة ملفات PDF في عملية منفصلة</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>عند الإيقاف (الافتراضي): تُقرأ ملفات PDF داخل ContextIndex. عند التشغيل: يقرأ قارئ PDF في ContextIndex Engine كل ملف PDF في عملية مستقلة بحدود للذاكرة والوقت والصفحات، فلا يستطيع ملف تالف إيقاف ContextIndex، لكن فهرسة ملفات PDF تصبح أبطأ بكثير. يؤدي التغيير إلى قراءة كل ملفات PDF المفهرسة من جديد.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>ملفات PowerPoint ‏(.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>ملفات Word ‏(.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>مصنف Excel</value></data>

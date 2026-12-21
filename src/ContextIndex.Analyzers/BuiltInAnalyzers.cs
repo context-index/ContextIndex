@@ -19,7 +19,7 @@ namespace ContextIndex.Analyzers;
 /// <summary>Catalog of the built-in analyzers. Hosts register these instances like plugins.</summary>
 public static class BuiltInAnalyzers
 {
-    /// <param name="pdfReader">Which reader the PDF analyzer uses (null: the engine's reader, <see cref="Attachments.EnginePdfAnalyzer"/>).</param>
+    /// <param name="pdfReader">Which reader the PDF analyzer uses (<see cref="Attachments.EnginePdfAnalyzer"/>; null: the in-process reader).</param>
     public static IReadOnlyList<IContentAnalyzer> ContentAnalyzers(Core.Indexing.PdfReaderSelection? pdfReader = null) =>
     [
         new MarkdownAnalyzer(),
@@ -35,7 +35,7 @@ public static class BuiltInAnalyzers
         new GenericCodeAnalyzer(TreeSitterCodeAnalyzer.Claims),
         new ConfigFileAnalyzer(),
         // Attachments (binary files: the engine hands them over as bytes, docs/ANALYZERS.md, "Attachments").
-        new Attachments.EnginePdfAnalyzer(pdfReader),
+        new Attachments.EnginePdfAnalyzer(pdfReader ?? new Core.Indexing.PdfReaderSelection()),
         new Attachments.WordAttachmentAnalyzer(),
         new Attachments.PowerPointAttachmentAnalyzer(),
         new Attachments.ExcelAttachmentAnalyzer(),
@@ -70,7 +70,7 @@ public static class BuiltInAnalyzerRegistration
     /// <summary>Registers all built-in analyzers, diagram parsers and fragment analyzers.</summary>
     public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddBuiltInAnalyzers(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
     {
-        // The settings store sets the PDF reader of this host (SystemSettings.AttachmentPdfPreviousReader).
+        // The settings store sets the PDF reader of this host (SystemSettings.AttachmentPdfEngineReader).
         var pdfReader = new Core.Indexing.PdfReaderSelection();
         Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, pdfReader);
         foreach (var analyzer in BuiltInAnalyzers.ContentAnalyzers(pdfReader)) Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, analyzer);

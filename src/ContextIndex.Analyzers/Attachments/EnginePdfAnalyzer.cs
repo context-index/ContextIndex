@@ -15,13 +15,15 @@ using ContextIndex.Engine.Sources;
 namespace ContextIndex.Analyzers.Attachments;
 
 /// <summary>
-/// The PDF analyzer of the product (<c>attachment-pdf</c>): the PDF reader of ContextIndex Engine (<c>ContextIndex.Engine.Analyzers.Pdf</c>,
-/// docs/design/ENGINE-ADOPTION.md, slice 1), which reads every file in a short-lived helper process with limits for memory, time, pages and
-/// text, so a damaged or hostile file cannot end the host. Its pages become parts with the anchor <c>page=N</c> like before. While
-/// <see cref="PdfReaderSelection.UsePreviousReader"/> is set (settings, "Attachments"), the previous in-process reader
-/// (<see cref="PdfAttachmentAnalyzer"/>) reads the files instead; the analyzer version follows the reader, so a change reads every indexed PDF
-/// file again once.
+/// The PDF analyzer of the product (<c>attachment-pdf</c>). By default it reads with the in-process reader (<see cref="PdfAttachmentAnalyzer"/>).
+/// While <see cref="PdfReaderSelection.UseEngineReader"/> is set (settings, "Attachments") it reads with the PDF reader of ContextIndex Engine
+/// (<c>ContextIndex.Engine.Analyzers.Pdf</c>, docs/design/ENGINE-ADOPTION.md, slice 1), which reads every file in a short-lived helper process
+/// with limits for memory, time, pages and text, so a damaged or hostile file cannot end the host; its pages become parts with the anchor
+/// <c>page=N</c> like before. The engine's reader is not the default because it is much slower: one helper process per file (slice 1 measured
+/// about 16 times the time of the in-process reader on 200 small PDF files). The analyzer version follows the reader, so a change reads every
+/// indexed PDF file again once.
 /// </summary>
+/// <param name="selection">The reader of the host; null: always the engine's reader (tests).</param>
 public sealed class EnginePdfAnalyzer(PdfReaderSelection? selection = null) : AttachmentAnalyzerBase
 {
     /// <summary>The engine's limits: PDF files with more pages or text are refused, never read in part (the product's limits are lower).</summary>
@@ -46,11 +48,11 @@ public sealed class EnginePdfAnalyzer(PdfReaderSelection? selection = null) : At
 
     public override string Id => AnalyzerIdPrefix + "pdf";
     public override string DisplayName => "PDF attachments";
-    /// <summary>2.0.0: the engine's reader. The previous reader keeps its own version, so a switch reads the indexed PDF files again.</summary>
+    /// <summary>2.0.0: the engine's reader. The in-process reader keeps its own version, so a switch reads the indexed PDF files again.</summary>
     public override string Version => UsePrevious ? previous.Version : "2.0.0";
     protected override IReadOnlyCollection<string> Formats { get; } = ["pdf"];
 
-    private bool UsePrevious => selection?.UsePreviousReader == true;
+    private bool UsePrevious => selection?.UseEngineReader == false;
 
     /// <summary>
     /// The first call in <c>Main</c> of every executable that indexes or reads attachments (server, command line): when the engine started

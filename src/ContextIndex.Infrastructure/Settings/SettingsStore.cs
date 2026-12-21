@@ -105,7 +105,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
     /// </summary>
     private static void ApplyLimits(SystemSettings settings, IServiceProvider services)
     {
-        if (services.GetService<PdfReaderSelection>() is { } pdf) pdf.UsePreviousReader = settings.AttachmentPdfPreviousReader;
+        if (services.GetService<PdfReaderSelection>() is { } pdf) pdf.UseEngineReader = settings.AttachmentPdfEngineReader;
         IndexingCpuBudget.Configure(settings.IndexingMaxCpuPercent);
         ResourceLimits.Configure(settings);
         GpuSchedulingPriority.Apply(settings.BackgroundPriority);

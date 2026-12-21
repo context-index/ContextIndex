@@ -39,7 +39,9 @@ public sealed class PdfHelperPublishTests(ITestOutputHelper output)
             var pdf = AttachmentFixtures.Pdf(["First page of the helper test", "Second page zqxhelperpage"], title: "Helper test");
             var watch = Stopwatch.StartNew();
             var answer = await HelperAsync(path, pdf);
-            output.WriteLine($"{executable}: helper answered in {watch.ElapsedMilliseconds} ms ({answer.Length} characters)");
+            var measured = $"{executable}: helper answered in {watch.ElapsedMilliseconds} ms ({answer.Length} characters)";
+            output.WriteLine(measured);
+            await File.AppendAllLinesAsync(Path.Combine(Path.GetTempPath(), "contextindex-pdf-helper-publish.txt"), [measured], TestContext.Current.CancellationToken);
 
             Assert.StartsWith("contextindex-pdf-1\n", answer, StringComparison.Ordinal);
             Assert.Contains("zqxhelperpage", answer, StringComparison.Ordinal);
