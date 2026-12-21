@@ -31,6 +31,25 @@ taranmış bir PDF yalnızca adı ve sayfa yapısıyla dizinlenir (çalışma, m
 PDF dosyalarındaki Arapça, İbranice, Farsça ve Urduca metin okuma sırasıyla dizine eklenir. PDF böyle bir satırı genellikle çizildiği gibi, soldan
 sağa saklar; ContextIndex sırayı geri kurar ve Arapça sunum biçimlerini normal harflere dönüştürür; böylece arama bu satırın sözcüklerini bulur.
 
+## PDF dosyaları nasıl okunur {#pdf-reader}
+
+ContextIndex her PDF dosyasını kendine ait, kısa ömürlü bir işlemde (ContextIndex Engine'in PDF okuyucusu) bellek (1 GB), süre (dosya başına
+süre sınırı), sayfa (10.000) ve metin (8 milyon karakter) sınırlarıyla okur. Bu nedenle hasarlı veya kötü amaçlı bir dosya sunucuyu
+durduramaz: dosya, sınır veya sorunla birlikte <span class="ci-ui" data-key="FileLimitReason_unreadable">Okunamıyor</span> olarak listelenir
+(örneğin okuyucunun izlediğinden daha derin iç içe geçmiş bir sayfa ağacı veya çizimler) ve sonraki dosya okunur. Aynı anda en fazla iki PDF
+dosyası okunur.
+
+Önceki okuyucuyla karşılaştırıldığında:
+
+- 10.000 sayfadan veya 8 milyon karakter metinden fazlasını içeren bir PDF dosyası dizine eklenmez (önceki okuyucu ilk kısmını dizine
+  ekliyordu).
+- Metin içermeyen sayfalar (taranmış sayfalar) ayrı bir bölüm oluşturmaz; ekin sayfa sayısı, metin içeren son sayfasının numarasıdır.
+  Dosyanın yazarı, konusu ve PDF sürümü kaydedilmez.
+- Hasarlı bir sayfası olan dosya okunamaz olarak atlanır (önceki okuyucu yalnızca o sayfayı dışarıda bırakıyordu).
+
+<span class="ci-ui" data-key="AttachmentPdfPreviousReader">Önceki PDF okuyucusunu kullan</span> ayarı, sunucu işleminin içinde okuyan önceki
+okuyucuya geri döner. Bu sürümde kalır, ardından kaldırılır. Bir değişiklik, dizine eklenmiş tüm PDF dosyalarını bir kez yeniden okur.
+
 ## Neler dizinlenir {#what-is-indexed}
 
 | Tür | Dosyalar | Dizinlenen | Bir pasajın çapası | Varsayılan maksimum boyut |
@@ -130,6 +149,7 @@ Yönetim → Ayarlar → <span class="ci-ui" data-key="Attachments">Ekler</span>
 | <span class="ci-ui" data-key="AttachmentsEnabled">Ekleri dizinle</span> | açık | kapatmak, dizinlenen ekleri bir sonraki çalışmada kaldırır |
 | PDF, Word, PowerPoint, Excel dosyaları, görseller: açık/kapalı ve <span class="ci-ui" data-key="AttachmentMaxSize">Maksimum boyut</span> | açık; 100, 50, 200, 50, 25 MB | 1 MB ile 4 GB arası |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Kod klasörlerinde de</span> | kapalı | |
+| <span class="ci-ui" data-key="AttachmentPdfPreviousReader">Önceki PDF okuyucusunu kullan</span> | kapalı | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Dosya başına süre sınırı</span> | 120 sn | 10 ile 1800 sn arası |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">İndirme bağlantılarının geçerlilik süresi</span> | 10 dk | 1 ile 60 dk arası |
 

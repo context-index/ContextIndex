@@ -31,6 +31,24 @@ El texto árabe, hebreo, persa y urdu de los archivos PDF se indexa en el orden 
 de izquierda a derecha; ContextIndex restablece el orden y convierte las formas de presentación árabes en letras normales, para que una búsqueda
 encuentre sus palabras.
 
+## Cómo se leen los archivos PDF {#pdf-reader}
+
+ContextIndex lee cada archivo PDF en un proceso propio de corta duración (el lector de PDF de ContextIndex Engine), con límites de memoria
+(1 GB), tiempo (el límite de tiempo por archivo), páginas (10000) y texto (8 millones de caracteres). Por eso un archivo dañado o malicioso
+no puede detener el servidor: el archivo aparece como <span class="ci-ui" data-key="FileLimitReason_unreadable">Ilegible</span> con el límite
+o el problema (por ejemplo, un árbol de páginas o dibujos anidados a más profundidad de la que sigue el lector) y se lee el archivo siguiente.
+Como máximo se leen dos archivos PDF a la vez.
+
+En comparación con el lector anterior:
+
+- Un archivo PDF con más de 10000 páginas o 8 millones de caracteres de texto no se indexa (el lector anterior indexaba su primera parte).
+- Las páginas sin texto (páginas escaneadas) no son una parte propia; el número de páginas del adjunto es el de su última página con texto.
+  No se registran el autor, el asunto ni la versión PDF del archivo.
+- Un archivo con una página dañada se omite como ilegible (el lector anterior solo omitía esa página).
+
+<span class="ci-ui" data-key="AttachmentPdfPreviousReader">Usar el lector de PDF anterior</span> vuelve al lector anterior, que lee dentro
+del proceso del servidor. Se mantiene en esta versión y después se elimina. Un cambio vuelve a leer una vez todos los archivos PDF indexados.
+
 ## Qué se indexa {#what-is-indexed}
 
 | Tipo | Archivos | Se indexa | Ancla de un pasaje | Tamaño máximo predeterminado |
@@ -129,6 +147,7 @@ Administración → Configuración → <span class="ci-ui" data-key="Attachments
 | <span class="ci-ui" data-key="AttachmentsEnabled">Indexar adjuntos</span> | activado | desactivarlo elimina los adjuntos indexados en la siguiente ejecución |
 | Archivos PDF, Word, PowerPoint, Excel, imágenes: activado/desactivado y <span class="ci-ui" data-key="AttachmentMaxSize">Tamaño máximo</span> | activado; 100, 50, 200, 50, 25 MB | de 1 MB a 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">También en carpetas de código</span> | desactivado | |
+| <span class="ci-ui" data-key="AttachmentPdfPreviousReader">Usar el lector de PDF anterior</span> | desactivado | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Tiempo límite por archivo</span> | 120 s | de 10 a 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validez de los enlaces de descarga</span> | 10 min | de 1 a 60 min |
 

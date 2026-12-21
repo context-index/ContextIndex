@@ -31,6 +31,26 @@ Arabischer, hebräischer, persischer und Urdu-Text in PDF-Dateien wird in Lesere
 wie sie gezeichnet wird, von links nach rechts; ContextIndex stellt die Reihenfolge wieder her und wandelt arabische Präsentationsformen in normale
 Buchstaben um, damit eine Suche ihre Wörter findet.
 
+## Wie PDF-Dateien gelesen werden {#pdf-reader}
+
+ContextIndex liest jede PDF-Datei in einem eigenen, kurzlebigen Prozess (dem PDF-Leser von ContextIndex Engine), mit Grenzen für Speicher
+(1 GB), Zeit (das Zeitlimit pro Datei), Seiten (10000) und Text (8 Millionen Zeichen). Eine beschädigte oder bösartige Datei kann den Server
+deshalb nicht anhalten: Die Datei wird als <span class="ci-ui" data-key="FileLimitReason_unreadable">Unlesbar</span> mit der Grenze oder dem
+Problem aufgeführt (zum Beispiel ein Seitenbaum oder Zeichnungen, die tiefer verschachtelt sind, als der Leser ihnen folgt), und die nächste
+Datei wird gelesen. Höchstens zwei PDF-Dateien werden gleichzeitig gelesen.
+
+Im Vergleich zum vorherigen Leser:
+
+- Eine PDF-Datei mit mehr als 10000 Seiten oder 8 Millionen Zeichen Text wird nicht indexiert (der vorherige Leser indexierte ihren ersten
+  Teil).
+- Seiten ohne Text (gescannte Seiten) sind kein eigener Teil; die Seitenzahl des Anhangs ist die seiner letzten Seite mit Text. Autor, Thema
+  und PDF-Version der Datei werden nicht erfasst.
+- Eine Datei mit einer beschädigten Seite wird als unlesbar übersprungen (der vorherige Leser liess nur diese Seite aus).
+
+<span class="ci-ui" data-key="AttachmentPdfPreviousReader">Vorherigen PDF-Leser verwenden</span> schaltet auf den vorherigen Leser zurück,
+der im Serverprozess liest. Er bleibt in diesem Release erhalten und wird danach entfernt. Ein Wechsel liest alle indexierten PDF-Dateien
+einmal neu ein.
+
 ## Was indiziert wird {#what-is-indexed}
 
 | Typ | Dateien | Indiziert | Anker einer Passage | Standardmässige maximale Grösse |
@@ -126,6 +146,7 @@ Administration → Einstellungen → <span class="ci-ui" data-key="Attachments">
 | <span class="ci-ui" data-key="AttachmentsEnabled">Anhänge indizieren</span> | ein | aus entfernt die indizierten Anhänge im nächsten Lauf |
 | PDF-, Word-, PowerPoint-, Excel-Dateien, Bilder: ein/aus und <span class="ci-ui" data-key="AttachmentMaxSize">Maximale Grösse</span> | ein; 100, 50, 200, 50, 25 MB | 1 MB bis 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Auch in Codeordnern</span> | aus | |
+| <span class="ci-ui" data-key="AttachmentPdfPreviousReader">Vorherigen PDF-Leser verwenden</span> | aus | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Zeitlimit pro Datei</span> | 120 s | 10 bis 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Download-Links gültig für</span> | 10 min | 1 bis 60 min |
 
