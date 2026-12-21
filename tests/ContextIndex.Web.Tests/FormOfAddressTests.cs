@@ -62,12 +62,39 @@ public sealed partial class FormOfAddressTests
     /// <summary>European Portuguese formal imperatives (the third person); the tu form: Seleciona, Clica, Introduz, Escolhe, Abre.</summary>
     private static readonly string[] PortugueseImperatives =
     [
-        "Abra", "Aceite", "Adicione", "Aguarde", "Altere", "Aplique", "Aprove", "Arraste", "Atualize", "Ative", "Cancele", "Carregue",
+        "Abra", "Adicione", "Aguarde", "Altere", "Aplique", "Aprove", "Arraste", "Atualize", "Ative", "Cancele", "Carregue",
         "Clique", "Cole", "Conceda", "Configure", "Confirme", "Consulte", "Contacte", "Copie", "Corrija", "Crie", "Defina", "Descarregue",
-        "Desative", "Edite", "Elimine", "Envie", "Escolha", "Escreva", "Evite", "Execute", "Exporte", "Faça", "Feche", "Gere", "Guarde",
+        "Desative", "Edite", "Elimine", "Envie", "Escolha", "Escreva", "Evite", "Execute", "Exporte", "Faça", "Feche", "Guarde",
         "Indique", "Inicie", "Instale", "Introduza", "Leia", "Limpe", "Mantenha", "Marque", "Mova", "Peça", "Pesquise", "Prima",
         "Procure", "Registe", "Reinicie", "Rejeite", "Remova", "Repita", "Retire", "Reveja", "Saiba", "Selecione", "Siga", "Solicite",
         "Substitua", "Tenha", "Tente", "Transfira", "Use", "Utilize", "Veja", "Verifique", "Visite", "Volte",
+        "Apague", "Associe", "Atribua", "Aumente", "Avance", "Coloque", "Comece", "Compare", "Conclua", "Continue", "Convide", "Corra",
+        "Deixe", "Descreva", "Desinstale", "Desligue", "Desmarque", "Diga", "Diminua", "Digite", "Encontre", "Especifique",
+        "Espere", "Experimente", "Explique", "Filtre", "Forneça", "Importe", "Inclua", "Insira", "Interrompa", "Ligue", "Mude", "Navegue",
+        "Obtenha", "Ordene", "Pare", "Partilhe", "Pergunte", "Ponha", "Preencha", "Pressione", "Queira", "Reconstrua", "Reduza", "Regresse",
+        "Renomeie", "Reponha", "Resolva", "Responda", "Restaure", "Retome", "Revogue", "Solte", "Submeta", "Toque", "Traga", "Lembre",
+        "Abandone", "Acrescente", "Ajude", "Analise", "Anote", "Considere", "Desbloqueie", "Desfaça", "Efetue", "Elabore", "Expanda",
+        "Garanta", "Identifique", "Ignore", "Informe", "Modifique", "Monitorize", "Reindexe", "Repare",
+    ];
+
+    /// <summary>
+    /// Imperatives that are also a noun or a participle (a label "Aceite" = accepted, "Limite de nós", "Recolha", "Teste de ligação"): markers
+    /// only with a pronoun attached ("Aceite-a").
+    /// </summary>
+    private static readonly string[] PortugueseNounImperatives = ["Aceite", "Limite", "Recolha", "Teste"];
+
+    /// <summary>Imperatives that are also a noun in the middle of a sentence ("um clique", "à escolha", "uma peça").</summary>
+    private static readonly string[] PortugueseNotMidSentence =
+    [
+        "clique", "escolha", "peça", "prima", "ignore", "informe", "repare", "anote", "considere", "use", "continue", "pare", "corra",
+        "importe", "garanta", "ligue", "deixe", "ajude", "lembre", "compare", "conclua",
+    ];
+
+    /// <summary>Formal reflexive imperatives (tu: certifica-te, lembra-te, regista-te).</summary>
+    private static readonly string[] PortugueseReflexives =
+    [
+        "Certifique", "Lembre", "Assegure", "Dirija", "Registe", "Autentique", "Inscreva", "Desligue", "Ligue", "Mantenha", "Informe",
+        "Esqueça", "Sinta", "Junte", "Prepare", "Identifique", "Despache", "Sirva",
     ];
 
     /// <summary>
@@ -111,7 +138,16 @@ public sealed partial class FormOfAddressTests
         [
             new(@"\b(?:você|vocês|o senhor|a senhora)\b", RegexOptions.IgnoreCase),
             new(Imperatives(PortugueseImperatives)),
-            new(SentenceStart + @"(?:Deseja|Pretende|Tem a certeza)\b"),
+            // Questions to the user (tu: Queres, Pretendes, Tens a certeza) and "if you want" (tu: se quiseres, caso prefiras).
+            new(SentenceStart + @"(?:Deseja|Pretende|Quer|Precisa)\b(?=[^.!?\n]*\?)|\b[Tt]em a certeza\b|\b(?:[Ss]e|[Cc]aso|[Qq]uando|[Ss]empre que)\s+"
+                + @"(?:o\s+|a\s+)?(?:desejar|pretender|preferir|quiser|deseje|pretenda|queira|prefira|precisar)(?!\p{L})"),
+            // After "e", "ou" or a comma: "Abra a página e clique …", but not a subjunctive after "que" ("peça a um administrador que
+            // instale e reinicie …"), and not the words that are also nouns ("um clique", "à escolha", "foi aceite").
+            new(@"(?<=(?:\b(?:e|ou|depois|por favor)|,)\s+)(?<!\bque\b(?:[^.;:!?]|[.:](?!\s+\p{Lu}))*)(?:" + string.Join("|", PortugueseImperatives
+                .Select(w => w.ToLowerInvariant()).Except(PortugueseNotMidSentence)) + @")(?!\p{L})"),
+            // With a pronoun attached (tu: Instala-o, Abre-a, Pede-lhe) and the reflexive (tu: Certifica-te).
+            new(@"(?<!\p{L})(?:" + string.Join("|", PortugueseImperatives.Concat(PortugueseNounImperatives)) + @")-(?:o|a|os|as|lo|la|los|las|lhe|lhes|nos|me)(?!\p{L})", RegexOptions.IgnoreCase),
+            new(@"(?<!\p{L})(?:" + string.Join("|", PortugueseReflexives) + @")-se(?!\p{L})", RegexOptions.IgnoreCase),
         ],
         ["el"] =
         [
@@ -190,6 +226,21 @@ public sealed partial class FormOfAddressTests
     [InlineData("pt", "Selecione o modelo.", true)]
     [InlineData("pt", "Tem a certeza de que pretende eliminar?", true)]
     [InlineData("pt", "Seleciona o modelo. Tens a certeza?", false)]
+    [InlineData("pt", "Abra a página e clique em «Guardar».", true)]
+    [InlineData("pt", "Instale-o e reinicie o servidor.", true)]
+    [InlineData("pt", "Certifique-se de que o servidor está em execução.", true)]
+    [InlineData("pt", "Se preferir, pode alterar isto mais tarde.", true)]
+    [InlineData("pt", "Deseja eliminar o projeto?", true)]
+    [InlineData("pt", "Não feche esta janela.", true)]
+    [InlineData("pt", "Por favor, aguarde.", true)]
+    [InlineData("pt", "Guarde a chave e aceite-a no cliente.", true)]
+    [InlineData("pt", "O servidor recusou o pedido. Peça a um administrador que instale e ative o plugin.", true)]
+    [InlineData("pt", "Abre a página e clica em «Guardar». Instala-o e certifica-te de que o servidor está em execução.", false)]
+    [InlineData("pt", "Se preferires, podes alterar isto mais tarde. Não feches esta janela. Queres eliminar o projeto?", false)]
+    [InlineData("pt", "Pede a um administrador que instale e ative o plugin e reinicie o servidor.", false)]
+    [InlineData("pt", "Limite de nós predefinido. Aceite. Recolha de dados. Teste de ligação. Com um clique, à escolha.", false)]
+    [InlineData("pt", "O servidor pode demorar; o seu índice é reconstruído.", false)]
+    [InlineData("pt", "Introduz `Selecione` no terminal. Nunca «Selecione» nem «você».", false)]
     [InlineData("el", "Επιλέξτε το έργο σας.", true)]
     [InlineData("el", "Μπορείτε να το διαγράψετε.", true)]
     [InlineData("el", "Επίλεξε το έργο σου, είτε τώρα είτε τότε.", false)]
