@@ -389,8 +389,11 @@ public sealed class PluginVersionLockstepTests
         setup.Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.retired", "Retired pack", State: "retired"));
         setup.Cloud.Packages[FirstPartyId] = Package(FirstPartyId, Host, Host, setup.FirstPartyKey);
 
-        // Not linked: the compatible package (a free plugin too) needs the link; the blocked and the retired ones never offer a download.
+        // Not linked: the store shows the public signed catalog (fetched without a token; GetStoreAsync only reads the stored one, so fetch it first).
+        // The compatible package (a free plugin too) needs the link; the blocked and the retired ones never offer a download.
+        await setup.RunAsync<CloudStore, CloudService>(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
         var store = await setup.RunAsync<CloudStore, CloudService>(s => s.GetStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(3, store.Plugins.Count);
         static (bool Downloadable, bool NeedsLink) Of(CloudStore list, string id)
         {
             var item = list.Plugins.Single(p => p.Id == id);
@@ -403,6 +406,7 @@ public sealed class PluginVersionLockstepTests
         // Linked: the same package is downloadable and needs nothing more.
         await setup.LinkAsync();
         store = await setup.RunAsync<CloudStore, CloudService>(s => s.GetStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(3, store.Plugins.Count);
         Assert.Equal((true, false), Of(store, FirstPartyId));
         Assert.Equal((false, false), Of(store, "contextindex.future"));
         Assert.Equal((false, false), Of(store, "contextindex.retired"));
