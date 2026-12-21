@@ -148,8 +148,8 @@ public sealed partial class FormOfAddressTests
             // The pronouns; not the English "size" of an anchor, a file name or a setting ("request-size-limits", "Maximum Pool Size").
             new(@"(?<![\p{L}\-_.])(?<!Pool\s)(?:siz|sizin|size|sizi|sizde|sizden|sizinle|sizler|sizlere|sizce|sizinki)(?![\p{L}\-_=])", RegexOptions.IgnoreCase),
             // Second person plural endings: projeniz, seçebilirsiniz, seçtiğiniz, deneyiniz (not yalnız, henüz, deniz, önizleme or
-            // English words such as tokenizer, organization).
-            new(@"(?<!\p{L})(?!(?i:yalnız|henüz|deniz|önizle|mekaniz|senkroniz|organiz|recogniz|unrecogniz|tokeniz))\p{L}+(?:n[iıuü]z|s[iıuü]n[iıuü]z)\p{L}*(?!\p{L})"),
+            // English words such as tokenizer, organization; nor a suffix cited as a word: "-iniz").
+            new(@"(?<!\p{L})(?<!(?:^|[^\p{L}])-)(?!(?i:yalnız|henüz|deniz|önizle|mekaniz|senkroniz|organiz|recogniz|unrecogniz|tokeniz))\p{L}+(?:n[iıuü]z|s[iıuü]n[iıuü]z)\p{L}*(?!\p{L})"),
             // -In imperatives of consonant stems: Seçin, Açın, Kaydedin, kontrol edin (not after an apostrophe: ContextIndex'in).
             new(@"(?<![\p{L}'’])(?:" + TurkishWords(TurkishImperatives) + @")(?!\p{L})"),
             // -yIn imperatives of vowel stems: Tıklayın, Deneyin, Bekleyin, Kullanmayın (not the genitives uzayın, düzeyin, olayın,
@@ -245,6 +245,8 @@ public sealed partial class FormOfAddressTests
     [InlineData("tr", "Modelin adı, projenin sahibi ve sunucunun sürümü henüz görünmüyor; önizleme yalnızca yöneticilere açık.", false)]
     [InlineData("tr", "Vektör uzayının boyutu, olayın düzeyi ve onayın durumu; ContextIndex'in sorun listesi.", false)]
     [InlineData("tr", "`seçin` komutunu tokenizer ile çalıştır.", false)]
+    [InlineData("tr", "Asla \"siz\", \"-iniz\" veya \"-in\" emir kipleri kullanılmaz.", false)]
+    [InlineData("tr", "Kodu e-postanıza gönderdik.", true)]
     [InlineData("it", "Per continuare, scelga il Suo progetto.", true)]
     [InlineData("it", "Inserisca la chiave.", true)]
     [InlineData("it", "Seleziona il tuo progetto. Lei è qui. Confermi di nuovo l'uso. Attivi nelle ultime 24 ore.", false)]
