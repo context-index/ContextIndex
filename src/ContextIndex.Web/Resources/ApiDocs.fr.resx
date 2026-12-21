@@ -718,7 +718,7 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Tables partagées de la base de données de gestion (mode de compatibilité ; doit être autorisé).</value></data>
   <data name="Three_levels_8acf2152" xml:space="preserve"><value>Trois niveaux</value></data>
   <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Trois instances web et deux tâches CLI</value></data>
-  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).</value></data>
+  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Trop de requêtes</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>Les dix premiers</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>Fichiers de certificats racine de confiance qu'un profil peut référencer (issus du dossier certificates du répertoire de données).</value></data>
@@ -1474,7 +1474,7 @@ Les fichiers plus grands sont ignorés et signalés (jamais en silence) ; les f
   <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Uniquement les appels de ce canal.</value></data>
   <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Uniquement les appels de ce type de client.</value></data>
   <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Uniquement les appels de cet utilisateur (identifiant d'utilisateur local).</value></data>
-  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Période se terminant aujourd'hui (jours UTC), ou indiquez from et to à la place.</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Période se terminant aujourd'hui (jours UTC), ou indique from et to à la place.</value></data>
   <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Enregistrements bruts</value></data>
   <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Recherches dans l'interface web</value></data>
   <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Depuis l'installation</value></data>
@@ -1487,7 +1487,7 @@ Les fichiers plus grands sont ignorés et signalés (jamais en silence) ; les f
   <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>L'interface web</value></data>
   <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Ce qu'il faut exporter.</value></data>
   <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Ta propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal.</value></data>
-  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indiquez from et to (yyyy-MM-dd, jours UTC, tous deux inclus). Filtres : projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (identifiant de la clé d'API, identifiant du client OAuth ou nom du client MCP), channel (ui, api, mcp, chat). Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indique from et to (yyyy-MM-dd, jours UTC, tous deux inclus). Filtres : projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (identifiant de la clé d'API, identifiant du client OAuth ou nom du client MCP), channel (ui, api, mcp, chat). Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.</value></data>
   <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indique from et to (yyyy-MM-dd, jours UTC, tous deux inclus) ; projectId la limite à un seul projet. Seuls tes propres appels sont comptés. Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.</value></data>
   <data name="A_free_plugin_with_0bdd69e4" xml:space="preserve"><value>Un plugin gratuit avec des conditions de plugin gratuit : conditions acceptées</value></data>
   <data name="A_plugin_that_is_6a703e85" xml:space="preserve"><value>Un plugin qui n'est pas compatible avec ce ContextIndex (voir compatibility dans la boutique) est refusé avec la même raison.</value></data>
