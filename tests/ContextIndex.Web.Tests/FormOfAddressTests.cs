@@ -36,7 +36,7 @@ public sealed partial class FormOfAddressTests
     private static readonly string[] SpanishImperatives =
     [
         "Abra", "Acepte", "Active", "Actualice", "Agregue", "Añada", "Aplique", "Apruebe", "Arrastre", "Asigne", "Busque", "Cambie",
-        "Cancele", "Cargue", "Cierre", "Compruebe", "Conceda", "Configure", "Confirme", "Conecte", "Consulte", "Copie", "Corrija", "Cree",
+        "Cancele", "Cargue", "Compruebe", "Conceda", "Configure", "Confirme", "Conecte", "Consulte", "Copie", "Corrija", "Cree",
         "Defina", "Descargue", "Descarte", "Desactive", "Deshabilite", "Detenga", "Edite", "Ejecute", "Elija", "Elimine", "Envíe",
         "Escriba", "Espere", "Establezca", "Evite", "Exporte", "Genere", "Guarde", "Habilite", "Haga", "Indique", "Inicie", "Instale",
         "Introduzca", "Lea", "Limpie", "Mantenga", "Marque", "Mueva", "Pegue", "Pida", "Ponga", "Pruebe", "Pulse", "Quite", "Rechace",
@@ -95,7 +95,7 @@ public sealed partial class FormOfAddressTests
             new(Imperatives(SpanishImperatives)),
             // After "y", "o" or a comma: "Abra la página y haga …", but not a subjunctive after "que" ("pide a un administrador que
             // instale y active …"), and not the words that are also nouns or English ("arrastre", "active").
-            new(@"(?<!\bque\b[^.;:!?¿]*)(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
+            new(@"(?<!\bque\b(?:[^.;:!?¿]|\.(?!\s+\p{Lu}))*)(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
                 .Where(w => w is not ("cree" or "lea" or "use" or "siga" or "pase" or "complete" or "deje" or "suba" or "arrastre" or "active" or "configure"))) + @")(?!\p{L})"),
             // Reflexive formal imperatives: asegúrese, conéctese, regístrese (tú: asegúrate).
             new(@"(?<!\p{L})\p{L}*[áéíóú]\p{L}*[ae]se(?!\p{L})", RegexOptions.IgnoreCase),
@@ -137,7 +137,11 @@ public sealed partial class FormOfAddressTests
     /// Formal words that stay: a quoted text that is not the product's own (a legal name, a third-party message). Each entry is the
     /// source as the finding prints it (file or "Set key") and the matched word.
     /// </summary>
-    private static readonly HashSet<(string Source, string Word)> Allowed = [];
+    private static readonly HashSet<(string Source, string Word)> Allowed =
+    [
+        // Grafana Cloud's own English button, quoted as it is shown.
+        ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/administration/observability.mdx", "Configure"),
+    ];
 
     public static IEnumerable<string> EnforcedLanguages()
     {
@@ -195,8 +199,12 @@ public sealed partial class FormOfAddressTests
     [InlineData("it", "Seleziona il tuo progetto. Lei è qui. Confermi di nuovo l'uso. Attivi nelle ultime 24 ore.", false)]
     [InlineData("es", "Pide a un administrador que instale y active el plugin y reinicie el servidor.", false)]
     [InlineData("es", "Cuando muevas el directorio, defina la variable.", true)]
+    [InlineData("es", "Pide a un administrador que la añada, p. ej., la carpeta, y reinicie el servidor.", false)]
+    [InlineData("es", "Nunca «usted», «Elija», «Haga clic» ni «¿Desea…?».", false)]
+    [InlineData("es", "El servidor registra: Use HTTPS or a TLS-terminating reverse proxy and set the base URL.", false)]
+    [InlineData("es", "## Cierre de sesión inesperado", false)]
     public void The_markers_find_the_formal_forms(string code, string text, bool formal) =>
-        Assert.Equal(formal, FormalMarkers[code].Any(m => m.IsMatch(Prose(text))));
+        Assert.Equal(formal, Scan(code, "test", "test", text).Any());
 
     /// <summary>
     /// How many texts and documentation pages still carry a formal marker, per language (written to the test output, and to the file
@@ -259,9 +267,11 @@ public sealed partial class FormOfAddressTests
         foreach (var marker in FormalMarkers[code])
             foreach (Match match in marker.Matches(text))
             {
-                // A word quoted as a word («usted», „Sie“) is not an address.
+                // A word quoted as a word («usted», «Haga clic», „Sie“) is not an address, nor is a quoted English message ("Use HTTPS
+                // or …", a server log line that is shown in English).
                 var end = match.Index + match.Length;
-                if (match.Index > 0 && end < text.Length && text[match.Index - 1] is '«' or '"' or '“' or '„' && text[end] is '»' or '"' or '”' or '“') continue;
+                if (QuotedWord().IsMatch(text[Math.Max(0, match.Index - 1)..Math.Min(text.Length, end + 20)])) continue;
+                if (EnglishWords().Matches(text[Math.Max(0, match.Index - 60)..Math.Min(text.Length, end + 60)]).Count >= 2) continue;
                 yield return new(kind, source, match.Value, text[Math.Max(0, match.Index - 50)..Math.Min(text.Length, end + 50)].ReplaceLineEndings(" "));
             }
     }
@@ -269,6 +279,14 @@ public sealed partial class FormOfAddressTests
     /// <summary>The prose of a text: fenced code blocks, code spans, URLs, HTML comments, tags and placeholders are removed.</summary>
     private static string Prose(string value) =>
         NotProse().Replace(value.ReplaceLineEndings("\n"), m => m.Value.StartsWith("```", StringComparison.Ordinal) ? "\n\n" : "0");
+
+    /// <summary>A word at the start of a short quotation of words: «Elija», «Haga clic», „Sie“.</summary>
+    [GeneratedRegex(@"^[«„“""][^«»„“”""\n]{1,20}[»“”""]")]
+    private static partial Regex QuotedWord();
+
+    /// <summary>English function words: a sentence around the match is an English message quoted as it is shown.</summary>
+    [GeneratedRegex(@"\b(?:the|is|are|or|an|not|to|of|and|be|in|it|by|with|from|for|this|that|on)\b")]
+    private static partial Regex EnglishWords();
 
     [GeneratedRegex(@"```[\s\S]*?```|`[^`\n]*`|https?://[^\s)\]>""']+|<!--[\s\S]*?-->|</?[A-Za-z][^<>]*>|\{\d+(?:[,:][^{}]*)?\}")]
     private static partial Regex NotProse();

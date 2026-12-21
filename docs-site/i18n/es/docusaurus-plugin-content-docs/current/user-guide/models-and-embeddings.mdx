@@ -156,8 +156,7 @@ finalizada* o *Error en la descarga del modelo* (consulta [Mis notificaciones](.
   ]}
 />
 
-<span class="ci-ui">Licencia de …</span>: <span class="ci-ui">… se proporciona conforme a: …. ContextIndex no incluye el
-modelo: lo descarga de … cuando usted lo solicita, y su uso está sujeto a estas condiciones. Léalas antes de descargarlo.</span>
+<span class="ci-ui">Licencia de …</span>: <span class="ci-ui">… se proporciona conforme a: …. ContextIndex no incluye el modelo: lo descarga de … cuando lo solicitas, y su uso está sujeto a estas condiciones. Léelas antes de descargarlo.</span>
 
 1. <span class="ci-ui">Leer: …</span> abre la licencia.
 2. <span class="ci-ui">He leído y acepto: ….</span>
@@ -334,7 +333,7 @@ Para todos los proyectos, el diálogo pregunta primero <span class="ci-ui" data-
 (<span class="ci-ui" data-key="ProjectEmbeddingsScopeKeepHint">Solo cambian los proyectos que siguen el predeterminado; los proyectos con perfil propio lo conservan.</span>). <span class="ci-ui" data-key="Continue">Continuar</span>
 solicita después una confirmación, <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitle">Confirmar: cambiar todos los proyectos</span>: <span class="ci-ui">… proyectos cambian a …. Se regeneran los embeddings de
 … fragmentos (≈ …). Hasta entonces, la búsqueda semántica de estos proyectos está incompleta.</span> Escribe `CHANGE ALL`
-(<span class="ci-ui">Escriba CHANGE ALL para confirmar</span>) y selecciona <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Cambiar todos los proyectos</span>.
+(<span class="ci-ui">Escribe CHANGE ALL para confirmar</span>) y selecciona <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Cambiar todos los proyectos</span>.
 
 Una opción cuyo modelo aún no está instalado muestra <span class="ci-ui" data-key="EmbeddingChoiceDownloadHint">Descarga primero el modelo:</span> con el botón <span class="ci-ui" data-key="Download">Descargar</span>. Abre *Administración → Modelos de embedding* en una pestaña nueva, de modo que el cuadro de diálogo o el asistente en el que estás conserva lo introducido.
 
@@ -342,7 +341,7 @@ Una opción cuyo modelo aún no está instalado muestra <span class="ci-ui" data
 
 Los modelos de embeddings locales (ONNX) se ejecutan dentro de ContextIndex, en la CPU o en una GPU cuando se admite. La pestaña
 <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Aceleración</span> (dirección `/admin/models?tab=acceleration`) permite elegir dónde:
-<span class="ci-ui">Los modelos de embeddings locales (ONNX) se ejecutan en este equipo, en la CPU o en una GPU. Elija una opción predeterminada para todos los modelos y, cuando
+<span class="ci-ui">Los modelos de embeddings locales (ONNX) se ejecutan en este equipo, en la CPU o en una GPU. Elige una opción predeterminada para todos los modelos y, cuando
 sea necesario, un hardware específico para cada perfil. Las opciones que no pueden funcionar aquí están deshabilitadas y muestran el motivo.</span>
 
 :::info[Dónde se puede utilizar una GPU]
@@ -554,8 +553,7 @@ nunca se ven afectados. `ContextIndex:Embeddings:ShareGpuWithChat = false` desac
 
 ContextIndex nunca incluye `DirectML.dll`: ONNX Runtime utiliza el de Windows, que debe ser DirectML 1.14.0 o posterior. Windows 11 incluye
 1.15; Windows 10 incluye 1.0 o 1.1. La pestaña Hardware muestra la versión en uso. Cuando es demasiado antigua, las GPU aparecen en la lista, pero no se pueden elegir,
-los modelos se ejecutan en la CPU y la pestaña indica <span class="ci-ui">Este Windows incluye DirectML …; los embeddings en GPU necesitan … o posterior. Actualice al
-Windows 11 actual o instale el redistribuible de DirectML de Microsoft.</span>
+los modelos se ejecutan en la CPU y la pestaña indica <span class="ci-ui">Este Windows incluye DirectML …; los embeddings en GPU necesitan … o posterior. Actualiza al Windows 11 actual o instala el redistribuible de DirectML de Microsoft.</span>
 
 Instalación del redistribuible desde la pestaña:
 

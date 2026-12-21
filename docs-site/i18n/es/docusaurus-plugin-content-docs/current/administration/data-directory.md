@@ -45,7 +45,7 @@ en cada inicio. Para ejecutar como servicio la instalación que creaste de forma
 :::warning[Un único directorio de datos para el servidor web, la CLI y el servidor MCP]
 
 La herramienta de línea de comandos y un servidor MCP iniciado por un cliente de IA (`contextindex mcp`) solo leen las variables de entorno, no
-`appsettings.json`. Cuando muevas el directorio de datos, defina `ContextIndex__DataDirectory` o `CONTEXTINDEX_DATA` como variable de
+`appsettings.json`. Cuando muevas el directorio de datos, define `ContextIndex__DataDirectory` o `CONTEXTINDEX_DATA` como variable de
 entorno para la cuenta de usuario o de servicio, de modo que todos utilicen los mismos datos. Una CLI con otro directorio de datos vería una
 instalación vacía.
 

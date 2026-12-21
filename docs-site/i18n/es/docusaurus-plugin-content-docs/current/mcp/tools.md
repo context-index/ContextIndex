@@ -22,7 +22,7 @@ Cuando un analizador indica un proyecto vinculado, `get_entity_relationships` in
 |---|---|---|
 | [`search_documentation`](#search_documentation) | Secciones de la documentación de ContextIndex, con enlaces a las páginas | «¿Cómo añado un proyecto en el panel de control?» |
 | [`search_knowledge`](#search_knowledge) | Pasajes de documentación y código, con citas | «¿Dónde se cambia el estado del pedido?» |
-| [`get_document`](#get_document) | El texto de un documento, por intervalos de líneas | «Muestre las líneas 40–80 de schema.sql.» |
+| [`get_document`](#get_document) | El texto de un documento, por intervalos de líneas | «Muestra las líneas 40–80 de schema.sql.» |
 | [`get_json_value`](#get_json_value) | Un valor de un documento JSON mediante JSON Pointer, sin leer el archivo | «¿Cuál es el resultado del caso 12 en evidence.json?» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | El árbol numerado de la documentación (1, 1.1, 1.1.2 …) | «¿Qué hay dentro del capítulo 1.2?» |
 | [`get_table_details`](#get_table_details) | Columnas, claves, índices, desencadenadores y usos de una tabla o vista | «¿Cómo es la tabla Orders y qué elementos escriben en ella?» |
@@ -34,14 +34,14 @@ Cuando un analizador indica un proyecto vinculado, `get_entity_relationships` in
 | [`get_project_structure`](#get_project_structure) | Subproyectos, soluciones, dependencias, puntos de entrada, pruebas y árbol de carpetas | «¿Qué proyectos contiene la solución?» |
 | [`get_project_information`](#get_project_information) | Proyectos, carpetas de origen, estado de Git, enlaces y estadísticas | «¿Qué proyectos están indexados?» |
 | [`get_indexing_status`](#get_indexing_status) | Si el índice está actualizado, la ejecución en curso por etapa y por trabajador con tiempo restante estimado, ejecuciones en pausa y recientes, estado del índice vectorial y problemas | «¿Está actualizado el índice?» |
-| [`get_architecture_map`](#get_architecture_map) | Módulos, servicios, controladores, acceso a datos y su comunicación | «Muestre la arquitectura del backend.» |
+| [`get_architecture_map`](#get_architecture_map) | Módulos, servicios, controladores, acceso a datos y su comunicación | «Muestra la arquitectura del backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | De qué depende un archivo y qué depende de él | «¿Qué elementos utilizan Orders.cs?» |
 | [`get_cross_project_map`](#get_cross_project_map) | Relaciones entre proyectos | «¿Cómo se conectan la aplicación móvil y la API?» |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Los tokens que devolvió el índice y los tokens que un cliente habría leído sin él, por día y canal | «¿Cuántos tokens ahorró el índice este mes?» |
 | [`get_build_state`](#get_build_state) | Si este host es una compilación oficial, de desarrollo o modificada | «¿Es esta una compilación oficial?» |
 | [`list_ui_contributions`](#list_ui_contributions) | Las páginas, secciones, tarjetas y ajustes que los plugins añaden a la interfaz | «¿Qué páginas añade el plugin de análisis?» |
 | [`list_plugin_data`](#list_plugin_data) | Lo que los plugins han guardado en su almacén de datos, por plugin o entrada por entrada | «¿Cuántos datos ha guardado cada plugin?» |
-| [`export_plugin_data`](#export_plugin_data) | Las entradas guardadas de un plugin con sus valores | «Exporte lo que el plugin de revisión guardó para este proyecto.» |
+| [`export_plugin_data`](#export_plugin_data) | Las entradas guardadas de un plugin con sus valores | «Exporta lo que el plugin de revisión guardó para este proyecto.» |
 
 ## Prompt y recursos {#prompt-and-resources}
 

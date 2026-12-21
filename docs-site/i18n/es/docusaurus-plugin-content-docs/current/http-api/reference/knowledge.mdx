@@ -44,7 +44,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 
 Descargar un adjunto con un enlace de descarga (sin otras credenciales).
 
-El token de POST /api/v1/documents/\{id\}/download-link. 403 cuando el token no es válido o ha caducado o su usuario perdió el acceso, 404 cuando el archivo se volvió a indexar con otro contenido (solicite un enlace nuevo).
+El token de POST /api/v1/documents/\{id\}/download-link. 403 cuando el token no es válido o ha caducado o su usuario perdió el acceso, 404 cuando el archivo se volvió a indexar con otro contenido (solicita un enlace nuevo).
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ curl "http://127.0.0.1:5184/api/v1/attachments/download"
 
 Búsqueda híbrida, por palabras clave o semántica en uno, varios (project=a&project=b) o todos los proyectos accesibles.
 
-Modo predeterminado hybrid, 10 resultados por página (máx. 50). Cada proyecto se autoriza y se consulta en su propia base de datos (SQLite o PostgreSQL); las clasificaciones de distintas bases de datos se combinan sin comparar puntuaciones incompatibles. Los resultados incluyen proyecto, almacenamiento, cita, ruta, rango de líneas y un extracto compacto; obtenga el texto completo mediante /documents. failedProjects enumera los proyectos cuya base de datos no se pudo consultar (resultado parcial). collapseDuplicates=true fusiona los pasajes idénticos de proyectos distintos.
+Modo predeterminado hybrid, 10 resultados por página (máx. 50). Cada proyecto se autoriza y se consulta en su propia base de datos (SQLite o PostgreSQL); las clasificaciones de distintas bases de datos se combinan sin comparar puntuaciones incompatibles. Los resultados incluyen proyecto, almacenamiento, cita, ruta, rango de líneas y un extracto compacto; obtén el texto completo mediante /documents. failedProjects enumera los proyectos cuya base de datos no se pudo consultar (resultado parcial). collapseDuplicates=true fusiona los pasajes idénticos de proyectos distintos.
 
 | | |
 |---|---|
@@ -88,7 +88,7 @@ Modo predeterminado hybrid, 10 resultados por página (máx. 50). Cada proyecto 
 |---|---|---|---|---|---|
 | `q` | consulta | cadena | sí |  | Texto de búsqueda: palabras, una frase, un identificador o un código de error. La búsqueda híbrida combina coincidencias por palabras clave (texto completo) y semánticas (embeddings). |
 | `mode` | consulta | cadena, uno de los valores `hybrid`, `keyword`, `semantic` | no | `hybrid` | Cómo se encuentran los resultados.<br/>Valores permitidos:<br/>- `hybrid`: Búsqueda por palabras clave y semántica combinadas (reciprocal rank fusion); recurre a palabras clave cuando no hay ningún modelo de embeddings disponible.<br/>- `keyword`: Solo búsqueda de texto completo (palabras exactas, identificadores, códigos de error); no requiere modelo de embeddings.<br/>- `semantic`: Solo similitud de embeddings (significado, paráfrasis, otros idiomas). |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&project=b); omítelo para todos los proyectos que puedes leer. |
 | `kind` | consulta | matriz de cadenas | no |  | Tipos de documento que se incluyen (repita el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml, o un grupo: documentation (docs), code, schema, configuration. El tipo lo determina el archivo, también en carpetas indexadas como código.<br/>Valores habituales:<br/>- `documentation`: Documentación en cualquier formato (markdown, text, html, svg, mermaid)<br/>- `code`: Código fuente en cualquier lenguaje excepto SQL<br/>- `markdown`: Documentación Markdown<br/>- `csharp`: Archivos de código fuente C#<br/>- `sql`: Scripts y esquemas SQL<br/>- `typescript`: Archivos de código fuente TypeScript |
 | `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
 | `pathPrefix` | consulta | cadena | no |  | Solo documentos cuya ruta (source/relative/path) empieza por este prefijo. |
@@ -133,7 +133,7 @@ Leer un documento (paginación por rango de líneas).
 |---|---|---|---|---|---|
 | `id` | ruta | entero (int64) | sí |  | Id del documento (documentId en los resultados de búsqueda).<br/>Intervalo: de 1 hasta el límite del servidor. |
 | `startLine` | consulta | entero (int32) | no | `1` | Primera línea que se devuelve (empezando por 1).<br/>Intervalo: de 1 hasta el límite del servidor. |
-| `endLine` | consulta | entero (int32) | no |  | Última línea que se devuelve (incluida). Omítala para leer maxLines líneas desde startLine.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `endLine` | consulta | entero (int32) | no |  | Última línea que se devuelve (incluida). Omítela para leer maxLines líneas desde startLine.<br/>Intervalo: de 1 hasta el límite del servidor. |
 | `maxLines` | consulta | entero (int32) | no | `400` | Líneas por página cuando se omite endLine (predeterminado 400, como máximo 2000).<br/>Intervalo: de 1 hasta 2000. |
 | `outline` | consulta | booleano | no | `false` | Incluir el esquema del documento (encabezados con números de línea). |
 
@@ -172,7 +172,7 @@ Leer un documento por proyecto y ruta.
 | `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
 | `path` | consulta | cadena | sí |  | Ruta del documento: source/relative/path o relative/path dentro del proyecto. |
 | `startLine` | consulta | entero (int32) | no | `1` | Primera línea que se devuelve (empezando por 1).<br/>Intervalo: de 1 hasta el límite del servidor. |
-| `endLine` | consulta | entero (int32) | no |  | Última línea que se devuelve (incluida). Omítala para leer maxLines líneas desde startLine.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `endLine` | consulta | entero (int32) | no |  | Última línea que se devuelve (incluida). Omítela para leer maxLines líneas desde startLine.<br/>Intervalo: de 1 hasta el límite del servidor. |
 | `maxLines` | consulta | entero (int32) | no | `400` | Líneas por página cuando se omite endLine (predeterminado 400, como máximo 2000).<br/>Intervalo: de 1 hasta 2000. |
 | `outline` | consulta | booleano | no | `false` | Incluir el esquema del documento (encabezados con números de línea). |
 
@@ -367,7 +367,7 @@ branch, approvedOnly y committedOnly conservan solo las entidades con al menos u
 |---|---|---|---|---|---|
 | `name` | consulta | cadena | no |  | Nombre de la entidad o parte de él (exact=true: el nombre completo). |
 | `kind` | consulta | matriz de cadenas | no |  | Tipos de entidad que se incluyen (repita el parámetro para varios), por ejemplo table, view, class, interface, method, endpoint, feature.<br/>Valores habituales:<br/>- `table`: Tablas de base de datos<br/>- `class`: Clases<br/>- `method`: Métodos y funciones<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&project=b); omítelo para todos los proyectos que puedes leer. |
 | `exact` | consulta | booleano | no | `false` | Buscar coincidencias con el nombre completo en lugar de con una parte. |
 | `page` | consulta | entero (int32) | no | `1` | Página de resultados, empezando por 1.<br/>Intervalo: de 1 hasta el límite del servidor. |
 | `pageSize` | consulta | entero (int32) | no | `25` | Entidades por página.<br/>Intervalo: de 1 hasta 100. |
@@ -410,7 +410,7 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&project=b); omítelo para todos los proyectos que puedes leer. |
 | `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
 | `limit` | consulta | entero (int32) | no | `50` | Número máximo de relaciones por dirección.<br/>Intervalo: de 1 hasta el límite del servidor. |
 | `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
@@ -453,7 +453,7 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `name` | ruta | cadena | sí |  | Nombre de la tabla o vista, opcionalmente con el esquema. |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&project=b); omítelo para todos los proyectos que puedes leer. |
 | `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
 | `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
 | `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
@@ -501,7 +501,7 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 | `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
 | `includeUnresolved` | consulta | booleano | no | `false` | Seguir también las relaciones cuyo destino no se pudo resolver como entidad. |
 | `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&project=b); omítelo para todos los proyectos que puedes leer. |
 | `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
 | `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
 | `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
@@ -546,7 +546,7 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 | `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
 | `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
 | `diagram` | consulta | booleano | no | `false` | Devolver también un diagrama Mermaid del impacto. |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&project=b); omítelo para todos los proyectos que puedes leer. |
 | `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
 | `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
 | `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
@@ -590,7 +590,7 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 | `direction` | consulta | cadena, uno de los valores `upstream`, `downstream`, `both` | no | `upstream` | En qué dirección se recorren las relaciones.<br/>Valores permitidos:<br/>- `upstream`: Lo que depende de la entidad (predeterminado).<br/>- `downstream`: Aquello de lo que depende la entidad.<br/>- `both`: Ambas direcciones. |
 | `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
 | `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repite el parámetro para varios proyectos (project=a&project=b); omítelo para todos los proyectos que puedes leer. |
 | `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
 | `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
 | `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
@@ -690,7 +690,7 @@ Estado de la indexación y ejecuciones recientes.
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 
 **Respuestas**
 
@@ -750,7 +750,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 El archivo original de un adjunto (descarga, o en el navegador para imágenes y archivos PDF).
 
-Transmite el archivo desde su carpeta de origen (lector del proyecto; sesión o clave de API). inline=true abre las imágenes y los archivos PDF en el navegador (añada #page=N para abrir un PDF en una página); los demás formatos siempre se descargan. Las descargas se auditan (attachment.downloaded), las vistas previas en el navegador no. 404 cuando el archivo ya no está en su carpeta.
+Transmite el archivo desde su carpeta de origen (lector del proyecto; sesión o clave de API). inline=true abre las imágenes y los archivos PDF en el navegador (añade #page=N para abrir un PDF en una página); los demás formatos siempre se descargan. Las descargas se auditan (attachment.downloaded), las vistas previas en el navegador no. 404 cuando el archivo ya no está en su carpeta.
 
 | | |
 |---|---|

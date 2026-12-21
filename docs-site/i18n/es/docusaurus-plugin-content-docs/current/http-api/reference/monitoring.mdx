@@ -42,7 +42,7 @@ Notificaciones en la aplicación (alertas de estado) visibles para el autor de l
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `includeResolved` | consulta | booleano | no | `false` | Devolver también las notificaciones resueltas. |
 | `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
@@ -220,7 +220,7 @@ Uso de la API HTTP y MCP de un proyecto (intervalo de 15m … 1y, o from/to; ope
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `range` | consulta | cadena | no | `24h` | Intervalo de tiempo que termina ahora (o indique from y to en su lugar).<br/>Valores habituales:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `1y`: Último año |
+| `range` | consulta | cadena | no | `24h` | Intervalo de tiempo que termina ahora (o indica from y to en su lugar).<br/>Valores habituales:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `1y`: Último año |
 | `groupBy` | consulta | cadena | no | `operation` | Dimensión por la que se agrupa (sin datos por usuario ni por clave).<br/>Valores habituales:<br/>- `operation`: Endpoint o herramienta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP o stdio |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
@@ -257,7 +257,7 @@ Ejecuciones de indexación de los proyectos legibles con los tiempos de cada fas
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `status` | consulta | cadena | no |  | Solo ejecuciones con este estado.<br/>Valores habituales:<br/>- `Queued`: En espera<br/>- `Running`: En curso<br/>- `Succeeded`: Finalizado<br/>- `CompletedWithErrors`: Finalizado con errores de archivo<br/>- `Failed`: Error<br/>- `Cancelled`: Cancelada<br/>- `Interrupted`: Interrumpido por un reinicio |
 | `trigger` | consulta | cadena | no |  | Solo ejecuciones iniciadas de esta forma.<br/>Valores habituales:<br/>- `Manual`: Interfaz de usuario<br/>- `Schedule`: Intervalo<br/>- `Watch`: Vigilancia de archivos<br/>- `Startup`: Inicio del servidor<br/>- `Api`: API HTTP<br/>- `Cli`: Línea de comandos<br/>- `ConfigurationChange`: Cambio de configuración del proyecto<br/>- `StorageMigration`: Cambio de base de datos |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |

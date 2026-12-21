@@ -413,7 +413,7 @@ el análisis integrado **tal como se aplica en este equipo**; los plugins pueden
    Los formatos de documentación (Markdown, texto, HTML/SVG, Mermaid) no figuran en esta tabla; consulta [Analizadores y lenguajes](../developer-guide/analyzers).
 
 **Desactivar Tree-sitter.** Establece la variable de entorno `CONTEXTINDEX_TREE_SITTER=0` (también `false`, `off`, `no`) para el host web y
-la CLI y reinicie: los lenguajes del nivel Sintáctico se analizarán entonces estructuralmente, sin relaciones de llamadas, y la siguiente ejecución de indexación volverá a analizar sus
+la CLI y reinicia: los lenguajes del nivel Sintáctico se analizarán entonces estructuralmente, sin relaciones de llamadas, y la siguiente ejecución de indexación volverá a analizar sus
 archivos. Quita la variable para volver al comportamiento anterior. Úsala solo para comparar resultados o cuando la biblioteca nativa cause problemas en una plataforma.
 
 La profundidad del análisis de cada lenguaje, lo que cambia Tree-sitter respecto al análisis estructural, las mediciones y los lenguajes que mantienen el

@@ -24,7 +24,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 
 Grafo de archivos de un proyecto: directorios, archivos y sus dependencias.
 
-Carpetas de origen y directorios (grupos, abiertos de forma diferida mediante expand), archivos y dependencias a nivel de archivo derivadas de las relaciones de las entidades que define un archivo (importaciones, referencias, llamadas, herencia, mapeos de EF, enlaces de documentación), además de los objetos de base de datos que los archivos leen o escriben. focus muestra las dependencias salientes y entrantes de un archivo. Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pase ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
+Carpetas de origen y directorios (grupos, abiertos de forma diferida mediante expand), archivos y dependencias a nivel de archivo derivadas de las relaciones de las entidades que define un archivo (importaciones, referencias, llamadas, herencia, mapeos de EF, enlaces de documentación), además de los objetos de base de datos que los archivos leen o escriben. focus muestra las dependencias salientes y entrantes de un archivo. Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pasa ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
 
 | | |
 |---|---|
@@ -36,7 +36,7 @@ Carpetas de origen y directorios (grupos, abiertos de forma diferida mediante ex
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repite el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puedes leer. |
 | `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
 | `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
 | `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
@@ -74,7 +74,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Mapa de arquitectura: proyectos, módulos, servicios, endpoints, trabajos en segundo plano, puntos de entrada, bases de datos.
 
-Componentes agrupados por proyecto y módulo (carpeta de nivel superior), con roles verificados (tipo base del framework resuelto), documentados o inferidos (convención de nomenclatura), y la comunicación entre ellos agregada a partir de las relaciones de sus miembros. crossBoundary marca las aristas entre módulos o proyectos. Los módulos grandes se contraen (expándalos por id). Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pase ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
+Componentes agrupados por proyecto y módulo (carpeta de nivel superior), con roles verificados (tipo base del framework resuelto), documentados o inferidos (convención de nomenclatura), y la comunicación entre ellos agregada a partir de las relaciones de sus miembros. crossBoundary marca las aristas entre módulos o proyectos. Los módulos grandes se contraen (expándelos por id). Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pasa ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
 
 | | |
 |---|---|
@@ -86,7 +86,7 @@ Componentes agrupados por proyecto y módulo (carpeta de nivel superior), con ro
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repite el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puedes leer. |
 | `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
 | `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
 | `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
@@ -124,7 +124,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Grafo de conocimiento alrededor de una entidad (focus).
 
-Vecindario (recorrido en anchura) de una entidad (funcionalidades, documentos, clases, métodos, servicios, tablas, columnas, claves, desencadenadores, procedimientos, endpoints, diagramas) con la procedencia de cada relación. Los nombres ambiguos devuelven 409 con candidatos. Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pase ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
+Vecindario (recorrido en anchura) de una entidad (funcionalidades, documentos, clases, métodos, servicios, tablas, columnas, claves, desencadenadores, procedimientos, endpoints, diagramas) con la procedencia de cada relación. Los nombres ambiguos devuelven 409 con candidatos. Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pasa ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
 
 | | |
 |---|---|
@@ -136,7 +136,7 @@ Vecindario (recorrido en anchura) de una entidad (funcionalidades, documentos, c
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repite el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puedes leer. |
 | `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
 | `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
 | `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
@@ -174,7 +174,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Mapa entre proyectos: proyectos, sus bases de datos, vínculos entre proyectos y relaciones resueltas entre proyectos.
 
-Un nodo por cada proyecto legible con su base de datos (sqlite, postgresql, shared-*). Aristas: vínculos de proyecto configurados (declarados) y relaciones que el enlazador resolvió de un proyecto a otro, agregadas por par de proyectos; focus o expand=p:\{id\} las muestra entidad por entidad. Las relaciones resueltas solo por nombre y las coincidencias de contratos de endpoints entre proyectos vinculados se notifican como inferidas. Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pase ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
+Un nodo por cada proyecto legible con su base de datos (sqlite, postgresql, shared-*). Aristas: vínculos de proyecto configurados (declarados) y relaciones que el enlazador resolvió de un proyecto a otro, agregadas por par de proyectos; focus o expand=p:\{id\} las muestra entidad por entidad. Las relaciones resueltas solo por nombre y las coincidencias de contratos de endpoints entre proyectos vinculados se notifican como inferidas. Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pasa ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
 
 | | |
 |---|---|
@@ -186,7 +186,7 @@ Un nodo por cada proyecto legible con su base de datos (sqlite, postgresql, shar
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repite el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puedes leer. |
 | `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
 | `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
 | `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
@@ -237,7 +237,7 @@ Los mismos parámetros que la vista; los grupos se convierten en subgrafos. Flec
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `view` | ruta | cadena, uno de los valores `files`, `architecture`, `knowledge`, `cross-project` | sí |  | Vista del explorador que se representa.<br/>Valores permitidos:<br/>- `files`: Directorios, archivos y sus dependencias (un proyecto).<br/>- `architecture`: Módulos, servicios, endpoints, trabajos en segundo plano y bases de datos.<br/>- `knowledge`: El vecindario de una entidad (focus).<br/>- `cross-project`: Proyectos y las relaciones entre ellos. |
-| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repite el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puedes leer. |
 | `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
 | `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
 | `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |

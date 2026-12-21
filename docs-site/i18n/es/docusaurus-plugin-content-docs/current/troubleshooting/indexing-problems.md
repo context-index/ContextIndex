@@ -211,8 +211,7 @@ anteriores solo lo escribían en el registro y los cambios dejaban de indexarse 
   <span class="ci-msg">La carpeta '…' no se puede supervisar: …</span> y <span class="ci-msg">Se detuvo la supervisión de cambios
   de la carpeta '…': …</span> con el error del sistema operativo.
 - La **notificación** <span class="ci-ui">Error al supervisar los cambios de …</span> (tipo `indexing.watch_failed`, advertencia, dirigida a los lectores del
-  proyecto): <span class="ci-ui">… El proyecto está en modo de supervisión: inicie la indexación manualmente para recoger los cambios hasta que la supervisión vuelva a
-  funcionar.</span> Se resuelve automáticamente cuando la carpeta vuelve a supervisarse.
+  proyecto): <span class="ci-ui">… El proyecto está en modo de supervisión: inicia la indexación manualmente para recoger los cambios hasta que la supervisión vuelva a funcionar.</span> Se resuelve automáticamente cuando la carpeta vuelve a supervisarse.
 - Un supervisor que se haya detenido se vuelve a configurar en el siguiente ciclo del programador, por lo que los problemas transitorios se resuelven por sí solos.
 
 Hasta entonces, inicia las ejecuciones manualmente (<span class="ci-ui" data-key="IndexNow">Indexar ahora</span>) o cambia el proyecto al modo *Intervalo*. En **Linux**, la

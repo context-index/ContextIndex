@@ -155,7 +155,7 @@ Cuando un cliente inicia el proceso de inicio de sesión, el usuario inicia sesi
 
 Encima de las marcas: <span class="ci-ui">… solicita acceso a ContextIndex como ….</span> con el nombre para mostrar del cliente y el nombre de usuario.
 
-1. <span class="ci-ui">ID de cliente …; se le redirigirá a ….</span>: el identificador del cliente y el origen de la URI de redirección. Si no es la
+1. <span class="ci-ui">ID de cliente …; se te redirigirá a ….</span>: el identificador del cliente y el origen de la URI de redirección. Si no es la
    aplicación que has iniciado, deniega el acceso.
 2. Los ámbitos, cada uno con su significado: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">buscar y leer el conocimiento de tus proyectos</span>, `openid`
    <span class="ci-ui" data-key="OAuthScopeOpenId">confirmar tu identidad</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">tu nombre de usuario</span>, `offline_access`
@@ -196,8 +196,8 @@ se elimina el cliente. Las claves de firma y cifrado se generan una sola vez y s
 
 | Lo que ves | Causa | Solución |
 |---|---|---|
-| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth está deshabilitado</span>: <span class="ci-ui" data-key="OAuthDisabledHint">El servidor de autorización OAuth está deshabilitado (ContextIndex:OAuth:Enabled=false).</span> | La configuración ha desactivado el servidor OAuth. En ese caso, los clientes MCP solo usan claves de API. | Establece `ContextIndex:OAuth:Enabled` en `true` y reinicie. |
-| Los clientes reciben un error de `/connect/…` en un servidor central: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo central sin una URL base pública. | Establece `ContextIndex:PublicBaseUrl` (por ejemplo, `https://contextindex.example.org`) y reinicie. |
+| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth está deshabilitado</span>: <span class="ci-ui" data-key="OAuthDisabledHint">El servidor de autorización OAuth está deshabilitado (ContextIndex:OAuth:Enabled=false).</span> | La configuración ha desactivado el servidor OAuth. En ese caso, los clientes MCP solo usan claves de API. | Establece `ContextIndex:OAuth:Enabled` en `true` y reinicia. |
+| Los clientes reciben un error de `/connect/…` en un servidor central: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo central sin una URL base pública. | Establece `ContextIndex:PublicBaseUrl` (por ejemplo, `https://contextindex.example.org`) y reinicia. |
 | El inicio de sesión falla a través de HTTP sin cifrar desde otro equipo. | Los endpoints OAuth requieren HTTPS, excepto desde el mismo equipo (bucle invertido). | Usa HTTPS o, si está detrás de un proxy que termina TLS, establece `ContextIndex:AllowInsecureHttp`. |
 
 ## Mensajes y soluciones {#messages-and-solutions}

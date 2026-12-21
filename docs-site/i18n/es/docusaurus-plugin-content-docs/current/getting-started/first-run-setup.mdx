@@ -329,7 +329,7 @@ Los mensajes de este ejemplo y qué hacer:
 | Comprobación | Mensaje | Solución |
 |---|---|---|
 | <span class="ci-ui" data-key="CheckTls">TLS</span> | <span class="ci-msg" data-key="Svc_PgTlsMissing">El servidor no negoció TLS: la conexión no está cifrada. Habilita ssl en el servidor o usa el modo TLS require.</span> | No impide continuar. Para un servidor remoto, habilita `ssl = on` en `postgresql.conf` con un certificado y elige <span class="ci-ui" data-key="TlsRequire">Exigir</span>. Con <span class="ci-ui" data-key="TlsDisable">Deshabilitar (sin cifrar)</span>, la comprobación muestra <span class="ci-ui" data-key="Svc_PgTlsDisabled">TLS está deshabilitado para este perfil: las credenciales y los datos viajan sin cifrar.</span> |
-| <span class="ci-ui" data-key="CheckCreateDatabase">Privilegio de creación de bases de datos</span> | <span class="ci-msg">'ctxdocs_user' no puede crear bases de datos. Concédaselo con: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Ejecuta la instrucción indicada como superusuario y vuelve a realizar la prueba. |
+| <span class="ci-ui" data-key="CheckCreateDatabase">Privilegio de creación de bases de datos</span> | <span class="ci-msg">'ctxdocs_user' no puede crear bases de datos. Concédeselo con: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Ejecuta la instrucción indicada como superusuario y vuelve a realizar la prueba. |
 | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector en bases de datos nuevas</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector no es una extensión de confianza en este servidor: solo un superusuario puede habilitarla. Instálala en template1 (las bases de datos nuevas la heredan) o márcala como de confianza.</span> | Consulta [pgvector no está disponible](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
 | <span class="ci-ui" data-key="CheckSchemaPrivileges">Privilegios de esquema y migración</span> | <span class="ci-msg" data-key="Svc_PgSchemaNoCreateDb">Sin CREATEDB, este rol no puede ser propietario de las bases de datos de proyecto ni de su esquema.</span> | Se resuelve junto con CREATEDB. |
 
@@ -434,7 +434,7 @@ los despliegues gestionados, en los que la base de datos forma parte del desplie
 
 1. <span class="ci-ui" data-key="UsageStatsSetupOption">Compartir estadísticas de uso anónimas</span> e
    <span class="ci-ui" data-key="UsageStatsFeatureUsage">Incluir el uso de funciones</span>, ambas preseleccionadas
-   (<span class="ci-ui">Recomendado. Puede cambiarlo en cualquier momento en Administración → Estadísticas de uso.</span> y
+   (<span class="ci-ui">Recomendado. Puedes cambiarlo en cualquier momento en Administración → Estadísticas de uso.</span> y
    <span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Recomendado. Cuenta qué páginas y funciones se usan; sin clics ni contenido. Solo se aplica si se comparten las
    estadísticas de uso.</span>).
 2. <span class="ci-ui" data-key="SetupMoreHelp">Más ayuda</span>: qué se envía y qué no se envía nunca, y
@@ -608,7 +608,7 @@ olvidado tu contraseña?» en la página de inicio de sesión). Sin él, los có
 
 | Resultado | Significado |
 |---|---|
-| <span class="ci-ui">El mensaje de prueba se ha enviado a …. El correo funciona: las notificaciones y «¿Ha olvidado su contraseña?» están disponibles.</span> | A continuación, <span class="ci-ui" data-key="SetupEmailContinue">Continuar a ContextIndex</span>. |
+| <span class="ci-ui">El mensaje de prueba se ha enviado a …. El correo funciona: las notificaciones y «¿Has olvidado tu contraseña?» están disponibles.</span> | A continuación, <span class="ci-ui" data-key="SetupEmailContinue">Continuar a ContextIndex</span>. |
 | <span class="ci-msg">No se pudo enviar el mensaje de prueba: …</span> | La configuración se guarda, pero el correo electrónico no se usa para restablecer contraseñas hasta que una prueba se complete correctamente. Corrige la configuración y vuelve a intentarlo, u omite este paso; los mensajes de error se explican en [Notificaciones](../administration/notifications#e-mail-smtp). |
 | Un mensaje de validación (por ejemplo, <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Introduce una dirección de correo electrónico válida.</span>) | Corrige el campo. |
 

@@ -23,7 +23,7 @@ licencia aprobada por la OSI. Lee `LICENSE.md` antes de contribuir.
 El código o la documentación de autoría externa solo pueden incorporarse al repositorio oficial una vez que los titulares efectivos de los derechos hayan
 aceptado válidamente el **Acuerdo de cesión de derechos de autor del colaborador** (CCA). El CCA establece una cesión condicional de los
 derechos patrimoniales transferibles del colaborador a Husam Ebish **en el momento en que una contribución aceptada se incorpora** al repositorio
-oficial. Abrir una pull request o que un responsable de mantenimiento haga clic en *Merge* no transfiere por sí solo ningún derecho. Hasta que se habilite el flujo
+oficial. Abrir una pull request o que un responsable de mantenimiento pulse *Merge* no transfiere por sí solo ningún derecho. Hasta que se habilite el flujo
 de aceptación electrónica, no se incorporan contribuciones de autoría externa.
 
 :::

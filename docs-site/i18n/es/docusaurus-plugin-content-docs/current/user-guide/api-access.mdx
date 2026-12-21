@@ -79,8 +79,7 @@ Para un trabajo de CI o una herramienta compartida, marca solo los proyectos que
 Al pulsar <span class="ci-ui" data-key="CreateApiKey">Crear clave de API</span>, se abre el cuadro de diálogo <span class="ci-ui" data-key="ApiKeyCreated">Clave de API creada</span>:
 
 1. <span class="ci-ui" data-key="ApiKeySecretOnce">Copia la clave ahora. Solo se muestra una vez y no se puede recuperar.</span>
-2. El secreto: `cix_` seguido de 43 caracteres aleatorios. Debajo: <span class="ci-ui">Envíela como encabezado X-Api-Key o Authorization:
-   Bearer &lt;key&gt;. Guárdela en un almacén de secretos o en una variable de entorno.</span>
+2. El secreto: `cix_` seguido de 43 caracteres aleatorios. Debajo: <span class="ci-ui">Envíala como encabezado X-Api-Key o Authorization: Bearer &lt;key&gt;. Guárdala en un almacén de secretos o en una variable de entorno.</span>
 3. <span class="ci-ui" data-key="CopyKey">Copiar clave</span> la copia al portapapeles.
 4. <span class="ci-ui" data-key="SecretStored">He guardado la clave</span> cierra el cuadro de diálogo. La tecla Escape no lo cierra, para evitar que el secreto se pierda por accidente.
 
@@ -140,7 +139,7 @@ Authorization: Bearer cix_…
 | La [Documentación de la API](./api-docs) interactiva | Selecciona **Bearer** en el panel de autenticación y pega la clave. |
 
 Una clave actúa con **tus permisos actuales**: cuando cambia tu rol, pierdes el acceso a un proyecto o se
-deshabilita tu cuenta, los permisos de la clave cambian en consecuencia. Cuando se elimina un usuario, se revocan todas sus claves. Las solicitudes por clave están sujetas a un límite (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, consulte la
+deshabilita tu cuenta, los permisos de la clave cambian en consecuencia. Cuando se elimina un usuario, se revocan todas sus claves. Las solicitudes por clave están sujetas a un límite (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, consulta la
 [referencia de configuración](../administration/configuration-reference)).
 
 ## Mensajes y soluciones {#messages-and-solutions}

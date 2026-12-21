@@ -319,8 +319,8 @@ Cuando cambia el dispositivo de un modelo cargado, el cambio espera a un momento
 | Error | Solución |
 |---|---|
 | <span class="ci-msg">La GPU «…» no se detecta en este servidor: elija Automático, Solo CPU o una GPU detectada.</span> | La GPU no está disponible (controlador, dispositivo retirado). Selecciona otro dispositivo. |
-| <span class="ci-msg">La GPU «…» no puede ejecutar modelos (…): elija otro dispositivo.</span> | La GPU no es utilizable (consulta el motivo). |
-| <span class="ci-msg">El modelo '…' necesita unos … con … chat(s) paralelo(s) y un contexto de … tokens, pero el presupuesto de memoria para modelos es de …. Reduzca sus chats paralelos o la longitud de contexto.</span> | El modelo con su configuración supera el presupuesto de memoria. |
+| <span class="ci-msg">La GPU «…» no puede ejecutar modelos (…): elige otro dispositivo.</span> | La GPU no es utilizable (consulta el motivo). |
+| <span class="ci-msg">El modelo '…' necesita unos … con … chat(s) paralelo(s) y un contexto de … tokens, pero el presupuesto de memoria para modelos es de …. Reduce tus chats paralelos o la longitud de contexto.</span> | El modelo con su configuración supera el presupuesto de memoria. |
 
 Si no se puede utilizar un dispositivo fijado, la tarjeta muestra <span class="ci-ui">Fijado en …, se ejecuta en …</span> (o, antes de que el modelo esté
 cargado, <span class="ci-ui">Fijado en …, pero no se puede usar ahora</span>) con el motivo y un botón <span class="ci-ui" data-key="AiDevChange">Cambiar el dispositivo</span>,
@@ -380,8 +380,7 @@ Llegaron tres preguntas a la vez para un modelo con dos chats paralelos:
 4. La velocidad actual (ambas respuestas juntas) y la de la última respuesta finalizada.
 
 La pregunta en espera empieza en cuanto termina una respuesta. Cada modelo mantiene como máximo el número de preguntas de *Preguntas en espera (cola)* (valor predeterminado:
-8); las preguntas adicionales se rechazan con <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Inténtelo de nuevo en un
-momento.</span>
+8); las preguntas adicionales se rechazan con <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Inténtalo de nuevo en un momento.</span>
 
 ### Cuenta atrás del ahorro de energía {#energy-saving-countdown}
 
@@ -427,11 +426,11 @@ energía está desactivado y el modelo sigue cargado</span>. El tiempo de inacti
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">No hay memoria suficiente para cargar el modelo '…': necesita unos …, pero solo quedan libres … del presupuesto de memoria para modelos. Elija otro modelo o inténtelo más tarde.</span> | Los modelos ya cargados utilizan el presupuesto. | Expulsa un modelo, aumenta el *Presupuesto de memoria para modelos* o activa *Descargar de memoria los modelos inactivos para hacer sitio*. |
-| <span class="ci-msg">El modelo '…' no se puede cargar ahora: hay … modelos cargados (el límite) y ninguno está inactivo. Elija otro modelo o inténtelo más tarde.</span> | Se ha alcanzado el *Máximo de modelos cargados*. | Espera, expulsa un modelo o aumenta el límite. |
+| <span class="ci-msg">No hay memoria suficiente para cargar el modelo '…': necesita unos …, pero solo quedan libres … del presupuesto de memoria para modelos. Elige otro modelo o inténtalo más tarde.</span> | Los modelos ya cargados utilizan el presupuesto. | Expulsa un modelo, aumenta el *Presupuesto de memoria para modelos* o activa *Descargar de memoria los modelos inactivos para hacer sitio*. |
+| <span class="ci-msg">El modelo '…' no se puede cargar ahora: hay … modelos cargados (el límite) y ninguno está inactivo. Elige otro modelo o inténtalo más tarde.</span> | Se ha alcanzado el *Máximo de modelos cargados*. | Espera, expulsa un modelo o aumenta el límite. |
 | <span class="ci-ui" data-key="AiRtMakeRoomSuggest">No había espacio para este modelo. Con «Descargar de memoria los modelos inactivos para hacer sitio», los modelos inactivos se descargan de memoria automáticamente para él.</span> | Se rechazó una carga por falta de espacio. | <span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Activarlo</span> lleva al ajuste. |
 | <span class="ci-msg">No se pudo cargar el modelo '…': …</span> | El archivo está dañado, el formato no es compatible o llama.cpp ha fallado. | Verifica el modelo en el catálogo (Verificar), descárgalo de nuevo o consulta el registro del servidor. |
-| <span class="ci-msg">El modelo '…' está generando una respuesta; inténtelo de nuevo cuando termine.</span> | Se ha pulsado <span class="ci-ui" data-key="AiDevReloadNow">Recargar</span> mientras responde. | Espera o utiliza <span class="ci-ui" data-key="AiRtEjectWait">Expulsar al terminar</span>. |
+| <span class="ci-msg">El modelo '…' está generando una respuesta; inténtalo de nuevo cuando termine.</span> | Se ha pulsado <span class="ci-ui" data-key="AiDevReloadNow">Recargar</span> mientras responde. | Espera o utiliza <span class="ci-ui" data-key="AiRtEjectWait">Expulsar al terminar</span>. |
 
 ## Configuración de un modelo {#settings-of-one-model}
 
@@ -457,7 +456,7 @@ dispositivo</span> en una tarjeta, y *Editar* en la lista *Por modelo* de la con
 |---|---|---|---|
 | 1 | Memoria | <span class="ci-ui">≈ … con … chats paralelos, … por chat</span> | La memoria del modelo con los valores del cuadro de diálogo; cambia a medida que escribe. |
 | 2 | <span class="ci-ui" data-key="AiRtParallel">Chats paralelos</span> | 1–16; vacío = el valor predeterminado (1) | Cuántas respuestas escribe este modelo al mismo tiempo. Cada una necesita su propia caché: consulta *Por chat paralelo* en la tarjeta. Fuera del intervalo: <span class="ci-msg">El valor debe estar entre 1 y 16.</span> |
-| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">Cargar automáticamente</span> | <span class="ci-ui" data-key="AiRtDefaultOn">Predeterminado (activado)</span>, <span class="ci-ui" data-key="AiRtOn">Activado</span>, <span class="ci-ui" data-key="AiRtOff">Desactivado</span> | Desactivado: una pregunta para este modelo mientras no está cargado recibe <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacte con su administrador.</span> |
+| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">Cargar automáticamente</span> | <span class="ci-ui" data-key="AiRtDefaultOn">Predeterminado (activado)</span>, <span class="ci-ui" data-key="AiRtOn">Activado</span>, <span class="ci-ui" data-key="AiRtOff">Desactivado</span> | Desactivado: una pregunta para este modelo mientras no está cargado recibe <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacta con tu administrador.</span> |
 | 4 | <span class="ci-ui" data-key="AiRtModelIdle">Tiempo de inactividad propio</span> | 1–10080 minutos; vacío = el valor predeterminado | Descargar de memoria tras este tiempo de inactividad, también cuando el ahorro de energía está desactivado para todos los modelos. Deshabilitado con *No descargar nunca de memoria*. |
 | 5 | <span class="ci-ui" data-key="AiRtNeverUnloadLabel">No descargar nunca de memoria</span> | activado / desactivado | Nunca se descarga de memoria por ahorro de energía ni para hacer sitio; solo se descarga cuando un administrador lo expulsa. |
 | 6 | <span class="ci-ui" data-key="AiRtIgnoreSchedules">No descargado de memoria por las programaciones</span> | activado / desactivado | Las programaciones no afectan a este modelo; el tiempo de inactividad sigue aplicándose. |

@@ -168,7 +168,7 @@ de la siguiente manera:
 </plist>
 ```
 
-Sustituye `YOU` y `VERSION` y, a continuación, ejecute:
+Sustituye `YOU` y `VERSION` y, a continuación, ejecuta:
 
 ```bash
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.contextindex.web.plist

@@ -61,7 +61,7 @@ La lista sigue la indexación en tiempo real y se vuelve a cargar cuando termina
 datos de índice? Los archivos de código fuente originales y los repositorios nunca se tocan.</span> y confirma <span class="ci-ui">Proyecto «…» eliminado.
 Los archivos de código fuente no se han tocado.</span> **Indexar ahora** confirma <span class="ci-ui">Indexación de … en cola.</span>
 
-La eliminación se ejecuta en el servidor y también quita las bases de datos del proyecto; salir de la página no la detiene. Si tarda más de 20 segundos, el aviso indica <span class="ci-ui">El proyecto «…» se está eliminando en segundo plano. Ya no aparece en las listas y la eliminación termina en el servidor aunque salga de esta página.</span> Una eliminación fallida aparece con su motivo en [Limpieza del almacenamiento](../administration/database-connections#storage-cleanup), donde se puede reintentar.
+La eliminación se ejecuta en el servidor y también quita las bases de datos del proyecto; salir de la página no la detiene. Si tarda más de 20 segundos, el aviso indica <span class="ci-ui">El proyecto «…» se está eliminando en segundo plano. Ya no aparece en las listas y la eliminación termina en el servidor aunque salgas de esta página.</span> Una eliminación fallida aparece con su motivo en [Limpieza del almacenamiento](../administration/database-connections#storage-cleanup), donde se puede reintentar.
 
 Los lectores sin ningún proyecto ven <span class="ci-ui" data-key="NoProjectsYet">Aún no hay proyectos.</span> y <span class="ci-msg" data-key="NoProjectsReaderHint">Pide a un administrador que te conceda
 acceso a un proyecto.</span>
@@ -303,8 +303,7 @@ problema y lo incluye en la lista.
 Si has elegido PostgreSQL y el servidor no puede crear la base de datos del proyecto, **no se crea nada** y la revisión muestra <span
 class="ci-ui" data-key="PostgresUnavailableTitle">PostgreSQL no está disponible para este proyecto</span> — <span class="ci-ui" data-key="PostgresUnavailableText">PostgreSQL no pudo aprovisionar la base de datos del
 proyecto, por lo que el proyecto no se creó:</span> con los motivos. <span class="ci-ui" data-key="UseSqliteInstead">Usar SQLite en su lugar</span> pregunta <span
-class="ci-ui">¿Crear el proyecto con su propia base de datos SQLite en su lugar? Motivo: … La elección se registra en el registro de auditoría; puede trasladar
-el proyecto a PostgreSQL más adelante.</span> Corrige la conexión en [Conexiones de base de datos](../administration/database-connections) o consulta
+class="ci-ui">¿Crear el proyecto con su propia base de datos SQLite en su lugar? Motivo: … La elección se registra en el registro de auditoría; puedes trasladar el proyecto a PostgreSQL más adelante.</span> Corrige la conexión en [Conexiones de base de datos](../administration/database-connections) o consulta
 [Problemas de conexión con PostgreSQL](../troubleshooting/postgresql-connection).
 
 :::
@@ -314,7 +313,7 @@ el proyecto a PostgreSQL más adelante.</span> Corrige la conexión en [Conexion
 La vista general muestra los totales y la estructura. En las fuentes puedes editar las carpetas y los proyectos vinculados. La indexación reúne el calendario, los límites de rendimiento y las ejecuciones recientes. En la búsqueda encontrarás los modelos de embeddings, los espacios vectoriales y las composiciones. En los ajustes puedes editar los datos del proyecto y gestionar la base de datos. Puedes cambiar de pestaña antes de guardar.
 
 Al hacer clic en un proyecto, se abre su página (`/projects/<id>`). Los lectores ven la misma página en modo de solo lectura, con la nota <span
-class="ci-ui" data-key="ProjectReadOnly">Puede leer este proyecto, pero no cambiar su configuración.</span>
+class="ci-ui" data-key="ProjectReadOnly">Puedes leer este proyecto, pero no cambiar su configuración.</span>
 
 En la pestaña de indexación, <span class="ci-ui" data-key="ResLimProjectTitle">Límites de recursos (este proyecto)</span> tiene el campo <span class="ci-ui" data-key="ResLimCpu">Límite de CPU</span> (de 10 a 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Reduce los trabajadores de este proyecto; el límite de CPU de la indexación compartido por todas las ejecuciones sigue aplicándose.</span> Si se deja vacío, muestra el valor heredado (<span class="ci-ui" data-key="ResLimInherited">Heredado: …</span>). El guardado queda auditado (`project.updated`); consulta [Límites de recursos](../administration/resource-limits).
 
@@ -412,7 +411,7 @@ class="ci-ui" data-key="AddFolder">Añadir carpeta</span>. <span class="ci-ui" d
 
 1. El nombre de la carpeta con el icono de su tipo e <span class="ci-ui">Indexado …</span> con la rama y el commit; <span class="ci-ui" data-key="Enabled">Habilitado</span>
    (la indexación omite las carpetas deshabilitadas, pero conserva sus datos); el botón 🗑 <span class="ci-ui" data-key="RemoveFolder">Quitar carpeta</span>, que pregunta <span
-   class="ci-ui">¿Quitar la carpeta «…»? Sus datos indexados se eliminan cuando guarde. La propia carpeta no se toca.</span>
+   class="ci-ui">¿Quitar la carpeta «…»? Sus datos indexados se eliminan cuando guardes. La propia carpeta no se toca.</span>
 2. <span class="ci-ui" data-key="AbsolutePath">Ruta absoluta</span>: <span class="ci-ui" data-key="AbsolutePathHint">Tal como la ve el servidor. La carpeta solo se lee, nunca se modifica.</span>
    Se comprueba como en el asistente; cuando se acepta: <span class="ci-ui" data-key="SourcePathAccepted">Aceptada por la directiva de orígenes de este servidor.</span> Para una réplica
    remota, el campo es <span class="ci-ui" data-key="RemoteUrl">URL remota</span> (<span class="ci-ui" data-key="RemoteUrlHint">https://, ssh://, git@host:path o file://</span>).
@@ -455,8 +454,7 @@ class="ci-ui" data-key="FolderLocationAdminOnly">Solo los administradores pueden
 
 :::warning[Ramas y worktrees del mismo repositorio]
 
-Cuando dos carpetas son distintas ramas o worktrees del mismo repositorio, la sección advierte: <span class="ci-ui">Las carpetas … son
-worktrees o ramas distintos (…) del mismo repositorio Git. Sus documentos se mezclan en este proyecto; filtre las búsquedas por rama o use proyectos separados.</span> Si la opción *Mezcla de worktrees* lo bloquea, el mensaje lo indica y el proyecto no se puede guardar hasta que
+Cuando dos carpetas son distintas ramas o worktrees del mismo repositorio, la sección advierte: <span class="ci-ui">Las carpetas … son worktrees o ramas distintos (…) del mismo repositorio Git. Sus documentos se mezclan en este proyecto; filtra las búsquedas por rama o usa proyectos separados.</span> Si la opción *Mezcla de worktrees* lo bloquea, el mensaje lo indica y el proyecto no se puede guardar hasta que
 uses proyectos separados, indexes la otra rama con el modo Git <span class="ci-ui" data-key="GitModeRef">Rama / etiqueta / commit</span> o deshabilites una carpeta.
 
 :::
@@ -592,8 +590,7 @@ la nueva y se conserva después.</span>
 7. <span class="ci-ui" data-key="MigrationFirstConfirmation">He leído la advertencia y quiero trasladar este proyecto a una nueva base de datos.</span> (solo si no hay impedimentos) y después <span
    class="ci-ui" data-key="Continue">Continuar</span>.
 
-El segundo paso, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Segunda confirmación</span>, te pide que introduzcas el nombre del proyecto: <span class="ci-ui">Escriba el nombre del proyecto «…»
-para iniciar el cambio. Solo los administradores pueden hacerlo; queda registrado en el registro de auditoría.</span> <span class="ci-ui" data-key="StartDatabaseChange">Iniciar cambio de
+El segundo paso, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Segunda confirmación</span>, te pide que introduzcas el nombre del proyecto: <span class="ci-ui">Escribe el nombre del proyecto «…» para iniciar el cambio. Solo los administradores pueden hacerlo; queda registrado en el registro de auditoría.</span> <span class="ci-ui" data-key="StartDatabaseChange">Iniciar cambio de
 base de datos</span> confirma <span class="ci-ui" data-key="DatabaseChangeStarted">Se ha iniciado el cambio de base de datos; el progreso se muestra en el proyecto.</span>
 
 | Impedimento o advertencia | Significado |

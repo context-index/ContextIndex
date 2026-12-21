@@ -211,8 +211,7 @@ un código puede establecer una contraseña nueva para tu cuenta.
 ## Verificación en dos pasos {#two-step-verification}
 
 Cuando tu cuenta tiene un **segundo factor**, la contraseña correcta no basta: a continuación aparece la página <span class="ci-ui" data-key="TwoFactorTitle">Verificación en dos pasos</span>
-(`/account/two-factor`). <span class="ci-ui">Su contraseña para … es correcta. Confirme el inicio de sesión con su segundo
-factor.</span> Dispone de 10 minutos para hacerlo.
+(`/account/two-factor`). <span class="ci-ui">Tu contraseña para … es correcta. Confirma el inicio de sesión con tu segundo factor.</span> Dispone de 10 minutos para hacerlo.
 
 <Screenshot
   name="sign-in/two-factor"
@@ -242,8 +241,8 @@ ofreciéndose e indica el problema: <span class="ci-msg" data-key="TwoFactorSend
 | Mensaje | Causa |
 |---|---|
 | <span class="ci-msg" data-key="Svc_SignInCodeInvalid">El código no es válido. Compruébalo e inténtalo de nuevo.</span> | Código incorrecto, usado o caducado. Comprueba la hora de tu teléfono para los códigos de la aplicación de autenticación. |
-| <span class="ci-msg">Se acaba de enviar un código. Espere … segundos antes de pedir otro.</span> | Un código cada 30 segundos. |
-| <span class="ci-msg">Se han enviado demasiados códigos. Inténtelo de nuevo dentro de … minutos o elija otro método.</span> | Como máximo 5 códigos cada 15 minutos por método. |
+| <span class="ci-msg">Se acaba de enviar un código. Espera … segundos antes de pedir otro.</span> | Un código cada 30 segundos. |
+| <span class="ci-msg">Se han enviado demasiados códigos. Inténtalo de nuevo dentro de … minutos o elige otro método.</span> | Como máximo 5 códigos cada 15 minutos por método. |
 | <span class="ci-msg" data-key="TwoFactorUnavailable">Este método no se puede usar ahora. Elige otro o usa un código de recuperación.</span> | Un administrador ha dejado de permitir el método, o su canal no está configurado. |
 | <span class="ci-msg" data-key="PasskeyFailed">No se pudo verificar la clave de acceso. Inténtalo de nuevo o elige otro método.</span> | La clave de acceso pertenece a otra cuenta o servidor, o la comprobación ha fallado. |
 
@@ -294,9 +293,9 @@ Los navegadores solo ofrecen claves de acceso en un **contexto seguro con un nom
 |---|---|
 | `https://contextindex.example.com` | funcionan |
 | `http://localhost:5184` en el propio equipo | funcionan |
-| `http://127.0.0.1:5184` (la dirección local predeterminada) | no funcionan con una dirección IP: <span class="ci-msg">Las claves de acceso no funcionan con una dirección IP. Abra ContextIndex en http://localhost:5184 para usarlas.</span> |
+| `http://127.0.0.1:5184` (la dirección local predeterminada) | no funcionan con una dirección IP: <span class="ci-msg">Las claves de acceso no funcionan con una dirección IP. Abre ContextIndex en http://localhost:5184 para usarlas.</span> |
 | `http://…` con otro nombre de host | <span class="ci-msg" data-key="PasskeyNeedsHttps">Las claves de acceso necesitan HTTPS (o http://localhost en este equipo). Pide a un administrador que configure HTTPS.</span> |
-| Un nombre distinto de aquel al que están vinculadas las claves de acceso | <span class="ci-msg">Las claves de acceso de este servidor pertenecen a …. Abra ContextIndex en esa dirección para usarlas.</span> |
+| Un nombre distinto de aquel al que están vinculadas las claves de acceso | <span class="ci-msg">Las claves de acceso de este servidor pertenecen a …. Abre ContextIndex en esa dirección para usarlas.</span> |
 
 Cuando las claves de acceso no pueden funcionar, la página de inicio de sesión no muestra el botón de clave de acceso y las demás páginas explican qué utilizar en su lugar.
 
@@ -396,8 +395,7 @@ de recuperación.</span>
 
 1. **Confirma tu identidad** primero: <span class="ci-ui" data-key="SecurityConfirmIntro">Confirma tu identidad para añadir, cambiar de nombre o quitar métodos de inicio de sesión.</span> Introduce la
    <span class="ci-ui" data-key="CurrentPassword">Contraseña actual</span> y selecciona <span class="ci-ui" data-key="Confirm">Confirmar</span>, o <span class="ci-ui" data-key="SecurityConfirmWithPasskey">Confirmar con una
-   clave de acceso</span>. Justo después de iniciar sesión (10 minutos) no es necesario. A continuación: <span class="ci-ui">Identidad confirmada: puede hacer cambios
-   hasta ….</span> (10 minutos).
+   clave de acceso</span>. Justo después de iniciar sesión (10 minutos) no es necesario. A continuación: <span class="ci-ui">Identidad confirmada: puedes hacer cambios hasta ….</span> (10 minutos).
 2. Tus métodos: tipo, nombre, la dirección o el número parcialmente ocultos, cuándo se añadió y cuándo se usó por última vez. Si no tienes ninguno:
    <span class="ci-ui" data-key="SecurityNoMethods">Aún no hay claves de acceso ni segundos factores.</span>
 3. <span class="ci-ui" data-key="SecurityRename">Cambiar nombre</span> y <span class="ci-ui" data-key="SecurityRemove">Quitar</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">¿Quitar …? Ya no se podrá usar para iniciar sesión. Los dispositivos recordados volverán a pedir un segundo factor.</span>). No puedes quitar el último segundo factor exigido por la política:

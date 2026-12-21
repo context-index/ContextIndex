@@ -134,7 +134,7 @@ todos los clientes al iniciarse (auditado como `oauth.client-updated`); el usuar
 Tras iniciar sesión, el usuario ve <span class="ci-ui" data-key="OAuthConsentTitle">Autorizar aplicación</span>:
 
 - <span class="ci-ui">&lt;nombre del cliente&gt; solicita acceso a ContextIndex como &lt;usuario&gt;.</span>
-- <span class="ci-ui">ID de cliente &lt;id&gt;; se le redirigirá a &lt;dirección&gt;.</span>: comprueba que la dirección sea la de tu
+- <span class="ci-ui">ID de cliente &lt;id&gt;; se te redirigirá a &lt;dirección&gt;.</span>: comprueba que la dirección sea la de tu
   herramienta (para un agente local, `http://127.0.0.1:…` o `http://localhost:…`).
 - Para los clientes que se han registrado por sí mismos, una advertencia: <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Esta aplicación se registró por sí misma y ningún administrador la ha
   revisado. Continúa solo si tú mismo iniciaste este inicio de sesión.</span>

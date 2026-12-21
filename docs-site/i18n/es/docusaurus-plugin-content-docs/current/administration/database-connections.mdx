@@ -84,7 +84,7 @@ Los modos TLS se explican en [Configuración inicial](../getting-started/first-r
 
 **Antes de guardar, se realiza una prueba.** Una conexión nueva solo se guarda si su usuario de aprovisionamiento puede crear bases de datos; de lo contrario, aparece
 <span class="ci-msg">No se guardó la conexión PostgreSQL. '…' no puede crear bases de datos. Cada proyecto puede tener su propia base de datos
-PostgreSQL, así que este rol necesita CREATEDB. Concédalo con: ALTER ROLE … CREATEDB;</span> y las comprobaciones muestran la solución. Una vez guardada:
+PostgreSQL, así que este rol necesita CREATEDB. Concédelo con: ALTER ROLE … CREATEDB;</span> y las comprobaciones muestran la solución. Una vez guardada:
 <span class="ci-ui" data-key="ConnectionSaved">Se ha guardado la conexión PostgreSQL.</span>
 
 Debajo de los botones: <span class="ci-ui">Última comprobación … (…): ….</span>, por ejemplo, *Última comprobación hace 5 min (automática): listo para aprovisionar
@@ -237,7 +237,7 @@ Cuando se usa PostgreSQL, cada servidor tiene un bloque <span class="ci-ui">Serv
 | Mensaje | Solución |
 |---|---|
 | <span class="ci-ui">Peor caso: … conexiones para … procesos; el servidor acepta ….</span> | No es necesario hacer nada. |
-| <span class="ci-ui" data-key="DbConnBudgetExceeded">El servidor puede quedarse sin conexiones</span> — <span class="ci-ui">En el peor caso, … procesos necesitan … conexiones, pero el servidor solo acepta … (max_connections menos las conexiones reservadas). Las conexiones nuevas fallan entonces con «too many clients».</span> | <span class="ci-ui" data-key="DbConnFixManagementPool">Reduce Maximum Pool Size en la cadena de conexión de la base de datos de gestión (por ejemplo, Maximum Pool Size=20).</span> / <span class="ci-ui">Reduzca ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (ahora …) o ContextIndex:Storage:PostgresMaxOpenDatabases (ahora …).</span> / <span class="ci-ui">Aumente max_connections en el servidor (ahora …) o ponga delante un pooler de conexiones como PgBouncer.</span> / <span class="ci-ui" data-key="DbConnFixProcesses">Ejecuta menos procesos de ContextIndex a la vez contra este servidor.</span> |
+| <span class="ci-ui" data-key="DbConnBudgetExceeded">El servidor puede quedarse sin conexiones</span> — <span class="ci-ui">En el peor caso, … procesos necesitan … conexiones, pero el servidor solo acepta … (max_connections menos las conexiones reservadas). Las conexiones nuevas fallan entonces con «too many clients».</span> | <span class="ci-ui" data-key="DbConnFixManagementPool">Reduce Maximum Pool Size en la cadena de conexión de la base de datos de gestión (por ejemplo, Maximum Pool Size=20).</span> / <span class="ci-ui">Reduce ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (ahora …) o ContextIndex:Storage:PostgresMaxOpenDatabases (ahora …).</span> / <span class="ci-ui">Aumenta max_connections en el servidor (ahora …) o pon delante un pooler de conexiones como PgBouncer.</span> / <span class="ci-ui" data-key="DbConnFixProcesses">Ejecuta menos procesos de ContextIndex a la vez contra este servidor.</span> |
 | <span class="ci-ui">… de las … conexiones disponibles del servidor están en uso ahora.</span> | Hay un 80 % o más en uso: comprueba los demás clientes del servidor. |
 | <span class="ci-ui" data-key="DbConnServerUnavailable">No se pudieron leer las estadísticas de conexiones del servidor. Los detalles están en el registro del servidor.</span> | Comprueba el registro del servidor. |
 
@@ -256,7 +256,7 @@ del valor predeterminado de `max_connections` de PostgreSQL, que es 100.
 | <span class="ci-msg" data-key="Svc_ConnectorCertificateMissing">Selecciona un archivo de certificado de la carpeta de certificados del directorio de datos.</span> | El archivo del certificado raíz no existe. | Coloca el archivo en `<data>/certificates` y vuelve a cargar. |
 | <span class="ci-msg" data-key="Svc_ConnectorConnectTimeoutRange">El tiempo de espera de conexión debe estar entre 1 y 300 segundos.</span> | | |
 | <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Introduce un nombre de base de datos válido.</span> | Base de datos de mantenimiento no válida. | |
-| <span class="ci-msg">Ya existe un perfil de conexión …. Edítelo o reemplácelo; no se permite un segundo perfil.</span> | Dos administradores han creado uno al mismo tiempo. | Vuelve a cargar la página. |
+| <span class="ci-msg">Ya existe un perfil de conexión …. Edítalo o reemplázalo; no se permite un segundo perfil.</span> | Dos administradores han creado uno al mismo tiempo. | Vuelve a cargar la página. |
 | <span class="ci-msg" data-key="Svc_ConnectorChangedConcurrently">Otra persona ha cambiado el perfil de conexión. Vuelve a cargarlo y aplica de nuevo tus cambios.</span> | Un cambio simultáneo. | Vuelve a cargar. |
 | <span class="ci-msg" data-key="Svc_ConnectorAdministratorRequired">Se requiere permiso de administrador para administrar las conexiones de base de datos.</span> | No es administrador. | |
 

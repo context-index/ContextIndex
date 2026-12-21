@@ -99,7 +99,7 @@ Una cadena de conexión de PostgreSQL introducida nombra un solo servidor: `Host
    servidor lleno, un servidor que se está iniciando, una contraseña incorrecta, …), en lugar de mostrar el error sin procesar del controlador de la base de datos. Para PostgreSQL también indica si el rol puede
    crear bases de datos: <span class="ci-msg">'…' puede crear bases de datos (CREATEDB), como requieren las bases de datos de proyectos.</span> o
    <span class="ci-msg">'…' no puede crear bases de datos. Cada proyecto puede tener su propia base de datos PostgreSQL, así que este rol necesita CREATEDB.
-   Concédalo con: ALTER ROLE … CREATEDB;</span>
+   Concédelo con: ALTER ROLE … CREATEDB;</span>
    Cuando la prueba detecta que falta pgvector, la guía <span class="ci-ui" data-key="PgvGuideTitle">Cómo solucionarlo</span> aparece debajo del resultado: consulta
    [la guía de pgvector](./database-connections#the-pgvector-how-to-fix-guide).
 2. **Guardar selección**, en la barra de guardado, pregunta <span class="ci-ui">¿Cambiar la base de datos de gestión a …? Tras el reinicio, ContextIndex empieza con una base de datos de gestión

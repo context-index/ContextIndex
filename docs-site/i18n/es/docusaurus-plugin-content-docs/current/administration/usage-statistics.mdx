@@ -43,7 +43,7 @@ ContextIndex. Puedes ver exactamente qué se envía y desactivarlo en cualquier 
 :::info[Activadas de forma predeterminada; se eligen durante la configuración inicial]
 
 La [configuración inicial](../getting-started/first-run-setup) ofrece <span class="ci-ui" data-key="UsageStatsSetupOption">Compartir estadísticas de uso anónimas</span>
-(<span class="ci-ui">Recomendado. Puede cambiarlo en cualquier momento en Administración → Estadísticas de uso.</span>) e
+(<span class="ci-ui">Recomendado. Puedes cambiarlo en cualquier momento en Administración → Estadísticas de uso.</span>) e
 <span class="ci-ui" data-key="UsageStatsFeatureUsage">Incluir el uso de funciones</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Recomendado. Cuenta qué páginas y funciones se usan; sin clics ni
 contenido. Solo se aplica si se comparten las estadísticas de uso.</span>), ambas marcadas de forma predeterminada. Su enlace
 <span class="ci-ui" data-key="UsageStatsPreviewLink">Vista previa del próximo informe</span> (`/account/setup/usage-statistics`) muestra el informe real (aún sin recuentos por hora)
@@ -376,8 +376,7 @@ esquema 1, descarta los recuentos de funciones de ese periodo y envía informes 
 2. <span class="ci-ui" data-key="UsageStatsPending">Horas pendientes de envío</span>: grupos de datos por hora almacenados que aún no se han enviado. Al lado: <span class="ci-ui" data-key="PluginInstanceId">Id de
    instalación</span> (o <span class="ci-ui" data-key="UsageStatsNotRegistered">Lo asigna el receptor en el primer envío</span>), <span class="ci-ui" data-key="UsageStatsCollectingSince">Recopilando desde</span>,
    <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">Uso de funciones contado desde</span> y <span class="ci-ui">Horas enviadas (se conservan … días)</span>.
-3. <span class="ci-ui" data-key="UsageStatsChain">Comprobación de integridad</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Intacta</span>, o <span class="ci-ui">Rota en la hora n.º …: las estadísticas
-   almacenadas se modificaron y no se envían. Elimine las estadísticas locales para empezar de nuevo.</span> Otros datos: <span class="ci-ui" data-key="UsageStatsLastSend">Último
+3. <span class="ci-ui" data-key="UsageStatsChain">Comprobación de integridad</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Intacta</span>, o <span class="ci-ui">Rota en la hora n.º …: las estadísticas almacenadas se modificaron y no se envían. Elimina las estadísticas locales para empezar de nuevo.</span> Otros datos: <span class="ci-ui" data-key="UsageStatsLastSend">Último
    envío</span> (o <span class="ci-ui" data-key="UsageStatsNotYet">Todavía no</span>), <span class="ci-ui" data-key="Result">Resultado</span> y <span class="ci-ui" data-key="UsageStatsNextSend">Próximo envío</span>.
 4. <span class="ci-ui" data-key="UsageStatsSendNow">Enviar ahora</span> envía de una vez todas las horas pendientes (se registra en la auditoría como `usage-statistics.sent`); *Resultado* muestra entonces el
    resultado del envío (los lectores de pantalla anuncian <span class="ci-ui" data-key="UsageStatsSendDone">Envío finalizado.</span>). <span class="ci-ui" data-key="UsageStatsDelete">Eliminar estadísticas locales</span> pregunta <span class="ci-ui" data-key="UsageStatsDeleteConfirm">¿Eliminar todas las estadísticas de uso
