@@ -35,7 +35,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 | `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
@@ -189,7 +189,7 @@ curl -X POST \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 | `runId` | sorgu | dize (uuid) | hayır |  | Dizinleme çalışması kimliği. |
 | `severity` | sorgu | dize | hayır |  | Döndürülecek tanılama kayıtlarının en düşük önem düzeyi.<br/>Yaygın değerler:<br/>- `info`: Tüm tanılama kayıtları.<br/>- `warning`: Uyarılar ve hatalar.<br/>- `error`: Yalnızca hatalar. |
 | `offset` | sorgu | tam sayı (int32) | hayır | `0` | Atlanacak öğe sayısı (sayfalama).<br/>Aralık: 0 ile sunucu sınırı arası. |

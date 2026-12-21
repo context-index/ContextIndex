@@ -56,7 +56,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Bir proje ve bilgi veritabanını oluştur.
 
-storage=sqlite|postgresql|shared veritabanını seçer (varsayılan: kurulum varsayılanı). PostgreSQL veritabanını hazırlayamadığında hiçbir şey oluşturulmaz ve 409 storage-unavailable nedenleri listeler; bunun yerine SQLite kullanmak için isteği storage=sqlite&fallbackConfirmed=true (ve fallbackReason) ile tekrarlayın. Geri dönüş denetim kaydına alınır ve projeye işlenir. Embedding modeli: gövdedeki embeddingProfileId bir profil seçer (null: sistem varsayılanı); embeddingModel=&lt;catalog model id> bunun yerine kurulu bir katalog modeli seçer (modeli kullanan bir profil henüz yoksa hazır profili oluşturulur).
+storage=sqlite|postgresql|shared veritabanını seçer (varsayılan: kurulum varsayılanı). PostgreSQL veritabanını hazırlayamadığında hiçbir şey oluşturulmaz ve 409 storage-unavailable nedenleri listeler; bunun yerine SQLite kullanmak için isteği storage=sqlite&fallbackConfirmed=true (ve fallbackReason) ile tekrarla. Geri dönüş denetim kaydına alınır ve projeye işlenir. Embedding modeli: gövdedeki embeddingProfileId bir profil seçer (null: sistem varsayılanı); embeddingModel=&lt;catalog model id> bunun yerine kurulu bir katalog modeli seçer (modeli kullanan bir profil henüz yoksa hazır profili oluşturulur).
 
 | | |
 |---|---|
@@ -255,7 +255,7 @@ curl -X PUT \
 
 Bir projeyi, veritabanlarını ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).
 
-Silme işlemi arka planda çalışır ve istek onu asla durdurmaz: projenin dizinleme çalıştırmalarını iptal eder, veritabanlarını (SQLite dosyaları, PostgreSQL veritabanları), ardından projeyi kaldırır. İstek en fazla wait saniye bekler (varsayılan 10, 0-60): proje kaldırıldığında 204, sürerken silme durumuyla birlikte 202 (Location: GET .../deletion), başarısız olduğunda project-deletion-failed koduyla 409 (yeniden denemek için DELETE isteğini tekrarlayın). Silme sürerken isteği tekrarlamak ona katılır; hiçbir şey iki kez yapılmaz. project.deletion-requested ve bittiğinde project.deleted olarak denetim kaydına yazılır.
+Silme işlemi arka planda çalışır ve istek onu asla durdurmaz: projenin dizinleme çalıştırmalarını iptal eder, veritabanlarını (SQLite dosyaları, PostgreSQL veritabanları), ardından projeyi kaldırır. İstek en fazla wait saniye bekler (varsayılan 10, 0-60): proje kaldırıldığında 204, sürerken silme durumuyla birlikte 202 (Location: GET .../deletion), başarısız olduğunda project-deletion-failed koduyla 409 (yeniden denemek için DELETE isteğini tekrarla). Silme sürerken isteği tekrarlamak ona katılır; hiçbir şey iki kez yapılmaz. project.deletion-requested ve bittiğinde project.deleted olarak denetim kaydına yazılır.
 
 | | |
 |---|---|
