@@ -38,7 +38,7 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-ui" data-key="Budgets">Προϋπολογισμοί χρήσης και πόρων</span>.
 
 Η <span class="ci-ui" data-key="PluginCredentialSave">Αποθήκευση</span> στη γραμμή στο κάτω μέρος αποθηκεύει και τις τρεις ενότητες μαζί (<span class="ci-ui" data-key="MonitoringSettingsSaved">Οι ρυθμίσεις παρακολούθησης αποθηκεύτηκαν.</span>)· η <span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span> τις επαναφορτώνει. Μια τιμή εκτός εύρους επισημαίνεται στο πεδίο της με το μήνυμα
-<span class="ci-msg">Εισήγαγε τιμή μεταξύ … και ….</span> και την αναδυόμενη ειδοποίηση <span class="ci-msg" data-key="ValidationFailedMessage">Διόρθωσε τα επισημασμένα πεδία.</span>· σε αυτή την περίπτωση δεν αποθηκεύεται τίποτα. Η γραμμή αποθήκευσης εμφανίζει τότε επίσης <span class="ci-ui" data-key="ValidationProblemsOne">1 πρόβλημα χρειάζεται διόρθωση</span> (ή
+<span class="ci-msg">Εισάγαγε τιμή μεταξύ … και ….</span> και την αναδυόμενη ειδοποίηση <span class="ci-msg" data-key="ValidationFailedMessage">Διόρθωσε τα επισημασμένα πεδία.</span>· σε αυτή την περίπτωση δεν αποθηκεύεται τίποτα. Η γραμμή αποθήκευσης εμφανίζει τότε επίσης <span class="ci-ui" data-key="ValidationProblemsOne">1 πρόβλημα χρειάζεται διόρθωση</span> (ή
 <span class="ci-ui" data-key="ValidationProblemsMany">… προβλήματα χρειάζονται διόρθωση</span>) και μια σύνοψη στη σελίδα τα παραθέτει. Κάθε αποθήκευση καταγράφεται στο αρχείο ελέγχου (`monitoring-settings.updated`, με κάθε αλλαγή ως
 `Name: old → new`). Αν δεν είναι δυνατή η ανάγνωση των ρυθμίσεων, η σελίδα εμφανίζει <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων παρακολούθησης.</span> με κουμπί επανάληψης.
 
@@ -90,7 +90,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="NotificationRetention">Επιλυμένες ειδοποιήσεις</span> | 90 ημέρες | 1–3650 |
 | <span class="ci-ui" data-key="QueryTextRetention">Καταγεγραμμένο κείμενο ερωτημάτων</span> | 7 ημέρες | 1–365. Ισχύει μόνο όταν καταγράφεται κείμενο ερωτημάτων ([Ρυθμίσεις](./settings)). |
 
-Μια συγκέντρωση με μικρότερη διάρκεια διατήρησης από την αμέσως χαμηλότερη βαθμίδα απορρίπτεται: <span class="ci-msg" data-key="RollupRetentionError">Εισήγαγε τουλάχιστον τη διατήρηση των διαστημάτων ανά λεπτό και το πολύ 3650 ημέρες.</span> ή <span class="ci-msg" data-key="DayRollupRetentionError">Εισήγαγε τουλάχιστον τη διατήρηση των ωριαίων συγκεντρώσεων και έως 3650 ημέρες.</span> Η μεγαλύτερη διάρκεια διατήρησης
+Μια συγκέντρωση με μικρότερη διάρκεια διατήρησης από την αμέσως χαμηλότερη βαθμίδα απορρίπτεται: <span class="ci-msg" data-key="RollupRetentionError">Εισάγαγε τουλάχιστον τη διατήρηση των διαστημάτων ανά λεπτό και το πολύ 3650 ημέρες.</span> ή <span class="ci-msg" data-key="DayRollupRetentionError">Εισάγαγε τουλάχιστον τη διατήρηση των ωριαίων συγκεντρώσεων και έως 3650 ημέρες.</span> Η μεγαλύτερη διάρκεια διατήρησης
 περιορίζει επίσης πόσο πίσω μπορούν να εμφανίσουν δεδομένα οι σελίδες παρακολούθησης για ένα προσαρμοσμένο χρονικό διάστημα.
 
 Η εκτίμηση χώρου αποθήκευσης παραθέτει επίσης δεδομένα που διατηρούνται βάσει άλλων ρυθμίσεων: συμβάντα χρήσης, το αρχείο ελέγχου, χρήση και συνομιλίες AI. Η

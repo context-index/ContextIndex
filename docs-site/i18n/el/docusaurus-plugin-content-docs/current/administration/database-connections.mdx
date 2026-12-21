@@ -220,7 +220,7 @@ ContextIndex για ένα από τα έργα του (το όνομα περι
 
 | Μέρος | Περιεχόμενο |
 |---|---|
-| <span class="ci-ui" data-key="DbConnProcesses">Διεργασίες ContextIndex</span> | <span class="ci-ui" data-key="DbConnProcessesHint">Web hosts, εντολές CLI και διακομιστές MCP stdio που συνδέονται ταυτόχρονα. Κάθε διεργασία έχει δικές της δεξαμενές· οι εργασίες παρασκηνίου της τις μοιράζονται.</span> Εισήγαγε πόσες εκτελούνται ταυτόχρονα (1–1000)· ο παρακάτω υπολογισμός ορίων χρησιμοποιεί αυτή την τιμή. |
+| <span class="ci-ui" data-key="DbConnProcesses">Διεργασίες ContextIndex</span> | <span class="ci-ui" data-key="DbConnProcessesHint">Web hosts, εντολές CLI και διακομιστές MCP stdio που συνδέονται ταυτόχρονα. Κάθε διεργασία έχει δικές της δεξαμενές· οι εργασίες παρασκηνίου της τις μοιράζονται.</span> Εισάγαγε πόσες εκτελούνται ταυτόχρονα (1–1000)· ο παρακάτω υπολογισμός ορίων χρησιμοποιεί αυτή την τιμή. |
 | Πλακίδια | <span class="ci-ui" data-key="DbConnMaxConnections">Μέγιστες συνδέσεις</span> (`max_connections`), <span class="ci-ui" data-key="DbConnReserved">Δεσμευμένες συνδέσεις</span>, <span class="ci-ui" data-key="DbConnAvailable">Διαθέσιμες συνδέσεις</span>, <span class="ci-ui" data-key="DbConnServerNow">Σε χρήση στον διακομιστή</span> (<span class="ci-ui">… από αυτές από το ContextIndex</span>) και <span class="ci-ui" data-key="DbConnWorstCase">Χειρότερη περίπτωση ανά διεργασία</span>. |
 | <span class="ci-ui" data-key="DbConnPools">Δεξαμενές συνδέσεων</span> | Ανά δεξαμενή (<span class="ci-ui" data-key="ManagementDatabase">Βάση δεδομένων διαχείρισης</span>, <span class="ci-ui" data-key="DbPoolShared">Κοινόχρηστοι πίνακες γνώσης</span>, <span class="ci-ui" data-key="ProjectDatabases">Βάσεις δεδομένων έργων</span>, <span class="ci-ui" data-key="DbPoolSchemaOwner">Κάτοχος σχήματος (μόνο DDL)</span>): δεξαμενές, μέγεθος, χρονικά όρια, διάρκεια ζωής σε αδράνεια, πολυπλεξία, όνομα εφαρμογής, σε χρήση / σε αδράνεια και η χειρότερη περίπτωση. |
 | <span class="ci-ui" data-key="DbConnActivity">Συνεδρίες διακομιστή</span> | <span class="ci-ui" data-key="DbConnActivityHint">Συνεδρίες των βάσεων του ContextIndex ανά εφαρμογή και κατάσταση, από όλες τις διεργασίες (pg_stat_activity).</span> Χωρίς το δικαίωμα: <span class="ci-ui" data-key="DbConnStatesHidden">Αυτός ο ρόλος δεν βλέπει την κατάσταση των συνεδριών άλλων ρόλων. Παραχώρησέ του το pg_read_all_stats για να τη δει.</span> |
@@ -240,13 +240,13 @@ ContextIndex για ένα από τα έργα του (το όνομα περι
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισήγαγε όνομα host ή διεύθυνση IP.</span> | Κενό ή μη έγκυρο όνομα host. | |
-| <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισήγαγε έγκυρο όνομα ρόλου PostgreSQL.</span> | Μη έγκυρο όνομα χρήστη. | Έως 63 χαρακτήρες. |
+| <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισάγαγε όνομα host ή διεύθυνση IP.</span> | Κενό ή μη έγκυρο όνομα host. | |
+| <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισάγαγε έγκυρο όνομα ρόλου PostgreSQL.</span> | Μη έγκυρο όνομα χρήστη. | Έως 63 χαρακτήρες. |
 | <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Απαιτείται κωδικός πρόσβασης.</span> | Νέα σύνδεση χωρίς κωδικό πρόσβασης. | |
 | <span class="ci-msg" data-key="Svc_ConnectorRuntimeRoleSame">Ο ρόλος εκτέλεσης πρέπει να διαφέρει από τον ρόλο παροχής (ή να μείνει κενός).</span> | Οι δύο χρήστες είναι ίδιοι. | Άφησε κενό τον χρήστη εκτέλεσης ή χρησιμοποίησε άλλον ρόλο. |
 | <span class="ci-msg" data-key="Svc_ConnectorCertificateMissing">Επίλεξε αρχείο πιστοποιητικού από τον φάκελο certificates του καταλόγου δεδομένων.</span> | Το αρχείο του πιστοποιητικού ρίζας δεν υπάρχει. | Τοποθέτησε το αρχείο στο `<data>/certificates` και επαναφόρτωσε. |
 | <span class="ci-msg" data-key="Svc_ConnectorConnectTimeoutRange">Το χρονικό όριο σύνδεσης πρέπει να είναι μεταξύ 1 και 300 δευτερολέπτων.</span> | | |
-| <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισήγαγε έγκυρο όνομα βάσης δεδομένων.</span> | Μη έγκυρη βάση δεδομένων συντήρησης. | |
+| <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισάγαγε έγκυρο όνομα βάσης δεδομένων.</span> | Μη έγκυρη βάση δεδομένων συντήρησης. | |
 | <span class="ci-msg">Υπάρχει ήδη προφίλ σύνδεσης …. Επεξεργάσου ή αντικατάστησέ το· δεν επιτρέπεται δεύτερο προφίλ.</span> | Δύο διαχειριστές δημιούργησαν από ένα ταυτόχρονα. | Επαναφόρτωσε τη σελίδα. |
 | <span class="ci-msg" data-key="Svc_ConnectorChangedConcurrently">Το προφίλ σύνδεσης άλλαξε από κάποιον άλλο. Φόρτωσέ το ξανά και εφάρμοσε ξανά τις αλλαγές σου.</span> | Ταυτόχρονη αλλαγή. | Επαναφόρτωσε. |
 | <span class="ci-msg" data-key="Svc_ConnectorAdministratorRequired">Απαιτείται δικαίωμα διαχειριστή για τη διαχείριση συνδέσεων βάσεων δεδομένων.</span> | Ο χρήστης δεν είναι διαχειριστής. | |

@@ -138,7 +138,7 @@
   <data name="ImpactNotFoundHint" xml:space="preserve"><value>Έλεγξε την ορθογραφία ή αναζήτησε παρόμοιες οντότητες στον εξερευνητή γνώσης.</value></data>
   <data name="ImpactEntryHint" xml:space="preserve"><value>Τι χαλάει αν αλλάξει ένας πίνακας, μια κλάση ή μια λειτουργία; Η επιβεβαιωμένη και η πιθανή επίπτωση εμφανίζονται χωριστά.</value></data>
   <data name="ImpactEmptyTitle" xml:space="preserve"><value>Επίλεξε οντότητα-στόχο</value></data>
-  <data name="ImpactEmptyHint" xml:space="preserve"><value>Εισήγαγε το κλειδί ή το ακριβές όνομα ενός πίνακα, μιας κλάσης, μιας λειτουργίας ή άλλης οντότητας για να δεις τι εξαρτάται από αυτήν.</value></data>
+  <data name="ImpactEmptyHint" xml:space="preserve"><value>Εισάγαγε το κλειδί ή το ακριβές όνομα ενός πίνακα, μιας κλάσης, μιας λειτουργίας ή άλλης οντότητας για να δεις τι εξαρτάται από αυτήν.</value></data>
   <data name="HttpApiExamples" xml:space="preserve"><value>Παραδείγματα HTTP API</value></data>
   <data name="HowToReadResults" xml:space="preserve"><value>Πώς να διαβάσεις τα αποτελέσματα</value></data>
   <data name="HierarchyProject" xml:space="preserve"><value>Έργο για την ιεραρχία</value></data>
@@ -297,7 +297,7 @@
   <data name="OpenDiagnostics" xml:space="preserve"><value>Άνοιγμα διαγνωστικών</value></data>
   <data name="Notifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
   <data name="NothingNeedsAttention" xml:space="preserve"><value>Τίποτα δεν χρειάζεται προσοχή αυτή τη στιγμή.</value></data>
-  <data name="NotANumber" xml:space="preserve"><value>Εισήγαγε έναν αριθμό.</value></data>
+  <data name="NotANumber" xml:space="preserve"><value>Εισάγαγε έναν αριθμό.</value></data>
   <data name="NoneInThisGroup" xml:space="preserve"><value>Κανένα.</value></data>
   <data name="NoRelationshipsYet" xml:space="preserve"><value>δεν υπάρχουν ακόμη σχέσεις</value></data>
   <data name="NoRecentActivity" xml:space="preserve"><value>Δεν υπάρχει πρόσφατη δραστηριότητα.</value></data>
@@ -420,7 +420,7 @@
   <data name="SetupTokenHint" xml:space="preserve"><value>Το token ρύθμισης από την κονσόλα ή το αρχείο καταγραφής του διακομιστή (δες «Token ρύθμισης» παραπάνω).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Το token ρύθμισης δεν είναι έγκυρο.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Οι κωδικοί πρόσβασης δεν ταιριάζουν.</value></data>
-  <data name="UserNameInvalid" xml:space="preserve"><value>Εισήγαγε όνομα χρήστη (έως 64 χαρακτήρες).</value></data>
+  <data name="UserNameInvalid" xml:space="preserve"><value>Εισάγαγε όνομα χρήστη (έως 64 χαρακτήρες).</value></data>
   <data name="CreateAdministrator" xml:space="preserve"><value>Δημιουργία διαχειριστή</value></data>
   <data name="AccessDenied" xml:space="preserve"><value>Δεν επιτρέπεται η πρόσβαση</value></data>
   <data name="AccessDeniedText" xml:space="preserve"><value>Δεν έχεις δικαίωμα να ανοίξεις αυτήν τη σελίδα.</value></data>
@@ -1263,7 +1263,7 @@
   <data name="SourceRootsNone" xml:space="preserve"><value>κανένα</value></data>
   <data name="SourcePathRequired" xml:space="preserve"><value>Απαιτείται απόλυτη διαδρομή φακέλου.</value></data>
   <data name="SourcePathInvalidCharacters" xml:space="preserve"><value>Η διαδρομή περιέχει μη έγκυρους χαρακτήρες.</value></data>
-  <data name="SourcePathDevicePath" xml:space="preserve"><value>Οι διαδρομές συσκευών (\\?\…, \\.\…) δεν γίνονται δεκτές. Εισήγαγε τον φάκελο ως διαδρομή μονάδας δίσκου (C:\…) ή, εφόσον επιτρέπεται, ως διαδρομή UNC (\\server\share\…).</value></data>
+  <data name="SourcePathDevicePath" xml:space="preserve"><value>Οι διαδρομές συσκευών (\\?\…, \\.\…) δεν γίνονται δεκτές. Εισάγαγε τον φάκελο ως διαδρομή μονάδας δίσκου (C:\…) ή, εφόσον επιτρέπεται, ως διαδρομή UNC (\\server\share\…).</value></data>
   <data name="SourcePathRelative" xml:space="preserve"><value>Η διαδρομή πρέπει να είναι απόλυτη (όπως τη βλέπει ο διακομιστής).</value></data>
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>Η διαδρομή δεν μπορεί να επιλυθεί από τον διακομιστή: ένας συμβολικός σύνδεσμος ή junction σε αυτήν είναι κατεστραμμένος ή μη προσβάσιμος. Διόρθωσε τον σύνδεσμο ή καταχώρισε απευθείας τον φάκελο-στόχο του.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Οι διαδρομές δικτύου (UNC) γίνονται δεκτές μόνο κάτω από ρητά επιτρεπόμενη ρίζα UNC. Επιτρεπόμενες ρίζες: {2}. Για να επιτραπεί αυτός ο κοινόχρηστος φάκελος, ένας διαχειριστής τον προσθέτει στο ContextIndex:AllowedSourceRoots, π.χ. {4}, και επανεκκινεί τον διακομιστή.</value></data>
@@ -1822,8 +1822,8 @@
   <data name="EvaluatedOf" xml:space="preserve"><value>{0, plural, one {Αξιολογήθηκε #} other {Αξιολογήθηκαν #}} από {1, plural, one {# ερώτημα} other {# ερωτήματα}}</value></data>
   <data name="AddReferenceQuery" xml:space="preserve"><value>Προσθήκη ερωτήματος αναφοράς</value></data>
   <data name="ExpectedPath" xml:space="preserve"><value>Αναμενόμενη διαδρομή εγγράφου</value></data>
-  <data name="ReferenceQueryRequired" xml:space="preserve"><value>Εισήγαγε το ερώτημα.</value></data>
-  <data name="ExpectedPathRequired" xml:space="preserve"><value>Εισήγαγε τη διαδρομή του εγγράφου που πρέπει να βρεθεί.</value></data>
+  <data name="ReferenceQueryRequired" xml:space="preserve"><value>Εισάγαγε το ερώτημα.</value></data>
+  <data name="ExpectedPathRequired" xml:space="preserve"><value>Εισάγαγε τη διαδρομή του εγγράφου που πρέπει να βρεθεί.</value></data>
   <data name="ReferenceQueryAdded" xml:space="preserve"><value>Το ερώτημα αναφοράς προστέθηκε.</value></data>
   <data name="ReferenceQueryDeleted" xml:space="preserve"><value>Το ερώτημα αναφοράς διαγράφηκε.</value></data>
   <data name="ReferenceQueryNotFound" xml:space="preserve"><value>Το ερώτημα αναφοράς δεν βρέθηκε.</value></data>
@@ -1889,8 +1889,8 @@
   <data name="McpAuthFailureWarning" xml:space="preserve"><value>Απορριφθέντα αιτήματα MCP (15 λεπ.)</value></data>
   <data name="SlowRequestWarning" xml:space="preserve"><value>Όριο αργού αιτήματος (P95)</value></data>
   <data name="StaleIndexHours" xml:space="preserve"><value>Το ευρετήριο θεωρείται παρωχημένο μετά από</value></data>
-  <data name="RangeError" xml:space="preserve"><value>Εισήγαγε τιμή μεταξύ {0} και {1}.</value></data>
-  <data name="RollupRetentionError" xml:space="preserve"><value>Εισήγαγε τουλάχιστον τη διατήρηση των διαστημάτων ανά λεπτό και το πολύ 3650 ημέρες.</value></data>
+  <data name="RangeError" xml:space="preserve"><value>Εισάγαγε τιμή μεταξύ {0} και {1}.</value></data>
+  <data name="RollupRetentionError" xml:space="preserve"><value>Εισάγαγε τουλάχιστον τη διατήρηση των διαστημάτων ανά λεπτό και το πολύ 3650 ημέρες.</value></data>
   <data name="MaintenanceActions" xml:space="preserve"><value>Συντήρηση</value></data>
   <data name="RunRetentionHint" xml:space="preserve"><value>Εφαρμογή των περιόδων διατήρησης τώρα αντί για αναμονή της ημερήσιας συντήρησης.</value></data>
   <data name="RunRetentionNow" xml:space="preserve"><value>Εφαρμογή διατήρησης τώρα</value></data>
@@ -2155,9 +2155,9 @@
   <data name="Svc_ConnectorProfileMissing" xml:space="preserve"><value>Δεν υπάρχει προφίλ σύνδεσης {0}.</value></data>
   <data name="Svc_ConnectorChangedConcurrently" xml:space="preserve"><value>Το προφίλ σύνδεσης άλλαξε από κάποιον άλλο. Φόρτωσέ το ξανά και εφάρμοσε ξανά τις αλλαγές σου.</value></data>
   <data name="Svc_ConnectorInUse" xml:space="preserve"><value>Το προφίλ σύνδεσης χρησιμοποιείται από {0} έργα ({1}). Μεταφέρετέ τα πρώτα σε άλλη βάση δεδομένων.</value></data>
-  <data name="Svc_ConnectorHostInvalid" xml:space="preserve"><value>Εισήγαγε όνομα host ή διεύθυνση IP.</value></data>
+  <data name="Svc_ConnectorHostInvalid" xml:space="preserve"><value>Εισάγαγε όνομα host ή διεύθυνση IP.</value></data>
   <data name="Svc_ConnectorPortRange" xml:space="preserve"><value>Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</value></data>
-  <data name="Svc_ConnectorRoleInvalid" xml:space="preserve"><value>Εισήγαγε έγκυρο όνομα ρόλου PostgreSQL.</value></data>
+  <data name="Svc_ConnectorRoleInvalid" xml:space="preserve"><value>Εισάγαγε έγκυρο όνομα ρόλου PostgreSQL.</value></data>
   <data name="Svc_ConnectorPasswordRequired" xml:space="preserve"><value>Απαιτείται κωδικός πρόσβασης.</value></data>
   <data name="Svc_ConnectorPasswordTooLong" xml:space="preserve"><value>Ο κωδικός πρόσβασης είναι πολύ μεγάλος.</value></data>
   <data name="Svc_ConnectorRuntimeRoleSame" xml:space="preserve"><value>Ο ρόλος εκτέλεσης πρέπει να διαφέρει από τον ρόλο παροχής (ή να μείνει κενός).</value></data>
@@ -2166,7 +2166,7 @@
   <data name="Svc_ConnectorCertificateMissing" xml:space="preserve"><value>Επίλεξε αρχείο πιστοποιητικού από τον φάκελο certificates του καταλόγου δεδομένων.</value></data>
   <data name="Svc_ConnectorConnectTimeoutRange" xml:space="preserve"><value>Το χρονικό όριο σύνδεσης πρέπει να είναι μεταξύ 1 και 300 δευτερολέπτων.</value></data>
   <data name="Svc_ConnectorCommandTimeoutRange" xml:space="preserve"><value>Το χρονικό όριο εντολής πρέπει να είναι μεταξύ 1 και 3600 δευτερολέπτων.</value></data>
-  <data name="Svc_ConnectorDatabaseNameInvalid" xml:space="preserve"><value>Εισήγαγε έγκυρο όνομα βάσης δεδομένων.</value></data>
+  <data name="Svc_ConnectorDatabaseNameInvalid" xml:space="preserve"><value>Εισάγαγε έγκυρο όνομα βάσης δεδομένων.</value></data>
   <data name="Svc_ConnectorNameTooLong" xml:space="preserve"><value>Το όνομα είναι πολύ μεγάλο.</value></data>
   <data name="Svc_ConnectorAdministratorRequired" xml:space="preserve"><value>Απαιτείται δικαίωμα διαχειριστή για τη διαχείριση συνδέσεων βάσεων δεδομένων.</value></data>
   <data name="Svc_StorageProviderInvalid" xml:space="preserve"><value>Ο πάροχος βάσης δεδομένων πρέπει να είναι sqlite, postgresql ή shared.</value></data>
@@ -2412,7 +2412,7 @@
   <data name="UpdManualSteps" xml:space="preserve"><value>Χειροκίνητη εγκατάσταση</value></data>
   <data name="UpdStepVerify" xml:space="preserve"><value>Προαιρετικά, επαλήθευσε την προέλευση κατασκευής της αρχειοθήκης (εντολή παρακάτω).</value></data>
   <data name="UpdStepStop" xml:space="preserve"><value>Δημιούργησε αντίγραφο ασφαλείας (contextindex backup) και σταμάτησε την υπηρεσία.</value></data>
-  <data name="UpdStepExtract" xml:space="preserve"><value>Εξήγαγε την αρχειοθήκη σε νέο φάκελο δίπλα στην τρέχουσα εγκατάσταση· μην αντικαθιστάς ποτέ τα αρχεία που εκτελούνται.</value></data>
+  <data name="UpdStepExtract" xml:space="preserve"><value>Εξάγαγε την αρχειοθήκη σε νέο φάκελο δίπλα στην τρέχουσα εγκατάσταση· μην αντικαθιστάς ποτέ τα αρχεία που εκτελούνται.</value></data>
   <data name="UpdStepStart" xml:space="preserve"><value>Ρύθμισε την υπηρεσία ώστε να δείχνει στον νέο φάκελο και ξεκίνησέ την. Ο web host δημιουργεί αντίγραφο ασφαλείας και αναβαθμίζει τη βάση δεδομένων κατά την εκκίνηση (PostgreSQL: εκτέλεσε πρώτα contextindex migrate --confirm-backup).</value></data>
   <data name="UpdVerifyCommands" xml:space="preserve"><value>Επαλήθευση της λήψης</value></data>
   <data name="UpdReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
@@ -2521,7 +2521,7 @@
   <data name="GxEntityKinds" xml:space="preserve"><value>Είδη</value></data>
   <data name="GxEmptyTitle" xml:space="preserve"><value>Δεν υπάρχει ακόμη γράφος</value></data>
   <data name="GxEmptyHint" xml:space="preserve"><value>Επίλεξε τις παραμέτρους και εμφάνισε τον γράφο.</value></data>
-  <data name="GxEmptyKnowledgeHint" xml:space="preserve"><value>Εισήγαγε κλειδί ή όνομα οντότητας (για παράδειγμα table:sales.orders ή OrderService) για να εξερευνήσεις τη γειτονιά της.</value></data>
+  <data name="GxEmptyKnowledgeHint" xml:space="preserve"><value>Εισάγαγε κλειδί ή όνομα οντότητας (για παράδειγμα table:sales.orders ή OrderService) για να εξερευνήσεις τη γειτονιά της.</value></data>
   <data name="GxNoNodes" xml:space="preserve"><value>Δεν υπάρχει τίποτα για εμφάνιση</value></data>
   <data name="GxNoNodesHint" xml:space="preserve"><value>Τα φίλτρα κρύβουν όλους τους κόμβους ή τίποτα δεν ταιριάζει με τις παραμέτρους.</value></data>
   <data name="GxCanvasLabel" xml:space="preserve"><value>{0}: διαδραστικός γράφος</value></data>
@@ -2876,10 +2876,10 @@
   <data name="Svc_ChatDownloadSizeMismatch" xml:space="preserve"><value>Το '{0}' έχει {1} bytes αντί για τα αναμενόμενα {2}. Το αρχείο απορρίφθηκε.</value></data>
   <data name="Svc_ChatDownloadDiskSpace" xml:space="preserve"><value>Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο: απαιτούνται {0} MB, διαθέσιμα {1} MB.</value></data>
   <data name="Svc_ChatDownloadGated" xml:space="preserve"><value>Το αποθετήριο '{0}' είναι περιορισμένης πρόσβασης: αποδέξου τους όρους του στο Hugging Face και αποθήκευσε ένα token πρόσβασης Hugging Face ή κατέβασε το αρχείο χειροκίνητα.</value></data>
-  <data name="Svc_ChatDownloadRepoInvalid" xml:space="preserve"><value>Εισήγαγε ένα αποθετήριο Hugging Face ως organization/name ή https://huggingface.co/organization/name.</value></data>
+  <data name="Svc_ChatDownloadRepoInvalid" xml:space="preserve"><value>Εισάγαγε ένα αποθετήριο Hugging Face ως organization/name ή https://huggingface.co/organization/name.</value></data>
   <data name="Svc_ChatDownloadRepoNotFound" xml:space="preserve"><value>Το αποθετήριο '{0}' δεν βρέθηκε στο Hugging Face (ή είναι ιδιωτικό).</value></data>
   <data name="Svc_ChatDownloadFileNotFound" xml:space="preserve"><value>Το αποθετήριο δεν έχει αρχείο '{0}' σε αυτήν την αναθεώρηση.</value></data>
-  <data name="Svc_ChatDownloadUrlInvalid" xml:space="preserve"><value>Εισήγαγε σύνδεσμο HTTPS προς αρχείο .gguf στο huggingface.co (.../resolve/&lt;revision&gt;/&lt;file&gt;.gguf).</value></data>
+  <data name="Svc_ChatDownloadUrlInvalid" xml:space="preserve"><value>Εισάγαγε σύνδεσμο HTTPS προς αρχείο .gguf στο huggingface.co (.../resolve/&lt;revision&gt;/&lt;file&gt;.gguf).</value></data>
   <data name="Svc_ChatDownloadSplitUnsupported" xml:space="preserve"><value>Τα διαιρεμένα αρχεία GGUF (...-00001-of-0000N.gguf) δεν υποστηρίζονται· επίλεξε κβαντισμό σε ένα μόνο αρχείο.</value></data>
   <data name="Svc_ChatDownloadProjectorUnsupported" xml:space="preserve"><value>Τα αρχεία πολυτροπικού προβολέα (mmproj) δεν είναι μοντέλα συνομιλίας.</value></data>
   <data name="Svc_ChatDownloadNotGgufContent" xml:space="preserve"><value>Το αρχείο που λήφθηκε δεν είναι μοντέλο GGUF (λανθασμένη κεφαλίδα αρχείου). Το αρχείο απορρίφθηκε.</value></data>
@@ -3350,7 +3350,7 @@
   <data name="DbManagementDatabaseName" xml:space="preserve"><value>Όνομα βάσης δεδομένων διαχείρισης</value></data>
   <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Βάση δεδομένων για τα δεδομένα διαχείρισης στον αποθηκευμένο διακομιστή (δημιουργείται από τις μεταβάσεις αν δεν υπάρχει). Η σύνδεση χρησιμοποιεί τον αποθηκευμένο χρήστη παροχής· για την επανεκκίνηση αποθηκεύεται κρυπτογραφημένο αντίγραφο, οπότε αποθήκευσε ξανά αφού αλλάξεις τον κωδικό πρόσβασης της σύνδεσης.</value></data>
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Δεν υπάρχει αποθηκευμένη σύνδεση PostgreSQL</value></data>
-  <data name="DbNoSavedConnection" xml:space="preserve"><value>Αποθήκευσε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγεις εδώ χωρίς να εισάγεις ξανά τον κωδικό πρόσβασης – ή εισήγαγε παρακάτω μια συμβολοσειρά σύνδεσης.</value></data>
+  <data name="DbNoSavedConnection" xml:space="preserve"><value>Αποθήκευσε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγεις εδώ χωρίς να εισάγεις ξανά τον κωδικό πρόσβασης – ή εισάγαγε παρακάτω μια συμβολοσειρά σύνδεσης.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Δημιουργία αποθηκευμένης σύνδεσης</value></data>
   <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Σε αυτόν τον διακομιστή: {0} από {1, plural, one {# νήμα} other {# νήματα}} του επεξεργαστή.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Προειδοποίηση χρόνου δραστηριότητας δίσκου</value></data>
@@ -3530,7 +3530,7 @@
   <data name="ProblemCountMany" xml:space="preserve"><value>{0} προβλήματα</value></data>
   <data name="StepHasProblems" xml:space="preserve"><value>Χρειάζεται έλεγχο</value></data>
   <data name="RemoveEmptyFolder" xml:space="preserve"><value>Αφαίρεση κενού φακέλου</value></data>
-  <data name="FolderPathRequiredOrRemove" xml:space="preserve"><value>Εισήγαγε διαδρομή για αυτόν τον φάκελο ή αφαίρεσέ τον.</value></data>
+  <data name="FolderPathRequiredOrRemove" xml:space="preserve"><value>Εισάγαγε διαδρομή για αυτόν τον φάκελο ή αφαίρεσέ τον.</value></data>
   <data name="EmbeddingSystemDefaultGroup" xml:space="preserve"><value>Προεπιλεγμένο μοντέλο συστήματος</value></data>
   <data name="SupportScanQr" xml:space="preserve"><value>Σάρωσε με το κινητό σου</value></data>
   <data name="SupportQrAlt" xml:space="preserve"><value>Κωδικός QR για {0}</value></data>
@@ -3562,7 +3562,7 @@
   <data name="ChatWebSetup" xml:space="preserve"><value>Ρύθμιση αναζήτησης στον ιστό</value></data>
   <data name="ChatWebSetupHint" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν έχει ρυθμιστεί ακόμη. Οι διαχειριστές την ενεργοποιούν με μια εγκατάσταση SearXNG στις ρυθμίσεις συνομιλίας.</value></data>
   <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>Η εγκατάσταση SearXNG αποκλείει τη μορφή JSON.</value></data>
-  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν. Εκτέλεσε ένα τοπικό SearXNG με search.formats: [html, json] (δες τον οδηγό ρύθμισης στις ρυθμίσεις συνομιλίας) και εισήγαγε τη διεύθυνσή του.</value></data>
+  <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν. Εκτέλεσε ένα τοπικό SearXNG με search.formats: [html, json] (δες τον οδηγό ρύθμισης στις ρυθμίσεις συνομιλίας) και εισάγαγε τη διεύθυνσή του.</value></data>
   <data name="ChatWebAskAdmin" xml:space="preserve"><value>Ζήτησε από έναν διαχειριστή να ελέγξει τις ρυθμίσεις αναζήτησης στον ιστό.</value></data>
   <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>Αυτές οι τιμές ισχύουν τώρα για αυτή τη συνομιλία. Οι τιμές «Προεπιλογή» ακολουθούν τις ρυθμίσεις του διαχειριστή· άλλαξε μια τιμή για να χρησιμοποιήσεις τη δική σου, εντός των ορίων του διαχειριστή.</value></data>
   <data name="ChatOptionDefault" xml:space="preserve"><value>Προεπιλογή</value></data>
@@ -3668,7 +3668,7 @@
   <data name="AiWebGuideStep1" xml:space="preserve"><value>Δημιούργησε το searxng/settings.yml με ενεργή μορφή JSON, απενεργοποιημένο limiter και δικό σου μυστικό κλειδί:</value></data>
   <data name="AiWebGuideStep2" xml:space="preserve"><value>Εκκίνησε το SearXNG δεσμευμένο μόνο σε αυτό το μηχάνημα (Docker· λειτουργεί και κάθε άλλη εγκατάσταση):</value></data>
   <data name="AiWebGuideStep3" xml:space="preserve"><value>Έλεγξε ότι απαντά το API JSON:</value></data>
-  <data name="AiWebGuideStep4" xml:space="preserve"><value>Εισήγαγε http://127.0.0.1:8888 ως διεύθυνση παρακάτω, πάτησε «Δοκιμή SearXNG», ενεργοποίησε την αναζήτηση στον ιστό και αποθήκευσε.</value></data>
+  <data name="AiWebGuideStep4" xml:space="preserve"><value>Εισάγαγε http://127.0.0.1:8888 ως διεύθυνση παρακάτω, πάτησε «Δοκιμή SearXNG», ενεργοποίησε την αναζήτηση στον ιστό και αποθήκευσε.</value></data>
   <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>Η εγκατάσταση SearXNG απέρριψε τη μορφή JSON (HTTP 403). Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν: εκτέλεσε μια τοπική με search.formats: [html, json] (δες τη ρύθμιση αναζήτησης στον ιστό στις ρυθμίσεις συνομιλίας).</value></data>
   <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>Η εγκατάσταση SearXNG απέρριψε το αίτημα (HTTP 429, limiter). Για ιδιωτική εγκατάσταση όρισε server.limiter: false.</value></data>
   <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>Το SearXNG απαντά σε μορφή JSON: {0} αποτελέσματα για το δοκιμαστικό ερώτημα.</value></data>
@@ -4017,7 +4017,7 @@
   <data name="AiRtNightly" xml:space="preserve"><value>Κάθε νύχτα</value></data>
   <data name="AiRtWeekend" xml:space="preserve"><value>Σαββατοκύριακα</value></data>
   <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: τα αδρανή μοντέλα αποφορτώνονται μετά από {3} λεπτά.</value></data>
-  <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Επίλεξε τουλάχιστον μία ημέρα και εισήγαγε τις ώρες ως HH:mm.</value></data>
+  <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Επίλεξε τουλάχιστον μία ημέρα και εισάγαγε τις ώρες ως HH:mm.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>Ανά μοντέλο</value></data>
   <data name="AiRtPerModelHint" xml:space="preserve"><value>Μία γραμμή ανά μοντέλο με σύνοψη των δικών του ρυθμίσεων και της μνήμης που χρειάζεται με τις παράλληλες συνομιλίες του. Η Επεξεργασία ανοίγει τις ρυθμίσεις του μοντέλου· οι κενές τιμές χρησιμοποιούν τις προεπιλογές παραπάνω.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Δεν έχει εγκατασταθεί ή ενεργοποιηθεί ακόμη κανένα μοντέλο.</value></data>
@@ -4113,7 +4113,7 @@
   <data name="NtfTelegramUser" xml:space="preserve"><value>Χρήστης</value></data>
   <data name="NtfTelegramChatId" xml:space="preserve"><value>Αναγνωριστικό συνομιλίας</value></data>
   <data name="NtfSetChatId" xml:space="preserve"><value>Ορισμός αναγνωριστικού συνομιλίας</value></data>
-  <data name="NtfTelegramUserHint" xml:space="preserve"><value>Εισήγαγε αναγνωριστικό συνομιλίας για χρήστη που δεν μπορεί να στείλει ο ίδιος τον κωδικό. Άφησε το αναγνωριστικό συνομιλίας κενό για να καταργηθεί η σύνδεση.</value></data>
+  <data name="NtfTelegramUserHint" xml:space="preserve"><value>Εισάγαγε αναγνωριστικό συνομιλίας για χρήστη που δεν μπορεί να στείλει ο ίδιος τον κωδικό. Άφησε το αναγνωριστικό συνομιλίας κενό για να καταργηθεί η σύνδεση.</value></data>
   <data name="NtfChatIdSaved" xml:space="preserve"><value>Το αναγνωριστικό συνομιλίας αποθηκεύτηκε.</value></data>
   <data name="NtfWebhookSection" xml:space="preserve"><value>Webhooks</value></data>
   <data name="NtfWebhookHint" xml:space="preserve"><value>Τα webhooks συστήματος λαμβάνουν τους επιλεγμένους τύπους συμβάντων, για παράδειγμα σε κανάλι Microsoft Teams, Slack, Mattermost ή Discord.</value></data>
@@ -4363,7 +4363,7 @@
   <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>Το όνομα του διακομιστή SMTP δεν είναι έγκυρο.</value></data>
   <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>Απαιτείται διακομιστής SMTP όταν το email είναι ενεργοποιημένο.</value></data>
   <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>Απαιτείται διεύθυνση αποστολέα όταν το email είναι ενεργοποιημένο.</value></data>
-  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Εισήγαγε μια έγκυρη διεύθυνση email.</value></data>
+  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Εισάγαγε μια έγκυρη διεύθυνση email.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>Επιτρέπονται το πολύ {0} χαρακτήρες.</value></data>
   <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>Το όνομα του bot μπορεί να περιέχει μόνο γράμματα, ψηφία και '_'.</value></data>
   <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Το token του bot έχει μη αναμενόμενη μορφή (αναμενόταν 123456789:AA...).</value></data>
@@ -4376,7 +4376,7 @@
   <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>Η σοβαρότητα πρέπει να είναι info, warning ή critical.</value></data>
   <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>Τα μυστικά περιορίζονται σε 512 χαρακτήρες.</value></data>
   <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>Λείπουν οι ρυθμίσεις.</value></data>
-  <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>Εισήγαγε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</value></data>
+  <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>Εισάγαγε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</value></data>
   <data name="Svc_NtfWebhookHttpNotAllowed" xml:space="preserve"><value>Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποίησε https ή ζήτησε από έναν διαχειριστή να επιτρέψει το http.</value></data>
   <data name="Svc_NtfWebhookUnresolvable" xml:space="preserve"><value>Δεν ήταν δυνατή η επίλυση του host {0}.</value></data>
   <data name="Svc_NtfWebhookTargetBlocked" xml:space="preserve"><value>Ο host {0} αντιστοιχεί σε εσωτερική διεύθυνση και οι εσωτερικοί προορισμοί webhook δεν επιτρέπονται.</value></data>
@@ -4601,7 +4601,7 @@
   <data name="RangeCustomHint" xml:space="preserve"><value>Ώρες σε {0}. Έως {1, plural, one {# ημέρα} other {# ημέρες}} πίσω (διατήρηση αυτών των δεδομένων).</value></data>
   <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
   <data name="RangeBeyondRetention" xml:space="preserve"><value>Μεγαλύτερο από τη διατήρηση {0, plural, one {της # ημέρας} other {των # ημερών}}</value></data>
-  <data name="RangeErrorDate" xml:space="preserve"><value>Εισήγαγε ημερομηνία και ώρα.</value></data>
+  <data name="RangeErrorDate" xml:space="preserve"><value>Εισάγαγε ημερομηνία και ώρα.</value></data>
   <data name="RangeErrorOrder" xml:space="preserve"><value>Το τέλος πρέπει να είναι μετά την αρχή.</value></data>
   <data name="RangeErrorTooLong" xml:space="preserve"><value>Το διάστημα μπορεί να είναι έως {0, plural, one {# ημέρα} other {# ημέρες}}.</value></data>
   <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Τα δεδομένα αυτά διατηρούνται {0, plural, one {# ημέρα} other {# ημέρες}}: επίλεξε μεταγενέστερη αρχή.</value></data>
@@ -4627,7 +4627,7 @@
   <data name="DayRollupRetention" xml:space="preserve"><value>Ημερήσιες συγκεντρώσεις</value></data>
   <data name="RetentionRequestAnalytics" xml:space="preserve"><value>Αναλυτικά στοιχεία API και MCP</value></data>
   <data name="RetentionRecords" xml:space="preserve"><value>Εγγραφές</value></data>
-  <data name="DayRollupRetentionError" xml:space="preserve"><value>Εισήγαγε τουλάχιστον τη διατήρηση των ωριαίων συγκεντρώσεων και έως 3650 ημέρες.</value></data>
+  <data name="DayRollupRetentionError" xml:space="preserve"><value>Εισάγαγε τουλάχιστον τη διατήρηση των ωριαίων συγκεντρώσεων και έως 3650 ημέρες.</value></data>
   <data name="StorageEstimateTitle" xml:space="preserve"><value>Εκτιμώμενος χώρος</value></data>
   <data name="StorageData" xml:space="preserve"><value>Δεδομένα</value></data>
   <data name="StorageRowsPerDay" xml:space="preserve"><value>Γραμμές ανά ημέρα</value></data>
@@ -4887,7 +4887,7 @@
   <data name="SetupUseSqlite" xml:space="preserve"><value>Χρήση SQLite (προεπιλογή)</value></data>
   <data name="SetupBackToSqlite" xml:space="preserve"><value>Επιστροφή στο SQLite</value></data>
   <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL με pgvector σε διακομιστή. Ο χρήστης χρειάζεται CREATEDB, επειδή κάθε έργο μπορεί να έχει τη δική του βάση. Μπορείς να συνεχίσεις μόνο αν περάσουν όλοι οι έλεγχοι· η σύνδεση αποθηκεύεται και στις Συνδέσεις βάσεων δεδομένων.</value></data>
-  <data name="SetupPasswordAgain" xml:space="preserve"><value>Εισήγαγε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>Εισάγαγε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</value></data>
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Έλεγχος και χρήση PostgreSQL</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διόρθωσε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>Επανεκκίνηση με τη νέα βάση δεδομένων</value></data>
@@ -4900,7 +4900,7 @@
   <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>Η βάση δεδομένων διαχείρισης δεν άλλαξε. {0}</value></data>
   <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</value></data>
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος βάσης δεδομένων '{0}'. Χρησιμοποίησε sqlite ή postgresql.</value></data>
-  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Εισήγαγε συμβολοσειρά σύνδεσης ή χρησιμοποίησε την αποθηκευμένη σύνδεση PostgreSQL με όνομα βάσης.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Εισάγαγε συμβολοσειρά σύνδεσης ή χρησιμοποίησε την αποθηκευμένη σύνδεση PostgreSQL με όνομα βάσης.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Η αποθηκευμένη σύνδεση μπορεί να χρησιμοποιηθεί μόνο για PostgreSQL.</value></data>
   <data name="PgvGuideTitle" xml:space="preserve"><value>Πώς να το διορθώσεις</value></data>
   <data name="PgvDetected" xml:space="preserve"><value>Εντοπίστηκε: PostgreSQL {0} σε {1}.</value></data>
@@ -4920,7 +4920,7 @@
   <data name="PgvEnablePgAdmin" xml:space="preserve"><value>Στο pgAdmin: άνοιξε το Query Tool στη βάση δεδομένων template1 και εκτέλεσε το παραπάνω SQL.</value></data>
   <data name="PgvVerify" xml:space="preserve"><value>Έλεγξε το αποτέλεσμα στο template1:</value></data>
   <data name="PgvRetest" xml:space="preserve"><value>Νέα δοκιμή</value></data>
-  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Πρώτα εισήγαγε ξανά τον κωδικό πρόσβασης στη φόρμα.</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Πρώτα εισάγαγε ξανά τον κωδικό πρόσβασης στη φόρμα.</value></data>
   <data name="PgvTabWindows" xml:space="preserve"><value>Windows (πρόγραμμα εγκατάστασης EDB)</value></data>
   <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
   <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
@@ -5157,7 +5157,7 @@
   <data name="ObsTestFailed" xml:space="preserve"><value>Η δοκιμή απέτυχε.</value></data>
   <data name="ObsTestSignalOk" xml:space="preserve"><value>έγινε αποδεκτό</value></data>
   <data name="ObsTestSignalFailed" xml:space="preserve"><value>απέτυχε</value></data>
-  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Εισήγαγε πρώτα ένα τελικό σημείο (ή όρισε το OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Εισάγαγε πρώτα ένα τελικό σημείο (ή όρισε το OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
   <data name="ObsSignalMetrics" xml:space="preserve"><value>Μετρήσεις</value></data>
   <data name="ObsSignalTraces" xml:space="preserve"><value>Ίχνη</value></data>
   <data name="ObsSignalLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
@@ -5211,10 +5211,10 @@
   <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>Αυτόματη διαγραφή</value></data>
   <data name="ObsSaved" xml:space="preserve"><value>Οι ρυθμίσεις παρατηρησιμότητας αποθηκεύτηκαν και εφαρμόστηκαν.</value></data>
   <data name="ObsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων παρατηρησιμότητας.</value></data>
-  <data name="ObsEndpointError" xml:space="preserve"><value>Εισήγαγε μια διεύθυνση URL http:// ή https:// χωρίς διαπιστευτήρια ή συμβολοσειρά ερωτήματος.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>Εισάγαγε μια διεύθυνση URL http:// ή https:// χωρίς διαπιστευτήρια ή συμβολοσειρά ερωτήματος.</value></data>
   <data name="ObsProtocolError" xml:space="preserve"><value>Επίλεξε gRPC ή HTTP.</value></data>
   <data name="ObsHeadersError" xml:space="preserve"><value>Γράψε κάθε κεφαλίδα ως name=value (γράμματα, ψηφία, - _ . στα ονόματα· χωρίς αλλαγές γραμμής στις τιμές).</value></data>
-  <data name="ObsLogFolderError" xml:space="preserve"><value>Εισήγαγε μια απόλυτη διαδρομή (για παράδειγμα C:\logs, /var/log/contextindex ή \\server\logs).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Εισάγαγε μια απόλυτη διαδρομή (για παράδειγμα C:\logs, /var/log/contextindex ή \\server\logs).</value></data>
   <data name="ObsSizeCapError" xml:space="preserve"><value>0 (χωρίς όριο) ή από 16 MB έως 1 TB, και τουλάχιστον ένα αρχείο.</value></data>
   <data name="ObsInactiveDisabled" xml:space="preserve"><value>Ανενεργό</value></data>
   <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Ανενεργό: χωρίς τελικό σημείο</value></data>
@@ -5311,7 +5311,7 @@
   <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (όταν εντοπιστεί GPU), τόμος καταλόγου δεδομένων, δίκτυο.</value></data>
   <data name="ObsSet_process_runtime" xml:space="preserve"><value>Διεργασία</value></data>
   <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση και οι μετρήσεις του περιβάλλοντος εκτέλεσης .NET (GC, σωρός, νήματα, εξαιρέσεις).</value></data>
-  <data name="LogsSubtitle" xml:space="preserve"><value>Αναζήτησε, παρακολούθησε και εξήγαγε τα αποθηκευμένα αρχεία καταγραφής. Το αρχείο καταγραφής ασφαλείας περιέχει συνδέσεις, αλλαγές δικαιωμάτων και άλλα συμβάντα ελέγχου.</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Αναζήτησε, παρακολούθησε και εξάγαγε τα αποθηκευμένα αρχεία καταγραφής. Το αρχείο καταγραφής ασφαλείας περιέχει συνδέσεις, αλλαγές δικαιωμάτων και άλλα συμβάντα ελέγχου.</value></data>
   <data name="LogsLiveTail" xml:space="preserve"><value>Ζωντανή παρακολούθηση</value></data>
   <data name="LogsStopTail" xml:space="preserve"><value>Διακοπή παρακολούθησης</value></data>
   <data name="LogsExport" xml:space="preserve"><value>Εξαγωγή</value></data>
@@ -5416,7 +5416,7 @@
   <data name="SetupTokenIssued" xml:space="preserve"><value>Εκδόθηκε νέο token ρύθμισης. Δες την κονσόλα ή το αρχείο καταγραφής του διακομιστή· το προηγούμενο δεν ισχύει πλέον.</value></data>
   <data name="SetupTokenWait" xml:space="preserve"><value>Εκδόθηκε token πριν από λιγότερο από ένα λεπτό. Περίμενε λίγο πριν ζητήσεις άλλο.</value></data>
   <data name="SetupTokenRequest" xml:space="preserve"><value>Αίτηση νέου token</value></data>
-  <data name="SetupTokenExpired" xml:space="preserve"><value>Το token ρύθμισης έληξε. Ζήτησε νέο και εισήγαγέ το.</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>Το token ρύθμισης έληξε. Ζήτησε νέο και εισάγαγέ το.</value></data>
   <data name="RecoveryCodesTitle" xml:space="preserve"><value>Κωδικοί ανάκτησης</value></data>
   <data name="RecoveryCodesIntro" xml:space="preserve"><value>Αποθήκευσε αυτούς τους 10 κωδικούς ανάκτησης πριν συνεχίσεις. Εμφανίζονται μόνο τώρα.</value></data>
   <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>Ο λογαριασμός διαχειριστή είναι έτοιμος. Αποθήκευσε τους 10 κωδικούς ανάκτησής του πριν συνεχίσεις: εμφανίζονται μόνο τώρα.</value></data>
@@ -5434,12 +5434,12 @@
   <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>Κωδικοί ανάκτησης ContextIndex</value></data>
   <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Λογαριασμός: {0}</value></data>
   <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Δημιουργήθηκαν: {0}</value></data>
-  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Κάθε κωδικός ισχύει μία φορά. Ξέχασες τον κωδικό πρόσβασης; Στη σελίδα σύνδεσης επίλεξε «Χρήση κωδικού ανάκτησης» και εισήγαγε το όνομα χρήστη, έναν κωδικό και νέο κωδικό πρόσβασης. Φύλαξε αυτούς τους κωδικούς χωριστά από τον κωδικό πρόσβασης.</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Κάθε κωδικός ισχύει μία φορά. Ξέχασες τον κωδικό πρόσβασης; Στη σελίδα σύνδεσης επίλεξε «Χρήση κωδικού ανάκτησης» και εισάγαγε το όνομα χρήστη, έναν κωδικό και νέο κωδικό πρόσβασης. Φύλαξε αυτούς τους κωδικούς χωριστά από τον κωδικό πρόσβασης.</value></data>
   <data name="PasswordChangedSignIn" xml:space="preserve"><value>Ο κωδικός πρόσβασής σου άλλαξε και όλες οι συνεδρίες τερματίστηκαν. Συνδέσου με τον νέο κωδικό πρόσβασης.</value></data>
   <data name="ForgotPassword" xml:space="preserve"><value>Ξέχασες τον κωδικό πρόσβασης;</value></data>
   <data name="UseRecoveryCode" xml:space="preserve"><value>Χρήση κωδικού ανάκτησης</value></data>
   <data name="RecoverTitle" xml:space="preserve"><value>Επαναφορά κωδικού πρόσβασης με κωδικό ανάκτησης</value></data>
-  <data name="RecoverIntro" xml:space="preserve"><value>Εισήγαγε το όνομα χρήστη, έναν από τους κωδικούς ανάκτησης και νέο κωδικό πρόσβασης. Κάθε κωδικός ισχύει μία φορά.</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Εισάγαγε το όνομα χρήστη, έναν από τους κωδικούς ανάκτησης και νέο κωδικό πρόσβασης. Κάθε κωδικός ισχύει μία φορά.</value></data>
   <data name="RecoveryCode" xml:space="preserve"><value>Κωδικός ανάκτησης</value></data>
   <data name="RecoveryCodeHint" xml:space="preserve"><value>10 χαρακτήρες, για παράδειγμα abcde-fgh23 (κεφαλαία και παύλες δεν έχουν σημασία).</value></data>
   <data name="SetNewPassword" xml:space="preserve"><value>Ορισμός νέου κωδικού πρόσβασης</value></data>
@@ -5451,7 +5451,7 @@
   <data name="RecoverExternalAccount" xml:space="preserve"><value>Αυτός ο λογαριασμός συνδέεται μέσω παρόχου ταυτότητας: επανάφερε τον κωδικό πρόσβασης στον πάροχο ταυτότητάς σου.</value></data>
   <data name="RecoverThrottled" xml:space="preserve"><value>Πάρα πολλές προσπάθειες για αυτόν τον λογαριασμό. Δοκίμασε ξανά σε 15 λεπτά.</value></data>
   <data name="ForgotPasswordTitle" xml:space="preserve"><value>Επαναφορά κωδικού πρόσβασης μέσω email</value></data>
-  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Εισήγαγε το όνομα χρήστη ή τη διεύθυνση email σου. Θα λάβεις σύνδεσμο για να επιλέξεις νέο κωδικό πρόσβασης.</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Εισάγαγε το όνομα χρήστη ή τη διεύθυνση email σου. Θα λάβεις σύνδεσμο για να επιλέξεις νέο κωδικό πρόσβασης.</value></data>
   <data name="UserNameOrEmail" xml:space="preserve"><value>Όνομα χρήστη ή διεύθυνση email</value></data>
   <data name="SendResetLink" xml:space="preserve"><value>Αποστολή συνδέσμου</value></data>
   <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Σύνδεσμο λαμβάνουν μόνο οι τοπικοί λογαριασμοί με διεύθυνση email. Οι λογαριασμοί παρόχου ταυτότητας επαναφέρουν τον κωδικό εκεί.</value></data>
@@ -5459,7 +5459,7 @@
   <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Ο σύνδεσμος ισχύει 30 λεπτά και λειτουργεί μία φορά. Δεν ήρθε τίποτα; Έλεγξε τον φάκελο ανεπιθύμητων ή χρησιμοποίησε κωδικό ανάκτησης.</value></data>
   <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>Η επαναφορά μέσω email δεν είναι διαθέσιμη σε αυτόν τον διακομιστή. Χρησιμοποίησε κωδικό ανάκτησης ή ζήτησε από διαχειριστή να επαναφέρει τον κωδικό σου.</value></data>
   <data name="ResetPasswordTitle" xml:space="preserve"><value>Επιλογή νέου κωδικού πρόσβασης</value></data>
-  <data name="ResetPasswordIntro" xml:space="preserve"><value>Εισήγαγε τον νέο κωδικό πρόσβασης δύο φορές. Ισχύουν οι κανόνες κωδικών πρόσβασης.</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Εισάγαγε τον νέο κωδικό πρόσβασης δύο φορές. Ισχύουν οι κανόνες κωδικών πρόσβασης.</value></data>
   <data name="ResetLinkInvalid" xml:space="preserve"><value>Αυτός ο σύνδεσμος δεν είναι έγκυρος, έχει ήδη χρησιμοποιηθεί ή έχει λήξει (οι σύνδεσμοι ισχύουν 30 λεπτά).</value></data>
   <data name="RequestNewLink" xml:space="preserve"><value>Αίτηση νέου συνδέσμου</value></data>
   <data name="SetupEmailTitle" xml:space="preserve"><value>Email (προαιρετικό)</value></data>
@@ -5590,8 +5590,8 @@
   <data name="TwoFactorSetupAdded" xml:space="preserve"><value>Ο δεύτερος παράγοντας προστέθηκε. Από εδώ και πέρα θα ζητείται μετά τον κωδικό πρόσβασης.</value></data>
   <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>Μπορείς να συνεχίσεις μόνο αφού ρυθμίσεις δεύτερο παράγοντα.</value></data>
   <data name="AuthenticatorStepInstall" xml:space="preserve"><value>Εγκατάστησε μια εφαρμογή ελέγχου ταυτότητας στο τηλέφωνό σου (για παράδειγμα Microsoft Authenticator, Google Authenticator, Aegis ή έναν διαχειριστή κωδικών πρόσβασης).</value></data>
-  <data name="AuthenticatorStepScan" xml:space="preserve"><value>Σάρωσε τον κωδικό QR με την εφαρμογή ή εισήγαγε το κλειδί χειροκίνητα.</value></data>
-  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Εισήγαγε τον 6ψήφιο κωδικό που εμφανίζει η εφαρμογή για επιβεβαίωση.</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>Σάρωσε τον κωδικό QR με την εφαρμογή ή εισάγαγε το κλειδί χειροκίνητα.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Εισάγαγε τον 6ψήφιο κωδικό που εμφανίζει η εφαρμογή για επιβεβαίωση.</value></data>
   <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Κωδικός QR του νέου κλειδιού ελέγχου ταυτότητας</value></data>
   <data name="AuthenticatorManualKey" xml:space="preserve"><value>Κλειδί για χειροκίνητη εισαγωγή</value></data>
   <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Βάσει χρόνου, 6 ψηφία, κάθε 30 δευτερόλεπτα (SHA-1).</value></data>
@@ -5658,7 +5658,7 @@
   <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>Η ρύθμιση έληξε. Ξεκίνησε ξανά.</value></data>
   <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>Ο κωδικός δεν είναι έγκυρος. Έλεγξέ τον και δοκίμασε ξανά.</value></data>
   <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>Πάρα πολλοί λανθασμένοι κωδικοί. Δοκίμασε ξανά σε 15 λεπτά.</value></data>
-  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>Εισήγαγε όνομα 1-64 χαρακτήρων.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>Εισάγαγε όνομα 1-64 χαρακτήρων.</value></data>
   <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>Η μέθοδος σύνδεσης δεν βρέθηκε.</value></data>
   <data name="Svc_SignInTooMany" xml:space="preserve"><value>Μπορούν να ρυθμιστούν έως {0} μέθοδοι αυτού του τύπου.</value></data>
   <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>Ο λογαριασμός σου απαιτεί δεύτερο παράγοντα: πρόσθεσε άλλον πριν αφαιρέσεις αυτόν.</value></data>
@@ -5667,7 +5667,7 @@
   <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>Το email δεν λειτουργεί σε αυτόν τον διακομιστή, οπότε δεν μπορούν να σταλούν κωδικοί μέσω email.</value></data>
   <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>Ο λογαριασμός σου δεν έχει διεύθυνση email· ζήτησε από διαχειριστή να προσθέσει μία.</value></data>
   <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>Το SMS δεν έχει ρυθμιστεί σε αυτόν τον διακομιστή.</value></data>
-  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Εισήγαγε τον αριθμό τηλεφώνου σε διεθνή μορφή, π.χ. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Εισάγαγε τον αριθμό τηλεφώνου σε διεθνή μορφή, π.χ. +41 79 123 45 67.</value></data>
   <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>Μόλις στάλθηκε κωδικός. Περίμενε {0} δευτερόλεπτα πριν ζητήσεις άλλον.</value></data>
   <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Στάλθηκαν πάρα πολλοί κωδικοί. Δοκίμασε ξανά σε {0} λεπτά.</value></data>
   <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του κωδικού: {0}</value></data>
@@ -5676,9 +5676,9 @@
   <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Επίτρεψε τουλάχιστον έναν δεύτερο παράγοντα για να μπορείς να τον απαιτήσεις.</value></data>
   <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>Το SMS δεν μπορεί να είναι ο μοναδικός επιτρεπόμενος δεύτερος παράγοντας: επίτρεψε επίσης εφαρμογές ελέγχου ταυτότητας, κλειδιά πρόσβασης ή κωδικούς μέσω email.</value></data>
   <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Επίλεξε κανέναν πάροχο, Twilio ή πύλη HTTP.</value></data>
-  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Εισήγαγε το SID του λογαριασμού Twilio (ξεκινά με AC).</value></data>
-  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Εισήγαγε τον αποστολέα ως αριθμό τηλεφώνου σε διεθνή μορφή ή ως SID υπηρεσίας μηνυμάτων (MG…).</value></data>
-  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Εισήγαγε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης (http μόνο για αυτόν τον υπολογιστή).</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Εισάγαγε το SID του λογαριασμού Twilio (ξεκινά με AC).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Εισάγαγε τον αποστολέα ως αριθμό τηλεφώνου σε διεθνή μορφή ή ως SID υπηρεσίας μηνυμάτων (MG…).</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Εισάγαγε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης (http μόνο για αυτόν τον υπολογιστή).</value></data>
   <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>Το όνομα της κεφαλίδας μπορεί να περιέχει μόνο γράμματα, ψηφία, '-' και '_'.</value></data>
   <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>Η διεύθυνση URL ή το σώμα πρέπει να περιέχει και τα δύο σύμβολα κράτησης θέσης: τον αριθμό τηλεφώνου και το κείμενο.</value></data>
   <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>Το μυστικό δεν πρέπει να περιέχει αλλαγές γραμμής ή χαρακτήρες ελέγχου.</value></data>
@@ -5694,7 +5694,7 @@
   <data name="PasskeyAdd" xml:space="preserve"><value>Προσθήκη κλειδιού πρόσβασης</value></data>
   <data name="PasskeyCreate" xml:space="preserve"><value>Δημιουργία κλειδιού πρόσβασης</value></data>
   <data name="PasskeyAdded" xml:space="preserve"><value>Το κλειδί πρόσβασης προστέθηκε.</value></data>
-  <data name="PasskeyProofRequired" xml:space="preserve"><value>Επιβεβαίωσε πρώτα την ταυτότητά σου: εισήγαγε σωστά τον τρέχοντα κωδικό πρόσβασης.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>Επιβεβαίωσε πρώτα την ταυτότητά σου: εισάγαγε σωστά τον τρέχοντα κωδικό πρόσβασης.</value></data>
   <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>Επιβεβαίωση με κλειδί πρόσβασης</value></data>
   <data name="EmailCodeAdd" xml:space="preserve"><value>Προσθήκη κωδικών μέσω email</value></data>
   <data name="EmailCodeAdded" xml:space="preserve"><value>Οι κωδικοί μέσω email προστέθηκαν.</value></data>
@@ -5702,11 +5702,11 @@
   <data name="EmailCodeExplanation" xml:space="preserve"><value>Σε κάθε σύνδεση στέλνεται 6ψήφιος κωδικός στη διεύθυνση email του λογαριασμού σου. Επιβεβαίωσε πρώτα ότι η διεύθυνση τον λαμβάνει.</value></data>
   <data name="EmailCodeNoAddress" xml:space="preserve"><value>Οι κωδικοί μέσω email χρειάζονται διεύθυνση email στον λογαριασμό σου. Ζήτησε από διαχειριστή να προσθέσει μία.</value></data>
   <data name="EmailCodeSend" xml:space="preserve"><value>Αποστολή κωδικού επιβεβαίωσης</value></data>
-  <data name="EmailCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός στο {0}. Εισήγαγέ τον για να επιβεβαιώσεις τη διεύθυνση.</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός στο {0}. Εισάγαγέ τον για να επιβεβαιώσεις τη διεύθυνση.</value></data>
   <data name="EmailCodeUnavailable" xml:space="preserve"><value>Οι κωδικοί μέσω email δεν είναι διαθέσιμοι: το email δεν λειτουργεί σε αυτόν τον διακομιστή.</value></data>
   <data name="SignInLinkOffer" xml:space="preserve"><value>Αποστολή συνδέσμου σύνδεσης μέσω email</value></data>
   <data name="SignInLinkTitle" xml:space="preserve"><value>Σύνδεση με σύνδεσμο</value></data>
-  <data name="SignInLinkIntro" xml:space="preserve"><value>Εισήγαγε το όνομα χρήστη ή τη διεύθυνση email σου. Αν ανήκουν σε λογαριασμό, στέλνεται σύνδεσμος σύνδεσης στη διεύθυνση email του.</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>Εισάγαγε το όνομα χρήστη ή τη διεύθυνση email σου. Αν ανήκουν σε λογαριασμό, στέλνεται σύνδεσμος σύνδεσης στη διεύθυνση email του.</value></data>
   <data name="SignInLinkSend" xml:space="preserve"><value>Αποστολή συνδέσμου</value></data>
   <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Άνοιξε τον σύνδεσμο σε αυτό το πρόγραμμα περιήγησης: λειτουργεί μία φορά, για 15 λεπτά, και όχι σε άλλο πρόγραμμα περιήγησης.</value></data>
   <data name="SignInLinkSent" xml:space="preserve"><value>Αν τα στοιχεία ανήκουν σε λογαριασμό με διεύθυνση email, ο σύνδεσμος σύνδεσης είναι καθ' οδόν.</value></data>
@@ -5722,7 +5722,7 @@
   <data name="SmsCodeConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
   <data name="SmsCodeExplanation" xml:space="preserve"><value>Σε κάθε σύνδεση στέλνεται 6ψήφιος κωδικός μέσω SMS στο τηλέφωνό σου. Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας: προτίμησε κλειδί πρόσβασης ή εφαρμογή ελέγχου ταυτότητας.</value></data>
   <data name="SmsCodeSend" xml:space="preserve"><value>Αποστολή κωδικού επιβεβαίωσης</value></data>
-  <data name="SmsCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός μέσω SMS στο {0}. Εισήγαγέ τον για να επιβεβαιώσεις τον αριθμό.</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>Στάλθηκε κωδικός μέσω SMS στο {0}. Εισάγαγέ τον για να επιβεβαιώσεις τον αριθμό.</value></data>
   <data name="SmsCodeUnavailable" xml:space="preserve"><value>Οι κωδικοί μέσω SMS δεν είναι διαθέσιμοι: κανένας πάροχος SMS δεν λειτουργεί σε αυτόν τον διακομιστή.</value></data>
   <data name="SmsWeakestHint" xml:space="preserve"><value>Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας (SIM swapping, υποκλοπή). Οι διαχειριστές χρειάζονται και άλλον παράγοντα εκτός από SMS.</value></data>
   <data name="SmsPhoneNumber" xml:space="preserve"><value>Αριθμός κινητού τηλεφώνου</value></data>
@@ -5755,14 +5755,14 @@
   <data name="MailCodeSubject" xml:space="preserve"><value>Ο κωδικός σύνδεσής σου στο ContextIndex</value></data>
   <data name="MailCodeTitle" xml:space="preserve"><value>Ο κωδικός σύνδεσής σου</value></data>
   <data name="MailCodePreheader" xml:space="preserve"><value>Ο κωδικός ισχύει {0} λεπτά, μία φορά.</value></data>
-  <data name="MailCodeBody" xml:space="preserve"><value>Ο κωδικός πρόσβασής σου ήταν σωστός. Εισήγαγε αυτόν τον κωδικό για να ολοκληρώσεις τη σύνδεση στο ContextIndex:</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>Ο κωδικός πρόσβασής σου ήταν σωστός. Εισάγαγε αυτόν τον κωδικό για να ολοκληρώσεις τη σύνδεση στο ContextIndex:</value></data>
   <data name="MailCodeLabel" xml:space="preserve"><value>Κωδικός</value></data>
   <data name="MailCodeValidFor" xml:space="preserve"><value>Ισχύει για</value></data>
   <data name="MailCodeNote" xml:space="preserve"><value>Μην κοινοποιήσεις ποτέ αυτόν τον κωδικό. Αν δεν συνδέθηκες μόλις τώρα, κάποιος γνωρίζει τον κωδικό πρόσβασής σου: άλλαξέ τον τώρα.</value></data>
   <data name="MailCodeReason" xml:space="preserve"><value>Λαμβάνεις αυτό το email επειδή οι κωδικοί μέσω email είναι μέθοδος σύνδεσης του λογαριασμού σου. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
   <data name="MailVerifySubject" xml:space="preserve"><value>Επιβεβαίωσε τη διεύθυνση email σου για το ContextIndex</value></data>
   <data name="MailVerifyTitle" xml:space="preserve"><value>Επιβεβαίωσε τη διεύθυνση email σου</value></data>
-  <data name="MailVerifyBody" xml:space="preserve"><value>Εισήγαγε αυτόν τον κωδικό στο ContextIndex για να λαμβάνεις κωδικούς σύνδεσης σε αυτή τη διεύθυνση:</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>Εισάγαγε αυτόν τον κωδικό στο ContextIndex για να λαμβάνεις κωδικούς σύνδεσης σε αυτή τη διεύθυνση:</value></data>
   <data name="MailVerifyNote" xml:space="preserve"><value>Αν δεν το ζήτησες, αγνόησε αυτό το email: δεν αλλάζει τίποτα.</value></data>
   <data name="MailLinkSubject" xml:space="preserve"><value>Ο σύνδεσμος σύνδεσής σου στο ContextIndex</value></data>
   <data name="MailLinkTitle" xml:space="preserve"><value>Συνδέσου στο ContextIndex</value></data>
@@ -6308,7 +6308,7 @@
   <data name="PluginSeatImport" xml:space="preserve"><value>Εισαγωγή πιστοποιητικού θέσης</value></data>
   <data name="PluginSeatImportNamed" xml:space="preserve"><value>Εισαγωγή πιστοποιητικού θέσης για {0}</value></data>
   <data name="PluginSeatDeactivate" xml:space="preserve"><value>Αποδέσμευση θέσης</value></data>
-  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>Οι εγκαταστάσεις χωρίς σύνδεση ανταλλάσσουν αρχεία με τον εκδότη: εξάγαγε ένα αίτημα, στείλε το και εισήγαγε το πιστοποιητικό θέσης που θα λάβεις. Η αποδέσμευση θέσης δημιουργεί υπογεγραμμένη απόδειξη για τον εκδότη.</value></data>
+  <data name="PluginSeatOfflineHint" xml:space="preserve"><value>Οι εγκαταστάσεις χωρίς σύνδεση ανταλλάσσουν αρχεία με τον εκδότη: εξάγαγε ένα αίτημα, στείλε το και εισάγαγε το πιστοποιητικό θέσης που θα λάβεις. Η αποδέσμευση θέσης δημιουργεί υπογεγραμμένη απόδειξη για τον εκδότη.</value></data>
   <data name="PluginSeatReceipt" xml:space="preserve"><value>Απόδειξη της {0}, αποδεσμεύτηκε από {1}</value></data>
   <data name="PluginSeatReceiptDownload" xml:space="preserve"><value>Λήψη απόδειξης</value></data>
   <data name="PluginSeatRequestTitle" xml:space="preserve"><value>Αίτηση θέσης από τον εκδότη</value></data>
@@ -7112,7 +7112,7 @@
   <data name="Svc_CloudCatalogWrongVersion" xml:space="preserve"><value>Ο κατάλογος cloud είναι για το ContextIndex {0}, όχι για αυτή την έκδοση {1}.</value></data>
   <data name="Svc_CloudDisabled" xml:space="preserve"><value>Το ContextIndex Cloud είναι απενεργοποιημένο σε αυτόν τον διακομιστή (ContextIndex:Commerce:Enabled).</value></data>
   <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι δεν είναι διαθέσιμες για προσωρινές διευθύνσεις e-mail.</value></data>
-  <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>Η δωρεάν άδεια αυτής της εγκατάστασης ανήκει σε άλλον λογαριασμό ContextIndex Cloud: σύνδεσε αυτή την εγκατάσταση με εκείνον τον λογαριασμό ή εισήγαγε το e-mail του.</value></data>
+  <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>Η δωρεάν άδεια αυτής της εγκατάστασης ανήκει σε άλλον λογαριασμό ContextIndex Cloud: σύνδεσε αυτή την εγκατάσταση με εκείνον τον λογαριασμό ή εισάγαγε το e-mail του.</value></data>
   <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>Η σύνδεση με το ContextIndex Cloud δεν έχει το δικαίωμα {0}· σύνδεσε ξανά αυτή την εγκατάσταση.</value></data>
   <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>Το ContextIndex Cloud {0} δεν έστειλε έγκυρη απάντηση· δοκίμασε ξανά αργότερα.</value></data>
   <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>Το e-mail {0} δεν αντιστοιχεί σε ενεργό λογαριασμό αυτής της εγκατάστασης: {1}</value></data>
@@ -7137,7 +7137,7 @@
   <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>Το ContextIndex Cloud δεν δέχεται πλέον τη σύνδεση αυτής της εγκατάστασης (ανακλήθηκε ή έληξε)· σύνδεσέ την ξανά.</value></data>
   <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>Η αποθηκευμένη σύνδεση με το ContextIndex Cloud δεν μπορεί πλέον να διαβαστεί (άλλαξαν τα κλειδιά κρυπτογράφησης)· σύνδεσε ξανά αυτή την εγκατάσταση.</value></data>
   <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>Αυτός ο υπολογιστής, αυτός ο λογαριασμός ή αυτή η εγκατάσταση είχε ήδη δοκιμαστική περίοδο του {0}.</value></data>
-  <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Εισήγαγε το e-mail του διαχειριστή (ή σύνδεσε αυτή την εγκατάσταση με λογαριασμό ContextIndex Cloud) για να ξεκινήσει δοκιμαστική περίοδος.</value></data>
+  <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Εισάγαγε το e-mail του διαχειριστή (ή σύνδεσε αυτή την εγκατάσταση με λογαριασμό ContextIndex Cloud) για να ξεκινήσει δοκιμαστική περίοδος.</value></data>
   <data name="Svc_CloudTrialPaymentRequired" xml:space="preserve"><value>Η δοκιμαστική περίοδος του {0} απαιτεί μέθοδο πληρωμής (καμία χρέωση μέχρι το τέλος της δοκιμαστικής περιόδου)· συνέχισε στο πρόγραμμα περιήγησης: {1}</value></data>
   <data name="Svc_CloudTrialRateLimited" xml:space="preserve"><value>Πάρα πολλές δοκιμαστικές περίοδοι από αυτό το δίκτυο· δοκίμασε ξανά αργότερα ή επικοινώνησε με την υποστήριξη.</value></data>
   <data name="Svc_CloudTrialRefused" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι δεν είναι διαθέσιμες για αυτόν τον λογαριασμό· επικοινώνησε με την υποστήριξη.</value></data>
@@ -7236,7 +7236,7 @@
   <data name="CloudQuotaCheck" xml:space="preserve"><value>Έλεγχος ορίου</value></data>
   <data name="CloudQuotaLine" xml:space="preserve"><value>Όριο λήψεων: χρησιμοποιήθηκαν {0} από {1} σε αυτόν τον κύκλο χρέωσης (έως {2})· υπόλοιπη πίστωση λήψεων: {3}.</value></data>
   <data name="CloudRecover" xml:space="preserve"><value>Ανάκτηση με κλειδί άδειας</value></data>
-  <data name="CloudRecoverText" xml:space="preserve"><value>Επανεγκατέστησες τον διακομιστή; Εισήγαγε το κλειδί άδειας της αγοράς (υπάρχει και στις αποδείξεις) και το e-mail που χρησιμοποιήθηκε στην πληρωμή. Ο διακομιστής συνδέεται ξανά με εκείνον τον λογαριασμό και οι άδειές του εγκαθίστανται.</value></data>
+  <data name="CloudRecoverText" xml:space="preserve"><value>Επανεγκατέστησες τον διακομιστή; Εισάγαγε το κλειδί άδειας της αγοράς (υπάρχει και στις αποδείξεις) και το e-mail που χρησιμοποιήθηκε στην πληρωμή. Ο διακομιστής συνδέεται ξανά με εκείνον τον λογαριασμό και οι άδειές του εγκαθίστανται.</value></data>
   <data name="CloudRecoverTitle" xml:space="preserve"><value>Νέα σύνδεση με κλειδί άδειας</value></data>
   <data name="CloudRecoveredToast" xml:space="preserve"><value>Έγινε νέα σύνδεση· εγκαταστάθηκαν {0} άδεια(ες).</value></data>
   <data name="CloudRefund" xml:space="preserve"><value>Αίτηση επιστροφής χρημάτων</value></data>
@@ -7277,11 +7277,11 @@
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Αυτή η λήψη είναι για το ContextIndex {0}, όχι για αυτή την έκδοση {1}.</value></data>
   <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>Το {0} δεν διαθέτει προς πώληση έκδοση {1}· επίλεξε Business ή Professional.</value></data>
   <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>Η έκδοση {1} του {0} δεν πωλείται για αυτή την περίοδο χρέωσης· επίλεξε μία από τις περιόδους που εμφανίζει το κατάστημα.</value></data>
-  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Εισήγαγε το κλειδί άδειας και το e-mail που χρησιμοποιήθηκε στην πληρωμή.</value></data>
+  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Εισάγαγε το κλειδί άδειας και το e-mail που χρησιμοποιήθηκε στην πληρωμή.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Καμία άδεια δεν αντιστοιχεί σε αυτό το κλειδί και αυτή τη διεύθυνση e-mail.</value></data>
   <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Δεν υπάρχει αγορά σε εξέλιξη.</value></data>
   <data name="Svc_CloudNotForSale" xml:space="preserve"><value>Το {0} δεν διατίθεται προς πώληση.</value></data>
-  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Εισήγαγε το e-mail της άδειας και επιβεβαίωσέ το: η σελίδα πληρωμής προσυμπληρώνεται με αυτό και η άδεια και οι αποδείξεις της αποστέλλονται σε αυτό.</value></data>
+  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Εισάγαγε το e-mail της άδειας και επιβεβαίωσέ το: η σελίδα πληρωμής προσυμπληρώνεται με αυτό και η άδεια και οι αποδείξεις της αποστέλλονται σε αυτό.</value></data>
   <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>Η σελίδα πληρωμής έκλεισε χωρίς πληρωμή· ξεκίνησε ξανά την αγορά.</value></data>
   <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Τα πρόσθετα επί πληρωμή χρειάζονται λογαριασμό ContextIndex Cloud: σύνδεσε πρώτα αυτή την εγκατάσταση με έναν λογαριασμό.</value></data>
   <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>Επίλεξε από 1 έως {0} θέση(εις) συσκευής.</value></data>
@@ -7289,7 +7289,7 @@
   <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>Το {0} δεν έχει σε αυτόν τον διακομιστή άδεια επί πληρωμή του ContextIndex Cloud για την οποία μπορεί να γίνει επιστροφή χρημάτων.</value></data>
   <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>Δεν είναι διαθέσιμη επιστροφή χρημάτων για αυτή τη συνδρομή.</value></data>
   <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>Οι αγορές δεν είναι διαθέσιμες.</value></data>
-  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>Το {0} αδειοδοτείται ανά συσκευή και ανά χρήστη: εισήγαγε τον αριθμό των χρηστών (1-{1}).</value></data>
+  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>Το {0} αδειοδοτείται ανά συσκευή και ανά χρήστη: εισάγαγε τον αριθμό των χρηστών (1-{1}).</value></data>
   <data name="PluginPermissionsTitle" xml:space="preserve"><value>Δικαιώματα</value></data>
   <data name="PluginPermissionsHint" xml:space="preserve"><value>Τι σου ζητά να επιτρέψεις το πρόσθετο. Ο πελάτης HTTP του διακομιστή φτάνει μόνο σε εγκεκριμένους κεντρικούς υπολογιστές, τα διαπιστευτήρια δίνονται μόνο όσο είναι εγκεκριμένα και κάθε χρήση καταγράφεται στο αρχείο ελέγχου. Τα πρόσθετα εξακολουθούν να εκτελούνται μέσα στο ContextIndex: πρόκειται για επίπεδο έγκρισης και πολιτικής, όχι για απομονωμένο περιβάλλον.</value></data>
   <data name="PluginPermissionSummary_none" xml:space="preserve"><value>Χωρίς δικαιώματα</value></data>
@@ -7337,7 +7337,7 @@
   <data name="PluginEndpointChange" xml:space="preserve"><value>Αλλαγή διεύθυνσης</value></data>
   <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>Αλλαγή της διεύθυνσης του {0}</value></data>
   <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>Διεύθυνση του {0}</value></data>
-  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>Το πρόσθετο συνδέεται σε έναν διακομιστή που επιλέγεις εσύ. Ο πελάτης HTTP του φτάνει ακριβώς στο σχήμα, στον κεντρικό υπολογιστή και στη θύρα αυτής της διεύθυνσης. Εισήγαγε ονόματα χρηστών, κωδικούς πρόσβασης και κλειδιά ως διαπιστευτήρια, όχι μέσα στη διεύθυνση.</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>Το πρόσθετο συνδέεται σε έναν διακομιστή που επιλέγεις εσύ. Ο πελάτης HTTP του φτάνει ακριβώς στο σχήμα, στον κεντρικό υπολογιστή και στη θύρα αυτής της διεύθυνσης. Εισάγαγε ονόματα χρηστών, κωδικούς πρόσβασης και κλειδιά ως διαπιστευτήρια, όχι μέσα στη διεύθυνση.</value></data>
   <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>Διεύθυνση</value></data>
   <data name="PluginEndpointAddressFor" xml:space="preserve"><value>Διεύθυνση του {0}</value></data>
   <data name="PluginEndpointAllowed" xml:space="preserve"><value>Επιτρέπεται: {0}</value></data>
@@ -7509,12 +7509,12 @@
   <data name="NtfPluginUnavailableNotSelected" xml:space="preserve"><value>Μη διαθέσιμο: οι τύποι ειδοποιήσεων του {0} είναι απενεργοποιημένοι στη Διαχείριση → Πρόσθετα → Σημεία επέκτασης· οι επιλογές σου διατηρούνται.</value></data>
   <data name="NtfPluginUnavailableNotInstalled" xml:space="preserve"><value>Μη διαθέσιμο: το πρόσθετο {0} δεν είναι εγκατεστημένο, δεν έχει εγκριθεί ή είναι απενεργοποιημένο· οι επιλογές σου διατηρούνται.</value></data>
   <data name="Svc_PluginSettingRequired" xml:space="preserve"><value>Απαιτείται τιμή.</value></data>
-  <data name="Svc_PluginSettingOneValue" xml:space="preserve"><value>Εισήγαγε το πολύ μία τιμή.</value></data>
-  <data name="Svc_PluginSettingNotANumber" xml:space="preserve"><value>Εισήγαγε έναν αριθμό.</value></data>
+  <data name="Svc_PluginSettingOneValue" xml:space="preserve"><value>Εισάγαγε το πολύ μία τιμή.</value></data>
+  <data name="Svc_PluginSettingNotANumber" xml:space="preserve"><value>Εισάγαγε έναν αριθμό.</value></data>
   <data name="Svc_PluginSettingMin" xml:space="preserve"><value>Η τιμή πρέπει να είναι τουλάχιστον {0}.</value></data>
   <data name="Svc_PluginSettingMax" xml:space="preserve"><value>Η τιμή πρέπει να είναι το πολύ {0}.</value></data>
   <data name="Svc_PluginSettingStep" xml:space="preserve"><value>Η τιμή πρέπει να είναι σε βήματα των {0} (από {1}).</value></data>
-  <data name="Svc_PluginSettingTooLong" xml:space="preserve"><value>Εισήγαγε το πολύ {0} χαρακτήρες.</value></data>
+  <data name="Svc_PluginSettingTooLong" xml:space="preserve"><value>Εισάγαγε το πολύ {0} χαρακτήρες.</value></data>
   <data name="Svc_PluginSettingPattern" xml:space="preserve"><value>Η τιμή δεν έχει την αναμενόμενη μορφή.</value></data>
   <data name="Svc_PluginDownloadTooLarge" xml:space="preserve"><value>Το αρχείο του πρόσθετου είναι μεγαλύτερο από {0} MB, γι’ αυτό δεν προσφέρεται.</value></data>
   <data name="Svc_PluginDownloadTypeRefused" xml:space="preserve"><value>Το αρχείο του πρόσθετου έχει τύπο που δεν προσφέρεται για λήψη ({0}).</value></data>
@@ -7538,7 +7538,7 @@
   <data name="PluginStoreReason_network" xml:space="preserve"><value>σφάλμα δικτύου</value></data>
   <data name="PluginStoreReason_http" xml:space="preserve"><value>ο κεντρικός υπολογιστής του καταλόγου απάντησε με κατάσταση HTTP {0}</value></data>
   <data name="PluginStoreEmpty_catalog-off" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν έχει ρυθμιστεί</value></data>
-  <data name="PluginStoreEmptyText_catalog-off" xml:space="preserve"><value>Ενεργοποίησε τον κατάλογο προσθέτων και εισήγαγε τη διεύθυνσή του στην ενότητα Διαχείριση → Πρόσθετα → Πηγή καταλόγου. Μέχρι τότε το κατάστημα δεν έχει τίποτα να εμφανίσει.</value></data>
+  <data name="PluginStoreEmptyText_catalog-off" xml:space="preserve"><value>Ενεργοποίησε τον κατάλογο προσθέτων και εισάγαγε τη διεύθυνσή του στην ενότητα Διαχείριση → Πρόσθετα → Πηγή καταλόγου. Μέχρι τότε το κατάστημα δεν έχει τίποτα να εμφανίσει.</value></data>
   <data name="PluginStoreEmpty_not-loaded" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν έχει φορτωθεί ακόμη</value></data>
   <data name="PluginStoreEmptyText_not-loaded" xml:space="preserve"><value>Φόρτωσέ τον τώρα: ο διακομιστής κατεβάζει τον υπογεγραμμένο κατάλογο και ελέγχει την υπογραφή του.</value></data>
   <data name="PluginStoreEmpty_catalog-error" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν μπορεί να χρησιμοποιηθεί</value></data>
@@ -7938,7 +7938,7 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρη καταχώριση (1-256 χαρακτήρες χωρίς χαρακτήρες ελέγχου ή κενά στην αρχή και στο τέλος) ή αναφέρεται δύο φορές.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι μία από τις επιτρεπόμενες τιμές: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Το όριο αποθήκευσης ανά χρήστη πρέπει να είναι τουλάχιστον όσο το μέγιστο μέγεθος αρχείου.</value></data>
-  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Μια συσκευή πρέπει να θεωρείται ότι δεν εμφανίζεται πριν ανακληθεί λόγω αδράνειας: εισήγαγε λιγότερες ημέρες από ό,τι για την ανάκληση ανενεργών συσκευών, ή 0.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Μια συσκευή πρέπει να θεωρείται ότι δεν εμφανίζεται πριν ανακληθεί λόγω αδράνειας: εισάγαγε λιγότερες ημέρες από ό,τι για την ανάκληση ανενεργών συσκευών, ή 0.</value></data>
   <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>Η προειδοποίηση ορίου πρέπει να είναι 0 (απενεργοποιημένη) ή μεταξύ {0} και {1} τοις εκατό.</value></data>
   <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>Αυτός ο χρήστης δεν έχει προσωπικό χώρο.</value></data>
   <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>Το όριο πρέπει να είναι μεταξύ {0} MB και {1} MB.</value></data>
@@ -7950,8 +7950,8 @@
   <data name="SetupSteps" xml:space="preserve"><value>Βήματα ρύθμισης</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>Περισσότερη βοήθεια</value></data>
-  <data name="SetupTokenStepIntro" xml:space="preserve"><value>Εισήγαγε το token ρύθμισης μίας χρήσης που εμφάνισε το ContextIndex στην κονσόλα ή στο αρχείο καταγραφής.</value></data>
-  <data name="SetupPostgresIntro" xml:space="preserve"><value>Εισήγαγε έναν διακομιστή PostgreSQL με pgvector. Όλοι οι έλεγχοι πρέπει να περάσουν πριν χρησιμοποιηθεί.</value></data>
+  <data name="SetupTokenStepIntro" xml:space="preserve"><value>Εισάγαγε το token ρύθμισης μίας χρήσης που εμφάνισε το ContextIndex στην κονσόλα ή στο αρχείο καταγραφής.</value></data>
+  <data name="SetupPostgresIntro" xml:space="preserve"><value>Εισάγαγε έναν διακομιστή PostgreSQL με pgvector. Όλοι οι έλεγχοι πρέπει να περάσουν πριν χρησιμοποιηθεί.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>Επίλεξε αν αυτή η εγκατάσταση θα μοιράζεται ανώνυμα στατιστικά χρήσης.</value></data>
   <data name="SetupStepModels" xml:space="preserve"><value>Μοντέλα</value></data>
   <data name="SetupModelsIntro" xml:space="preserve"><value>Επίλεξε τα τοπικά μοντέλα που χρησιμοποιεί το ContextIndex από προεπιλογή: ένα για την αναζήτηση (ενσωματώσεις) και ένα για τη συνομιλία. Τα προτεινόμενα για αυτόν τον διακομιστή είναι ήδη επιλεγμένα.</value></data>
@@ -7970,14 +7970,14 @@
   <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>Επίλεξε μοντέλο ενσωμάτωσης.</value></data>
   <data name="SetupModelsChooseChat" xml:space="preserve"><value>Επίλεξε μοντέλο συνομιλίας.</value></data>
   <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>Αποδέξου τις άδειες των επιλεγμένων μοντέλων για να συνεχίσεις.</value></data>
-  <data name="SetupDockerLoopback" xml:space="preserve"><value>Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σου. Εισήγαγε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</value></data>
+  <data name="SetupDockerLoopback" xml:space="preserve"><value>Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σου. Εισάγαγε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>Για αυτή τη ρύθμιση διατηρείται ένας κωδικός πρόσβασης (κρυπτογραφημένος, δεν επιστρέφεται ποτέ): άφησε το πεδίο κενό για να τον χρησιμοποιήσεις.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>Εμφάνιση όλων των ελέγχων</value></data>
   <data name="SetupDocsLink" xml:space="preserve"><value>Ρύθμιση πρώτης εκτέλεσης στην τεκμηρίωση</value></data>
   <data name="SetupHostNoteComposeTitle" xml:space="preserve"><value>ContextIndex σε Docker, PostgreSQL στο ίδιο έργο Compose</value></data>
-  <data name="SetupHostNoteCompose" xml:space="preserve"><value>Εισήγαγε ως κεντρικό υπολογιστή το όνομα υπηρεσίας της βάσης δεδομένων (για παράδειγμα postgres), όχι localhost: μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ.</value></data>
+  <data name="SetupHostNoteCompose" xml:space="preserve"><value>Εισάγαγε ως κεντρικό υπολογιστή το όνομα υπηρεσίας της βάσης δεδομένων (για παράδειγμα postgres), όχι localhost: μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ.</value></data>
   <data name="SetupHostNoteHostTitle" xml:space="preserve"><value>ContextIndex σε Docker, PostgreSQL στον κεντρικό υπολογιστή</value></data>
-  <data name="SetupHostNoteHost" xml:space="preserve"><value>Εισήγαγε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκίνησε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</value></data>
+  <data name="SetupHostNoteHost" xml:space="preserve"><value>Εισάγαγε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκίνησε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex εγκατεστημένο απευθείας στον υπολογιστή</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>Εγκατάσταση με πακέτο msi, pkg, deb ή rpm ή από το αρχείο: το localhost είναι σωστό όταν το PostgreSQL εκτελείται στον ίδιο υπολογιστή.</value></data>
   <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Τα id έργων που αρχίζουν με 'u-' προορίζονται για τα προσωπικά έργα.</value></data>
@@ -8031,7 +8031,7 @@
   <data name="AgentDownloadOther" xml:space="preserve"><value>Άλλες πλατφόρμες</value></data>
   <data name="AgentDownloadVerify" xml:space="preserve"><value>Έλεγξε τη λήψη με το αρχείο αθροισμάτων ελέγχου της έκδοσης:</value></data>
   <data name="AgentConnectTitle" xml:space="preserve"><value>Σύνδεση υπολογιστή</value></data>
-  <data name="AgentConnectHint" xml:space="preserve"><value>Δημιούργησε έναν κωδικό εγγραφής μίας χρήσης και εισήγαγέ τον στον πράκτορα πελάτη. Ο κωδικός ισχύει για {0} λεπτά και λειτουργεί μία φορά.</value></data>
+  <data name="AgentConnectHint" xml:space="preserve"><value>Δημιούργησε έναν κωδικό εγγραφής μίας χρήσης και εισάγαγέ τον στον πράκτορα πελάτη. Ο κωδικός ισχύει για {0} λεπτά και λειτουργεί μία φορά.</value></data>
   <data name="AgentCreateCode" xml:space="preserve"><value>Δημιουργία κωδικού εγγραφής</value></data>
   <data name="AgentDeviceLimitReached" xml:space="preserve"><value>Έφτασες το μέγιστο των {0} συσκευών. Ανακάλεσε μια συσκευή για να συνδέσεις άλλον υπολογιστή.</value></data>
   <data name="AgentCodeOnce" xml:space="preserve"><value>Ο κωδικός εμφανίζεται μόνο τώρα. Χρησιμοποίησέ τον πριν λήξει.</value></data>
@@ -8186,19 +8186,19 @@
   <data name="AgentInstallCommand" xml:space="preserve"><value>Εγκατάσταση και σύνδεση</value></data>
   <data name="AgentTabDownloads" xml:space="preserve"><value>Λήψεις</value></data>
   <data name="AgentPackagesTitle" xml:space="preserve"><value>Πακέτα του πράκτορα σε αυτόν τον διακομιστή</value></data>
-  <data name="AgentPackagesHint" xml:space="preserve"><value>Οι χρήστες κατεβάζουν τον πράκτορα πελάτη από αυτόν τον διακομιστή. Ανάκτησε τα πακέτα της έκδοσης του διακομιστή από την κυκλοφορία της ή εισήγαγέ τα σε τοποθεσίες χωρίς πρόσβαση στο διαδίκτυο.</value></data>
+  <data name="AgentPackagesHint" xml:space="preserve"><value>Οι χρήστες κατεβάζουν τον πράκτορα πελάτη από αυτόν τον διακομιστή. Ανάκτησε τα πακέτα της έκδοσης του διακομιστή από την κυκλοφορία της ή εισάγαγέ τα σε τοποθεσίες χωρίς πρόσβαση στο διαδίκτυο.</value></data>
   <data name="AgentPackagesFetch" xml:space="preserve"><value>Ανάκτηση της έκδοσης {0} από την κυκλοφορία</value></data>
   <data name="AgentPackagesImport" xml:space="preserve"><value>Εισαγωγή</value></data>
   <data name="AgentPackagesRemove" xml:space="preserve"><value>Κατάργηση</value></data>
   <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>Κατάργηση των πακέτων του πράκτορα από αυτόν τον διακομιστή; Οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς την κυκλοφορία.</value></data>
   <data name="AgentPackagesUnavailable" xml:space="preserve"><value>Αυτός ο διακομιστής δεν μπορεί να αποθηκεύσει πακέτα του πράκτορα.</value></data>
-  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Η ανάκτηση από την κυκλοφορία είναι απενεργοποιημένη σε αυτόν τον διακομιστή (ο έλεγχος ενημερώσεων είναι απενεργοποιημένος ή δεν υπάρχει αποθετήριο κυκλοφοριών). Εισήγαγε τα πακέτα αντί γι' αυτό.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Η ανάκτηση από την κυκλοφορία είναι απενεργοποιημένη σε αυτόν τον διακομιστή (ο έλεγχος ενημερώσεων είναι απενεργοποιημένος ή δεν υπάρχει αποθετήριο κυκλοφοριών). Εισάγαγε τα πακέτα αντί γι' αυτό.</value></data>
   <data name="AgentPackagesFetching" xml:space="preserve"><value>Ανάκτηση των πακέτων του πράκτορα</value></data>
   <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{0} από {1} πακέτα, {2}</value></data>
   <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>Η ανάκτηση απέτυχε: {0}</value></data>
   <data name="AgentPackagesFetchedBy" xml:space="preserve"><value>Έκδοση {0}, ανακτήθηκε από την κυκλοφορία από τον χρήστη {1} στις {2}.</value></data>
   <data name="AgentPackagesImportedBy" xml:space="preserve"><value>Έκδοση {0}, εισήχθη από τον χρήστη {1} στις {2}.</value></data>
-  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>Τα αποθηκευμένα πακέτα είναι της έκδοσης {0}, αλλά αυτός ο διακομιστής είναι της έκδοσης {1}. Ανάκτησε ή εισήγαγε τα πακέτα της έκδοσης {1}.</value></data>
+  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>Τα αποθηκευμένα πακέτα είναι της έκδοσης {0}, αλλά αυτός ο διακομιστής είναι της έκδοσης {1}. Ανάκτησε ή εισάγαγε τα πακέτα της έκδοσης {1}.</value></data>
   <data name="AgentPackageFile" xml:space="preserve"><value>Αρχείο</value></data>
   <data name="AgentPackagesNone" xml:space="preserve"><value>Δεν υπάρχουν πακέτα του πράκτορα σε αυτόν τον διακομιστή</value></data>
   <data name="AgentPackagesNoneHint" xml:space="preserve"><value>Μέχρι να τα ανακτήσεις ή να τα εισαγάγεις, οι χρήστες λαμβάνουν τους συνδέσμους προς την κυκλοφορία.</value></data>
@@ -8209,7 +8209,7 @@
   <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>Κανένα αίτημα σύνδεσης σε αναμονή δεν έχει αυτόν τον κωδικό. Έλεγξε τον κωδικό που εμφανίζει ο πράκτορας ή ξεκίνησε ξανά: το αίτημα μπορεί να έχει λήξει ή να έχει ήδη αποφασιστεί.</value></data>
   <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>Δεν έχει ρυθμιστεί αποθετήριο κυκλοφοριών, επομένως τα πακέτα του πράκτορα δεν μπορούν να ανακτηθούν. Εισαγάγετέ τα αντί γι' αυτό.</value></data>
   <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>Τα πακέτα του πράκτορα ανακτώνται ήδη.</value></data>
-  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>Η κυκλοφορία {0} δεν βρέθηκε. Εισήγαγε τα πακέτα του πράκτορα αντί γι' αυτό.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>Η κυκλοφορία {0} δεν βρέθηκε. Εισάγαγε τα πακέτα του πράκτορα αντί γι' αυτό.</value></data>
   <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>Η κυκλοφορία {0} δεν περιέχει πακέτα του πράκτορα πελάτη.</value></data>
   <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>Το {0} δεν αναφέρεται στο SHA256SUMS.txt.</value></data>
   <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>Το άθροισμα ελέγχου του {0} δεν ταιριάζει με το SHA256SUMS.txt. Δεν αποθηκεύτηκε τίποτα.</value></data>
@@ -8218,7 +8218,7 @@
   <data name="Svc_AgentPackagesChecksumsEmpty" xml:space="preserve"><value>Το SHA256SUMS.txt δεν αναφέρει κανένα αρχείο.</value></data>
   <data name="Svc_AgentPackagesImportNeedsChecksums" xml:space="preserve"><value>Πρόσθεσε το SHA256SUMS.txt της κυκλοφορίας στα αρχεία που εισάγεις.</value></data>
   <data name="Svc_AgentPackagesImportEmpty" xml:space="preserve"><value>Πρόσθεσε τουλάχιστον ένα πακέτο του πράκτορα πελάτη (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</value></data>
-  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>Τα πακέτα ανήκουν σε διαφορετικές εκδόσεις. Εισήγαγε τα πακέτα μίας κυκλοφορίας.</value></data>
+  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>Τα πακέτα ανήκουν σε διαφορετικές εκδόσεις. Εισάγαγε τα πακέτα μίας κυκλοφορίας.</value></data>
   <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>Τα πακέτα είναι της έκδοσης {0}, αλλά αυτός ο διακομιστής προσφέρει τον πράκτορα της έκδοσης {1}.</value></data>
   <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>Το '{0}' δεν είναι πακέτο του πράκτορα πελάτη, ούτε SHA256SUMS.txt ή SHA256SUMS.txt.sig, ή προστέθηκε δύο φορές.</value></data>
   <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>Αυτό το πακέτο του πράκτορα δεν βρίσκεται στον διακομιστή.</value></data>

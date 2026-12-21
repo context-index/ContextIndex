@@ -94,7 +94,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ### 1. Token ρύθμισης {#setup-token-step}
 
-<span class="ci-ui" data-key="SetupTokenStepIntro">Εισήγαγε το token ρύθμισης μίας χρήσης που εμφάνισε το ContextIndex στην κονσόλα ή στο αρχείο καταγραφής.</span>
+<span class="ci-ui" data-key="SetupTokenStepIntro">Εισάγαγε το token ρύθμισης μίας χρήσης που εμφάνισε το ContextIndex στην κονσόλα ή στο αρχείο καταγραφής.</span>
 
 <Screenshot
   name="setup/token"
@@ -168,7 +168,7 @@ import Screenshot from '@site/src/components/Screenshot';
 #### PostgreSQL {#postgresql}
 
 Η επιλογή <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span> εμφανίζει τη φόρμα PostgreSQL:
-<span class="ci-ui" data-key="SetupPostgresIntro">Εισήγαγε έναν διακομιστή PostgreSQL με pgvector. Όλοι οι έλεγχοι πρέπει να περάσουν πριν χρησιμοποιηθεί.</span>
+<span class="ci-ui" data-key="SetupPostgresIntro">Εισάγαγε έναν διακομιστή PostgreSQL με pgvector. Όλοι οι έλεγχοι πρέπει να περάσουν πριν χρησιμοποιηθεί.</span>
 
 <Screenshot
   name="setup/postgres-form"
@@ -189,11 +189,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | Πεδίο ή κουμπί | Υποχρεωτικό | Προεπιλογή | Κανόνες και μηνύματα |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | ναι | – | Έως 253 χαρακτήρες. Μη έγκυρο ή κενό: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισήγαγε όνομα host ή διεύθυνση IP.</span> Σε κοντέινερ, όχι `localhost`: δες [Ποιος host;](#which-host-docker-and-localhost) |
+| 1 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | ναι | – | Έως 253 χαρακτήρες. Μη έγκυρο ή κενό: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισάγαγε όνομα host ή διεύθυνση IP.</span> Σε κοντέινερ, όχι `localhost`: δες [Ποιος host;](#which-host-docker-and-localhost) |
 | 2 | <span class="ci-ui" data-key="Port">Θύρα</span> | ναι | 5432 | 1 έως 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</span> |
-| 3 | <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | ναι | – | Ένας ρόλος PostgreSQL, έως 63 χαρακτήρες. Κείμενο βοήθειας: <span class="ci-ui" data-key="ProvisioningUserHint">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισήγαγε έγκυρο όνομα ρόλου PostgreSQL.</span> |
+| 3 | <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | ναι | – | Ένας ρόλος PostgreSQL, έως 63 χαρακτήρες. Κείμενο βοήθειας: <span class="ci-ui" data-key="ProvisioningUserHint">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισάγαγε έγκυρο όνομα ρόλου PostgreSQL.</span> |
 | 4 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | ναι, την πρώτη φορά | – | Έως 1024 χαρακτήρες. Κενό χωρίς διατηρημένο κωδικό πρόσβασης: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Απαιτείται κωδικός πρόσβασης.</span> Υπερβολικά μεγάλο: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">Ο κωδικός πρόσβασης είναι πολύ μεγάλος.</span> |
-| 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Όνομα βάσης δεδομένων διαχείρισης</span> | ναι | `contextindex` | 1 έως 63 χαρακτήρες: γράμματα, ψηφία, `_` και `-`. Δημιουργείται από τις μετεγκαταστάσεις αν δεν υπάρχει. Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισήγαγε έγκυρο όνομα βάσης δεδομένων.</span> |
+| 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Όνομα βάσης δεδομένων διαχείρισης</span> | ναι | `contextindex` | 1 έως 63 χαρακτήρες: γράμματα, ψηφία, `_` και `-`. Δημιουργείται από τις μετεγκαταστάσεις αν δεν υπάρχει. Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισάγαγε έγκυρο όνομα βάσης δεδομένων.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | όχι | Προτίμηση | Δες [Λειτουργίες TLS](#tls-modes). |
 | 7 | Οι σημειώσεις για τον host | | | Τρεις κλειστές σημειώσεις για τα συνήθη λάθη με τον host: δες [Ποιος host;](#which-host-docker-and-localhost) |
 | 8 | <span class="ci-ui" data-key="TestConnection">Δοκιμή σύνδεσης</span> | | | Εκτελεί [τους ελέγχους](#what-test-connection-checks). Δεν αποθηκεύει τίποτα και δεν αλλάζει τίποτα στον διακομιστή. |
@@ -219,7 +219,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="setup/postgres-invalid-name"
-  alt="Μήνυμα επικύρωσης: Εισήγαγε έγκυρο όνομα βάσης δεδομένων, στη λίστα στο πάνω μέρος και κάτω από το πεδίο"
+  alt="Μήνυμα επικύρωσης: Εισάγαγε έγκυρο όνομα βάσης δεδομένων, στη λίστα στο πάνω μέρος και κάτω από το πεδίο"
   marks={[
     {n: 1, region: 'summary'},
     {n: 2, region: 'field'},
@@ -227,7 +227,7 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. Η λίστα προβλημάτων, με την εστίαση. Κάθε καταχώριση μεταφέρει στο πεδίο της.
-2. <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισήγαγε έγκυρο όνομα βάσης δεδομένων.</span> κάτω από το πεδίο· οι υπόλοιπες τιμές παραμένουν όπως τις εισήγαγες.
+2. <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισάγαγε έγκυρο όνομα βάσης δεδομένων.</span> κάτω από το πεδίο· οι υπόλοιπες τιμές παραμένουν όπως τις εισήγαγες.
 
 ##### Λειτουργίες TLS {#tls-modes}
 
@@ -243,8 +243,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Σημείωση | Host προς εισαγωγή |
 |---|---|
-| <span class="ci-ui" data-key="SetupHostNoteComposeTitle">ContextIndex σε Docker, PostgreSQL στο ίδιο έργο Compose</span> | <span class="ci-ui" data-key="SetupHostNoteCompose">Εισήγαγε ως κεντρικό υπολογιστή το όνομα υπηρεσίας της βάσης δεδομένων (για παράδειγμα postgres), όχι localhost: μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ.</span> |
-| <span class="ci-ui" data-key="SetupHostNoteHostTitle">ContextIndex σε Docker, PostgreSQL στον κεντρικό υπολογιστή</span> | <span class="ci-ui" data-key="SetupHostNoteHost">Εισήγαγε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκίνησε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</span> |
+| <span class="ci-ui" data-key="SetupHostNoteComposeTitle">ContextIndex σε Docker, PostgreSQL στο ίδιο έργο Compose</span> | <span class="ci-ui" data-key="SetupHostNoteCompose">Εισάγαγε ως κεντρικό υπολογιστή το όνομα υπηρεσίας της βάσης δεδομένων (για παράδειγμα postgres), όχι localhost: μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ.</span> |
+| <span class="ci-ui" data-key="SetupHostNoteHostTitle">ContextIndex σε Docker, PostgreSQL στον κεντρικό υπολογιστή</span> | <span class="ci-ui" data-key="SetupHostNoteHost">Εισάγαγε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκίνησε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</span> |
 | <span class="ci-ui" data-key="SetupHostNoteDirectTitle">ContextIndex εγκατεστημένο απευθείας στον υπολογιστή</span> | <span class="ci-ui" data-key="SetupHostNoteDirect">Εγκατάσταση με πακέτο msi, pkg, deb ή rpm ή από το αρχείο: το localhost είναι σωστό όταν το PostgreSQL εκτελείται στον ίδιο υπολογιστή.</span> |
 
 Όταν το ContextIndex εκτελείται σε κοντέινερ (η επίσημη εικόνα ορίζει `DOTNET_RUNNING_IN_CONTAINER=true`) και ο host είναι `localhost`,
@@ -259,7 +259,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="SetupDockerLoopback">Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σου. Εισήγαγε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</span>
+1. <span class="ci-ui" data-key="SetupDockerLoopback">Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σου. Εισάγαγε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</span>
 2. Οι σημειώσεις για το PostgreSQL στο ίδιο έργο Compose και στον κεντρικό υπολογιστή, ανοιχτές.
 
 Στο Compose, το `extra_hosts` της υπηρεσίας του ContextIndex:
@@ -517,7 +517,7 @@ connection could not be saved under Database connections; enter it there`), η �
 | 5 | <span class="ci-ui" data-key="CreateAdministrator">Δημιουργία διαχειριστή</span> | | | Δημιουργεί τον λογαριασμό με τον ρόλο Διαχειριστής, την επιλογή για τα στατιστικά χρήσης και τα επιλεγμένα μοντέλα, σε συνδέει και ανοίγει [τους κωδικούς ανάκτησης](#step-2--recovery-codes). |
 
 Μια απορριφθείσα φόρμα διατηρεί το όνομα χρήστη και το εμφανιζόμενο όνομα· και τα δύο πεδία κωδικού πρόσβασης είναι κενά
-(<span class="ci-ui" data-key="SetupPasswordAgain">Εισήγαγε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</span>):
+(<span class="ci-ui" data-key="SetupPasswordAgain">Εισάγαγε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</span>):
 
 <Screenshot
   name="setup/administrator-error"
@@ -600,7 +600,7 @@ connection could not be saved under Database connections; enter it there`), η �
 |---|---|
 | <span class="ci-ui">Το δοκιμαστικό μήνυμα στάλθηκε στο …. Το email λειτουργεί: οι ειδοποιήσεις και το «Ξέχασες τον κωδικό πρόσβασης;» είναι διαθέσιμα.</span> | Στη συνέχεια, <span class="ci-ui" data-key="SetupEmailContinue">Συνέχεια στο ContextIndex</span>. |
 | <span class="ci-msg">Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: …</span> | Οι ρυθμίσεις αποθηκεύονται, αλλά το email δεν χρησιμοποιείται για επαναφορά κωδικών πρόσβασης μέχρι να ολοκληρωθεί επιτυχώς μια δοκιμή. Διόρθωσέ τις και δοκίμασε ξανά ή παράλειψε το βήμα· τα μηνύματα σφάλματος εξηγούνται στις [Ειδοποιήσεις](../administration/notifications#e-mail-smtp). |
-| Ένα μήνυμα επικύρωσης (για παράδειγμα <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Εισήγαγε μια έγκυρη διεύθυνση email.</span>) | Διόρθωσε το πεδίο. |
+| Ένα μήνυμα επικύρωσης (για παράδειγμα <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Εισάγαγε μια έγκυρη διεύθυνση email.</span>) | Διόρθωσε το πεδίο. |
 
 <span class="ci-ui" data-key="SetupEmailLater">Μπορείς να ρυθμίσεις το email οποιαδήποτε στιγμή αργότερα:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">Διαχείριση → Ειδοποιήσεις → Κανάλια →
 Email</span>. Η παράλειψη καταγράφεται στο αρχείο ελέγχου (`setup.email-skipped`).
@@ -641,7 +641,7 @@ Open /account/setup and enter the token. A new token: 'contextindex setup-token 
 | Σε Docker | `docker logs <container>` ή `docker compose logs contextindex` |
 
 **Διάρκεια ισχύος.** 30 λεπτά (`ContextIndex:Setup:TokenLifetime`, από 1 λεπτό έως 24 ώρες). Το token έχει 20 χαρακτήρες σε τέσσερις ομάδες. Ένα
-ληγμένο token: <span class="ci-msg" data-key="SetupTokenExpired">Το token ρύθμισης έληξε. Ζήτησε νέο και εισήγαγέ το.</span> Ζήτησε ένα νέο στη σελίδα ή
+ληγμένο token: <span class="ci-msg" data-key="SetupTokenExpired">Το token ρύθμισης έληξε. Ζήτησε νέο και εισάγαγέ το.</span> Ζήτησε ένα νέο στη σελίδα ή
 στον διακομιστή:
 
 ```bash
@@ -657,29 +657,29 @@ contextindex setup-token --new      # a new token (the previous one stops workin
 | Μήνυμα ή σύμπτωμα | Αιτία | Λύση |
 |---|---|---|
 | <span class="ci-msg" data-key="SetupTokenInvalid">Το token ρύθμισης δεν είναι έγκυρο.</span> | Το token λείπει, έχει πληκτρολογηθεί λανθασμένα ή είναι παλαιότερο (έκτοτε ζητήθηκε νεότερο token). | Αντίγραψε το πιο πρόσφατο token από την κονσόλα ή το αρχείο καταγραφής ή επίλεξε <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span>. |
-| <span class="ci-msg" data-key="SetupTokenExpired">Το token ρύθμισης έληξε. Ζήτησε νέο και εισήγαγέ το.</span> | Έχουν περάσει περισσότερα από 30 λεπτά από την έκδοση του token. | <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> ή `contextindex setup-token --new` στον διακομιστή. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Το token ρύθμισης έληξε. Ζήτησε νέο και εισάγαγέ το.</span> | Έχουν περάσει περισσότερα από 30 λεπτά από την έκδοση του token. | <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> ή `contextindex setup-token --new` στον διακομιστή. |
 | <span class="ci-ui" data-key="SetupTokenWait">Εκδόθηκε token πριν από λιγότερο από ένα λεπτό. Περίμενε λίγο πριν ζητήσεις άλλο.</span> | Η <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> χρησιμοποιήθηκε μέσα στο τελευταίο λεπτό. | Χρησιμοποίησε το token που μόλις εκδόθηκε ή περίμενε ένα λεπτό. |
-| <span class="ci-msg" data-key="PasswordMismatch">Οι κωδικοί πρόσβασης δεν ταιριάζουν.</span> | Ο κωδικός πρόσβασης και η επιβεβαίωσή του διαφέρουν. | Εισήγαγε ξανά και τα δύο. |
-| <span class="ci-msg" data-key="UserNameInvalid">Εισήγαγε όνομα χρήστη (έως 64 χαρακτήρες).</span> | Το όνομα χρήστη είναι κενό ή υπερβαίνει τους 64 χαρακτήρες. | Εισήγαγε συντομότερο όνομα χρήστη. |
+| <span class="ci-msg" data-key="PasswordMismatch">Οι κωδικοί πρόσβασης δεν ταιριάζουν.</span> | Ο κωδικός πρόσβασης και η επιβεβαίωσή του διαφέρουν. | Εισάγαγε ξανά και τα δύο. |
+| <span class="ci-msg" data-key="UserNameInvalid">Εισάγαγε όνομα χρήστη (έως 64 χαρακτήρες).</span> | Το όνομα χρήστη είναι κενό ή υπερβαίνει τους 64 χαρακτήρες. | Εισάγαγε συντομότερο όνομα χρήστη. |
 | <span class="ci-msg">Passwords must be at least 12 characters.</span> | Ο κωδικός πρόσβασης είναι πολύ σύντομος. | Χρησιμοποίησε τουλάχιστον 12 χαρακτήρες. |
 | <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Για παράδειγμα `aaaaaaaaaaaa`. | Χρησιμοποίησε τουλάχιστον τέσσερις διαφορετικούς χαρακτήρες. |
 | <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | Το όνομα χρήστη περιέχει κενό ή άλλον χαρακτήρα που δεν επιτρέπεται. | Χρησιμοποίησε μόνο γράμματα, ψηφία και `- . _ @ +`. |
 | <span class="ci-msg" data-key="UnexpectedError">Παρουσιάστηκε μη αναμενόμενο σφάλμα.</span> | Ένα σφάλμα που η σελίδα δεν μπορεί να εξηγήσει (λεπτομέρειες στο αρχείο καταγραφής του διακομιστή). | Έλεγξε το αρχείο καταγραφής του διακομιστή· επαναφόρτωσε τη σελίδα και δοκίμασε ξανά. |
 | Σελίδα σφάλματος μετά από πολλές προσπάθειες (HTTP 429 Too Many Requests) | Οι φόρμες ρύθμισης χρησιμοποιούν το ίδιο όριο με τη σύνδεση: 10 προσπάθειες ανά 5 λεπτά και ανά διεύθυνση πελάτη. | Περίμενε έως 5 λεπτά. Οι διαχειριστές μπορούν να αλλάξουν το όριο με τα `ContextIndex:RateLimiting:AuthPermitLimit` και `AuthWindow`. |
 | Ανοίγει η σελίδα σύνδεσης αντί για τη ρύθμιση | Υπάρχει ήδη διαχειριστής (ίσως δημιουργήθηκε σε άλλη καρτέλα του προγράμματος περιήγησης ή με το CLI). | Συνδέσου. Αν κανείς δεν γνωρίζει τον κωδικό πρόσβασης, χρησιμοποίησε την εντολή `contextindex reset-password <user>` στον διακομιστή. |
-| <span class="ci-ui" data-key="SetupDockerLoopback">Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σου. Εισήγαγε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</span> | Το ContextIndex εκτελείται σε Docker και ο host είναι `localhost`, `127.0.0.1` ή `::1`. | Εισήγαγε το όνομα υπηρεσίας του Compose (`postgres`) ή το `host.docker.internal`: [Ποιος host;](#which-host-docker-and-localhost) |
+| <span class="ci-ui" data-key="SetupDockerLoopback">Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σου. Εισάγαγε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</span> | Το ContextIndex εκτελείται σε Docker και ο host είναι `localhost`, `127.0.0.1` ή `::1`. | Εισάγαγε το όνομα υπηρεσίας του Compose (`postgres`) ή το `host.docker.internal`: [Ποιος host;](#which-host-docker-and-localhost) |
 | <span class="ci-msg">Η σύνδεση με τον localhost:5432 απορρίφθηκε: κανένας διακομιστής PostgreSQL δεν ακούει σε αυτήν τη θύρα.</span> | Τίποτα δεν ακούει σε αυτόν τον host και αυτή τη θύρα, συχνά επειδή το `localhost` μέσα σε κοντέινερ είναι το ίδιο το κοντέινερ. | Έλεγξε τον host και τη θύρα: [Ποιος host;](#which-host-docker-and-localhost) |
 | Οι έλεγχοι του PostgreSQL αποτυγχάνουν | Δες το μήνυμα του ελέγχου. | [Τι ελέγχει η Δοκιμή σύνδεσης](#what-test-connection-checks), [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available), [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</span> | Η διαμόρφωση ορίζει τη βάση δεδομένων. | [Αλλάξτε τη διαμόρφωση](#when-the-database-is-set-by-configuration) και επανεκκινήστε. |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Ο δικός σου φορητός υπολογιστής ή σταθμός εργασίας.** Αντίγραψε το token από το τερματικό, διατήρησε το SQLite, εισήγαγε έναν κωδικό πρόσβασης, αποθήκευσε τους κωδικούς ανάκτησης, παράλειψε
+- **Ο δικός σου φορητός υπολογιστής ή σταθμός εργασίας.** Αντίγραψε το token από το τερματικό, διατήρησε το SQLite, εισάγαγε έναν κωδικό πρόσβασης, αποθήκευσε τους κωδικούς ανάκτησης, παράλειψε
   το email. Μπορείς να συνδέσεις αμέσως πράκτορες προγραμματισμού.
 - **Διακομιστής ομάδας.** Εκτέλεσε το ContextIndex σε κεντρική λειτουργία πίσω από HTTPS, επίλεξε το PostgreSQL με έναν αποκλειστικό ρόλο που διαθέτει CREATEDB, έχε πρόχειρο το token ρύθμισης
   από το αρχείο καταγραφής του διακομιστή και ρύθμισε το email στο βήμα 3, ώστε οι χρήστες να μπορούν να επαναφέρουν ξεχασμένους κωδικούς πρόσβασης.
 - **Docker Compose με PostgreSQL.** Το αρχείο επικάλυψης `compose.release.postgres.yaml` ορίζει τη βάση δεδομένων μέσω της διαμόρφωσης: το τμήμα της
-  βάσης δεδομένων είναι μόνο για ανάγνωση. Χωρίς το αρχείο επικάλυψης, εισήγαγε ως host το όνομα υπηρεσίας `postgres`, ποτέ το `localhost`
+  βάσης δεδομένων είναι μόνο για ανάγνωση. Χωρίς το αρχείο επικάλυψης, εισάγαγε ως host το όνομα υπηρεσίας `postgres`, ποτέ το `localhost`
   ([Docker](../installation/docker#troubleshooting)).
 - **Αυτοματοποιημένη εγκατάσταση.** Δημιούργησε τον διαχειριστή χωρίς πρόγραμμα περιήγησης, με το CLI στον διακομιστή:
   `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. Εμφανίζει τους κωδικούς ανάκτησης του διαχειριστή

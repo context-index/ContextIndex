@@ -19,7 +19,7 @@
   <data name="agent.askAi" xml:space="preserve"><value>Ρώτησε το AI</value></data>
   <data name="agent.askAiAgent" xml:space="preserve"><value>Ρώτησε τον πράκτορα AI</value></data>
   <data name="agent.close" xml:space="preserve"><value>Κλείσιμο πελάτη</value></data>
-  <data name="apiClient.addressBar.browserUrlRequired" xml:space="preserve"><value>Εισήγαγε ένα έγκυρο URL HTTP ή HTTPS για άνοιγμα στο πρόγραμμα περιήγησης.</value></data>
+  <data name="apiClient.addressBar.browserUrlRequired" xml:space="preserve"><value>Εισάγαγε ένα έγκυρο URL HTTP ή HTTPS για άνοιγμα στο πρόγραμμα περιήγησης.</value></data>
   <data name="apiClient.addressBar.copyUrl" xml:space="preserve"><value>Αντιγραφή URL</value></data>
   <data name="apiClient.addressBar.desktopBrowserUrlRequired" xml:space="preserve"><value>Η εφαρμογή επιφάνειας εργασίας μπορεί να ανοίξει στο πρόγραμμα περιήγησης μόνο URL HTTPS ή τοπικούς διακομιστές HTTP.</value></data>
   <data name="apiClient.addressBar.duplicateRequest" xml:space="preserve"><value>Υπάρχει ήδη αίτημα {method} προς {path} σε αυτό το έγγραφο</value></data>
@@ -28,8 +28,8 @@
   <data name="apiClient.addressBar.path" xml:space="preserve"><value>Διαδρομή</value></data>
   <data name="apiClient.addressBar.send" xml:space="preserve"><value>Αποστολή</value></data>
   <data name="apiClient.addressBar.sendRequest" xml:space="preserve"><value>Αποστολή αιτήματος {method} στο {url}</value></data>
-  <data name="apiClient.addressBar.urlPlaceholder" xml:space="preserve"><value>Εισήγαγε URL</value></data>
-  <data name="apiClient.addressBar.webhookUrlPlaceholder" xml:space="preserve"><value>Εισήγαγε το πλήρες URL του webhook, π.χ. https://example.com/hook</value></data>
+  <data name="apiClient.addressBar.urlPlaceholder" xml:space="preserve"><value>Εισάγαγε URL</value></data>
+  <data name="apiClient.addressBar.webhookUrlPlaceholder" xml:space="preserve"><value>Εισάγαγε το πλήρες URL του webhook, π.χ. https://example.com/hook</value></data>
   <data name="apiClient.addressBarHistory.requestHistory" xml:space="preserve"><value>Ιστορικό αιτημάτων</value></data>
   <data name="apiClient.authOptions.apiKeyCookie" xml:space="preserve"><value>Κλειδί API σε cookies</value></data>
   <data name="apiClient.authOptions.apiKeyHeader" xml:space="preserve"><value>Κλειδί API σε κεφαλίδες</value></data>
@@ -140,7 +140,7 @@
   <data name="apiClient.oauth2.clientSecret" xml:space="preserve"><value>Client Secret</value></data>
   <data name="apiClient.oauth2.credentialsLocation" xml:space="preserve"><value>Θέση διαπιστευτηρίων</value></data>
   <data name="apiClient.oauth2.deviceAuthorizationUrl" xml:space="preserve"><value>URL εξουσιοδότησης συσκευής</value></data>
-  <data name="apiClient.oauth2.deviceVerificationPrompt" xml:space="preserve"><value>Άνοιξε τη σελίδα επαλήθευσης και εισήγαγε αυτόν τον κωδικό:</value></data>
+  <data name="apiClient.oauth2.deviceVerificationPrompt" xml:space="preserve"><value>Άνοιξε τη σελίδα επαλήθευσης και εισάγαγε αυτόν τον κωδικό:</value></data>
   <data name="apiClient.oauth2.failedToRefreshToken" xml:space="preserve"><value>Η ανανέωση του token απέτυχε</value></data>
   <data name="apiClient.oauth2.failedToauthorize" xml:space="preserve"><value>Η εξουσιοδότηση απέτυχε</value></data>
   <data name="apiClient.oauth2.optionalRedirectUrl" xml:space="preserve"><value>Προαιρετικό URL ανακατεύθυνσης</value></data>
@@ -176,7 +176,7 @@
   <data name="apiClient.operation.selectAnOperationToViewDetails" xml:space="preserve"><value>Επίλεξε μια λειτουργία για να δεις λεπτομέρειες</value></data>
   <data name="apiClient.operationBlock.forbiddenMethod" xml:space="preserve"><value>Το Fetch API δεν μπορεί να στείλει αιτήματα {method}.</value></data>
   <data name="apiClient.operationBlock.pathParametersRequired" xml:space="preserve"><value>Οι παράμετροι διαδρομής πρέπει να έχουν τιμές.</value></data>
-  <data name="apiClient.operationBlock.webhookUrlRequired" xml:space="preserve"><value>Απαιτείται URL webhook. Εισήγαγε πρώτα έναν προορισμό.</value></data>
+  <data name="apiClient.operationBlock.webhookUrlRequired" xml:space="preserve"><value>Απαιτείται URL webhook. Εισάγαγε πρώτα έναν προορισμό.</value></data>
   <data name="apiClient.pillTooltipHost.computedAtExecution" xml:space="preserve"><value>Υπολογίζεται κατά την εκτέλεση του αιτήματος</value></data>
   <data name="apiClient.pillTooltipHost.noValue" xml:space="preserve"><value>Χωρίς τιμή</value></data>
   <data name="apiClient.requestAuthDataTable.noauthenticationSelected" xml:space="preserve"><value>Δεν έχει επιλεγεί έλεγχος ταυτότητας</value></data>
@@ -213,7 +213,7 @@
   <data name="apiClient.requestBody.createExampleFromSchema" xml:space="preserve"><value>Δημιουργία παραδείγματος από το σχήμα</value></data>
   <data name="apiClient.requestBody.delete" xml:space="preserve"><value>Διαγραφή</value></data>
   <data name="apiClient.requestBody.formUrlEncoded" xml:space="preserve"><value>Φόρμα URL Encoded</value></data>
-  <data name="apiClient.requestBody.invalidPart" xml:space="preserve"><value>Εισήγαγε έγκυρο JSON για αυτό το τμήμα.</value></data>
+  <data name="apiClient.requestBody.invalidPart" xml:space="preserve"><value>Εισάγαγε έγκυρο JSON για αυτό το τμήμα.</value></data>
   <data name="apiClient.requestBody.multipartForm" xml:space="preserve"><value>Φόρμα multipart</value></data>
   <data name="apiClient.requestBody.noBody" xml:space="preserve"><value>Χωρίς σώμα</value></data>
   <data name="apiClient.requestBody.none" xml:space="preserve"><value>Κανένα</value></data>
@@ -563,7 +563,7 @@
   <data name="search.entryTag" xml:space="preserve"><value>Ετικέτα</value></data>
   <data name="search.entryTagGroup" xml:space="preserve"><value>Ομάδα ετικετών</value></data>
   <data name="search.entryWebhook" xml:space="preserve"><value>Webhook</value></data>
-  <data name="search.inputLabel" xml:space="preserve"><value>Εισήγαγε ερώτημα αναζήτησης</value></data>
+  <data name="search.inputLabel" xml:space="preserve"><value>Εισάγαγε ερώτημα αναζήτησης</value></data>
   <data name="search.instructions" xml:space="preserve"><value>Πάτησε πάνω βέλος / κάτω βέλος για πλοήγηση, Enter για επιλογή, πληκτρολόγησε για φιλτράρισμα αποτελεσμάτων</value></data>
   <data name="search.keyboardShortcut" xml:space="preserve"><value>Συντόμευση πληκτρολογίου:</value></data>
   <data name="search.label" xml:space="preserve"><value>Αναζήτηση</value></data>

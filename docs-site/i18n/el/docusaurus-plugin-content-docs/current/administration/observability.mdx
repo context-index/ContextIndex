@@ -121,7 +121,7 @@ Alloy μπροστά από τα Prometheus, Loki και Tempo, τον πίνα�
    επηρεάζεται.</span> (ενεργό από προεπιλογή· χωρίς τελικό σημείο δεν αποστέλλεται ούτως ή άλλως τίποτα).
 2. <span class="ci-ui" data-key="ObsEndpoint">Τελικό σημείο OTLP</span>: gRPC `http://collector:4317`· για HTTP, το βασικό URL (`http://collector:4318`, το
    OTLP URL του Grafana Cloud) στο οποίο προστίθενται τα `/v1/metrics`, `/v1/traces` και `/v1/logs`. Κενό: η τιμή του `OTEL_EXPORTER_OTLP_ENDPOINT`, την οποία
-   αναφέρει τότε το πεδίο. Μια διεύθυνση με διαπιστευτήρια ή συμβολοσειρά ερωτήματος απορρίπτεται: <span class="ci-msg" data-key="ObsEndpointError">Εισήγαγε μια διεύθυνση URL http:// ή https:// χωρίς διαπιστευτήρια ή συμβολοσειρά ερωτήματος.</span>
+   αναφέρει τότε το πεδίο. Μια διεύθυνση με διαπιστευτήρια ή συμβολοσειρά ερωτήματος απορρίπτεται: <span class="ci-msg" data-key="ObsEndpointError">Εισάγαγε μια διεύθυνση URL http:// ή https:// χωρίς διαπιστευτήρια ή συμβολοσειρά ερωτήματος.</span>
 3. <span class="ci-ui" data-key="ObsProtocol">Πρωτόκολλο</span>: <span class="ci-ui" data-key="ObsProtocolAutomatic">Αυτόματο (OTEL_EXPORTER_OTLP_PROTOCOL ή gRPC)</span>,
    <span class="ci-ui" data-key="ObsProtocolGrpc">gRPC</span> ή <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>. <span class="ci-ui" data-key="ObsProtocolHint">Το Grafana Cloud χρησιμοποιεί HTTP· οι collectors και το Alloy δέχονται και τα δύο.</span>
 4. <span class="ci-ui" data-key="ObsInterval">Διάστημα εξαγωγής</span>: 1 έως 60 δευτερόλεπτα, προεπιλογή 10 ([Πίνακες ελέγχου σε πραγματικό χρόνο](#live-dashboards)).
@@ -131,7 +131,7 @@ Alloy μπροστά από τα Prometheus, Loki και Tempo, τον πίνα�
    **δεν εμφανίζονται ούτε επιστρέφονται ποτέ ξανά**: η σελίδα παραθέτει μόνο τα ονόματά τους (`Authorization: ••••••`). Για μια κεφαλίδα με εσφαλμένη μορφή:
    <span class="ci-msg" data-key="ObsHeadersError">Γράψε κάθε κεφαλίδα ως name=value (γράμματα, ψηφία, - _ . στα ονόματα· χωρίς αλλαγές γραμμής στις τιμές).</span>
 6. <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span>: <span class="ci-ui" data-key="ObsTestHint">Στέλνει ένα δοκιμαστικό σήμα για κάθε επιλεγμένο σήμα με τις τιμές αυτής της φόρμας (δεν έχουν αποθηκευτεί ακόμη).</span> (έναν μετρητή στιγμιαίας τιμής `contextindex.connection_test`, ένα span και μια εγγραφή καταγραφής). Χωρίς κανένα τελικό σημείο:
-   <span class="ci-msg" data-key="ObsTestNoEndpoint">Εισήγαγε πρώτα ένα τελικό σημείο (ή όρισε το OTEL_EXPORTER_OTLP_ENDPOINT).</span>
+   <span class="ci-msg" data-key="ObsTestNoEndpoint">Εισάγαγε πρώτα ένα τελικό σημείο (ή όρισε το OTEL_EXPORTER_OTLP_ENDPOINT).</span>
 7. Το αποτέλεσμα: <span class="ci-msg" data-key="ObsTestOk">Το τελικό σημείο αποδέχτηκε τα δοκιμαστικά σήματα.</span> ή <span class="ci-msg" data-key="ObsTestFailed">Η δοκιμή απέτυχε.</span>,
    με την ένδειξη *αποδεκτό* ή *αποτυχία* και το σφάλμα του εξαγωγέα για καθεμία από τις κατηγορίες Μετρήσεις, Ίχνη και Αρχεία καταγραφής.
 
@@ -274,7 +274,7 @@ Collector ή Alloy).
 | `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Τα αρχεία διαμόρφωσής τους (το Loki μπορεί να διατηρεί τα δεδομένα του σε S3 ή MinIO, δες το `loki.yaml`). |
 | `alloy/config.alloy` | Μια διαμόρφωση Grafana Alloy που αντικαθιστά τον Collector. |
 
-Εισήγαγε τον πίνακα ελέγχου σε οποιοδήποτε Grafana μέσω **Dashboards → New → Import** και επίλεξε τις πηγές δεδομένων.
+Εισάγαγε τον πίνακα ελέγχου σε οποιοδήποτε Grafana μέσω **Dashboards → New → Import** και επίλεξε τις πηγές δεδομένων.
 
 ### Grafana Cloud (δωρεάν πακέτο) {#grafana-cloud}
 
@@ -283,7 +283,7 @@ Collector ή Alloy).
 2. Στη σελίδα **Διαχείριση → Παρατηρησιμότητα**: <span class="ci-ui" data-key="ObsEndpoint">Τελικό σημείο OTLP</span> = το συγκεκριμένο URL, <span class="ci-ui" data-key="ObsProtocol">Πρωτόκολλο</span>
    <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>, <span class="ci-ui" data-key="ObsNewHeaders">Νέες κεφαλίδες</span> `Authorization=Basic <base64 of "instanceId:token">`,
    τα σήματα που θέλεις. Επίλεξε <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span> και έπειτα <span class="ci-ui" data-key="PluginCredentialSave">Αποθήκευση</span>.
-3. Εισήγαγε το `contextindex-dashboard.json` και επίλεξε τις πηγές δεδομένων Prometheus και Loki της στοίβας.
+3. Εισάγαγε το `contextindex-dashboard.json` και επίλεξε τις πηγές δεδομένων Prometheus και Loki της στοίβας.
 
 Το δωρεάν πακέτο περιορίζει τις ενεργές σειρές και τον όγκο των αρχείων καταγραφής: διατήρησε τα <span class="ci-ui" data-key="ObsSet_api_keys">Ανά κλειδί API</span> και <span class="ci-ui" data-key="ObsIncludeUserNames">Ονόματα χρηστών στις ετικέτες μετρήσεων</span>
 ανενεργά και το διάστημα στα 10 s ή περισσότερο.
@@ -360,7 +360,7 @@ alloy run deploy/grafana/alloy/config.alloy
 1. <span class="ci-ui" data-key="ObsLogStoreEnabled">Αποθήκευση αρχείων καταγραφής</span> (ενεργοποιημένη από προεπιλογή). <span class="ci-ui" data-key="ObsLogStoreEnabledHint">Η κονσόλα, το Windows Event Log και το journald λαμβάνουν την καταγραφή όπως πριν σε κάθε περίπτωση.</span>
 2. <span class="ci-ui" data-key="ObsLogFolder">Φάκελος αρχείων καταγραφής</span>: <span class="ci-ui">Κενό: ο φάκελος αρχείων καταγραφής του καταλόγου δεδομένων. Ένας τοπικός φάκελος, μια αντιστοιχισμένη
    μονάδα δίσκου ή ένας κοινόχρηστος πόρος UNC (`\\server\logs\contextindex`). Αν δεν είναι δυνατή η εγγραφή σε αυτόν, χρησιμοποιείται ο προεπιλεγμένος φάκελος και εμφανίζεται
-   προειδοποίηση.</span> Η διαδρομή πρέπει να είναι απόλυτη: <span class="ci-msg">Εισήγαγε μια απόλυτη διαδρομή (για παράδειγμα `C:\logs`,
+   προειδοποίηση.</span> Η διαδρομή πρέπει να είναι απόλυτη: <span class="ci-msg">Εισάγαγε μια απόλυτη διαδρομή (για παράδειγμα `C:\logs`,
    `/var/log/contextindex` ή `\\server\logs`).</span>
 3. <span class="ci-ui" data-key="MinimumLevel">Ελάχιστο επίπεδο</span> (προεπιλογή Information): <span class="ci-ui" data-key="ObsStoreLevelHint">Οι καταχωρίσεις κάτω από αυτό το επίπεδο δεν αποθηκεύονται.
    Οι καταχωρίσεις ασφαλείας αποθηκεύονται πάντα.</span>

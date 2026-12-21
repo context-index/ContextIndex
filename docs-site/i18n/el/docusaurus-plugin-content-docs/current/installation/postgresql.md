@@ -107,7 +107,7 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 ### Στη ρύθμιση πρώτης εκτέλεσης {#in-the-first-run-setup}
 
-Επίλεξε <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span>, εισήγαγε το όνομα host, τη θύρα, τον χρήστη παροχής, τον κωδικό πρόσβασής του, το όνομα της βάσης δεδομένων
+Επίλεξε <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span>, εισάγαγε το όνομα host, τη θύρα, τον χρήστη παροχής, τον κωδικό πρόσβασής του, το όνομα της βάσης δεδομένων
 διαχείρισης και τη λειτουργία TLS και επίλεξε <span class="ci-ui" data-key="SetupUsePostgresSubmit">Έλεγχος και χρήση PostgreSQL</span>. Κάθε πεδίο και έλεγχος εξηγείται στη σελίδα
 [Ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup#postgresql).
 

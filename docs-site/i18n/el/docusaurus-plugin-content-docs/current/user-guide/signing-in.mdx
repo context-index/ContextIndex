@@ -77,7 +77,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ### Επαναφορά με κωδικό ανάκτησης {#reset-with-a-recovery-code}
 
 Η επιλογή <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Χρήση κωδικού ανάκτησης</span> ανοίγει τη σελίδα <span class="ci-ui" data-key="RecoverTitle">Επαναφορά κωδικού πρόσβασης με κωδικό ανάκτησης</span>
-(`/account/recover`): <span class="ci-ui" data-key="RecoverIntro">Εισήγαγε το όνομα χρήστη, έναν από τους κωδικούς ανάκτησης και νέο κωδικό πρόσβασης. Κάθε κωδικός ισχύει μία φορά.</span>
+(`/account/recover`): <span class="ci-ui" data-key="RecoverIntro">Εισάγαγε το όνομα χρήστη, έναν από τους κωδικούς ανάκτησης και νέο κωδικό πρόσβασης. Κάθε κωδικός ισχύει μία φορά.</span>
 
 <Screenshot
   name="sign-in/recover"
@@ -134,7 +134,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">Σύνδεσμο λαμβάνουν μόνο οι τοπικοί λογαριασμοί με διεύθυνση email. Οι λογαριασμοί παρόχου ταυτότητας επαναφέρουν τον κωδικό εκεί.</span> Αποστέλλονται έως 3 σύνδεσμοι ανά λογαριασμό και ώρα· το email είναι στη γλώσσα των ειδοποιήσεών σου.
 
-Ο σύνδεσμος ανοίγει τη σελίδα <span class="ci-ui" data-key="ResetPasswordTitle">Επιλογή νέου κωδικού πρόσβασης</span> (`/account/reset-password`): εισήγαγε τον νέο κωδικό πρόσβασης δύο φορές και επίλεξε
+Ο σύνδεσμος ανοίγει τη σελίδα <span class="ci-ui" data-key="ResetPasswordTitle">Επιλογή νέου κωδικού πρόσβασης</span> (`/account/reset-password`): εισάγαγε τον νέο κωδικό πρόσβασης δύο φορές και επίλεξε
 <span class="ci-ui" data-key="SetNewPassword">Ορισμός νέου κωδικού πρόσβασης</span>. Ένας σύνδεσμος που έχει χρησιμοποιηθεί, έχει λήξει ή αντιστοιχεί σε παλαιότερο κωδικό πρόσβασης εμφανίζει το μήνυμα
 <span class="ci-msg" data-key="ResetLinkInvalid">Αυτός ο σύνδεσμος δεν είναι έγκυρος, έχει ήδη χρησιμοποιηθεί ή έχει λήξει (οι σύνδεσμοι ισχύουν 30 λεπτά).</span> με την επιλογή
 <span class="ci-ui" data-key="RequestNewLink">Αίτηση νέου συνδέσμου</span>.
@@ -267,7 +267,7 @@ import Screenshot from '@site/src/components/Screenshot';
 3. Ο κωδικός QR και το <span class="ci-ui" data-key="AuthenticatorManualKey">Κλειδί για χειροκίνητη εισαγωγή</span> (<span class="ci-ui" data-key="AuthenticatorManualDetails">Βάσει χρόνου, 6 ψηφία, κάθε 30 δευτερόλεπτα (SHA-1).</span>).
 4. <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Κωδικός από την εφαρμογή ελέγχου ταυτότητας</span> και <span class="ci-ui" data-key="AuthenticatorConfirm">Επιβεβαίωση και προσθήκη</span>: η εφαρμογή γίνεται μέθοδος μόνο
    με τον πρώτο σωστό κωδικό της.
-5. <span class="ci-ui" data-key="SignInKindEmail">Κωδικός μέσω email</span>: <span class="ci-ui" data-key="EmailCodeSend">Αποστολή κωδικού επιβεβαίωσης</span> και, στη συνέχεια, εισήγαγε τον κωδικό. Προσφέρεται μόνο όταν
+5. <span class="ci-ui" data-key="SignInKindEmail">Κωδικός μέσω email</span>: <span class="ci-ui" data-key="EmailCodeSend">Αποστολή κωδικού επιβεβαίωσης</span> και, στη συνέχεια, εισάγαγε τον κωδικό. Προσφέρεται μόνο όταν
    το email λειτουργεί και ο λογαριασμός σου διαθέτει διεύθυνση email.
 
 Για σύντομο διάστημα μετά τη σύνδεση δεν χρειάζεται περαιτέρω επιβεβαίωση· αργότερα οι φόρμες ζητούν τον <span class="ci-ui" data-key="CurrentPassword">Τρέχων κωδικός πρόσβασης</span>.
@@ -293,7 +293,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ## Σύνδεσμοι σύνδεσης {#sign-in-links}
 
 Όταν τους επιτρέπει ένας διαχειριστής, η επιλογή <span class="ci-ui" data-key="SignInLinkOffer">Αποστολή συνδέσμου σύνδεσης μέσω email</span> ανοίγει τη σελίδα <span class="ci-ui" data-key="SignInLinkTitle">Σύνδεση με
-σύνδεσμο</span> (`/account/sign-in-link`): εισήγαγε το <span class="ci-ui" data-key="UserNameOrEmail">Όνομα χρήστη ή διεύθυνση email</span> σου και επίλεξε
+σύνδεσμο</span> (`/account/sign-in-link`): εισάγαγε το <span class="ci-ui" data-key="UserNameOrEmail">Όνομα χρήστη ή διεύθυνση email</span> σου και επίλεξε
 <span class="ci-ui" data-key="SignInLinkSend">Αποστολή συνδέσμου</span>. Η απάντηση είναι πάντα <span class="ci-ui" data-key="SignInLinkSent">Αν τα στοιχεία ανήκουν σε λογαριασμό με διεύθυνση email, ο σύνδεσμος σύνδεσης είναι καθ' οδόν.</span>
 
 <Screenshot
@@ -380,7 +380,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. Πρώτα **Επιβεβαίωση της ταυτότητάς σου**: <span class="ci-ui" data-key="SecurityConfirmIntro">Επιβεβαίωσε την ταυτότητά σου για να προσθέσεις, να μετονομάσεις ή να αφαιρέσεις μεθόδους σύνδεσης.</span> Εισήγαγε τον
+1. Πρώτα **Επιβεβαίωση της ταυτότητάς σου**: <span class="ci-ui" data-key="SecurityConfirmIntro">Επιβεβαίωσε την ταυτότητά σου για να προσθέσεις, να μετονομάσεις ή να αφαιρέσεις μεθόδους σύνδεσης.</span> Εισάγαγε τον
    <span class="ci-ui" data-key="CurrentPassword">Τρέχων κωδικός πρόσβασης</span> και επίλεξε <span class="ci-ui" data-key="Confirm">Επιβεβαίωση</span> ή <span class="ci-ui" data-key="SecurityConfirmWithPasskey">Επιβεβαίωση με
    κλειδί πρόσβασης</span>. Αμέσως μετά τη σύνδεση (10 λεπτά) αυτό δεν χρειάζεται. Στη συνέχεια: <span class="ci-ui">Η ταυτότητα επιβεβαιώθηκε: οι αλλαγές είναι
    δυνατές έως ….</span> (10 λεπτά).
@@ -398,7 +398,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | Μέθοδος | Βήματα | Σημειώσεις |
 |---|---|---|
 | <span class="ci-ui" data-key="SignInKindPasskey">Κλειδί πρόσβασης</span> | Ένα όνομα (προαιρετικό, <span class="ci-ui" data-key="PasskeyNamePlaceholder">π.χ. Φορητός υπολογιστής ή YubiKey</span>), <span class="ci-ui" data-key="PasskeyCreate">Δημιουργία κλειδιού πρόσβασης</span> και, στη συνέχεια, η προτροπή του προγράμματος περιήγησης. | Χρειάζεται HTTPS ή `http://localhost`. Επιτρέπονται πολλά ανά λογαριασμό. |
-| <span class="ci-ui" data-key="SignInKindAuthenticator">Εφαρμογή ελέγχου ταυτότητας</span> | Σάρωσε τον κωδικό QR (ή πληκτρολόγησε το κλειδί), εισήγαγε τον πρώτο <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Κωδικός από την εφαρμογή ελέγχου ταυτότητας</span>, επίλεξε <span class="ci-ui" data-key="AuthenticatorConfirm">Επιβεβαίωση και προσθήκη</span>. | Λειτουργεί εκτός σύνδεσης. Το κλειδί αποθηκεύεται κρυπτογραφημένο και δεν εμφανίζεται ποτέ ξανά. |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">Εφαρμογή ελέγχου ταυτότητας</span> | Σάρωσε τον κωδικό QR (ή πληκτρολόγησε το κλειδί), εισάγαγε τον πρώτο <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Κωδικός από την εφαρμογή ελέγχου ταυτότητας</span>, επίλεξε <span class="ci-ui" data-key="AuthenticatorConfirm">Επιβεβαίωση και προσθήκη</span>. | Λειτουργεί εκτός σύνδεσης. Το κλειδί αποθηκεύεται κρυπτογραφημένο και δεν εμφανίζεται ποτέ ξανά. |
 | <span class="ci-ui" data-key="SignInKindEmail">Κωδικός μέσω email</span> | <span class="ci-ui" data-key="EmailCodeSend">Αποστολή κωδικού επιβεβαίωσης</span> στη διεύθυνση του λογαριασμού σου, εισαγωγή του κωδικού, προσθήκη. | Χρειάζεται λειτουργικό email και διεύθυνση email στον λογαριασμό σου (<span class="ci-ui" data-key="EmailCodeNoAddress">Οι κωδικοί μέσω email χρειάζονται διεύθυνση email στον λογαριασμό σου. Ζήτησε από διαχειριστή να προσθέσει μία.</span>). |
 | <span class="ci-ui" data-key="SignInKindSms">Κωδικός μέσω SMS</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Αριθμός κινητού τηλεφώνου</span> σε διεθνή μορφή (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Αποστολή κωδικού επιβεβαίωσης</span>, εισαγωγή του κωδικού. | <span class="ci-ui" data-key="SmsWeakestHint">Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας (SIM swapping, υποκλοπή). Οι διαχειριστές χρειάζονται και άλλον παράγοντα εκτός από SMS.</span> |
 

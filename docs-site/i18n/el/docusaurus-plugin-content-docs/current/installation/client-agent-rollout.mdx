@@ -115,7 +115,7 @@ contextindex agents codes create --user jane --purpose installer
 
 **Εφαρμογή επιχειρηματικής γραμμής** (*Line-of-business app*· το `.msi` ανεβαίνει απευθείας): το Intune αναγνωρίζει το πακέτο διπλής
 χρήσης και ζητά το *App install context*: το *Device* εγκαθιστά ανά υπολογιστή στο περιβάλλον συστήματος, το *User* ανά χρήστη για
-κάθε χρήστη στον οποίο έχει ανατεθεί η εφαρμογή. Εισήγαγε τις ιδιότητες στο *Command-line arguments*, για παράδειγμα
+κάθε χρήστη στον οποίο έχει ανατεθεί η εφαρμογή. Εισάγαγε τις ιδιότητες στο *Command-line arguments*, για παράδειγμα
 `SERVER_URL=https://contextindex.example.org`. Το `ENROLL_CODE` δεν έχει αποτέλεσμα στο περιβάλλον συσκευής· οι χρήστες εγγράφονται
 μόνοι τους.
 
@@ -131,7 +131,7 @@ contextindex agents codes create --user jane --purpose installer
 | Detection rule | Κωδικός προϊόντος MSI ή το αρχείο `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 Τοποθέτησε το `contextindex-agent.json` στον ίδιο φάκελο με το `.msi` πριν από τη συσκευασία, αν κλειδώνεις τις ρυθμίσεις με αυτόν
-τον τρόπο. Για να χρησιμοποιήσεις το πρότυπο διαχείρισης, εισήγαγε το `ContextIndexAgent.admx` μαζί με το `en-US` `.adml` του στο
+τον τρόπο. Για να χρησιμοποιήσεις το πρότυπο διαχείρισης, εισάγαγε το `ContextIndexAgent.admx` μαζί με το `en-US` `.adml` του στο
 *Devices → Configuration → Import ADMX* και στη συνέχεια δημιούργησε ένα προφίλ από το εισαγόμενο πρότυπο.
 
 ## Πολιτική ομάδας {#group-policy}
