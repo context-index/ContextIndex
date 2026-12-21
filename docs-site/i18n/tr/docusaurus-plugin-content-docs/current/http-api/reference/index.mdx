@@ -5,9 +5,9 @@ description: OpenAPI belgesinden oluşturulan, erişim bilgileri, parametreleri,
 
 Bu başvuru, `/api/v1` altındaki HTTP API uç noktalarının her birini açıklar: kimlerin çağırabileceğini, parametrelerini, istek gövdesini,
 durum kodları ve gövdeleriyle yanıtlarını ve bir `curl` örneğini. Bu belgenin ait olduğu sürümün OpenAPI belgesinden
-oluşturulmuştur; dolayısıyla çalışan bir kurulum olmadan da okuyabilirsiniz. Tarayıcıdan istek göndermek için kendi sunucunuzun
-`/api/docs` yolundaki etkileşimli başvurusunu, [API belgeleri](../user-guide/api-docs) sayfasını kullanın: çalıştırdığınız sürümü tam olarak,
-arayüz dilinizde açıklar.
+oluşturulmuştur; dolayısıyla çalışan bir kurulum olmadan da okuyabilirsin. Tarayıcıdan istek göndermek için kendi sunucunun
+`/api/docs` yolundaki etkileşimli başvurusunu, [API belgeleri](../user-guide/api-docs) sayfasını kullan: çalıştırdığın sürümü tam olarak,
+arayüz dilinde açıklar.
 
 Kurallar (JSON, sayfalama, tekrarlanan parametreler) ve uygulamalı örnekler [HTTP API](../http-api) sayfasında, kimlik bilgileri
 [Kimlik doğrulama](./authentication) sayfasında, hata biçimi ve sorun kodları [Hatalar](./errors) sayfasında, hız sınırları ve boyut sınırları ise
@@ -40,13 +40,13 @@ olup olmadığını ve açıklamasını içerir. Türler şöyle okunur:
 
 ## curl örnekleri {#the-curl-examples}
 
-Örnekler bir POSIX kabuğu için yazılmıştır (bash, zsh, Git Bash; PowerShell'de `curl.exe` komutunu çağırın ve satır sonundaki
-`\` karakterini ters tırnakla değiştirin). `http://127.0.0.1:5184` adresindeki yerel bir kurulumu ve iki ortam değişkenini kullanırlar:
+Örnekler bir POSIX kabuğu için yazılmıştır (bash, zsh, Git Bash; PowerShell'de `curl.exe` komutunu çağır ve satır sonundaki
+`\` karakterini ters tırnakla değiştir). `http://127.0.0.1:5184` adresindeki yerel bir kurulumu ve iki ortam değişkenini kullanırlar:
 
 | Değişken | Kullanan uç noktalar | İçerik |
 |---|---|---|
-| `CONTEXTINDEX_KEY` | Okuma uç noktaları | Bir API anahtarı (`cix_…`). <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> bölümünde oluşturun ([API Erişimi](../user-guide/api-access)); gizli değer yalnızca bir kez gösterilir. |
-| `CONTEXTINDEX_COOKIE` | Oturum ve yönetici uç noktaları | Oturum açılmış bir tarayıcının, `ContextIndex.Auth=<value>` biçiminde yazılmış oturum çerezi. Değeri tarayıcınızın geliştirici araçlarından kopyalayın (*Uygulama* veya *Depolama*, ardından *Çerezler*). Büyük bir oturum birden fazla çereze bölünür (`ContextIndex.Auth`, `ContextIndex.AuthC1`, `ContextIndex.AuthC2`, …): tümünü `; ` ile ayırarak iletin. Bir betik de tarayıcı gibi oturum açabilir; bkz. [Dizinlemeyi tetikleme](../http-api#example-indexing). |
+| `CONTEXTINDEX_KEY` | Okuma uç noktaları | Bir API anahtarı (`cix_…`). <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> bölümünde oluştur ([API Erişimi](../user-guide/api-access)); gizli değer yalnızca bir kez gösterilir. |
+| `CONTEXTINDEX_COOKIE` | Oturum ve yönetici uç noktaları | Oturum açılmış bir tarayıcının, `ContextIndex.Auth=<value>` biçiminde yazılmış oturum çerezi. Değeri tarayıcının geliştirici araçlarından kopyala (*Uygulama* veya *Depolama*, ardından *Çerezler*). Büyük bir oturum birden fazla çereze bölünür (`ContextIndex.Auth`, `ContextIndex.AuthC1`, `ContextIndex.AuthC2`, …): tümünü `; ` ile ayırarak ilet. Bir betik de tarayıcı gibi oturum açabilir; bkz. [Dizinlemeyi tetikleme](../http-api#example-indexing). |
 
 ```bash
 export CONTEXTINDEX_KEY="cix_…"
@@ -56,9 +56,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 
 :::warning[Oturum çerezi bir kimlik bilgisidir]
 
-Çereze sahip olan herkes, sizin rolünüzle sizin adınıza işlem yapar. Kopyalanmış bir çerez, tarayıcıda oturumu kapattıktan sonra da,
-oturumun süresi dolana kadar (son kullanımından 8 saat sonrasına kadar) geçerli kalır; parolanızı değiştirmek oturumu sonlandırır. Çerezi betiklere, günlüklere veya destek taleplerine koymayın; yalnızca
-okuma yapan işlemler için API anahtarı kullanın.
+Çereze sahip olan herkes, senin rolünle senin adına işlem yapar. Kopyalanmış bir çerez, tarayıcıda oturumu kapattıktan sonra da,
+oturumun süresi dolana kadar (son kullanımından 8 saat sonrasına kadar) geçerli kalır; parolanı değiştirmek oturumu sonlandırır. Çerezi betiklere, günlüklere veya destek taleplerine koyma; yalnızca
+okuma yapan işlemler için API anahtarı kullan.
 
 :::
 
