@@ -129,7 +129,7 @@ araması bunları bulur; embedding'leri oluşturulana kadar anlamsal arama bulam
 | Mod | Sonuçları nasıl bulur |
 |---|---|
 | Anahtar kelime | Metindeki sözcükler ve tanımlayıcılar (BM25 sıralaması). Tam adları bulur. |
-| Anlamsal | Sorunun vektörüne yakın vektörler. Aynı anlamı farklı sözcüklerle veya başka bir dilde ifade eden metinleri bulur. |
+| Anlamsal | Sorduğun sorunun vektörüne yakın vektörler. Aynı anlamı farklı sözcüklerle veya başka bir dilde ifade eden metinleri bulur. |
 | Hibrit (varsayılan) | Her ikisi, tek bir sıralamada birleştirilir (karşılıklı sıra birleştirme). |
 
 ## Varlıklar, ilişkiler ve kanıtlar {#entities-relationships-and-evidence}

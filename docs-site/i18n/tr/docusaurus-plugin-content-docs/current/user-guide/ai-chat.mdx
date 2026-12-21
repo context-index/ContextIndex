@@ -56,7 +56,7 @@ Yanıt yazılırken asistan ne yaptığını gösterir ve yanıt kelime kelime g
 
 | Aşama | Anlamı |
 |---|---|
-| <span class="ci-ui">… üzerinde boş bir sohbet yeri bekleniyor (sıra …)</span> | Modelin tüm sohbet yerleri meşguldür; sorun modelin kuyruğunda bekler. Bkz. [bekleme](#waiting-for-a-slot). |
+| <span class="ci-ui">… üzerinde boş bir sohbet yeri bekleniyor (sıra …)</span> | Modelin tüm sohbet yerleri meşguldür; sorduğun soru modelin kuyruğunda bekler. Bkz. [bekleme](#waiting-for-a-slot). |
 | <span class="ci-ui" data-key="ChatPhaseLoadingModel">Model yükleniyor …</span> | Model yüklü değildi ve şimdi ilerleme durumu gösterilerek yüklenir ([aşağıda](#model-warm-up)). <span class="ci-ui">Model yükleniyor … … dk kullanılmadığı için enerji tasarrufu amacıyla çıkarılmıştı</span> veya <span class="ci-ui">Model yükleniyor … enerji tasarrufu için çıkarılmıştı (…)</span> mesajı, neden bellekten çıkarıldığını belirtir. |
 | <span class="ci-ui" data-key="ChatPhaseTools">Proje verileri aranıyor</span> | Salt okunur araçlar kesin bilgileri (sayılar, listeler, dosyalar) arar. |
 | <span class="ci-ui" data-key="ChatPhaseRetrieving">Dizinlenmiş kaynaklarda aranıyor</span> | Proje araması çalışır. |
@@ -317,7 +317,7 @@ bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 t
 
 ### Dosyalar ve resimler {#attachments}
 
-Soru alanının üstündeki <span class="ci-ui" data-key="ChatAddImage">Resim ekle</span> ve <span class="ci-ui" data-key="ChatAddFile">Dosya ekle</span>, bir sonraki soruna resim ve belge ekler. Bunları soru alanına yapıştırabilir (Ctrl+V) veya sohbetin üzerine sürükleyip bırakabilirsin.
+Soru alanının üstündeki <span class="ci-ui" data-key="ChatAddImage">Resim ekle</span> ve <span class="ci-ui" data-key="ChatAddFile">Dosya ekle</span>, sorduğun bir sonraki soruya resim ve belge ekler. Bunları soru alanına yapıştırabilir (Ctrl+V) veya sohbetin üzerine sürükleyip bırakabilirsin.
 
 Ekler için **Chat attachments** eklentisinin kurulu ve etkin olması gerekir. Eklenti yoksa iki düğme, eklentinin adını veren bir iletişim kutusu açar; yöneticiler oradan eklenti mağazasını açabilir.
 
@@ -401,9 +401,9 @@ ContextIndex veya kontrol paneli hakkındaki bir soru (*kontrol panelinde nasıl
 - Yanıtın altında <span class="ci-ui" data-key="ChatDocumentationPages">Dokümantasyon sayfaları</span> dokümantasyon sitesindeki sayfaları senin dilinde bağlar.
 - Sayfalar soruyu kapsamıyorsa asistan bir sayfa veya özellik uydurmak yerine bunu söyler.
 
-Bir soru, ürün adından, *kontrol paneli* veya *ayarlar sayfası* gibi sözcüklerden ya da kontrol panelindeki bir sayfanın veya ayarın adından tanınır. Sorun tanınmazsa içinde ContextIndex adını kullan veya <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> seçeneğini seç. Kodlama ajanları aynı sayfaları [`search_documentation`](../mcp/tools.md#search_documentation) MCP aracıyla arar. Yeniliklerle ilgili sorular ise sürüm notlarından yanıtlanır.
+Bir soru, ürün adından, *kontrol paneli* veya *ayarlar sayfası* gibi sözcüklerden ya da kontrol panelindeki bir sayfanın veya ayarın adından tanınır. Sorduğun soru tanınmazsa içinde ContextIndex adını kullan veya <span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span> seçeneğini seç. Kodlama ajanları aynı sayfaları [`search_documentation`](../mcp/tools.md#search_documentation) MCP aracıyla arar. Yeniliklerle ilgili sorular ise sürüm notlarından yanıtlanır.
 
-**<span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span>** ayrıca başlı başına bir moddur: yeni konuşmadaki kart veya sorunun altında, diğer yanıt kaynaklarının yanındaki düğme. Bu modda her soru yalnızca dokümantasyondan yanıtlanır: projelerinde ve web'de arama yapılmaz, asistan proje erişimi istemez ve hafıza notları kullanılmaz. Dokümantasyonda bir soruyla ilgili sayfa yoksa yanıt şu uyarıyı taşır: <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">ContextIndex dokümantasyonunda bu soruyla ilgili bir sayfa yok.</span> Takip sorusu kendi sözcükleriyle aranır, bu yüzden konuyu yeniden belirt. Komut satırından: `contextindex chat create --documentation-only true`; REST API ile: `documentationOnly`.
+**<span class="ci-ui" data-key="ChatModeDocumentation">ContextIndex yardımı</span>** ayrıca başlı başına bir moddur: yeni konuşmadaki kart veya sorduğun sorunun altında, diğer yanıt kaynaklarının yanındaki düğme. Bu modda her soru yalnızca dokümantasyondan yanıtlanır: projelerinde ve web'de arama yapılmaz, asistan proje erişimi istemez ve hafıza notları kullanılmaz. Dokümantasyonda bir soruyla ilgili sayfa yoksa yanıt şu uyarıyı taşır: <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">ContextIndex dokümantasyonunda bu soruyla ilgili bir sayfa yok.</span> Takip sorusu kendi sözcükleriyle aranır, bu yüzden konuyu yeniden belirt. Komut satırından: `contextindex chat create --documentation-only true`; REST API ile: `documentationOnly`.
 
 <Screenshot
   name="chat/welcome-documentation"
@@ -466,8 +466,7 @@ okundu</span>), yoksa yalnızca arama özetinin mi kullanıldığını (<span cl
    zamanı ve mesaj sayısını da gösterir.
 5. <span class="ci-ui" data-key="ChatRename">Konuşmayı yeniden adlandır</span> ve <span class="ci-ui" data-key="ChatDelete">Konuşmayı sil</span> (<span class="ci-ui" data-key="ChatDeleteTitle">Bu konuşma
    silinsin mi?</span> — <span class="ci-ui">'…' ve tüm mesajları, kanıtları ve alıntıları kalıcı olarak silinir.</span>).
-6. <span class="ci-ui" data-key="ChatDeleteAll">Tüm konuşmaları sil</span> (iki veya daha fazla konuşma olduğunda: <span class="ci-ui">… konuşmanın tümü kalıcı olarak
-   silinir.</span>) ve <span class="ci-ui">… gün boyunca etkinlik olmayan konuşmalar otomatik olarak silinir.</span>
+6. <span class="ci-ui" data-key="ChatDeleteAll">Tüm konuşmaları sil</span> (iki veya daha fazla konuşma olduğunda: <span class="ci-ui">Tüm … konuşman kalıcı olarak silinir.</span>) ve <span class="ci-ui">… gün boyunca etkinlik olmayan konuşmalar otomatik olarak silinir.</span>
    (yalnızca bir yönetici [sohbet ayarlarında](./local-ai-models#memory-settings) otomatik silmeyi açtıysa; varsayılan olarak bir konuşma, sen silene veya hesabın silinene kadar saklanır).
 
 Konuşmalar özeldir: yöneticiler dahil başka hiç kimse bunları göremez. Hiç konuşma olmadığında: <span class="ci-ui" data-key="ChatNoConversations">Henüz konuşma yok. Başlatmak için bir
