@@ -380,6 +380,35 @@ public sealed class PluginVersionLockstepTests
     // ---------------------------------------------------------------------------------------------------- cloud store
 
     [Fact]
+    public async Task Without_a_link_the_store_marks_the_packages_that_need_the_link_to_download()
+    {
+        await using var setup = await CreateAsync();
+        setup.Cloud.Plugins.Add(new FakeCloud.Plugin(FirstPartyId, "Lines pack", FreePlugin: true));
+        setup.Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.future", "Future pack", PackageVersion: Newer,
+            Versions: new[] { new { version = Newer, status = "withdrawn" } }));
+        setup.Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.retired", "Retired pack", State: "retired"));
+        setup.Cloud.Packages[FirstPartyId] = Package(FirstPartyId, Host, Host, setup.FirstPartyKey);
+
+        // Not linked: the compatible package (a free plugin too) needs the link; the blocked and the retired ones never offer a download.
+        var store = await setup.RunAsync<CloudStore, CloudService>(s => s.GetStoreAsync(TestEnvironment.Admin, Ct));
+        static (bool Downloadable, bool NeedsLink) Of(CloudStore list, string id)
+        {
+            var item = list.Plugins.Single(p => p.Id == id);
+            return (item.Downloadable, item.DownloadNeedsLink);
+        }
+        Assert.Equal((false, true), Of(store, FirstPartyId));
+        Assert.Equal((false, false), Of(store, "contextindex.future"));
+        Assert.Equal((false, false), Of(store, "contextindex.retired"));
+
+        // Linked: the same package is downloadable and needs nothing more.
+        await setup.LinkAsync();
+        store = await setup.RunAsync<CloudStore, CloudService>(s => s.GetStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal((true, false), Of(store, FirstPartyId));
+        Assert.Equal((false, false), Of(store, "contextindex.future"));
+        Assert.Equal((false, false), Of(store, "contextindex.retired"));
+    }
+
+    [Fact]
     public async Task The_store_lists_blocked_plugins_with_their_reason_and_blocks_download_trial_and_purchase()
     {
         await using var setup = await CreateAsync();

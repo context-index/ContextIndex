@@ -1,0 +1,47 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Cloud
+
+@* Why the store shows no download (owner order 2026-12-21): a store entry whose package could be downloaded (compatible, published, not
+   retired: CloudStoreItem.DownloadNeedsLink) while this server is not linked to a ContextIndex Cloud account. Downloads need the link (the
+   download session belongs to the account), so the hint says so and offers the existing device-flow link ("Link to an account", the same
+   action as the connection's button); while a link waits for its approval it points to the code instead. Nothing when linked or when no
+   entry would be downloadable. *@
+@if (Needed(Linked, Items))
+{
+    <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Link" Actions="@(CanLink ? linkButton : null)" data-testid="@TestId" data-ui-id="@UiId"
+             data-state="@(LinkPending ? "pending" : "not-linked")">
+        @L[LinkPending ? "CloudStoreNeedsLinkPending" : "CloudStoreNeedsLink"]
+    </Callout>
+}
+
+@code {
+    /// <summary>The store entries the hint is about (one entry in the detail view, the whole store in the cloud section).</summary>
+    [Parameter] public IEnumerable<CloudStoreItem>? Items { get; set; }
+
+    /// <summary>This server is linked to a ContextIndex Cloud account: no hint.</summary>
+    [Parameter] public bool Linked { get; set; }
+
+    /// <summary>A link can be started now (linking offered by the cloud, none waiting for its approval): the hint shows "Link to an account".</summary>
+    [Parameter] public bool CanLink { get; set; }
+
+    /// <summary>A link waits for its approval: the hint points to the code of the connection.</summary>
+    [Parameter] public bool LinkPending { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Starts the device-flow link (the cloud section's link action).</summary>
+    [Parameter] public EventCallback OnLink { get; set; }
+
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    [Parameter, EditorRequired] public string TestId { get; set; } = "";
+
+    /// <summary>The hint is shown: not linked, and at least one entry could be downloaded once linked.</summary>
+    public static bool Needed(bool linked, IEnumerable<CloudStoreItem>? items) => !linked && items?.Any(i => i.DownloadNeedsLink) == true;
+
+    private RenderFragment linkButton => @<Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Link" OnClick="OnLink" Disabled="Busy"
+                                                  data-testid="@(TestId + "-link")" data-ui-id="@(UiId + ".link")">@L["CloudLink"]</Button>;
+}
