@@ -68,7 +68,7 @@ instalação. Os comandos seguem o [README do pgvector](https://github.com/pgvec
 
 ### Windows (instalador EDB) {#windows-edb-installer}
 
-O instalador EDB do PostgreSQL não inclui o pgvector; compile-o a partir do código-fonte com as ferramentas Microsoft C++.
+O instalador EDB do PostgreSQL não inclui o pgvector; compila-o a partir do código-fonte com as ferramentas Microsoft C++.
 
 1. Instala as [ferramentas de compilação C++ do Visual Studio](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170#download-and-install-the-tools)
    (a carga de trabalho **Desktop development with C++**) e o [Git](https://git-scm.com/).
@@ -88,7 +88,7 @@ O instalador EDB do PostgreSQL não inclui o pgvector; compile-o a partir do có
 |---|---|
 | `Cannot open include file: 'postgres.h': No such file or directory` | `PGROOT` está incorreto: tem de ser a pasta da tua versão do PostgreSQL. |
 | `error C2196: case value '4' already used` | Utiliza a linha de comandos Native Tools **x64**, executa `nmake /F Makefile.win clean` e volta a compilar. |
-| `unresolved external symbol float_to_shortest_decimal_bufn` | PostgreSQL 17.0 a 17.2: atualize para a versão 17.3 ou posterior. |
+| `unresolved external symbol float_to_shortest_decimal_bufn` | PostgreSQL 17.0 a 17.2: atualiza para a versão 17.3 ou posterior. |
 | `Access is denied` | Executa a linha de comandos como administrador. |
 
 ### Debian e Ubuntu (APT) {#debian-and-ubuntu-apt}

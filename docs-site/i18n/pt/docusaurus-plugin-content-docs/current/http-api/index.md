@@ -122,7 +122,7 @@ MCP; estão descritos em [MCP remoto por HTTP](../mcp/remote-mcp.md).
 - **Sem cache.** As respostas de `/api`, `/mcp` e `/connect` incluem `Cache-Control: no-store`.
 - **Autorização por projeto.** A autorização de cada projeto é verificada individualmente e os dados são lidos da respetiva base de dados. Um projeto que não podes ler
   comporta-se como um projeto inexistente (`404`), e uma pesquisa em vários projetos só devolve resultados de projetos com acesso de leitura.
-- **Operações demoradas** (indexação, mudanças de base de dados, transferências de modelos) iniciam uma tarefa em segundo plano e respondem com `202 Accepted`; acompanhe a tarefa através
+- **Operações demoradas** (indexação, mudanças de base de dados, transferências de modelos) iniciam uma tarefa em segundo plano e respondem com `202 Accepted`; acompanha a tarefa através
   do respetivo endpoint de estado.
 - **Parâmetros repetidos.** Os parâmetros como `project` e `kind` podem ser repetidos (`project=shop&project=erp`), com um máximo de 50 valores cada.
 
@@ -236,7 +236,7 @@ $run.status   # Queued
 ```
 
 A resposta é `202 Accepted` com a execução (`id`, `status` `Queued`, `trigger` `Api`). `{"fullRebuild": true}` reconstrói todo o
-índice. Acompanhe a execução com `GET /api/v1/indexing/status?projectId=shop-docs` (também com uma chave de API) ou
+índice. Acompanha a execução com `GET /api/v1/indexing/status?projectId=shop-docs` (também com uma chave de API) ou
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 O cabeçalho `Location` da resposta aponta para `GET /api/v1/monitoring/indexing/runs/{runId}`: o estado da execução, os tempos e o progresso

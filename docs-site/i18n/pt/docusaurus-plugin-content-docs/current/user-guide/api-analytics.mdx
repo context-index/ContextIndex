@@ -175,7 +175,7 @@ Avisos acima dos indicadores:
 |---|---|
 | <span class="ci-msg">A taxa de erros de … está acima do limiar configurado.</span> | Pelo menos o número mínimo de pedidos (predefinição de 20) e uma taxa de erros igual ou superior ao limiar (predefinição de 10 %) das [Definições de monitorização](../administration/monitoring). |
 | <span class="ci-msg">A latência P95 de … está acima do limiar configurado.</span> | O percentil 95 é igual ou superior ao limiar de pedido lento (predefinição de 3000 ms). |
-| <span class="ci-msg" data-key="AnalyticsTruncated">Corresponderam mais intervalos do que é possível analisar; restrinja o intervalo de tempo ou os filtros para obter resultados completos.</span> | Um número muito elevado de combinações de endpoints, autores de chamadas e projetos no intervalo. Restrinja o intervalo ou os filtros. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">Corresponderam mais intervalos do que é possível analisar; restringe o intervalo de tempo ou os filtros para obter resultados completos.</span> | Um número muito elevado de combinações de endpoints, autores de chamadas e projetos no intervalo. Restringe o intervalo ou os filtros. |
 
 ### Gráficos {#charts}
 
@@ -232,9 +232,9 @@ mesmos agregados que a página, nunca o conteúdo dos pedidos.
 
 - **Uma integração comunica erros.** Filtra pela respetiva chave de API e agrupa por <span class="ci-ui" data-key="GroupBy_status">Código de estado</span>: `401` indica uma chave errada ou
   revogada, `403` uma chave sem acesso ao projeto, `404` um projeto ou documento que não existe, `429` o limite de pedidos.
-- **Uma integração lenta.** Agrupe por <span class="ci-ui" data-key="GroupBy_operation">Endpoint / ferramenta</span> e observe *Mais lentos por*: um endpoint de pesquisa com um
+- **Uma integração lenta.** Agrupa por <span class="ci-ui" data-key="GroupBy_operation">Endpoint / ferramenta</span> e observa *Mais lentos por*: um endpoint de pesquisa com um
   P95 elevado indica normalmente páginas de resultados grandes ou um projeto numa base de dados sobrecarregada.
-- **Que chaves ainda estão a ser utilizadas?** Agrupe por <span class="ci-ui" data-key="ApiKey">Chave de API</span> ao longo de <span class="ci-ui" data-key="Range90d">90 dias</span>: uma chave
+- **Que chaves ainda estão a ser utilizadas?** Agrupa por <span class="ci-ui" data-key="ApiKey">Chave de API</span> ao longo de <span class="ci-ui" data-key="Range90d">90 dias</span>: uma chave
   sem pedidos pode ser revogada em [Acesso à API](./api-access).
 - **Um pico na noite passada.** Escolhe *Personalizado* para um intervalo em torno dessa hora e compara *Pedidos e erros* com a *Tendência da latência*.
 

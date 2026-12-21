@@ -90,7 +90,7 @@ Recomendado: verifica a assinatura de `SHA256SUMS.txt` com cosign e, opcionalmen
 
 ## 2. Extrair {#2-extract}
 
-Extraia o arquivo para uma pasta própria, por exemplo em `%LOCALAPPDATA%\Programs`:
+Extrai o arquivo para uma pasta própria, por exemplo em `%LOCALAPPDATA%\Programs`:
 
 ```powershell
 $target = "$env:LOCALAPPDATA\Programs\ContextIndex"
@@ -161,13 +161,13 @@ Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigge
 
 - `-ExecutionTimeLimit 0` remove o limite predefinido de três dias, após o qual o Windows pararia a tarefa.
 - A tarefa é executada com a tua conta, na tua sessão: o diretório de dados, o conjunto de chaves e a GPU são os mesmos que quando inicias o programa
-  manualmente. Abre-se uma janela de consola no início de sessão; minimize-a.
+  manualmente. Abre-se uma janela de consola no início de sessão; minimiza-a.
 - Para-a com `Stop-ScheduledTask ContextIndex` e remove-a com `Unregister-ScheduledTask ContextIndex`.
 
 ## Executar como serviço do Windows {#run-as-a-windows-service}
 
 O anfitrião web é executado nativamente como serviço do Windows: comunica o seu estado ao Gestor de Controlo de Serviços, utiliza a pasta de
-`ContextIndex.Web.exe` como raiz de conteúdo e também escreve avisos e erros no Registo de Eventos. Extraia o arquivo para uma
+`ContextIndex.Web.exe` como raiz de conteúdo e também escreve avisos e erros no Registo de Eventos. Extrai o arquivo para uma
 pasta acessível a todo o computador (por exemplo, `C:\Program Files\ContextIndex`) e, em seguida, num PowerShell **com privilégios elevados**:
 
 ```powershell
@@ -205,14 +205,14 @@ regra de firewall.
 ou define a variável de ambiente `ASPNETCORE_URLS`. Se a porta estiver ocupada, o arranque falha com um erro *address already in use* do
 servidor web; escolhe outra porta.
 
-**Acesso a partir de outros computadores.** Isto transforma uma instalação pessoal num servidor. Prefira uma configuração de equipa adequada (modo Central por trás de um
+**Acesso a partir de outros computadores.** Isto transforma uma instalação pessoal num servidor. Prefere uma configuração de equipa adequada (modo Central por trás de um
 proxy inverso com HTTPS, consulta [Modos de implementação](../administration/deployment-modes)). Se, ainda assim, pretenderes experimentar numa rede de
 confiança:
 
-1. Escute em todas as interfaces: `--urls http://0.0.0.0:5184`.
+1. Escuta em todas as interfaces: `--urls http://0.0.0.0:5184`.
 2. Permite o nome de anfitrião que os outros utilizam: no modo Local, apenas são aceites `localhost`, `127.0.0.1` e `[::1]`; qualquer outro nome de anfitrião recebe
    *400 Bad Request*. Define `AllowedHosts`, por exemplo `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
-3. Permita a porta na firewall (como administrador):
+3. Permite a porta na firewall (como administrador):
    `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
 4. A configuração inicial necessita do token de configuração da consola ou do registo (a partir de qualquer computador); uma tentativa de início de sessão a partir de outro computador conta
    para o bloqueio (5 palavras-passe erradas bloqueiam a conta durante 15 minutos).

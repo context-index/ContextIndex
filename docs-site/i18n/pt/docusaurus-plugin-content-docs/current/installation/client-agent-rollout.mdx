@@ -1,6 +1,6 @@
 ---
 title: "Implementar o agente cliente (Windows)"
-description: "Distribua o pacote do Windows Installer do agente cliente com o Intune ou a Política de Grupo: propriedades MSI, instalação por utilizador ou por computador, códigos de registo, definições bloqueadas e o modelo administrativo."
+description: "Distribui o pacote do Windows Installer do agente cliente com o Intune ou a Política de Grupo: propriedades MSI, instalação por utilizador ou por computador, códigos de registo, definições bloqueadas e o modelo administrativo."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -16,7 +16,7 @@ desligado por predefinição.
 O pacote **não tem assinatura de código**, tal como o próprio agente. Verifica-o com o `SHA256SUMS.txt` assinado da versão
 ([Verificar uma transferência](./verify-download)) antes de o carregar para o Intune ou para uma partilha de software. As implementações
 através do Intune ou da Política de Grupo não apresentam o SmartScreen; se utilizares o AppLocker ou o Windows Defender Application
-Control, permita o agente pelo respetivo caminho ou hash.
+Control, permite o agente pelo respetivo caminho ou hash.
 
 ## O que o pacote faz {#what-it-does}
 
@@ -80,7 +80,7 @@ contextindex agents codes create --user jane --purpose installer
 ```
 
 Por isso, um único código não pode ligar muitos computadores. Para uma implementação alargada, distribui o pacote apenas com
-`SERVER_URL` (ou bloqueie o endereço, ver abaixo): cada utilizador liga-se então uma vez com um código do painel
+`SERVER_URL` (ou bloqueia o endereço, ver abaixo): cada utilizador liga-se então uma vez com um código do painel
 (<span class="ci-ui" data-key="NavClientAgent">Agente cliente</span>, depois `contextindex-agent enroll --code …`), e o agente que já
 está em execução em segundo plano deteta o registo no espaço de um minuto. Utiliza `ENROLL_CODE` para instalações específicas, por
 exemplo quando o suporte técnico prepara o computador de um utilizador.

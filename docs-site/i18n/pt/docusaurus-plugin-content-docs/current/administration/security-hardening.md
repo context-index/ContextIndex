@@ -39,7 +39,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 - Define `ContextIndex__PublicBaseUrl` com o endereço externo. Esta definição fixa o emissor OAuth e o recurso MCP; sem ela, são obtidos
   a partir do cabeçalho `Host` do pedido.
 - Define `AllowedHosts` com os nomes do servidor (por exemplo, `contextindex.example.org`) para que os pedidos dirigidos a outros nomes de anfitrião sejam recusados.
-- Não exponha o servidor à Internet a menos que seja necessário; uma VPN ou uma rede interna é a opção mais segura por predefinição.
+- Não exponhas o servidor à Internet a menos que seja necessário; uma VPN ou uma rede interna é a opção mais segura por predefinição.
 
 ### Início de sessão e acesso {#sign-in-and-access}
 
@@ -47,7 +47,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
   `MaintainerGroups`). Mantém `AutoProvisionUsers` ativado apenas se todos os membros do diretório puderem iniciar sessão como Leitor.
 - Mantém um número reduzido de administradores, atribui aos responsáveis de manutenção a permissão *Gerir* apenas nos respetivos projetos e concede a permissão *Ler* por projeto ou grupo,
   em vez de a conceder para todos os projetos ([Utilizadores e acesso](./users-and-access)).
-- Para as contas locais, exija um segundo fator pelo menos aos administradores em [Métodos de início de sessão](./sign-in-methods); prefira chaves de acesso e
+- Para as contas locais, exige um segundo fator pelo menos aos administradores em [Métodos de início de sessão](./sign-in-methods); prefere chaves de acesso e
   aplicações de autenticação e deixa o SMS desativado, a menos que não exista uma opção melhor. Disponibiliza HTTPS com um nome de anfitrião para que as chaves de acesso funcionem e define o
   identificador da entidade confiadora (`PublicBaseUrl` ou `ContextIndex:Passkeys`) antes de os utilizadores registarem chaves de acesso.
 - Configura e testa o e-mail ([Notificações](./notifications#e-mail-smtp)) para que os utilizadores possam repor as palavras-passe esquecidas por si próprios e mantém pelo
@@ -78,7 +78,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 - Utiliza PostgreSQL para um servidor de equipa, com uma função própria para o ContextIndex, em vez do superutilizador.
 - Para as bases de dados dos projetos, utiliza uma função de aprovisionamento com `CREATEDB` (sem privilégios de superutilizador) e uma **função de execução** separada sem essa permissão
   ([Ligações de base de dados](./database-connections)). O ContextIndex lê e escreve nas bases de dados dos projetos apenas com a função de execução.
-- Encripte a ligação ao servidor de base de dados: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> em *Exigir* com
+- Encripta a ligação ao servidor de base de dados: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> em *Exigir* com
   <span class="ci-ui" data-key="CertificateValidation">Validação de certificados</span> em *Autoridade de certificação e nome do anfitrião*, e o certificado de raiz do servidor em
   `<data>/certificates` quando não estiver no arquivo de certificados fidedignos do sistema.
 - Mantém a cadeia de ligação numa variável de ambiente ou num cofre de segredos, nunca em `appsettings.json` sob controlo de versões.
@@ -87,7 +87,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 
 ### Segredos e o conjunto de chaves {#secrets-and-the-key-ring}
 
-- Restrinja o [diretório de dados](./data-directory) à conta do serviço: contém a base de dados, os espelhos e o conjunto de chaves.
+- Restringe o [diretório de dados](./data-directory) à conta do serviço: contém a base de dados, os espelhos e o conjunto de chaves.
 - No Linux e no macOS, configura `ContextIndex:DataProtection:CertificatePath` (PFX) para que o conjunto de chaves seja encriptado em repouso. No Windows,
   o DPAPI protege-o para a conta do serviço; mantém essa conta ao migrar.
 - Opcionalmente, atribui certificados próprios ao servidor OAuth (`ContextIndex:OAuth:SigningCertificatePath`,
@@ -99,7 +99,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 - Ambientes isolados da rede ou regulamentados: `ContextIndex:Updates:Allowed=false` (a verificação de atualizações está ativada por predefinição), `ContextIndex:Chat:WebSearchAllowed=false`, as
   estatísticas de utilização desativadas ([Estatísticas de utilização anónimas](./usage-statistics), ou `ContextIndex:UsageStatistics:Endpoint` definido com um
   valor vazio), e `ContextIndex:Models:DownloadBaseUrl` e `ContextIndex:Chat:DownloadBaseUrl` a apontar para um espelho interno.
-- Restrinja as transferências de modelos a anfitriões em que confia (`ContextIndex:Chat:AllowedDownloadHosts`).
+- Restringe as transferências de modelos a anfitriões em que confias (`ContextIndex:Chat:AllowedDownloadHosts`).
 - Utiliza endpoints HTTPS para webhooks e TLS para SMTP ([Notificações](./notifications)).
 - O ONNX Runtime, que executa os modelos de embedding locais, recolhe por predefinição, nas suas compilações oficiais, dados de utilização para a Microsoft. O ContextIndex desativa esta recolha antes de o ONNX Runtime arrancar em Linux e macOS e nas compilações para Windows com o runtime de CPU. A compilação predefinida para Windows (DirectML) não tem esse interruptor: o seu evento de arranque (versão do runtime, CPU, memória) continua a ser escrito no rastreio de eventos do Windows; os eventos seguintes estão desativados.
 

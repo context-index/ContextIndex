@@ -172,7 +172,7 @@ Um plugin de análise pode criar relações para um projeto ligado. Quando não 
 | Mensagem | Causa | Solução |
 |---|---|---|
 | `SqliteException: SQLite Error 13: 'database or disk is full'.` | A unidade do diretório de dados está cheia. | Liberta espaço (as cópias de segurança antigas em `<data>/backups` nunca são eliminadas automaticamente). |
-| `SQLite Error 5: 'database is locked'.` | Outro programa mantém o ficheiro da base de dados bloqueado (ferramenta de cópia de segurança, antivírus, cliente de sincronização). | Exclua o diretório de dados desses programas. |
+| `SQLite Error 5: 'database is locked'.` | Outro programa mantém o ficheiro da base de dados bloqueado (ferramenta de cópia de segurança, antivírus, cliente de sincronização). | Exclui o diretório de dados desses programas. |
 | `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | Não é possível aceder ao servidor PostgreSQL ou a ligação guardada está incorreta. | [As verificações da ligação PostgreSQL falham](./postgresql-connection). |
 | `The PostgreSQL database of project '<id>' cannot be opened: no PostgreSQL connection profile is configured.` | A ligação em Ligações de base de dados foi removida. | Guarda-a novamente. |
 | `Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).` | Todos os lugares disponíveis para bases de dados estiveram ocupados durante um minuto. | Tenta novamente; aumenta o limite dentro do [orçamento de ligações](../installation/postgresql#the-connection-budget). |

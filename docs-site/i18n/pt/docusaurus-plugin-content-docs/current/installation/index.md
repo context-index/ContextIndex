@@ -44,7 +44,7 @@ O diretório de dados predefinido:
 | Docker | `/data` no contentor (o volume `contextindex-data`) |
 
 A predefinição depende da **conta de utilizador** que executa o ContextIndex. Para utilizar outra pasta, define a variável de ambiente
-`ContextIndex__DataDirectory` (ou `CONTEXTINDEX_DATA`) para o anfitrião web **e** para a CLI e o servidor MCP, ou passe `--data <folder>`
+`ContextIndex__DataDirectory` (ou `CONTEXTINDEX_DATA`) para o anfitrião web **e** para a CLI e o servidor MCP, ou passa `--data <folder>`
 à CLI.
 
 ## Pacotes de instalação {#installer-packages}
@@ -131,7 +131,7 @@ iniciares pela primeira vez (consulta [Windows](./installation/windows#smartscre
 4. Opcional: transfere o modelo de embedding (IA → Modelos e embeddings) para a pesquisa semântica.
 5. Adiciona projetos, indexa-os e liga os teus agentes de programação ([Início rápido](./getting-started/quick-start)).
 6. Para utilização permanente: executa o ContextIndex [como serviço](./administration/running-as-a-service) (`contextindex service install` no
-   Windows e no Linux) ou no início de sessão, e planeie [cópias de segurança](./installation/backup-and-restore).
+   Windows e no Linux) ou no início de sessão, e planeia [cópias de segurança](./installation/backup-and-restore).
 
 ## Páginas desta secção {#pages-of-this-section}
 

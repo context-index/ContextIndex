@@ -127,7 +127,7 @@ Por predefinição (`ContextIndex:Plugins:PackageInstallAvailable = true`), a se
 
 | Elemento | O que faz |
 |---|---|
-| <span class="ci-ui" data-key="PluginUploadTitle">Largue aqui um pacote de plugin (.cipkg)</span> | Larga o ficheiro ou seleciona <span class="ci-ui" data-key="PluginUploadChoose">Escolher pacote…</span>. <span class="ci-ui" data-key="PluginUploadHint">Ou escolhe um ficheiro. O pacote é validado e a assinatura do editor é verificada; nada é executado até ser aprovado. Depois de aprovadas, as atualizações substituem a versão em execução sem reinício.</span> |
+| <span class="ci-ui" data-key="PluginUploadTitle">Larga aqui um pacote de plugin (.cipkg)</span> | Larga o ficheiro ou seleciona <span class="ci-ui" data-key="PluginUploadChoose">Escolher pacote…</span>. <span class="ci-ui" data-key="PluginUploadHint">Ou escolhe um ficheiro. O pacote é validado e a assinatura do editor é verificada; nada é executado até ser aprovado. Depois de aprovadas, as atualizações substituem a versão em execução sem reinício.</span> |
 | <span class="ci-ui">Pacotes até … MB.</span> | `ContextIndex:Plugins:MaxPackageSizeMegabytes`, predefinição 64 (1–512). Para um ficheiro maior: <span class="ci-msg">O pacote tem mais de … MB.</span> |
 | Progresso | <span class="ci-ui">A carregar …: … de …</span>, depois <span class="ci-ui" data-key="PluginUploadValidating">A validar o pacote…</span> |
 | Resultado | <span class="ci-ui">… … foi instalado. Revê-o e aprova-o para o ativar.</span>; para uma atualização, <span class="ci-ui">Foi instalada a versão … de …. A versão em execução mantém-se ativa até a atualização ser aprovada.</span>; para os mesmos ficheiros, <span class="ci-ui">… … já está instalado com exatamente estes ficheiros.</span> A caixa de diálogo de aprovação abre-se logo após o carregamento. |
@@ -293,7 +293,7 @@ Cada linha e cada página de um plugin oferece um passo seguinte adequado ao est
   reinício.</span> ou <span class="ci-ui">… foi removido; disponibiliza serviços e permanece ativo até o ContextIndex ser
   reiniciado.</span>
 
-Após uma alteração dos analisadores, a página sugere <span class="ci-ui" data-key="PluginReindexRecommended">Os analisadores foram alterados. Indexe novamente os projetos para que os ficheiros existentes
+Após uma alteração dos analisadores, a página sugere <span class="ci-ui" data-key="PluginReindexRecommended">Os analisadores foram alterados. Indexa novamente os projetos para que os ficheiros existentes
 sejam analisados com os plugins atuais.</span> com <span class="ci-ui" data-key="PluginReindexAll">Indexar novamente todos os projetos</span> e <span class="ci-ui" data-key="ChatMemoryDismiss">Ignorar</span>.
 Após uma atualização, uma revogação ou uma remoção sem reinício, a versão anterior permanece em memória até ao reinício do ContextIndex; a página mostra <span class="ci-ui" data-key="PluginUnloadPendingTitle">Descarregamento pendente – é necessário reiniciar para libertar a memória.</span>
 

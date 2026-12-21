@@ -75,6 +75,10 @@ public sealed partial class FormOfAddressTests
         "Renomeie", "Reponha", "Resolva", "Responda", "Restaure", "Retome", "Revogue", "Solte", "Submeta", "Toque", "Traga", "Lembre",
         "Abandone", "Acrescente", "Ajude", "Analise", "Anote", "Considere", "Desbloqueie", "Desfaça", "Efetue", "Elabore", "Expanda",
         "Garanta", "Identifique", "Ignore", "Informe", "Modifique", "Monitorize", "Reindexe", "Repare",
+        "Aceda", "Acompanhe", "Administre", "Agrupe", "Amplie", "Aponte", "Assinale", "Autorize", "Bloqueie", "Comunique", "Confie",
+        "Decida", "Declare", "Encripte", "Encurte", "Esvazie", "Examine", "Exclua", "Exija", "Exponha", "Extraia", "Fale", "Fique",
+        "Integre", "Invoque", "Liberte", "Liste", "Oculte", "Omita", "Permita", "Planeie", "Prefira", "Proíba", "Publique", "Recarregue",
+        "Refine", "Reformule", "Regenere", "Restrinja", "Sobreponha", "Subscreva", "Traduza", "Vincule",
     ];
 
     /// <summary>
@@ -87,7 +91,7 @@ public sealed partial class FormOfAddressTests
     private static readonly string[] PortugueseNotMidSentence =
     [
         "clique", "escolha", "peça", "prima", "ignore", "informe", "repare", "anote", "considere", "use", "continue", "pare", "corra",
-        "importe", "garanta", "ligue", "deixe", "ajude", "lembre", "compare", "conclua",
+        "importe", "garanta", "ligue", "deixe", "ajude", "lembre", "compare", "conclua", "fale", "declare",
     ];
 
     /// <summary>Formal reflexive imperatives (tu: certifica-te, lembra-te, regista-te).</summary>
@@ -107,7 +111,7 @@ public sealed partial class FormOfAddressTests
     ];
 
     private static string Imperatives(string[] words) =>
-        SentenceStart + @"(?:(?-i:" + string.Join("|", words) + @")|(?-i:No|Não|Non)\s+(?-i:" + string.Join("|", words.Select(w => w.ToLowerInvariant())) + @"))(?!\p{L})";
+        SentenceStart + @"(?:(?-i:" + string.Join("|", words) + @")|(?-i:No|Não|Non|Nunca)\s+(?-i:" + string.Join("|", words.Select(w => w.ToLowerInvariant())) + @"))(?!\p{L})";
 
     /// <summary>
     /// The formal markers of each language: words that only the formal register uses. Words that are also the third person of a
@@ -237,6 +241,7 @@ public sealed partial class FormOfAddressTests
     [InlineData("pt", "Deseja eliminar o projeto?", true)]
     [InlineData("pt", "Não feche esta janela.", true)]
     [InlineData("pt", "Por favor, aguarde.", true)]
+    [InlineData("pt", "- Exija TLS e prefira chaves de acesso. Nunca publique as portas.", true)]
     [InlineData("pt", "Guarde a chave e aceite-a no cliente.", true)]
     [InlineData("pt", "O servidor recusou o pedido. Peça a um administrador que instale e ative o plugin.", true)]
     [InlineData("pt", "Abre a página e clica em «Guardar». Instala-o e certifica-te de que o servidor está em execução.", false)]

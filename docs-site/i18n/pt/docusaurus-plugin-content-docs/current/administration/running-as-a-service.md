@@ -51,7 +51,7 @@ no respetivo registo:
 | Docker | `docker logs <container>` ou `docker compose logs contextindex` |
 
 O token é válido durante 30 minutos. Para obter um novo, seleciona <span class="ci-ui" data-key="SetupTokenRequest">Pedir um novo token</span> na página de configuração (o token aparece
-no registo), ou emita um no servidor **como a conta do serviço**, com o diretório de dados do serviço, para que seja emitido para a
+no registo), ou emite um no servidor **como a conta do serviço**, com o diretório de dados do serviço, para que seja emitido para a
 instalação correta:
 
 ```bash
@@ -180,7 +180,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 início de sessão), adiciona-o ao grupo `render` (acesso à GPU, vê abaixo; `video` em sistemas sem `render`), cria o diretório de dados
 (`--data`, predefinição `/var/lib/contextindex`, modo `0700`), escreve `/etc/systemd/system/contextindex.service` a partir da unidade de exemplo com
 os caminhos desta instalação e executa `systemctl daemon-reload` e `systemctl enable --now contextindex.service`. Sem root, escreve
-a unidade na pasta atual e apresenta estes comandos para execução com `sudo`. Passe `--web` com a ligação `current`, como acima: sem esta opção, a
+a unidade na pasta atual e apresenta estes comandos para execução com `sudo`. Passa `--web` com a ligação `current`, como acima: sem esta opção, a
 unidade aponta para a pasta da versão a partir da qual a CLI é executada.
 
 **Atualização:** extrai a nova versão, altera a ligação e executa `sudo systemctl restart contextindex`.
@@ -251,7 +251,7 @@ existe (`--user` para outro; um grupo com o mesmo nome, sem shell de início de 
 predefinição `/Library/Application Support/ContextIndex`, modo `0700`) e o ficheiro de registo `/Library/Logs/ContextIndex/contextindex.log`
 (legível apenas pelo utilizador do serviço, numa pasta que pertence a root), escreve `/Library/LaunchDaemons/local.contextindex.plist` a partir do
 exemplo com os caminhos desta instalação e executa `launchctl enable` e `launchctl bootstrap system …`. O daemon inicia com o computador,
-sem sessão iniciada. Passe `--web` com a ligação `current`, como acima: sem esta opção, a lista de propriedades aponta para a pasta da versão a partir da qual a CLI
+sem sessão iniciada. Passa `--web` com a ligação `current`, como acima: sem esta opção, a lista de propriedades aponta para a pasta da versão a partir da qual a CLI
 é executada.
 
 **Atualização:** extrai a nova versão, altera a ligação e executa `sudo launchctl kickstart -k system/local.contextindex`.

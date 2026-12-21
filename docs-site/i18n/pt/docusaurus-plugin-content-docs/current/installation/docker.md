@@ -242,7 +242,7 @@ Os modelos são guardados num volume próprio, `contextindex-models`, pelo que s
 | `restart: unless-stopped`, `stop_grace_period: 30s` | | Reinicia após uma falha ou um reinício do sistema; 30 s para terminar corretamente. |
 | Verificação de estado | `/health`, intervalo de 30 s, período de arranque de 60 s | |
 
-:::danger[Portas: nunca publique em todas as interfaces por acidente]
+:::danger[Portas: nunca publiques em todas as interfaces por acidente]
 
 Dentro do contentor, o servidor escuta em todas as interfaces do contentor (necessário para a publicação de portas). O que o **anfitrião**
 expõe é determinado pelo mapeamento de portas: `docker run -p 8080:8080 …` publica o ContextIndex em **todas** as interfaces do anfitrião, e
@@ -335,7 +335,7 @@ Seleciona <span class="ci-ui" data-key="ObsTestConnection">Testar ligação</spa
 <span class="ci-ui" data-key="CheckUnknown">Desconhecido – não testado</span> com TLS desativado). Depois, escolhe PostgreSQL como predefinição para novos projetos na mesma
 página. Consulta [PostgreSQL com pgvector](./postgresql) e [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection).
 
-A porta do PostgreSQL não é publicada no anfitrião. Administre o servidor através do contentor:
+A porta do PostgreSQL não é publicada no anfitrião. Administra o servidor através do contentor:
 
 ```bash
 docker compose $F exec postgres psql -U postgres -d contextindex

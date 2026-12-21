@@ -72,7 +72,7 @@ A estrutura habitual, com `command` e `args`:
 ```
 
 - Com um pacote de versão, utiliza o caminho completo de `cli/contextindex` (Windows: `cli\\contextindex.exe` em JSON), a menos que a pasta esteja no
-  `PATH`. Omita `env` quando o diretório de dados predefinido for o correto.
+  `PATH`. Omite `env` quando o diretório de dados predefinido for o correto.
 - A partir de uma cópia do código-fonte: `"command": "dotnet"`, `"args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]`. O primeiro
   arranque compila o projeto, o que pode demorar mais do que o cliente espera; compila uma vez antecipadamente ou publica a CLI.
 - Com a [ferramenta .NET](./index.md#net-tool), `contextindex` fica no `PATH` após `dotnet tool install -g`; mantém-na na mesma
@@ -105,7 +105,7 @@ linhas de stderr no seu registo MCP.
 :::tip[O agente não vê projetos]
 
 O servidor lê apenas os projetos do **seu** diretório de dados e da sua base de dados. Se `get_project_information` não devolver nenhum, o servidor
-está a utilizar um diretório de dados diferente do da aplicação web: compare `dataDirectory` e `database` de `contextindex info`, executado no mesmo
+está a utilizar um diretório de dados diferente do da aplicação web: compara `dataDirectory` e `database` de `contextindex info`, executado no mesmo
 ambiente que o cliente, com os dados em *Administração → Base de dados* na aplicação web.
 
 :::

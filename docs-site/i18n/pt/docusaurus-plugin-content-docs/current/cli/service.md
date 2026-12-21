@@ -40,7 +40,7 @@ sem `install`, `uninstall` ou `status` apresenta as instruções de utilização
 
 Executa-o num terminal **com privilégios elevados** (*Executar como administrador*). Sem direitos de administrador, `install` e `uninstall` param com
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
-administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extraia o arquivo da versão para uma pasta acessível a todo o sistema,
+administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extrai o arquivo da versão para uma pasta acessível a todo o sistema,
 como `C:\Program Files\ContextIndex`: normalmente, a conta do serviço não consegue ler pastas dentro de um perfil de utilizador, e o comando
 avisa quando o anfitrião web se encontra em `C:\Users\`.
 
@@ -171,7 +171,7 @@ Service contextindex.service: active (running)
 
 O comando precisa de **root**: executa-o com `sudo`. Sem root, `install` e `uninstall` param com
 <span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
-(ou <span class="ci-msg">Removing a launchd daemon needs root. …</span>) e não escrevem nada. Extraia o arquivo da versão em
+(ou <span class="ci-msg">Removing a launchd daemon needs root. …</span>) e não escrevem nada. Extrai o arquivo da versão em
 `/opt/contextindex` e indica em `--web` a ligação `current` da [estrutura recomendada](../administration/running-as-a-service.md#macos-launchd):
 o utilizador do serviço não consegue ler pastas dentro da tua pasta pessoal, e o comando avisa quando o anfitrião web se encontra em `/Users`.
 

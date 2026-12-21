@@ -184,13 +184,13 @@
   <data name="Model_files_802ee412" xml:space="preserve"><value>Ficheiros de modelos</value></data>
   <data name="Models_d17d2d78" xml:space="preserve"><value>Modelos</value></data>
   <data name="Name_of_a_credential_c9b577c0" xml:space="preserve"><value>Nome de uma credencial que o plugin declara (credential:&lt;name&gt; em GET /api/v1/admin/plugins/permissions/{pluginId}).</value></data>
-  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>Apenas transferências deste tipo; omita para todos os tipos.</value></data>
+  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>Apenas transferências deste tipo; omite para todos os tipos.</value></data>
   <data name="Only_entries_of_this_28514df8" xml:space="preserve"><value>Apenas entradas desta coleção.</value></data>
   <data name="Only_entries_whose_key_604d8649" xml:space="preserve"><value>Apenas entradas cuja chave começa por este texto.</value></data>
   <data name="Only_entries_with_this_37d05380" xml:space="preserve"><value>Apenas entradas com esta etiqueta.</value></data>
   <data name="Only_the_plugin_wide_c2d89722" xml:space="preserve"><value>Apenas as entradas do plugin inteiro (não as de um projeto).</value></data>
   <data name="Other_files_f456eff6" xml:space="preserve"><value>Outros ficheiros</value></data>
-  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>Cursor de paginação: next da página anterior; omita para a primeira página.</value></data>
+  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>Cursor de paginação: next da página anterior; omite para a primeira página.</value></data>
   <data name="Plugin_id_id_in_06e21dd9" xml:space="preserve"><value>ID do plugin (id no manifesto do plugin e na loja da nuvem).</value></data>
   <data name="Prepared_index_bundles_853b3bf8" xml:space="preserve"><value>Pacotes de índice preparados</value></data>
   <data name="Seconds_of_in_memory_567ce5d7" xml:space="preserve"><value>Segundos de amostras em memória abrangidos pela utilização média de cada dispositivo (1-900).</value></data>
@@ -378,7 +378,7 @@
   <data name="Last_7_days_0603deca" xml:space="preserve"><value>Últimos 7 dias</value></data>
   <data name="Last_90_days_9902d7ae" xml:space="preserve"><value>Últimos 90 dias</value></data>
   <data name="Last_hour_a8dfe9d8" xml:space="preserve"><value>Última hora</value></data>
-  <data name="Last_line_to_return_4534b0b9" xml:space="preserve"><value>Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.</value></data>
+  <data name="Last_line_to_return_4534b0b9" xml:space="preserve"><value>Última linha a devolver (inclusive). Omite para ler maxLines linhas a partir de startLine.</value></data>
   <data name="Last_year_58227547" xml:space="preserve"><value>Último ano</value></data>
   <data name="Least_certain_facts_to_2a78906b" xml:space="preserve"><value>Factos menos certos a utilizar.</value></data>
   <data name="Lines_per_page_when_1752769e" xml:space="preserve"><value>Linhas por página quando endLine é omitido (predefinição 400, no máximo 2000).</value></data>
@@ -806,13 +806,13 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>Um OpenTelemetry Collector local, com os cabeçalhos mantidos</value></data>
   <data name="A_local_folder_2856f09e" xml:space="preserve"><value>Uma pasta local</value></data>
   <data name="A_network_share_6c54db16" xml:space="preserve"><value>Uma partilha de rede</value></data>
-  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Caminho absoluto da pasta (local, unidade mapeada ou partilha UNC); omita para a pasta predefinida.</value></data>
+  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Caminho absoluto da pasta (local, unidade mapeada ou partilha UNC); omite para a pasta predefinida.</value></data>
   <data name="Application_log_61d83bc0" xml:space="preserve"><value>Registo da aplicação</value></data>
   <data name="Application_log_files_before_657a706b" xml:space="preserve"><value>Ficheiros do registo da aplicação anteriores a um dia</value></data>
   <data name="Background_work_db08291c" xml:space="preserve"><value>Trabalho em segundo plano</value></data>
   <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV para folhas de cálculo</value></data>
   <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>Apenas erros críticos</value></data>
-  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Cursor da entrada mais recente já mostrada (latest da chamada anterior); omita para o ficheiro mais recente.</value></data>
+  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Cursor da entrada mais recente já mostrada (latest da chamada anterior); omite para o ficheiro mais recente.</value></data>
   <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Depuração e superior</value></data>
   <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>Eliminar ficheiros de registo (todos ou os dos dias anteriores a olderThan) após a confirmação escrita "DELETE"; fica registado no registo de auditoria.</value></data>
   <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>Transferir as entradas filtradas como JSON Lines (format=jsonl) ou CSV para folhas de cálculo (format=csv); auditado.</value></data>

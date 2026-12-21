@@ -248,7 +248,7 @@ ativa o pgvector, cria uma tabela, concede acesso à função de execução, esc
 
 | Estado | Mensagem | Solução |
 |---|---|---|
-| Desconhecido | <span class="ci-msg" data-key="Svc_PgProbeNotAuthorized">Não executado. Autorize o teste de aprovisionamento para criar e remover uma base de dados temporária.</span> | Não solicitado (sempre na configuração inicial, ao guardar e na verificação automática). |
+| Desconhecido | <span class="ci-msg" data-key="Svc_PgProbeNotAuthorized">Não executado. Autoriza o teste de aprovisionamento para criar e remover uma base de dados temporária.</span> | Não solicitado (sempre na configuração inicial, ao guardar e na verificação automática). |
 | Desconhecido | <span class="ci-msg" data-key="Svc_PgProbeNoCreateDb">Não executado (esta função não pode criar bases de dados).</span> | Falta CREATEDB ou o servidor não estava acessível. Resolve primeiro esses problemas. |
 | Verificado | <span class="ci-msg" data-key="Svc_PgProbeOk">Foi criada uma base de dados temporária, ativado o pgvector, criada e utilizada uma tabela e a base de dados foi novamente removida.</span> (com uma função de execução: <span class="ci-msg">… criada uma tabela utilizada pela função de execução …</span>) | Tudo o que um novo projeto precisa funciona. |
 | Falhou | <span class="ci-msg">O aprovisionamento falhou: …</span> | A mensagem do servidor identifica o problema, por exemplo, `permission denied to create extension "vector"` (pgvector ausente de `template1`), uma permissão em falta para a função de execução, uma quota ou o disco cheio. |

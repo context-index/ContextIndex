@@ -50,7 +50,7 @@ O tamanho depende das origens e do modelo de embedding (mais dimensões, mais by
 | dotnet/efcore | 5 530 | 72 340 | 384 dimensões (multilingual-e5-small) | 853 MB |
 | Um repositório grande com conteúdo misto | 16 000 | 117 000 | 768 dimensões (EmbeddingGemma) | 1,4 GB |
 
-Preveja espaço livre para, pelo menos, mais uma cópia das bases de dados: a atualização de uma base de dados SQLite só é executada após uma cópia de segurança verificada e
+Prevê espaço livre para, pelo menos, mais uma cópia das bases de dados: a atualização de uma base de dados SQLite só é executada após uma cópia de segurança verificada e
 é recusada quando o disco está demasiado cheio (a mensagem indica quanto espaço é necessário).
 
 ## Quando optar por PostgreSQL {#when-to-use-postgresql-instead}
@@ -88,7 +88,7 @@ validada e é mantida depois disso.</span> Dois métodos:
 
 A base de dados de gestão é escolhida uma vez, na configuração inicial. Pode ser alterada mais tarde em Administração → Base de dados, mas isto
 **não é uma migração**: o ContextIndex passa então a arrancar com uma base de dados de gestão **vazia** (os utilizadores, as definições e os projetos não são copiados),
-e todos os projetos têm de ser adicionados e indexados novamente. Decida desde o início.
+e todos os projetos têm de ser adicionados e indexados novamente. Decide desde o início.
 
 ## Cópias de segurança enquanto o ContextIndex está em execução {#backups-while-contextindex-runs}
 

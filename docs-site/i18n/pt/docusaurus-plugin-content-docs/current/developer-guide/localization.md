@@ -125,7 +125,7 @@ A cultura acompanha o contexto de execução. Caso contrário, um evento emitido
 transferência, um temporizador, uma alteração de outro utilizador) faria com que uma página fosse apresentada com a cultura dessa thread: o idioma e o formato de hora
 do servidor em vez dos do utilizador. `CircuitCulture` captura as culturas do circuito quando um componente é criado, e
 `CultureAwareComponentBase` e `CultureAwareLayoutComponentBase` (em `Components/UI`) aplicam-nas em cada `InvokeAsync`. As páginas obtêm
-este comportamento através de `AppComponentBase`. Derive os novos componentes que apresentam eventos em segundo plano de uma destas bases
+este comportamento através de `AppComponentBase`. Deriva os novos componentes que apresentam eventos em segundo plano de uma destas bases
 (`CircuitCultureTests`).
 
 ## Formatos {#formats}
@@ -193,7 +193,7 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
     referido ao leitor nem o imperativo da terceira pessoa («Selecione»).
   - **Grego** (em conversão): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), nunca «εσείς», «σας» nem «Επιλέξτε».
   - **Turco** (em conversão): «sen» («Seç», «seçebilirsin», «projen»), nunca «siz», «-iniz» nem imperativos em «-in». Nunca acrescentes um
-    sufixo de caso a um marcador de posição; reformule a frase.
+    sufixo de caso a um marcador de posição; reformula a frase.
   - **Árabe**: botões com nomes verbais (حذف، حفظ). `pt` usa vocabulário do português europeu.
 
   Um idioma que ainda não foi convertido mantém o seu registo formal atual em todos os textos até à sua conversão, para que nenhuma página
@@ -218,11 +218,11 @@ A interface em árabe deve ler-se como se tivesse sido escrita em árabe, e não
   muito curtas, onde o espaço é reduzido, podem usar apenas «الكود» ou «كود» (o chip de tipo «كود», o botão «نسخ الكود», `{0} كود`).
   «الكود» é masculino: os adjetivos, os verbos e os pronomes concordam com ele («الكود المصدري متاح»، «الكود البرمجي والتوثيق
   المفهرسَين»، «كوده المصدري»).
-- **Sem possessivos literais.** Não traduza «your» de forma mecânica: nada de «الخاص بك / الخاصة بك», «كودك», «شيفرتك»,
+- **Sem possessivos literais.** Não traduzas «your» de forma mecânica: nada de «الخاص بك / الخاصة بك», «كودك», «شيفرتك»,
   «وكيلك». Omite o possessivo quando o contexto é claro («ربط وكلاء البرمجة»، «أضف أول مشروع»، «اسم المستخدم»); mantém um pronome
   sufixo apenas quando a posse importa (os teus projetos por oposição aos projetos de outros utilizadores: «مشاريعك»، «محادثاتك»، «كلمة مرورك»).
-- **Frases verbais.** Nas mensagens, prefira um verbo a «تم + nome verbal»: «حُفظت الإعدادات»، «أُنشئ المشروع»، «أُبطل المفتاح»
-  em vez de «تم حفظ / تم إنشاء / تم إبطال». Prefira um verbo ou uma oração relativa a «بواسطة» («يستخدمه» para «Used by»,
+- **Frases verbais.** Nas mensagens, prefere um verbo a «تم + nome verbal»: «حُفظت الإعدادات»، «أُنشئ المشروع»، «أُبطل المفتاح»
+  em vez de «تم حفظ / تم إنشاء / تم إبطال». Prefere um verbo ou uma oração relativa a «بواسطة» («يستخدمه» para «Used by»,
   «طلبه» para «Requested by»).
 - **Conectores naturais.** Liga as afirmações relacionadas com «و» «ف» «لذا» «إذ» «لكن» em vez de as enfileirar com dois pontos e
   pontos e vírgulas; evita «كـ» para «as» («بوصفه»، «في صورة»), «بشكل + adjetivo» (usa o advérbio: «تطابقًا تامًا»، «على نحو سليم»)

@@ -104,7 +104,7 @@ para enviar para uma stack local do Grafana).
   instalação normal.
 - Com PostgreSQL, a base de dados é definida pela configuração: a configuração inicial apresenta o passo da base de dados
   [só de leitura](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
-- O painel utiliza HTTPS: confie no certificado de desenvolvimento uma vez com `dotnet dev-certs https --trust`.
+- O painel utiliza HTTPS: confia no certificado de desenvolvimento uma vez com `dotnet dev-certs https --trust`.
 - Outras portas dos perfis: `21184` (o endpoint OTLP do painel) e `22184` (o respetivo serviço de recursos).
 - O MailDev fica à escuta em `127.0.0.1:1025` (SMTP) e `http://127.0.0.1:1080` (a respetiva caixa de entrada); ver [abaixo](#development-mail-server-maildev).
 
@@ -282,7 +282,7 @@ Cada classe de teste cria a sua própria base de dados `ci_test_<random>` e elim
 | `CONTEXTINDEX_TEST_GPU=1` com `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Executa os testes reais da GPU e dos modelos de chat. |
 | `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | Executa os testes de capturas de ecrã. |
 
-Os testes de desempenho têm o atributo `Category=Performance`. Exclua-os com `-- --filter-not-trait "Category=Performance"`.
+Os testes de desempenho têm o atributo `Category=Performance`. Exclui-os com `-- --filter-not-trait "Category=Performance"`.
 
 ## Resolução de problemas {#troubleshooting}
 

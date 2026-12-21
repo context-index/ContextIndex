@@ -60,7 +60,7 @@ WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_desc
 Um token de acesso OAuth inválido em `/mcp` recebe o desafio OAuth com `resource_metadata` ([Tokens de acesso OAuth](#oauth-access-tokens)).
 
 Um script que precise de um endpoint de gestão pode iniciar sessão como o navegador (consulta o exemplo
-[Desencadear a indexação](./index.md#example-indexing)). Prefira chaves de API sempre que o acesso de leitura for suficiente.
+[Desencadear a indexação](./index.md#example-indexing)). Prefere chaves de API sempre que o acesso de leitura for suficiente.
 
 ## O cabeçalho CSRF {#the-csrf-header}
 

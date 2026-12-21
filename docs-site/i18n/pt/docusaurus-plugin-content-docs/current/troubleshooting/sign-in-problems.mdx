@@ -210,7 +210,7 @@ limite de pedidos que afete um utilizador afeta todos.
 |---|---|---|
 | Modo Central com `http://` simples | Em modo Central, o cookie de início de sessão só é enviado por HTTPS. Por HTTP, o navegador descarta-o e todas as páginas pedem para iniciar sessão novamente, sem mensagem. | Usa HTTPS (um proxy inverso). Apenas quando o proxy termina TLS e comunica com o ContextIndex por HTTP simples: `ContextIndex:AllowInsecureHttp=true`. O registo do servidor avisa no arranque: `Central mode is serving plain HTTP on a non-loopback address. …` |
 | O proxy não é fidedigno | O ContextIndex não vê que o pedido original usou HTTPS. | Define `ContextIndex:TrustedProxies` ou `TrustedNetworks` e permite que o proxy envie `X-Forwarded-Proto`. |
-| Cookies bloqueados | O navegador ou uma extensão bloqueia os cookies deste site. | Permita os cookies para o endereço do ContextIndex. |
+| Cookies bloqueados | O navegador ou uma extensão bloqueia os cookies deste site. | Permite os cookies para o endereço do ContextIndex. |
 | O conjunto de chaves foi alterado | Os cookies são encriptados com o conjunto de chaves em `<data>/keys`. Um conjunto de chaves perdido ou substituído, outro diretório de dados, um volume Docker em falta, outra conta Windows ou um certificado alterado torna todos os cookies inválidos. | Inicia sessão novamente. Guarda o conjunto de chaves com as tuas cópias de segurança e executa o ContextIndex com a mesma conta. |
 
 ## Sessão terminada inesperadamente {#signed-out-unexpectedly}
@@ -258,7 +258,7 @@ Outros factos que explicam comportamentos inesperados:
   declaração indicada em `GroupsClaim` (predefinição: `groups`); solicita o âmbito que a fornece.
 - **Terminar a sessão no ContextIndex não termina a sessão no fornecedor de identidade.** O início de sessão da empresa seguinte pode ser bem-sucedido sem pedir
   uma palavra-passe.
-- **Erro de arranque** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: complete a configuração.
+- **Erro de arranque** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: completa a configuração.
 
 ## A configuração inicial {#the-first-run-setup}
 

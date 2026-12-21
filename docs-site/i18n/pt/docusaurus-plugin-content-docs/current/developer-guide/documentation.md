@@ -75,7 +75,7 @@ causa e solução, de forma compreensível para os utilizadores e para os novos 
 - **Uma página por ecrã** no guia do utilizador, pela ordem da navegação do produto: para que serve o ecrã e onde o encontrar, uma
   captura de ecrã com marcações numeradas, uma lista numerada que explica cada número e, em seguida, detalhes, definições, mensagens e soluções, casos
   de utilização e páginas relacionadas. As páginas de referência (CLI, MCP, HTTP API) seguem o código: todos os comandos, opções, ferramentas e erros.
-- **Cite o produto com exatidão.** As etiquetas vêm de `src/ContextIndex.Web/Resources/SharedResource.resx` (os textos em inglês) e as mensagens
+- **Cita o produto com exatidão.** As etiquetas vêm de `src/ContextIndex.Web/Resources/SharedResource.resx` (os textos em inglês) e as mensagens
   do código (`ServiceMessages.cs`, os ficheiros de recursos, as exceções). Marca as etiquetas da interface com `<span class="ci-ui">…</span>`
   e as mensagens citadas com `<span class="ci-msg">…</span>`. Nunca inventes comportamentos, limites, predefinições ou mensagens: verifica cada um em
   `src/` e `tests/`.
@@ -153,7 +153,7 @@ O que é real:
   são espelhadas.
 - Podem ser executados vários processos do gerador em simultâneo, cada um com a sua própria pasta `--work` (e, por isso, com os seus próprios diretórios de dados) e o
   seu próprio `--langs`: os anfitriões utilizam portas de loopback livres, cada processo tem o seu próprio navegador, a cache dos modelos pode ser partilhada, as funções
-  PostgreSQL têm um sufixo da pasta de trabalho (apresentadas sem ele) e `screenshots.json` é integrado sob um ficheiro de bloqueio. Compile a ferramenta uma vez
+  PostgreSQL têm um sufixo da pasta de trabalho (apresentadas sem ele) e `screenshots.json` é integrado sob um ficheiro de bloqueio. Compila a ferramenta uma vez
   (`dotnet build tools/showcase -c Release`) e inicia os processos a partir do resultado dessa compilação, para que não compilem ao mesmo tempo.
 - Uma captura de ecrã que mostrasse o nome de utilizador do Windows, o caminho do perfil do utilizador ou a pasta de trabalho é **recusada**
   (`Screenshot … would show '…' (a local path or the user name).`). O administrador é `admin` / *Administrador*, como a configuração
@@ -204,7 +204,7 @@ ordem; sem ela, todas as regiões são numeradas pela ordem indicada.
 3. Executa apenas o teu passo: `--docs-steps <step>`. O gerador integra as respetivas entradas em `src/data/screenshots.json` e mantém as restantes
    intactas.
 4. Utiliza a imagem com `<Screenshot name="<area>/<shot>" marks={…} />` e explica cada número numa lista numerada por baixo dela.
-5. Examine as variantes de cada imagem (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) antes de as incluir num commit: as imagens em
+5. Examina as variantes de cada imagem (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) antes de as incluir num commit: as imagens em
    `docs-site/screenshots` (ramo `docs-screenshots`), `screenshots.json` no main; faz primeiro o push do ramo.
 
 Para trabalhar nos modelos de composição, `--compose-only --only <area>/` volta a renderizar as imagens a partir das capturas em segundos. O modelo de composição é
@@ -265,7 +265,7 @@ Convenções:
 - **As etiquetas da interface** são escritas exatamente como o produto as apresenta nesse idioma: obtém-nas de
   `SharedResource.<lang>.resx`, para que a documentação corresponda ao ecrã.
 - Mantém inalterados o código, os comandos, os identificadores, as chaves de configuração, os nomes de ficheiros, os URLs, as chaves do front matter, as props dos componentes (`name`, `region`),
-  as âncoras dos títulos, os tipos de aviso e a estrutura Markdown. Traduza `title`, `description`, `alt`, `caption`, os
+  as âncoras dos títulos, os tipos de aviso e a estrutura Markdown. Traduz `title`, `description`, `alt`, `caption`, os
   títulos dos avisos e o texto.
 - Revê todas as traduções: estrutura intacta, ligações e âncoras a funcionar (`npm run build` verifica-as), sem nada acrescentado nem omitido.
 
@@ -277,7 +277,7 @@ O site mantém uma versão da documentação por versão secundária (0.9, 0.10,
 - **A criação** faz-se uma vez por versão publicada, no pull request com as respetivas notas de versão ([Criar a versão da documentação](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` copia as páginas, as traduções, as barras laterais e as capturas de ecrã que as páginas mostram. Uma versão posterior da mesma versão secundária (uma beta, a versão estável, uma correção) atualiza essa cópia.
 - **Os componentes** (`src/components`, `src/theme`) são partilhados por todas as versões, porque uma versão criada não é compilada a partir do seu próprio código-fonte: mantém as respetivas propriedades retrocompatíveis.
 - **As capturas de ecrã** não fazem parte do site, pelo que uma versão acrescenta apenas as suas páginas. `docs-images.config.json` indica a tag do repositório das imagens que cada versão apresenta; uma versão mantém as suas imagens quando as de `main` mudam.
-- **O tamanho.** O GitHub Pages aceita um site até 1 GB. Cada compilação mostra onde estão os bytes e falha acima de 950 MB (`DOCS_MAX_SITE_MB`); compile então menos versões (`DOCS_ONLY_VERSIONS`, lista separada por vírgulas; `current` é *Próxima*).
+- **O tamanho.** O GitHub Pages aceita um site até 1 GB. Cada compilação mostra onde estão os bytes e falha acima de 950 MB (`DOCS_MAX_SITE_MB`); compila então menos versões (`DOCS_ONLY_VERSIONS`, lista separada por vírgulas; `current` é *Próxima*).
 - **A aplicação** abre as páginas da sua própria versão (`ContextIndex:Documentation:Version` altera isso; [Referência de configuração](../administration/configuration-reference#documentation)).
 
 ## Atualizar o Docusaurus {#upgrading-docusaurus}

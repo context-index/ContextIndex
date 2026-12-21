@@ -921,7 +921,7 @@
   <data name="PluginsDirectory" xml:space="preserve"><value>Plugins</value></data>
   <data name="PluginsSubtitle" xml:space="preserve"><value>Adiciona funcionalidades ao ContextIndex. Os plugins só são executados depois de os aprovares.</value></data>
   <data name="PostgresConnectionHint" xml:space="preserve"><value>p. ex. Host=db;Database=contextindex;Username=contextindex;Password=…  (requer a extensão pgvector)</value></data>
-  <data name="PostgresNotAvailable" xml:space="preserve"><value>O PostgreSQL não faz parte desta instalação. Implemente o assembly do fornecedor PostgreSQL com o anfitrião para o ativar.</value></data>
+  <data name="PostgresNotAvailable" xml:space="preserve"><value>O PostgreSQL não faz parte desta instalação. Implementa o assembly do fornecedor PostgreSQL com o anfitrião para o ativar.</value></data>
   <data name="Prefix" xml:space="preserve"><value>Prefixo</value></data>
   <data name="PreviousPage" xml:space="preserve"><value>Página anterior</value></data>
   <data name="Principal" xml:space="preserve"><value>Titular</value></data>
@@ -1232,7 +1232,7 @@
   <data name="PluginPermissionsWarning" xml:space="preserve"><value>Os plugins são executados dentro do ContextIndex com as respetivas permissões: podem ler todos os ficheiros e segredos que o ContextIndex consegue ler e aceder à rede e à base de dados. Aprova apenas plugins cujo código-fonte e compilação tenhas revisto e nos quais confies.</value></data>
   <data name="PluginApprovalSteps" xml:space="preserve"><value>Copia a pasta do plugin para o diretório de plugins, revê-a e escolhe Aprovar. A aprovação fica associada ao SHA-256 do assembly e de cada ficheiro de dependência. Os plugins de análise ficam ativos imediatamente; os plugins com conectores de origem ou fornecedores de embeddings, após um reinício. Se um ficheiro for alterado, o plugin não é carregado até ser aprovado novamente.</value></data>
   <data name="PluginReindexGuidance" xml:space="preserve"><value>Os analisadores só veem os ficheiros que uma pasta inclui: adiciona as extensões de ficheiro do plugin (por exemplo .proto) às pastas. Os ficheiros existentes são analisados novamente na próxima execução de indexação (as execuções incrementais detetam os analisadores alterados), pelo que deves indexar novamente os projetos depois de aprovar ou revogar um plugin.</value></data>
-  <data name="PluginReindexRecommended" xml:space="preserve"><value>Os analisadores foram alterados. Indexe novamente os projetos para que os ficheiros existentes sejam analisados com os plugins atuais.</value></data>
+  <data name="PluginReindexRecommended" xml:space="preserve"><value>Os analisadores foram alterados. Indexa novamente os projetos para que os ficheiros existentes sejam analisados com os plugins atuais.</value></data>
   <data name="PluginApprovedByConfiguration" xml:space="preserve"><value>Aprovado pela configuração</value></data>
   <data name="PluginApprove" xml:space="preserve"><value>Aprovar</value></data>
   <data name="PluginApproveNamed" xml:space="preserve"><value>Aprovar o plugin {0}</value></data>
@@ -1740,7 +1740,7 @@
   <data name="SlowestGroupsHint" xml:space="preserve"><value>Latência P95 estimada a partir de histogramas.</value></data>
   <data name="TopGroups" xml:space="preserve"><value>Principais por {0}</value></data>
   <data name="AverageResponse" xml:space="preserve"><value>Resposta média</value></data>
-  <data name="AnalyticsTruncated" xml:space="preserve"><value>Corresponderam mais intervalos do que é possível analisar; restrinja o intervalo de tempo ou os filtros para obter resultados completos.</value></data>
+  <data name="AnalyticsTruncated" xml:space="preserve"><value>Corresponderam mais intervalos do que é possível analisar; restringe o intervalo de tempo ou os filtros para obter resultados completos.</value></data>
   <data name="WarnErrorRate" xml:space="preserve"><value>A taxa de erros de {0} está acima do limiar configurado.</value></data>
   <data name="WarnP95Latency" xml:space="preserve"><value>A latência P95 de {0} está acima do limiar configurado.</value></data>
   <data name="SlowRequestThreshold" xml:space="preserve"><value>Limiar de pedido lento</value></data>
@@ -2140,7 +2140,7 @@
   <data name="TargetSqliteHint" xml:space="preserve"><value>Um novo ficheiro SQLite gerido.</value></data>
   <data name="TlsDisable" xml:space="preserve"><value>Desativar (sem encriptação)</value></data>
   <data name="TlsMode" xml:space="preserve"><value>Modo SSL/TLS</value></data>
-  <data name="TlsModeHint" xml:space="preserve"><value>Exija TLS para servidores acedidos através de uma rede.</value></data>
+  <data name="TlsModeHint" xml:space="preserve"><value>Exige TLS para servidores acedidos através de uma rede.</value></data>
   <data name="TlsPrefer" xml:space="preserve"><value>Preferir (TLS quando disponível)</value></data>
   <data name="TlsRequire" xml:space="preserve"><value>Exigir</value></data>
   <data name="TypeProjectName" xml:space="preserve"><value>Nome do projeto</value></data>
@@ -2262,7 +2262,7 @@
   <data name="Svc_PgSchemaNoCreateDb" xml:space="preserve"><value>Sem CREATEDB, esta função não pode ser proprietária das bases de dados de projetos nem do respetivo esquema.</value></data>
   <data name="Svc_PgNotTestedNoConnection" xml:space="preserve"><value>Não testado (sem ligação).</value></data>
   <data name="Svc_PgProbeNoCreateDb" xml:space="preserve"><value>Não executado (esta função não pode criar bases de dados).</value></data>
-  <data name="Svc_PgProbeNotAuthorized" xml:space="preserve"><value>Não executado. Autorize o teste de aprovisionamento para criar e remover uma base de dados temporária.</value></data>
+  <data name="Svc_PgProbeNotAuthorized" xml:space="preserve"><value>Não executado. Autoriza o teste de aprovisionamento para criar e remover uma base de dados temporária.</value></data>
   <data name="Svc_PgTimeoutPlain" xml:space="preserve"><value>O servidor não respondeu dentro de {0} segundos.</value></data>
   <data name="Svc_PgAuthFailed" xml:space="preserve"><value>A autenticação falhou para «{0}»: verifica o nome de utilizador e a palavra-passe (e o pg_hba.conf para este endereço de cliente).</value></data>
   <data name="Svc_PgMaintenanceMissing" xml:space="preserve"><value>A base de dados de manutenção «{0}» não existe em {1}.</value></data>
@@ -2459,7 +2459,7 @@
   <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>ContextIndex:Database:Migrations:AutomaticUpgrade é Never: as atualizações da base de dados são executadas pelo operador (contextindex migrate), pelo que a nova versão poderia recusar-se a iniciar. Atualiza manualmente.</value></data>
   <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>Espaço livre em disco insuficiente junto à instalação ({0}): são necessários {1} MB e estão disponíveis {2} MB.</value></data>
   <data name="NavGraphExplorer" xml:space="preserve"><value>Explorador de arquitetura e grafos</value></data>
-  <data name="GxLandingSubtitle" xml:space="preserve"><value>Explore ficheiros, arquitetura, conhecimento e relações entre projetos como grafos interativos, construídos apenas a partir de evidências indexadas e sustentadas pelas origens.</value></data>
+  <data name="GxLandingSubtitle" xml:space="preserve"><value>Explora ficheiros, arquitetura, conhecimento e relações entre projetos como grafos interativos, construídos apenas a partir de evidências indexadas e sustentadas pelas origens.</value></data>
   <data name="GxOpenView" xml:space="preserve"><value>Abrir</value></data>
   <data name="GxEvidenceNote" xml:space="preserve"><value>Cada relação liga às respetivas evidências (ficheiro, linhas, certeza). As relações verificadas, documentadas e inferidas são desenhadas de forma diferente; a ausência de uma aresta não prova a ausência de uma dependência.</value></data>
   <data name="GxUnknownView" xml:space="preserve"><value>Esta vista do explorador não existe.</value></data>
@@ -2673,7 +2673,7 @@
   <data name="ChatStatusError" xml:space="preserve"><value>Falhou</value></data>
   <data name="ChatStatusNoEvidence" xml:space="preserve"><value>Sem evidências</value></data>
   <data name="ChatAnswerHidden" xml:space="preserve"><value>Esta resposta utilizou origens de projetos a que já não tens acesso; está oculta.</value></data>
-  <data name="ChatInvalidCitations" xml:space="preserve"><value>Citações não verificadas: {0}. Estes ids não constavam das origens recuperadas; não confie nas afirmações que as citam.</value></data>
+  <data name="ChatInvalidCitations" xml:space="preserve"><value>Citações não verificadas: {0}. Estes ids não constavam das origens recuperadas; não confies nas afirmações que as citam.</value></data>
   <data name="ChatSourcesCount" xml:space="preserve"><value>Origens: {0} citadas de {1} recuperadas</value></data>
   <data name="ChatShowEvidence" xml:space="preserve"><value>Mostrar evidência {0}: {1}</value></data>
   <data name="ChatNotCited" xml:space="preserve"><value>não citada</value></data>
@@ -2831,14 +2831,14 @@
   <data name="AiOffline" xml:space="preserve"><value>Instalação offline</value></data>
   <data name="AiOfflineHint" xml:space="preserve"><value>Sem acesso à Internet, copia os ficheiros GGUF para a pasta de modelos; os ficheiros do catálogo são reconhecidos pelo nome e pelo tamanho e podem ser verificados em relação ao SHA-256 fixado.</value></data>
   <data name="AiOfflineStep1" xml:space="preserve"><value>1. Copia o ficheiro (p. ex. Qwen3-4B-Q4_K_M.gguf) para uma pasta própria:</value></data>
-  <data name="AiOfflineStep2" xml:space="preserve"><value>2. Recarregue esta página: o modelo aparece em Outros modelos instalados (ou no catálogo).</value></data>
+  <data name="AiOfflineStep2" xml:space="preserve"><value>2. Recarrega esta página: o modelo aparece em Outros modelos instalados (ou no catálogo).</value></data>
   <data name="AiOfflineStep3" xml:space="preserve"><value>3. Escolhe Verificar para calcular o SHA-256; um ficheiro do catálogo correspondente torna-se uma instalação verificada.</value></data>
   <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>A temperatura tem de estar entre 0 e 2.</value></data>
   <data name="Svc_ChatRange" xml:space="preserve"><value>O valor tem de estar entre {0} e {1}.</value></data>
   <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>O orçamento de evidências mais o comprimento máximo da resposta (e 512 tokens para instruções) têm de caber no comprimento do contexto.</value></data>
   <data name="Svc_ChatModelRefInvalid" xml:space="preserve"><value>Referência de modelo inválida (esperado provider:name, p. ex. local:qwen3-4b-q4km).</value></data>
   <data name="Svc_ChatEndpointInvalid" xml:space="preserve"><value>O endpoint tem de ser um URL http(s) absoluto sem credenciais, consulta nem fragmento.</value></data>
-  <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Só são permitidos endpoints nesta máquina (loopback). Permita primeiro endpoints remotos com um consentimento explícito.</value></data>
+  <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Só são permitidos endpoints nesta máquina (loopback). Permite primeiro endpoints remotos com um consentimento explícito.</value></data>
   <data name="Svc_ChatEndpointRemoteHttps" xml:space="preserve"><value>Os endpoints remotos têm de utilizar HTTPS.</value></data>
   <data name="Svc_ChatRemoteConsentRequired" xml:space="preserve"><value>Permitir endpoints remotos requer a confirmação de que as perguntas e os excertos de origem lhes serão enviados.</value></data>
   <data name="Svc_ChatEndpointHttpNotPrivate" xml:space="preserve"><value>O HTTP não encriptado só é permitido para endereços da rede privada (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7); {0} não é um deles.</value></data>
@@ -2898,7 +2898,7 @@
   <data name="SupportPayPal" xml:space="preserve"><value>PayPal</value></data>
   <data name="SupportPayPalText" xml:space="preserve"><value>Um donativo pontual com PayPal.</value></data>
   <data name="SupportBuyMeACoffee" xml:space="preserve"><value>Buy Me a Coffee</value></data>
-  <data name="SupportBuyMeACoffeeText" xml:space="preserve"><value>Ofereça um café aos responsáveis pela manutenção.</value></data>
+  <data name="SupportBuyMeACoffeeText" xml:space="preserve"><value>Oferece um café aos responsáveis pela manutenção.</value></data>
   <data name="SupportStripe" xml:space="preserve"><value>Pagamento com cartão (Stripe)</value></data>
   <data name="SupportStripeText" xml:space="preserve"><value>Faz um donativo com cartão através de uma página de pagamento segura da Stripe.</value></data>
   <data name="SupportOpen" xml:space="preserve"><value>Apoiar através de {0}</value></data>
@@ -2909,7 +2909,7 @@
   <data name="SponsorTier_bronze" xml:space="preserve"><value>Patrocinadores bronze</value></data>
   <data name="SponsorTier_backer" xml:space="preserve"><value>Apoiantes</value></data>
   <data name="SupportOtherWaysTitle" xml:space="preserve"><value>Outras formas de ajudar</value></data>
-  <data name="SupportOtherWaysText" xml:space="preserve"><value>Comunique erros, sugira funcionalidades, melhore a documentação ou fale do ContextIndex a outras pessoas.</value></data>
+  <data name="SupportOtherWaysText" xml:space="preserve"><value>Comunica erros, sugere funcionalidades, melhora a documentação ou fala do ContextIndex a outras pessoas.</value></data>
   <data name="LanguagePickerLabel" xml:space="preserve"><value>Idioma: {0}</value></data>
   <data name="MadeInSwitzerland" xml:space="preserve"><value>Feito com amor na Suíça</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Feito com {0} na Suíça</value></data>
@@ -2917,7 +2917,7 @@
   <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>A instalação de plugins está desativada</value></data>
   <data name="PluginInstallUnavailableText" xml:space="preserve"><value>A instalação de pacotes de plugins está desativada neste servidor (ContextIndex:Plugins:PackageInstallAvailable). Os plugins instalados continuam a funcionar. Os novos plugins são anunciados na página de versões.</value></data>
   <data name="PluginReleasePage" xml:space="preserve"><value>Página de versões</value></data>
-  <data name="PluginUploadTitle" xml:space="preserve"><value>Largue aqui um pacote de plugin (.cipkg)</value></data>
+  <data name="PluginUploadTitle" xml:space="preserve"><value>Larga aqui um pacote de plugin (.cipkg)</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>Ou escolhe um ficheiro. O pacote é validado e a assinatura do editor é verificada; nada é executado até ser aprovado. Depois de aprovadas, as atualizações substituem a versão em execução sem reinício.</value></data>
   <data name="PluginUploadLimit" xml:space="preserve"><value>Pacotes até {0} MB.</value></data>
   <data name="PluginUploadChoose" xml:space="preserve"><value>Escolher pacote…</value></data>
@@ -3033,7 +3033,7 @@
   <data name="FeatureMapProvidedBy" xml:space="preserve"><value>Fornecido por {0}.</value></data>
   <data name="PluginPublishersTitle" xml:space="preserve"><value>Editores fidedignos</value></data>
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>Ainda não há chaves de editor fidedignas.</value></data>
-  <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Esta versão não inclui nenhuma chave de editor oficial (consulte docs/PLUGINS.md).</value></data>
+  <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Esta versão não inclui nenhuma chave de editor oficial (consulta docs/PLUGINS.md).</value></data>
   <data name="PluginPublisherAdd" xml:space="preserve"><value>Confiar numa chave de editor</value></data>
   <data name="PluginPublisherTrust" xml:space="preserve"><value>Confiar nesta chave</value></data>
   <data name="PluginPublisherTrustWarning" xml:space="preserve"><value>Os pacotes assinados com uma chave fidedigna são apresentados como verificados. Confia apenas em chaves cuja impressão digital tenhas confirmado com o editor através de um segundo canal.</value></data>
@@ -3904,7 +3904,7 @@
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>A aceleração por GPU não está disponível neste sistema: os modelos correm na CPU. Está disponível em Windows e Linux em computadores x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Digitaliza com a app PayPal no telemóvel</value></data>
   <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Outras formas de apoiar</value></data>
-  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Ofereça-me um café</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Oferece-me um café</value></data>
   <data name="SupportStripeButton" xml:space="preserve"><value>Doar com cartão</value></data>
   <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>Patrocinar no GitHub</value></data>
   <data name="SupportPayPalButton" xml:space="preserve"><value>Doar com PayPal</value></data>
@@ -4727,7 +4727,7 @@
   <data name="AiMaxBackgroundAnswers" xml:space="preserve"><value>Respostas simultâneas por utilizador</value></data>
   <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Quantas respostas um utilizador pode ter a ser escritas ao mesmo tempo. Continuam em segundo plano enquanto o utilizador abre outra conversa, começa uma nova ou sai da página; cada uma continua à espera de um lugar de conversa livre no seu modelo.</value></data>
   <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Já tens {0} resposta(s) a ser escrita(s). Aguarda até que uma termine ou para uma e pergunta novamente.</value></data>
-  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então é mantida; regenere a resposta para obter uma completa.</value></data>
+  <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então é mantida; regenera a resposta para obter uma completa.</value></data>
   <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Automático (segue a definição global: {0})</value></data>
   <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, a aceleração por GPU está desativada</value></data>
   <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
@@ -5409,7 +5409,7 @@
   <data name="SetupTokenConsole" xml:space="preserve"><value>na janela de consola ou no terminal que iniciou o ContextIndex (numa faixa com moldura);</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>no registo do serviço:</value></data>
   <data name="SetupTokenEventViewer" xml:space="preserve"><value>Visualizador de Eventos do Windows → Aplicação → ContextIndex</value></data>
-  <data name="SetupTokenCli" xml:space="preserve"><value>ou emita um novo no servidor:</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>ou emite um novo no servidor:</value></data>
   <data name="SetupTokenValidUntil" xml:space="preserve"><value>O token atual é válido até {0}.</value></data>
   <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>O token de configuração expirou. Pede um novo: aparece na consola e no registo.</value></data>
   <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Não há nenhum token de configuração ativo. Pede um: aparece na consola e no registo.</value></data>
@@ -5673,7 +5673,7 @@
   <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Não foi possível enviar o código: {0}</value></data>
   <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>Não foi possível verificar a chave de acesso.</value></data>
   <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Escolhe quem precisa de um segundo fator: ninguém, os administradores ou todos.</value></data>
-  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Permita pelo menos um segundo fator para o poder exigir.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Permite pelo menos um segundo fator para o poderes exigir.</value></data>
   <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>O SMS não pode ser o único segundo fator permitido: permite também aplicações de autenticação, chaves de acesso ou códigos por e-mail.</value></data>
   <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Escolhe nenhum fornecedor, Twilio ou um gateway HTTP.</value></data>
   <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Introduz o SID da conta Twilio (começa por AC).</value></data>
@@ -5877,8 +5877,8 @@
   <data name="HfEmbCheck_memory_Ok" xml:space="preserve"><value>São necessários cerca de {0} de memória ao gerar embeddings ({1} disponíveis).</value></data>
   <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>Nível Optimum O4: meia precisão com fusões para GPU; na CPU pode ser lento ou não carregar. Para a CPU, prefere model.onnx ou um ficheiro int8.</value></data>
   <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>Meia precisão: adequada à GPU (DirectML no Windows); na CPU funciona, mas mais devagar do que fp32 ou int8.</value></data>
-  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>Quantizado para processadores ARM64; este servidor é x64: funciona, possivelmente mais devagar ou com menor precisão. Prefira um ficheiro AVX2 ou AVX-512.</value></data>
-  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>Quantizado para {0}; esta CPU não o suporta: funciona, possivelmente mais devagar. Prefira o ficheiro AVX2.</value></data>
+  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>Quantizado para processadores ARM64; este servidor é x64: funciona, possivelmente mais devagar ou com menor precisão. Prefere um ficheiro AVX2 ou AVX-512.</value></data>
+  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>Quantizado para {0}; esta CPU não o suporta: funciona, possivelmente mais devagar. Prefere o ficheiro AVX2.</value></data>
   <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>Quantizado para AVX2; esta CPU não o suporta: funciona, possivelmente mais devagar.</value></data>
   <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>Pesos de 8 bits: ideal na CPU (o mais pequeno e rápido aí).</value></data>
   <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>Pesos de 4 bits: transferência pequena; na CPU normalmente mais lento do que int8.</value></data>
@@ -6368,7 +6368,7 @@
   <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>Sem ligação ao serviço de licenças {0}. A instalação e a ativação deste plugin requerem uma ligação à Internet: liga este servidor à Internet e tenta novamente.</value></data>
   <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>O serviço de licenças {0} não está disponível neste momento ({1}); tenta novamente mais tarde.</value></data>
   <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>O serviço de licenças {0} recusou a ativação ({1}): {2}</value></data>
-  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Todos os lugares da licença {0} estão em uso: liberte um lugar noutra instalação ou compre mais lugares.</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Todos os lugares da licença {0} estão em uso: liberta um lugar noutra instalação ou compra mais lugares.</value></data>
   <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Este lugar foi transferido para outro hardware tantas vezes quanto a licença permite; a próxima transferência é possível a partir de {0}.</value></data>
   <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>O serviço de licenças {0} já não aceita a licença {1} ({2}); contacta o editor.</value></data>
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>O serviço de licenças {0} enviou uma resposta que não corresponde ao pedido; nada foi alterado.</value></data>
@@ -7134,7 +7134,7 @@
   <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Define o e-mail da licença (o e-mail de uma conta desta instalação) para que o lugar possa ser ativado.</value></data>
   <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Os termos de licença mudaram (versão {0}); lê-os e confirma-os novamente.</value></data>
   <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Lê os termos de licença e confirma-os (falta a versão dos termos que foram apresentados).</value></data>
-  <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>O ContextIndex Cloud já não aceita a vinculação desta instalação (revogada ou expirada); vincule-a novamente.</value></data>
+  <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>O ContextIndex Cloud já não aceita a vinculação desta instalação (revogada ou expirada); vincula-a novamente.</value></data>
   <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>A vinculação ao ContextIndex Cloud armazenada já não pode ser lida (as chaves de encriptação mudaram); vincula novamente esta instalação.</value></data>
   <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>Este computador, esta conta ou esta instalação já teve uma avaliação de {0}.</value></data>
   <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Introduz o e-mail do administrador (ou vincula esta instalação a uma conta do ContextIndex Cloud) para iniciar uma avaliação.</value></data>
@@ -7283,7 +7283,7 @@
   <data name="Svc_CloudNotForSale" xml:space="preserve"><value>{0} não está à venda.</value></data>
   <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Introduz o e-mail da licença e confirma-o: o Stripe Checkout é pré-preenchido com ele e a licença e os respetivos recibos são enviados para ele.</value></data>
   <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>A sessão de pagamento terminou sem pagamento; inicia novamente a compra.</value></data>
-  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Os plugins pagos precisam de uma conta do ContextIndex Cloud: vincule primeiro esta instalação a uma conta.</value></data>
+  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Os plugins pagos precisam de uma conta do ContextIndex Cloud: vincula primeiro esta instalação a uma conta.</value></data>
   <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>Escolhe entre 1 e {0} lugares de dispositivo.</value></data>
   <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>Já foi pedido um reembolso para esta subscrição; a resposta chega por e-mail.</value></data>
   <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>{0} não tem nenhuma licença paga do ContextIndex Cloud neste servidor que possa ser reembolsada.</value></data>

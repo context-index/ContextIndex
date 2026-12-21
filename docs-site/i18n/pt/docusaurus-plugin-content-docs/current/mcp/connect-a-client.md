@@ -97,7 +97,7 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 A variante `.mcp.json` lê a chave da variável de ambiente `CONTEXTINDEX_API_KEY`, pelo que o ficheiro pode ser incluído num commit no
 repositório sem o segredo.
 
-**Remoto com OAuth.** Omita o cabeçalho:
+**Remoto com OAuth.** Omite o cabeçalho:
 
 ```bash
 claude mcp add --transport http contextindex https://contextindex.example.org/mcp
@@ -204,7 +204,7 @@ O modo de agente do GitHub Copilot no VS Code lê os servidores MCP de `.vscode/
 }
 ```
 
-Para OAuth, omita `inputs` e `headers`; o VS Code oferece então a opção de iniciar sessão.
+Para OAuth, omite `inputs` e `headers`; o VS Code oferece então a opção de iniciar sessão.
 
 **Local** (sem configuração predefinida na página; o mesmo servidor no formato do VS Code):
 

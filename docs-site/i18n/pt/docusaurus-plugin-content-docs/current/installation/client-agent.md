@@ -195,7 +195,7 @@ segredos mais rigorosa definidas entretanto se apliquem também às alterações
 O que o agente nunca carrega, comunicando-o em alternativa:
 
 - **Ficheiros que parecem conter segredos** (chaves, tokens, palavras-passe em ficheiros de configuração). Retira o segredo da pasta ou
-  exclua o ficheiro; nada dele sai do computador.
+  exclui o ficheiro; nada dele sai do computador.
 - **Marcadores de posição da nuvem** (no Windows, ficheiros do OneDrive e do Dropbox que só existem online), para que uma sincronização
   não os transfiras.
 - **Ficheiros bloqueados** (abertos em modo exclusivo noutro programa); são recolhidos na sincronização seguinte.

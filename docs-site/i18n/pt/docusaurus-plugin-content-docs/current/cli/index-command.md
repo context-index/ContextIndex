@@ -100,7 +100,7 @@ if ($LASTEXITCODE -ne 0) { Write-Error "indexing failed" }
 
 A primeira execução de um repositório grande é limitada pela capacidade da CPU. Executá-la com a CLI mantém a aplicação web
 responsiva e fornece um registo simples; adiciona `Logging__LogLevel__ContextIndex=Information` para ver o tempo de cada fase.
-Prefira uma compilação Release a uma sessão de depuração.
+Prefere uma compilação Release a uma sessão de depuração.
 
 :::
 

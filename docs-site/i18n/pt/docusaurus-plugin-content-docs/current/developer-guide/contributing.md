@@ -34,7 +34,7 @@ Antes de submeter uma contribuição:
   documentação; em caso afirmativo, obtém a respetiva autorização ou pede que aceite através de um representante autorizado.
 - Identifica todos os colaboradores cujo material protegido por direitos de autor está incluído no pull request, incluindo os coautores e os autores dos commits
   que importar ou selecionar por cherry-pick. A aceitação da pessoa que abre o pull request não abrange automaticamente todos os autores.
-- Declare o material de terceiros e a respetiva licença, bem como o material de proveniência incerta (incluindo código criado com ferramentas externas).
+- Declara o material de terceiros e a respetiva licença, bem como o material de proveniência incerta (incluindo código criado com ferramentas externas).
 - Nunca submetas material confidencial sem autorização, segredos comerciais, palavras-passe, tokens, outros segredos ou informações pessoais
   divulgadas ilicitamente.
 
@@ -54,7 +54,7 @@ pull request:
 
    Nada pode ser acrescentado, removido ou alterado, nem uma palavra nem um carácter; os espaços e as linhas vazias à volta da frase não
    contam. Um comentário como `I do not agree with Section 5: I have read …` não é uma aceitação: não é guardado qualquer registo e a
-   verificação continua vermelha. Um comentário editado não conta; publique um novo.
+   verificação continua vermelha. Um comentário editado não conta; publica um novo.
 
 3. Os responsáveis pela manutenção guardam o registo de aceitação num repositório privado. O registo inclui o nome de utilizador e o identificador de quem aceitou no GitHub, o pedido de integração, o identificador do comentário e o momento da aceitação. Para repetir a verificação, escreve `recheck` num comentário no pedido de integração.
 4. Quando todos os autores tiverem aceitado, o bot confirma-o. Os responsáveis pela manutenção continuam a verificar manualmente os coautores e os direitos das entidades empregadoras antes da integração
@@ -246,7 +246,7 @@ Faz commit de `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versio
 ### Publicar uma beta {#publishing-a-beta}
 
 1. **Notas de versão.** Num pull request para `main`, move as entradas de `## [Unreleased]` de `CHANGELOG.md` para
-   `## [0.9.0-beta.2] - YYYY-MM-DD`, com `### Highlights` em primeiro lugar; destaque as migrações e os passos de atualização manual. Integre-a.
+   `## [0.9.0-beta.2] - YYYY-MM-DD`, com `### Highlights` em primeiro lugar; destaca as migrações e os passos de atualização manual. Integra-a.
 2. **Inicia o pipeline**: *Actions → Release pipeline → Run workflow* com *Use workflow from* `main` (ou `release/X.Y` para uma correção urgente),
    *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* vazio (o commit mais recente da branch) ou um commit anterior dessa branch, *Dry run*
    desmarcado. A execução surge na lista como «Prerelease 0.9.0-beta.2».
@@ -569,7 +569,7 @@ simulações.
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
-   profile)` e `cca` (a [verificação do CCA](#the-cca-check)), cada uma do GitHub Actions; *Block force pushes*. Não exija
+   profile)` e `cca` (a [verificação do CCA](#the-cca-check)), cada uma do GitHub Actions; *Block force pushes*. Não exijas
    `Build & test (macos-latest)` (o macOS só é executado para pushes para `main`, para o controlo de publicação e para execuções manuais,
    nunca para um pull request, pelo que uma verificação macOS obrigatória bloquearia todos os pull requests) nem `CodeQL (C#)` (só é
    executado para pull requests destinados a `main`).

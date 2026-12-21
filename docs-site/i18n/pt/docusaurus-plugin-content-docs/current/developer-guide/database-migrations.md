@@ -151,8 +151,8 @@ passo de teste: recusa de versões mais recentes e inválidas, os responsáveis,
 
 - **Nunca edites, mudes o nome, reordenes ou elimines uma migração publicada.** Adiciona uma nova.
 - **As migrações não podem referenciar código que possa mudar mais tarde.** Copia o SQL para a migração, como faz `KnowledgeSchemaV1` com a sua
-  constante `FrozenV1`; não invoque as classes do esquema atual nem o modelo atual do EF a partir de uma migração.
-- **Prefira alterações aditivas e retrocompatíveis** (novas tabelas, colunas que aceitam valores nulos), para que continuem a ser possíveis uma atualização gradual (instâncias antigas e novas na mesma
+  constante `FrozenV1`; não invoques as classes do esquema atual nem o modelo atual do EF a partir de uma migração.
+- **Prefere alterações aditivas e retrocompatíveis** (novas tabelas, colunas que aceitam valores nulos), para que continuem a ser possíveis uma atualização gradual (instâncias antigas e novas na mesma
   base de dados por um breve período) e uma reversão rápida através de uma cópia de segurança. Uma versão cuja migração não seja retrocompatível indica-o nas
   notas de versão ([CHANGELOG](https://github.com/context-index/ContextIndex/blob/main/CHANGELOG.md)).
 - **As migrações de dados têm de ser idempotentes** e não podem depender do modelo atual do EF.

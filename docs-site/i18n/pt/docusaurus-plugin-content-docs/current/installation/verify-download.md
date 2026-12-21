@@ -150,7 +150,7 @@ Num clone do repositório, `scripts/release/verify-owner-signature.sh` (Linux, m
 (Windows PowerShell 5.1 e 7) fazem as duas verificações com a chave do repositório, por exemplo `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
 
 `Verification failure` (ou `False`) significa: não uses os ficheiros listados em `SHA256SUMS.txt` e
-[comunique-o](../developer-guide/contributing#reporting-vulnerabilities). O formato, para outras ferramentas: ECDSA P-256 sobre o SHA-256
+[comunica-o](../developer-guide/contributing#reporting-vulnerabilities). O formato, para outras ferramentas: ECDSA P-256 sobre o SHA-256
 de `SHA256SUMS.txt`, codificada em DER.
 
 ## Windows SmartScreen {#windows-smartscreen}
@@ -234,7 +234,7 @@ por origem:
 - **Verificar uma vez, de forma centralizada.** Um administrador executa os passos 2 a 4 numa máquina de testes e coloca os ficheiros
   verificados numa partilha interna ou num repositório de artefactos. Os dispositivos instalam apenas a partir daí; a maioria das
   ferramentas de distribuição de software pode exigir o SHA-256 de `SHA256SUMS.txt`.
-- **Windows.** Permita os ficheiros verificados por hash, não por editor: um indicador de hash de ficheiro (Permitir) no Microsoft
+- **Windows.** Permite os ficheiros verificados por hash, não por editor: um indicador de hash de ficheiro (Permitir) no Microsoft
   Defender for Endpoint, ou uma regra de hash no App Control for Business (WDAC) ou no AppLocker. Cada versão tem hashes novos, por isso
   atualiza as regras em cada versão. Os ficheiros copiados de uma partilha interna ou instalados a partir do `.msi` pelo Intune ou pelo
   Configuration Manager não têm a marca «transferido da Internet», pelo que o SmartScreen não pergunta. O Smart App Control não tem

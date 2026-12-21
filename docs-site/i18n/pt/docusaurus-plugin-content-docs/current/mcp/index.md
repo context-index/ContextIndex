@@ -98,7 +98,7 @@ Cada entidade e relação num resultado inclui um **grau de certeza**:
 |---|---|---|
 | `verified` | Comprovado por um analisador ou compilador a partir de um artefacto de origem (uma restrição DDL, um símbolo C# resolvido, um manifesto de compilação) | Sim |
 | `documented` | Declarado explicitamente na documentação (tabelas estruturadas, diagramas, front matter, ligações) | Sim |
-| `inferred` | Deduzido por heurísticas (correspondências de nomes, menções no texto, convenções de nomenclatura): apenas uma relação potencial | Não: passe `includeInferred=true` ou `minimumCertainty=inferred` |
+| `inferred` | Deduzido por heurísticas (correspondências de nomes, menções no texto, convenções de nomenclatura): apenas uma relação potencial | Não: passa `includeInferred=true` ou `minimumCertainty=inferred` |
 | `unknown` | Não foi possível determinar o destino (uma referência não resolvida ou ambígua) | Não: comunicado como referências não resolvidas |
 
 As evidências também indicam a origem de um facto: `scope` (uma cópia de trabalho `local` ou uma origem `approved`), a `branch` e o `commit` do Git,

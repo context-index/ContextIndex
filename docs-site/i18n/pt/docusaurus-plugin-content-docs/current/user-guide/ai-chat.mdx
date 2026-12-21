@@ -376,13 +376,12 @@ Abaixo das medições, <span class="ci-ui">… observações</span> expande as o
 | <span class="ci-msg" data-key="Svc_ChatNoCitationsWarning">A resposta não cita nenhuma das fontes recuperadas; verifica-a em relação às evidências antes de confiar nela.</span> | Os modelos pequenos por vezes esquecem-se de citar. |
 | <span class="ci-msg">A resposta menciona ficheiros que não fazem parte das evidências recuperadas: ….</span> | O modelo mencionou ficheiros que não lhe foram fornecidos. |
 | <span class="ci-msg" data-key="Svc_ChatNoProjectEvidence">Não foi encontrado nada relevante nos projetos selecionados; a resposta baseia-se no conhecimento geral do modelo.</span> | Também apresentado por baixo da resposta: <span class="ci-ui" data-key="ChatNoProjectEvidenceNote">Não foi encontrado nada relevante nos projetos selecionados - esta resposta provém do conhecimento geral do modelo.</span> |
-| <span class="ci-msg" data-key="Svc_ChatMemoryShortened">As notas de memória não cabiam no orçamento de memória e foram abreviadas para esta resposta.</span> | Encurte a [memória](#memory). |
+| <span class="ci-msg" data-key="Svc_ChatMemoryShortened">As notas de memória não cabiam no orçamento de memória e foram abreviadas para esta resposta.</span> | Encurta a [memória](#memory). |
 | <span class="ci-msg" data-key="Svc_ChatToolRoundsExhausted">O modelo pediu mais dados de projeto do que uma resposta permite; a resposta usa os dados consultados até agora.</span> | Faz uma pergunta mais específica. |
 | <span class="ci-msg">O modelo '…' desta conversa já não está disponível; esta resposta foi gerada por '…'.</span> | |
 | <span class="ci-msg" data-key="Svc_ChatWebSearchSkipped">A pesquisa na web está ativada para esta conversa, mas um administrador desativou-a; a resposta não utiliza a web.</span> | |
 
-Quando uma resposta cita ids que não constavam das suas fontes: <span class="ci-ui">Citações não verificadas: …. Estes ids não constavam das origens recuperadas;
-não confie nas afirmações que as citam.</span>
+Quando uma resposta cita ids que não constavam das suas fontes: <span class="ci-ui">Citações não verificadas: …. Estes ids não constavam das origens recuperadas; não confies nas afirmações que as citam.</span>
 
 ### Dados do projeto {#project-data}
 
@@ -544,7 +543,7 @@ conversa também aparece aqui.
 Limites: uma resposta por conversa de cada vez (<span class="ci-msg" data-key="Svc_ChatGenerationRunning">Já está a ser gerada uma resposta nesta conversa.</span>) e,
 por predefinição, três respostas por utilizador de cada vez (<span class="ci-msg">Já tens … resposta(s) a ser escrita(s). Aguarda até que uma termine ou para uma e pergunta novamente.</span>). Se o servidor reiniciar enquanto uma resposta está a ser escrita, a parte escrita até ao momento é mantida e a resposta fica marcada como
 <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span>: <span class="ci-msg" data-key="Svc_ChatAnswerInterrupted">O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então
-é mantida; regenere a resposta para obter uma completa.</span>
+é mantida; regenera a resposta para obter uma completa.</span>
 
 ### À espera de um lugar {#waiting-for-a-slot}
 
@@ -715,7 +714,7 @@ Quando um modelo não consegue responder, a resposta com falha mostra o motivo e
 
 ## Casos de utilização {#use-cases}
 
-- **Compreender código desconhecido.** Os meus projetos, âmbito *Um projeto*: *Como é que o Gin associa o caminho de um pedido a uma rota com parâmetros de caminho? Cite
+- **Compreender código desconhecido.** Os meus projetos, âmbito *Um projeto*: *Como é que o Gin associa o caminho de um pedido a uma rota com parâmetros de caminho? Cita
   os ficheiros.* Segue as citações até ao código.
 - **Factos em vez de suposições.** *Quantos endpoints tem o eShop e em que ficheiros?* Dados do projeto consulta os números; a resposta cita-os
   como `D1`.

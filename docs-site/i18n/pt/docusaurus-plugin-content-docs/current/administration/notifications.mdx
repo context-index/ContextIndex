@@ -12,7 +12,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Configura a entrega nos canais. As **Regras** definem os destinatários e os canais predefinidos por evento. O **Histórico de entregas** mostra as tentativas de envio. Pesquisa em **Modelos** o texto dos eventos integrados e dos plugins.
 
 **Notificações** determina como o ContextIndex informa as pessoas sobre alertas e eventos: por e-mail (SMTP), Telegram, webhooks (Microsoft Teams,
-Slack, Mattermost, Discord, qualquer recetor de JSON) e como entradas pessoais no sino de notificações. Aceda à página na barra lateral, em
+Slack, Mattermost, Discord, qualquer recetor de JSON) e como entradas pessoais no sino de notificações. Acede à página na barra lateral, em
 **Administração → Notificações** (endereço `/admin/notifications`). Só os administradores a veem. Subtítulo: <span class="ci-ui" data-key="NtfAdminSubtitle">E-mail,
 Telegram e webhooks para alertas e eventos: canais, quem recebe o quê e o registo de entregas.</span>
 
@@ -130,7 +130,7 @@ caixa de saída, pelo que nunca aparecem no [registo de entregas](#delivery-log)
 | `The SMTP server is not reachable: …` | Nome do anfitrião ou porta incorretos, uma firewall ou o servidor está indisponível. A captura de ecrã mostra este erro para um nome de anfitrião que não é resolvido. | Verifica o anfitrião e a porta; testa a ligação a partir do servidor. A entrega é tentada novamente. |
 | Um erro de autenticação | Nome de utilizador ou palavra-passe incorretos, ou o servidor exige outro método. | Corrige as credenciais. |
 | Um erro de TLS | O modo de segurança não corresponde à porta ou o certificado não é de confiança. | 587 com STARTTLS, 465 com TLS. |
-| `5.7.x` e outras respostas SMTP | O servidor recusa o remetente ou o destinatário (reencaminhamento não permitido, remetente não verificado). | Autorize o ContextIndex como remetente no servidor de correio. |
+| `5.7.x` e outras respostas SMTP | O servidor recusa o remetente ou o destinatário (reencaminhamento não permitido, remetente não verificado). | Autoriza o ContextIndex como remetente no servidor de correio. |
 
 ### Estrutura dos e-mails {#e-mail-layout}
 

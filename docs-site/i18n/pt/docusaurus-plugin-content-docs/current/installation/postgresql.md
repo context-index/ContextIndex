@@ -41,7 +41,7 @@ A instalação de pgvector em Windows, Debian/Ubuntu, Red Hat, macOS, Docker e s
 |---|---|---|
 | Debian, Ubuntu | `sudo apt install postgresql-17` a partir do [repositório APT do PostgreSQL](https://wiki.postgresql.org/wiki/Apt) | `sudo apt install postgresql-17-pgvector` |
 | Red Hat, Rocky, Alma, Fedora | o [repositório Yum do PostgreSQL](https://www.postgresql.org/download/linux/redhat/) | `sudo dnf install pgvector_17` |
-| Windows | o instalador EDB | compile-o com as ferramentas C++ do Visual Studio ([passos](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
+| Windows | o instalador EDB | compila-o com as ferramentas C++ do Visual Studio ([passos](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
 | macOS | Homebrew ou Postgres.app | `brew install pgvector`; o Postgres.app inclui-o |
 | Docker | a imagem `pgvector/pgvector:pg17` (ou outra versão principal) | incluído; a sobreposição Compose do ContextIndex prepara tudo ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
 | Serviço de nuvem gerido | o PostgreSQL 13+ do fornecedor | ativa a extensão `vector` nas definições do fornecedor |
@@ -88,7 +88,7 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 ```
 
 É necessário `all` porque cada projeto cria uma nova base de dados (`ci_…`), e as verificações também se ligam à base de dados de manutenção
-`postgres` e a `template1`. Recarregue o PostgreSQL de seguida (`SELECT pg_reload_conf();`).
+`postgres` e a `template1`. Recarrega o PostgreSQL de seguida (`SELECT pg_reload_conf();`).
 
 ## 4. TLS {#4-tls}
 
@@ -136,7 +136,7 @@ Em **Administração → Ligações de base de dados**, a única ligação Postg
 | <span class="ci-ui" data-key="Password">Palavra-passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Armazenada encriptada; nunca volta a ser mostrada.</span> Vazio ao editar: a palavra-passe guardada é mantida. |
 | <span class="ci-ui" data-key="RuntimeUser">Utilizador de execução (recomendado)</span> | vazio | <span class="ci-ui" data-key="RuntimeUserHint">Uma função restrita sem CREATEDB para todas as leituras e escritas; vazio = o utilizador de aprovisionamento.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Palavra-passe de execução</span> | – | Ativado quando é introduzido um utilizador de execução |
-| <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | Exigir | <span class="ci-ui" data-key="TlsModeHint">Exija TLS para servidores acedidos através de uma rede.</span> |
+| <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | Exigir | <span class="ci-ui" data-key="TlsModeHint">Exige TLS para servidores acedidos através de uma rede.</span> |
 | <span class="ci-ui" data-key="CertificateValidation">Validação de certificados</span> | Autoridade de certificação e nome do anfitrião | Apenas com Exigir |
 | <span class="ci-ui" data-key="RootCertificate">Certificado de raiz</span> | Arquivo de certificados fidedignos do sistema operativo | Ficheiros da pasta `certificates` |
 | <span class="ci-ui" data-key="ConnectionTimeout">Tempo limite da ligação</span> | 15 s | 1 a 300 s |

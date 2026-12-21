@@ -115,7 +115,7 @@ nelas. A maior parte das barreiras encontra-se sem ferramentas especiais:
    estás, e nunca podes ficar preso.
 2. **Leitor de ecrã:** no Windows, inicia o Narrador com <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Enter</kbd>; no macOS, o VoiceOver com
    <kbd>Cmd</kbd>+<kbd>F5</kbd>; no Linux, o Orca. Cada botão, campo e mensagem deve ser lido com um nome que faça sentido.
-3. **Zoom e janelas estreitas:** amplie para 200 % (<kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> e <kbd>+</kbd>) ou torne a janela muito estreita
+3. **Zoom e janelas estreitas:** amplia para 200 % (<kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> e <kbd>+</kbd>) ou torna a janela muito estreita
    (320 píxeis). Nada pode desaparecer, ficar cortado ou sobrepor-se.
 4. **Análise automática:** instala a extensão gratuita para o navegador *axe DevTools*, abre o seu separador nas ferramentas de
    programador do navegador e escolhe *Scan all of my page*. Encontra nomes em falta, contraste insuficiente e ARIA inválido.
@@ -131,7 +131,7 @@ Uma nova violação grave ou crítica do axe-core faz falhar os testes, tal como
 estão em `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json`, cada uma com a regra, a página, o elemento, o motivo e a
 correção prevista; a alteração que corrige uma remove a respetiva entrada, pelo que a lista só pode encurtar.
 
-Se encontrar uma barreira, comunique-a como descrito em [Comentários e contacto](#feedback).
+Se encontrares uma barreira, comunica-a como descrito em [Comentários e contacto](#feedback).
 
 ## Comentários e contacto {#feedback}
 

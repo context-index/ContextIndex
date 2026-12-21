@@ -333,7 +333,7 @@ Uma `DataTable` ajusta-se à caixa em que se encontra: a sua região de deslocam
 das linhas se adaptam à largura da caixa da tabela, não à da janela: a mesma tabela ajusta-se a uma secção de largura total a 1200 px, a um cartão de meia largura
 a 1440 px e a um telemóvel. `ResponsiveTableTests` (E2E) verifica todas as páginas com tabelas a 1200 e 1440 px.
 
-- **Prioridade das colunas.** Assinale as colunas menos importantes no cabeçalho e na célula da linha com `ci-col-{tier}`: a coluna só é apresentada
+- **Prioridade das colunas.** Assinala as colunas menos importantes no cabeçalho e na célula da linha com `ci-col-{tier}`: a coluna só é apresentada
   enquanto a caixa tiver, pelo menos, essa largura: `sm` 480 px, `md` 640 px, `lg` 860 px (uma tabela de largura total a 1200 px), `xl` 1060 px (uma
   tabela de largura total a 1440 px), `xxl` 1240 px. As colunas não assinaladas são sempre apresentadas.
 - **Valores combinados.** `ci-merge-{tier}` apresenta um elemento apenas enquanto as colunas `ci-col-{tier}` estão ocultas, pelo que o valor de uma coluna oculta

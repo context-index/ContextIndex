@@ -101,7 +101,7 @@ rm -rf ~/Library/Application\ Support/ContextIndex
 
 ### Bases de dados PostgreSQL {#postgresql-databases}
 
-Com PostgreSQL, os dados encontram-se no servidor, não no diretório de dados. Liste as bases de dados desta instalação:
+Com PostgreSQL, os dados encontram-se no servidor, não no diretório de dados. Lista as bases de dados desta instalação:
 
 ```sql
 SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%';

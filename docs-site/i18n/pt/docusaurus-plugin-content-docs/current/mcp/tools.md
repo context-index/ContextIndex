@@ -157,7 +157,7 @@ conhecimento revisto passam `approvedOnly=true` e/ou `committedOnly=true`.
 | Campo | Conteúdo |
 |---|---|
 | `view` | `architecture`, `files` ou `cross-project` |
-| `nodes[]` | `id` (estável dentro da vista, por exemplo, `m:shop/backend`; passe-o em `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (membros por tipo), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `nodes[]` | `id` (estável dentro da vista, por exemplo, `m:shop/backend`; passa-o em `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (membros por tipo), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
 | `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (relações agregadas na aresta), `aggregated`, `crossProject`, `crossBoundary` (entre módulos ou projetos), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
 | `focusId` | O nó do ficheiro ou projeto em foco |
 | `cycles` | Listas de identificadores de nós que formam um ciclo |
@@ -721,10 +721,10 @@ Os agentes ou prompts escritos para o servidor stdio do protótipo, escrito manu
 |---|---|
 | `trace_relations` (`entityId`; relações candidatas diretas e documentadas) | `get_entity_relationships` (relações diretas com grau de certeza e evidências) ou `trace_dependencies` (a vários níveis) |
 | `get_index_statistics` | `get_project_information` (estatísticas) e `get_indexing_status` (execuções, embeddings pendentes, problemas) |
-| `allProjects=true` em `search_knowledge` | Omita `projectIds`: a pesquisa abrange todos os projetos com acesso de leitura |
+| `allProjects=true` em `search_knowledge` | Omite `projectIds`: a pesquisa abrange todos os projetos com acesso de leitura |
 | `projectId` em `search_knowledge` / `find_entities`, projetos relacionados adicionados automaticamente | `projectIds` (array); projetos ligados apenas com `includeLinkedProjects=true` |
 | `includeCandidates` em `analyze_impact` / `get_impact_diagram` | `includeInferred` |
-| `entityId` (`<project>:table:<name>`) | `entity`: uma chave (`table:sales.orders`) ou um nome; restrinja os projetos com `projectIds` |
+| `entityId` (`<project>:table:<name>`) | `entity`: uma chave (`table:sales.orders`) ou um nome; restringe os projetos com `projectIds` |
 | `limit` | `pageSize` + `page` (pesquisa, `find_entities`), `maxNodes` (ferramentas de grafo), `limit` (`get_entity_relationships`) |
 | `get_document` com `id` / `full` | `documentId` ou `projectId` + `path`, com `startLine` / `endLine` / `maxLines` |
 | Erros como `{ "error": … }` com `isError: false` | Erros como resultados de ferramentas com `isError: true` |

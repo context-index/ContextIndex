@@ -45,7 +45,7 @@ dotnet test --project tests/ContextIndex.E2ETests -- --filter-method "*Folders*"
 dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait "Category=Performance"
 ```
 
-Os testes de desempenho têm o atributo `Category=Performance`; exclua-os numa máquina com muita carga.
+Os testes de desempenho têm o atributo `Category=Performance`; exclui-os numa máquina com muita carga.
 
 ### O que a CI executa {#what-ci-runs}
 
@@ -76,7 +76,7 @@ teste ignorado não é um teste aprovado: indica no pull request quais os conjun
 | `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT` | Opcional: o certificado de raiz para as verificações de TLS dos testes do conector. |
 | `CONTEXTINDEX_TEST_EVAL_POSTGRES=1` | Executa também a avaliação da qualidade da recuperação no PostgreSQL (com `CONTEXTINDEX_TEST_MODEL_DIR`). |
 
-Um servidor local: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Nunca aponte estas variáveis para uma
+Um servidor local: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Nunca apontes estas variáveis para uma
 base de dados com dados reais.
 
 ### Modelos de embedding e relevância {#embedding-models-and-relevance}
@@ -154,7 +154,7 @@ Um teste que falha por vezes sem uma alteração ao código é um erro, no teste
 1. **Trata primeiro cada falha como real.** Lê a falha, a captura de ecrã e o rastreio antes de voltar a executar o que quer que seja.
 2. **Volta a executar apenas o teste que falhou** (`--filter-class` / `--filter-method`). Se passar isoladamente e falhar apenas em conjunto com outros ou
    sob carga, é instável: um pressuposto sobre os tempos, estado partilhado ou uma espera em falta.
-3. **Comunique-o.** A descrição do pull request enumera as novas execuções de testes instáveis conhecidos, com as respetivas contagens (o modelo pede esta informação em
+3. **Comunica-o.** A descrição do pull request enumera as novas execuções de testes instáveis conhecidos, com as respetivas contagens (o modelo pede esta informação em
    *Verificação*). Abre uma issue para um novo teste instável.
 4. **Corrige a causa** (uma espera em falta, um recurso partilhado, uma condição de corrida no produto). Não adiciones tentativas automáticas, atrasos fixos mais longos nem
    exclusões indiscriminadas; um teste que não possa ser corrigido de imediato só é ignorado com um motivo explícito que identifique a issue.
