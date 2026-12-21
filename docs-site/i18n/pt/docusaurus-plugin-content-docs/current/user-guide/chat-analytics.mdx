@@ -108,7 +108,7 @@ uma linha por dia, utilizador e modelo com as colunas `day`, `user`, `model`, `c
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">Não foi possível carregar a análise.</span> | Não foi possível ler a base de dados ou o intervalo é inválido. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifique o registo do servidor. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Não foi possível carregar a análise.</span> | Não foi possível ler a base de dados ou o intervalo é inválido. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifica o registo do servidor. |
 | <span class="ci-ui" data-key="ChatUsageEmpty">Nenhum uso do chat neste período</span> | Ninguém utilizou o chat no intervalo ou os filtros excluem tudo. | Escolhe um intervalo maior, <span class="ci-ui" data-key="AllUsers">Todos os utilizadores</span> e <span class="ci-ui" data-key="ChatUsageAllModels">Todos os modelos</span>. O chat está desativado até que um administrador o ative em [Modelos de IA locais](./local-ai-models#enable-the-ai-chat). |
 | <span class="ci-ui">Este período tem mais de 200,000 respostas: os números abrangem as primeiras 200,000. Escolhe um período mais curto para obter números completos.</span> | Os indicadores são calculados a partir de, no máximo, 200 000 respostas por pedido. | Escolhe um intervalo mais curto. |
 
@@ -120,8 +120,8 @@ uma linha por dia, utilizador e modelo com as colunas `day`, `user`, `model`, `c
   na CPU ou tem apenas parte das suas camadas na GPU: consulta [Modelos de IA locais](./local-ai-models) e [Desempenho dos
   modelos](./model-performance). Um tempo longo até ao <span class="ci-ui">primeiro token</span> com uma velocidade normal indica prompts longos ou
   perguntas à espera de um lugar livre.
-- **As respostas são úteis?** Muitas avaliações <span class="ci-ui" data-key="ChatFeedbackDown">Não útil</span> para um modelo: experimente outro modelo predefinido.
-- **Erros.** Uma linha ascendente em *Perguntas e erros ao longo do tempo*: abra os [eventos dos modelos](./local-ai-models#model-events) do
+- **As respostas são úteis?** Muitas avaliações <span class="ci-ui" data-key="ChatFeedbackDown">Não útil</span> para um modelo: experimenta outro modelo predefinido.
+- **Erros.** Uma linha ascendente em *Perguntas e erros ao longo do tempo*: abre os [eventos dos modelos](./local-ai-models#model-events) do
   mesmo período.
 
 ## Páginas relacionadas {#related-pages}

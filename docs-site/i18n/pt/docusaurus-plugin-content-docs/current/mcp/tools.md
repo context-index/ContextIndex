@@ -10,7 +10,7 @@ description: Todas as ferramentas MCP do ContextIndex com os respetivos argument
 O ContextIndex regista as **ferramentas integradas** listadas abaixo; todas são só de leitura. São as mesmas no servidor stdio local e
 no endpoint remoto `/mcp`, e a página [Integrações e MCP](./connect-a-client.md#the-integrations-mcp-page) apresenta-as em
 <span class="ci-ui" data-key="McpTools">Ferramentas MCP</span>. As ferramentas dos plugins só são listadas ao lado delas enquanto um administrador tiver ativado um
-fornecedor licenciado; consulte [Ferramentas de plugins](#plugin-tools).
+fornecedor licenciado; consulta [Ferramentas de plugins](#plugin-tools).
 Esta página descreve cada argumento e cada campo dos resultados tal como o servidor os implementa. As descrições das ferramentas entre aspas são as que
 os agentes recebem em `tools/list`.
 
@@ -22,7 +22,7 @@ Quando um analisador indica um projeto ligado, `get_entity_relationships` inclui
 |---|---|---|
 | [`search_documentation`](#search_documentation) | Secções da documentação do ContextIndex, com ligações para as páginas | «Como adiciono um projeto no painel?» |
 | [`search_knowledge`](#search_knowledge) | Passagens de documentação e código, com citações | «Onde é alterado o estado da encomenda?» |
-| [`get_document`](#get_document) | O texto de um documento, por intervalos de linhas | «Mostre as linhas 40–80 de schema.sql.» |
+| [`get_document`](#get_document) | O texto de um documento, por intervalos de linhas | «Mostra as linhas 40–80 de schema.sql.» |
 | [`get_json_value`](#get_json_value) | Um valor de um documento JSON por JSON Pointer, sem ler o ficheiro | «Qual é o resultado do caso 12 em evidence.json?» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | A árvore numerada da documentação (1, 1.1, 1.1.2 …) | «O que está incluído no capítulo 1.2?» |
 | [`get_table_details`](#get_table_details) | Colunas, chaves, índices, triggers e utilizações de uma tabela ou vista | «Como é a tabela Orders e quem escreve nela?» |
@@ -30,11 +30,11 @@ Quando um analisador indica um projeto ligado, `get_entity_relationships` inclui
 | [`get_entity_relationships`](#get_entity_relationships) | Definições e relações diretas de uma entidade | «O que chama o OrderService e o que o chama?» |
 | [`trace_dependencies`](#trace_dependencies) | Um grafo de dependências com vários níveis | «De que depende a finalização da compra, até três níveis de profundidade?» |
 | [`analyze_impact`](#analyze_impact) | O que pode ser afetado por uma alteração, agrupado por tipo | «O que deixa de funcionar se alterar a tabela Orders?» |
-| [`get_impact_diagram`](#get_impact_diagram) | Um fluxograma Mermaid das relações | «Desenhe o que utiliza Orders.» |
+| [`get_impact_diagram`](#get_impact_diagram) | Um fluxograma Mermaid das relações | «Desenha o que utiliza Orders.» |
 | [`get_project_structure`](#get_project_structure) | Subprojetos, soluções, dependências, pontos de entrada, testes, árvore de pastas | «Que projetos fazem parte da solução?» |
 | [`get_project_information`](#get_project_information) | Projetos, pastas de origem, estado do Git, ligações, estatísticas | «Que projetos estão indexados?» |
 | [`get_indexing_status`](#get_indexing_status) | Se o índice está atualizado, a execução em curso por etapa e por processo com tempo restante estimado, execuções em pausa e recentes, estado do índice vetorial, problemas | «O índice está atualizado?» |
-| [`get_architecture_map`](#get_architecture_map) | Módulos, serviços, controladores, acesso a dados e a comunicação entre eles | «Mostre a arquitetura do backend.» |
+| [`get_architecture_map`](#get_architecture_map) | Módulos, serviços, controladores, acesso a dados e a comunicação entre eles | «Mostra a arquitetura do backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | De que depende um ficheiro e o que depende dele | «Quem utiliza Orders.cs?» |
 | [`get_cross_project_map`](#get_cross_project_map) | Relações entre projetos | «Como se ligam a aplicação móvel e a API?» |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Os tokens que o índice devolveu e os tokens que um cliente teria lido sem ele, por dia e canal | «Quantos tokens poupou o índice este mês?» |
@@ -71,7 +71,7 @@ os apresentam.
   `projectId`, `source`, `path`, `startLine`, `endLine`, `citation`, o `resourceUri` da passagem e, quando disponíveis, `dashboardUrl`,
   `localUri` (um checkout correspondente entre as pastas de trabalho do cliente), `freshness`, `excerpt` e uma ligação Markdown pronta a utilizar
   (`markdown`). As primeiras 20 citações seguem também o texto como blocos `resource_link`. As ligações apresentadas dependem da escolha do utilizador
-  no perfil (ficheiro local, painel ou ambos); consulte [Fontes com ligações](./clickable-citations.md). As outras ferramentas devolvem apenas o texto
+  no perfil (ficheiro local, painel ou ambos); consulta [Fontes com ligações](./clickable-citations.md). As outras ferramentas devolvem apenas o texto
   JSON. Não existe `outputSchema`.
 - Cada localização inclui o projeto, a pasta de origem (`source`), o caminho relativo a essa pasta e linhas numeradas a partir de 1. Os resultados da pesquisa
   incluem também uma `citation` pronta a utilizar (`project/source/path:start-end`).
@@ -183,7 +183,7 @@ conhecimento revisto passam `approvedOnly=true` e/ou `committedOnly=true`.
 | Subprojetos e pastas de `get_project_structure` | 200 | 1000 | – |
 
 Os valores acima de um máximo são reduzidos para esse máximo (sem erro); os valores abaixo de 1 são aumentados para 1. As definições são definições de sistema geridas pelos
-administradores (consulte [Definições](../administration/settings.mdx)).
+administradores (consulta [Definições](../administration/settings.mdx)).
 
 ## search_documentation {#search_documentation}
 
@@ -227,7 +227,7 @@ administradores (consulte [Definições](../administration/settings.mdx)).
 **Resultado.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` ou `failed`, `error`),
 `failedProjects[]` (`projectId`, `reason`), `partial` e, apenas enquanto estiver selecionado um reordenador de pesquisa para os projetos,
-`reranking` (`status`: `applied`, `fallback` ou `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; consulte
+`reranking` (`status`: `applied`, `fallback` ou `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; consulta
 [Reordenação](../user-guide/search#reranking)).
 
 Cada resultado: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` ou
@@ -280,7 +280,7 @@ the request.</span>
 `truncated`, `nextStartLine` (quando truncado: a linha a pedir a seguir), `content` e, quando solicitado, `outline[]` (`numbering`, `title`,
 `level`, `startLine`, `endLine`). Para os anexos, também `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
 `parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) e `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
-`fileName`, `mediaType`, `sizeBytes`): consulte [Anexos](../user-guide/attachments.md#download-links). Cada ligação emitida é auditada
+`fileName`, `mediaType`, `sizeBytes`): consulta [Anexos](../user-guide/attachments.md#download-links). Cada ligação emitida é auditada
 (`attachment.download-link-issued`). Os resultados da pesquisa (`search_knowledge`) incluem `attachment` para as passagens de anexos e
 `attachments[]` para as imagens e os ficheiros que uma passagem Markdown ou HTML mostra ou liga.
 
@@ -389,7 +389,7 @@ parcial) é uma única entrada; o respetivo `primaryLocation` é a definição m
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
-| `entity` | string | **obrigatório** | Chave ou nome; consulte [Chaves de entidade](#entity-keys). |
+| `entity` | string | **obrigatório** | Chave ou nome; consulta [Chaves de entidade](#entity-keys). |
 | `projectIds` | string[] | todos os projetos com acesso de leitura | |
 | `includeInferred` | boolean | `false` | Com este argumento, as referências não resolvidas também são listadas. |
 | `limit` | integer | `50` | Relações por direção, limitado a 1–500. |
@@ -689,7 +689,7 @@ Os argumentos inválidos e o conhecimento em falta são devolvidos como **result
 | Mensagem | Causa |
 |---|---|
 | <span class="ci-msg">No indexed entity matches '…'.</span> | Nenhuma entidade com esta chave ou nome (nos projetos com acesso de leitura, após a aplicação dos filtros). |
-| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nome ambíguo; consulte [Chaves de entidade](#entity-keys). |
+| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nome ambíguo; consulta [Chaves de entidade](#entity-keys). |
 | <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | `entity` vazio ou demasiado longo. |
 | <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Projeto desconhecido, desativado ou sem acesso de leitura. |
 | <span class="ci-msg">The query must contain 1-1000 characters.</span> | `query` vazio ou demasiado longo. |

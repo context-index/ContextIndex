@@ -35,7 +35,7 @@ Antes de submeter uma contribuição:
 - Identifica todos os colaboradores cujo material protegido por direitos de autor está incluído no pull request, incluindo os coautores e os autores dos commits
   que importar ou selecionar por cherry-pick. A aceitação da pessoa que abre o pull request não abrange automaticamente todos os autores.
 - Declare o material de terceiros e a respetiva licença, bem como o material de proveniência incerta (incluindo código criado com ferramentas externas).
-- Nunca submeta material confidencial sem autorização, segredos comerciais, palavras-passe, tokens, outros segredos ou informações pessoais
+- Nunca submetas material confidencial sem autorização, segredos comerciais, palavras-passe, tokens, outros segredos ou informações pessoais
   divulgadas ilicitamente.
 
 O ContextIndex só aceita extensões assinadas pelo ContextIndex.
@@ -104,8 +104,8 @@ altera mais nada), a verificação só aceita a frase da versão em vigor: um au
 
 - Mantém os módulos desacoplados: o Core não tem dependências, os módulos dependem das interfaces definidas pelo Core e a infraestrutura implementa-as
   ([Arquitetura](./architecture.md#project-dependencies)).
-- Nunca escreva nas origens indexadas; nunca apresente relações inferidas como verificadas; mantenha as ferramentas MCP apenas de leitura e eficientes no consumo de tokens.
-- Alterações nos analisadores: aumente a `Version` do analisador para que os documentos existentes sejam analisados novamente, mantenha as chaves de entidade estáveis e adicione testes com
+- Nunca escrevas nas origens indexadas; nunca apresentes relações inferidas como verificadas; mantém as ferramentas MCP apenas de leitura e eficientes no consumo de tokens.
+- Alterações nos analisadores: aumenta a `Version` do analisador para que os documentos existentes sejam analisados novamente, mantém as chaves de entidade estáveis e adiciona testes com
   números de linha exatos e grau de certeza ([Analisadores e linguagens](./analyzers.md)).
 - Alterações na base de dados: migrações para ambos os fornecedores e o histórico registado ([Migrações da base de dados](./database-migrations.md)).
 - Cabeçalho de licença: todo o ficheiro novo começa com o cabeçalho de licença. Ativa uma vez o hook pre-commit versionado (`git config core.hooksPath scripts/git-hooks`) e cada commit adiciona-o aos ficheiros preparados; à mão: `python3 tools/release/licence_headers.py --fix <paths>`. A verificação de licença (`LicenceHeaderTests` e CI) falha sem ele.
@@ -259,7 +259,7 @@ Faz commit de `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versio
    são carregados como artefactos da execução; são exatamente estes ficheiros que são publicados mais tarde. Nada mais sai da execução (a assinatura fica registada no
    registo público de transparência do Sigstore).
 4. **Revê** o resumo da execução (o plano da versão e as notas de versão exatas), as tarefas, a tabela do Trivy e os artefactos.
-5. **Aprovar**: *Review deployments* → selecione **prerelease** → **Approve and deploy**. *Reject* termina a execução; nada é publicado.
+5. **Aprovar**: *Review deployments* → seleciona **prerelease** → **Approve and deploy**. *Reject* termina a execução; nada é publicado.
 6. **A fase prerelease** volta a verificar os artefactos face ao `SHA256SUMS.txt` assinado da fase test e verifica a respetiva assinatura,
    atesta a proveniência da compilação de cada artefacto, cria a tag anotada no commit testado (ou reutiliza uma que tenha sido enviada), envia a
    imagem para várias arquiteturas `ghcr.io/<owner>/contextindex:0.9.0-beta.2` (nunca `latest`, nunca `0.9`) a partir da cache de compilação da fase test, verifica
@@ -297,8 +297,8 @@ versão no GitHub apresenta a nova secção `## [0.9.0]` e identifica a beta cuj
    dessa branch).
 2. Faz a correção através de um pull request para `release/0.9`, incluindo `ContextIndexVersionPrefix` `0.9.1` e uma secção `## [0.9.1-beta.1] - YYYY-MM-DD`.
    Leve a correção para `main` com um segundo pull request.
-3. Beta: *Run workflow* a partir de `release/0.9`, `prerelease`, `0.9.1-beta.1`; aprove.
-4. Estável: *Run workflow* a partir de `release/0.9`, `promote`, `v0.9.1-beta.1`; aprove. `0.9` passa a apontar para `0.9.1`; `latest` só se `0.9.1` for
+3. Beta: *Run workflow* a partir de `release/0.9`, `prerelease`, `0.9.1-beta.1`; aprova.
+4. Estável: *Run workflow* a partir de `release/0.9`, `promote`, `v0.9.1-beta.1`; aprova. `0.9` passa a apontar para `0.9.1`; `latest` só se `0.9.1` for
    a versão estável mais recente de todas.
 
 O pipeline exige sempre a beta, também para correções urgentes. Uma branch `release/X.Y` mantém o fluxo de trabalho e os scripts de publicação de versões com que foi
@@ -353,7 +353,7 @@ python3 scripts/ci/check-workflows.py
 docker buildx build -f docker/Dockerfile --platform linux/amd64 --build-arg CONTEXTINDEX_RELEASE_VERSION=1.2.3-local.1 -t contextindex:local .
 ```
 
-A compilação de uma versão de teste escreve-a nas pastas partilhadas `bin` e `obj`; execute um `dotnet build` normal depois.
+A compilação de uma versão de teste escreve-a nas pastas partilhadas `bin` e `obj`; executa um `dotnet build` normal depois.
 
 ### Notas de versão {#release-notes}
 
@@ -368,7 +368,7 @@ Cada versão pode ter uma secção **`### Highlights`**, diretamente abaixo do t
 - 3 a 10 pontos em linguagem simples para as pessoas que utilizam o ContextIndex: o que podem fazer agora, o que melhorou. Sem nomes de classes, chaves
   de definições, endpoints ou migrações; uma ou duas frases por ponto.
 - Apenas alterações visíveis para o utilizador. Apenas Markdown em linha (negrito, itálico, código, ligações http(s)); sem HTML nem imagens.
-- Continue a adicionar destaques a `[Unreleased]` durante o trabalho; são movidos com a versão quando esta é preparada para publicação.
+- Continua a adicionar destaques a `[Unreleased]` durante o trabalho; são movidos com a versão quando esta é preparada para publicação.
 
 As notas aparecem na versão no GitHub (`changelog-notes.sh` mais `release-body.sh`, que acrescenta a tag e o digest da imagem e os
 comandos de verificação), na aplicação (*Notas de versão*, `/release-notes`, a partir do `CHANGELOG.md` incorporado em `ContextIndex.Web`, pelo que funciona
@@ -575,13 +575,13 @@ simulações.
    executado para pull requests destinados a `main`).
    Uma lista de exceções vazia significa que as regras se aplicam a todos, incluindo o proprietário. Se o único responsável pela manutenção ficar bloqueado, adiciona o proprietário *for pull requests
    only*, nunca *Always*.
-2. **Conjunto de regras de tags** `release-tags` para `v*`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; deixe *Restrict creations*
+2. **Conjunto de regras de tags** `release-tags` para `v*`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; deixa *Restrict creations*
    desmarcado (o pipeline cria tags com `GITHUB_TOKEN`). Exceção: o proprietário, *Always*, apenas para eliminar uma tag criada por engano que nunca tenha sido
    publicada.
 3. **Definições de Actions**: *Workflow permissions* **Read repository contents and packages permissions**; *Allow GitHub Actions to create and approve pull requests* desmarcado; a aprovação mais rigorosa para workflows de pull requests de forks de colaboradores externos; apenas runners alojados pelo GitHub.
    Um runner autoalojado mantém o estado entre tarefas, pelo que um único pull request malicioso poderia deixar algo para uma tarefa de lançamento
    posterior; os runners alojados pelo GitHub são descartados após cada tarefa.
-   O GitHub bloqueia `pull_request_target` em repositórios públicos, a menos que uma política de eventos do Actions o permita: adicione a
+   O GitHub bloqueia `pull_request_target` em repositórios públicos, a menos que uma política de eventos do Actions o permita: adiciona a
    política de repositório *Allow pull_request_target for the CCA check only* (REST: `POST /repos/{owner}/{repo}/actions/policies`) com
    o caminho do workflow `.github/workflows/cla.yml` e os eventos permitidos `issue_comment` e `pull_request_target`. Nenhum outro
    workflow pode usar `pull_request_target` (`scripts/ci/check-workflows.py`), e sem a política a verificação do CCA nunca arranca.
@@ -601,7 +601,7 @@ simulações.
 
 ## Comunicar vulnerabilidades {#reporting-vulnerabilities}
 
-Comunique vulnerabilidades em privado aos responsáveis pela manutenção (consulte a política de segurança do repositório) em vez de abrir uma issue pública.
+Comunica vulnerabilidades em privado aos responsáveis pela manutenção (consulta a política de segurança do repositório) em vez de abrir uma issue pública.
 
 ## Páginas relacionadas {#related-pages}
 

@@ -65,7 +65,7 @@ a execução comunica um erro:
 | *device paths (\\?\…, \\.\…) are not accepted. …* | Um caminho de dispositivo do Windows. | Introduz um caminho de unidade (`C:\…`) ou um caminho UNC. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Uma ligação inválida no caminho. | Corrige a ligação ou regista diretamente o seu destino. |
 
-As raízes são lidas no arranque: reinicie depois de as alterar. **Administração → Diagnóstico → Política de pastas de origem** apresenta todas as
+As raízes são lidas no arranque: reinicia depois de as alterares. **Administração → Diagnóstico → Política de pastas de origem** apresenta todas as
 pastas registadas que violam a política (<span class="ci-ui">… pastas registadas violam a política de origens e não são
 indexadas</span>), juntamente com a entrada de configuração que as permitiria. As localizações que nenhuma configuração pode permitir apresentam
 <span class="ci-ui" data-key="SourcePolicyNotFixable">A configuração não pode permitir esta localização: altera o caminho da pasta ou remove a pasta.</span>
@@ -94,7 +94,7 @@ indicados pela primeira execução de indexação.</span>
 | `Git ref '<ref>' was not found: …` | A branch, tag ou commit não existe (ou o Git recusou o repositório; consulta acima). | Corrige a ref; obtém-na para o repositório. |
 | `'<path>' is no longer a Git working tree.` | A pasta `.git` foi removida ou movida. | Corrige o repositório ou define o modo Git como <span class="ci-ui" data-key="GitModeNone">Apenas sistema de ficheiros</span>. |
 | `Cloning the remote mirror failed: …` | URL incorreto, sem rede ou falha de autenticação. O ContextIndex nunca pede credenciais (sem pedidos interativos, sem agente SSH). | Utiliza um URL sem credenciais incorporadas, configura uma chave SSH com `ContextIndex:Git:SshCommand` (por exemplo, `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) e permite o anfitrião. |
-| `Fetching the remote mirror failed; indexing the last fetched state: …` (aviso) | Desta vez, não foi possível aceder ao repositório remoto. | É indexado o último estado obtido; corrija a rede ou as credenciais. |
+| `Fetching the remote mirror failed; indexing the last fetched state: …` (aviso) | Desta vez, não foi possível aceder ao repositório remoto. | É indexado o último estado obtido; corrige a rede ou as credenciais. |
 | `git … exceeded <n> s.` | O Git demorou mais de 5 minutos (listagem) ou 30 minutos (clonagem ou obtenção). | Verifica o repositório e a rede; repositórios muito grandes podem precisar de uma primeira clonagem manual. |
 | `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Duas pastas são worktrees ou branches diferentes do mesmo repositório e a definição <span class="ci-ui" data-key="WorktreeMixingPolicy">Mistura de worktrees/branches de um repositório num projeto</span> bloqueia essa combinação (predefinição no modo Central). | Coloca cada worktree no seu próprio projeto, indexa a outra branch como um instantâneo (modo Git <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span>) ou desativa uma pasta. |
 
@@ -186,8 +186,8 @@ Um plugin de análise pode criar relações para um projeto ligado. Quando não 
 | `Indexing <id>...` e depois `<id>: Succeeded — …` | 0 | Concluído (`CompletedWithErrors` também termina com 0). |
 | `<id>: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.` | 1 | O anfitrião web está a indexar o projeto neste momento; os restantes projetos continuam. |
 | `<id>: Failed — …` ou `Cancelled` | 1 | Consulta a mensagem. |
-| `error: No projects to index. Create one with 'contextindex projects add'.` | 2 | Nenhum projeto (ativado) neste diretório de dados: verifique `--data` / `ContextIndex__DataDirectory`. |
-| `error: …` | 2 | Um erro de configuração ou de base de dados, por exemplo, um esquema antigo (execute `contextindex migrate`). |
+| `error: No projects to index. Create one with 'contextindex projects add'.` | 2 | Nenhum projeto (ativado) neste diretório de dados: verifica `--data` / `ContextIndex__DataDirectory`. |
+| `error: …` | 2 | Um erro de configuração ou de base de dados, por exemplo, um esquema antigo (executa `contextindex migrate`). |
 
 As execuções da CLI aparecem no histórico de execuções da interface web, mas sem progresso em tempo real. Quando o anfitrião web arranca enquanto uma execução da CLI
 ainda está em curso, marca essa execução como Interrompida.

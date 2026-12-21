@@ -57,7 +57,7 @@ equipa</span>. Os administradores também encontram o modo em **Administração 
 3. <span class="ci-ui" data-key="RemoteMcpTitle">MCP remoto (Streamable HTTP)</span>: indica se `/mcp` é disponibilizado (`ContextIndex:RemoteMcp:Enabled`) e o respetivo
    limite, por exemplo <span class="ci-ui">Ativado · 240 pedidos/minuto</span>.
 4. <span class="ci-ui" data-key="ExternalSignIn">Início de sessão externo (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Desativado</span>, ou <span class="ci-ui" data-key="Enabled">Ativado</span>
-   com o texto do botão e o fornecedor de identidade (consulte [Início de sessão único](./single-sign-on)).
+   com o texto do botão e o fornecedor de identidade (consulta [Início de sessão único](./single-sign-on)).
 
 Os limites de utilização e de recursos em **Administração → Definições de monitorização** também começam pelo modo, por exemplo
 <span class="ci-ui">Modo Central · 0 pausas de limitação da indexação · …</span>.
@@ -115,7 +115,7 @@ recommended for concurrent users and indexing.</span> O SQLite permite uma execu
    <span class="ci-ui" data-key="SourcePolicyAnyHost">qualquer anfitrião</span>.
 
 Os caminhos de rede (UNC) só são aceites sob uma raiz que seja, ela própria, um caminho UNC. As pastas registadas antes da aplicação da política são listadas
-na mesma página com a configuração que as permitiria; consulte [Diagnóstico](./diagnostics#source-folder-policy).
+na mesma página com a configuração que as permitiria; consulta [Diagnóstico](./diagnostics#source-folder-policy).
 
 ## Modo Central atrás de um proxy inverso {#central-mode-behind-a-reverse-proxy}
 
@@ -155,7 +155,7 @@ O [pacote de diagnóstico](./monitoring#the-diagnostics-package) também lista p
   a pesquisa e os clientes MCP na mesma máquina funcionam de imediato.
 - **Uma pequena equipa num servidor.** Modo Central, PostgreSQL, um proxy inverso com HTTPS, `PublicBaseUrl` e
   `AllowedSourceRoots` definido para a pasta onde os repositórios são obtidos por checkout. Adiciona os utilizadores em
-  [Utilizadores e acesso](./users-and-access) ou ligue o fornecedor de identidade da empresa através do [início de sessão único](./single-sign-on).
+  [Utilizadores e acesso](./users-and-access) ou liga o fornecedor de identidade da empresa através do [início de sessão único](./single-sign-on).
 - **Docker.** A imagem do contentor funciona no modo Local e escuta na porta 8080 do contentor (`ASPNETCORE_URLS=http://+:8080`).
   O primeiro administrador precisa do token de configuração do registo do contentor (`docker compose logs contextindex`), como em qualquer
   configuração inicial. Para uma equipa, define `ContextIndex__DeploymentMode=Central`. Consulta [Docker](../installation/docker).

@@ -209,7 +209,7 @@ não carregados.
 
 1. **Nome e referência**: o nome do modelo e a sua referência (`local:<id>`), o identificador usado nas definições, nos registos e na API.
 2. **Indicador de estado**: o que o modelo está a fazer. Consulta [Estados](#states).
-3. **Distintivos**: <span class="ci-ui" data-key="AiIsDefault">Predefinido</span> para o modelo predefinido. Mais distintivos: consulte [Distintivos](#badges).
+3. **Distintivos**: <span class="ci-ui" data-key="AiIsDefault">Predefinido</span> para o modelo predefinido. Mais distintivos: consulta [Distintivos](#badges).
 4. <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span>: onde este modelo corre. Consulta [Dispositivo](#device).
 5. **Atividade**: um quadrado por conversa paralela; os quadrados preenchidos são respostas a serem escritas, `+n` indica as perguntas em espera. Enquanto o modelo
    carrega, o [progresso do carregamento](#loading-progress-and-phases) substitui os quadrados.
@@ -313,7 +313,7 @@ Quando altera o dispositivo de um modelo carregado, a alteração aguarda um mom
 | Situação | Mensagem |
 |---|---|
 | Não carregado | <span class="ci-ui">… usa … a partir do próximo carregamento.</span> |
-| Carregado e inativo | <span class="ci-ui">… usa … após recarregar: Recarregar aplica-o agora.</span> O cartão apresenta <span class="ci-ui" data-key="AiDevReloadPrompt">Recarregue agora para usar o novo dispositivo.</span> com um botão <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span>. |
+| Carregado e inativo | <span class="ci-ui">… usa … após recarregar: Recarregar aplica-o agora.</span> O cartão apresenta <span class="ci-ui" data-key="AiDevReloadPrompt">Recarrega agora para usar o novo dispositivo.</span> com um botão <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span>. |
 | A responder ou a carregar | <span class="ci-ui">… usa … quando as respostas em curso terminarem.</span> |
 
 | Erro | Solução |
@@ -627,7 +627,7 @@ status`, `contextindex chat models list`) devolvem a mesma informação: `vision
 
 Utiliza esta pesquisa quando a lista selecionada não tiver um modelo que te sirva. No separador <span class="ci-ui" data-key="AiModelsTabFind">Procurar modelos</span>, <span class="ci-ui" data-key="AiHfOpenSearch">Encontrar um modelo no Hugging Face</span> abre
 uma caixa de diálogo grande: os resultados de um lado, o repositório selecionado do outro. Pesquisa por nome, escolhe uma das sugestões ou
-introduza um repositório ou uma ligação para um ficheiro em <span class="ci-ui" data-key="AiRepositoryOrLink">Repositório ou ligação para ficheiro</span>. As transferências iniciadas aí aparecem no separador.
+introduz um repositório ou uma ligação para um ficheiro em <span class="ci-ui" data-key="AiRepositoryOrLink">Repositório ou ligação para ficheiro</span>. As transferências iniciadas aí aparecem no separador.
 Quando o teu servidor transfere a partir de um espelho, no lugar do botão surge <span class="ci-msg" data-key="Svc_ChatDownloadMirrorCatalogOnly">Está configurado um espelho de transferência: só podem ser transferidos modelos do catálogo (os repositórios personalizados precisam da API do Hugging Face).</span>
 
 <Screenshot
@@ -828,8 +828,8 @@ usar HTTPS. O consentimento fica registado na auditoria e a secção mostra depo
 
 Um servidor de modelos na tua própria rede muitas vezes não tem certificado. Para um servidor assim, ativa <span class="ci-ui" data-key="AiAllowPrivateHttp">Permitir HTTP não encriptado na rede privada</span>
 (disponível enquanto os endpoints noutras máquinas estiverem permitidos; desativá-los também o desativa). O interruptor abre
-<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Permitir HTTP não encriptado na rede privada?</span>; selecione
-<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Compreendo que o texto e a chave de API circulam sem encriptação na rede privada.</span> e confirme com
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Permitir HTTP não encriptado na rede privada?</span>; seleciona
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Compreendo que o texto e a chave de API circulam sem encriptação na rede privada.</span> e confirma com
 <span class="ci-ui" data-key="AiAllowRemoteConfirm">Permitir</span>; caso contrário, o interruptor volta atrás. O consentimento fica registado na auditoria
 (`chat.private-network-http-consented`, e a própria alteração como `chat.settings-changed` com o valor antigo e o novo), e a secção mostra depois
 <span class="ci-ui" data-key="AiPrivateHttpConsentBy">HTTP não encriptado na rede privada permitido por … em ….</span>
@@ -878,7 +878,7 @@ como executar uma. Só a pergunta do utilizador é enviada ao fornecedor de pesq
   alt="As definições da pesquisa na Web com o endereço SearXNG, os limites e o botão de teste"
 />
 
-Ao ativar <span class="ci-ui" data-key="AiWebSearchEnable">Ativar a pesquisa na web</span> abre-se <span class="ci-ui" data-key="AiWebConsentTitle">Enviar perguntas para um fornecedor de pesquisa na web?</span>: assinale <span class="ci-ui" data-key="AiWebConsentCheck">Compreendo que as perguntas saem deste servidor quando os utilizadores ativam a pesquisa na web.</span> e escolha <span class="ci-ui" data-key="AiWebConsentConfirm">Ativar a pesquisa na web</span>, caso
+Ao ativar <span class="ci-ui" data-key="AiWebSearchEnable">Ativar a pesquisa na web</span> abre-se <span class="ci-ui" data-key="AiWebConsentTitle">Enviar perguntas para um fornecedor de pesquisa na web?</span>: assinala <span class="ci-ui" data-key="AiWebConsentCheck">Compreendo que as perguntas saem deste servidor quando os utilizadores ativam a pesquisa na web.</span> e escolhe <span class="ci-ui" data-key="AiWebConsentConfirm">Ativar a pesquisa na web</span>, caso
 contrário o interruptor volta atrás. Depois guarda o formulário. O consentimento fica registado na auditoria e a secção mostra
 <span class="ci-ui" data-key="AiWebConsentBy">Ativada por … em ….</span> A configuração do servidor pode proibir a pesquisa na Web (`ContextIndex:Chat:WebSearchAllowed=false`).
 

@@ -147,7 +147,7 @@ O agrupamento, os filtros e a recolha de grupos ocorrem no navegador e são inst
 7. <span class="ci-ui" data-key="GxKeyboardHint">As teclas de seta selecionam, Enter expande, + / - aplicam zoom, 0 ajusta à vista.</span>
 
 Com o rato: arrasta o fundo para mover o grafo, arrasta um nó para o mover, clica num nó ou numa linha para o selecionar, faz duplo clique num nó para
-o expandir. Com o teclado (clique primeiro na área do grafo): as teclas de seta movem a seleção para o nó mais próximo nessa direção, <kbd>Enter</kbd>
+o expandir. Com o teclado (clica primeiro na área do grafo): as teclas de seta movem a seleção para o nó mais próximo nessa direção, <kbd>Enter</kbd>
 expande o nó selecionado, <kbd>+</kbd> / <kbd>-</kbd> alteram o zoom, <kbd>0</kbd> ajusta à vista, <kbd>Esc</kbd> limpa a seleção.
 
 **Disposições.** Os grafos com grupos (o mapa de arquitetura, o grafo de ficheiros, o mapa entre projetos, um grafo de conhecimento com estrutura) utilizam uma
@@ -156,7 +156,7 @@ entidade-alvo. As posições são memorizadas por vista e projeto enquanto perma
 
 A área do grafo precisa de uma janela larga; numa janela estreita, apresenta <span class="ci-ui" data-key="GraphNarrowFallback">O grafo precisa de um ecrã mais largo; as mesmas relações são listadas
 abaixo.</span> com <span class="ci-ui" data-key="GxShowTable">Mostrar tabela</span>. Se não for possível iniciar a área do grafo no navegador: <span class="ci-ui" data-key="GxCanvasUnavailable">Não foi possível iniciar a área do grafo
-neste navegador; utilize a vista de tabela.</span>
+neste navegador; utiliza a vista de tabela.</span>
 
 ## A vista de tabela {#the-table-view}
 
@@ -214,7 +214,7 @@ As partes de uma aplicação e a forma como comunicam: projetos, módulos (em .N
 workers, pontos de entrada e bases de dados. As relações são agregadas: uma linha entre dois módulos representa todas as chamadas ou referências entre
 os respetivos membros (<span class="ci-ui" data-key="GxAggregated">Agregado</span>). A secção [Estrutura](./projects#structure) de um projeto abre-o através de <span
 class="ci-ui" data-key="GxArchitectureTitle">Mapa de arquitetura</span>. A certeza mínima predefinida é *inferida*, pelo que as ligações entre partes baseadas em nomes também são visíveis;
-escolha *verificada* para ver o que o código comprova.
+escolhe *verificada* para ver o que o código comprova.
 
 ### Grafo de ficheiros {#file-graph}
 
@@ -248,7 +248,7 @@ grafo de ficheiros.</span>
 
 A vizinhança de uma entidade até à profundidade escolhida. Sem entidade-alvo: <span class="ci-ui" data-key="GxEmptyTitle">Ainda sem grafo</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Introduz a chave ou o nome de uma
 entidade (por exemplo table:sales.orders ou OrderService) para explorar a respetiva vizinhança.</span> Quando o nome corresponde a várias
-entidades, escolha uma da lista.
+entidades, escolhe uma da lista.
 
 ### Mapa entre projetos {#cross-project-map}
 
@@ -264,7 +264,7 @@ Os grafos grandes são truncados nos limites, e o explorador indica-o por cima d
 |---|---|
 | <span class="ci-msg">… nós foram omitidos no limite de nós de …. Expande menos nós, filtra ou aumenta o limite.</span> | *Máx. de nós* atingido. |
 | <span class="ci-msg">… relações foram omitidas (limite de arestas … ou nós omitidos).</span> | |
-| <span class="ci-msg" data-key="GxScanLimit">Foi atingido um limite de análise do lado do servidor para este projeto grande; abra uma pasta ou foque um ficheiro para ver mais.</span> | Utiliza *Pasta* ou *Ficheiro*. |
+| <span class="ci-msg" data-key="GxScanLimit">Foi atingido um limite de análise do lado do servidor para este projeto grande; abre uma pasta ou foca um ficheiro para ver mais.</span> | Utiliza *Pasta* ou *Ficheiro*. |
 | <span class="ci-msg" data-key="GxDepthLimit">Foi atingido o limite de profundidade; podem existir relações mais distantes.</span> | |
 | <span class="ci-msg">Não foi possível resolver … referências para uma entidade indexada; não são mostradas.</span> | |
 | <span class="ci-msg">… relações inferidas (potenciais) estão excluídas; escolha Inferida como certeza mínima para as rever.</span> | |

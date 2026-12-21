@@ -108,7 +108,7 @@ e `--exclusions`); `--file policy.json` substitui toda a política pelo JSON imp
 3. **Distribui-o por conta própria** se os utilizadores não puderem transferir programas: obtém os arquivos da versão, verifica-os
    ([Verificar uma transferência](../installation/verify-download)) e distribui o executável com a tua ferramenta de distribuição de
    software. Basta um executável por plataforma, sem instalação do .NET nem direitos de administrador. Uma configuração do computador
-   (`agent.json` com `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}`; acrescente `"locked": true` para que os utilizadores
+   (`agent.json` com `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}`; acrescenta `"locked": true` para que os utilizadores
    não a possam substituir) predefine o endereço do servidor, o proxy e um certificado de raiz da empresa.
 4. **Suporte.** Para um utilizador que não consegue iniciar sessão no painel nesse computador, cria um código no servidor:
    `contextindex agents codes create --user <name>` (requer `ContextIndex:DeploymentMode=Central` na configuração da CLI).
@@ -119,9 +119,9 @@ Quando um agente não funciona, verifica:
 |---|---|
 | Um utilizador não vê <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> | A política está desligada ou não permite o utilizador (funções, grupos, utilizadores). Apenas no modo Central. |
 | O registo do dispositivo falha | O registo de auditoria (`agent.enrollment-failed` com o motivo: código inválido, expirado ou já utilizado, limite de dispositivos, política). Muitas falhas a partir de um mesmo endereço são limitadas. |
-| Um agente para com o código de saída 4 | O dispositivo foi revogado (pelo proprietário, por um administrador, após 90 dias sem contacto, após a deteção da reutilização de um token) ou o proprietário foi desativado; consulte o separador de dispositivos e `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Um agente para com o código de saída 4 | O dispositivo foi revogado (pelo proprietário, por um administrador, após 90 dias sem contacto, após a deteção da reutilização de um token) ou o proprietário foi desativado; consulta o separador de dispositivos e `agent.device-revoked` / `agent.token-reuse-detected`. |
 | Os carregamentos são recusados | A quota do utilizador ou o espaço livre do servidor (o agente comunica *quota excedida* ou *armazenamento insuficiente*); o armazenamento por utilizador consta da página de administração. |
-| As sincronizações são concluídas, mas os resultados surgem tarde | Os projetos pessoais são indexados numa faixa própria, por predefinição uma execução de cada vez; consulte a indexação pessoal da política e as execuções de indexação. |
+| As sincronizações são concluídas, mas os resultados surgem tarde | Os projetos pessoais são indexados numa faixa própria, por predefinição uma execução de cada vez; consulta a indexação pessoal da política e as execuções de indexação. |
 
 ## Dispositivos e registo
 

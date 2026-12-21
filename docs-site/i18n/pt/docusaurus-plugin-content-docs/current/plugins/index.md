@@ -44,7 +44,7 @@ estatísticas de utilização.
 4. Em <span class="ci-ui" data-key="PluginFeatures">Funcionalidades</span>, ativa as funcionalidades indicadas na página do plugin.
 
 O mesmo funciona com um pacote carregado e com a CLI (`contextindex plugins catalog-plugins`,
-`contextindex plugins catalog-install <plugin-id>`); consulte [CLI: plugins](../cli/plugins.md).
+`contextindex plugins catalog-install <plugin-id>`); consulta [CLI: plugins](../cli/plugins.md).
 
 ## Plugins gratuitos e licenças {#pricing}
 

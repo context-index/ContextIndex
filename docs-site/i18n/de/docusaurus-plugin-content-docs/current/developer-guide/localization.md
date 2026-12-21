@@ -190,7 +190,7 @@ Andere Schriftsysteme greifen auf die Systemschriftarten zurück. Text, der wede
     „¿Quieres…?“, „Asegúrate“, „Inténtalo“). Niemals „usted“, „Elija“, „Haga clic“, „¿Desea…?“, „Asegúrese“. „Su“ bleibt, wo es
     „its“, „his“ oder „their“ bedeutet.
   - **Französisch** (in Umstellung): „tu“ („Sélectionne“, „tu peux“, „ton projet“), niemals „vous“, „votre“ oder Imperative auf „-ez“.
-  - **Portugiesisch** (europäisch, in Umstellung): „tu“ („Seleciona“, „podes“, „o teu projeto“, „Tens a certeza?“), niemals „você“, „o seu“
+  - **Portugiesisch** (europäisch): „tu“ („Seleciona“, „podes“, „o teu projeto“, „Tens a certeza?“), niemals „você“, „o seu“
     im Sinn von „dein“ oder der Imperativ der dritten Person („Selecione“).
   - **Griechisch** (in Umstellung): „εσύ“ („Επίλεξε“, „μπορείς“, „το έργο σου“), niemals „εσείς“, „σας“ oder „Επιλέξτε“.
   - **Türkisch** (in Umstellung): „sen“ („Seç“, „seçebilirsin“, „projen“), niemals „siz“, „-iniz“ oder Imperative auf „-in“. Hänge niemals ein

@@ -25,7 +25,7 @@ Transfere o arquivo para o teu sistema a partir da página **GitHub Releases** d
 | Linux ARM64 | `contextindex-<version>-linux-arm64.tar.gz` |
 | macOS (Apple Silicon) | `contextindex-<version>-osx-arm64.tar.gz` |
 
-No Windows ARM64, o chat de IA local é executado apenas na CPU. Os Macs Intel recebem apenas o agente cliente, não o servidor: consulte
+No Windows ARM64, o chat de IA local é executado apenas na CPU. Os Macs Intel recebem apenas o agente cliente, não o servidor: consulta
 [Windows ARM64 e Macs Intel](system-requirements.md#windows-arm64-and-intel-macs).
 
 Verifica a transferência (opcional, recomendado):
@@ -111,7 +111,7 @@ A página mostra um passo de cada vez (1):
 
 1. **<span class="ci-ui" data-key="SetupToken">Token de configuração</span>** (2): copia-o do terminal e seleciona
    <span class="ci-ui" data-key="Continue">Continuar</span> (3).
-2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Base de dados</span>**: mantenha SQLite. Não é necessário introduzir nada; selecione
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Base de dados</span>**: mantém SQLite. Não é necessário introduzir nada; seleciona
    <span class="ci-ui" data-key="Continue">Continuar</span>.
 3. **<span class="ci-ui" data-key="SetupStepUsage">Estatísticas de utilização</span>**: mantém ou altera a escolha e seleciona
    <span class="ci-ui" data-key="Continue">Continuar</span>.
@@ -148,19 +148,19 @@ ativada por predefinição).
    <span class="ci-ui" data-key="AddFolder">Adicionar pasta</span> e introduz um <span class="ci-ui" data-key="FolderName">Nome da pasta</span> (um identificador curto, como `src` ou `docs`)
    e o <span class="ci-ui" data-key="AbsolutePath">Caminho absoluto</span> de uma pasta nesta máquina, por exemplo `C:\src\my-service` ou
    `/home/me/src/my-service`. Um repositório Git é reconhecido automaticamente. A pasta é apenas lida, nunca modificada.
-4. **Indexação**: mantenha o agendamento <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinição do sistema</span> (por predefinição, a cada 30 minutos, apenas os ficheiros alterados)
-   ou escolha <span class="ci-ui" data-key="ScheduleOnChange">Quando há alterações</span> para indexar pouco depois de cada alteração.
-5. **Rever**: selecione <span class="ci-ui" data-key="CreateAndIndex">Criar e iniciar indexação</span>.
+4. **Indexação**: mantém o agendamento <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinição do sistema</span> (por predefinição, a cada 30 minutos, apenas os ficheiros alterados)
+   ou escolhe <span class="ci-ui" data-key="ScheduleOnChange">Quando há alterações</span> para indexar pouco depois de cada alteração.
+5. **Rever**: seleciona <span class="ci-ui" data-key="CreateAndIndex">Criar e iniciar indexação</span>.
 
 Acompanhe o progresso em **Monitorização → Tarefas de indexação**: os ficheiros, embeddings e erros são contados em tempo real. Quando a execução apresenta
 <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span>, já é possível pesquisar o projeto. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> significa que é
-possível pesquisá-lo, mas não foi possível ler alguns ficheiros ou pastas: o diagnóstico indica quais (consulte
+possível pesquisá-lo, mas não foi possível ler alguns ficheiros ou pastas: o diagnóstico indica quais (consulta
 [Problemas de indexação](../troubleshooting/indexing-problems)).
 
 ## 6. Pesquisar {#6-search}
 
 Abre **Pesquisar**, escreve uma pergunta ou um nome, por exemplo `how is an order cancelled` ou `OrderStatus`, e prime Enter. Os resultados
-mostram o projeto, o ficheiro, os números de linha e um excerto; selecione um para ler o documento. A pesquisa híbrida (a predefinição) combina
+mostram o projeto, o ficheiro, os números de linha e um excerto; seleciona um para ler o documento. A pesquisa híbrida (a predefinição) combina
 a pesquisa por palavras-chave e a pesquisa semântica. Consulta [Pesquisar](../user-guide/search).
 
 ## 7. Ligar o teu agente de programação (MCP) {#7-connect-your-coding-agent-mcp}

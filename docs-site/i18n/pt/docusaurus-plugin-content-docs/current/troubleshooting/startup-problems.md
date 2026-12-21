@@ -44,7 +44,7 @@ escolha: `default`, `database.json` (escolhido na configuração inicial) ou `co
 | Um aviso de que o emissor OAuth seria obtido a partir do cabeçalho de anfitrião do pedido (modo Central) | Não está definido `PublicBaseUrl` nem um valor explícito de `AllowedHosts`. O início de sessão remoto no MCP (OAuth) responde então com *503*. | Define `ContextIndex:PublicBaseUrl` (ou `AllowedHosts`) e reinicia. |
 
 Os erros de permissões no diretório de dados (*Access to the path … is denied*) significam que a conta que executa o ContextIndex não consegue escrever
-no respetivo diretório de dados: corrija o proprietário e as permissões ou aponte `ContextIndex__DataDirectory` para uma pasta que pertença à conta.
+no respetivo diretório de dados: corrige o proprietário e as permissões ou aponta `ContextIndex__DataDirectory` para uma pasta que pertença à conta.
 
 ## Está em execução, mas a página não abre {#it-runs-but-the-page-does-not-open}
 

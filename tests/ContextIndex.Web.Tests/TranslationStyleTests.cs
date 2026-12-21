@@ -33,7 +33,6 @@ public sealed partial class TranslationStyleTests
     private static readonly Dictionary<string, Regex> OtherAddress = new(StringComparer.Ordinal)
     {
         ["fr"] = new(@"\b(?:tu|toi|ton|tes)\b", RegexOptions.IgnoreCase),
-        ["pt"] = new(@"\b(?:tu|teu|tua|teus|tuas|podes|tens|queres|você|vocês)\b", RegexOptions.IgnoreCase),
         ["el"] = new(@"(?<!\w)(?:σου|μπορείς|έχεις|θέλεις|Επίλεξε|Πάτησε)(?!\w)"),
         ["tr"] = new(@"\b(?:sen|senin|sana|seni)\b", RegexOptions.IgnoreCase),
     };

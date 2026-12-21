@@ -72,7 +72,7 @@ Após guardares uma seleção que ainda não está ativa: <span class="ci-ui">�
    Sem um servidor guardado: <span class="ci-ui" data-key="DbNoSavedConnectionTitle">Nenhuma ligação PostgreSQL guardada</span> — <span class="ci-ui" data-key="DbNoSavedConnection">Guarda o servidor uma vez em Ligações de base de dados para o selecionar aqui sem voltar a introduzir a palavra-passe – ou introduz uma cadeia de ligação abaixo.</span> com
    <span class="ci-ui" data-key="DbCreateSavedConnection">Criar uma ligação guardada</span>.
 4. Com a ligação guardada, <span class="ci-ui" data-key="DbManagementDatabaseName">Nome da base de dados de gestão</span> (predefinição `contextindex`, no máximo 63 caracteres):
-   <span class="ci-ui" data-key="DbManagementDatabaseNameHint">Base de dados para os dados de gestão no servidor guardado (criada pelas migrações se não existir). A ligação usa o utilizador de aprovisionamento guardado; é guardada uma cópia cifrada para o reinício, por isso guarde novamente depois de alterar a palavra-passe da ligação.</span> Manualmente: <span class="ci-ui" data-key="ConnectionString">Cadeia de ligação</span>, por exemplo
+   <span class="ci-ui" data-key="DbManagementDatabaseNameHint">Base de dados para os dados de gestão no servidor guardado (criada pelas migrações se não existir). A ligação usa o utilizador de aprovisionamento guardado; é guardada uma cópia cifrada para o reinício, por isso guarda novamente depois de alterar a palavra-passe da ligação.</span> Manualmente: <span class="ci-ui" data-key="ConnectionString">Cadeia de ligação</span>, por exemplo
    `Host=db;Database=contextindex;Username=contextindex;Password=…` (o botão com o olho mostra-a ou oculta-a).
 
 Para SQLite, a cadeia de ligação pode ficar vazia: <span class="ci-ui" data-key="SqliteConnectionHint">Vazio = contextindex.db no diretório de dados</span>.
@@ -89,7 +89,7 @@ Uma cadeia de ligação PostgreSQL introduzida indica um único servidor: `Host`
    servidor cheio, um servidor a arrancar, uma palavra-passe incorreta, …), em vez de apresentar o erro original do controlador da base de dados. Para PostgreSQL, também indica se a função pode
    criar bases de dados: <span class="ci-msg">'…' pode criar bases de dados (CREATEDB), como exigem as bases de dados de projetos.</span> ou
    <span class="ci-msg">'…' não pode criar bases de dados. Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Concede-o com: ALTER ROLE … CREATEDB;</span>
-   Quando o teste deteta que falta o pgvector, o guia <span class="ci-ui" data-key="PgvGuideTitle">Como corrigir</span> aparece abaixo do resultado: consulte
+   Quando o teste deteta que falta o pgvector, o guia <span class="ci-ui" data-key="PgvGuideTitle">Como corrigir</span> aparece abaixo do resultado: consulta
    [o guia do pgvector](./database-connections#the-pgvector-how-to-fix-guide).
 2. **Guardar seleção**, na barra de gravação, pergunta <span class="ci-ui">Mudar a base de dados de gestão para …? Após o reinício, o ContextIndex começa com uma base de dados de gestão vazia: utilizadores, definições, chaves de API, projetos e histórico não são transferidos.</span> Guarda a escolha, cifrada, em
    `database.json` no diretório de dados e confirma: <span class="ci-ui" data-key="DatabaseSelectionSaved">Seleção guardada. Reinicia o ContextIndex e, em seguida, indexa novamente todos os projetos – os dados existentes não são migrados.</span> (ação de auditoria `database.selection-saved`).
@@ -155,7 +155,7 @@ Medições num corpus de teste de 4 000 fragmentos (prosa, identificadores de c�
 O SQLite responde às mesmas pesquisas em 2–3 / 8–11 ms. As frequências exatas dos termos têm um custo ligeiramente superior no percentil 95.
 
 **A atualização.** Uma base de dados PostgreSQL existente precisa da atualização confirmada: faz uma cópia de segurança e executa `contextindex migrate
---confirm-backup` (ou defina `AutomaticUpgrade=Always`); consulte [Atualização](../installation/upgrading#knowledge-schema-version-2). O
+--confirm-backup` (ou define `AutomaticUpgrade=Always`); consulta [Atualização](../installation/upgrading#knowledge-schema-version-2). O
 passo apenas acrescenta as duas colunas, pelo que só altera o catálogo: sem reescrever a tabela nem manter um bloqueio prolongado. O servidor preenche depois os fragmentos existentes
 em segundo plano, 1 000 por transação (as leituras, escritas e outros processos continuam; um preenchimento interrompido é retomado), cria o índice GIN
 com `CREATE INDEX CONCURRENTLY` e executa `ANALYZE`. Até à conclusão, a pesquisa por palavras-chave continua a usar a coluna anterior com a nova
@@ -178,7 +178,7 @@ ordenação, pelo que a pesquisa funciona durante todo o processo. Uma base de d
 - **De uma avaliação a um servidor de equipa.** Configura o servidor de equipa com PostgreSQL desde o início (configuração inicial) e recria os projetos
   aí; uma mudança na instalação existente começaria de qualquer forma com uma base de dados vazia.
 - **Projetos grandes em SQLite.** Mantém a base de dados de gestão e move apenas os projetos grandes para PostgreSQL com *Mudar base de dados* na
-  página de cada projeto; consulte [Ligações de base de dados](./database-connections).
+  página de cada projeto; consulta [Ligações de base de dados](./database-connections).
 
 ## Páginas relacionadas {#related-pages}
 

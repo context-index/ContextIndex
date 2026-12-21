@@ -135,7 +135,7 @@ Por predefinição (`ContextIndex:Plugins:PackageInstallAvailable = true`), a se
 | <span class="ci-ui" data-key="PluginInstanceId">Id da instalação</span> | Apresentado quando é possível instalar pacotes ou existe um plugin: <span class="ci-ui" data-key="PluginInstanceIdHint">Os editores de plugins associam as licenças a este id. Identifica esta instalação do ContextIndex (não o teu hardware) e não é secreto.</span> Com um botão para copiar. |
 
 Enquanto o carregamento de plugins estiver desativado, a zona de carregamento é apresentada, mas está desativada. Os pacotes também podem ser instalados no servidor com
-`contextindex plugins install` (consulte [CLI: plugins](../cli/plugins)).
+`contextindex plugins install` (consulta [CLI: plugins](../cli/plugins)).
 
 **Instalação desativada.** Um administrador pode bloquear o carregamento de pacotes com `ContextIndex:Plugins:PackageInstallAvailable = false`.
 A secção apresenta então <span class="ci-ui" data-key="PluginInstallUnavailableTitle">A instalação de plugins está desativada</span>: <span class="ci-ui" data-key="PluginInstallUnavailableText">A instalação de pacotes de plugins está desativada neste servidor (ContextIndex:Plugins:PackageInstallAvailable). Os plugins instalados continuam a funcionar. Os novos plugins são anunciados na página de versões.</span>
@@ -424,13 +424,13 @@ A etiqueta de estado mostra o ciclo de vida da licença: <span class="ci-ui" dat
 e a expiração cai dentro do prazo de aviso das [definições de licenças](#license-settings)), <span class="ci-ui" data-key="PluginLicenseState_grace">Período de tolerância</span>,
 <span class="ci-ui" data-key="Expired">Expirada</span> (as funcionalidades sujeitas a licença são desativadas, os dados são mantidos), <span class="ci-ui" data-key="PluginLicenseState_seat-not-activated">Lugar
 não ativado</span>, <span class="ci-ui" data-key="PluginLicenseState_email-mismatch">E-mail não corresponde</span>, <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">Hardware alterado</span> (o lugar está associado
-a outro hardware; consulte a [associação ao hardware](#license-hardware)), <span class="ci-ui" data-key="PluginLicenseState_tampering-suspected">Suspeita de adulteração</span> (o relógio foi
+a outro hardware; consulta a [associação ao hardware](#license-hardware)), <span class="ci-ui" data-key="PluginLicenseState_tampering-suspected">Suspeita de adulteração</span> (o relógio foi
 atrasado) e <span class="ci-ui" data-key="PluginLicenseState_signature-invalid">Assinatura inválida</span> (o ficheiro foi alterado). A ativação de um lugar requer uma ligação à Internet
 uma única vez; depois disso, o plugin funciona sem ligação até terminarem o prazo da licença e o respetivo período de tolerância. A expiração
 e o período de tolerância são verificados sem ligação: não é necessário acesso à rede para que uma licença termine.
 
 Uma renovação, lugares adicionais ou uma atribuição de lugares alterada constituem um **novo ficheiro de licença** do editor. Aplica-o com
-<span class="ci-ui" data-key="PluginLicenseReplace">Substituir ficheiro de licença</span> ou <span class="ci-ui" data-key="PluginLicensePaste">Colar licença</span> (cole o conteúdo do ficheiro `.cilic`,
+<span class="ci-ui" data-key="PluginLicenseReplace">Substituir ficheiro de licença</span> ou <span class="ci-ui" data-key="PluginLicensePaste">Colar licença</span> (cola o conteúdo do ficheiro `.cilic`,
 por exemplo de um e-mail): o plugin volta a verificar a licença de imediato e continua a funcionar; nunca é reinstalado. Uma licença que
 abrange vários plugins (um pacote) aplica-se a todos eles. O ContextIndex recusa uma licença da mesma subscrição emitida antes da que está
 instalada. As renovações são auditadas como `plugin.license.renewed` com a licença antiga e a nova, a expiração e os lugares.
@@ -500,7 +500,7 @@ define *k*, por predefinição 2 de 3), pelo que substituir uma peça (um disco)
 | `disk-serial` | Número de série do disco com o volume do sistema | Número de série do disco com `/` | Número de série do disco interno |
 | `instance-key` | Uma chave aleatória em `<data>/licensing/instance.key`: acrescentada em contentores, máquinas virtuais e quando é possível ler menos de três componentes | | |
 
-Os **contentores** utilizam o `system-board` do anfitrião (quando legível) e a chave de instância: mantenha a pasta de dados num volume
+Os **contentores** utilizam o `system-board` do anfitrião (quando legível) e a chave de instância: mantém a pasta de dados num volume
 persistente, caso contrário cada novo contentor conta como hardware novo. As **máquinas virtuais** são máquinas próprias; um clone precisa do
 seu próprio lugar. Quando coincidem componentes a menos, o estado é <span class="ci-ui" data-key="PluginLicenseState_hardware-changed">Hardware alterado</span>, com <span class="ci-ui">O lugar …
 desta instalação está associado a outro hardware: … de … componentes coincidem, são necessários ….</span> e <span class="ci-ui" data-key="PluginSeatTransfer">Transferir para

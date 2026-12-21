@@ -72,7 +72,7 @@ Os ficheiros transferidos com `curl` ou `gh release download` não têm marca de
 
 Os detalhes do daemon estão em [Executar como serviço](../administration/running-as-a-service.md#macos-launchd).
 
-**Atualização:** instale o pkg da nova versão. O passo preinstall remove primeiro a versão antiga com o respetivo serviço, para que nenhum ficheiro antigo
+**Atualização:** instala o pkg da nova versão. O passo preinstall remove primeiro a versão antiga com o respetivo serviço, para que nenhum ficheiro antigo
 fique ao lado dos novos; o diretório de dados nunca é tocado. [Atualização](./upgrading#installer-packages) descreve os passos.
 
 **Remoção:** os pacotes do macOS não têm desinstalador, por isso o pacote inclui um:
@@ -92,7 +92,7 @@ grep '  contextindex-<version>-osx-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256
 # contextindex-<version>-osx-arm64.tar.gz: OK
 ```
 
-Recomendado: verifique a assinatura de `SHA256SUMS.txt` com cosign ([Verificar uma transferência](./verify-download#signature)).
+Recomendado: verifica a assinatura de `SHA256SUMS.txt` com cosign ([Verificar uma transferência](./verify-download#signature)).
 
 ## 2. Extrair {#2-extract}
 
@@ -206,7 +206,7 @@ No macOS, o conjunto de chaves no diretório de dados é armazenado sem encripta
 | *cannot be opened because the developer cannot be verified*, ou *library load disallowed by system policy* | Atributo de quarentena | `xattr -dr com.apple.quarantine <folder>` ([acima](#gatekeeper-and-quarantine)) |
 | *address already in use* | A porta 5184 está ocupada. | Para o outro processo ou inicia com `--urls http://127.0.0.1:5185`. |
 | Uma pasta em Documentos ou na Secretária não é indexada | Proteção de privacidade do macOS | Permite o acesso em Definições do Sistema → Privacidade e segurança → Ficheiros e pastas (ou Acesso total ao disco), ou move as origens. |
-| O Chat de IA local é mais lento do que num PC com uma GPU | Sem aceleração por GPU no macOS | É o comportamento esperado; escolha um modelo mais pequeno. |
+| O Chat de IA local é mais lento do que num PC com uma GPU | Sem aceleração por GPU no macOS | É o comportamento esperado; escolhe um modelo mais pequeno. |
 
 Mais informações: [Resolução de problemas](../troubleshooting/).
 

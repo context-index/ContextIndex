@@ -90,7 +90,7 @@ O que significam as contagens de projetos:
 | com falhas | A sua última execução falhou. |
 
 Os *embeddings pendentes* correspondem a fragmentos que estão armazenados mas para os quais ainda não foram calculados embeddings: a pesquisa semântica não os encontra até esse cálculo estar
-concluído. Os *erros de ficheiro* correspondem a ficheiros que não foi possível indexar (consulte [Tarefas de indexação](./indexing-jobs)).
+concluído. Os *erros de ficheiro* correspondem a ficheiros que não foi possível indexar (consulta [Tarefas de indexação](./indexing-jobs)).
 
 ## Estado dos serviços {#service-health}
 
@@ -113,9 +113,9 @@ na barra superior.
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg" data-key="OperationsLoadFailed">Não foi possível carregar o painel de operações.</span> | Não foi possível ler a base de dados. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifique o registo do servidor e o [Diagnóstico](../administration/diagnostics). Se uma atualização automática falhar, mantém os últimos dados do painel e tenta novamente 30 segundos depois. |
+| <span class="ci-msg" data-key="OperationsLoadFailed">Não foi possível carregar o painel de operações.</span> | Não foi possível ler a base de dados. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifica o registo do servidor e o [Diagnóstico](../administration/diagnostics). Se uma atualização automática falhar, mantém os últimos dados do painel e tenta novamente 30 segundos depois. |
 | <span class="ci-ui" data-key="HistoryEmpty">Ainda não há amostras neste período.</span> | Não há amostras de recursos na última hora (a monitorização acabou de iniciar ou está desativada). | Aguarda um minuto; verifica se a monitorização está ativada. |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span> | Não há pedidos à API nem chamadas MCP nas últimas 24 horas. | É o esperado até um cliente se ligar: consulte [Ligar um cliente](../mcp/connect-a-client). |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span> | Não há pedidos à API nem chamadas MCP nas últimas 24 horas. | É o esperado até um cliente se ligar: consulta [Ligar um cliente](../mcp/connect-a-client). |
 
 ## Casos de utilização {#use-cases}
 
@@ -125,7 +125,7 @@ na barra superior.
   [Problemas de indexação](../troubleshooting/indexing-problems)).
 - **A pesquisa não encontra documentos novos.** *Pendentes de embedding* não está vazio: os embeddings ainda estão a ser calculados; acompanha o progresso em [Desempenho dos modelos](./model-performance).
 - **Os agentes dizem que o ContextIndex está lento.** Compara *Tendências da API e do MCP* com *Utilização de recursos* e abre [Análise de MCP](./mcp-analytics).
-- **Espaço.** *Livre no volume de dados* e *Tamanho da base de dados e do índice*: consulte [O diretório de dados](../administration/data-directory).
+- **Espaço.** *Livre no volume de dados* e *Tamanho da base de dados e do índice*: consulta [O diretório de dados](../administration/data-directory).
 
 ## Páginas relacionadas {#related-pages}
 

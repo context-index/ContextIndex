@@ -86,7 +86,7 @@ A referência da API em `/api/docs` preenche previamente o cabeçalho para as op
 ## Chaves de API {#api-keys}
 
 As chaves de API destinam-se a scripts, tarefas de CI e clientes MCP que apenas fazem leituras. Cria-as e revoga-as em <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> na
-interface web (consulte [Acesso à API](../user-guide/api-access.mdx)) ou através da própria API.
+interface web (consulta [Acesso à API](../user-guide/api-access.mdx)) ou através da própria API.
 
 ### Formato e armazenamento {#key-format}
 
@@ -207,7 +207,7 @@ os tokens de atualização têm uma validade de 14 dias (`ContextIndex:OAuth:Ref
 | Responsável de manutenção | Lê os projetos aos quais lhe foi concedido acesso e gere (definições, pastas, indexação) os projetos aos quais lhe foi concedido acesso com **Gerir**. |
 | Leitor | Lê os projetos aos quais lhe foi concedido acesso. |
 
-As permissões são concedidas por projeto ou para todos os projetos, a utilizadores, funções ou grupos do fornecedor de identidade: consulte
+As permissões são concedidas por projeto ou para todos os projetos, a utilizadores, funções ou grupos do fornecedor de identidade: consulta
 [Utilizadores e acesso](../administration/users-and-access.mdx). Os utilizadores sem a função de administrador veem apenas os projetos aos quais lhes foi concedido acesso (acesso negado por predefinição). A função
 limita todas as permissões concedidas, independentemente da forma como chegam ao utilizador: para um Leitor, uma permissão **Gerir**, incluindo uma concedida a um grupo, conta como **Ler**
 ([A função limita todas as permissões concedidas](../administration/users-and-access.mdx#the-role-caps-every-grant)).

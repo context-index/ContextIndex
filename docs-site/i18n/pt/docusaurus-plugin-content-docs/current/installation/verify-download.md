@@ -23,7 +23,7 @@ nem notarização). É uma escolha deliberada para um produto gratuito; o progra
 aviso do Windows SmartScreen ou do macOS Gatekeeper na primeira vez que inicia um programa a partir de um arquivo transferido
 ([abaixo](#windows-smartscreen)). As verificações desta página substituem a confiança que um certificado te daria.
 
-Os comandos usam a versão `0.9.0` como exemplo; use a versão que transferiu.
+Os comandos usam a versão `0.9.0` como exemplo; usa a versão que transferiste.
 
 ## 1. Transferir apenas a partir da página da versão {#download}
 
@@ -68,7 +68,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
 Qualquer resultado diferente de `OK` (ou `MISMATCH` no PowerShell) significa: elimina o ficheiro e transfere-o novamente da página da versão. Se continuar
-a não corresponder, não o use e [comunique o problema](../developer-guide/contributing#reporting-vulnerabilities).
+a não corresponder, não o uses e [comunica o problema](../developer-guide/contributing#reporting-vulnerabilities).
 
 ## 3. Verificar a assinatura de SHA256SUMS.txt (recomendado) {#signature}
 
@@ -112,7 +112,7 @@ O passo 3 prova qual pipeline criou a versão. Além disso, o proprietário do p
 oficial com a chave de assinatura de versões do próprio projeto, depois de a versão ser publicada. O pipeline de lançamento nunca tem
 esta chave, por isso esta assinatura continua válida mesmo que o pipeline ou uma conta do GitHub fossem usados indevidamente. Transfere
 `SHA256SUMS.txt.sig` da página da versão para a mesma pasta. Se uma versão ainda não tiver `SHA256SUMS.txt.sig`, o proprietário ainda
-não a assinou: volte a verificar mais tarde e, entretanto, confie nos passos 2 e 3.
+não a assinou: volta a verificar mais tarde e, entretanto, confia nos passos 2 e 3.
 
 A chave pública (ECDSA P-256) também está no repositório como [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Guarda-a como
 `release-signing.pem`:
@@ -149,7 +149,7 @@ $key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadA
 Num clone do repositório, `scripts/release/verify-owner-signature.sh` (Linux, macOS) e `scripts/release/verify-owner-signature.ps1`
 (Windows PowerShell 5.1 e 7) fazem as duas verificações com a chave do repositório, por exemplo `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
 
-`Verification failure` (ou `False`) significa: não use os ficheiros listados em `SHA256SUMS.txt` e
+`Verification failure` (ou `False`) significa: não uses os ficheiros listados em `SHA256SUMS.txt` e
 [comunique-o](../developer-guide/contributing#reporting-vulnerabilities). O formato, para outras ferramentas: ECDSA P-256 sobre o SHA-256
 de `SHA256SUMS.txt`, codificada em DER.
 
@@ -164,8 +164,8 @@ Quando inicias `web\ContextIndex.Web.exe` ou `cli\contextindex.exe` a partir do 
 Isto acontece porque o programa não tem uma assinatura Authenticode e é novo para o SmartScreen; não se trata de uma deteção de malware. Continua apenas
 se tiveres transferido o arquivo da página da versão **e** a soma de verificação (e, idealmente, a assinatura) tiver sido validada:
 
-- clique em **Mais informações** e depois em **Executar mesmo assim** (uma vez por programa e versão), ou
-- de preferência, antes de extrair: clique com o botão direito do rato no `.zip` → **Propriedades** → selecione **Desbloquear** → **OK** (PowerShell:
+- clica em **Mais informações** e depois em **Executar mesmo assim** (uma vez por programa e versão), ou
+- de preferência, antes de extrair: clica com o botão direito do rato no `.zip` → **Propriedades** → seleciona **Desbloquear** → **OK** (PowerShell:
   `Unblock-File .\contextindex-0.9.0-win-x64.zip`). Os ficheiros extraídos ficam assim sem a marca «transferido da Internet» e o
   SmartScreen não pede confirmação para cada programa.
 
@@ -188,7 +188,7 @@ xattr -dr com.apple.quarantine ~/Applications/contextindex-0.9.0-osx-arm64
 ```
 
 Em alternativa, após o primeiro início bloqueado: **Definições do Sistema → Privacidade e segurança → Abrir mesmo assim** (macOS 15 e posterior; nas versões
-anteriores, clique com o botão direito do rato no programa → **Abrir**). O arquivo contém muitas bibliotecas nativas, pelo que o comando `xattr` é a forma prática.
+anteriores, clica com o botão direito do rato no programa → **Abrir**). O arquivo contém muitas bibliotecas nativas, pelo que o comando `xattr` é a forma prática.
 Os ficheiros transferidos com `curl` ou `gh release download` não são colocados em quarentena. Mais sobre macOS: [macOS](./macos#gatekeeper-and-quarantine).
 
 ## Linux {#linux}
@@ -200,7 +200,7 @@ Não é mostrado nada; o sistema não verifica assinaturas. Ainda assim, verific
 A CLI como ferramenta .NET (`ContextIndex.Cli*.nupkg`, [instalação da CLI](../cli/index.md#net-tool)) não é verificada pelo SmartScreen nem pelo
 Gatekeeper e não mostra qualquer aviso: é executada através de `dotnet` (sem um executável próprio não assinado), e os pacotes não são assinados pelo NuGet.
 Verifica os ficheiros `.nupkg` que transferiste com o [passo 2](#checksum) e o [passo 3](#signature) (estão listados em `SHA256SUMS.txt`) e depois
-instale **apenas** a partir dessa pasta:
+instala **apenas** a partir dessa pasta:
 
 ```bash
 dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-0.9.0
@@ -236,7 +236,7 @@ por origem:
   ferramentas de distribuição de software pode exigir o SHA-256 de `SHA256SUMS.txt`.
 - **Windows.** Permita os ficheiros verificados por hash, não por editor: um indicador de hash de ficheiro (Permitir) no Microsoft
   Defender for Endpoint, ou uma regra de hash no App Control for Business (WDAC) ou no AppLocker. Cada versão tem hashes novos, por isso
-  atualize as regras em cada versão. Os ficheiros copiados de uma partilha interna ou instalados a partir do `.msi` pelo Intune ou pelo
+  atualiza as regras em cada versão. Os ficheiros copiados de uma partilha interna ou instalados a partir do `.msi` pelo Intune ou pelo
   Configuration Manager não têm a marca «transferido da Internet», pelo que o SmartScreen não pergunta. O Smart App Control não tem
   exceções por programa; os dispositivos geridos costumam usar o App Control for Business em vez dele.
 - **macOS.** Os ficheiros que a tua ferramenta de gestão de dispositivos copia ou instala não ficam em quarentena, pelo que o Gatekeeper

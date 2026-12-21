@@ -133,7 +133,7 @@ repete o aviso: <span class="ci-ui" data-key="SmsWeakestFactor">O SMS é o segun
 5. <span class="ci-ui" data-key="SmsTestTo">Número de teste</span> e <span class="ci-ui" data-key="SmsTest">Enviar SMS de teste</span>.
 6. O último teste: <span class="ci-ui">Último teste …: enviado.</span> ou <span class="ci-ui">O último teste … falhou: …</span>
 
-Para qualquer outro fornecedor, escolha <span class="ci-ui" data-key="SmsProviderHttp">Gateway HTTP</span>:
+Para qualquer outro fornecedor, escolhe <span class="ci-ui" data-key="SmsProviderHttp">Gateway HTTP</span>:
 
 | Campo | Significado |
 |---|---|
@@ -154,7 +154,7 @@ nunca são apresentados, devolvidos ou registados para auditoria.
 | <span class="ci-msg" data-key="Svc_SmsTwilioFromInvalid">Introduz o remetente como número de telefone em formato internacional ou como SID de um serviço de mensagens (MG…).</span> | Remetente incorreto. |
 | <span class="ci-msg" data-key="Svc_SmsHttpUrlInvalid">Introduz um URL https absoluto sem nome de utilizador nem palavra-passe (http apenas para esta máquina).</span> | URL do gateway incorreto. |
 | <span class="ci-msg" data-key="Svc_SmsHttpNeedsPlaceholders">O URL ou o corpo têm de conter os dois marcadores de posição: o número de telefone e o texto.</span> | Falta um marcador de posição. |
-| <span class="ci-msg">Não foi possível enviar o SMS de teste: …</span> | A resposta do fornecedor; verifique as credenciais e o remetente. |
+| <span class="ci-msg">Não foi possível enviar o SMS de teste: …</span> | A resposta do fornecedor; verifica as credenciais e o remetente. |
 
 ## Chaves de acesso por trás de um proxy inverso {#passkeys-behind-a-reverse-proxy}
 
@@ -165,7 +165,7 @@ pelo que deves abrir `http://localhost:5184` nessa máquina.
 Num servidor de equipa por trás de um proxy que termina TLS:
 
 1. Define `ContextIndex:PublicBaseUrl` (por exemplo `https://contextindex.example.com`): o identificador da entidade confiadora passa a ser o respetivo anfitrião e a única
-   origem permitida passa a ser a respetiva origem. Ou defina explicitamente `ContextIndex:Passkeys:ServerDomain` e `ContextIndex:Passkeys:Origins`; para vários
+   origem permitida passa a ser a respetiva origem. Ou define explicitamente `ContextIndex:Passkeys:ServerDomain` e `ContextIndex:Passkeys:Origins`; para vários
    nomes de anfitrião de uma instalação, lista todas as origens e utiliza o domínio ascendente comum como domínio do servidor. Nunca um endereço IP.
 2. Configura o proxy para encaminhar `Host` (ou `X-Forwarded-Host`) e `X-Forwarded-Proto`, e inclui-o em `ContextIndex:TrustedProxies` ou
    `TrustedNetworks`, para que o ContextIndex reconheça o pedido como HTTPS.

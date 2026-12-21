@@ -39,13 +39,13 @@ entidade relacionada de um resultado de pesquisa.
    - <span class="ci-ui" data-key="GraphMaxDepth">Profundidade máxima</span>: a distância em número de relações a percorrer, de 1 até ao limite definido pelo administrador (limites do grafo em
      [Definições](../administration/settings)); a predefinição vem das mesmas definições.
    - <span class="ci-ui" data-key="MinimumCertainty">Certeza mínima</span>: <span class="ci-ui" data-key="CertaintyVerified">verificada</span>, <span class="ci-ui" data-key="CertaintyDocumented">documentada</span> (predefinição) ou
-     <span class="ci-ui" data-key="CertaintyInferred">inferida</span>. Só são seguidas relações com, pelo menos, este grau de certeza (consulte [Certeza](./knowledge-explorer#certainty)).
+     <span class="ci-ui" data-key="CertaintyInferred">inferida</span>. Só são seguidas relações com, pelo menos, este grau de certeza (consulta [Certeza](./knowledge-explorer#certainty)).
    - <span class="ci-ui" data-key="Analyze">Analisar</span>.
 4. <span class="ci-ui" data-key="GraphDirection">Direção do grafo</span> abaixo: <span class="ci-ui" data-key="DirectionUpstream">A montante (utilizado por)</span> (predefinição: o que depende do
    alvo), <span class="ci-ui" data-key="DirectionDownstream">A jusante (depende de)</span> ou <span class="ci-ui" data-key="DirectionBoth">Ambas as direções</span>. Altera apenas o grafo, não
    o relatório.
 5. O <span class="ci-ui" data-key="DependencyGraph">Grafo de dependências</span> (<span class="ci-ui">profundidade ≤ …</span>), com as vistas <span class="ci-ui" data-key="GraphTab">Grafo</span> e <span
-   class="ci-ui" data-key="ListTab">Lista</span>. Ajuste o zoom com − / + e enquadre o grafo com o botão da moldura; arraste ou desloque para mover a vista; clique num nó para o selecionar. Cada nó
+   class="ci-ui" data-key="ListTab">Lista</span>. Ajusta o zoom com − / + e enquadre o grafo com o botão da moldura; arrasta ou desloca para mover a vista; clica num nó para o selecionar. Cada nó
    mostra o seu tipo, nome, projeto e como se relaciona. A legenda abaixo identifica os estilos das linhas (<span class="ci-ui" data-key="LegendVerified">Aresta verificada</span>, <span
    class="ci-ui" data-key="LegendDocumented">Apenas documentada</span>, <span class="ci-ui" data-key="LegendInferred">Inferida</span>). Abaixo: <span class="ci-ui">… ciclos recolhidos</span>, <span class="ci-ui">…
    entidades</span> e <span class="ci-ui" data-key="GraphTruncatedShort">truncado</span> quando o limite foi atingido.
@@ -98,7 +98,7 @@ resolver. A análise pode estar incompleta.</span>, os <span class="ci-ui" data-
 
 O código que não está indexado (outro repositório, SQL dinâmico, reflexão, configuração lida em tempo de execução) é invisível. Quando nada é encontrado:
 <span class="ci-ui" data-key="NoImpactFound">Não foram encontradas entidades dependentes dentro da profundidade selecionada.</span> — <span class="ci-ui" data-key="NoImpactFoundHint">Nenhuma relação indexada conduz a esta
-entidade com a certeza selecionada. Isto não prova que nada dependa dela.</span> Experimente uma profundidade maior ou *inferida*.
+entidade com a certeza selecionada. Isto não prova que nada dependa dela.</span> Experimenta uma profundidade maior ou *inferida*.
 
 :::
 

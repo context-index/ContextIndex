@@ -36,7 +36,7 @@ pela alteração de um esquema:
 | Anfitrião web (`AutomaticUpgrade=Always`) | criada | atualizado (PostgreSQL sem uma cópia de segurança do ContextIndex, com registo desse facto) | recusado |
 | Anfitrião web (`AutomaticUpgrade=Never`) | recusada | recusado | recusado |
 | `contextindex migrate` | criada | SQLite: após uma cópia de segurança verificada (`--skip-backup` dispensa-a); PostgreSQL: requer `--confirm-backup` | recusado |
-| Outros comandos da CLI | criada | recusado («execute `contextindex migrate`») | recusado |
+| Outros comandos da CLI | criada | recusado («executa `contextindex migrate`») | recusado |
 | `contextindex mcp` (stdio) | recusada | recusado | recusado |
 
 Como decorre uma atualização:
@@ -138,7 +138,7 @@ cópia fixada e se ambos os fornecedores concordam quanto a `KnowledgeSchemaVers
 
 O esquema de conhecimento é SQL simples específico de cada fornecedor, não um modelo do EF Core:
 
-1. Nunca altere `SqliteKnowledgeSchema.V1` nem `PostgresKnowledgeSchema.V1` (fixados e testados por hash).
+1. Nunca alteres `SqliteKnowledgeSchema.V1` nem `PostgresKnowledgeSchema.V1` (fixados e testados por hash).
 2. Adiciona um `KnowledgeSchemaStep(FromVersion, Sql)` a `SqliteKnowledgeSchema.Steps` **e** a `PostgresKnowledgeSchema.Steps` (o passo no
    índice *i* atualiza a versão *i*+1 para *i*+2).
 3. Aumenta `KnowledgeSchemaVersion.Current`.

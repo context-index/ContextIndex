@@ -110,7 +110,7 @@ As **WCAG** (Web Content Accessibility Guidelines do W3C) são a norma internaci
 baixa visão, por quem usa apenas o teclado, por pessoas daltónicas e por utilizadores de leitores de ecrã. A norma suíça eCH-0059 baseia-se
 nelas. A maior parte das barreiras encontra-se sem ferramentas especiais:
 
-1. **Só o teclado:** ponha o rato de lado. <kbd>Tab</kbd> e <kbd>Shift</kbd>+<kbd>Tab</kbd> passam de um controlo para o outro,
+1. **Só o teclado:** põe o rato de lado. <kbd>Tab</kbd> e <kbd>Shift</kbd>+<kbd>Tab</kbd> passam de um controlo para o outro,
    <kbd>Enter</kbd> abre ou ativa, <kbd>Esc</kbd> fecha caixas de diálogo e menus. Uma moldura de foco visível tem de mostrar sempre onde
    estás, e nunca podes ficar preso.
 2. **Leitor de ecrã:** no Windows, inicia o Narrador com <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Enter</kbd>; no macOS, o VoiceOver com

@@ -29,7 +29,7 @@ apenas as leu.
 | Serviço de sistema do Linux | `sudo contextindex service uninstall`, ou manualmente `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. O utilizador do serviço `contextindex` e `/var/lib/contextindex` permanecem: `sudo userdel contextindex`, e elimina o diretório de dados conforme indicado abaixo. |
 | Agente de lançamento do macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` |
 | Daemon launchd do macOS | `sudo contextindex service uninstall`, ou manualmente `sudo launchctl bootout system/local.contextindex; sudo rm /Library/LaunchDaemons/local.contextindex.plist`. O utilizador do serviço `_contextindex`, `/Library/Application Support/ContextIndex` e `/Library/Logs/ContextIndex` permanecem: `sudo dscl . -delete /Users/_contextindex; sudo dscl . -delete /Groups/_contextindex`, e elimina o diretório de dados conforme indicado abaixo. |
-| Docker | `docker compose -f compose.release.yaml down` (adicione a sobreposição PostgreSQL se a utilizar) |
+| Docker | `docker compose -f compose.release.yaml down` (adiciona a sobreposição PostgreSQL se a utilizares) |
 
 Remove também o ContextIndex da configuração MCP dos teus agentes de programação (para o Claude Code: `claude mcp remove contextindex`), caso contrário
 tentarão iniciar `contextindex mcp`.

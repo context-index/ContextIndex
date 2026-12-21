@@ -80,7 +80,7 @@ continuam a funcionar sem ser necessário visitar esta página: são exportados 
 
 1. O estado: <span class="ci-ui" data-key="ObsExportActive">A exportar</span> (com a animação «em direto»), <span class="ci-ui" data-key="ObsExportFailing">A exportação está a falhar</span>, ou o motivo pelo qual está
    desativada: <span class="ci-ui" data-key="AiRtOff">Desativado</span>, <span class="ci-ui" data-key="ObsInactiveNoEndpoint">Desativado: sem endpoint</span>, <span class="ci-ui" data-key="ObsInactiveNothing">Desativado: nada selecionado</span>
-   (nenhum sinal ativado) ou <span class="ci-ui" data-key="ObsInactiveError">Desativado: não foi possível iniciar a exportação (consulte o registo)</span>.
+   (nenhum sinal ativado) ou <span class="ci-ui" data-key="ObsInactiveError">Desativado: não foi possível iniciar a exportação (consulta o registo)</span>.
 2. <span class="ci-ui" data-key="ObsEndpoint">Endpoint OTLP</span> e <span class="ci-ui" data-key="ObsProtocol">Protocolo</span> em utilização, e os <span class="ci-ui" data-key="ObsSignals">Sinais</span>
    enviados.
 3. <span class="ci-ui" data-key="ObsSource">Configurado em</span>: <span class="ci-ui" data-key="ObsSourceDashboard">Esta página</span> ou <span class="ci-ui" data-key="ObsSourceEnvironment">Ambiente
@@ -298,7 +298,7 @@ Importa o painel para qualquer Grafana através de **Dashboards → New → Impo
    os sinais pretendidos. <span class="ci-ui" data-key="ObsTestConnection">Testar ligação</span> e, em seguida, <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span>.
 3. Importa `contextindex-dashboard.json` e escolhe as origens de dados Prometheus e Loki da stack.
 
-O plano gratuito limita as séries ativas e o volume de registos: mantenha <span class="ci-ui" data-key="ObsSet_api_keys">Por chave de API</span> e <span class="ci-ui" data-key="ObsIncludeUserNames">Nomes de utilizador nas
+O plano gratuito limita as séries ativas e o volume de registos: mantém <span class="ci-ui" data-key="ObsSet_api_keys">Por chave de API</span> e <span class="ci-ui" data-key="ObsIncludeUserNames">Nomes de utilizador nas
 etiquetas das métricas</span> desativados e o intervalo em 10 s ou mais.
 
 ### Alojamento próprio com Docker {#self-hosted}
@@ -342,7 +342,7 @@ O ContextIndex também pode enviar **diretamente** para um backend, sem um Colle
 
 | Backend | Endpoint | Protocolo | Sinais |
 |---|---|---|---|
-| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | apenas métricas (desative os rastreios e os registos) |
+| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | apenas métricas (desativa os rastreios e os registos) |
 | Loki | `http://loki:3100/otlp` | HTTP | apenas registos |
 
 ### O painel do Aspire {#aspire}
@@ -407,7 +407,7 @@ automaticamente</span> guarda a alteração; esta é registada na auditoria como
 
 :::
 
-O conteúdo dos ficheiros, como são nomeados e como pesquisar neles: [Registos](./logs#the-log-store-on-disk). Inclua a pasta de registos nas
+O conteúdo dos ficheiros, como são nomeados e como pesquisar neles: [Registos](./logs#the-log-store-on-disk). Inclui a pasta de registos nas
 tuas cópias de segurança quando for necessário conservar os registos e concede à conta do serviço acesso de escrita quando a pasta for uma partilha de rede.
 
 ## Auditoria {#audit}

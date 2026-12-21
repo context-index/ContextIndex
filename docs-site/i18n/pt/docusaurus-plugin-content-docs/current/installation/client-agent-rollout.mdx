@@ -15,7 +15,7 @@ desligado por predefinição.
 
 O pacote **não tem assinatura de código**, tal como o próprio agente. Verifica-o com o `SHA256SUMS.txt` assinado da versão
 ([Verificar uma transferência](./verify-download)) antes de o carregar para o Intune ou para uma partilha de software. As implementações
-através do Intune ou da Política de Grupo não apresentam o SmartScreen; se utilizar o AppLocker ou o Windows Defender Application
+através do Intune ou da Política de Grupo não apresentam o SmartScreen; se utilizares o AppLocker ou o Windows Defender Application
 Control, permita o agente pelo respetivo caminho ou hash.
 
 ## O que o pacote faz {#what-it-does}
@@ -66,7 +66,7 @@ msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=ht
 msiexec /x contextindex-agent-<version>-win-x64.msi /qn
 ```
 
-O código de saída `0` significa êxito, `3010` êxito com um reinício pendente e qualquer outro valor uma falha (consulte o ficheiro de
+O código de saída `0` significa êxito, `3010` êxito com um reinício pendente e qualquer outro valor uma falha (consulta o ficheiro de
 registo).
 
 ## Códigos de registo para instaladores {#codes}
@@ -93,7 +93,7 @@ Há duas formas de fixar as definições do agente para todo o computador, sem q
   escrevem em `HKLM\SOFTWARE\Policies\ContextIndex\Agent`, que o agente lê antes de qualquer outra origem: endereço do servidor, proxy,
   certificado de raiz adicional, padrões de exclusão adicionais e os intervalos de sincronização. O modelo encontra-se no repositório do
   código-fonte, com os textos nos nove idiomas do ContextIndex (`contrib/policies/<language>/ContextIndexAgent.adml`).
-- **`contextindex-agent.json` ao lado do pacote** (instalações por computador): coloque junto do `.msi` um ficheiro de definições com os
+- **`contextindex-agent.json` ao lado do pacote** (instalações por computador): coloca junto do `.msi` um ficheiro de definições com os
   mesmos nomes que o `agent.json`; o instalador importa-o para `%ProgramData%\ContextIndex Agent\agent.json`. Com
   `"locked": true`, essa configuração do computador prevalece sobre tudo o que os utilizadores definirem:
 
@@ -131,16 +131,16 @@ próprios.
 | Regra de deteção | Código de produto MSI, ou o ficheiro `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
 Se bloqueares as definições dessa forma, coloca o `contextindex-agent.json` na mesma pasta que o `.msi` antes de o empacotares. Para
-utilizar o modelo administrativo, importe `ContextIndexAgent.admx` com o respetivo `.adml` `en-US` em
+utilizares o modelo administrativo, importa `ContextIndexAgent.admx` com o respetivo `.adml` `en-US` em
 *Dispositivos → Configuração → Importar ADMX* e, em seguida, cria um perfil a partir do modelo importado.
 
 ## Política de Grupo {#group-policy}
 
-- **Instalação de software** (Configuração do Computador → Políticas → Definições de Software): atribua o pacote aos computadores; é
+- **Instalação de software** (Configuração do Computador → Políticas → Definições de Software): atribui o pacote aos computadores; é
   instalado por computador no arranque seguinte. A Política de Grupo não consegue passar propriedades na linha de comandos: coloca as
   definições num `contextindex-agent.json` junto do pacote na partilha, ou cria uma transformação (`.mst`, por exemplo com o Orca) que
   defina `SERVER_URL` e adiciona-a no separador *Modificações*.
-- **Modelo administrativo**: copie `ContextIndexAgent.admx` para a pasta `PolicyDefinitions` do arquivo central (ou para
+- **Modelo administrativo**: copia `ContextIndexAgent.admx` para a pasta `PolicyDefinitions` do arquivo central (ou para
   `%SystemRoot%\PolicyDefinitions`) e cada pasta de idioma com o respetivo `.adml` para `PolicyDefinitions\<language>`. As políticas
   aparecem em Configuração do Computador → Modelos Administrativos → ContextIndex → Agente cliente.
 

@@ -78,7 +78,7 @@ contextindex search "order status" --project shop --mode keyword --limit 3
 contextindex search "Kündigung Vertrag" --mode semantic        # multilingual embeddings
 ```
 
-O PowerShell não exige uma sintaxe diferente; coloque a consulta entre aspas da mesma forma.
+O PowerShell não exige uma sintaxe diferente; coloca a consulta entre aspas da mesma forma.
 
 ## Páginas relacionadas {#related-pages}
 

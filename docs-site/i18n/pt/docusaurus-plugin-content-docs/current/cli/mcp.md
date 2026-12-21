@@ -24,10 +24,10 @@ O comando não tem opções próprias. Normalmente, não o executas diretamente 
 | Transporte | stdio. **stdout transporta apenas o protocolo**; todas as linhas de registo são enviadas para stderr. |
 | Nome do servidor | `contextindex`, com a versão do produto (a mesma que `contextindex --version`). |
 | Ferramentas | As ferramentas integradas apenas de leitura da [referência das ferramentas](../mcp/tools.md): `search_documentation`, `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Cada ferramenta integrada está anotada como apenas de leitura, não destrutiva, idempotente e de mundo fechado. As ferramentas apenas de leitura dos plugins ativados são acrescentadas; as ferramentas de plugins que alteram dados nunca são oferecidas através de stdio. |
-| Prompt e recursos | O prompt `cite_sources` e o modelo de recurso das passagens citadas (`contextindex://project/{projectId}/file/{+path}`); consulte [Prompt e recursos](../mcp/tools.md#prompt-and-resources). |
+| Prompt e recursos | O prompt `cite_sources` e o modelo de recurso das passagens citadas (`contextindex://project/{projectId}/file/{+path}`); consulta [Prompt e recursos](../mcp/tools.md#prompt-and-resources). |
 | Acesso | Um **leitor local**: todos os projetos do índice podem ser lidos. As permissões de projeto das contas de utilizador não se aplicam, porque quem pode iniciar o processo já pode ler o diretório de dados. |
 | Base de dados | Aberta **apenas para leitura no que respeita ao esquema**: nunca cria, atualiza nem migra uma base de dados. |
-| Indexação | Nenhuma. O servidor responde a partir do índice existente. Mantenha o índice atualizado com os agendamentos da aplicação web ou com [`contextindex index`](./index-command.md). |
+| Indexação | Nenhuma. O servidor responde a partir do índice existente. Mantém o índice atualizado com os agendamentos da aplicação web ou com [`contextindex index`](./index-command.md). |
 | Duração | Até o cliente fechar stdin ou parar o processo. |
 
 O servidor também envia **instruções** ao cliente no início, que indicam ao agente por onde começar:
@@ -46,7 +46,7 @@ O servidor também envia **instruções** ao cliente no início, que indicam ao 
 ## Requisitos {#requirements}
 
 - Um diretório de dados **inicializado**: a aplicação web já foi executada uma vez nesse diretório (configuração inicial), ou `contextindex migrate` criou a
-  base de dados. Numa pasta vazia, o servidor para (consulte [Mensagens](#messages)).
+  base de dados. Numa pasta vazia, o servidor para (consulta [Mensagens](#messages)).
 - O **mesmo diretório de dados e a mesma base de dados** da instalação que faz a indexação: aplicam-se as [regras de configuração](./index.md#configuration)
   da CLI. O ambiente do agente determina a pasta que o servidor utiliza, pelo que deves definir `ContextIndex__DataDirectory` na configuração
   do cliente se o índice não estiver na pasta predefinida desse utilizador.

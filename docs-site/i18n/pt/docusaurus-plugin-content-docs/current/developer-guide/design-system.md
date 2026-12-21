@@ -22,13 +22,13 @@ apresenta cada componente no tema em vigor (o tema claro ou o tema de plugin esc
 | `wwwroot/css/forms.css` | Campos, etiquetas, caixas de introdução, seletores, caixas de verificação e interruptores, botões de opção, grupos de campos, grelhas de formulários |
 | `wwwroot/css/utilities.css` | Pequenos auxiliares de disposição e texto (`ci-stack`, `ci-cluster`, `ci-grid`, `ci-mono`, `ci-muted` …) e a regra Cytoscape do explorador de grafos |
 | `wwwroot/css/tables.css` | [Tabelas adaptáveis](#responsive-tables): prioridades das colunas (`ci-col-*`), valores combinados (`ci-merge-*`), valores truncados (`Truncated`) e ações das linhas (`RowActions`), em função da largura da caixa da tabela |
-| `wwwroot/css/rtl.css` | O que as propriedades lógicas não conseguem expressar nas páginas da direita para a esquerda (consulte [Localização: Da direita para a esquerda](./localization.md#right-to-left-arabic)) |
+| `wwwroot/css/rtl.css` | O que as propriedades lógicas não conseguem expressar nas páginas da direita para a esquerda (consulta [Localização: Da direita para a esquerda](./localization.md#right-to-left-arabic)) |
 | `wwwroot/css/motion.css` | O [catálogo de movimento](#motion): as quinze animações de carregamento, as respetivas versões de movimento reduzido e a pausa fora do ecrã |
 | `wwwroot/js/theme-init.js` | Aplica o tema antes da primeira renderização (`data-theme`, `data-ci-theme` em `<html>`: a escolha guardada, o tema de plugin escuro num sistema operativo escuro, caso contrário o claro; a migração da antiga escolha escura) e `ci-rm` quando se aplica `prefers-reduced-motion` |
 | `wwwroot/js/motion.js` | Mantém `ci-rm` atualizado, pausa as animações fora do ecrã (`data-offscreen`) ou num separador oculto (`ci-tab-hidden`), incluindo SMIL |
 | `wwwroot/js/ci.js` | Módulo ES: tema, área de transferência, auxiliares de `<dialog>`, atalhos de teclado, foco itinerante, auxiliares de caixas de lista e da paleta, deslocamento do grafo |
 | `wwwroot/js/graph-explorer.js` | O explorador de grafos |
-| `wwwroot/js/api-docs-csp.js` | Atribui o nonce da página aos elementos de estilo criados pela referência da API (consulte [Content-Security-Policy](#content-security-policy)) |
+| `wwwroot/js/api-docs-csp.js` | Atribui o nonce da página aos elementos de estilo criados pela referência da API (consulta [Content-Security-Policy](#content-security-policy)) |
 | `Components/UI/*` | A biblioteca de componentes (namespace `ContextIndex.Web.Components.UI`) |
 | `*.razor.css` | Estilos limitados ao âmbito do componente (isolamento de CSS). As páginas envolvem a sua marcação em `<div class="ci-page">` para que `::deep` funcione. |
 
@@ -103,7 +103,7 @@ dimensões exatas em píxeis. O site de documentação utiliza cópias das compo
 | Estrutura | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (com `GlobalSearch`), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu` (`HasNews`: um ponto no avatar e *Novo* em *Notas de versão* após uma atualização), `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch`, `MadeInSwitzerland`; `WhatsNewNotice` (`Components/Shared`, o aviso único «O ContextIndex foi atualizado» acima das notificações transitórias) |
 | Marca | `BrandMark` (variantes `Auto`, `Dark`, `Light`, `Mono` através de `BrandTheme`), `BrandWordmark`, `BrandLogo` (a composição horizontal), `AssistantMark` (o símbolo do assistente de IA: o símbolo da marca com uma centelha em vez do ponto; `Simplified` para 20 px ou menos, `Active` faz pulsar a centelha, exceto com movimento reduzido; o ícone de linhas `Icons.Assistant` para navegação) |
 | Primitivos | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar` (medidores: utilização, qualidade, memória), `Tooltip`, `InfoHint` (um botão (i) com uma janela pop-up: motivos e explicações que de outro modo seriam um parágrafo por linha), `Disclosure` (uma secção fechada até ser pedida: detalhes de cartões, «Mostrar todos os dispositivos»), `Highlight` |
-| Movimento | `IndexScan`, `FrameSweep`, `Breathe`, `Orbit`, `SparkMorph`, `Assemble`, `ThinkingShimmer`, `SourcesFlyIn`, `Constellation`, `StreamCaret` (`StreamText`), `Skeleton`, `TypingIndicator`, `ModelWarmupMeter`, `LogoProgress`, `AuraBorder` - consulte [Movimento](#motion) |
+| Movimento | `IndexScan`, `FrameSweep`, `Breathe`, `Orbit`, `SparkMorph`, `Assemble`, `ThinkingShimmer`, `SourcesFlyIn`, `Constellation`, `StreamCaret` (`StreamText`), `Skeleton`, `TypingIndicator`, `ModelWarmupMeter`, `LogoProgress`, `AuraBorder` - consulta [Movimento](#motion) |
 | Introdução de dados | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (também como interruptor), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
 | Dados | `DataTable` com `SortHeader` e `Pagination` (10/25/50), `RowActions`/`RowAction` e `Truncated` ([tabelas adaptáveis](#responsive-tables)), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
 | Código e evidências | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
@@ -114,7 +114,7 @@ dimensões exatas em píxeis. O site de documentação utiliza cópias das compo
 | Estados | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
 | Dados em direto | `PageVisibility` (a Page Visibility API através de `ci.visibility`) e `Poller` (atualização periódica que pausa enquanto o separador está oculto e atualiza uma vez quando este volta a ficar visível) |
 
-Nunca abra um diálogo sobre outro: apresente o passo seguinte dentro dele.
+Nunca abras um diálogo sobre outro: apresenta o passo seguinte dentro dele.
 
 ### Gráficos {#charts}
 
@@ -235,7 +235,7 @@ Cada problema de validação é apresentado no local onde ocorre, e nada depende
 - **Campo:** `TextField`, `NumberField`, `Select` e `PathInput` aceitam `Error` (ou um `State` de erro): contorno de erro, a mensagem sob o
   campo com um ícone, `aria-invalid="true"` e `aria-describedby` a apontar para a mensagem. Atribui um `Id` estável aos campos validados.
 - **Secção:** `Section ErrorCount="n"` desenha o contorno de erro e um marcador na extremidade inicial (à direita em árabe) e acrescenta uma etiqueta «n
-  problemas» ao título (consulte [Localização: Contagens e plurais](./localization.md#counts-and-plurals)).
+  problemas» ao título (consulta [Localização: Contagens e plurais](./localization.md#counts-and-plurals)).
 - **Assistente:** `Stepper Invalid` assinala os passos com problemas («!» e «Requer atenção» em vez da marca de verificação).
 - **Resumo:** `ErrorSummary Issues=… Attempt=…` é uma caixa de alerta que apresenta cada problema como um botão «Etiqueta: mensagem» que desloca a vista até
   ao campo e lhe dá o foco (`ci.form.focusField`). Quando `Attempt` muda (uma submissão falhou), o campo do primeiro problema recebe o
@@ -316,10 +316,10 @@ com `sandbox` (sem scripts, sem acesso à mesma origem).
   `PageTitle`: o componente acrescenta `· ContextIndex`, ou o nome do produto de um plugin de imagem de marca (marca branca). Um teste
   falha com qualquer outro `PageTitle`.
 - **Segredos e caminhos.** Os segredos são apresentados uma vez (criação de chaves de API) e nunca mais; os caminhos do servidor são apresentados apenas aos administradores.
-- **Localização.** Todo o texto provém dos ficheiros de recursos; o teste de completude falha se existir inglês fixo na marcação (consulte
+- **Localização.** Todo o texto provém dos ficheiros de recursos; o teste de completude falha se existir inglês fixo na marcação (consulta
   [Localização](./localization.md)).
 - **Da direita para a esquerda.** Apenas propriedades lógicas; os ícones direcionais são espelhados automaticamente; o código, os caminhos, os identificadores e os números nas tabelas mantêm-se
-  da esquerda para a direita (consulte [Localização: Da direita para a esquerda](./localization.md#right-to-left-arabic)).
+  da esquerda para a direita (consulta [Localização: Da direita para a esquerda](./localization.md#right-to-left-arabic)).
 - **Adaptação ao ecrã.** A barra lateral transforma-se num painel deslizante abaixo de 1024 px; as páginas não devem ter deslocamento horizontal a 390 px. As tabelas ajustam-se à caixa em que
   se encontram a partir de 1200 px ([tabelas adaptáveis](#responsive-tables)); o deslocamento dentro da própria região da tabela é o último recurso nos
   telemóveis.
@@ -344,7 +344,7 @@ a 1440 px e a um telemóvel. `ResponsiveTableTests` (E2E) verifica todas as pág
   `LabelsFrom` (a etiqueta mantém-se como nome acessível e passa a ser a dica; `Labels="false"`: sempre ícones), um menu *Ações*
   abaixo de `MenuBelow`. Os atributos adicionais (`data-testid`) são aplicados apenas ao botão na linha.
 - **MinWidth.** `DataTable MinWidth` é a alternativa para telemóveis (a tabela tem deslocamento dentro da sua região abaixo desse valor), não a largura para computadores:
-  mantenha um valor reduzido (320 px) e deixe que as prioridades ajustem a tabela.
+  mantém um valor reduzido (320 px) e deixa que as prioridades ajustem a tabela.
 
 ## Testes {#tests}
 

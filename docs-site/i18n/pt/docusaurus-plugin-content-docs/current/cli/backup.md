@@ -60,7 +60,7 @@ Seguem-se as notas do manifesto em linhas `note: …`:
 
 O conjunto de chaves desencripta os segredos guardados. Mantém as cópias de segurança tão protegidas como o próprio diretório de dados e sempre junto das cópias
 das bases de dados: uma base de dados sem a pasta `keys/` correspondente não consegue desencriptar `database.json`, palavras-passe dos conectores ou chaves OAuth. As cópias de segurança
-nunca são eliminadas automaticamente; remova as antigas manualmente (`<data>/backups`, `<data>/projects/backups`).
+nunca são eliminadas automaticamente; remove as antigas manualmente (`<data>/backups`, `<data>/projects/backups`).
 
 :::
 
@@ -87,7 +87,7 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 | Mensagem | Código de saída | Causa |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | Não foi indicada nenhuma pasta. |
-| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Pasta incorreta (indique a própria pasta da cópia de segurança, não `backups/`) ou uma pasta `.partial` incompleta. |
+| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Pasta incorreta (indica a própria pasta da cópia de segurança, não `backups/`) ou uma pasta `.partial` incompleta. |
 | <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Manifesto danificado. |
 | <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Um ficheiro foi eliminado. |
 | <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | O hash é diferente. |

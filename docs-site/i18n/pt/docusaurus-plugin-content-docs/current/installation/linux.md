@@ -20,7 +20,7 @@ Os comandos usam os nomes dos pacotes do Debian e do Ubuntu; outras distribuiç�
 | `libvulkan1` e um controlador de GPU | Aceleração do Chat de IA local com GPU, **apenas x64** (opcional) | `sudo apt install libvulkan1 mesa-vulkan-drivers` (AMD, Intel) ou o controlador NVIDIA |
 
 Os arquivos da versão são compilados para distribuições baseadas em glibc. O Alpine e outras distribuições baseadas em musl não são suportados pelos
-arquivos da versão (use a [imagem Docker](./docker) nesses casos). Em ARM64, o Chat de IA local é executado apenas na CPU.
+arquivos da versão (usa a [imagem Docker](./docker) nesses casos). Em ARM64, o Chat de IA local é executado apenas na CPU.
 
 ```bash
 sudo apt update
@@ -82,7 +82,7 @@ anfitrião web ou executar mais tarde `sudo contextindex service install`. A uni
 [Instalar como servidor](#3-install-as-a-server-systemd-system-service) e em
 [Executar como serviço](../administration/running-as-a-service.md#linux-systemd).
 
-**Atualização:** instale o pacote da nova versão com o mesmo comando; os ficheiros são substituídos e o serviço reinicia (um serviço
+**Atualização:** instala o pacote da nova versão com o mesmo comando; os ficheiros são substituídos e o serviço reinicia (um serviço
 que tenhas parado ou desativado continua assim no Debian e no Ubuntu). [Atualização](./upgrading#installer-packages) descreve os passos.
 
 **Remoção:**
@@ -105,7 +105,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Recomendado: verifique a assinatura de `SHA256SUMS.txt` com o cosign ([Verificar uma transferência](./verify-download#signature)).
+Recomendado: verifica a assinatura de `SHA256SUMS.txt` com o cosign ([Verificar uma transferência](./verify-download#signature)).
 
 ## 2. Instalar para uso pessoal {#2-install-for-your-own-use}
 
@@ -213,11 +213,11 @@ sudo systemctl edit contextindex                 # add: [Service] EnvironmentFil
 sudo systemctl restart contextindex
 ```
 
-O serviço escuta em `127.0.0.1:5184`; a partir de outro computador, use um túnel SSH (`ssh -L 5184:127.0.0.1:5184 server`) e
+O serviço escuta em `127.0.0.1:5184`; a partir de outro computador, usa um túnel SSH (`ssh -L 5184:127.0.0.1:5184 server`) e
 `http://127.0.0.1:5184` no teu navegador. O token de configuração para a configuração inicial encontra-se no journal
 (`sudo journalctl -u contextindex | grep 'setup token'`); para gerar um novo:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex`. Em alternativa,
-crie o administrador sem navegador:
+cria o administrador sem navegador:
 
 ```bash
 sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
@@ -228,7 +228,7 @@ sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
 
 A CLI tem de usar o mesmo diretório de dados, a mesma base de dados e o mesmo conjunto de chaves que o serviço. Lê **apenas variáveis
 de ambiente** (e `--data`), sem ler `appsettings.json` nem a unidade. Executa-a como utilizador do serviço com o diretório de dados do serviço (e
-as variáveis de `contextindex.env`, caso use esse ficheiro), por exemplo
+as variáveis de `contextindex.env`, caso uses esse ficheiro), por exemplo
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info`.
 
 :::
@@ -236,7 +236,7 @@ as variáveis de `contextindex.env`, caso use esse ficheiro), por exemplo
 ### Proteger o conjunto de chaves {#protect-the-key-ring}
 
 No Linux, o conjunto de chaves em `<data>/keys` (que encripta as palavras-passe de base de dados guardadas, a ligação PostgreSQL de `database.json`, as chaves
-OAuth e os cookies de início de sessão) é armazenado **sem encriptação**, a menos que forneça um certificado ao ContextIndex. O ContextIndex define as permissões do
+OAuth e os cookies de início de sessão) é armazenado **sem encriptação**, a menos que forneças um certificado ao ContextIndex. O ContextIndex define as permissões do
 diretório de dados e de `keys/` como `0700`. Num servidor, adiciona um certificado PFX:
 
 ```bash
@@ -309,7 +309,7 @@ vulkaninfo --summary                                            # lists the devi
 
 É necessária uma GPU compatível com Vulkan 1.2 ou posterior; os renderizadores por software, como o llvmpipe, não são usados. Um serviço de sistema precisa de acesso aos
 nós de dispositivo da GPU: o utilizador do serviço tem de pertencer ao grupo proprietário desses nós, normalmente `render` (em sistemas mais antigos: `video`); `service install` adiciona-o.
-A unidade não usa as definições que ocultariam a GPU (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`); consulte
+A unidade não usa as definições que ocultariam a GPU (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`); consulta
 [Acesso à GPU](../administration/running-as-a-service.md#gpu-access). Em ARM64, o
 chat é executado na CPU. Consulta [A GPU não é utilizada](../troubleshooting/gpu-not-used).
 

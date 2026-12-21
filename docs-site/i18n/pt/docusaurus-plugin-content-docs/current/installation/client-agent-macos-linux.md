@@ -23,7 +23,7 @@ dos pacotes requer direitos de administrador; o próprio agente é sempre execut
 
 ## macOS {#macos}
 
-Num Mac Intel, use `contextindex-agent-<version>-osx-x64.pkg`; tudo o resto é igual.
+Num Mac Intel, usa `contextindex-agent-<version>-osx-x64.pkg`; tudo o resto é igual.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /
@@ -85,7 +85,7 @@ contextindex-agent --version
   utilizadores** na primeira instalação (`systemctl --global enable`). Inicia-se no próximo início de sessão de cada utilizador e, de
   imediato, para os utilizadores com sessão iniciada durante a instalação. É executada com os direitos do utilizador e escreve o seu
   registo no journal e em `~/.local/state/contextindex-agent/logs`.
-- Para impedir que o agente se inicie para todos, execute `sudo systemctl --global disable contextindex-agent.service`; as
+- Para impedir que o agente se inicie para todos, executa `sudo systemctl --global disable contextindex-agent.service`; as
   atualizações mantêm essa decisão. Um único utilizador desliga-o com `systemctl --user disable --now contextindex-agent.service`.
 - O agente só sincroniza também quando um utilizador não tem sessão iniciada se o lingering estiver ativado
   (`sudo loginctl enable-linger <user>`).
@@ -146,7 +146,7 @@ com a tua ferramenta de implementação, ou com `sudo contextindex-agent configu
    outras origens, tal como uma configuração do computador bloqueada.
 3. **Registo.** Cada utilizador liga o computador uma única vez com `contextindex-agent enroll` e um código do painel
    (<span class="ci-ui" data-key="NavClientAgent">Agente cliente</span>); o endereço do servidor vem do perfil. Um código de registo
-   pertence a um único utilizador e funciona uma única vez, por isso nunca o coloque num perfil nem num ficheiro de definições partilhado.
+   pertence a um único utilizador e funciona uma única vez, por isso nunca o coloques num perfil nem num ficheiro de definições partilhado.
 
 **Permissões de privacidade.** As pastas em Secretária, Documentos e Transferências estão protegidas pelo macOS: o agente pode precisar
 da autorização do utilizador e, como tem uma assinatura ad hoc, um perfil de privacidade (PPPC) não o pode autorizar antecipadamente, e

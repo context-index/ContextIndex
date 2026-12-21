@@ -21,7 +21,7 @@ confirmação com o registo de instalação.
 |---|---|
 | **Preço** | Gratuito ([condições dos plugins gratuitos](../administration/plugins#free-plugin-terms)). |
 | **Compatibilidade** | Uma GPU Intel (Arc, Iris Xe, gráficos Core Ultra); Windows 11 24H2 ou posterior com o catálogo do Windows ML, ou Linux com o runtime OpenVINO e um fornecedor configurado: [O que suporta](#support). |
-| **Manifesto do pacote** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU Instale o pacote correspondente à [versão do servidor](../administration/plugins.mdx#version-lockstep). |
+| **Manifesto do pacote** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU Instala o pacote correspondente à [versão do servidor](../administration/plugins.mdx#version-lockstep). |
 | **Instalação** | A partir do [catálogo de plugins](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span>, confirmar as condições dos plugins gratuitos, aprovar o plugin. Detalhes: [Instalar e escolher](#install). |
 | **Definições** | Consulta [Instalar e escolher](#install). |
 | **Licença** | CISAL 1.1 · [Condições de utilização](../administration/plugins.mdx#free-plugin-terms) |
@@ -38,11 +38,11 @@ confirmação com o registo de instalação.
 - **Windows**: o fornecedor da Intel certificado pela Microsoft, oferecido pelo **catálogo do Windows ML** em computadores com gráficos Intel. *Instalar* em
   *Administração → Plugins → Aceleração por GPU* transfere-o através da Microsoft Store (uma ação de administrador, auditada).
   Os modelos compilados ficam em cache no diretório de dados.
-- **Linux**: instale o runtime OpenVINO e o fornecedor OpenVINO do ONNX Runtime compilado para a versão do ONNX Runtime deste ContextIndex
+- **Linux**: instala o runtime OpenVINO e o fornecedor OpenVINO do ONNX Runtime compilado para a versão do ONNX Runtime deste ContextIndex
   (1.32.0), e indica a sua biblioteca em `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. As builds do ONNX Runtime com OpenVINO
   publicadas pela Intel são para Windows e para versões mais antigas do ONNX Runtime; um fornecedor compilado para outra versão não pode ser carregado (um ONNX
   Runtime por processo) e é indicado com o motivo.
-- **Docker**: use uma imagem com o runtime OpenVINO e passe `/dev/dri` ao contentor; indique a biblioteca do fornecedor como acima.
+- **Docker**: usa uma imagem com o runtime OpenVINO e passa `/dev/dri` ao contentor; indica a biblioteca do fornecedor como acima.
 
 ## Instalar e escolher {#install}
 

@@ -81,7 +81,7 @@ referência; cada evento de auditoria corresponde a uma entrada do registo de se
 
 A pesquisa nunca carrega um registo para a memória: os ficheiros são lidos do mais recente para o mais antigo, os ficheiros de dias fora do período são ignorados e as
 entradas são transmitidas em fluxo. A pesquisa para ao atingir um limite de leitura (cerca de três milhões de linhas ou oito segundos); nesse caso, a contagem indica
-<span class="ci-ui" data-key="LogsTruncated">a pesquisa parou antes do fim; carregue entradas mais antigas para continuar</span>. Sem correspondências: <span class="ci-ui" data-key="LogsNoEntries">Sem
+<span class="ci-ui" data-key="LogsTruncated">a pesquisa parou antes do fim; carrega entradas mais antigas para continuar</span>. Sem correspondências: <span class="ci-ui" data-key="LogsNoEntries">Sem
 entradas</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Altera os filtros ou o período.</span> Quando não é possível ler os ficheiros:
 <span class="ci-msg" data-key="LogsLoadFailed">Não foi possível ler os registos.</span> com um botão para tentar novamente.
 
@@ -143,7 +143,7 @@ conter caminhos de ficheiros e IDs de utilizadores.</span>
 
 | Mensagem | Solução |
 |---|---|
-| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Configure o canal de e-mail em [Notificações](./notifications). |
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Configura o canal de e-mail em [Notificações](./notifications). |
 | <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Restringe os filtros ou usa *Exportar* e partilha o ficheiro de outra forma. |
 | <span class="ci-msg">The e-mail address is invalid.</span> | Corrige o endereço. |
 
@@ -196,7 +196,7 @@ Nada é eliminado automaticamente, a menos que um administrador ative a retenç�
    alterado: … entradas não correspondem (…).</span> com o ficheiro e a linha das primeiras quebras.
 
 Uma quebra significa que uma linha foi editada, removida ou reordenada fora do ContextIndex (ou que um ficheiro foi danificado). Guarda uma cópia dos ficheiros
-(*Ficheiros em ZIP*) antes de fazer qualquer outra coisa e compare as entradas em torno da quebra com o [registo de auditoria](./security-and-audit).
+(*Ficheiros em ZIP*) antes de fazeres qualquer outra coisa e compara as entradas em torno da quebra com o [registo de auditoria](./security-and-audit).
 
 ## O armazenamento de registos no disco {#the-log-store-on-disk}
 
@@ -252,7 +252,7 @@ Cada exportação, transferência, envio por e-mail e eliminação é registado 
 | `logs.security-deleted` | Ficheiros do registo de segurança eliminados: período, ficheiros, entradas e o hash da última entrada eliminada. |
 
 As eliminações também notificam os administradores, tal como outras alterações administrativas. A HTTP API encontra-se em `/api/v1/admin/logs` (pesquisa, `newer`,
-`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): consulte a [referência da API](../http-api/reference/logs).
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): consulta a [referência da API](../http-api/reference/logs).
 
 ## Páginas relacionadas {#related-pages}
 

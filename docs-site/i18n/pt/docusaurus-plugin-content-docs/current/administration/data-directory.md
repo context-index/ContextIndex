@@ -84,7 +84,7 @@ plugins, as chaves OAuth) são encriptados com ASP.NET Core Data Protection. As 
   ler, pelo que deves executar a CLI (`contextindex backup`, `migrate`, `index`) com a mesma conta que o serviço.
 - **Linux e macOS**: sem um certificado, as chaves são armazenadas sem encriptação, protegidas pelas permissões da pasta. Configura um certificado PFX
   com `ContextIndex:DataProtection:CertificatePath` e `…:CertificatePassword` para as encriptar.
-- **Com um certificado** (qualquer sistema): as chaves são encriptadas com esse certificado; guarde o certificado e a respetiva palavra-passe fora do diretório
+- **Com um certificado** (qualquer sistema): as chaves são encriptadas com esse certificado; guarda o certificado e a respetiva palavra-passe fora do diretório
   de dados.
 
 Sem o conjunto de chaves, os segredos encriptados não podem ser lidos: numa base de dados restaurada, seria necessário voltar a introduzir todas as palavras-passe PostgreSQL e todos os

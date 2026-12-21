@@ -18,7 +18,7 @@ resumida para quem escreve está em `docs-site/README.md`.
 | Gerador | [Docusaurus](https://docusaurus.io/) 3 com TypeScript, em `docs-site/`. As versões são fixadas com exatidão (`.npmrc` contém `save-exact=true`) e incluídas nos commits com `package-lock.json`. |
 | Node.js | 20 ou posterior (`engines` em `package.json`; utiliza-se Node 24 no desenvolvimento). O site é a única parte do repositório que precisa de Node. |
 | Idiomas | Os nove idiomas do produto (`LOCALES` em `docusaurus.config.ts`): o inglês é o idioma de origem e o árabe escreve-se da direita para a esquerda. |
-| Offline | O site não carrega tipos de letra, scripts nem serviços de pesquisa de terceiros; apenas as capturas de ecrã provêm do respetivo repositório público no GitHub (consulte [Onde ficam as imagens](#where-the-images-live)). Os tipos de letra são os ficheiros do próprio produto (incluídos durante a compilação a partir de `src/ContextIndex.Web/wwwroot/fonts`), a pesquisa utiliza um índice local criado com o site ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)), não há análise de tráfego. |
+| Offline | O site não carrega tipos de letra, scripts nem serviços de pesquisa de terceiros; apenas as capturas de ecrã provêm do respetivo repositório público no GitHub (consulta [Onde ficam as imagens](#where-the-images-live)). Os tipos de letra são os ficheiros do próprio produto (incluídos durante a compilação a partir de `src/ContextIndex.Web/wwwroot/fonts`), a pesquisa utiliza um índice local criado com o site ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)), não há análise de tráfego. |
 | Indexação | `noIndex: true` enquanto o site é uma pré-visualização: pede-se aos motores de pesquisa que não o indexem. |
 | Rigor | `onBrokenLinks`, `onBrokenAnchors`, `onDuplicateRoutes` e os hooks de ligações e imagens Markdown estão todos definidos como `throw`: uma ligação ou âncora inválida faz falhar a compilação. |
 
@@ -55,14 +55,14 @@ No início de `docs-site/docusaurus.config.ts`:
 |---|---|
 | `docs/` | As páginas em inglês, com uma pasta por secção: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
 | `sidebars.ts` | A arquitetura da informação: uma barra lateral por separador de secção, todas as páginas por ordem de leitura. Cada nova página tem de ser adicionada aqui. |
-| `i18n/<locale>/` | Traduções (consulte [Traduzir páginas](#translating-pages)) |
+| `i18n/<locale>/` | Traduções (consulta [Traduzir páginas](#translating-pages)) |
 | `src/css/` | O aspeto do site (contextindex.ch), copiado 1:1: `fonts.css` (os tipos de letra, carregados de `src/ContextIndex.Web/wwwroot/fonts`), `tokens.css` (os tokens de cor, claro e escuro) e `site.css` (barra superior e rodapé); `custom.css` associa o tema do Docusaurus a esses tokens e estiliza a navegação, as tabelas, os avisos, o código e os estilos `ci-ui` e `ci-msg` |
 | `src/components/` | `Screenshot` (capturas de ecrã adaptadas ao tema e ao idioma que verificam as suas marcações numeradas) e `MadeInSwitzerland` (a linha do rodapé) |
 | `src/theme/` | Duas extensões do tema: `Navbar` (a barra superior do site, os separadores de secção que ficam visíveis durante o deslocamento e a pesquisa) e `Footer` (o rodapé do site) |
 | `src/pages/` | A página inicial; `/docs` redireciona para ela |
-| `src/data/screenshots.json` | Escrito pelo gerador de capturas de ecrã: dimensões, tipo e marcações numeradas de cada captura de ecrã. Nunca o edite manualmente. |
-| `screenshots/` | Ignorado pelo Git, apenas para trabalhar nas capturas de ecrã: as imagens do gerador, obtidas do ramo `docs-screenshots` (consulte [Onde ficam as imagens](#where-the-images-live)) |
-| `scripts/` | Entre outros, as verificações das capturas de ecrã, `check-screenshots.mjs` e `check-built-images.mjs`, e `fetch-screenshots.mjs` (consulte [Onde ficam as imagens](#where-the-images-live)) |
+| `src/data/screenshots.json` | Escrito pelo gerador de capturas de ecrã: dimensões, tipo e marcações numeradas de cada captura de ecrã. Nunca o edites manualmente. |
+| `screenshots/` | Ignorado pelo Git, apenas para trabalhar nas capturas de ecrã: as imagens do gerador, obtidas do ramo `docs-screenshots` (consulta [Onde ficam as imagens](#where-the-images-live)) |
+| `scripts/` | Entre outros, as verificações das capturas de ecrã, `check-screenshots.mjs` e `check-built-images.mjs`, e `fetch-screenshots.mjs` (consulta [Onde ficam as imagens](#where-the-images-live)) |
 | `static/img/brand/` | Cópias dos logótipos de `docs/brand` |
 
 ## Escrever páginas {#writing-pages}
@@ -77,7 +77,7 @@ causa e solução, de forma compreensível para os utilizadores e para os novos 
   de utilização e páginas relacionadas. As páginas de referência (CLI, MCP, HTTP API) seguem o código: todos os comandos, opções, ferramentas e erros.
 - **Cite o produto com exatidão.** As etiquetas vêm de `src/ContextIndex.Web/Resources/SharedResource.resx` (os textos em inglês) e as mensagens
   do código (`ServiceMessages.cs`, os ficheiros de recursos, as exceções). Marca as etiquetas da interface com `<span class="ci-ui">…</span>`
-  e as mensagens citadas com `<span class="ci-msg">…</span>`. Nunca invente comportamentos, limites, predefinições ou mensagens: verifique cada um em
+  e as mensagens citadas com `<span class="ci-msg">…</span>`. Nunca inventes comportamentos, limites, predefinições ou mensagens: verifica cada um em
   `src/` e `tests/`.
 - **Avisos**: `:::tip`, `:::info`, `:::note`, `:::warning`, `:::danger`, com um título entre parênteses retos: `:::warning[Choose now]`.
 - **Os títulos** recebem âncoras explícitas, `## The data directory {#the-data-directory}`, para que as ligações continuem a funcionar quando um título é
@@ -259,15 +259,15 @@ traduções existentes e adiciona novas chaves com o texto em inglês).
 
 Convenções:
 
-- **Todos os idiomas tratam o leitor de forma informal**, tal como o produto (consulte [Localização](./localization.md#translation-rules)):
-  alemão «du» e ortografia suíça (sem «ß»), italiano «tu», espanhol «tú»; o francês, o português, o grego e o turco mantêm o seu registo
+- **Todos os idiomas tratam o leitor de forma informal**, tal como o produto (consulta [Localização](./localization.md#translation-rules)):
+  alemão «du» e ortografia suíça (sem «ß»), italiano «tu», espanhol «tú», português «tu»; o francês, o grego e o turco mantêm o seu registo
   formal atual até à respetiva conversão. **Árabe**: árabe padrão moderno.
 - **As etiquetas da interface** são escritas exatamente como o produto as apresenta nesse idioma: obtém-nas de
   `SharedResource.<lang>.resx`, para que a documentação corresponda ao ecrã.
-- Mantenha inalterados o código, os comandos, os identificadores, as chaves de configuração, os nomes de ficheiros, os URLs, as chaves do front matter, as props dos componentes (`name`, `region`),
+- Mantém inalterados o código, os comandos, os identificadores, as chaves de configuração, os nomes de ficheiros, os URLs, as chaves do front matter, as props dos componentes (`name`, `region`),
   as âncoras dos títulos, os tipos de aviso e a estrutura Markdown. Traduza `title`, `description`, `alt`, `caption`, os
   títulos dos avisos e o texto.
-- Reveja todas as traduções: estrutura intacta, ligações e âncoras a funcionar (`npm run build` verifica-as), sem nada acrescentado nem omitido.
+- Revê todas as traduções: estrutura intacta, ligações e âncoras a funcionar (`npm run build` verifica-as), sem nada acrescentado nem omitido.
 
 ## Versões {#versions}
 
@@ -283,7 +283,7 @@ O site mantém uma versão da documentação por versão secundária (0.9, 0.10,
 ## Atualizar o Docusaurus {#upgrading-docusaurus}
 
 Atualiza de forma ponderada: escolhe versões publicadas há pelo menos duas semanas, altera `package.json`, executa `npm install`, `npm run build` e
-verifique as páginas nos modos claro e escuro e em árabe.
+verifica as páginas nos modos claro e escuro e em árabe.
 
 ## Páginas relacionadas {#related-pages}
 

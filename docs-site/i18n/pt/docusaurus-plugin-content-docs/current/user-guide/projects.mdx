@@ -381,7 +381,7 @@ do projeto recebem uma notificação. Consulta [Falha na monitorização de alte
 Ao escolher outro modelo de embedding, uma nota indica a consequência antes de guardar, por exemplo <span class="ci-ui">Mudar para … requer
 novos vetores para … fragmentos deste projeto (≈ … nesta máquina). Os vetores antigos são mantidos até a manutenção remover os não utilizados; até lá,
 a pesquisa semântica deste projeto só encontra fragmentos com novos embeddings.</span>, seguida de <span class="ci-ui" data-key="ProjectProfileAutoReembed">Ao guardar, é colocada em fila uma execução de indexação que
-os calcula.</span> ou, para um projeto manual, <span class="ci-ui" data-key="ProjectProfileManualReembed">O projeto é indexado manualmente: inicie uma execução de indexação depois de
+os calcula.</span> ou, para um projeto manual, <span class="ci-ui" data-key="ProjectProfileManualReembed">O projeto é indexado manualmente: inicia uma execução de indexação depois de
 guardar.</span> Quando todos os fragmentos já têm vetores desse modelo: <span class="ci-ui">Todos os fragmentos deste projeto já têm vetores de
 …; a mudança não requer gerar novos embeddings.</span>
 
@@ -535,7 +535,7 @@ navegador.
 4. <span class="ci-ui" data-key="DatabaseHealth">Estado da base de dados</span>: <span class="ci-ui" data-key="NotChecked">Não verificado</span>, <span class="ci-ui" data-key="DatabaseHealthy">Em bom estado</span> (a dica indica, por
    exemplo, <span class="ci-ui">Ligada; o esquema de conhecimento foi lido em … ms.</span>) ou <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponível</span> com o
    motivo: <span class="ci-msg" data-key="Svc_StorageHealthTimeout">A base de dados não respondeu dentro de 30 segundos.</span> ou <span class="ci-msg" data-key="Svc_StorageHealthError">Não foi possível abrir
-   ou ler a base de dados; consulte o registo do servidor.</span>
+   ou ler a base de dados; consulta o registo do servidor.</span>
 5. <span class="ci-ui" data-key="DatabaseSizeLabel">Tamanho da base de dados</span> (<span class="ci-ui">· toda a base de dados partilhada</span> para uma base de dados partilhada).
 6. <span class="ci-ui" data-key="LastConnectionCheck">Última verificação da ligação</span> (<span class="ci-ui" data-key="AiEventKeepNever">Nunca</span> antes da primeira).
 7. <span class="ci-ui" data-key="IndexingStatus">Estado da indexação</span>.
@@ -592,7 +592,7 @@ e é mantida depois disso.</span>
 7. <span class="ci-ui" data-key="MigrationFirstConfirmation">Li o aviso e quero mover este projeto para uma nova base de dados.</span> (apenas sem impedimentos), depois <span
    class="ci-ui" data-key="Continue">Continuar</span>.
 
-O segundo passo, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Segunda confirmação</span>, pede que escreva o nome do projeto: <span class="ci-ui">Escreve o nome do projeto
+O segundo passo, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Segunda confirmação</span>, pede que escrevas o nome do projeto: <span class="ci-ui">Escreve o nome do projeto
 "…" para iniciar a mudança. Só os administradores o podem fazer; fica registado no registo de auditoria.</span> <span class="ci-ui" data-key="StartDatabaseChange">Iniciar mudança de base de
 dados</span> confirma <span class="ci-ui" data-key="DatabaseChangeStarted">A mudança de base de dados foi iniciada; o progresso é mostrado no projeto.</span>
 
@@ -820,7 +820,7 @@ guardadas (voltam a funcionar quando o plugin regressar).
   <span class="ci-ui" data-key="CompositionId">Id da composição</span> (usado como um id de projeto: 1 a 64 letras minúsculas, dígitos, `-` ou `_`, mas não o id
   de um projeto), <span class="ci-ui" data-key="DiagRptName">Nome</span> e <span class="ci-ui" data-key="CompositionMembers">Projetos membros</span> (1 a 200).
 - <span class="ci-ui" data-key="Delete">Eliminar</span> elimina a composição após uma confirmação; os projetos membros mantêm-se.
-- <span class="ci-ui" data-key="CompositionProposalTitle">Proposta de particionamento</span>: escolha um projeto e <span class="ci-ui" data-key="CompositionPropose">Propor partições</span> para ver
+- <span class="ci-ui" data-key="CompositionProposalTitle">Proposta de particionamento</span>: escolhe um projeto e <span class="ci-ui" data-key="CompositionPropose">Propor partições</span> para ver
   como o plugin o dividiria (projeto proposto, pasta e caminhos, responsável). Nada é criado.
 
 As alterações são auditadas (`project-composition.saved` com os membros anteriores e novos, `project-composition.deleted`).

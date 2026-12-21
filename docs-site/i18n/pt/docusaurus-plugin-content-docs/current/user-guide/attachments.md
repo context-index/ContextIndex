@@ -94,7 +94,7 @@ Uma ligação de transferência abre o ficheiro sem iniciar sessão, por exemplo
 
 - é válida durante alguns minutos (definições: 10 por predefinição, de 1 a 60);
 - está associada ao utilizador que a emitiu — deixa de funcionar quando esse utilizador já não pode ler o projeto — e à versão indexada do
-  ficheiro: depois de o ficheiro ser novamente indexado com outro conteúdo, peça uma nova ligação;
+  ficheiro: depois de o ficheiro ser novamente indexado com outro conteúdo, pede uma nova ligação;
 - cada ligação emitida é auditada (`attachment.download-link-issued`), tal como cada transferência (`attachment.downloaded`); as
   pré-visualizações no navegador de imagens e ficheiros PDF não são auditadas, tal como abrir um documento.
 

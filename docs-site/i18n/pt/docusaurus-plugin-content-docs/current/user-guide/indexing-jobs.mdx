@@ -126,7 +126,7 @@ A tabela <span class="ci-ui" data-key="ProjectStatus">Estado do projeto</span> t
 | <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="DeletionRunning">Em curso</span> enquanto uma execução está ativa; caso contrário, o estado da última execução terminada (consulta [Estados das execuções](#run-statuses)), ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. Um distintivo <span class="ci-ui">… em fila</span> conta as execuções em espera. |
 | <span class="ci-ui" data-key="LastSuccessfulIndex">Último índice bem-sucedido</span> | Quando terminou a última execução com o estado *Concluída com êxito* ou *Concluída com erros*. |
 | <span class="ci-ui" data-key="Documents">Documentos</span> | Documentos (ficheiros) no índice. |
-| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Fragmentos com um vetor / todos os fragmentos. Se houver menos vetores do que fragmentos: a geração de embeddings não terminou ou o modelo de embedding foi alterado (consulte [Modelos e embeddings](./models-and-embeddings)). |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Fragmentos com um vetor / todos os fragmentos. Se houver menos vetores do que fragmentos: a geração de embeddings não terminou ou o modelo de embedding foi alterado (consulta [Modelos e embeddings](./models-and-embeddings)). |
 | <span class="ci-ui" data-key="Unresolved">Não resolvido</span> | Relações cujo destino não foi encontrado (por exemplo, uma chamada a uma biblioteca que não está indexada). |
 | <span class="ci-ui" data-key="RecentProblems">Problemas</span> | Avisos e erros da última execução e dos últimos 7 dias (no máximo 20). Um número superior a 0 é uma ligação: filtra o diagnóstico abaixo para este projeto. |
 | | <span class="ci-ui" data-key="IndexNow">Indexar agora</span> coloca uma execução incremental em fila (nos projetos que podes gerir). Em seguida: <span class="ci-ui">Indexação de … colocada em fila.</span> |
@@ -185,7 +185,7 @@ tabelas. O endereço `/indexing?project=eshop` abre a página filtrada para um p
 />
 
 1. <span class="ci-ui" data-key="AiStatus">Estado</span> e o distintivo <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> nas reconstruções completas.
-2. Os contadores (consulte a tabela abaixo).
+2. Os contadores (consulta a tabela abaixo).
 3. <span class="ci-ui" data-key="RunLog">Registo</span> abre a [página da execução](#the-run-page).
 4. <span class="ci-ui" data-key="Diagnostics">Diagnóstico</span> mostra abaixo apenas o diagnóstico desta execução (premido enquanto estiver selecionado; prime novamente para mostrar tudo).
 
@@ -208,7 +208,7 @@ tabelas. O endereço `/indexing?project=eshop` abre a página filtrada para um p
 | Estado | Significado |
 |---|---|
 | <span class="ci-ui" data-key="JobQueued">Em fila</span> | À espera de um lugar livre. Por predefinição, há duas execuções de projetos diferentes ativas em simultâneo, tanto com SQLite como com PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, consulta a [referência de configuração](../administration/configuration-reference)). Cancelar uma execução em fila termina-a de imediato com o resumo "Cancelled before start." |
-| <span class="ci-ui" data-key="DeletionRunning">Em curso</span> | Ativa; consulte [A indexar agora](#indexing-now). |
+| <span class="ci-ui" data-key="DeletionRunning">Em curso</span> | Ativa; consulta [A indexar agora](#indexing-now). |
 | <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span> | Terminou sem erros. |
 | <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> | Terminou, mas alguns ficheiros ou passos tiveram erros. O índice pode ser utilizado; os ficheiros com falha estão listados no diagnóstico e no registo da execução. |
 | <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> | A execução parou com um erro (apresentado como <span class="ci-ui" data-key="RunError">Erro da execução</span> na página da execução). |
@@ -279,7 +279,7 @@ As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, 
 1. O cabeçalho <span class="ci-ui">Execução de indexação · …</span>: estado, identificador curto da execução (o identificador completo na dica), acionador,
    <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> ou <span class="ci-ui" data-key="Incremental">Incremental</span> e <span class="ci-ui">colocada em fila … por …</span>.
    Os botões: <span class="ci-ui" data-key="ProjectStatistics">Estatísticas e qualidade</span> (as estatísticas do projeto), <span class="ci-ui" data-key="CancelRun">Cancelar execução</span>
-   (em fila ou em curso) e <span class="ci-ui" data-key="RetryFailedFiles">Repetir ficheiros com falha</span> (consulte [abaixo](#retry-failed-files)).
+   (em fila ou em curso) e <span class="ci-ui" data-key="RetryFailedFiles">Repetir ficheiros com falha</span> (consulta [abaixo](#retry-failed-files)).
 2. Os indicadores principais:
    - <span class="ci-ui" data-key="Duration">Duração</span>, com <span class="ci-ui">Espera em fila …</span>;
    - <span class="ci-ui" data-key="FileLimitsFiles">Ficheiros</span>, com a discriminação dos ficheiros adicionados, alterados, eliminados, com o nome mudado, inalterados e ignorados;
@@ -392,7 +392,7 @@ As execuções e o respetivo diagnóstico são conservados durante 365 dias por 
 - **Porque falta um ficheiro?** Introduz parte do respetivo caminho em <span class="ci-ui" data-key="FileContains">O caminho do ficheiro contém</span>, aplica o filtro e abre o registo da execução:
   a entrada indica se o ficheiro foi ignorado (por exemplo, por ser código gerado) ou se houve uma falha.
 - **Uma execução está lenta.** Abre a página da execução: os tempos por fase mostram se é a leitura, a análise ou a geração de embeddings que demora. A geração de embeddings
-  domina após uma alteração do modelo de embedding; um modelo mais rápido ou uma GPU ajuda (consulte [Modelos e embeddings](./models-and-embeddings)).
+  domina após uma alteração do modelo de embedding; um modelo mais rápido ou uma GPU ajuda (consulta [Modelos e embeddings](./models-and-embeddings)).
 - **Um relatório para um incidente.** Filtra o histórico pelo estado <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> e exporta o registo da execução como CSV.
 
 ## Páginas relacionadas {#related-pages}

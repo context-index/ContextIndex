@@ -32,7 +32,7 @@ ficheiros Compose:
 | `compose.yaml` | A imagem **compilada a partir do código-fonte** (`docker/Dockerfile`), SQLite. Para desenvolvimento e testes. |
 | `compose.postgres.yaml` | Sobreposição para `compose.yaml`: PostgreSQL com pgvector. |
 
-As sobreposições do PostgreSQL montam o script de inicialização `docker/postgres/initdb/10-contextindex.sh` do repositório: mantenha a pasta `docker/`
+As sobreposições do PostgreSQL montam o script de inicialização `docker/postgres/initdb/10-contextindex.sh` do repositório: mantém a pasta `docker/`
 junto dos ficheiros Compose.
 O arquivo `contextindex-<version>-docker.zip` da versão contém estes ficheiros no local certo, juntamente com os
 [ficheiros de arranque](#start-file); um clone do repositório na tag da versão também serve.
@@ -289,7 +289,7 @@ docker compose $F logs contextindex          # the setup token
 
 O ContextIndex aguarda até que o PostgreSQL esteja operacional. A configuração inicial apresenta o passo da base de dados só de leitura:
 <span class="ci-msg">A base de dados é definida pela configuração (appsettings ou variáveis de ambiente): PostgreSQL + pgvector.</span>
-(consulte [Configuração inicial](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
+(consulta [Configuração inicial](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
 
 ### O que o script de inicialização cria {#what-the-init-script-creates}
 
@@ -332,7 +332,7 @@ em **Administração → Ligações de base de dados**:
 | <span class="ci-ui" data-key="MaintenanceDatabase">Base de dados de manutenção</span> | `postgres` |
 
 Seleciona <span class="ci-ui" data-key="ObsTestConnection">Testar ligação</span>: todas as verificações devem apresentar <span class="ci-ui" data-key="CheckVerified">Verificado</span> (TLS apresenta
-<span class="ci-ui" data-key="CheckUnknown">Desconhecido – não testado</span> com TLS desativado). Depois, escolha PostgreSQL como predefinição para novos projetos na mesma
+<span class="ci-ui" data-key="CheckUnknown">Desconhecido – não testado</span> com TLS desativado). Depois, escolhe PostgreSQL como predefinição para novos projetos na mesma
 página. Consulta [PostgreSQL com pgvector](./postgresql) e [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection).
 
 A porta do PostgreSQL não é publicada no anfitrião. Administre o servidor através do contentor:
@@ -361,7 +361,7 @@ opções de reforço de segurança nem um volume separado para modelos; utiliza-
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ao `environment` do serviço. A imagem não o define.
 - O modo Monitorizar precisa de eventos do sistema de ficheiros do anfitrião. As pastas de uma unidade do Windows montadas no Docker
   Desktop não os enviam, por isso as pastas que o [ficheiro de arranque](#start-file) monta no Windows são verificadas a cada minuto no modo
-  *Monitorizar*. Para pastas que monte manualmente no Windows, e no macOS se as alterações não forem detetadas, use o modo *Intervalo*.
+  *Monitorizar*. Para pastas que montes manualmente no Windows, e no macOS se as alterações não forem detetadas, usa o modo *Intervalo*.
 
 ## Configuração {#configuration}
 
@@ -389,7 +389,7 @@ Na imagem oficial (`DOTNET_RUNNING_IN_CONTAINER=true`) o endereço do catálogo 
 
 ## Atualizações de versão, cópias de segurança e atualizações {#upgrades-backups-and-updates}
 
-- **Atualização de versão:** defina `CONTEXTINDEX_VERSION` para a nova versão, `pull`, `up -d`. No arranque, é criada uma cópia de segurança do SQLite e este é atualizado;
+- **Atualização de versão:** define `CONTEXTINDEX_VERSION` para a nova versão, `pull`, `up -d`. No arranque, é criada uma cópia de segurança do SQLite e este é atualizado;
   o PostgreSQL precisa primeiro de um `pg_dump` e de `contextindex migrate --confirm-backup`. Consulta [Atualização](./upgrading#docker).
 - **Cópia de segurança:** `docker compose -f compose.release.yaml exec contextindex contextindex backup` grava uma cópia de segurança verificada em
   `/data/backups`; copia-a para fora do contentor com `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups`. Consulta

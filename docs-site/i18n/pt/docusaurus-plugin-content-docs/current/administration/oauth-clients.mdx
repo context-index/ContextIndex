@@ -39,7 +39,7 @@ O subtítulo apresenta <span class="ci-ui" data-key="OAuthClientsSubtitle">Aplic
 
 Ambos concedem o mesmo acesso: só de leitura, exceto se `mcp:write` tiver sido escolhido para a chave ou permitido para o token. Uma **chave de API** é criada pelo utilizador e colada no cliente; funciona com qualquer cliente. O **OAuth**
 requer um cliente que o suporte (muitos clientes MCP suportam-no): o utilizador inicia sessão através do navegador, não é necessário copiar nada e o acesso termina
-quando o utilizador altera a palavra-passe ou um administrador remove o cliente. Consulte [Acesso à API](../user-guide/api-access).
+quando o utilizador altera a palavra-passe ou um administrador remove o cliente. Consulta [Acesso à API](../user-guide/api-access).
 
 :::
 
@@ -210,7 +210,7 @@ o cliente é eliminado. As chaves de assinatura e de encriptação são geradas 
 | <span class="ci-msg">At least one redirect URI is required.</span> | O campo está vazio. | Introduz o URI de redirecionamento indicado na documentação do cliente. |
 | <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Mais de 10 linhas. | Remove os URIs não utilizados. |
 | <span class="ci-msg">'…' is not an absolute URI.</span> | Um caminho relativo ou um erro de escrita. | Escreve o URI completo com o esquema e o anfitrião. |
-| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | `#…` ou `user@` no URI. | Remova-os. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | `#…` ou `user@` no URI. | Remove-os. |
 | <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP simples para outro anfitrião ou um esquema não suportado. | Utiliza HTTPS ou um endereço de loopback. |
 | <span class="ci-msg">OAuth client not found.</span> | O cliente foi entretanto eliminado. | Recarregue a página. |
 

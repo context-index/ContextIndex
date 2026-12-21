@@ -190,7 +190,7 @@ Les autres écritures utilisent les polices du système en repli. Les textes qui
     « ¿Quieres…? », « Asegúrate », « Inténtalo »). Jamais « usted », « Elija », « Haga clic », « ¿Desea…? », « Asegúrese ». « Su » reste là où il signifie
     « son », « sa » ou « leur ».
   - **Français** (en cours de conversion) : « tu » (« Sélectionne », « tu peux », « ton projet »), jamais « vous », « votre » ni d'impératifs en « -ez ».
-  - **Portugais** (européen, en cours de conversion) : « tu » (« Seleciona », « podes », « o teu projeto », « Tens a certeza? »), jamais « você », « o seu »
+  - **Portugais** (européen) : « tu » (« Seleciona », « podes », « o teu projeto », « Tens a certeza? »), jamais « você », « o seu »
     au sens de « votre » ni l'impératif à la troisième personne (« Selecione »).
   - **Grec** (en cours de conversion) : « εσύ » (« Επίλεξε », « μπορείς », « το έργο σου »), jamais « εσείς », « σας » ni « Επιλέξτε ».
   - **Turc** (en cours de conversion) : « sen » (« Seç », « seçebilirsin », « projen »), jamais « siz », « -iniz » ni d'impératifs en « -in ». N'ajoutez

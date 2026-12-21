@@ -62,7 +62,7 @@ Enquanto a resposta é escrita, o assistente mostra o que está a fazer, e a res
 | <span class="ci-ui" data-key="ChatPhaseRetrieving">A pesquisar nas origens indexadas</span> | A pesquisa nos projetos está em curso. |
 | <span class="ci-ui" data-key="ChatPhaseWeb">A pesquisar na web</span> | Pesquisa na web, quando ativada. |
 | <span class="ci-ui">A ler … fontes</span> | O modelo lê as passagens. |
-| <span class="ci-ui" data-key="ChatPhaseThinking">A pensar</span> | Um modelo capaz de pensar raciocina primeiro (consulte [Pensar](#think)). |
+| <span class="ci-ui" data-key="ChatPhaseThinking">A pensar</span> | Um modelo capaz de pensar raciocina primeiro (consulta [Pensar](#think)). |
 | <span class="ci-ui" data-key="ChatPhaseGenerating">A escrever a resposta</span> | A resposta está a ser escrita. |
 
 Cada fase tem a sua própria animação: um brilho percorre *A pensar*, entra um cartão por fonte enquanto as fontes são pesquisadas e lidas, e um
@@ -260,7 +260,7 @@ O seletor mostra o modelo da conversa com um ponto de estado colorido, as respet
    projeto</span> para modelos que invocam as ferramentas do projeto por si próprios.
 
    Os modelos que leem imagens mostram o ícone de imagem; a sua dica indica de onde vem a informação, por exemplo
-   <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Aceita imagens segundo o Ollama (as capacidades do modelo).</span> (consulte [Modelos que leem imagens](./local-ai-models#models-that-read-images)).
+   <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Aceita imagens segundo o Ollama (as capacidades do modelo).</span> (consulta [Modelos que leem imagens](./local-ai-models#models-that-read-images)).
 
 Quando pelo menos um modelo lê imagens, <span class="ci-ui" data-key="ModelPickerFilterVision">Lê imagens</span>, no topo da lista, mostra apenas esses modelos. O
 modelo que escolheste fica no botão.
@@ -281,7 +281,7 @@ Quando o modelo selecionado está ocupado, o seletor apresenta um modelo que res
 />
 
 1. O modelo ocupado, com a posição que teria na fila se perguntasse agora.
-2. <span class="ci-ui">Livre agora: …</span> (<span class="ci-ui" data-key="ModelPickerFreeNowHint">Este modelo responde imediatamente — mude para ele</span>).
+2. <span class="ci-ui">Livre agora: …</span> (<span class="ci-ui" data-key="ModelPickerFreeNowHint">Este modelo responde imediatamente — muda para ele</span>).
 
 Podem aparecer mais dois avisos acima da conversa: <span class="ci-msg" data-key="ChatRemoteModelWarning">Este modelo é executado noutra máquina: a tua pergunta e os excertos de origem
 recuperados são enviados para lá.</span> para um endpoint externo, e um aviso de recursos quando o modelo não couber na memória livre.
@@ -308,7 +308,7 @@ Num modelo que não consegue pensar, Pensar aparece esbatido. Ao premi-lo, surge
 />
 
 1. Pensar, esbatido.
-2. <span class="ci-ui" data-key="ChatThinkUnsupported">Este modelo não pensa passo a passo — escolha um modelo que consiga pensar.</span> Com <span class="ci-ui">Usar …</span> quando
+2. <span class="ci-ui" data-key="ChatThinkUnsupported">Este modelo não pensa passo a passo — escolhe um modelo que consiga pensar.</span> Com <span class="ci-ui">Usar …</span> quando
    outro modelo ativado consegue pensar; para administradores, <span class="ci-ui" data-key="ChatThinkGetModel">Obter um modelo que pensa (Qwen3)</span> (o catálogo de modelos); para
    os restantes, <span class="ci-ui" data-key="ChatThinkAskAdmin">Pede a um administrador para adicionar um, por exemplo Qwen3.</span>
 
@@ -371,7 +371,7 @@ Abaixo das medições, <span class="ci-ui">… observações</span> expande as o
 
 | Observação | Significado |
 |---|---|
-| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">A janela de contexto do modelo é demasiado pequena para todas as passagens recuperadas; as de classificação mais baixa foram omitidas.</span> | A pergunta, as fontes e o histórico não cabiam no contexto do modelo; consulte [contexto demasiado pequeno](#problems). |
+| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">A janela de contexto do modelo é demasiado pequena para todas as passagens recuperadas; as de classificação mais baixa foram omitidas.</span> | A pergunta, as fontes e o histórico não cabiam no contexto do modelo; consulta [contexto demasiado pequeno](#problems). |
 | <span class="ci-msg" data-key="Svc_ChatAnswerTruncated">A resposta atingiu o comprimento máximo e pode estar cortada; pede para continuar ou aumenta o comprimento da resposta nas opções do chat.</span> | Aumenta o *Comprimento máximo da resposta* nas [opções](#options). |
 | <span class="ci-msg" data-key="Svc_ChatNoCitationsWarning">A resposta não cita nenhuma das fontes recuperadas; verifica-a em relação às evidências antes de confiar nela.</span> | Os modelos pequenos por vezes esquecem-se de citar. |
 | <span class="ci-msg">A resposta menciona ficheiros que não fazem parte das evidências recuperadas: ….</span> | O modelo mencionou ficheiros que não lhe foram fornecidos. |

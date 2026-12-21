@@ -47,7 +47,7 @@ caixa de pesquisa no topo da página ou começa pelo sintoma abaixo.
 Os administradores também podem transferir um pacote de diagnóstico em **Administração → Diagnóstico** (consulta
 [Diagnóstico](./administration/diagnostics)).
 
-:::danger[Nunca partilhe segredos]
+:::danger[Nunca partilhes segredos]
 
 Antes de publicares um registo, uma configuração ou uma mensagem, remove palavras-passe, cadeias de ligação com palavras-passe, chaves de API (`cix_…`), tokens,
 o token de configuração e nomes de anfitriões privados. As cópias de segurança e a pasta `keys` contêm segredos: nunca as anexe.

@@ -32,7 +32,7 @@ Apenas dois processos alteram um esquema: a **aplicação web** (de acordo com `
 | Aplicação web, `AutomaticUpgrade=Always` | criada | atualizada; PostgreSQL sem cópia de segurança feita pelo ContextIndex (assinalado nos registos) | recusada |
 | Aplicação web, `AutomaticUpgrade=Never` | recusada | recusada | recusada |
 | `contextindex migrate` | criada | SQLite: atualizada após uma cópia de segurança verificada (`--skip-backup` para a dispensar). PostgreSQL: exige `--confirm-backup` | recusada |
-| Outros comandos da CLI | criada | recusada: execute `contextindex migrate` | recusada |
+| Outros comandos da CLI | criada | recusada: executa `contextindex migrate` | recusada |
 | `contextindex mcp` | recusada | recusada | recusada |
 
 Utiliza `migrate` quando a aplicação web não puder atualizar por si própria: PostgreSQL com a predefinição `Safe`, instalações com
@@ -128,7 +128,7 @@ contextindex migrate --confirm-backup
 docker compose -f compose.release.yaml -f compose.release.postgres.yaml run --rm --entrypoint contextindex contextindex migrate --confirm-backup
 ```
 
-**Implementações centrais**: execute `contextindex migrate --confirm-backup` uma vez, como um passo separado (um Job do Kubernetes, um passo de implementação
+**Implementações centrais**: executa `contextindex migrate --confirm-backup` uma vez, como um passo separado (um Job do Kubernetes, um passo de implementação
 com a nova imagem), e define `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` nos anfitriões web, para que nenhuma instância
 altere o esquema durante uma atualização gradual.
 

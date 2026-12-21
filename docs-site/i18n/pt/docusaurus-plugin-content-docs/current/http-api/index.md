@@ -34,7 +34,7 @@ página <span class="ci-ui" data-key="NavDevelopers">Programadores</span> abrem-
 | Quem a pode abrir | Apenas sessões do navegador com sessão iniciada. Um pedido com uma chave de API ou um token OAuth recebe `403`. |
 | O que apresenta | Todas as operações de `/api/v1`, agrupadas por etiqueta, com descrições, predefinições, valores permitidos, limites, respostas de problemas e exemplos realistas com nome para parâmetros e corpos JSON (o seletor de exemplos preenche o pedido). |
 | Experimentar pedidos | Os pedidos são enviados a partir da própria página. Enquanto tiveres sessão iniciada, o navegador anexa automaticamente o cookie de sessão: o esquema *Cookie* não exige qualquer introdução de dados. Para experimentar um pedido com uma chave de API, escolhe **Bearer** no painel de autenticação (está pré-selecionado) e cola `cix_…`; se deixares o campo Bearer vazio, o pedido usa a tua sessão. Nada do que introduzires é guardado no navegador. |
-| Operações que alteram o estado | Indicam o cabeçalho obrigatório `X-Requested-With: ContextIndex`, já preenchido (consulte [o cabeçalho CSRF](./authentication.md#the-csrf-header)). |
+| Operações que alteram o estado | Indicam o cabeçalho obrigatório `X-Requested-With: ContextIndex`, já preenchido (consulta [o cabeçalho CSRF](./authentication.md#the-csrf-header)). |
 | Sem ligação à Internet | A página não carrega nada de fora do teu servidor: nem telemetria, nem agente de IA, nem integração MCP, nem tipos de letra web. |
 
 ### Idioma da referência {#language-of-the-reference}
@@ -81,7 +81,7 @@ O documento declara três esquemas de segurança, e cada operação indica os es
 | `Cookie` | o cookie de sessão do navegador `ContextIndex.Auth` | Todos os endpoints protegidos; o único esquema dos endpoints que exigem uma sessão interativa |
 
 `GET /api/v1/health` não tem requisitos de segurança. Cada operação também indica quem a pode invocar e o respetivo limite de pedidos nas extensões
-`x-contextindex-access` e `x-contextindex-rate-limit` (consulte [Acesso no documento OpenAPI](./http-api/reference#openapi-extensions)).
+`x-contextindex-access` e `x-contextindex-rate-limit` (consulta [Acesso no documento OpenAPI](./http-api/reference#openapi-extensions)).
 
 ## Grupos de endpoints {#endpoint-groups}
 
@@ -118,7 +118,7 @@ MCP; estão descritos em [MCP remoto por HTTP](../mcp/remote-mcp.md).
   é `null` são omitidas das respostas. Envia os corpos com `Content-Type: application/json` (caso contrário, `415`).
 - **Outros formatos:** `/api/v1/graph/mermaid` e `/graph/explorer/{view}/mermaid` respondem com `text/plain`, `/reports/summary.html` com HTML,
   `/reports/summary.pdf` com um PDF, os endpoints `*.csv` com CSV e a resposta do chat com `text/event-stream`.
-- **Erros** são detalhes de problemas RFC 9457 (`application/problem+json`) em todos os ambientes: consulte [Erros](./errors.md).
+- **Erros** são detalhes de problemas RFC 9457 (`application/problem+json`) em todos os ambientes: consulta [Erros](./errors.md).
 - **Sem cache.** As respostas de `/api`, `/mcp` e `/connect` incluem `Cache-Control: no-store`.
 - **Autorização por projeto.** A autorização de cada projeto é verificada individualmente e os dados são lidos da respetiva base de dados. Um projeto que não podes ler
   comporta-se como um projeto inexistente (`404`), e uma pesquisa em vários projetos só devolve resultados de projetos com acesso de leitura.
@@ -142,7 +142,7 @@ Todas as predefinições e valores máximos: [Versionamento e limites](./version
 ## Exemplos {#examples}
 
 Os exemplos usam uma chave de API na variável de ambiente `CONTEXTINDEX_KEY` e uma instância local em `http://127.0.0.1:5184`. Cria a
-chave em <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> na interface web (consulte [Acesso à API](../user-guide/api-access.mdx)); o segredo é apresentado
+chave em <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> na interface web (consulta [Acesso à API](../user-guide/api-access.mdx)); o segredo é apresentado
 uma vez.
 
 ### Pesquisa {#example-search}
@@ -197,7 +197,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects/sh
 ```
 
 `path` é `<source folder name>/<relative path>` ou apenas o caminho relativo. A resposta contém `document` (metadados), `content` e os
-campos de paginação; quando `truncated` é `true`, peça a parte seguinte com `startLine=<nextStartLine>`. `outline=true` devolve a estrutura
+campos de paginação; quando `truncated` é `true`, pede a parte seguinte com `startLine=<nextStartLine>`. `outline=true` devolve a estrutura
 do documento.
 
 ### Análise de impacto {#example-impact}
@@ -210,8 +210,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/graph/impac
 Invoke-RestMethod -Headers $headers "http://127.0.0.1:5184/api/v1/graph/impact?key=table:sales.orders&depth=3"
 ```
 
-`key` é uma chave de entidade (`table:sales.orders`) ou um nome; encontre chaves com `GET /api/v1/entities?name=orders`. Um nome que corresponda a várias
-entidades resulta num `409` com os `candidates` entre os quais escolher (consulte [Erros](./errors.md#ambiguous-entity)). Por predefinição, são usadas relações verificadas e documentadas;
+`key` é uma chave de entidade (`table:sales.orders`) ou um nome; encontra chaves com `GET /api/v1/entities?name=orders`. Um nome que corresponda a várias
+entidades resulta num `409` com os `candidates` entre os quais escolher (consulta [Erros](./errors.md#ambiguous-entity)). Por predefinição, são usadas relações verificadas e documentadas;
 `minimumCertainty=inferred` (ou `includeInferred=true`) acrescenta as inferidas. `diagram=true` acrescenta um diagrama
 Mermaid.
 

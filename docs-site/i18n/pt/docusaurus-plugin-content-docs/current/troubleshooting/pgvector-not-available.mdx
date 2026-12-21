@@ -148,7 +148,7 @@ volume de dados ao mudar um contentor existente para esta imagem e utiliza a mes
 A maioria dos fornecedores disponibiliza o pgvector com o nome de extensão `vector`. Normalmente, é necessário ativá-lo em cada base de dados com a função
 de administrador do fornecedor, porque essa função não é um verdadeiro superutilizador:
 
-- consulte a lista de extensões suportadas pelo fornecedor (alguns, como o Azure Database for PostgreSQL, exigem que primeiro se permita `VECTOR` num
+- consulta a lista de extensões suportadas pelo fornecedor (alguns, como o Azure Database for PostgreSQL, exigem que primeiro se permita `VECTOR` num
   parâmetro do servidor);
 - estabelece ligação com a função de administrador do fornecedor e executa `CREATE EXTENSION vector;` em `template1` se o fornecedor o permitir (consulta a
   secção seguinte); caso contrário, executa-o em cada base de dados;
@@ -220,7 +220,7 @@ A administração de servidores difere entre sistemas. Um assistente de IA pode 
 de uso geral** atual. Os modelos locais pequenos (com menos de cerca de 14 mil milhões de parâmetros) não são fiáveis para a administração de servidores: inventam
 nomes de pacotes e opções com confiança.
 
-:::danger[Nunca cole segredos]
+:::danger[Nunca coles segredos]
 
 Não coles palavras-passe, cadeias de ligação com palavras-passe, chaves privadas ou tokens em nenhum assistente. Substitui-os por
 marcadores como `<password>`.

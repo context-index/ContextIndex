@@ -44,7 +44,7 @@ A [configuração inicial](../getting-started/first-run-setup) apresenta as opç
 (<span class="ci-ui">Recomendado. Podes alterar isto a qualquer momento em Administração → Estatísticas de utilização.</span>) e
 <span class="ci-ui" data-key="UsageStatsFeatureUsage">Incluir a utilização de funcionalidades</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Recomendado. Conta que páginas e funcionalidades são utilizadas; sem cliques nem conteúdo. Só se aplica se as estatísticas de utilização forem partilhadas.</span>), ambas assinaladas por predefinição. A ligação
 <span class="ci-ui" data-key="UsageStatsPreviewLink">Pré-visualizar o próximo relatório</span> (`/account/setup/usage-statistics`) mostra o relatório real (ainda sem contagens por hora)
-antes de decidir. Numa instalação em que nunca foi feita uma escolha, consideram-se **ativadas**.
+antes de decidires. Numa instalação em que nunca foi feita uma escolha, consideram-se **ativadas**.
 
 :::
 
@@ -66,7 +66,7 @@ No topo: <span class="ci-ui" data-key="UsageStatsPurpose">Usadas apenas para est
 1. <span class="ci-ui" data-key="UsageStatsWhatTitle">O que é enviado</span>: <span class="ci-ui" data-key="UsageStatsWhat">Contagens por hora (pesquisas por modo, pedidos da API HTTP por área, chamadas de ferramentas MCP, indexações, fragmentos com embedding e os seus tokens, respostas do chat e tokens gerados, carregamentos de modelos locais por colocação e classe de tamanho do modelo, transferências de modelos de embedding por origem: catálogo ou Hugging Face, classes de velocidade de embedding por classe de dispositivo, modelo e precisão), os ids de catálogo dos modelos em uso (um modelo do Hugging Face apenas como "huggingface", nunca com o seu nome) e classes desta instalação: versão, sistema operativo, núcleos do processador, memória, fabricante e classe da GPU, modelos de chat locais por definição de colocação, modelos de embedding locais por escolha de hardware, classe de dispositivo e motivo de um recurso alternativo, tipo de base de dados, número de projetos e totais aproximados de ficheiros indexados.</span> Abaixo: <span class="ci-ui" data-key="UsageStatsWhatFeatures">Com a utilização de funcionalidades: quantas vezes foi utilizada cada página (como padrão de endereço, sem ids), funcionalidade (pesquisa por modo, chat de IA com um modelo local ou remoto, exploradores, análise de impacto, relatórios, exportação para PDF, indexações por acionador), ferramenta MCP, área da API HTTP e comando da CLI, os tipos de erros mostrados, o tema e o idioma das sessões, e definições como tipos e intervalos (SSO ativado ou não, tipos de canais de notificação, número de projetos, utilizadores e plugins).</span>
 2. <span class="ci-ui" data-key="UsageStatsNeverTitle">O que nunca é enviado</span>: <span class="ci-ui" data-key="UsageStatsNever">Sem dados pessoais, sem conteúdo de ficheiros, sem nomes de projetos ou de ficheiros, sem caminhos, sem consultas de pesquisa nem prompts, sem nomes de utilizador. Os endereços IP não são guardados: o recetor apenas deduz o país e o continente a partir da ligação.</span> <span class="ci-ui" data-key="UsageStatsNeverFeatures">Sem registo de cliques: sem posições de cliques, sem gravações de sessões, sem horas de ações individuais, sem endereços com ids.</span>
 3. <span class="ci-ui" data-key="UsageStatsHonesty">As horas guardadas estão encadeadas por hash e cada relatório é assinado, por isso as alterações às estatísticas guardadas são detetadas. Um cliente cujo código-fonte é público não pode ser totalmente à prova de adulteração; a proteção real são as verificações do recetor.</span>
-4. Os interruptores (consulte [abaixo](#the-switches)).
+4. Os interruptores (consulta [abaixo](#the-switches)).
 
 ### O que nunca é enviado {#what-is-never-sent}
 
@@ -384,7 +384,7 @@ Os resultados de um envio:
 |---|---|
 | <span class="ci-ui">Enviado (… horas)</span> | O recetor guardou o relatório. |
 | <span class="ci-ui" data-key="UsageStatsResultNothing">Nada para enviar</span> | Não havia nenhuma hora em espera. |
-| <span class="ci-ui" data-key="UsageStatsResultChainBroken">Não enviado: as estatísticas guardadas foram alteradas</span> | A verificação de integridade falhou; elimine as estatísticas locais. |
+| <span class="ci-ui" data-key="UsageStatsResultChainBroken">Não enviado: as estatísticas guardadas foram alteradas</span> | A verificação de integridade falhou; elimina as estatísticas locais. |
 | <span class="ci-ui" data-key="UsageStatsResultRegistrationFailed">Não enviado: o registo no recetor falhou; será tentado novamente mais tarde</span> | O primeiro contacto falhou. |
 | <span class="ci-ui" data-key="UsageStatsResultUnauthorized">Não enviado: o recetor não aceitou a assinatura; o ContextIndex regista-se novamente</span> | O recetor já não conhece a instalação. |
 | <span class="ci-ui">O recetor rejeitou um relatório (…)</span> | Recusado definitivamente (esquema, cadeia, plausibilidade); não volta a ser enviado. |
@@ -494,7 +494,7 @@ As mesmas funções estão disponíveis na HTTP API para administradores (sessã
 
 | Mensagem | Solução |
 |---|---|
-| <span class="ci-ui" data-key="UsageStatsLoadFailed">Não foi possível carregar as estatísticas de utilização.</span> | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifique o registo do servidor. |
+| <span class="ci-ui" data-key="UsageStatsLoadFailed">Não foi possível carregar as estatísticas de utilização.</span> | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifica o registo do servidor. |
 
 ## Páginas relacionadas {#related-pages}
 

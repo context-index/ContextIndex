@@ -66,10 +66,10 @@ Na configuração inicial, <span class="ci-ui" data-key="SetupUsePostgresSubmit"
 Ligações de base de dados, <span class="ci-ui" data-key="SaveChanges">Guardar alterações</span> apenas recusa um utilizador de aprovisionamento sem CREATEDB; é possível guardar um servidor
 inacessível (e essa situação é assinalada).
 
-## Resolva os problemas por esta ordem {#fix-in-this-order}
+## Resolve os problemas por esta ordem {#fix-in-this-order}
 
 As verificações dependem umas das outras: sem ligação, nada mais pode ser testado, e todas as verificações seguintes passam a indicar
-<span class="ci-msg" data-key="Svc_PgNotTestedNoConnection">Não testado (sem ligação).</span> Resolva o problema da primeira verificação que falha, teste novamente e continue:
+<span class="ci-msg" data-key="Svc_PgNotTestedNoConnection">Não testado (sem ligação).</span> Resolve o problema da primeira verificação que falha, testa novamente e continua:
 
 1. Conectividade: anfitrião, porta, firewall, `listen_addresses`.
 2. Autenticação: utilizador, palavra-passe, `pg_hba.conf`.
@@ -238,7 +238,7 @@ Abre e lê cada base de dados de projeto ativa da ligação, como função de ex
 
 Esta verificação só é executada com <span class="ci-ui" data-key="ObsTestConnection">Testar ligação</span> e <span class="ci-ui" data-key="RetestConnection">Testar novamente a ligação guardada</span>. O
 resultado guardado ao guardar, na configuração inicial e na verificação automática indica sempre <span class="ci-msg" data-key="Svc_PgNoProjectDatabases">Ainda nenhuma base de dados de projeto utiliza
-este conector.</span>, mesmo quando há projetos a utilizar o servidor: selecione <span class="ci-ui" data-key="RetestConnection">Testar novamente a ligação guardada</span> para os verificar.
+este conector.</span>, mesmo quando há projetos a utilizar o servidor: seleciona <span class="ci-ui" data-key="RetestConnection">Testar novamente a ligação guardada</span> para os verificar.
 
 ## 9. Teste de aprovisionamento {#9-provisioning-test}
 

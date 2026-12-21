@@ -189,7 +189,7 @@ Los demás sistemas de escritura recurren a las fuentes del sistema. El texto qu
     «¿Quieres…?», «Asegúrate», «Inténtalo»). Nunca «usted», «Elija», «Haga clic», «¿Desea…?», «Asegúrese». «Su» se mantiene cuando significa
     «de él», «de ella», «de ello» o «de ellos».
   - **Francés** (en conversión): «tu» («Sélectionne», «tu peux», «ton projet»), nunca «vous», «votre» ni imperativos en «-ez».
-  - **Portugués** (europeo, en conversión): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), nunca «você», «o seu» con el
+  - **Portugués** (europeo): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), nunca «você», «o seu» con el
     sentido de «tu» ni el imperativo en tercera persona («Selecione»).
   - **Griego** (en conversión): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), nunca «εσείς», «σας» ni «Επιλέξτε».
   - **Turco** (en conversión): «sen» («Seç», «seçebilirsin», «projen»), nunca «siz», «-iniz» ni imperativos en «-in». Nunca añadas un

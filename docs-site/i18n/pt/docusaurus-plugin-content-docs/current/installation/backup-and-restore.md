@@ -69,7 +69,7 @@ Uma pasta de cópia de segurança tem este aspeto:
 ```
 
 As cópias de segurança anteriores a uma atualização são criadas automaticamente e têm o nome `<timestamp>-pre-upgrade-<version>`. As cópias de segurança **nunca são eliminadas
-automaticamente**: remova manualmente as antigas em `<data>/backups` e `<data>/projects/backups`.
+automaticamente**: remove manualmente as antigas em `<data>/backups` e `<data>/projects/backups`.
 
 Executa a CLI com o **mesmo diretório de dados e a mesma conta** que o anfitrião web (consulta [Linux](./linux#3-install-as-a-server-systemd-system-service)
 e [Windows](./windows#run-as-a-windows-service)); caso contrário, cria uma cópia de segurança de outro diretório de dados, possivelmente vazio.
@@ -131,7 +131,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex backup
 docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextindex-backups
 ```
 
-**Sobreposição PostgreSQL:** crie dumps das bases de dados a partir do contentor `postgres` (o superutilizador é `postgres` nos volumes criados com os
+**Sobreposição PostgreSQL:** cria dumps das bases de dados a partir do contentor `postgres` (o superutilizador é `postgres` nos volumes criados com os
 ficheiros atuais, `contextindex` nos mais antigos) e faz uma cópia de segurança do conjunto de chaves do volume de dados:
 
 ```bash

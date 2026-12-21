@@ -31,7 +31,7 @@ executa o anfitrião web, usando o respetivo diretório de dados: caso contrári
 definida; caso contrário, pedem-na no terminal sem a apresentar (Backspace funciona, Enter termina a introdução).
 
 - Pedidos de introdução: <span class="ci-msg">Administrator password (min. 12 characters):</span> e <span class="ci-msg">New password (min. 12
-  characters):</span>. A palavra-passe é pedida **uma vez**; não há confirmação, por isso escreva com cuidado.
+  characters):</span>. A palavra-passe é pedida **uma vez**; não há confirmação, por isso escreve com cuidado.
 - Quando a entrada é redirecionada (um script, um pipe, `docker compose exec -T`), não há pedido de introdução e o comando termina com
   <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - As regras da palavra-passe são as mesmas da aplicação web: pelo menos **12 caracteres** com pelo menos **4 caracteres diferentes**; não
@@ -129,7 +129,7 @@ terminadas (o carimbo de segurança muda), e a reposição fica registada no reg
 
 Saída: <span class="ci-msg">Password reset; the account is unlocked and existing sessions are signed out.</span> Para uma conta local,
 também <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> Os segundos
-fatores e as chaves de acesso mantêm-se; consulte [reset-sign-in-methods](#reset-sign-in-methods).
+fatores e as chaves de acesso mantêm-se; consulta [reset-sign-in-methods](#reset-sign-in-methods).
 
 | Mensagem | Código de saída | Causa |
 |---|---|---|

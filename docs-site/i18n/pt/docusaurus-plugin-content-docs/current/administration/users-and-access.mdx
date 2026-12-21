@@ -179,7 +179,7 @@ Também é possível alterar <span class="ci-ui" data-key="DisplayName">Nome a a
 O botão com uma chave de uma conta local abre <span class="ci-ui">Repor a palavra-passe de …</span> com <span class="ci-ui" data-key="NewPassword">Nova palavra-passe</span>
 e <span class="ci-ui" data-key="ConfirmPassword">Confirmar palavra-passe</span> (as mesmas regras indicadas acima). Se os valores introduzidos forem diferentes, aparece <span class="ci-msg" data-key="PasswordMismatch">As palavras-passe não coincidem.</span> e <span class="ci-ui" data-key="ResetPassword">Repor palavra-passe</span> permanece desativado. Depois: <span class="ci-ui">A palavra-passe de … foi reposta.</span> As outras sessões do utilizador terminam na verificação seguinte. A reposição também termina um bloqueio e a lista mostra a conta como
 <span class="ci-ui" data-key="Active">Ativo</span> de imediato. Os códigos de recuperação do utilizador deixam de funcionar: no próximo início de sessão, o utilizador guarda um novo conjunto (a
-linha mostra <span class="ci-ui" data-key="RecoveryCodesPending">Códigos pendentes</span> até lá). Os segundos fatores mantêm-se; para os remover também, use
+linha mostra <span class="ci-ui" data-key="RecoveryCodesPending">Códigos pendentes</span> até lá). Os segundos fatores mantêm-se; para os remover também, usa
 [Repor os métodos de início de sessão](#reset-sign-in-methods).
 
 As contas de [início de sessão único](./single-sign-on) não têm palavra-passe no ContextIndex nem botão de reposição. Se o único administrador tiver
@@ -346,9 +346,9 @@ fica sem alguém que o possa gerir.
 - **Um colega lê tudo.** Cria um Leitor e concede <span class="ci-ui" data-key="AllProjectsWildcard">Todos os projetos (*)</span> com Ler.
 - **Um responsável de equipa faz a manutenção de dois projetos.** Cria um Responsável de manutenção e concede cada projeto com Gerir.
 - **Uma tarefa de CI pesquisa num projeto.** Cria um Leitor, como `ci-service`, concede o projeto com Ler, inicia sessão uma vez com esse utilizador e
-  crie uma [chave de API](../user-guide/api-access) limitada ao projeto.
+  cria uma [chave de API](../user-guide/api-access) limitada ao projeto.
 - **Um departamento inteiro.** Com o [início de sessão único](./single-sign-on), faz a concessão ao grupo do departamento no fornecedor de identidade em vez de a cada utilizador.
-  Para permitir que alguns deles façam a gestão, conceda Gerir ao grupo e adicione essas pessoas a um grupo de responsáveis de manutenção (`ContextIndex:Oidc:MaintainerGroups`);
+  Para permitir que alguns deles façam a gestão, concede Gerir ao grupo e adiciona essas pessoas a um grupo de responsáveis de manutenção (`ContextIndex:Oidc:MaintainerGroups`);
   os restantes leem.
 - **Alguém sai.** Desativa a conta: as suas sessões e chaves de API deixam de funcionar imediatamente, e o histórico mantém-se.
 

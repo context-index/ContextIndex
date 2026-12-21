@@ -197,7 +197,7 @@ O que o agente nunca carrega, comunicando-o em alternativa:
 - **Ficheiros que parecem conter segredos** (chaves, tokens, palavras-passe em ficheiros de configuração). Retira o segredo da pasta ou
   exclua o ficheiro; nada dele sai do computador.
 - **Marcadores de posição da nuvem** (no Windows, ficheiros do OneDrive e do Dropbox que só existem online), para que uma sincronização
-  não os transfira.
+  não os transfiras.
 - **Ficheiros bloqueados** (abertos em modo exclusivo noutro programa); são recolhidos na sincronização seguinte.
 - **Ficheiros acima do limite de tamanho** e ficheiros com nomes que o servidor não consegue guardar (por exemplo, dois nomes que só
   diferem na normalização Unicode).
@@ -285,7 +285,7 @@ Os administradores que registam um só cliente para as três ferramentas em [<sp
 introduzem estes URI de redirecionamento: `http://localhost/callback`, `http://127.0.0.1/`,
 `https://vscode.dev/redirect` e `http://localhost:8787/callback`.
 
-O `logout` não toca nestes ficheiros; use `tools remove`.
+O `logout` não toca nestes ficheiros; usa `tools remove`.
 
 ## Remover uma pasta ou o computador {#remove}
 
@@ -303,7 +303,7 @@ Revogar o dispositivo no painel tem o mesmo efeito no servidor que `logout`: o a
 
 `contextindex-agent configure` apresenta as definições efetivas e a origem de cada uma. O agente utiliza o proxy do sistema (no Windows
 as definições WinHTTP e PAC; noutros sistemas, `HTTPS_PROXY` e `NO_PROXY`) com as credenciais do utilizador com sessão iniciada. Para
-um proxy que inspeciona TLS, ou um servidor com um certificado de uma autoridade de certificação privada, adicione esse certificado de
+um proxy que inspeciona TLS, ou um servidor com um certificado de uma autoridade de certificação privada, adiciona esse certificado de
 raiz:
 
 ```bash
@@ -349,7 +349,7 @@ recusou o dispositivo.
 | *O agente cliente está desligado* ou código de saída `4` de imediato | O administrador desligou o agente cliente ou não permite a tua conta. Contacta o teu administrador. |
 | Código de saída `4` mais tarde, em `run` ou `sync` | O dispositivo foi revogado (no painel, por um administrador ou porque foi detetado um token copiado) ou a tua conta foi desativada. Volta a registar-te com um novo código. |
 | Código de saída `3`, *não foi possível contactar* | Verifica o endereço, a rede e as definições de proxy (acima). `run` mantém as tuas alterações e volta a tentar automaticamente. |
-| Erros de TLS ou de certificado | Um proxy inspeciona TLS ou o servidor utiliza uma autoridade de certificação privada: adicione o respetivo certificado de raiz com `configure --extra-root-certificate`. |
+| Erros de TLS ou de certificado | Um proxy inspeciona TLS ou o servidor utiliza uma autoridade de certificação privada: adiciona o respetivo certificado de raiz com `configure --extra-root-certificate`. |
 | *quota excedida* em `status` | O teu armazenamento no servidor está cheio. Remove as pastas de que já não precisas com `--delete-server-copy` ou pede uma quota maior. |
 | Um ficheiro não é encontrado na pesquisa | Executa `contextindex-agent status`: lista os ficheiros ignorados com o motivo (segredo, marcador de posição, bloqueado, demasiado grande, excluído) e o estado da última execução de indexação. |
 | macOS: *a Apple não conseguiu verificar «contextindex-agent»* | Remove a marca de quarentena (consulta [Instalação](#install)). As pastas em Documentos, Secretária ou Transferências podem exigir a tua autorização para o terminal em **Definições do Sistema → Privacidade e segurança**. |

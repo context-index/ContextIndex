@@ -8,7 +8,7 @@ description: "A base de dados integrada: onde estão os ficheiros, quanto cresce
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite é a base de dados predefinida do ContextIndex. Está integrada: nada para instalar, nada para configurar, sem palavra-passe. Todas as instalações
-começam com SQLite, a menos que escolha PostgreSQL na [configuração inicial](../getting-started/first-run-setup).
+começam com SQLite, a menos que escolhas PostgreSQL na [configuração inicial](../getting-started/first-run-setup).
 
 ## Os ficheiros {#the-files}
 
@@ -38,7 +38,7 @@ A pasta das bases de dados dos projetos pode ser movida com `ContextIndex:Storag
 A primeira pesquisa semântica após um arranque carrega o modelo de embedding e os vetores do projeto: alguns segundos para um projeto grande; a
 página de pesquisa aparece de imediato e indica que a pesquisa está em curso. O anfitrião web prepara ambos em segundo plano logo após o arranque,
 quando a máquina tem memória livre suficiente (`ContextIndex:Search:WarmUp`, predefinição `Auto`; `Keyword` mantém-nos fora da memória até à
-primeira pesquisa semântica, `Off` desativa o pré-carregamento; consulte a [referência de configuração](../administration/configuration-reference#search)). A primeira pesquisa semântica após uma execução de indexação reconstrói uma cache de
+primeira pesquisa semântica, `Off` desativa o pré-carregamento; consulta a [referência de configuração](../administration/configuration-reference#search)). A primeira pesquisa semântica após uma execução de indexação reconstrói uma cache de
 filtros (cerca de 0,1 s num índice grande).
 
 ## Quanto cresce {#how-large-it-grows}

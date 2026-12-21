@@ -65,7 +65,7 @@ Os limites de pedidos protegem o servidor de scripts descontrolados e de tentati
   (`InteractiveConcurrency`); as operações adicionais são colocadas em fila e, quando a fila também está cheia, a interface apresenta
   <span class="ci-msg">Too many operations are running for your account. Please wait and try again.</span>
 - As **alterações** a estas definições entram em vigor após um reinício.
-- Os pedidos rejeitados são contabilizados na análise dos pedidos (`rateLimited`); consulte [Análise da API](../user-guide/api-analytics.mdx).
+- Os pedidos rejeitados são contabilizados na análise dos pedidos (`rateLimited`); consulta [Análise da API](../user-guide/api-analytics.mdx).
 
 :::tip[Muitos pedidos de um único script]
 
@@ -125,7 +125,7 @@ limites, também estão listados em `/api/docs`.
 | Notas de memória do chat | 20 000 caracteres |
 | Todos os outros corpos de pedido | O limite predefinido do servidor web (30 000 000 bytes, cerca de 28,6 MB) |
 
-Os pedidos maiores recebem a resposta `413`; consulte [Erros](./errors.md#too-large).
+Os pedidos maiores recebem a resposta `413`; consulta [Erros](./errors.md#too-large).
 
 ## Operações de longa duração e tempos limite {#long-running-operations}
 

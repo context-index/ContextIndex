@@ -21,7 +21,7 @@ namespace ContextIndex.Web.Tests;
 public sealed partial class FormOfAddressTests
 {
     /// <summary>The languages whose texts are informal everywhere (German: <see cref="LanguageTests"/>).</summary>
-    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es" };
+    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es", "pt" };
 
     /// <summary>Environment variable with more languages to enforce (comma-separated) while they are being converted.</summary>
     public const string ExtraLanguagesVariable = "CONTEXTINDEX_ADDRESS_LANGUAGES";
@@ -179,6 +179,10 @@ public sealed partial class FormOfAddressTests
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/administration/observability.mdx", "Configure"),
         // The CLI's own English validation messages, quoted as the CLI prints them.
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/cli/projects.md", "Use"),
+        ("docs-site/i18n/pt/docusaurus-plugin-content-docs/current/administration/observability.mdx", "Configure"),
+        ("docs-site/i18n/pt/docusaurus-plugin-content-docs/current/cli/projects.md", "Use"),
+        // GitHub's own English field "Use workflow from", quoted as it is shown.
+        ("docs-site/i18n/pt/docusaurus-plugin-content-docs/current/developer-guide/contributing.md", "Use"),
     ];
 
     public static IEnumerable<string> EnforcedLanguages()

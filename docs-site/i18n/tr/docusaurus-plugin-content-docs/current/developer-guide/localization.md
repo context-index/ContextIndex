@@ -189,7 +189,7 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
     "¿Quieres…?", "Asegúrate", "Inténtalo"). Asla "usted", "Elija", "Haga clic", "¿Desea…?", "Asegúrese" kullanılmaz. "Su", "onun" veya
     "onların" anlamına geldiği yerlerde kalır.
   - **Fransızca** (dönüştürülüyor): "tu" ("Sélectionne", "tu peux", "ton projet"); asla "vous", "votre" veya "-ez" emir kipleri kullanılmaz.
-  - **Portekizce** (Avrupa Portekizcesi, dönüştürülüyor): "tu" ("Seleciona", "podes", "o teu projeto", "Tens a certeza?"); asla "você",
+  - **Portekizce** (Avrupa Portekizcesi): "tu" ("Seleciona", "podes", "o teu projeto", "Tens a certeza?"); asla "você",
     "sizin" anlamında "o seu" veya üçüncü kişi emir kipi ("Selecione") kullanılmaz.
   - **Yunanca** (dönüştürülüyor): "εσύ" ("Επίλεξε", "μπορείς", "το έργο σου"); asla "εσείς", "σας" veya "Επιλέξτε" kullanılmaz.
   - **Türkçe** (dönüştürülüyor): "sen" ("Seç", "seçebilirsin", "projen"); asla "siz", "-iniz" veya "-in" emir kipleri kullanılmaz. Yer tutucuya

@@ -22,7 +22,7 @@ tudo o que guarda está no seu **diretório de dados**.
 | Um servidor para uma equipa | [Linux](./installation/linux) com um serviço systemd, ou [Docker](./installation/docker) com a sobreposição do PostgreSQL | [PostgreSQL com pgvector](./installation/postgresql) | [Central](./administration/deployment-modes) |
 
 Todas as instalações têm as mesmas funcionalidades. A aceleração por GPU do Chat de IA local está disponível apenas nos arquivos das versões para
-Windows x64 e Linux x64 (consulte [Requisitos do sistema](./getting-started/system-requirements#gpu-optional)); no Windows ARM64, é executado
+Windows x64 e Linux x64 (consulta [Requisitos do sistema](./getting-started/system-requirements#gpu-optional)); no Windows ARM64, é executado
 na CPU. Os Macs Intel recebem apenas o [agente cliente](./installation/client-agent), não o servidor
 ([Windows ARM64 e Macs Intel](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
@@ -82,7 +82,7 @@ Cada versão inclui estes ficheiros:
 | `SHA256SUMS.txt` | A soma de verificação SHA-256 de cada ficheiro da versão |
 | `SHA256SUMS.txt.sigstore.json` | A assinatura Sigstore sem chave de `SHA256SUMS.txt` |
 | `*.spdx.json` | Listas de materiais de software (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | A CLI como ferramenta .NET: um pacote de encaminhamento e um pacote por plataforma (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Opcional, para máquinas com o SDK do .NET 11; consulte [Referência da CLI](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | A CLI como ferramenta .NET: um pacote de encaminhamento e um pacote por plataforma (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Opcional, para máquinas com o SDK do .NET 11; consulta [Referência da CLI](../cli/index.md#net-tool) |
 
 Um arquivo contém uma pasta:
 
@@ -98,7 +98,7 @@ contextindex-<version>-<platform>/
 ```
 
 Os arquivos são **autónomos** (incluem o runtime do .NET 11; não é necessário instalar mais nada) e **não são de ficheiro único**: as
-bibliotecas nativas e os plugins são carregados a partir da pasta, por isso mantenha todo o conteúdo da pasta junto.
+bibliotecas nativas e os plugins são carregados a partir da pasta, por isso mantém todo o conteúdo da pasta junto.
 
 ### Verificar a transferência {#verify-the-download}
 
@@ -116,9 +116,9 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 
 :::note[Assinatura de código]
 
-Os binários para macOS têm uma assinatura ad hoc e não são notarizados: o macOS bloqueia-os até que remova o atributo de quarentena (consulte
+Os binários para macOS têm uma assinatura ad hoc e não são notarizados: o macOS bloqueia-os até que removas o atributo de quarentena (consulta
 [macOS](./installation/macos#gatekeeper-and-quarantine)). Os binários para Windows não têm assinatura Authenticode: o Windows SmartScreen pode apresentar um aviso quando os
-iniciar pela primeira vez (consulte [Windows](./installation/windows#smartscreen)). Ambos os avisos são explicados em
+iniciares pela primeira vez (consulta [Windows](./installation/windows#smartscreen)). Ambos os avisos são explicados em
 [Verificar uma transferência](./installation/verify-download#windows-smartscreen).
 
 :::
@@ -128,9 +128,9 @@ iniciar pela primeira vez (consulte [Windows](./installation/windows#smartscreen
 1. Instala o programa (extrai o arquivo ou obtém a imagem).
 2. Inicia o anfitrião web e abre `http://127.0.0.1:5184`.
 3. Conclui a [configuração inicial](./getting-started/first-run-setup): escolhe a base de dados e cria o administrador.
-4. Opcional: transfira o modelo de embedding (IA → Modelos e embeddings) para a pesquisa semântica.
+4. Opcional: transfere o modelo de embedding (IA → Modelos e embeddings) para a pesquisa semântica.
 5. Adiciona projetos, indexa-os e liga os teus agentes de programação ([Início rápido](./getting-started/quick-start)).
-6. Para utilização permanente: execute o ContextIndex [como serviço](./administration/running-as-a-service) (`contextindex service install` no
+6. Para utilização permanente: executa o ContextIndex [como serviço](./administration/running-as-a-service) (`contextindex service install` no
    Windows e no Linux) ou no início de sessão, e planeie [cópias de segurança](./installation/backup-and-restore).
 
 ## Páginas desta secção {#pages-of-this-section}

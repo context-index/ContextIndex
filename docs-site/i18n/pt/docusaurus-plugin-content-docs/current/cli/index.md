@@ -82,7 +82,7 @@ não são publicados nesses feeds. `--tool-path <dir>` em vez de `-g` instala nu
 A ferramenta usa o mesmo diretório de dados que o anfitrião web e a CLI dos pacotes (`--data`, `ContextIndex__DataDirectory` ou a predefinição
 da plataforma). Mantém a ferramenta e o anfitrião web na **mesma versão**: os comandos normais e o servidor MCP em stdio nunca atualizam um
 esquema de base de dados existente e recusam um esquema mais recente ([Regras do esquema](#schema-rules), [Atualização](../installation/upgrading.md)). Outras
-plataformas (por exemplo, `osx-x64` ou Alpine/musl) não têm pacote de ferramenta; use os pacotes da versão ou compile a partir do código-fonte.
+plataformas (por exemplo, `osx-x64` ou Alpine/musl) não têm pacote de ferramenta; usa os pacotes da versão ou compila a partir do código-fonte.
 
 :::tip[Adiciona ao PATH]
 
@@ -257,7 +257,7 @@ em [contextindex migrate](./migrate.md).
 | `2` | Não foi possível executar o comando; uma linha `error: …` explica o motivo (comando desconhecido, opção desconhecida ou opção sem o respetivo valor, argumento em falta, erro de validação, não encontrado, conflito, migração recusada, cópia de segurança falhada, outro erro de base de dados, falta de `--yes` sem um terminal, …). `migrate status`: a base de dados é de uma versão mais recente. |
 | `3` | **Não foi possível contactar um servidor** ou este não respondeu a tempo: o servidor de base de dados PostgreSQL, o anfitrião de transferência de modelos ou, no modo remoto, o servidor do ContextIndex (também as suas respostas `5xx` e `429`). Uma linha `error:` indica o que não foi possível contactar e o que verificar, por exemplo <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> Tentar novamente mais tarde pode ajudar. |
 | `4` | Modo remoto: o servidor recusou a chave de API (`401`: chave desconhecida, expirada ou revogada, proprietário desativado) ou a sua permissão (`403`: por exemplo, uma chave sem o âmbito `write` ou `admin`). |
-| `service status` | `3`: instalado mas sem estar em execução; `4`: não instalado (consulte [contextindex service](./service.md#exit-codes)). |
+| `service status` | `3`: instalado mas sem estar em execução; `4`: não instalado (consulta [contextindex service](./service.md#exit-codes)). |
 
 Os scripts podem contar com `0` para sucesso, tentar novamente com `3`, verificar a chave com `4` e ler a saída para qualquer outro código.
 

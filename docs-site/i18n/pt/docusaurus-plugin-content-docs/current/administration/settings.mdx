@@ -16,7 +16,7 @@ próprias, como se comportam a pesquisa e os grafos, que ficheiros são lidos e 
 
 Aceda na barra lateral a **Administração → Definições** (endereço `/admin/settings`). Só os administradores veem esta página. Os valores são
 guardados na base de dados de gestão (e não em `appsettings.json`), pelo que são os mesmos para todos os processos que utilizam esta base de dados: o
-servidor web, a CLI e o servidor MCP. As chaves de configuração do servidor são uma questão distinta: consulte a
+servidor web, a CLI e o servidor MCP. As chaves de configuração do servidor são uma questão distinta: consulta a
 [Referência de configuração](./configuration-reference).
 
 <Screenshot
@@ -30,7 +30,7 @@ servidor web, a CLI e o servidor MCP. As chaves de configuração do servidor s�
 />
 
 1. Os botões: <span class="ci-ui" data-key="RestoreDefaults">Restaurar predefinições</span>, <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> e
-   <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> (consulte [Guardar](#saving)).
+   <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> (consulta [Guardar](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">Predefinições de indexação</span>: [como e quando os projetos são indexados](#indexing-defaults).
 3. Os separadores:
    - <span class="ci-ui" data-key="General">Geral</span>: esta vista (1 e 2).
@@ -87,7 +87,7 @@ título e um resumo no topo da página lista todos os problemas; clicar numa ent
 
 | # | Definição | Predefinição | Intervalo | Efeito |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="DefaultIndexingMode">Modo de indexação predefinido</span> | <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span> | <span class="ci-ui" data-key="IndexingModeManual">Manual</span>, <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span>, <span class="ci-ui" data-key="IndexingModeWatch">Monitorizar</span> | O modo de cada projeto cujo modo próprio é *Herdar*. *Manual*: apenas quando alguém inicia uma execução. *Intervalo*: a cada *Intervalo (minutos)*. *Monitorizar*: pouco depois de os ficheiros serem alterados (consulte *Atraso de monitorização*). |
+| 1 | <span class="ci-ui" data-key="DefaultIndexingMode">Modo de indexação predefinido</span> | <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span> | <span class="ci-ui" data-key="IndexingModeManual">Manual</span>, <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span>, <span class="ci-ui" data-key="IndexingModeWatch">Monitorizar</span> | O modo de cada projeto cujo modo próprio é *Herdar*. *Manual*: apenas quando alguém inicia uma execução. *Intervalo*: a cada *Intervalo (minutos)*. *Monitorizar*: pouco depois de os ficheiros serem alterados (consulta *Atraso de monitorização*). |
 | 2 | <span class="ci-ui" data-key="IntervalMinutes">Intervalo (minutos)</span> | 30 | 1–10080 | O intervalo dos projetos em modo de intervalo que não têm um intervalo próprio. |
 | 3 | <span class="ci-ui" data-key="WatchDebounceSeconds">Atraso de monitorização (segundos)</span> | 5 | 1–600 | No modo de monitorização, quanto tempo o ContextIndex espera após a última alteração de ficheiro antes de iniciar uma execução, para que uma série de alterações (um checkout, uma compilação) origine uma única execução. |
 | 4 | <span class="ci-ui" data-key="MaxRetryAttempts">Tentativas de repetição</span> | 3 | 1–10 | Quantas vezes se tenta ler ou processar um ficheiro quando a operação falha com um erro transitório (um ficheiro bloqueado por outro programa, um erro breve de E/S). Os tempos de espera aumentam: 0,2; 0,6; 1,8 segundos, … Um ficheiro que continue a falhar é assinalado no diagnóstico da execução. |
@@ -168,7 +168,7 @@ nenhum reordenador próprio: <span class="ci-ui" data-key="RerankNoPlugins">Nenh
 | 4 | <span class="ci-ui" data-key="RerankTimeLimit">Limite de tempo</span> | 1500 ms | 50–30000 ms | <span class="ci-ui" data-key="RerankTimeLimitHint">Se o reordenador demorar mais (50-30000 ms), a pesquisa responde na ordem fundida.</span> Definição `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Se o reordenador for demasiado lento, falhar ou der uma resposta inválida, a pesquisa mantém em silêncio a ordem fundida e o registo de auditoria regista a alternativa (no máximo uma vez por hora). O reordenador usa os limites de CPU e GPU do embedding e a prioridade em segundo plano (Limites de recursos).</span> |
 
-Enquanto um plugin fornecer um reordenador, <span class="ci-ui" data-key="ObsSet_knowledge_size">Por projeto</span> permite que um projeto use outro: escolha o <span class="ci-ui" data-key="Project">Projeto</span> e o respetivo <span class="ci-ui" data-key="RerankProjectReranker">Reordenador deste projeto</span>, ou <span class="ci-ui" data-quote="partial">Igual a
+Enquanto um plugin fornecer um reordenador, <span class="ci-ui" data-key="ObsSet_knowledge_size">Por projeto</span> permite que um projeto use outro: escolhe o <span class="ci-ui" data-key="Project">Projeto</span> e o respetivo <span class="ci-ui" data-key="RerankProjectReranker">Reordenador deste projeto</span>, ou <span class="ci-ui" data-quote="partial">Igual a
 todos os projetos</span> para seguir a escolha acima. <span class="ci-ui" data-key="RerankProjectOverrideHint">Um projeto pode usar outro reordenador. Uma pesquisa em vários projetos só é
 reordenada quando todos usam o mesmo reordenador.</span> As mesmas seleções fazem-se em **Administração → Plugins → Pontos de
 extensão**, com `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) ou `contextindex extensions select search-reranker <key>
@@ -336,7 +336,7 @@ O *Limite de CPU da indexação* não é recusado: um valor fora de 10–100 % �
 - **Um servidor de equipa que acompanha de perto o repositório.** Escolhe *Monitorizar*: as alterações são indexadas segundos após um pull. Um *Atraso de
   monitorização* maior (30 segundos) evita várias execuções durante um checkout demorado.
 - **Descobrir o que as pessoas não encontram.** Ativa *Registar o texto das consultas de pesquisa* durante algumas semanas e consulta as consultas sem resultados em
-  [Qualidade da pesquisa](../user-guide/search-quality); volte a desativar depois se os textos forem sensíveis.
+  [Qualidade da pesquisa](../user-guide/search-quality); volta a desativar depois se os textos forem sensíveis.
 - **Manter o registo de auditoria para uma auditoria.** Mantém *Eliminar entradas de auditoria após (dias)* em `0` (para sempre, a predefinição); consulta a estimativa de armazenamento
   em [Definições de monitorização](./monitoring).
 - **Ignorar código gerado ou de terceiros.** Acrescenta uma linha como `third_party/` ou `*.generated.ts` a *Padrões de exclusão globais* e executa uma
@@ -410,7 +410,7 @@ a análise integrada **tal como se aplica neste computador**; os plugins podem a
 4. <span class="ci-ui" data-key="LanguageFeatures">Extraído</span>: <span class="ci-ui" data-key="LanguageFeatureDeclarations">Declarações</span>, <span class="ci-ui" data-key="LanguageFeatureImports">Importações</span>,
    <span class="ci-ui" data-key="LanguageFeatureCalls">Chamadas</span> e <span class="ci-ui" data-key="LanguageFeatureCrossFileCalls">Chamadas entre ficheiros</span>, ou <span class="ci-ui" data-key="LanguageFeatureChunksOnly">Apenas fragmentos</span>.
 5. <span class="ci-ui" data-key="FileExtensionsAndNames">Extensões e nomes de ficheiro</span> que selecionam a linguagem (por exemplo `.ts`, `.tsx`, `Dockerfile`, `go.mod`).
-   Os formatos de documentação (Markdown, texto, HTML/SVG, Mermaid) não constam desta tabela; consulte [Analisadores e linguagens](../developer-guide/analyzers).
+   Os formatos de documentação (Markdown, texto, HTML/SVG, Mermaid) não constam desta tabela; consulta [Analisadores e linguagens](../developer-guide/analyzers).
 
 **Desativar o Tree-sitter.** Define a variável de ambiente `CONTEXTINDEX_TREE_SITTER=0` (também `false`, `off`, `no`) para o anfitrião web e
 a CLI e reinicia: as linguagens do nível sintático passam a ser analisadas de forma estrutural, sem relações de chamadas, e a próxima execução de indexação analisa os seus

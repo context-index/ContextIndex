@@ -53,7 +53,7 @@ A maioria das instalações só precisa do token e de uma palavra-passe: o SQLit
   configuração: após um teste de ligação falhado, um formulário recusado ou um recarregamento da página, os campos mostram o que introduziste.
 - **As palavras-passe nunca são devolvidas.** A palavra-passe do PostgreSQL é guardada no servidor, encriptada com as chaves da instalação, apenas
   enquanto a configuração decorre, para que possas testar o servidor e depois utilizá-lo sem voltares a escrevê-la: o campo fica vazio e indica
-  <span class="ci-ui" data-key="SetupPasswordKept">É guardada uma palavra-passe para esta configuração (encriptada, nunca é devolvida): deixe o campo vazio para a utilizar.</span>
+  <span class="ci-ui" data-key="SetupPasswordKept">É guardada uma palavra-passe para esta configuração (encriptada, nunca é devolvida): deixa o campo vazio para a utilizar.</span>
   A palavra-passe do administrador nunca é guardada: após um formulário recusado, introdu-la novamente.
 - **Os erros aparecem onde estás a olhar.** Um formulário recusado mostra uma lista dos problemas no topo da parte
   (<span class="ci-ui" data-key="ValidationProblemsOne">1 problema a corrigir</span>) e cada campo mostra a sua própria mensagem.
@@ -65,9 +65,9 @@ A maioria das instalações só precisa do token e de uma palavra-passe: o SQLit
 
 | Pergunta | Resposta |
 |---|---|
-| Que base de dados escolher? | **SQLite** para uma máquina: nada para instalar, nada para introduzir. **PostgreSQL com pgvector** para um servidor de equipa ou muitos projetos grandes. Consulte [a comparação](#sqlite-or-postgresql) abaixo. |
+| Que base de dados escolher? | **SQLite** para uma máquina: nada para instalar, nada para introduzir. **PostgreSQL com pgvector** para um servidor de equipa ou muitos projetos grandes. Consulta [a comparação](#sqlite-or-postgresql) abaixo. |
 | Preciso do token de configuração? | Sim, sempre, mesmo num navegador na mesma máquina. Encontra-se na consola ou no registo do servidor: consulta [O token de configuração](#the-setup-token). |
-| O ContextIndex é executado em Docker e o PostgreSQL também? | O anfitrião da base de dados **não** é `localhost`: consulte [Que anfitrião? Docker e localhost](#which-host-docker-and-localhost). |
+| O ContextIndex é executado em Docker e o PostgreSQL também? | O anfitrião da base de dados **não** é `localhost`: consulta [Que anfitrião? Docker e localhost](#which-host-docker-and-localhost). |
 | Que palavra-passe escolher? | Pelo menos 12 caracteres, com pelo menos 4 caracteres diferentes. |
 | Preciso de e-mail? | Não. Com um servidor SMTP, o ContextIndex envia notificações e os utilizadores podem repor uma palavra-passe esquecida por e-mail; sem ele, os [códigos de recuperação](#step-2--recovery-codes) continuam a funcionar. Podes configurá-lo mais tarde. |
 
@@ -82,7 +82,7 @@ A maioria das instalações só precisa do token e de uma palavra-passe: o SQLit
 
 :::warning[Escolhe agora]
 
-A escolha não constitui um processo de migração. Se mudar a base de dados de gestão mais tarde (Administração → Base de dados), o ContextIndex começa
+A escolha não constitui um processo de migração. Se mudares a base de dados de gestão mais tarde (Administração → Base de dados), o ContextIndex começa
 com uma base de dados **vazia** nesse destino: os utilizadores, as definições e os projetos não são copiados. Indexe novamente os projetos após a mudança.
 
 :::
@@ -186,13 +186,13 @@ selecionada e reinicia o ContextIndex, tal como ao [escolher PostgreSQL](#after-
 
 | # | Campo ou botão | Obrigatório | Predefinição | Regras e mensagens |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="HostOrIp">Nome do anfitrião ou endereço IP</span> | sim | – | Até 253 caracteres. Inválido ou vazio: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Introduz um nome de anfitrião ou endereço IP.</span> Num contentor, não `localhost`: consulte [Que anfitrião?](#which-host-docker-and-localhost) |
+| 1 | <span class="ci-ui" data-key="HostOrIp">Nome do anfitrião ou endereço IP</span> | sim | – | Até 253 caracteres. Inválido ou vazio: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Introduz um nome de anfitrião ou endereço IP.</span> Num contentor, não `localhost`: consulta [Que anfitrião?](#which-host-docker-and-localhost) |
 | 2 | <span class="ci-ui" data-key="Port">Porta</span> | sim | 5432 | 1 a 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">A porta tem de estar entre 1 e 65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Utilizador de aprovisionamento</span> | sim | – | Uma função PostgreSQL, até 63 caracteres. Texto de ajuda: <span class="ci-ui" data-key="ProvisioningUserHint">Requer CREATEDB; é proprietário das bases de dados de projetos e do respetivo esquema.</span> Inválido: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Introduz um nome de função PostgreSQL válido.</span> |
 | 4 | <span class="ci-ui" data-key="Password">Palavra-passe</span> | sim, da primeira vez | – | Até 1024 caracteres. Vazia sem uma palavra-passe guardada: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">É necessária uma palavra-passe.</span> Demasiado longa: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">A palavra-passe é demasiado longa.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Nome da base de dados de gestão</span> | sim | `contextindex` | 1 a 63 caracteres: letras, algarismos, `_` e `-`. Criada pelas migrações se não existir. Inválido: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Introduz um nome de base de dados válido.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | não | Preferir | Consulta [Modos TLS](#tls-modes). |
-| 7 | As notas sobre o anfitrião | | | Três notas fechadas sobre os erros habituais com o anfitrião: consulte [Que anfitrião?](#which-host-docker-and-localhost) |
+| 7 | As notas sobre o anfitrião | | | Três notas fechadas sobre os erros habituais com o anfitrião: consulta [Que anfitrião?](#which-host-docker-and-localhost) |
 | 8 | <span class="ci-ui" data-key="TestConnection">Testar ligação</span> | | | Executa [as verificações](#what-test-connection-checks). Não guarda nada nem altera nada no servidor. |
 | 9 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Testar e usar PostgreSQL</span> | | | Executa novamente as verificações. Quando todas as verificações obrigatórias passam, guarda o PostgreSQL e [reinicia o ContextIndex](#after-choosing-postgresql-the-automatic-restart); caso contrário, é [recusado](#test-and-use-postgresql-was-refused). |
 | 10 | <span class="ci-ui" data-key="SetupBackToSqlite">Voltar ao SQLite</span> | | | Regressa à vista do SQLite. Nada é guardado. |
@@ -201,7 +201,7 @@ selecionada e reinicia o ContextIndex, tal como ao [escolher PostgreSQL](#after-
 
 Após um teste, a página volta a apresentar os teus valores. O campo da palavra-passe fica vazio: a palavra-passe que introduziste é guardada no servidor,
 encriptada, apenas para esta configuração, e utilizada quando o campo fica vazio
-(<span class="ci-ui" data-key="SetupPasswordKept">É guardada uma palavra-passe para esta configuração (encriptada, nunca é devolvida): deixe o campo vazio para a utilizar.</span>).
+(<span class="ci-ui" data-key="SetupPasswordKept">É guardada uma palavra-passe para esta configuração (encriptada, nunca é devolvida): deixa o campo vazio para a utilizar.</span>).
 O campo vazio mostra então <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (armazenada)</span>.
 Escreve uma nova para a substituir. Deixa de ser guardada quando o PostgreSQL é guardado, quando regressas ao SQLite, quando a configuração termina,
 após 30 minutos sem utilização ou quando o ContextIndex reinicia.
@@ -357,7 +357,7 @@ nada é guardado e a página apresenta o motivo no topo do formulário e por bai
 />
 
 1. O campo da palavra-passe está vazio: a palavra-passe que introduziste é guardada para a próxima tentativa (deixa o campo vazio).
-2. <span class="ci-msg" data-key="SetupPostgresRefused">O PostgreSQL não foi selecionado: primeiro todas as verificações abaixo têm de passar (corrija os itens com falha ou não permitidos).</span>
+2. <span class="ci-msg" data-key="SetupPostgresRefused">O PostgreSQL não foi selecionado: primeiro todas as verificações abaixo têm de passar (corrige os itens com falha ou não permitidos).</span>
    Quando falta CREATEDB, uma segunda mensagem explica por que motivo é necessário: <span class="ci-msg" data-key="ConnectorCreateDbRequired">O PostgreSQL ainda não pode ser usado para novos projetos: cada projeto pode ter a sua própria base de dados, por isso o utilizador de aprovisionamento precisa de CREATEDB. Concede-o (vê a verificação CREATEDB) e testa novamente.</span>
 3. A verificação a corrigir, com a instrução que a resolve. Aqui, a lista completa das verificações abre-se automaticamente, porque o servidor respondeu.
 
@@ -385,7 +385,7 @@ base de dados em utilização.
 
 O reinício demora normalmente alguns segundos. Se a página continuar à espera, seleciona <span class="ci-ui" data-key="Continue">Continuar</span> por baixo da mensagem.
 Se o registo do servidor indicar que não foi possível guardar a ligação em Ligações de base de dados (`First-run setup: the PostgreSQL
-connection could not be saved under Database connections; enter it there`), a base de dados de gestão funciona; adicione a ligação
+connection could not be saved under Database connections; enter it there`), a base de dados de gestão funciona; adiciona a ligação
 em Administração → Ligações de base de dados após a configuração.
 
 :::
@@ -570,7 +570,7 @@ conjunto anterior não guardado deixa de funcionar. Mais informações sobre os 
 
 <span class="ci-ui" data-key="SetupEmailTitle">E-mail (opcional)</span> (`/account/setup/email`, <span class="ci-ui" data-key="SetupStepEmail">Primeira execução · passo 3 de 3 (opcional)</span>):
 <span class="ci-ui" data-key="SetupEmailIntro">Com um servidor SMTP, o ContextIndex envia notificações por e-mail e os utilizadores podem repor uma palavra-passe esquecida com uma ligação
-(«Esqueceu-se da palavra-passe?» na página de início de sessão). Sem ele, os códigos de recuperação continuam a funcionar.</span>
+(«Esqueceste-te da palavra-passe?» na página de início de sessão). Sem ele, os códigos de recuperação continuam a funcionar.</span>
 
 <Screenshot
   name="setup/email"
@@ -600,7 +600,7 @@ conjunto anterior não guardado deixa de funcionar. Mais informações sobre os 
 
 | Resultado | Significado |
 |---|---|
-| <span class="ci-ui">A mensagem de teste foi enviada para …. O e-mail funciona: as notificações e «Esqueceu-se da palavra-passe?» estão disponíveis.</span> | Em seguida, <span class="ci-ui" data-key="SetupEmailContinue">Continuar para o ContextIndex</span>. |
+| <span class="ci-ui">A mensagem de teste foi enviada para …. O e-mail funciona: as notificações e «Esqueceste-te da palavra-passe?» estão disponíveis.</span> | Em seguida, <span class="ci-ui" data-key="SetupEmailContinue">Continuar para o ContextIndex</span>. |
 | <span class="ci-msg">Não foi possível enviar a mensagem de teste: …</span> | As definições são guardadas, mas o e-mail não é utilizado para repor palavras-passe até que um teste seja bem-sucedido. Corrige-as e tenta novamente ou ignora este passo; as mensagens de erro são explicadas em [Notificações](../administration/notifications#e-mail-smtp). |
 | Uma mensagem de validação (por exemplo, <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Introduz um endereço de e-mail válido.</span>) | Corrige o campo. |
 

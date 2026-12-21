@@ -22,9 +22,9 @@ O `PATH` também é importante para os agentes de programação: as configuraç�
 
 | Instalação | A CLI | No `PATH`? |
 |---|---|---|
-| Arquivo da versão para Windows (`contextindex-<version>-win-x64.zip`) | `cli\contextindex.exe`, ao lado de `web\` | Não: [adicione a pasta](#windows) |
-| Arquivo da versão para Linux (`contextindex-<version>-linux-x64.tar.gz`, `linux-arm64`) | `cli/contextindex`, ao lado de `web/` | Não: [crie uma ligação simbólica](#linux) |
-| Arquivo da versão para macOS (`contextindex-<version>-osx-arm64.tar.gz`) | `cli/contextindex`, ao lado de `web/` | Não: [crie uma ligação simbólica](#macos) |
+| Arquivo da versão para Windows (`contextindex-<version>-win-x64.zip`) | `cli\contextindex.exe`, ao lado de `web\` | Não: [adiciona a pasta](#windows) |
+| Arquivo da versão para Linux (`contextindex-<version>-linux-x64.tar.gz`, `linux-arm64`) | `cli/contextindex`, ao lado de `web/` | Não: [cria uma ligação simbólica](#linux) |
+| Arquivo da versão para macOS (`contextindex-<version>-osx-arm64.tar.gz`) | `cli/contextindex`, ao lado de `web/` | Não: [cria uma ligação simbólica](#macos) |
 | Imagem Docker | `/usr/local/bin/contextindex` dentro do contentor | Dentro do contentor: sim ([Docker](#docker)) |
 | Ferramenta .NET (`dotnet tool install -g`) | `~/.dotnet/tools` (Windows `%USERPROFILE%\.dotnet\tools`) | Sim, quando o SDK do .NET adicionou essa pasta ao `PATH` ([Ferramenta .NET](#net-tool)) |
 | Cópia local do código-fonte | O projeto `src/ContextIndex.Cli` | Não: [instala-a como ferramenta .NET](#from-source) ou usa `dotnet run` |
@@ -72,7 +72,7 @@ contextindex --help
 
 - **Atualizações:** o nome da pasta contém a versão. Após uma [atualização](../installation/upgrading.md), altera a entrada para a nova
   pasta; caso contrário, continua a ser executada a CLI antiga (`contextindex --version` indica-o).
-- **Ficheiros bloqueados:** remova a marca de transferência do arquivo **antes** de o extrair (`Unblock-File .\contextindex-<version>-win-x64.zip`);
+- **Ficheiros bloqueados:** remove a marca de transferência do arquivo **antes** de o extraíres (`Unblock-File .\contextindex-<version>-win-x64.zip`);
   caso contrário, o SmartScreen pode bloquear também `contextindex.exe` ([SmartScreen](../installation/windows.md#smartscreen)).
 - **winget, Scoop, Chocolatey:** o ContextIndex não tem pacote nestes gestores. Usa o arquivo da versão ou, onde o SDK do .NET 11 estiver instalado,
   a [ferramenta .NET](#net-tool).
@@ -100,7 +100,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 ```
 
 Para todas as contas, e para um servidor instalado como [serviço systemd](../installation/linux.md#3-install-as-a-server-systemd-system-service),
-crie a ligação em `/usr/local/bin`. Com a ligação `current` dessa estrutura, o comando acompanha todas as atualizações:
+cria a ligação em `/usr/local/bin`. Com a ligação `current` dessa estrutura, o comando acompanha todas as atualizações:
 
 ```bash
 sudo ln -sf /opt/contextindex/current/cli/contextindex /usr/local/bin/contextindex
@@ -126,7 +126,7 @@ são compilados para estes. Um Mac Intel pode usar o [agente cliente](../install
 
 1. **Remove a quarentena.** Os navegadores marcam os ficheiros transferidos e o Gatekeeper recusa-se então a executar a CLI e as respetivas bibliotecas
    nativas (os binários têm uma assinatura ad hoc, mas não são notarizados). Depois de [verificar a transferência](../installation/verify-download.md),
-   remova a marca de toda a pasta:
+   remove a marca de toda a pasta:
 
    ```bash
    xattr -dr com.apple.quarantine ~/Applications/ContextIndex/contextindex-<version>-osx-arm64
@@ -256,7 +256,7 @@ A CLI trabalha sobre o **mesmo diretório de dados** que o servidor, escolhido p
 ### Modo local ou remoto {#local-or-remote}
 
 Sem outras opções, a CLI é executada em **modo local**, diretamente sobre o diretório de dados deste computador. Para trabalhar com um servidor
-noutro computador (ou com o que um servidor em execução mantém em memória), use o **modo remoto**: `--server <url>` (ou `CONTEXTINDEX_SERVER`)
+noutro computador (ou com o que um servidor em execução mantém em memória), usa o **modo remoto**: `--server <url>` (ou `CONTEXTINDEX_SERVER`)
 e uma chave de API em `CONTEXTINDEX_API_KEY` ou num ficheiro indicado com `--api-key-file`:
 
 ```bash

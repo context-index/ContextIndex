@@ -29,7 +29,7 @@ A página de início de sessão é `/account/login`. Todas as páginas da interf
   ]}
 />
 
-1. A mensagem da última tentativa (consulte [as mensagens](#the-messages)).
+1. A mensagem da última tentativa (consulta [as mensagens](#the-messages)).
 2. <span class="ci-ui" data-key="UserName">Nome de utilizador</span>: até 64 caracteres. Não é o nome a apresentar nem o endereço de e-mail.
 3. <span class="ci-ui" data-key="Password">Palavra-passe</span>: até 256 caracteres.
 4. <span class="ci-ui" data-key="SignIn">Iniciar sessão</span>.
@@ -78,7 +78,7 @@ contextindex unlock <user>
 # User '<user>' unlocked.
 ```
 
-Uma reposição da palavra-passe (na interface ou com `contextindex reset-password`) também desbloqueia a conta (consulte abaixo). Caso contrário, o bloqueio
+Uma reposição da palavra-passe (na interface ou com `contextindex reset-password`) também desbloqueia a conta (consulta abaixo). Caso contrário, o bloqueio
 termina simplesmente após 15 minutos.
 
 ## Repor uma palavra-passe {#reset-a-password}
@@ -223,9 +223,9 @@ A tua sessão termina (no prazo de cerca de um minuto, as sessões são verifica
 - a tua conta foi bloqueada;
 - esteve inativo durante 8 horas (o início de sessão é renovado enquanto trabalha);
 - com o início de sessão da empresa: 24 horas após o início de sessão, mesmo enquanto trabalha (`ContextIndex:Oidc:MaxSessionLifetime`);
-- o conjunto de chaves do servidor foi alterado (consulte acima).
+- o conjunto de chaves do servidor foi alterado (consulta acima).
 
-Os formulários que estavam abertos noutro separador falham então uma vez; volte a carregar a página.
+Os formulários que estavam abertos noutro separador falham então uma vez; volta a carregar a página.
 
 ## *400 Bad Request* ou *Invalid Hostname* {#400-bad-request-or-invalid-hostname}
 
@@ -235,7 +235,7 @@ nomes que utilizas (`localhost;127.0.0.1;mypc.lan`). Em modo Central, define `Al
 
 ## Início de sessão da empresa (OIDC) {#company-sign-in-oidc}
 
-O início de sessão único é configurado por um administrador na secção `ContextIndex:Oidc` (consulte
+O início de sessão único é configurado por um administrador na secção `ContextIndex:Oidc` (consulta
 [Início de sessão único](../administration/single-sign-on)). Qualquer falha termina na página de início de sessão com
 <span class="ci-msg" data-key="LoginExternalFailed">O início de sessão externo falhou ou não é permitido.</span> O motivo encontra-se no registo de auditoria (**Administração → Segurança e
 auditoria**) e no registo do servidor:
@@ -255,7 +255,7 @@ Outros factos que explicam comportamentos inesperados:
   domínio) cria novas contas; as contas locais nunca são associadas a contas SSO.
 - **A função é definida a partir dos grupos em cada início de sessão**: Administrador se um grupo estiver em `AdministratorGroups`, caso contrário Responsável de manutenção se um
   estiver em `MaintainerGroups`, caso contrário Leitor. Uma função definida manualmente no ContextIndex é substituída no início de sessão seguinte. Os grupos provêm da
-  declaração indicada em `GroupsClaim` (predefinição: `groups`); solicite o âmbito que a fornece.
+  declaração indicada em `GroupsClaim` (predefinição: `groups`); solicita o âmbito que a fornece.
 - **Terminar a sessão no ContextIndex não termina a sessão no fornecedor de identidade.** O início de sessão da empresa seguinte pode ser bem-sucedido sem pedir
   uma palavra-passe.
 - **Erro de arranque** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: complete a configuração.
@@ -281,7 +281,7 @@ Os agentes e os scripts não utilizam a página de início de sessão; enviam um
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | Não há chave, a chave é inválida, expirou ou foi revogada, ou o proprietário da chave está desativado. | Cria uma nova chave em **Programadores → Acesso à API**; envia-a como `Authorization: Bearer cix_…` ou `X-Api-Key: cix_…`. |
 | `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.* | A chave é só de leitura, ou a ação exige mais: a gestão precisa do âmbito `write`, a administração do âmbito `admin`, e nunca mais do que o proprietário pode fazer. | Cria uma chave com o [âmbito](../http-api/authentication#key-scopes) necessário, utiliza a interface web ou pede a permissão. |
 | `401` em `/mcp` com `WWW-Authenticate: Bearer resource_metadata="…"` | O cliente MCP não enviou credenciais. Os clientes com suporte para OAuth iniciam o início de sessão a partir daqui. | Configura um cabeçalho de chave de API ou permite que o cliente inicie sessão através de OAuth. |
-| `invalid_token`: *The access token is invalid, expired or revoked.* | O token OAuth expirou (1 hora) ou foi revogado: a palavra-passe do utilizador foi alterada, a função foi alterada ou a conta foi desativada ou bloqueada. | Permita que o cliente inicie sessão novamente. |
+| `invalid_token`: *The access token is invalid, expired or revoked.* | O token OAuth expirou (1 hora) ou foi revogado: a palavra-passe do utilizador foi alterada, a função foi alterada ou a conta foi desativada ou bloqueada. | Permite que o cliente inicie sessão novamente. |
 | `429` *Too many requests. Wait before retrying.* | O limite por chave (240 pedidos por minuto por predefinição). | Reduz a frequência dos pedidos ou aumenta `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
 
 O servidor MCP local (`contextindex mcp`) não precisa de chave: lê diretamente o diretório de dados. Os seus problemas estão listados em

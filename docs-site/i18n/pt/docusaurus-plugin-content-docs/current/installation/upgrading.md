@@ -41,7 +41,7 @@ local recusam trabalhar com uma base de dados com um esquema antigo.
 |---|---|---|---|
 | Anfitrião web, `AutomaticUpgrade=Safe` (predefinição) | criada | SQLite: atualizada após uma cópia de segurança verificada. PostgreSQL: **recusada** com instruções | recusada |
 | Anfitrião web, `AutomaticUpgrade=Always` | criada | atualizada; PostgreSQL sem cópia de segurança pelo ContextIndex (responsabilidade tua, registada) | recusada |
-| Anfitrião web, `AutomaticUpgrade=Never` | recusada (execute `migrate`) | recusada (execute `migrate`) | recusada |
+| Anfitrião web, `AutomaticUpgrade=Never` | recusada (executa `migrate`) | recusada (executa `migrate`) | recusada |
 | `contextindex migrate` | criada | SQLite: atualizada após uma cópia de segurança verificada (`--skip-backup` para dispensar a cópia). PostgreSQL: requer `--confirm-backup` | recusada |
 | Outros comandos da CLI (`index`, `search`, `projects`, `setup-admin`, `models`, `info`, …) | criada | **recusada** | recusada |
 | Servidor MCP local (`contextindex mcp`) | **recusada** | **recusada** | recusada |
@@ -110,7 +110,7 @@ Vista geral e as listas de projetos deixam de esperar dezenas de segundos por es
 ### Versão 2 do esquema de conhecimento: pesquisa por palavras-chave no PostgreSQL {#knowledge-schema-version-2}
 
 A versão 2 do esquema de conhecimento altera apenas as bases de dados de projetos **PostgreSQL** (e as tabelas de conhecimento partilhadas de uma
-base de dados de gestão PostgreSQL): a pesquisa por palavras-chave passa a dividir o texto em tokens e a ordenar os resultados exatamente como no SQLite (tokens do FTS5 e BM25); consulte
+base de dados de gestão PostgreSQL): a pesquisa por palavras-chave passa a dividir o texto em tokens e a ordenar os resultados exatamente como no SQLite (tokens do FTS5 e BM25); consulta
 [Pesquisa por palavras-chave no PostgreSQL](../administration/database#keyword-search-on-postgresql).
 
 - O **PostgreSQL** requer a atualização confirmada habitual: faz uma cópia de segurança e, em seguida, executa `contextindex migrate --confirm-backup` (ou
@@ -165,7 +165,7 @@ Windows em `C:\Program Files` não pode escrever aí, pelo que a página explica
 executar, ou os comandos manuais abaixo. O ContextIndex nunca altera permissões nem serviços por si próprio. Detalhes, todos os estados e mensagens:
 [Atualizações: Instalar uma atualização](../administration/updates#installing-an-update).
 
-Os contentores nunca são atualizados a partir da aplicação: consulte [Docker](#docker) abaixo.
+Os contentores nunca são atualizados a partir da aplicação: consulta [Docker](#docker) abaixo.
 
 ## Pacotes de instalação (MSI, pkg, deb, rpm) {#installer-packages}
 
@@ -269,18 +269,18 @@ Nas bases de dados geridas com recuperação para um ponto no tempo, podes defin
 
 ### Várias instâncias ou orquestradores {#several-instances-or-orchestrators}
 
-- Execute a migração **uma vez**, como um passo separado antes da implementação dos novos anfitriões web (por exemplo, uma tarefa Kubernetes ou um passo de implementação
+- Executa a migração **uma vez**, como um passo separado antes da implementação dos novos anfitriões web (por exemplo, uma tarefa Kubernetes ou um passo de implementação
   com a nova imagem a executar `contextindex migrate --confirm-backup`), e define `AutomaticUpgrade=Never` nos anfitriões web.
 - Durante uma atualização gradual, as instâncias antigas e novas partilham brevemente a base de dados. Uma versão cuja migração não seja compatível com versões anteriores indica-o
-  nas respetivas notas de versão; nesse caso, pare todas as instâncias antigas antes de migrar.
+  nas respetivas notas de versão; nesse caso, para todas as instâncias antigas antes de migrar.
 - **Reverter uma imagem não reverte a base de dados.** Restaura a cópia de segurança e, em seguida, inicia a versão antiga.
 
 ## Docker {#docker}
 
-A imagem é a versão: atualize obtendo a nova etiqueta (`pull`) e recriando o contentor (os volumes são mantidos). O ContextIndex nunca altera
+A imagem é a versão: atualiza obtendo a nova etiqueta (`pull`) e recriando o contentor (os volumes são mantidos). O ContextIndex nunca altera
 os ficheiros dentro de um contentor: perder-se-iam quando o contentor fosse recriado, e a imagem antiga voltaria a ser executada sem que se notasse. A página
 **Atualizações** mostra estes comandos para a tua versão com um botão de cópia. Nunca recries o contentor com uma etiqueta **mais antiga** após uma
-atualização: a versão mais antiga recusa a base de dados atualizada; restaure primeiro a cópia de segurança feita antes da atualização ([Reversão](#rollback)).
+atualização: a versão mais antiga recusa a base de dados atualizada; restaura primeiro a cópia de segurança feita antes da atualização ([Reversão](#rollback)).
 
 ### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
 
@@ -310,7 +310,7 @@ Guarda os dumps fora dos volumes Docker.
 
 ### PostgreSQL no Docker: mudar para uma função de aplicação dedicada {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
-As sobreposições atuais do Compose criam uma **função de aplicação dedicada** quando um volume PostgreSQL é inicializado (consulte
+As sobreposições atuais do Compose criam uma **função de aplicação dedicada** quando um volume PostgreSQL é inicializado (consulta
 [Docker](./docker#what-the-init-script-creates)): o ContextIndex liga-se como `contextindex` com `CREATEDB`, mas sem direitos de superutilizador,
 e o superutilizador `postgres` tem a sua própria palavra-passe (`CONTEXTINDEX_DB_SUPERUSER_PASSWORD`).
 
@@ -393,11 +393,11 @@ cada base de dados de projeto), restaura `keys/` e `database.json` se necessári
 | <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | Faz uma cópia de segurança e, em seguida, adiciona `--confirm-backup`. |
 | <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | Outros comandos da CLI | Executa `contextindex migrate` ou inicia o anfitrião web uma vez. |
 | <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Servidor MCP local | Normalmente: o agente continua a iniciar a **nova** CLI enquanto o anfitrião web da versão antiga está em execução, ou vice-versa. Inicia o novo anfitrião web uma vez. |
-| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Servidor MCP local | O servidor MCP utiliza um diretório de dados diferente do anfitrião web (defina `ContextIndex__DataDirectory` na configuração MCP), ou o ContextIndex nunca foi iniciado. |
+| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Servidor MCP local | O servidor MCP utiliza um diretório de dados diferente do anfitrião web (define `ContextIndex__DataDirectory` na configuração MCP), ou o ContextIndex nunca foi iniciado. |
 | <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | Anfitrião web com `AutomaticUpgrade=Never` | Executa `contextindex migrate`. |
 | <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Todos os processos de uma versão mais antiga | Utiliza a versão mais recente ou [reverte](#rollback). |
 | <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Todos os processos | A ligação aponta para uma base de dados de outra aplicação. Utiliza uma base de dados vazia. |
-| `error: project '…' (…): …` e `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Falha nas bases de dados dos projetos indicados (inacessíveis, mais recentes, inválidas): consulte a mensagem de cada uma. |
+| `error: project '…' (…): …` e `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Falha nas bases de dados dos projetos indicados (inacessíveis, mais recentes, inválidas): consulta a mensagem de cada uma. |
 
 ## Notas de versão da alteração do ambiente de execução {#release-notes-of-the-runtime-change}
 

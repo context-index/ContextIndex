@@ -59,7 +59,7 @@ receber.</span>
 3. <span class="ci-ui" data-key="NtfChannel_inapp">Na aplicação</span>: <span class="ci-ui" data-key="NtfInAppHint">As mensagens pessoais aparecem no sino de notificações; os alertas que podes ver aí
    não são repetidos.</span> Sempre disponível.
 
-Um quarto cartão, <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook pessoal</span>, aparece quando um administrador permite webhooks pessoais (consulte
+Um quarto cartão, <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook pessoal</span>, aparece quando um administrador permite webhooks pessoais (consulta
 [abaixo](#personal-webhook)).
 
 Após <span class="ci-ui" data-key="NtfSendTest">Enviar teste</span>: <span class="ci-msg" data-key="NtfTestSent">A mensagem de teste foi enviada.</span> ou <span class="ci-msg">Não foi possível
@@ -89,9 +89,9 @@ teu (um canal de conversa, uma automatização):
 | Campo | Significado |
 |---|---|
 | <span class="ci-ui" data-key="DiagRptName">Nome</span> | Até 100 caracteres. |
-| <span class="ci-ui" data-key="NtfWebhookUrl">URL do webhook</span> | Um endereço `https` absoluto. Depois de guardado, é apresentado de forma abreviada; deixe o campo vazio para o manter (<span class="ci-ui">Guardado (…) – deixe vazio para o manter</span>). |
+| <span class="ci-ui" data-key="NtfWebhookUrl">URL do webhook</span> | Um endereço `https` absoluto. Depois de guardado, é apresentado de forma abreviada; deixa o campo vazio para o manter (<span class="ci-ui">Guardado (…) – deixa vazio para o manter</span>). |
 | <span class="ci-ui" data-key="NtfWebhookFormat">Formato</span> | <span class="ci-ui" data-key="NtfFormat_generic">JSON genérico</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Compatível com Slack</span> ou <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
-| <span class="ci-ui" data-key="NtfSigningKey">Chave de assinatura (HMAC-SHA256)</span> | Opcional. <span class="ci-ui" data-key="NtfSigningKeyHint">Adiciona X-ContextIndex-Signature: sha256=… sobre "timestamp.body" e X-ContextIndex-Timestamp.</span> Uma chave guardada não volta a ser apresentada (<span class="ci-ui" data-key="NtfSecretStored">Guardado – deixe vazio para o manter</span>). |
+| <span class="ci-ui" data-key="NtfSigningKey">Chave de assinatura (HMAC-SHA256)</span> | Opcional. <span class="ci-ui" data-key="NtfSigningKeyHint">Adiciona X-ContextIndex-Signature: sha256=… sobre "timestamp.body" e X-ContextIndex-Timestamp.</span> Uma chave guardada não volta a ser apresentada (<span class="ci-ui" data-key="NtfSecretStored">Guardado – deixa vazio para o manter</span>). |
 
 <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> confirma <span class="ci-ui" data-key="NtfWebhookSaved">O webhook foi guardado.</span> Um webhook guardado dispõe de
 <span class="ci-ui" data-key="NtfSendTest">Enviar teste</span>, <span class="ci-ui" data-key="Edit">Editar</span> e <span class="ci-ui" data-key="Delete">Eliminar</span>, que pergunta
@@ -101,7 +101,7 @@ mantidas.</span> Enquanto edita um webhook guardado, <span class="ci-ui" data-ke
 | Mensagem | Causa e solução |
 |---|---|
 | <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Introduz um URL https absoluto sem nome de utilizador nem palavra-passe.</span> | Introduz o endereço completo, por exemplo `https://hooks.example.com/…`. |
-| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Não são permitidos URLs de webhook em http simples; utilize https ou peça a um administrador que permita http.</span> | Utiliza `https`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Não são permitidos URLs de webhook em http simples; utiliza https ou pede a um administrador que permita http.</span> | Utiliza `https`. |
 | <span class="ci-msg">Não foi possível resolver o anfitrião ….</span> | Verifica o nome do anfitrião. |
 | <span class="ci-msg">O anfitrião … resolve para um endereço interno e os destinos de webhook internos não são permitidos.</span> | Os destinos internos estão bloqueados, a menos que um administrador os permita. |
 | <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">Os webhooks pessoais não são permitidos por um administrador.</span> | Pede a um administrador. |
@@ -234,7 +234,7 @@ Quando um valor não é válido, a barra de gravação mostra <span class="ci-ui
 | <span class="ci-msg">O canal … não está configurado por um administrador.</span> | Um teste ou uma subscrição num canal sem configuração. | Pede a um administrador que o configure. |
 | <span class="ci-msg">O canal «…» não está disponível para ti.</span> | O canal está reservado aos administradores. | Utiliza outro canal. |
 | <span class="ci-msg">Não podes receber notificações do tipo «…».</span> | O tipo destina-se apenas aos administradores. | Pede a um administrador que o disponibilize. |
-| <span class="ci-msg">As notificações do tipo '…' foram definidas como obrigatórias neste canal por um administrador.</span> | Tentou desativar uma célula obrigatória. | Não é necessário fazer nada; mantém-se ativada. |
+| <span class="ci-msg">As notificações do tipo '…' foram definidas como obrigatórias neste canal por um administrador.</span> | Tentaste desativar uma célula obrigatória. | Não é necessário fazer nada; mantém-se ativada. |
 | <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">O teu perfil não tem endereço de e-mail; pede a um administrador que adicione um.</span> | Teste de e-mail sem um endereço. | Pede a um administrador. |
 | <span class="ci-msg" data-key="Svc_NtfSignInRequired">Inicia sessão com a tua conta de utilizador para gerir as tuas notificações.</span> | Um pedido sem um utilizador (por exemplo, com uma chave que não pertence a nenhum utilizador). | Inicia sessão. |
 

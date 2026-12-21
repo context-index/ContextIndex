@@ -32,7 +32,7 @@ A pesquisa mostra pedidos, latência e pesquisas diárias. A indexação inclui 
 />
 
 1. <span class="ci-ui" data-key="OpenHtmlReport">Abrir relatório HTML</span> abre o relatório da seleção atual num novo separador; <span class="ci-ui" data-key="DownloadPdf">Transferir
-   PDF</span> transfere-o como `contextindex-report-<date>.pdf`. Consulte [O relatório HTML e PDF](#the-html-and-pdf-report).
+   PDF</span> transfere-o como `contextindex-report-<date>.pdf`. Consulta [O relatório HTML e PDF](#the-html-and-pdf-report).
 2. A seleção: <span class="ci-ui" data-key="GroupBy_project">Projeto</span> (<span class="ci-ui" data-key="AllProjects">Todos os projetos</span> ou um projeto) e
    <span class="ci-ui" data-key="Period">Período</span> (<span class="ci-ui" data-key="Range7d">7 dias</span>, <span class="ci-ui" data-key="Range30d">30 dias</span> (predefinição),
    <span class="ci-ui" data-key="Range90d">90 dias</span>, <span class="ci-ui">365 dias</span>). À direita: <span class="ci-ui">Gerado …</span>.
@@ -107,7 +107,7 @@ Ambos contêm os indicadores da seleção atual (projeto e período) e são gera
 |---|---|---|
 | HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | Abre num novo separador. A página é inerte (sem scripts, num ambiente isolado), pelo que pode ser guardada e encaminhada. |
 | PDF | `/api/v1/reports/summary.pdf?days=30&projectId=…` | Nome do ficheiro `contextindex-report-<yyyyMMdd>.pdf`. |
-| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Os indicadores para scripts, com uma chave de API (consulte [Acesso à API](./api-access)). |
+| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Os indicadores para scripts, com uma chave de API (consulta [Acesso à API](./api-access)). |
 
 `days` está limitado a 1–365 (predefinição: 30); sem `projectId`, são incluídos todos os projetos que tens permissão para ler.
 

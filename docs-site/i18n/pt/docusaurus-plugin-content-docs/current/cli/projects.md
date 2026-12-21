@@ -59,7 +59,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 
 | Parte | Predefinição | Significado |
 |---|---|---|
-| `name=path` | obrigatória, em primeiro lugar | O nome da pasta (1–63 letras minúsculas, dígitos, `-` ou `_`, único no projeto; as maiúsculas são convertidas em minúsculas) e o respetivo caminho **absoluto** tal como é visto por esta máquina (ou pelo contentor). Para um espelho remoto, deixe o caminho vazio: `mirror=`. |
+| `name=path` | obrigatória, em primeiro lugar | O nome da pasta (1–63 letras minúsculas, dígitos, `-` ou `_`, único no projeto; as maiúsculas são convertidas em minúsculas) e o respetivo caminho **absoluto** tal como é visto por esta máquina (ou pelo contentor). Para um espelho remoto, deixa o caminho vazio: `mirror=`. |
 | `kind=` | a partir dos ficheiros, ver abaixo | `documentation`, `code` ou `mixed`. |
 | `ref=` | – | Uma branch, tag ou commit: indexa essa referência a partir dos objetos Git (modo Git `Ref`), nunca a árvore de trabalho. |
 | `remote=` | – | Um URL de repositório remoto (`https://`, `ssh://` ou `git@host:path`, sem credenciais): o ContextIndex mantém um espelho privado no diretório de dados e indexa a referência (modo Git `RemoteMirror`). Requer um `ref=` (antes ou depois desta parte). |

@@ -45,15 +45,15 @@ relacionadas com os analisadores ou quando pretenderes uma reconstrução de rai
 
 **Embeddings:** a execução gera embeddings para os novos fragmentos com o modelo de embedding do projeto quando esse modelo está
 instalado no diretório de dados. Caso contrário, os fragmentos ficam pendentes (`… chunks embedded, N pending`) e a pesquisa por
-palavras-chave já funciona; instale o modelo com [`contextindex models download`](./models.md) e indexe novamente.
+palavras-chave já funciona; instala o modelo com [`contextindex models download`](./models.md) e indexa novamente.
 
 O agendamento de um projeto (*Manual*, *Intervalo*, *Monitorizar*) não tem influência aqui: a CLI indexa quando é invocada.
 
 ## Cancelamento {#cancelling}
 
 **Ctrl+C** cancela o projeto atual de forma controlada: a execução é registada como `Cancelled` e a execução seguinte prossegue de
-forma incremental. Os restantes projetos da mesma invocação continuam a ser iniciados; prima Ctrl+C novamente para cada um ou
-pare o processo.
+forma incremental. Os restantes projetos da mesma invocação continuam a ser iniciados; prime Ctrl+C novamente para cada um ou
+para o processo.
 
 ## Códigos de saída {#exit-codes}
 
@@ -99,7 +99,7 @@ if ($LASTEXITCODE -ne 0) { Write-Error "indexing failed" }
 :::tip[Primeiras execuções de grande dimensão]
 
 A primeira execução de um repositório grande é limitada pela capacidade da CPU. Executá-la com a CLI mantém a aplicação web
-responsiva e fornece um registo simples; adicione `Logging__LogLevel__ContextIndex=Information` para ver o tempo de cada fase.
+responsiva e fornece um registo simples; adiciona `Logging__LogLevel__ContextIndex=Information` para ver o tempo de cada fase.
 Prefira uma compilação Release a uma sessão de depuração.
 
 :::

@@ -42,7 +42,7 @@ O gerador de capturas de ecrã `tools/showcase` **não** está na solução por 
   sem versões.
 - O SDK de plugins, os auxiliares de licenciamento, a ferramenta para programadores de plugins e os plugins de exemplo também são compilados para `net10.0`, para que os plugins
   para a versão anterior do .NET continuem a compilar. A aplicação em si tem como destino `net11.0`. Não elimines essas pastas `bin/*/net10.0`.
-- Restaure as ferramentas locais uma vez: `dotnet tool restore` (instala `dotnet-ef` para as migrações).
+- Restaura as ferramentas locais uma vez: `dotnet tool restore` (instala `dotnet-ef` para as migrações).
 
 :::
 
@@ -57,8 +57,8 @@ O gerador de capturas de ecrã `tools/showcase` **não** está na solução por 
 | A ferramenta de linha de comandos | **ContextIndex.Cli** | – (sem perfil) | `contextindex` com os argumentos que indicar |
 | O servidor MCP local (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
 
-O `ContextIndex.Web` é o primeiro projeto da solução, pelo que o Visual Studio o inicia por predefinição. Para o alterar, clique com o botão direito do rato num projeto
-→ **Set as Startup Project** e escolha o perfil na lista pendente junto do botão de início.
+O `ContextIndex.Web` é o primeiro projeto da solução, pelo que o Visual Studio o inicia por predefinição. Para o alterar, clica com o botão direito do rato num projeto
+→ **Set as Startup Project** e escolhe o perfil na lista pendente junto do botão de início.
 
 :::tip[Duas configurações de arranque prontas a utilizar]
 
@@ -74,7 +74,7 @@ O anfitrião de tudo o que o utilizador vê: a interface Blazor, a HTTP API em `
 MCP remoto `/mcp`, `/health` e a indexação em segundo plano.
 
 Ambos os perfis definem `ASPNETCORE_ENVIRONMENT=Development` e abrem o navegador. Prime **F5** (com o depurador) ou **Ctrl+F5**
-(sem o depurador). O primeiro arranque apresenta a [configuração inicial](../getting-started/first-run-setup): copie o token de configuração do painel emoldurado na
+(sem o depurador). O primeiro arranque apresenta a [configuração inicial](../getting-started/first-run-setup): copia o token de configuração do painel emoldurado na
 janela da consola (ou do registo da consola de `web` no painel do Aspire).
 
 Linha de comandos:
@@ -289,7 +289,7 @@ Os testes de desempenho têm o atributo `Category=Performance`. Exclua-os com `-
 | Problema | Solução |
 |---|---|
 | `A compatible .NET SDK was not found` / erros de `global.json` | Instala o SDK do .NET 11 (11.0.100 ou posterior). O Visual Studio tem de ser uma versão que suporte o .NET 11. |
-| A compilação falha devido a um aviso | Os avisos são tratados como erros por opção de conceção: corrija o aviso. |
+| A compilação falha devido a um aviso | Os avisos são tratados como erros por opção de conceção: corrige o aviso. |
 | A porta 5184 já está a ser utilizada | Está em execução outra instância do ContextIndex (talvez uma instalada ou uma sessão de depuração anterior). Para-a ou inicia esta com outro URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
 | O navegador apresenta um aviso sobre o certificado em `https://localhost:7184` ou no painel do Aspire | Executa `dotnet dev-certs https --trust` uma vez. |
 | O perfil Aspire com PostgreSQL falha | O Docker (ou Podman) tem de estar em execução. O perfil SQLite não necessita de nenhum dos dois. |

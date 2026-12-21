@@ -107,7 +107,7 @@ Quando um teste deteta que o pgvector está em falta ou não pode ser ativado em
 2. <span class="ci-ui" data-key="PgvStepInstall">1. Instalar o pgvector no servidor</span>, quando o pgvector não está instalado: um separador por método — Windows,
    Debian/Ubuntu, RHEL/Fedora, macOS, Docker, um serviço de nuvem gerido e pedir ajuda a um assistente de IA — com
    <span class="ci-ui">Recomendado para este servidor: …</span> em primeiro lugar e os comandos para a versão do PostgreSQL detetada.
-   <span class="ci-ui" data-key="PgvOtherPlatforms">Outras plataformas (FreeBSD, Alpine, conda, compilar a partir do código-fonte): consulte as notas de instalação do pgvector:</span>
+   <span class="ci-ui" data-key="PgvOtherPlatforms">Outras plataformas (FreeBSD, Alpine, conda, compilar a partir do código-fonte): consulta as notas de instalação do pgvector:</span>
    contém uma ligação para o README do pgvector.
 3. <span class="ci-ui" data-key="PgvStepEnableNumbered">2. Ativá-lo para novas bases de dados de projeto</span>: <span class="ci-ui" data-key="PgvEnableHint">Como superutilizador, cria a extensão uma vez na base de dados template1. Cada nova base de dados é copiada de template1 e herda-a:</span> com o SQL, o comando `psql` para
    este servidor e uma consulta para verificar o resultado (<span class="ci-ui" data-key="PgvVerify">Verifica o resultado em template1:</span>). Quando o pgvector está instalado,
@@ -220,7 +220,7 @@ Quando é utilizado PostgreSQL, cada servidor tem um bloco <span class="ci-ui">S
 |---|---|
 | <span class="ci-ui">Pior caso: … ligações para … processos; o servidor aceita ….</span> | Não é necessário fazer nada. |
 | <span class="ci-ui" data-key="DbConnBudgetExceeded">O servidor pode ficar sem ligações</span> — <span class="ci-ui">No pior caso, … processos precisam de … ligações, mas o servidor aceita apenas … (max_connections menos as ligações reservadas). As novas ligações falham então com «too many clients».</span> | <span class="ci-ui" data-key="DbConnFixManagementPool">Reduz Maximum Pool Size na cadeia de ligação da base de dados de gestão (por exemplo Maximum Pool Size=20).</span> / <span class="ci-ui">Reduz ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (agora …) ou ContextIndex:Storage:PostgresMaxOpenDatabases (agora …).</span> / <span class="ci-ui">Aumenta max_connections no servidor (agora …) ou coloca à frente um pooler de ligações como o PgBouncer.</span> / <span class="ci-ui" data-key="DbConnFixProcesses">Executa menos processos do ContextIndex ao mesmo tempo contra este servidor.</span> |
-| <span class="ci-ui">… das … ligações disponíveis do servidor estão em uso agora.</span> | 80 % ou mais estão em uso: verifique os outros clientes do servidor. |
+| <span class="ci-ui">… das … ligações disponíveis do servidor estão em uso agora.</span> | 80 % ou mais estão em uso: verifica os outros clientes do servidor. |
 | <span class="ci-ui" data-key="DbConnServerUnavailable">Não foi possível ler as estatísticas de ligações do servidor. Os detalhes estão no registo do servidor.</span> | Verifica o registo do servidor. |
 
 Com as predefinições, um processo utiliza no máximo 14 bases de dados de projetos × (5 ligações em pool + 1) = 84 ligações para bases de dados de projetos
@@ -249,7 +249,7 @@ Com as predefinições, um processo utiliza no máximo 14 bases de dados de proj
   (`ContextIndex:Storage:LargeSqliteProjectChunks`, `LargeSqliteProjectSizeMb`).
 - **Privilégios mínimos.** Cria uma função de aprovisionamento com `CREATEDB` (sem ser superutilizador) e uma função de execução separada sem esse privilégio.
 - **Um PostgreSQL gerido na nuvem.** Modo TLS Exigir com validação de certificados, o certificado de raiz do fornecedor em
-  `<data>/certificates` e pgvector ativado; consulte [PostgreSQL](../installation/postgresql).
+  `<data>/certificates` e pgvector ativado; consulta [PostgreSQL](../installation/postgresql).
 
 ## Páginas relacionadas {#related-pages}
 

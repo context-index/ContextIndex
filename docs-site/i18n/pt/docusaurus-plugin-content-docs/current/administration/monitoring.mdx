@@ -102,7 +102,7 @@ também limita até quando as páginas de monitorização podem recuar ao aprese
 
 A estimativa de armazenamento também inclui dados mantidos por outras definições: eventos de utilização, o registo de auditoria, a utilização do Chat de IA e as conversas. A respetiva
 retenção encontra-se em [Definições](./settings) e nas definições do Chat de IA. As entradas de auditoria são mantidas para sempre, a menos que um administrador ative aí a
-retenção de auditoria (com confirmação dupla, consulte [Segurança e auditoria](./security-and-audit)). Os ficheiros de registo em disco têm os seus próprios limites em
+retenção de auditoria (com confirmação dupla, consulta [Segurança e auditoria](./security-and-audit)). Os ficheiros de registo em disco têm os seus próprios limites em
 [Observabilidade](./observability#local-log-store), também com a predefinição «manter para sempre».
 
 ## Limiares de alerta {#alert-thresholds}
@@ -205,7 +205,7 @@ As definições desta página ajustam a monitorização em tempo de execução. 
 | `ContextIndex:Monitoring:Enabled` | `true` | `false`: sem amostragem, sem análises de pedidos, sem alertas. |
 | `ContextIndex:Monitoring:InstanceName` | o nome do computador | Nome desta instância nas métricas. |
 | `ContextIndex:Monitoring:MaxSeriesPerMinute` | `5000` | Combinações distintas por minuto nas análises de pedidos; as restantes são agrupadas em `(other)`. |
-| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, sensores e interfaces de rede do monitor do sistema; consulte a [referência de configuração](./configuration-reference). |
+| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, sensores e interfaces de rede do monitor do sistema; consulta a [referência de configuração](./configuration-reference). |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | não definido | O endpoint OTLP para exportar métricas, rastreios e registos enquanto não houver um endpoint guardado em [Observabilidade](./observability#where-the-settings-come-from), que configura a exportação em tempo de execução (sem reinício). O Prometheus recebe as métricas por OTLP; não existe um endpoint `/metrics`. |
 
 ## Casos de utilização {#use-cases}

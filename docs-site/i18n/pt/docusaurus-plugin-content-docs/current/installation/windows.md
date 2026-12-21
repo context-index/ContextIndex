@@ -12,12 +12,12 @@ Esta página descreve a instalação a partir do arquivo da versão no **Windows
 
 ## Requisitos {#requirements}
 
-- Windows x64 ou Windows em ARM (ARM64). No Windows em ARM, use os ficheiros `win-arm64` em vez de `win-x64` (arquivo e MSI); todos os
+- Windows x64 ou Windows em ARM (ARM64). No Windows em ARM, usa os ficheiros `win-arm64` em vez de `win-x64` (arquivo e MSI); todos os
   passos são iguais. Aí, o chat de IA local é executado na CPU ([Windows ARM64 e Macs Intel](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - Não é necessário instalar o .NET: o arquivo contém o runtime.
 - Opcional: [Git for Windows](https://git-scm.com/download/win) no `PATH`, para indexação com suporte para Git (branches, commits, alterações sem
   commit, referências Git, espelhos remotos).
-- Opcional: um controlador de GPU atualizado para aceleração por GPU do Chat de IA local (consulte [Controladores da GPU](#gpu-drivers)).
+- Opcional: um controlador de GPU atualizado para aceleração por GPU do Chat de IA local (consulta [Controladores da GPU](#gpu-drivers)).
 
 ## Pacote de instalação (recomendado para um serviço) {#installer-package}
 
@@ -60,7 +60,7 @@ que a sua conta tem de conseguir ler e o chat de IA no CPU. O instalador recusa-
 não instalou: remove-o primeiro com `contextindex service uninstall`
 num terminal com privilégios elevados. O diretório de dados é mantido.
 
-**Atualização:** execute o MSI da nova versão; remove a versão antiga com o respetivo serviço, instala os novos ficheiros e volta a iniciar o
+**Atualização:** executa o MSI da nova versão; remove a versão antiga com o respetivo serviço, instala os novos ficheiros e volta a iniciar o
 serviço. O instalador recusa uma versão mais antiga. [Atualização](./upgrading#installer-packages) descreve os passos, e o atualizador
 da aplicação mostra apenas o comando ([Atualizações](../administration/updates)).
 
@@ -84,7 +84,7 @@ $actual   = (Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
 $expected -eq $actual   # True
 ```
 
-Recomendado: verifique a assinatura de `SHA256SUMS.txt` com cosign e, opcionalmente, a proveniência da compilação com a CLI do GitHub
+Recomendado: verifica a assinatura de `SHA256SUMS.txt` com cosign e, opcionalmente, a proveniência da compilação com a CLI do GitHub
 (`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`); ambos os comandos estão em
 [Verificar uma transferência](./verify-download#signature).
 
@@ -203,7 +203,7 @@ regra de firewall.
 ```
 
 ou define a variável de ambiente `ASPNETCORE_URLS`. Se a porta estiver ocupada, o arranque falha com um erro *address already in use* do
-servidor web; escolha outra porta.
+servidor web; escolhe outra porta.
 
 **Acesso a partir de outros computadores.** Isto transforma uma instalação pessoal num servidor. Prefira uma configuração de equipa adequada (modo Central por trás de um
 proxy inverso com HTTPS, consulta [Modos de implementação](../administration/deployment-modes)). Se, ainda assim, pretenderes experimentar numa rede de
@@ -219,7 +219,7 @@ confiança:
 
 ## Configuração {#configuration}
 
-As definições que não estão na interface web são chaves de configuração (consulte a
+As definições que não estão na interface web são chaves de configuração (consulta a
 [referência de configuração](../administration/configuration-reference)). No Windows, define-as como **variáveis de ambiente do utilizador**, com
 `__` como separador:
 

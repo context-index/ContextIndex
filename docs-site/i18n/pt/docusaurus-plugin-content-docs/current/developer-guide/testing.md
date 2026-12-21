@@ -65,7 +65,7 @@ repositório for público; até lá, a mesma verificação é executada localmen
 
 Os testes que precisam de algo que a máquina predefinida não tem são **ignorados com indicação do motivo** quando a respetiva variável não está definida (por exemplo,
 <span class="ci-msg">Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (with pgvector) connection string to run this test.</span>). Um
-teste ignorado não é um teste aprovado: indique no pull request quais os conjuntos de testes opcionais que foram executados.
+teste ignorado não é um teste aprovado: indica no pull request quais os conjuntos de testes opcionais que foram executados.
 
 ### Testes de PostgreSQL {#postgresql-tests}
 
@@ -105,7 +105,7 @@ base de dados com dados reais.
 | `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | Uma pasta com os ficheiros do Qwen3-VL 2B do catálogo (modelo e projetor); com `CONTEXTINDEX_TEST_VISION_IMAGE` (um PNG que mostra o número 4417): um modelo real lê uma imagem anexada. `CONTEXTINDEX_TEST_VISION_CPU=1` executa-o sem a GPU. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | Os testes de progresso do carregamento do modelo (`CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS` para os resultados). |
 
-Estes testes não transferem nada: coloque os ficheiros dos modelos nessa pasta (por exemplo, com a CLI, [`contextindex models`](../cli/models.md), ou
+Estes testes não transferem nada: coloca os ficheiros dos modelos nessa pasta (por exemplo, com a CLI, [`contextindex models`](../cli/models.md), ou
 a página *Modelos de IA locais* de uma instalação de teste).
 
 ### Medições, benchmarks e capturas de ecrã {#measurements-benchmarks-and-screenshots}
@@ -132,8 +132,8 @@ capturas de ecrã](./documentation.md)).
   ficheiros), mesmo quando o teste falhar.
 - **Sem atrasos fixos.** Nos testes de navegador, aguarda com asserções do Playwright (`Expect(…).ToHaveTextAsync`), nunca com `Task.Delay`.
   O `GotoAsync` da infraestrutura E2E aguarda pela interatividade do Blazor (`#ci-interactive[data-interactive=true]`). Nos testes de integração,
-  aguarde por uma condição com um tempo limite, e não por um período de tempo.
-- **Seletores.** Prefira seletores de função e de etiqueta (`GetByRole`, `GetByLabel`) com os textos da interface em inglês; adicione atributos `data-testid` aos
+  aguarda por uma condição com um tempo limite, e não por um período de tempo.
+- **Seletores.** Prefere seletores de função e de etiqueta (`GetByRole`, `GetByLabel`) com os textos da interface em inglês; adiciona atributos `data-testid` aos
   elementos estruturais que não tenham um nome acessível.
 - **O conjunto E2E falha perante erros inesperados na consola, pedidos falhados ou a faixa de erro do Blazor.** Corrige a causa em vez de filtrar
   a mensagem.
@@ -144,7 +144,7 @@ capturas de ecrã](./documentation.md)).
 - **Os testes dos analisadores** verificam números de linha exatos e o grau de certeza; quando um analisador mudar, incrementa a sua `Version` ([Analisadores e
   linguagens](./analyzers.md#where-the-code-is)).
 - **As falhas dos testes de navegador** produzem uma captura de ecrã da página completa e um rastreio do Playwright em
-  `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; abra um rastreio com
+  `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`; abre um rastreio com
   `pwsh tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright.ps1 show-trace <file>.trace.zip`.
 
 ## Testes instáveis {#flaky-tests}

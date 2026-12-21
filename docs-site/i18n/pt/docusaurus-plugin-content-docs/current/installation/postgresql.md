@@ -44,7 +44,7 @@ A instalação de pgvector em Windows, Debian/Ubuntu, Red Hat, macOS, Docker e s
 | Windows | o instalador EDB | compile-o com as ferramentas C++ do Visual Studio ([passos](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
 | macOS | Homebrew ou Postgres.app | `brew install pgvector`; o Postgres.app inclui-o |
 | Docker | a imagem `pgvector/pgvector:pg17` (ou outra versão principal) | incluído; a sobreposição Compose do ContextIndex prepara tudo ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
-| Serviço de nuvem gerido | o PostgreSQL 13+ do fornecedor | ative a extensão `vector` nas definições do fornecedor |
+| Serviço de nuvem gerido | o PostgreSQL 13+ do fornecedor | ativa a extensão `vector` nas definições do fornecedor |
 
 Substitui `17` pela tua versão principal. Qualquer versão a partir da 13 funciona; utiliza uma versão atual.
 
@@ -148,7 +148,7 @@ e volta a removê-la. <span class="ci-ui" data-key="SaveChanges">Guardar altera�
 Todas as verificações e mensagens com a respetiva solução: [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection). A própria
 página: [Ligações de base de dados](../administration/database-connections).
 
-Depois, escolha PostgreSQL como predefinição para novos projetos na secção *Novos projetos* da mesma página, ou por projeto no assistente
+Depois, escolhe PostgreSQL como predefinição para novos projetos na secção *Novos projetos* da mesma página, ou por projeto no assistente
 de projetos (<span class="ci-ui" data-key="KnowledgeDatabase">Base de dados de conhecimento</span>).
 
 ## O orçamento de ligações {#the-connection-budget}
@@ -164,10 +164,10 @@ O PostgreSQL aceita 100 ligações por predefinição (`max_connections`), 3 das
 este limite; nesse caso, as novas ligações falham com `sorry, too many clients already`. Ligações de base de dados apresenta o pior caso da tua configuração na
 secção *Ligações* (<span class="ci-ui" data-key="DbConnBudgetExceeded">O servidor pode ficar sem ligações</span>), indicando o que alterar:
 
-- defina `Maximum Pool Size=20` (ou semelhante) na cadeia de ligação da base de dados de gestão;
-- reduza `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `ContextIndex:Storage:PostgresMaxOpenDatabases`;
+- define `Maximum Pool Size=20` (ou semelhante) na cadeia de ligação da base de dados de gestão;
+- reduz `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `ContextIndex:Storage:PostgresMaxOpenDatabases`;
 - aumenta `max_connections` no servidor (a sobreposição Docker Compose define 200), ou coloca um gestor de pools como o PgBouncer à frente do servidor;
-- execute menos processos do ContextIndex ligados ao servidor ao mesmo tempo.
+- executa menos processos do ContextIndex ligados ao servidor ao mesmo tempo.
 
 ## Atualizações e cópias de segurança {#upgrades-and-backups}
 

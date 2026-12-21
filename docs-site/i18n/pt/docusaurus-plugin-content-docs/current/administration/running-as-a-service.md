@@ -35,7 +35,7 @@ o que o launchd precisa (abaixo).
 - **Um reinício pedido pela configuração inicial** (depois de escolher a base de dados) termina o processo com o código de saída `75`, e o gestor
   de serviços volta a iniciá-lo: no Windows, através das ações de recuperação com *ações de falha em falhas sem encerramento inesperado*
   (`sc.exe failureflag ContextIndex 1`); em systemd, através de `Restart=on-failure`. `service install` e a unidade de exemplo definem ambos. Um
-  serviço configurado sem estas definições permanece parado após esse passo: volte a iniciá-lo.
+  serviço configurado sem estas definições permanece parado após esse passo: volta a iniciá-lo.
 
 ## O token de configuração de um novo serviço {#the-setup-token-of-a-new-service}
 
@@ -61,7 +61,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 ```
 
 No Windows, executa `contextindex setup-token --new` com `ContextIndex__DataDirectory` definido como o diretório de dados do serviço, numa
-conta com permissão para o ler. Ou crie o administrador sem o navegador: `contextindex setup-admin <user>` (apresenta os
+conta com permissão para o ler. Ou cria o administrador sem o navegador: `contextindex setup-admin <user>` (apresenta os
 códigos de recuperação do administrador uma única vez). Detalhes: [Recuperação da palavra-passe → O token de configuração](./password-recovery#the-setup-token).
 
 ## Diretório de dados de um serviço {#data-directory-of-a-service}
@@ -212,9 +212,9 @@ apenas root possa ler (a unidade tem um `EnvironmentFile=-/etc/contextindex/cont
 
 - **As pastas de origem** têm de poder ser lidas pelo utilizador do serviço: `/srv/...` com permissões adequadas, ou concede-lhe acesso
   (`setfacl -R -m u:contextindex:rX /srv/repos`). Os diretórios pessoais permanecem apenas de leitura para esse utilizador e são frequentemente privados (modo `0750`).
-- **Porta e modo:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, … (consulte
+- **Porta e modo:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, … (consulta
   [Modos de implementação](./deployment-modes.mdx)).
-- **PostgreSQL na mesma máquina:** adicione `After=postgresql.service` à secção `[Unit]`.
+- **PostgreSQL na mesma máquina:** adiciona `After=postgresql.service` à secção `[Unit]`.
 
 ### Acesso à GPU {#gpu-access}
 

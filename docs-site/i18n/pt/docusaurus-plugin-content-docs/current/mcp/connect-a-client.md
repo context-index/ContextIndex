@@ -11,7 +11,7 @@ Esta página mostra como ligar um cliente MCP ao ContextIndex. A interface web g
 **Integrações e MCP**, preenchida com o endereço e o diretório de dados da tua instalação; esta página explica essa página
 e fornece os mesmos excertos para cada cliente, além de clientes que a página não apresenta.
 
-Antes de começar, escolha entre **local (stdio)** e **remoto (HTTP)**; a página [MCP](./index.md#local-or-remote) compara-os.
+Antes de começar, escolhe entre **local (stdio)** e **remoto (HTTP)**; a página [MCP](./index.md#local-or-remote) compara-os.
 
 ## A página Integrações e MCP {#the-integrations-mcp-page}
 
@@ -104,7 +104,7 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 ```
 
 Em seguida, executa `/mcp` no Claude Code e escolhe a autenticação: o navegador abre o início de sessão do ContextIndex e a
-[página de consentimento](./remote-mcp.md#consent). Isto requer um cliente OAuth registado ou o registo dinâmico de clientes; consulte
+[página de consentimento](./remote-mcp.md#consent). Isto requer um cliente OAuth registado ou o registo dinâmico de clientes; consulta
 [MCP remoto por HTTP](./remote-mcp.md#oauth).
 
 ## Claude Desktop e outros clientes JSON {#json-clients}
@@ -156,7 +156,7 @@ ContextIndex__DataDirectory = "<data directory>"
 
 Os caminhos do Windows são escritos como cadeias literais TOML entre aspas simples, tal como `codex mcp add` os escreve:
 `command = 'C:\ContextIndex\cli\contextindex.exe'`. O Codex aguarda 10 segundos pelo arranque de um servidor stdio; numa máquina lenta, adiciona
-`startup_timeout_sec = 30` à entrada (consulte [Problemas de ligação MCP](../troubleshooting/mcp-connection.md)).
+`startup_timeout_sec = 30` à entrada (consulta [Problemas de ligação MCP](../troubleshooting/mcp-connection.md)).
 
 **Remoto (Streamable HTTP).** O Codex lê a chave de API de uma variável de ambiente e envia-a como token bearer:
 
@@ -248,7 +248,7 @@ ficheiro do projeto se outras pessoas partilharem o repositório.
 ## A partir de um checkout do código-fonte {#from-source}
 
 O cliente local <span class="ci-ui" data-key="FromSource">A partir do código-fonte (dotnet run)</span> executa a CLI a partir de um clone do repositório; a página
-identifica-o como <span class="ci-ui" data-key="McpJsonFromSource">A partir de um checkout do código-fonte</span>. O caminho `src/ContextIndex.Cli` é relativo: inicie o agente na
+identifica-o como <span class="ci-ui" data-key="McpJsonFromSource">A partir de um checkout do código-fonte</span>. O caminho `src/ContextIndex.Cli` é relativo: inicia o agente na
 raiz do repositório ou substitui-o por um caminho absoluto.
 
 ```json title=".mcp.json"
@@ -315,7 +315,7 @@ Se o anfitrião web usar PostgreSQL, o servidor local precisa das mesmas defini�
 1. **Pede ao agente** que liste os projetos do ContextIndex. O agente chama `get_project_information` e responde com os teus projetos. No
    Claude Code, `/mcp` mostra o servidor como ligado, com as suas ferramentas (a [referência das ferramentas](./tools.md) lista-as); `claude mcp list` verifica todos os servidores.
 2. **Consulta as estatísticas.** A chamada aparece em <span class="ci-ui" data-key="Monitoring">Monitorização</span> → <span class="ci-ui" data-key="NavMcpAnalytics">Análise de
-   MCP</span> (administradores), com o transporte `stdio` ou `http`; consulte [Análise de MCP](../user-guide/mcp-analytics.mdx).
+   MCP</span> (administradores), com o transporte `stdio` ou `http`; consulta [Análise de MCP](../user-guide/mcp-analytics.mdx).
 3. **Testa o servidor local manualmente.** Deve arrancar sem erros e aguardar dados de entrada:
 
    ```bash
@@ -334,7 +334,7 @@ Se o anfitrião web usar PostgreSQL, o servidor local precisa das mesmas defini�
    ```
 
    A resposta é um fluxo de eventos: `event: message`, seguido de `data: {"result":{"tools":[…]}, …}`.
-5. **MCP Inspector**, a ferramenta de teste do protocolo, também funciona com ambos os transportes (`npx @modelcontextprotocol/inspector`): escolha
+5. **MCP Inspector**, a ferramenta de teste do protocolo, também funciona com ambos os transportes (`npx @modelcontextprotocol/inspector`): escolhe
    *Streamable HTTP* com o URL e um cabeçalho `Authorization`, ou *STDIO* com o comando `contextindex` e o argumento `mcp`.
 
 ## Problemas e soluções {#problems-and-solutions}

@@ -22,7 +22,7 @@ os clientes se autenticam, quais são os limites e o que significa cada erro.
 | Opção | `ContextIndex:RemoteMcp:Enabled` (predefinição: `true`). Quando é `false`, `/mcp` não existe e a página Programadores mostra um aviso. |
 
 O URL base é `ContextIndex:PublicBaseUrl` quando está definido; caso contrário, é o esquema e o anfitrião do pedido. Atrás de um proxy inverso, define
-`PublicBaseUrl` (e os proxies de confiança) para que os metadados OAuth e os excertos gerados indiquem o endereço público; consulte
+`PublicBaseUrl` (e os proxies de confiança) para que os metadados OAuth e os excertos gerados indiquem o endereço público; consulta
 [Modos de implementação](../administration/deployment-modes.mdx).
 
 ## Quem pode utilizá-lo {#authentication}
@@ -253,7 +253,7 @@ diretamente deve fazer o mesmo. Para clientes que se inicializam, o `/mcp` usa s
 1. **Envia primeiro `initialize`.** Não envies `Mcp-Session-Id` com ele. A resposta traz um cabeçalho `Mcp-Session-Id`: guarda o seu valor.
 2. **Envia `notifications/initialized`** com o cabeçalho de sessão e, depois, os teus pedidos.
 3. **Envia `Mcp-Session-Id` e `MCP-Protocol-Version` em cada pedido seguinte.** Usa a versão do protocolo que enviaste em `initialize`.
-4. **Com `404`, a sessão expirou** (ou o servidor foi reiniciado): execute `initialize` novamente e use o novo ID de sessão.
+4. **Com `404`, a sessão expirou** (ou o servidor foi reiniciado): executa `initialize` novamente e usa o novo ID de sessão.
 
 Um pedido sem `MCP-Protocol-Version` e sem sessão é aceite para as chamadas `tools/list`, `tools/call` e `ping`, por isso o `curl` de uma
 linha de [Ligar um agente de programação](./connect-a-client.md) continua a funcionar. Os scripts que enviam o cabeçalho têm de se inicializar.
@@ -313,11 +313,11 @@ print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  
 ```
 
 A resposta é um fluxo de eventos, como descrito em [Ligar um agente de programação](./connect-a-client.md). Fecha uma sessão de que já
-não precise com `DELETE /mcp` e o cabeçalho `Mcp-Session-Id`.
+não precises com `DELETE /mcp` e o cabeçalho `Mcp-Session-Id`.
 
 ## Erros {#errors}
 
-Os problemas com o próprio pedido são estados HTTP; os problemas dentro de uma chamada de ferramenta são **resultados da ferramenta** com `isError: true` (consulte a
+Os problemas com o próprio pedido são estados HTTP; os problemas dentro de uma chamada de ferramenta são **resultados da ferramenta** com `isError: true` (consulta a
 [referência das ferramentas](./tools.md#errors)).
 
 | Estado | Quando | O que fazer |

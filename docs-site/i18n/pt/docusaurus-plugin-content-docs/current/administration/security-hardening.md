@@ -31,29 +31,29 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 
 ### Rede e TLS {#network-and-tls}
 
-- Execute no **modo Central**: `ContextIndex__DeploymentMode=Central` ([Modos Local e Central](./deployment-modes)).
+- Executa no **modo Central**: `ContextIndex__DeploymentMode=Central` ([Modos Local e Central](./deployment-modes)).
 - Disponibiliza apenas **HTTPS**. Termina o TLS num proxy inverso (nginx, Traefik, IIS, um balanceador de carga na nuvem) ou fornece um certificado ao Kestrel
   (`Kestrel:Certificates:Default:Path`).
 - Se estiveres por trás de um proxy, inclui-o em `ContextIndex__TrustedProxies__0` ou `ContextIndex__TrustedNetworks__0` (CIDR). Define
   `ContextIndex__AllowInsecureHttp=true` **apenas** quando o proxy comunicar com o ContextIndex através de HTTP sem encriptação numa rede privada.
-- Defina `ContextIndex__PublicBaseUrl` com o endereço externo. Esta definição fixa o emissor OAuth e o recurso MCP; sem ela, são obtidos
+- Define `ContextIndex__PublicBaseUrl` com o endereço externo. Esta definição fixa o emissor OAuth e o recurso MCP; sem ela, são obtidos
   a partir do cabeçalho `Host` do pedido.
-- Defina `AllowedHosts` com os nomes do servidor (por exemplo, `contextindex.example.org`) para que os pedidos dirigidos a outros nomes de anfitrião sejam recusados.
+- Define `AllowedHosts` com os nomes do servidor (por exemplo, `contextindex.example.org`) para que os pedidos dirigidos a outros nomes de anfitrião sejam recusados.
 - Não exponha o servidor à Internet a menos que seja necessário; uma VPN ou uma rede interna é a opção mais segura por predefinição.
 
 ### Início de sessão e acesso {#sign-in-and-access}
 
-- Utilize o fornecedor de identidade da empresa ([Início de sessão único](./single-sign-on)) e mapeie os grupos para funções (`AdministratorGroups`,
+- Utiliza o fornecedor de identidade da empresa ([Início de sessão único](./single-sign-on)) e mapeia os grupos para funções (`AdministratorGroups`,
   `MaintainerGroups`). Mantém `AutoProvisionUsers` ativado apenas se todos os membros do diretório puderem iniciar sessão como Leitor.
 - Mantém um número reduzido de administradores, atribui aos responsáveis de manutenção a permissão *Gerir* apenas nos respetivos projetos e concede a permissão *Ler* por projeto ou grupo,
   em vez de a conceder para todos os projetos ([Utilizadores e acesso](./users-and-access)).
 - Para as contas locais, exija um segundo fator pelo menos aos administradores em [Métodos de início de sessão](./sign-in-methods); prefira chaves de acesso e
-  aplicações de autenticação e deixe o SMS desativado, a menos que não exista uma opção melhor. Disponibilize HTTPS com um nome de anfitrião para que as chaves de acesso funcionem e defina o
+  aplicações de autenticação e deixa o SMS desativado, a menos que não exista uma opção melhor. Disponibiliza HTTPS com um nome de anfitrião para que as chaves de acesso funcionem e define o
   identificador da entidade confiadora (`PublicBaseUrl` ou `ContextIndex:Passkeys`) antes de os utilizadores registarem chaves de acesso.
 - Configura e testa o e-mail ([Notificações](./notifications#e-mail-smtp)) para que os utilizadores possam repor as palavras-passe esquecidas por si próprios e mantém pelo
   menos dois administradores que tenham guardado os seus códigos de recuperação ([Recuperação da palavra-passe](./password-recovery)).
-- Conclua a configuração inicial imediatamente após a instalação: até esse momento, o token de configuração no registo do servidor é a chave de acesso à instalação.
-- Defina `ContextIndex:Oidc:MaxSessionLifetime` com uma duração suficientemente curta para que a remoção de membros dos grupos produza efeito (um dia por predefinição).
+- Conclui a configuração inicial imediatamente após a instalação: até esse momento, o token de configuração no registo do servidor é a chave de acesso à instalação.
+- Define `ContextIndex:Oidc:MaxSessionLifetime` com uma duração suficientemente curta para que a remoção de membros dos grupos produza efeito (um dia por predefinição).
 - Deixa `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` desativado e regista explicitamente os clientes MCP
   ([Clientes OAuth](./oauth-clients)).
 - Pede aos utilizadores que atribuam às chaves de API uma data de expiração e uma restrição de projeto, e que as mantenham apenas de leitura, a menos que um script tenha de alterar algo
@@ -68,28 +68,28 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
   pastas dedicadas aos clones, em vez de diretórios pessoais.
 - Para espelhos remotos, restringe os anfitriões com `ContextIndex:Git:AllowedRemoteHosts` e utiliza uma chave de implementação através de
   `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`), nunca uma chave pessoal.
-- Execute o ContextIndex como proprietário dos repositórios, em vez de definir `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
-- Mantenha a política de worktrees em *Automático*: bloqueia projetos que misturam worktrees de um mesmo repositório no modo Central
+- Executa o ContextIndex como proprietário dos repositórios, em vez de definir `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
+- Mantém a política de worktrees em *Automático*: bloqueia projetos que misturam worktrees de um mesmo repositório no modo Central
   ([Definições](./settings#indexing-defaults)).
 - Agente cliente: coloca o armazenamento de conteúdo (`ContextIndex:ClientAgents:StorageDirectory`) num volume encriptado e faz a cópia de segurança com o diretório de dados; contém o código-fonte sincronizado de todos os funcionários. Cada utilizador tem uma área própria, com o nome de um hash com chave do seu id, e nenhum pedido revela o que outro utilizador armazena ([Protocolo de sincronização do agente cliente](../developer-guide/client-agent-protocol#isolation)).
 
 ### Bases de dados {#databases}
 
-- Utilize PostgreSQL para um servidor de equipa, com uma função própria para o ContextIndex, em vez do superutilizador.
+- Utiliza PostgreSQL para um servidor de equipa, com uma função própria para o ContextIndex, em vez do superutilizador.
 - Para as bases de dados dos projetos, utiliza uma função de aprovisionamento com `CREATEDB` (sem privilégios de superutilizador) e uma **função de execução** separada sem essa permissão
   ([Ligações de base de dados](./database-connections)). O ContextIndex lê e escreve nas bases de dados dos projetos apenas com a função de execução.
 - Encripte a ligação ao servidor de base de dados: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> em *Exigir* com
   <span class="ci-ui" data-key="CertificateValidation">Validação de certificados</span> em *Autoridade de certificação e nome do anfitrião*, e o certificado de raiz do servidor em
   `<data>/certificates` quando não estiver no arquivo de certificados fidedignos do sistema.
-- Mantenha a cadeia de ligação numa variável de ambiente ou num cofre de segredos, nunca em `appsettings.json` sob controlo de versões.
-- Mantenha `ContextIndex:Database:Migrations:AutomaticUpgrade` em `Safe`, para que um esquema PostgreSQL só seja atualizado depois de confirmar uma
+- Mantém a cadeia de ligação numa variável de ambiente ou num cofre de segredos, nunca em `appsettings.json` sob controlo de versões.
+- Mantém `ContextIndex:Database:Migrations:AutomaticUpgrade` em `Safe`, para que um esquema PostgreSQL só seja atualizado depois de confirmares uma
   cópia de segurança.
 
 ### Segredos e o conjunto de chaves {#secrets-and-the-key-ring}
 
 - Restrinja o [diretório de dados](./data-directory) à conta do serviço: contém a base de dados, os espelhos e o conjunto de chaves.
 - No Linux e no macOS, configura `ContextIndex:DataProtection:CertificatePath` (PFX) para que o conjunto de chaves seja encriptado em repouso. No Windows,
-  o DPAPI protege-o para a conta do serviço; mantenha essa conta ao migrar.
+  o DPAPI protege-o para a conta do serviço; mantém essa conta ao migrar.
 - Opcionalmente, atribui certificados próprios ao servidor OAuth (`ContextIndex:OAuth:SigningCertificatePath`,
   `…:EncryptionCertificatePath`).
 - Faz uma cópia de segurança de `keys/` juntamente com as bases de dados e mantém as cópias de segurança tão seguras como o próprio servidor: contêm o conjunto de chaves.
@@ -100,7 +100,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
   estatísticas de utilização desativadas ([Estatísticas de utilização anónimas](./usage-statistics), ou `ContextIndex:UsageStatistics:Endpoint` definido com um
   valor vazio), e `ContextIndex:Models:DownloadBaseUrl` e `ContextIndex:Chat:DownloadBaseUrl` a apontar para um espelho interno.
 - Restrinja as transferências de modelos a anfitriões em que confia (`ContextIndex:Chat:AllowedDownloadHosts`).
-- Utilize endpoints HTTPS para webhooks e TLS para SMTP ([Notificações](./notifications)).
+- Utiliza endpoints HTTPS para webhooks e TLS para SMTP ([Notificações](./notifications)).
 - O ONNX Runtime, que executa os modelos de embedding locais, recolhe por predefinição, nas suas compilações oficiais, dados de utilização para a Microsoft. O ContextIndex desativa esta recolha antes de o ONNX Runtime arrancar em Linux e macOS e nas compilações para Windows com o runtime de CPU. A compilação predefinida para Windows (DirectML) não tem esse interruptor: o seu evento de arranque (versão do runtime, CPU, memória) continua a ser escrito no rastreio de eventos do Windows; os eventos seguintes estão desativados.
 
 ### Plugins {#plugins}
@@ -116,7 +116,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 - Revê o [registo de auditoria](./security-and-audit) regularmente e define a *Retenção de auditoria* de acordo com a tua política
   ([Definições](./settings#privacy-and-retention)).
 - Mantém *Registar o texto das consultas de pesquisa* desativado a menos que seja necessário: as consultas podem conter termos sensíveis.
-- Mantenha o ContextIndex atualizado: mantenha a verificação de atualizações ativada (a predefinição) ou acompanhe as versões ([Atualizações](./updates)).
+- Mantém o ContextIndex atualizado: mantém a verificação de atualizações ativada (a predefinição) ou acompanha as versões ([Atualizações](./updates)).
 
 ## Páginas relacionadas {#related-pages}
 
