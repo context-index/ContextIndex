@@ -1,6 +1,6 @@
 ---
 title: "Utilisateurs : setup-admin, setup-token, reset-password, reset-sign-in-methods, unlock"
-description: "Créez le premier administrateur sans navigateur, émettez un nouveau jeton de configuration, réinitialisez un mot de passe oublié ou des méthodes de connexion perdues et levez un verrouillage de connexion en ligne de commande."
+description: "Crée le premier administrateur sans navigateur, émets un nouveau jeton de configuration, réinitialise un mot de passe oublié ou des méthodes de connexion perdues et lève un verrouillage de connexion en ligne de commande."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -22,7 +22,7 @@ contextindex unlock <user>
 `reset-password`, `unlock` et `reset-sign-in-methods` existent aussi sous forme de commandes `users …` ([référence des commandes](./reference.mdx#users)), qui
 fonctionnent également avec un serveur en cours d'exécution.
 
-Comme toutes les commandes, elles acceptent `--data <folder>` pour le répertoire de données ([Référence CLI](./index.md)). Exécutez-les avec le compte qui
+Comme toutes les commandes, elles acceptent `--data <folder>` pour le répertoire de données ([Référence CLI](./index.md)). Exécute-les avec le compte qui
 exécute l'hôte web, en utilisant son répertoire de données : sinon, elles modifient une autre installation, peut-être vide.
 
 ## Mots de passe {#passwords}
@@ -31,16 +31,16 @@ exécute l'hôte web, en utilisant son répertoire de données : sinon, elles m
 définie ; sinon, elles le demandent dans le terminal sans afficher les caractères saisis (Retour arrière fonctionne, Entrée termine la saisie).
 
 - Invites : <span class="ci-msg">Administrator password (min. 12 characters):</span> et <span class="ci-msg">New password (min. 12
-  characters):</span>. Le mot de passe est demandé **une seule fois** ; il n'y a pas de confirmation, saisissez-le donc avec soin.
+  characters):</span>. Le mot de passe est demandé **une seule fois** ; il n'y a pas de confirmation, saisis-le donc avec soin.
 - Lorsque l'entrée est redirigée (un script, un pipe, `docker compose exec -T`), aucune invite ne s'affiche et la commande s'arrête avec
   <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - Les règles de mot de passe sont les mêmes que dans l'application web : au moins **12 caractères**, dont au moins **4 caractères différents** ; aucune
   catégorie de caractères n'est imposée. Une longue phrase secrète convient.
 
-:::warning[Ne laissez pas le mot de passe dans l'historique ni dans les journaux]
+:::warning[Ne laisse pas le mot de passe dans l'historique ni dans les journaux]
 
-Une variable d'environnement définie en ligne de commande se retrouve dans l'historique du shell. Privilégiez l'invite dans les sessions interactives ; dans les scripts,
-lisez la valeur depuis un coffre de secrets, puis supprimez la variable.
+Une variable d'environnement définie en ligne de commande se retrouve dans l'historique du shell. Privilégie l'invite dans les sessions interactives ; dans les scripts,
+lis la valeur depuis un coffre de secrets, puis supprime la variable.
 
 :::
 
@@ -73,21 +73,21 @@ If you forget your password, you can reset it only with one of these codes (each
 A reset link by e-mail exists only when e-mail (SMTP) is set up under Administration > Notifications.
 ```
 
-Ensuite, l'application web affiche la page de connexion à la place de la page de configuration ; le jeton de configuration n'est plus nécessaire. Dans les scripts, enregistrez les codes
-dans votre coffre de secrets plutôt que dans un journal de compilation.
+Ensuite, l'application web affiche la page de connexion à la place de la page de configuration ; le jeton de configuration n'est plus nécessaire. Dans les scripts, enregistre les codes
+dans ton coffre de secrets plutôt que dans un journal de compilation.
 
 :::info[Ce que la configuration dans le navigateur aurait également demandé]
 
 `setup-admin` crée uniquement le compte. Les autres choix de la configuration au premier démarrage conservent leurs valeurs par défaut : la base de données est celle que la CLI
 [utilise toujours](./index.md#the-database) (définie par la configuration, sinon enregistrée dans `database.json`, sinon SQLite dans le répertoire de données), et les autres paramètres se
-modifient ensuite sous *Administration*. Pour utiliser PostgreSQL dès le départ, définissez `ContextIndex__Database__Provider` et
+modifient ensuite sous *Administration*. Pour utiliser PostgreSQL dès le départ, définis `ContextIndex__Database__Provider` et
 `ContextIndex__Database__ConnectionString` pour la CLI et l'application web avant d'exécuter `setup-admin`.
 
 :::
 
 | Message | Code de sortie | Cause et solution |
 |---|---|---|
-| <span class="ci-msg">error: An administrator already exists.</span> | `2` | L'installation compte déjà des utilisateurs. Connectez-vous ou utilisez `reset-password`. |
+| <span class="ci-msg">error: An administrator already exists.</span> | `2` | L'installation compte déjà des utilisateurs. Connecte-toi ou utilise `reset-password`. |
 | <span class="ci-msg">error: Validation failed: password: Passwords must be at least 12 characters.</span> | `2` | Mot de passe trop court. Les autres règles de mot de passe sont signalées de la même manière, par exemple <span class="ci-msg">Passwords must use at least 4 different characters.</span> |
 | <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span> | `2` | Aucun terminal disponible pour l'invite. |
 
@@ -120,7 +120,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 | Message | Code de sortie | Cause |
 |---|---|---|
-| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | La configuration est terminée ; connectez-vous. |
+| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | La configuration est terminée ; connecte-toi. |
 
 ## reset-password {#reset-password}
 
@@ -129,7 +129,7 @@ déconnectées (l'estampille de sécurité change), et la réinitialisation est 
 
 Sortie : <span class="ci-msg">Password reset; the account is unlocked and existing sessions are signed out.</span> Pour un compte local,
 également <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> Les seconds
-facteurs et les clés d'accès sont conservés ; consultez [reset-sign-in-methods](#reset-sign-in-methods).
+facteurs et les clés d'accès sont conservés ; consulte [reset-sign-in-methods](#reset-sign-in-methods).
 
 | Message | Code de sortie | Cause |
 |---|---|---|
@@ -185,7 +185,7 @@ Sortie : <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> La commande 
 ## Qui peut exécuter ces commandes {#who-may-run-these-commands}
 
 Toute personne pouvant exécuter la CLI avec un accès au répertoire de données et à la base de données. C'est un choix de conception : ces commandes permettent de récupérer l'accès
-lorsqu'aucun administrateur ne peut se connecter. Protégez le répertoire de données (et les identifiants PostgreSQL) en conséquence ; consultez
+lorsqu'aucun administrateur ne peut se connecter. Protège le répertoire de données (et les identifiants PostgreSQL) en conséquence ; consulte
 [Sécurité et audit](../administration/security-and-audit.mdx).
 
 ## Pages connexes {#related-pages}

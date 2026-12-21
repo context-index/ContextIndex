@@ -188,7 +188,7 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
   - **Espanhol**: «tú» (imperativos «Elige», «Introduce», «Haz clic», «Consulta»; «puedes», «tu proyecto»; na negativa «No cierres»;
     «¿Quieres…?», «Asegúrate», «Inténtalo»). Nunca «usted», «Elija», «Haga clic», «¿Desea…?», «Asegúrese». «Su» mantém-se quando significa
     «seu», «sua» ou «deles».
-  - **Francês** (em conversão): «tu» («Sélectionne», «tu peux», «ton projet»), nunca «vous», «votre» nem imperativos em «-ez».
+  - **Francês**: «tu» («Sélectionne», «tu peux», «ton projet»), nunca «vous», «votre» nem imperativos em «-ez».
   - **Português** (europeu, em conversão): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), nunca «você», «o seu»
     referido ao leitor nem o imperativo da terceira pessoa («Selecione»).
   - **Grego** (em conversão): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), nunca «εσείς», «σας» nem «Επιλέξτε».

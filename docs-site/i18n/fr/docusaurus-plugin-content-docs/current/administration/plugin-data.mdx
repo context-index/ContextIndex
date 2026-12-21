@@ -14,7 +14,7 @@ ContextIndex : notes d'un agent, références de règles, résultats d'analyse.
 PostgreSQL) ; elles sont donc sauvegardées, restaurées et déplacées avec elle. Chaque entrée appartient à **un plugin** et soit au **plugin
 entier**, soit à **un projet** ; un plugin ne voit jamais les entrées d'un autre plugin.
 
-Ouvrez-le sous **Développeurs → Plugins**, section <span class="ci-ui" data-key="PluginDataTitle">Données des plugins</span> (adresse
+Ouvre-le sous **Développeurs → Plugins**, section <span class="ci-ui" data-key="PluginDataTitle">Données des plugins</span> (adresse
 `/admin/plugins#plugin-data`). Seuls les administrateurs la voient.
 
 <Screenshot
@@ -111,7 +111,7 @@ valeurs JSON dans `json`, les valeurs binaires en Base64 dans `base64`. Chaque e
 
 <span class="ci-ui" data-key="PluginDataDelete">Supprimer les données</span> supprime, après confirmation, toutes les données d'un plugin,
 ou celles d'un projet depuis sa ligne. Cela fonctionne quel que soit l'état de la licence et que le plugin soit installé ou non. C'est
-irréversible : exportez donc les données d'abord. Chaque suppression est auditée avec le nombre d'entrées et la taille (`plugin.data.purged`).
+irréversible : exporte donc les données d'abord. Chaque suppression est auditée avec le nombre d'entrées et la taille (`plugin.data.purged`).
 
 À partir de la version 1.7 de l’API des plugins, un plugin peut supprimer une entrée en passant l’`ETag` qu’il a lu à `IPluginDataStore.DeleteAsync`.
 La base de données ne supprime l’entrée que si la version correspond toujours. L’appel renvoie `true` si la suppression réussit et `false` si l’entrée

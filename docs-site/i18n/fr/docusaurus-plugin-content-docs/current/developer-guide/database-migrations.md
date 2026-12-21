@@ -31,7 +31,7 @@ modifient un schéma :
 | Hôte web (`AutomaticUpgrade=Always`) | créée | mise à niveau (PostgreSQL sans sauvegarde ContextIndex, avec consignation dans les journaux) | refus |
 | Hôte web (`AutomaticUpgrade=Never`) | refus | refus | refus |
 | `contextindex migrate` | créée | SQLite : après une sauvegarde vérifiée (`--skip-backup` permet de l'omettre) ; PostgreSQL : nécessite `--confirm-backup` | refus |
-| Autres commandes CLI | créée | refus (« exécutez `contextindex migrate` ») | refus |
+| Autres commandes CLI | créée | refus (« exécute `contextindex migrate` ») | refus |
 | `contextindex mcp` (stdio) | refus | refus | refus |
 
 Déroulement d'une mise à niveau :
@@ -63,9 +63,9 @@ Toute modification du modèle EF Core nécessite une migration pour **les deux**
 (`SqliteDesignTimeFactory`, `PostgreSqlDesignTimeFactory`) ; le projet du fournisseur est donc aussi le projet de démarrage, et aucune base de données n'est
 nécessaire pour créer une migration.
 
-1. Restaurez les outils locaux une seule fois : `dotnet tool restore` (cette commande installe `dotnet-ef` 11.0.0 à partir de `dotnet-tools.json`).
-2. Modifiez le modèle (`ContextIndexDbContext` et sa configuration des entités dans `ContextIndex.Infrastructure`).
-3. Ajoutez la migration avec **le même nom** pour les deux fournisseurs :
+1. Restaure les outils locaux une seule fois : `dotnet tool restore` (cette commande installe `dotnet-ef` 11.0.0 à partir de `dotnet-tools.json`).
+2. Modifie le modèle (`ContextIndexDbContext` et sa configuration des entités dans `ContextIndex.Infrastructure`).
+3. Ajoute la migration avec **le même nom** pour les deux fournisseurs :
 
    ```bash
    dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.Sqlite
@@ -75,14 +75,14 @@ nécessaire pour créer une migration.
    Les fichiers sont placés dans le dossier `Migrations` du projet du fournisseur (migration, fichier de conception et instantané du modèle mis à jour). Les identifiants diffèrent
    de quelques secondes entre les fournisseurs (par exemple `20261122170304_UsageBuckets` et `20261122170337_UsageBuckets`) ; ce comportement est
    normal.
-4. **Ajoutez l'en-tête de licence aux fichiers générés.** `dotnet ef` écrit la migration, son fichier designer et l'instantané du modèle sans cet en-tête, et la vérification de licence (`LicenceHeaderTests` et CI) échoue sinon. Exécutez le script d'en-têtes à la racine du dépôt ; il ajoute l'en-tête aux nouveaux fichiers et met à jour la plage d'années de l'instantané modifié :
+4. **Ajoute l'en-tête de licence aux fichiers générés.** `dotnet ef` écrit la migration, son fichier designer et l'instantané du modèle sans cet en-tête, et la vérification de licence (`LicenceHeaderTests` et CI) échoue sinon. Exécute le script d'en-têtes à la racine du dépôt ; il ajoute l'en-tête aux nouveaux fichiers et met à jour la plage d'années de l'instantané modifié :
 
    ```bash
    pwsh scripts/licence-headers.ps1
    # or: python3 tools/release/licence_headers.py
    ```
 
-5. Vérifiez que les deux instantanés correspondent au modèle :
+5. Vérifie que les deux instantanés correspondent au modèle :
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -90,8 +90,8 @@ nécessaire pour créer une migration.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` répertorie les migrations d'un fournisseur sans base de données.
-6. **Enregistrez l'historique des migrations** (section suivante) et incluez le fichier `migration-history.json` dans le même commit que les migrations.
-7. Exécutez les tests de mise à niveau (ci-dessous), également sur PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, voir [Tests](./testing.md#postgresql-tests)).
+6. **Enregistre l'historique des migrations** (section suivante) et inclus le fichier `migration-history.json` dans le même commit que les migrations.
+7. Exécute les tests de mise à niveau (ci-dessous), également sur PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, voir [Tests](./testing.md#postgresql-tests)).
 
 ### L'historique enregistré des migrations {#the-recorded-migration-history}
 
@@ -109,16 +109,16 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 
 Lorsque la variable est définie, le test écrit les empreintes de toutes les migrations dans le fichier source
 `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` et est signalé comme ignoré avec le message
-<span class="ci-msg">Recorded N migration hashes in …</span>. Exécutez-le à nouveau sans la variable : il doit réussir. Examinez le diff du
+<span class="ci-msg">Recorded N migration hashes in …</span>. Exécute-le à nouveau sans la variable : il doit réussir. Examine le diff du
 fichier JSON : seules les nouvelles entrées doivent apparaître.
 
 Les messages du test et leur signification :
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Une migration n'a pas encore d'empreinte enregistrée. | Enregistrez-la comme indiqué ci-dessus et incluez le fichier dans un commit. |
-| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Une migration publiée a été modifiée, ou une mise à jour d'EF Core génère un SQL différent. | Annulez la modification et ajoutez une nouvelle migration. Après une mise à jour d'EF Core, examinez les différences du SQL avant de réenregistrer les empreintes. |
-| <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Une migration publiée a été supprimée ou renommée. | Restaurez-la. |
+| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Une migration n'a pas encore d'empreinte enregistrée. | Enregistre-la comme indiqué ci-dessus et inclus le fichier dans un commit. |
+| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Une migration publiée a été modifiée, ou une mise à jour d'EF Core génère un SQL différent. | Annule la modification et ajoute une nouvelle migration. Après une mise à jour d'EF Core, examine les différences du SQL avant de réenregistrer les empreintes. |
+| <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Une migration publiée a été supprimée ou renommée. | Restaure-la. |
 
 Les informations de suivi propres à EF Core ne font pas partie de la comparaison : le script qui crée `__EFMigrationsHistory` et la version d'EF Core écrite
 dans la ligne d'historique sont normalisés sous la forme utilisée lors de l'enregistrement des entrées (EF Core 10.0.15). Une mise à jour d'EF Core laisse donc les
@@ -133,21 +133,21 @@ copie figée et que les deux fournisseurs concordent sur `KnowledgeSchemaVersion
 
 Le schéma de connaissances est défini directement en SQL propre à chaque fournisseur, et non par un modèle EF Core :
 
-1. Ne modifiez jamais `SqliteKnowledgeSchema.V1` ni `PostgresKnowledgeSchema.V1` (figés, vérifiés par empreinte).
-2. Ajoutez un `KnowledgeSchemaStep(FromVersion, Sql)` à `SqliteKnowledgeSchema.Steps` **et** à `PostgresKnowledgeSchema.Steps` (l'étape à
+1. Ne modifie jamais `SqliteKnowledgeSchema.V1` ni `PostgresKnowledgeSchema.V1` (figés, vérifiés par empreinte).
+2. Ajoute un `KnowledgeSchemaStep(FromVersion, Sql)` à `SqliteKnowledgeSchema.Steps` **et** à `PostgresKnowledgeSchema.Steps` (l'étape à
    l'indice *i* fait passer de la version *i*+1 à la version *i*+2).
-3. Augmentez `KnowledgeSchemaVersion.Current`.
+3. Augmente `KnowledgeSchemaVersion.Current`.
 
 Les étapes s'exécutent dans une seule transaction par base de données, après la sauvegarde vérifiée décrite ci-dessus. Les tables de connaissances partagées de la base de données
-de gestion sont mises à niveau par les mêmes étapes. Testez la mise à niveau avec `KnowledgeSchemaUpgradeTests` (cette classe couvre déjà le mécanisme avec une
+de gestion sont mises à niveau par les mêmes étapes. Teste la mise à niveau avec `KnowledgeSchemaUpgradeTests` (cette classe couvre déjà le mécanisme avec une
 étape de test : refus des versions plus récentes et invalides, processus responsables, sauvegarde, concurrence, atomicité).
 
 ## Règles de modification des schémas {#policy}
 
-- **Ne modifiez, ne renommez, ne réordonnez et ne supprimez jamais une migration publiée.** Ajoutez-en une nouvelle.
-- **Les migrations ne doivent pas faire référence à du code susceptible de changer ultérieurement.** Copiez le SQL dans la migration, comme le fait `KnowledgeSchemaV1` avec sa
-  constante `FrozenV1` ; n'appelez pas les classes actuelles du schéma ni le modèle EF actuel depuis une migration.
-- **Privilégiez les modifications additives et rétrocompatibles** (nouvelles tables, colonnes acceptant les valeurs nulles), afin qu'une mise à jour progressive (anciennes et nouvelles instances utilisant une même
+- **Ne modifie, ne renomme, ne réordonne et ne supprime jamais une migration publiée.** Ajoutes-en une nouvelle.
+- **Les migrations ne doivent pas faire référence à du code susceptible de changer ultérieurement.** Copie le SQL dans la migration, comme le fait `KnowledgeSchemaV1` avec sa
+  constante `FrozenV1` ; n'appelle pas les classes actuelles du schéma ni le modèle EF actuel depuis une migration.
+- **Privilégie les modifications additives et rétrocompatibles** (nouvelles tables, colonnes acceptant les valeurs nulles), afin qu'une mise à jour progressive (anciennes et nouvelles instances utilisant une même
   base de données pendant un moment) et un retour arrière rapide par restauration d'une sauvegarde restent possibles. Une version dont la migration n'est pas rétrocompatible le précise dans
   les notes de version ([CHANGELOG](https://github.com/context-index/ContextIndex/blob/main/CHANGELOG.md)).
 - **Les migrations de données doivent être idempotentes** et ne doivent pas dépendre du modèle EF actuel.
@@ -166,7 +166,7 @@ de gestion sont mises à niveau par les mêmes étapes. Testez la mise à niveau
 | `PostgresManagementUpgradeTests` | Les règles de mise à niveau sur PostgreSQL (nécessite `CONTEXTINDEX_TEST_POSTGRES`). |
 | `KnowledgeSchemaUpgradeTests` | Les versions du schéma de connaissances des bases de données de projet et des tables partagées (avec une étape de test). |
 
-Lorsqu'une nouvelle table doit conserver ses données au fil des mises à niveau, étendez `UpgradeTestHost.PopulateAsync`
+Lorsqu'une nouvelle table doit conserver ses données au fil des mises à niveau, étends `UpgradeTestHost.PopulateAsync`
 (`tests/ContextIndex.IntegrationTests/Upgrades/UpgradeTestHost.cs`) : les tests de mise à niveau la remplissent alors à chaque migration antérieure et vérifient
 son contenu ensuite.
 

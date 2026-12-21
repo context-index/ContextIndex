@@ -14,10 +14,10 @@ en vecteur, afin que la [recherche](./search) et le [chat IA](./ai-chat) trouven
 dans ContextIndex sur le CPU ou, lorsque cela est pris en charge, sur un GPU ([Matériel](#hardware)), hors ligne une fois téléchargés ; des modèles sur serveur (Ollama, LM Studio et d'autres serveurs compatibles OpenAI)
 peuvent également être ajoutés.
 
-Ouvrez cette page dans la barre latérale sous **IA → Modèles et embeddings** (adresse `/admin/models`). Seuls les administrateurs y ont accès. Les modèles de langage
+Ouvre cette page dans la barre latérale sous **IA → Modèles et embeddings** (adresse `/admin/models`). Seuls les administrateurs y ont accès. Les modèles de langage
 du chat se trouvent sur une page distincte, [Modèles d'IA locaux](./local-ai-models).
 
-Dans <span class="ci-ui" data-key="EmbeddingModels">Modèles d'embedding</span>, téléchargez les modèles et modifiez les profils. <span class="ci-ui" data-key="ModelTabsProviders">Fournisseurs</span> recense les fournisseurs d’embeddings intégrés et ceux qu’ajoutent les extensions. Dans <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Accélération</span>, choisissez les périphériques et gérez les packs d’accélération. Dans <span class="ci-ui" data-key="VectorSpacesTitle">Espaces vectoriels</span>, vérifiez la cohérence et choisissez un modèle pour chaque projet.
+Dans <span class="ci-ui" data-key="EmbeddingModels">Modèles d'embedding</span>, télécharge les modèles et modifie les profils. <span class="ci-ui" data-key="ModelTabsProviders">Fournisseurs</span> recense les fournisseurs d’embeddings intégrés et ceux qu’ajoutent les extensions. Dans <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Accélération</span>, choisis les périphériques et gère les packs d’accélération. Dans <span class="ci-ui" data-key="VectorSpacesTitle">Espaces vectoriels</span>, vérifie la cohérence et choisis un modèle pour chaque projet.
 
 :::info[Modèles, profils et espaces vectoriels]
 
@@ -104,7 +104,7 @@ plus rapide. Le reste se trouve sous <span class="ci-ui" data-key="Details">Dét
    <span class="ci-ui" data-key="AiVerify">Vérifier</span>, <span class="ci-ui" data-key="DeleteModel">Supprimer les fichiers</span>, <span class="ci-ui" data-key="AiDownload">Télécharger</span> ou
    <span class="ci-ui" data-key="Redownload">Télécharger à nouveau</span>, et <span class="ci-ui" data-key="UseThisModel">Utiliser ce modèle</span> (absent pour le modèle par défaut, dont le profil se
    modifie dans le tableau).
-7. <span class="ci-ui">Installation hors ligne : copiez les fichiers dans … (…) et utilisez Vérifier.</span> Consultez [Installation
+7. <span class="ci-ui">Installation hors ligne : copie les fichiers dans … (…) et utilise Vérifier.</span> Consulte [Installation
    hors ligne](#offline-installation).
 
 | Bouton | Fonction |
@@ -134,15 +134,15 @@ Les téléchargements, les suppressions et les acceptations de licence sont cons
 La page suit le téléchargement chaque seconde. Lorsque <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Indexer automatiquement après le téléchargement d'un modèle</span> est activé dans les
 [paramètres](../administration/settings) (par défaut), les projets qui utilisent le modèle et ont encore des fragments sans vecteurs sont ensuite mis en file d'attente pour
 l'indexation (sauf les projets en mode manuel). Un téléchargement terminé ou échoué crée également les notifications *Téléchargement du modèle
-terminé* ou *Échec du téléchargement du modèle* (consultez [Mes notifications](./my-notifications)).
+terminé* ou *Échec du téléchargement du modèle* (consulte [Mes notifications](./my-notifications)).
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg" data-key="DownloadAlreadyRunning">Un téléchargement de ce modèle est déjà en cours.</span> | Une seconde tentative de démarrage. | Patientez. |
-| *Checksum mismatch for …: expected …, got ….* | Le fichier a été modifié ou endommagé pendant le transfert. | Téléchargez-le à nouveau ; vérifiez le proxy ou le miroir. |
-| *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | Le serveur de téléchargement a redirigé vers un hôte non autorisé. | Ajoutez l'hôte à `ContextIndex:Chat:AllowedDownloadHosts`, ou utilisez un miroir. |
-| *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Une redirection vers un réseau privé. | Utilisez `ContextIndex:Models:DownloadBaseUrl` pour un miroir interne. |
-| *Downloading '…' requires accepting its license (…).* | Un téléchargement d'un modèle dont la licence doit être acceptée, sans acceptation. | Utilisez la boîte de dialogue de licence. |
+| <span class="ci-msg" data-key="DownloadAlreadyRunning">Un téléchargement de ce modèle est déjà en cours.</span> | Une seconde tentative de démarrage. | Patiente. |
+| *Checksum mismatch for …: expected …, got ….* | Le fichier a été modifié ou endommagé pendant le transfert. | Télécharge-le à nouveau ; vérifie le proxy ou le miroir. |
+| *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | Le serveur de téléchargement a redirigé vers un hôte non autorisé. | Ajoute l'hôte à `ContextIndex:Chat:AllowedDownloadHosts`, ou utilise un miroir. |
+| *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Une redirection vers un réseau privé. | Utilise `ContextIndex:Models:DownloadBaseUrl` pour un miroir interne. |
+| *Downloading '…' requires accepting its license (…).* | Un téléchargement d'un modèle dont la licence doit être acceptée, sans acceptation. | Utilise la boîte de dialogue de licence. |
 
 ### Acceptation de la licence {#license-acceptance}
 
@@ -156,8 +156,7 @@ terminé* ou *Échec du téléchargement du modèle* (consultez [Mes notificatio
   ]}
 />
 
-<span class="ci-ui">Licence de …</span> : <span class="ci-ui">… est fourni sous …. ContextIndex n'inclut pas le modèle : il le
-télécharge depuis … à votre demande, et son utilisation est soumise à ces conditions. Lisez-les avant le téléchargement.</span>
+<span class="ci-ui">Licence de …</span> : <span class="ci-ui">… est fourni sous …. ContextIndex n'inclut pas le modèle : il le télécharge depuis … à ta demande, et son utilisation est soumise à ces conditions. Lis-les avant le téléchargement.</span>
 
 1. <span class="ci-ui">Lire les conditions : …</span> ouvre la licence.
 2. <span class="ci-ui">J'ai lu et j'accepte les conditions suivantes : ….</span>
@@ -185,8 +184,8 @@ de tâche, pooling, longueur d'entrée). Les projets l'utilisent lorsqu'il est l
 1. <span class="ci-ui" data-key="UseModelDimensions">Taille des vecteurs</span> (pour les modèles prenant en charge des tailles réduites) : <span class="ci-ui" data-key="UseModelDimensionsHint">Des vecteurs plus petits nécessitent moins de stockage et
    accélèrent la recherche, avec une qualité légèrement inférieure ; chaque taille constitue un espace vectoriel distinct.</span> L'identifiant du profil se termine alors par `-d<size>`.
 2. <span class="ci-ui" data-key="UseModelSetDefault">En faire la valeur par défaut du système (tous les projets sans profil propre)</span>.
-3. <span class="ci-ui">… projets utiliseront ce modèle : …</span>, ou <span class="ci-ui" data-key="UseModelNoProjects">Aucun projet n'utilise encore ce profil. Définissez-le
-   par défaut ou sélectionnez-le sur la page d'un projet.</span>
+3. <span class="ci-ui">… projets utiliseront ce modèle : …</span>, ou <span class="ci-ui" data-key="UseModelNoProjects">Aucun projet n'utilise encore ce profil. Définis-le
+   par défaut ou sélectionne-le sur la page d'un projet.</span>
 4. <span class="ci-ui">… fragments nécessitent de nouveaux vecteurs – durée estimée ≈ … sur cette machine (estimation approximative à partir des vitesses de référence
    mesurées).</span>, ou <span class="ci-ui" data-key="EmbeddingChoiceUpToDate">Tous les fragments ont déjà des vecteurs de ce modèle.</span> En dessous : <span class="ci-ui" data-key="UseModelVectorsKept">Changer
    de modèle crée un nouvel espace vectoriel ; les embeddings des projets concernés doivent donc être recalculés. Les vecteurs du modèle précédent sont conservés jusqu'à ce que la
@@ -195,7 +194,7 @@ de tâche, pooling, longueur d'entrée). Les projets l'utilisent lorsqu'il est l
 5. <span class="ci-ui" data-key="ReembedNow">Recalculer maintenant (mettre en file d'attente des exécutions d'indexation pour les projets concernés)</span>. Sans cette option, les embeddings des projets sont recalculés lors de
    leur prochaine exécution.
 
-Un modèle qui n'est pas encore téléchargé ajoute : <span class="ci-ui" data-key="UseModelNotInstalled">Le modèle n'est pas encore installé. Téléchargez-le dans le catalogue ; les embeddings des
+Un modèle qui n'est pas encore téléchargé ajoute : <span class="ci-ui" data-key="UseModelNotInstalled">Le modèle n'est pas encore installé. Télécharge-le dans le catalogue ; les embeddings des
 projets concernés seront ensuite calculés automatiquement (paramètre « Indexer automatiquement après le téléchargement d'un modèle »).</span>
 <span class="ci-ui" data-key="UseModelApply">Appliquer</span> enregistre le profil (<span class="ci-ui" data-key="ProfileSaved">Profil d'embedding enregistré.</span>) et, avec le recalcul des embeddings,
 <span class="ci-ui">… en file d'attente</span>
@@ -262,7 +261,7 @@ La capture d'écran montre un second profil, désactivé, pour un serveur Ollama
 | 3 | <span class="ci-ui" data-key="Provider">Fournisseur</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Intégré</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Intégré</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Intégré</span>, et fournisseurs de plugins | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">Modèle</span> | ONNX : un modèle du catalogue (<span class="ci-ui" data-key="OnnxModelHint">Fonctionne entièrement hors ligne une fois téléchargé.</span>), qui remplit les autres champs. Autres fournisseurs : le nom du modèle sur le serveur, par exemple `bge-m3` (Ollama) ou `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">Point de terminaison</span> (serveurs uniquement) | par exemple `http://localhost:11434` (Ollama) ou `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Adresses de bouclage uniquement, sauf si les points de terminaison distants sont autorisés.</span> |
-| | <span class="ci-ui" data-key="AllowRemoteEndpoint">Autoriser un point de terminaison distant</span> (serveurs uniquement) | activé / désactivé | Avertit <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Le texte source sera envoyé à ce point de terminaison pour le calcul des embeddings. N'activez cette option que pour des serveurs de confiance.</span> |
+| | <span class="ci-ui" data-key="AllowRemoteEndpoint">Autoriser un point de terminaison distant</span> (serveurs uniquement) | activé / désactivé | Avertit <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Le texte source sera envoyé à ce point de terminaison pour le calcul des embeddings. N'active cette option que pour des serveurs de confiance.</span> |
 | 5 | <span class="ci-ui" data-key="Dimensions">Dimensions</span> | 0–16384 | <span class="ci-ui" data-key="DimensionsHint">0 = détecter à la première utilisation</span> |
 | 6 | <span class="ci-ui" data-key="MaxInputTokens">Nombre maximal de jetons en entrée</span> | 16–8192 | La longueur maximale d'entrée traitée en une fois pour le calcul des embeddings (pour les modèles du catalogue, au plus la limite propre au modèle). |
 | 7 | <span class="ci-ui" data-key="BatchSize">Taille de lot</span> | 1–256 | Nombre de fragments par appel de calcul des embeddings. |
@@ -275,14 +274,14 @@ leur prochaine exécution d'indexation.</span> <span class="ci-ui" data-key="Plu
 
 | Message | Solution |
 |---|---|
-| <span class="ci-msg">Un profil avec l'identifiant « … » existe déjà.</span> | Choisissez un autre identifiant. |
-| <span class="ci-msg" data-key="ProfileIdInvalid">L'identifiant du profil ne peut contenir que des lettres, des chiffres, '-', '_' et '.'.</span> | Corrigez l'identifiant. |
-| <span class="ci-msg" data-key="EndpointRequired">Une URL de point de terminaison est requise pour ce fournisseur.</span> | Saisissez l'adresse du serveur. |
-| <span class="ci-msg" data-key="Svc_ProfileIdRequired">Un identifiant de profil de 1 à 64 caractères est requis.</span> | Saisissez un identifiant. |
-| <span class="ci-msg" data-key="Svc_ProfileProviderModelRequired">Le fournisseur et le modèle sont requis.</span> | Choisissez un fournisseur et saisissez le modèle. |
-| <span class="ci-msg" data-key="Svc_ProfileBatchSizeRange">La taille de lot doit être comprise entre 1 et 256.</span> | Corrigez la taille de lot. |
-| <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">Le nombre maximal de jetons en entrée doit être compris entre 16 et 8192.</span> | Corrigez la longueur d'entrée. |
-| <span class="ci-msg" data-key="Svc_ProfileInUse">Le profil est utilisé par au moins un projet.</span> | Un profil choisi par un projet ne peut pas être supprimé : modifiez d'abord ces projets dans l'[onglet Projets](#the-projects-tab). |
+| <span class="ci-msg">Un profil avec l'identifiant « … » existe déjà.</span> | Choisis un autre identifiant. |
+| <span class="ci-msg" data-key="ProfileIdInvalid">L'identifiant du profil ne peut contenir que des lettres, des chiffres, '-', '_' et '.'.</span> | Corrige l'identifiant. |
+| <span class="ci-msg" data-key="EndpointRequired">Une URL de point de terminaison est requise pour ce fournisseur.</span> | Saisis l'adresse du serveur. |
+| <span class="ci-msg" data-key="Svc_ProfileIdRequired">Un identifiant de profil de 1 à 64 caractères est requis.</span> | Saisis un identifiant. |
+| <span class="ci-msg" data-key="Svc_ProfileProviderModelRequired">Le fournisseur et le modèle sont requis.</span> | Choisis un fournisseur et saisis le modèle. |
+| <span class="ci-msg" data-key="Svc_ProfileBatchSizeRange">La taille de lot doit être comprise entre 1 et 256.</span> | Corrige la taille de lot. |
+| <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">Le nombre maximal de jetons en entrée doit être compris entre 16 et 8192.</span> | Corrige la longueur d'entrée. |
+| <span class="ci-msg" data-key="Svc_ProfileInUse">Le profil est utilisé par au moins un projet.</span> | Un profil choisi par un projet ne peut pas être supprimé : modifie d'abord ces projets dans l'[onglet Projets](#the-projects-tab). |
 
 ## Espaces vectoriels {#the-projects-tab}
 
@@ -323,7 +322,7 @@ et les modifications pour un, plusieurs ou tous les projets.</span>
 ouvrent la boîte de dialogue <span class="ci-ui">Changer le modèle d'embedding de …</span> :
 
 - <span class="ci-ui" data-key="ProjectEmbeddingsTarget">Nouveau modèle d'embedding</span> : les profils et les modèles du catalogue parmi lesquels choisir. Tant qu'aucun n'est choisi :
-  <span class="ci-ui" data-key="ProjectEmbeddingsChooseModel">Choisissez un modèle pour voir quels projets changent et combien d'embeddings doivent être recalculés.</span>
+  <span class="ci-ui" data-key="ProjectEmbeddingsChooseModel">Choisis un modèle pour voir quels projets changent et combien d'embeddings doivent être recalculés.</span>
 - L'aperçu : <span class="ci-ui">… projets modifiés · … utilisant déjà ce modèle · … conservant leur propre profil.</span> et
   <span class="ci-ui">… fragments nécessitent de nouveaux vecteurs – durée estimée ≈ … sur cette machine, environ … de stockage vectoriel supplémentaire.</span> (ou
   <span class="ci-ui" data-key="ProjectEmbeddingsNothingChanges">Rien ne change : les projets utilisent déjà ce modèle.</span>). Pour un modèle du catalogue sans profil :
@@ -335,16 +334,16 @@ Pour tous les projets, la boîte de dialogue demande d'abord les <span class="ci
 (<span class="ci-ui" data-key="ProjectEmbeddingsScopeAllHint">Les projets dotés d'un profil propre changent également.</span>) ou <span class="ci-ui" data-key="ProjectEmbeddingsScopeKeep">Conserver les profils propres</span>
 (<span class="ci-ui" data-key="ProjectEmbeddingsScopeKeepHint">Seuls les projets qui suivent la valeur par défaut changent ; les projets dotés d'un profil propre le conservent.</span>). <span class="ci-ui" data-key="Continue">Continuer</span>
 demande ensuite une confirmation, <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitle">Confirmer : modifier tous les projets</span> : <span class="ci-ui">… projets passent à …. Les embeddings de …
-fragments sont recalculés (≈ …). D'ici là, la recherche sémantique de ces projets est incomplète.</span> Saisissez `CHANGE ALL`
-(<span class="ci-ui">Saisissez CHANGE ALL pour confirmer</span>) et sélectionnez <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Modifier tous les projets</span>.
+fragments sont recalculés (≈ …). D'ici là, la recherche sémantique de ces projets est incomplète.</span> Saisis `CHANGE ALL`
+(<span class="ci-ui">Saisis CHANGE ALL pour confirmer</span>) et sélectionne <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Modifier tous les projets</span>.
 
-Un choix dont le modèle n’est pas encore installé affiche <span class="ci-ui" data-key="EmbeddingChoiceDownloadHint">Téléchargez d'abord le modèle :</span> avec le bouton <span class="ci-ui" data-key="Download">Télécharger</span>. Il ouvre *Administration → Modèles d’embedding* dans un nouvel onglet, de sorte que la boîte de dialogue ou l’assistant où vous êtes conserve votre saisie.
+Un choix dont le modèle n’est pas encore installé affiche <span class="ci-ui" data-key="EmbeddingChoiceDownloadHint">Télécharge d'abord le modèle :</span> avec le bouton <span class="ci-ui" data-key="Download">Télécharger</span>. Il ouvre *Administration → Modèles d’embedding* dans un nouvel onglet, de sorte que la boîte de dialogue ou l’assistant où tu es conserve ta saisie.
 
 ## Accélération {#hardware}
 
 Les modèles d'embedding locaux (ONNX) s'exécutent dans ContextIndex, sur le CPU ou sur un GPU lorsque cela est pris en charge. L'onglet
 <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Accélération</span> (adresse `/admin/models?tab=acceleration`) permet de choisir où :
-<span class="ci-ui">Les modèles d'embedding locaux (ONNX) s'exécutent sur cette machine, sur le CPU ou sur un GPU. Choisissez une valeur par défaut pour tous les modèles et, si
+<span class="ci-ui">Les modèles d'embedding locaux (ONNX) s'exécutent sur cette machine, sur le CPU ou sur un GPU. Choisis une valeur par défaut pour tous les modèles et, si
 nécessaire, un matériel propre à un profil. Les options qui ne peuvent pas fonctionner ici sont désactivées avec leur raison.</span>
 
 :::info[Où un GPU peut être utilisé]
@@ -399,7 +398,7 @@ Contenu de l'onglet, de haut en bas :
   enregistre le choix à l'aide de l'identifiant stable du GPU, jamais de sa position. <span class="ci-ui" data-key="EmbHwDetectAgain">Détecter à nouveau</span> relance la recherche des GPU.
 - <span class="ci-ui" data-key="EmbHwDefault">Valeur par défaut pour tous les modèles</span> : <span class="ci-ui" data-key="EmbHwOptionAuto">Automatique</span>, <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> ou un GPU.
   <span class="ci-ui" data-key="EmbHwDefaultHint">Le mode automatique utilise le meilleur appareil : un GPU dédié pour chaque modèle qui y fonctionne bien (modèles fp32, fp16 et 4 bits) et le CPU pour les modèles int8 et lorsqu’aucun GPU n’est utilisable. Un profil dont les vecteurs ont été produits sur un autre appareil garde cet appareil. Avec un GPU par défaut, les modèles qui ne peuvent pas l’utiliser s’exécutent sur le CPU.</span> Automatique ne choisit jamais de GPU intégré : les mesures montrent qu'il est plusieurs fois plus lent
-  que le CPU. Vous pouvez le choisir explicitement.
+  que le CPU. Tu peux le choisir explicitement.
 - <span class="ci-ui" data-key="EmbHwIdle">Décharger en cas d'inactivité</span> : <span class="ci-ui" data-key="EmbHwIdleLabel">Décharger après</span> combien de minutes sans utilisation un
   modèle local chargé est déchargé ([plus bas](#idle-unload)).
 - <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Profils d'embedding</span> : chaque profil local suit la valeur par défaut ou possède son propre choix. Les colonnes
@@ -427,7 +426,7 @@ auparavant entraîne une exécution sur le CPU.
 Les options qui fonctionnent mais sont généralement plus lentes ou n'ont pas été vérifiées portent un avertissement : <span class="ci-ui" data-key="EmbHwWarningIntegratedGpu">GPU intégré : il partage la mémoire système
 et est généralement plus lent que le CPU. Les modèles en demi-précision (fp16) ne s'y exécutent jamais.</span>, <span class="ci-ui" data-key="EmbHwWarningCpuModel">Ce modèle est conçu pour le
 CPU (int8) : un GPU dédié rapide peut quand même être plus rapide, un petit est plus lent.</span> ou l'avertissement CoreML. *Automatique* ne choisit jamais de
-GPU intégré ni l'appareil CoreML ; vous pouvez choisir explicitement l'un ou l'autre.
+GPU intégré ni l'appareil CoreML ; tu peux choisir explicitement l'un ou l'autre.
 
 **Les modifications s'appliquent sans redémarrage.** <span class="ci-ui" data-key="EmbHwAppliesReload">Enregistré. Le modèle chargé change de matériel lors de sa prochaine utilisation ; une indexation en cours continue
 sur le nouveau matériel.</span> Les appels en cours se terminent sur l'ancien matériel. Si un modèle ne peut pas utiliser le GPU qui lui a été attribué (le GPU est
@@ -441,7 +440,7 @@ ce modèle jusqu'à ce que son choix de matériel change. Un repli ne mélange j
 Lorsque la détection trouve un GPU ou un NPU qu’un plugin d’accélération officiel prend en charge (accélération NVIDIA, AMD ou Intel) et que le plugin n’est pas installé ou pas actif, une suggestion discrète apparaît au-dessus de la liste des GPU et, pour le chat, dans les paramètres des modèles d’IA. Le plugin qui prend en charge un appareil est lu dans la déclaration matérielle de son entrée du catalogue (type, fabricants et systèmes d’exploitation), et non dans une liste figée ; un plugin qui ne convient pas à ce système d’exploitation ou à cette architecture n’est jamais suggéré. Rien n’est suggéré tant que les plugins sont désactivés, ni pour un plugin déjà actif.
 
 - <span class="ci-ui" data-key="AccPackSuggestInstallButton">Installer</span> ouvre le plugin dans la boutique. L’approbation, la vérification de la signature et les licences du fabricant fonctionnent exactement comme pour tout autre plugin : la suggestion n’est pas un raccourci pour les contourner. Pour un plugin installé mais pas actif, le bouton indique <span class="ci-ui" data-key="AccPackSuggestActivateButton">Activer</span> et ouvre la ligne du plugin dans la liste des plugins. Là où l’installation de plugins est désactivée sur le serveur, un lien vers le guide du plugin le remplace.
-- <span class="ci-ui" data-key="AccPackSuggestNotNow">Pas maintenant</span> masque la suggestion pour cet appareil pendant une semaine, <span class="ci-ui" data-key="AccPackSuggestNever">Ne plus proposer pour cet appareil</span> définitivement. Les deux valent pour votre utilisateur et sont consignées dans le journal d’audit (`plugin.acceleration-suggestion-dismissed`, ancien → nouveau).
+- <span class="ci-ui" data-key="AccPackSuggestNotNow">Pas maintenant</span> masque la suggestion pour cet appareil pendant une semaine, <span class="ci-ui" data-key="AccPackSuggestNever">Ne plus proposer pour cet appareil</span> définitivement. Les deux valent pour ton utilisateur et sont consignées dans le journal d’audit (`plugin.acceleration-suggestion-dismissed`, ancien → nouveau).
 - <span class="ci-ui" data-key="AccPackSuggestHidden">Les suggestions de plugins d’accélération sont masquées.</span> avec <span class="ci-ui" data-key="AccPackSuggestReset">Les afficher à nouveau</span> ramène les suggestions masquées (`plugin.acceleration-suggestion-reset`).
 
 La même chose est disponible par l’API HTTP (`GET /api/v1/admin/extension-points/execution-providers/pack-suggestions`, `POST …/pack-suggestions/dismiss`, `DELETE …/pack-suggestions/dismissals`) et par la CLI (`contextindex extensions acceleration-suggestions`, `acceleration-suggestion-dismiss <key> [--for-good]`, `acceleration-suggestions-reset`) ; les entrées d’audit consignent le canal.
@@ -473,7 +472,7 @@ modèle de chat, absent) suit <span class="ci-ui" data-key="EmbHwPolicy">Lorsque
 - <span class="ci-ui" data-key="EmbHwPolicySwitch">Changer d’espace vectoriel et tout recalculer</span> : le profil passe à un espace vectoriel de l’appareil disponible ;
   les vecteurs précédents sont conservés 30 jours, un retour les réutilise.
 
-**Le seuil.** La valeur par défaut 0,999 traite comme identiques les appareils dont les vecteurs concordent à au moins 0,999 (cosinus minimal sur les textes de sonde) : les modèles fp32 et fp16 atteignent 0,99999 et plus, EmbeddingGemma 4 bits atteint environ 0,9995 sur du texte réel (sur la RTX 5080) et passe donc sans interruption entre le CPU et le GPU avec la valeur par défaut ; les modèles int8 (environ 0,998) non. Pour une séparation stricte, portez <span class="ci-ui" data-key="EmbHwThreshold">Seuil de cohérence (cosinus minimal)</span> à **0,9999** : seuls les modèles fp32 et fp16 sont alors cohérents, et les modèles 4 bits et int8 gardent l’appareil qui a produit leurs vecteurs (ou suivent la politique ci-dessus). Des valeurs inférieures à 0,999 acceptent davantage d’écart entre les vecteurs ; la plage autorisée va de 0,9 à 0,999999. API : `PUT /api/v1/admin/embedding-hardware/consistency` avec `{"threshold": 0.9999}`.
+**Le seuil.** La valeur par défaut 0,999 traite comme identiques les appareils dont les vecteurs concordent à au moins 0,999 (cosinus minimal sur les textes de sonde) : les modèles fp32 et fp16 atteignent 0,99999 et plus, EmbeddingGemma 4 bits atteint environ 0,9995 sur du texte réel (sur la RTX 5080) et passe donc sans interruption entre le CPU et le GPU avec la valeur par défaut ; les modèles int8 (environ 0,998) non. Pour une séparation stricte, porte <span class="ci-ui" data-key="EmbHwThreshold">Seuil de cohérence (cosinus minimal)</span> à **0,9999** : seuls les modèles fp32 et fp16 sont alors cohérents, et les modèles 4 bits et int8 gardent l’appareil qui a produit leurs vecteurs (ou suivent la politique ci-dessus). Des valeurs inférieures à 0,999 acceptent davantage d’écart entre les vecteurs ; la plage autorisée va de 0,9 à 0,999999. API : `PUT /api/v1/admin/embedding-hardware/consistency` avec `{"threshold": 0.9999}`.
 
 Les vecteurs d’appareils différents ne sont jamais mélangés. Chaque ligne de profil indique où ses vecteurs ont été produits, la cohérence
 mesurée de chaque appareil et l’état (suspendu, marquage, changement) ; <span class="ci-ui">Recalculer sur …</span> dans son menu « ⋯ »
@@ -503,7 +502,7 @@ licence valide, ou en cas d’échec du plugin, le placement intégré est utili
 - Un autre modèle, une autre variante, précision ou taille de vecteur forme un nouvel espace vectoriel : chaque fragment est recalculé.
 - Un nouveau pilote GPU, une nouvelle version d’ONNX Runtime, un nouveau système d’exploitation ou une autre machine ne font que recalculer les textes de sonde : tant que les vecteurs concordent, rien n’est recalculé.
 - S’ils diffèrent (sous le seuil), la politique de repli décide : suspendre, continuer en marquant ou changer d’espace vectoriel.
-- Si l’appareil qui a produit les vecteurs manque pendant le nombre de jours réglé ou n’est pas sur cette machine, vous choisissez : recalculer ici, continuer en marquant ou attendre encore.
+- Si l’appareil qui a produit les vecteurs manque pendant le nombre de jours réglé ou n’est pas sur cette machine, tu choisis : recalculer ici, continuer en marquant ou attendre encore.
 - Les vecteurs d’appareils qui diffèrent ne sont jamais mélangés dans un espace vectoriel ; un espace vectoriel quitté conserve ses vecteurs 30 jours.
 
 **Avec quoi les vecteurs ont été produits.** Chaque sonde enregistre le pilote GPU (DirectML : le pilote en mode utilisateur de l’adaptateur ; CoreML : la version de macOS), le système d’exploitation et une empreinte hachée de la machine, et chaque espace vectoriel conserve la sonde de l’appareil qui a produit ses vecteurs. Toute comparaison ultérieure (un autre appareil, un nouveau pilote, un contrôle ponctuel) se fait par rapport à ces vecteurs tels qu’ils ont été produits. Chaque ligne de profil de l’onglet « Matériel » propose <span class="ci-ui" data-key="EmbHwSpaceDetails">Détails de l’espace vectoriel</span> : modèle et précision, clé du modèle, l’appareil avec son pilote, ONNX Runtime et le système d’exploitation, la dernière vérification (<span class="ci-ui" data-key="EmbHwTriggerLoad">au chargement</span>, <span class="ci-ui" data-key="EmbHwTriggerReprobe">après un changement</span>, <span class="ci-ui" data-key="EmbHwTriggerSpotCheck">contrôle ponctuel</span>, <span class="ci-ui" data-key="EmbHwTriggerManual">vérifié par un administrateur</span>) et le prochain contrôle ponctuel, le seuil et la politique de repli en vigueur, ainsi que chaque appareil comparé à ces vecteurs. Le tableau des profils de l’onglet « Modèles » affiche une ligne par profil local (<span class="ci-ui">Vecteurs : …</span>), et une exécution d’indexation suspendue renvoie à <span class="ci-ui" data-key="EmbRunPausedLink">Afficher l’espace vectoriel</span>.
@@ -555,22 +554,21 @@ l'indique alors.
 
 ContextIndex n'inclut jamais `DirectML.dll` : ONNX Runtime utilise celui de Windows, qui doit être DirectML 1.14.0 ou plus récent. Windows 11 fournit
 1.15 ; Windows 10 fournit 1.0 ou 1.1. L'onglet Matériel affiche la version utilisée. Lorsqu'elle est trop ancienne, les GPU sont répertoriés mais ne peuvent pas être choisis,
-les modèles s'exécutent sur le CPU et l'onglet indique <span class="ci-ui">Ce Windows fournit DirectML … ; les embeddings sur GPU nécessitent … ou plus récent. Mettez à jour vers
-le Windows 11 actuel ou installez le redistribuable DirectML de Microsoft.</span>
+les modèles s'exécutent sur le CPU et l'onglet indique <span class="ci-ui">Ce Windows fournit DirectML … ; les embeddings sur GPU nécessitent … ou plus récent. Mets à jour vers le Windows 11 actuel ou installe le redistribuable DirectML de Microsoft.</span>
 
 Installation du redistribuable depuis l'onglet :
 
 1. <span class="ci-ui" data-key="EmbHwDirectMlDownload">Télécharger DirectML…</span> télécharge le paquet NuGet officiel `Microsoft.AI.DirectML` 1.15.4 (environ 193 Mo) depuis
    nuget.org (ou le miroir défini dans `ContextIndex:Embeddings:DirectMlFeed`) et le vérifie à l'aide du SHA-512 du catalogue NuGet. Un paquet
    qui ne correspond pas est supprimé.
-2. <span class="ci-ui" data-key="EmbHwDirectMlLicenseTitle">Licence du redistribuable DirectML</span> : la licence est lue dans le paquet vérifié et affichée. Cochez
-   <span class="ci-ui" data-key="EmbHwDirectMlLicenseAccept">J'accepte les termes de la licence de Microsoft DirectML</span> et sélectionnez <span class="ci-ui" data-key="EmbHwDirectMlInstall">Accepter et installer</span>.
+2. <span class="ci-ui" data-key="EmbHwDirectMlLicenseTitle">Licence du redistribuable DirectML</span> : la licence est lue dans le paquet vérifié et affichée. Coche
+   <span class="ci-ui" data-key="EmbHwDirectMlLicenseAccept">J'accepte les termes de la licence de Microsoft DirectML</span> et sélectionne <span class="ci-ui" data-key="EmbHwDirectMlInstall">Accepter et installer</span>.
    Jusque-là, le téléchargement reste en attente (<span class="ci-ui" data-key="EmbHwDirectMlWaiting">Un téléchargement vérifié attend l'acceptation de sa licence.</span> ;
    <span class="ci-ui" data-key="EmbHwDirectMlDiscard">Abandonner le téléchargement</span> le retire).
 3. Seuls le fichier `DirectML.dll` correspondant à ce processeur et la licence sont conservés, dans `<data>/native/directml/1.15.4` (environ 18 Mo) ; rien en dehors du
    répertoire de données ne change. L'onglet indique alors <span class="ci-ui">Le redistribuable DirectML … est installé dans le répertoire de données et
    utilisé pour les embeddings sur GPU.</span> Il prend effet sans redémarrage, sauf si un autre DirectML a été chargé auparavant
-   (<span class="ci-ui" data-key="EmbHwDirectMlRestart">Redémarrez ContextIndex pour que la modification prenne effet.</span>).
+   (<span class="ci-ui" data-key="EmbHwDirectMlRestart">Redémarre ContextIndex pour que la modification prenne effet.</span>).
 
 <span class="ci-ui" data-key="EmbHwDirectMlRemove">Supprimer DirectML</span> le supprime (au prochain démarrage s'il est utilisé). Lorsque le flux est défini sur `off`, ou en l'absence d'un
 paquet pour ce processeur, l'onglet indique <span class="ci-ui" data-key="EmbHwDirectMlCannotInstall">Le redistribuable ne peut pas être installé ici (son téléchargement est désactivé ou
@@ -609,7 +607,7 @@ chaque appareil.
    <span class="ci-ui" data-key="EmbSpeedConfRough">Estimation approximative</span> ([ci-dessous](#expected-indexing-speed)).
 
 Mesures sur un ordinateur portable (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M ; 774 passages de 1 000 caractères ; d'autres programmes étaient
-en cours d'exécution, prévoyez donc ±20 % entre les exécutions) :
+en cours d'exécution, prévois donc ±20 % entre les exécutions) :
 
 | Modèle | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
 |---|---|---|---|
@@ -724,20 +722,20 @@ une fois par seconde tant qu'une activité est en cours et que l'onglet est visi
 
 Au-delà du catalogue, la section <span class="ci-ui" data-key="HfEmbTitle">Modèles d'embedding de Hugging Face</span> recherche sur Hugging Face des modèles d'embedding que
 le fournisseur intégré peut exécuter, les vérifie sur ce serveur et les installe comme les modèles du catalogue. <span class="ci-ui">Hugging Face n'est
-contacté que lorsque vous lancez une recherche.</span>
+contacté que lorsque tu lances une recherche.</span>
 
 ### Recherche {#hf-search}
 
 <span class="ci-ui" data-key="HfEmbOpenSearch">Trouver un modèle sur Hugging Face</span> ouvre la recherche. Celle-ci interroge l'API publique du Hub (aucun jeton nécessaire) pour trouver des dépôts
 avec un export ONNX des pipelines `feature-extraction` et `sentence-similarity`. Filtres : langue, <span class="ci-ui" data-key="HfEmbMultilingual">Modèles multilingues
 uniquement</span>, licence permissive, <span class="ci-ui" data-key="HfEmbMaxSize">Fichier le plus grand (estimé)</span> et <span class="ci-ui" data-key="HfEmbPrecision">Précision</span>
-(int8 pour le CPU, fp32, fp16 pour le GPU, 4 bits). Triez par téléchargements, mentions J'aime ou dernière mise à jour. Un résultat affiche la licence, les restrictions d'accès, les langues,
+(int8 pour le CPU, fp32, fp16 pour le GPU, 4 bits). Trie par téléchargements, mentions J'aime ou dernière mise à jour. Un résultat affiche la licence, les restrictions d'accès, les langues,
 la popularité, les exports ONNX par précision et une estimation approximative de la vitesse sur une ligne ; un dépôt sans `tokenizer.json` porte la mention
 <span class="ci-ui" data-key="HfEmbNoTokenizer">Pas de tokenizer.json</span> dès la liste des résultats. Avant la première recherche, la boîte de dialogue propose des recherches suggérées (multilingual-e5,
 bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) et <span class="ci-ui" data-key="HfShowMostDownloaded">Afficher les plus téléchargés</span> ; rien n'est contacté
-tant que vous n'en avez pas choisi une. Échap ou un clic en dehors de la boîte de dialogue la ferme (sauf pendant le démarrage d'un téléchargement ou après l'acceptation de sa licence).
+tant que tu n'en as pas choisi une. Échap ou un clic en dehors de la boîte de dialogue la ferme (sauf pendant le démarrage d'un téléchargement ou après l'acceptation de sa licence).
 
-Activez <span class="ci-ui" data-key="HfEmbShowUnusable">Afficher les modèles que ContextIndex ne peut pas utiliser</span> pour inclure les dépôts sans export ONNX utilisable. Les résultats grisés précisent le format manquant ou incompatible. <span class="ci-ui" data-key="HfEmbRequestSupport">Demander la prise en charge de ce modèle</span> ouvre une demande avec le dépôt, la révision, le fichier choisi le cas échéant et les codes des contrôles bloquants. Le lien apparaît en cas de problème de format. Les seules contraintes de taille, d’espace disque, de mémoire ou d’accès ne le déclenchent pas. Les administrateurs peuvent renseigner une page de contact HTTPS ou une adresse mailto dans `ContextIndex:Models:ModelSupportUrl`. Par défaut, le lien ouvre un nouveau ticket ContextIndex sur GitHub.
+Active <span class="ci-ui" data-key="HfEmbShowUnusable">Afficher les modèles que ContextIndex ne peut pas utiliser</span> pour inclure les dépôts sans export ONNX utilisable. Les résultats grisés précisent le format manquant ou incompatible. <span class="ci-ui" data-key="HfEmbRequestSupport">Demander la prise en charge de ce modèle</span> ouvre une demande avec le dépôt, la révision, le fichier choisi le cas échéant et les codes des contrôles bloquants. Le lien apparaît en cas de problème de format. Les seules contraintes de taille, d’espace disque, de mémoire ou d’accès ne le déclenchent pas. Les administrateurs peuvent renseigner une page de contact HTTPS ou une adresse mailto dans `ContextIndex:Models:ModelSupportUrl`. Par défaut, le lien ouvre un nouveau ticket ContextIndex sur GitHub.
 
 <Screenshot name="embeddings/hf-unusable" alt="Modèle Hugging Face inutilisable avec le motif d’incompatibilité et le lien d’assistance" />
 
@@ -767,7 +765,7 @@ les fichiers du modèle de base), le type de tokenizer ainsi que les entrées, l
 (un export int8 en premier, puis fp32). Le résultat est l'un des suivants :
 
 - <span class="ci-ui" data-key="HfEmbCompatible">Compatible : le fournisseur intégré peut exécuter ce fichier.</span>
-- <span class="ci-ui" data-key="HfEmbCompatibleWithWarnings">Compatible, avec des avertissements : lisez-les avant le téléchargement. Ce qui est encore inconnu est tranché par l'inférence d'essai
+- <span class="ci-ui" data-key="HfEmbCompatibleWithWarnings">Compatible, avec des avertissements : lis-les avant le téléchargement. Ce qui est encore inconnu est tranché par l'inférence d'essai
   après l'installation.</span>
 - <span class="ci-ui" data-key="HfEmbIncompatible">Non compatible : ce fichier ne peut pas fonctionner avec le fournisseur intégré (raisons ci-dessous).</span>
 
@@ -860,8 +858,8 @@ L'API HTTP propose les mêmes fonctions aux administrateurs (`/api/v1/admin/mode
 
 ## Installation hors ligne {#offline-installation}
 
-Sans accès à Internet, copiez les fichiers du modèle dans le dossier indiqué par la carte, `<data>/models/<model id>/`, avec les noms de fichiers qui y sont
-répertoriés, puis sélectionnez <span class="ci-ui" data-key="AiVerify">Vérifier</span>. Un miroir compatible avec Hugging Face (par exemple un proxy d'artefacts interne) peut être
+Sans accès à Internet, copie les fichiers du modèle dans le dossier indiqué par la carte, `<data>/models/<model id>/`, avec les noms de fichiers qui y sont
+répertoriés, puis sélectionne <span class="ci-ui" data-key="AiVerify">Vérifier</span>. Un miroir compatible avec Hugging Face (par exemple un proxy d'artefacts interne) peut être
 configuré avec `ContextIndex:Models:DownloadBaseUrl` ; les fichiers sont vérifiés par SHA-256 dans les deux cas.
 
 ## Configuration {#configuration}
@@ -880,12 +878,12 @@ Toutes les clés : [Référence de configuration](../administration/configurati
 
 ## Cas d'utilisation {#use-cases}
 
-- **De meilleurs résultats dans le code source.** Téléchargez EmbeddingGemma (acceptez ses conditions), sélectionnez <span class="ci-ui" data-key="UseThisModel">Utiliser ce modèle</span> avec
-  *En faire la valeur par défaut du système* et *Recalculer les embeddings*. Suivez la progression dans le tableau des profils ou dans [Tâches d'indexation](./indexing-jobs).
-- **Moins d'espace de stockage pour un dépôt très volumineux.** Utilisez un modèle proposant des tailles de vecteurs plus petites et choisissez 256.
-- **Un serveur d'embedding avec un GPU.** Sélectionnez <span class="ci-ui" data-key="NewProfile">Nouveau profil</span> avec le fournisseur Ollama ou compatible OpenAI, l'adresse
-  du serveur et *Autoriser un point de terminaison distant* ; affectez-le ensuite dans l'onglet Projets.
-- **Un projet avec son propre modèle.** Sélectionnez <span class="ci-ui" data-key="ProjectEmbeddingsApply">Changer de modèle</span> sur sa ligne ; les autres projets conservent la valeur par défaut.
+- **De meilleurs résultats dans le code source.** Télécharge EmbeddingGemma (accepte ses conditions), sélectionne <span class="ci-ui" data-key="UseThisModel">Utiliser ce modèle</span> avec
+  *En faire la valeur par défaut du système* et *Recalculer les embeddings*. Suis la progression dans le tableau des profils ou dans [Tâches d'indexation](./indexing-jobs).
+- **Moins d'espace de stockage pour un dépôt très volumineux.** Utilise un modèle proposant des tailles de vecteurs plus petites et choisis 256.
+- **Un serveur d'embedding avec un GPU.** Sélectionne <span class="ci-ui" data-key="NewProfile">Nouveau profil</span> avec le fournisseur Ollama ou compatible OpenAI, l'adresse
+  du serveur et *Autoriser un point de terminaison distant* ; affecte-le ensuite dans l'onglet Projets.
+- **Un projet avec son propre modèle.** Sélectionne <span class="ci-ui" data-key="ProjectEmbeddingsApply">Changer de modèle</span> sur sa ligne ; les autres projets conservent la valeur par défaut.
 
 ## Pages connexes {#related-pages}
 

@@ -30,16 +30,16 @@ Google Workspace, Authentik, ADFS et autres). Les comptes locaux continuent de f
 
 ## Configurer le fournisseur d'identité {#configure-the-identity-provider}
 
-Enregistrez ContextIndex auprès du fournisseur d'identité en tant qu'**application web** (client confidentiel) utilisant le flux de code d'autorisation :
+Enregistre ContextIndex auprès du fournisseur d'identité en tant qu'**application web** (client confidentiel) utilisant le flux de code d'autorisation :
 
 | Paramètre chez le fournisseur | Valeur |
 |---|---|
 | URI de redirection (rappel) | `https://<your server>/signin-oidc`, par exemple `https://contextindex.example.org/signin-oidc` |
 | Type d'octroi | Code d'autorisation (ContextIndex utilise PKCE) |
-| Portées | `openid`, `profile`, `email` (et celles dont votre fournisseur a besoin pour les groupes) |
-| Revendications | `sub`, `name`, `preferred_username`, `email`, et la revendication des groupes si vous établissez une correspondance avec les groupes |
+| Portées | `openid`, `profile`, `email` (et celles dont ton fournisseur a besoin pour les groupes) |
+| Revendications | `sub`, `name`, `preferred_username`, `email`, et la revendication des groupes si tu établis une correspondance avec les groupes |
 
-Notez l'**URL de l'émetteur** (autorité), l'**identifiant client** et le **secret client**.
+Note l'**URL de l'émetteur** (autorité), l'**identifiant client** et le **secret client**.
 
 ## Configurer ContextIndex {#configure-contextindex}
 
@@ -62,7 +62,7 @@ Notez l'**URL de l'émetteur** (autorité), l'**identifiant client** et le **sec
 }
 ```
 
-Ne placez pas le secret client dans des fichiers partagés : définissez-le avec la variable d'environnement `ContextIndex__Oidc__ClientSecret` ou dans votre
+Ne place pas le secret client dans des fichiers partagés : définis-le avec la variable d'environnement `ContextIndex__Oidc__ClientSecret` ou dans ton
 magasin de secrets.
 
 | Clé | Valeur par défaut | Effet |
@@ -72,7 +72,7 @@ magasin de secrets.
 | `ContextIndex:Oidc:Authority` | – | L'URL de l'émetteur du fournisseur. Ses métadonnées (`/.well-known/openid-configuration`) doivent être accessibles en HTTPS. Obligatoire lorsque l'authentification unique est activée. |
 | `ContextIndex:Oidc:ClientId` | – | L'identifiant client. Obligatoire lorsque l'authentification unique est activée. |
 | `ContextIndex:Oidc:ClientSecret` | – | Le secret client. |
-| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | Les portées demandées. Remplacez la liste entière (par exemple pour ajouter `groups`). |
+| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | Les portées demandées. Remplace la liste entière (par exemple pour ajouter `groups`). |
 | `ContextIndex:Oidc:GroupsClaim` | `groups` | La revendication qui répertorie les groupes de l'utilisateur (provenant du jeton d'identité ou du point de terminaison userinfo). |
 | `ContextIndex:Oidc:AdministratorGroups` | vide | Les membres de l'un de ces groupes deviennent administrateurs. |
 | `ContextIndex:Oidc:MaintainerGroups` | vide | Les membres de l'un de ces groupes deviennent mainteneurs. |
@@ -96,14 +96,14 @@ Le formulaire de connexion de la page ne peut envoyer de données qu'à ContextI
    `MaintainerGroups` → Mainteneur, sinon Lecteur. Les noms des groupes sont comparés sans tenir compte de la casse.
 6. Les groupes de l'utilisateur sont conservés dans la session, ce qui permet d'appliquer les [attributions aux groupes](./users-and-access#project-permissions). Le rôle les plafonne :
    une attribution Gérer à un groupe permet uniquement aux membres ayant le rôle Mainteneur (ou Administrateur) de gérer ; les membres ayant le rôle Lecteur n'obtiennent qu'un accès en lecture
-   ([Le rôle plafonne chaque attribution](./users-and-access#the-role-caps-every-grant)). Pour permettre à une personne de gérer, ajoutez-la à un groupe de
+   ([Le rôle plafonne chaque attribution](./users-and-access#the-role-caps-every-grant)). Pour permettre à une personne de gérer, ajoute-la à un groupe de
    `MaintainerGroups`.
 
 :::warning[Le fournisseur détermine le rôle]
 
-Un rôle que vous modifiez sur [Utilisateurs et accès](./users-and-access) pour un compte d'authentification unique est remplacé à la connexion suivante. Modifiez plutôt
-l'appartenance aux groupes chez le fournisseur. Pour bloquer l'accès d'une personne, désactivez son compte dans ContextIndex (l'accès est refusé même si le
-fournisseur autorise la connexion de l'utilisateur) ou retirez-la chez le fournisseur.
+Un rôle que tu modifies sur [Utilisateurs et accès](./users-and-access) pour un compte d'authentification unique est remplacé à la connexion suivante. Modifie plutôt
+l'appartenance aux groupes chez le fournisseur. Pour bloquer l'accès d'une personne, désactive son compte dans ContextIndex (l'accès est refusé même si le
+fournisseur autorise la connexion de l'utilisateur) ou retire-la chez le fournisseur.
 
 :::
 
@@ -114,7 +114,7 @@ bouton <span class="ci-ui" data-key="ResetPassword">Réinitialiser le mot de pas
 
 | Session | Durée de vie |
 |---|---|
-| Compte local | 8 heures, délai renouvelé tant que vous utilisez l'interface. |
+| Compte local | 8 heures, délai renouvelé tant que tu utilises l'interface. |
 | Authentification unique | Identique, mais au maximum `MaxSessionLifetime` (par défaut 24 heures) après la connexion auprès du fournisseur. L'utilisateur doit ensuite se reconnecter, ce qui permet de prendre en compte les appartenances aux groupes supprimées et les comptes désactivés chez le fournisseur. |
 
 Chaque session est revérifiée toutes les minutes (`ContextIndex:Security:SessionRevalidationInterval`, par défaut `00:01:00`) : la désactivation d'un
@@ -127,10 +127,10 @@ Chaque échec ramène à la page de connexion avec le message <span class="ci-ms
 
 | Action d'audit | Cause | Solution |
 |---|---|---|
-| `login.external-failed` (avec l'erreur dans *Détails*) | Le fournisseur est inaccessible, l'URI de redirection n'est pas enregistrée, l'état ou le nonce est invalide (par exemple, la connexion a pris trop de temps ou les cookies sont bloqués), ou le jeton a été rejeté. | Vérifiez l'URI de redirection, l'autorité et le secret client ; consultez le journal du serveur. |
-| `login.external-denied` | Le fournisseur a répondu `access_denied` : l'utilisateur a annulé ou n'est pas affecté à l'application. | Affectez l'utilisateur à l'application chez le fournisseur. |
-| `login.external-rejected` — `auto-provisioning disabled` | Un utilisateur inconnu et `AutoProvisionUsers=false`. | Activez la création automatique des comptes ou liez d'abord le compte. |
-| `login.external-rejected` — `user disabled` | Le compte est désactivé dans ContextIndex. | Activez-le sur Utilisateurs et accès. |
+| `login.external-failed` (avec l'erreur dans *Détails*) | Le fournisseur est inaccessible, l'URI de redirection n'est pas enregistrée, l'état ou le nonce est invalide (par exemple, la connexion a pris trop de temps ou les cookies sont bloqués), ou le jeton a été rejeté. | Vérifie l'URI de redirection, l'autorité et le secret client ; consulte le journal du serveur. |
+| `login.external-denied` | Le fournisseur a répondu `access_denied` : l'utilisateur a annulé ou n'est pas affecté à l'application. | Affecte l'utilisateur à l'application chez le fournisseur. |
+| `login.external-rejected` — `auto-provisioning disabled` | Un utilisateur inconnu et `AutoProvisionUsers=false`. | Active la création automatique des comptes ou lie d'abord le compte. |
+| `login.external-rejected` — `user disabled` | Le compte est désactivé dans ContextIndex. | Active-le sur Utilisateurs et accès. |
 | `login.external-succeeded` | Une connexion réussie. | |
 | `user.provisioned-external` | Un compte a été créé lors de la première connexion (*Détails* : le rôle). | |
 
@@ -139,11 +139,11 @@ ce qui confirme les valeurs lues par le serveur dans sa configuration. Pour obte
 
 ## Cas d'utilisation {#use-cases}
 
-- **Toute personne disposant d'un compte d'entreprise peut lire.** Laissez `AutoProvisionUsers` activé et attribuez au groupe de tous les employés (ou à *Tous les projets*
+- **Toute personne disposant d'un compte d'entreprise peut lire.** Laisse `AutoProvisionUsers` activé et attribue au groupe de tous les employés (ou à *Tous les projets*
   pour le rôle Lecteur) l'autorisation Lire sur [Utilisateurs et accès](./users-and-access#project-permissions).
-- **Administrateurs par groupe.** Placez les administrateurs ContextIndex dans un groupe chez le fournisseur et indiquez ce groupe dans
-  `AdministratorGroups`. Conservez un administrateur local au cas où le fournisseur serait inaccessible.
-- **Uniquement les personnes invitées.** Définissez `AutoProvisionUsers=false`.
+- **Administrateurs par groupe.** Place les administrateurs ContextIndex dans un groupe chez le fournisseur et indique ce groupe dans
+  `AdministratorGroups`. Conserve un administrateur local au cas où le fournisseur serait inaccessible.
+- **Uniquement les personnes invitées.** Définis `AutoProvisionUsers=false`.
 
 ## Pages connexes {#related-pages}
 

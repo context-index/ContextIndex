@@ -188,7 +188,7 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
   - **Spanish**: "tú" (imperatives "Elige", "Introduce", "Haz clic", "Consulta"; "puedes", "tu proyecto"; negative "No cierres";
     "¿Quieres…?", "Asegúrate", "Inténtalo"). Never "usted", "Elija", "Haga clic", "¿Desea…?", "Asegúrese". "Su" stays where it means
     "its", "his" or "their".
-  - **French** (being converted): "tu" ("Sélectionne", "tu peux", "ton projet"), never "vous", "votre" or "-ez" imperatives.
+  - **French**: "tu" ("Sélectionne", "tu peux", "ton projet"), never "vous", "votre" or "-ez" imperatives.
   - **Portuguese** (European, being converted): "tu" ("Seleciona", "podes", "o teu projeto", "Tens a certeza?"), never "você", "o seu"
     meaning "your" or the third-person imperative ("Selecione").
   - **Greek** (being converted): "εσύ" ("Επίλεξε", "μπορείς", "το έργο σου"), never "εσείς", "σας" or "Επιλέξτε".
