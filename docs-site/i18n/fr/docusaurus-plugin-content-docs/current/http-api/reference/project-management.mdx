@@ -56,7 +56,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Créer un projet et sa base de données de connaissances.
 
-storage=sqlite|postgresql|shared sélectionne la base de données (par défaut : la valeur par défaut de l'installation). Lorsque PostgreSQL ne peut pas provisionner la base de données, rien n'est créé et 409 storage-unavailable liste les raisons ; recommencez avec storage=sqlite&fallbackConfirmed=true (et fallbackReason) pour utiliser SQLite à la place. Le repli est audité et enregistré sur le projet. Modèle d'embedding : embeddingProfileId dans le corps sélectionne un profil (null : le profil par défaut du système) ; embeddingModel=&lt;id de modèle du catalogue> sélectionne à la place un modèle du catalogue installé (son profil prédéfini est créé lorsqu'aucun profil n'utilise encore le modèle).
+storage=sqlite|postgresql|shared sélectionne la base de données (par défaut : la valeur par défaut de l'installation). Lorsque PostgreSQL ne peut pas provisionner la base de données, rien n'est créé et 409 storage-unavailable liste les raisons ; recommence avec storage=sqlite&fallbackConfirmed=true (et fallbackReason) pour utiliser SQLite à la place. Le repli est audité et enregistré sur le projet. Modèle d'embedding : embeddingProfileId dans le corps sélectionne un profil (null : le profil par défaut du système) ; embeddingModel=&lt;id de modèle du catalogue> sélectionne à la place un modèle du catalogue installé (son profil prédéfini est créé lorsqu'aucun profil n'utilise encore le modèle).
 
 | | |
 |---|---|
@@ -255,7 +255,7 @@ curl -X PUT \
 
 Supprimer un projet, ses bases de données et ses données d'index (les fichiers sources ne sont jamais touchés).
 
-La suppression s'exécute en arrière-plan et n'est jamais arrêtée par la requête : elle annule les indexations du projet, supprime ses bases (fichiers SQLite, bases PostgreSQL), puis le projet. La requête attend jusqu'à wait secondes (10 par défaut, 0-60) : 204 quand le projet a disparu, 202 avec l'état de la suppression (Location : GET .../deletion) tant qu'elle s'exécute, 409 avec le code project-deletion-failed en cas d'échec (répétez le DELETE pour réessayer). Répéter la requête pendant la suppression la rejoint ; rien n'est fait deux fois. Journalisé comme project.deletion-requested puis, à la fin, project.deleted.
+La suppression s'exécute en arrière-plan et n'est jamais arrêtée par la requête : elle annule les indexations du projet, supprime ses bases (fichiers SQLite, bases PostgreSQL), puis le projet. La requête attend jusqu'à wait secondes (10 par défaut, 0-60) : 204 quand le projet a disparu, 202 avec l'état de la suppression (Location : GET .../deletion) tant qu'elle s'exécute, 409 avec le code project-deletion-failed en cas d'échec (répète le DELETE pour réessayer). Répéter la requête pendant la suppression la rejoint ; rien n'est fait deux fois. Journalisé comme project.deletion-requested puis, à la fin, project.deleted.
 
 | | |
 |---|---|

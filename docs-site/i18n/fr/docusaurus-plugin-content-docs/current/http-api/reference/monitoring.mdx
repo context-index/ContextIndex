@@ -42,7 +42,7 @@ Notifications dans l'application (alertes de santé) visibles par l'appelant : 
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `includeResolved` | requête | booléen | non | `false` | Renvoyer aussi les notifications résolues. |
 | `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
@@ -220,7 +220,7 @@ Utilisation de l'API HTTP et de MCP par un projet (plage 15m … 1y, ou from/to�
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement (aucune donnée par utilisateur ou par clé).<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
@@ -257,7 +257,7 @@ Exécutions d'indexation des projets lisibles avec la durée des phases, filtrab
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `status` | requête | chaîne | non |  | Uniquement les exécutions ayant ce statut.<br/>Valeurs courantes :<br/>- `Queued`: En attente<br/>- `Running`: En cours<br/>- `Succeeded`: Terminé<br/>- `CompletedWithErrors`: Terminé avec des erreurs de fichiers<br/>- `Failed`: Échec<br/>- `Cancelled`: Annulé<br/>- `Interrupted`: Interrompu par un redémarrage |
 | `trigger` | requête | chaîne | non |  | Uniquement les exécutions démarrées de cette manière.<br/>Valeurs courantes :<br/>- `Manual`: Interface<br/>- `Schedule`: Intervalle<br/>- `Watch`: Surveillance des fichiers<br/>- `Startup`: Démarrage du serveur<br/>- `Api`: API HTTP<br/>- `Cli`: Ligne de commande<br/>- `ConfigurationChange`: Modification de la configuration du projet<br/>- `StorageMigration`: Changement de base de données |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
