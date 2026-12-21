@@ -21,7 +21,7 @@ namespace ContextIndex.Web.Tests;
 public sealed partial class FormOfAddressTests
 {
     /// <summary>The languages whose texts are informal everywhere (German: <see cref="LanguageTests"/>).</summary>
-    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es" };
+    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es", "el" };
 
     /// <summary>Environment variable with more languages to enforce (comma-separated) while they are being converted.</summary>
     public const string ExtraLanguagesVariable = "CONTEXTINDEX_ADDRESS_LANGUAGES";
@@ -117,8 +117,9 @@ public sealed partial class FormOfAddressTests
         [
             new(@"(?<!\p{L})(?:σας|σάς|εσείς|εσάς)(?!\p{L})", RegexOptions.IgnoreCase),
             // Second person plural: Επιλέξτε, μπορείτε, έχετε, χρειάζεστε, ξεχάσατε. Not the words that only end like it: είτε, ούτε, τότε,
-            // ώστε, έκτοτε, the "-ποτε" words (οπότε, κάποτε, τίποτε, οποιοδήποτε, οπουδήποτε), πέντε, and the imperfect απέρριπτε.
-            new(@"(?<!\p{L})(?!(?:είτε|ούτε|μήτε|τότε|ώστε|έκτοτε|εκάστοτε|ενίοτε|απέρριπτε|\p{IsGreek}*(?:ποτε|πότε|πέντε))(?!\p{L}))\p{IsGreek}{2,}τε(?!\p{L})", RegexOptions.IgnoreCase),
+            // ώστε, έκτοτε, the "-ποτε" words (οπότε, κάποτε, τίποτε, οποιοδήποτε, οπουδήποτε), πέντε, the imperfect απέρριπτε and the first
+            // person plural "-μαστε" (είμαστε, χρειαζόμαστε, ισχυριζόμαστε).
+            new(@"(?<!\p{L})(?!(?:είτε|ούτε|μήτε|τότε|ώστε|έκτοτε|εκάστοτε|ενίοτε|απέρριπτε|\p{IsGreek}*(?:ποτε|πότε|πέντε|μαστε))(?!\p{L}))\p{IsGreek}{2,}τε(?!\p{L})", RegexOptions.IgnoreCase),
         ],
         ["tr"] =
         [
@@ -144,6 +145,11 @@ public sealed partial class FormOfAddressTests
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/administration/observability.mdx", "Configure"),
         // The CLI's own English validation messages, quoted as the CLI prints them.
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/cli/projects.md", "Use"),
+        // Windows and macOS texts quoted as the operating system shows them (Control Panel item, SmartScreen, Gatekeeper).
+        ("docs-site/i18n/el/docusaurus-plugin-content-docs/current/cli/install.md", "σας"),
+        ("docs-site/i18n/el/docusaurus-plugin-content-docs/current/installation/uninstall.md", "σας"),
+        ("docs-site/i18n/el/docusaurus-plugin-content-docs/current/installation/verify-download.md", "σας"),
+        ("docs-site/i18n/el/docusaurus-plugin-content-docs/current/installation/windows.md", "σας"),
     ];
 
     public static IEnumerable<string> EnforcedLanguages()
@@ -204,6 +210,7 @@ public sealed partial class FormOfAddressTests
     [InlineData("el", "Ο διακομιστής απέρριπτε το αίτημα, οπότε δεν άλλαξε τίποτε σε οποιοδήποτε έργο εδώ και πέντε λεπτά.", false)]
     [InlineData("el", "Το έργο και οι φάκελοί του: οπουδήποτε, οπωσδήποτε, έκτοτε, ώστε να μην αλλάξει ούτε ένα.", false)]
     [InlineData("el", "Ποτέ «Επιλέξτε» ή «σας».", false)]
+    [InlineData("el", "Είμαστε έτοιμοι· δεν ισχυριζόμαστε ότι χρειαζόμαστε κάτι άλλο.", false)]
     [InlineData("tr", "Projenizi seçin ve kaydedebilirsiniz.", true)]
     [InlineData("tr", "Size bir bağlantı gönderdik.", true)]
     [InlineData("tr", "Projeni seç; yalnızca yöneticiler görebilir.", false)]
