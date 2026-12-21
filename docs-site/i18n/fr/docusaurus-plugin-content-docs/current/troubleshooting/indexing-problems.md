@@ -206,11 +206,11 @@ Un dossier d'un projet en mode surveillance qui ne peut pas être surveillé, ou
 précédentes l'inscrivaient uniquement dans le journal et les modifications cessaient d'être indexées sans signalement) :
 
 - La **page du projet** affiche l'avertissement <span class="ci-ui" data-key="WatchProblemTitle">Les modifications ne sont pas surveillées.</span> avec le motif, par exemple
-  <span class="ci-msg">Le dossier '…' ne peut pas être surveillé : la limite de surveillances de fichiers du système d'exploitation est atteinte (Linux : augmente fs.inotify.max_user_watches et fs.inotify.max_user_instances). En attendant, les modifications sont indexées par des exécutions manuelles.</span>, ou
+  <span class="ci-msg">Le dossier '…' ne peut pas être surveillé : la limite de surveillances de fichiers du système d'exploitation est atteinte (Linux : augmente fs.inotify.max_user_watches et fs.inotify.max_user_instances). En attendant, les modifications sont indexées par des exécutions manuelles.</span>, ou
   <span class="ci-msg">Le dossier '…' ne peut pas être surveillé : …</span> et <span class="ci-msg">La surveillance des modifications du dossier '…'
   s'est arrêtée : …</span> avec l'erreur du système d'exploitation.
 - La **notification** <span class="ci-ui">Échec de la surveillance des modifications de …</span> (type `indexing.watch_failed`, avertissement, destinée aux lecteurs du
-  projet) : <span class="ci-ui">… Le projet est en mode surveillance : lance l'indexation manuellement pour prendre en compte les modifications jusqu'à ce que la surveillance fonctionne à nouveau.</span> Elle est résolue automatiquement dès que le dossier est à nouveau surveillé.
+  projet) : <span class="ci-ui">… Le projet est en mode surveillance : lance l'indexation manuellement pour prendre en compte les modifications jusqu'à ce que la surveillance fonctionne à nouveau.</span> Elle est résolue automatiquement dès que le dossier est à nouveau surveillé.
 - Une surveillance qui s'est arrêtée est rétablie au prochain cycle du planificateur ; un problème passager se résout donc automatiquement.
 
 En attendant, lance les exécutions manuellement (<span class="ci-ui" data-key="IndexNow">Indexer maintenant</span>) ou passe le projet en mode *Intervalle*. Sous **Linux**, la

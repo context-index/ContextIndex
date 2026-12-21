@@ -319,8 +319,8 @@ Lorsque tu changes l'appareil d'un modèle chargé, le changement attend un mome
 
 | Erreur | Solution |
 |---|---|
-| <span class="ci-msg">Le GPU « … » n'est pas détecté sur ce serveur : choisis Automatique, CPU uniquement ou un GPU détecté.</span> | Le GPU est absent (pilote, appareil retiré). Sélectionne un autre appareil. |
-| <span class="ci-msg">Le GPU « … » ne peut pas exécuter de modèles (…) : choisis un autre appareil.</span> | Le GPU est inutilisable (voir la raison). |
+| <span class="ci-msg">Le GPU « … » n'est pas détecté sur ce serveur : choisis Automatique, CPU uniquement ou un GPU détecté.</span> | Le GPU est absent (pilote, appareil retiré). Sélectionne un autre appareil. |
+| <span class="ci-msg">Le GPU « … » ne peut pas exécuter de modèles (…) : choisis un autre appareil.</span> | Le GPU est inutilisable (voir la raison). |
 | <span class="ci-msg">Le modèle '…' a besoin d'environ … avec … discussion(s) parallèle(s) pour un contexte de … jetons, mais le budget mémoire pour les modèles est de …. Réduis ses discussions parallèles ou la longueur de contexte.</span> | Avec ses paramètres, le modèle dépasse le budget mémoire. |
 
 Si un appareil épinglé ne peut pas être utilisé, la fiche affiche <span class="ci-ui">Épinglé sur …, s'exécute sur …</span> (ou, avant le chargement du
@@ -381,7 +381,7 @@ Trois questions sont arrivées en même temps pour un modèle avec deux discussi
 4. La vitesse actuelle (les deux réponses cumulées) et celle de la dernière réponse terminée.
 
 Le traitement de la question en attente commence dès qu'une réponse est terminée. Chaque modèle conserve au maximum le nombre de questions défini par *Questions en attente (file)* (par défaut
-8) ; les questions supplémentaires sont refusées avec <span class="ci-msg">Le modèle est occupé : … question(s) sont déjà en attente. Réessaie dans un instant.</span>
+8) ; les questions supplémentaires sont refusées avec <span class="ci-msg">Le modèle est occupé : … question(s) sont déjà en attente. Réessaie dans un instant.</span>
 
 ### Compte à rebours d'économie d'énergie {#energy-saving-countdown}
 
@@ -429,11 +429,11 @@ en train de répondre. Ses réponses en cours s'arrêtent maintenant avec un mes
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">La mémoire ne suffit pas pour charger le modèle '…' : il lui faut environ …, mais seuls … du budget mémoire pour les modèles sont libres. Choisis un autre modèle ou réessaie plus tard.</span> | Les modèles déjà chargés utilisent le budget. | Éjecte un modèle, augmente le *Budget mémoire pour les modèles*, ou active *Décharger les modèles inactifs pour faire de la place*. |
-| <span class="ci-msg">Le modèle '…' ne peut pas être chargé maintenant : … modèles sont chargés (la limite) et aucun n'est inactif. Choisis un autre modèle ou réessaie plus tard.</span> | La limite *Modèles chargés au maximum* est atteinte. | Attends, éjecte un modèle ou augmente la limite. |
+| <span class="ci-msg">La mémoire ne suffit pas pour charger le modèle '…' : il lui faut environ …, mais seuls … du budget mémoire pour les modèles sont libres. Choisis un autre modèle ou réessaie plus tard.</span> | Les modèles déjà chargés utilisent le budget. | Éjecte un modèle, augmente le *Budget mémoire pour les modèles*, ou active *Décharger les modèles inactifs pour faire de la place*. |
+| <span class="ci-msg">Le modèle '…' ne peut pas être chargé maintenant : … modèles sont chargés (la limite) et aucun n'est inactif. Choisis un autre modèle ou réessaie plus tard.</span> | La limite *Modèles chargés au maximum* est atteinte. | Attends, éjecte un modèle ou augmente la limite. |
 | <span class="ci-ui" data-key="AiRtMakeRoomSuggest">Il n'y avait pas de place pour ce modèle. Avec « Décharger les modèles inactifs pour faire de la place », les modèles inactifs sont déchargés automatiquement pour lui.</span> | Un chargement a été refusé par manque de place. | <span class="ci-ui" data-key="AiRtMakeRoomTurnOn">L'activer</span> mène au paramètre. |
 | <span class="ci-msg">Le modèle '…' n'a pas pu être chargé : …</span> | Le fichier est endommagé, le format n'est pas pris en charge ou llama.cpp a échoué. | Vérifie le modèle dans le catalogue (Vérifier), télécharge-le à nouveau ou consulte le journal du serveur. |
-| <span class="ci-msg">Le modèle '…' est en train de générer une réponse ; réessaie lorsqu'il aura terminé.</span> | <span class="ci-ui" data-key="AiDevReloadNow">Recharger</span> pendant qu'il répond. | Attends ou utilise <span class="ci-ui" data-key="AiRtEjectWait">Éjecter une fois terminé</span>. |
+| <span class="ci-msg">Le modèle '…' est en train de générer une réponse ; réessaie lorsqu'il aura terminé.</span> | <span class="ci-ui" data-key="AiDevReloadNow">Recharger</span> pendant qu'il répond. | Attends ou utilise <span class="ci-ui" data-key="AiRtEjectWait">Éjecter une fois terminé</span>. |
 
 ## Paramètres d'un modèle {#settings-of-one-model}
 
@@ -619,7 +619,7 @@ inconnue et aucun badge n’est affiché.
 
 Les modèles Qwen3-VL du catalogue (2B pour les petits PC, 8B pour les plus puissants) sont téléchargés avec leur projecteur et lisent aussitôt les images. Pour Gemma 3, le catalogue ne télécharge que le fichier du modèle. Gemma 3 lit les images dès que son fichier de projecteur se trouve dans le dossier du
 modèle : télécharge `mmproj-model-f16.gguf` depuis le dépôt du modèle sur Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) et copie-le à côté du
-fichier du modèle. D’ici là, la carte indique <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projecteur manquant</span> : <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Ce modèle ne lit les images qu’avec son fichier de projecteur multimodal (mmproj), qui n’est pas installé : place-le à côté du fichier du modèle, dans le dossier du modèle.</span>
+fichier du modèle. D’ici là, la carte indique <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projecteur manquant</span> : <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Ce modèle ne lit les images qu’avec son fichier de projecteur multimodal (mmproj), qui n’est pas installé : place-le à côté du fichier du modèle, dans le dossier du modèle.</span>
 
 Les listes de modèles de l’API HTTP (`GET /api/v1/chat/status`, `GET /api/v1/admin/chat/models`) et de la ligne de commande (`contextindex chat
 status`, `contextindex chat models list`) renvoient la même information : `vision` (`true`, `false` ou `null` si elle est inconnue) et

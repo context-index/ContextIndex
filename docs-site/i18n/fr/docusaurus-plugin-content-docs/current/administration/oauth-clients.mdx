@@ -33,7 +33,7 @@ la page [Intégrations et MCP](../user-guide/integrations#your-credentials) prop
 2. <span class="ci-ui" data-key="OAuthConnectionInfo">Connexion des clients MCP</span> : les adresses nécessaires à un client. Consulte [Connexion des clients MCP](#connecting-mcp-clients).
 3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clients enregistrés</span> : tous les clients, avec leurs URI de redirection. Consulte [Clients enregistrés](#registered-clients).
 
-Le sous-titre indique <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès au nom des utilisateurs :
+Le sous-titre indique <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès au nom des utilisateurs :
 en lecture seule ou, avec la portée mcp:write, aussi par les outils MCP des plugins qui modifient des données.</span>
 
 :::info[Clé d'API ou OAuth ?]
@@ -156,7 +156,7 @@ Lorsqu'un client lance la connexion, l'utilisateur se connecte à ContextIndex (
 
 Au-dessus des repères : <span class="ci-ui">… demande l'accès à ContextIndex en tant que ….</span> avec le nom d'affichage du client et le nom d'utilisateur.
 
-1. <span class="ci-ui">ID client … ; tu seras redirigé vers ….</span> : l'identifiant du client et l'origine de l'URI de redirection. S'il ne s'agit pas de
+1. <span class="ci-ui">ID client … ; tu seras redirigé vers ….</span> : l'identifiant du client et l'origine de l'URI de redirection. S'il ne s'agit pas de
    l'application que tu as lancée, refuse.
 2. Les portées, chacune avec sa signification : `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">rechercher et lire les connaissances de tes projets</span>, `openid`
    <span class="ci-ui" data-key="OAuthScopeOpenId">confirmer ton identité</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">ton nom d'utilisateur</span>, `offline_access`

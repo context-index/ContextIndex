@@ -96,9 +96,9 @@ masqués, `node_modules`, `bin`, `obj`, `build` et similaires) et choisit :
 | Un miroir distant (`remote=`) | `mixed` |
 
 Elle indique son choix sur la sortie d'erreur standard, par exemple <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
-documentation files; add ;kind=... to choose).</span> Un dossier qui ne peut pas être lu sur cette machine (par exemple un chemin du serveur en mode
-distant) nécessite `kind=` : <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
-;kind=documentation or ;kind=mixed.</span>
+documentation files; add ;kind=... to choose).</span> Un dossier qui ne peut pas être lu sur cette machine (par exemple un chemin du serveur en mode
+distant) nécessite `kind=` : <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
+;kind=documentation or ;kind=mixed.</span>
 
 ### Messages de validation {#validation-messages}
 

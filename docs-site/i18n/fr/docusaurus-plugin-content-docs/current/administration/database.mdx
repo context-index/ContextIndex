@@ -88,7 +88,7 @@ Une chaîne de connexion PostgreSQL saisie désigne un seul serveur : `Host` est
    comme dans les [vérifications de connexion](../troubleshooting/postgresql-connection#administration--database-the-management-database) (serveur
    plein, serveur en cours de démarrage, mot de passe incorrect, …), au lieu d'afficher l'erreur brute du pilote de base de données. Pour PostgreSQL, le test indique également si le rôle peut
    créer des bases de données : <span class="ci-msg">'…' peut créer des bases de données (CREATEDB), comme l'exigent les bases de projets.</span> ou
-   <span class="ci-msg">'…' ne peut pas créer de bases de données. Chaque projet peut avoir sa propre base PostgreSQL, ce rôle a donc besoin de CREATEDB. Accorde-le avec : ALTER ROLE … CREATEDB;</span>
+   <span class="ci-msg">'…' ne peut pas créer de bases de données. Chaque projet peut avoir sa propre base PostgreSQL, ce rôle a donc besoin de CREATEDB. Accorde-le avec : ALTER ROLE … CREATEDB;</span>
    Lorsque le test détecte l'absence de pgvector, le guide <span class="ci-ui" data-key="PgvGuideTitle">Comment corriger</span> apparaît sous le résultat : voir
    [le guide pgvector](./database-connections#the-pgvector-how-to-fix-guide).
 2. **Enregistrer la sélection**, dans la barre d'enregistrement, demande <span class="ci-ui">Passer la base de gestion à … ? Après le redémarrage, ContextIndex démarre avec une base de gestion vide : les utilisateurs, paramètres, clés d'API, projets et l'historique ne sont pas déplacés.</span> Le choix est enregistré sous forme chiffrée dans

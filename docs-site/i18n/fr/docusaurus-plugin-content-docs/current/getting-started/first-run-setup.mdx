@@ -324,7 +324,7 @@ Les messages de cet exemple et les mesures à prendre :
 | Vérification | Message | Solution |
 |---|---|---|
 | <span class="ci-ui" data-key="CheckTls">TLS</span> | <span class="ci-msg" data-key="Svc_PgTlsMissing">Le serveur n'a pas négocié TLS : la connexion n'est pas chiffrée. Active ssl sur le serveur ou utilise le mode TLS require.</span> | Non bloquant. Pour un serveur distant, active `ssl = on` dans `postgresql.conf` avec un certificat et choisis <span class="ci-ui" data-key="TlsRequire">Exiger</span>. Avec <span class="ci-ui" data-key="TlsDisable">Désactiver (non chiffré)</span>, la vérification affiche <span class="ci-ui" data-key="Svc_PgTlsDisabled">TLS est désactivé pour ce profil : les identifiants et les données transitent sans chiffrement.</span> |
-| <span class="ci-ui" data-key="CheckCreateDatabase">Privilège de création de base de données</span> | <span class="ci-msg">'ctxdocs_user' ne peut pas créer de bases de données. Accorde-lui ce privilège avec : ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Exécute l'instruction indiquée en tant que superutilisateur, puis teste à nouveau. |
+| <span class="ci-ui" data-key="CheckCreateDatabase">Privilège de création de base de données</span> | <span class="ci-msg">'ctxdocs_user' ne peut pas créer de bases de données. Accorde-lui ce privilège avec : ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Exécute l'instruction indiquée en tant que superutilisateur, puis teste à nouveau. |
 | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector dans les nouvelles bases de données</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector n'est pas une extension de confiance sur ce serveur : seul un superutilisateur peut l'activer. Installe-la dans template1 (les nouvelles bases de données en héritent) ou marque-la comme de confiance.</span> | Consulte [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
 | <span class="ci-ui" data-key="CheckSchemaPrivileges">Privilèges de schéma et de migration</span> | <span class="ci-msg" data-key="Svc_PgSchemaNoCreateDb">Sans CREATEDB, ce rôle ne peut pas posséder les bases de données de projet ni leur schéma.</span> | Résolu en même temps que CREATEDB. |
 
@@ -451,7 +451,7 @@ L'aperçu est le JSON réel du prochain rapport de cette installation, avant tou
 
 ### 4. Modèles {#models-step}
 
-<span class="ci-ui" data-key="SetupModelsIntro">Choisis les modèles locaux que ContextIndex utilise par défaut : un pour la recherche (embeddings) et un pour le chat. Ceux recommandés pour ce serveur sont déjà sélectionnés.</span>
+<span class="ci-ui" data-key="SetupModelsIntro">Choisis les modèles locaux que ContextIndex utilise par défaut : un pour la recherche (embeddings) et un pour le chat. Ceux recommandés pour ce serveur sont déjà sélectionnés.</span>
 
 <Screenshot
   name="setup/models"

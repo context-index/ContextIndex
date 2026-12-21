@@ -104,7 +104,7 @@ plus rapide. Le reste se trouve sous <span class="ci-ui" data-key="Details">Dét
    <span class="ci-ui" data-key="AiVerify">Vérifier</span>, <span class="ci-ui" data-key="DeleteModel">Supprimer les fichiers</span>, <span class="ci-ui" data-key="AiDownload">Télécharger</span> ou
    <span class="ci-ui" data-key="Redownload">Télécharger à nouveau</span>, et <span class="ci-ui" data-key="UseThisModel">Utiliser ce modèle</span> (absent pour le modèle par défaut, dont le profil se
    modifie dans le tableau).
-7. <span class="ci-ui">Installation hors ligne : copie les fichiers dans … (…) et utilise Vérifier.</span> Consulte [Installation
+7. <span class="ci-ui">Installation hors ligne : copie les fichiers dans … (…) et utilise Vérifier.</span> Consulte [Installation
    hors ligne](#offline-installation).
 
 | Bouton | Fonction |
@@ -156,7 +156,7 @@ terminé* ou *Échec du téléchargement du modèle* (consulte [Mes notification
   ]}
 />
 
-<span class="ci-ui">Licence de …</span> : <span class="ci-ui">… est fourni sous …. ContextIndex n'inclut pas le modèle : il le télécharge depuis … à ta demande, et son utilisation est soumise à ces conditions. Lis-les avant le téléchargement.</span>
+<span class="ci-ui">Licence de …</span> : <span class="ci-ui">… est fourni sous …. ContextIndex n'inclut pas le modèle : il le télécharge depuis … à ta demande, et son utilisation est soumise à ces conditions. Lis-les avant le téléchargement.</span>
 
 1. <span class="ci-ui">Lire les conditions : …</span> ouvre la licence.
 2. <span class="ci-ui">J'ai lu et j'accepte les conditions suivantes : ….</span>
@@ -539,7 +539,7 @@ rapides sur le CPU.
   <span class="ci-ui">Déchargé pour libérer le GPU pour …</span>, et le journal d'audit `embedding-profile.model-unloaded` avec la raison
   `GPU memory for the chat model …`. Cela ne dépend pas du réglage du chat qui décharge les modèles de chat inactifs pour faire de la place.
 - Un modèle d'embedding ne chasse jamais un modèle de chat du GPU. Lorsque les modèles de chat chargés sur son GPU lui laissent trop peu de
-  place, il se charge sur le CPU : <span class="ci-ui" data-key="EmbHwReasonGpuChatMemory">Les modèles de chat chargés sur ce GPU ont besoin de sa mémoire : le modèle
+  place, il se charge sur le CPU : <span class="ci-ui" data-key="EmbHwReasonGpuChatMemory">Les modèles de chat chargés sur ce GPU ont besoin de sa mémoire : le modèle
   s'exécute sur le CPU et passe sur le GPU lorsqu'il est rechargé et qu'il y a de la place.</span> Sa ligne en direct indique
   <span class="ci-ui" data-key="LuCpuForChat">Sur le CPU : les modèles de chat ont besoin du GPU</span>. La décision est prise au chargement : le modèle passe sur
   le GPU lors d'un chargement ultérieur (après son déchargement pour inactivité ou un déchargement manuel) s'il y a de la place.
@@ -554,7 +554,7 @@ l'indique alors.
 
 ContextIndex n'inclut jamais `DirectML.dll` : ONNX Runtime utilise celui de Windows, qui doit être DirectML 1.14.0 ou plus récent. Windows 11 fournit
 1.15 ; Windows 10 fournit 1.0 ou 1.1. L'onglet Matériel affiche la version utilisée. Lorsqu'elle est trop ancienne, les GPU sont répertoriés mais ne peuvent pas être choisis,
-les modèles s'exécutent sur le CPU et l'onglet indique <span class="ci-ui">Ce Windows fournit DirectML … ; les embeddings sur GPU nécessitent … ou plus récent. Mets à jour vers le Windows 11 actuel ou installe le redistribuable DirectML de Microsoft.</span>
+les modèles s'exécutent sur le CPU et l'onglet indique <span class="ci-ui">Ce Windows fournit DirectML … ; les embeddings sur GPU nécessitent … ou plus récent. Mets à jour vers le Windows 11 actuel ou installe le redistribuable DirectML de Microsoft.</span>
 
 Installation du redistribuable depuis l'onglet :
 

@@ -134,13 +134,13 @@ chaque client au démarrage (audité comme `oauth.client-updated`) ; l'utilisate
 Après s'être connecté, l'utilisateur voit <span class="ci-ui" data-key="OAuthConsentTitle">Autoriser l'application</span> :
 
 - <span class="ci-ui">&lt;client name&gt; demande l'accès à ContextIndex en tant que &lt;user&gt;.</span>
-- <span class="ci-ui">ID client &lt;id&gt; ; tu seras redirigé vers &lt;address&gt;.</span> : vérifie que l'adresse est celle de ton
+- <span class="ci-ui">ID client &lt;id&gt; ; tu seras redirigé vers &lt;address&gt;.</span> : vérifie que l'adresse est celle de ton
   outil (pour un agent local, `http://127.0.0.1:…` ou `http://localhost:…`).
 - Pour les clients qui se sont enregistrés eux-mêmes, un avertissement : <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continue que si tu as toi-même lancé cette connexion.</span>
 - Les portées demandées et leur signification (tableau ci-dessus).
 - <span class="ci-ui" data-key="OAuthConsentReadOnly">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels tu as accès, mais ne peut jamais modifier de données ni administrer ContextIndex. Il prend fin lorsque tu changes ton mot de passe ou qu'un administrateur supprime l'application.</span>
   Lorsque le client demande `mcp:write`, un avertissement le remplace : <span class="ci-ui" data-key="OAuthConsentMcpWrite">L'application demande aussi à modifier des
-  données : les outils MCP des plugins peuvent créer, modifier ou supprimer du contenu en ton nom dans les projets que tu peux gérer.
+  données : les outils MCP des plugins peuvent créer, modifier ou supprimer du contenu en ton nom dans les projets que tu peux gérer.
   Chaque appel est enregistré dans le journal d'audit. N'approuve que les applications de confiance.</span>
 - Les boutons <span class="ci-ui" data-key="OAuthConsentDeny">Refuser</span> et <span class="ci-ui" data-key="OAuthConsentApprove">Autoriser l'accès en lecture seule</span> (avec `mcp:write`: <span class="ci-ui" data-key="OAuthConsentApproveWrite">Autoriser l'accès</span>).
 
