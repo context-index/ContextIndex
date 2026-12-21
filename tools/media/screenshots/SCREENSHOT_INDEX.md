@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-503 screenshots, 9000 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `8ce44a19`.
+505 screenshots, 9036 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `4816fa6a`.
 
 | Status | Variants |
 |---|---|
-| valid | 9000 |
-| outdated | 0 |
-| missing | 0 |
+| valid | 8514 |
+| outdated | 486 |
+| missing | 36 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 382 | 6496 | admin | 18/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 382 | 6496 | admin | 18/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 382 | 6496 | admin | 18/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -233,7 +233,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 382 | 6496 | admin | 18/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
 
 ### explorer
 
@@ -444,7 +444,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 18/18 |  |
+| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 0/18 |  |
 
 ### plugin-ui
 
@@ -478,14 +478,15 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 18/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-catalog-auto-check` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 236 | admin | 18/18 |  |
-| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 236 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 236 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 7 | admin | 18/18 |  |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-catalog-auto-check` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 |  |
+| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 6 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 7 | admin | 0/18 |  |
+| `plugins/cloud-store-needs-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 379 | admin | 0/18 |  |
 | `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 18/18 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 18/18 | administration/plugin-data.mdx |
@@ -502,7 +503,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 200 | admin | 18/18 |  |
 | `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 18/18 |  |
 | `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 18/18 |  |
 | `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 18/18 | administration/plugins.mdx |
@@ -521,17 +522,18 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/permission-endpoint` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 20 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 45 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/settings` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 131 | admin | 18/18 |  |
-| `plugins/store` | detail |  | PluginStoreBrowse | 50 | 78 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 6 | admin | 18/18 |  |
-| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 74 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 317 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 38 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 34 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 18/18 |  |
-| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 42 | 57 | admin | 18/18 |  |
-| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 317 | admin | 18/18 |  |
+| `plugins/store` | detail |  | PluginStoreBrowse | 51 | 78 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 6 | admin | 0/18 |  |
+| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 74 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/store-detail-needs-link` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 |  |
+| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 38 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 34 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 0/18 |  |
+| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 43 | 57 | admin | 0/18 |  |
+| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
-| `plugins/test-index-download` | detail |  | PluginCloudSection | 34 | 11 | admin | 18/18 |  |
+| `plugins/test-index-download` | detail |  | PluginCloudSection | 35 | 11 | admin | 0/18 |  |
 | `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 18/18 | administration/plugins.mdx |
 
 ### profile
@@ -586,8 +588,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 75 | 220 | admin | 18/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 75 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -611,7 +613,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 382 | 6496 | workspace | 18/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 383 | 6498 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -888,9 +890,9 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | PluginSettingsPage | `plugins/approval-help`, `plugins/approval-records`, `plugins/catalog-save-bar`, `plugins/license-settings-save-bar`, `plugins/loading`, `plugins/settings` |
 | PluginStoreBrowse | `plugins/store`, `plugins/store-empty`, `plugins/store-offline` |
 | PluginStoreCard | `plugins/store-test-card` |
-| PluginStoreDetail | `plugins/store-detail`, `plugins/store-detail-licensing-change`, `plugins/store-test-detail`, `plugins/store-untested` |
+| PluginStoreDetail | `plugins/store-detail`, `plugins/store-detail-licensing-change`, `plugins/store-detail-needs-link`, `plugins/store-test-detail`, `plugins/store-untested` |
 | PluginStoreGrid | `plugin-store/card-states` |
-| PluginStorePage | `plugins/cloud-settings-save-bar`, `plugins/store-cloud-link` |
+| PluginStorePage | `plugins/cloud-settings-save-bar`, `plugins/cloud-store-needs-link`, `plugins/store-cloud-link` |
 | PluginTabs | `plugins/tabs` |
 | PluginUiContributionsSection | `plugin-ui/admin-list` |
 | PluginsPage | `plugins/install`, `plugins/overview`, `plugins/page` |
@@ -953,52 +955,52 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 503 |
-| Routes | 503 |
-| Icon | 500 |
-| Button | 485 |
-| FrameSweep | 485 |
-| Callout | 471 |
-| Badge | 446 |
-| Dialog | 428 |
-| PluginTeaser | 405 |
-| Section | 392 |
-| TextField | 375 |
-| ErrorState | 370 |
-| LogoProgress | 360 |
-| BrandWordmark | 358 |
-| Skeleton | 357 |
-| Checkbox | 355 |
-| Orbit | 353 |
-| StatusChip | 353 |
-| BrandedPageTitle | 349 |
-| PageHeader | 316 |
-| CopyButton | 308 |
-| EmptyState | 304 |
-| Pagination | 302 |
+| App | 505 |
+| Routes | 505 |
+| Icon | 502 |
+| Button | 487 |
+| FrameSweep | 487 |
+| Callout | 473 |
+| Badge | 448 |
+| Dialog | 430 |
+| PluginTeaser | 407 |
+| Section | 394 |
+| TextField | 377 |
+| ErrorState | 372 |
+| LogoProgress | 362 |
+| BrandWordmark | 359 |
+| Skeleton | 359 |
+| Checkbox | 357 |
+| Orbit | 355 |
+| StatusChip | 355 |
+| BrandedPageTitle | 350 |
+| PageHeader | 317 |
+| CopyButton | 310 |
+| EmptyState | 305 |
+| Pagination | 304 |
+| Select | 292 |
+| SelectOption | 292 |
 | Card | 290 |
-| Select | 290 |
-| SelectOption | 290 |
-| DataTable | 287 |
-| SortHeader | 287 |
-| CodeBlock | 270 |
+| DataTable | 289 |
+| SortHeader | 289 |
+| CodeBlock | 271 |
 | IndexScan | 244 |
 | TabBar | 234 |
 | TabPanel | 234 |
 | Tabs | 234 |
-| ProgressBar | 229 |
-| RadioCards | 228 |
+| ProgressBar | 231 |
+| RadioCards | 230 |
 | Menu | 216 |
 | MenuItem | 216 |
-| NumberField | 195 |
-| Kbd | 189 |
+| NumberField | 197 |
+| Kbd | 190 |
+| ErrorSummary | 163 |
 | PageTabs | 162 |
-| ErrorSummary | 161 |
-| Drawer | 157 |
+| Drawer | 159 |
 | BrandMark | 155 |
 | PluginSettingField | 154 |
-| SettingsSaveBar | 151 |
-| SegmentedControl | 143 |
+| SettingsSaveBar | 153 |
+| SegmentedControl | 145 |
 | LanguageSwitch | 141 |
 | Avatar | 140 |
 | TopBarSettingsDialog | 140 |
@@ -1038,10 +1040,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | TopBar | 128 |
 | WhatsNewNotice | 128 |
 | Disclosure | 116 |
-| FilterChip | 114 |
+| FilterChip | 115 |
 | StatTile | 107 |
 | Breathe | 106 |
-| SearchField | 95 |
+| SearchField | 96 |
 | RowAction | 88 |
 | RowActions | 88 |
 | Truncated | 69 |
@@ -1070,11 +1072,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Stepper | 43 |
 | StorageBadge | 43 |
 | BarList | 42 |
+| PluginStatusChip | 42 |
 | BarChart | 40 |
-| PluginStatusChip | 40 |
+| PluginNextActionButton | 40 |
 | Tooltip | 40 |
 | ChatLiveUsage | 38 |
-| PluginNextActionButton | 38 |
 | Assemble | 37 |
 | Setup | 37 |
 | SetupWizard | 37 |
@@ -1083,10 +1085,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | EmbeddingModelPicker | 35 |
 | ModelDeviceSelect | 35 |
 | CertaintyBadge | 34 |
+| PluginApprovePanel | 34 |
 | GpuAccelerationStatus | 33 |
 | PluginDevicePoolSection | 33 |
 | ModelRuntimeEditor | 32 |
-| PluginApprovePanel | 32 |
 | RuntimeSettingsFields | 32 |
 | AiModelsPage | 31 |
 | AttachmentCard | 31 |
@@ -1098,6 +1100,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | MeterRow | 30 |
 | RequestAnalyticsView | 30 |
 | Sparkline | 30 |
+| FreeLicenseDeclarationFields | 28 |
 | GpuDeviceCard | 28 |
 | GpuKindBadge | 28 |
 | GpuPanel | 28 |
@@ -1109,17 +1112,17 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | CoreGrid | 27 |
 | CpuPanel | 27 |
 | DisksPanel | 27 |
+| FreePluginTermsNotice | 27 |
 | MemoryPanel | 27 |
 | NetworkPanel | 27 |
+| PluginTabs | 27 |
 | ProcessPanel | 27 |
 | SensorsPanel | 27 |
 | ContainerPanel | 26 |
-| FreeLicenseDeclarationFields | 26 |
-| PluginTabs | 26 |
+| FreeLicenseDeclarationGate | 26 |
 | SystemMonitorPage | 26 |
 | TopBarSettingsButton | 26 |
 | AssistantMark | 25 |
-| FreePluginTermsNotice | 25 |
 | PluginLicensePanel | 25 |
 | PluginLicenseSeats | 25 |
 | PluginUsageSharingSwitch | 25 |
@@ -1131,7 +1134,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Consent | 24 |
 | EmbeddingSpeedBlock | 24 |
 | EmbeddingSpeedEstimate | 24 |
-| FreeLicenseDeclarationGate | 24 |
+| FreeLicenseDeclarationPanel | 24 |
 | HfEmbeddingChecks | 24 |
 | HfEmbeddingHitCard | 24 |
 | HfEmbeddingSection | 24 |
@@ -1150,6 +1153,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | BrandLogo | 23 |
 | Constellation | 23 |
 | EmbeddingLiveUsage | 23 |
+| PluginIncompatibleDialog | 23 |
 | PluginSettingsSlot | 23 |
 | StaticThemeToggle | 23 |
 | TestOutcome | 23 |
@@ -1158,7 +1162,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | CodeExtensionRegistries | 22 |
 | EvidencePanel | 22 |
 | FolderBrowseButton | 22 |
-| FreeLicenseDeclarationPanel | 22 |
+| PluginCloudSection | 22 |
+| PluginCompatibilityStateBadge | 22 |
+| PluginStoreLinkHint | 22 |
 | ChatConversationState | 21 |
 | ChatMemoryEditor | 21 |
 | ChatModelChip | 21 |
@@ -1171,15 +1177,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | FolderEditor | 21 |
 | NotificationTypeMatrix | 21 |
 | PathInput | 21 |
-| PluginIncompatibleDialog | 21 |
 | ProjectEmbeddingsPanel | 21 |
 | RunsTable | 21 |
 | TokenBudgetMeter | 21 |
 | ActivityList | 20 |
 | DevelopmentMailNotice | 20 |
 | PluginAttentionStrip | 20 |
-| PluginCloudSection | 20 |
-| PluginCompatibilityStateBadge | 20 |
 | PluginInstalledList | 20 |
 | PrivacyScopeNotice | 20 |
 | ResourceLimitsPanel | 20 |
@@ -1198,11 +1201,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | NotificationsPage | 19 |
 | NpuAccelerationPanel | 19 |
 | PluginApprovalDialog | 19 |
+| PluginCatalogSection | 19 |
 | PluginDataSection | 19 |
 | SettingsPage | 19 |
 | SourcePolicyPanel | 19 |
 | EdgeTable | 18 |
-| PluginCatalogSection | 18 |
+| PluginStoreCard | 18 |
 | PluginUiContributionsSection | 18 |
 | ProjectDatabasePanel | 17 |
 | AgentUsageTiles | 16 |
@@ -1213,7 +1217,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Home | 16 |
 | McpCredentialsPanel | 16 |
 | PluginCompositionsSection | 16 |
-| PluginStoreCard | 16 |
+| PluginStoreDetail | 16 |
 | ProjectStructurePanel | 16 |
 | DevelopersPage | 15 |
 | ExplorerTable | 15 |
@@ -1227,7 +1231,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | UpdateInstallPanel | 15 |
 | UpdatesPage | 15 |
 | FileLimitsPanel | 14 |
-| PluginStoreDetail | 14 |
 | ChatUsageView | 13 |
 | ClientAgentPackagesPanel | 13 |
 | ClientAgentUsagePanel | 13 |
@@ -1244,6 +1247,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | GraphExplorerPage | 12 |
 | GraphWorkbench | 12 |
 | PluginLicensesSection | 12 |
+| PluginStoreGrid | 12 |
 | SourceFolderRow | 12 |
 | UsageStatisticsPanel | 12 |
 | DatabaseConnectionsPage | 11 |
@@ -1254,7 +1258,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginExtensionPointsSection | 11 |
 | PluginInstalledDetails | 11 |
 | PluginSettingsPage | 11 |
-| PluginStoreGrid | 11 |
+| PluginStoreBrowse | 11 |
 | ProjectCreatePage | 11 |
 | ProjectStatisticsPage | 11 |
 | RecoveryCodeList | 11 |
@@ -1270,6 +1274,39 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | IndexingPage | 10 |
 | MonitoringSettingsPage | 10 |
 | PluginDetailPage | 10 |
-| PluginStoreBrowse | 10 |
 | Recover | 10 |
 | ResetPassword | 10 |
+
+## Not valid
+
+| Screenshot | Variants | Status | Reason |
+|---|---|---|---|
+| `embeddings/accelerators` | all | outdated | changed: code, text |
+| `embeddings/calibration` | all | outdated | changed: code, text |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, text |
+| `plugin-store/card-states` | all | outdated | changed: code |
+| `plugins/cloud-artifacts` | all | outdated | changed: code, capture |
+| `plugins/cloud-catalog-auto-check` | all | outdated | changed: code, text |
+| `plugins/cloud-free-licence-declaration` | all | outdated | changed: capture |
+| `plugins/cloud-free-licence-declaration-dialog` | all | outdated | changed: capture |
+| `plugins/cloud-install-free-terms` | all | outdated | changed: code, text |
+| `plugins/cloud-licensing-change` | all | outdated | changed: code, text |
+| `plugins/cloud-pending` | all | outdated | changed: code, capture |
+| `plugins/cloud-settings-save-bar` | all | outdated | changed: code |
+| `plugins/cloud-store-needs-link` | all | missing | not generated yet |
+| `plugins/free-licence-declaration-notification` | all | outdated | changed: capture |
+| `plugins/store` | all | outdated | changed: code |
+| `plugins/store-cloud-link` | all | outdated | changed: code |
+| `plugins/store-detail` | all | outdated | changed: code |
+| `plugins/store-detail-licensing-change` | all | outdated | changed: code, text |
+| `plugins/store-detail-needs-link` | all | missing | not generated yet |
+| `plugins/store-empty` | all | outdated | changed: code |
+| `plugins/store-offline` | all | outdated | changed: code |
+| `plugins/store-test-card` | all | outdated | changed: code |
+| `plugins/store-test-detail` | all | outdated | changed: code |
+| `plugins/store-untested` | all | outdated | changed: code, text |
+| `plugins/test-index-download` | all | outdated | changed: code |
+| `release-notes/new-for-you` | all | outdated | changed: code |
+| `release-notes/page` | all | outdated | changed: code |
+| `search/reranked` | all | outdated | changed: code, text |
