@@ -115,9 +115,10 @@ public sealed partial class FormOfAddressTests
         ],
         ["el"] =
         [
-            new(@"(?<!\p{L})(?:σας|εσείς|εσάς)(?!\p{L})", RegexOptions.IgnoreCase),
-            // Second person plural: Επιλέξτε, μπορείτε, έχετε (not είτε, ούτε, τότε, πότε, ώστε …).
-            new(@"(?<!\p{L})(?!(?:είτε|ούτε|μήτε|τότε|πότε|όποτε|κάποτε|πάντοτε|ώστε|οτιδήποτε|οποτεδήποτε|ποτέ)(?!\p{L}))\p{IsGreek}{2,}τε(?!\p{L})", RegexOptions.IgnoreCase),
+            new(@"(?<!\p{L})(?:σας|σάς|εσείς|εσάς)(?!\p{L})", RegexOptions.IgnoreCase),
+            // Second person plural: Επιλέξτε, μπορείτε, έχετε, χρειάζεστε, ξεχάσατε. Not the words that only end like it: είτε, ούτε, τότε,
+            // ώστε, έκτοτε, the "-ποτε" words (οπότε, κάποτε, τίποτε, οποιοδήποτε, οπουδήποτε), πέντε, and the imperfect απέρριπτε.
+            new(@"(?<!\p{L})(?!(?:είτε|ούτε|μήτε|τότε|ώστε|έκτοτε|εκάστοτε|ενίοτε|απέρριπτε|\p{IsGreek}*(?:ποτε|πότε|πέντε))(?!\p{L}))\p{IsGreek}{2,}τε(?!\p{L})", RegexOptions.IgnoreCase),
         ],
         ["tr"] =
         [
@@ -193,6 +194,16 @@ public sealed partial class FormOfAddressTests
     [InlineData("el", "Επιλέξτε το έργο σας.", true)]
     [InlineData("el", "Μπορείτε να το διαγράψετε.", true)]
     [InlineData("el", "Επίλεξε το έργο σου, είτε τώρα είτε τότε.", false)]
+    [InlineData("el", "Ξεχάσατε τον κωδικό πρόσβασης;", true)]
+    [InlineData("el", "Βεβαιωθείτε ότι ο διακομιστής εκτελείται.", true)]
+    [InlineData("el", "Αν χρειάζεστε βοήθεια, στείλτε μήνυμα.", true)]
+    [InlineData("el", "Σας ευχαριστούμε. Εσείς αποφασίζετε.", true)]
+    [InlineData("el", "Μην κλείσετε αυτό το παράθυρο.", true)]
+    [InlineData("el", "Ξέχασες τον κωδικό πρόσβασης; Βεβαιώσου ότι ο διακομιστής εκτελείται.", false)]
+    [InlineData("el", "Αν χρειάζεσαι βοήθεια, στείλε μήνυμα. Σε ευχαριστούμε. Μην κλείσεις αυτό το παράθυρο.", false)]
+    [InlineData("el", "Ο διακομιστής απέρριπτε το αίτημα, οπότε δεν άλλαξε τίποτε σε οποιοδήποτε έργο εδώ και πέντε λεπτά.", false)]
+    [InlineData("el", "Το έργο και οι φάκελοί του: οπουδήποτε, οπωσδήποτε, έκτοτε, ώστε να μην αλλάξει ούτε ένα.", false)]
+    [InlineData("el", "Ποτέ «Επιλέξτε» ή «σας».", false)]
     [InlineData("tr", "Projenizi seçin ve kaydedebilirsiniz.", true)]
     [InlineData("tr", "Size bir bağlantı gönderdik.", true)]
     [InlineData("tr", "Projeni seç; yalnızca yöneticiler görebilir.", false)]
