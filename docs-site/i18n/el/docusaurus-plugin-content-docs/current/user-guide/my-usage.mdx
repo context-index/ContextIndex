@@ -1,6 +1,6 @@
 ---
 title: Η χρήση μου
-description: Η δική σας χρήση της Συνομιλίας AI (ερωτήσεις, tokens, ταχύτητα, αξιολογήσεις, κλήσεις εργαλείων) και οι δικές σας κλήσεις εργαλείων MCP ανά κλειδί API και πελάτη OAuth, σε ένα χρονικό εύρος.
+description: Η δική σου χρήση της Συνομιλίας AI (ερωτήσεις, tokens, ταχύτητα, αξιολογήσεις, κλήσεις εργαλείων) και οι δικές σου κλήσεις εργαλείων MCP ανά κλειδί API και πελάτη OAuth, σε ένα χρονικό εύρος.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,16 +9,16 @@ description: Η δική σας χρήση της Συνομιλίας AI (ερ�
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Η σελίδα **Η χρήση μου** δείχνει τη δική σας χρήση: τις ερωτήσεις σας στη [Συνομιλία AI](./ai-chat) μαζί με τα tokens, τους χρόνους απάντησης και τις αξιολογήσεις τους, καθώς και
-τις κλήσεις εργαλείων MCP των κλειδιών API, των πελατών OAuth και των συνεδριών σας. Εδώ δεν εμφανίζονται δεδομένα άλλων χρηστών και οι διαχειριστές βλέπουν την ίδια σελίδα
+Η σελίδα **Η χρήση μου** δείχνει τη δική σου χρήση: τις ερωτήσεις σου στη [Συνομιλία AI](./ai-chat) μαζί με τα tokens, τους χρόνους απάντησης και τις αξιολογήσεις τους, καθώς και
+τις κλήσεις εργαλείων MCP των κλειδιών API, των πελατών OAuth και των συνεδριών σου. Εδώ δεν εμφανίζονται δεδομένα άλλων χρηστών και οι διαχειριστές βλέπουν την ίδια σελίδα
 για τον εαυτό τους· η χρήση όλων των χρηστών βρίσκεται στις σελίδες [Αναλυτικά συνομιλίας AI](./chat-analytics) και [Αναλυτικά στοιχεία MCP](./mcp-analytics).
 
-Ανοίξτε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Παρακολούθηση → Η χρήση μου** (διεύθυνση `/account/usage`). Τη βλέπει κάθε συνδεδεμένος χρήστης.
+Άνοιξε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Παρακολούθηση → Η χρήση μου** (διεύθυνση `/account/usage`). Τη βλέπει κάθε συνδεδεμένος χρήστης.
 
 :::info[Τι καταγράφεται]
 
 Για κάθε απάντηση της συνομιλίας, το ContextIndex διατηρεί μια εγγραφή χρήσης: την ώρα, το μοντέλο, το πλήθος των tokens, τις διάρκειες, τις κλήσεις εργαλείων και την
-αξιολόγησή σας. Το κείμενο της ερώτησης και της απάντησης δεν περιλαμβάνεται σε αυτήν. Για το MCP χρησιμοποιούνται τα στατιστικά αιτημάτων του τελικού σημείου HTTP
+αξιολόγησή σου. Το κείμενο της ερώτησης και της απάντησης δεν περιλαμβάνεται σε αυτήν. Για το MCP χρησιμοποιούνται τα στατιστικά αιτημάτων του τελικού σημείου HTTP
 (πλήθος, σφάλματα, διάρκειες, μέγεθος του επιστρεφόμενου κειμένου).
 
 :::
@@ -37,11 +37,11 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. Η επιλογή <span class="ci-ui" data-key="ExportCsv">Εξαγωγή CSV</span> πραγματοποιεί λήψη της χρήσης συνομιλίας σας για το επιλεγμένο εύρος ως `my-chat-usage.csv` (χωρίς τα κείμενα ερωτήσεων ή απαντήσεων). Εμφανίζεται
+1. Η επιλογή <span class="ci-ui" data-key="ExportCsv">Εξαγωγή CSV</span> πραγματοποιεί λήψη της χρήσης συνομιλίας σου για το επιλεγμένο εύρος ως `my-chat-usage.csv` (χωρίς τα κείμενα ερωτήσεων ή απαντήσεων). Εμφανίζεται
    μόνο στην καρτέλα Συνομιλία AI. Η επιλογή <span class="ci-ui" data-key="Refresh">Ανανέωση</span> δίπλα της διαβάζει ξανά τα δεδομένα.
 2. Το [χρονικό εύρος](#time-range). Προεπιλογή: <span class="ci-ui" data-key="Range30d">30 ημέρες</span>.
 3. Οι καρτέλες <span class="ci-ui" data-key="MyUsageChat">Συνομιλία AI</span> και <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>.
-4. Τα βασικά μεγέθη (δείτε τον παρακάτω πίνακα). Πάνω από αυτά: <span class="ci-ui">Από … έως …. Τα δεδομένα χρήσης διατηρούνται για … ημέρες (διατήρηση χρήσης).</span>
+4. Τα βασικά μεγέθη (δες τον παρακάτω πίνακα). Πάνω από αυτά: <span class="ci-ui">Από … έως …. Τα δεδομένα χρήσης διατηρούνται για … ημέρες (διατήρηση χρήσης).</span>
 5. <span class="ci-ui" data-key="ChatUsageTokensPerDay">Tokens στον χρόνο</span>: tokens προτροπής και tokens απάντησης, σε στοίβαξη. Από κάτω, <span class="ci-ui" data-key="ChatUsageByModel">Ανά μοντέλο</span>
    (tokens και ερωτήσεις ανά μοντέλο), <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">Ερωτήσεις και σφάλματα στον χρόνο</span> και ο πίνακας
    <span class="ci-ui" data-key="ChatUsageByModel">Ανά μοντέλο</span>.
@@ -50,11 +50,11 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | <span class="ci-ui" data-key="ChatConversations">Συνομιλίες</span> | Συνομιλίες με τουλάχιστον μία ερώτηση εντός του εύρους. |
 | <span class="ci-ui" data-key="ChatUsageQuestions">Ερωτήσεις</span> | Ερωτήσεις που υποβλήθηκαν. |
-| <span class="ci-ui" data-key="ChatUsageTokens">Tokens</span> | Όλα τα tokens· από κάτω, <span class="ci-ui">… προτροπή · … απάντηση</span>. Η προτροπή περιέχει την ερώτησή σας, τη συνομιλία μέχρι εκείνη τη στιγμή και τα αποσπάσματα που βρήκε η συνομιλία. |
+| <span class="ci-ui" data-key="ChatUsageTokens">Tokens</span> | Όλα τα tokens· από κάτω, <span class="ci-ui">… προτροπή · … απάντηση</span>. Η προτροπή περιέχει την ερώτησή σου, τη συνομιλία μέχρι εκείνη τη στιγμή και τα αποσπάσματα που βρήκε η συνομιλία. |
 | <span class="ci-ui" data-key="ChatUsageSpeed">Ταχύτητα</span> | Tokens απάντησης ανά δευτερόλεπτο (<span class="ci-ui" data-key="ChatTokensPerSecond">tokens/s</span>). |
 | <span class="ci-ui" data-key="ChatUsageLatency">Χρόνος απάντησης</span> | Μέσος χρόνος μέχρι την ολοκλήρωση της απάντησης· από κάτω, <span class="ci-ui">p95 … · πρώτο token …</span>. |
-| <span class="ci-ui" data-key="ChatUsageErrors">Σφάλματα</span> | Απαντήσεις που απέτυχαν· από κάτω, <span class="ci-ui">… διακόπηκαν</span> (απαντήσεις που διακόψατε). |
-| <span class="ci-ui" data-key="ChatUsageFeedback">Χρήσιμο / όχι χρήσιμο</span> | Οι αξιολογήσεις σας (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Αξιολογήσεις των απαντήσεων</span>). |
+| <span class="ci-ui" data-key="ChatUsageErrors">Σφάλματα</span> | Απαντήσεις που απέτυχαν· από κάτω, <span class="ci-ui">… διακόπηκαν</span> (απαντήσεις που διέκοψες). |
+| <span class="ci-ui" data-key="ChatUsageFeedback">Χρήσιμο / όχι χρήσιμο</span> | Οι αξιολογήσεις σου (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Αξιολογήσεις των απαντήσεων</span>). |
 | <span class="ci-ui" data-key="ChatUsageTools">Κλήσεις εργαλείων</span> | Αναζητήσεις και ανακτήσεις πληροφοριών που έκανε η συνομιλία στα έργα· από κάτω, <span class="ci-ui">… αναζητήσεις στον ιστό</span>. |
 
 Ο πίνακας <span class="ci-ui" data-key="ChatUsageByModel">Ανά μοντέλο</span> επαναλαμβάνει αυτά τα μεγέθη ανά μοντέλο (<span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span>,
@@ -77,12 +77,12 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui" data-key="MyUsageMcpHint">Κλήσεις εργαλείων MCP των κλειδιών API, των πελατών OAuth και των συνεδριών σας (εκτιμώμενα tokens του επιστρεφόμενου κειμένου).</span>
+<span class="ci-ui" data-key="MyUsageMcpHint">Κλήσεις εργαλείων MCP των κλειδιών API, των πελατών OAuth και των συνεδριών σου (εκτιμώμενα tokens του επιστρεφόμενου κειμένου).</span>
 
 1. <span class="ci-ui" data-key="BudgetCategoryRequests">Αιτήματα</span>, <span class="ci-ui" data-key="ErrorRate">Ποσοστό σφαλμάτων</span>, <span class="ci-ui" data-key="LatencyP95">P95</span> (η διάρκεια κάτω από την οποία παρέμεινε το 95 %
    των κλήσεων) και <span class="ci-ui" data-key="MyUsageMcpTokens">Tokens (εκτίμηση)</span>: <span class="ci-ui" data-key="MyUsageMcpTokensHint">Κείμενο που επιστράφηκε στους πελάτες MCP,
    περίπου 4 χαρακτήρες ανά token</span>.
-2. Τα αναλυτικά στοιχεία αιτημάτων των κλήσεών σας, ομαδοποιημένα ανά <span class="ci-ui" data-key="GroupBy_operation">Τελικό σημείο / εργαλείο</span>: σύνολα, <span class="ci-ui" data-key="RequestTrend">Αιτήματα
+2. Τα αναλυτικά στοιχεία αιτημάτων των κλήσεών σου, ομαδοποιημένα ανά <span class="ci-ui" data-key="GroupBy_operation">Τελικό σημείο / εργαλείο</span>: σύνολα, <span class="ci-ui" data-key="RequestTrend">Αιτήματα
    και σφάλματα</span>, <span class="ci-ui" data-key="LatencyTrend">Τάση καθυστέρησης</span>, <span class="ci-ui" data-key="StatusDistribution">Κωδικοί κατάστασης</span>, τα πιο αργά εργαλεία και ο
    πίνακας των εργαλείων. Η ίδια προβολή εξηγείται λεπτομερώς στη σελίδα [Αναλυτικά στοιχεία MCP](./mcp-analytics).
 3. <span class="ci-ui" data-key="MyUsageMcpByClient">Ανά κλειδί API και πελάτη OAuth</span>: <span class="ci-ui" data-key="MyUsageMcpClient">Κλειδί ή πελάτης</span> (<span class="ci-ui">Κλειδί API
@@ -105,9 +105,9 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui" data-key="MyUsageTokensHint">Οι δικές σας αναζητήσεις, κλήσεις εργαλείων MCP, απαντήσεις συνομιλίας και αναγνώσεις API: το περιεχόμενο που επέστρεψαν και τα tokens που θα είχατε διαβάσει χωρίς το ευρετήριο.</span>
+<span class="ci-ui" data-key="MyUsageTokensHint">Οι δικές σου αναζητήσεις, κλήσεις εργαλείων MCP, απαντήσεις συνομιλίας και αναγνώσεις API: το περιεχόμενο που επέστρεψαν και τα tokens που θα είχες διαβάσει χωρίς το ευρετήριο.</span>
 
-Η καρτέλα δείχνει τα [αναλυτικά στοιχεία tokens](./token-analytics) των δικών σας κλήσεων:
+Η καρτέλα δείχνει τα [αναλυτικά στοιχεία tokens](./token-analytics) των δικών σου κλήσεων:
 
 1. <span class="ci-ui" data-key="LanguageFeatureCalls">Κλήσεις</span>, <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens που επιστράφηκαν</span>, <span class="ci-ui" data-key="TokenAnalyticsNaive">Χωρίς το ευρετήριο (εκτίμηση)</span>
    και <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens που εξοικονομήθηκαν (εκτίμηση)</span>.
@@ -116,7 +116,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Η ενότητα [Πώς μετρώνται τα tokens](./token-analytics#how-tokens-are-counted) εξηγεί τις εκτιμήσεις. Τα αναλυτικά στοιχεία tokens
 μετρούν ολόκληρες ημέρες UTC, γι' αυτό οι προεπιλογές <span class="ci-ui" data-key="Range1h">1 ώρα</span> και <span class="ci-ui" data-key="Range24h">24 ώρες</span> δείχνουν
-τη σημερινή ημέρα. Όταν ένας διαχειριστής έχει απενεργοποιήσει τη συλλογή, η καρτέλα το αναφέρει· τα προηγούμενα στοιχεία σας
+τη σημερινή ημέρα. Όταν ένας διαχειριστής έχει απενεργοποιήσει τη συλλογή, η καρτέλα το αναφέρει· τα προηγούμενα στοιχεία σου
 παραμένουν.
 
 ## Χρονικό εύρος {#time-range}
@@ -138,17 +138,17 @@ import Screenshot from '@site/src/components/Screenshot';
    διατήρηση των … ημερών</span>).
 2. <span class="ci-ui" data-key="RangeFrom">Από</span>: ημερομηνία και ώρα.
 3. <span class="ci-ui" data-key="RangeUntil">Έως</span>: ημερομηνία και ώρα· αν το τέλος βρίσκεται στο μέλλον, ορίζεται στην τρέχουσα στιγμή.
-4. <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span> ή <span class="ci-ui" data-key="Cancel">Ακύρωση</span>. Από κάτω: <span class="ci-ui">Ώρες σε …. Έως … ημέρες πίσω (διατήρηση αυτών των δεδομένων).</span> Στη συνέχεια, το προσαρμοσμένο εύρος εμφανίζεται ως κουμπί με την αρχή και το τέλος του· επιλέξτε το για να το αλλάξετε.
+4. <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span> ή <span class="ci-ui" data-key="Cancel">Ακύρωση</span>. Από κάτω: <span class="ci-ui">Ώρες σε …. Έως … ημέρες πίσω (διατήρηση αυτών των δεδομένων).</span> Στη συνέχεια, το προσαρμοσμένο εύρος εμφανίζεται ως κουμπί με την αρχή και το τέλος του· επίλεξέ το για να το αλλάξεις.
 
 Το εύρος διατηρείται στη διεύθυνση (`?range=7d` ή `from` και `to` για ένα προσαρμοσμένο εύρος), επομένως ένας σύνδεσμος ανοίγει την ίδια προβολή.
 
 | Μήνυμα | Λύση |
 |---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Εισαγάγετε ημερομηνία και ώρα.</span> | Συμπληρώστε και τα δύο πεδία. |
-| <span class="ci-msg" data-key="RangeErrorOrder">Το τέλος πρέπει να είναι μετά την αρχή.</span> | Διορθώστε τη σειρά. |
-| <span class="ci-msg" data-key="RangeErrorFuture">Η αρχή δεν μπορεί να είναι στο μέλλον.</span> | Επιλέξτε προγενέστερη αρχή. |
-| <span class="ci-msg">Το διάστημα μπορεί να είναι έως … ημέρες.</span> | Μειώστε το εύρος. |
-| <span class="ci-msg">Τα δεδομένα αυτά διατηρούνται … ημέρες: επιλέξτε μεταγενέστερη αρχή.</span> | Ορίστε την αρχή εντός της περιόδου διατήρησης. |
+| <span class="ci-msg" data-key="RangeErrorDate">Εισάγαγε ημερομηνία και ώρα.</span> | Συμπλήρωσε και τα δύο πεδία. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Το τέλος πρέπει να είναι μετά την αρχή.</span> | Διόρθωσε τη σειρά. |
+| <span class="ci-msg" data-key="RangeErrorFuture">Η αρχή δεν μπορεί να είναι στο μέλλον.</span> | Επίλεξε προγενέστερη αρχή. |
+| <span class="ci-msg">Το διάστημα μπορεί να είναι έως … ημέρες.</span> | Μείωσε το εύρος. |
+| <span class="ci-msg">Τα δεδομένα αυτά διατηρούνται … ημέρες: επίλεξε μεταγενέστερη αρχή.</span> | Όρισε την αρχή εντός της περιόδου διατήρησης. |
 
 ## Για πόσο διάστημα διατηρούνται τα δεδομένα {#retention}
 
@@ -161,10 +161,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Πόσο χρησιμοποιώ τη συνομιλία;** Επιλέξτε <span class="ci-ui" data-key="Range30d">30 ημέρες</span> και έπειτα δείτε τα πλακίδια *Ερωτήσεις* και *Tokens*.
-- **Ποιος από τους πράκτορές μου έχει τη μεγαλύτερη δραστηριότητα;** Η καρτέλα MCP, πίνακας <span class="ci-ui" data-key="MyUsageMcpByClient">Ανά κλειδί API και πελάτη OAuth</span>. Δώστε σε κάθε πράκτορα το δικό του
-  κλειδί API (δείτε [Πρόσβαση API](./api-access)) για να τους ξεχωρίζετε.
-- **Είναι κάποιο μοντέλο ταχύτερο για εμένα;** Συγκρίνετε την *Ταχύτητα* και τον *Χρόνο απάντησης* στον πίνακα *Ανά μοντέλο*.
+- **Πόσο χρησιμοποιώ τη συνομιλία;** Επίλεξε <span class="ci-ui" data-key="Range30d">30 ημέρες</span> και έπειτα δες τα πλακίδια *Ερωτήσεις* και *Tokens*.
+- **Ποιος από τους πράκτορές μου έχει τη μεγαλύτερη δραστηριότητα;** Η καρτέλα MCP, πίνακας <span class="ci-ui" data-key="MyUsageMcpByClient">Ανά κλειδί API και πελάτη OAuth</span>. Δώσε σε κάθε πράκτορα το δικό του
+  κλειδί API (δες [Πρόσβαση API](./api-access)) για να τους ξεχωρίζεις.
+- **Είναι κάποιο μοντέλο ταχύτερο για εμένα;** Σύγκρινε την *Ταχύτητα* και τον *Χρόνο απάντησης* στον πίνακα *Ανά μοντέλο*.
 
 ## Σχετικές σελίδες {#related-pages}
 

@@ -191,7 +191,7 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
   - **Francês**: «tu» («Sélectionne», «tu peux», «ton projet»), nunca «vous», «votre» nem imperativos em «-ez».
   - **Português** (europeu, em conversão): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), nunca «você», «o seu»
     referido ao leitor nem o imperativo da terceira pessoa («Selecione»).
-  - **Grego** (em conversão): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), nunca «εσείς», «σας» nem «Επιλέξτε».
+  - **Grego**: «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), nunca «εσείς», «σας» nem «Επιλέξτε».
   - **Turco** (em conversão): «sen» («Seç», «seçebilirsin», «projen»), nunca «siz», «-iniz» nem imperativos em «-in». Nunca acrescente um
     sufixo de caso a um marcador de posição; reformule a frase.
   - **Árabe**: botões com nomes verbais (حذف، حفظ). `pt` usa vocabulário do português europeu.

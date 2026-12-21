@@ -63,9 +63,9 @@ description: "Τα δύο σχήματα (διαχείρισης και γνώσ
 (`SqliteDesignTimeFactory`, `PostgreSqlDesignTimeFactory`), επομένως το έργο παρόχου είναι και το έργο εκκίνησης και δεν απαιτείται βάση δεδομένων
 για τη δημιουργία μετεγκατάστασης.
 
-1. Επαναφέρετε τα τοπικά εργαλεία μία φορά: `dotnet tool restore` (εγκαθιστά το `dotnet-ef` 11.0.0 από το `dotnet-tools.json`).
-2. Αλλάξτε το μοντέλο (`ContextIndexDbContext` και τη διαμόρφωση των οντοτήτων του στο `ContextIndex.Infrastructure`).
-3. Προσθέστε τη μετεγκατάσταση με **το ίδιο όνομα** και στους δύο παρόχους:
+1. Επανάφερε τα τοπικά εργαλεία μία φορά: `dotnet tool restore` (εγκαθιστά το `dotnet-ef` 11.0.0 από το `dotnet-tools.json`).
+2. Άλλαξε το μοντέλο (`ContextIndexDbContext` και τη διαμόρφωση των οντοτήτων του στο `ContextIndex.Infrastructure`).
+3. Πρόσθεσε τη μετεγκατάσταση με **το ίδιο όνομα** και στους δύο παρόχους:
 
    ```bash
    dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.Sqlite
@@ -75,14 +75,14 @@ description: "Τα δύο σχήματα (διαχείρισης και γνώσ
    Τα αρχεία τοποθετούνται στον φάκελο `Migrations` του έργου παρόχου (μετεγκατάσταση, αρχείο σχεδίασης και ενημερωμένο στιγμιότυπο μοντέλου). Τα αναγνωριστικά διαφέρουν
    κατά λίγα δευτερόλεπτα μεταξύ των παρόχων (για παράδειγμα `20261122170304_UsageBuckets` και `20261122170337_UsageBuckets`)· αυτό είναι
    αναμενόμενο.
-4. **Προσθέστε την κεφαλίδα άδειας στα παραγόμενα αρχεία.** Το `dotnet ef` γράφει τη μετεγκατάσταση, το αρχείο designer και το στιγμιότυπο του μοντέλου χωρίς αυτήν, και ο έλεγχος άδειας (`LicenceHeaderTests` και CI) αποτυγχάνει διαφορετικά. Εκτελέστε το σενάριο κεφαλίδων από τη ρίζα του αποθετηρίου· προσθέτει την κεφαλίδα στα νέα αρχεία και ενημερώνει το εύρος ετών του τροποποιημένου στιγμιότυπου:
+4. **Πρόσθεσε την κεφαλίδα άδειας στα παραγόμενα αρχεία.** Το `dotnet ef` γράφει τη μετεγκατάσταση, το αρχείο designer και το στιγμιότυπο του μοντέλου χωρίς αυτήν, και ο έλεγχος άδειας (`LicenceHeaderTests` και CI) αποτυγχάνει διαφορετικά. Εκτέλεσε το σενάριο κεφαλίδων από τη ρίζα του αποθετηρίου· προσθέτει την κεφαλίδα στα νέα αρχεία και ενημερώνει το εύρος ετών του τροποποιημένου στιγμιότυπου:
 
    ```bash
    pwsh scripts/licence-headers.ps1
    # or: python3 tools/release/licence_headers.py
    ```
 
-5. Ελέγξτε ότι και τα δύο στιγμιότυπα συμφωνούν με το μοντέλο:
+5. Έλεγξε ότι και τα δύο στιγμιότυπα συμφωνούν με το μοντέλο:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -90,8 +90,8 @@ description: "Τα δύο σχήματα (διαχείρισης και γνώσ
    ```
 
    Η εντολή `dotnet ef migrations list --no-connect --project <provider project>` παραθέτει τις μετεγκαταστάσεις ενός παρόχου χωρίς βάση δεδομένων.
-6. **Καταγράψτε το ιστορικό μετεγκαταστάσεων** (επόμενη ενότητα) και κάντε commit το αρχείο `migration-history.json` μαζί με τις μετεγκαταστάσεις.
-7. Εκτελέστε τις δοκιμές αναβάθμισης (παρακάτω), και στο PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, βλ. [Δοκιμές](./testing.md#postgresql-tests)).
+6. **Κατάγραψε το ιστορικό μετεγκαταστάσεων** (επόμενη ενότητα) και κάνε commit το αρχείο `migration-history.json` μαζί με τις μετεγκαταστάσεις.
+7. Εκτέλεσε τις δοκιμές αναβάθμισης (παρακάτω), και στο PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, βλ. [Δοκιμές](./testing.md#postgresql-tests)).
 
 ### Το καταγεγραμμένο ιστορικό μετεγκαταστάσεων {#the-recorded-migration-history}
 
@@ -109,15 +109,15 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 
 Με τη μεταβλητή ορισμένη, η δοκιμή εγγράφει τις τιμές κατακερματισμού όλων των μετεγκαταστάσεων στο αρχείο πηγαίου κώδικα
 `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` και αναφέρεται ως παραλειφθείσα με το μήνυμα
-<span class="ci-msg">Recorded N migration hashes in …</span>. Εκτελέστε την ξανά χωρίς τη μεταβλητή: πρέπει να περάσει επιτυχώς. Ελέγξτε τις διαφορές του
+<span class="ci-msg">Recorded N migration hashes in …</span>. Εκτέλεσέ την ξανά χωρίς τη μεταβλητή: πρέπει να περάσει επιτυχώς. Έλεγξε τις διαφορές του
 αρχείου JSON: επιτρέπεται να εμφανίζονται μόνο οι νέες καταχωρίσεις.
 
 Τα μηνύματα της δοκιμής και η σημασία τους:
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Μια μετεγκατάσταση δεν έχει ακόμη καταγεγραμμένη τιμή κατακερματισμού. | Καταγράψτε την όπως περιγράφεται παραπάνω και κάντε commit το αρχείο. |
-| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Τροποποιήθηκε μια μετεγκατάσταση που έχει κυκλοφορήσει ή μια ενημέρωση του EF Core παράγει διαφορετικό κώδικα SQL. | Αναιρέστε την τροποποίηση και προσθέστε μια νέα μετεγκατάσταση. Μετά από ενημέρωση του EF Core, ελέγξτε τη διαφορά στον κώδικα SQL πριν από την εκ νέου καταγραφή. |
+| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Μια μετεγκατάσταση δεν έχει ακόμη καταγεγραμμένη τιμή κατακερματισμού. | Κατάγραψέ την όπως περιγράφεται παραπάνω και κάνε commit το αρχείο. |
+| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Τροποποιήθηκε μια μετεγκατάσταση που έχει κυκλοφορήσει ή μια ενημέρωση του EF Core παράγει διαφορετικό κώδικα SQL. | Αναίρεσε την τροποποίηση και πρόσθεσε μια νέα μετεγκατάσταση. Μετά από ενημέρωση του EF Core, έλεγξε τη διαφορά στον κώδικα SQL πριν από την εκ νέου καταγραφή. |
 | <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Διαγράφηκε ή μετονομάστηκε μια μετεγκατάσταση που έχει κυκλοφορήσει. | Επαναφέρετέ την. |
 
 Τα εσωτερικά στοιχεία τήρησης ιστορικού του EF Core δεν αποτελούν μέρος της σύγκρισης: το σενάριο που δημιουργεί το `__EFMigrationsHistory` και η έκδοση του EF Core που εγγράφεται
@@ -133,21 +133,21 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 
 Το σχήμα γνώσης είναι απλός κώδικας SQL ειδικός για κάθε πάροχο, όχι μοντέλο EF Core:
 
-1. Μην αλλάζετε ποτέ τα `SqliteKnowledgeSchema.V1` ή `PostgresKnowledgeSchema.V1` (οριστικοποιημένα, ελεγμένα με τιμές κατακερματισμού).
-2. Προσθέστε ένα `KnowledgeSchemaStep(FromVersion, Sql)` στο `SqliteKnowledgeSchema.Steps` **και** στο `PostgresKnowledgeSchema.Steps` (το βήμα στη
+1. Μην αλλάζεις ποτέ τα `SqliteKnowledgeSchema.V1` ή `PostgresKnowledgeSchema.V1` (οριστικοποιημένα, ελεγμένα με τιμές κατακερματισμού).
+2. Πρόσθεσε ένα `KnowledgeSchemaStep(FromVersion, Sql)` στο `SqliteKnowledgeSchema.Steps` **και** στο `PostgresKnowledgeSchema.Steps` (το βήμα στη
    θέση *i* αναβαθμίζει την έκδοση *i*+1 στην *i*+2).
-3. Αυξήστε το `KnowledgeSchemaVersion.Current`.
+3. Αύξησε το `KnowledgeSchemaVersion.Current`.
 
 Τα βήματα εκτελούνται σε μία συναλλαγή ανά βάση δεδομένων, μετά το επαληθευμένο αντίγραφο ασφαλείας που περιγράφεται παραπάνω. Οι κοινόχρηστοι πίνακες γνώσης της βάσης δεδομένων
-διαχείρισης αναβαθμίζονται με τα ίδια βήματα. Δοκιμάστε την αναβάθμιση με το `KnowledgeSchemaUpgradeTests` (ελέγχει ήδη τον μηχανισμό με ένα
+διαχείρισης αναβαθμίζονται με τα ίδια βήματα. Δοκίμασε την αναβάθμιση με το `KnowledgeSchemaUpgradeTests` (ελέγχει ήδη τον μηχανισμό με ένα
 δοκιμαστικό βήμα: απόρριψη νεότερων και μη έγκυρων εκδόσεων, τους υπευθύνους, το αντίγραφο ασφαλείας, την ταυτόχρονη εκτέλεση, την ατομικότητα).
 
 ## Η πολιτική για τις αλλαγές σχήματος {#policy}
 
-- **Μην τροποποιείτε, μετονομάζετε, αναδιατάσσετε ή διαγράφετε ποτέ μια μετεγκατάσταση που έχει κυκλοφορήσει.** Προσθέστε μια νέα.
-- **Οι μετεγκαταστάσεις δεν πρέπει να αναφέρονται σε κώδικα που μπορεί να αλλάξει αργότερα.** Αντιγράψτε τον κώδικα SQL στη μετεγκατάσταση, όπως κάνει το `KnowledgeSchemaV1` με τη
-  σταθερά `FrozenV1`· μην καλείτε τις τρέχουσες κλάσεις σχήματος ή το τρέχον μοντέλο EF από μια μετεγκατάσταση.
-- **Προτιμήστε προσθετικές αλλαγές, συμβατές με προηγούμενες εκδόσεις** (νέους πίνακες, στήλες που επιτρέπουν τιμές null), ώστε να παραμένουν δυνατές μια κυλιόμενη ενημέρωση (παλαιές και νέες εγκαταστάσεις στην ίδια
+- **Μην τροποποιείς, μετονομάζεις, αναδιατάσσεις ή διαγράφεις ποτέ μια μετεγκατάσταση που έχει κυκλοφορήσει.** Πρόσθεσε μια νέα.
+- **Οι μετεγκαταστάσεις δεν πρέπει να αναφέρονται σε κώδικα που μπορεί να αλλάξει αργότερα.** Αντίγραψε τον κώδικα SQL στη μετεγκατάσταση, όπως κάνει το `KnowledgeSchemaV1` με τη
+  σταθερά `FrozenV1`· μην καλείς τις τρέχουσες κλάσεις σχήματος ή το τρέχον μοντέλο EF από μια μετεγκατάσταση.
+- **Προτίμησε προσθετικές αλλαγές, συμβατές με προηγούμενες εκδόσεις** (νέους πίνακες, στήλες που επιτρέπουν τιμές null), ώστε να παραμένουν δυνατές μια κυλιόμενη ενημέρωση (παλαιές και νέες εγκαταστάσεις στην ίδια
   βάση δεδομένων για λίγο) και μια γρήγορη επαναφορά μέσω αντιγράφου ασφαλείας. Μια έκδοση της οποίας η μετεγκατάσταση δεν είναι συμβατή με προηγούμενες εκδόσεις το δηλώνει στις
   σημειώσεις έκδοσης ([CHANGELOG](https://github.com/context-index/ContextIndex/blob/main/CHANGELOG.md)).
 - **Οι μετεγκαταστάσεις δεδομένων πρέπει να είναι ιδιοδύναμες** και δεν πρέπει να εξαρτώνται από το τρέχον μοντέλο EF.
@@ -166,7 +166,7 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 | `PostgresManagementUpgradeTests` | Οι κανόνες αναβάθμισης στο PostgreSQL (χρειάζεται `CONTEXTINDEX_TEST_POSTGRES`). |
 | `KnowledgeSchemaUpgradeTests` | Οι εκδόσεις σχήματος γνώσης των βάσεων δεδομένων έργων και των κοινόχρηστων πινάκων (με ένα δοκιμαστικό βήμα). |
 
-Όταν ένας νέος πίνακας πρέπει να διατηρεί δεδομένα κατά τις αναβαθμίσεις, επεκτείνετε το `UpgradeTestHost.PopulateAsync`
+Όταν ένας νέος πίνακας πρέπει να διατηρεί δεδομένα κατά τις αναβαθμίσεις, επέκτεινε το `UpgradeTestHost.PopulateAsync`
 (`tests/ContextIndex.IntegrationTests/Upgrades/UpgradeTestHost.cs`): οι δοκιμές αναβάθμισης τον συμπληρώνουν τότε σε κάθε προηγούμενη μετεγκατάσταση και τον ελέγχουν
 στη συνέχεια.
 
