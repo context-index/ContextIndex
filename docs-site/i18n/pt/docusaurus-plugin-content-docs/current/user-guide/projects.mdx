@@ -68,8 +68,10 @@ acesso a um projeto.</span>
 
 ## Adicionar um projeto {#add-a-project}
 
-<span class="ci-ui" data-key="NewProject">Novo projeto</span> (administradores) abre <span class="ci-ui" data-key="AddAProject">Adicionar um projeto</span> (`/projects/new`), um assistente com quatro
-passos: **Detalhes**, **Origens**, **Indexação** e **Rever**. Nada é guardado antes do último passo.
+<span class="ci-ui" data-key="NewProject">Novo projeto</span> (administradores) abre <span class="ci-ui" data-key="AddAProject">Adicionar um projeto</span> (`/projects/new`), um assistente com seis
+passos: **Detalhes**, **Origens**, **Agendamento**, **Base de dados**, **Modelo de embedding** e **Rever**. Cada passo faz uma pergunta. Quando o passo
+muda (<span class="ci-ui" data-key="Next">Seguinte</span>, <span class="ci-ui" data-key="Back">Voltar</span> ou um passo do indicador de passos), o novo passo é apresentado a partir do topo e o cursor fica no respetivo
+título. Nada é guardado antes do último passo.
 
 <Screenshot
   name="projects/wizard-details"
@@ -94,7 +96,8 @@ passos: **Detalhes**, **Origens**, **Indexação** e **Rever**. Nada é guardado
    a distinguir os projetos.
 5. O **resumo**: o nome e o id, e quantas pastas estão <span class="ci-ui" data-key="FoldersAccepted">aceites</span>, <span class="ci-ui" data-key="FoldersUnchecked">ainda não
    verificadas</span> ou <span class="ci-ui" data-key="FoldersRejected">rejeitadas</span>. <span class="ci-ui" data-key="WizardSummaryHint">Cada pasta é verificada em relação à política de origens do servidor à medida que
-   escreve.</span>
+   escreve.</span> Abaixo, as opções dos passos <span class="ci-ui" data-key="StepSchedule">Agendamento</span>, <span class="ci-ui" data-key="StepDatabase">Base de dados</span> e
+   <span class="ci-ui" data-key="StepEmbeddingModel">Modelo de embedding</span>, as pré-selecionadas até as alterar.
 6. <span class="ci-ui" data-key="Back">Voltar</span> e <span class="ci-ui" data-key="Next">Seguinte</span>; no último passo, <span class="ci-ui" data-key="CreateOnly">Criar projeto</span> e
    <span class="ci-ui" data-key="CreateAndIndex">Criar e iniciar indexação</span>.
 
@@ -238,19 +241,18 @@ Na parte inferior do passo, <span class="ci-ui" data-key="FileTypesExclusions">T
 
 <span class="ci-ui" data-key="Next">Seguinte</span> verifica todos os caminhos ainda não verificados e só avança quando nenhuma pasta é rejeitada.
 
-### Passo 3 · Indexação {#step-indexing}
+### Passo 3 · Agendamento {#step-schedule}
 
 <Screenshot
-  name="projects/wizard-indexing"
-  alt="Passo Indexação: o agendamento, a base de dados de conhecimento e o modelo de embedding"
+  name="projects/wizard-schedule"
+  alt="Passo Agendamento: a pergunta sobre quando o projeto é indexado com as respetivas opções, e as opções escolhidas até ao momento no resumo"
   marks={[
     {n: 1, region: 'schedule'},
-    {n: 2, region: 'database'},
-    {n: 3, region: 'embedding'},
+    {n: 2, region: 'choices'},
   ]}
 />
 
-1. <span class="ci-ui" data-key="IndexingSchedule">Agendamento da indexação</span> — <span class="ci-ui">Quando o ContextIndex atualiza o índice deste projeto.</span>
+1. <span class="ci-ui" data-key="WizardScheduleQuestion">Quando deve este projeto ser indexado?</span> — <span class="ci-ui">Quando o ContextIndex atualiza o índice deste projeto.</span>
 
    | Opção | Significado |
    |---|---|
@@ -261,7 +263,20 @@ Na parte inferior do passo, <span class="ci-ui" data-key="FileTypesExclusions">T
    | <span class="ci-ui">A cada 5 min</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Recomendado para instâncias partilhadas</span> |
    | <span class="ci-ui" data-key="ScheduleCustom">Intervalo personalizado</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Qualquer intervalo entre 1 minuto e uma semana.</span> Campo <span class="ci-ui" data-key="IntervalMinutes">Intervalo (minutos)</span>, 1 a 10 080. |
 
-2. <span class="ci-ui" data-key="KnowledgeDatabase">Base de dados de conhecimento</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Cada projeto recebe a sua própria base de dados. O PostgreSQL utiliza a ligação
+2. O resumo mostra a opção deste passo e dos dois seguintes.
+
+### Passo 4 · Base de dados {#step-database}
+
+<Screenshot
+  name="projects/wizard-database"
+  alt="Passo Base de dados: a pergunta sobre onde o conhecimento é guardado, com SQLite e PostgreSQL"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardDatabaseQuestion">Onde deve ser guardado o conhecimento deste projeto?</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Cada projeto recebe a sua própria base de dados. O PostgreSQL utiliza a ligação
    configurada; nada muda para outra base de dados sem a sua confirmação.</span>
 
    | Opção | Significado |
@@ -271,11 +286,25 @@ Na parte inferior do passo, <span class="ci-ui" data-key="FileTypesExclusions">T
    | <span class="ci-ui" data-key="StorageShared">Base de dados partilhada</span> | Apenas com `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">Modo de compatibilidade: as tabelas partilhadas da base de dados de gestão.</span> |
 
    A opção pré-selecionada é a predefinição de [Ligações de base de dados](../administration/database-connections).
-3. <span class="ci-ui" data-key="EmbeddingModelOverride">Modelo de embedding para este projeto</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">A opção Predefinição segue o perfil predefinido do sistema. Outro
+2. O resumo mostra a base de dados escolhida.
+
+### Passo 5 · Modelo de embedding {#step-embedding}
+
+<Screenshot
+  name="projects/wizard-embedding"
+  alt="Passo Modelo de embedding: a pergunta sobre que modelo de embedding o projeto utiliza, com o modelo predefinido do sistema"
+  marks={[
+    {n: 1, region: 'embedding'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardEmbeddingQuestion">Que modelo de embedding deve este projeto usar?</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">A opção Predefinição segue o perfil predefinido do sistema. Outro
    modelo aplica-se apenas a este projeto e pode ser alterado mais tarde.</span> As opções são explicadas em [Modelos e
    embeddings](./models-and-embeddings).
+2. O resumo mostra o modelo escolhido.
 
-### Passo 4 · Rever {#step-review}
+### Passo 6 · Rever {#step-review}
 
 <Screenshot
   name="projects/wizard-review"
@@ -287,8 +316,8 @@ Na parte inferior do passo, <span class="ci-ui" data-key="FileTypesExclusions">T
   ]}
 />
 
-1. Tudo o que escolheu: nome e id, descrição, as pastas de código e documentação (nome · caminho), modo de indexação, modelo de embedding e
-   base de dados.
+1. Tudo o que escolheu: nome e id, descrição, as pastas de código e documentação (nome · caminho), modo de indexação, base de dados e
+   modelo de embedding.
 2. Duas notas: <span class="ci-ui" data-key="NoDryRunHint">O ContextIndex não analisa as pastas antes de guardar: o número de ficheiros, os ficheiros ignorados e os erros são
    indicados pela primeira execução de indexação.</span> e <span class="ci-ui" data-key="SourcesReadOnlyHint">As origens permanecem só de leitura: o ContextIndex nunca modifica nem elimina ficheiros
    nestas pastas.</span>

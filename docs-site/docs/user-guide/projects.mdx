@@ -68,8 +68,10 @@ access to a project.</span>
 
 ## Add a project {#add-a-project}
 
-<span class="ci-ui" data-key="NewProject">New project</span> (administrators) opens <span class="ci-ui" data-key="AddAProject">Add a project</span> (`/projects/new`), a wizard of four
-steps: **Details**, **Sources**, **Indexing** and **Review**. Nothing is saved before the last step.
+<span class="ci-ui" data-key="NewProject">New project</span> (administrators) opens <span class="ci-ui" data-key="AddAProject">Add a project</span> (`/projects/new`), a wizard of six
+steps: **Details**, **Sources**, **Schedule**, **Database**, **Embedding model** and **Review**. Each step asks one question. When the step
+changes (<span class="ci-ui" data-key="Next">Next</span>, <span class="ci-ui" data-key="Back">Back</span> or a step of the stepper), the new step is shown from its top and the cursor is on its
+heading. Nothing is saved before the last step.
 
 <Screenshot
   name="projects/wizard-details"
@@ -94,7 +96,8 @@ steps: **Details**, **Sources**, **Indexing** and **Review**. Nothing is saved b
    clients tell projects apart.
 5. The **summary**: the name and id, and how many folders are <span class="ci-ui" data-key="FoldersAccepted">accepted</span>, <span class="ci-ui" data-key="FoldersUnchecked">not checked
    yet</span> or <span class="ci-ui" data-key="FoldersRejected">rejected</span>. <span class="ci-ui" data-key="WizardSummaryHint">Each folder is checked against the server's source policy as you
-   type.</span>
+   type.</span> Below them the choices of the steps <span class="ci-ui" data-key="StepSchedule">Schedule</span>, <span class="ci-ui" data-key="StepDatabase">Database</span> and
+   <span class="ci-ui" data-key="StepEmbeddingModel">Embedding model</span>, the preselected ones until you change them.
 6. <span class="ci-ui" data-key="Back">Back</span> and <span class="ci-ui" data-key="Next">Next</span>; on the last step <span class="ci-ui" data-key="CreateOnly">Create project</span> and
    <span class="ci-ui" data-key="CreateAndIndex">Create and start indexing</span>.
 
@@ -237,19 +240,18 @@ At the bottom of the step, <span class="ci-ui" data-key="FileTypesExclusions">Fi
 
 <span class="ci-ui" data-key="Next">Next</span> checks every path that was not checked yet, and continues only when no folder is rejected.
 
-### Step 3 · Indexing {#step-indexing}
+### Step 3 · Schedule {#step-schedule}
 
 <Screenshot
-  name="projects/wizard-indexing"
-  alt="Step Indexing: the schedule, the knowledge database and the embedding model"
+  name="projects/wizard-schedule"
+  alt="Step Schedule: the question when the project is indexed with its choices, and the choices so far in the summary"
   marks={[
     {n: 1, region: 'schedule'},
-    {n: 2, region: 'database'},
-    {n: 3, region: 'embedding'},
+    {n: 2, region: 'choices'},
   ]}
 />
 
-1. <span class="ci-ui" data-key="IndexingSchedule">Indexing schedule</span> — <span class="ci-ui">When ContextIndex refreshes the index of this project.</span>
+1. <span class="ci-ui" data-key="WizardScheduleQuestion">When should this project be indexed?</span> — <span class="ci-ui">When ContextIndex refreshes the index of this project.</span>
 
    | Choice | Meaning |
    |---|---|
@@ -260,7 +262,20 @@ At the bottom of the step, <span class="ci-ui" data-key="FileTypesExclusions">Fi
    | <span class="ci-ui">Every 5 min</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Recommended for shared instances</span> |
    | <span class="ci-ui" data-key="ScheduleCustom">Custom interval</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Any interval from 1 minute to a week.</span> Field <span class="ci-ui" data-key="IntervalMinutes">Interval (minutes)</span>, 1 to 10,080. |
 
-2. <span class="ci-ui" data-key="KnowledgeDatabase">Knowledge database</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Every project gets its own database. PostgreSQL uses the configured
+2. The summary shows the choice of this step and of the next two.
+
+### Step 4 · Database {#step-database}
+
+<Screenshot
+  name="projects/wizard-database"
+  alt="Step Database: the question where the knowledge is stored with SQLite and PostgreSQL"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardDatabaseQuestion">Where should the knowledge of this project be stored?</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Every project gets its own database. PostgreSQL uses the configured
    connection; nothing switches to another database without your confirmation.</span>
 
    | Choice | Meaning |
@@ -270,11 +285,25 @@ At the bottom of the step, <span class="ci-ui" data-key="FileTypesExclusions">Fi
    | <span class="ci-ui" data-key="StorageShared">Shared database</span> | Only with `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">Compatibility mode: the shared tables of the management database.</span> |
 
    The preselected choice is the default of [Database connections](../administration/database-connections).
-3. <span class="ci-ui" data-key="EmbeddingModelOverride">Embedding model for this project</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Default follows the system default profile. Another
+2. The summary shows the chosen database.
+
+### Step 5 · Embedding model {#step-embedding}
+
+<Screenshot
+  name="projects/wizard-embedding"
+  alt="Step Embedding model: the question which embedding model the project uses, with the system default model"
+  marks={[
+    {n: 1, region: 'embedding'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardEmbeddingQuestion">Which embedding model should this project use?</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Default follows the system default profile. Another
    model applies to this project only and can be changed later.</span> The choices are explained on [Models &
    Embeddings](./models-and-embeddings).
+2. The summary shows the chosen model.
 
-### Step 4 · Review {#step-review}
+### Step 6 · Review {#step-review}
 
 <Screenshot
   name="projects/wizard-review"
@@ -286,8 +315,8 @@ At the bottom of the step, <span class="ci-ui" data-key="FileTypesExclusions">Fi
   ]}
 />
 
-1. Everything you chose: name and id, description, the code and documentation folders (name · path), indexing mode, embedding model and
-   database.
+1. Everything you chose: name and id, description, the code and documentation folders (name · path), indexing mode, database and
+   embedding model.
 2. Two notes: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex does not scan the folders before you save: file counts, skipped files and errors are
    reported by the first indexing run.</span> and <span class="ci-ui" data-key="SourcesReadOnlyHint">Sources stay read-only: ContextIndex never modifies or deletes files in
    these folders.</span>

@@ -65,8 +65,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## إضافة مشروع {#add-a-project}
 
-يفتح <span class="ci-ui" data-key="NewProject">مشروع جديد</span> (للمسؤولين) <span class="ci-ui" data-key="AddAProject">إضافة مشروع</span> (`/projects/new`)، وهو معالج من أربع
-خطوات: **التفاصيل** و**المصادر** و**الفهرسة** و**المراجعة**. لا يُحفظ شيء قبل الخطوة الأخيرة.
+يفتح <span class="ci-ui" data-key="NewProject">مشروع جديد</span> (للمسؤولين) <span class="ci-ui" data-key="AddAProject">إضافة مشروع</span> (`/projects/new`)، وهو معالج من ست
+خطوات: **التفاصيل** و**المصادر** و**الجدولة** و**قاعدة البيانات** و**نموذج التضمين** و**المراجعة**. تطرح كل خطوة سؤالًا واحدًا. وعند الانتقال
+إلى خطوة أخرى (<span class="ci-ui" data-key="Next">التالي</span> أو <span class="ci-ui" data-key="Back">رجوع</span> أو خطوة من مؤشر الخطوات) تُعرض الخطوة الجديدة من بدايتها، ويكون التركيز على
+عنوانها. لا يُحفظ شيء قبل الخطوة الأخيرة.
 
 <Screenshot
   name="projects/wizard-details"
@@ -88,7 +90,8 @@ import Screenshot from '@site/src/components/Screenshot';
    في العناوين واستدعاءات API وأدوات MCP.
 4. <span class="ci-ui" data-key="Description">الوصف</span> (اختياري، بحد أقصى 2000 حرف). يظهر في القوائم ويساعد محادثة الذكاء الاصطناعي وعملاء MCP
    على التمييز بين المشاريع.
-5. **الملخص**: الاسم والمعرّف، وعدد المجلدات التي تكون حالتها <span class="ci-ui" data-key="FoldersAccepted">مقبول</span> أو <span class="ci-ui" data-key="FoldersUnchecked">لم يُفحص بعد</span> أو <span class="ci-ui" data-key="FoldersRejected">مرفوض</span>. <span class="ci-ui" data-key="WizardSummaryHint">يُفحص كل مجلد وفق سياسة المصادر على الخادم أثناء الكتابة.</span>
+5. **الملخص**: الاسم والمعرّف، وعدد المجلدات التي تكون حالتها <span class="ci-ui" data-key="FoldersAccepted">مقبول</span> أو <span class="ci-ui" data-key="FoldersUnchecked">لم يُفحص بعد</span> أو <span class="ci-ui" data-key="FoldersRejected">مرفوض</span>. <span class="ci-ui" data-key="WizardSummaryHint">يُفحص كل مجلد وفق سياسة المصادر على الخادم أثناء الكتابة.</span> وتحتها اختيارات الخطوات <span class="ci-ui" data-key="StepSchedule">الجدولة</span> و<span class="ci-ui" data-key="StepDatabase">قاعدة البيانات</span>
+   و<span class="ci-ui" data-key="StepEmbeddingModel">نموذج التضمين</span>، وهي الاختيارات المحددة مسبقًا إلى أن تغيّرها.
 6. <span class="ci-ui" data-key="Back">رجوع</span> و<span class="ci-ui" data-key="Next">التالي</span>؛ وفي الخطوة الأخيرة <span class="ci-ui" data-key="CreateOnly">إنشاء المشروع</span>
    و<span class="ci-ui" data-key="CreateAndIndex">إنشاء المشروع وفهرسته</span>.
 
@@ -225,19 +228,18 @@ import Screenshot from '@site/src/components/Screenshot';
 
 يفحص <span class="ci-ui" data-key="Next">التالي</span> كل مسار لم يُفحص بعد، ولا ينتقل إلى الخطوة التالية إلا عندما لا يكون أي مجلد مرفوضًا.
 
-### الخطوة 3 · الفهرسة {#step-indexing}
+### الخطوة 3 · الجدولة {#step-schedule}
 
 <Screenshot
-  name="projects/wizard-indexing"
-  alt="خطوة الفهرسة: جدول الفهرسة وقاعدة بيانات المعرفة ونموذج التضمين"
+  name="projects/wizard-schedule"
+  alt="خطوة الجدولة: سؤال متى تتم فهرسة المشروع مع خياراته، والاختيارات حتى الآن في الملخص"
   marks={[
     {n: 1, region: 'schedule'},
-    {n: 2, region: 'database'},
-    {n: 3, region: 'embedding'},
+    {n: 2, region: 'choices'},
   ]}
 />
 
-1. <span class="ci-ui" data-key="IndexingSchedule">جدول الفهرسة</span> — <span class="ci-ui">يحدد متى يحدّث ContextIndex فهرس هذا المشروع</span>
+1. <span class="ci-ui" data-key="WizardScheduleQuestion">متى تتم فهرسة هذا المشروع؟</span> — <span class="ci-ui">يحدد متى يحدّث ContextIndex فهرس هذا المشروع</span>
 
    | الخيار | المعنى |
    |---|---|
@@ -248,7 +250,20 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui">كل 5 دقائق</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">موصى به للمثيلات المشتركة</span> |
    | <span class="ci-ui" data-key="ScheduleCustom">فاصل زمني مخصص</span> | <span class="ci-ui" data-key="ScheduleCustomHint">أي فاصل زمني من دقيقة واحدة إلى أسبوع.</span> حقل <span class="ci-ui" data-key="IntervalMinutes">الفاصل الزمني (بالدقائق)</span>، من 1 إلى 10,080. |
 
-2. <span class="ci-ui" data-key="KnowledgeDatabase">قاعدة بيانات المعرفة</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">لكل مشروع قاعدة بيانات مستقلة. يستخدم PostgreSQL الاتصال المُعدّ، ولا يُبدَّل إلى قاعدة بيانات أخرى دون تأكيدك.</span>
+2. يعرض الملخص اختيار هذه الخطوة والخطوتين التاليتين.
+
+### الخطوة 4 · قاعدة البيانات {#step-database}
+
+<Screenshot
+  name="projects/wizard-database"
+  alt="خطوة قاعدة البيانات: سؤال أين تُخزَّن المعرفة مع SQLite وPostgreSQL"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardDatabaseQuestion">أين تُخزَّن معرفة هذا المشروع؟</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">لكل مشروع قاعدة بيانات مستقلة. يستخدم PostgreSQL الاتصال المُعدّ، ولا يُبدَّل إلى قاعدة بيانات أخرى دون تأكيدك.</span>
 
    | الخيار | المعنى |
    |---|---|
@@ -257,9 +272,23 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui" data-key="StorageShared">قاعدة بيانات مشتركة</span> | فقط مع `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">وضع التوافق: الجداول المشتركة في قاعدة بيانات الإدارة.</span> |
 
    الخيار المحدد مسبقًا هو القيمة الافتراضية في [اتصالات قواعد البيانات](../administration/database-connections).
-3. <span class="ci-ui" data-key="EmbeddingModelOverride">نموذج التضمين لهذا المشروع</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">يتبع الخيار الافتراضي الملف التعريفي الافتراضي للنظام. أما أي نموذج آخر فينطبق على هذا المشروع فقط ويمكن تغييره لاحقًا.</span> تجد شرحًا للخيارات في [النماذج والتضمينات](./models-and-embeddings).
+2. يعرض الملخص قاعدة البيانات المختارة.
 
-### الخطوة 4 · المراجعة {#step-review}
+### الخطوة 5 · نموذج التضمين {#step-embedding}
+
+<Screenshot
+  name="projects/wizard-embedding"
+  alt="خطوة نموذج التضمين: سؤال أي نموذج تضمين يستخدمه المشروع، مع النموذج الافتراضي للنظام"
+  marks={[
+    {n: 1, region: 'embedding'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardEmbeddingQuestion">ما نموذج التضمين الذي يستخدمه هذا المشروع؟</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">يتبع الخيار الافتراضي الملف التعريفي الافتراضي للنظام. أما أي نموذج آخر فينطبق على هذا المشروع فقط ويمكن تغييره لاحقًا.</span> تجد شرحًا للخيارات في [النماذج والتضمينات](./models-and-embeddings).
+2. يعرض الملخص النموذج المختار.
+
+### الخطوة 6 · المراجعة {#step-review}
 
 <Screenshot
   name="projects/wizard-review"
@@ -271,7 +300,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. كل ما اخترته: الاسم والمعرّف والوصف ومجلدات الكود البرمجي والتوثيق (الاسم · المسار) ووضع الفهرسة ونموذج التضمين وقاعدة البيانات.
+1. كل ما اخترته: الاسم والمعرّف والوصف ومجلدات الكود البرمجي والتوثيق (الاسم · المسار) ووضع الفهرسة وقاعدة البيانات ونموذج التضمين.
 2. ملاحظتان: <span class="ci-ui" data-key="NoDryRunHint">لا يفحص ContextIndex المجلدات قبل الحفظ، بل يعرض أول تشغيل للفهرسة أعداد الملفات والملفات المتخطاة والأخطاء.</span> و<span class="ci-ui" data-key="SourcesReadOnlyHint">تبقى المصادر للقراءة فقط: لا يعدّل ContextIndex الملفات في هذه المجلدات ولا يحذفها أبدًا.</span>
 3. يحفظ <span class="ci-ui" data-key="CreateOnly">إنشاء المشروع</span> المشروع؛ ويضيف <span class="ci-ui" data-key="CreateAndIndex">إنشاء المشروع وفهرسته</span> (معطَّل دون مجلدات) التشغيل الأول إلى قائمة الانتظار أيضًا. يفتح كلاهما صفحة المشروع الجديد ويؤكد النتيجة برسالة <span class="ci-ui" data-key="ProjectCreatedIndexing">أُنشئ المشروع، وأُدرجت الفهرسة في قائمة الانتظار.</span> أو <span class="ci-ui" data-key="ProjectCreatedWithFolders">أُنشئ المشروع مع مجلدات مصادره.</span> أو <span class="ci-ui" data-key="ProjectCreated">أُنشئ المشروع. أضف الآن مجلدات المصادر.</span>
 
