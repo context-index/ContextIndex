@@ -170,7 +170,7 @@ public sealed class PluginStoreLinkHintUiTests : IAsyncDisposable
         var request = Assert.Single(requests);
         Assert.Equal((PluginStoreCloudActions.Link, item.Id), (request.Action, request.Item.Id));
         // The link is counted by the service (commerce.link.*), not as a store action of its own.
-        Assert.Empty(usage.Snapshot().Keys.Where(k => k.StartsWith("feature:plugin-store.action.", StringComparison.Ordinal)));
+        Assert.DoesNotContain(usage.Snapshot().Keys, k => k.StartsWith("feature:plugin-store.action.", StringComparison.Ordinal));
     }
 
     [Fact]
