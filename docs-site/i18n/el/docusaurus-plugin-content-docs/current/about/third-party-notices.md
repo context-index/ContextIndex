@@ -14,6 +14,8 @@ description: "Στοιχεία τρίτων που διανέμονται μαζ
 
 Το ContextIndex είναι λογισμικό διαθέσιμου πηγαίου κώδικα βάσει της ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Χρησιμοποιεί τα ακόλουθα στοιχεία τρίτων:
 
+> This product contains ContextIndex Engine, copyright © 2026 Husam Ebish, used under the ContextIndex Engine Source Available License 1.0.
+
 | Στοιχείο | Άδεια | Χρήση |
 |---|---|---|
 | .NET, ASP.NET Core, EF Core, Microsoft.Data.Sqlite, System.Numerics.Tensors | MIT | περιβάλλον εκτέλεσης, ιστός, μόνιμη αποθήκευση |
@@ -26,6 +28,7 @@ description: "Στοιχεία τρίτων που διανέμονται μαζ
 | ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | κωδικοί QR των συνδέσμων δωρεάς στη σελίδα *Υποστήριξη του ContextIndex*, με τοπική κωδικοποίηση |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | κωδικοί μίας χρήσης βάσει χρόνου (RFC 6238) των εφαρμογών ελέγχου ταυτότητας, με τοπικό υπολογισμό |
 | YamlDotNet | MIT | μεταδεδομένα αρχής αρχείου |
+| ContextIndex Engine 0.1.0-preview.1: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | κείμενο συνημμένων PDF, διαβάζεται σε ξεχωριστή διεργασία με όρια |
 | AngleSharp | MIT | συντακτική ανάλυση HTML/SVG |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | ανάλυση C# |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | συντακτική ανάλυση T-SQL |

@@ -19,7 +19,8 @@ namespace ContextIndex.Analyzers;
 /// <summary>Catalog of the built-in analyzers. Hosts register these instances like plugins.</summary>
 public static class BuiltInAnalyzers
 {
-    public static IReadOnlyList<IContentAnalyzer> ContentAnalyzers() =>
+    /// <param name="pdfReader">Which reader the PDF analyzer uses (null: the engine's reader, <see cref="Attachments.EnginePdfAnalyzer"/>).</param>
+    public static IReadOnlyList<IContentAnalyzer> ContentAnalyzers(Core.Indexing.PdfReaderSelection? pdfReader = null) =>
     [
         new MarkdownAnalyzer(),
         new PlainTextAnalyzer(),
@@ -34,7 +35,7 @@ public static class BuiltInAnalyzers
         new GenericCodeAnalyzer(TreeSitterCodeAnalyzer.Claims),
         new ConfigFileAnalyzer(),
         // Attachments (binary files: the engine hands them over as bytes, docs/ANALYZERS.md, "Attachments").
-        new Attachments.PdfAttachmentAnalyzer(),
+        new Attachments.EnginePdfAnalyzer(pdfReader),
         new Attachments.WordAttachmentAnalyzer(),
         new Attachments.PowerPointAttachmentAnalyzer(),
         new Attachments.ExcelAttachmentAnalyzer(),
@@ -69,7 +70,10 @@ public static class BuiltInAnalyzerRegistration
     /// <summary>Registers all built-in analyzers, diagram parsers and fragment analyzers.</summary>
     public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddBuiltInAnalyzers(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
     {
-        foreach (var analyzer in BuiltInAnalyzers.ContentAnalyzers()) Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, analyzer);
+        // The settings store sets the PDF reader of this host (SystemSettings.AttachmentPdfPreviousReader).
+        var pdfReader = new Core.Indexing.PdfReaderSelection();
+        Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, pdfReader);
+        foreach (var analyzer in BuiltInAnalyzers.ContentAnalyzers(pdfReader)) Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, analyzer);
         foreach (var analyzer in BuiltInAnalyzers.CorpusAnalyzers()) Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, analyzer);
         foreach (var parser in BuiltInAnalyzers.DiagramParsers()) Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, parser);
         foreach (var analyzer in BuiltInAnalyzers.FragmentAnalyzers()) Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, analyzer);

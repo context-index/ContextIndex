@@ -78,4 +78,55 @@ public sealed class AttachmentBenchmarkTests(ITestOutputHelper output)
             return true;
         });
     }
+
+    /// <summary>
+    /// Throughput of the two PDF readers on a folder of PDF files (docs/design/ENGINE-ADOPTION.md, slice 1, risk 5): the engine's reader starts one
+    /// helper process per file (two at a time), the previous reader reads in this process. Each switch of the setting reads every file again, so the
+    /// runs after the first compare the readers on the same work. Opt-in (CONTEXTINDEX_ATTACHMENT_BENCH=1); CONTEXTINDEX_PDF_BENCH_FILES sets the
+    /// number of files (default 200). The numbers are also written to contextindex-pdf-throughput.txt in the temporary folder.
+    /// </summary>
+    [Fact]
+    public async Task A_folder_of_pdf_files_is_read_by_both_readers()
+    {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("CONTEXTINDEX_ATTACHMENT_BENCH") == "1", "Set CONTEXTINDEX_ATTACHMENT_BENCH=1 to measure.");
+        var count = int.TryParse(Environment.GetEnvironmentVariable("CONTEXTINDEX_PDF_BENCH_FILES"), out var n) && n > 0 ? n : 200;
+        await using var env = await TestEnvironment.CreateAsync();
+        var docs = Directory.CreateDirectory(Path.Combine(env.Root, "sources", "pdfs")).FullName;
+        var line = "Operations handbook paragraph about orders, refunds, shipping, invoices and the warehouse procedures";
+        for (var i = 0; i < count; i++)
+        {
+            var pages = Enumerable.Range(1, 5).Select(p => string.Join('\n', Enumerable.Range(0, 40).Select(l => $"{line} {i}-{p}-{l}"))).ToList();
+            await File.WriteAllBytesAsync(Path.Combine(docs, $"manual-{i:D4}.pdf"), AttachmentFixtures.Pdf(pages, $"Manual {i}"));
+        }
+        await env.CreateProjectAsync("pdfs", ("pdfs", docs, SourceKind.Documentation));
+        var lines = new List<string> { $"{count} PDF files of 5 pages, {Environment.ProcessorCount} logical processors" };
+
+        async Task MeasureAsync(string reader, bool previous)
+        {
+            await env.WithScopeAsync(async sp =>
+            {
+                var store = sp.GetRequiredService<Core.Settings.ISettingsStore>();
+                var settings = await store.GetAsync();
+                settings.AttachmentPdfPreviousReader = previous;
+                await store.SaveAsync(settings, "bench");
+                return true;
+            });
+            var watch = Stopwatch.StartNew();
+            var run = await env.IndexAsync("pdfs");
+            watch.Stop();
+            Assert.True(run.Status == IndexRunStatus.Succeeded, run.Summary + run.Error);
+            Assert.Equal(count, run.FilesAdded + run.FilesChanged);
+            lines.Add($"{reader}: run {watch.Elapsed.TotalSeconds:0.00} s ({watch.Elapsed.TotalMilliseconds / count:0.0} ms per file), parse {run.ParseMs} ms " +
+                      $"(summed over the parse workers: {(double)run.ParseMs / count:0.0} ms per file)");
+        }
+
+        await MeasureAsync("engine (first run, includes writing)", previous: false);
+        for (var round = 0; round < 2; round++)
+        {
+            await MeasureAsync("previous reader", previous: true);
+            await MeasureAsync("engine reader", previous: false);
+        }
+        foreach (var text in lines) output.WriteLine(text);
+        await File.WriteAllLinesAsync(Path.Combine(Path.GetTempPath(), "contextindex-pdf-throughput.txt"), lines);
+    }
 }

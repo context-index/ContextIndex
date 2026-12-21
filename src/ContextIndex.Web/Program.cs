@@ -5,6 +5,10 @@
 using ContextIndex.Infrastructure.Updates.Install;
 using ContextIndex.Web;
 
+// The PDF helper of ContextIndex Engine (Analyzers/Attachments/EnginePdfAnalyzer.cs): this executable started again to read one PDF file in a
+// process with limits, so that a damaged or hostile file cannot end the server. First, before anything else starts.
+if (ContextIndex.Analyzers.Attachments.EnginePdfAnalyzer.RunHelperIfRequested(args, typeof(Program))) return 0;
+
 // The NPU preparation worker (Infrastructure/Npu/NpuPreparation.cs): this executable started again to compile a model for the NPU in its own
 // process, so that a vendor compiler that fails cannot end the server.
 if (args is [ContextIndex.Infrastructure.Npu.NpuPreparationWorker.Argument, var npuRequest]) return ContextIndex.Infrastructure.Npu.NpuPreparationWorker.Main(npuRequest);

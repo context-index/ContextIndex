@@ -173,6 +173,11 @@ public sealed class SystemSettings
     public bool AttachmentPdfEnabled { get; set; } = true;
     /// <summary>Largest PDF file indexed, in MB (1-4096, default 100).</summary>
     public int AttachmentPdfMaxMb { get; set; } = 100;
+    /// <summary>
+    /// PDF files are read by the previous in-process reader instead of the engine's reader, which reads every file in a helper process with
+    /// limits (default off; kept for one release, docs: "Attachments"). A change reads every indexed PDF file again once.
+    /// </summary>
+    public bool AttachmentPdfPreviousReader { get; set; }
     /// <summary>Word files (.docx): paragraphs, headings and tables (default on).</summary>
     public bool AttachmentWordEnabled { get; set; } = true;
     /// <summary>Largest Word file indexed, in MB (1-4096, default 50).</summary>

@@ -251,4 +251,45 @@ public sealed class AttachmentIndexingTests
         Assert.Equal(1, again.FilesAdded);
         Assert.Contains("1 attachment(s) indexed", again.Summary, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task The_previous_pdf_reader_is_switchable_audited_and_reads_the_pdf_files_again()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var docs = Directory.CreateDirectory(Path.Combine(env.Root, "sources", "docs")).FullName;
+        File.WriteAllBytes(Path.Combine(docs, "manual.pdf"), AttachmentFixtures.Pdf(["Introduction", $"Refund policy {PdfMarker}"]));
+        // A page tree deeper than the engine reads: the previous reader would end the process, the engine's reader refuses the file.
+        File.WriteAllBytes(Path.Combine(docs, "nested.pdf"), AttachmentFixtures.NestedPageTreePdf(5_000));
+        await env.CreateProjectAsync("pdfs", ("docs", docs, SourceKind.Documentation));
+
+        var first = await env.IndexAsync("pdfs");
+        Assert.Equal(1, first.FilesAdded);
+        Assert.Equal(1, first.FilesSkipped);
+        Assert.Equal(0, (await env.IndexAsync("pdfs")).FilesChanged);
+        await env.WithScopeAsync(async sp =>
+        {
+            var diagnostics = await sp.GetRequiredService<IIndexingDb>().IndexDiagnostics.AsNoTracking().Where(d => d.RunId == first.Id && d.Reason != null).ToListAsync(Ct);
+            Assert.Contains(diagnostics, d => d.Path == "nested.pdf" && d.Reason == FileLimitReasons.Unreadable && d.Message.Contains("PageTreeDepth", StringComparison.Ordinal));
+            return true;
+        });
+
+        // The setting: audited with its old and new value, and the analyzer version follows it, so the PDF files are read again.
+        var store = env.Services.GetRequiredService<ISettingsStore>();
+        var settings = await store.GetAsync(Ct);
+        settings.AttachmentPdfPreviousReader = true;
+        await store.SaveAsync(settings, "Alice Admin", Ct);
+        Assert.True(env.Services.GetRequiredService<PdfReaderSelection>().UsePreviousReader);
+        var audit = await env.WithScopeAsync(sp => sp.GetRequiredService<IIdentityDb>().AuditEvents.AsNoTracking().Where(a => a.Action == "settings.updated").ToListAsync());
+        Assert.Contains(audit, a => a.Actor == "Alice Admin" && a.Details!.Contains("AttachmentPdfPreviousReader: false → true", StringComparison.Ordinal));
+        File.Delete(Path.Combine(docs, "nested.pdf"));
+        var previous = await env.IndexAsync("pdfs");
+        Assert.Equal(1, previous.FilesChanged);
+
+        settings.AttachmentPdfPreviousReader = false;
+        await store.SaveAsync(settings, "Alice Admin", Ct);
+        Assert.Equal(1, (await env.IndexAsync("pdfs")).FilesChanged);
+        var hits = await env.WithScopeAsync(async sp => (await sp.GetRequiredService<SearchService>().SearchAsync(TestEnvironment.Admin,
+            new SearchRequest { Query = PdfMarker, Mode = SearchModes.Keyword, Projects = ["pdfs"] }, Ct)).Results);
+        Assert.Equal("Page 2", Assert.Single(hits).HeadingPath);
+    }
 }
