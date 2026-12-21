@@ -192,7 +192,7 @@ Los demás sistemas de escritura recurren a las fuentes del sistema. El texto qu
   - **Portugués** (europeo, en conversión): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), nunca «você», «o seu» con el
     sentido de «tu» ni el imperativo en tercera persona («Selecione»).
   - **Griego** (en conversión): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), nunca «εσείς», «σας» ni «Επιλέξτε».
-  - **Turco** (en conversión): «sen» («Seç», «seçebilirsin», «projen»), nunca «siz», «-iniz» ni imperativos en «-in». Nunca añadas un
+  - **Turco**: «sen» («Seç», «seçebilirsin», «projen»), nunca «siz», «-iniz» ni imperativos en «-in». Nunca añadas un
     sufijo de caso a un marcador de posición; reformula la frase.
   - **Árabe**: los botones usan sustantivos verbales (حذف، حفظ). `pt` usa vocabulario del portugués europeo.
 

@@ -192,7 +192,7 @@ Per gli altri sistemi di scrittura si usano i font di sistema come ripiego. Il t
   - **Portoghese** (europeo, in conversione): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), mai «você», «o seu»
     nel senso di «tuo» o l'imperativo alla terza persona («Selecione»).
   - **Greco** (in conversione): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), mai «εσείς», «σας» o «Επιλέξτε».
-  - **Turco** (in conversione): «sen» («Seç», «seçebilirsin», «projen»), mai «siz», «-iniz» o imperativi in «-in». Non aggiungere mai un
+  - **Turco**: «sen» («Seç», «seçebilirsin», «projen»), mai «siz», «-iniz» o imperativi in «-in». Non aggiungere mai un
     suffisso di caso a un segnaposto; riformula invece il testo.
   - **Arabo**: pulsanti con nomi verbali (حذف، حفظ). `pt` usa il lessico del portoghese europeo.
 
