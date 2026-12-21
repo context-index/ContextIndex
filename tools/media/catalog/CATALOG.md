@@ -92,7 +92,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Sign in `account.login` (page): 3 / 0 / 0 — **changed**
     - Sign-in error `account.login.error` (element): 0 / 0 / 0 — **changed**
     - Company sign-in `account.login.external` (action): 0 / 0 / 0 — **changed**
-    - Forgot password? `account.login.forgot-password-link` (action): 1 / 0 / 0
+    - Forgot password? `account.login.forgot-password-link` (action): 1 / 0 / 0 — **changed**
     - Sign in `account.login.form` (section): 2 / 0 / 0 — **changed**
       - Password `account.login.form.password` (setting): 2 / 0 / 0 — **changed**
       - Sign in `account.login.form.submit` (action): 2 / 0 / 0 — **changed**
@@ -204,7 +204,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Reset the password with a recovery code `account.recover.form` (section): 1 / 0 / 0 — **changed**
       - Recovery code `account.recover.form.code` (setting): 0 / 0 / 0
       - New password `account.recover.form.new-password` (setting): 0 / 0 / 0
-      - Set the new password `account.recover.form.submit` (action): 0 / 0 / 0 — **changed**
+      - Set the new password `account.recover.form.submit` (action): 0 / 0 / 0
       - User name `account.recover.form.user-name` (setting): 0 / 0 / 0
     - Recovery hints `account.recover.hints` (element): 0 / 0 / 0 — **changed**
   - Recovery codes `account.recovery-codes` (page): 2 / 0 / 0 — **changed**
@@ -226,7 +226,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Choose a new password `account.reset-password.form` (section): 1 / 0 / 0 — **changed**
       - Confirm password `account.reset-password.form.confirm-password` (setting): 0 / 0 / 0
       - New password `account.reset-password.form.new-password` (setting): 0 / 0 / 0
-      - Set the new password `account.reset-password.form.submit` (action): 0 / 0 / 0 — **changed**
+      - Set the new password `account.reset-password.form.submit` (action): 0 / 0 / 0
     - Link invalid `account.reset-password.invalid` (element): 0 / 0 / 0
   - Setup `account.setup` (page): 33 / 0 / 0 — **changed**
     - Administrator `account.setup.administrator` (section): 31 / 0 / 0 — **changed**
@@ -261,7 +261,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Restarting with the new database `account.setup.database.restarting` (element): 31 / 0 / 0 — **changed**
       - Use PostgreSQL instead `account.setup.database.use-postgres` (action): 31 / 0 / 0 — **changed**
       - Use SQLite (default) `account.setup.database.use-sqlite` (action): 31 / 0 / 0 — **changed**
-    - E-mail (optional) `account.setup.email` (page): 1 / 0 / 0
+    - E-mail (optional) `account.setup.email` (page): 1 / 0 / 0 — **changed**
       - E-mail (optional) `account.setup.email.form` (section): 1 / 0 / 0 — **changed**
         - Save and send a test message `account.setup.email.form.test` (action): 1 / 0 / 0 — **changed**
       - Skip for now `account.setup.email.skip` (action): 1 / 0 / 0 — **changed**
@@ -1220,7 +1220,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Change the embedding model of {0} `admin.models.projects-tab.change-dialog` (dialog): 1 / 0 / 0 — **changed**
         - Change model `admin.models.projects-tab.change-dialog.apply` (action): 6 / 0 / 0 — **changed**
         - Continue `admin.models.projects-tab.change-dialog.continue` (action): 0 / 0 / 0
-        - New embedding model `admin.models.projects-tab.change-dialog.picker` (section): 1 / 0 / 0
+        - New embedding model `admin.models.projects-tab.change-dialog.picker` (section): 1 / 0 / 0 — **changed**
           - Current `admin.models.projects-tab.change-dialog.picker.choice` (element): 0 / 0 / 0
           - Download `admin.models.projects-tab.change-dialog.picker.download-link` (action): 0 / 0 / 0 — **changed**
           - Follow the system default `admin.models.projects-tab.change-dialog.picker.follow-default` (element): 0 / 0 / 0
@@ -2238,7 +2238,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Live model states `chat.composer.model-picker.live` (behavior): 3 / 0 / 0
       - Bottom sheet on phones `chat.composer.model-picker.phone-sheet` (behavior): 0 / 0 / 0
       - Chat slots `chat.composer.model-picker.slots` (element): 0 / 0 / 0 — **changed**
-      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0
+      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0 — **changed**
       - Model button `chat.composer.model-picker.trigger` (element): 0 / 0 / 0 — **changed**
     - Search in `chat.composer.scope` (section): 1 / 0 / 0 — **changed**
       - {0} readable projects; access is checked for every question. `chat.composer.scope.all-hint` (element): 1 / 0 / 0 — **changed**
@@ -3687,7 +3687,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Add folder `projects.new.documentation-folders.add-folder` (action): 1 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.documentation-folders.empty` (element): 0 / 0 / 0 — **changed**
     - Embedding model for this project `projects.new.embedding` (section): 2 / 0 / 0
-      - Embedding model for this project `projects.new.embedding.picker` (setting): 1 / 0 / 0
+      - Embedding model for this project `projects.new.embedding.picker` (setting): 1 / 0 / 0 — **changed**
     - Problems of this step `projects.new.error-summary` (element): 1 / 0 / 0 — **changed**
     - File types & exclusions `projects.new.file-types` (section): 2 / 0 / 0 — **changed**
       - Code file types (defaults) `projects.new.file-types.default-extensions` (element): 2 / 0 / 0 — **changed**
@@ -3831,7 +3831,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
 - Support ContextIndex `support` (page, /support): 1 / 0 / 0 — **changed**
   - Donation links will be published here soon. Thank you for your interest in supporting the project! `support.disabled` (element): 0 / 0 / 0 — **changed**
   - Other ways to help `support.other-ways` (element): 1 / 0 / 0 — **changed**
-  - Sponsors `support.sponsors` (section): 1 / 0 / 0 — **changed**
+  - Sponsors `support.sponsors` (section): 1 / 0 / 0
   - Ways to support `support.ways` (section): 1 / 0 / 0 — **changed**
     - More ways to support `support.ways.direct-links` (element): 1 / 0 / 0
     - The buttons open the provider's website in a new tab. ContextIndex sends nothing to these services. `support.ways.external-note` (element): 1 / 0 / 0 — **changed**

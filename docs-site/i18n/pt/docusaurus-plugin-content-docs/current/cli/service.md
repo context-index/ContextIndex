@@ -38,9 +38,9 @@ sem `install`, `uninstall` ou `status` apresenta as instruções de utilização
 
 ## Windows {#windows}
 
-Execute-o num terminal **com privilégios elevados** (*Executar como administrador*). Sem direitos de administrador, `install` e `uninstall` param com
+Executa-o num terminal **com privilégios elevados** (*Executar como administrador*). Sem direitos de administrador, `install` e `uninstall` param com
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
-administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extraia o arquivo da versão para uma pasta acessível a todo o sistema,
+administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extrai o arquivo da versão para uma pasta acessível a todo o sistema,
 como `C:\Program Files\ContextIndex`: normalmente, a conta do serviço não consegue ler pastas dentro de um perfil de utilizador, e o comando
 avisa quando o anfitrião web se encontra em `C:\Users\`.
 
@@ -112,7 +112,7 @@ Wrote /home/ada/contextindex.service. Installing a systemd service needs root; r
 Then: systemctl status contextindex.service; journalctl -u contextindex.service -f (the log shows the one-time setup token of a new installation).
 ```
 
-Indique em `--web` um caminho estável, por exemplo, a ligação `current` da [estrutura recomendada](../administration/running-as-a-service.md#linux-systemd):
+Indica em `--web` um caminho estável, por exemplo, a ligação `current` da [estrutura recomendada](../administration/running-as-a-service.md#linux-systemd):
 sem esta opção, a unidade aponta para a pasta com o número da versão a partir da qual a CLI é executada, e uma atualização exigiria uma nova unidade.
 
 ```bash
@@ -150,7 +150,7 @@ anfitrião web se encontra em `/home` ou `/root`, onde o utilizador do serviço 
 
 Como root: `systemctl disable --now contextindex.service`, `rm -f /etc/systemd/system/contextindex.service` e
 `systemctl daemon-reload`. **O utilizador do serviço e o diretório de
-dados são mantidos** (remova-os com `userdel` e `rm -r` quando já não precisar deles). Sem root, apresenta os comandos para
+dados são mantidos** (remove-os com `userdel` e `rm -r` quando já não precisares deles). Sem root, apresenta os comandos para
 `sudo`.
 
 ### status {#linux-status}
@@ -169,11 +169,11 @@ Service contextindex.service: active (running)
 
 ## macOS (launchd) {#macos}
 
-O comando precisa de **root**: execute-o com `sudo`. Sem root, `install` e `uninstall` param com
+O comando precisa de **root**: executa-o com `sudo`. Sem root, `install` e `uninstall` param com
 <span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
-(ou <span class="ci-msg">Removing a launchd daemon needs root. …</span>) e não escrevem nada. Extraia o arquivo da versão em
-`/opt/contextindex` e indique em `--web` a ligação `current` da [estrutura recomendada](../administration/running-as-a-service.md#macos-launchd):
-o utilizador do serviço não consegue ler pastas dentro da sua pasta pessoal, e o comando avisa quando o anfitrião web se encontra em `/Users`.
+(ou <span class="ci-msg">Removing a launchd daemon needs root. …</span>) e não escrevem nada. Extrai o arquivo da versão em
+`/opt/contextindex` e indica em `--web` a ligação `current` da [estrutura recomendada](../administration/running-as-a-service.md#macos-launchd):
+o utilizador do serviço não consegue ler pastas dentro da tua pasta pessoal, e o comando avisa quando o anfitrião web se encontra em `/Users`.
 
 ```bash
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
@@ -207,8 +207,8 @@ de saída e sugere `launchctl print system/local.contextindex` e o ficheiro de r
 ### uninstall {#macos-uninstall}
 
 `launchctl bootout system/local.contextindex` (para o daemon de forma controlada e aguarda que termine) e
-`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **O utilizador do serviço, o diretório de dados e o registo são mantidos** (remova-os com
-`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` e `rm -r` quando já não precisar deles).
+`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **O utilizador do serviço, o diretório de dados e o registo são mantidos** (remove-os com
+`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` e `rm -r` quando já não precisares deles).
 
 ### status {#macos-status}
 
@@ -226,16 +226,16 @@ Service local.contextindex: running
 
 ## Que instalação é disponibilizada pelo serviço {#which-installation}
 
-O serviço nunca utiliza o diretório de dados da **sua** conta de utilizador. `install` indica o que o serviço encontrará no seu diretório de dados:
+O serviço nunca utiliza o diretório de dados da **tua** conta de utilizador. `install` indica o que o serviço encontrará no seu diretório de dados:
 
 - <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> No Windows,
   acrescenta que o conjunto de chaves dessa pasta está encriptado com DPAPI para a conta que o criou: se essa conta não for a conta do serviço,
   os utilizadores têm de iniciar sessão novamente e as palavras-passe guardadas dos conectores de base de dados têm de ser introduzidas novamente.
 - <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with
-  its own first-run setup.</span> Quando a sua própria conta tem uma instalação no respetivo diretório de dados predefinido, a linha seguinte indica-o:
+  its own first-run setup.</span> Quando a tua própria conta tem uma instalação no respetivo diretório de dados predefinido, a linha seguinte indica-o:
   <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
-Para disponibilizar a instalação que criou interativamente, execute o serviço com a sua própria conta e o seu diretório de dados, ou mova a
+Para disponibilizar a instalação que criaste interativamente, executa o serviço com a tua própria conta e o teu diretório de dados, ou move a
 instalação: [Instalação existente](../administration/running-as-a-service.md#existing-installation).
 
 ## Códigos de saída {#exit-codes}

@@ -17,13 +17,13 @@ O ContextIndex **nunca se atualiza por iniciativa própria**: um administrador i
 Numa nova instalação, a **verificação de atualizações está ativada por predefinição**: uma vez por intervalo de verificação (24 horas), o servidor pergunta
 ao GitHub que versões existem, com um único pedido que não contém dados de projetos, utilizadores nem da instalação ([o que envia](#update-check)). Os administradores
 são informados quando existe uma versão mais recente, e a própria notificação permite desativar estas notificações
-([Desativar as notificações de atualizações](#turning-off-update-notifications)). Para **não estabelecer nenhuma ligação à Internet para atualizações**, desative
-<span class="ci-ui" data-key="UpdEnable">Verificar periodicamente</span> em [Definições](#settings), ou proíba a verificação para toda a
+([Desativar as notificações de atualizações](#turning-off-update-notifications)). Para **não estabelecer nenhuma ligação à Internet para atualizações**, desativa
+<span class="ci-ui" data-key="UpdEnable">Verificar periodicamente</span> em [Definições](#settings), ou proíbe a verificação para toda a
 implementação com `ContextIndex:Updates:Allowed=false` ([Configuração](#configuration)). Uma instalação atualizada a partir de uma versão em que
 a verificação estava desativada por predefinição mantém-na desativada até que um administrador a ative; uma definição guardada por um administrador nunca é alterada por uma
 atualização.
 
-Abra a página na barra lateral em **Administração → Atualizações** (endereço `/admin/updates`). Só os administradores a veem. Quando a verificação deteta uma
+Abre a página na barra lateral em **Administração → Atualizações** (endereço `/admin/updates`). Só os administradores a veem. Quando a verificação deteta uma
 versão mais recente e as notificações estão ativadas, a entrada apresenta a marca <span class="ci-ui" data-key="RnBadgeNew">Novo</span>.
 
 <Screenshot
@@ -39,11 +39,11 @@ versão mais recente e as notificações estão ativadas, a entrada apresenta a 
 1. Os separadores:
    - <span class="ci-ui" data-key="UpdatesTabCurrent">Versão atual</span>: esta vista (2 e 3).
    - <span class="ci-ui" data-key="Available">Disponível</span>:
-     - **Disponibilidade**: uma mensagem sobre o estado da verificação. Consulte [Mensagens de disponibilidade](#availability-messages).
-     - <span class="ci-ui" data-key="UpdCheckSection">Verificação de atualizações</span>: o resultado da última verificação. Consulte [Verificação de atualizações](#update-check).
+     - **Disponibilidade**: uma mensagem sobre o estado da verificação. Consulta [Mensagens de disponibilidade](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">Verificação de atualizações</span>: o resultado da última verificação. Consulta [Verificação de atualizações](#update-check).
    - <span class="ci-ui" data-key="ResourceHistory">Histórico</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span>: as notas das versões encontradas na última verificação, da mais recente para a mais antiga (no máximo dez). Antes da primeira verificação bem-sucedida: <span class="ci-ui" data-key="UpdNoReleases">Sem informações de versões</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">As notas de versão aparecem após uma verificação de atualizações bem-sucedida.</span>
-2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Versão instalada</span>: os dados desta compilação. Consulte [Versão instalada](#installed-version).
-3. <span class="ci-ui" data-key="UpdSettings">Definições da verificação de atualizações</span>: consulte [Definições](#settings).
+2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Versão instalada</span>: os dados desta compilação. Consulta [Versão instalada](#installed-version).
+3. <span class="ci-ui" data-key="UpdSettings">Definições da verificação de atualizações</span>: consulta [Definições](#settings).
 
 O subtítulo é <span class="ci-ui" data-key="UpdSubtitle">Versão instalada, verificação opcional de atualizações e instruções de atualização</span>. O botão do cabeçalho
 <span class="ci-ui" data-key="UpdCheckNow">Verificar agora</span> executa uma verificação imediatamente (desativado quando a configuração proíbe verificações).
@@ -52,21 +52,21 @@ O subtítulo é <span class="ci-ui" data-key="UpdSubtitle">Versão instalada, ve
 
 | Mensagem | Quando |
 |---|---|
-| <span class="ci-ui" data-key="UpdOffByDefault">A verificação de atualizações está desativada: o ContextIndex não estabelece nenhuma ligação de saída para atualizações até a ativar abaixo ou premir «Verificar agora».</span> | A verificação periódica está desativada e nunca foi efetuada uma verificação: um administrador desativou-a, ou a instalação foi atualizada a partir de uma versão em que a verificação estava desativada por predefinição. |
-| <span class="ci-ui" data-key="UpdNeverChecked">Ainda não foi executada nenhuma verificação. A verificação periódica está ativada; utilize «Verificar agora» para verificar imediatamente.</span> | Ativada (a predefinição de uma nova instalação), mas a primeira verificação ainda não foi executada; é executada pouco depois do arranque. |
+| <span class="ci-ui" data-key="UpdOffByDefault">A verificação de atualizações está desativada: o ContextIndex não estabelece nenhuma ligação de saída para atualizações até a ativares abaixo ou premires «Verificar agora».</span> | A verificação periódica está desativada e nunca foi efetuada uma verificação: um administrador desativou-a, ou a instalação foi atualizada a partir de uma versão em que a verificação estava desativada por predefinição. |
+| <span class="ci-ui" data-key="UpdNeverChecked">Ainda não foi executada nenhuma verificação. A verificação periódica está ativada; utiliza «Verificar agora» para verificar imediatamente.</span> | Ativada (a predefinição de uma nova instalação), mas a primeira verificação ainda não foi executada; é executada pouco depois do arranque. |
 | <span class="ci-ui">O ContextIndex … está atualizado.</span> | A última verificação não encontrou nenhuma versão mais recente. |
 | <span class="ci-ui">O ContextIndex … está disponível. Instalada: ….</span> | Existe uma versão mais recente; aparece a [secção de atualização](#upgrading). |
-| <span class="ci-ui">O ContextIndex … está disponível e as notas de versão indicam correções de segurança. Instalada: …. Planeie a atualização em breve.</span> | Uma versão mais recente (a mais recente ou uma intermédia) é uma [versão de segurança](#security-releases); apresentada como aviso. |
+| <span class="ci-ui">O ContextIndex … está disponível e as notas de versão indicam correções de segurança. Instalada: …. Planeia a atualização em breve.</span> | Uma versão mais recente (a mais recente ou uma intermédia) é uma [versão de segurança](#security-releases); apresentada como aviso. |
 | <span class="ci-ui" data-key="UpdDisabledByConfiguration">As verificações de atualizações estão desativadas pela configuração do servidor (ContextIndex:Updates:Allowed=false). Não é estabelecida nenhuma ligação de saída.</span> | A implementação proíbe verificações e transferências. |
-| Um erro da última verificação | Consulte [Erros de verificação](#check-errors). |
+| Um erro da última verificação | Consulta [Erros de verificação](#check-errors). |
 
 Avisos abaixo da mensagem:
 
 | Aviso | Significado |
 |---|---|
 | <span class="ci-ui" data-key="UpdWarnDevelopment">Esta é uma compilação de desenvolvimento. Nunca é oferecida como versão, e as comparações de versão com as versões publicadas são aproximadas.</span> | Uma compilação a partir do código-fonte (como nas capturas de ecrã). |
-| <span class="ci-ui" data-key="UpdWarnMajor">A versão mais recente é uma nova versão principal: leia as respetivas notas de versão para conhecer os passos de migração manual antes de atualizar.</span> | A versão principal muda. |
-| <span class="ci-ui" data-key="UpdWarnNotPublished">A versão instalada não consta das versões publicadas (pode ter sido retirada).</span> | A sua versão já não consta da lista no GitHub. |
+| <span class="ci-ui" data-key="UpdWarnMajor">A versão mais recente é uma nova versão principal: lê as respetivas notas de versão para conhecer os passos de migração manual antes de atualizar.</span> | A versão principal muda. |
+| <span class="ci-ui" data-key="UpdWarnNotPublished">A versão instalada não consta das versões publicadas (pode ter sido retirada).</span> | A tua versão já não consta da lista no GitHub. |
 | <span class="ci-ui" data-key="UpdWarnSkipped">Algumas versões têm etiquetas de versão inválidas e foram ignoradas.</span> | Foram ignoradas as etiquetas que não seguem o formato `vMAJOR.MINOR.PATCH[-PRE]`. |
 
 ## Versões de segurança {#security-releases}
@@ -87,7 +87,7 @@ apenas para correções de segurança reais, para que o aviso mantenha o seu sig
 ## Desativar as notificações de atualizações {#turning-off-update-notifications}
 
 A notificação de atualização no sino de notificações oferece diretamente <span class="ci-ui" data-key="UpdTurnOffNotifications">Desativar as notificações de atualizações</span>,
-com a linha <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Pode voltar a ativá-las em Administração → Atualizações.</span>
+com a linha <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Podes voltar a ativá-las em Administração → Atualizações.</span>
 Só os administradores veem o botão.
 
 <Screenshot
@@ -102,20 +102,20 @@ Só os administradores veem o botão.
 
 1. <span class="ci-ui" data-key="UpdTurnOffNotifications">Desativar as notificações de atualizações</span>: desativa as notificações de atualizações de imediato,
    sem confirmação.
-2. <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Pode voltar a ativá-las em Administração → Atualizações.</span>
+2. <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Podes voltar a ativá-las em Administração → Atualizações.</span>
 
-Premir o botão desativa <span class="ci-ui" data-key="UpdNotify">Notificar os administradores</span> (consulte [Definições](#settings)) e mostra
-<span class="ci-ui" data-key="UpdNotificationsTurnedOff">As notificações de atualizações estão desativadas. Volte a ativá-las em Administração → Atualizações.</span> A partir daí:
+Premir o botão desativa <span class="ci-ui" data-key="UpdNotify">Notificar os administradores</span> (consulta [Definições](#settings)) e mostra
+<span class="ci-ui" data-key="UpdNotificationsTurnedOff">As notificações de atualizações estão desativadas. Volta a ativá-las em Administração → Atualizações.</span> A partir daí:
 
 - a notificação de atualização desaparece do sino (para todos os administradores), e as mensagens de e-mail, Telegram e webhook sobre novas
   versões deixam de ser enviadas;
-- a própria verificação de atualizações continua a ser executada: esta página continua a mostrar as novas versões e as respetivas notas. Para parar também a verificação, desative
+- a própria verificação de atualizações continua a ser executada: esta página continua a mostrar as novas versões e as respetivas notas. Para parar também a verificação, desativa
   <span class="ci-ui" data-key="UpdEnable">Verificar periodicamente</span>.
 
 A alteração é registada no [registo de auditoria](./security-and-audit) como `updates.settings-changed` com `Notify: true → false` e o
-administrador que premiu o botão. Para voltar a receber as notificações, ative novamente <span class="ci-ui" data-key="UpdNotify">Notificar os administradores</span>
-em **Administração → Atualizações** e guarde. As mensagens de e-mail, Telegram e webhook terminam com a mesma explicação:
-<span class="ci-msg" data-key="NtfBody_update_available" data-quote="partial">Para deixar de receber estas mensagens, desative as notificações de atualizações no sino de notificações ou em Administração → Atualizações; pode voltar a ativá-las aí.</span>
+administrador que premiu o botão. Para voltar a receber as notificações, ativa novamente <span class="ci-ui" data-key="UpdNotify">Notificar os administradores</span>
+em **Administração → Atualizações** e guarda. As mensagens de e-mail, Telegram e webhook terminam com a mesma explicação:
+<span class="ci-msg" data-key="NtfBody_update_available" data-quote="partial">Para deixar de receber estas mensagens, desativa as notificações de atualizações no sino de notificações ou em Administração → Atualizações; podes voltar a ativá-las aí.</span>
 Através da API HTTP e da CLI, o equivalente é `PUT /api/v1/admin/updates/settings` com `"notify": false`, ou
 `contextindex updates settings --set notify=false`.
 
@@ -133,7 +133,7 @@ Através da API HTTP e da CLI, o equivalente é `PUT /api/v1/admin/updates/setti
 A imagem mostra uma versão de exemplo de um feed de versões local.
 
 1. O sino de notificações: a notificação de atualização dos administradores, um aviso no caso de uma versão de segurança.
-2. <span class="ci-ui">O ContextIndex … está disponível e as notas de versão indicam correções de segurança. Instalada: …. Planeie a atualização em breve.</span>
+2. <span class="ci-ui">O ContextIndex … está disponível e as notas de versão indicam correções de segurança. Instalada: …. Planeia a atualização em breve.</span>
 3. <span class="ci-ui" data-key="UpdLatest">Versão mais recente (canal selecionado)</span>: a versão mais recente encontrada na verificação.
 4. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Versão instalada</span>.
 
@@ -190,7 +190,7 @@ Com o interruptor desativado, só *Verificar agora* o envia; com `ContextIndex:U
 | # | Definição | Predefinição | Intervalo | Efeito |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="UpdEnable">Verificar periodicamente</span> | ativado (novas instalações) | | <span class="ci-ui" data-key="UpdEnableHint">Ativado por predefinição. O servidor verifica o GitHub Releases no intervalo escolhido; se o desativar, o ContextIndex não faz nenhuma ligação para atualizações.</span> Uma instalação atualizada a partir de uma versão em que a verificação estava desativada por predefinição mantém-na desativada. <span class="ci-ui" data-key="AiRtOff">Desativado</span> quando a configuração proíbe verificações. |
-| 2 | <span class="ci-ui" data-key="UpdNotify">Notificar os administradores</span> | ativado | | <span class="ci-ui" data-key="UpdNotifyHint">Quando estiver disponível uma versão mais recente: uma notificação na aplicação e uma marca na navegação, além das mensagens de e-mail, Telegram e webhook das definições de notificações. A própria notificação permite desativá-las.</span> Apenas para administradores, a partir do resultado guardado (sem acesso à rede). Consulte [Desativar as notificações de atualizações](#turning-off-update-notifications). |
+| 2 | <span class="ci-ui" data-key="UpdNotify">Notificar os administradores</span> | ativado | | <span class="ci-ui" data-key="UpdNotifyHint">Quando estiver disponível uma versão mais recente: uma notificação na aplicação e uma marca na navegação, além das mensagens de e-mail, Telegram e webhook das definições de notificações. A própria notificação permite desativá-las.</span> Apenas para administradores, a partir do resultado guardado (sem acesso à rede). Consulta [Desativar as notificações de atualizações](#turning-off-update-notifications). |
 | 3 | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="RnKindStable">Estável</span> | <span class="ci-ui" data-key="RnKindStable">Estável</span>, <span class="ci-ui" data-key="RnKindPrerelease">Pré-lançamento</span> | <span class="ci-ui" data-key="UpdChannelHint">Estável (a predefinição) oferece apenas versões finais. Pré-lançamento também oferece versões candidatas e betas: para testar novas versões mais cedo, por exemplo num servidor de testes.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Intervalo de verificação</span> | 24 h | 6–168 h | A frequência com que é executada a verificação periódica. |
 | 5 | <span class="ci-ui" data-key="Save">Guardar</span> | | | Na barra de gravação que aparece após uma alteração, ao lado de <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span>. Guarda as quatro definições: <span class="ci-ui" data-key="UpdSettingsSaved">Definições de atualização guardadas.</span> |
@@ -199,7 +199,7 @@ Com o interruptor desativado, só *Verificar agora* o envia; com `ContextIndex:U
 
 Quando existe uma versão mais recente, aparece a secção <span class="ci-ui">Atualizar para …</span>. O que disponibiliza depende da implementação.
 
-**Instalação direta** (um arquivo de versão extraído): primeiro <span class="ci-ui" data-key="UpdInstTitle">Instalar a partir da aplicação</span>, consulte
+**Instalação direta** (um arquivo de versão extraído): primeiro <span class="ci-ui" data-key="UpdInstTitle">Instalar a partir da aplicação</span>, consulta
 [Instalar uma atualização](#installing-an-update); abaixo, em <span class="ci-ui" data-key="UpdInstByHand">Instalar manualmente</span>, a transferência verificada e os
 passos manuais:
 
@@ -208,35 +208,35 @@ passos manuais:
    <span class="ci-ui" data-key="DownloadProgress">Progresso da transferência</span> com <span class="ci-ui" data-key="Cancel">Cancelar</span>; em seguida, <span class="ci-ui" data-key="UpdDownloadVerified">O arquivo foi transferido e o respetivo SHA-256 corresponde às somas de verificação da versão.</span> com o <span class="ci-ui" data-key="AiFile">Ficheiro</span> e o respetivo <span class="ci-ui" data-key="UpdSha256">SHA-256</span>.
    O arquivo é guardado em `<data>/updates/<version>/`.
 3. <span class="ci-ui" data-key="UpdManualSteps">Instalação manual</span>:
-   1. <span class="ci-ui" data-key="UpdStepVerify">Opcionalmente, verifique a proveniência da compilação do arquivo (comando abaixo).</span>
-   2. <span class="ci-ui" data-key="UpdStepStop">Faça uma cópia de segurança (contextindex backup) e pare o serviço.</span>
-   3. <span class="ci-ui" data-key="UpdStepExtract">Extraia o arquivo para uma nova pasta junto à instalação atual; nunca substitua os ficheiros em execução.</span>
-   4. <span class="ci-ui" data-key="UpdStepStart">Aponte o serviço para a nova pasta e inicie-o. O anfitrião web faz uma cópia de segurança e atualiza a base de dados no arranque (PostgreSQL: execute primeiro contextindex migrate --confirm-backup).</span>
+   1. <span class="ci-ui" data-key="UpdStepVerify">Opcionalmente, verifica a proveniência da compilação do arquivo (comando abaixo).</span>
+   2. <span class="ci-ui" data-key="UpdStepStop">Faz uma cópia de segurança (contextindex backup) e para o serviço.</span>
+   3. <span class="ci-ui" data-key="UpdStepExtract">Extrai o arquivo para uma nova pasta junto à instalação atual; nunca substituas os ficheiros em execução.</span>
+   4. <span class="ci-ui" data-key="UpdStepStart">Aponta o serviço para a nova pasta e inicia-o. O anfitrião web faz uma cópia de segurança e atualiza a base de dados no arranque (PostgreSQL: executa primeiro contextindex migrate --confirm-backup).</span>
 
    <span class="ci-ui" data-key="UpdVerifyCommands">Verificar a transferência</span> mostra `sha256sum -c SHA256SUMS.txt --ignore-missing` e
    `gh attestation verify <archive> --repo <owner/name>`. A página verifica o SHA-256 face ao `SHA256SUMS.txt` da versão (e ao
    resumo criptográfico do recurso no GitHub, quando é indicado); a proveniência da compilação e a assinatura Sigstore de `SHA256SUMS.txt` não são verificadas pelo servidor. O
    comando `cosign verify-blob` para a assinatura encontra-se em [Verificar uma transferência](../installation/verify-download#signature).
 
-**Imagem de contentor:** <span class="ci-ui" data-key="UpdContainerIntro">Esta instância é executada a partir de uma imagem de contentor. Atualize alterando a versão da imagem; o ContextIndex nunca controla o próprio Docker.</span> <span class="ci-ui" data-key="UpdContainerWhy">O ContextIndex não instala atualizações dentro de um contentor: a imagem é só de leitura,
-e os ficheiros do programa alterados num contentor perdem-se quando este é recriado, pelo que a imagem antiga voltaria a ser executada sem aviso. Altere antes a etiqueta
-da imagem.</span> Três conjuntos de comandos, cada um com um botão de cópia (consulte [Contentores](#containers)):
+**Imagem de contentor:** <span class="ci-ui" data-key="UpdContainerIntro">Esta instância é executada a partir de uma imagem de contentor. Atualiza alterando a versão da imagem; o ContextIndex nunca controla o próprio Docker.</span> <span class="ci-ui" data-key="UpdContainerWhy">O ContextIndex não instala atualizações dentro de um contentor: a imagem é só de leitura,
+e os ficheiros do programa alterados num contentor perdem-se quando este é recriado, pelo que a imagem antiga voltaria a ser executada sem aviso. Altera antes a etiqueta
+da imagem.</span> Três conjuntos de comandos, cada um com um botão de cópia (consulta [Contentores](#containers)):
 
-- <span class="ci-ui" data-key="UpdContainerCommands">Comandos (ficheiros Compose de produção)</span>: defina `CONTEXTINDEX_VERSION=<version>` em `.env` (uma versão explícita,
-  nunca `latest`), depois execute `contextindex backup` dentro do contentor, `docker compose … pull`, `up -d` e `logs`.
+- <span class="ci-ui" data-key="UpdContainerCommands">Comandos (ficheiros Compose de produção)</span>: define `CONTEXTINDEX_VERSION=<version>` em `.env` (uma versão explícita,
+  nunca `latest`), depois executa `contextindex backup` dentro do contentor, `docker compose … pull`, `up -d` e `logs`.
 - <span class="ci-ui" data-key="UpdCmdComposePostgres">Docker Compose com PostgreSQL</span>: parar, `pg_dump` de todas as bases de dados, obter a nova imagem (`pull`), `migrate --confirm-backup` com a nova
   imagem, `up -d`.
 - <span class="ci-ui" data-key="UpdCmdDocker">Docker sem Compose</span>: `docker pull <image>:<version>`, `contextindex backup`, remover o contentor (os volumes permanecem)
   e voltar a iniciá-lo com as mesmas opções e a nova etiqueta.
 
-<span class="ci-ui" data-key="UpdContainerDowngradeWarning">Nunca recrie o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de dados que a
-versão mais recente atualizou. Para voltar atrás, restaure primeiro a cópia de segurança feita antes da atualização.</span>
+<span class="ci-ui" data-key="UpdContainerDowngradeWarning">Nunca recries o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de dados que a
+versão mais recente atualizou. Para voltar atrás, restaura primeiro a cópia de segurança feita antes da atualização.</span>
 <span class="ci-ui" data-key="UpdNoDockerSocket">O processo web não tem acesso ao socket do Docker; um administrador recria o contentor.</span>
 
-Ambos terminam com o aviso <span class="ci-ui" data-key="UpdRollbackWarning">Reverter para a versão anterior não reverte as migrações da base de dados: restaure a cópia de segurança feita antes da atualização (consulte docs/UPGRADING.md). Os dados persistentes nunca são eliminados por uma atualização.</span> Mais informações:
+Ambos terminam com o aviso <span class="ci-ui" data-key="UpdRollbackWarning">Reverter para a versão anterior não reverte as migrações da base de dados: restaura a cópia de segurança feita antes da atualização (consulta docs/UPGRADING.md). Os dados persistentes nunca são eliminados por uma atualização.</span> Mais informações:
 [Atualização](../installation/upgrading).
 
-**Pacote de instalação** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`): o instalador escreve o ficheiro `install-source` junto a `VERSION`, e <span class="ci-ui" data-key="UpdDeployment">Implementação</span> mostra <span class="ci-ui" data-key="UpdDeploymentPackage">Pacote de instalação (deb)</span>. A secção indica <span class="ci-ui" data-key="UpdPackageIntro">Esta instância foi instalada por um pacote de instalação (deb). Os seus ficheiros de programa pertencem ao gestor de pacotes, por isso o ContextIndex não os substitui: faça uma cópia de segurança e depois instale o novo pacote da versão com o gestor de pacotes.</span> Liga à página da versão e mostra <span class="ci-ui" data-key="UpdCmdPackage">Atualizar com o gestor de pacotes</span>: uma cópia de segurança (`contextindex backup`) e depois `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` ou `sudo dnf install ./contextindex-<version>-1.x86_64.rpm` (Debian e RPM escrevem uma pré-versão como `0.9.0-beta.1` na forma `0.9.0~beta.1`). A instalação a partir da aplicação não é oferecida; a verificação de atualizações e as respetivas notificações funcionam como habitualmente, e a secção termina com o mesmo aviso sobre a reversão.
+**Pacote de instalação** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`): o instalador escreve o ficheiro `install-source` junto a `VERSION`, e <span class="ci-ui" data-key="UpdDeployment">Implementação</span> mostra <span class="ci-ui" data-key="UpdDeploymentPackage">Pacote de instalação (deb)</span>. A secção indica <span class="ci-ui" data-key="UpdPackageIntro">Esta instância foi instalada por um pacote de instalação (deb). Os seus ficheiros de programa pertencem ao gestor de pacotes, por isso o ContextIndex não os substitui: faz uma cópia de segurança e depois instala o novo pacote da versão com o gestor de pacotes.</span> Liga à página da versão e mostra <span class="ci-ui" data-key="UpdCmdPackage">Atualizar com o gestor de pacotes</span>: uma cópia de segurança (`contextindex backup`) e depois `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` ou `sudo dnf install ./contextindex-<version>-1.x86_64.rpm` (Debian e RPM escrevem uma pré-versão como `0.9.0-beta.1` na forma `0.9.0~beta.1`). A instalação a partir da aplicação não é oferecida; a verificação de atualizações e as respetivas notificações funcionam como habitualmente, e a secção termina com o mesmo aviso sobre a reversão.
 
 <Screenshot
   name="updates/package"
@@ -253,9 +253,9 @@ Ambos terminam com o aviso <span class="ci-ui" data-key="UpdRollbackWarning">Rev
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-ui">Esta versão não tem um arquivo para esta plataforma (…).</span> | Não existe nenhum arquivo para este identificador do ambiente de execução. | Transfira manualmente um arquivo adequado ou utilize a imagem de contentor. |
-| <span class="ci-ui" data-key="UpdNoChecksums">Esta versão não publica nenhum ficheiro SHA256SUMS, pelo que não seria possível verificar uma transferência.</span> | Falta o ficheiro de somas de verificação da versão. | Transfira e verifique manualmente. |
-| <span class="ci-ui">A transferência falhou e foi descartada: …</span> | Problema de rede, tamanho, espaço em disco ou soma de verificação. | Tente novamente; verifique o motivo apresentado. |
+| <span class="ci-ui">Esta versão não tem um arquivo para esta plataforma (…).</span> | Não existe nenhum arquivo para este identificador do ambiente de execução. | Transfere manualmente um arquivo adequado ou utiliza a imagem de contentor. |
+| <span class="ci-ui" data-key="UpdNoChecksums">Esta versão não publica nenhum ficheiro SHA256SUMS, pelo que não seria possível verificar uma transferência.</span> | Falta o ficheiro de somas de verificação da versão. | Transfere e verifica manualmente. |
+| <span class="ci-ui">A transferência falhou e foi descartada: …</span> | Problema de rede, tamanho, espaço em disco ou soma de verificação. | Tenta novamente; verifica o motivo apresentado. |
 | <span class="ci-ui" data-key="UpdDownloadCancelled">A transferência foi cancelada e o ficheiro parcial foi eliminado.</span> | Premiu *Cancelar*. | — |
 
 ## Instalar uma atualização {#installing-an-update}
@@ -268,7 +268,7 @@ automaticamente, e cada passo é auditado.
    <span class="ci-ui" data-key="UpdDownload">Transferir e verificar</span> (um arquivo verificado anteriormente é reutilizado depois de o respetivo SHA-256 ser novamente verificado),
    extraído **junto à** instalação (`<folder>.update-<version>`; nunca por cima dos ficheiros em execução), a sua estrutura e o `VERSION` são
    verificados, e os dois novos programas são **arrancados em teste** nesta máquina (`ContextIndex.Web --version`, `contextindex --version`): uma
-   arquitetura errada, uma biblioteca nativa em falta ou uma permissão de execução em falta interrompem o processo aqui. Os seus ficheiros
+   arquitetura errada, uma biblioteca nativa em falta ou uma permissão de execução em falta interrompem o processo aqui. Os teus ficheiros
    `web/appsettings*.json` são copiados para a nova versão (o `appsettings.json` próprio da nova versão é mantido como `appsettings.json.release`
    para comparação). Passos na página: <span class="ci-ui">A transferir a versão ……</span>, depois <span class="ci-ui">A verificar e preparar a
    versão …: soma de verificação, extração e um arranque de teste dos novos programas…</span>, depois <span class="ci-ui">O ContextIndex … está
@@ -296,7 +296,7 @@ automaticamente, e cada passo é auditado.
    mostra então <span class="ci-ui">A instalação do ContextIndex … falhou e o ContextIndex … foi reposto: …</span>, o sino um aviso, e o
    registo de auditoria `updates.rolled-back` com o motivo. Uma base de dados **PostgreSQL** que a nova versão atualizou nunca é revertida
    automaticamente (o ContextIndex não tem nenhuma cópia de segurança dela): a nova versão continua em execução ou a falhar, e a mensagem
-   indica que deve restaurar a sua cópia de segurança `pg_dump`.
+   indica que deves restaurar a tua cópia de segurança `pg_dump`.
 
 O estado também está disponível como `GET /api/v1/admin/updates/install` e `contextindex updates install-status`; `contextindex updates
 install <version>`, `updates install-restart` e `updates install-cancel` fazem o mesmo que os botões.
@@ -304,7 +304,7 @@ install <version>`, `updates install-restart` e `updates install-cancel` fazem o
 ### Quando um servidor não consegue instalar por si próprio {#when-a-server-cannot-install-by-itself}
 
 O ContextIndex verifica primeiro o que é possível e **nunca pede mais direitos por si próprio**. Quando falta algo, a página mostra
-<span class="ci-ui" data-key="UpdInstBlocked">Este servidor não consegue instalar atualizações por si próprio. Atualize manualmente ou elimine os motivos abaixo:</span>,
+<span class="ci-ui" data-key="UpdInstBlocked">Este servidor não consegue instalar atualizações por si próprio. Atualiza manualmente ou elimina os motivos abaixo:</span>,
 cada motivo com os respetivos detalhes, os comandos que um administrador pode executar (<span class="ci-ui" data-key="UpdInstRemedy">O que um administrador pode alterar
 (o ContextIndex nunca o faz por si próprio)</span>) e os <span class="ci-ui" data-key="UpdManualCommands">Comandos para uma atualização manual</span> desta plataforma.
 
@@ -323,23 +323,23 @@ cada motivo com os respetivos detalhes, os comandos que um administrador pode ex
 
 | Motivo | Causa | O que fazer |
 |---|---|---|
-| <span class="ci-ui" data-key="UpdInstBlockNotWritable">A conta de serviço não consegue escrever junto à pasta do programa.</span> | A conta do servidor não consegue criar nem mudar o nome de pastas na pasta-mãe da instalação. O `ProtectSystem=strict` da unidade systemd mantém `/opt` só de leitura, e em `C:\Program Files` só os administradores podem escrever. | Atribua à conta a sua pasta do programa: Linux `sudo chown -R contextindex: /opt/contextindex` e `ReadWritePaths=/opt/contextindex` em `systemctl edit contextindex`; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ou mantenha a pasta só de leitura e atualize manualmente. |
+| <span class="ci-ui" data-key="UpdInstBlockNotWritable">A conta de serviço não consegue escrever junto à pasta do programa.</span> | A conta do servidor não consegue criar nem mudar o nome de pastas na pasta-mãe da instalação. O `ProtectSystem=strict` da unidade systemd mantém `/opt` só de leitura, e em `C:\Program Files` só os administradores podem escrever. | Atribui à conta a sua pasta do programa: Linux `sudo chown -R contextindex: /opt/contextindex` e `ReadWritePaths=/opt/contextindex` em `systemctl edit contextindex`; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ou mantém a pasta só de leitura e atualiza manualmente. |
 | <span class="ci-ui" data-key="UpdInstBlockRestartNotConfigured">O gestor de serviços não reiniciaria o servidor.</span> | Um serviço do Windows sem ações de recuperação de reinício, ou uma unidade systemd com `Restart=no`. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` e `sc.exe failureflag ContextIndex 1` (o que `contextindex service install` define), ou `Restart=on-failure`. |
-| <span class="ci-ui" data-key="UpdInstBlockUnknownLayout">O programa não é executado a partir de um arquivo de versão extraído.</span> | `dotnet run`, uma ferramenta .NET, uma estrutura personalizada. | Atualize manualmente. |
-| <span class="ci-ui" data-key="UpdInstBlockDevelopmentBuild">Esta é uma compilação de desenvolvimento.</span> | Compilada a partir do código-fonte. | Atualize manualmente. |
-| <span class="ci-ui" data-key="UpdInstBlockManualMigrations">As atualizações da base de dados são executadas pelo operador.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | Atualize manualmente e execute `contextindex migrate`. |
+| <span class="ci-ui" data-key="UpdInstBlockUnknownLayout">O programa não é executado a partir de um arquivo de versão extraído.</span> | `dotnet run`, uma ferramenta .NET, uma estrutura personalizada. | Atualiza manualmente. |
+| <span class="ci-ui" data-key="UpdInstBlockDevelopmentBuild">Esta é uma compilação de desenvolvimento.</span> | Compilada a partir do código-fonte. | Atualiza manualmente. |
+| <span class="ci-ui" data-key="UpdInstBlockManualMigrations">As atualizações da base de dados são executadas pelo operador.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | Atualiza manualmente e executa `contextindex migrate`. |
 | <span class="ci-ui" data-key="UpdInstBlockDisabledByPolicy">A instalação a partir da aplicação está desativada pela configuração do servidor (instalação gerida).</span> | `ContextIndex:Updates:InAppInstall=false`. | O operador instala as atualizações. |
 | <span class="ci-ui" data-key="UpdInstBlockDisabledByConfiguration">As atualizações estão desativadas pela configuração do servidor.</span> | `ContextIndex:Updates:Allowed=false`. | — |
-| <span class="ci-ui" data-key="UpdInstBlockHelperUnavailable">Falta o Windows PowerShell.</span> | `powershell.exe` não foi encontrado. | Atualize manualmente. |
-| <span class="ci-ui" data-key="UpdInstBlockDiskSpace">Espaço livre em disco insuficiente.</span> | A nova versão precisa, ao lado da instalação, de cerca do tamanho da instalação (ou do triplo do arquivo). | Liberte espaço. |
-| <span class="ci-ui" data-key="UpdInstBlockContainer">Esta instância é executada num contentor.</span> | Consulte [Contentores](#containers). | Altere a etiqueta da imagem. |
+| <span class="ci-ui" data-key="UpdInstBlockHelperUnavailable">Falta o Windows PowerShell.</span> | `powershell.exe` não foi encontrado. | Atualiza manualmente. |
+| <span class="ci-ui" data-key="UpdInstBlockDiskSpace">Espaço livre em disco insuficiente.</span> | A nova versão precisa, ao lado da instalação, de cerca do tamanho da instalação (ou do triplo do arquivo). | Liberta espaço. |
+| <span class="ci-ui" data-key="UpdInstBlockContainer">Esta instância é executada num contentor.</span> | Consulta [Contentores](#containers). | Altera a etiqueta da imagem. |
 
 Avisos que não impedem a instalação: <span class="ci-ui" data-key="UpdInstWarnWritableProgramFolder">A conta de serviço pode alterar a sua própria pasta do programa. A instalação a partir
 da aplicação precisa disso; uma pasta do programa só de leitura é mais segura, e nesse caso as atualizações são instaladas manualmente.</span>
 (um compromisso deliberado: um processo de servidor comprometido poderia alterar os seus próprios programas), <span class="ci-ui" data-key="UpdInstWarnRestartUnverified">Não foi possível
-ler a definição de reinício do gestor de serviços. A configuração de serviço documentada reinicia o servidor; verifique-a se o servidor permanecer
+ler a definição de reinício do gestor de serviços. A configuração de serviço documentada reinicia o servidor; verifica-a se o servidor permanecer
 parado.</span> e, para PostgreSQL com `AutomaticUpgrade=Always`, <span class="ci-ui" data-key="UpdInstWarnPostgresNoBackup">PostgreSQL com AutomaticUpgrade=Always: o ContextIndex não
-faz cópias de segurança das bases de dados antes de a nova versão as atualizar. Certifique-se de que as cópias de segurança estão em dia.</span>
+faz cópias de segurança das bases de dados antes de a nova versão as atualizar. Certifica-te de que as cópias de segurança estão em dia.</span>
 
 **PostgreSQL** com a predefinição `AutomaticUpgrade=Safe`: o ContextIndex não consegue fazer cópias de segurança do PostgreSQL, pelo que a página
 pede <span class="ci-ui" data-key="UpdInstConfirmBackup">Fiz uma cópia de segurança de todas as bases de dados PostgreSQL (pg_dump)</span> antes de
@@ -360,8 +360,8 @@ Um contentor nunca é atualizado no local, por conceção:
   deliberadamente, acesso ao socket do Docker.
 
 Por isso, a página mostra os comandos (obter a nova etiqueta, recriar o contentor) para Compose, Compose com PostgreSQL e `docker run`, e avisa
-<span class="ci-ui" data-key="UpdContainerDowngradeWarning">Nunca recrie o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de
-dados que a versão mais recente atualizou. Para voltar atrás, restaure primeiro a cópia de segurança feita antes da atualização.</span>
+<span class="ci-ui" data-key="UpdContainerDowngradeWarning">Nunca recries o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de
+dados que a versão mais recente atualizou. Para voltar atrás, restaura primeiro a cópia de segurança feita antes da atualização.</span>
 
 <Screenshot
   name="updates/container"
@@ -380,27 +380,27 @@ dados que a versão mais recente atualizou. Para voltar atrás, restaure primeir
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">A versão «…» não é mais recente do que a versão instalada, ou não pertence ao canal da última verificação de atualizações.</span> | Foi pedida uma versão diferente da oferecida. | Verifique se há atualizações e instale a versão oferecida. |
-| <span class="ci-msg">Esta instância não consegue instalar atualizações por si própria: …</span> | Um dos motivos acima. | Consulte [acima](#when-a-server-cannot-install-by-itself). |
-| <span class="ci-msg" data-key="Svc_UpdateInstallConfirmBackup">A base de dados de gestão é PostgreSQL: confirme que foi feita uma cópia de segurança de todas as bases de dados PostgreSQL (pg_dump -Fc) antes de a nova versão as atualizar.</span> | PostgreSQL com `AutomaticUpgrade=Safe`, sem confirmação. | Faça a cópia de segurança e confirme. |
-| <span class="ci-msg" data-key="Svc_UpdateInstallRunning">Já está a ser instalada uma atualização.</span> | Está em curso uma preparação ou um reinício. | Aguarde. |
-| <span class="ci-msg" data-key="Svc_UpdateInstallNotPrepared">Nenhuma atualização preparada aguarda o reinício.</span> | Reinício sem uma versão preparada. | Instale primeiro. |
-| <span class="ci-ui">A instalação falhou: …</span> | Falhou a transferência, a soma de verificação, a extração, a estrutura, o arranque de teste ou o auxiliar. Nada do que está em execução foi alterado. | Leia o motivo; utilize <span class="ci-ui" data-key="AiRetry">Tentar novamente</span> ou os comandos manuais. |
-| <span class="ci-ui">A instalação do ContextIndex … falhou e o ContextIndex … foi reposto: …</span> | A nova versão não conseguiu arrancar e foi revertida. | Leia o motivo na mensagem e no registo; comunique-o. |
-| <span class="ci-ui">A instalação do ContextIndex … falhou: …</span> | Não foi possível trocar os ficheiros (Windows: o serviço reiniciou antes de o auxiliar conseguir mudar o nome das pastas), ou não foi possível reverter. | Leia o motivo; atualize manualmente. |
+| <span class="ci-msg">A versão «…» não é mais recente do que a versão instalada, ou não pertence ao canal da última verificação de atualizações.</span> | Foi pedida uma versão diferente da oferecida. | Verifica se há atualizações e instala a versão oferecida. |
+| <span class="ci-msg">Esta instância não consegue instalar atualizações por si própria: …</span> | Um dos motivos acima. | Consulta [acima](#when-a-server-cannot-install-by-itself). |
+| <span class="ci-msg" data-key="Svc_UpdateInstallConfirmBackup">A base de dados de gestão é PostgreSQL: confirma que foi feita uma cópia de segurança de todas as bases de dados PostgreSQL (pg_dump -Fc) antes de a nova versão as atualizar.</span> | PostgreSQL com `AutomaticUpgrade=Safe`, sem confirmação. | Faz a cópia de segurança e confirma. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallRunning">Já está a ser instalada uma atualização.</span> | Está em curso uma preparação ou um reinício. | Aguarda. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallNotPrepared">Nenhuma atualização preparada aguarda o reinício.</span> | Reinício sem uma versão preparada. | Instala primeiro. |
+| <span class="ci-ui">A instalação falhou: …</span> | Falhou a transferência, a soma de verificação, a extração, a estrutura, o arranque de teste ou o auxiliar. Nada do que está em execução foi alterado. | Lê o motivo; utiliza <span class="ci-ui" data-key="AiRetry">Tentar novamente</span> ou os comandos manuais. |
+| <span class="ci-ui">A instalação do ContextIndex … falhou e o ContextIndex … foi reposto: …</span> | A nova versão não conseguiu arrancar e foi revertida. | Lê o motivo na mensagem e no registo; comunica-o. |
+| <span class="ci-ui">A instalação do ContextIndex … falhou: …</span> | Não foi possível trocar os ficheiros (Windows: o serviço reiniciou antes de o auxiliar conseguir mudar o nome das pastas), ou não foi possível reverter. | Lê o motivo; atualiza manualmente. |
 
 ## Erros de verificação {#check-errors}
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-ui" data-key="UpdErrorOffline">Não foi possível aceder ao GitHub (offline ou bloqueado). São mostradas as últimas versões conhecidas; a verificação é repetida mais tarde.</span> | Sem Internet, um proxy ou uma firewall. | Permita HTTPS para `api.github.com` ou desative a verificação periódica. |
-| <span class="ci-ui">Foi atingido o limite de pedidos da API do GitHub. Próxima tentativa após ….</span> | Demasiados pedidos sem autenticação a partir do seu endereço (NAT partilhada). | Aguarde; a verificação respeita o limite. |
-| <span class="ci-ui" data-key="UpdErrorNotFound">O repositório não existe, é privado ou não tem versões publicadas.</span> | `ContextIndex:Updates:Repository` incorreto ou ainda não existe nenhuma versão. | Corrija o repositório. |
-| <span class="ci-ui" data-key="UpdErrorMoved">O repositório foi movido. Atualize ContextIndex:Updates:Repository.</span> | O repositório foi renomeado. | Defina o novo `owner/name`. |
-| <span class="ci-ui" data-key="UpdErrorInvalid">O GitHub devolveu uma resposta inesperada; foi ignorada.</span> | Uma resposta inesperada (por exemplo, de um proxy). | Tente novamente mais tarde. |
-| <span class="ci-ui" data-key="UpdErrorNoRepository">Não é conhecido nenhum repositório de versões para esta compilação. Defina ContextIndex:Updates:Repository (owner/name).</span> | Uma compilação de desenvolvimento sem repositório. | Defina o repositório ou ignore a mensagem numa compilação de desenvolvimento. |
-| <span class="ci-ui" data-key="UpdErrorHttp">A verificação de atualizações falhou. Tente novamente mais tarde.</span> | Outro erro HTTP. | Tente novamente mais tarde. |
-| <span class="ci-ui" data-key="UpdLoadFailed">Não foi possível carregar o estado das atualizações.</span> | A página não conseguiu ler o estado guardado. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifique o registo do servidor. |
+| <span class="ci-ui" data-key="UpdErrorOffline">Não foi possível aceder ao GitHub (offline ou bloqueado). São mostradas as últimas versões conhecidas; a verificação é repetida mais tarde.</span> | Sem Internet, um proxy ou uma firewall. | Permite HTTPS para `api.github.com` ou desativa a verificação periódica. |
+| <span class="ci-ui">Foi atingido o limite de pedidos da API do GitHub. Próxima tentativa após ….</span> | Demasiados pedidos sem autenticação a partir do teu endereço (NAT partilhada). | Aguarda; a verificação respeita o limite. |
+| <span class="ci-ui" data-key="UpdErrorNotFound">O repositório não existe, é privado ou não tem versões publicadas.</span> | `ContextIndex:Updates:Repository` incorreto ou ainda não existe nenhuma versão. | Corrige o repositório. |
+| <span class="ci-ui" data-key="UpdErrorMoved">O repositório foi movido. Atualiza ContextIndex:Updates:Repository.</span> | O repositório foi renomeado. | Define o novo `owner/name`. |
+| <span class="ci-ui" data-key="UpdErrorInvalid">O GitHub devolveu uma resposta inesperada; foi ignorada.</span> | Uma resposta inesperada (por exemplo, de um proxy). | Tenta novamente mais tarde. |
+| <span class="ci-ui" data-key="UpdErrorNoRepository">Não é conhecido nenhum repositório de versões para esta compilação. Define ContextIndex:Updates:Repository (owner/name).</span> | Uma compilação de desenvolvimento sem repositório. | Define o repositório ou ignora a mensagem numa compilação de desenvolvimento. |
+| <span class="ci-ui" data-key="UpdErrorHttp">A verificação de atualizações falhou. Tenta novamente mais tarde.</span> | Outro erro HTTP. | Tenta novamente mais tarde. |
+| <span class="ci-ui" data-key="UpdLoadFailed">Não foi possível carregar o estado das atualizações.</span> | A página não conseguiu ler o estado guardado. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifica o registo do servidor. |
 
 ## Configuração {#configuration}
 
@@ -418,15 +418,15 @@ A implementação determina se as verificações são possíveis (`ContextIndex:
 
 ## Casos de utilização {#use-cases}
 
-- **Uma instalação offline.** Desative *Verificar periodicamente*; para garantir, defina `ContextIndex:Updates:Allowed` como `false`.
-- **Saber quando é publicada uma versão.** Mantenha as predefinições (*Verificar periodicamente* e *Notificar os administradores* ativados); aparecem a marca *Novo* e
+- **Uma instalação offline.** Desativa *Verificar periodicamente*; para garantir, define `ContextIndex:Updates:Allowed` como `false`.
+- **Saber quando é publicada uma versão.** Mantém as predefinições (*Verificar periodicamente* e *Notificar os administradores* ativados); aparecem a marca *Novo* e
   uma notificação.
-- **Conhecer as versões sem receber notificações.** Prima *Desativar as notificações de atualizações* na notificação (ou desative *Notificar
+- **Conhecer as versões sem receber notificações.** Prime *Desativar as notificações de atualizações* na notificação (ou desativa *Notificar
   os administradores*); a verificação continua a ser executada e esta página mostra as novas versões.
-- **Testar versões candidatas num servidor de pré-produção.** Escolha o canal *Pré-lançamento* nesse servidor e *Estável* em produção.
-- **Atualizar um serviço do Windows ou Linux sem terminal.** Atribua uma vez à conta de serviço a sua pasta do programa (consulte
-  [acima](#when-a-server-cannot-install-by-itself)) e depois utilize *Instalar atualização* e *Reiniciar e instalar*.
-- **Uma frota gerida.** Defina `ContextIndex:Updates:InAppInstall` como `false`; as ferramentas de implementação instalam as versões.
+- **Testar versões candidatas num servidor de pré-produção.** Escolhe o canal *Pré-lançamento* nesse servidor e *Estável* em produção.
+- **Atualizar um serviço do Windows ou Linux sem terminal.** Atribui uma vez à conta de serviço a sua pasta do programa (consulta
+  [acima](#when-a-server-cannot-install-by-itself)) e depois utiliza *Instalar atualização* e *Reiniciar e instalar*.
+- **Uma frota gerida.** Define `ContextIndex:Updates:InAppInstall` como `false`; as ferramentas de implementação instalam as versões.
 
 ## Páginas relacionadas {#related-pages}
 

@@ -58,12 +58,12 @@ O que a auditoria verificou e encontrou a funcionar:
 - **Os critérios que as WCAG 2.2 acrescentaram:**
   - *2.4.11 Foco não obscurecido:* a barra superior fixa e a barra para guardar fixa nunca tapam o controlo que tem o foco; a página
     reserva espaço para ambas quando se desloca até ele.
-  - *2.5.7 Movimentos de arrastamento:* nada exige arrastar. A área do grafo também pode ser movida sem arrastar: clique num nó e use
+  - *2.5.7 Movimentos de arrastamento:* nada exige arrastar. A área do grafo também pode ser movida sem arrastar: clica num nó e usa
     os botões de zoom, que trazem o nó selecionado para o centro; <span class="ci-ui" data-key="FitToView">Ajustar à vista</span> mostra o grafo inteiro.
   - *2.5.8 Tamanho do alvo:* os botões e os campos têm pelo menos 32 píxeis de altura; as ligações mais pequenas e o (i) de uma
     explicação têm pelo menos 24 píxeis ou mantêm essa distância em relação aos vizinhos.
   - *3.2.6 Ajuda consistente:* a ajuda e a documentação estão sempre no mesmo sítio, na barra superior e no menu do utilizador.
-  - *3.3.7 Introdução redundante:* a configuração inicial e os passos de um novo projeto mantêm o que introduziu quando volta atrás;
+  - *3.3.7 Introdução redundante:* a configuração inicial e os passos de um novo projeto mantêm o que introduziste quando voltas atrás;
     só a nova palavra-passe é pedida duas vezes, para a confirmar.
   - *3.3.8 Autenticação acessível:* iniciar sessão não exige quebra-cabeças nem testes de memória. Os gestores de palavras-passe podem
     preencher o nome de utilizador, a palavra-passe e o código de utilização única, colar é permitido, e as chaves de acesso e as
@@ -104,21 +104,21 @@ inclui nenhum teste manual feito por uma pessoa.
 
 Os resultados estão no documento de auditoria do repositório (`docs/ACCESSIBILITY-AUDIT.md`).
 
-## Verificar a acessibilidade por si próprio {#check-yourself}
+## Verificar a acessibilidade por ti próprio {#check-yourself}
 
 As **WCAG** (Web Content Accessibility Guidelines do W3C) são a norma internacional que torna o software web utilizável por pessoas com
 baixa visão, por quem usa apenas o teclado, por pessoas daltónicas e por utilizadores de leitores de ecrã. A norma suíça eCH-0059 baseia-se
 nelas. A maior parte das barreiras encontra-se sem ferramentas especiais:
 
-1. **Só o teclado:** ponha o rato de lado. <kbd>Tab</kbd> e <kbd>Shift</kbd>+<kbd>Tab</kbd> passam de um controlo para o outro,
+1. **Só o teclado:** põe o rato de lado. <kbd>Tab</kbd> e <kbd>Shift</kbd>+<kbd>Tab</kbd> passam de um controlo para o outro,
    <kbd>Enter</kbd> abre ou ativa, <kbd>Esc</kbd> fecha caixas de diálogo e menus. Uma moldura de foco visível tem de mostrar sempre onde
-   está, e nunca pode ficar preso.
-2. **Leitor de ecrã:** no Windows, inicie o Narrador com <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Enter</kbd>; no macOS, o VoiceOver com
+   estás, e nunca podes ficar preso.
+2. **Leitor de ecrã:** no Windows, inicia o Narrador com <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Enter</kbd>; no macOS, o VoiceOver com
    <kbd>Cmd</kbd>+<kbd>F5</kbd>; no Linux, o Orca. Cada botão, campo e mensagem deve ser lido com um nome que faça sentido.
-3. **Zoom e janelas estreitas:** amplie para 200 % (<kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> e <kbd>+</kbd>) ou torne a janela muito estreita
+3. **Zoom e janelas estreitas:** amplia para 200 % (<kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> e <kbd>+</kbd>) ou torna a janela muito estreita
    (320 píxeis). Nada pode desaparecer, ficar cortado ou sobrepor-se.
-4. **Análise automática:** instale a extensão gratuita para o navegador *axe DevTools*, abra o seu separador nas ferramentas de
-   programador do navegador e escolha *Scan all of my page*. Encontra nomes em falta, contraste insuficiente e ARIA inválido.
+4. **Análise automática:** instala a extensão gratuita para o navegador *axe DevTools*, abre o seu separador nas ferramentas de
+   programador do navegador e escolhe *Scan all of my page*. Encontra nomes em falta, contraste insuficiente e ARIA inválido.
 
 **Para programadores:** a auditoria automática corre com os testes de ponta a ponta:
 
@@ -131,13 +131,13 @@ Uma nova violação grave ou crítica do axe-core faz falhar os testes, tal como
 estão em `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json`, cada uma com a regra, a página, o elemento, o motivo e a
 correção prevista; a alteração que corrige uma remove a respetiva entrada, pelo que a lista só pode encurtar.
 
-Se encontrar uma barreira, comunique-a como descrito em [Comentários e contacto](#feedback).
+Se encontrares uma barreira, comunica-a como descrito em [Comentários e contacto](#feedback).
 
 ## Comentários e contacto {#feedback}
 
-Se alguma coisa no ContextIndex lhe for difícil ou impossível de usar, diga-nos. Abra uma issue no
-[repositório do ContextIndex](https://github.com/context-index/ContextIndex/issues) e acrescente a etiqueta `accessibility`. Descreva a
-página, o que tentou fazer, o que aconteceu, e o seu navegador e a sua tecnologia de apoio (por exemplo, *Firefox com NVDA*). Uma
+Se alguma coisa no ContextIndex te for difícil ou impossível de usar, diz-nos. Abre uma issue no
+[repositório do ContextIndex](https://github.com/context-index/ContextIndex/issues) e acrescenta a etiqueta `accessibility`. Descreve a
+página, o que tentaste fazer, o que aconteceu, e o teu navegador e a tua tecnologia de apoio (por exemplo, *Firefox com NVDA*). Uma
 barreira que impede uma tarefa é corrigida como qualquer outro erro que impede uma tarefa.
 
 ## Páginas relacionadas {#related}

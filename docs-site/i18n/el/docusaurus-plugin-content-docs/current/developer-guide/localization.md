@@ -190,7 +190,7 @@ description: "Οι εννέα γλώσσες του περιβάλλοντος �
     «¿Quieres…?», «Asegúrate», «Inténtalo»). Ποτέ «usted», «Elija», «Haga clic», «¿Desea…?», «Asegúrese». Το «Su» παραμένει όπου σημαίνει
     «του», «της» ή «τους».
   - **Γαλλικά**: «tu» («Sélectionne», «tu peux», «ton projet»), ποτέ «vous», «votre» ή προστακτικές σε «-ez».
-  - **Πορτογαλικά** (ευρωπαϊκά, σε μετατροπή): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), ποτέ «você», «o seu»
+  - **Πορτογαλικά** (ευρωπαϊκά): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), ποτέ «você», «o seu»
     με τη σημασία του κτητικού δεύτερου προσώπου ή η προστακτική τρίτου προσώπου («Selecione»).
   - **Ελληνικά**: «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), ποτέ «εσείς», «σας» ή «Επιλέξτε».
   - **Τουρκικά** (σε μετατροπή): «sen» («Seç», «seçebilirsin», «projen»), ποτέ «siz», «-iniz» ή προστακτικές σε «-in». Μην προσθέτεις ποτέ

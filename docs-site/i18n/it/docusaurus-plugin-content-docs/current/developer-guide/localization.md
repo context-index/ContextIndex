@@ -189,7 +189,7 @@ Per gli altri sistemi di scrittura si usano i font di sistema come ripiego. Il t
     «¿Quieres…?», «Asegúrate», «Inténtalo»). Mai «usted», «Elija», «Haga clic», «¿Desea…?», «Asegúrese». «Su» resta dove significa
     «suo» o «loro».
   - **Francese**: «tu» («Sélectionne», «tu peux», «ton projet»), mai «vous», «votre» o imperativi in «-ez».
-  - **Portoghese** (europeo, in conversione): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), mai «você», «o seu»
+  - **Portoghese** (europeo): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), mai «você», «o seu»
     nel senso di «tuo» o l'imperativo alla terza persona («Selecione»).
   - **Greco**: «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), mai «εσείς», «σας» o «Επιλέξτε».
   - **Turco** (in conversione): «sen» («Seç», «seçebilirsin», «projen»), mai «siz», «-iniz» o imperativi in «-in». Non aggiungere mai un

@@ -35,7 +35,7 @@ O perfil AMD monta o diretório ROCm do anfitrião em modo de leitura em `/opt/r
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
 
-O contentor predefinido utiliza a CPU. Para AMD ou Intel, dê acesso ao dispositivo de renderização com o comando abaixo. Para NVIDIA, utilize o perfil gpu-nvidia com o NVIDIA Container Toolkit e o ICD Vulkan do anfitrião. Ambos os perfis calculam embeddings sem um pacote do fabricante.
+O contentor predefinido utiliza a CPU. Para AMD ou Intel, dá acesso ao dispositivo de renderização com o comando abaixo. Para NVIDIA, utiliza o perfil gpu-nvidia com o NVIDIA Container Toolkit e o ICD Vulkan do anfitrião. Ambos os perfis calculam embeddings sem um pacote do fabricante.
 
 ```sh
 export RENDER_GID=$(stat -c %g /dev/dri/renderD128)

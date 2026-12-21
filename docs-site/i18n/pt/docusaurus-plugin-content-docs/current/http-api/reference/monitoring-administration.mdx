@@ -349,8 +349,8 @@ Séries temporais de recursos: amostras em bruto até 1 h (em memória), interva
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `metric` | consulta | array de cadeias de caracteres | não |  | Métricas a devolver (repita), por exemplo host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
-| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
+| `metric` | consulta | array de cadeias de caracteres | não |  | Métricas a devolver (repete), por exemplo host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
+| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indica from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `instance` | consulta | cadeia de caracteres | não |  | Apenas esta instância de anfitrião web (nome da máquina; várias no modo central). |
@@ -415,12 +415,12 @@ Análise de pedidos da API HTTP (e MCP): totais, taxa, códigos de estado, perce
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedido a incluir (repita).<br/>Valores comuns:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto através de HTTP<br/>- `mcp`: MCP local (stdio) |
-| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
+| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedido a incluir (repete).<br/>Valores comuns:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto através de HTTP<br/>- `mcp`: MCP local (stdio) |
+| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indica from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância de anfitrião web |
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `apiKeyId` | consulta | cadeia de caracteres | não |  | Apenas esta chave de API (ID da chave). |
 | `clientId` | consulta | cadeia de caracteres | não |  | Apenas este cliente OAuth/MCP (ID do cliente). |
@@ -462,12 +462,12 @@ Exportar a análise agregada de pedidos em CSV ou JSON (apenas agregados, sem pe
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedido a incluir (repita).<br/>Valores comuns:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto através de HTTP<br/>- `mcp`: MCP local (stdio) |
-| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
+| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedido a incluir (repete).<br/>Valores comuns:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto através de HTTP<br/>- `mcp`: MCP local (stdio) |
+| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indica from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância de anfitrião web |
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `apiKeyId` | consulta | cadeia de caracteres | não |  | Apenas esta chave de API (ID da chave). |
 | `clientId` | consulta | cadeia de caracteres | não |  | Apenas este cliente OAuth/MCP (ID do cliente). |
@@ -509,11 +509,11 @@ Análise do MCP: chamadas de ferramentas por ferramenta, transporte (HTTP/stdio)
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
+| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indica from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância de anfitrião web |
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `apiKeyId` | consulta | cadeia de caracteres | não |  | Apenas esta chave de API (ID da chave). |
 | `clientId` | consulta | cadeia de caracteres | não |  | Apenas este cliente OAuth/MCP (ID do cliente). |

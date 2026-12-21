@@ -10,7 +10,7 @@ description: "Quem precisa de um segundo fator, quais os métodos permitidos, di
 import Screenshot from '@site/src/components/Screenshot';
 
 **Métodos de início de sessão** determina como as contas locais iniciam sessão para além da palavra-passe: verificação em dois passos com uma aplicação de autenticação, uma
-chave de acesso ou um código por e-mail ou SMS, e início de sessão sem palavra-passe com uma chave de acesso ou uma ligação por e-mail. Aceda à página na barra lateral em
+chave de acesso ou um código por e-mail ou SMS, e início de sessão sem palavra-passe com uma chave de acesso ou uma ligação por e-mail. Acede à página na barra lateral em
 **Administração → Métodos de início de sessão** (endereço `/admin/sign-in`). Apenas os administradores a veem. A página apresenta
 <span class="ci-ui" data-key="SignInPolicySubtitle">Verificação em dois passos, chaves de acesso e ligações de início de sessão para contas locais.</span>
 
@@ -19,7 +19,7 @@ O que os utilizadores veem e fazem (o segundo passo, adicionar métodos no perfi
 :::info[Apenas contas locais]
 
 <span class="ci-ui" data-key="SignInPolicyScope">Aplica-se apenas a contas locais. As contas do fornecedor de identidade iniciam sessão nesse fornecedor; as chaves de API e os tokens OAuth dos clientes MCP
-não são afetados.</span> Para contas de início de sessão único, configure a autenticação multifator no fornecedor de identidade.
+não são afetados.</span> Para contas de início de sessão único, configura a autenticação multifator no fornecedor de identidade.
 
 :::
 
@@ -91,8 +91,8 @@ Desativar um tipo impede imediatamente a sua utilização: os métodos desse tip
 
 | Mensagem | Causa |
 |---|---|
-| <span class="ci-msg" data-key="Svc_SignInSmsNotAlone">O SMS não pode ser o único segundo fator permitido: permita também aplicações de autenticação, chaves de acesso ou códigos por e-mail.</span> | Só o SMS é permitido. |
-| <span class="ci-msg" data-key="Svc_SignInRequirementNeedsMethod">Permita pelo menos um segundo fator para o poder exigir.</span> | É exigido um segundo fator, mas nenhum tipo é permitido. |
+| <span class="ci-msg" data-key="Svc_SignInSmsNotAlone">O SMS não pode ser o único segundo fator permitido: permite também aplicações de autenticação, chaves de acesso ou códigos por e-mail.</span> | Só o SMS é permitido. |
+| <span class="ci-msg" data-key="Svc_SignInRequirementNeedsMethod">Permite pelo menos um segundo fator para o poderes exigir.</span> | É exigido um segundo fator, mas nenhum tipo é permitido. |
 
 ### Como funcionam os métodos {#how-the-methods-work}
 
@@ -128,12 +128,12 @@ repete o aviso: <span class="ci-ui" data-key="SmsWeakestFactor">O SMS é o segun
 1. <span class="ci-ui" data-key="AiProvider">Fornecedor</span>: <span class="ci-ui" data-key="SmsProviderNone">Nenhum (SMS desativado)</span>, Twilio ou <span class="ci-ui" data-key="SmsProviderHttp">Gateway HTTP</span>.
 2. Twilio: <span class="ci-ui" data-key="SmsTwilioAccountSid">SID da conta</span> (começa por `AC`).
 3. <span class="ci-ui" data-key="SmsTwilioFrom">Remetente</span>: <span class="ci-ui" data-key="SmsTwilioFromHint">Um número de telefone Twilio (+…) ou o SID de um serviço de mensagens (MG…).</span>
-4. <span class="ci-ui" data-key="SmsTwilioToken">Token de autenticação</span>: <span class="ci-ui" data-key="SmsSecretStored">Armazenado de forma encriptada. Deixe em branco para o manter.</span> (ou <span
+4. <span class="ci-ui" data-key="SmsTwilioToken">Token de autenticação</span>: <span class="ci-ui" data-key="SmsSecretStored">Armazenado de forma encriptada. Deixa em branco para o manter.</span> (ou <span
    class="ci-ui" data-key="SmsSecretMissing">Ainda não armazenado.</span>).
 5. <span class="ci-ui" data-key="SmsTestTo">Número de teste</span> e <span class="ci-ui" data-key="SmsTest">Enviar SMS de teste</span>.
 6. O último teste: <span class="ci-ui">Último teste …: enviado.</span> ou <span class="ci-ui">O último teste … falhou: …</span>
 
-Para qualquer outro fornecedor, escolha <span class="ci-ui" data-key="SmsProviderHttp">Gateway HTTP</span>:
+Para qualquer outro fornecedor, escolhe <span class="ci-ui" data-key="SmsProviderHttp">Gateway HTTP</span>:
 
 | Campo | Significado |
 |---|---|
@@ -144,32 +144,32 @@ Para qualquer outro fornecedor, escolha <span class="ci-ui" data-key="SmsProvide
 | <span class="ci-ui" data-key="SmsHttpAuthValue">Valor do cabeçalho</span> | Armazenado de forma encriptada, nunca volta a ser apresentado. |
 | <span class="ci-ui" data-key="SmsHttpBody">Corpo do pedido (opcional)</span> | Um modelo com os mesmos marcadores de posição. O URL ou o corpo têm de conter ambos. |
 
-<span class="ci-ui" data-key="SmsTestRequired">Guarde primeiro as definições; cada alteração exige um novo SMS de teste antes de os códigos por SMS serem disponibilizados.</span> Uma definição
+<span class="ci-ui" data-key="SmsTestRequired">Guarda primeiro as definições; cada alteração exige um novo SMS de teste antes de os códigos por SMS serem disponibilizados.</span> Uma definição
 ou um segredo alterado é considerado não testado. O token de autenticação Twilio e o valor do cabeçalho são encriptados com as chaves Data Protection da instalação e
 nunca são apresentados, devolvidos ou registados para auditoria.
 
 | Mensagem | Causa |
 |---|---|
-| <span class="ci-msg" data-key="Svc_SmsTwilioAccountInvalid">Introduza o SID da conta Twilio (começa por AC).</span> | SID da conta em falta ou incorreto. |
-| <span class="ci-msg" data-key="Svc_SmsTwilioFromInvalid">Introduza o remetente como número de telefone em formato internacional ou como SID de um serviço de mensagens (MG…).</span> | Remetente incorreto. |
-| <span class="ci-msg" data-key="Svc_SmsHttpUrlInvalid">Introduza um URL https absoluto sem nome de utilizador nem palavra-passe (http apenas para esta máquina).</span> | URL do gateway incorreto. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioAccountInvalid">Introduz o SID da conta Twilio (começa por AC).</span> | SID da conta em falta ou incorreto. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioFromInvalid">Introduz o remetente como número de telefone em formato internacional ou como SID de um serviço de mensagens (MG…).</span> | Remetente incorreto. |
+| <span class="ci-msg" data-key="Svc_SmsHttpUrlInvalid">Introduz um URL https absoluto sem nome de utilizador nem palavra-passe (http apenas para esta máquina).</span> | URL do gateway incorreto. |
 | <span class="ci-msg" data-key="Svc_SmsHttpNeedsPlaceholders">O URL ou o corpo têm de conter os dois marcadores de posição: o número de telefone e o texto.</span> | Falta um marcador de posição. |
-| <span class="ci-msg">Não foi possível enviar o SMS de teste: …</span> | A resposta do fornecedor; verifique as credenciais e o remetente. |
+| <span class="ci-msg">Não foi possível enviar o SMS de teste: …</span> | A resposta do fornecedor; verifica as credenciais e o remetente. |
 
 ## Chaves de acesso por trás de um proxy inverso {#passkeys-behind-a-reverse-proxy}
 
 As chaves de acesso estão associadas a um **identificador da entidade confiadora**: o nome de anfitrião do servidor (ou um domínio ascendente desse nome). Os navegadores só as utilizam num contexto
 seguro com um nome de anfitrião: HTTPS ou `http://localhost` na própria máquina. A predefinição local `http://127.0.0.1:5184` é um endereço IP,
-pelo que deve abrir `http://localhost:5184` nessa máquina.
+pelo que deves abrir `http://localhost:5184` nessa máquina.
 
 Num servidor de equipa por trás de um proxy que termina TLS:
 
-1. Defina `ContextIndex:PublicBaseUrl` (por exemplo `https://contextindex.example.com`): o identificador da entidade confiadora passa a ser o respetivo anfitrião e a única
-   origem permitida passa a ser a respetiva origem. Ou defina explicitamente `ContextIndex:Passkeys:ServerDomain` e `ContextIndex:Passkeys:Origins`; para vários
-   nomes de anfitrião de uma instalação, liste todas as origens e utilize o domínio ascendente comum como domínio do servidor. Nunca um endereço IP.
-2. Configure o proxy para encaminhar `Host` (ou `X-Forwarded-Host`) e `X-Forwarded-Proto`, e inclua-o em `ContextIndex:TrustedProxies` ou
+1. Define `ContextIndex:PublicBaseUrl` (por exemplo `https://contextindex.example.com`): o identificador da entidade confiadora passa a ser o respetivo anfitrião e a única
+   origem permitida passa a ser a respetiva origem. Ou define explicitamente `ContextIndex:Passkeys:ServerDomain` e `ContextIndex:Passkeys:Origins`; para vários
+   nomes de anfitrião de uma instalação, lista todas as origens e utiliza o domínio ascendente comum como domínio do servidor. Nunca um endereço IP.
+2. Configura o proxy para encaminhar `Host` (ou `X-Forwarded-Host`) e `X-Forwarded-Proto`, e inclui-o em `ContextIndex:TrustedProxies` ou
    `TrustedNetworks`, para que o ContextIndex reconheça o pedido como HTTPS.
-3. Escolha o identificador da entidade confiadora **antes** de os utilizadores registarem chaves de acesso. Alterá-lo mais tarde torna inutilizáveis todas as chaves de acesso registadas.
+3. Escolhe o identificador da entidade confiadora **antes** de os utilizadores registarem chaves de acesso. Alterá-lo mais tarde torna inutilizáveis todas as chaves de acesso registadas.
 
 As definições encontram-se na [referência de configuração](./configuration-reference).
 

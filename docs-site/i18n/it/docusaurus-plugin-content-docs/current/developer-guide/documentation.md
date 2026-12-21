@@ -260,8 +260,8 @@ le traduzioni esistenti e aggiunge le nuove chiavi con il testo inglese).
 Convenzioni:
 
 - **Ogni lingua si rivolge al lettore in modo informale**, come fa il prodotto (vedi [Localizzazione](./localization.md#translation-rules)):
-  tedesco «du» e ortografia svizzera (senza «ß»), italiano «tu», spagnolo «tú», francese «tu», greco «εσύ»; portoghese e turco mantengono il registro formale
-  attuale fino alla loro conversione. **Arabo**: arabo standard moderno.
+  tedesco «du» e ortografia svizzera (senza «ß»), italiano «tu», spagnolo «tú», francese «tu», greco «εσύ», portoghese «tu»; il turco mantiene il registro formale
+  attuale fino alla sua conversione. **Arabo**: arabo standard moderno.
 - **Le etichette dell'interfaccia** vanno scritte esattamente come appaiono nel prodotto in quella lingua: prendile da
   `SharedResource.<lang>.resx`, così la documentazione corrisponde a ciò che appare sullo schermo.
 - Mantieni invariati codice, comandi, identificatori, chiavi di configurazione, nomi di file, URL, chiavi del front matter, prop dei componenti (`name`, `region`),

@@ -8,7 +8,7 @@ description: "A base de dados integrada: onde estão os ficheiros, quanto cresce
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite é a base de dados predefinida do ContextIndex. Está integrada: nada para instalar, nada para configurar, sem palavra-passe. Todas as instalações
-começam com SQLite, a menos que escolha PostgreSQL na [configuração inicial](../getting-started/first-run-setup).
+começam com SQLite, a menos que escolhas PostgreSQL na [configuração inicial](../getting-started/first-run-setup).
 
 ## Os ficheiros {#the-files}
 
@@ -17,7 +17,7 @@ Todos os ficheiros SQLite estão no [diretório de dados](../administration/data
 | Ficheiro | Conteúdo |
 |---|---|
 | `contextindex.db` | A **base de dados de gestão**: utilizadores, funções, permissões, chaves de API, definições, projetos e pastas, execuções de indexação, notificações, monitorização, registo de auditoria |
-| `contextindex.db-wal`, `contextindex.db-shm` | O registo de escrita antecipada do SQLite e o respetivo índice. Fazem parte da base de dados: nunca os elimine enquanto o ContextIndex estiver em execução. |
+| `contextindex.db-wal`, `contextindex.db-shm` | O registo de escrita antecipada do SQLite e o respetivo índice. Fazem parte da base de dados: nunca os elimines enquanto o ContextIndex estiver em execução. |
 | `projects/<project-id>-<hash>.db` | Uma **base de dados de conhecimento por projeto**: documentos, fragmentos, vetores, entidades e relações (cada uma com os seus próprios `-wal` e `-shm`) |
 | `projects/backups/` | Uma cópia de uma base de dados de projeto antes da atualização do respetivo esquema |
 | `backups/` | Cópias de segurança criadas por `contextindex backup` e antes de cada atualização da base de dados de gestão |
@@ -38,7 +38,7 @@ A pasta das bases de dados dos projetos pode ser movida com `ContextIndex:Storag
 A primeira pesquisa semântica após um arranque carrega o modelo de embedding e os vetores do projeto: alguns segundos para um projeto grande; a
 página de pesquisa aparece de imediato e indica que a pesquisa está em curso. O anfitrião web prepara ambos em segundo plano logo após o arranque,
 quando a máquina tem memória livre suficiente (`ContextIndex:Search:WarmUp`, predefinição `Auto`; `Keyword` mantém-nos fora da memória até à
-primeira pesquisa semântica, `Off` desativa o pré-carregamento; consulte a [referência de configuração](../administration/configuration-reference#search)). A primeira pesquisa semântica após uma execução de indexação reconstrói uma cache de
+primeira pesquisa semântica, `Off` desativa o pré-carregamento; consulta a [referência de configuração](../administration/configuration-reference#search)). A primeira pesquisa semântica após uma execução de indexação reconstrói uma cache de
 filtros (cerca de 0,1 s num índice grande).
 
 ## Quanto cresce {#how-large-it-grows}
@@ -50,7 +50,7 @@ O tamanho depende das origens e do modelo de embedding (mais dimensões, mais by
 | dotnet/efcore | 5 530 | 72 340 | 384 dimensões (multilingual-e5-small) | 853 MB |
 | Um repositório grande com conteúdo misto | 16 000 | 117 000 | 768 dimensões (EmbeddingGemma) | 1,4 GB |
 
-Preveja espaço livre para, pelo menos, mais uma cópia das bases de dados: a atualização de uma base de dados SQLite só é executada após uma cópia de segurança verificada e
+Prevê espaço livre para, pelo menos, mais uma cópia das bases de dados: a atualização de uma base de dados SQLite só é executada após uma cópia de segurança verificada e
 é recusada quando o disco está demasiado cheio (a mensagem indica quanto espaço é necessário).
 
 ## Quando optar por PostgreSQL {#when-to-use-postgresql-instead}
@@ -88,28 +88,28 @@ validada e é mantida depois disso.</span> Dois métodos:
 
 A base de dados de gestão é escolhida uma vez, na configuração inicial. Pode ser alterada mais tarde em Administração → Base de dados, mas isto
 **não é uma migração**: o ContextIndex passa então a arrancar com uma base de dados de gestão **vazia** (os utilizadores, as definições e os projetos não são copiados),
-e todos os projetos têm de ser adicionados e indexados novamente. Decida desde o início.
+e todos os projetos têm de ser adicionados e indexados novamente. Decide desde o início.
 
 ## Cópias de segurança enquanto o ContextIndex está em execução {#backups-while-contextindex-runs}
 
-Não copie ficheiros `.db` enquanto o ContextIndex estiver em execução: sem o ficheiro WAL, a cópia pode ficar incompleta ou danificada. Utilize a funcionalidade integrada de cópia de segurança,
+Não copies ficheiros `.db` enquanto o ContextIndex estiver em execução: sem o ficheiro WAL, a cópia pode ficar incompleta ou danificada. Utiliza a funcionalidade integrada de cópia de segurança,
 que cria uma cópia consistente de uma base de dados em execução (`VACUUM INTO`) e a verifica:
 
 ```bash
 contextindex backup
 ```
 
-Copia a base de dados de gestão, todas as bases de dados de projetos em SQLite, o conjunto de chaves e `database.json`. Consulte
+Copia a base de dados de gestão, todas as bases de dados de projetos em SQLite, o conjunto de chaves e `database.json`. Consulta
 [Cópia de segurança e restauro](./backup-and-restore).
 
 ## Problemas {#problems}
 
 | Mensagem ou sintoma | Causa | Solução |
 |---|---|---|
-| `SQLite Error 13: 'database or disk is full'` num diagnóstico de indexação | A unidade do diretório de dados está cheia. | Liberte espaço ou mova as bases de dados dos projetos (`Storage:SqliteDirectory`). Remova cópias de segurança antigas em `backups/` e `projects/backups/` (nunca são eliminadas automaticamente). |
-| `SQLite Error 5: 'database is locked'` | Outro programa mantém o ficheiro aberto, por exemplo, uma ferramenta de cópia de segurança, um antivírus ou um cliente de sincronização (OneDrive, Dropbox) no diretório de dados. | Exclua o diretório de dados dos clientes de sincronização e das análises em tempo real; não abra os ficheiros com outras ferramentas enquanto o ContextIndex estiver em execução. |
-| Pesquisas lentas numa unidade de rede | O SQLite em sistemas de ficheiros de rede é lento e o seu bloqueio não é fiável. | Mantenha o diretório de dados numa unidade local. |
-| A primeira pesquisa semântica demora segundos | O modelo e os vetores são carregados a pedido. | É o comportamento esperado uma vez por arranque (e após o período de inatividade). Para projetos muito grandes, utilize PostgreSQL. |
+| `SQLite Error 13: 'database or disk is full'` num diagnóstico de indexação | A unidade do diretório de dados está cheia. | Liberta espaço ou move as bases de dados dos projetos (`Storage:SqliteDirectory`). Remove cópias de segurança antigas em `backups/` e `projects/backups/` (nunca são eliminadas automaticamente). |
+| `SQLite Error 5: 'database is locked'` | Outro programa mantém o ficheiro aberto, por exemplo, uma ferramenta de cópia de segurança, um antivírus ou um cliente de sincronização (OneDrive, Dropbox) no diretório de dados. | Exclui o diretório de dados dos clientes de sincronização e das análises em tempo real; não abras os ficheiros com outras ferramentas enquanto o ContextIndex estiver em execução. |
+| Pesquisas lentas numa unidade de rede | O SQLite em sistemas de ficheiros de rede é lento e o seu bloqueio não é fiável. | Mantém o diretório de dados numa unidade local. |
+| A primeira pesquisa semântica demora segundos | O modelo e os vetores são carregados a pedido. | É o comportamento esperado uma vez por arranque (e após o período de inatividade). Para projetos muito grandes, utiliza PostgreSQL. |
 
 ## Páginas relacionadas {#related-pages}
 

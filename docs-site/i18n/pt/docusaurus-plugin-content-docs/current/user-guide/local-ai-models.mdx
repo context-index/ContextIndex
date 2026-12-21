@@ -1,6 +1,6 @@
 ---
 title: Modelos de IA locais
-description: Carregue, monitorize e ajuste os modelos de chat locais. A secção de estado, o painel da GPU, cada parte do cartão de um modelo, as definições por modelo e os eventos dos modelos.
+description: Carrega, monitoriza e ajusta os modelos de chat locais. A secção de estado, o painel da GPU, cada parte do cartão de um modelo, as definições por modelo e os eventos dos modelos.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,11 +11,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Modelos de IA locais** é a página onde um administrador executa os modelos de linguagem do [Chat de IA](./ai-chat) neste servidor. Os modelos correm
 dentro do ContextIndex com llama.cpp, na CPU ou numa GPU através de Vulkan. Nada sai da máquina e nada é transferido ou
-carregado sem uma ação sua.
+carregado sem uma ação tua.
 
-Abra-a na barra lateral em **IA → Modelos de IA locais** (endereço `/admin/ai-models`). Só os administradores a veem.
+Abre-a na barra lateral em **IA → Modelos de IA locais** (endereço `/admin/ai-models`). Só os administradores a veem.
 
-Em <span class="ci-ui" data-key="AiRtFilterLoaded">Carregados</span> são apresentados o estado de execução, os detalhes da GPU e as fichas dos modelos. Em <span class="ci-ui" data-key="AiInstalled">Instalado</span>, pode gerir os ficheiros locais. Em <span class="ci-ui" data-key="AiModelsTabFind">Procurar modelos</span>, pode consultar o catálogo ou pesquisar no Hugging Face. Abra <span class="ci-ui" data-key="AiSettings">Definições</span> para consultar os limites de execução, os tokens de acesso, os consentimentos e as instruções de instalação sem ligação.
+Em <span class="ci-ui" data-key="AiRtFilterLoaded">Carregados</span> são apresentados o estado de execução, os detalhes da GPU e as fichas dos modelos. Em <span class="ci-ui" data-key="AiInstalled">Instalado</span>, podes gerir os ficheiros locais. Em <span class="ci-ui" data-key="AiModelsTabFind">Procurar modelos</span>, podes consultar o catálogo ou pesquisar no Hugging Face. Abre <span class="ci-ui" data-key="AiSettings">Definições</span> para consultar os limites de execução, os tokens de acesso, os consentimentos e as instruções de instalação sem ligação.
 
 :::info[O que é um modelo «carregado»]
 
@@ -120,21 +120,21 @@ O painel apresenta então o motivo, com um detalhe técnico por baixo:
 
 | Mensagem | O que fazer |
 |---|---|
-| <span class="ci-msg" data-key="AiGpuReason_off">A aceleração por GPU está desativada nas definições.</span> | Defina *Aceleração por GPU* como Automático nas definições abaixo. |
+| <span class="ci-msg" data-key="AiGpuReason_off">A aceleração por GPU está desativada nas definições.</span> | Define *Aceleração por GPU* como Automático nas definições abaixo. |
 | <span class="ci-msg" data-key="AiGpuReason_no_backend">Esta plataforma não tem backend de GPU: só Windows e Linux em x64 são acelerados; macOS, ARM64 e a imagem de contentor correm na CPU.</span> | É o comportamento esperado nestes sistemas. |
-| <span class="ci-msg" data-key="AiGpuReason_no_loader">Nenhum controlador Vulkan encontrado: instale ou atualize o controlador da GPU (inclui Vulkan).</span> | Instale o controlador atual do fabricante da GPU. |
-| <span class="ci-msg" data-key="AiGpuReason_probe_failed">Não foi possível inicializar o controlador Vulkan (problema do controlador, sessão de ambiente de trabalho remoto ou conta de serviço sem acesso à GPU).</span> | Atualize o controlador; execute o ContextIndex numa sessão normal ou com uma conta com acesso à GPU. |
-| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">O controlador Vulkan não respondeu a tempo.</span> | Atualize o controlador e, em seguida, selecione <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_no_loader">Nenhum controlador Vulkan encontrado: instala ou atualiza o controlador da GPU (inclui Vulkan).</span> | Instala o controlador atual do fabricante da GPU. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_failed">Não foi possível inicializar o controlador Vulkan (problema do controlador, sessão de ambiente de trabalho remoto ou conta de serviço sem acesso à GPU).</span> | Atualiza o controlador; executa o ContextIndex numa sessão normal ou com uma conta com acesso à GPU. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">O controlador Vulkan não respondeu a tempo.</span> | Atualiza o controlador e, em seguida, seleciona <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
 | <span class="ci-msg" data-key="AiGpuReason_no_device">Nenhuma GPU que o llama.cpp possa usar (nenhuma, um renderizador por software ou anterior ao Vulkan 1.2).</span> | É necessária uma GPU com Vulkan 1.2 ou posterior. |
-| <span class="ci-msg" data-key="AiGpuReason_device_missing">A GPU escolhida não foi encontrada; é usada a escolha automática.</span> | Escolha outra GPU nas definições ou no cartão do modelo. |
-| <span class="ci-msg" data-key="AiGpuReason_no_memory">Nem uma única camada cabe na memória de vídeo livre.</span> | Feche outros programas que utilizem a GPU ou utilize um modelo mais pequeno. |
-| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: pouca memória do sistema livre (usa a memória do sistema; o limite é a memória do sistema livre, não a memória visível para a GPU).</span> | Liberte memória do sistema ou utilize a GPU dedicada. |
-| <span class="ci-msg" data-key="AiGpuReason_few_layers">Menos de metade do modelo cabe na memória de vídeo livre; isso raramente é mais rápido do que a CPU.</span> | Utilize um modelo ou uma quantização mais pequenos, ou liberte memória de vídeo. |
-| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">O autoteste da GPU falhou neste dispositivo.</span> / <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">No autoteste, a GPU foi claramente mais lenta do que a CPU.</span> | Atualize o controlador e, em seguida, selecione <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
-| <span class="ci-msg" data-key="AiGpuReason_load_failed">O carregamento do modelo na GPU falhou (muitas vezes pouca memória de vídeo); corre na CPU.</span> | Liberte memória de vídeo e, em seguida, selecione <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
-| <span class="ci-msg" data-key="AiGpuReason_device_lost">A GPU falhou durante uma resposta (reposição do controlador ou dispositivo removido); a CPU é usada até tentar novamente.</span> | Verifique o controlador e, em seguida, selecione <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
-| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">Um passo anterior da GPU não terminou (o processo terminou durante ele). A GPU fica desativada até tentar novamente.</span> | <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
-| <span class="ci-msg" data-key="AiGpuReason_restart_required">O ContextIndex iniciou sem uma GPU utilizável e executa a versão para CPU do llama.cpp. Reinicie o ContextIndex para usar a GPU.</span> | Reinicie o ContextIndex. |
+| <span class="ci-msg" data-key="AiGpuReason_device_missing">A GPU escolhida não foi encontrada; é usada a escolha automática.</span> | Escolhe outra GPU nas definições ou no cartão do modelo. |
+| <span class="ci-msg" data-key="AiGpuReason_no_memory">Nem uma única camada cabe na memória de vídeo livre.</span> | Fecha outros programas que utilizem a GPU ou utiliza um modelo mais pequeno. |
+| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: pouca memória do sistema livre (usa a memória do sistema; o limite é a memória do sistema livre, não a memória visível para a GPU).</span> | Liberta memória do sistema ou utiliza a GPU dedicada. |
+| <span class="ci-msg" data-key="AiGpuReason_few_layers">Menos de metade do modelo cabe na memória de vídeo livre; isso raramente é mais rápido do que a CPU.</span> | Utiliza um modelo ou uma quantização mais pequenos, ou liberta memória de vídeo. |
+| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">O autoteste da GPU falhou neste dispositivo.</span> / <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">No autoteste, a GPU foi claramente mais lenta do que a CPU.</span> | Atualiza o controlador e, em seguida, seleciona <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_load_failed">O carregamento do modelo na GPU falhou (muitas vezes pouca memória de vídeo); corre na CPU.</span> | Liberta memória de vídeo e, em seguida, seleciona <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_device_lost">A GPU falhou durante uma resposta (reposição do controlador ou dispositivo removido); a CPU é usada até tentares novamente.</span> | Verifica o controlador e, em seguida, seleciona <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">Um passo anterior da GPU não terminou (o processo terminou durante ele). A GPU fica desativada até tentares novamente.</span> | <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_restart_required">O ContextIndex iniciou sem uma GPU utilizável e executa a versão para CPU do llama.cpp. Reinicia o ContextIndex para usar a GPU.</span> | Reinicia o ContextIndex. |
 
 <span class="ci-ui" data-key="AiGpuRetry">Tentar a GPU novamente</span> aparece quando uma nova tentativa pode ajudar. Elimina as falhas e os resultados dos testes guardados e
 volta a verificar as GPU; os modelos carregados continuam a correr e utilizam o novo plano no próximo carregamento. Em seguida:
@@ -175,7 +175,7 @@ Mais ajuda: [A GPU não é utilizada](../troubleshooting/gpu-not-used).
    a CPU e a GPU não podem ser atribuídas a um único modelo.</span> O valor da CPU é o mesmo que aparece no monitor do próprio sistema operativo.
 
 Quando nenhum modelo tem cartão, o painel indica <span class="ci-ui" data-key="AiRtEmptyAuto">Nenhum modelo está carregado. Um modelo carrega automaticamente para a primeira pergunta
-que precisa dele.</span> (ou, com o carregamento automático desativado, <span class="ci-ui" data-key="AiRtEmptyManual">Nenhum modelo está carregado. O carregamento automático está desativado: carregue um modelo
+que precisa dele.</span> (ou, com o carregamento automático desativado, <span class="ci-ui" data-key="AiRtEmptyManual">Nenhum modelo está carregado. O carregamento automático está desativado: carrega um modelo
 aqui ou no catálogo.</span>).
 
 Um modelo tem um cartão enquanto está carregado, a carregar, a descarregar ou com falha, enquanto as perguntas que lhe são dirigidas estão em curso ou em espera e durante 24 horas após a sua
@@ -208,9 +208,9 @@ não carregados.
 />
 
 1. **Nome e referência**: o nome do modelo e a sua referência (`local:<id>`), o identificador usado nas definições, nos registos e na API.
-2. **Indicador de estado**: o que o modelo está a fazer. Consulte [Estados](#states).
-3. **Distintivos**: <span class="ci-ui" data-key="AiIsDefault">Predefinido</span> para o modelo predefinido. Mais distintivos: consulte [Distintivos](#badges).
-4. <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span>: onde este modelo corre. Consulte [Dispositivo](#device).
+2. **Indicador de estado**: o que o modelo está a fazer. Consulta [Estados](#states).
+3. **Distintivos**: <span class="ci-ui" data-key="AiIsDefault">Predefinido</span> para o modelo predefinido. Mais distintivos: consulta [Distintivos](#badges).
+4. <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span>: onde este modelo corre. Consulta [Dispositivo](#device).
 5. **Atividade**: um quadrado por conversa paralela; os quadrados preenchidos são respostas a serem escritas, `+n` indica as perguntas em espera. Enquanto o modelo
    carrega, o [progresso do carregamento](#loading-progress-and-phases) substitui os quadrados.
 6. <span class="ci-ui" data-key="AiRtChats">Conversas</span>: <span class="ci-ui">… de … em curso · … em espera</span>. O segundo número é a capacidade do modelo
@@ -227,13 +227,13 @@ não carregados.
     significa que o modelo recorreu à CPU; a respetiva descrição indica o motivo.
 11. <span class="ci-ui" data-key="AiRtRamVram">Memória</span>: <span class="ci-ui">RAM ≈ …</span> e <span class="ci-ui">VRAM … (medida)</span> ou
     <span class="ci-ui">VRAM ≈ …</span> (estimada).
-12. <span class="ci-ui" data-key="AiRtEnergy">Poupança de energia</span>: a contagem decrescente até ao descarregamento automático. Consulte [Contagem decrescente da poupança de energia](#energy-saving-countdown).
+12. <span class="ci-ui" data-key="AiRtEnergy">Poupança de energia</span>: a contagem decrescente até ao descarregamento automático. Consulta [Contagem decrescente da poupança de energia](#energy-saving-countdown).
 13. <span class="ci-ui" data-key="AiRtEnergyRuleLabel">Poupança de energia deste modelo</span>: a regra que se aplica a este modelo, e
     <span class="ci-ui" data-key="AiRtEnergyModelEdit">Alterar para este modelo</span>, que abre as [definições deste modelo](#settings-of-one-model).
-14. <span class="ci-ui">Instâncias (1)</span>: as cópias do modelo em execução. Consulte [Instâncias](#instances).
+14. <span class="ci-ui">Instâncias (1)</span>: as cópias do modelo em execução. Consulta [Instâncias](#instances).
 15. <span class="ci-ui">Eventos recentes (n)</span>: os últimos cinco eventos, do mais recente para o mais antigo, e a ligação
-    <span class="ci-ui" data-key="AiRtAllEvents">Todos os eventos deste modelo</span>. Consulte [Eventos do modelo](#model-events).
-16. **Botões**: ejetar, recarregar ou carregar, definir como predefinido. Consulte [Botões](#buttons).
+    <span class="ci-ui" data-key="AiRtAllEvents">Todos os eventos deste modelo</span>. Consulta [Eventos do modelo](#model-events).
+16. **Botões**: ejetar, recarregar ou carregar, definir como predefinido. Consulta [Botões](#buttons).
 
 ### Utilização em tempo real {#live-usage}
 
@@ -305,7 +305,7 @@ Este segundo modelo, de pequena dimensão, foi fixado na GPU integrada, para dei
    <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalhes técnicos</span> mostra os detalhes do planeador em inglês. O modelo mantém
    a fixação e volta a usá-la num carregamento posterior quando houver memória livre suficiente.
 3. A sua lista de dispositivos, que mostra a GPU fixada.
-4. Um modelo com uma conversa paralela: <span class="ci-ui" data-key="AiRtOneSlotHint">Apenas 1 conversa de cada vez: os outros pedidos, seus ou de outros utilizadores, aguardam na
+4. Um modelo com uma conversa paralela: <span class="ci-ui" data-key="AiRtOneSlotHint">Apenas 1 conversa de cada vez: os outros pedidos, teus ou de outros utilizadores, aguardam na
    fila.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Aumentar as conversas paralelas</span> abre a definição, seguida do custo de mais uma conversa.
 
 Quando altera o dispositivo de um modelo carregado, a alteração aguarda um momento adequado; as respostas em curso nunca são interrompidas:
@@ -313,14 +313,14 @@ Quando altera o dispositivo de um modelo carregado, a alteração aguarda um mom
 | Situação | Mensagem |
 |---|---|
 | Não carregado | <span class="ci-ui">… usa … a partir do próximo carregamento.</span> |
-| Carregado e inativo | <span class="ci-ui">… usa … após recarregar: Recarregar aplica-o agora.</span> O cartão apresenta <span class="ci-ui" data-key="AiDevReloadPrompt">Recarregue agora para usar o novo dispositivo.</span> com um botão <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span>. |
+| Carregado e inativo | <span class="ci-ui">… usa … após recarregar: Recarregar aplica-o agora.</span> O cartão apresenta <span class="ci-ui" data-key="AiDevReloadPrompt">Recarrega agora para usar o novo dispositivo.</span> com um botão <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span>. |
 | A responder ou a carregar | <span class="ci-ui">… usa … quando as respostas em curso terminarem.</span> |
 
 | Erro | Solução |
 |---|---|
-| <span class="ci-msg">A GPU '…' não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</span> | A GPU está ausente (controlador, dispositivo removido). Escolha outro dispositivo. |
-| <span class="ci-msg">A GPU '…' não consegue executar modelos (…): escolha outro dispositivo.</span> | A GPU não é utilizável (consulte o motivo). |
-| <span class="ci-msg">O modelo '…' precisa de cerca de … com … conversa(s) paralela(s) e um contexto de … tokens, mas o orçamento de memória para modelos é de …. Reduza as suas conversas paralelas ou o comprimento do contexto.</span> | O modelo não cabe no orçamento de memória com as suas definições. |
+| <span class="ci-msg">A GPU '…' não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</span> | A GPU está ausente (controlador, dispositivo removido). Escolhe outro dispositivo. |
+| <span class="ci-msg">A GPU '…' não consegue executar modelos (…): escolha outro dispositivo.</span> | A GPU não é utilizável (consulta o motivo). |
+| <span class="ci-msg">O modelo '…' precisa de cerca de … com … conversa(s) paralela(s) e um contexto de … tokens, mas o orçamento de memória para modelos é de …. Reduz as suas conversas paralelas ou o comprimento do contexto.</span> | O modelo não cabe no orçamento de memória com as suas definições. |
 
 Se um dispositivo fixado não puder ser usado, o cartão mostra <span class="ci-ui">Fixado em …, a correr em …</span> (ou, antes de o modelo ser
 carregado, <span class="ci-ui">Fixado em …, mas não pode ser usado agora</span>) com o motivo e um botão <span class="ci-ui" data-key="AiDevChange">Alterar o dispositivo</span>,
@@ -380,8 +380,7 @@ Chegaram três perguntas ao mesmo tempo para um modelo com duas conversas parale
 4. A velocidade atual (as duas respostas em conjunto) e a da última resposta concluída.
 
 A pergunta em espera começa assim que uma resposta termina. Cada modelo mantém, no máximo, o número de perguntas definido em *Perguntas em espera (fila)* (predefinição:
-8); as perguntas adicionais são recusadas com <span class="ci-msg">O modelo está ocupado: … pergunta(s) já estão em espera. Tente novamente dentro de
-momentos.</span>
+8); as perguntas adicionais são recusadas com <span class="ci-msg">O modelo está ocupado: … pergunta(s) já estão em espera. Tenta novamente dentro de momentos.</span>
 
 ### Contagem decrescente da poupança de energia {#energy-saving-countdown}
 
@@ -429,11 +428,11 @@ responder. As respostas em curso param agora com uma mensagem a indicar que um a
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">Não há memória suficiente para carregar o modelo '…': precisa de cerca de …, mas só estão livres … do orçamento de memória para modelos. Escolha outro modelo ou tente mais tarde.</span> | Os modelos já carregados usam o orçamento. | Ejete um modelo, aumente o *Orçamento de memória para modelos* ou ative *Descarregar modelos inativos para dar lugar*. |
-| <span class="ci-msg">O modelo '…' não pode ser carregado agora: estão carregados … modelos (o limite) e nenhum está inativo. Escolha outro modelo ou tente mais tarde.</span> | Foi atingido o *Máximo de modelos carregados*. | Aguarde, ejete um modelo ou aumente o limite. |
+| <span class="ci-msg">Não há memória suficiente para carregar o modelo '…': precisa de cerca de …, mas só estão livres … do orçamento de memória para modelos. Escolhe outro modelo ou tenta mais tarde.</span> | Os modelos já carregados usam o orçamento. | Ejeta um modelo, aumenta o *Orçamento de memória para modelos* ou ativa *Descarregar modelos inativos para dar lugar*. |
+| <span class="ci-msg">O modelo '…' não pode ser carregado agora: estão carregados … modelos (o limite) e nenhum está inativo. Escolhe outro modelo ou tenta mais tarde.</span> | Foi atingido o *Máximo de modelos carregados*. | Aguarda, ejeta um modelo ou aumenta o limite. |
 | <span class="ci-ui" data-key="AiRtMakeRoomSuggest">Não havia espaço para este modelo. Com «Descarregar modelos inativos para dar lugar», os modelos inativos são descarregados automaticamente para ele.</span> | Um carregamento foi recusado por falta de espaço. | <span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Ativar</span> leva à definição. |
-| <span class="ci-msg">Não foi possível carregar o modelo '…': …</span> | O ficheiro está danificado, o formato não é suportado ou o llama.cpp falhou. | Verifique o modelo no catálogo (Verificar), transfira-o novamente ou consulte o registo do servidor. |
-| <span class="ci-msg">O modelo '…' está a gerar uma resposta; tente novamente quando terminar.</span> | <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span> enquanto responde. | Aguarde ou use <span class="ci-ui" data-key="AiRtEjectWait">Ejetar quando terminar</span>. |
+| <span class="ci-msg">Não foi possível carregar o modelo '…': …</span> | O ficheiro está danificado, o formato não é suportado ou o llama.cpp falhou. | Verifica o modelo no catálogo (Verificar), transfere-o novamente ou consulta o registo do servidor. |
+| <span class="ci-msg">O modelo '…' está a gerar uma resposta; tente novamente quando terminar.</span> | <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span> enquanto responde. | Aguarda ou usa <span class="ci-ui" data-key="AiRtEjectWait">Ejetar quando terminar</span>. |
 
 ## Definições de um modelo {#settings-of-one-model}
 
@@ -458,8 +457,8 @@ o dispositivo</span> num cartão, e *Editar* na lista *Por modelo* das definiç�
 | # | Campo | Valores | Efeito |
 |---|---|---|---|
 | 1 | Memória | <span class="ci-ui">≈ … com … conversas paralelas, … por conversa</span> | A memória do modelo com os valores da caixa de diálogo; muda à medida que escreve. |
-| 2 | <span class="ci-ui" data-key="AiRtParallel">Conversas paralelas</span> | 1–16; vazio = a predefinição (1) | Quantas respostas este modelo escreve ao mesmo tempo. Cada uma precisa da sua própria cache: consulte *Por conversa paralela* no cartão. Fora do intervalo: <span class="ci-msg">O valor tem de estar entre 1 e 16.</span> |
-| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">Carregar automaticamente</span> | <span class="ci-ui" data-key="AiRtDefaultOn">Predefinição (ativado)</span>, <span class="ci-ui" data-key="AiRtOn">Ativado</span>, <span class="ci-ui" data-key="AiRtOff">Desativado</span> | Desativado: uma pergunta para este modelo enquanto não está carregado recebe <span class="ci-msg">O modelo '…' não está carregado e o carregamento automático está desativado. Contacte o seu administrador.</span> |
+| 2 | <span class="ci-ui" data-key="AiRtParallel">Conversas paralelas</span> | 1–16; vazio = a predefinição (1) | Quantas respostas este modelo escreve ao mesmo tempo. Cada uma precisa da sua própria cache: consulta *Por conversa paralela* no cartão. Fora do intervalo: <span class="ci-msg">O valor tem de estar entre 1 e 16.</span> |
+| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">Carregar automaticamente</span> | <span class="ci-ui" data-key="AiRtDefaultOn">Predefinição (ativado)</span>, <span class="ci-ui" data-key="AiRtOn">Ativado</span>, <span class="ci-ui" data-key="AiRtOff">Desativado</span> | Desativado: uma pergunta para este modelo enquanto não está carregado recebe <span class="ci-msg">O modelo '…' não está carregado e o carregamento automático está desativado. Contacta o seu administrador.</span> |
 | 4 | <span class="ci-ui" data-key="AiRtModelIdle">Tempo de inatividade próprio</span> | 1–10080 minutos; vazio = a predefinição | Descarrega após este tempo de inatividade, mesmo quando a poupança de energia está desativada para todos os modelos. Desativado com *Nunca descarregar*. |
 | 5 | <span class="ci-ui" data-key="AiRtNeverUnloadLabel">Nunca descarregar</span> | ativado / desativado | Nunca é descarregado pela poupança de energia nem para dar lugar; só a ejeção por um administrador o descarrega. |
 | 6 | <span class="ci-ui" data-key="AiRtIgnoreSchedules">Não descarregado por agendamentos</span> | ativado / desativado | Os agendamentos não afetam este modelo; o tempo de inatividade continua a aplicar-se. |
@@ -517,9 +516,9 @@ de auditoria.
 
 | Mensagem | Solução |
 |---|---|
-| <span class="ci-ui" data-key="AiEventsNone">Não há eventos neste período.</span> | Escolha um intervalo maior ou <span class="ci-ui" data-key="AiEventsAllKinds">Todos os eventos</span>. |
-| <span class="ci-msg" data-key="AiEventsLoadFailed">Não foi possível carregar os eventos.</span> | Tente novamente; verifique o registo do servidor. |
-| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span>, <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span>, <span class="ci-msg">O intervalo pode ter no máximo … dias.</span>, <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | Corrija o intervalo personalizado. |
+| <span class="ci-ui" data-key="AiEventsNone">Não há eventos neste período.</span> | Escolhe um intervalo maior ou <span class="ci-ui" data-key="AiEventsAllKinds">Todos os eventos</span>. |
+| <span class="ci-msg" data-key="AiEventsLoadFailed">Não foi possível carregar os eventos.</span> | Tenta novamente; verifica o registo do servidor. |
+| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span>, <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span>, <span class="ci-msg">O intervalo pode ter no máximo … dias.</span>, <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | Corrige o intervalo personalizado. |
 
 Quando há mais eventos do que cabem numa página, os botões por baixo da lista permitem mudar de página.
 
@@ -569,7 +568,7 @@ lista está nas definições, em <span class="ci-ui" data-key="AiActiveModels">M
 
 Cada transferência mostra primeiro <span class="ci-ui" data-key="AiLicenseTitle">Rever a licença</span>: o repositório, a revisão fixada, o ficheiro, o tamanho, o SHA-256 e a licença com uma
 ligação para o texto. Surge um aviso quando a licença tem condições que vão além de uma licença permissiva comum e nos modelos que não estão na
-lista selecionada. Assinale <span class="ci-ui" data-key="AiAcceptLicense">Li a licença (…) e aceito-a para esta instalação.</span>; só então é possível escolher <span class="ci-ui" data-key="AiAcceptAndDownload">Aceitar e transferir</span>.
+lista selecionada. Assinala <span class="ci-ui" data-key="AiAcceptLicense">Li a licença (…) e aceito-a para esta instalação.</span>; só então é possível escolher <span class="ci-ui" data-key="AiAcceptAndDownload">Aceitar e transferir</span>.
 
 <Screenshot
   name="ai-models/license-dialog"
@@ -617,8 +616,8 @@ desconhecida e não é mostrado nenhum distintivo.
 | Endpoint compatível com OpenAI | As informações do modelo de `/v1/models`, quando o servidor as fornece (modalidades de entrada, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Aceita imagens segundo as informações do modelo do endpoint.</span> |
 
 Os modelos Qwen3-VL do catálogo (2B para PCs mais pequenos, 8B para PCs maiores) são descarregados com o respetivo projetor e leem imagens de imediato. No caso do Gemma 3, o catálogo só descarrega o ficheiro do modelo. O Gemma 3 lê imagens assim que o seu ficheiro de projetor estiver na pasta do modelo:
-descarregue `mmproj-model-f16.gguf` do repositório do modelo no Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) e copie-o para junto do ficheiro
-do modelo. Até lá, o cartão indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta o projetor</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo só lê imagens com o seu ficheiro de projetor multimodal (mmproj), que não está instalado: coloque-o ao lado do ficheiro do modelo, na pasta do modelo.</span>
+descarrega `mmproj-model-f16.gguf` do repositório do modelo no Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) e copia-o para junto do ficheiro
+do modelo. Até lá, o cartão indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta o projetor</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo só lê imagens com o seu ficheiro de projetor multimodal (mmproj), que não está instalado: coloca-o ao lado do ficheiro do modelo, na pasta do modelo.</span>
 
 As listas de modelos da API HTTP (`GET /api/v1/chat/status`, `GET /api/v1/admin/chat/models`) e da linha de comandos (`contextindex chat
 status`, `contextindex chat models list`) devolvem a mesma informação: `vision` (`true`, `false` ou `null` quando é desconhecida) e
@@ -626,10 +625,10 @@ status`, `contextindex chat models list`) devolvem a mesma informação: `vision
 
 ## Procurar um modelo no Hugging Face {#find-model}
 
-Utilize esta pesquisa quando a lista selecionada não tiver um modelo que lhe sirva. No separador <span class="ci-ui" data-key="AiModelsTabFind">Procurar modelos</span>, <span class="ci-ui" data-key="AiHfOpenSearch">Encontrar um modelo no Hugging Face</span> abre
-uma caixa de diálogo grande: os resultados de um lado, o repositório selecionado do outro. Pesquise por nome, escolha uma das sugestões ou
-introduza um repositório ou uma ligação para um ficheiro em <span class="ci-ui" data-key="AiRepositoryOrLink">Repositório ou ligação para ficheiro</span>. As transferências iniciadas aí aparecem no separador.
-Quando o seu servidor transfere a partir de um espelho, no lugar do botão surge <span class="ci-msg" data-key="Svc_ChatDownloadMirrorCatalogOnly">Está configurado um espelho de transferência: só podem ser transferidos modelos do catálogo (os repositórios personalizados precisam da API do Hugging Face).</span>
+Utiliza esta pesquisa quando a lista selecionada não tiver um modelo que te sirva. No separador <span class="ci-ui" data-key="AiModelsTabFind">Procurar modelos</span>, <span class="ci-ui" data-key="AiHfOpenSearch">Encontrar um modelo no Hugging Face</span> abre
+uma caixa de diálogo grande: os resultados de um lado, o repositório selecionado do outro. Pesquisa por nome, escolhe uma das sugestões ou
+introduz um repositório ou uma ligação para um ficheiro em <span class="ci-ui" data-key="AiRepositoryOrLink">Repositório ou ligação para ficheiro</span>. As transferências iniciadas aí aparecem no separador.
+Quando o teu servidor transfere a partir de um espelho, no lugar do botão surge <span class="ci-msg" data-key="Svc_ChatDownloadMirrorCatalogOnly">Está configurado um espelho de transferência: só podem ser transferidos modelos do catálogo (os repositórios personalizados precisam da API do Hugging Face).</span>
 
 <Screenshot
   name="ai-models/hf-search"
@@ -665,7 +664,7 @@ Num ecrã estreito, os detalhes substituem a lista; <span class="ci-ui" data-key
 
 ### Filtros de pesquisa {#search-filters}
 
-Abra <span class="ci-ui" data-key="AiHfFilters">Filtros</span> por baixo do campo de pesquisa para restringir os resultados.
+Abre <span class="ci-ui" data-key="AiHfFilters">Filtros</span> por baixo do campo de pesquisa para restringir os resultados.
 
 <Screenshot
   name="ai-models/search-filters"
@@ -688,7 +687,7 @@ Abra <span class="ci-ui" data-key="AiHfFilters">Filtros</span> por baixo do camp
    indicada por baixo do interruptor (<span class="ci-ui" data-key="AiHfMemoryAvailable">… de memória disponíveis para o servidor</span>).
 5. <span class="ci-ui" data-key="AiHfPermissive">Apenas licenças permissivas</span>: apenas licenças sem restrições de utilização, como Apache-2.0, MIT ou BSD.
 
-Também pode definir <span class="ci-ui" data-key="AiHfSort">Ordenar por</span>, <span class="ci-ui" data-key="AiHfQuantization">Quantização</span> e <span class="ci-ui" data-key="AiHfLanguage">Idioma</span>.
+Também podes definir <span class="ci-ui" data-key="AiHfSort">Ordenar por</span>, <span class="ci-ui" data-key="AiHfQuantization">Quantização</span> e <span class="ci-ui" data-key="AiHfLanguage">Idioma</span>.
 
 ## As definições associadas aos cartões {#the-settings-behind-the-cards}
 
@@ -788,12 +787,12 @@ energia e seguem o fuso horário do servidor. <span class="ci-ui" data-key="AiRt
 | <span class="ci-ui" data-key="AiRtScheduleEnabled">Ativo</span> | Desliga o agendamento sem o eliminar. |
 | <span class="ci-ui" data-key="Remove">Remover</span> | Retira o agendamento do formulário; ao guardar, a remoção fica definitiva. |
 
-Por baixo de cada agendamento, uma linha resume-o ou mostra <span class="ci-msg" data-key="AiRtScheduleIncomplete">Escolha pelo menos um dia e introduza as horas como HH:mm.</span> enquanto faltar algo. A lista <span class="ci-ui" data-key="AiRtPerModel">Por modelo</span>
-abaixo mostra 10 modelos por página; altere isso com <span class="ci-ui" data-key="RowsPerPage">Linhas por página</span>.
+Por baixo de cada agendamento, uma linha resume-o ou mostra <span class="ci-msg" data-key="AiRtScheduleIncomplete">Escolhe pelo menos um dia e introduz as horas como HH:mm.</span> enquanto faltar algo. A lista <span class="ci-ui" data-key="AiRtPerModel">Por modelo</span>
+abaixo mostra 10 modelos por página; altera isso com <span class="ci-ui" data-key="RowsPerPage">Linhas por página</span>.
 
 ### Um modelo por projeto {#model-per-project}
 
-Utilize isto quando um projeto precisar de outro modelo, por exemplo um maior para uma base de código grande. Em <span class="ci-ui" data-key="AiProjectModels">Modelo por projeto</span>, escolha
+Utiliza isto quando um projeto precisar de outro modelo, por exemplo um maior para uma base de código grande. Em <span class="ci-ui" data-key="AiProjectModels">Modelo por projeto</span>, escolhe
 um <span class="ci-ui" data-key="Project">Projeto</span> e um <span class="ci-ui" data-key="ChatModel">Modelo</span> e depois <span class="ci-ui" data-key="Add">Adicionar</span>. O modelo responde às conversas sobre exatamente esse projeto que não tenham um modelo
 próprio e está sempre ativo no chat. A cruz junto a uma entrada remove-a.
 
@@ -806,7 +805,7 @@ próprio e está sempre ativo no chat. A cruz junto a uma entrada remove-a.
 ### Pontos finais de modelos opcionais {#model-endpoints}
 
 Além dos modelos locais, o chat pode usar modelos do Ollama ou de um servidor compatível com OpenAI (servidor llama.cpp, LM Studio, vLLM).
-Ambos estão desativados por predefinição. Ative um, introduza o endereço em <span class="ci-ui" data-key="AiEndpointUrl">URL</span> e liste em <span class="ci-ui" data-key="AiEndpointModels">Modelos</span> os modelos,
+Ambos estão desativados por predefinição. Ativa um, introduz o endereço em <span class="ci-ui" data-key="AiEndpointUrl">URL</span> e lista em <span class="ci-ui" data-key="AiEndpointModels">Modelos</span> os modelos,
 separados por vírgulas. A chave de API de um servidor compatível com OpenAI é guardada em <span class="ci-ui" data-key="AiSecrets">Tokens de acesso</span>.
 
 <Screenshot
@@ -815,8 +814,8 @@ separados por vírgulas. A chave de API de um servidor compatível com OpenAI é
   alt="Os pontos finais opcionais com o endereço e os modelos, e o interruptor para outras máquinas"
 />
 
-Um ponto final tem de estar nesta máquina enquanto não ativar <span class="ci-ui" data-key="AiAllowRemote">Permitir endpoints noutras máquinas</span>. O interruptor abre <span class="ci-ui" data-key="AiRemoteConsentTitle">Permitir endpoints de modelos remotos?</span>; assinale
-<span class="ci-ui" data-key="AiRemoteConsentCheck">Compreendo que excertos de origem sairão deste servidor.</span> e confirme com <span class="ci-ui" data-key="AiAllowRemoteConfirm">Permitir</span>, caso contrário o interruptor volta atrás. Os pontos finais remotos têm de
+Um ponto final tem de estar nesta máquina enquanto não ativares <span class="ci-ui" data-key="AiAllowRemote">Permitir endpoints noutras máquinas</span>. O interruptor abre <span class="ci-ui" data-key="AiRemoteConsentTitle">Permitir endpoints de modelos remotos?</span>; assinala
+<span class="ci-ui" data-key="AiRemoteConsentCheck">Compreendo que excertos de origem sairão deste servidor.</span> e confirma com <span class="ci-ui" data-key="AiAllowRemoteConfirm">Permitir</span>, caso contrário o interruptor volta atrás. Os pontos finais remotos têm de
 usar HTTPS. O consentimento fica registado na auditoria e a secção mostra depois <span class="ci-ui" data-key="AiRemoteConsentBy">Endpoints remotos permitidos por … em ….</span>
 
 <Screenshot
@@ -827,16 +826,16 @@ usar HTTPS. O consentimento fica registado na auditoria e a secção mostra depo
 
 #### HTTP não encriptado na rede privada {#private-network-http}
 
-Um servidor de modelos na sua própria rede muitas vezes não tem certificado. Para um servidor assim, ative <span class="ci-ui" data-key="AiAllowPrivateHttp">Permitir HTTP não encriptado na rede privada</span>
+Um servidor de modelos na tua própria rede muitas vezes não tem certificado. Para um servidor assim, ativa <span class="ci-ui" data-key="AiAllowPrivateHttp">Permitir HTTP não encriptado na rede privada</span>
 (disponível enquanto os endpoints noutras máquinas estiverem permitidos; desativá-los também o desativa). O interruptor abre
-<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Permitir HTTP não encriptado na rede privada?</span>; selecione
-<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Compreendo que o texto e a chave de API circulam sem encriptação na rede privada.</span> e confirme com
+<span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Permitir HTTP não encriptado na rede privada?</span>; seleciona
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Compreendo que o texto e a chave de API circulam sem encriptação na rede privada.</span> e confirma com
 <span class="ci-ui" data-key="AiAllowRemoteConfirm">Permitir</span>; caso contrário, o interruptor volta atrás. O consentimento fica registado na auditoria
 (`chat.private-network-http-consented`, e a própria alteração como `chat.settings-changed` com o valor antigo e o novo), e a secção mostra depois
 <span class="ci-ui" data-key="AiPrivateHttpConsentBy">HTTP não encriptado na rede privada permitido por … em ….</span>
 
 As perguntas, os excertos de origem, as respostas e a chave de API circulam então sem encriptação: qualquer pessoa no caminho de rede pode lê-los
-e alterá-los. Utilize-o apenas numa rede que controla; o HTTPS continua a ser a opção mais segura. O ContextIndex limita o resto:
+e alterá-los. Utiliza-o apenas numa rede que controlas; o HTTPS continua a ser a opção mais segura. O ContextIndex limita o resto:
 
 - Um endpoint `http://` só é utilizado quando **todos** os endereços para os quais o respetivo nome é resolvido estão numa rede privada:
   `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` ou `fc00::/7` (endereços IPv6 locais únicos, também escritos como endereços IPv6 mapeados
@@ -870,7 +869,7 @@ Através da API HTTP, `allowPrivateNetworkHttp=true` requer `privateNetworkHttpC
 ### Pesquisa na Web {#web-search}
 
 A pesquisa na Web permite aos utilizadores acrescentar resultados da Internet a uma resposta. É opcional e está desativada por predefinição, e
-precisa da sua própria instância [SearXNG](https://docs.searxng.org/) com o formato JSON ativado; o guia <span class="ci-ui" data-key="AiWebGuideTitle">Configurar uma instância local do SearXNG</span> na secção mostra
+precisa da tua própria instância [SearXNG](https://docs.searxng.org/) com o formato JSON ativado; o guia <span class="ci-ui" data-key="AiWebGuideTitle">Configurar uma instância local do SearXNG</span> na secção mostra
 como executar uma. Só a pergunta do utilizador é enviada ao fornecedor de pesquisa, nunca o conteúdo dos projetos.
 
 <Screenshot
@@ -879,8 +878,8 @@ como executar uma. Só a pergunta do utilizador é enviada ao fornecedor de pesq
   alt="As definições da pesquisa na Web com o endereço SearXNG, os limites e o botão de teste"
 />
 
-Ao ativar <span class="ci-ui" data-key="AiWebSearchEnable">Ativar a pesquisa na web</span> abre-se <span class="ci-ui" data-key="AiWebConsentTitle">Enviar perguntas para um fornecedor de pesquisa na web?</span>: assinale <span class="ci-ui" data-key="AiWebConsentCheck">Compreendo que as perguntas saem deste servidor quando os utilizadores ativam a pesquisa na web.</span> e escolha <span class="ci-ui" data-key="AiWebConsentConfirm">Ativar a pesquisa na web</span>, caso
-contrário o interruptor volta atrás. Depois guarde o formulário. O consentimento fica registado na auditoria e a secção mostra
+Ao ativar <span class="ci-ui" data-key="AiWebSearchEnable">Ativar a pesquisa na web</span> abre-se <span class="ci-ui" data-key="AiWebConsentTitle">Enviar perguntas para um fornecedor de pesquisa na web?</span>: assinala <span class="ci-ui" data-key="AiWebConsentCheck">Compreendo que as perguntas saem deste servidor quando os utilizadores ativam a pesquisa na web.</span> e escolhe <span class="ci-ui" data-key="AiWebConsentConfirm">Ativar a pesquisa na web</span>, caso
+contrário o interruptor volta atrás. Depois guarda o formulário. O consentimento fica registado na auditoria e a secção mostra
 <span class="ci-ui" data-key="AiWebConsentBy">Ativada por … em ….</span> A configuração do servidor pode proibir a pesquisa na Web (`ContextIndex:Chat:WebSearchAllowed=false`).
 
 <Screenshot
@@ -892,7 +891,7 @@ contrário o interruptor volta atrás. Depois guarde o formulário. O consentime
 | Definição | Predefinição | Efeito |
 |---|---|---|
 | <span class="ci-ui" data-key="AiWebProvider">Fornecedor de pesquisa</span> | SearXNG | Para já, o único fornecedor. |
-| <span class="ci-ui" data-key="AiWebEndpoint">URL do SearXNG</span> | vazio | O endereço da sua instância, por exemplo `http://127.0.0.1:8888`: um endereço HTTP ou HTTPS sem credenciais, consulta ou fragmento. |
+| <span class="ci-ui" data-key="AiWebEndpoint">URL do SearXNG</span> | vazio | O endereço da tua instância, por exemplo `http://127.0.0.1:8888`: um endereço HTTP ou HTTPS sem credenciais, consulta ou fragmento. |
 | <span class="ci-ui" data-key="AiWebMaxResults">Resultados por pergunta</span> | 5 | Resultados de pesquisa dados ao modelo, de 1 a 10. |
 | <span class="ci-ui" data-key="AiWebFetchPages">Páginas lidas por pergunta</span> | 3 | Os primeiros resultados cujas páginas são lidas, de 0 a 5; os restantes contribuem com o seu excerto. |
 | <span class="ci-ui" data-key="AiWebTimeout">Limite de tempo por página</span> | 8 segundos | Por página, de 2 a 30. |
@@ -903,16 +902,16 @@ contrário o interruptor volta atrás. Depois guarde o formulário. O consentime
 | <span class="ci-ui" data-key="AiWebAllowHttp">Ler também páginas HTTP não encriptadas</span> | desativado | Desativado: só se leem páginas HTTPS; os resultados HTTP contribuem com o seu excerto. |
 
 <span class="ci-ui" data-key="AiWebTest">Testar SearXNG</span> envia uma consulta de teste para o endereço do formulário, mesmo antes de guardar, e mostra se responde. Se a instância recusar o
-formato JSON, o resultado acrescenta: <span class="ci-ui" data-key="AiWebTestJsonHint">A maioria das instâncias públicas bloqueia o formato JSON; execute uma instância local (veja o guia acima).</span>
+formato JSON, o resultado acrescenta: <span class="ci-ui" data-key="AiWebTestJsonHint">A maioria das instâncias públicas bloqueia o formato JSON; executa uma instância local (vê o guia acima).</span>
 
 ## Instalação offline {#offline-installation}
 
-Num servidor sem acesso à Internet, instale um modelo copiando o respetivo ficheiro. A secção <span class="ci-ui" data-key="AiOffline">Instalação offline</span>, no fim do separador
-<span class="ci-ui" data-key="AiSettings">Definições</span>, mostra a pasta exata da sua instalação:
+Num servidor sem acesso à Internet, instala um modelo copiando o respetivo ficheiro. A secção <span class="ci-ui" data-key="AiOffline">Instalação offline</span>, no fim do separador
+<span class="ci-ui" data-key="AiSettings">Definições</span>, mostra a pasta exata da tua instalação:
 
-1. Copie o ficheiro GGUF para uma pasta própria dentro da pasta dos modelos (`<pasta dos modelos>/<ID do modelo>/<ficheiro>.gguf`).
-2. Recarregue a página: o modelo aparece em <span class="ci-ui" data-key="AiOtherModels">Outros modelos instalados</span> ou na lista selecionada.
-3. Escolha <span class="ci-ui" data-key="AiVerify">Verificar</span> para calcular o SHA-256. Um ficheiro que corresponda a um modelo selecionado torna-se uma instalação verificada.
+1. Copia o ficheiro GGUF para uma pasta própria dentro da pasta dos modelos (`<pasta dos modelos>/<ID do modelo>/<ficheiro>.gguf`).
+2. Recarrega a página: o modelo aparece em <span class="ci-ui" data-key="AiOtherModels">Outros modelos instalados</span> ou na lista selecionada.
+3. Escolhe <span class="ci-ui" data-key="AiVerify">Verificar</span> para calcular o SHA-256. Um ficheiro que corresponda a um modelo selecionado torna-se uma instalação verificada.
 
 <Screenshot
   name="ai-models/offline"
@@ -922,14 +921,14 @@ Num servidor sem acesso à Internet, instale um modelo copiando o respetivo fich
 
 ## Casos de utilização {#use-cases}
 
-- **Um portátil.** Mantenha a poupança de energia ativada e adicione o agendamento noturno: o modelo liberta memória e deixa de consumir energia quando termina o trabalho e é carregado
+- **Um portátil.** Mantém a poupança de energia ativada e adiciona o agendamento noturno: o modelo liberta memória e deixa de consumir energia quando termina o trabalho e é carregado
   novamente com a primeira pergunta.
-- **Um modelo sempre pronto.** Abra as respetivas definições e selecione *Nunca descarregar*: não há espera pela primeira pergunta do dia.
-- **Vários utilizadores ao mesmo tempo.** Aumente as *Conversas paralelas* do modelo predefinido para 2 ou 3 e acompanhe a *Memória para modelos*: cada conversa consome a
+- **Um modelo sempre pronto.** Abre as respetivas definições e seleciona *Nunca descarregar*: não há espera pela primeira pergunta do dia.
+- **Vários utilizadores ao mesmo tempo.** Aumenta as *Conversas paralelas* do modelo predefinido para 2 ou 3 e acompanha a *Memória para modelos*: cada conversa consome a
   quantidade indicada em *Por conversa paralela*.
-- **Duas GPU.** Deixe o modelo predefinido de grande dimensão na GPU dedicada e fixe um modelo pequeno na GPU integrada. Uma GPU integrada
+- **Duas GPU.** Deixa o modelo predefinido de grande dimensão na GPU dedicada e fixa um modelo pequeno na GPU integrada. Uma GPU integrada
   precisa de memória de sistema livre: se esta for insuficiente, o modelo é executado noutro dispositivo e o cartão indica-o, como na captura de ecrã acima.
-- **Uma resposta lenta.** Compare *Tokens por segundo* com o autoteste no painel da GPU; um modelo na CPU, ou com apenas parte das suas
+- **Uma resposta lenta.** Compara *Tokens por segundo* com o autoteste no painel da GPU; um modelo na CPU, ou com apenas parte das suas
   camadas na GPU, escreve muito mais devagar.
 
 ## Páginas relacionadas {#related-pages}
@@ -958,8 +957,8 @@ fabricante.
 />
 
 1. <span class="ci-ui" data-key="AccelerationRefresh">Detetar novamente</span>: as GPUs e os componentes dos pacotes outra vez.
-2. Sem pacote: <span class="ci-ui" data-key="AccelerationNoPack">Nenhum pacote de aceleração está selecionado. Instale um pacote a partir do
-   catálogo de plugins, aprove-o e selecione-o em Pontos de extensão (aceleração por hardware).</span> com
+2. Sem pacote: <span class="ci-ui" data-key="AccelerationNoPack">Nenhum pacote de aceleração está selecionado. Instala um pacote a partir do
+   catálogo de plugins, aprova-o e seleciona-o em Pontos de extensão (aceleração por hardware).</span> com
    <span class="ci-ui" data-key="AccelerationOpenCatalog">Abrir o catálogo</span>.
 3. <span class="ci-ui" data-key="AccelerationProvider">Fornecedor de execução</span> por GPU:
    <span class="ci-ui" data-key="AccelerationAuto">Automático (o primeiro pacote que a pode usar)</span>, o fornecedor integrado ou o
@@ -986,7 +985,7 @@ seleção é mantida. O número junto ao título conta os dispositivos em uso, e
 
 - <span class="ci-ui" data-key="DevicePoolAllDevices">Usar todos os dispositivos adequados</span> (ativado por predefinição): é utilizado todo o dispositivo capaz de executar o modelo e de produzir os mesmos
   vetores, incluindo os acrescentados mais tarde.
-- Desativado, escolhe os dispositivos com as respetivas caixas, pelo menos um (<span class="ci-msg" data-key="DevicePoolChooseOne">Escolha pelo menos um dispositivo.</span>). Os dispositivos que não podem ser
+- Desativado, escolhe os dispositivos com as respetivas caixas, pelo menos um (<span class="ci-msg" data-key="DevicePoolChooseOne">Escolhe pelo menos um dispositivo.</span>). Os dispositivos que não podem ser
   usados não podem ser assinalados e indicam o motivo.
 
 <Screenshot

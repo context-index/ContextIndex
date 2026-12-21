@@ -4,7 +4,7 @@ description: Os endpoints de bases de dados de projeto da HTTP API do ContextInd
 toc_max_heading_level: 2
 ---
 
-A base de dados de cada projeto. Com a permissão Gerir num projeto, pode consultar o estado da respetiva base de dados e verificar a ligação;
+A base de dados de cada projeto. Com a permissão Gerir num projeto, podes consultar o estado da respetiva base de dados e verificar a ligação;
 mover um projeto para outra base de dados (planear, alterar, reverter, remover a cópia deixada na base de dados partilhada) exige a função
 de administrador. Os endpoints em `/api/v1/admin/storage` listam todas as bases de dados dos projetos, as ligações, a base de dados dos novos projetos e as
 tarefas de migração. Na interface web: [Ligações de base de dados](../../administration/database-connections).
@@ -167,7 +167,7 @@ Bases de dados de projeto (ativas, retiradas após uma migração, com falha) co
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 
 **Respostas**
 
@@ -334,7 +334,7 @@ Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
