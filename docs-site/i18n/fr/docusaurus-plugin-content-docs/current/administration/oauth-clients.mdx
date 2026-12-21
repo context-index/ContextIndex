@@ -1,6 +1,6 @@
 ---
 title: "Clients OAuth"
-description: "Enregistrez les clients MCP, agents CLI et extensions d'IDE qui peuvent connecter les utilisateurs avec OAuth et obtenir un accès en lecture seule (ou, avec la portée mcp:write, aux outils MCP des plugins qui modifient des données) : tous les champs, les règles des URI de redirection, l'enregistrement dynamique, la page de consentement et les messages."
+description: "Enregistre les clients MCP, agents CLI et extensions d'IDE qui peuvent connecter les utilisateurs avec OAuth et obtenir un accès en lecture seule (ou, avec la portée mcp:write, aux outils MCP des plugins qui modifient des données) : tous les champs, les règles des URI de redirection, l'enregistrement dynamique, la page de consentement et les messages."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -15,7 +15,7 @@ pour les [outils MCP des plugins qui modifient des données](../mcp/tools.md#plu
 le client ouvre le navigateur, l'utilisateur se connecte et autorise l'accès, puis le client reçoit un jeton pour le point de terminaison MCP et
 l'API de lecture.
 
-Ouvrez cette page dans la barre latérale sous **Développeurs → Clients OAuth** (adresse `/admin/oauth-clients`). Seuls les administrateurs la voient ;
+Ouvre cette page dans la barre latérale sous **Développeurs → Clients OAuth** (adresse `/admin/oauth-clients`). Seuls les administrateurs la voient ;
 la page [Intégrations et MCP](../user-guide/integrations#your-credentials) propose un lien vers celle-ci aux administrateurs.
 
 <Screenshot
@@ -28,19 +28,19 @@ la page [Intégrations et MCP](../user-guide/integrations#your-credentials) prop
   ]}
 />
 
-1. <span class="ci-ui" data-key="OAuthNewClient">Enregistrer un client</span> (ou <span class="ci-ui" data-key="OAuthEditClient">Modifier le client</span>) : le formulaire. Consultez
+1. <span class="ci-ui" data-key="OAuthNewClient">Enregistrer un client</span> (ou <span class="ci-ui" data-key="OAuthEditClient">Modifier le client</span>) : le formulaire. Consulte
    [Enregistrer un client](#registering-a-client).
-2. <span class="ci-ui" data-key="OAuthConnectionInfo">Connexion des clients MCP</span> : les adresses nécessaires à un client. Consultez [Connexion des clients MCP](#connecting-mcp-clients).
-3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clients enregistrés</span> : tous les clients, avec leurs URI de redirection. Consultez [Clients enregistrés](#registered-clients).
+2. <span class="ci-ui" data-key="OAuthConnectionInfo">Connexion des clients MCP</span> : les adresses nécessaires à un client. Consulte [Connexion des clients MCP](#connecting-mcp-clients).
+3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clients enregistrés</span> : tous les clients, avec leurs URI de redirection. Consulte [Clients enregistrés](#registered-clients).
 
-Le sous-titre indique <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès au nom des utilisateurs :
+Le sous-titre indique <span class="ci-ui" data-key="OAuthClientsSubtitle">Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès au nom des utilisateurs :
 en lecture seule ou, avec la portée mcp:write, aussi par les outils MCP des plugins qui modifient des données.</span>
 
 :::info[Clé d'API ou OAuth ?]
 
 Les deux offrent le même accès : en lecture seule, sauf si `mcp:write` a été choisie pour la clé ou autorisée pour le jeton. Une **clé d'API** est créée par l'utilisateur et collée dans le client ; elle fonctionne avec tous les clients. **OAuth**
 nécessite un client compatible (c'est le cas de nombreux clients MCP) : l'utilisateur se connecte dans le navigateur, rien n'est copié, et l'accès prend fin
-lorsque l'utilisateur change son mot de passe ou qu'un administrateur supprime le client. Consultez [Accès API](../user-guide/api-access).
+lorsque l'utilisateur change son mot de passe ou qu'un administrateur supprime le client. Consulte [Accès API](../user-guide/api-access).
 
 :::
 
@@ -96,7 +96,7 @@ Le consentement de l'utilisateur est toujours demandé. La création, la modific
 1. <span class="ci-ui" data-key="OAuthMcpUrl">Point de terminaison MCP</span> : `<base URL>/mcp`. Cela suffit à la plupart des clients : ils trouvent eux-mêmes le reste.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Métadonnées du serveur d'autorisation</span> : `<base URL>/.well-known/oauth-authorization-server`, pour les clients
    configurés manuellement.
-3. L'état de l'**enregistrement dynamique des clients** : <span class="ci-ui" data-key="OAuthDcrDisabled">L'enregistrement dynamique des clients est désactivé ; enregistrez les clients
+3. L'état de l'**enregistrement dynamique des clients** : <span class="ci-ui" data-key="OAuthDcrDisabled">L'enregistrement dynamique des clients est désactivé ; enregistre les clients
    ici.</span> (par défaut) ou, lorsque la configuration le permet, <span class="ci-ui" data-key="OAuthDcrEnabled">L'enregistrement dynamique des clients est activé (URI de redirection de bouclage/HTTPS
    uniquement).</span> (sous forme d'avertissement).
 
@@ -156,13 +156,13 @@ Lorsqu'un client lance la connexion, l'utilisateur se connecte à ContextIndex (
 
 Au-dessus des repères : <span class="ci-ui">… demande l'accès à ContextIndex en tant que ….</span> avec le nom d'affichage du client et le nom d'utilisateur.
 
-1. <span class="ci-ui">ID client … ; vous serez redirigé vers ….</span> : l'identifiant du client et l'origine de l'URI de redirection. S'il ne s'agit pas de
-   l'application que vous avez lancée, refusez.
-2. Les portées, chacune avec sa signification : `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">rechercher et lire les connaissances de vos projets</span>, `openid`
-   <span class="ci-ui" data-key="OAuthScopeOpenId">confirmer votre identité</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">votre nom d'utilisateur</span>, `offline_access`
+1. <span class="ci-ui">ID client … ; tu seras redirigé vers ….</span> : l'identifiant du client et l'origine de l'URI de redirection. S'il ne s'agit pas de
+   l'application que tu as lancée, refuse.
+2. Les portées, chacune avec sa signification : `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">rechercher et lire les connaissances de tes projets</span>, `openid`
+   <span class="ci-ui" data-key="OAuthScopeOpenId">confirmer ton identité</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">ton nom d'utilisateur</span>, `offline_access`
    <span class="ci-ui" data-key="OAuthScopeOffline">rester connecté jusqu'à révocation (jetons d'actualisation)</span>. `contextindex.read` fait toujours partie de la demande.
-3. <span class="ci-ui" data-key="OAuthConsentReadOnly">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels vous avez accès, mais ne peut jamais modifier de données ni
-   administrer ContextIndex. Il prend fin lorsque vous changez votre mot de passe ou qu'un administrateur supprime l'application.</span>
+3. <span class="ci-ui" data-key="OAuthConsentReadOnly">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels tu as accès, mais ne peut jamais modifier de données ni
+   administrer ContextIndex. Il prend fin lorsque tu changes ton mot de passe ou qu'un administrateur supprime l'application.</span>
 4. <span class="ci-ui" data-key="OAuthConsentDeny">Refuser</span> ou <span class="ci-ui" data-key="OAuthConsentApprove">Autoriser l'accès en lecture seule</span>.
 
 Un client qui s'est enregistré lui-même reçoit un avertissement supplémentaire :
@@ -173,7 +173,7 @@ Un client qui s'est enregistré lui-même reçoit un avertissement supplémentai
   marks={[{n: 1, region: 'warning'}]}
 />
 
-1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continuez que si vous avez vous-même lancé cette
+1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continue que si tu as toi-même lancé cette
    connexion.</span>
 
 Pour les clients enregistrés par un administrateur, ContextIndex mémorise la décision : une connexion ultérieure avec les mêmes portées ne demande pas de nouveau le consentement.
@@ -195,33 +195,33 @@ le client est supprimé. Les clés de signature et de chiffrement sont généré
 
 ## Lorsque la page n'est pas disponible {#when-not-available}
 
-| Ce que vous voyez | Cause | Solution |
+| Ce que tu vois | Cause | Solution |
 |---|---|---|
-| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth est désactivé</span> : <span class="ci-ui" data-key="OAuthDisabledHint">Le serveur d'autorisation OAuth est désactivé (ContextIndex:OAuth:Enabled=false).</span> | La configuration a désactivé le serveur OAuth. Les clients MCP utilisent alors uniquement des clés d'API. | Définissez `ContextIndex:OAuth:Enabled` sur `true` et redémarrez. |
-| Les clients reçoivent une erreur de `/connect/…` sur un serveur central : <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Mode Central sans URL de base publique. | Définissez `ContextIndex:PublicBaseUrl` (par exemple `https://contextindex.example.org`) et redémarrez. |
-| La connexion échoue en HTTP non chiffré depuis une autre machine. | Les points de terminaison OAuth nécessitent HTTPS, sauf depuis la même machine (bouclage). | Utilisez HTTPS ou, derrière un proxy qui assure la terminaison TLS, définissez `ContextIndex:AllowInsecureHttp`. |
+| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth est désactivé</span> : <span class="ci-ui" data-key="OAuthDisabledHint">Le serveur d'autorisation OAuth est désactivé (ContextIndex:OAuth:Enabled=false).</span> | La configuration a désactivé le serveur OAuth. Les clients MCP utilisent alors uniquement des clés d'API. | Définis `ContextIndex:OAuth:Enabled` sur `true` et redémarre. |
+| Les clients reçoivent une erreur de `/connect/…` sur un serveur central : <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Mode Central sans URL de base publique. | Définis `ContextIndex:PublicBaseUrl` (par exemple `https://contextindex.example.org`) et redémarre. |
+| La connexion échoue en HTTP non chiffré depuis une autre machine. | Les points de terminaison OAuth nécessitent HTTPS, sauf depuis la même machine (bouclage). | Utilise HTTPS ou, derrière un proxy qui assure la terminaison TLS, définis `ContextIndex:AllowInsecureHttp`. |
 
 ## Messages et solutions {#messages-and-solutions}
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">A display name of 1-100 characters is required.</span> | Le nom est vide ou trop long. | Saisissez un nom plus court. |
-| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Un autre caractère est présent, ou l'identifiant est trop court. | Corrigez l'identifiant ou laissez-le vide. |
-| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | L'identifiant est déjà utilisé. | Choisissez un autre identifiant ou modifiez le client existant. |
-| <span class="ci-msg">At least one redirect URI is required.</span> | Le champ est vide. | Saisissez l'URI de redirection indiquée dans la documentation du client. |
-| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Plus de 10 lignes. | Retirez les URI inutilisées. |
-| <span class="ci-msg">'…' is not an absolute URI.</span> | Un chemin relatif ou une erreur de saisie. | Saisissez l'URI complète avec le schéma et l'hôte. |
-| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | `#…` ou `user@` dans l'URI. | Retirez-les. |
-| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP non chiffré vers un autre hôte, ou schéma non pris en charge. | Utilisez HTTPS ou une adresse de bouclage. |
-| <span class="ci-msg">OAuth client not found.</span> | Le client a été supprimé entre-temps. | Rechargez la page. |
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | Le nom est vide ou trop long. | Saisis un nom plus court. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Un autre caractère est présent, ou l'identifiant est trop court. | Corrige l'identifiant ou laisse-le vide. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | L'identifiant est déjà utilisé. | Choisis un autre identifiant ou modifie le client existant. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | Le champ est vide. | Saisis l'URI de redirection indiquée dans la documentation du client. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Plus de 10 lignes. | Retire les URI inutilisées. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | Un chemin relatif ou une erreur de saisie. | Saisis l'URI complète avec le schéma et l'hôte. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | `#…` ou `user@` dans l'URI. | Retire-les. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP non chiffré vers un autre hôte, ou schéma non pris en charge. | Utilise HTTPS ou une adresse de bouclage. |
+| <span class="ci-msg">OAuth client not found.</span> | Le client a été supprimé entre-temps. | Recharge la page. |
 
 ## Cas d'utilisation {#use-cases}
 
-- **VS Code pour toute l'équipe.** Enregistrez *VS Code (MCP)* avec l'identifiant client `vscode-mcp` et son URI de redirection de bouclage ; chaque développeur
+- **VS Code pour toute l'équipe.** Enregistre *VS Code (MCP)* avec l'identifiant client `vscode-mcp` et son URI de redirection de bouclage ; chaque développeur
   se connecte avec son propre compte, personne ne manipule de clé.
-- **Un client demande son identifiant client.** Enregistrez-le sans identifiant client, copiez l'identifiant `mcp-…` généré depuis la liste et saisissez-le dans le
+- **Un client demande son identifiant client.** Enregistre-le sans identifiant client, copie l'identifiant `mcp-…` généré depuis la liste et saisis-le dans le
   client.
-- **Un ordinateur portable a été perdu.** Supprimez le client (tous ses jetons cessent de fonctionner), ou demandez à l'utilisateur de changer son mot de passe (les jetons de cet utilisateur cessent de fonctionner).
+- **Un ordinateur portable a été perdu.** Supprime le client (tous ses jetons cessent de fonctionner), ou demande à l'utilisateur de changer son mot de passe (les jetons de cet utilisateur cessent de fonctionner).
 
 ## Pages connexes {#related-pages}
 

@@ -9,12 +9,12 @@ description: "Clés d'API personnelles pour l'API HTTP et les clients MCP distan
 
 import Screenshot from '@site/src/components/Screenshot';
 
-La page **Accès API** vous permet de créer vos **clés d'API** personnelles. Une clé permet à un outil, un script ou un client MCP sur une autre machine d'utiliser
-ContextIndex en votre nom : il effectue des recherches dans les projets que vous pouvez lire et les consulte. Par défaut, une clé est en **lecture seule** (<span class="ci-ui" data-key="ApiKeyAccessRead">Lecture seule</span>) : elle ne peut jamais modifier un projet,
+La page **Accès API** te permet de créer tes **clés d'API** personnelles. Une clé permet à un outil, un script ou un client MCP sur une autre machine d'utiliser
+ContextIndex en ton nom : il effectue des recherches dans les projets que tu peux lire et les consulte. Par défaut, une clé est en **lecture seule** (<span class="ci-ui" data-key="ApiKeyAccessRead">Lecture seule</span>) : elle ne peut jamais modifier un projet,
 un paramètre ou un utilisateur, et n'a jamais accès aux chemins du serveur. Une clé créée avec <span class="ci-ui" data-key="ApiKeyAccessWrite">Lecture et écriture</span> ou
-<span class="ci-ui" data-key="Administration">Administration</span> peut aussi modifier des éléments par l'API HTTP, jamais plus que ce que vous pouvez faire.
+<span class="ci-ui" data-key="Administration">Administration</span> peut aussi modifier des éléments par l'API HTTP, jamais plus que ce que tu peux faire.
 
-Ouvrez cette page dans la barre latérale sous **Développeurs → Accès API** (adresse `/account/api-keys`). Chaque utilisateur connecté dispose de cette page et voit
+Ouvre cette page dans la barre latérale sous **Développeurs → Accès API** (adresse `/account/api-keys`). Chaque utilisateur connecté dispose de cette page et voit
 ses propres clés ; les administrateurs peuvent également voir les clés de tous les utilisateurs. Le bouton <span class="ci-ui" data-key="NavIntegrations">Intégrations et MCP</span> dans
 l'en-tête ouvre les [instructions de configuration pour les agents](./integrations).
 
@@ -27,8 +27,8 @@ l'en-tête ouvre les [instructions de configuration pour les agents](./integrati
   ]}
 />
 
-1. <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span> : nom, projets et expiration d'une nouvelle clé. Consultez [Création d'une clé](#creating-a-key).
-2. <span class="ci-ui" data-key="ApiKeys">Clés d'API</span> : vos clés et leur état. Consultez [La liste des clés](#the-key-list).
+1. <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span> : nom, projets et expiration d'une nouvelle clé. Consulte [Création d'une clé](#creating-a-key).
+2. <span class="ci-ui" data-key="ApiKeys">Clés d'API</span> : tes clés et leur état. Consulte [La liste des clés](#the-key-list).
 
 La page s'intitule <span class="ci-ui" data-key="ApiKeys">Clés d'API</span> : <span class="ci-ui" data-key="ApiKeysSubtitle">Clés personnelles pour l'API HTTP et les clients MCP distants. En lecture seule par défaut ; l'accès en écriture ou d'administration ne s'applique qu'à l'API HTTP.</span>
 
@@ -49,17 +49,17 @@ La page s'intitule <span class="ci-ui" data-key="ApiKeys">Clés d'API</span> : 
 
 | # | Champ | Valeurs | Effet |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="DiagRptName">Nom</span> | Obligatoire, 1–100 caractères (texte indicatif <span class="ci-ui" data-key="ApiKeyNamePlaceholder">p. ex. Claude Code sur mon portable</span>) | Ce nom vous sert uniquement à distinguer les clés dans la liste, dans [Mon utilisation](./my-usage) et dans le journal d'audit. Choisissez un nom indiquant le client et la machine. |
-| 2 | <span class="ci-ui" data-key="DiagRptProjects">Projets</span> | Une case à cocher par projet que vous pouvez lire | <span class="ci-ui" data-key="ApiKeyProjectsHint">Vide = les mêmes projets que ceux que vous pouvez lire (évalué à chaque requête).</span> Si vous cochez des projets, la clé ne peut lire que ceux-ci, même si vous pouvez en lire d'autres. |
+| 1 | <span class="ci-ui" data-key="DiagRptName">Nom</span> | Obligatoire, 1–100 caractères (texte indicatif <span class="ci-ui" data-key="ApiKeyNamePlaceholder">p. ex. Claude Code sur mon portable</span>) | Ce nom te sert uniquement à distinguer les clés dans la liste, dans [Mon utilisation](./my-usage) et dans le journal d'audit. Choisis un nom indiquant le client et la machine. |
+| 2 | <span class="ci-ui" data-key="DiagRptProjects">Projets</span> | Une case à cocher par projet que tu peux lire | <span class="ci-ui" data-key="ApiKeyProjectsHint">Vide = les mêmes projets que ceux que tu peux lire (évalué à chaque requête).</span> Si tu coches des projets, la clé ne peut lire que ceux-ci, même si tu peux en lire d'autres. |
 | 3 | <span class="ci-ui" data-key="Expiry">Expiration</span> | <span class="ci-ui">Expire dans 30 jours</span>, <span class="ci-ui">Expire dans 90 jours</span> (par défaut), <span class="ci-ui">Expire dans 180 jours</span>, <span class="ci-ui">Expire dans 365 jours</span>, <span class="ci-ui" data-key="NeverExpires">N'expire jamais</span> | Après cette date, la clé cesse de fonctionner ; elle reste dans la liste avec le statut <span class="ci-ui" data-key="Expired">Expirée</span>. |
-| | <span class="ci-ui" data-key="ApiKeyAccess">Accès</span> | <span class="ci-ui" data-key="ApiKeyAccessRead">Lecture seule</span> (par défaut), <span class="ci-ui" data-key="ApiKeyAccessWrite">Lecture et écriture</span>, <span class="ci-ui" data-key="Administration">Administration</span> (administrateurs uniquement) | Écriture : votre gestion des projets, l'indexation, le chat et les paramètres de notification par l'API HTTP. Administration : en plus, tout ce que fait un administrateur, pour tous les projets. Aucun des deux ne fonctionne par MCP. |
-| | <span class="ci-ui" data-key="ApiKeyMcpWrite">Les outils MCP des plugins peuvent modifier des données (mcp:write)</span> | Désactivé (par défaut) ou activé | Uniquement par MCP et uniquement pour les outils MCP des plugins qui modifient des données, qu'un administrateur doit activer sous [Points d'extension](../administration/plugins.mdx#extension-points) ; dans les projets que vous pouvez gérer. Les outils MCP intégrés restent en lecture seule. Dans la liste, la clé affiche le badge `mcp:write`. |
+| | <span class="ci-ui" data-key="ApiKeyAccess">Accès</span> | <span class="ci-ui" data-key="ApiKeyAccessRead">Lecture seule</span> (par défaut), <span class="ci-ui" data-key="ApiKeyAccessWrite">Lecture et écriture</span>, <span class="ci-ui" data-key="Administration">Administration</span> (administrateurs uniquement) | Écriture : ta gestion des projets, l'indexation, le chat et les paramètres de notification par l'API HTTP. Administration : en plus, tout ce que fait un administrateur, pour tous les projets. Aucun des deux ne fonctionne par MCP. |
+| | <span class="ci-ui" data-key="ApiKeyMcpWrite">Les outils MCP des plugins peuvent modifier des données (mcp:write)</span> | Désactivé (par défaut) ou activé | Uniquement par MCP et uniquement pour les outils MCP des plugins qui modifient des données, qu'un administrateur doit activer sous [Points d'extension](../administration/plugins.mdx#extension-points) ; dans les projets que tu peux gérer. Les outils MCP intégrés restent en lecture seule. Dans la liste, la clé affiche le badge `mcp:write`. |
 | 4 | <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span> | | Activé dès qu'un nom est saisi. Crée la clé et affiche son secret. |
 
-:::tip[Limitez les clés aux projets dont elles ont besoin]
+:::tip[Limite les clés aux projets dont elles ont besoin]
 
-Une clé sans projets suit vos autorisations : lorsqu'un administrateur vous donne accès à un nouveau projet, la clé peut également le lire.
-Pour une tâche CI ou un outil partagé, cochez uniquement les projets dont il a besoin et choisissez une expiration.
+Une clé sans projets suit tes autorisations : lorsqu'un administrateur te donne accès à un nouveau projet, la clé peut également le lire.
+Pour une tâche CI ou un outil partagé, coche uniquement les projets dont il a besoin et choisis une expiration.
 
 :::
 
@@ -78,14 +78,13 @@ Pour une tâche CI ou un outil partagé, cochez uniquement les projets dont il a
 
 Après avoir cliqué sur <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span>, la boîte de dialogue <span class="ci-ui" data-key="ApiKeyCreated">Clé d'API créée</span> s'ouvre :
 
-1. <span class="ci-ui" data-key="ApiKeySecretOnce">Copiez la clé maintenant. Elle n'est affichée qu'une seule fois et ne peut pas être récupérée.</span>
-2. Le secret : `cix_` suivi de 43 caractères aléatoires. En dessous : <span class="ci-ui">Envoyez-la dans l'en-tête X-Api-Key ou Authorization:
-   Bearer &lt;key&gt;. Conservez-la dans un coffre de secrets ou une variable d'environnement.</span>
+1. <span class="ci-ui" data-key="ApiKeySecretOnce">Copie la clé maintenant. Elle n'est affichée qu'une seule fois et ne peut pas être récupérée.</span>
+2. Le secret : `cix_` suivi de 43 caractères aléatoires. En dessous : <span class="ci-ui">Envoie-la dans l'en-tête X-Api-Key ou Authorization: Bearer &lt;key&gt;. Conserve-la dans un coffre de secrets ou une variable d'environnement.</span>
 3. <span class="ci-ui" data-key="CopyKey">Copier la clé</span> la copie dans le presse-papiers.
 4. <span class="ci-ui" data-key="SecretStored">J'ai enregistré la clé</span> ferme la boîte de dialogue. La touche Échap ne la ferme pas, afin d'éviter de perdre le secret par accident.
 
 ContextIndex ne stocke qu'un hachage SHA-256 du secret et ses 12 premiers caractères (le **préfixe**, par exemple `cix_Ab3dE6gH`). Personne,
-pas même un administrateur, ne peut afficher à nouveau le secret. Un secret perdu ne peut pas être récupéré : révoquez la clé et créez-en une nouvelle.
+pas même un administrateur, ne peut afficher à nouveau le secret. Un secret perdu ne peut pas être récupéré : révoque la clé et crées-en une nouvelle.
 
 ## La liste des clés {#the-key-list}
 
@@ -103,9 +102,9 @@ pas même un administrateur, ne peut afficher à nouveau le secret. Un secret pe
 
 1. Les interrupteurs : <span class="ci-ui" data-key="ShowAllUsersKeys">Afficher les clés de tous les utilisateurs</span> (administrateurs uniquement ; ajoute la colonne <span class="ci-ui" data-key="Owner">Propriétaire</span>
    avec le nom de l'utilisateur) et <span class="ci-ui" data-key="ShowRevokedKeys">Afficher les révoquées</span> (les clés révoquées sont masquées par défaut).
-2. <span class="ci-ui" data-key="Prefix">Préfixe</span> : les 12 premiers caractères du secret. Comparez-le au début de la clé dans un client pour
+2. <span class="ci-ui" data-key="Prefix">Préfixe</span> : les 12 premiers caractères du secret. Compare-le au début de la clé dans un client pour
    savoir quelle clé il utilise.
-3. <span class="ci-ui" data-key="DiagRptProjects">Projets</span> : les projets auxquels la clé est limitée, ou <span class="ci-ui" data-key="AllAccessibleProjects">Tous les projets auxquels vous avez accès</span>.
+3. <span class="ci-ui" data-key="DiagRptProjects">Projets</span> : les projets auxquels la clé est limitée, ou <span class="ci-ui" data-key="AllAccessibleProjects">Tous les projets auxquels tu as accès</span>.
 4. <span class="ci-ui" data-key="AiStatus">Statut</span> : <span class="ci-ui" data-key="Active">Actif</span>, <span class="ci-ui" data-key="Expired">Expirée</span> ou
    <span class="ci-ui" data-key="Revoked">Révoquée</span> (la date de révocation apparaît dans une infobulle).
 5. <span class="ci-ui" data-key="Revoke">Révoquer</span> : affiché pour les clés qui ne sont pas révoquées.
@@ -120,13 +119,13 @@ La colonne <span class="ci-ui" data-key="ApiKeyAccess">Accès</span> indique l'a
 
 <span class="ci-ui" data-key="Revoke">Révoquer</span> demande <span class="ci-ui">Révoquer la clé d'API « … » (…) ? Les clients qui l'utilisent perdent immédiatement l'accès.</span>
 et confirme avec <span class="ci-ui">Clé d'API « … » révoquée.</span> La requête suivante utilisant la clé est refusée. Une clé révoquée ne peut pas être
-réactivée ; elle reste visible avec <span class="ci-ui" data-key="ShowRevokedKeys">Afficher les révoquées</span>. Vous pouvez révoquer vos propres clés ; les administrateurs peuvent révoquer
+réactivée ; elle reste visible avec <span class="ci-ui" data-key="ShowRevokedKeys">Afficher les révoquées</span>. Tu peux révoquer tes propres clés ; les administrateurs peuvent révoquer
 toutes les clés (avec <span class="ci-ui" data-key="ShowAllUsersKeys">Afficher les clés de tous les utilisateurs</span>). La création et la révocation des clés sont consignées dans le
 [journal d'audit](../administration/security-and-audit) (`apikey.created`, `apikey.revoked`).
 
 ## Utilisation d'une clé {#using-a-key}
 
-Envoyez la clé avec chaque requête, dans l'un des deux en-têtes suivants :
+Envoie la clé avec chaque requête, dans l'un des deux en-têtes suivants :
 
 ```http
 X-Api-Key: cix_…
@@ -136,40 +135,40 @@ Authorization: Bearer cix_…
 | Où | Comment |
 |---|---|
 | Clients MCP distants | Les configurations de la page [Intégrations et MCP](./integrations#remote-http) contiennent déjà l'en-tête. |
-| API HTTP | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, consultez [API HTTP](../http-api). |
-| La [Documentation de l'API](./api-docs) interactive | Choisissez **Bearer** dans le panneau d'authentification et collez la clé. |
+| API HTTP | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, consulte [API HTTP](../http-api). |
+| La [Documentation de l'API](./api-docs) interactive | Choisis **Bearer** dans le panneau d'authentification et colle la clé. |
 
-Une clé agit avec **vos autorisations actuelles** : lorsque votre rôle change, lorsque vous perdez l'accès à un projet ou lorsque votre compte est
-désactivé, la clé suit ces changements. Lorsqu'un utilisateur est supprimé, toutes ses clés sont révoquées. Le nombre de requêtes par clé est limité (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, consultez la
+Une clé agit avec **tes autorisations actuelles** : lorsque ton rôle change, lorsque tu perds l'accès à un projet ou lorsque ton compte est
+désactivé, la clé suit ces changements. Lorsqu'un utilisateur est supprimé, toutes ses clés sont révoquées. Le nombre de requêtes par clé est limité (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, consulte la
 [référence de configuration](../administration/configuration-reference)).
 
 ## Messages et solutions {#messages-and-solutions}
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Un nom de 1 à 100 caractères est requis.</span> | Le nom est vide ou trop long. | Saisissez un nom plus court. |
-| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">L'expiration doit être comprise entre 1 et 3650 jours.</span> | Uniquement via l'API : une expiration hors de la plage autorisée. | Choisissez 1–3650 jours, ou aucune expiration. |
-| <span class="ci-msg">Projet(s) inconnu(s) : …</span> | Un projet a été supprimé alors que le formulaire était ouvert, ou un identifiant incorrect a été envoyé via l'API. | Rechargez la page et sélectionnez à nouveau les projets. |
-| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Vous ne pouvez restreindre les clés qu'aux projets que vous pouvez lire.</span> | Un projet que vous ne pouvez pas lire a été sélectionné (via l'API). | Choisissez uniquement des projets que vous pouvez lire. |
-| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">Les clés d'API ne peuvent être créées que par des utilisateurs connectés.</span> | Une clé a été utilisée pour créer une autre clé. | Créez les clés dans le navigateur, en étant connecté. |
-| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Seuls les administrateurs peuvent créer des clés pour d'autres utilisateurs.</span> | Une clé pour un autre utilisateur a été demandée via l'API. | Adressez-vous à un administrateur. |
-| <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Vous ne pouvez pas révoquer cette clé.</span> | La clé appartient à un autre utilisateur et vous n'avez pas les droits d'administrateur. | Adressez-vous au propriétaire ou à un administrateur. |
-| <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Clé d'API introuvable.</span> | Aucune clé ne porte cet identifiant (un identifiant incorrect a été envoyé via l'API). | Rechargez la page. |
-| Un client reçoit `401` (*Invalid, expired or revoked API key.*) | Clé incorrecte, incomplète, révoquée ou expirée. | Copiez à nouveau la clé entière ou créez-en une nouvelle. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Un nom de 1 à 100 caractères est requis.</span> | Le nom est vide ou trop long. | Saisis un nom plus court. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">L'expiration doit être comprise entre 1 et 3650 jours.</span> | Uniquement via l'API : une expiration hors de la plage autorisée. | Choisis 1–3650 jours, ou aucune expiration. |
+| <span class="ci-msg">Projet(s) inconnu(s) : …</span> | Un projet a été supprimé alors que le formulaire était ouvert, ou un identifiant incorrect a été envoyé via l'API. | Recharge la page et sélectionne à nouveau les projets. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Tu ne peux restreindre les clés qu'aux projets que tu peux lire.</span> | Un projet que tu ne peux pas lire a été sélectionné (via l'API). | Choisis uniquement des projets que tu peux lire. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">Les clés d'API ne peuvent être créées que par des utilisateurs connectés.</span> | Une clé a été utilisée pour créer une autre clé. | Crée les clés dans le navigateur, en étant connecté. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Seuls les administrateurs peuvent créer des clés pour d'autres utilisateurs.</span> | Une clé pour un autre utilisateur a été demandée via l'API. | Adresse-toi à un administrateur. |
+| <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Tu ne peux pas révoquer cette clé.</span> | La clé appartient à un autre utilisateur et tu n'as pas les droits d'administrateur. | Adresse-toi au propriétaire ou à un administrateur. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Clé d'API introuvable.</span> | Aucune clé ne porte cet identifiant (un identifiant incorrect a été envoyé via l'API). | Recharge la page. |
+| Un client reçoit `401` (*Invalid, expired or revoked API key.*) | Clé incorrecte, incomplète, révoquée ou expirée. | Copie à nouveau la clé entière ou crées-en une nouvelle. |
 | Un client reçoit `401` (*The API key owner is disabled.*) | Le compte du propriétaire a été désactivé. | Un administrateur active le compte, ou le client utilise la clé d'un autre utilisateur. |
-| Un client reçoit `403` | Le point de terminaison nécessite une session de navigateur ou une clé avec davantage d'accès (portée `write` ou `admin`), ou la clé n'est pas autorisée à lire le projet. | Utilisez le navigateur, ou créez une clé avec l'accès nécessaire et le projet. |
+| Un client reçoit `403` | Le point de terminaison nécessite une session de navigateur ou une clé avec davantage d'accès (portée `write` ou `admin`), ou la clé n'est pas autorisée à lire le projet. | Utilise le navigateur, ou crée une clé avec l'accès nécessaire et le projet. |
 
 ## Cas d'utilisation {#use-cases}
 
-- **Claude Code sur votre portable, connecté au serveur d'équipe.** Nom *Claude Code sur mon portable*, aucun projet, 90 jours. Collez la clé dans
+- **Claude Code sur ton portable, connecté au serveur d'équipe.** Nom *Claude Code sur mon portable*, aucun projet, 90 jours. Colle la clé dans
   la commande de la page [Intégrations et MCP](./integrations#remote-http).
-- **Une tâche CI nocturne.** Nom *Pipeline CI (lecture seule)*, cochez les deux projets dans lesquels elle effectue des recherches, 365 jours. Stockez la clé comme secret CI.
-- **Une clé a fuité.** Révoquez-la immédiatement (le client perd l'accès dès la requête suivante) et créez-en une nouvelle.
-- **Trouvez une clé que personne n'utilise.** Triez par *Dernière utilisation* : les clés indiquant *Jamais utilisée* ou une date ancienne peuvent être révoquées.
+- **Une tâche CI nocturne.** Nom *Pipeline CI (lecture seule)*, coche les deux projets dans lesquels elle effectue des recherches, 365 jours. Stocke la clé comme secret CI.
+- **Une clé a fuité.** Révoque-la immédiatement (le client perd l'accès dès la requête suivante) et crées-en une nouvelle.
+- **Trouve une clé que personne n'utilise.** Trie par *Dernière utilisation* : les clés indiquant *Jamais utilisée* ou une date ancienne peuvent être révoquées.
 
 ## Pages connexes {#related-pages}
 
 - [Intégrations et MCP](./integrations) : configurations des clients prêtes à copier.
 - [Documentation de l'API](./api-docs) et [API HTTP → Authentification](../http-api/authentication).
 - [Clients OAuth](../administration/oauth-clients) : connexion sans clés pour les clients MCP qui prennent en charge OAuth.
-- [Mon utilisation](./my-usage) : à quoi vos clés ont servi.
+- [Mon utilisation](./my-usage) : à quoi tes clés ont servi.

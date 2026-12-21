@@ -17,7 +17,7 @@ utilise réellement.
 contextindex info [--json] [--data <data-directory>]
 ```
 
-JSON est le seul format ; vous pouvez passer `--json` pour l'indiquer explicitement (les scripts qui passent cette option continuent de fonctionner). Tous les noms de propriétés sont en
+JSON est le seul format ; tu peux passer `--json` pour l'indiquer explicitement (les scripts qui passent cette option continuent de fonctionner). Tous les noms de propriétés sont en
 camelCase.
 
 ```json
@@ -64,12 +64,12 @@ camelCase.
 Les champs de `buildTime` à `pluginApi` correspondent aux informations affichées par `contextindex version` ; `info` suffit donc à décrire une installation dans un rapport
 de bogue. Les versions antérieures ne les incluaient pas, écrivaient `"Id"` à côté de `"installed"` et échappaient le `+` de la version.
 
-`info` nécessite une base de données qu'il peut ouvrir : si le schéma est obsolète, la commande s'arrête avec le [message relatif au schéma](./index.md#schema-rules) ; utilisez
+`info` nécessite une base de données qu'il peut ouvrir : si le schéma est obsolète, la commande s'arrête avec le [message relatif au schéma](./index.md#schema-rules) ; utilise
 alors `contextindex migrate status`.
 
-:::tip[Comparez avec l'application web]
+:::tip[Compare avec l'application web]
 
-Exécutez `info` dans le même environnement que le processus que vous vérifiez, par exemple avec les variables de la configuration
+Exécute `info` dans le même environnement que le processus que tu vérifies, par exemple avec les variables de la configuration
 du client MCP, ou à l'intérieur du conteneur (`docker compose exec contextindex contextindex info`). Si `dataDirectory` ou `connection`
 diffèrent des valeurs affichées dans *Administration → Base de données* dans l'application web, la CLI ou le serveur MCP utilise d'autres données.
 

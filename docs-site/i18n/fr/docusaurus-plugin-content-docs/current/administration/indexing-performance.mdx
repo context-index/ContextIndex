@@ -10,8 +10,8 @@ description: "Comment une exécution d'indexation utilise la machine (processus 
 import Screenshot from '@site/src/components/Screenshot';
 
 Une exécution d'indexation est un **pipeline d'étapes** qui travaillent en même temps. Cette page explique les étapes, les paramètres qui déterminent la
-part de la machine qu'elles utilisent et ce que vous voyez pendant qu'une exécution travaille. Les valeurs par défaut sont automatiques et sûres sur toutes
-les machines ; ne les modifiez que si vous savez pourquoi (par exemple un grand serveur, un ordinateur portable qui doit rester silencieux ou un projet de
+part de la machine qu'elles utilisent et ce que tu vois pendant qu'une exécution travaille. Les valeurs par défaut sont automatiques et sûres sur toutes
+les machines ; ne les modifie que si tu sais pourquoi (par exemple un grand serveur, un ordinateur portable qui doit rester silencieux ou un projet de
 plusieurs centaines de milliers de fragments).
 
 ## Les étapes d'une exécution {#stages}
@@ -97,7 +97,7 @@ partie de l'entrée d'audit du projet (`project.updated`) ; les noms des champs
 - **Une station de travail avec un GPU et un très grand dépôt :** un modèle adapté aux GPU, *Début du calcul des embeddings* en automatique (les embeddings
   chevauchent alors l'étape des fichiers sur le GPU), *Lots d'embeddings simultanés* en automatique (ils suivent les sessions GPU du modèle), et, sur la page du projet, davantage de
   processus d'analyse (8).
-- **Un serveur partagé qui indexe de nombreux petits projets :** conservez les valeurs par défaut ; plusieurs exécutions se partagent la limite CPU.
+- **Un serveur partagé qui indexe de nombreux petits projets :** conserve les valeurs par défaut ; plusieurs exécutions se partagent la limite CPU.
 
 ## Progression en direct {#progress}
 
@@ -132,10 +132,10 @@ mots-clés les trouve déjà) et reçoivent leurs vecteurs dès le retour de l'a
 
 La page du projet et la page d'indexation affichent la forme compacte : la barre de l'exécution complète et toutes les étapes, sans les processus.
 La vue ne change pas de taille pendant que l'exécution travaille (chaque ligne a une hauteur fixe, les textes plus longs se terminent par des points
-de suspension et s'affichent en entier dans une infobulle, les nombres utilisent le séparateur de milliers de votre langue), et ses barres bougent
+de suspension et s'affichent en entier dans une infobulle, les nombres utilisent le séparateur de milliers de ta langue), et ses barres bougent
 calmement : un lent miroitement sur les étapes en cours, une lente pulsation là où aucun compteur n'existe encore, en pause tant que l'onglet du
 navigateur est masqué et immobiles lorsque le système demande des animations réduites. Quand l'exécution se termine, sa vue reste affichée avec
-chaque étape dans son état final : sur la page d'indexation sous <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminées récemment</span> (ouvrez la section et dépliez la
+chaque étape dans son état final : sur la page d'indexation sous <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminées récemment</span> (ouvre la section et déplie la
 ligne de l'exécution), sur la page de l'exécution sous le
 titre <span class="ci-ui" data-key="IndexingStages">Étapes de l'exécution</span> et sur la page du projet et ses statistiques sous le titre <span class="ci-ui" data-key="LastRun">Dernière
 exécution</span>. Les étapes sont enregistrées avec l'exécution (état, compteur avec son unité, opération, durée, début et fin) : tout cela reste
@@ -190,8 +190,8 @@ recherche toujours de manière exacte et n'est pas concerné.
 
 ## Périmètre des embeddings pour les très grands dépôts (facultatif) {#embedding-scope}
 
-<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Projets très volumineux : pas de vecteurs pour les dossiers de tests et générés</span> est **désactivé par défaut**. Lorsque vous
-l'activez :
+<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Projets très volumineux : pas de vecteurs pour les dossiers de tests et générés</span> est **désactivé par défaut**. Lorsque tu
+l'actives :
 
 - l'option ne s'applique qu'aux projets d'au moins <span class="ci-ui" data-key="EmbeddingSkipMinChunks">Seulement les projets d'au moins (fragments)</span> fragments (100 000 par défaut) ;
 - les fragments des fichiers situés dans les dossiers listés (<span class="ci-ui" data-key="EmbeddingSkipFolders">Noms de dossiers sans vecteurs</span> ; par défaut `test`, `tests`,
@@ -200,7 +200,7 @@ l'activez :
 - **rien n'est supprimé** : ces fichiers restent entièrement indexés, trouvables par mots-clés, présents dans le graphe de connaissances et dans l'analyse
   d'impact, et lisibles via MCP. Seule la recherche sémantique ne les trouve pas ; la recherche hybride les trouve toujours par leurs mots-clés. Le résumé de
   l'exécution indique combien de textes sont restés accessibles uniquement par mots-clés ;
-- pour les rendre de nouveau accessibles à la recherche sémantique, désactivez l'option et enregistrez : la prochaine exécution (planifiée ou
+- pour les rendre de nouveau accessibles à la recherche sémantique, désactive l'option et enregistre : la prochaine exécution (planifiée ou
   <span class="ci-ui" data-key="IndexNow">Indexer maintenant</span>) calcule les embeddings des textes ignorés. Rien ne doit être relu ni analysé de nouveau.
 
 Le seuil et la liste des dossiers n'apparaissent sur la page des paramètres que lorsque l'option est activée.

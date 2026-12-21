@@ -27,12 +27,11 @@ public sealed partial class TranslationStyleTests
 
     /// <summary>
     /// The informal form of address of the languages that are not converted yet (whole words): until its conversion, a language keeps
-    /// its current formal register in every text (vous, the third person, εσείς, siz), so that no page mixes both. A converted language
+    /// its current formal register in every text (the third person, εσείς, siz), so that no page mixes both. A converted language
     /// (<see cref="FormOfAddressTests.Converted"/>) is checked the other way round by <see cref="FormOfAddressTests"/>.
     /// </summary>
     private static readonly Dictionary<string, Regex> OtherAddress = new(StringComparer.Ordinal)
     {
-        ["fr"] = new(@"\b(?:tu|toi|ton|tes)\b", RegexOptions.IgnoreCase),
         ["pt"] = new(@"\b(?:tu|teu|tua|teus|tuas|podes|tens|queres|você|vocês)\b", RegexOptions.IgnoreCase),
         ["el"] = new(@"(?<!\w)(?:σου|μπορείς|έχεις|θέλεις|Επίλεξε|Πάτησε)(?!\w)"),
         ["tr"] = new(@"\b(?:sen|senin|sana|seni)\b", RegexOptions.IgnoreCase),

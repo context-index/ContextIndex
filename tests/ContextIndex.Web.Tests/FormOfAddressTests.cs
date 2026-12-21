@@ -21,7 +21,7 @@ namespace ContextIndex.Web.Tests;
 public sealed partial class FormOfAddressTests
 {
     /// <summary>The languages whose texts are informal everywhere (German: <see cref="LanguageTests"/>).</summary>
-    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es" };
+    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es", "fr" };
 
     /// <summary>Environment variable with more languages to enforce (comma-separated) while they are being converted.</summary>
     public const string ExtraLanguagesVariable = "CONTEXTINDEX_ADDRESS_LANGUAGES";
@@ -106,6 +106,8 @@ public sealed partial class FormOfAddressTests
             new(@"\b(?:vous|votre|vos|vôtre|vôtres)\b", RegexOptions.IgnoreCase),
             // Second person plural: Sélectionnez, cliquez, veuillez (not chez, assez, nez).
             new(@"(?<!\p{L})(?!(?:chez|assez|nez|rez)(?!\p{L}))\p{L}{2,}ez(?!\p{L})", RegexOptions.IgnoreCase),
+            // The two imperatives without -ez: Faites, Dites (not the participles "les modifications faites").
+            new(SentenceStart + @"(?:Faites|Dites)(?!\p{L})|(?<!\p{L})(?i:faites|dites)-(?i:le|la|les|moi|nous|en|y)(?!\p{L})"),
         ],
         ["pt"] =
         [
@@ -143,6 +145,9 @@ public sealed partial class FormOfAddressTests
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/administration/observability.mdx", "Configure"),
         // The CLI's own English validation messages, quoted as the CLI prints them.
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/cli/projects.md", "Use"),
+        // The Windows dialog "Modifier les variables d'environnement pour votre compte", quoted as Windows shows it.
+        ("docs-site/i18n/fr/docusaurus-plugin-content-docs/current/cli/install.md", "votre"),
+        ("docs-site/i18n/fr/docusaurus-plugin-content-docs/current/installation/uninstall.md", "votre"),
     ];
 
     public static IEnumerable<string> EnforcedLanguages()
@@ -187,6 +192,14 @@ public sealed partial class FormOfAddressTests
     [InlineData("fr", "Sélectionnez votre projet.", true)]
     [InlineData("fr", "Vous pouvez le supprimer.", true)]
     [InlineData("fr", "Sélectionne ton projet chez toi, assez vite.", false)]
+    [InlineData("fr", "Faites glisser le fichier ici.", true)]
+    [InlineData("fr", "Connectez-vous, puis choisissez un modèle.", true)]
+    [InlineData("fr", "Le serveur envoie un lien à votre adresse.", true)]
+    [InlineData("fr", "Veuillez patienter.", true)]
+    [InlineData("fr", "Connecte-toi, puis fais glisser le fichier. Es-tu sûr de vouloir supprimer ce projet\u00a0?", false)]
+    [InlineData("fr", "Les modifications faites hier sont enregistrées\u00a0; dites-le à l'administrateur.", true)]
+    [InlineData("fr", "Les modifications faites hier sont enregistrées chez l'hébergeur.", false)]
+    [InlineData("fr", "Jamais «\u00a0vous\u00a0», «\u00a0votre\u00a0» ni d'impératifs en «\u00a0-ez\u00a0».", false)]
     [InlineData("pt", "Selecione o modelo.", true)]
     [InlineData("pt", "Tem a certeza de que pretende eliminar?", true)]
     [InlineData("pt", "Seleciona o modelo. Tens a certeza?", false)]
@@ -272,7 +285,10 @@ public sealed partial class FormOfAddressTests
                 // A word quoted as a word («usted», «Haga clic», „Sie“) is not an address, nor is a quoted English message ("Use HTTPS
                 // or …", a server log line that is shown in English).
                 var end = match.Index + match.Length;
-                if (QuotedWord().IsMatch(text[Math.Max(0, match.Index - 1)..Math.Min(text.Length, end + 20)])) continue;
+                // French puts a no-break space inside the guillemets: « vous ».
+                var from = match.Index - 1;
+                if (from > 0 && text[from] is '\u00a0' or '\u202f' or ' ' && text[from - 1] == '«') from--;
+                if (QuotedWord().IsMatch(text[Math.Max(0, from)..Math.Min(text.Length, end + 20)])) continue;
                 if (EnglishWords().Matches(text[Math.Max(0, match.Index - 60)..Math.Min(text.Length, end + 60)]).Count >= 2) continue;
                 yield return new(kind, source, match.Value, text[Math.Max(0, match.Index - 50)..Math.Min(text.Length, end + 50)].ReplaceLineEndings(" "));
             }
@@ -282,8 +298,8 @@ public sealed partial class FormOfAddressTests
     private static string Prose(string value) =>
         NotProse().Replace(value.ReplaceLineEndings("\n"), m => m.Value.StartsWith("```", StringComparison.Ordinal) ? "\n\n" : "0");
 
-    /// <summary>A word at the start of a short quotation of words: «Elija», «Haga clic», „Sie“.</summary>
-    [GeneratedRegex(@"^[«„“""][^«»„“”""\n]{1,20}[»“”""]")]
+    /// <summary>A word at the start of a short quotation of words: «Elija», «Haga clic», „Sie“, « vous ».</summary>
+    [GeneratedRegex(@"^[«„“""][\u00a0\u202f ]?[^«»„“”""\n]{1,20}[»“”""]")]
     private static partial Regex QuotedWord();
 
     /// <summary>English function words: a sentence around the match is an English message quoted as it is shown.</summary>

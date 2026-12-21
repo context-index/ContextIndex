@@ -188,7 +188,7 @@ Per gli altri sistemi di scrittura si usano i font di sistema come ripiego. Il t
   - **Spagnolo**: «tú» (imperativi «Elige», «Introduce», «Haz clic», «Consulta»; «puedes», «tu proyecto»; alla forma negativa «No cierres»;
     «¿Quieres…?», «Asegúrate», «Inténtalo»). Mai «usted», «Elija», «Haga clic», «¿Desea…?», «Asegúrese». «Su» resta dove significa
     «suo» o «loro».
-  - **Francese** (in conversione): «tu» («Sélectionne», «tu peux», «ton projet»), mai «vous», «votre» o imperativi in «-ez».
+  - **Francese**: «tu» («Sélectionne», «tu peux», «ton projet»), mai «vous», «votre» o imperativi in «-ez».
   - **Portoghese** (europeo, in conversione): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), mai «você», «o seu»
     nel senso di «tuo» o l'imperativo alla terza persona («Selecione»).
   - **Greco** (in conversione): «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), mai «εσείς», «σας» o «Επιλέξτε».

@@ -12,7 +12,7 @@ ContextIndex exécute les modèles d'embedding locaux sur les GPU Intel avec son
 
 :::note[Conditions de plugin gratuit]
 Avant le téléchargement, ContextIndex affiche les [conditions de plugin gratuit](../administration/plugins#free-plugin-terms) et enregistre
-votre confirmation avec l'installation.
+ta confirmation avec l'installation.
 :::
 
 ## En bref {#at-a-glance}
@@ -21,7 +21,7 @@ votre confirmation avec l'installation.
 |---|---|
 | **Prix** | Gratuit ([conditions des plugins gratuits](../administration/plugins#free-plugin-terms)). |
 | **Compatibilité** | Un GPU Intel (Arc, Iris Xe, graphiques Core Ultra) ; Windows 11 24H2 ou ultérieur avec le catalogue Windows ML, ou Linux avec le runtime OpenVINO et un fournisseur configuré : [Ce qu'il prend en charge](#support). |
-| **Manifeste du paquet** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU Installez le paquet correspondant à la [version de l’hôte](../administration/plugins.mdx#version-lockstep). |
+| **Manifeste du paquet** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU Installe le paquet correspondant à la [version de l’hôte](../administration/plugins.mdx#version-lockstep). |
 | **Installation** | Depuis le [catalogue de plugins](../administration/plugins#plugin-catalog) : <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span>, confirmer les conditions des plugins gratuits, approuver le plugin. Détails : [Installer et choisir](#install). |
 | **Paramètres** | Voir [Installer et choisir](#install). |
 | **Licence** | CISAL 1.1 · [Conditions d’utilisation](../administration/plugins.mdx#free-plugin-terms) |
@@ -38,17 +38,17 @@ votre confirmation avec l'installation.
 - **Windows** : le fournisseur d'Intel certifié par Microsoft, proposé par le **catalogue Windows ML** sur les ordinateurs dotés d'un
   graphique Intel. *Installer* dans *Administration → Plugins → Accélération GPU* le télécharge via le Microsoft Store (une action
   d'administrateur, auditée). Les modèles compilés sont mis en cache dans le répertoire de données.
-- **Linux** : installez le runtime OpenVINO et le fournisseur OpenVINO d'ONNX Runtime compilé pour la version d'ONNX Runtime de ce
-  ContextIndex (1.32.0), et indiquez sa bibliothèque dans `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. Les
+- **Linux** : installe le runtime OpenVINO et le fournisseur OpenVINO d'ONNX Runtime compilé pour la version d'ONNX Runtime de ce
+  ContextIndex (1.32.0), et indique sa bibliothèque dans `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. Les
   builds d'ONNX Runtime avec OpenVINO publiées par Intel sont destinées à Windows et à des versions plus anciennes d'ONNX Runtime ; un
   fournisseur compilé pour une autre version ne peut pas être chargé (un seul ONNX Runtime par processus) et il est signalé avec la raison.
-- **Docker** : utilisez une image avec le runtime OpenVINO et transmettez `/dev/dri` au conteneur ; indiquez la bibliothèque du fournisseur
+- **Docker** : utilise une image avec le runtime OpenVINO et transmets `/dev/dri` au conteneur ; indique la bibliothèque du fournisseur
   comme ci-dessus.
 
 ## Installer et choisir {#install}
 
-Installez le plugin depuis le catalogue de plugins (il indique s'il convient à cet ordinateur : Windows 11 24H2 et un GPU Intel, ou
-Linux), approuvez-le et activez-le sous *Points d'extension → Accélération matérielle* ; il peut être actif en même temps que les plugins
+Installe le plugin depuis le catalogue de plugins (il indique s'il convient à cet ordinateur : Windows 11 24H2 et un GPU Intel, ou
+Linux), approuve-le et active-le sous *Points d'extension → Accélération matérielle* ; il peut être actif en même temps que les plugins
 NVIDIA et AMD. *Accélération GPU* affiche ensuite les GPU Intel, le composant OpenVINO avec son état et le fournisseur utilisé par
 chaque GPU (automatique, DirectML intégré ou OpenVINO). Lorsqu'OpenVINO ne peut pas exécuter un modèle, DirectML l'exécute sur le même GPU
 et la raison est affichée.

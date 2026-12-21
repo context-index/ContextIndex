@@ -4,7 +4,7 @@ description: Les points de terminaison d'indexation de l'API HTTP de ContextInde
 toc_max_heading_level: 2
 ---
 
-Les exécutions d'indexation récentes et les diagnostics d'indexation des projets que vous pouvez gérer, ainsi que l'annulation d'une exécution. La vue détaillée d'une exécution
+Les exécutions d'indexation récentes et les diagnostics d'indexation des projets que tu peux gérer, ainsi que l'annulation d'une exécution. La vue détaillée d'une exécution
 avec ses durées et son journal se trouve dans le groupe [Supervision](./monitoring) ; dans l'interface web :
 [Tâches d'indexation](../../user-guide/indexing-jobs).
 
@@ -35,7 +35,7 @@ Exécutions d'indexation récentes des projets que l'appelant peut gérer.
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
@@ -189,7 +189,7 @@ Diagnostics d'indexation (par fichier et par étape) des projets que l'appelant 
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `runId` | requête | chaîne (uuid) | non |  | Id de l'exécution d'indexation. |
 | `severity` | requête | chaîne | non |  | Gravité minimale des diagnostics à renvoyer.<br/>Valeurs courantes :<br/>- `info`: Tous les diagnostics.<br/>- `warning`: Avertissements et erreurs.<br/>- `error`: Erreurs uniquement. |
 | `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |

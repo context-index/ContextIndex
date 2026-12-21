@@ -1,6 +1,6 @@
 ---
 title: "contextindex service"
-description: "Enregistrez l'hôte web comme service Windows, service systemd ou daemon launchd, supprimez-le et affichez son état : options, effet de chaque étape, sortie, remarques sur le répertoire de données et codes de sortie."
+description: "Enregistre l'hôte web comme service Windows, service systemd ou daemon launchd, supprime-le et affiche son état : options, effet de chaque étape, sortie, remarques sur le répertoire de données et codes de sortie."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -30,7 +30,7 @@ par défaut sont décrits dans [Exécution en tant que service](../administratio
 | `--name <name>` | Le nom du service. L'unité systemd porte ce nom en minuscules, le label launchd est `local.` suivi de ce nom en minuscules. | `ContextIndex` (unité `contextindex.service`, label `local.contextindex`) |
 | `--account <account>` | Windows : le compte du service, `LocalService`, `NetworkService` ou `LocalSystem`. | `LocalService` |
 | `--user <user>` | Linux et macOS : l'utilisateur système dédié (créé s'il n'existe pas). | Linux `contextindex` ; macOS `_contextindex` |
-| `--no-start` | Enregistrez (et activez) le service sans le démarrer, par exemple pour changer d'abord son compte. | le service est démarré |
+| `--no-start` | Enregistre (et active) le service sans le démarrer, par exemple pour changer d'abord son compte. | le service est démarré |
 
 `--data` est l'option globale de chaque commande ; pour `service install`, elle désigne le répertoire de données **du service**, et non celui sur lequel
 cet appel de la CLI travaille. Toute autre option provoque une erreur (voir [Arguments et options](./index.md#arguments-and-options)). `contextindex service`
@@ -38,9 +38,9 @@ sans `install`, `uninstall` ou `status` affiche la syntaxe ci-dessus et se termi
 
 ## Windows {#windows}
 
-Exécutez la commande dans un terminal **avec élévation de privilèges** (*Exécuter en tant qu'administrateur*). Sans droits d'administrateur, `install` et `uninstall` s'arrêtent avec
+Exécute la commande dans un terminal **avec élévation de privilèges** (*Exécuter en tant qu'administrateur*). Sans droits d'administrateur, `install` et `uninstall` s'arrêtent avec
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
-administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extrayez l'archive de version dans un
+administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extrais l'archive de version dans un
 dossier accessible à l'échelle de la machine, tel que `C:\Program Files\ContextIndex` : le compte du service ne peut généralement pas lire les dossiers d'un profil utilisateur, et la commande
 émet un avertissement lorsque l'hôte web se trouve sous `C:\Users\`.
 
@@ -112,7 +112,7 @@ Wrote /home/ada/contextindex.service. Installing a systemd service needs root; r
 Then: systemctl status contextindex.service; journalctl -u contextindex.service -f (the log shows the one-time setup token of a new installation).
 ```
 
-Indiquez `--web` avec un chemin stable, par exemple le lien `current` de l'[organisation recommandée](../administration/running-as-a-service.md#linux-systemd) :
+Indique `--web` avec un chemin stable, par exemple le lien `current` de l'[organisation recommandée](../administration/running-as-a-service.md#linux-systemd) :
 sans cette option, l'unité pointe vers le dossier versionné depuis lequel la CLI est exécutée, et une mise à jour nécessiterait une nouvelle unité.
 
 ```bash
@@ -150,7 +150,7 @@ l'hôte web se trouve sous `/home` ou `/root`, où l'utilisateur du service peut
 
 En tant que root : `systemctl disable --now contextindex.service`, `rm -f /etc/systemd/system/contextindex.service` et
 `systemctl daemon-reload`. **L'utilisateur du service et le répertoire de
-données sont conservés** (supprimez-les avec `userdel` et `rm -r` lorsque vous n'en avez plus besoin). Sans droits root, la commande affiche les commandes à exécuter avec
+données sont conservés** (supprime-les avec `userdel` et `rm -r` lorsque tu n'en as plus besoin). Sans droits root, la commande affiche les commandes à exécuter avec
 `sudo`.
 
 ### status {#linux-status}
@@ -169,11 +169,11 @@ Service contextindex.service: active (running)
 
 ## macOS (launchd) {#macos}
 
-La commande nécessite les droits **root** : exécutez-la avec `sudo`. Sans droits root, `install` et `uninstall` s'arrêtent avec
+La commande nécessite les droits **root** : exécute-la avec `sudo`. Sans droits root, `install` et `uninstall` s'arrêtent avec
 <span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
-(ou <span class="ci-msg">Removing a launchd daemon needs root. …</span>) et n'écrivent rien. Extrayez l'archive de version sous
-`/opt/contextindex` et indiquez `--web` avec le lien `current` de l'[organisation recommandée](../administration/running-as-a-service.md#macos-launchd) :
-l'utilisateur du service ne peut pas lire les dossiers situés dans votre dossier personnel, et la commande émet un avertissement lorsque l'hôte web se trouve sous `/Users`.
+(ou <span class="ci-msg">Removing a launchd daemon needs root. …</span>) et n'écrivent rien. Extrais l'archive de version sous
+`/opt/contextindex` et indique `--web` avec le lien `current` de l'[organisation recommandée](../administration/running-as-a-service.md#macos-launchd) :
+l'utilisateur du service ne peut pas lire les dossiers situés dans ton dossier personnel, et la commande émet un avertissement lorsque l'hôte web se trouve sous `/Users`.
 
 ```bash
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
@@ -207,8 +207,8 @@ sortie et suggère `launchctl print system/local.contextindex` ainsi que le fich
 ### uninstall {#macos-uninstall}
 
 `launchctl bootout system/local.contextindex` (arrête le daemon proprement et attend son arrêt) et
-`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **L'utilisateur du service, le répertoire de données et le journal sont conservés** (supprimez-les avec
-`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` et `rm -r` lorsque vous n'en avez plus besoin).
+`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **L'utilisateur du service, le répertoire de données et le journal sont conservés** (supprime-les avec
+`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` et `rm -r` lorsque tu n'en as plus besoin).
 
 ### status {#macos-status}
 
@@ -226,16 +226,16 @@ Service local.contextindex: running
 
 ## Installation utilisée par le service {#which-installation}
 
-Le service n'utilise jamais le répertoire de données de **votre** compte utilisateur. `install` indique ce que le service trouvera dans son répertoire de données :
+Le service n'utilise jamais le répertoire de données de **ton** compte utilisateur. `install` indique ce que le service trouvera dans son répertoire de données :
 
 - <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> Sous Windows, la commande
   ajoute que le trousseau de clés de ce dossier est chiffré avec DPAPI pour le compte qui l'a créé : s'il ne s'agit pas du compte du service,
   les utilisateurs doivent se reconnecter et les mots de passe enregistrés des connecteurs de base de données doivent être saisis à nouveau.
 - <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with
-  its own first-run setup.</span> Lorsque votre propre compte possède une installation dans son répertoire de données par défaut, la ligne suivante le précise :
+  its own first-run setup.</span> Lorsque ton propre compte possède une installation dans son répertoire de données par défaut, la ligne suivante le précise :
   <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
-Pour que le service utilise l'installation que vous avez créée de manière interactive, exécutez-le sous votre propre compte avec votre répertoire de données, ou déplacez
+Pour que le service utilise l'installation que tu as créée de manière interactive, exécute-le sous ton propre compte avec ton répertoire de données, ou déplace
 l'installation : [Installation existante](../administration/running-as-a-service.md#existing-installation).
 
 ## Codes de sortie {#exit-codes}

@@ -9,9 +9,9 @@ description: La page de recherche. Les trois modes, le périmètre de recherche,
 
 import Screenshot from '@site/src/components/Screenshot';
 
-La **recherche** trouve des passages de code et de documentation dans tous les projets que vous pouvez lire, dans n'importe quelle langue, et indique pour chacun le fichier
-et les lignes correspondants. Ouvrez <span class="ci-ui" data-key="ObsGroup_search">Recherche</span> dans la barre latérale (adresse `/search`), utilisez le panneau de recherche de la
-[Vue d'ensemble](./overview#the-search-panel), ou choisissez <span class="ci-ui">Voir tous les résultats pour « … »</span> dans la [recherche
+La **recherche** trouve des passages de code et de documentation dans tous les projets que tu peux lire, dans n'importe quelle langue, et indique pour chacun le fichier
+et les lignes correspondants. Ouvre <span class="ci-ui" data-key="ObsGroup_search">Recherche</span> dans la barre latérale (adresse `/search`), utilise le panneau de recherche de la
+[Vue d'ensemble](./overview#the-search-panel), ou choisis <span class="ci-ui">Voir tous les résultats pour « … »</span> dans la [recherche
 globale](./interface#the-global-search).
 
 <Screenshot
@@ -29,8 +29,8 @@ globale](./interface#the-global-search).
   ]}
 />
 
-1. **Requête** (<span class="ci-ui" data-key="SearchPlaceholder">p. ex. comment une commande est-elle annulée ?</span>, jusqu'à 1000 caractères) et <span class="ci-ui" data-key="ObsGroup_search">Recherche</span>. Formulez
-   une question, collez un identifiant, ou combinez les deux.
+1. **Requête** (<span class="ci-ui" data-key="SearchPlaceholder">p. ex. comment une commande est-elle annulée ?</span>, jusqu'à 1000 caractères) et <span class="ci-ui" data-key="ObsGroup_search">Recherche</span>. Formule
+   une question, colle un identifiant, ou combine les deux.
 2. **Mode** : [Hybride, Mots-clés ou Sémantique](#search-modes), avec une explication du mode choisi sur une ligne.
 3. <span class="ci-ui" data-key="ChatScope">Rechercher dans</span> : [périmètre de recherche](#where-to-search).
 4. Les [filtres](#filters) actifs sous forme de pastilles, et <span class="ci-ui" data-key="AiHfFilters">Filtres</span> pour les ouvrir tous.
@@ -41,8 +41,8 @@ globale](./interface#the-global-search).
 7. <span class="ci-ui" data-key="RelatedEntities">Entités associées</span> : <span class="ci-ui" data-key="RelatedEntitiesHint">Entités définies dans les résultats ou référencées par ceux-ci.</span>
 8. <span class="ci-ui" data-key="HowToReadResults">Comment lire les résultats</span> : la légende des badges.
 
-Chaque recherche correspond à un lien : l'adresse contient la requête et tous les choix (`/search?q=…&mode=keyword&project=gin`). Ajoutez-la à vos favoris, partagez-la,
-ou utilisez le bouton de retour du navigateur pour retrouver les résultats précédents. Les valeurs égales aux valeurs par défaut sont omises de l'adresse.
+Chaque recherche correspond à un lien : l'adresse contient la requête et tous les choix (`/search?q=…&mode=keyword&project=gin`). Ajoute-la à tes favoris, partage-la,
+ou utilise le bouton de retour du navigateur pour retrouver les résultats précédents. Les valeurs égales aux valeurs par défaut sont omises de l'adresse.
 
 ## Modes de recherche {#search-modes}
 
@@ -135,7 +135,7 @@ Lorsque la recherche sémantique n'est pas disponible (aucun modèle d'embedding
 effectue une recherche par mots-clés et l'indique : <span class="ci-ui" data-key="DegradedModeTitle">Résultats par mots-clés uniquement</span> — <span class="ci-ui" data-key="DegradedModeText">La recherche sémantique n'est pas disponible ; les
 résultats proviennent donc uniquement de la correspondance par mots-clés. Les identifiants exacts sont toujours trouvés ; les paraphrases et les autres langues peuvent ne pas l'être.</span>, ainsi que
 <span class="ci-ui">La recherche … n'était pas disponible ; la recherche … a été utilisée à la place.</span> Les administrateurs disposent de <span class="ci-ui" data-key="OpenEmbeddingModels">Ouvrir modèles et
-embeddings</span>. Consultez [Modèles et embeddings](./models-and-embeddings).
+embeddings</span>. Consulte [Modèles et embeddings](./models-and-embeddings).
 
 :::
 
@@ -145,7 +145,7 @@ embeddings</span>. Consultez [Modèles et embeddings](./models-and-embeddings).
 |---|---|
 | <span class="ci-ui">Projet actuel (…)</span> | Le dernier projet ouvert (voir [le sélecteur de projet](./interface#the-project-switcher)) ; désactivé tant qu'il n'y en a aucun |
 | <span class="ci-ui" data-key="ChatScopeProjects">Projets sélectionnés</span> | Les projets cochés dans les filtres (ce choix ouvre les filtres) |
-| <span class="ci-ui" data-key="ChatScopeAll">Tous mes projets</span> | Tous les projets que vous pouvez lire |
+| <span class="ci-ui" data-key="ChatScopeAll">Tous mes projets</span> | Tous les projets que tu peux lire |
 
 Le bouton <span class="ci-ui">Projets : …</span> affiche le choix (<span class="ci-ui" data-key="AllProjects">Tous les projets</span> ou les noms), avec <span
 class="ci-ui" data-key="PlusLinked">+ liés</span> lorsque les projets liés sont inclus.
@@ -164,7 +164,7 @@ class="ci-ui" data-key="PlusLinked">+ liés</span> lorsque les projets liés son
   ]}
 />
 
-1. <span class="ci-ui" data-key="DiagRptProjects">Projets</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Vide = tous les projets que vous pouvez lire</span>), chacun avec sa base de données, et <span
+1. <span class="ci-ui" data-key="DiagRptProjects">Projets</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Vide = tous les projets que tu peux lire</span>), chacun avec sa base de données, et <span
    class="ci-ui" data-key="IncludeLinkedProjects">Inclure les projets liés</span> : inclut aussi les projets [liés](./projects#linked-projects) aux projets sélectionnés.
 2. <span class="ci-ui" data-key="DocumentKinds">Types de documents</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">Vide = tous les types</span>) : `markdown`, `text`, `html`, `svg`, `mermaid` et
    tous les langages pris en charge (`csharp`, `sql`, `go`, `python`, `java`, `typescript`, …).
@@ -210,7 +210,7 @@ affiche le nombre de résultats.
    ce document</span> indique que d'autres passages du même fichier correspondent à la recherche.
 
 **La citation** a la forme `project/source/path:lines @ commit`, par exemple `gin/code/tree.go:412-468 @ 73726dc`. C'est le même
-format qu'utilisent le [chat IA](./ai-chat#citations-and-sources) et les outils MCP : vous pouvez donc coller une citation dans un ticket ou un chat et la retrouver
+format qu'utilisent le [chat IA](./ai-chat#citations-and-sources) et les outils MCP : tu peux donc coller une citation dans un ticket ou un chat et la retrouver
 ensuite.
 
 Les **entités associées** à côté des résultats sont les classes, fonctions, tables et autres entités définies dans les
@@ -232,7 +232,7 @@ Les résultats sont paginés (<span class="ci-ui" data-key="SearchResultPages">P
   ]}
 />
 
-Un résultat ouvre le document indexé (`/documents/<id>`), au passage si vous avez utilisé *Ouvrir à la ligne*.
+Un résultat ouvre le document indexé (`/documents/<id>`), au passage si tu as utilisé *Ouvrir à la ligne*.
 
 1. Le nom du fichier avec sa référence à la source (projet, `source/path`, commit, <span class="ci-ui" data-key="Uncommitted">non commité</span>) et les boutons <span
    class="ci-ui" data-key="CopyPath">Copier le chemin</span>, <span class="ci-ui" data-key="CopyCitation">Copier la citation</span>, <span class="ci-ui" data-key="Hierarchy">Hiérarchie</span> (la [hiérarchie de la
@@ -244,10 +244,10 @@ Un résultat ouvre le document indexé (`/documents/<id>`), au passage si vous a
    class="ci-ui" data-key="GxFact_lines">Lignes</span> et taille, <span class="ci-ui" data-key="Branch">Branche</span>, <span class="ci-ui" data-key="Commit">Commit</span>, <span class="ci-ui" data-key="WorkingCopy">Copie de
    travail</span> (<span class="ci-ui" data-key="Committed">Commité</span> ou <span class="ci-ui" data-key="Uncommitted">non commité</span>), <span class="ci-ui" data-key="GxFact_scope">Portée</span>, <span
    class="ci-ui" data-key="ModifiedAt">Modifié</span>, <span class="ci-ui" data-key="IndexedAt">Indexé</span> et le <span class="ci-ui" data-key="AnalysisStatus">Statut de l'analyse</span>.
-4. Le <span class="ci-ui" data-key="Outline">Plan</span> d'un fichier de documentation : ses titres avec leur numérotation et leur ligne ; un clic vous y amène.
+4. Le <span class="ci-ui" data-key="Outline">Plan</span> d'un fichier de documentation : ses titres avec leur numérotation et leur ligne ; un clic t'y amène.
 
-Le contenu est affiché avec les numéros de ligne et le passage mis en évidence. Les fichiers longs se chargent par parties : <span class="ci-ui" data-key="LoadMoreLines">Charger plus (… lignes restantes)</span> à la fin. Lorsque le document n'est plus disponible : <span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou vous n'y avez pas accès.</span> — <span
-class="ci-msg" data-key="DocumentNotFoundHint">Le document a peut-être été supprimé par une exécution d'indexation ultérieure, ou vous n'avez peut-être pas accès à son projet.</span>
+Le contenu est affiché avec les numéros de ligne et le passage mis en évidence. Les fichiers longs se chargent par parties : <span class="ci-ui" data-key="LoadMoreLines">Charger plus (… lignes restantes)</span> à la fin. Lorsque le document n'est plus disponible : <span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou tu n'y as pas accès.</span> — <span
+class="ci-msg" data-key="DocumentNotFoundHint">Le document a peut-être été supprimé par une exécution d'indexation ultérieure, ou tu n'as peut-être pas accès à son projet.</span>
 
 Chaque clic sur le bouton ajoute les 400 lignes suivantes.
 
@@ -268,23 +268,23 @@ Chaque clic sur le bouton ajoute les 400 lignes suivantes.
 
 <Screenshot
   name="search/empty"
-  alt="La page de recherche vide : Que recherchez-vous ? avec l'indication de la touche barre oblique"
+  alt="La page de recherche vide : Que recherches-tu ? avec l'indication de la touche barre oblique"
   marks={[
     {n: 1, region: 'panel'},
     {n: 2, region: 'hint'},
   ]}
 />
 
-Avant la première recherche, la page indique <span class="ci-ui" data-key="SearchEmptyTitle">Que recherchez-vous ?</span> — <span class="ci-ui" data-key="SearchEmptyHint">Recherchez dans la documentation et le
-code dans n'importe quelle langue. Utilisez les filtres pour affiner par projet, type, branche ou chemin.</span> (1), avec l'indication <kbd>/</kbd> (2).
+Avant la première recherche, la page indique <span class="ci-ui" data-key="SearchEmptyTitle">Que recherches-tu ?</span> — <span class="ci-ui" data-key="SearchEmptyHint">Recherche dans la documentation et le
+code dans n'importe quelle langue. Utilise les filtres pour affiner par projet, type, branche ou chemin.</span> (1), avec l'indication <kbd>/</kbd> (2).
 
 ## Messages {#messages}
 
 | Message | Cause | Que faire |
 |---|---|---|
-| <span class="ci-msg" data-key="NoResults">Aucun résultat.</span> · <span class="ci-msg" data-key="NoResultsHint">Essayez avec moins de mots, un autre mode de recherche ou moins de filtres.</span> | Aucune correspondance. | <span class="ci-ui" data-key="LogsReset">Réinitialiser les filtres</span> ou <span class="ci-ui" data-key="TryHybrid">Essayer la recherche hybride</span>, tous deux proposés sur place. |
-| <span class="ci-msg">… projets sur … n'ont pas pu être interrogés – les résultats sont incomplets</span> | La base de données d'un projet n'a pas répondu (PostgreSQL indisponible, fichier verrouillé) ; la raison est indiquée pour chaque projet. | Les résultats des autres projets sont affichés. Vérifiez la [base de connaissances](./projects#knowledge-database) du projet. |
-| <span class="ci-msg" data-key="SearchFailed">La recherche n'a pas pu aboutir</span> · <span class="ci-msg" data-key="SearchFailedHint">Réessayez. Si le problème persiste, vérifiez l'état de l'indexation et les modèles d'embedding.</span> | La recherche a échoué dans son ensemble. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; puis [Tâches d'indexation](./indexing-jobs) et [Modèles et embeddings](./models-and-embeddings). |
+| <span class="ci-msg" data-key="NoResults">Aucun résultat.</span> · <span class="ci-msg" data-key="NoResultsHint">Essaie avec moins de mots, un autre mode de recherche ou moins de filtres.</span> | Aucune correspondance. | <span class="ci-ui" data-key="LogsReset">Réinitialiser les filtres</span> ou <span class="ci-ui" data-key="TryHybrid">Essayer la recherche hybride</span>, tous deux proposés sur place. |
+| <span class="ci-msg">… projets sur … n'ont pas pu être interrogés – les résultats sont incomplets</span> | La base de données d'un projet n'a pas répondu (PostgreSQL indisponible, fichier verrouillé) ; la raison est indiquée pour chaque projet. | Les résultats des autres projets sont affichés. Vérifie la [base de connaissances](./projects#knowledge-database) du projet. |
+| <span class="ci-msg" data-key="SearchFailed">La recherche n'a pas pu aboutir</span> · <span class="ci-msg" data-key="SearchFailedHint">Réessaie. Si le problème persiste, vérifie l'état de l'indexation et les modèles d'embedding.</span> | La recherche a échoué dans son ensemble. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; puis [Tâches d'indexation](./indexing-jobs) et [Modèles et embeddings](./models-and-embeddings). |
 | <span class="ci-msg" data-key="DegradedModeTitle">Résultats par mots-clés uniquement</span> | Aucun modèle d'embedding disponible. | Voir [ci-dessus](#search-modes). |
 
 La première recherche sémantique d'un grand projet SQLite charge ses vecteurs en mémoire et peut prendre quelques secondes ; la page apparaît immédiatement
@@ -292,7 +292,7 @@ et affiche les résultats dès qu'ils sont prêts. Les grands projets sont plus 
 
 ## Cas d'utilisation {#use-cases}
 
-- **Où est-ce implémenté ?** Hybride, une question dans vos propres mots : *comment Gin associe-t-il une route à des paramètres de chemin ?*
+- **Où est-ce implémenté ?** Hybride, une question dans tes propres mots : *comment Gin associe-t-il une route à des paramètres de chemin ?*
 - **Toutes les utilisations d'un identifiant.** Mots-clés, le nom exact : `MudDataGrid`, `ERR_TIMEOUT`, `ConnectionStrings:Default`.
 - **Documentation dans une autre langue.** Sémantique : une question en allemand trouve de la documentation en anglais.
 - **Uniquement l'état commité d'une branche.** Branche `main` et *Exclure les modifications non commitées*.

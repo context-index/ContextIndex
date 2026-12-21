@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Le **journal d'audit** consigne **chaque action qui modifie l'état**, quel qu'en soit l'auteur (utilisateurs, administrateurs, système et son
 planificateur) et quel que soit le canal utilisé (interface web, API HTTP, MCP, ligne de commande), ainsi que les lectures qui concernent la sécurité : exports et téléchargements
-de données. Ouvrez-le dans la barre latérale sous **Administration → Sécurité et audit** (adresse `/admin/audit`). Seuls les administrateurs y ont accès. La
+de données. Ouvre-le dans la barre latérale sous **Administration → Sécurité et audit** (adresse `/admin/audit`). Seuls les administrateurs y ont accès. La
 page s'intitule <span class="ci-ui" data-key="Audit">Journal d'audit</span> : <span class="ci-ui" data-key="AuditSubtitle">Chaque modification et chaque export : qui, quand, comment, ce qui a changé
 (ancien → nouveau) et le résultat.</span>
 
@@ -144,19 +144,19 @@ création d'une nouvelle base de données de gestion vide (la configuration qui 
 
 ## Mener une investigation {#investigate}
 
-- **« Je ne peux pas me connecter. »** Filtrez sur le domaine `login` et le nom d'utilisateur de l'acteur. `login.failed` avec `unknown or disabled user` signifie que le
+- **« Je ne peux pas me connecter. »** Filtre sur le domaine `login` et le nom d'utilisateur de l'acteur. `login.failed` avec `unknown or disabled user` signifie que le
   nom est incorrect ou que le compte est désactivé ; `login.locked-out` signifie 5 mots de passe incorrects (le compte est verrouillé pendant 15 minutes) ;
   `login.second-factor-failed` indique un problème à la seconde étape. Les échecs de connexion unique sont expliqués dans
   [Connexion unique](./single-sign-on#messages-and-solutions), les autres cas dans [Problèmes de connexion](../troubleshooting/sign-in-problems).
-- **« Qui a donné accès à cet utilisateur ? »** Filtrez sur le domaine `permission` et recherchez l'utilisateur dans *Cible*.
-- **« Qui a modifié ce paramètre ? »** Filtrez sur l'action `settings.updated` (ou le domaine de la page, tel que `observability` ou
+- **« Qui a donné accès à cet utilisateur ? »** Filtre sur le domaine `permission` et recherche l'utilisateur dans *Cible*.
+- **« Qui a modifié ce paramètre ? »** Filtre sur l'action `settings.updated` (ou le domaine de la page, tel que `observability` ou
   `notifications`) ; *Détails* affiche l'ancienne et la nouvelle valeur.
-- **« D'où vient cette clé d'API ? »** Filtrez sur `apikey.created` ; l'acteur est le propriétaire.
-- **« Qu'a fait cet agent ? »** Filtrez sur le canal <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> ou <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> ; l'identifiant
+- **« D'où vient cette clé d'API ? »** Filtre sur `apikey.created` ; l'acteur est le propriétaire.
+- **« Qu'a fait cet agent ? »** Filtre sur le canal <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> ou <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> ; l'identifiant
   d'authentification de l'acteur (`apikey:…`, `oauth:…`) désigne la clé ou le client.
-- **Tentatives depuis l'extérieur.** Activez *Échecs uniquement* : de nombreuses entrées `login.failed`, `setup.token-rejected` ou `oauth.token-rejected` provenant
+- **Tentatives depuis l'extérieur.** Active *Échecs uniquement* : de nombreuses entrées `login.failed`, `setup.token-rejected` ou `oauth.token-rejected` provenant
   d'une même adresse IP indiquent des tentatives par tâtonnement. Les limites de fréquence de connexion (10 tentatives par 5 minutes et par adresse client par défaut) et le verrouillage
-  les arrêtent ; consultez [Renforcement de la sécurité](./security-hardening). Pour connaître le contexte d'une requête, recherchez son heure sur la page [Journaux](./logs).
+  les arrêtent ; consulte [Renforcement de la sécurité](./security-hardening). Pour connaître le contexte d'une requête, recherche son heure sur la page [Journaux](./logs).
 
 ## Actions auditées {#audited-actions}
 
