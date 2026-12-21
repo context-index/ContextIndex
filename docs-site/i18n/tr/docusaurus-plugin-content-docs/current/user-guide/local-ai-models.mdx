@@ -297,14 +297,14 @@ Karttaki <span class="ci-ui" data-key="AiGpuDeviceLabel">Cihaz</span> listesi, b
 Bu ikinci, küçük model, harici GPU'yu varsayılan modele bırakmak için tümleşik GPU'ya sabitlenmiştir:
 
 1. <span class="ci-ui">Sabit: Radeon 890M</span> rozeti: modelin kendi cihazı vardır.
-2. Sabitlenen cihaz bu yüklemede kullanılamadı ve kart bunun nedenini belirtir: <span class="ci-ui">Radeon 890M cihazına sabit, RTX
-   5080 üzerinde çalışıyor</span>; burada neden, tümleşik GPU'ya yüklemenin başarısız olmasıdır (<span class="ci-msg">Modelin GPU'ya yüklenmesi başarısız oldu (genellikle
-   yetersiz video belleği)</span>; bu makinenin sürücüsü cihazı reddetti). Planlayıcı zaten yetersiz bellek gördüğünde
-   neden <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Tümleşik GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil,
-   boş sistem belleğidir).</span> olur. Tümleşik GPU, boş sistem belleğinden işletim sistemi için ayrılan pay
-   (belleğin %20'si, en az 2 GB) çıkarıldıktan sonra kalan belleği kullanabilir. <span class="ci-ui" data-key="AiDevChange">Cihazı değiştir</span>, modelin ayarlarını açar; <span class="ci-ui" data-key="AiRtTechnicalDetails">Teknik
-   ayrıntılar</span>, planlayıcının İngilizce ayrıntısını gösterir. Model sabitlemeyi korur ve yeterli
-   boş bellek olduğunda sonraki bir yüklemede yeniden kullanır.
+2. Sabitlenen cihaz bu yüklemede kullanılamadı ve kart bunun nedenini belirtir: <span class="ci-ui">Radeon 890M cihazına sabit, RTX 5080
+   üzerinde çalışıyor</span>; burada neden, planlayıcının yetersiz boş bellek görmesidir:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Tümleşik GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır
+   GPU'nun gördüğü bellek değil, boş sistem belleğidir).</span> Bunun yerine sabitlenen GPU'ya yükleme başarısız olursa kart bu nedeni
+   belirtir. Tümleşik GPU, boş sistem belleğinden işletim sistemi için ayrılan pay (belleğin %20'si, en az 2 GB) çıkarıldıktan sonra kalan
+   belleği kullanabilir. <span class="ci-ui" data-key="AiDevChange">Cihazı değiştir</span>, modelin ayarlarını açar;
+   <span class="ci-ui" data-key="AiRtTechnicalDetails">Teknik ayrıntılar</span>, planlayıcının İngilizce ayrıntısını gösterir. Model
+   sabitlemeyi korur ve yeterli boş bellek olduğunda sonraki bir yüklemede yeniden kullanır.
 3. Sabitlenen GPU'yu gösteren cihaz listesi.
 4. Tek paralel sohbeti olan bir model: <span class="ci-ui" data-key="AiRtOneSlotHint">Aynı anda yalnızca 1 sohbet: sizden veya diğer kullanıcılardan gelen diğer istekler kuyrukta
    bekler.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Paralel sohbetleri artır</span> ayarı açar; ardından bir sohbet daha eklemenin maliyeti gösterilir.
