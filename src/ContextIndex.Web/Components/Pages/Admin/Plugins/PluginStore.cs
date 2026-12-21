@@ -170,7 +170,7 @@ public static class PluginStoreListings
     }
 }
 
-/// <summary>A store action of the ContextIndex Cloud that the cloud section runs (it owns the dialogs): buy, trial, free-license, download, downloads.</summary>
+/// <summary>A store action of the ContextIndex Cloud that the cloud section runs (it owns the dialogs): buy, trial, free-license, download, downloads, link.</summary>
 public sealed record PluginStoreCloudRequest(CloudStoreItem Item, string Action);
 
 /// <summary>What the cloud section knows that the browse view shows: the store of this version, the link and a running purchase.</summary>
@@ -178,8 +178,10 @@ public sealed record PluginStoreCloudRequest(CloudStoreItem Item, string Action)
 /// <param name="OfflineReason">What failed (the cloud's last error), for administrators.</param>
 /// <param name="ManagedPayments">The cloud sells through Stripe Managed Payments: Link (Stripe) is the seller of record, its receipts and tax invoices
 /// come from Link and the tax depends on the buyer's country.</param>
+/// <param name="CanLink">A link to an account can be started now (not linked, none waiting, linking offered): the store's link hint offers it.</param>
+/// <param name="LinkPending">A link to an account waits for its approval: the store's link hint points to the code.</param>
 public sealed record PluginStoreCloudState(CloudStore? Store, bool Linked, bool PurchasePending, bool Offline = false, string? OfflineReason = null,
-    bool ManagedPayments = false);
+    bool ManagedPayments = false, bool CanLink = false, bool LinkPending = false);
 
 /// <summary>
 /// The cloud prices as the store shows them: the amounts in CHF and USD (smallest unit → two decimals, CHF first), per interval (in the page's
@@ -282,4 +284,9 @@ public static class PluginStoreCloudActions
     public const string FreeLicense = "free-license";
     public const string Download = "download";
     public const string Downloads = "downloads";
+    /// <summary>
+    /// Link this server to an account (the store's link hint): the cloud section's device-flow link. Not a usage key of its own: the link is
+    /// counted by the service (commerce.link.*).
+    /// </summary>
+    public const string Link = "link";
 }
