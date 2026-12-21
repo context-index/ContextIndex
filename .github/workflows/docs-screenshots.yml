@@ -1,0 +1,363 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+name: Documentation screenshots
+
+# The documentation screenshots on GitHub-hosted Windows runners (tools/media/README.md, "Screenshots on GitHub Actions"): one job per
+# language and theme in parallel, each runs `media regenerate` for its own variants only, software rendering, as on the maintainers' PCs
+# (Windows: the published images were made on Windows; fonts and Arabic shaping stay the same). A final job merges the registry
+# fragments and pushes the images to the screenshot branch. The registry and the site metadata are never pushed: they are an artifact
+# for a pull request into main. Started by hand only; no stored secrets, only GITHUB_TOKEN, contents: write only in the merge job.
+on:
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: "Languages (comma list of registry codes, or all)"
+        type: string
+        default: "all"
+      themes:
+        description: "Themes (light, dark or both)"
+        type: string
+        default: "light,dark"
+      ids:
+        description: "Only these screenshots (comma list; an entry ending in / or - is a prefix; empty: all)"
+        type: string
+        default: ""
+      exclude:
+        description: "Leave out (comma list like ids; gpu and postgres are the groups a hosted runner cannot take)"
+        type: string
+        default: "gpu,postgres"
+      selection:
+        description: "outdated: outdated, failed and missing variants; full: every selected variant"
+        type: choice
+        options: [outdated, full]
+        default: outdated
+      target:
+        description: "Screenshot branch the images are pushed to"
+        type: choice
+        options: [maintainer/docs-screenshots-trial, docs-screenshots]
+        default: maintainer/docs-screenshots-trial
+
+permissions:
+  contents: read
+
+# One run at a time: two runs would push to the same branch.
+concurrency:
+  group: docs-screenshots
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  # No DPAPI logon session on a hosted runner: disposable keys for the fixture data, diagnostics in the log (tools/media/README.md).
+  CONTEXTINDEX_SHOWCASE_EPHEMERAL_KEYS: "1"
+  Logging__EventLog__LogLevel__Default: "None"
+
+jobs:
+  plan:
+    name: Plan (inputs, matrix)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      ids: ${{ steps.plan.outputs.ids }}
+      selection: ${{ steps.plan.outputs.selection }}
+      target: ${{ steps.plan.outputs.target }}
+      seed: ${{ steps.plan.outputs.seed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Every input is checked against the registry or an allow-list and rebuilt from those constants (scripts/ci/docs-screenshots-plan.py).
+      - name: Check the inputs and plan the jobs
+        id: plan
+        env:
+          IN_LANGUAGES: ${{ inputs.languages }}
+          IN_THEMES: ${{ inputs.themes }}
+          IN_IDS: ${{ inputs.ids }}
+          IN_EXCLUDE: ${{ inputs.exclude }}
+          IN_SELECTION: ${{ inputs.selection }}
+          IN_TARGET: ${{ inputs.target }}
+        run: python3 scripts/ci/docs-screenshots-plan.py >> "$GITHUB_OUTPUT"
+
+  # The admin, workspace and troubleshooting steps need the working installation of the models step (indexed example projects, the
+  # embedding and chat models) in the work folder: built once here, then handed to every job.
+  seed:
+    name: Working installation (models step)
+    needs: plan
+    if: needs.plan.outputs.seed == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Folders and free space
+        shell: pwsh
+        run: |
+          "WORK=$env:RUNNER_TEMP\docs-work" >> $env:GITHUB_ENV
+          "CACHE=$env:RUNNER_TEMP\docs-cache" >> $env:GITHUB_ENV
+          "PostgreSQL of the image: $env:PGROOT, pgvector: $(Test-Path "$env:PGROOT\share\extension\vector.control")"
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
+      - name: Build the media tool and the screenshot generator
+        run: |
+          dotnet build tools/media/ContextIndex.Media -c Release
+          dotnet build tools/showcase -c Release
+      # chat/warmup is the models step's shortest path: it loads the chat model once; the other screenshots ask long questions and wait at
+      # most 300 s for an answer, too short for the CPU of a runner.
+      - name: Models step (one screenshot, kept aside; leaves the working installation in the work folder)
+        shell: pwsh
+        run: |
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          dotnet run --project tools/media/ContextIndex.Media -c Release --no-build -- regenerate --id chat/warmup --lang en --theme light `
+            --work $env:WORK --cache $env:CACHE --output-dir "$env:RUNNER_TEMP\seed-out" --tag seed --no-build --min-free-gb 2 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP\seed.log" | Where-Object { "$_" -match '^\[\d+:\d\d\]|FAILED|^Unhandled' }
+          $exit = $LASTEXITCODE
+          "models step: exit $exit, $([math]::Round($sw.Elapsed.TotalMinutes, 1)) min"
+          if (-not (Test-Path "$env:WORK\data")) { throw "the models step left no working installation ($env:WORK\data)" }
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}
+          # The screenshot itself is not used; what counts is the indexed installation and the downloaded models.
+          if (-not (Select-String -Path "$env:RUNNER_TEMP\seed.log" -Pattern 'chat while the model loads' -Quiet)) { throw 'the models step stopped before the chat models were ready' }
+          exit 0
+      # A tar file: an artifact's zip drops empty folders, and a clone without .git/refs is no repository (the admin step checks the commits).
+      - name: Pack the working installation
+        shell: pwsh
+        run: |
+          tar -cf "$env:RUNNER_TEMP\docs-work.tar" -C $env:WORK data repos
+          if ($LASTEXITCODE) { throw 'packing the work folder failed' }
+          tar -cf "$env:RUNNER_TEMP\docs-models.tar" -C $env:CACHE .
+          if ($LASTEXITCODE) { throw 'packing the models failed' }
+      - name: Upload the working installation
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-work
+          path: ${{ runner.temp }}\docs-work.tar
+          retention-days: 1
+      # The embedding model and the two chat models (2.6 GB): an artifact, not an Actions cache, which would push the caches of the CI and
+      # release workflows out of the repository's 10 GB.
+      - name: Upload the models
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-models
+          path: ${{ runner.temp }}\docs-models.tar
+          compression-level: 0
+          retention-days: 1
+      - name: Upload the models step log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-seed-log
+          path: ${{ runner.temp }}\seed.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  shots:
+    name: Screenshots ${{ matrix.lang }} ${{ matrix.theme }}
+    needs: [plan, seed]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.seed.result == 'success' || needs.seed.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      # The account runs at most 20 jobs at the same time: leave room for CI and release runs.
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: windows-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Folders and free space
+        shell: pwsh
+        run: |
+          "WORK=$env:RUNNER_TEMP\docs-work" >> $env:GITHUB_ENV
+          "CACHE=$env:RUNNER_TEMP\docs-cache" >> $env:GITHUB_ENV
+          "OUT=$env:RUNNER_TEMP\docs-out" >> $env:GITHUB_ENV
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
+      - name: Download the working installation
+        if: needs.seed.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: docs-{work,models}
+          merge-multiple: true
+          path: ${{ runner.temp }}
+      - name: Unpack the working installation
+        if: needs.seed.result == 'success'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:WORK | Out-Null
+          tar -xf "$env:RUNNER_TEMP\docs-work.tar" -C $env:WORK
+          if ($LASTEXITCODE) { throw 'unpacking the work folder failed' }
+          New-Item -ItemType Directory -Force $env:CACHE | Out-Null
+          tar -xf "$env:RUNNER_TEMP\docs-models.tar" -C $env:CACHE
+          if ($LASTEXITCODE) { throw 'unpacking the models failed' }
+          Remove-Item "$env:RUNNER_TEMP\docs-work.tar", "$env:RUNNER_TEMP\docs-models.tar"
+          git -C "$env:WORK\repos\eshop" rev-parse HEAD
+          if ($LASTEXITCODE) { throw 'the cloned example projects are not usable' }
+      # The images of this language and theme from the screenshot branch: the previous images (comparison, preserved files) and the
+      # target of the run. Sparse: only *.<lang>.<theme>.webp is checked out.
+      - name: Check out this variant's images of the screenshot branch
+        shell: pwsh
+        env:
+          LANG_CODE: ${{ matrix.lang }}
+          THEME: ${{ matrix.theme }}
+        run: |
+          # About 1 GB; a connection that hangs is given up after a minute and tried again (one of 18 jobs hit a timeout in the trial).
+          foreach ($attempt in 1..4) {
+            git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch --no-tags --depth 1 origin +refs/heads/docs-screenshots:refs/heads/docs-screenshots
+            if (-not $LASTEXITCODE) { break }
+            if ($attempt -eq 4) { throw 'the screenshot branch could not be fetched' }
+            Start-Sleep -Seconds (20 * $attempt)
+          }
+          git worktree add --no-checkout docs-site/screenshots docs-screenshots
+          git -C docs-site/screenshots sparse-checkout set --no-cone "/img/docs/**/*.$env:LANG_CODE.$env:THEME.webp"
+          git -C docs-site/screenshots checkout
+          "images of $env:LANG_CODE.$env:THEME on the branch: $((Get-ChildItem docs-site/screenshots/img -Recurse -File).Count)"
+      - name: Build the media tool and the screenshot generator
+        run: |
+          dotnet build tools/media/ContextIndex.Media -c Release
+          dotnet build tools/showcase -c Release
+      - name: Regenerate ${{ matrix.lang }} ${{ matrix.theme }}
+        id: regenerate
+        shell: pwsh
+        env:
+          LANG_CODE: ${{ matrix.lang }}
+          THEME: ${{ matrix.theme }}
+          IDS: ${{ needs.plan.outputs.ids }}
+          SELECTION: ${{ needs.plan.outputs.selection }}
+        run: |
+          $media = @('run', '--project', 'tools/media/ContextIndex.Media', '-c', 'Release', '--no-build', '--')
+          $selection = if ($env:SELECTION -eq 'full') { @() } else { @('--outdated', '--missing') }
+          New-Item -ItemType Directory -Force $env:OUT | Out-Null
+          dotnet @media status --id $env:IDS --lang $env:LANG_CODE --theme $env:THEME | Select-Object -First 5
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $peak = 0
+          $job = Start-Job -ScriptBlock { while ($true) { $o = Get-CimInstance Win32_OperatingSystem; [int](100 - 100 * $o.FreePhysicalMemory / $o.TotalVisibleMemorySize); Start-Sleep 30 } }
+          dotnet @media regenerate @selection --id $env:IDS --lang $env:LANG_CODE --theme $env:THEME --work $env:WORK --cache $env:CACHE `
+            --target docs-site/screenshots --min-free-gb 2 --no-build 2>&1 |
+            Tee-Object -FilePath "$env:OUT\regenerate.log" | Where-Object { "$_" -match '^\[\d+:\d\d\]|FAILED|^Unhandled|^generator' }
+          $exit = $LASTEXITCODE
+          $peak = (Receive-Job $job | Measure-Object -Maximum).Maximum; Stop-Job $job
+          Get-Content "$env:OUT\regenerate.log" | Select-String -Pattern '^(plan:|regenerated:|preserved:|failed:|skipped|  FAILED|nothing)' | ForEach-Object { $_.Line.Substring(0, [math]::Min(400, $_.Line.Length)) }
+          "regenerate: exit $exit, $([math]::Round($sw.Elapsed.TotalMinutes, 1)) min, RAM peak $peak%"
+          dotnet @media status --id $env:IDS --lang $env:LANG_CODE --theme $env:THEME | Select-Object -First 5
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}
+          "exit=$exit" >> $env:GITHUB_OUTPUT
+          exit 0
+      # The fragment for the merge: the images this run changed, its registry and site metadata, the log and the run journal.
+      - name: Collect the fragment
+        if: always() && steps.regenerate.outcome != 'skipped'
+        shell: pwsh
+        env:
+          LANG_CODE: ${{ matrix.lang }}
+          THEME: ${{ matrix.theme }}
+        run: |
+          New-Item -ItemType Directory -Force "$env:OUT\images" | Out-Null
+          $changed = git -C docs-site/screenshots status --porcelain --untracked-files=all | ForEach-Object { $_.Substring(3) } | Where-Object { $_ -like 'img/docs/*.webp' }
+          foreach ($file in $changed) {
+            $to = Join-Path "$env:OUT\images" $file
+            New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
+            Copy-Item -LiteralPath (Join-Path docs-site/screenshots $file) -Destination $to
+          }
+          "changed images: $(@($changed).Count)"
+          Copy-Item tools/media/screenshots/screenshots.registry.json, docs-site/src/data/screenshots.json $env:OUT
+          if (Test-Path "$env:WORK\media-run\run-journal.jsonl") { Copy-Item "$env:WORK\media-run\run-journal.jsonl" $env:OUT }
+          @{ lang = $env:LANG_CODE; theme = $env:THEME } | ConvertTo-Json -Compress | Set-Content "$env:OUT\fragment.json"
+      - name: Upload the fragment
+        if: always() && steps.regenerate.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-${{ matrix.lang }}-${{ matrix.theme }}
+          path: ${{ runner.temp }}\docs-out
+          retention-days: 7
+      - name: Variants failed
+        if: steps.regenerate.outputs.exit != '0'
+        shell: pwsh
+        run: |
+          "media regenerate ended with exit code $env:EXIT_CODE: see regenerate.log in the fragment artifact (failed variants are marked in its registry)"
+          exit 1
+        env:
+          EXIT_CODE: ${{ steps.regenerate.outputs.exit }}
+
+  merge:
+    name: Merge and push the images
+    needs: [plan, shots]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.shots.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Download the fragments
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: shots-*
+          path: ${{ runner.temp }}/fragments
+      - name: Merge the registry and the site metadata, collect the images
+        run: python3 scripts/ci/docs-screenshots-merge.py --fragments "$RUNNER_TEMP/fragments" --images "$RUNNER_TEMP/branch" --lists "$RUNNER_TEMP/lists"
+      - name: Status of the merged registry
+        continue-on-error: true
+        run: |
+          dotnet build tools/media/ContextIndex.Media -c Release
+          dotnet run --project tools/media/ContextIndex.Media -c Release --no-build -- index
+          dotnet run --project tools/media/ContextIndex.Media -c Release --no-build -- status | head -20
+          dotnet run --project tools/media/ContextIndex.Media -c Release --no-build -- validate | tail -20
+      # For a pull request into main (the registry, its index and the site metadata are never pushed by this workflow).
+      - name: Upload the merged registry and site metadata
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-screenshots-registry
+          path: |
+            tools/media/screenshots/screenshots.registry.json
+            tools/media/screenshots/SCREENSHOT_INDEX.md
+            docs-site/src/data/screenshots.json
+          retention-days: 30
+      # One commit per language on top of the target branch (or of docs-screenshots when the trial branch does not exist yet). Only the
+      # listed images are staged: the clone has no files checked out, its index is the branch's tree.
+      - name: Push the images
+        env:
+          TARGET: ${{ needs.plan.outputs.target }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TARGET" in
+            docs-screenshots) branch=docs-screenshots ;;
+            maintainer/docs-screenshots-trial) branch=maintainer/docs-screenshots-trial ;;
+            *) echo "unknown target branch"; exit 1 ;;
+          esac
+          repo="$RUNNER_TEMP/branch"
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          base=docs-screenshots
+          if git ls-remote --exit-code --heads "$url" "refs/heads/$branch" > /dev/null; then base="$branch"; fi
+          git -C "$repo" init -q
+          git -C "$repo" fetch -q --no-tags --depth 1 --filter=blob:none "$url" "+refs/heads/$base:refs/remotes/origin/base"
+          git -C "$repo" reset -q --soft origin/base
+          git -C "$repo" read-tree origin/base
+          git -C "$repo" config user.name "github-actions[bot]"
+          git -C "$repo" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commits=0
+          for list in "$RUNNER_TEMP"/lists/*.list; do
+            [ -e "$list" ] || continue
+            lang=$(basename "$list" .list)
+            GIT_LITERAL_PATHSPECS=1 git -C "$repo" add --pathspec-from-file="$list"
+            if git -C "$repo" diff --cached --quiet; then echo "$lang: no image changed"; continue; fi
+            echo "$lang: $(git -C "$repo" diff --cached --name-only | wc -l) images"
+            git -C "$repo" commit -q -m "Documentation screenshots ($lang) from run $GITHUB_RUN_ID of $GITHUB_SHA"
+            commits=$((commits + 1))
+          done
+          if [ "$commits" = 0 ]; then echo "nothing to push"; exit 0; fi
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -C "$repo" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push -q "$url" "HEAD:refs/heads/$branch"
+          echo "pushed $commits commit(s) to $branch (base $base): $(git -C "$repo" rev-parse HEAD)"
