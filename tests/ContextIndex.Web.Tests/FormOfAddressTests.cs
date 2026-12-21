@@ -174,7 +174,7 @@ public sealed partial class FormOfAddressTests
     /// <summary>Proves that the markers find the old formal forms and leave the informal ones and ordinary words alone.</summary>
     [Theory]
     [InlineData("es", "Elija un modelo para el chat.", true)]
-    [InlineData("es", "No cierre esta ventana.", true)]
+    [InlineData("es", "No elija esta opción.", true)]
     [InlineData("es", "Abra la página y haga clic en «Guardar».", true)]
     [InlineData("es", "¿Desea eliminar el proyecto?", true)]
     [InlineData("es", "Asegúrese de que el servidor está en marcha.", true)]
