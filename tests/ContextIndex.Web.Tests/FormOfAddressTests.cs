@@ -111,7 +111,7 @@ public sealed partial class FormOfAddressTests
     ];
 
     private static string Imperatives(string[] words) =>
-        SentenceStart + @"(?:(?-i:" + string.Join("|", words) + @")|(?-i:No|Não|Non|Nunca)\s+(?-i:" + string.Join("|", words.Select(w => w.ToLowerInvariant())) + @"))(?!\p{L})";
+        SentenceStart + @"(?:(?-i:" + string.Join("|", words) + @")|(?-i:No|Não|Non|Nunca)\s+(?:(?:o|a|os|as|lo|la|los|las|le|les|lhe|lhes|se|me|nos|te|ti|ci|vi|gli|ne)\s+)?(?-i:" + string.Join("|", words.Select(w => w.ToLowerInvariant())) + @"))(?!\p{L})";
 
     /// <summary>
     /// The formal markers of each language: words that only the formal register uses. Words that are also the third person of a
@@ -242,6 +242,8 @@ public sealed partial class FormOfAddressTests
     [InlineData("pt", "Não feche esta janela.", true)]
     [InlineData("pt", "Por favor, aguarde.", true)]
     [InlineData("pt", "- Exija TLS e prefira chaves de acesso. Nunca publique as portas.", true)]
+    [InlineData("pt", "Não o coloque em scripts.", true)]
+    [InlineData("pt", "Não o coloques em scripts.", false)]
     [InlineData("pt", "Guarde a chave e aceite-a no cliente.", true)]
     [InlineData("pt", "O servidor recusou o pedido. Peça a um administrador que instale e ative o plugin.", true)]
     [InlineData("pt", "Abre a página e clica em «Guardar». Instala-o e certifica-te de que o servidor está em execução.", false)]

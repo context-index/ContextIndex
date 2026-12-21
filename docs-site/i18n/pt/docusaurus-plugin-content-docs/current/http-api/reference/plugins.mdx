@@ -12,7 +12,7 @@ Os endpoints do grupo *Plugins*. Como ler esta página: [Referência da API](../
 |---|---|---|
 | [`GET /api/v1/ui-contributions`](#get-ui-contributions) | As contribuições dos plugins para a interface que o chamador vê agora (páginas, secções, cartões, elementos da barra superior, secções de definições, temas). | Leitura |
 | [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | O conteúdo de uma página, secção, cartão ou elemento da barra superior: títulos, textos, valores, tabelas, barras, avisos, ligações e botões. | Leitura |
-| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Uma secção de definições de um plugin: os seus campos, opções e valores guardados (os seus ou, para os administradores, os da instalação). | Leitura |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Uma secção de definições de um plugin: os seus campos, opções e valores guardados (os teus ou, para os administradores, os da instalação). | Leitura |
 | [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Alterar uma secção de definições de um plugin (apenas valores que o seu formulário oferece; os campos omitidos mantêm os seus valores). | Sessão |
 | [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Transferir o ficheiro gerado por um botão de um plugin (a ligação no resultado da ação). | Leitura |
 | [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Premir um botão do conteúdo de uma contribuição (apenas os botões que o seu conteúdo oferece agora). | Sessão |
@@ -64,7 +64,7 @@ key é '&lt;plugin id>/&lt;extension id>/&lt;contribution id>'. failed é true q
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 
 **Respostas**
 
@@ -86,7 +86,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
 
-Uma secção de definições de um plugin: os seus campos, opções e valores guardados (os seus ou, para os administradores, os da instalação).
+Uma secção de definições de um plugin: os seus campos, opções e valores guardados (os teus ou, para os administradores, os da instalação).
 
 | | |
 |---|---|
@@ -289,7 +289,7 @@ Um campo de definições.
 | `step` | número (double), anulável | não | Números: o passo entre os valores permitidos, contado a partir do menor valor (ou 0); p. ex. 1 para números inteiros (null: qualquer valor). |
 | `unit` | cadeia de caracteres, anulável | não | Números: a unidade mostrada após o campo e lida com ele pelos leitores de ecrã ("tokens", "%", "MB"; no máximo 24 caracteres). |
 | `maxLength` | inteiro (int32), anulável | não | Textos: o valor mais longo (de 1 a 2000 caracteres; predefinição 200). |
-| `pattern` | cadeia de caracteres, anulável | não | Textos: uma expressão regular .NET à qual o valor completo tem de corresponder, p. ex. [A-Z]\{3\} (no máximo 200 caracteres; descreva o formato na ajuda). |
+| `pattern` | cadeia de caracteres, anulável | não | Textos: uma expressão regular .NET à qual o valor completo tem de corresponder, p. ex. [A-Z]\{3\} (no máximo 200 caracteres; descreve o formato na ajuda). |
 | `required` | booleano | não | Números e textos: um valor vazio é recusado. |
 
 ### `TopBarSettingOption` {#schema-topbarsettingoption}
