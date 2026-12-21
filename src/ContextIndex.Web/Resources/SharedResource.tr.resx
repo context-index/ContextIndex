@@ -6988,8 +6988,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel dosyaları (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Görseller (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF dosyaları</value></data>
-  <data name="AttachmentPdfPreviousReader" xml:space="preserve"><value>Önceki PDF okuyucusunu kullan</value></data>
-  <data name="AttachmentPdfPreviousReaderHint" xml:space="preserve"><value>Kapalı (önerilir): her PDF dosyası bellek, süre ve sayfa sınırları olan ayrı bir işlemde okunur; böylece hasarlı bir dosya ContextIndex'i durduramaz. Açık: ContextIndex içindeki önceki okuyucu, bu sürümde kullanılabilir. Bir değişiklik dizine eklenmiş tüm PDF dosyalarını yeniden okur.</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>PDF dosyalarını ayrı bir işlemde oku</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Kapalı (varsayılan): PDF dosyaları ContextIndex içinde okunur. Açık: her PDF dosyası, ContextIndex Engine'in PDF okuyucusu tarafından bellek, süre ve sayfa sınırları olan kendi işleminde okunur; böylece hasarlı bir dosya ContextIndex'i durduramaz, ancak PDF dosyalarının dizine eklenmesi çok daha yavaşlar. Bir değişiklik dizine eklenmiş tüm PDF dosyalarını yeniden okur.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint dosyaları (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Word dosyaları (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Excel çalışma kitabı</value></data>

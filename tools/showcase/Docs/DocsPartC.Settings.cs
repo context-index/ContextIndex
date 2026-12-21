@@ -58,7 +58,7 @@ public sealed partial class DocsPartC
             await DetailAsync(page, variant, "settings/attachments", "section.ci-section:has(#settings-attachments-pdf)", new Regions
             {
                 { "pdf", "div.ci-stack-sm:has(#settings-attachments-pdf)" },
-                { "pdf-previous-reader", "label:has(#settings-attachments-pdf-previous-reader)" },
+                { "pdf-engine-reader", "label:has(#settings-attachments-pdf-engine-reader)" },
                 { "timeout", ".ci-field:has(#settings-attachments-timeout)" },
             });
             await page.Locator("[data-ui-id='admin.settings.tab.indexing-search']").ClickAsync();

@@ -5,17 +5,17 @@
 namespace ContextIndex.Core.Indexing;
 
 /// <summary>
-/// Which reader the PDF analyzer of a host uses (<see cref="Settings.SystemSettings.AttachmentPdfPreviousReader"/>): the engine's reader in a
-/// helper process (default), or the previous in-process reader, kept switchable for one release. One instance per host (a singleton); the
+/// Which reader the PDF analyzer of a host uses (<see cref="Settings.SystemSettings.AttachmentPdfEngineReader"/>): the in-process reader
+/// (default), or the engine's reader, which reads every file in a helper process with limits. One instance per host (a singleton); the
 /// settings store sets it whenever it reads or saves the settings.
 /// </summary>
 public sealed class PdfReaderSelection
 {
-    private volatile bool usePrevious;
+    private volatile bool useEngine;
 
-    public bool UsePreviousReader
+    public bool UseEngineReader
     {
-        get => usePrevious;
-        set => usePrevious = value;
+        get => useEngine;
+        set => useEngine = value;
     }
 }

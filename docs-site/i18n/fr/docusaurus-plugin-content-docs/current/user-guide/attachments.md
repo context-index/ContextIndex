@@ -34,24 +34,23 @@ qu'une recherche trouve ses mots.
 
 ## Comment les fichiers PDF sont lus {#pdf-reader}
 
-ContextIndex lit chaque fichier PDF dans un processus propre de courte durée (le lecteur PDF de ContextIndex Engine), avec des limites de
-mémoire (1 Go), de temps (la limite de temps par fichier), de pages (10 000) et de texte (8 millions de caractères). Un fichier endommagé ou
-malveillant ne peut donc pas arrêter le serveur : le fichier est listé comme
-<span class="ci-ui" data-key="FileLimitReason_unreadable">Illisible</span> avec la limite ou le problème (par exemple une arborescence de
-pages ou des dessins imbriqués plus profondément que le lecteur ne les suit), et le fichier suivant est lu. Au plus deux fichiers PDF sont
-lus en même temps.
+Par défaut, ContextIndex lit les fichiers PDF dans son propre processus.
+<span class="ci-ui" data-key="AttachmentPdfEngineReader">Lire les fichiers PDF dans un processus séparé</span> lit plutôt chaque fichier PDF
+avec le lecteur PDF de ContextIndex Engine, dans un processus propre de courte durée avec des limites de mémoire (1 Go), de temps (la limite de
+temps par fichier), de pages (10 000) et de texte (8 millions de caractères). Un fichier endommagé ou malveillant ne peut alors pas arrêter le
+serveur : le fichier est listé comme <span class="ci-ui" data-key="FileLimitReason_unreadable">Illisible</span> avec la limite ou le problème
+(par exemple une arborescence de pages ou des dessins imbriqués plus profondément que le lecteur ne les suit), et le fichier suivant est lu.
+Au plus deux fichiers PDF sont lus en même temps.
 
-Par rapport à l'ancien lecteur :
+Le processus séparé coûte du temps : sur un dossier de 200 petits fichiers PDF, l'indexation a pris environ 16 fois plus de temps qu'avec le
+lecteur intégré au processus. Activez-le là où les fichiers PDF proviennent de sources auxquelles vous ne faites pas confiance. Un changement
+relit une fois tous les fichiers PDF indexés. Avec le processus séparé :
 
-- Un fichier PDF de plus de 10 000 pages ou de 8 millions de caractères de texte n'est pas indexé (l'ancien lecteur en indexait la première
-  partie).
+- Un fichier PDF de plus de 10 000 pages ou de 8 millions de caractères de texte n'est pas indexé (le lecteur intégré au processus en indexe
+  la première partie).
 - Les pages sans texte (pages numérisées) ne forment pas de partie propre ; le nombre de pages de la pièce jointe est celui de sa dernière
   page avec du texte. L'auteur, le sujet et la version PDF du fichier ne sont pas enregistrés.
-- Un fichier comportant une page endommagée est ignoré comme illisible (l'ancien lecteur omettait seulement cette page).
-
-<span class="ci-ui" data-key="AttachmentPdfPreviousReader">Utiliser l'ancien lecteur PDF</span> revient à l'ancien lecteur, qui lit dans
-le processus du serveur. Il reste disponible dans cette version, puis il est supprimé. Un changement relit une fois tous les fichiers PDF
-indexés.
+- Un fichier comportant une page endommagée est ignoré comme illisible (le lecteur intégré au processus omet seulement cette page).
 
 ## Ce qui est indexé {#what-is-indexed}
 
@@ -152,7 +151,7 @@ Administration → Paramètres → <span class="ci-ui" data-key="Attachments">Pi
 | <span class="ci-ui" data-key="AttachmentsEnabled">Indexer les pièces jointes</span> | activé | désactivé supprime les pièces jointes indexées lors de la prochaine exécution |
 | Fichiers PDF, Word, PowerPoint, Excel, images : activé/désactivé et <span class="ci-ui" data-key="AttachmentMaxSize">Taille maximale</span> | activé : 100, 50, 200, 50, 25 Mo | de 1 Mo à 4 Go |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Aussi dans les dossiers de code</span> | désactivé | |
-| <span class="ci-ui" data-key="AttachmentPdfPreviousReader">Utiliser l'ancien lecteur PDF</span> | désactivé | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Lire les fichiers PDF dans un processus séparé</span> | désactivé | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Délai maximal par fichier</span> | 120 s | de 10 à 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validité des liens de téléchargement</span> | 10 min | de 1 à 60 min |
 
