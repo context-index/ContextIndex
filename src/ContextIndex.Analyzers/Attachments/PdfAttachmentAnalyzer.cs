@@ -17,6 +17,8 @@ namespace ContextIndex.Analyzers.Attachments;
 /// reading order (right-to-left lines in logical order, see <see cref="RightToLeftText"/>). The file is read from its stream page by page (only one page's content at a time is extracted); password-protected files are
 /// skipped (<see cref="BinarySkipReasons.Encrypted"/>), malformed files are skipped as unreadable. Pages without a text layer (scans) keep their
 /// header line only; text recognition is not part of this analyzer.
+/// <para>The previous reader, in-process: <see cref="EnginePdfAnalyzer"/> reads PDF files with the engine's reader and uses this one only while
+/// the setting <c>AttachmentPdfPreviousReader</c> is on (kept for one release, then removed).</para>
 /// </summary>
 public sealed class PdfAttachmentAnalyzer : AttachmentAnalyzerBase
 {

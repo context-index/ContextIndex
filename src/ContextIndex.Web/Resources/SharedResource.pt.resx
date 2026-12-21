@@ -6988,6 +6988,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Ficheiros Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Imagens (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Ficheiros PDF</value></data>
+  <data name="AttachmentPdfPreviousReader" xml:space="preserve"><value>Utilizar o leitor de PDF anterior</value></data>
+  <data name="AttachmentPdfPreviousReaderHint" xml:space="preserve"><value>Desativado (recomendado): cada ficheiro PDF é lido num processo separado com limites de memória, tempo e páginas, para que um ficheiro danificado não possa parar o ContextIndex. Ativado: o leitor anterior dentro do ContextIndex, disponível nesta versão. Uma alteração volta a ler todos os ficheiros PDF indexados.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Ficheiros PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Ficheiros Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Livro do Excel</value></data>

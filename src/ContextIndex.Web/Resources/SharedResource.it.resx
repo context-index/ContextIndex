@@ -6988,6 +6988,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>File Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Immagini (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>File PDF</value></data>
+  <data name="AttachmentPdfPreviousReader" xml:space="preserve"><value>Usa il lettore PDF precedente</value></data>
+  <data name="AttachmentPdfPreviousReaderHint" xml:space="preserve"><value>Disattivato (consigliato): ogni file PDF viene letto in un processo separato con limiti di memoria, tempo e pagine, così un file danneggiato non può fermare ContextIndex. Attivato: il lettore precedente all'interno di ContextIndex, disponibile in questa versione. Una modifica rilegge tutti i file PDF indicizzati.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>File PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>File Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Cartella di lavoro Excel</value></data>

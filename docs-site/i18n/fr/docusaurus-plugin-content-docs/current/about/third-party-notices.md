@@ -14,6 +14,8 @@ licences. La liste faisant autorité est
 
 ContextIndex est à source disponible sous la licence ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Il utilise les composants tiers suivants :
 
+> This product contains ContextIndex Engine, copyright © 2026 Husam Ebish, used under the ContextIndex Engine Source Available License 1.0.
+
 | Composant | Licence | Utilisation |
 |---|---|---|
 | .NET, ASP.NET Core, EF Core, Microsoft.Data.Sqlite, System.Numerics.Tensors | MIT | environnement d'exécution, web, persistance |
@@ -26,6 +28,7 @@ ContextIndex est à source disponible sous la licence ContextIndex Source Availa
 | ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | codes QR des liens de don sur la page *Soutenir ContextIndex*, encodés localement |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | codes à usage unique basés sur le temps (RFC 6238) des applications d'authentification, calculés localement |
 | YamlDotNet | MIT | en-tête front matter |
+| ContextIndex Engine 0.1.0-preview.1: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | texte des pièces jointes PDF, lu dans un processus séparé avec des limites |
 | AngleSharp | MIT | analyse syntaxique HTML/SVG |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | analyse C# |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | analyse syntaxique T-SQL |
