@@ -21,21 +21,21 @@ Windows, macOS ve Linux için temel GPU desteği çekirdeğe dahildir. Üreticiy
 
 ## Ana makine kurulumu
 
-Üreticinin sağlayıcısını kullanmak için eklenti mağazasından ilgili paketi kurun ve çalışma ortamını kurun veya yapılandırın. Vektör modelinin [donanım sekmesinde](../user-guide/models-and-embeddings.mdx#hardware) GPU veya CoreML seçin. Yerel sohbet hızlandırmasını otomatik olarak ayarlayıp modeli yeniden yükleyin. Farklı bir yerel sohbet motoru kurduğunuzda ana makineyi yeniden başlatın.
+Üreticinin sağlayıcısını kullanmak için eklenti mağazasından ilgili paketi kur ve çalışma ortamını kur veya yapılandır. Vektör modelinin [donanım sekmesinde](../user-guide/models-and-embeddings.mdx#hardware) GPU veya CoreML seç. Yerel sohbet hızlandırmasını otomatik olarak ayarlayıp modeli yeniden yükle. Farklı bir yerel sohbet motoru kurduğunda ana makineyi yeniden başlat.
 
-Yerel Linux x64 sisteminde dağıtımınızın sürücüsünü kurun. Lisansı kabul ettiğinizde NVIDIA paketi vektörler için CUDA 13, sohbet için ayrı bir CUDA 12 çalışma ortamı kurar. AMD için ROCm, Intel için OpenVINO ve ONNX Runtime ile uyumlu bir sağlayıcı eklentisi gerekir.
+Yerel Linux x64 sisteminde dağıtımının sürücüsünü kur. Lisansı kabul ettiğinde NVIDIA paketi vektörler için CUDA 13, sohbet için ayrı bir CUDA 12 çalışma ortamı kurar. AMD için ROCm, Intel için OpenVINO ve ONNX Runtime ile uyumlu bir sağlayıcı eklentisi gerekir.
 
-**`gpu-nvidia` / `gpu-amd` (ROCm)** — Linux üzerinde Docker’ı NVIDIA Container Toolkit ile yapılandırın. AMD için RENDER_GID ve VIDEO_GID değerlerini `/dev/dri/renderD*` ve `/dev/kfd` aygıtlarının sahibi olan grup kimliklerine ayarlayın.
+**`gpu-nvidia` / `gpu-amd` (ROCm)** — Linux üzerinde Docker’ı NVIDIA Container Toolkit ile yapılandır. AMD için RENDER_GID ve VIDEO_GID değerlerini `/dev/dri/renderD*` ve `/dev/kfd` aygıtlarının sahibi olan grup kimliklerine ayarla.
 
-NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
+NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekle. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seç.
 
-**Yalnızca CUDA olan kapsayıcılar (Kaggle, Docker’ın varsayılanı `compute,utility`).** `graphics` yeteneği olmadan Vulkan destekli GPU yoktur, ancak CUDA çalışır. NVIDIA hızlandırma paketi kuruluysa ContextIndex gömmeleri paketin CUDA sağlayıcısında planlar ve sohbet modellerini paketin llama.cpp CUDA yapısıyla yükler; sığan tüm katmanları, hiçbir Vulkan sürücüsü gerekmeden GPU’ya aktarır. Paketin iki bileşenini de (CUDA çalışma zamanı ve llama.cpp CUDA yapısı) kurun ve sohbet yapısı kurulduktan sonra ana makineyi bir kez yeniden başlatın. Donanım sayfaları kullanılan yolu gösterir (örneğin `CUDA, NVIDIA acceleration paketi üzerinden`). Sağlayıcı çalışamazsa model CPU’da kalır ve nedeni gösterilir.
+**Yalnızca CUDA olan kapsayıcılar (Kaggle, Docker’ın varsayılanı `compute,utility`).** `graphics` yeteneği olmadan Vulkan destekli GPU yoktur, ancak CUDA çalışır. NVIDIA hızlandırma paketi kuruluysa ContextIndex gömmeleri paketin CUDA sağlayıcısında planlar ve sohbet modellerini paketin llama.cpp CUDA yapısıyla yükler; sığan tüm katmanları, hiçbir Vulkan sürücüsü gerekmeden GPU’ya aktarır. Paketin iki bileşenini de (CUDA çalışma zamanı ve llama.cpp CUDA yapısı) kur ve sohbet yapısı kurulduktan sonra ana makineyi bir kez yeniden başlat. Donanım sayfaları kullanılan yolu gösterir (örneğin `CUDA, NVIDIA acceleration paketi üzerinden`). Sağlayıcı çalışamazsa model CPU’da kalır ve nedeni gösterilir.
 
-AMD profili ana makinedeki ROCm dizinini `/opt/rocm` yoluna salt okunur bağlar. Farklı konumlar için `ROCM_PATH` değerini ayarlayın. Kitaplıklar kapsayıcı dağıtımıyla uyumlu olmalıdır. Uyumlu MIGraphX eklentisini `/opt/rocm/lib` altına yerleştirin veya kapsayıcı içindeki mutlak yolunu belirtin.
+AMD profili ana makinedeki ROCm dizinini `/opt/rocm` yoluna salt okunur bağlar. Farklı konumlar için `ROCM_PATH` değerini ayarla. Kitaplıklar kapsayıcı dağıtımıyla uyumlu olmalıdır. Uyumlu MIGraphX eklentisini `/opt/rocm/lib` altına yerleştir veya kapsayıcı içindeki mutlak yolunu belirt.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
 
-Varsayılan konteyner CPU kullanır. AMD veya Intel için aşağıdaki komutla işleme aygıtına erişim verin. NVIDIA için gpu-nvidia profilini NVIDIA Container Toolkit ve ana sistemin Vulkan ICD sürücüsüyle kullanın. Her iki profil de üretici paketi olmadan gömme hesaplar.
+Varsayılan konteyner CPU kullanır. AMD veya Intel için aşağıdaki komutla işleme aygıtına erişim ver. NVIDIA için gpu-nvidia profilini NVIDIA Container Toolkit ve ana sistemin Vulkan ICD sürücüsüyle kullan. Her iki profil de üretici paketi olmadan gömme hesaplar.
 
 ```sh
 export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
@@ -50,7 +50,7 @@ export VIDEO_GID=$(stat -c %g /dev/kfd)
 docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
 ```
 
-Modeli yükledikten sonra donanım tanılamasında etkin sağlayıcıyı ve GPU’ya aktarılan katman sayısını kontrol edin. WSL 2 NVIDIA aygıtını gösterse bile ONNX Runtime kullanılabilir GPU bulamayabilir. CPU’ya geçiş her model için ayrı gösterilir.
+Modeli yükledikten sonra donanım tanılamasında etkin sağlayıcıyı ve GPU’ya aktarılan katman sayısını kontrol et. WSL 2 NVIDIA aygıtını gösterse bile ONNX Runtime kullanılabilir GPU bulamayabilir. CPU’ya geçiş her model için ayrı gösterilir.
 
 ```sh
 curl -fsS "http://127.0.0.1:${CONTEXTINDEX_GPU_PORT:-5184}/api/v1/health" | jq .embeddingDevices

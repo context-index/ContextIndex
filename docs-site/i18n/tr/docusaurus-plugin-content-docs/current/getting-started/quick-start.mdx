@@ -1,6 +1,6 @@
 ---
 title: "Hızlı başlangıç"
-description: "İndirmeden ilk aramaya ve ilk kodlama ajanı bağlantısına: indirin, başlatın, yöneticiyi oluşturun, bir projeyi dizinleyin, arama yapın, MCP üzerinden bağlanın."
+description: "İndirmeden ilk aramaya ve ilk kodlama ajanı bağlantısına: indir, başlat, yöneticiyi oluştur, bir projeyi dizinle, arama yap, MCP üzerinden bağlan."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,13 +9,13 @@ description: "İndirmeden ilk aramaya ve ilk kodlama ajanı bağlantısına: ind
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Bu sayfa en kısa yolu izler: kendi makinenizde sürüm arşivi, SQLite ve Yerel mod. Adımlar yaklaşık beş dakika sürer;
+Bu sayfa en kısa yolu izler: kendi makinende sürüm arşivi, SQLite ve Yerel mod. Adımlar yaklaşık beş dakika sürer;
 büyük depolarda dizinleme daha uzun sürer (küçük bir depo için birkaç saniye, 6.000 dosyalı bir depo için yaklaşık üç dakika).
-Docker için [Docker ve Docker Compose](../installation/docker) sayfasına; bir platformla ilgili tüm ayrıntılar için [Kurulum](../installation/) bölümüne bakın.
+Docker için [Docker ve Docker Compose](../installation/docker) sayfasına; bir platformla ilgili tüm ayrıntılar için [Kurulum](../installation/) bölümüne bak.
 
-## 1. İndirin {#1-download}
+## 1. İndir {#1-download}
 
-Projenin **GitHub Releases** sayfasından sisteminize uygun arşivi ve `SHA256SUMS.txt` dosyasını indirin:
+Projenin **GitHub Releases** sayfasından sistemine uygun arşivi ve `SHA256SUMS.txt` dosyasını indir:
 
 | Sistem | Arşiv |
 |---|---|
@@ -28,7 +28,7 @@ Projenin **GitHub Releases** sayfasından sisteminize uygun arşivi ve `SHA256SU
 Windows ARM64'te yerel yapay zekâ sohbeti yalnızca CPU üzerinde çalışır. Intel Mac'ler sunucuyu değil, yalnızca istemci aracını alır: bkz.
 [Windows ARM64 ve Intel Mac'ler](system-requirements.md#windows-arm64-and-intel-macs).
 
-İndirmeyi doğrulayın (isteğe bağlı, önerilir):
+İndirmeyi doğrula (isteğe bağlı, önerilir):
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archive>$' SHA256SUMS.txt | shasum -a 256 -c
@@ -41,9 +41,9 @@ Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
 
 `SHA256SUMS.txt` dosyasının imzası, Docker görüntüsü ve SmartScreen ile Gatekeeper uyarıları: [İndirilen bir dosyayı doğrulama](../installation/verify-download).
 
-## 2. Arşivi açın ve başlatın {#2-extract-and-start}
+## 2. Arşivi aç ve başlat {#2-extract-and-start}
 
-Arşivi seçtiğiniz bir klasöre çıkarın. Arşivde, `web/` (web
+Arşivi seçtiğin bir klasöre çıkar. Arşivde, `web/` (web
 sunucusu) ve `cli/` (komut satırı aracı ve yerel MCP sunucusu) içeren `contextindex-<version>-<platform>` adlı tek bir klasör bulunur.
 
 ```powershell
@@ -65,7 +65,7 @@ xattr -dr com.apple.quarantine ~/Applications/contextindex-<version>-osx-arm64
 ~/Applications/contextindex-<version>-osx-arm64/web/ContextIndex.Web
 ```
 
-Linux'ta, daha sonra yerel yapay zekâ sohbetini kullanmak istiyorsanız `libgomp1` paketini bir kez yükleyin (`sudo apt install libgomp1`).
+Linux'ta, daha sonra yerel yapay zekâ sohbetini kullanmak istiyorsan `libgomp1` paketini bir kez yükle (`sudo apt install libgomp1`).
 
 Terminal, verilerin nerede saklandığını ve sunucunun hangi adreste dinlediğini gösterir:
 
@@ -87,15 +87,15 @@ info: Microsoft.Hosting.Lifetime[14]
 +-----------------------------------------------------------------------+
 ```
 
-Çerçeveli alanda, bir sonraki adımda ihtiyacınız olan tek kullanımlık **kurulum token'ı** gösterilir (yukarıdaki token bir örnektir). Token 30
+Çerçeveli alanda, bir sonraki adımda ihtiyacın olan tek kullanımlık **kurulum token'ı** gösterilir (yukarıdaki token bir örnektir). Token 30
 dakika geçerlidir; kurulum sayfasından yenisi istenebilir.
 
-Pencereyi açık tutun: kapatırsanız ContextIndex durur. Arka planda veya sistem başlangıcında çalıştırmak için
-[Kurulum](../installation/) bölümünde platformunuzun sayfasına bakın.
+Pencereyi açık tut: kapatırsan ContextIndex durur. Arka planda veya sistem başlangıcında çalıştırmak için
+[Kurulum](../installation/) bölümünde platformunun sayfasına bak.
 
-## 3. Yöneticiyi oluşturun {#3-create-the-administrator}
+## 3. Yöneticiyi oluştur {#3-create-the-administrator}
 
-Tarayıcınızda **http://127.0.0.1:5184** adresini açın. İlk yönetici oluşturulana kadar her sayfa ilk çalıştırma kurulumunu açar.
+Tarayıcında **http://127.0.0.1:5184** adresini aç. İlk yönetici oluşturulana kadar her sayfa ilk çalıştırma kurulumunu açar.
 
 <Screenshot
   name="setup/page"
@@ -110,66 +110,66 @@ Tarayıcınızda **http://127.0.0.1:5184** adresini açın. İlk yönetici oluş
 Sayfa her seferinde bir adım gösterir (1):
 
 1. **<span class="ci-ui" data-key="SetupToken">Kurulum token'ı</span>** (2): token'ı terminalden kopyalayın ve
-   <span class="ci-ui" data-key="Continue">Devam</span> (3) seçeneğini seçin.
-2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Veritabanı</span>**: SQLite seçimini koruyun. Bir şey girmeniz gerekmez;
-   <span class="ci-ui" data-key="Continue">Devam</span> seçeneğini seçin.
-3. **<span class="ci-ui" data-key="SetupStepUsage">Kullanım istatistikleri</span>**: seçimi koruyun veya değiştirin ve
-   <span class="ci-ui" data-key="Continue">Devam</span> seçeneğini seçin.
-4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Yönetici</span>**: `admin` kullanıcı adını koruyun, en az 12 karakterden oluşan
-   (en az 4 farklı karakter içeren) bir parolayı iki kez girin ve
-   <span class="ci-ui" data-key="CreateAdministrator">Yönetici oluştur</span> seçeneğini seçin.
+   <span class="ci-ui" data-key="Continue">Devam</span> (3) seçeneğini seç.
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Veritabanı</span>**: SQLite seçimini koru. Bir şey girmen gerekmez;
+   <span class="ci-ui" data-key="Continue">Devam</span> seçeneğini seç.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Kullanım istatistikleri</span>**: seçimi koru veya değiştir ve
+   <span class="ci-ui" data-key="Continue">Devam</span> seçeneğini seç.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Yönetici</span>**: `admin` kullanıcı adını koru, en az 12 karakterden oluşan
+   (en az 4 farklı karakter içeren) bir parolayı iki kez gir ve
+   <span class="ci-ui" data-key="CreateAdministrator">Yönetici oluştur</span> seçeneğini seç.
 
-Bir adım sorun bildirdiğinde girdiğiniz bilgiler korunur; sayfa yeniden yüklendikten sonra da.
+Bir adım sorun bildirdiğinde girdiğin bilgiler korunur; sayfa yeniden yüklendikten sonra da.
 
-Ardından yöneticinin 10 **kurtarma kodunu** kaydedin (indirin, kopyalayın veya yazdırın: parola
-unutulduğunda yeniden erişim sağlamanın yolu bu kodlardır) ve e-postayı yapılandırın ya da bu adımı atlayın. Oturumunuz açılır ve Genel Bakış sayfasını görürsünüz.
+Ardından yöneticinin 10 **kurtarma kodunu** kaydet (indir, kopyala veya yazdır: parola
+unutulduğunda yeniden erişim sağlamanın yolu bu kodlardır) ve e-postayı yapılandır ya da bu adımı atla. Oturumun açılır ve Genel Bakış sayfasını görürsün.
 Bu sayfanın tüm alanları ve mesajları: [İlk çalıştırma kurulumu](./first-run-setup).
 
 ## 4. Embedding modelini indirin (anlamsal arama için) {#4-download-the-embedding-model-for-semantic-search}
 
-Anahtar kelime araması model olmadan çalışır. Anlamsal ve hibrit arama için varsayılan embedding modelini bir kez indirin:
+Anahtar kelime araması model olmadan çalışır. Anlamsal ve hibrit arama için varsayılan embedding modelini bir kez indir:
 
-1. Gezinme menüsünde **Yapay zekâ → Modeller ve Embedding'ler** yolunu açın.
-2. Model kataloğunda **multilingual-e5-small** için <span class="ci-ui" data-key="AiDownload">İndir</span> seçeneğini seçin (yaklaşık 135 MB; dosya SHA-256
+1. Gezinme menüsünde **Yapay zekâ → Modeller ve Embedding'ler** yolunu aç.
+2. Model kataloğunda **multilingual-e5-small** için <span class="ci-ui" data-key="AiDownload">İndir</span> seçeneğini seç (yaklaşık 135 MB; dosya SHA-256
    ile doğrulanır).
 
-Bunu dizinlemeden önce yapın: indirmeden sonra dizinlenen projeler için embedding'ler hemen oluşturulur. Daha önce dizinlenen projeler için
+Bunu dizinlemeden önce yap: indirmeden sonra dizinlenen projeler için embedding'ler hemen oluşturulur. Daha önce dizinlenen projeler için
 embedding'ler, indirmeden sonraki ilk dizinleme çalışmasında otomatik olarak oluşturulur (<span class="ci-ui" data-key="AutoIndexAfterModelDownload">Model indirildikten sonra otomatik dizinle</span>
 ayarı varsayılan olarak açıktır).
 
 ## 5. Bir proje ekleyin ve dizinleyin {#5-add-a-project-and-index-it}
 
-1. **Projeler** sayfasını açın ve <span class="ci-ui" data-key="NewProject">Yeni proje</span> seçeneğini seçin. Sihirbaz dört adımdan oluşur:
+1. **Projeler** sayfasını aç ve <span class="ci-ui" data-key="NewProject">Yeni proje</span> seçeneğini seç. Sihirbaz dört adımdan oluşur:
    <span class="ci-ui" data-key="Details">Ayrıntılar</span>, <span class="ci-ui" data-key="ChatSourcesTitle">Kaynaklar</span>, <span class="ci-ui" data-key="BudgetCategoryIndexing">Dizinleme</span> ve
    <span class="ci-ui" data-key="ReviewProject">İncele</span>.
 2. **Ayrıntılar**: bir <span class="ci-ui" data-key="ProjectId">Proje kimliği</span> (küçük harfler, rakamlar, `-` veya `_`; daha sonra değiştirilemez) ve bir
-   <span class="ci-ui" data-key="DiagRptName">Ad</span> girin.
+   <span class="ci-ui" data-key="DiagRptName">Ad</span> gir.
 3. **Kaynaklar**: <span class="ci-ui" data-key="CodeFolders">Kod klasörleri</span> veya <span class="ci-ui" data-key="DocumentationFolders">Dokümantasyon klasörleri</span> altında
-   <span class="ci-ui" data-key="AddFolder">Klasör ekle</span> seçeneğini seçin ve bir <span class="ci-ui" data-key="FolderName">Klasör adı</span> (`src` veya `docs` gibi kısa bir tanımlayıcı)
-   ile bu makinedeki bir klasörün <span class="ci-ui" data-key="AbsolutePath">Mutlak yol</span> değerini girin; örneğin `C:\src\my-service` veya
+   <span class="ci-ui" data-key="AddFolder">Klasör ekle</span> seçeneğini seç ve bir <span class="ci-ui" data-key="FolderName">Klasör adı</span> (`src` veya `docs` gibi kısa bir tanımlayıcı)
+   ile bu makinedeki bir klasörün <span class="ci-ui" data-key="AbsolutePath">Mutlak yol</span> değerini gir; örneğin `C:\src\my-service` veya
    `/home/me/src/my-service`. Git deposu otomatik olarak tanınır. Klasör yalnızca okunur, hiçbir zaman değiştirilmez.
-4. **Dizinleme**: <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Sistem varsayılanı</span> zamanlamasını koruyun (ilk kurulumda her 30 dakikada bir, yalnızca değişen dosyalar)
-   veya her değişiklikten kısa süre sonra dizinleme yapmak için <span class="ci-ui" data-key="ScheduleOnChange">Değişiklikte</span> seçeneğini seçin.
-5. **İnceleme**: <span class="ci-ui" data-key="CreateAndIndex">Oluştur ve dizinlemeyi başlat</span> seçeneğini seçin.
+4. **Dizinleme**: <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Sistem varsayılanı</span> zamanlamasını koru (ilk kurulumda her 30 dakikada bir, yalnızca değişen dosyalar)
+   veya her değişiklikten kısa süre sonra dizinleme yapmak için <span class="ci-ui" data-key="ScheduleOnChange">Değişiklikte</span> seçeneğini seç.
+5. **İnceleme**: <span class="ci-ui" data-key="CreateAndIndex">Oluştur ve dizinlemeyi başlat</span> seçeneğini seç.
 
-İlerlemeyi **İzleme → Dizinleme İşleri** altında takip edin: dosyalar, embedding'ler ve hatalar anlık olarak sayılır. Çalışmanın durumu
+İlerlemeyi **İzleme → Dizinleme İşleri** altında takip et: dosyalar, embedding'ler ve hatalar anlık olarak sayılır. Çalışmanın durumu
 <span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span> olduğunda projede arama yapılabilir. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span> durumu, projede
 arama yapılabildiği ancak bazı dosya veya klasörlerin okunamadığı anlamına gelir: tanılama bilgileri bunların hangileri olduğunu belirtir (bkz.
 [Dizinleme sorunları](../troubleshooting/indexing-problems)).
 
-## 6. Arama yapın {#6-search}
+## 6. Arama yap {#6-search}
 
-**Ara** sayfasını açın, örneğin `how is an order cancelled` veya `OrderStatus` gibi bir soru ya da ad yazın ve Enter tuşuna basın. Sonuçlarda
-proje, dosya, satır numaraları ve bir alıntı gösterilir; belgeyi okumak için bir sonucu seçin. Hibrit arama (varsayılan), anahtar kelime
+**Ara** sayfasını aç, örneğin `how is an order cancelled` veya `OrderStatus` gibi bir soru ya da ad yaz ve Enter tuşuna bas. Sonuçlarda
+proje, dosya, satır numaraları ve bir alıntı gösterilir; belgeyi okumak için bir sonucu seç. Hibrit arama (varsayılan), anahtar kelime
 araması ile anlamsal aramayı birleştirir. Bkz. [Ara](../user-guide/search).
 
-## 7. Kodlama ajanınızı bağlayın (MCP) {#7-connect-your-coding-agent-mcp}
+## 7. Kodlama ajanını bağla (MCP) {#7-connect-your-coding-agent-mcp}
 
-Kodlama ajanınız, ContextIndex'in yerel MCP sunucusunu kendisi başlatır (`contextindex mcp`, stdio) ve aynı dizini okur. Bunun için web sunucusunun
+Kodlama ajanın, ContextIndex'in yerel MCP sunucusunu kendisi başlatır (`contextindex mcp`, stdio) ve aynı dizini okur. Bunun için web sunucusunun
 çalışması gerekmez, ancak web sunucusu dizini güncel tutar.
 
-**Geliştiriciler → Entegrasyonlar ve MCP** yolunu açın. <span class="ci-ui" data-key="LocalStdioTab">Yerel · stdio</span> sekmesi, veri dizininizin yolunu içeren
-hazır kod parçacıklarını gösterir. Arşivden çıkardığınız klasördeki `cli/contextindex` dosyasının (Windows'ta `cli\contextindex.exe`) **mutlak yolunu** kullanın.
+**Geliştiriciler → Entegrasyonlar ve MCP** yolunu aç. <span class="ci-ui" data-key="LocalStdioTab">Yerel · stdio</span> sekmesi, veri dizininin yolunu içeren
+hazır kod parçacıklarını gösterir. Arşivden çıkardığın klasördeki `cli/contextindex` dosyasının (Windows'ta `cli\contextindex.exe`) **mutlak yolunu** kullan.
 
 **Claude Code:**
 
@@ -200,12 +200,12 @@ claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>
 }
 ```
 
-Veri dizininiz varsayılan dizin değilse (örneğin `ContextIndex__DataDirectory` değişkenini ayarladığınız için), bunu sunucuya da
-iletin: Claude Code için `--env ContextIndex__DataDirectory=<folder>` veya
+Veri dizinin varsayılan dizin değilse (örneğin `ContextIndex__DataDirectory` değişkenini ayarladığın için), bunu sunucuya da
+ilet: Claude Code için `--env ContextIndex__DataDirectory=<folder>` veya
 JSON dosyalarında `"env": { "ContextIndex__DataDirectory": "<folder>" }`.
 
-**Kontrol edin:** ajanınıza *"ContextIndex'i kullanın: hangi projeleri biliyorsunuz?"* diye sorun. Ajan, `get_project_information` aracını çağırır ve
-projenizi listeler. Artık kodunuzda ve dokümantasyonunuzda arama yapabilir, bağımlılıkları takip edebilir ve bir değişikliğin etkisini analiz edebilir.
+**Kontrol et:** ajanına *"ContextIndex'i kullan: hangi projeleri biliyorsun?"* diye sor. Ajan, `get_project_information` aracını çağırır ve
+projeni listeler. Artık kodunda ve dokümantasyonunda arama yapabilir, bağımlılıkları takip edebilir ve bir değişikliğin etkisini analiz edebilir.
 
 :::tip[Uzak ajanlar]
 
@@ -222,4 +222,4 @@ Aynı sayfanın <span class="ci-ui" data-key="RemoteHttpTab">Uzak · HTTP</span>
 | Projeleri, klasörleri, parçaları ve grafı anlamak | [Kavramlar ve sözlük](./concepts) |
 | Yerel bir modelle sohbette sorular sormak | [Yerel yapay zekâ modelleri](../user-guide/local-ai-models), [Yapay zekâ sohbeti](../user-guide/ai-chat) |
 | Bir ekip için sunucu kurmak | [Dağıtım modları](../administration/deployment-modes), [pgvector ile PostgreSQL](../installation/postgresql) |
-| Kurulumunuzu yedeklemek | [Yedekleme ve geri yükleme](../installation/backup-and-restore) |
+| Kurulumunu yedeklemek | [Yedekleme ve geri yükleme](../installation/backup-and-restore) |

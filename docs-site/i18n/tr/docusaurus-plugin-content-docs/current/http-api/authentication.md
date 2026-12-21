@@ -61,7 +61,7 @@ WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_desc
 `/mcp` adresinde geçersiz bir OAuth erişim token'ı, `resource_metadata` içeren OAuth kimlik doğrulama çağrısını alır ([OAuth erişim token'ları](#oauth-access-tokens)).
 
 Bir proje yönetimi uç noktasına ihtiyaç duyan bir betik, tarayıcı gibi oturum açabilir (bkz.
-[Dizinlemeyi tetikleme](./index.md#example-indexing) örneği). Okuma erişiminin yeterli olduğu her yerde API anahtarlarını tercih edin.
+[Dizinlemeyi tetikleme](./index.md#example-indexing) örneği). Okuma erişiminin yeterli olduğu her yerde API anahtarlarını tercih et.
 
 ## CSRF üst bilgisi {#the-csrf-header}
 
@@ -73,7 +73,7 @@ X-Requested-With: ContextIndex
 ```
 
 Tarayıcılar bu üst bilgiyi CORS ön kontrolü olmadan başka bir sitenin sunucusuna gönderemez ve ContextIndex CORS'u etkinleştirmez; dolayısıyla başka bir
-web sayfası, tarayıcınızın ContextIndex'teki verileri değiştirmesini sağlayamaz. API anahtarı veya OAuth token'ı ile kimliği doğrulanan istekler muaftır (tarayıcı
+web sayfası, tarayıcının ContextIndex'teki verileri değiştirmesini sağlayamaz. API anahtarı veya OAuth token'ı ile kimliği doğrulanan istekler muaftır (tarayıcı
 bunları kendiliğinden eklemez), ancak bu istekler zaten bu uç noktalara erişemez.
 
 Üst bilgi yoksa yanıt `403` olur:
@@ -87,7 +87,7 @@ bunları kendiliğinden eklemez), ancak bu istekler zaten bu uç noktalara eriş
 ## API anahtarları {#api-keys}
 
 API anahtarları yalnızca okuma yapan betikler, CI işleri ve MCP istemcileri içindir. Bunları web arayüzünde <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> altında
-(bkz. [API Erişimi](../user-guide/api-access.mdx)) veya API'nin kendisiyle oluşturun ve iptal edin.
+(bkz. [API Erişimi](../user-guide/api-access.mdx)) veya API'nin kendisiyle oluştur ve iptal et.
 
 ### Biçim ve saklama {#key-format}
 
@@ -104,7 +104,7 @@ curl -H "X-Api-Key: cix_…" http://127.0.0.1:5184/api/v1/projects
 curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 ```
 
-Her iki üst bilgi eşdeğerdir. `Authorization` üst bilgisinde anahtardan önce `Bearer` ifadesini tam olarak bu şekilde yazın (büyük B, bir boşluk).
+Her iki üst bilgi eşdeğerdir. `Authorization` üst bilgisinde anahtardan önce `Bearer` ifadesini tam olarak bu şekilde yaz (büyük B, bir boşluk).
 
 ### Bir anahtar neler yapabilir: kapsamlar {#key-scopes}
 
@@ -152,27 +152,27 @@ kapsamına sahip bir anahtar da anahtar oluşturabilir, ancak hiçbir zaman kend
 
 | Mesaj | Durum | Neden | Çözüm |
 |---|---|---|---|
-| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">1-100 karakterlik bir ad gereklidir.</span> | 400 (`name` alanı) | Adın boş olması veya 100 karakterden uzun olması | Anahtara kısa bir ad verin. |
-| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">Geçerlilik süresi 1 ile 3650 gün arasında olmalıdır.</span> | 400 (`expiresInDays` alanı) | `expiresInDays` değerinin 1'den küçük veya 3650'den büyük olması | 1 ile 3650 arasında bir değer kullanın veya süre sınırı olmaması için alanı eklemeyin. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">1-100 karakterlik bir ad gereklidir.</span> | 400 (`name` alanı) | Adın boş olması veya 100 karakterden uzun olması | Anahtara kısa bir ad ver. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">Geçerlilik süresi 1 ile 3650 gün arasında olmalıdır.</span> | 400 (`expiresInDays` alanı) | `expiresInDays` değerinin 1'den küçük veya 3650'den büyük olması | 1 ile 3650 arasında bir değer kullan veya süre sınırı olmaması için alanı ekleme. |
 | <span class="ci-msg">Bilinmeyen proje(ler): \{0}</span> | 400 (`projectIds` alanı) | Listedeki bir proje kimliğinin mevcut olmaması | <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> altında gösterilen proje kimliklerini kullanın. |
-| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Anahtarları yalnızca okuyabildiğiniz projelerle sınırlandırabilirsiniz.</span> | 403 | Listenin okuyamadığınız bir proje içermesi | Projeyi kaldırın veya bir yöneticiden okuma erişimi isteyin. |
-| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">API anahtarları yalnızca oturum açmış kullanıcılar tarafından oluşturulabilir.</span> | 403 | İsteğin bir OAuth token'ı veya `admin` kapsamı olmayan bir API anahtarıyla yapılmış olması | Anahtarları tarayıcı oturumuyla veya bir `admin` anahtarıyla oluşturun. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Anahtarları yalnızca okuyabildiğin projelerle sınırlandırabilirsin.</span> | 403 | Listenin okuyamadığın bir proje içermesi | Projeyi kaldır veya bir yöneticiden okuma erişimi iste. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">API anahtarları yalnızca oturum açmış kullanıcılar tarafından oluşturulabilir.</span> | 403 | İsteğin bir OAuth token'ı veya `admin` kapsamı olmayan bir API anahtarıyla yapılmış olması | Anahtarları tarayıcı oturumuyla veya bir `admin` anahtarıyla oluştur. |
 | <span class="ci-msg">Bilinmeyen kapsam: read, write veya admin kullanın.</span> | 400 (`scopes` alanı) | `read`, `write`, `admin` dışında bir kapsam | Bu üçünü kullanın. |
-| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</span> | 400 (`scopes` alanı) | Sahibin yönetici olmaması | `write` kullanın veya anahtarı bir yönetici için oluşturun. |
-| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</span> | 400 (`projectIds` alanı) | `admin` ile birlikte bir proje listesi | Listeyi kaldırın. |
-| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</span> | 403 | Bir `admin` anahtarının kendisinde olandan fazlasını istemesi | Daha az kapsam isteyin. |
-| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Diğer kullanıcılar için anahtarları yalnızca yöneticiler oluşturabilir.</span> | 403 | Yönetici rolü olmadan başka bir kullanıcı için anahtar oluşturulması | Bir yöneticiye başvurun. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</span> | 400 (`scopes` alanı) | Sahibin yönetici olmaması | `write` kullan veya anahtarı bir yönetici için oluştur. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</span> | 400 (`projectIds` alanı) | `admin` ile birlikte bir proje listesi | Listeyi kaldır. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</span> | 403 | Bir `admin` anahtarının kendisinde olandan fazlasını istemesi | Daha az kapsam iste. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Diğer kullanıcılar için anahtarları yalnızca yöneticiler oluşturabilir.</span> | 403 | Yönetici rolü olmadan başka bir kullanıcı için anahtar oluşturulması | Bir yöneticiye başvur. |
 
 ### Listeleme ve iptal etme {#listing-and-revoking}
 
 | İstek | Etki |
 |---|---|
-| `GET /api/v1/account/api-keys` | Anahtarlarınız: `id`, `name`, `prefix`, `ownerUserId`, `projectIds`, `createdAt`, `expiresAt`, `lastUsedAt` (en fazla 5 dakikada bir güncellenir), `revokedAt`. Gizli değer veya özeti hiçbir zaman verilmez. |
+| `GET /api/v1/account/api-keys` | Anahtarların: `id`, `name`, `prefix`, `ownerUserId`, `projectIds`, `createdAt`, `expiresAt`, `lastUsedAt` (en fazla 5 dakikada bir güncellenir), `revokedAt`. Gizli değer veya özeti hiçbir zaman verilmez. |
 | `GET /api/v1/account/api-keys?all=true` | Yöneticiler: tüm kullanıcıların anahtarları. |
 | `DELETE /api/v1/account/api-keys/{id}` | Anahtarı hemen iptal eder (`204`). Kullanıcılar kendi anahtarlarını, yöneticiler herhangi bir anahtarı iptal edebilir. Zaten iptal edilmiş bir anahtarı iptal etmek de `204` yanıtını verir. |
 
-İptal mesajları: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API anahtarı bulunamadı.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Bu anahtarı iptal edemezsiniz.</span>
-(`403`, anahtar başka bir kullanıcıya aittir ve yönetici değilsinizdir).
+İptal mesajları: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API anahtarı bulunamadı.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Bu anahtarı iptal edemezsin.</span>
+(`403`, anahtar başka bir kullanıcıya aittir ve yönetici değilsindir).
 
 Bilinmeyen, süresi dolmuş ve iptal edilmiş anahtarlara, kimlik bilgisi yokmuş gibi `401` yanıtı verilir. Anahtar oluşturma ve iptal etme işlemleri denetim
 günlüğüne yazılır (`apikey.created`, `apikey.revoked`).
@@ -221,16 +221,16 @@ kullanıcıya hangi yoldan ulaşırsa ulaşsın her izne üst sınır koyar: Oku
 | `GET /api/v1/health` | evet (anonim) | evet | evet |
 | Bilgi, graf gezgini, `/openapi/v1.json` | okunabilir projeler | anahtarın proje listesiyle sınırlı okunabilir projeler | okunabilir projeler |
 | `/api/docs` (başvuru sayfası) | evet | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | görebildiğiniz projeler (klasör yolları yalnızca yönetebildiğiniz projeler için) | `write` | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | görebildiğin projeler (klasör yolları yalnızca yönetebildiğin projeler için) | `write` | 403 |
 | `POST` ve `DELETE /api/v1/manage/projects…` (oluşturma, silme) | yöneticiler | `admin` | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | yönetebildiğiniz projeler | `write` | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (durum, denetim) | yönetebildiğiniz projeler | `write` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | yönetebildiğin projeler | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (durum, denetim) | yönetebildiğin projeler | `write` | 403 |
 | `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | yöneticiler | `admin` | 403 |
 | `/api/v1/account/api-keys` | kendi anahtarları; yöneticiler tüm anahtarlar | `write` (listeleme, iptal etme); `admin` (oluşturma) | 403 |
 | `/api/v1/reports…` | okunabilir projeler | `write` | 403 |
 | `/api/v1/chat…` | yalnızca kendi konuşmaları (yöneticiler dahil diğer kullanıcılar `404` yanıtı alır) | `write` | 403 |
 | `/api/v1/monitoring…` | okunabilir projeler; proje uyarılarını onaylamak için yönetme izni, sistem uyarılarını onaylamak için yönetici rolü gerekir | `write` | 403 |
-| `/api/v1/account/notifications…`, `/api/v1/account/language` | yalnızca kendiniz | `write` | 403 |
+| `/api/v1/account/notifications…`, `/api/v1/account/language` | yalnızca kendin | `write` | 403 |
 | `/api/v1/admin/…` | yöneticiler | `admin` | 403 |
 
 ## 401 veya 403 {#401-or-403}
@@ -239,7 +239,7 @@ kullanıcıya hangi yoldan ulaşırsa ulaşsın her izne üst sınır koyar: Oku
 |---|---|---|
 | `401 Unauthorized` | Geçerli kimlik bilgisi yok | Üst bilgi ve oturum yok; yanlış yazılmış, süresi dolmuş veya iptal edilmiş bir API anahtarı; anahtarın sahibi devre dışı bırakılmış; süresi dolmuş veya iptal edilmiş bir OAuth token'ı |
 | `403 Forbidden` | Kimlik bilgisi geçerli, izin yok | Proje yönetimi veya sistem yönetimi uç noktasında gerekli kapsama sahip olmayan bir API anahtarı ya da bir OAuth token'ı kullanılması; gerekli rolün veya proje izninin olmaması; CSRF üst bilgisinin eksik olması |
-| `404 Not Found` | Okuyamadığınız projeler ve belgeler için de kullanılır | Diğer projelerin varlığının açığa çıkmaması için |
+| `404 Not Found` | Okuyamadığın projeler ve belgeler için de kullanılır | Diğer projelerin varlığının açığa çıkmaması için |
 
 Sorun ayrıntıları ve metinleri [Hatalar](./errors.md#authentication-and-authorization) sayfasında listelenmiştir.
 

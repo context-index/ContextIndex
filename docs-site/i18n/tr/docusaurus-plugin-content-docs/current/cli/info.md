@@ -67,9 +67,9 @@ raporunda kurulumu tanımlar. Önceki sürümler bu alanları içermiyor, `"inst
 `info` komutu açabileceği bir veritabanına ihtiyaç duyar: güncel olmayan bir şemayla karşılaştığında [şema mesajını](./index.md#schema-rules) göstererek durur; bu durumda
 `contextindex migrate status` komutunu kullanın.
 
-:::tip[Web uygulamasıyla karşılaştırın]
+:::tip[Web uygulamasıyla karşılaştır]
 
-`info` komutunu, denetlediğiniz süreçle aynı ortamda çalıştırın; örneğin MCP istemcisinin yapılandırmasındaki
+`info` komutunu, denetlediğin süreçle aynı ortamda çalıştır; örneğin MCP istemcisinin yapılandırmasındaki
 değişkenlerle veya kapsayıcının içinde (`docker compose exec contextindex contextindex info`). `dataDirectory` veya `connection` değerleri
 web uygulamasındaki *Yönetim → Veritabanı* bölümündekilerden farklıysa CLI veya MCP sunucusu başka veriler üzerinde çalışıyordur.
 

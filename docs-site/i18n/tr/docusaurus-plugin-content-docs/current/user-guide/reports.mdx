@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 dizinin boyutu, embedding kapsamı, aramalar ve MCP araç çağrıları, dizinleme çalışmaları ve dosya hataları. Aynı sayılar,
 başkalarıyla paylaşılabilecek bir HTML sayfası ve PDF olarak da sunulur.
 
-Kenar çubuğunda **İzleme → Raporlar** yolundan açın (adres `/reports`). Oturum açmış her kullanıcı, okuma izni olan projelerle
+Kenar çubuğunda **İzleme → Raporlar** yolundan aç (adres `/reports`). Oturum açmış her kullanıcı, okuma izni olan projelerle
 birlikte bu sayfayı görür.
 
 Arama sekmesi istekleri, gecikmeyi ve günlük aramaları gösterir. Dizinleme sekmesinde dosyalar, çalıştırmalar, depolama ve aranabilir proje tablosu bulunur. Bilgi sekmesi varlıkları, ilişkileri ve embedding vektörlerini gösterir. API ve MCP istekleri kanala ve araca göre gruplar. Proje, dönem ve dışa aktarma seçenekleri tüm sekmeler için geçerlidir.
@@ -38,7 +38,7 @@ Arama sekmesi istekleri, gecikmeyi ve günlük aramaları gösterir. Dizinleme s
    <span class="ci-ui" data-key="Range90d">90 gün</span>, <span class="ci-ui">365 gün</span>). Sağda: <span class="ci-ui">Oluşturulma: …</span>.
 3. [Temel sayılar](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">Günlük aramalar</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Seçili dönemde günlük arama istekleri.</span> Günün arama sayısını
-   ve ortalama süresini görmek için fare işaretçisini bir çubuğun üzerine getirin (`Ø …`, milisaniye cinsinden; bir saniye ve üzeri için saniye cinsinden). Arama yoksa: <span class="ci-ui" data-key="NoSearchesInPeriod">Bu dönemde arama yok.</span>
+   ve ortalama süresini görmek için fare işaretçisini bir çubuğun üzerine getir (`Ø …`, milisaniye cinsinden; bir saniye ve üzeri için saniye cinsinden). Arama yoksa: <span class="ci-ui" data-key="NoSearchesInPeriod">Bu dönemde arama yok.</span>
 
 Adres seçimi korur: `/reports?project=gin&days=90`, Gin için 90 günlük sayfayı açar.
 
@@ -93,11 +93,11 @@ Her sütuna göre sıralama yapılabilir.
 
 ## Kim neyi görür {#who-sees-what}
 
-- Her sayı, yalnızca okuma izniniz olan projeleri hesaba katar.
+- Her sayı, yalnızca okuma iznin olan projeleri hesaba katar.
 - Kullanım (aramalar, MCP istekleri, kanallar): bir proje seçildiğinde o projenin kullanımı. <span class="ci-ui" data-key="AllProjects">Tüm
   projeler</span> seçildiğinde yöneticiler tüm kullanımı görür; diğer kullanıcılar okuma izni olan projelerin kullanımını ve kendi etkinliklerini görür.
-- Okuma izniniz olmayan bir projeyi seçerseniz (örneğin eski bir bağlantı üzerinden) işlem *"…" projesi bulunamadı veya projeye
-  erişiminiz yok.* mesajıyla başarısız olur.
+- Okuma iznin olmayan bir projeyi seçersen (örneğin eski bir bağlantı üzerinden) işlem *"…" projesi bulunamadı veya projeye
+  erişimin yok.* mesajıyla başarısız olur.
 
 ## HTML ve PDF raporu {#the-html-and-pdf-report}
 
@@ -113,8 +113,8 @@ Her ikisi de geçerli seçimin (proje ve dönem) sayılarını içerir ve sayfay
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Aylık durum raporu.** <span class="ci-ui" data-key="Range30d">30 gün</span> seçeneğini, ardından <span class="ci-ui" data-key="DownloadPdf">PDF indir</span> seçeneğini seçin.
-- **Anlamsal arama tamamlandı mı?** <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> değerini kontrol edin: %100'ün altındaysa bazı parçaların henüz vektörü yoktur.
+- **Aylık durum raporu.** <span class="ci-ui" data-key="Range30d">30 gün</span> seçeneğini, ardından <span class="ci-ui" data-key="DownloadPdf">PDF indir</span> seçeneğini seç.
+- **Anlamsal arama tamamlandı mı?** <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> değerini kontrol et: %100'ün altındaysa bazı parçaların henüz vektörü yoktur.
   Proje bazında <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> sütunu, hangi proje olduğunu gösterir; [Dizinleme işleri](./indexing-jobs) ise bir çalışmanın
   hâlâ embedding oluşturup oluşturmadığını gösterir.
 - **Ajanlar ne kadar kullanıyor?** <span class="ci-ui" data-key="McpRequests">MCP istekleri</span> ve <span class="ci-ui" data-key="ChannelMcpTools">MCP araç çağrıları</span>; ayrıntılar
@@ -124,4 +124,4 @@ Her ikisi de geçerli seçimin (proje ve dönem) sayılarını içerir ve sayfay
 
 - [Dizinleme işleri](./indexing-jobs): dizinleme sayılarının arkasındaki çalışmalar.
 - [Arama kalitesi](./search-quality) ve [API analizi](./api-analytics): ayrıntılı kullanım (yöneticiler).
-- [Kullanımım](./my-usage): kendi sohbet ve MCP kullanımınız.
+- [Kullanımım](./my-usage): kendi sohbet ve MCP kullanımın.

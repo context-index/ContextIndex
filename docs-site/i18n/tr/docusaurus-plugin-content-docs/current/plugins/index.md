@@ -15,11 +15,11 @@ Eklentilerin nasıl yüklendiği, onaylandığı, lisanslandığı ve genişletm
 altında anlatılır: [Eklentiler](../administration/plugins.mdx), [Eklenti verileri](../administration/plugin-data.mdx) ve
 [Eklenti sayfaları, kartları ve temaları](../administration/plugin-ui.mdx).
 
-Kurulu bir eklentinin sonraki adımını görmek için şu komutu çalıştırın `contextindex plugins status <plugin-id>`.
+Kurulu bir eklentinin sonraki adımını görmek için şu komutu çalıştır `contextindex plugins status <plugin-id>`.
 
-Genel bakışı, izinleri, lisansı, verileri ve teknik bilgileri görmek için eklentinin adını açın.
+Genel bakışı, izinleri, lisansı, verileri ve teknik bilgileri görmek için eklentinin adını aç.
 
-Ada, yayıncıya veya sağlanan özelliğe göre arayın. Filtrelerle işlem gerektiren eklentileri bulun ve satırdaki sonraki işlemi açın. Paket kurmak için yükleme düğmesini kullanın.
+Ada, yayıncıya veya sağlanan özelliğe göre ara. Filtrelerle işlem gerektiren eklentileri bul ve satırdaki sonraki işlemi aç. Paket kurmak için yükleme düğmesini kullan.
 
 ## Eklentiler {#the-plugins}
 
@@ -36,10 +36,10 @@ Her sayfa aynı genel bakışla başlar (**Bir bakışta**): uyumluluk, kurulum,
 
 ## Eklenti kataloğundan kurulum {#install}
 
-1. [<span class="ci-ui" data-key="PluginStoreTitle">Eklenti mağazası</span>](../administration/plugin-store.mdx) bölümünü açıp eklentiyi adıyla veya kimliğiyle arayın. Sunucunun paket gereksinimlerini karşıladığını doğrulayın.
-2. <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span> seçeneğini seçin. İndirmeden önce gösteriliyorsa [ücretsiz eklenti koşullarını](../administration/plugins.mdx#free-plugin-terms) okuyun.
-3. Yayıncıyı, izinleri ve paketi inceleyip <span class="ci-ui" data-key="PluginApprove">Onayla</span> seçeneğini seçin. Kendi lisansını gerektiren bir eklenti için [lisansı](../administration/plugins.mdx#licenses) ekleyin.
-4. <span class="ci-ui" data-key="PluginFeatures">Özellikler</span> altında eklentinin sayfasında belirtilen işlevleri etkinleştirin.
+1. [<span class="ci-ui" data-key="PluginStoreTitle">Eklenti mağazası</span>](../administration/plugin-store.mdx) bölümünü açıp eklentiyi adıyla veya kimliğiyle ara. Sunucunun paket gereksinimlerini karşıladığını doğrula.
+2. <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span> seçeneğini seç. İndirmeden önce gösteriliyorsa [ücretsiz eklenti koşullarını](../administration/plugins.mdx#free-plugin-terms) oku.
+3. Yayıncıyı, izinleri ve paketi inceleyip <span class="ci-ui" data-key="PluginApprove">Onayla</span> seçeneğini seç. Kendi lisansını gerektiren bir eklenti için [lisansı](../administration/plugins.mdx#licenses) ekle.
+4. <span class="ci-ui" data-key="PluginFeatures">Özellikler</span> altında eklentinin sayfasında belirtilen işlevleri etkinleştir.
 
 Aynısı yüklenen bir paketle ve CLI ile de çalışır (`contextindex plugins catalog-plugins`,
 `contextindex plugins catalog-install <plugin-id>`); bkz. [CLI: plugins](../cli/plugins.md).
@@ -47,7 +47,7 @@ Aynısı yüklenen bir paketle ve CLI ile de çalışır (`contextindex plugins 
 ## Ücretsiz eklentiler ve lisanslar {#pricing}
 
 - **Ücretsiz eklentiler** (hızlandırma paketleri ve Dark Mode) hiçbir şey tutmaz. Kurulumdan önce
-  [ücretsiz eklenti koşullarını](../administration/plugins.mdx#free-plugin-terms) onaylarsınız; onayınız kurulum kaydıyla birlikte saklanır.
+  [ücretsiz eklenti koşullarını](../administration/plugins.mdx#free-plugin-terms) onaylarsın; onayın kurulum kaydıyla birlikte saklanır.
   Ticari kullanım dahil, [bu bilgisayar için ücretsiz bir lisansı](../administration/plugins.mdx#free-licence) otomatik olarak alırlar; bu lisans
   olmadan etkin değildirler.
 - **Diğer eklentiler** kendi lisanslarını gerektirir; bazıları ticari olmayan kullanım için ücretsiz bir **Personal** lisansı sunar.
@@ -60,6 +60,6 @@ ve sınıflar, asla adlar, metinler, yollar veya kullanıcılar değil ([Eklenti
 
 Onaydan sonra durum, eklentinin hazır olduğunu veya lisans ya da yeniden başlatma gerektiğini gösterir.
 
-Yüklü paketleri veya güncellemeleri filtreleyin. Yüklediğiniz paketi aynı yan panelde inceleyip onaylayın.
+Yüklü paketleri veya güncellemeleri filtrele. Yüklediğin paketi aynı yan panelde inceleyip onayla.
 
 [Kod uzantıları](../administration/settings.mdx#analyzer-registry) · [Donanım](../user-guide/local-ai-models.mdx#gpu-acceleration) · [Vektör uzayları](../user-guide/projects.mdx#vector-spaces)

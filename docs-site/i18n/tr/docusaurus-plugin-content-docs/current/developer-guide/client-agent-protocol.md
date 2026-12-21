@@ -54,7 +54,7 @@ sonra araç hangi parçaların sunucuda bulunduğunu sorar ve kalanları gönder
 Her kullanıcının kendi alanı vardır; bu alanın adı, kullanıcı kimliğinin deponun gizli anahtarıyla (`v1/owner-key`) hesaplanan HMAC'idir. Bu
 nedenle diskte ne kullanıcı adı ne de kullanıcı kimliği görünür. Tüm aramalar çağıranın kendi alanında yapılır: başka bir kullanıcının belirli
 bir içeriğe sahip olup olmadığı asla açığa çıkmaz (karmalar üzerinden sorgulama yapılamaz); bu yüzden iki kullanıcıdaki aynı dosya iki kez
-yüklenir ve iki kez saklanır. Başka bir kullanıcıya ait bir oturum, yükleme veya klasör `404` yanıtını verir. Depoyu şifreli bir birime koyun;
+yüklenir ve iki kez saklanır. Başka bir kullanıcıya ait bir oturum, yükleme veya klasör `404` yanıtını verir. Depoyu şifreli bir birime koy;
 depo, dizinlerle aynı kaynak kodunu barındırır.
 
 ## Klasör başına bir cihaz {#takeover}

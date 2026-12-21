@@ -7,7 +7,7 @@ description: "Projeler, kaynak klasörler, dizinleme çalışmaları, parçalar,
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Bu sayfa, ContextIndex'in tamamında ve bu belgelerde kullanılan terimleri açıklar. İlk bölümü bir kez okuyun; daha sonra bir terimi aramak için
+Bu sayfa, ContextIndex'in tamamında ve bu belgelerde kullanılan terimleri açıklar. İlk bölümü bir kez oku; daha sonra bir terimi aramak için
 [sözlüğü](#glossary) kullanın.
 
 ## Genel görünüm {#the-big-picture}
@@ -30,7 +30,7 @@ Management database: users, roles, permissions, projects, folders, settings, ind
    **varlıkları** (sınıflar, tablolar, uç noktalar, …) ve aralarındaki **ilişkileri** çıkarır.
 4. Bunların tamamı projenin kendi **bilgi veritabanında** saklanır. Kullanıcılar, ayarlar ve proje listesi
    **yönetim veritabanında** bulunur.
-5. **Ara**, **bilgi grafı**, **etki analizi**, **yapay zekâ sohbeti** ve **MCP araçları**, okuma izniniz olan
+5. **Ara**, **bilgi grafı**, **etki analizi**, **yapay zekâ sohbeti** ve **MCP araçları**, okuma iznin olan
    projelerin bilgi veritabanlarını okur.
 
 ## Projeler ve kaynaklar {#projects-and-sources}
@@ -40,7 +40,7 @@ değiştirilemez), adı, açıklaması, dizinleme zamanlaması, embedding profil
 proje bazında verilir.
 
 **Kaynak klasör.** Bir projeye ait olan ve **sunucunun gördüğü mutlak yol** olarak girilen klasördür (bir ekip sunucusunda,
-kendi bilgisayarınızdaki değil, sunucudaki bir yol). Her klasörün bir **klasör adı** (yollarda kullanılan kısa bir tanımlayıcı, örneğin `docs`), bir
+kendi bilgisayarındaki değil, sunucudaki bir yol). Her klasörün bir **klasör adı** (yollarda kullanılan kısa bir tanımlayıcı, örneğin `docs`), bir
 **türü** ve kendi dosya kuralları vardır:
 
 | Tür | Varsayılan olarak dizinlenenler |
@@ -129,7 +129,7 @@ araması bunları bulur; embedding'leri oluşturulana kadar anlamsal arama bulam
 | Mod | Sonuçları nasıl bulur |
 |---|---|
 | Anahtar kelime | Metindeki sözcükler ve tanımlayıcılar (BM25 sıralaması). Tam adları bulur. |
-| Anlamsal | Sorunuzun vektörüne yakın vektörler. Aynı anlamı farklı sözcüklerle veya başka bir dilde ifade eden metinleri bulur. |
+| Anlamsal | Sorunun vektörüne yakın vektörler. Aynı anlamı farklı sözcüklerle veya başka bir dilde ifade eden metinleri bulur. |
 | Hibrit (varsayılan) | Her ikisi, tek bir sıralamada birleştirilir (karşılıklı sıra birleştirme). |
 
 ## Varlıklar, ilişkiler ve kanıtlar {#entities-relationships-and-evidence}
@@ -148,7 +148,7 @@ bir tablodaki tetikleyici, belge bağlantısı. Her ilişki kendi **kanıtını*
 | **çıkarımsal** | Sezgisel yöntemlerle türetilmiştir (ad eşleşmeleri, metindeki anmalar): yalnızca *olası* bir ilişkidir. | hayır, yalnızca istek üzerine |
 | **bilinmiyor** | Hedef veya ilişkinin niteliği belirlenememiştir (çözümlenemeyen veya belirsiz referans). | çözümlenmemiş referanslar olarak |
 
-**Bilgi grafı.** Okuma izniniz olan projelerin tüm varlıkları ve ilişkileridir; proje bağlantıları aracılığıyla projeler arasında uzanır.
+**Bilgi grafı.** Okuma iznin olan projelerin tüm varlıkları ve ilişkileridir; proje bağlantıları aracılığıyla projeler arasında uzanır.
 
 **Etki analizi.** Bir varlıktan başlayarak ilişkileri aşağı veya yukarı yönde izler ve o varlığın değiştirilmesinden nelerin etkilenebileceğini
 türe göre gruplandırarak, yollar, döngüler ve bir eksiksizlik notuyla birlikte gösterir.
@@ -213,7 +213,7 @@ verilen okuma veya yönetme erişimidir.
 **MCP (Model Context Protocol).** Kodlama ajanlarının araçları çağırmak için kullandığı standart arayüzdür. ContextIndex, yerel olarak
 **stdio** üzerinden (`contextindex mcp`, ajan tarafından başlatılır) ve uzaktan `/mcp` adresinde **Streamable HTTP** üzerinden (API anahtarı veya OAuth) salt okunur yerleşik araçlar sunar (bkz. [araç başvurusu](../mcp/tools.md)).
 
-**Yapay zekâ sohbeti.** İsteğe bağlıdır, varsayılan olarak açıktır; indirilmiş bir model gerektirir. Projelerinizle ilgili sorular, aramanın bulduğu kanıtlara dayanarak
+**Yapay zekâ sohbeti.** İsteğe bağlıdır, varsayılan olarak açıktır; indirilmiş bir model gerektirir. Projelerinle ilgili sorular, aramanın bulduğu kanıtlara dayanarak
 yerel bir dil modeli tarafından doğrulanmış kaynak atıflarıyla yanıtlanır.
 
 **Sohbet modeli.** Özenle seçilmiş katalogdan (Qwen3, Gemma 3, Phi-4-mini, IBM

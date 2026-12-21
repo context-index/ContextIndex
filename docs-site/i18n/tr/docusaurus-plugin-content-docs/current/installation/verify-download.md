@@ -1,6 +1,6 @@
 ---
 title: "İndirilen bir dosyayı doğrulama"
-description: "İndirilen bir ContextIndex dosyasının, sürüm yayımlama işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol edin: SHA-256 sağlama toplamı, SHA256SUMS.txt dosyasının anahtarsız imzası, derleme kökeni, Docker görüntüsü imzası ve SmartScreen ile Gatekeeper uyarıları."
+description: "İndirilen bir ContextIndex dosyasının, sürüm yayımlama işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol et: SHA-256 sağlama toplamı, SHA256SUMS.txt dosyasının anahtarsız imzası, derleme kökeni, Docker görüntüsü imzası ve SmartScreen ile Gatekeeper uyarıları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -20,17 +20,17 @@ işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol etmek içi
 
 ContextIndex programları **ücretli bir kod imzalama sertifikasıyla imzalanmaz** (Windows Authenticode imzası, Apple Developer ID
 veya noter onayı yoktur). Bu, ücretsiz bir ürün için bilinçli bir tercihtir; program her iki durumda da aynı şekilde çalışır. Bunun
-görünür etkisi, indirilen bir arşivdeki programı ilk kez başlattığınızda Windows SmartScreen veya macOS Gatekeeper tarafından gösterilen
-bir uyarıdır ([aşağıya bakın](#windows-smartscreen)). Bu sayfadaki kontroller, bir sertifikanın sağlayacağı güvenin yerini alır.
+görünür etkisi, indirilen bir arşivdeki programı ilk kez başlattığında Windows SmartScreen veya macOS Gatekeeper tarafından gösterilen
+bir uyarıdır ([aşağıya bak](#windows-smartscreen)). Bu sayfadaki kontroller, bir sertifikanın sağlayacağı güvenin yerini alır.
 
-Komutlarda örnek olarak `0.9.0` sürümü kullanılmıştır; indirdiğiniz sürümü kullanın.
+Komutlarda örnek olarak `0.9.0` sürümü kullanılmıştır; indirdiğin sürümü kullan.
 
-## 1. Yalnızca sürüm sayfasından indirin {#download}
+## 1. Yalnızca sürüm sayfasından indir {#download}
 
 Dosyaları `https://github.com/context-index/ContextIndex/releases` adresinden, `SHA256SUMS.txt` dosyasıyla (ve 3. adım için
-`SHA256SUMS.txt.sigstore.json` dosyasıyla) birlikte tek bir klasöre indirin. Başka sitelerdeki veya yansılardaki kopyaları kullanmayın.
+`SHA256SUMS.txt.sigstore.json` dosyasıyla) birlikte tek bir klasöre indir. Başka sitelerdeki veya yansılardaki kopyaları kullanma.
 
-## 2. Sağlama toplamını kontrol edin {#checksum}
+## 2. Sağlama toplamını kontrol et {#checksum}
 
 Sağlama toplamı, sürüm derlendikten sonra dosyanın değiştirilmediğini veya bozulmadığını gösterir. `SHA256SUMS.txt` dosyasında her dosya için bir satır bulunur:
 `<sha256>  <file name>`.
@@ -60,25 +60,25 @@ grep '  contextindex-0.9.0-osx-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256 -c
 # contextindex-0.9.0-osx-arm64.tar.gz: OK
 ```
 
-**Linux**, indirme klasöründe (indirilen her dosyayı kontrol eder ve indirmediklerinizi atlar):
+**Linux**, indirme klasöründe (indirilen her dosyayı kontrol eder ve indirmediklerini atlar):
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
 # contextindex-0.9.0-linux-x64.tar.gz: OK
 ```
 
-`OK` dışındaki herhangi bir sonuç (veya PowerShell'de `MISMATCH`) şu anlama gelir: dosyayı silin ve sürüm sayfasından yeniden indirin. Hâlâ
-eşleşmiyorsa dosyayı kullanmayın ve [durumu bildirin](../developer-guide/contributing#reporting-vulnerabilities).
+`OK` dışındaki herhangi bir sonuç (veya PowerShell'de `MISMATCH`) şu anlama gelir: dosyayı sil ve sürüm sayfasından yeniden indir. Hâlâ
+eşleşmiyorsa dosyayı kullanma ve [durumu bildir](../developer-guide/contributing#reporting-vulnerabilities).
 
-## 3. SHA256SUMS.txt dosyasının imzasını kontrol edin (önerilir) {#signature}
+## 3. SHA256SUMS.txt dosyasının imzasını kontrol et (önerilir) {#signature}
 
 Sağlama toplamı tek başına yalnızca dosyanın `SHA256SUMS.txt` dosyasıyla eşleştiğini kanıtlar. İmza, `SHA256SUMS.txt` dosyasının kendisinin
 deponun sürüm yayımlama işlem hattı tarafından oluşturulduğunu kanıtlar; dolayısıyla ikisi birlikte sürümdeki her dosyayı kapsar. İmza
 *anahtarsızdır*: GitHub Actions iş akışı çalıştırması için verilen kısa ömürlü bir sertifikayla oluşturulmuştur ve Sigstore'un herkese açık
-şeffaflık günlüğüne ([Rekor](https://search.sigstore.dev/)) kaydedilmiştir. İndirmeniz veya güvenmeniz gereken bir proje anahtarı yoktur.
+şeffaflık günlüğüne ([Rekor](https://search.sigstore.dev/)) kaydedilmiştir. İndirmen veya güvenmen gereken bir proje anahtarı yoktur.
 
-[cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3.0 veya daha yeni bir sürümü yükleyin (örneğin `brew install cosign`
-komutuyla veya [cosign sürümlerinden](https://github.com/sigstore/cosign/releases) platformunuza uygun ikili dosyayı indirerek), ardından indirme klasöründe:
+[cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3.0 veya daha yeni bir sürümü yükle (örneğin `brew install cosign`
+komutuyla veya [cosign sürümlerinden](https://github.com/sigstore/cosign/releases) platformuna uygun ikili dosyayı indirerek), ardından indirme klasöründe:
 
 ```bash
 cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
@@ -98,7 +98,7 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
 Kimliğin anlamı: yalnızca `context-index/ContextIndex` deposundaki `.github/workflows/release.yml` iş akışı; `main` dalından,
 `release/X.Y` bakım dalından veya `vX.Y.Z-…` ön sürüm etiketiyle başlatılmış ve GitHub Actions (OIDC sağlayıcısı) tarafından imzalanmış
 olmalıdır. Başka herhangi bir depodan, çatallamadan, iş akışından veya daldan gelen imza doğrulamadan geçemez. Ardından [2. adımı](#checksum)
-uygulayın: doğru biçimde imzalanmış bir `SHA256SUMS.txt` dosyasıyla eşleşen dosya, işlem hattının derlediği dosyadır.
+uygula: doğru biçimde imzalanmış bir `SHA256SUMS.txt` dosyasıyla eşleşen dosya, işlem hattının derlediği dosyadır.
 
 İsteğe bağlı olarak [GitHub CLI](https://cli.github.com/) ile: derleme kökeni, depoyu, iş akışını ve tam commit bilgisini belirtir:
 
@@ -106,16 +106,16 @@ uygulayın: doğru biçimde imzalanmış bir `SHA256SUMS.txt` dosyasıyla eşle�
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
-## 4. Sahibin imzasını doğrulayın {#owner-signature}
+## 4. Sahibin imzasını doğrula {#owner-signature}
 
 3. adım, sürümü hangi hattın oluşturduğunu kanıtlar. Buna ek olarak proje sahibi, her resmi sürümün `SHA256SUMS.txt` dosyasını sürüm
 yayımlandıktan sonra projenin kendi sürüm imzalama anahtarıyla çevrimdışı imzalar. Sürüm hattı bu anahtara hiçbir zaman sahip olmaz; bu
 nedenle hat ya da bir GitHub hesabı kötüye kullanılsa bile bu imza geçerliliğini korur. `SHA256SUMS.txt.sig` dosyasını sürüm sayfasından
-aynı klasöre indirin. Bir sürümde henüz `SHA256SUMS.txt.sig` yoksa sahibi onu henüz imzalamamıştır: daha sonra tekrar kontrol edin ve o
+aynı klasöre indir. Bir sürümde henüz `SHA256SUMS.txt.sig` yoksa sahibi onu henüz imzalamamıştır: daha sonra tekrar kontrol et ve o
 zamana kadar 2. ve 3. adımlara güvenin.
 
 Genel anahtar (ECDSA P-256) depoda da [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub) olarak bulunur. Onu `release-signing.pem`
-adıyla kaydedin:
+adıyla kaydet:
 
 ```text
 -----BEGIN PUBLIC KEY-----
@@ -124,7 +124,7 @@ ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
 -----END PUBLIC KEY-----
 ```
 
-Parmak izi (anahtarın SHA-256 değeri) `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40` olmalıdır. Anahtara güvenmeden önce onu ikinci bir kaynakla (bu sayfa ve depo) karşılaştırın.
+Parmak izi (anahtarın SHA-256 değeri) `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40` olmalıdır. Anahtara güvenmeden önce onu ikinci bir kaynakla (bu sayfa ve depo) karşılaştır.
 
 **Linux ve macOS** (OpenSSL veya LibreSSL), indirme klasöründe:
 
@@ -149,23 +149,23 @@ $key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadA
 Deponun bir klonunda `scripts/release/verify-owner-signature.sh` (Linux, macOS) ve `scripts/release/verify-owner-signature.ps1`
 (Windows PowerShell 5.1 ve 7) her iki denetimi deponun anahtarıyla yapar, örneğin `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
 
-`Verification failure` (veya `False`) şu anlama gelir: `SHA256SUMS.txt` içinde listelenen dosyaları kullanmayın ve
-[bildirin](../developer-guide/contributing#reporting-vulnerabilities). Diğer araçlar için biçim: `SHA256SUMS.txt` dosyasının SHA-256
+`Verification failure` (veya `False`) şu anlama gelir: `SHA256SUMS.txt` içinde listelenen dosyaları kullanma ve
+[bildir](../developer-guide/contributing#reporting-vulnerabilities). Diğer araçlar için biçim: `SHA256SUMS.txt` dosyasının SHA-256
 değeri üzerinde ECDSA P-256, DER ile kodlanmış.
 
 ## Windows SmartScreen {#windows-smartscreen}
 
-Windows arşivindeki `web\ContextIndex.Web.exe` veya `cli\contextindex.exe` programını ilk kez başlattığınızda Windows şunu gösterebilir:
+Windows arşivindeki `web\ContextIndex.Web.exe` veya `cli\contextindex.exe` programını ilk kez başlattığında Windows şunu gösterebilir:
 
 > **Windows protected your PC**
 > Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.
 > App: ContextIndex.Web.exe · Publisher: Unknown publisher
 
 Bu, programın Authenticode imzası olmadığı ve SmartScreen tarafından henüz tanınmadığı için olur; kötü amaçlı yazılım tespiti değildir. Yalnızca
-arşivi sürüm sayfasından indirdiyseniz **ve** sağlama toplamı (ve ideal olarak imza) doğrulandıysa devam edin:
+arşivi sürüm sayfasından indirdiysen **ve** sağlama toplamı (ve ideal olarak imza) doğrulandıysa devam et:
 
-- **Ek bilgi**, ardından **Yine de çalıştır** seçeneğine tıklayın (her program ve sürüm için bir kez) veya
-- daha iyisi, arşivi çıkarmadan önce: `.zip` dosyasına sağ tıklayın → **Özellikler** → **Engellemeyi kaldır** seçeneğini işaretleyin → **Tamam** (PowerShell:
+- **Ek bilgi**, ardından **Yine de çalıştır** seçeneğine tıkla (her program ve sürüm için bir kez) veya
+- daha iyisi, arşivi çıkarmadan önce: `.zip` dosyasına sağ tıkla → **Özellikler** → **Engellemeyi kaldır** seçeneğini işaretle → **Tamam** (PowerShell:
   `Unblock-File .\contextindex-0.9.0-win-x64.zip`). Böylece çıkarılan dosyalar "internetten indirildi" işaretini taşımaz ve
   SmartScreen her program için sormaz.
 
@@ -182,26 +182,26 @@ verilmemiştir. Arşiv bir tarayıcıyla indirildiğinde macOS onu karantinaya a
 > **"contextindex" Not Opened** - Apple could not verify "contextindex" is free of malware that may harm your Mac or compromise your
 > privacy. (Older versions: *"contextindex" cannot be opened because the developer cannot be verified.*)
 
-Yalnızca sağlama toplamı (ve ideal olarak imza) doğrulandıktan sonra devam edin. Çıkarılan klasördeki karantina işaretini bir kez kaldırın:
+Yalnızca sağlama toplamı (ve ideal olarak imza) doğrulandıktan sonra devam et. Çıkarılan klasördeki karantina işaretini bir kez kaldır:
 
 ```bash
 xattr -dr com.apple.quarantine ~/Applications/contextindex-0.9.0-osx-arm64
 ```
 
 Alternatif olarak, ilk engellenen başlatma girişiminden sonra: **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** (macOS 15 ve sonrası;
-daha eski sürümlerde programa sağ tıklayın → **Aç**). Arşiv birçok yerel kitaplık içerdiğinden pratik yöntem `xattr` komutudur.
+daha eski sürümlerde programa sağ tıkla → **Aç**). Arşiv birçok yerel kitaplık içerdiğinden pratik yöntem `xattr` komutudur.
 `curl` veya `gh release download` ile indirilen dosyalar karantinaya alınmaz. macOS hakkında daha fazla bilgi: [macOS](./macos#gatekeeper-and-quarantine).
 
 ## Linux {#linux}
 
-Hiçbir şey gösterilmez; sistem imzaları kontrol etmez. Yine de arşivi çıkarmadan önce sağlama toplamını (ve imzayı) doğrulayın.
+Hiçbir şey gösterilmez; sistem imzaları kontrol etmez. Yine de arşivi çıkarmadan önce sağlama toplamını (ve imzayı) doğrula.
 
 ## .NET aracı {#net-tool}
 
 .NET aracı olarak CLI (`ContextIndex.Cli*.nupkg`, [CLI kurulumu](../cli/index.md#net-tool)), SmartScreen veya Gatekeeper tarafından
 kontrol edilmez ve uyarı göstermez: `dotnet` üzerinden çalışır (kendine ait imzasız bir yürütülebilir dosyası yoktur) ve paketler NuGet imzalı değildir.
-İndirdiğiniz `.nupkg` dosyalarını [2. adım](#checksum) ve [3. adım](#signature) ile doğrulayın (bu dosyalar `SHA256SUMS.txt` dosyasında listelenir), ardından
-**yalnızca** bu klasörden yükleyin:
+İndirdiğin `.nupkg` dosyalarını [2. adım](#checksum) ve [3. adım](#signature) ile doğrula (bu dosyalar `SHA256SUMS.txt` dosyasında listelenir), ardından
+**yalnızca** bu klasörden yükle:
 
 ```bash
 dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-0.9.0
@@ -212,7 +212,7 @@ dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-
 ## Docker görüntüsü {#docker-image}
 
 `ghcr.io/context-index/contextindex` görüntüsü, özet değeri üzerinden imzalanır (sürüm notlarında etiket ve özet değeri belirtilir). Docker'ın
-kendisi uyarı göstermez ve imzayı kontrol etmez; bu nedenle yeni bir sürümü kullanmadan önce imzayı doğrulayın:
+kendisi uyarı göstermez ve imzayı kontrol etmez; bu nedenle yeni bir sürümü kullanmadan önce imzayı doğrula:
 
 ```bash
 cosign verify ghcr.io/context-index/contextindex@sha256:<digest from the release notes> \
@@ -221,7 +221,7 @@ cosign verify ghcr.io/context-index/contextindex@sha256:<digest from the release
 gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-`docker compose … pull` komutundan sonra, çalıştırdığınız etiketin doğrulanmış özet değerine çözümlendiğini kontrol edin:
+`docker compose … pull` komutundan sonra, çalıştırdığın etiketin doğrulanmış özet değerine çözümlendiğini kontrol et:
 
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
@@ -232,22 +232,22 @@ docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/c
 Kod imzalama sertifikası olmadığından izin verilecek bir yayımcı yoktur; bu nedenle yönetilen cihazlar ContextIndex'e karma değeri veya
 kaynak üzerinden izin verir:
 
-- **Bir kez, merkezi olarak doğrulayın.** Bir yönetici 2. ile 4. adımları bir hazırlık makinesinde çalıştırır ve doğrulanan dosyaları
+- **Bir kez, merkezi olarak doğrula.** Bir yönetici 2. ile 4. adımları bir hazırlık makinesinde çalıştırır ve doğrulanan dosyaları
   dahili bir paylaşıma veya yapıt deposuna koyar. Cihazlar yalnızca oradan kurulum yapar; çoğu yazılım dağıtım aracı `SHA256SUMS.txt`
   içindeki SHA-256 değerini zorunlu kılabilir.
 - **Windows.** Doğrulanan dosyalara yayımcıya göre değil, karma değerine göre izin verin: Microsoft Defender for Endpoint'te bir dosya
   karması göstergesi (İzin ver) ya da App Control for Business (WDAC) veya AppLocker'da bir karma kuralı. Her sürümün karmaları yenidir;
-  bu yüzden kuralları her sürümde güncelleyin. Dahili bir paylaşımdan kopyalanan ya da Intune veya Configuration Manager ile `.msi`
+  bu yüzden kuralları her sürümde güncelle. Dahili bir paylaşımdan kopyalanan ya da Intune veya Configuration Manager ile `.msi`
   üzerinden kurulan dosyalar "internetten indirildi" işaretini taşımaz, bu nedenle SmartScreen soru sormaz. Smart App Control program
   başına istisna tanımaz; yönetilen cihazlar genellikle bunun yerine App Control for Business kullanır.
-- **macOS.** Cihaz yönetimi aracınızın kopyaladığı veya kurduğu dosyalar karantinaya alınmaz, bu nedenle Gatekeeper soru sormaz.
+- **macOS.** Cihaz yönetimi aracının kopyaladığı veya kurduğu dosyalar karantinaya alınmaz, bu nedenle Gatekeeper soru sormaz.
   Kullanıcılar arşivi kendileri indirdiğinde, denetimlerden sonra karantina işaretini kaldırırlar ([yukarıda](#macos-gatekeeper)).
-- **Docker ve Kubernetes.** İmajı etiketiyle değil, doğrulanmış özetiyle (`image@sha256:…`) çalıştırın. Bir kabul ilkesi (örneğin
+- **Docker ve Kubernetes.** İmajı etiketiyle değil, doğrulanmış özetiyle (`image@sha256:…`) çalıştır. Bir kabul ilkesi (örneğin
   Sigstore policy-controller veya Kyverno), [3. adımdaki](#signature) kimlikle anahtarsız imzayı zorunlu kılabilir.
 - **İnternet erişimi olmayan ağlar.** `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` ve genel anahtarı dosyalarla birlikte kopyalayın: 2. ve 4.
   adımlar çevrimdışı çalışır.
 
-## Kontrollerin size söylemediği şeyler {#limits}
+## Kontrollerin sana söylemediği şeyler {#limits}
 
 Bu kontroller, bir dosyanın veya görüntünün değişmediğini ve `context-index/ContextIndex` deposunun sürüm yayımlama işlem hattı tarafından,
 depodaki bir commit kullanılarak derlendiğini kanıtlar. Kodun güvenlik incelemesi değildir. Sürümlerin nasıl derlendiği ve onaylandığı:

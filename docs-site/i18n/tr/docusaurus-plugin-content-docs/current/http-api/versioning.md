@@ -35,9 +35,9 @@ yapılabilir. Bunlar CHANGELOG içinde (uygulamada: <span class="ci-ui" data-key
 
 ContextIndex, kullanımdan kaldırma (deprecation) veya kullanım sonu (sunset) üst bilgileri göndermez. Uyumluluğu korumak için:
 
-- yükseltmeden önce sürüm notlarını okuyun ve `/api/v1/health` ile sürümü kontrol edin;
-- istemcileri, çalıştırdığınız sürümün `/openapi/v1.json` belgesinden üretin (bu belge, ilgili sürümün kodundan üretilir);
-- istemcinizin tanımadığı yanıt özelliklerini yok sayın: MINOR sürümlerde yeni özellikler eklenebilir ve değeri
+- yükseltmeden önce sürüm notlarını oku ve `/api/v1/health` ile sürümü kontrol et;
+- istemcileri, çalıştırdığın sürümün `/openapi/v1.json` belgesinden üret (bu belge, ilgili sürümün kodundan üretilir);
+- istemcinin tanımadığı yanıt özelliklerini yok say: MINOR sürümlerde yeni özellikler eklenebilir ve değeri
   `null` olan özellikler yanıtlara dahil edilmez.
 
 ## Hız sınırları {#rate-limits}
@@ -57,20 +57,20 @@ Hız sınırları, sunucuyu denetimden çıkan betiklerden ve parola ile token t
   yalnızca güvenilen proxy'ler için (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`) `X-Forwarded-For` üst bilgisinden alınır.
 - **Bir dakikalık kotanın tamamı tek seferde.** Varsayılan olarak, çağrıyı yapan taraf bir dakikaya ait 240 isteğin tamamını beklemeden gönderebilir. Önceki sürümlerde kova
   dakikalık sınırın yarısına ayarlandığından, 120 istekten sonra istekler reddedilirdi; kısa süreli istek yoğunluğunun
-  dakikalık sınırdan daha düşük olmasını istiyorsanız `ApiBurst` değerini açıkça ayarlayın.
+  dakikalık sınırdan daha düşük olmasını istiyorsan `ApiBurst` değerini açıkça ayarla.
 - **Kuyruktaki istekler bekler.** Kova boş olduğunda, aynı çağırana ait en fazla `ApiQueueLimit` sayıda istek bir sonraki
   doluma kadar bekler (önce en eski istek); bu bekleme bir dakika kadar sürebilir. Kısa zaman aşımı süreleri kullanan istemciler bunları `429` olarak değil, zaman aşımı olarak görür.
 - **Sınır uygulanmayanlar:** `GET /api/v1/health`, `/openapi/v1.json`, `/api/docs` ve web arayüzünün sayfaları. Web arayüzündeki aramalar, etki analizleri
   ve raporlar tarayıcı bağlantısı içinde çalışır ve kendi sınırlarına sahiptir: kullanıcı başına aynı anda en fazla 4 işlem
   (`InteractiveConcurrency`); daha fazlası kuyruğa alınır ve kuyruk kapasitesi de aşıldığında arayüzde
-  <span class="ci-msg">Hesabınız için çok fazla işlem çalışıyor. Lütfen bekleyin ve tekrar deneyin.</span> mesajı gösterilir.
+  <span class="ci-msg">Hesabın için çok fazla işlem çalışıyor. Lütfen bekle ve tekrar dene.</span> mesajı gösterilir.
 - Bu ayarlardaki **değişiklikler** yeniden başlatmadan sonra geçerli olur.
 - Reddedilen istekler, istek analizinde (`rateLimited`) sayılır; bkz. [API analizi](../user-guide/api-analytics.mdx).
 
 :::tip[Tek bir betikten çok sayıda istek]
 
-Her betiğe veya CI işine ayrı bir API anahtarı verin: böylece her birinin kendi kotası olur ve analizlerde hangi anahtarın kullanıldığı görülür. `Retry-After` değerini okuyun ve
-belirtilen süre kadar bekleyin; hemen yeniden denemeyin. Tek bir iş gerçekten daha fazlasına ihtiyaç duyuyorsa `ApiRequestsPerMinute` değerini artırın; ayrıca ayarlamadığınız sürece `ApiBurst` değeri de buna göre değişir.
+Her betiğe veya CI işine ayrı bir API anahtarı ver: böylece her birinin kendi kotası olur ve analizlerde hangi anahtarın kullanıldığı görülür. `Retry-After` değerini oku ve
+belirtilen süre kadar bekle; hemen yeniden deneme. Tek bir iş gerçekten daha fazlasına ihtiyaç duyuyorsa `ApiRequestsPerMinute` değerini artır; ayrıca ayarlamadığın sürece `ApiBurst` değeri de buna göre değişir.
 
 :::
 
@@ -130,7 +130,7 @@ Daha büyük isteklere `413` yanıtı verilir; bkz. [Hatalar](./errors.md#too-la
 ## Uzun süren işlemler ve zaman aşımları {#long-running-operations}
 
 API, kendine ait bir istek zaman aşımı belirlemez. Uzun süren işlemler isteği açık tutmaz: bir arka plan işi başlatır ve
-iş bilgileriyle birlikte `202 Accepted` yanıtı verir; ardından işi düzenli aralıklarla sorgularsınız.
+iş bilgileriyle birlikte `202 Accepted` yanıtı verir; ardından işi düzenli aralıklarla sorgularsın.
 
 | İşlem | Başlatma | Takip |
 |---|---|---|

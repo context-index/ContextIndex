@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Bir **proje**, bir uygulama veya bilgi alanıdır: tek bir bilgi veritabanına dizinlenen, istenen sayıda salt okunur **kaynak klasör**
 (kod, dokümantasyon veya her ikisi). <span class="ci-ui" data-key="ObsGroup_search">Arama</span>, gezginler, yapay zekâ sohbeti ve MCP araçlarının tümü projeler üzerinde çalışır. Kenar çubuğundan
-<span class="ci-ui" data-key="DiagRptProjects">Projeler</span> sayfasını açın (adres `/projects`).
+<span class="ci-ui" data-key="DiagRptProjects">Projeler</span> sayfasını aç (adres `/projects`).
 
 :::info[Kim ne yapabilir]
 
@@ -40,7 +40,7 @@ Kaynaklar **asla değiştirilmez**: ContextIndex yalnızca klasörleri okur ve k
 
 1. <span class="ci-ui" data-key="Refresh">Yenile</span> listeyi yeniden okur; <span class="ci-ui" data-key="NewProject">Yeni proje</span> (yöneticiler)
    [sihirbazı](#add-a-project) açar.
-2. <span class="ci-ui" data-key="FilterProjects">Projeleri filtrele</span>: siz yazarken listeyi ada, kimliğe veya açıklamaya göre daraltır. Eşleşme olmadığında: <span
+2. <span class="ci-ui" data-key="FilterProjects">Projeleri filtrele</span>: sen yazarken listeyi ada, kimliğe veya açıklamaya göre daraltır. Eşleşme olmadığında: <span
    class="ci-ui" data-key="NoMatchingProjects">Filtreyle eşleşen proje yok.</span>
 3. Tablo (başlık proje sayısını gösterir: <span class="ci-ui">6 proje</span>):
 
@@ -61,10 +61,10 @@ Liste, dizinlemeyi canlı olarak izler ve bir çalışma bittiğinde yeniden yü
 silinsin mi? Orijinal kaynak dosyalara ve depolara asla dokunulmaz.</span> sorusunu sorar ve <span class="ci-ui">"…" projesi silindi.
 Kaynak dosyalara dokunulmadı.</span> mesajıyla onaylar. **Şimdi dizinle**, <span class="ci-ui">Dizinleme kuyruğa alındı: ….</span> mesajıyla onaylar.
 
-Silme işlemi sunucuda çalışır ve projenin veritabanlarını da kaldırır; sayfadan ayrılmak onu durdurmaz. 20 saniyeden uzun sürerse bildirim <span class="ci-ui">"…" projesi arka planda siliniyor. Artık listelerde görünmez ve bu sayfadan ayrılsanız bile silme işlemi sunucuda tamamlanır.</span> der. Başarısız bir silme işlemi nedeniyle birlikte [Depolama temizliği](../administration/database-connections#storage-cleanup) bölümünde listelenir ve orada yeniden denenebilir.
+Silme işlemi sunucuda çalışır ve projenin veritabanlarını da kaldırır; sayfadan ayrılmak onu durdurmaz. 20 saniyeden uzun sürerse bildirim <span class="ci-ui">"…" projesi arka planda siliniyor. Artık listelerde görünmez ve bu sayfadan ayrılsan bile silme işlemi sunucuda tamamlanır.</span> der. Başarısız bir silme işlemi nedeniyle birlikte [Depolama temizliği](../administration/database-connections#storage-cleanup) bölümünde listelenir ve orada yeniden denenebilir.
 
-Hiç projesi olmayan okuyucular <span class="ci-ui" data-key="NoProjectsYet">Henüz proje yok.</span> ve <span class="ci-msg" data-key="NoProjectsReaderHint">Bir yöneticiden size bir projeye erişim
-vermesini isteyin.</span> metinlerini görür.
+Hiç projesi olmayan okuyucular <span class="ci-ui" data-key="NoProjectsYet">Henüz proje yok.</span> ve <span class="ci-msg" data-key="NoProjectsReaderHint">Bir yöneticiden sana bir projeye erişim
+vermesini iste.</span> metinlerini görür.
 
 ## Proje ekle {#add-a-project}
 
@@ -84,16 +84,16 @@ açar: **Ayrıntılar**, **Kaynaklar**, **Dizinleme** ve **İnceleme**. Son adı
   ]}
 />
 
-1. **Adımlar**. Ulaştığınız bir adımı doğrudan açabilirsiniz; sorun içeren adımlar işaretlenir. Zorunlu değerleri eksik olan bir adımı
-   atlayamazsınız.
+1. **Adımlar**. Ulaştığın bir adımı doğrudan açabilirsin; sorun içeren adımlar işaretlenir. Zorunlu değerleri eksik olan bir adımı
+   atlayamazsın.
 2. <span class="ci-ui" data-key="DiagRptName">Ad</span> (zorunlu, en fazla 120 karakter).
 3. <span class="ci-ui" data-key="ProjectId">Proje kimliği</span> (zorunlu, en fazla 63 karakter): <span class="ci-ui" data-key="ProjectIdHint">Küçük harfler, rakamlar, '-' veya '_'.
-   Daha sonra değiştirilemez.</span> Siz düzenleyene kadar addan otomatik doldurulur (`Gin (v1.12)` adı `gin-v1-12` olur). Kimlik,
+   Daha sonra değiştirilemez.</span> Sen düzenleyene kadar addan otomatik doldurulur (`Gin (v1.12)` adı `gin-v1-12` olur). Kimlik,
    adreslerde, API çağrılarında ve MCP araçlarında görünür.
 4. <span class="ci-ui" data-key="Description">Açıklama</span> (isteğe bağlı, en fazla 2000 karakter). Listelerde gösterilir; yapay zekâ sohbetinin ve MCP
    istemcilerinin projeleri birbirinden ayırt etmesine yardımcı olur.
 5. **Özet**: ad ve kimlik ile kaç klasörün <span class="ci-ui" data-key="FoldersAccepted">kabul edildi</span>, <span class="ci-ui" data-key="FoldersUnchecked">henüz denetlenmedi</span>
-   veya <span class="ci-ui" data-key="FoldersRejected">reddedildi</span> durumunda olduğu. <span class="ci-ui" data-key="WizardSummaryHint">Her klasör, siz yazarken sunucunun kaynak politikasına göre
+   veya <span class="ci-ui" data-key="FoldersRejected">reddedildi</span> durumunda olduğu. <span class="ci-ui" data-key="WizardSummaryHint">Her klasör, sen yazarken sunucunun kaynak politikasına göre
    denetlenir.</span>
 6. <span class="ci-ui" data-key="Back">Geri</span> ve <span class="ci-ui" data-key="Next">İleri</span>; son adımda <span class="ci-ui" data-key="CreateOnly">Proje oluştur</span> ve
    <span class="ci-ui" data-key="CreateAndIndex">Oluştur ve dizinlemeyi başlat</span>.
@@ -118,16 +118,16 @@ her biri ilgili alana bağlantı olarak listelenir ve imleç ilkine gider:
 2. Adım, adım göstergesinde işaretlenir.
 3. ve 4. Mesajlarıyla birlikte alanlar.
 
-Geçersiz kimlik siz yazarken bildirilir; eksik değerler ise yalnızca başarısız bir <span class="ci-ui" data-key="Next">İleri</span> işleminden sonra bildirilir.
+Geçersiz kimlik sen yazarken bildirilir; eksik değerler ise yalnızca başarısız bir <span class="ci-ui" data-key="Next">İleri</span> işleminden sonra bildirilir.
 
 | Alan | Mesaj | Kural |
 |---|---|---|
 | Ad | <span class="ci-msg" data-key="Svc_ProjectNameRequired">1-120 karakterlik bir ad gereklidir.</span> | 1 ile 120 karakter arası |
-| Proje kimliği | <span class="ci-msg" data-key="Svc_ProjectIdInvalid">1-63 küçük harf, rakam, '-' veya '_' kullanın (bir harf veya rakamla başlayarak).</span> | `a-z`, `0-9`, `-`, `_`; bir harf veya rakamla başlar |
-| Proje kimliği | <span class="ci-msg">'…' kimliğine sahip bir proje zaten var.</span> | Projeyi oluşturduğunuzda bildirilir |
+| Proje kimliği | <span class="ci-msg" data-key="Svc_ProjectIdInvalid">1-63 küçük harf, rakam, '-' veya '_' kullan (bir harf veya rakamla başlayarak).</span> | `a-z`, `0-9`, `-`, `_`; bir harf veya rakamla başlar |
+| Proje kimliği | <span class="ci-msg">'…' kimliğine sahip bir proje zaten var.</span> | Projeyi oluşturduğunda bildirilir |
 | Açıklama | <span class="ci-msg" data-key="Svc_ProjectDescriptionTooLong">Açıklama 2000 karakterle sınırlıdır.</span> | |
-| Klasör yolu | <span class="ci-msg" data-key="FolderPathRequiredOrRemove">Bu klasör için bir yol girin veya klasörü kaldırın.</span> | Başarısız bir İleri işleminden sonra boş kalan klasör satırı; <span class="ci-ui" data-key="RemoveEmptyFolder">Boş klasörü kaldır</span> satırı siler |
-| Klasör adı | <span class="ci-msg" data-key="Svc_FolderNameInvalid">1-63 küçük harf, rakam, '-' veya '_' kullanın.</span> | |
+| Klasör yolu | <span class="ci-msg" data-key="FolderPathRequiredOrRemove">Bu klasör için bir yol gir veya klasörü kaldır.</span> | Başarısız bir İleri işleminden sonra boş kalan klasör satırı; <span class="ci-ui" data-key="RemoveEmptyFolder">Boş klasörü kaldır</span> satırı siler |
+| Klasör adı | <span class="ci-msg" data-key="Svc_FolderNameInvalid">1-63 küçük harf, rakam, '-' veya '_' kullan.</span> | |
 | Klasör adı | <span class="ci-msg" data-key="FolderNamesUnique">Klasör adları proje içinde benzersiz olmalıdır.</span> | |
 | Aralık | <span class="ci-msg" data-key="IntervalRangeHint">1 ile 10.080 dakika (bir hafta) arası.</span> | Yalnızca özel aralık için |
 | Klasörler | <span class="ci-msg" data-key="Svc_ProjectTooManyFolders">Bir projede en fazla 64 kaynak klasör olabilir.</span> | |
@@ -147,7 +147,7 @@ Geçersiz kimlik siz yazarken bildirilir; eksik değerler ise yalnızca başarı
 
 1. <span class="ci-ui" data-key="SourceLocation">Kaynakların konumu</span>. Yerel modda: <span class="ci-ui" data-key="LocalPathsTitle">Yerel mod: bu makinedeki klasörler</span> —
    <span class="ci-ui" data-key="LocalPathsText">Yollar, ContextIndex'i çalıştıran makinedeki klasörlerdir. Okunurlar, asla değiştirilmezler.</span> Merkezi modda:
-   <span class="ci-ui" data-key="CentralPathsTitle">Merkezi mod: sunucu yolları</span> — <span class="ci-ui" data-key="CentralPathsText">Yollar, bilgisayarınızdaki değil ContextIndex sunucusundaki
+   <span class="ci-ui" data-key="CentralPathsTitle">Merkezi mod: sunucu yolları</span> — <span class="ci-ui" data-key="CentralPathsText">Yollar, bilgisayarındaki değil ContextIndex sunucusundaki
    klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span> Altında sunucunun <span class="ci-ui" data-key="SourcePolicyAllowedRoots">İzin verilen kaynak kökleri</span>
    veya <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">herhangi bir yerel sabit yol (yerel mod, ContextIndex:AllowedSourceRoots boş)</span> gösterilir.
 2. <span class="ci-ui" data-key="CodeFolders">Kod klasörleri</span>: <span class="ci-ui" data-key="CodeFoldersHint">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP,
@@ -176,7 +176,7 @@ ekler; klasör içermeyen bir grupta <span class="ci-ui" data-key="NoFoldersInGr
 1. <span class="ci-ui">Kod klasörü 1: sunucu yolu</span> / <span class="ci-ui">Dokümantasyon klasörü 1: sunucu yolu</span>: **sunucunun**
    gördüğü mutlak yol (yer tutucu `C:\repos\product\src`, Linux ve macOS'ta `/srv/repos/product/src`). Sondaki ✕
    klasörü kaldırır.
-2. **Durum**, yazmayı bıraktıktan 0,4 saniye sonra ve alandan ayrıldığınızda denetlenir:
+2. **Durum**, yazmayı bıraktıktan 0,4 saniye sonra ve alandan ayrıldığında denetlenir:
 
    | Durum | Anlamı |
    |---|---|
@@ -187,37 +187,37 @@ ekler; klasör içermeyen bir grupta <span class="ci-ui" data-key="NoFoldersInGr
    | <span class="ci-ui" data-key="PathUnreadable">Okunamıyor</span> | Yoldaki bir bağlantı veya junction çözümlenemiyor |
    | <span class="ci-ui" data-key="PathNotAllowed">İzin verilmiyor</span> | İzin verilen kaynak köklerinin dışında veya korunan bir konumda |
    | <span class="ci-ui" data-key="PathInvalid">Geçersiz</span> | Başarısız bir İleri işleminden sonra boş, göreli veya geçersiz karakterler içeriyor |
-   | <span class="ci-ui" data-key="PathDuplicate">Yinelenen</span> | Aynı klasör iki kez eklenmiş: <span class="ci-ui">'…' ile aynı klasör: birini kaldırın.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Yineleneni kaldır</span>) |
+   | <span class="ci-ui" data-key="PathDuplicate">Yinelenen</span> | Aynı klasör iki kez eklenmiş: <span class="ci-ui">'…' ile aynı klasör: birini kaldır.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Yineleneni kaldır</span>) |
    | <span class="ci-ui" data-key="PathNested">İç içe</span> | Projenin başka bir klasörünün içinde: <span class="ci-ui">'…' klasörünün (…) içinde: dosyaları orada da kapsanıyor.</span> İzin verilir, ancak dosyalar iki kez dizinlenir. |
 
 3. Sunucunun **mesajı** (aşağıdaki tablo). Bir yapılandırma değişikliği klasöre izin verilmesini sağlayacaksa <span class="ci-ui" data-key="CopySettingsSnippet">Ayar parçacığını
    kopyala</span> yönetici için ayarı kopyalar; örneğin `ContextIndex__AllowedSourceRoots__0=C:\repos`.
-4. <span class="ci-ui" data-key="FolderName">Klasör adı</span>: <span class="ci-ui" data-key="FolderNameHint">Yollarda kullanılan kısa ad, ör. docs</span>. Siz düzenleyene kadar yolun son
+4. <span class="ci-ui" data-key="FolderName">Klasör adı</span>: <span class="ci-ui" data-key="FolderNameHint">Yollarda kullanılan kısa ad, ör. docs</span>. Sen düzenleyene kadar yolun son
    bölümünden önerilir (`gin`, `docs`, ad zaten kullanılıyorsa `code-2`). Alıntılarda görünür: `gin/code/tree.go:120`.
 
 Kaynak politikasının mesajları:
 
 | Mesaj | Yapılacak işlem |
 |---|---|
-| <span class="ci-msg" data-key="SourcePathRequired">Mutlak bir klasör yolu gereklidir.</span> | Tam yolu girin. |
-| <span class="ci-msg" data-key="SourcePathRelative">Yol mutlak olmalıdır (sunucunun gördüğü şekliyle).</span> | `src` veya `..\repo` yolları reddedilir; `C:\repos\shop\src` veya `/srv/repos/shop/src` yolunu girin. |
-| <span class="ci-msg" data-key="SourcePathInvalidCharacters">Yol geçersiz karakterler içeriyor.</span> | İşletim sisteminin izin vermediği karakterleri kaldırın. |
-| <span class="ci-msg" data-key="SourcePathDoesNotExist">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span> | Sunucudaki yolu ve ContextIndex'i çalıştıran hesabın bu yolu okuyabildiğini denetleyin. |
-| <span class="ci-msg" data-key="SourcePathUnresolvable">Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzeltin veya hedef klasörünü doğrudan kaydedin.</span> | Bağlantıyı düzeltin veya hedef klasörü kullanın. |
-| <span class="ci-msg" data-key="SourcePathDevicePath">Cihaz yolları (\\?\…, \\.\…) kabul edilmez. Klasörü sürücü yolu (C:\…) veya izin veriliyorsa UNC yolu (\\server\share\…) olarak girin.</span> | Bir sürücü yolu kullanın. |
-| <span class="ci-msg">Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. İzin verilen kökler: …. İzin vermek için bir yönetici ContextIndex:AllowedSourceRoots ayarına bir kök ekler (ör. …) ve sunucuyu yeniden başlatır.</span> | Bir kökün içindeki bir klasörü kullanın veya bir kök ekleyin ([Güvenliği sıkılaştırma](../administration/security-hardening)). |
-| <span class="ci-msg">Merkezi dağıtımlar yalnızca ContextIndex:AllowedSourceRoots altındaki klasörleri dizinler ve hiçbir kök yapılandırılmamış. Bir yöneticinin bir kök eklemesi (ör. …) ve sunucuyu yeniden başlatması gerekir.</span> | Kökleri yapılandırın. |
-| <span class="ci-msg">Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. …</span> | Paylaşımı kök olarak ekleyin. |
-| <span class="ci-msg">Yapılandırılmış kaynak kökleri olmadan yalnızca yerel sabit sürücülerdeki klasörler kabul edilir; bu klasör bir ağ, optik veya bilinmeyen sürücüde. …</span> | Dosyaları yerel bir sürücüye kopyalayın veya sürücüyü kök olarak ekleyin. |
-| <span class="ci-msg">Klasör, anahtarları, veritabanını ve Git yansılarını barındıran ContextIndex veri diziniyle (…) çakışıyor. …</span> | [Veri dizininin](../administration/data-directory) dışında bir klasör seçin. |
-| <span class="ci-msg">Klasör, ContextIndex kurulumunun korunan bir konumuyla (…) çakışıyor …</span> | Kurulumun dışında bir klasör seçin. |
-| <span class="ci-msg">Klasör, izin verilen kaynak köklerinin (…) dışında kalan … konumuna çözümlenen bir sembolik bağlantı veya junction. …</span> | Bir kökün içindeki bir klasörü kaydedin. |
-| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</span> | [Başlatma dosyasını](../installation/docker#start-file) yeniden çalıştırıp klasörü ekleyin veya klasörü Compose dosyanıza bağlayın. |
+| <span class="ci-msg" data-key="SourcePathRequired">Mutlak bir klasör yolu gereklidir.</span> | Tam yolu gir. |
+| <span class="ci-msg" data-key="SourcePathRelative">Yol mutlak olmalıdır (sunucunun gördüğü şekliyle).</span> | `src` veya `..\repo` yolları reddedilir; `C:\repos\shop\src` veya `/srv/repos/shop/src` yolunu gir. |
+| <span class="ci-msg" data-key="SourcePathInvalidCharacters">Yol geçersiz karakterler içeriyor.</span> | İşletim sisteminin izin vermediği karakterleri kaldır. |
+| <span class="ci-msg" data-key="SourcePathDoesNotExist">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span> | Sunucudaki yolu ve ContextIndex'i çalıştıran hesabın bu yolu okuyabildiğini denetle. |
+| <span class="ci-msg" data-key="SourcePathUnresolvable">Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzelt veya hedef klasörünü doğrudan kaydet.</span> | Bağlantıyı düzelt veya hedef klasörü kullan. |
+| <span class="ci-msg" data-key="SourcePathDevicePath">Cihaz yolları (\\?\…, \\.\…) kabul edilmez. Klasörü sürücü yolu (C:\…) veya izin veriliyorsa UNC yolu (\\server\share\…) olarak gir.</span> | Bir sürücü yolu kullanın. |
+| <span class="ci-msg">Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. İzin verilen kökler: …. İzin vermek için bir yönetici ContextIndex:AllowedSourceRoots ayarına bir kök ekler (ör. …) ve sunucuyu yeniden başlatır.</span> | Bir kökün içindeki bir klasörü kullan veya bir kök ekle ([Güvenliği sıkılaştırma](../administration/security-hardening)). |
+| <span class="ci-msg">Merkezi dağıtımlar yalnızca ContextIndex:AllowedSourceRoots altındaki klasörleri dizinler ve hiçbir kök yapılandırılmamış. Bir yöneticinin bir kök eklemesi (ör. …) ve sunucuyu yeniden başlatması gerekir.</span> | Kökleri yapılandır. |
+| <span class="ci-msg">Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. …</span> | Paylaşımı kök olarak ekle. |
+| <span class="ci-msg">Yapılandırılmış kaynak kökleri olmadan yalnızca yerel sabit sürücülerdeki klasörler kabul edilir; bu klasör bir ağ, optik veya bilinmeyen sürücüde. …</span> | Dosyaları yerel bir sürücüye kopyala veya sürücüyü kök olarak ekle. |
+| <span class="ci-msg">Klasör, anahtarları, veritabanını ve Git yansılarını barındıran ContextIndex veri diziniyle (…) çakışıyor. …</span> | [Veri dizininin](../administration/data-directory) dışında bir klasör seç. |
+| <span class="ci-msg">Klasör, ContextIndex kurulumunun korunan bir konumuyla (…) çakışıyor …</span> | Kurulumun dışında bir klasör seç. |
+| <span class="ci-msg">Klasör, izin verilen kaynak köklerinin (…) dışında kalan … konumuna çözümlenen bir sembolik bağlantı veya junction. …</span> | Bir kökün içindeki bir klasörü kaydet. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarında Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekle veya klasörü Compose dosyana bağla; ardından yeniden seç.</span> | [Başlatma dosyasını](../installation/docker#start-file) yeniden çalıştırıp klasörü ekle veya klasörü Compose dosyana bağla. |
 
-**Gözat.** Yolun yanındaki <span class="ci-ui" data-key="FolderBrowse">Gözat</span> (sihirbazda ve bir projenin kaynaklarında) <span class="ci-ui" data-key="FolderBrowseTitle">Klasör seçin</span> penceresini açar: her seferinde bir düzey,
+**Gözat.** Yolun yanındaki <span class="ci-ui" data-key="FolderBrowse">Gözat</span> (sihirbazda ve bir projenin kaynaklarında) <span class="ci-ui" data-key="FolderBrowseTitle">Klasör seç</span> penceresini açar: her seferinde bir düzey,
 bu sunucunun dizinleyebileceği klasörler, yalnızca klasör adları (asla dosyalar). Kaynak ilkesinin kendisini kabul etmediği bir klasör
-<span class="ci-ui" data-key="FolderBrowseNotSelectable">İzin verilmiyor</span> olarak işaretlenir; alt klasörlerinden birini açın. <span class="ci-ui" data-key="FolderBrowseChoose">Bu klasörü seç</span> yolu doldurur. Docker'da başlangıç klasörleri,
-[başlatma dosyasıyla](../installation/docker#start-file) paylaştığınız klasörlerdir ve bilgisayarınızdaki yollarıyla gösterilir; yazdığınız veya yapıştırdığınız bir
+<span class="ci-ui" data-key="FolderBrowseNotSelectable">İzin verilmiyor</span> olarak işaretlenir; alt klasörlerinden birini aç. <span class="ci-ui" data-key="FolderBrowseChoose">Bu klasörü seç</span> yolu doldurur. Docker'da başlangıç klasörleri,
+[başlatma dosyasıyla](../installation/docker#start-file) paylaştığın klasörlerdir ve bilgisayarındaki yollarıyla gösterilir; yazdığın veya yapıştırdığın bir
 bilgisayar yolu kapsayıcıdaki yoluna çevrilir. Yalnızca yöneticiler göz atabilir (API `GET /api/v1/admin/source-policy/folders`, CLI
 `contextindex source-policy folders`).
 
@@ -230,7 +230,7 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
 
 - <span class="ci-ui" data-key="DefaultCodeExtensions">Kod dosya türleri (varsayılanlar)</span> ve <span class="ci-ui" data-key="DefaultDocumentationExtensions">Dokümantasyon dosya türleri (varsayılanlar)</span>: klasörlerde
   okunan uzantılar, [ayarlardan](../administration/settings) alınır. <span class="ci-ui" data-key="PluginExtensionsHint">Onaylı eklentiler başka dosya türleri
-  ekleyebilir.</span> Daha sonra proje sayfasında her klasör için bunları daraltabilirsiniz.
+  ekleyebilir.</span> Daha sonra proje sayfasında her klasör için bunları daraltabilirsin.
 - <span class="ci-ui" data-key="ExcludePatterns">Hariç tutma desenleri</span>: <span class="ci-ui" data-key="ExcludePatternsAllHint">Her satıra bir gitignore tarzı desen; bu projenin tüm klasörlerine
   uygulanır.</span> Örneğin `drafts/` veya `*.generated.cs`.
 - <span class="ci-ui" data-key="RespectGitIgnore">.gitignore dosyasına uy</span> (açık): <span class="ci-ui" data-key="RespectGitIgnoreHint">Git tarafından yok sayılan dosyalar dizinlenmez.</span>
@@ -262,7 +262,7 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
    | <span class="ci-ui" data-key="ScheduleCustom">Özel aralık</span> | <span class="ci-ui" data-key="ScheduleCustomHint">1 dakika ile bir hafta arasında herhangi bir aralık.</span> <span class="ci-ui" data-key="IntervalMinutes">Aralık (dakika)</span> alanı, 1 ile 10.080 arası. |
 
 2. <span class="ci-ui" data-key="KnowledgeDatabase">Bilgi veritabanı</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Her proje kendi veritabanını alır. PostgreSQL yapılandırılmış
-   bağlantıyı kullanır; onayınız olmadan hiçbir şey başka bir veritabanına geçmez.</span>
+   bağlantıyı kullanır; onayın olmadan hiçbir şey başka bir veritabanına geçmez.</span>
 
    | Seçenek | Anlamı |
    |---|---|
@@ -287,7 +287,7 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
   ]}
 />
 
-1. Seçtiğiniz her şey: ad ve kimlik, açıklama, kod ve dokümantasyon klasörleri (ad · yol), dizinleme modu, embedding modeli ve
+1. Seçtiğin her şey: ad ve kimlik, açıklama, kod ve dokümantasyon klasörleri (ad · yol), dizinleme modu, embedding modeli ve
    veritabanı.
 2. İki not: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex, kaydetmeden önce klasörleri taramaz: dosya sayıları, atlanan dosyalar ve hatalar ilk
    dizinleme çalışmasında raporlanır.</span> ve <span class="ci-ui" data-key="SourcesReadOnlyHint">Kaynaklar salt okunur kalır: ContextIndex bu klasörlerdeki dosyaları asla
@@ -295,28 +295,27 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
 3. <span class="ci-ui" data-key="CreateOnly">Proje oluştur</span> projeyi kaydeder; <span class="ci-ui" data-key="CreateAndIndex">Oluştur ve dizinlemeyi başlat</span> (klasör yoksa devre dışı)
    ilk çalışmayı da kuyruğa alır. Her ikisi de yeni proje sayfasını açar ve <span class="ci-ui" data-key="ProjectCreatedIndexing">Proje oluşturuldu. Dizinleme kuyruğa
    alındı.</span>, <span class="ci-ui" data-key="ProjectCreatedWithFolders">Proje, kaynak klasörleriyle birlikte oluşturuldu.</span> veya <span class="ci-ui" data-key="ProjectCreated">Proje oluşturuldu. Şimdi kaynak
-   klasörleri ekleyin.</span> mesajıyla onaylar.
+   klasörleri ekle.</span> mesajıyla onaylar.
 
 Oluşturma sırasında bir sorun bulunduğunda (zaten mevcut olan bir kimlik, bu sırada reddedilen bir klasör), sihirbaz sorunun olduğu
 adımı açar ve sorunu listeler.
 
 :::warning[PostgreSQL veritabanını sağlayamadı]
 
-PostgreSQL'i seçtiyseniz ve sunucu proje veritabanını oluşturamıyorsa **hiçbir şey oluşturulmaz** ve incelemede <span
+PostgreSQL'i seçtiysen ve sunucu proje veritabanını oluşturamıyorsa **hiçbir şey oluşturulmaz** ve incelemede <span
 class="ci-ui" data-key="PostgresUnavailableTitle">PostgreSQL bu proje için kullanılamıyor</span> — <span class="ci-ui" data-key="PostgresUnavailableText">PostgreSQL proje veritabanını hazırlayamadı; bu
 nedenle proje oluşturulmadı:</span> metni nedenlerle birlikte gösterilir. <span class="ci-ui" data-key="UseSqliteInstead">Bunun yerine SQLite kullan</span>, <span
-class="ci-ui">Proje bunun yerine kendi SQLite veritabanıyla oluşturulsun mu? Neden: … Seçim denetim günlüğüne kaydedilir; projeyi daha
-sonra PostgreSQL'e taşıyabilirsiniz.</span> sorusunu sorar. [Veritabanı bağlantıları](../administration/database-connections) altında bağlantıyı düzeltin veya
-[PostgreSQL bağlantı sorunları](../troubleshooting/postgresql-connection) sayfasına bakın.
+class="ci-ui">Proje bunun yerine kendi SQLite veritabanıyla oluşturulsun mu? Neden: … Seçim denetim günlüğüne kaydedilir; projeyi daha sonra PostgreSQL'e taşıyabilirsin.</span> sorusunu sorar. [Veritabanı bağlantıları](../administration/database-connections) altında bağlantıyı düzelt veya
+[PostgreSQL bağlantı sorunları](../troubleshooting/postgresql-connection) sayfasına bak.
 
 :::
 
 ## Proje sayfası {#the-project-page}
 
-Genel bakışta proje toplamları ve yapısı görünür. Kaynaklarda klasörleri ve bağlı projeleri düzenleyebilir, dizinlemede zamanlamayı, performans sınırlarını ve son çalıştırmaları görebilirsiniz. Aramada gömme modelleri, vektör uzayları ve bileşimler bulunur. Ayarlarda proje bilgilerini ve veritabanını yönetebilirsiniz. Değişiklikleri kaydetmeden önce sekme değiştirebilirsiniz.
+Genel bakışta proje toplamları ve yapısı görünür. Kaynaklarda klasörleri ve bağlı projeleri düzenleyebilir, dizinlemede zamanlamayı, performans sınırlarını ve son çalıştırmaları görebilirsin. Aramada gömme modelleri, vektör uzayları ve bileşimler bulunur. Ayarlarda proje bilgilerini ve veritabanını yönetebilirsin. Değişiklikleri kaydetmeden önce sekme değiştirebilirsin.
 
 Bir projeye tıklandığında projenin sayfası (`/projects/<id>`) açılır. Okuyucular aynı sayfayı salt okunur olarak, <span
-class="ci-ui" data-key="ProjectReadOnly">Bu projeyi okuyabilirsiniz ancak yapılandırmasını değiştiremezsiniz.</span> notuyla görür.
+class="ci-ui" data-key="ProjectReadOnly">Bu projeyi okuyabilirsin ancak yapılandırmasını değiştiremezsin.</span> notuyla görür.
 
 Dizinleme sekmesinde <span class="ci-ui" data-key="ResLimProjectTitle">Kaynak sınırları (bu proje)</span> bölümünde <span class="ci-ui" data-key="ResLimCpu">CPU sınırı</span> alanı vardır (%10 ile %100): <span class="ci-ui" data-key="ResLimProjectCpuHint">Bu projenin işçilerini azaltır; tüm çalıştırmaların paylaştığı dizinleme CPU sınırı yine geçerlidir.</span> Boş bırakılırsa devralınan değeri gösterir (<span class="ci-ui" data-key="ResLimInherited">Devralınan: …</span>). Kaydetme denetim kaydına yazılır (`project.updated`); bkz. [Kaynak sınırları](../administration/resource-limits).
 
@@ -350,7 +349,7 @@ Dizinleme sekmesinde <span class="ci-ui" data-key="ResLimProjectTitle">Kaynak s�
    | <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span> | Yalnızca değişenleri okuyan bir çalışmayı kuyruğa alır |
 
    Son iki düğme için yönetme izni ve en az bir klasör gerekir. Kaydedilmemiş değişiklikler varsa önce şu sorulur: <span class="ci-ui" data-key="IndexWithUnsavedChanges">Kaydedilmemiş
-   değişiklikleriniz var. Dizinleme kaydedilmiş yapılandırmayı kullanır.</span> (<span class="ci-ui" data-key="IndexAnyway">Yine de dizinle</span>). Bir çalışma etkinken <span
+   değişikliklerin var. Dizinleme kaydedilmiş yapılandırmayı kullanır.</span> (<span class="ci-ui" data-key="IndexAnyway">Yine de dizinle</span>). Bir çalışma etkinken <span
    class="ci-ui" data-key="IndexingNow">Şu anda dizinleniyor</span> ilerlemesini gösterir; projeyi yönetme izni olanlar için <span class="ci-ui" data-key="CancelRun">Çalışmayı iptal et</span> bulunur.
 3. <span class="ci-ui" data-key="Documents">Belgeler</span>, <span class="ci-ui" data-key="Entities">Varlıklar</span>, <span class="ci-ui" data-key="Edges">İlişkiler</span> (<span
    class="ci-ui">… çözümlenmemiş</span>) ve <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> (embedding'i oluşturulmuş parçalar / tüm parçalar; embedding modeli veya <span
@@ -379,16 +378,16 @@ verilerini kaldırır. Kaynak klasörler ve depolar ContextIndex için salt okun
 proje sayfasının üst kısmında nedeniyle birlikte <span class="ci-ui" data-key="WatchProblemTitle">Değişiklikler izlenmiyor.</span> olarak gösterilir ve projenin
 okuyucularına bildirim gönderilir. Bkz. [Değişiklikleri izleme başarısız oldu](../troubleshooting/indexing-problems#watch-failed).
 
-Başka bir embedding modeli seçtiğinizde, kaydetmeden önce bir not değişikliğin sonucunu bildirir; örneğin <span class="ci-ui">… profiline geçmek,
+Başka bir embedding modeli seçtiğinde, kaydetmeden önce bir not değişikliğin sonucunu bildirir; örneğin <span class="ci-ui">… profiline geçmek,
 bu projenin … parçası için yeni vektörler gerektirir (bu makinede ≈ …). Eski vektörler, bakım kullanılmayanları kaldırana kadar tutulur; o zamana kadar
 bu projenin anlamsal araması yalnızca embedding'i yeniden oluşturulmuş parçaları bulur.</span> Ardından <span class="ci-ui" data-key="ProjectProfileAutoReembed">Kaydetmek,
 bunları hesaplayan bir dizinleme çalışmasını kuyruğa alır.</span> veya manuel bir proje için <span class="ci-ui" data-key="ProjectProfileManualReembed">Proje manuel olarak dizinleniyor:
-kaydettikten sonra bir dizinleme çalışması başlatın.</span> gösterilir. Tüm parçalar zaten bu modelin vektörlerine sahipse: <span class="ci-ui">Bu projenin
+kaydettikten sonra bir dizinleme çalışması başlat.</span> gösterilir. Tüm parçalar zaten bu modelin vektörlerine sahipse: <span class="ci-ui">Bu projenin
 tüm parçaları zaten … vektörlerine sahip; geçiş yeniden embedding gerektirmez.</span>
 
 ### Kaynak klasörler {#source-folders}
 
-<span class="ci-ui" data-key="FoldersHint">Klasörler salt okunur olarak dizinlenir. Bir klasörü kaldırmak, kaydettiğinizde dizinlenmiş verilerini siler.</span> Başlıkta
+<span class="ci-ui" data-key="FoldersHint">Klasörler salt okunur olarak dizinlenir. Bir klasörü kaldırmak, kaydettiğinde dizinlenmiş verilerini siler.</span> Başlıkta
 klasör sayısı gösterilir. Yöneticiler önce geçerli kaynak politikasını (<span class="ci-ui" data-key="SourcePolicyAllowedRoots">İzin verilen kaynak kökleri</span> ve <span
 class="ci-ui" data-key="SourcePolicyDenied">Asla dizinlenmez</span>: <span class="ci-ui" data-key="SourcePolicyDeniedHint">veri dizini, üst klasörleri ve alt klasörleri</span>) ve <span
 class="ci-ui" data-key="AddFolder">Klasör ekle</span> düğmesini görür. <span class="ci-ui" data-key="RefreshGitInfo">Git bilgilerini yenile</span>, tüm klasörlerin Git durumunu yeniden okur.
@@ -414,7 +413,7 @@ class="ci-ui" data-key="AddFolder">Klasör ekle</span> düğmesini görür. <spa
 
 1. Tür simgesiyle klasör adı ve dal ile commit bilgilerini içeren <span class="ci-ui">Dizinlendi: …</span>; <span class="ci-ui" data-key="Enabled">Etkin</span>
    (devre dışı bir klasör dizinlemede atlanır, verileri kalır); 🗑 <span class="ci-ui" data-key="RemoveFolder">Klasörü kaldır</span> düğmesi şu soruyu sorar: <span
-   class="ci-ui">"…" klasörü kaldırılsın mı? Dizinlenmiş verileri kaydettiğinizde silinir. Klasörün kendisine dokunulmaz.</span>
+   class="ci-ui">"…" klasörü kaldırılsın mı? Dizinlenmiş verileri kaydettiğinde silinir. Klasörün kendisine dokunulmaz.</span>
 2. <span class="ci-ui" data-key="AbsolutePath">Mutlak yol</span>: <span class="ci-ui" data-key="AbsolutePathHint">Sunucunun gördüğü şekliyle. Klasör yalnızca okunur, asla değiştirilmez.</span>
    Sihirbazdaki gibi denetlenir; kabul edildiğinde: <span class="ci-ui" data-key="SourcePathAccepted">Bu sunucunun kaynak politikası tarafından kabul edildi.</span> Uzak
    yansı için alan <span class="ci-ui" data-key="RemoteUrl">Uzak URL</span> olur (<span class="ci-ui" data-key="RemoteUrlHint">https://, ssh://, git@host:path veya file://</span>).
@@ -441,7 +440,7 @@ class="ci-ui" data-key="AddFolder">Klasör ekle</span> düğmesini görür. <spa
    <span class="ci-msg" data-key="Svc_FolderMaxFileSizeInheritRange">Maksimum dosya boyutu 0 (projenin veya sunucunun sınırı) ya da 1 KB ile 4 GB arasında olmalıdır.</span> Bkz.
    [Büyük dosyalar](./large-files.md).
 9. <span class="ci-ui" data-key="IncludeExtensions">Dahil edilecek uzantılar</span>: <span class="ci-ui" data-key="IncludeExtensionsHint">Boş = klasör türü için varsayılanlar</span>; örneğin `.md, .txt,
-   .sql`. Her uzantı, kaldırabileceğiniz bir etikete dönüşür. <span class="ci-msg">'…' geçerli bir dosya uzantısı değil (ör. .md).</span>
+   .sql`. Her uzantı, kaldırabileceğin bir etikete dönüşür. <span class="ci-msg">'…' geçerli bir dosya uzantısı değil (ör. .md).</span>
 10. <span class="ci-ui" data-key="RespectGitIgnore">.gitignore dosyasına uy</span>.
 11. <span class="ci-ui" data-key="ExcludePatterns">Hariç tutma desenleri</span>: <span class="ci-ui" data-key="ExcludePatternsHint">Her satıra bir gitignore tarzı desen, ör. drafts/ veya *.tmp</span>. <span
     class="ci-msg" data-key="Svc_FolderExcludesTooMany">Hariç tutma desenleri çok fazla veya çok uzun.</span>
@@ -457,9 +456,7 @@ class="ci-ui" data-key="FolderLocationAdminOnly">Neyin ve nereden okunacağını
 
 :::warning[Aynı deponun dalları ve çalışma ağaçları]
 
-İki klasör aynı deponun farklı dalları veya çalışma ağaçları olduğunda bölüm şu uyarıyı verir: <span class="ci-ui">Şu klasörler aynı Git deposunun
-farklı çalışma ağaçları veya dallarıdır (…): …. Belgeleri bu projede karışır; aramaları dala göre filtreleyin veya
-ayrı projeler kullanın.</span> *<span class="ci-ui" data-key="Worktree">Çalışma ağacı</span> karıştırma* ayarı bunu engelliyorsa mesaj bunu belirtir; ayrı projeler kullanana,
+İki klasör aynı deponun farklı dalları veya çalışma ağaçları olduğunda bölüm şu uyarıyı verir: <span class="ci-ui">Şu klasörler aynı Git deposunun farklı çalışma ağaçları veya dallarıdır (…): …. Belgeleri bu projede karışır; aramaları dala göre filtrele veya ayrı projeler kullan.</span> *<span class="ci-ui" data-key="Worktree">Çalışma ağacı</span> karıştırma* ayarı bunu engelliyorsa mesaj bunu belirtir; ayrı projeler kullanana,
 diğer dalı <span class="ci-ui" data-key="GitModeRef">Dal / etiket / commit</span> Git moduyla dizinleyene veya bir klasörü devre dışı bırakana kadar proje
 kaydedilemez.
 
@@ -509,7 +506,7 @@ proje veya bağlantı izni yok: …</span>
 3. <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span>, <span class="ci-ui" data-key="ProjectSaved">Proje kaydedildi.</span> mesajıyla onaylanır. Sorunlar, sihirbazdaki gibi her biri
    ilgili alanına bağlantı verecek şekilde bölümlerin üstünde listelenir.
 
-Kaydedilmemiş değişikliklerle sayfadan ayrılırken <span class="ci-ui" data-key="LeaveWithUnsavedChanges">Kaydedilmemiş değişiklikleriniz var. Bu sayfadan ayrılıp değişiklikler atılsın mı?</span> sorulur (<span
+Kaydedilmemiş değişikliklerle sayfadan ayrılırken <span class="ci-ui" data-key="LeaveWithUnsavedChanges">Kaydedilmemiş değişikliklerin var. Bu sayfadan ayrılıp değişiklikler atılsın mı?</span> sorulur (<span
 class="ci-ui" data-key="LeaveWithoutSaving">Kaydetmeden ayrıl</span> / <span class="ci-ui" data-key="StayOnPage">Bu sayfada kal</span>); tarayıcı sekmesini kapatırken tarayıcının kendi
 sorusu gösterilir.
 
@@ -534,12 +531,12 @@ sorusu gösterilir.
 />
 
 1. <span class="ci-ui" data-key="CheckConnection">Bağlantıyı denetle</span>: veritabanını hemen açar ve okur.
-2. <span class="ci-ui" data-key="ChangeDatabase">Veritabanını değiştir</span> (yöneticiler): aşağıya bakın.
+2. <span class="ci-ui" data-key="ChangeDatabase">Veritabanını değiştir</span> (yöneticiler): aşağıya bak.
 3. <span class="ci-ui" data-key="DatabaseProvider">Veritabanı sağlayıcısı</span>.
 4. <span class="ci-ui" data-key="DatabaseHealth">Veritabanı durumu</span>: <span class="ci-ui" data-key="NotChecked">Denetlenmedi</span>, <span class="ci-ui" data-key="DatabaseHealthy">Sağlıklı</span> (araç ipucunda
    örneğin <span class="ci-ui">Bağlanıldı ve bilgi şeması … ms içinde okundu.</span> yazar) veya nedeni ile birlikte <span class="ci-ui" data-key="DatabaseUnhealthy">Kullanılamıyor</span>:
    <span class="ci-msg" data-key="Svc_StorageHealthTimeout">Veritabanı 30 saniye içinde yanıt vermedi.</span> veya <span class="ci-msg" data-key="Svc_StorageHealthError">Veritabanı açılamadı
-   veya okunamadı; sunucu günlüğüne bakın.</span>
+   veya okunamadı; sunucu günlüğüne bak.</span>
 5. <span class="ci-ui" data-key="DatabaseSizeLabel">Veritabanı boyutu</span> (paylaşılan veritabanı için <span class="ci-ui">· paylaşılan veritabanının tamamı</span>).
 6. <span class="ci-ui" data-key="LastConnectionCheck">Son bağlantı denetimi</span> (ilk denetimden önce <span class="ci-ui" data-key="AiEventKeepNever">Asla</span>).
 7. <span class="ci-ui" data-key="IndexingStatus">Dizinleme durumu</span>.
@@ -555,7 +552,7 @@ Geçerli olduklarında ek notlar görünür:
 |---|---|
 | <span class="ci-ui" data-key="LargeSqliteHintTitle">SQLite üzerinde büyük proje</span> | <span class="ci-ui">Bu projenin … boyutunda bir SQLite veritabanında … parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</span> <span class="ci-ui" data-key="ChangeDatabase">Veritabanını değiştir</span> ile birlikte. |
 | <span class="ci-ui" data-key="SqliteFallbackRecorded">PostgreSQL kullanılamadığı için SQLite seçildi</span> | Sihirbazda yedek seçeneğe geçiş için kaydedilen neden. |
-| Paylaşılan veritabanı | <span class="ci-ui" data-key="SharedStorageHint">Bu proje hâlâ kurulumun paylaşılan veritabanını kullanıyor. Veritabanını değiştir ile kendi veritabanına taşıyın.</span> |
+| Paylaşılan veritabanı | <span class="ci-ui" data-key="SharedStorageHint">Bu proje hâlâ kurulumun paylaşılan veritabanını kullanıyor. Veritabanını değiştir ile kendi veritabanına taşı.</span> |
 | Paylaşılan kopya | <span class="ci-ui">Bu projenin … belgesi hâlâ paylaşılan veritabanında (taşımadan sonra saklandı).</span> <span class="ci-ui" data-key="RemoveSharedCopy">Paylaşılan kopyayı kaldır</span>, proje adını yazdıktan sonra bunları siler. |
 | <span class="ci-ui" data-key="OtherDatabasesOfProject">Bu projenin önceki veritabanları</span> | Projenin daha önce kullandığı, <span class="ci-ui" data-key="DatabaseRetired">Kullanımdan kaldırıldı</span> veya <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> durumundaki veritabanları: <span class="ci-ui" data-key="ReactivateDatabase">Yeniden etkinleştir</span> (<span class="ci-ui" data-key="ReactivateDatabaseHint">Proje bu veritabanına geri döner. Kullanımdan kaldırıldığından beri dizinlenen değişiklikler bir dizinleme çalışmasıyla yeniden oluşturulur.</span>) veya <span class="ci-ui" data-key="RemoveDatabase">Veritabanını kaldır</span> (<span class="ci-ui" data-key="RemoveDatabaseHint">Veritabanı kalıcı olarak silinir (SQLite dosyası veya PostgreSQL veritabanı). Bu işlem geri alınamaz.</span>). Her ikisi de proje adını sorar. |
 
@@ -596,22 +593,21 @@ ve sonrasında saklanır.</span>
 7. <span class="ci-ui" data-key="MigrationFirstConfirmation">Uyarıyı okudum ve bu projeyi yeni bir veritabanına taşımak istiyorum.</span> (yalnızca engel yoksa), ardından <span
    class="ci-ui" data-key="Continue">Devam</span>.
 
-İkinci adım olan <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">İkinci onay</span>, proje adını yazmanızı ister: <span class="ci-ui">Değişikliği başlatmak için proje adını
-("…") yazın. Bunu yalnızca yöneticiler yapabilir; işlem denetim günlüğüne kaydedilir.</span> <span class="ci-ui" data-key="StartDatabaseChange">Veritabanı değişikliğini
+İkinci adım olan <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">İkinci onay</span>, proje adını yazmanı ister: <span class="ci-ui">Değişikliği başlatmak için proje adını ("…") yaz. Bunu yalnızca yöneticiler yapabilir; işlem denetim günlüğüne kaydedilir.</span> <span class="ci-ui" data-key="StartDatabaseChange">Veritabanı değişikliğini
 başlat</span>, <span class="ci-ui" data-key="DatabaseChangeStarted">Veritabanı değişikliği başlatıldı; ilerleme projede gösterilir.</span> mesajıyla onaylanır.
 
 | Engel veya uyarı | Anlamı |
 |---|---|
-| <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Yapılandırılmış PostgreSQL bağlantısı yok (Yönetim → Veritabanı bağlantıları).</span> | [Veritabanı bağlantılarını](../administration/database-connections) yapılandırın. |
+| <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Yapılandırılmış PostgreSQL bağlantısı yok (Yönetim → Veritabanı bağlantıları).</span> | [Veritabanı bağlantılarını](../administration/database-connections) yapılandır. |
 | <span class="ci-msg">PostgreSQL: …</span> | Bağlantı denetimi başarısız oldu (örneğin pgvector eksik: [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available)). |
-| <span class="ci-msg" data-key="Svc_StorageChangeRunning">Bu projenin başka bir veritabanı değişikliği zaten çalışıyor.</span> | Tamamlanmasını bekleyin. |
-| <span class="ci-msg" data-key="Svc_StorageCopySourceUnreadable">Mevcut veritabanı okunamıyor, bu nedenle verileri kopyalanamaz. Bunun yerine yeniden dizinlemeyi kullanın.</span> | *Kaynaktan yeniden dizinle* seçeneğini seçin. |
-| <span class="ci-msg">Yeni SQLite veritabanı için yeterli boş disk alanı yok (yaklaşık … MB gerekli, … MB boş).</span> | Diskte yer açın. |
+| <span class="ci-msg" data-key="Svc_StorageChangeRunning">Bu projenin başka bir veritabanı değişikliği zaten çalışıyor.</span> | Tamamlanmasını bekle. |
+| <span class="ci-msg" data-key="Svc_StorageCopySourceUnreadable">Mevcut veritabanı okunamıyor, bu nedenle verileri kopyalanamaz. Bunun yerine yeniden dizinlemeyi kullan.</span> | *Kaynaktan yeniden dizinle* seçeneğini seç. |
+| <span class="ci-msg">Yeni SQLite veritabanı için yeterli boş disk alanı yok (yaklaşık … MB gerekli, … MB boş).</span> | Diskte yer aç. |
 | <span class="ci-msg" data-key="Svc_StorageNoSourceFolders">Projenin yeniden oluşturmak için kullanılabilecek etkin kaynak klasörü yok.</span> | Yeniden dizinleme için klasörler gerekir. |
 | <span class="ci-msg" data-key="Svc_StorageAlreadySqlite">Proje zaten kendine ayrılmış bir SQLite veritabanı kullanıyor; değişiklik bunu yeni bir SQLite dosyasında yeniden oluşturur.</span> | Yalnızca uyarıdır. |
-| <span class="ci-msg" data-key="Svc_StorageNotEncrypted">PostgreSQL bağlantısı TLS ile şifrelenmemiş.</span> | Uyarı: TLS kullanmayı değerlendirin. |
+| <span class="ci-msg" data-key="Svc_StorageNotEncrypted">PostgreSQL bağlantısı TLS ile şifrelenmemiş.</span> | Uyarı: TLS kullanmayı değerlendir. |
 | <span class="ci-msg" data-key="Svc_StorageCopyWarning">Kopyalama; belgeleri, parçaları, olguları, ilişkileri, analizci durumunu ve vektörleri tanımlayıcılarıyla birlikte yeni veritabanı içinde korur. Bağlantılarda veya yer imlerinde gösterilen bilgi kimlikleri, veritabanı yuvasını içerdikleri için değişir.</span> | Varlıklara verilen eski bağlantılar çalışmayabilir. |
-| <span class="ci-msg" data-key="Svc_StorageOriginalKept">Mevcut veritabanı, yenisi doğrulanana kadar değiştirilmeden tutulur ve sonrasında otomatik olarak silinmez.</span> | Daha sonra *Önceki veritabanları* bölümünden kaldırın. |
+| <span class="ci-msg" data-key="Svc_StorageOriginalKept">Mevcut veritabanı, yenisi doğrulanana kadar değiştirilmeden tutulur ve sonrasında otomatik olarak silinmez.</span> | Daha sonra *Önceki veritabanları* bölümünden kaldır. |
 
 ### Yapı {#structure}
 
@@ -749,7 +745,7 @@ Tüm izleme sayfalarında aynı seçici kullanılır.
 
 1. Hazır seçenekler: <span class="ci-ui" data-key="Range1h">1 sa</span>, <span class="ci-ui" data-key="Range24h">24 sa</span> (varsayılan), <span class="ci-ui" data-key="Range7d">7 gün</span>, <span
    class="ci-ui" data-key="Range30d">30 gün</span>, <span class="ci-ui" data-key="Range90d">90 gün</span> ve <span class="ci-ui" data-key="AiEventKeep1Year">1 yıl</span>; ayrıca <span class="ci-ui" data-key="RangeCustom">Özel</span>
-   (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Verilerin saklama süresinden uzun bir hazır seçenek devre dışı bırakılır: <span
+   (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seç (tarih ve saat)</span>). Verilerin saklama süresinden uzun bir hazır seçenek devre dışı bırakılır: <span
    class="ci-ui">… günlük saklama süresinden uzun</span>.
 2. <span class="ci-ui" data-key="RangeFrom">Başlangıç</span> ve 3. <span class="ci-ui" data-key="RangeUntil">Bitiş</span>: tarih ve saat. Özel seçeneği açıldığında geçerli hazır seçeneğin
    zaman aralığı başlangıç olarak alınır.
@@ -759,10 +755,10 @@ Tüm izleme sayfalarında aynı seçici kullanılır.
 
 | Mesaj | Neden |
 |---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Tarih ve saat girin.</span> | Bir alan boş veya eksiktir. |
+| <span class="ci-msg" data-key="RangeErrorDate">Tarih ve saat gir.</span> | Bir alan boş veya eksiktir. |
 | <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span> | |
 | <span class="ci-msg">Aralık en fazla … gün olabilir.</span> | Saklama süresinden uzundur. |
-| <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seçin.</span> | Başlangıç, saklanan en eski veriden öncedir. |
+| <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seç.</span> | Başlangıç, saklanan en eski veriden öncedir. |
 | <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span> | Gelecekteki bir bitiş, şu ana ayarlanır. |
 
 Aralık, adresin bir parçasıdır (`&range=7d` veya `&from=…&to=…`); bu nedenle sayfa yeniden yüklendiğinde veya bağlantı paylaşıldığında aynı görünüm gösterilir. Verilerin ne kadar süre
@@ -799,7 +795,7 @@ için kullanılabilir kalır.
 3. <span class="ci-ui" data-key="VectorSpaceProfile">Yeni vektör uzayının embedding modeli</span> ve <span class="ci-ui" data-key="VectorSpaceBuild">Vektör uzayı oluştur</span>: seçili eklentiyle
    oluşturmayı başlatır (<span class="ci-ui" data-key="VectorSpaceBuildStarted">Vektör uzayı arka planda oluşturuluyor.</span>). Böyle bir eklenti yoksa bölüm şunu
    gösterir: <span class="ci-ui" data-key="VectorSpacesNoBuilder">Yeni bir vektör uzayı oluşturmak için bir vektör uzayı oluşturma eklentisi gerekir (Genişletme noktaları
-   altında seçin). Mevcut sürümler yine de etkinleştirilebilir, geri alınabilir ve kaldırılabilir.</span> İlk oluşturma, kullanılan
+   altında seç). Mevcut sürümler yine de etkinleştirilebilir, geri alınabilir ve kaldırılabilir.</span> İlk oluşturma, kullanılan
    vektör uzayını sürüm 1 olarak kaydeder.
 4. <span class="ci-ui" data-key="VectorSpaceRollback">Geri al</span>: onaydan sonra projeyi önceki sürümüne döndürür.
 5. En yenisi önce olmak üzere sürümler; gömme modeli, durum (<span class="ci-ui" data-key="VectorSpaceState_building">Oluşturuluyor</span>, <span class="ci-ui" data-key="AccelerationState_ready">Hazır</span>,
@@ -824,7 +820,7 @@ proje bölümleme eklentisi gerekir; eklenti yoksa bölüm bunu belirtir ve kay�
   <span class="ci-ui" data-key="CompositionMembers">Üye projeler</span> (1–200) alanlarını içeren bir iletişim kutusu açar.
 - <span class="ci-ui" data-key="Delete">Sil</span>, onaydan sonra bileşimi kaldırır; üye projeler kalır.
 - <span class="ci-ui" data-key="CompositionProposalTitle">Bölümleme önerisi</span>: eklentinin bir projeyi nasıl böleceğini (önerilen proje, klasör ve yollar, sorumlu)
-  görmek için bir proje seçip <span class="ci-ui" data-key="CompositionPropose">Bölüm öner</span> düğmesine basın. Hiçbir şey oluşturulmaz.
+  görmek için bir proje seçip <span class="ci-ui" data-key="CompositionPropose">Bölüm öner</span> düğmesine bas. Hiçbir şey oluşturulmaz.
 
 Değişiklikler denetim günlüğüne kaydedilir (önceki ve sonraki üyelerle `project-composition.saved`, `project-composition.deleted`).
 

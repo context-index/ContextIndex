@@ -10,10 +10,10 @@ description: Bir tablo, sınıf veya özellik değişirse nelerin bozulacağı. 
 import Screenshot from '@site/src/components/Screenshot';
 
 **Etki Analizi** tek bir soruyu yanıtlar: *Bunu değiştirirsem ne bozulur?* Bir varlıktan (tablo, sınıf, özellik,
-uç nokta, …) başlayarak, okuyabildiğiniz tüm projelerde ona bağımlı olan her şeyi dizinlenmiş ilişkiler üzerinden izler ve
+uç nokta, …) başlayarak, okuyabildiğin tüm projelerde ona bağımlı olan her şeyi dizinlenmiş ilişkiler üzerinden izler ve
 **kesin** etkiyi **olası** etkiden ayırır.
 
-Kenar çubuğunda <span class="ci-ui" data-key="NavImpactAnalysis">Etki Analizi</span> sayfasını açın (adres `/impact`) veya bir varlığın, tablonun ya da
+Kenar çubuğunda <span class="ci-ui" data-key="NavImpactAnalysis">Etki Analizi</span> sayfasını aç (adres `/impact`) veya bir varlığın, tablonun ya da
 arama sonucundaki ilgili bir varlığın Etki düğmesini kullanın.
 
 <Screenshot
@@ -45,7 +45,7 @@ arama sonucundaki ilgili bir varlığın Etki düğmesini kullanın.
    olanlar), <span class="ci-ui" data-key="DirectionDownstream">Aşağı akış (bağımlı olduğu)</span> veya <span class="ci-ui" data-key="DirectionBoth">Her iki yön</span>. Yalnızca grafı değiştirir,
    raporu değiştirmez.
 5. <span class="ci-ui" data-key="GraphTab">Graf</span> ve <span
-   class="ci-ui" data-key="ListTab">Liste</span> görünümleriyle <span class="ci-ui" data-key="DependencyGraph">Bağımlılık grafı</span> (<span class="ci-ui">derinlik ≤ …</span>). − / + ile yakınlaştırıp uzaklaştırın ve çerçeve düğmesiyle görünüme sığdırın; görünümü kaydırmak için sürükleyin veya kaydırma hareketini kullanın; bir düğümü seçmek için tıklayın. Her düğüm
+   class="ci-ui" data-key="ListTab">Liste</span> görünümleriyle <span class="ci-ui" data-key="DependencyGraph">Bağımlılık grafı</span> (<span class="ci-ui">derinlik ≤ …</span>). − / + ile yakınlaştırıp uzaklaştır ve çerçeve düğmesiyle görünüme sığdır; görünümü kaydırmak için sürükle veya kaydırma hareketini kullan; bir düğümü seçmek için tıkla. Her düğüm
    türünü, adını, projesini ve nasıl ilişkili olduğunu gösterir. Aşağıdaki açıklama çizgi biçimlerini adlandırır (<span class="ci-ui" data-key="LegendVerified">Doğrulanmış kenar</span>, <span
    class="ci-ui" data-key="LegendDocumented">Yalnızca belgelenmiş</span>, <span class="ci-ui" data-key="LegendInferred">Çıkarımsal</span>). Altında: <span class="ci-ui">… döngü daraltıldı</span>, <span class="ci-ui">…
    varlık</span> ve sınıra ulaşıldığında <span class="ci-ui" data-key="GraphTruncatedShort">kısaltıldı</span>.
@@ -55,8 +55,8 @@ arama sonucundaki ilgili bir varlığın Etki düğmesini kullanın.
 
 Her analiz bir bağlantıdır (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); varsayılanlarla aynı olan değerler bağlantıya eklenmez.
 
-Bir hedef seçilmeden önce: <span class="ci-ui" data-key="ImpactEmptyTitle">Bir hedef varlık seçin</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Neyin ona bağlı olduğunu görmek için bir tablonun, sınıfın,
-özelliğin veya başka bir varlığın anahtarını ya da tam adını girin.</span>
+Bir hedef seçilmeden önce: <span class="ci-ui" data-key="ImpactEmptyTitle">Bir hedef varlık seç</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Neyin ona bağlı olduğunu görmek için bir tablonun, sınıfın,
+özelliğin veya başka bir varlığın anahtarını ya da tam adını gir.</span>
 
 ## Rapor {#the-report}
 
@@ -79,7 +79,7 @@ Bir hedef seçilmeden önce: <span class="ci-ui" data-key="ImpactEmptyTitle">Bir
    ait olan ve onunla birlikte analiz edilen üyeleri (örneğin bir tablonun sütunlarını) listeler.
 3. <span class="ci-ui" data-key="ConfirmedImpact">Kesin etki</span>: <span class="ci-ui" data-key="ConfirmedImpactHint">Bağımlılık yolundaki her ilişki kodda veya şemada doğrulanmıştır.</span>
 4. <span class="ci-ui" data-key="PossibleImpact">Olası etki</span>: <span class="ci-ui" data-key="PossibleImpactHint">Yoldaki en az bir ilişki yalnızca belgelenmiş veya çıkarımsal. Güvenmeden önce
-   kanıtı kontrol edin.</span>
+   kanıtı kontrol et.</span>
 
 Her iki tabloda da şu sütunlar bulunur: <span class="ci-ui" data-key="AccelerationComponent">Bileşen</span> (konumuyla birlikte; yol commit edilmemiş dosyalardan
 geçiyorsa <span class="ci-ui" data-key="Uncommitted">commit edilmemiş</span>), <span class="ci-ui" data-key="GxGroupKind">Tür</span>, <span class="ci-ui" data-key="GroupBy_project">Proje</span>, <span class="ci-ui" data-key="Distance">Uzaklık</span>
@@ -98,7 +98,7 @@ Daha aşağıda: <span class="ci-ui" data-key="UnresolvedReferences">Çözümlen
 
 Dizinlenmemiş kod (başka bir depo, dinamik SQL, yansıma, çalışma zamanında okunan yapılandırma) görünmezdir. Hiçbir şey bulunamadığında:
 <span class="ci-ui" data-key="NoImpactFound">Seçili derinlik içinde bağımlı varlık bulunamadı.</span> — <span class="ci-ui" data-key="NoImpactFoundHint">Seçili kesinlikle bu varlığa giden dizinlenmiş bir
-ilişki yok. Bu, hiçbir şeyin ona bağlı olmadığını kanıtlamaz.</span> Daha büyük bir derinlik veya *çıkarımsal* düzeyini deneyin.
+ilişki yok. Bu, hiçbir şeyin ona bağlı olmadığını kanıtlamaz.</span> Daha büyük bir derinlik veya *çıkarımsal* düzeyini dene.
 
 :::
 
@@ -106,16 +106,16 @@ ilişki yok. Bu, hiçbir şeyin ona bağlı olmadığını kanıtlamaz.</span> D
 
 | Mesaj | Neden | Yapılacak işlem |
 |---|---|---|
-| <span class="ci-ui" data-key="AmbiguousEntity">Bu adla birden fazla varlık eşleşiyor.</span> mesajıyla bir liste | Ad birden fazla varlıkla eşleşti. | Birini seçin; analiz seçilen varlığın anahtarıyla çalışır. |
-| Bulunamayan bir varlık ve <span class="ci-ui" data-key="ImpactNotFoundHint">Yazımı kontrol edin veya benzer varlıklar için bilgi gezgininde arama yapın.</span> | Bilinmeyen anahtar veya ad ya da okuyamadığınız bir proje. | <span class="ci-ui" data-key="SearchSimilarEntities">Benzer varlıkları ara</span>. |
-| <span class="ci-msg">'…' projesinin son dizininde … başarısız dosya vardı; bu nedenle bu projenin sonuçları eksik olabilir.</span> | Etkilenen bir projenin son dizinleme çalışmasında bazı dosyalar okunamadı. | Dosyaları düzeltin ([Dizinleme İşleri](./indexing-jobs)) ve yeniden dizinleyin. |
+| <span class="ci-ui" data-key="AmbiguousEntity">Bu adla birden fazla varlık eşleşiyor.</span> mesajıyla bir liste | Ad birden fazla varlıkla eşleşti. | Birini seç; analiz seçilen varlığın anahtarıyla çalışır. |
+| Bulunamayan bir varlık ve <span class="ci-ui" data-key="ImpactNotFoundHint">Yazımı kontrol et veya benzer varlıklar için bilgi gezgininde arama yap.</span> | Bilinmeyen anahtar veya ad ya da okuyamadığın bir proje. | <span class="ci-ui" data-key="SearchSimilarEntities">Benzer varlıkları ara</span>. |
+| <span class="ci-msg">'…' projesinin son dizininde … başarısız dosya vardı; bu nedenle bu projenin sonuçları eksik olabilir.</span> | Etkilenen bir projenin son dizinleme çalışmasında bazı dosyalar okunamadı. | Dosyaları düzelt ([Dizinleme İşleri](./indexing-jobs)) ve yeniden dizinle. |
 
 ## Kullanım senaryoları {#use-cases}
 
 - **Şema değişikliğinden önce.** Hedef `table:orders`, minimum kesinlik *doğrulanmış*: tabloyu okuyan veya tabloya yazan,
-  ayrıştırıcı tarafından doğrulanmış kod. Ardından, tabloyu açıklayan raporlar ve belgeler için *belgelenmiş* düzeyini seçin.
-- **Bir sınıfı kaldırmadan önce.** Hedef olarak sınıf anahtarını, derinlik olarak 3 ve yön olarak *Yukarı akış* seçin: bağlantılı projeler dahil, sınıfı çağıran veya sınıftan kalıtım alan her şey.
-- **İnceleme veya değişiklik talebi için.** *Mermaid kopyala* düğmesini kullanın ve diyagramı iş kaydına yapıştırın.
+  ayrıştırıcı tarafından doğrulanmış kod. Ardından, tabloyu açıklayan raporlar ve belgeler için *belgelenmiş* düzeyini seç.
+- **Bir sınıfı kaldırmadan önce.** Hedef olarak sınıf anahtarını, derinlik olarak 3 ve yön olarak *Yukarı akış* seç: bağlantılı projeler dahil, sınıfı çağıran veya sınıftan kalıtım alan her şey.
+- **İnceleme veya değişiklik talebi için.** *Mermaid kopyala* düğmesini kullan ve diyagramı iş kaydına yapıştır.
 
 ## İlgili sayfalar {#related}
 

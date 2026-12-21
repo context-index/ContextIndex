@@ -34,7 +34,7 @@ yerelleştirme ara yazılımı, `/culture/set` uç noktası ve dil seçici bu li
 
 İngilizce ve Almanca metinlerin bakımı proje tarafından yapılır. Diğer diller yapay zekâ yardımıyla çevrilmiştir ve
 otomatik olarak (eksiksiz anahtar kümesi, yer tutucular, boş değer bulunmaması) ve arayüz incelenerek denetlenir, ancak henüz ana dili bu diller olan kişilerce incelenmemiştir.
-Ana dili ilgili dil olan kişilerin düzeltmeleri memnuniyetle karşılanır: bir çekme isteği ile `SharedResource.<code>.resx` dosyasını değiştirin (bkz.
+Ana dili ilgili dil olan kişilerin düzeltmeleri memnuniyetle karşılanır: bir çekme isteği ile `SharedResource.<code>.resx` dosyasını değiştir (bkz.
 [Katkıda bulunma](./contributing.md)).
 
 :::
@@ -61,7 +61,7 @@ varsayılan olarak testler başarısız olmak yerine bekleyen anahtarları (say�
 Anahtarlar PascalCase biçimindedir ve ilgili metinlerin birlikte sıralanması için genellikle ait oldukları alanın önekiyle başlar. En yaygın önekler:
 `Ai` (yerel yapay zekâ modelleri), `Chat`, `Ntf` (bildirimler), `Plugin`, `Mon` (izleme), `Gx` (graf gezgini), `Model`, `Project`,
 `Upd` (güncellemeler), `Diag` (tanılama), `Db`, `Database` ve `Storage`, `Rn` (sürüm notları), `Gs` (genel arama), `Nav`
-(gezinme), `Setup` ve servis mesajları için `Svc_`. Metnin ait olduğu sayfanın veya bileşenin önekini seçin.
+(gezinme), `Setup` ve servis mesajları için `Svc_`. Metnin ait olduğu sayfanın veya bileşenin önekini seç.
 
 ### Sayılar ve çoğullar {#counts-and-plurals}
 
@@ -79,7 +79,7 @@ Sayı içeren bir metin, ICU tarzı bir çoğul argümanı kullanır; böylece "
 - `#`, iletildiği hâliyle sayıdır (`{0}` gibi biçimlendirilir); bir biçim başka yer tutucular (`{1}`) içerebilir. Sayılan her isim için
   bir argüman kullanın: `{0, plural, …} · {1, plural, …}`. Argüman bir sayı veya önceden biçimlendirilmiş bir sayı ("1.234") olabilir.
 - Her dil tam olarak kendi kategorilerini sağlar ve her biçim `#` gösterir (Arapça sıfır, bir ve ikiyi sözcüklerle yazabilir: "مشروع واحد",
-  "مشروعان"). Biçim içindeki fiil ve sıfatların uyumlu olmasını sağlayın ("1 dosya başarısız oldu" / "2 dosya başarısız oldu"). Asla "(s)" yazmayın.
+  "مشروعان"). Biçim içindeki fiil ve sıfatların uyumlu olmasını sağla ("1 dosya başarısız oldu" / "2 dosya başarısız oldu"). Asla "(s)" yazma.
 - Bildirimler, alıcının dilinde aynı kuralları kullanır (`ResxNotificationTextLocalizer`). Servis mesajları (`Svc_*`),
   çeviriyi bulmak için eşleştirildiğinden sunucunun İngilizce metnini aynen korur. Başka bir modülün kendisinin biçimlendirdiği metinler
   (tanılama raporu, `DiagRpt*`) düz biçim dizeleri olarak kalır.
@@ -125,7 +125,7 @@ Kültür, yürütme bağlamıyla birlikte aktarılır. Arka plan iş parçacığ
 indirme, zamanlayıcı, başka bir kullanıcının değişikliği), aksi hâlde sayfayı o iş parçacığının kültürüyle oluşturur: kullanıcınınki yerine sunucunun dili ve saat
 biçimiyle. `CircuitCulture`, bir bileşen oluşturulduğunda devrenin kültürlerini yakalar;
 `CultureAwareComponentBase` ve `CultureAwareLayoutComponentBase` (`Components/UI` içinde) bunları her `InvokeAsync` çağrısında uygular. Sayfalar
-bunu `AppComponentBase` aracılığıyla alır. Arka plan olaylarını görüntüleyen yeni bileşenleri bu temel sınıflardan birinden türetin
+bunu `AppComponentBase` aracılığıyla alır. Arka plan olaylarını görüntüleyen yeni bileşenleri bu temel sınıflardan birinden türet
 (`CircuitCultureTests`).
 
 ## Biçimler {#formats}
@@ -141,7 +141,7 @@ kullanıcıların günlükler, kod ve diğer araçlarla karşılaştırdığı b
 `dir="rtl"` değerine sahip olur. Stiller aşağıdaki kurallara uyduğu sürece düzen kendiliğinden aynalanır:
 
 - **Yalnızca mantıksal özellikler.** `margin-inline-start/end`, `padding-inline`, `inset-inline-start/end`, `border-inline-start/end`,
-  `text-align: start/end`, `float: inline-end`; düzen için asla `left`/`right` kullanmayın. Böylece arayüz kabuğunun ızgarası kenar çubuğunu sağa yerleştirir;
+  `text-align: start/end`, `float: inline-end`; düzen için asla `left`/`right` kullanma. Böylece arayüz kabuğunun ızgarası kenar çubuğunu sağa yerleştirir;
   çekmeceler, menüler, geçici bildirimler ve açılır menüler aynalanmış taraftan açılır. Fiziksel değerler yalnızca geometrinin aynalanmaması
   gereken yerlerde korunur (kod satırı numaraları, graf sahnesi, grafik çizim alanları, ortalanmış bir araç ipucu).
 - **Yön belirten simgeler aynalanır.** `Icon`; oklara, köşeli oklara, daraltma/genişletme, gönderme ve oturumu kapatma simgelerine
@@ -149,7 +149,7 @@ kullanıcıların günlükler, kod ve diğer araçlarla karşılaştırdığı b
   ayırıcısı da aynalanır.
 - **Soldan sağa adalar.** Kod (`code`, `pre`, `kbd`, `samp`, kod blokları ve kaynak görüntüleyici), eş aralıklı değerler (`ci-mono`:
   yollar, tanımlayıcılar, anahtarlar, sürümler), tablolardaki sayılar (`ci-num`), kaynak göstergesi, graf tuvali ve grafik çizim alanları
-  soldan sağa kalır (`direction: ltr; unicode-bidi: isolate`). Sırası değiştirilmemesi gereken diğer öğelere `ci-ltr` ekleyin. Arama
+  soldan sağa kalır (`direction: ltr; unicode-bidi: isolate`). Sırası değiştirilmemesi gereken diğer öğelere `ci-ltr` ekle. Arama
   alıntıları ve belge satırları `unicode-bidi: plaintext` kullanır; böylece her satır kendi metninin yönünü alır.
 - Arapça metinde **harf aralığı kullanılmaz**: harf aralığı, birleşik harfleri birbirinden ayırır. `css/rtl.css`, kod ve
   `ci-mono` dışındaki her şey için `letter-spacing: 0` ve biraz daha yüksek satırlar ayarlar. "ContextIndex" yazı logosu Latin harfleriyle kalır ve aralığını korur.
@@ -176,9 +176,9 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
 ## Çeviri kuralları {#translation-rules}
 
 - `{0}`, `{1}` … yer tutucularını (doğal sözcük sırası için yeniden sıralayın), ürün ve protokol adlarını, kod tanımlayıcılarını,
-  yapılandırma anahtarlarını, dosya adlarını, URL'leri, `<tokens>` öğelerini ve klavye tuşlarını (`Ctrl+K`, `Enter`) aynen koruyun.
+  yapılandırma anahtarlarını, dosya adlarını, URL'leri, `<tokens>` öğelerini ve klavye tuşlarını (`Ctrl+K`, `Enter`) aynen koru.
 - **Almanca**: samimi hitap ("du", "dein", "dir"; "Wähle", "Speichere" gibi emir kipleri; küçük harfle "du") ve İsviçre
-  yazımı: asla "ß" kullanmayın ("Grösse", "schliessen"). Büyük harfle başlayan "Sie", "Ihr" ve "Ihnen" hiçbir yerde kullanılamaz:
+  yazımı: asla "ß" kullanma ("Grösse", "schliessen"). Büyük harfle başlayan "Sie", "Ihr" ve "Ihnen" hiçbir yerde kullanılamaz:
   "onlar" anlamındaki "Sie" ile başlayan bir cümlede bunun yerine özne açıkça belirtilir ("Diese Ordner werden …"); böylece cümle resmî hitap olarak okunamaz.
 - **Tüm diller kullanıcıya samimi hitap eder**; bu kural panoyu, API ve CLI başvurusunu, belgeleri, web sitesini, mağazayı ve e-postaları
   kapsar: Almanca "du", İtalyanca "tu", Fransızca "tu", İspanyolca "tú", Portekizce "tu", Yunanca "εσύ", Türkçe "sen"; Arapça, eril tekil
@@ -192,8 +192,8 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
   - **Portekizce** (Avrupa Portekizcesi, dönüştürülüyor): "tu" ("Seleciona", "podes", "o teu projeto", "Tens a certeza?"); asla "você",
     "sizin" anlamında "o seu" veya üçüncü kişi emir kipi ("Selecione") kullanılmaz.
   - **Yunanca** (dönüştürülüyor): "εσύ" ("Επίλεξε", "μπορείς", "το έργο σου"); asla "εσείς", "σας" veya "Επιλέξτε" kullanılmaz.
-  - **Türkçe** (dönüştürülüyor): "sen" ("Seç", "seçebilirsin", "projen"); asla "siz", "-iniz" veya "-in" emir kipleri kullanılmaz. Yer tutucuya
-    asla hâl eki eklemeyin; bunun yerine ifadeyi yeniden kurun.
+  - **Türkçe**: "sen" ("Seç", "seçebilirsin", "projen"); asla "siz", "-iniz" veya "-in" emir kipleri kullanılmaz. Yer tutucuya
+    asla hâl eki ekleme; bunun yerine ifadeyi yeniden kur.
   - **Arapça**: düğmelerde fiil isimleri (حذف، حفظ). `pt`, Avrupa Portekizcesi sözcük dağarcığını kullanır.
 
   Henüz dönüştürülmemiş bir dil, hiçbir sayfada iki hitap biçimi karışmasın diye dönüştürülene kadar her metinde mevcut resmî hitabını
@@ -201,12 +201,12 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
   hitap işareti bulduğunda başarısız olur (`FormOfAddressTests.Converted` listesi; başka bir dil dönüştürülürken
   `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` o dili de denetler) ve diğer dillerde kalan işaretleri sayar (`Formal_markers_left_per_language`; sonuç
   ayrıca `CONTEXTINDEX_ADDRESS_REPORT` ile belirtilen dosyaya yazılır). Aynı zamanda üçüncü kişi biçimi olan sözcükler ("puede", "su", "pode")
-  işaret sayılmaz: bunları cümleyi okuyarak dönüştürün.
+  işaret sayılmaz: bunları cümleyi okuyarak dönüştür.
 - Kullanıcının bir yapay zekâ asistanına gönderdiği metinler (önerilen sohbet istemleri, oluşturulan pgvector istemi), asistana
   samimi bir dille hitap edebilir.
 - Dilin noktalama işaretleri: İspanyolcada `¿…?`, Yunancada soru işareti olarak `;`, Arapçada `؟ ؛ ،`, Fransızca arayüz metinlerinde
   `: ; ? !` öncesinde bölünemez boşluk, İngilizcede bulunduğu yerlerde "…".
-- Mevcut çevirilerdeki terminolojiyi koruyun (proje, kaynak klasör, dizinleme çalışması, varlık, kanıt, parça, embedding …).
+- Mevcut çevirilerdeki terminolojiyi koru (proje, kaynak klasör, dizinleme çalışması, varlık, kanıt, parça, embedding …).
   **Arapçanın** aşağıda kendi üslup kuralları vardır.
 
 ### Arapça üslup {#arabic-style}
@@ -219,7 +219,7 @@ Arapça arayüz, İngilizceden sözcük sözcük çevrilmiş gibi değil, Arapç
   "الكود" erildir: sıfatlar, fiiller ve zamirler ona uyar ("الكود المصدري متاح"، "الكود البرمجي والتوثيق المفهرسَين"، "كوده المصدري").
 - **Sözcüğü sözcüğüne iyelik yok.** "your" mekanik olarak çevrilmez: "الخاص بك / الخاصة بك", "كودك", "شيفرتك", "وكيلك" kullanılmaz.
   Bağlam açıksa iyelik atılır ("ربط وكلاء البرمجة"، "أضف أول مشروع"، "اسم المستخدم"); bitişik zamir yalnızca sahipliğin önemli olduğu yerde
-  kalır (diğer kullanıcıların projelerinden farklı olarak sizin projeleriniz: "مشاريعك"، "محادثاتك"، "كلمة مرورك").
+  kalır (diğer kullanıcıların projelerinden farklı olarak senin projelerin: "مشاريعك"، "محادثاتك"، "كلمة مرورك").
 - **Fiil cümleleri.** Mesajlarda "تم + fiil ismi" yerine fiil tercih edilir: "تم حفظ / تم إنشاء / تم إبطال" yerine "حُفظت الإعدادات"، "أُنشئ
   المشروع"، "أُبطل المفتاح". "بواسطة" yerine bir fiil veya ilgi cümlesi tercih edilir ("Used by" için "يستخدمه", "Requested by" için "طلبه").
 - **Doğal bağlaçlar.** Birbiriyle ilişkili ifadeler iki nokta ve noktalı virgülle sıralanmak yerine "و" "ف" "لذا" "إذ" "لكن" ile bağlanır;
@@ -235,25 +235,25 @@ Arapça arayüz, İngilizceden sözcük sözcük çevrilmiş gibi değil, Arapç
   token'ları için "الوحدات النصية" (sayılar çoğul metinlerdir, hızlar için "وحدة نصية/ث"; kod sembolleri için "الرموز", güvenlik token'ları için
   "رمز الوصول" / "رمز الإعداد" kalır)، derleme (build) için "البناء" ve sürüm (release) için "الإصدار"، filtreler için "عوامل التصفية"،
   "الإحصاءات"، parametreler için "المعلمات".
-- Her çoğul biçimi dilbilgisine uygun tutun (bir ve iki sözcükle, sayılan isim cümlenin gerektirdiği hâlde) ve yer tutucuları doğal sözcük
+- Her çoğul biçimi dilbilgisine uygun tut (bir ve iki sözcükle, sayılan isim cümlenin gerektirdiği hâlde) ve yer tutucuları doğal sözcük
   sırası için yeniden sıralayın. Bir servis mesajındaki (`Svc_…`) veya tanılama raporundaki (`DiagRpt…`) bir sayı çoğul metin olamaz: ifadeyi
-  her sayı doğru okunacak şekilde kurun ("المهلة المحددة (بالثواني: {0})"، "إجابات قيد الكتابة عددها {0}").
+  her sayı doğru okunacak şekilde kur ("المهلة المحددة (بالثواني: {0})"، "إجابات قيد الكتابة عددها {0}").
 
 ## Metin ekleme veya değiştirme {#adding-or-changing-a-text}
 
-1. İngilizce metni, ait olduğu alanın önekini taşıyan bir anahtarla `SharedResource.resx` dosyasına ekleyin veya dosyada değiştirin.
-2. Aynı değişiklikte her `SharedResource.<code>.resx` dosyasına çevirin (önce `media translations context <key>` çıktısını okuyun ve sözlüğe
-   uyun, `tools/media/README.md`). Bir dilde anahtar eksik olduğunda (CI testleri `CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile çalıştırır) ya da
+1. İngilizce metni, ait olduğu alanın önekini taşıyan bir anahtarla `SharedResource.resx` dosyasına ekle veya dosyada değiştir.
+2. Aynı değişiklikte her `SharedResource.<code>.resx` dosyasına çevir (önce `media translations context <key>` çıktısını oku ve sözlüğe
+   uy, `tools/media/README.md`). Bir dilde anahtar eksik olduğunda (CI testleri `CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile çalıştırır) ya da
    fazladan anahtar, boş değer veya farklı yer tutucular olduğunda testler başarısız olur. Metni her dilde denetleyen bir test, daha eski bir
    anahtarın hâlâ beklediği dilleri atlar:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullanın (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
-   İngilizce metin yazmayın: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
+   İngilizce metin yazma: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
    bir çeviride İngilizce düz metin kaldığında, bir dilde hitap biçimleri karıştığında (`FormOfAddressTests`: dönüştürülmüş
    bir dil resmî bir biçim kullandığında) veya İspanyolca, Yunanca ya da Arapçada dile özgü
    soru işaretleri eksik olduğunda (Arapçada ayrıca virgül ve noktalı virgül) ya da Arapça "الكود" yerine "شيفرة" kullandığında başarısız olur
    (bkz. [Arapça üslup](#arabic-style)).
-4. Kaynak denetimlerini çalıştırın:
+4. Kaynak denetimlerini çalıştır:
 
    ```bash
    dotnet test --project tests/ContextIndex.Web.Tests -c Release -- --filter-class "ContextIndex.Web.Tests.LanguageTests"
@@ -267,16 +267,16 @@ gerektiren metinleri belirtir. Bkz. [API başvurusu](#the-api-reference).
 
 ## Dil ekleme {#adding-a-language}
 
-1. `SharedResource.resx` dosyasını `SharedResource.<code>.resx` olarak kopyalayın (iki harfli kod) ve her değeri çevirin. Aynısını
-   `ApiDocs.resx` için ve Scalar bu dili sağlamıyorsa `ScalarUi.resx` için de yapın.
-2. Dili `UiLanguages.All` listesine ekleyin (kod, kendi dilindeki adı, bayrak dosyası, sağdan sola bilgisi) ve bayrak SVG dosyasını flag-icons
-   kaynağından değiştirmeden `wwwroot/lib/flag-icons/flags/4x3/` klasörüne kopyalayın (SHA-256 değerini `THIRD-PARTY-NOTICES.md` dosyasına kaydedin).
+1. `SharedResource.resx` dosyasını `SharedResource.<code>.resx` olarak kopyala (iki harfli kod) ve her değeri çevir. Aynısını
+   `ApiDocs.resx` için ve Scalar bu dili sağlamıyorsa `ScalarUi.resx` için de yap.
+2. Dili `UiLanguages.All` listesine ekle (kod, kendi dilindeki adı, bayrak dosyası, sağdan sola bilgisi) ve bayrak SVG dosyasını flag-icons
+   kaynağından değiştirmeden `wwwroot/lib/flag-icons/flags/4x3/` klasörüne kopyala (SHA-256 değerini `THIRD-PARTY-NOTICES.md` dosyasına kaydet).
 3. Yazı sistemi, uygulamanın kendisinin barındırdığı yazı tiplerinin kapsamında değilse (Latin, Yunan, Arap), `wwwroot/fonts` klasörüne bir OFL web yazı tipi alt kümesi,
-   `css/fonts.css` dosyasına `unicode-range` içeren bir `@font-face` ve `css/tokens.css` içindeki yazı tipi yığınlarına yazı tipi ailesini ekleyin;
-   lisansı kaydedin.
-4. Sağdan sola yazılan bir dil için [sağdan sola kurallarını](#right-to-left-arabic) denetleyin ve gerekirse `css/rtl.css` dosyasını genişletin.
+   `css/fonts.css` dosyasına `unicode-range` içeren bir `@font-face` ve `css/tokens.css` içindeki yazı tipi yığınlarına yazı tipi ailesini ekle;
+   lisansı kaydet.
+4. Sağdan sola yazılan bir dil için [sağdan sola kurallarını](#right-to-left-arabic) denetle ve gerekirse `css/rtl.css` dosyasını genişlet.
    Biçimlendirme istisnaları (rakamlar, takvim) `UiLanguages.FormattingCulture` içinde yer alır.
-5. `LanguageTests` beklentilerini (dil listesi, dillerin kendi dilindeki adları ve bayraklar) güncelleyin ve Web ile E2E testlerini çalıştırın.
+5. `LanguageTests` beklentilerini (dil listesi, dillerin kendi dilindeki adları ve bayraklar) güncelle ve Web ile E2E testlerini çalıştır.
 6. Belgelendirme sitesinin kendi dil listesi vardır (`docs-site/docusaurus.config.ts` içindeki `LOCALES`); bkz.
    [Sayfaları çevirme](./documentation.md#translating-pages).
 

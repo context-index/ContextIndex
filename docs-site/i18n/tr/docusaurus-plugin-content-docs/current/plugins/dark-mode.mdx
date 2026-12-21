@@ -31,8 +31,8 @@ yazılan dillerde de ve oturum açma sayfalarında çalışır.
 |---|---|
 | **Fiyat** | Ücretsiz ([ücretsiz eklenti koşulları](../administration/plugins#free-plugin-terms)). |
 | **Uyumluluk** | Her işletim sistemi ve tarayıcı, her dil (sağdan sola olanlar dahil) ve oturum açma sayfaları; bir kullanıcı tema seçene kadar işletim sisteminin koyu tercihini izler. |
-| **Paket bildirimi** | ContextIndex ≥ 0.9.0 · API 1.6. Bildirim işletim sistemi, mimari veya donanım kısıtlaması belirtmez. [Ana bilgisayar sürümüne](../administration/plugins.mdx#version-lockstep) uygun paketi kurun. |
-| **Kurulum** | [Eklenti kataloğu](../administration/plugins#plugin-catalog) üzerinden: <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span>, ücretsiz eklenti koşullarını onaylayın, eklentiyi onaylayın. Ayrıntılar: [Kurulum](#setup). |
+| **Paket bildirimi** | ContextIndex ≥ 0.9.0 · API 1.6. Bildirim işletim sistemi, mimari veya donanım kısıtlaması belirtmez. [Ana bilgisayar sürümüne](../administration/plugins.mdx#version-lockstep) uygun paketi kur. |
+| **Kurulum** | [Eklenti kataloğu](../administration/plugins#plugin-catalog) üzerinden: <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span>, ücretsiz eklenti koşullarını onayla, eklentiyi onayla. Ayrıntılar: [Kurulum](#setup). |
 | **Ayarlar** | Bkz. [Kurulum](#setup), [Yöneticiler için](#administrators). |
 | **Lisans** | CISAL 1.1 · [Kullanım koşulları](../administration/plugins.mdx#free-plugin-terms) |
 | **Ölçümler** | Açık temada olduğu gibi her metin ve denetim WCAG 2.2 AA’ya göre denetlendi. [Performans raporu](https://performance.contextindex.ch/tr/). |
@@ -55,12 +55,12 @@ yazılan dillerde de ve oturum açma sayfalarında çalışır.
 
 ## Kurulum {#setup}
 
-1. Eklentinin eklenti kataloğundaki girişini açın (*Yönetim → Eklentiler → Mağaza* veya tema değiştiricinin iletişim kutusundaki
-   **Koyu modu kur**) ve eklentiyi yükleyin. Ücretsiz eklentilerin koşullarını onaylarsınız. Ya da paketini kurun (*Yönetim → Eklentiler → Yüklü → Paket yükle*) ve onaylayın.
-2. Açın: tema değiştiricinin iletişim kutusundaki **Aç ve kullan** ile ya da *Yönetim → Eklentiler → Yüklü → Paket yükle* altında (her arayüz katkısında olduğu gibi).
+1. Eklentinin eklenti kataloğundaki girişini aç (*Yönetim → Eklentiler → Mağaza* veya tema değiştiricinin iletişim kutusundaki
+   **Koyu modu kur**) ve eklentiyi yükle. Ücretsiz eklentilerin koşullarını onaylarsın. Ya da paketini kur (*Yönetim → Eklentiler → Yüklü → Paket yükle*) ve onayla.
+2. Aç: tema değiştiricinin iletişim kutusundaki **Aç ve kullan** ile ya da *Yönetim → Eklentiler → Yüklü → Paket yükle* altında (her arayüz katkısında olduğu gibi).
 3. Tema birkaç saniye içinde üst çubuğun tema değiştiricisinde **Dark Mode (eklenti)** olarak görünür; yeniden başlatma gerekmez. Açık olan sayfalar da temayı alır: tema değiştirici, menüsü açıldığında temaları yeniden okur.
 
-Kurulumdan sonra tema değiştirici hâlâ <span class="ci-ui" data-key="ThemeDark">Koyu tema</span> gösteriyorsa, iletişim kutusu eklentiyi kurmanızı istemek yerine eklentinin adımlarını (kuruldu, onaylandı, açıldı) gösterir. Eklenti onaylı ancak açık değilken yöneticiler <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Aç ve kullan</span> düğmesini görür: tema sunucudaki herkes için kullanılabilir olur ve tıklayan yöneticiye uygulanır; diğer kullanıcılar kendi seçimlerini korur. Değişiklik denetim kaydına yazılır (`extension-point.selection-changed`, *via: theme-dialog*) ve iletişim kutusu <span class="ci-ui" data-key="DarkModeDialogUndo">Geri al</span> seçeneğini sunar. Gizlenmiş bir tema için <span class="ci-ui" data-key="DarkModeDialogShowAgain">Yeniden göster</span>, lisansı nedeniyle sunulmayan bir tema için neden ve eklentinin satırı gösterilir. <span class="ci-ui" data-key="DarkModeDialogWhere">Bunun nerede ayarlandığını göster</span> ayarı açar.
+Kurulumdan sonra tema değiştirici hâlâ <span class="ci-ui" data-key="ThemeDark">Koyu tema</span> gösteriyorsa, iletişim kutusu eklentiyi kurmanı istemek yerine eklentinin adımlarını (kuruldu, onaylandı, açıldı) gösterir. Eklenti onaylı ancak açık değilken yöneticiler <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Aç ve kullan</span> düğmesini görür: tema sunucudaki herkes için kullanılabilir olur ve tıklayan yöneticiye uygulanır; diğer kullanıcılar kendi seçimlerini korur. Değişiklik denetim kaydına yazılır (`extension-point.selection-changed`, *via: theme-dialog*) ve iletişim kutusu <span class="ci-ui" data-key="DarkModeDialogUndo">Geri al</span> seçeneğini sunar. Gizlenmiş bir tema için <span class="ci-ui" data-key="DarkModeDialogShowAgain">Yeniden göster</span>, lisansı nedeniyle sunulmayan bir tema için neden ve eklentinin satırı gösterilir. <span class="ci-ui" data-key="DarkModeDialogWhere">Bunun nerede ayarlandığını göster</span> ayarı açar.
 
 <Screenshot
   name="dark-mode/theme-switch"
@@ -99,7 +99,7 @@ Oturum açma sayfalarında bir güneş ve ay düğmesi açık ve koyu tema aras�
 - Kontrast kurallarıyla açık tema, her sayfada.
 - **Azaltılmış hareket**: işletim sisteminde *hareketi azalt* açıksa animasyonlar durur veya sakin biçimlerini gösterir.
 - **Yüksek kontrast**: Windows kontrast temaları (zorunlu renkler) her temada sistem renklerini uygular.
-- Eklenti olmadan koyu bir işletim sisteminde okunabilirlik (yukarıya bakın).
+- Eklenti olmadan koyu bir işletim sisteminde okunabilirlik (yukarıya bak).
 
 ## Yöneticiler için {#administrators}
 

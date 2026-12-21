@@ -16,7 +16,7 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 
 | Bağımsız değişken / seçenek | Varsayılan | Etki |
 |---|---|---|
-| `<query>` | zorunlu | Arama metni. Birden fazla sözcük tek bir sorgu oluşturur (`search order status`, "order status" ifadesini arar); kabuk karakterlerini korumak için tırnak içine alın. |
+| `<query>` | zorunlu | Arama metni. Birden fazla sözcük tek bir sorgu oluşturur (`search order status`, "order status" ifadesini arar); kabuk karakterlerini korumak için tırnak içine al. |
 | `--project <id>` | tüm projeler | Tek bir projede arama yapar. CLI her projeyi okur (yerel bir okuyucu olarak çalışır). |
 | `--mode <mode>` | `hybrid` | `hybrid` (anahtar kelimeler ve embedding'ler birlikte), `keyword` (yalnızca tam metin) veya `semantic` (yalnızca embedding'ler). |
 | `--limit <n>` | `10` | Yazdırılacak sonuç sayısı: ilk sayfanın boyutu; 1 … yapılandırılan en yüksek sayfa boyutu (*Ayarlar*, varsayılan `50`) aralığıyla sınırlandırılır. Sayı değilse: `10`. |
@@ -78,7 +78,7 @@ contextindex search "order status" --project shop --mode keyword --limit 3
 contextindex search "Kündigung Vertrag" --mode semantic        # multilingual embeddings
 ```
 
-PowerShell farklı bir sözdizimi gerektirmez; sorguyu aynı şekilde tırnak içine alın.
+PowerShell farklı bir sözdizimi gerektirmez; sorguyu aynı şekilde tırnak içine al.
 
 ## İlgili sayfalar {#related-pages}
 

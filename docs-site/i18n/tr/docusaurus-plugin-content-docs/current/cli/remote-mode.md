@@ -21,7 +21,7 @@ contextindex runs show 3f2c... --watch
 
 ## Modu seçme {#choosing-the-mode}
 
-| Verdiğiniz | Mod |
+| Verdiğin | Mod |
 |---|---|
 | Hiçbir şey | **Yerel**: veri dizini (`--data`, `ContextIndex__DataDirectory` veya varsayılan) ve veritabanı. |
 | `--server <url>` veya `CONTEXTINDEX_SERVER` | Uzak modu olan her komut için **uzak**. Yalnızca yerel komutlar (`migrate`, `backup`, `setup-admin`, `setup-token`, `service`, `mcp`, `info`, `version`, `support`) `CONTEXTINDEX_SERVER` değişkenini yok sayar ve `--server` seçeneğini reddeder. |
@@ -35,7 +35,7 @@ gösterir: [komut başvurusu](./reference.mdx).
 
 Anahtar **`CONTEXTINDEX_API_KEY`** değişkeninden veya **`--api-key-file <file>`** ile verilen bir dosyadan (dosya yalnızca anahtarı içerir)
 alınır. Anahtarın kendisini alan bir seçenek bilinçli olarak yoktur: anahtar kabuk geçmişine ve işlem listesine düşerdi. Dosyayı
-yalnızca sizin okuyabileceğiniz şekilde tutun (`chmod 600`). CLI anahtarı `Authorization: Bearer cix_…` olarak gönderir; anahtar içeren
+yalnızca senin okuyabileceğin şekilde tut (`chmod 600`). CLI anahtarı `Authorization: Bearer cix_…` olarak gönderir; anahtar içeren
 istekler CSRF üst bilgisi gerektirmez.
 
 Uzak komutların neler yapabileceğini anahtar belirler; bu, hiçbir zaman sahibinin web arayüzünde yapabileceklerinden fazla değildir:
@@ -55,7 +55,7 @@ koduyla sonlandırır:
 
 | Nerede | Nasıl |
 |---|---|
-| Web arayüzü | *API Erişimi* (hesap menünüz): ad, projeler, geçerlilik süresi ve **Erişim**: salt okunur, okuma ve yazma veya yönetim. |
+| Web arayüzü | *API Erişimi* (hesap menün): ad, projeler, geçerlilik süresi ve **Erişim**: salt okunur, okuma ve yazma veya yönetim. |
 | Sunucuda (yerel mod) | `contextindex api-keys create --name ci --user alice --scope write --expires-in-days 90`. Yerel mod, `reset-password` komutunun herhangi bir parolayı sıfırlayabilmesi gibi, mevcut herhangi bir kullanıcı için anahtar oluşturabilir: CLI aracını veri dizini üzerinde çalıştırabilen herkese zaten her konuda güvenilmektedir. Bu nedenle yerel mod üçünü de ister: `--user`, `--scope` ve `--expires-in-days` (veya `--no-expiry`). |
 | Uzak | `contextindex api-keys create --name ci --scope write`, çağıran anahtarın kendi sahibi için bir anahtar oluşturur; `admin` kapsamıyla diğer kullanıcılar için de (`--user`), ancak hiçbir zaman çağıran anahtardan daha fazla kapsamla oluşturmaz. |
 

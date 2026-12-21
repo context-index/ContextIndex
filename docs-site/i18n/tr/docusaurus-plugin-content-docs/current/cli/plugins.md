@@ -1,6 +1,6 @@
 ---
 title: "contextindex plugins"
-description: "Yönetim → Eklentiler ile aynı doğrulama, imza politikası ve denetim günlüğünü kullanarak eklenti paketlerini komut satırından listeleyin, kurun, güncelleyin ve kaldırın."
+description: "Yönetim → Eklentiler ile aynı doğrulama, imza politikası ve denetim günlüğünü kullanarak eklenti paketlerini komut satırından listele, kur, güncelle ve kaldır."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -43,7 +43,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acm
 |---|---|
 | `blocked-by-configuration` | Eklenti yükleme kapalıdır (`ContextIndex:Plugins:Enabled = false`). |
 | `not-approved` | Kuruludur, yönetici onayı beklemektedir. |
-| `changed` | Bir dosya onaylanan dosyadan farklıdır: inceleyin ve yeniden onaylayın. |
+| `changed` | Bir dosya onaylanan dosyadan farklıdır: incele ve yeniden onayla. |
 | `approved` | Onaylanmıştır ancak henüz çalıştırılmak üzere yüklenmemiştir. |
 | `active` | Çalıştırılmak üzere yüklenmiştir ve çalışmaktadır. |
 | `failed` | Çalıştırılmak üzere yükleme veya kaydetme başarısız olmuştur; web uygulaması nedenini gösterir. |
@@ -98,7 +98,7 @@ Tümünde çıkış kodu `2` olur; reddedilen paket denetim günlüğüne kayded
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Eklenti, başka bir eklenti API'si veya ContextIndex sürümü gerektirir. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Dosya bozuk veya çok büyüktür. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | Paket, bildirim dosyasıyla eşleşmemektedir. |
-| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> ve diğer derleme denetimleri | Geçerli bir eklenti paketi değildir; yayıncıyla iletişime geçin. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> ve diğer derleme denetimleri | Geçerli bir eklenti paketi değildir; yayıncıyla iletişime geç. |
 | <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Eklenti dizininde, eklentinin kimliğini taşıyan ve ona ait olmayan bir klasör işlemi engellemektedir. |
 
 ## plugins uninstall {#plugins-uninstall}
@@ -109,7 +109,7 @@ saklanır; böylece yeniden kurulum, lisanslı bir eklentiyi geri getirir.
 | Çıktı | Anlamı |
 |---|---|
 | <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Tamamlandı. |
-| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Eklentiyi bellekten kaldırmak için web uygulamasını yeniden başlatın. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Eklentiyi bellekten kaldırmak için web uygulamasını yeniden başlat. |
 
 | Hata (çıkış kodu `2`) | Neden |
 |---|---|
@@ -135,7 +135,7 @@ contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--add
 | Komut | Ne yapar |
 |---|---|
 | `permissions` | Eklenti başına bir blok: özeti (`none`, `granted`, `limited`, `pending`, `denied`), ardından izin başına bir satır: durumu, kimliği (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), şemalar ve bağlantı noktaları ya da uç noktanın adresi, bir kimlik bilgisi için değer saklanıp saklanmadığı (değerin kendisi asla) ve amacı. |
-| `permission-grant` | İzin verir; bir ağ uç noktası adresine ihtiyaç duyar (`--address http://search.internal:8080`; taşımak için komutu başka bir adresle yeniden çalıştırın). Zorunlu izinlerinin tümüne artık izin verilmiş olan bir eklenti, onaylıysa etkinleştirilir. |
+| `permission-grant` | İzin verir; bir ağ uç noktası adresine ihtiyaç duyar (`--address http://search.internal:8080`; taşımak için komutu başka bir adresle yeniden çalıştır). Zorunlu izinlerinin tümüne artık izin verilmiş olan bir eklenti, onaylıysa etkinleştirilir. |
 | `permission-deny` | İzinleri reddeder (önce onay ister); reddedilen zorunlu bir izin eklentiyi devre dışı tutar. |
 | `credential-set` | Bir kimlik bilgisini girer veya değiştirir: değer bir istemden (ekrana yansıtılmadan) ya da `CONTEXTINDEX_SECRET` değişkeninden alınır, sunucuda şifrelenir ve asla yazdırılmaz. |
 | `credential-remove` | Saklanan bir kimlik bilgisini kaldırır (önce onay ister). |
