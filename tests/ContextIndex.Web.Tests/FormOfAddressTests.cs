@@ -21,7 +21,7 @@ namespace ContextIndex.Web.Tests;
 public sealed partial class FormOfAddressTests
 {
     /// <summary>The languages whose texts are informal everywhere (German: <see cref="LanguageTests"/>).</summary>
-    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es" };
+    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es", "fr" };
 
     /// <summary>Environment variable with more languages to enforce (comma-separated) while they are being converted.</summary>
     public const string ExtraLanguagesVariable = "CONTEXTINDEX_ADDRESS_LANGUAGES";
@@ -145,6 +145,9 @@ public sealed partial class FormOfAddressTests
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/administration/observability.mdx", "Configure"),
         // The CLI's own English validation messages, quoted as the CLI prints them.
         ("docs-site/i18n/es/docusaurus-plugin-content-docs/current/cli/projects.md", "Use"),
+        // The Windows dialog "Modifier les variables d'environnement pour votre compte", quoted as Windows shows it.
+        ("docs-site/i18n/fr/docusaurus-plugin-content-docs/current/cli/install.md", "votre"),
+        ("docs-site/i18n/fr/docusaurus-plugin-content-docs/current/installation/uninstall.md", "votre"),
     ];
 
     public static IEnumerable<string> EnforcedLanguages()
