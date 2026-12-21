@@ -192,16 +192,16 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
   - **Portuguese** (European): "tu" ("Seleciona", "podes", "o teu projeto", "Tens a certeza?"), never "você", "o seu"
     meaning "your" or the third-person imperative ("Selecione").
   - **Greek**: "εσύ" ("Επίλεξε", "μπορείς", "το έργο σου"), never "εσείς", "σας" or "Επιλέξτε".
-  - **Turkish** (being converted): "sen" ("Seç", "seçebilirsin", "projen"), never "siz", "-iniz" or "-in" imperatives. Never attach a
+  - **Turkish**: "sen" ("Seç", "seçebilirsin", "projen"), never "siz", "-iniz" or "-in" imperatives. Never attach a
     case suffix to a placeholder; rephrase instead.
   - **Arabic**: buttons as verbal nouns (حذف، حفظ). `pt` uses European Portuguese vocabulary.
 
-  A language that is not converted yet keeps its current formal register in every text until its conversion, so that no page mixes
-  both. `FormOfAddressTests` fails on a formal marker in every UI text, API and CLI reference text and documentation page of a
-  converted language (the list `FormOfAddressTests.Converted`; while converting another one, `CONTEXTINDEX_ADDRESS_LANGUAGES=fr`
-  checks it too) and counts the markers left in the others (`Formal_markers_left_per_language`, also written to the file named by
-  `CONTEXTINDEX_ADDRESS_REPORT`). Words that are also the third person ("puede", "su", "pode") are not markers: convert them by
-  reading the sentence.
+  Every language is converted and uses one register in every text, so that no page mixes both. `FormOfAddressTests` fails on a formal
+  marker in every UI text, API and CLI reference text and documentation page of every language in `FormOfAddressTests.Converted` (de, it,
+  es, fr, el, pt, tr; a new language joins the list with its conversion, and `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` checks it while it is
+  being converted) and counts the markers left per language (`Formal_markers_left_per_language`, also written to the file named by
+  `CONTEXTINDEX_ADDRESS_REPORT`). Words that are also the third person ("puede", "su", "pode") are not markers: check them by reading
+  the sentence.
 - Texts the user sends to an AI assistant (suggested chat prompts, the generated pgvector prompt) may address the assistant
   informally.
 - Punctuation of the language: Spanish `¿…?`, Greek `;` as question mark, Arabic `؟ ؛ ،`, French non-breaking space before

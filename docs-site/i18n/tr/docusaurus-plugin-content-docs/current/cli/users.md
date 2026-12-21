@@ -1,6 +1,6 @@
 ---
 title: "Kullanıcılar: setup-admin, setup-token, reset-password, reset-sign-in-methods, unlock"
-description: "Tarayıcı olmadan ilk yöneticiyi oluşturun, yeni bir kurulum token'ı verin, unutulan parolayı veya kaybedilen oturum açma yöntemlerini sıfırlayın ve oturum açma kilidini komut satırından kaldırın."
+description: "Tarayıcı olmadan ilk yöneticiyi oluştur, yeni bir kurulum token'ı ver, unutulan parolayı veya kaybedilen oturum açma yöntemlerini sıfırla ve oturum açma kilidini komut satırından kaldır."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -23,7 +23,7 @@ contextindex unlock <user>
 bunlar çalışan bir sunucuyla da kullanılabilir.
 
 Her komut gibi bunlar da veri dizini için `--data <folder>` seçeneğini kabul eder ([CLI başvurusu](./index.md)). Komutları web
-sunucusunu çalıştıran hesapla ve bu hesabın veri diziniyle çalıştırın: aksi takdirde başka, belki de boş bir kurulumu değiştirirler.
+sunucusunu çalıştıran hesapla ve bu hesabın veri diziniyle çalıştır: aksi takdirde başka, belki de boş bir kurulumu değiştirirler.
 
 ## Parolalar {#passwords}
 
@@ -31,16 +31,16 @@ sunucusunu çalıştıran hesapla ve bu hesabın veri diziniyle çalıştırın:
 alır; aksi takdirde terminalde, girilen karakterleri göstermeden parolayı ister (Backspace çalışır, Enter girişi bitirir).
 
 - İstemler: <span class="ci-msg">Administrator password (min. 12 characters):</span> ve <span class="ci-msg">New password (min. 12
-  characters):</span>. Parola **bir kez** istenir; onay istenmez, bu nedenle dikkatli yazın.
+  characters):</span>. Parola **bir kez** istenir; onay istenmez, bu nedenle dikkatli yaz.
 - Girdi yönlendirildiğinde (betik, boru hattı, `docker compose exec -T`) istem gösterilmez ve komut şu mesajla durur:
   <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - Parola kuralları web uygulamasındakiyle aynıdır: en az **4 farklı karakter** içeren en az **12 karakter**; belirli
   karakter sınıfları zorunlu değildir. Uzun bir parola ifadesi uygundur.
 
-:::warning[Parolayı geçmişe ve günlüklere kaydetmeyin]
+:::warning[Parolayı geçmişe ve günlüklere kaydetme]
 
-Komut satırında ayarlanan bir ortam değişkeni kabuk geçmişine kaydedilir. Etkileşimli oturumlarda istemi tercih edin; betiklerde
-değeri bir gizli bilgi deposundan okuyun ve ardından ortam değişkenini kaldırın.
+Komut satırında ayarlanan bir ortam değişkeni kabuk geçmişine kaydedilir. Etkileşimli oturumlarda istemi tercih et; betiklerde
+değeri bir gizli bilgi deposundan oku ve ardından ortam değişkenini kaldır.
 
 :::
 
@@ -74,20 +74,20 @@ A reset link by e-mail exists only when e-mail (SMTP) is set up under Administra
 ```
 
 Sonrasında web uygulaması kurulum sayfası yerine oturum açma sayfasını gösterir; kurulum token'ına artık gerek kalmaz. Betiklerde kodları
-derleme günlüğü yerine gizli bilgi deponuzda saklayın.
+derleme günlüğü yerine gizli bilgi deponda sakla.
 
 :::info[Tarayıcıdaki kurulumun ayrıca soracağı ayarlar]
 
 `setup-admin` yalnızca hesabı oluşturur. İlk çalıştırma kurulumunun diğer seçimleri varsayılan değerlerinde kalır: veritabanı,
 CLI'nin [her zaman kullandığı](./index.md#the-database) veritabanıdır (yapılandırmayla ayarlanan, yoksa `database.json` içinde kayıtlı olan, yoksa veri dizininde SQLite) ve kalan ayarlar
 daha sonra *Yönetim* altında değiştirilir. Başlangıçtan itibaren PostgreSQL kullanmak için `setup-admin` komutunu çalıştırmadan önce
-hem CLI hem de web uygulaması için `ContextIndex__Database__Provider` ve `ContextIndex__Database__ConnectionString` değerlerini ayarlayın.
+hem CLI hem de web uygulaması için `ContextIndex__Database__Provider` ve `ContextIndex__Database__ConnectionString` değerlerini ayarla.
 
 :::
 
 | Mesaj | Çıkış kodu | Neden ve çözüm |
 |---|---|---|
-| <span class="ci-msg">error: An administrator already exists.</span> | `2` | Kurulumda zaten kullanıcılar var. Oturum açın veya `reset-password` komutunu kullanın. |
+| <span class="ci-msg">error: An administrator already exists.</span> | `2` | Kurulumda zaten kullanıcılar var. Oturum aç veya `reset-password` komutunu kullan. |
 | <span class="ci-msg">error: Validation failed: password: Passwords must be at least 12 characters.</span> | `2` | Parola çok kısa. Diğer parola kuralları da aynı şekilde bildirilir, örneğin <span class="ci-msg">Passwords must use at least 4 different characters.</span> |
 | <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span> | `2` | İstemin gösterilebileceği bir terminal yok. |
 
@@ -120,7 +120,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 | Mesaj | Çıkış kodu | Neden |
 |---|---|---|
-| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | Kurulum tamamlanmıştır; bunun yerine oturum açın. |
+| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | Kurulum tamamlanmıştır; bunun yerine oturum aç. |
 
 ## reset-password {#reset-password}
 
@@ -185,7 +185,7 @@ aynı işlemi kilitli hesabın [Kilidi aç](../administration/users-and-access.m
 ## Bu komutları kimler çalıştırabilir {#who-may-run-these-commands}
 
 Veri dizinine ve veritabanına erişerek CLI çalıştırabilen herkes. Bu, tasarım gereğidir: komutlar, hiçbir yönetici oturum
-açamadığında kurtarma yoludur. Veri dizinini (ve PostgreSQL kimlik bilgilerini) buna uygun şekilde koruyun; bkz.
+açamadığında kurtarma yoludur. Veri dizinini (ve PostgreSQL kimlik bilgilerini) buna uygun şekilde koru; bkz.
 [Güvenlik ve Denetim](../administration/security-and-audit.mdx).
 
 ## İlgili sayfalar {#related-pages}

@@ -192,16 +192,16 @@ Per gli altri sistemi di scrittura si usano i font di sistema come ripiego. Il t
   - **Portoghese** (europeo): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), mai «você», «o seu»
     nel senso di «tuo» o l'imperativo alla terza persona («Selecione»).
   - **Greco**: «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), mai «εσείς», «σας» o «Επιλέξτε».
-  - **Turco** (in conversione): «sen» («Seç», «seçebilirsin», «projen»), mai «siz», «-iniz» o imperativi in «-in». Non aggiungere mai un
+  - **Turco**: «sen» («Seç», «seçebilirsin», «projen»), mai «siz», «-iniz» o imperativi in «-in». Non aggiungere mai un
     suffisso di caso a un segnaposto; riformula invece il testo.
   - **Arabo**: pulsanti con nomi verbali (حذف، حفظ). `pt` usa il lessico del portoghese europeo.
 
-  Una lingua non ancora convertita mantiene il proprio registro formale attuale in ogni testo fino alla conversione, così nessuna pagina
-  mescola i due registri. `FormOfAddressTests` fallisce in presenza di un indicatore formale in qualsiasi testo dell'interfaccia, testo della
-  documentazione di riferimento dell'API e della CLI e pagina della documentazione di una lingua convertita (l'elenco `FormOfAddressTests.Converted`;
-  mentre ne converti un'altra, `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` controlla anche quella) e conta gli indicatori rimasti nelle altre
-  (`Formal_markers_left_per_language`, scritto anche nel file indicato da `CONTEXTINDEX_ADDRESS_REPORT`). Le parole che sono anche forme di terza
-  persona («puede», «su», «pode») non sono indicatori: convertile leggendo la frase.
+  Tutte le lingue sono convertite e usano un solo registro in ogni testo, così nessuna pagina mescola i due registri. `FormOfAddressTests`
+  fallisce in presenza di un indicatore formale in qualsiasi testo dell'interfaccia, testo della documentazione di riferimento dell'API e della CLI
+  e pagina della documentazione di ogni lingua dell'elenco `FormOfAddressTests.Converted` (de, it, es, fr, el, pt, tr; una nuova lingua entra
+  nell'elenco con la sua conversione, e `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` la controlla durante la conversione) e conta gli indicatori
+  rimasti per lingua (`Formal_markers_left_per_language`, scritto anche nel file indicato da `CONTEXTINDEX_ADDRESS_REPORT`). Le parole che
+  sono anche forme di terza persona («puede», «su», «pode») non sono indicatori: controllale leggendo la frase.
 - I testi che l'utente invia a un assistente IA (prompt suggeriti per la chat, il prompt pgvector generato) possono rivolgersi all'assistente
   in modo informale.
 - Punteggiatura della lingua: spagnolo `¿…?`, greco `;` come punto interrogativo, arabo `؟ ؛ ،`, francese con spazio non separabile prima di

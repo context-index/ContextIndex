@@ -4,7 +4,7 @@ description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum 
 toc_max_heading_level: 2
 ---
 
-Okuma erişiminiz olan projelerin izleme verileri: uygulama içi bildirimler (sağlık uyarıları) ve bunların onaylanması, dizinleme
+Okuma erişimin olan projelerin izleme verileri: uygulama içi bildirimler (sağlık uyarıları) ve bunların onaylanması, dizinleme
 istatistikleri, bilgi kalitesi raporu ve bir projenin API ve MCP kullanımı ile dizinleme çalışmaları ve bunların günlükleri. Yalnızca tarayıcı oturumu
 ile erişilebilir. Web arayüzünde: [Dizinleme işleri](../../user-guide/indexing-jobs); kurulumun tamamının izlenmesi
 [İzleme yönetimi](./monitoring-administration) bölümündedir.
@@ -42,7 +42,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 | `includeResolved` | sorgu | mantıksal | hayır | `false` | Çözümlenmiş bildirimleri de döndür. |
 | `limit` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek en fazla öğe sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
@@ -257,7 +257,7 @@ Okunabilir projelerin aşama süreleriyle birlikte dizinleme çalışmaları; pr
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 | `status` | sorgu | dize | hayır |  | Yalnızca bu durumdaki çalışmalar.<br/>Yaygın değerler:<br/>- `Queued`: Bekliyor<br/>- `Running`: Devam ediyor<br/>- `Succeeded`: Tamamlandı<br/>- `CompletedWithErrors`: Dosya hatalarıyla tamamlandı<br/>- `Failed`: Başarısız<br/>- `Cancelled`: İptal edildi<br/>- `Interrupted`: Yeniden başlatma nedeniyle kesildi |
 | `trigger` | sorgu | dize | hayır |  | Yalnızca bu şekilde başlatılan çalışmalar.<br/>Yaygın değerler:<br/>- `Manual`: UI<br/>- `Schedule`: Aralık<br/>- `Watch`: Dosya izleyici<br/>- `Startup`: Sunucunun başlangıcı<br/>- `Api`: HTTP API<br/>- `Cli`: Komut satırı<br/>- `ConfigurationChange`: Proje yapılandırması değişikliği<br/>- `StorageMigration`: Veritabanı değişikliği |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |

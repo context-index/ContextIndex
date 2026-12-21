@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <span class="ci-ui" data-key="Administration">Yönetim</span> **→** [<span class="ci-ui" data-key="Plugins">Eklentiler</span>](./plugins) **→** <span class="ci-ui" data-key="PluginsTabStore">Mağaza</span> (`/admin/plugins/store`).
 
-Yüklü paketleri veya güncellemeleri filtreleyin. Yüklediğiniz paketi aynı yan panelde inceleyip onaylayın.
+Yüklü paketleri veya güncellemeleri filtrele. Yüklediğin paketi aynı yan panelde inceleyip onayla.
 
 <Screenshot
   name="plugins/store"
@@ -23,10 +23,10 @@ Yüklü paketleri veya güncellemeleri filtreleyin. Yüklediğiniz paketi aynı 
 kaynağı üzerinde tek bir görünümdür: imzalı [eklenti kataloğunun](./plugins#plugin-catalog) eklentileri ([Katalog kaynağı](./plugins#catalog-source)
 altında açıldığında) ve [ContextIndex Cloud](./contextindex-cloud) mağazasının eklentileri (yalnızca ContextIndex Cloud açık olduğu sürece). Her
 ikisinde de listelenen bir eklenti, kimliğine göre birleştirilerek bir kez görünür: katalog kurulumu, metinleri, görselleri, izinleri ve
-kategoriyi sağlar; bulut ise lisansları sağlar. Siz onaylamadan hiçbir şey kurulmaz ve
+kategoriyi sağlar; bulut ise lisansları sağlar. Sen onaylamadan hiçbir şey kurulmaz ve
 çalıştırılmaz.
 
-Hazırlık ortamında kurulumu test için onaylanmış bulut hesabına bağlayıp eklenti mağazasını açın. Test rozeti, deneme amaçlı eklentileri, paket sürümlerini ve indirme listesindeki hazır test dizin veritabanlarını gösterir. Hesabı bağladıktan sonra mağazayı yenileyin. Hesap bağlantısı kaldırıldığında test kataloğu gizlenir.
+Hazırlık ortamında kurulumu test için onaylanmış bulut hesabına bağlayıp eklenti mağazasını aç. Test rozeti, deneme amaçlı eklentileri, paket sürümlerini ve indirme listesindeki hazır test dizin veritabanlarını gösterir. Hesabı bağladıktan sonra mağazayı yenile. Hesap bağlantısı kaldırıldığında test kataloğu gizlenir.
 
 ## Arama ve filtreleme {#store-filters}
 
@@ -35,10 +35,10 @@ Hazırlık ortamında kurulumu test için onaylanmış bulut hesabına bağlayı
 
 | Öğe | Ne yapar |
 |---|---|
-| <span class="ci-ui" data-key="PluginStoreSearchLabel">Eklentilerde ara</span> | Siz yazarken kartları ada, kimliğe, açıklamaya, yayıncıya ve yeteneğe göre filtreler. Hiçbir yere bağlanılmaz: listeler zaten sunucudadır. |
+| <span class="ci-ui" data-key="PluginStoreSearchLabel">Eklentilerde ara</span> | Sen yazarken kartları ada, kimliğe, açıklamaya, yayıncıya ve yeteneğe göre filtreler. Hiçbir yere bağlanılmaz: listeler zaten sunucudadır. |
 | <span class="ci-ui" data-key="PluginCatalogFree">Ücretsiz</span> | Yalnızca ücretsiz eklentiler. Yeniden tıklamak tümünü gösterir. |
 | <span class="ci-ui" data-key="PluginStoreCompatibleOnly">Bu bilgisayarla uyumlu</span> | Yalnızca bildirilen gereksinimleri ve sürümü bu sunucuya uyan eklentiler. |
-| <span class="ci-ui" data-key="PluginStoreFavorites">Favoriler</span> | Yalnızca favorileriniz (★, aşağıda). |
+| <span class="ci-ui" data-key="PluginStoreFavorites">Favoriler</span> | Yalnızca favorilerin (★, aşağıda). |
 | Kategoriler | <span class="ci-ui" data-key="PluginStoreAllCategories">Tümü</span> ve eklenti içeren her kategori için sayısıyla birlikte bir filtre düğmesi: Hızlandırma, Arama, Görünüm, Analiz, Bağlayıcılar, Dizinleme, Diller, Diğer. Kategori katalogdan (`storeCategory`) ya da yoksa eklentinin yeteneklerinden gelir. |
 | **Daha fazla göster** | Mağaza başta dokuz kart gösterir; her tıklama dokuz kart daha ekler. Düğmede, hâlâ gizli olan eklenti sayısıyla birlikte <span class="ci-ui" data-key="PluginStoreShowMore">… eklenti daha göster</span> yazar. |
 
@@ -58,11 +58,11 @@ için rozetleri gösterir:
 | Kategori | Eklentinin kategorisi. |
 | Ücretsiz | Ücretsiz bir eklenti için <span class="ci-ui" data-key="PluginCatalogFree">Ücretsiz</span> (bir eklentinin [ücretsiz eklenti koşulları](./plugins#free-plugin-terms) varsa kurulumda onaylanır). Ücretsiz bir eklenti ücretsiz lisansını otomatik olarak alır; eklentinin lisans paneli [lisansın durumunu](./plugins#free-licence) gösterir. |
 | Uyumluluk | Bildirilen gereksinimler bu sunucuya uyduğunda <span class="ci-ui" data-key="PluginCatalogCompatible">Uyumlu</span>, nedeni ipucu olarak gösterilen <span class="ci-ui" data-key="PluginCatalogNotCompatible">Uyumlu değil</span>; eklenti hiçbir gereksinim belirtmiyorsa rozet yoktur. |
-| Durum | Kurulumdan sonra mağazanın yan panelinde yayıncıyı ve izinleri inceleyin. Yüklü eklentiler sekmesi de her paket için sonraki adımı gösterir. |
+| Durum | Kurulumdan sonra mağazanın yan panelinde yayıncıyı ve izinleri incele. Yüklü eklentiler sekmesi de her paket için sonraki adımı gösterir. |
 
 ## Favoriler {#store-favourites}
 
-Her karttaki yıldız, bir eklentiyi **favorileriniz** arasına ekler
+Her karttaki yıldız, bir eklentiyi **favorilerin** arasına ekler
 (<span class="ci-ui" data-key="PluginStoreFavoriteShort">Favorilere ekle</span> /
 <span class="ci-ui" data-key="PluginStoreUnfavoriteShort">Favorilerden kaldır</span>) ve
 <span class="ci-ui" data-key="PluginStoreFavorites">Favoriler</span> filtre düğmesi yalnızca bunları gösterir. Favoriler her yöneticinin
@@ -74,7 +74,7 @@ kullanıcının favorileri, o hesaba bağlı diğer kurulumlarda da onunla birli
 favori; her eklenti için daha yeni değişiklik geçerli olur, dolayısıyla daha yeni bir kaldırma işlemi eklentiyi kaldırır) ve **yalnızca eklenti
 kimlikleri ile değişikliklerin zamanları gönderilir**. Mağaza bunu tek bir satırda belirtir. ContextIndex Cloud favorileri sunana kadar
 favoriler bu sunucuda kalır
-(<span class="ci-ui" data-key="PluginStoreFavoritesCloudUnavailable">Favorileriniz bu sunucuda kalır: ContextIndex Cloud henüz favorileri
+(<span class="ci-ui" data-key="PluginStoreFavoritesCloudUnavailable">Favorilerin bu sunucuda kalır: ContextIndex Cloud henüz favorileri
 saklamıyor.</span>). API ve CLI'dan: `GET /api/v1/admin/plugins/store/favorites`,
 `PUT|DELETE /api/v1/admin/plugins/store/favorites/{pluginId}` (`contextindex plugins favorites`, `favorite-add <id>`,
 `favorite-remove <id>`).
@@ -87,7 +87,7 @@ saklamıyor.</span>). API ve CLI'dan: `GET /api/v1/admin/plugins/store/favorites
   pending
 />
 
-Bir karta tıklayarak ayrıntı görünümünü, yani yan paneli açın:
+Bir karta tıklayarak ayrıntı görünümünü, yani yan paneli aç:
 
 - uzun açıklama ve katalogda varsa en fazla yedi **ekran görüntüsü**: seçili olan büyük, küçük resimler altında (ok tuşları aralarında
   geçiş yapar; sağdan sola yazılan dillerde önceki ve sonraki ters yönü gösterir). Yalnızca kullanılan temanın (açık veya koyu) ve tema
@@ -98,7 +98,7 @@ Bir karta tıklayarak ayrıntı görünümünü, yani yan paneli açın:
   uymadığı (birinci taraf eklentilerde [gerçek uyumluluk](./plugins#version-lockstep), üçüncü taraf eklentilerde eklenti API'si, işletim
   sistemi, işlemci mimarisi, Windows derlemesi veya donanım), bildirilen gereksinimler ve eklenti API'si;
 - <span class="ci-ui" data-key="PluginStorePermissions">İzinler</span>: eklentinin istedikleri (ağ ana bilgisayarları ve uç noktaları, kimlik
-  bilgileri, hassas yetenekler; zorunlu veya isteğe bağlı). Eklentiyi onaylarken her birini verir veya reddedersiniz
+  bilgileri, hassas yetenekler; zorunlu veya isteğe bağlı). Eklentiyi onaylarken her birini verir veya reddedersin
   ([İzinler](./plugins#permissions));
 - eylemler: katalogdan <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span> veya
   <span class="ci-ui" data-key="PluginCatalogUpdate">Güncelle</span> (geçerli olduğunda [ücretsiz eklenti koşulları](./plugins#free-plugin-terms)
@@ -111,7 +111,7 @@ Bir karta tıklayarak ayrıntı görünümünü, yani yan paneli açın:
 
 ContextIndex Cloud'un lisanslama değişikliği duyurduğu ücretsiz bir eklentide ayrıntı görünümü, tarihle birlikte [lisans bildirimini](./contextindex-cloud#licensing-notices) gösterir. Temel ve gelişmiş düzeyi olan bir eklentide, kurulu lisansın verdiği düzeyi ve ücretsiz lisansın neleri içerdiğini de gösterir ([eklenti başına lisans ayarları](./contextindex-cloud#licensing-settings)).
 
-Logoları ve ekran görüntülerini tarayıcınız değil, her zaman sunucu yükler: yalnızca https üzerinden, kataloğun kendi ana bilgisayarından veya
+Logoları ve ekran görüntülerini tarayıcın değil, her zaman sunucu yükler: yalnızca https üzerinden, kataloğun kendi ana bilgisayarından veya
 eklenti paketinin ana bilgisayarından (başka hiçbir ana bilgisayardan değil, dolayısıyla üçüncü taraf izleyici olmaz), imzalı katalogdaki
 SHA-256 değeriyle doğrulanarak ve bir önbellekte saklanarak.
 
@@ -127,7 +127,7 @@ Mağaza her zaman gösterilir ve neden hiçbir şey listelemediğini ve ne yapı
 
 | Durum | Mağazanın gösterdiği |
 |---|---|
-| Eklenti yükleme kapalı | <span class="ci-ui" data-key="PluginStorePluginsOffTitle">Bu sunucuda eklentiler kapalı.</span> Yine de göz atabilirsiniz; eklentiler ancak `ContextIndex:Plugins:Enabled` açılıp ContextIndex yeniden başlatıldıktan sonra kurulur ve çalıştırılır ([Eklenti yükleme](./plugins#plugin-loading)). |
+| Eklenti yükleme kapalı | <span class="ci-ui" data-key="PluginStorePluginsOffTitle">Bu sunucuda eklentiler kapalı.</span> Yine de göz atabilirsin; eklentiler ancak `ContextIndex:Plugins:Enabled` açılıp ContextIndex yeniden başlatıldıktan sonra kurulur ve çalıştırılır ([Eklenti yükleme](./plugins#plugin-loading)). |
 | Katalog ayarlanmamış | <span class="ci-ui" data-key="PluginStoreOpenSource">Katalog kaynağını aç</span> ile birlikte <span class="ci-ui" data-key="PluginStoreEmpty_catalog-off">Eklenti kataloğu ayarlanmamış</span>. |
 | Katalog henüz yüklenmedi veya son yenilemesi başarısız oldu | Hatayla birlikte <span class="ci-ui" data-key="PluginStoreEmpty_not-loaded">Eklenti kataloğu henüz yüklenmedi</span> veya <span class="ci-ui" data-key="PluginStoreEmpty_catalog-error">Eklenti kataloğu kullanılamıyor</span> ve <span class="ci-ui" data-key="PluginCatalogRefresh">Kataloğu denetle</span>. |
 | Katalog hiçbir şey listelemiyor | <span class="ci-ui" data-key="PluginStoreEmpty_nothing-published">Katalog hiçbir eklenti listelemiyor</span>. |
@@ -138,12 +138,12 @@ Mağaza her zaman gösterilir ve neden hiçbir şey listelemediğini ve ne yapı
   pending
 />
 
-**Mağaza, kendi bilgisayarınızda değil, sunucuda, yani ContextIndex'in çalıştığı bilgisayarda internet bağlantısına ihtiyaç duyar.** Sunucu
+**Mağaza, kendi bilgisayarında değil, sunucuda, yani ContextIndex'in çalıştığı bilgisayarda internet bağlantısına ihtiyaç duyar.** Sunucu
 kataloğa veya ContextIndex Cloud'a erişemediğinde mağaza, kaynak başına nedeniyle birlikte
 <span class="ci-ui" data-key="PluginStoreOfflineTitle">Bu sunucu eklenti mağazasına erişemiyor.</span> iletisini gösterir: ana bilgisayar adı
 çözümlenemedi (DNS), zamanında yanıt gelmedi, güvenli bağlantı başarısız oldu (TLS sertifikası veya protokolü), bağlantı reddedildi ya da ana
 bilgisayarın yanıt verdiği HTTP durumu ve hata metni. Henüz ayrı bir mağaza web sitesi yoktur. Sunucunun ağını, proxy'sini ve güvenlik duvarını
-denetleyin, ardından <span class="ci-ui" data-key="PluginStoreRetry">Yeniden dene</span> düğmesine basın.
+denetle, ardından <span class="ci-ui" data-key="PluginStoreRetry">Yeniden dene</span> düğmesine bas.
 
 ## İlgili sayfalar {#related-pages}
 

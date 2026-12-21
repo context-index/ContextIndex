@@ -1,6 +1,6 @@
 ---
 title: Yerel yapay zekâ modelleri
-description: Yerel sohbet modellerini yükleyin, izleyin ve ayarlayın. Durum bölümü, GPU paneli, model kartının her bölümü, modele özel ayarlar ve model olayları.
+description: Yerel sohbet modellerini yükle, izle ve ayarla. Durum bölümü, GPU paneli, model kartının her bölümü, modele özel ayarlar ve model olayları.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,11 +11,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Yerel yapay zekâ modelleri**, yöneticinin bu sunucudaki [Yapay zekâ sohbeti](./ai-chat) için dil modellerini çalıştırdığı yerdir. Modeller
 ContextIndex içinde llama.cpp ile CPU üzerinde veya Vulkan aracılığıyla GPU üzerinde çalışır. Hiçbir şey makineden dışarı çıkmaz ve
-siz bir işlem yapmadan hiçbir şey indirilmez veya yüklenmez.
+sen bir işlem yapmadan hiçbir şey indirilmez veya yüklenmez.
 
-Kenar çubuğunda **Yapay zekâ → Yerel yapay zekâ modelleri** yolunu izleyerek açın (adres `/admin/ai-models`). Bunu yalnızca yöneticiler görür.
+Kenar çubuğunda **Yapay zekâ → Yerel yapay zekâ modelleri** yolunu izleyerek aç (adres `/admin/ai-models`). Bunu yalnızca yöneticiler görür.
 
-<span class="ci-ui" data-key="AiRtFilterLoaded">Yüklü</span> sekmesinde çalışma durumu, GPU ayrıntıları ve model kartları gösterilir. Diskteki dosyaları <span class="ci-ui" data-key="AiInstalled">Yüklü</span> sekmesinden yönetin. Kataloğa göz atmak veya Hugging Face üzerinde arama yapmak için <span class="ci-ui" data-key="AiModelsTabFind">Model bul</span> sekmesini açın. Çalışma sınırları, erişim belirteçleri, onaylar ve çevrimdışı kurulum yönergeleri <span class="ci-ui" data-key="AiSettings">Ayarlar</span> sekmesindedir.
+<span class="ci-ui" data-key="AiRtFilterLoaded">Yüklü</span> sekmesinde çalışma durumu, GPU ayrıntıları ve model kartları gösterilir. Diskteki dosyaları <span class="ci-ui" data-key="AiInstalled">Yüklü</span> sekmesinden yönet. Kataloğa göz atmak veya Hugging Face üzerinde arama yapmak için <span class="ci-ui" data-key="AiModelsTabFind">Model bul</span> sekmesini aç. Çalışma sınırları, erişim belirteçleri, onaylar ve çevrimdışı kurulum yönergeleri <span class="ci-ui" data-key="AiSettings">Ayarlar</span> sekmesindedir.
 
 :::info["Yüklü" model nedir?]
 
@@ -103,7 +103,7 @@ Sunucu yapılandırması sohbeti yasakladığında anahtar devre dışıdır ve 
    GPU üzerindeyse en fazla 4, değilse mantıksal işlemcilerin yarısı (yaklaşık fiziksel çekirdek sayısı; 4 veya daha az işlemcide hepsi; en
    fazla 32). Bu sunucu için otomatik sayı, *CPU iş parçacıkları* ayarının altında gösterilir.
 6. <span class="ci-ui" data-key="AiGpuSelfTest">Öz test</span>: <span class="ci-ui">GPU … · CPU … token/s</span> ve ölçümde kullanılan model (aşağıya
-   bakın).
+   bak).
 7. <span class="ci-ui">Algılanan GPU'lar (n)</span>: makinedeki her Vulkan cihazı; türü, Vulkan sürümü, belleği, boş belleği ve
    kullanılabilir olup olmadığı ile birlikte.
 
@@ -120,21 +120,21 @@ Panel bu durumda nedeni ve altında teknik bir ayrıntıyı gösterir:
 
 | Mesaj | Yapılması gereken |
 |---|---|
-| <span class="ci-msg" data-key="AiGpuReason_off">GPU hızlandırma ayarlarda kapalı.</span> | Aşağıdaki ayarlarda *GPU hızlandırma* ayarını Otomatik olarak ayarlayın. |
+| <span class="ci-msg" data-key="AiGpuReason_off">GPU hızlandırma ayarlarda kapalı.</span> | Aşağıdaki ayarlarda *GPU hızlandırma* ayarını Otomatik olarak ayarla. |
 | <span class="ci-msg" data-key="AiGpuReason_no_backend">Bu platformun GPU arka ucu yok: yalnızca x64 üzerindeki Windows ve Linux hızlandırılır; macOS, ARM64 ve kapsayıcı görüntüsü CPU'da çalışır.</span> | Bu sistemlerde beklenen durumdur. |
-| <span class="ci-msg" data-key="AiGpuReason_no_loader">Vulkan sürücüsü bulunamadı: GPU sürücüsünü kurun veya güncelleyin (Vulkan'ı içerir).</span> | GPU üreticisinin güncel sürücüsünü kurun. |
-| <span class="ci-msg" data-key="AiGpuReason_probe_failed">Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</span> | Sürücüyü güncelleyin; ContextIndex'i normal bir oturumda veya GPU erişimi olan bir hesap altında çalıştırın. |
-| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">Vulkan sürücüsü zamanında yanıt vermedi.</span> | Sürücüyü güncelleyin, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine basın. |
+| <span class="ci-msg" data-key="AiGpuReason_no_loader">Vulkan sürücüsü bulunamadı: GPU sürücüsünü kur veya güncelle (Vulkan'ı içerir).</span> | GPU üreticisinin güncel sürücüsünü kur. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_failed">Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</span> | Sürücüyü güncelle; ContextIndex'i normal bir oturumda veya GPU erişimi olan bir hesap altında çalıştır. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">Vulkan sürücüsü zamanında yanıt vermedi.</span> | Sürücüyü güncelle, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine bas. |
 | <span class="ci-msg" data-key="AiGpuReason_no_device">llama.cpp'nin kullanabileceği GPU yok (hiç yok, yazılım işleyici veya Vulkan 1.2'den eski).</span> | Vulkan 1.2 veya üzerini destekleyen bir GPU gerekir. |
-| <span class="ci-msg" data-key="AiGpuReason_device_missing">Seçilen GPU bulunamadı; otomatik seçim kullanılıyor.</span> | Ayarlarda veya model kartında başka bir GPU seçin. |
-| <span class="ci-msg" data-key="AiGpuReason_no_memory">Boş video belleğine tek bir katman bile sığmıyor.</span> | GPU kullanan diğer programları kapatın veya daha küçük bir model kullanın. |
-| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Tümleşik GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil, boş sistem belleğidir).</span> | Sistem belleğinde yer açın veya harici GPU'yu kullanın. |
-| <span class="ci-msg" data-key="AiGpuReason_few_layers">Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU'dan hızlıdır.</span> | Daha küçük bir model veya nicemleme kullanın ya da video belleğinde yer açın. |
-| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">GPU öz testi bu cihazda başarısız oldu.</span> / <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">Öz testte GPU, CPU'dan belirgin şekilde yavaştı.</span> | Sürücüyü güncelleyin, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine basın. |
-| <span class="ci-msg" data-key="AiGpuReason_load_failed">Modelin GPU'ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği); CPU'da çalışıyor.</span> | Video belleğinde yer açın, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine basın. |
-| <span class="ci-msg" data-key="AiGpuReason_device_lost">GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya cihaz çıkarıldı); yeniden deneyene kadar CPU kullanılır.</span> | Sürücüyü kontrol edin, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine basın. |
-| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</span> | <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine basın. |
-| <span class="ci-msg" data-key="AiGpuReason_restart_required">ContextIndex kullanılabilir bir GPU olmadan başladı ve llama.cpp'nin CPU derlemesini çalıştırıyor. GPU'yu kullanmak için ContextIndex'i yeniden başlatın.</span> | ContextIndex'i yeniden başlatın. |
+| <span class="ci-msg" data-key="AiGpuReason_device_missing">Seçilen GPU bulunamadı; otomatik seçim kullanılıyor.</span> | Ayarlarda veya model kartında başka bir GPU seç. |
+| <span class="ci-msg" data-key="AiGpuReason_no_memory">Boş video belleğine tek bir katman bile sığmıyor.</span> | GPU kullanan diğer programları kapat veya daha küçük bir model kullan. |
+| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Tümleşik GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil, boş sistem belleğidir).</span> | Sistem belleğinde yer aç veya harici GPU'yu kullan. |
+| <span class="ci-msg" data-key="AiGpuReason_few_layers">Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU'dan hızlıdır.</span> | Daha küçük bir model veya nicemleme kullan ya da video belleğinde yer aç. |
+| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">GPU öz testi bu cihazda başarısız oldu.</span> / <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">Öz testte GPU, CPU'dan belirgin şekilde yavaştı.</span> | Sürücüyü güncelle, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine bas. |
+| <span class="ci-msg" data-key="AiGpuReason_load_failed">Modelin GPU'ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği); CPU'da çalışıyor.</span> | Video belleğinde yer aç, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine bas. |
+| <span class="ci-msg" data-key="AiGpuReason_device_lost">GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya cihaz çıkarıldı); yeniden deneyene kadar CPU kullanılır.</span> | Sürücüyü kontrol et, ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine bas. |
+| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</span> | <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> düğmesine bas. |
+| <span class="ci-msg" data-key="AiGpuReason_restart_required">ContextIndex kullanılabilir bir GPU olmadan başladı ve llama.cpp'nin CPU derlemesini çalıştırıyor. GPU'yu kullanmak için ContextIndex'i yeniden başlat.</span> | ContextIndex'i yeniden başlat. |
 
 <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span>, yeniden denemenin fayda sağlayabileceği durumlarda görünür. Hatırlanan hataları ve test sonuçlarını unutur ve
 GPU'ları yeniden denetler; yüklü modeller çalışmaya devam eder ve bir sonraki yüklemelerinde yeni planı kullanır. Ardından:
@@ -176,7 +176,7 @@ Daha fazla yardım: [GPU kullanılmıyor](../troubleshooting/gpu-not-used).
 
 Hiçbir modelin kartı olmadığında panelde <span class="ci-ui" data-key="AiRtEmptyAuto">Yüklü model yok. Bir model, ona ihtiyaç duyan ilk soru için otomatik
 yüklenir.</span> (veya otomatik yükleme kapalıysa <span class="ci-ui" data-key="AiRtEmptyManual">Yüklü model yok. Otomatik yükleme kapalı: burada veya katalogda
-bir model yükleyin.</span>) yazısı gösterilir.
+bir model yükle.</span>) yazısı gösterilir.
 
 Bir model yüklüyken, yüklenirken, bellekten çıkarılırken veya hata durumundayken, o modele yönelik sorular işlenirken veya beklerken ve
 son etkinliğinden sonraki 24 saat boyunca bir kartı olur (son olayları görünür kalır). Kartlar duruma göre sıralanır: önce yanıt verenler, ardından yüklü, yükleniyor, bellekten çıkarılıyor, hata ve
@@ -306,22 +306,22 @@ Bu ikinci, küçük model, harici GPU'yu varsayılan modele bırakmak için tüm
    <span class="ci-ui" data-key="AiRtTechnicalDetails">Teknik ayrıntılar</span>, planlayıcının İngilizce ayrıntısını gösterir. Model
    sabitlemeyi korur ve yeterli boş bellek olduğunda sonraki bir yüklemede yeniden kullanır.
 3. Sabitlenen GPU'yu gösteren cihaz listesi.
-4. Tek paralel sohbeti olan bir model: <span class="ci-ui" data-key="AiRtOneSlotHint">Aynı anda yalnızca 1 sohbet: sizden veya diğer kullanıcılardan gelen diğer istekler kuyrukta
+4. Tek paralel sohbeti olan bir model: <span class="ci-ui" data-key="AiRtOneSlotHint">Aynı anda yalnızca 1 sohbet: senden veya diğer kullanıcılardan gelen diğer istekler kuyrukta
    bekler.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Paralel sohbetleri artır</span> ayarı açar; ardından bir sohbet daha eklemenin maliyeti gösterilir.
 
-Yüklü bir modelin cihazını değiştirdiğinizde değişiklik uygun bir anı bekler; devam eden yanıtlar hiçbir zaman kesilmez:
+Yüklü bir modelin cihazını değiştirdiğinde değişiklik uygun bir anı bekler; devam eden yanıtlar hiçbir zaman kesilmez:
 
 | Durum | Mesaj |
 |---|---|
 | Yüklü değil | <span class="ci-ui">… bir sonraki yüklemeden itibaren … kullanır.</span> |
-| Yüklü ve boşta | <span class="ci-ui">… yeniden yüklemeden sonra … kullanır: Yeniden yükle şimdi uygular.</span> Kart, <span class="ci-ui" data-key="AiDevReloadPrompt">Yeni cihazı kullanmak için şimdi yeniden yükleyin.</span> mesajını ve <span class="ci-ui" data-key="AiDevReloadNow">Yeniden yükle</span> düğmesini sunar. |
+| Yüklü ve boşta | <span class="ci-ui">… yeniden yüklemeden sonra … kullanır: Yeniden yükle şimdi uygular.</span> Kart, <span class="ci-ui" data-key="AiDevReloadPrompt">Yeni cihazı kullanmak için şimdi yeniden yükle.</span> mesajını ve <span class="ci-ui" data-key="AiDevReloadNow">Yeniden yükle</span> düğmesini sunar. |
 | Yanıtlıyor veya yükleniyor | <span class="ci-ui">…, devam eden yanıtlar bitince … kullanır.</span> |
 
 | Hata | Çözüm |
 |---|---|
-| <span class="ci-msg">'…' GPU'su bu sunucuda algılanmadı: Otomatik, Yalnızca CPU veya algılanan bir GPU seçin.</span> | GPU bulunamıyor (sürücü, kaldırılmış cihaz). Başka bir cihaz seçin. |
-| <span class="ci-msg">'…' GPU'su model çalıştıramaz (…): başka bir cihaz seçin.</span> | GPU kullanılamıyor (nedene bakın). |
-| <span class="ci-msg">'…' modeli … token'lık bir bağlamda … paralel sohbetle yaklaşık … gerektiriyor, ancak modeller için bellek bütçesi …. Modelin paralel sohbet sayısını veya bağlam uzunluğunu azaltın.</span> | Model, mevcut ayarlarıyla bellek bütçesine sığmıyor. |
+| <span class="ci-msg">'…' GPU'su bu sunucuda algılanmadı: Otomatik, Yalnızca CPU veya algılanan bir GPU seç.</span> | GPU bulunamıyor (sürücü, kaldırılmış cihaz). Başka bir cihaz seç. |
+| <span class="ci-msg">'…' GPU'su model çalıştıramaz (…): başka bir cihaz seç.</span> | GPU kullanılamıyor (nedene bak). |
+| <span class="ci-msg">'…' modeli … token'lık bir bağlamda … paralel sohbetle yaklaşık … gerektiriyor, ancak modeller için bellek bütçesi …. Modelin paralel sohbet sayısını veya bağlam uzunluğunu azalt.</span> | Model, mevcut ayarlarıyla bellek bütçesine sığmıyor. |
 
 Sabitlenen bir cihaz kullanılamıyorsa kart, nedeni ve <span class="ci-ui" data-key="AiDevChange">Cihazı değiştir</span> düğmesiyle birlikte
 <span class="ci-ui">… cihazına sabit, … üzerinde çalışıyor</span> (veya model yüklenmeden önce
@@ -381,8 +381,7 @@ boyutundan tahmin edildi.</span>). GPU'ya yükleme CPU'ya geri döndüğünde de
 4. Şimdiki hız (iki yanıtın toplamı) ve en son tamamlanan yanıtın hızı.
 
 Bir yanıt tamamlanır tamamlanmaz bekleyen soru başlar. Her model en fazla *Bekleyen sorular (kuyruk)* sayısı kadar soru tutar (varsayılan
-8); diğer sorular <span class="ci-msg">Model meşgul: zaten … soru bekliyor. Birazdan yeniden
-deneyin.</span> mesajıyla reddedilir.
+8); diğer sorular <span class="ci-msg">Model meşgul: zaten … soru bekliyor. Birazdan yeniden dene.</span> mesajıyla reddedilir.
 
 ### Enerji tasarrufu geri sayımı {#energy-saving-countdown}
 
@@ -429,11 +428,11 @@ tasarrufu kapalı, model yüklü kalır</span>. Modelin kendi boşta kalma süre
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">'…' modelini yüklemek için yeterli bellek yok: yaklaşık … gerekiyor, ancak modeller için bellek bütçesinin yalnızca … kadarı boş. Başka bir model seçin veya daha sonra yeniden deneyin.</span> | Zaten yüklü olan modeller bütçeyi kullanıyor. | Bir modeli çıkarın, *Modeller için bellek bütçesi* değerini artırın veya *Yer açmak için boştaki modelleri kaldır* ayarını açın. |
-| <span class="ci-msg">'…' modeli şu anda yüklenemiyor: … model yüklü (sınır) ve hiçbiri boşta değil. Başka bir model seçin veya daha sonra yeniden deneyin.</span> | *En fazla yüklü model* sınırına ulaşıldı. | Bekleyin, bir modeli çıkarın veya sınırı artırın. |
+| <span class="ci-msg">'…' modelini yüklemek için yeterli bellek yok: yaklaşık … gerekiyor, ancak modeller için bellek bütçesinin yalnızca … kadarı boş. Başka bir model seç veya daha sonra yeniden dene.</span> | Zaten yüklü olan modeller bütçeyi kullanıyor. | Bir modeli çıkar, *Modeller için bellek bütçesi* değerini artır veya *Yer açmak için boştaki modelleri kaldır* ayarını aç. |
+| <span class="ci-msg">'…' modeli şu anda yüklenemiyor: … model yüklü (sınır) ve hiçbiri boşta değil. Başka bir model seç veya daha sonra yeniden dene.</span> | *En fazla yüklü model* sınırına ulaşıldı. | Bekle, bir modeli çıkar veya sınırı artır. |
 | <span class="ci-ui" data-key="AiRtMakeRoomSuggest">Bu model için yer yoktu. “Yer açmak için boştaki modelleri kaldır” ile boştaki modeller onun için otomatik olarak kaldırılır.</span> | Yer yetersizliği nedeniyle bir yükleme reddedildi. | <span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Aç</span> ilgili ayara götürür. |
-| <span class="ci-msg">'…' modeli yüklenemedi: …</span> | Dosya hasarlı, biçim desteklenmiyor veya llama.cpp başarısız oldu. | Katalogda modeli doğrulayın (Doğrula), yeniden indirin veya sunucu günlüğünü kontrol edin. |
-| <span class="ci-msg">'…' modeli bir yanıt üretiyor; bittiğinde yeniden deneyin.</span> | Model yanıt verirken <span class="ci-ui" data-key="AiDevReloadNow">Yeniden yükle</span> kullanıldı. | Bekleyin veya <span class="ci-ui" data-key="AiRtEjectWait">Bitince çıkar</span> seçeneğini kullanın. |
+| <span class="ci-msg">'…' modeli yüklenemedi: …</span> | Dosya hasarlı, biçim desteklenmiyor veya llama.cpp başarısız oldu. | Katalogda modeli doğrula (Doğrula), yeniden indir veya sunucu günlüğünü kontrol et. |
+| <span class="ci-msg">'…' modeli bir yanıt üretiyor; bittiğinde yeniden dene.</span> | Model yanıt verirken <span class="ci-ui" data-key="AiDevReloadNow">Yeniden yükle</span> kullanıldı. | Bekle veya <span class="ci-ui" data-key="AiRtEjectWait">Bitince çıkar</span> seçeneğini kullan. |
 
 ## Tek bir modelin ayarları {#settings-of-one-model}
 
@@ -457,9 +456,9 @@ ayarları</span> iletişim kutusunu açar: <span class="ci-ui" data-key="AiRtMod
 
 | # | Alan | Değerler | Etkisi |
 |---|---|---|---|
-| 1 | Bellek | <span class="ci-ui">… paralel sohbetle ≈ …, sohbet başına …</span> | Modelin iletişim kutusundaki değerlerle kullandığı bellek; siz yazdıkça değişir. |
-| 2 | <span class="ci-ui" data-key="AiRtParallel">Paralel sohbetler</span> | 1–16; boş = varsayılan (1) | Bu modelin aynı anda kaç yanıt yazacağı. Her biri kendi önbelleğini gerektirir: karttaki *Paralel sohbet başına* alanına bakın. Aralık dışında: <span class="ci-msg">Değer 1 ile 16 arasında olmalıdır.</span> |
-| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">Otomatik yükle</span> | <span class="ci-ui" data-key="AiRtDefaultOn">Varsayılan (açık)</span>, <span class="ci-ui" data-key="AiRtOn">Açık</span>, <span class="ci-ui" data-key="AiRtOff">Kapalı</span> | Kapalı: bu model yüklü değilken ona yöneltilen bir soru <span class="ci-msg">'…' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun.</span> mesajını alır. |
+| 1 | Bellek | <span class="ci-ui">… paralel sohbetle ≈ …, sohbet başına …</span> | Modelin iletişim kutusundaki değerlerle kullandığı bellek; sen yazdıkça değişir. |
+| 2 | <span class="ci-ui" data-key="AiRtParallel">Paralel sohbetler</span> | 1–16; boş = varsayılan (1) | Bu modelin aynı anda kaç yanıt yazacağı. Her biri kendi önbelleğini gerektirir: karttaki *Paralel sohbet başına* alanına bak. Aralık dışında: <span class="ci-msg">Değer 1 ile 16 arasında olmalıdır.</span> |
+| 3 | <span class="ci-ui" data-key="AiRtModelAutoLoad">Otomatik yükle</span> | <span class="ci-ui" data-key="AiRtDefaultOn">Varsayılan (açık)</span>, <span class="ci-ui" data-key="AiRtOn">Açık</span>, <span class="ci-ui" data-key="AiRtOff">Kapalı</span> | Kapalı: bu model yüklü değilken ona yöneltilen bir soru <span class="ci-msg">'…' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticine başvur.</span> mesajını alır. |
 | 4 | <span class="ci-ui" data-key="AiRtModelIdle">Kendi boşta kalma süresi</span> | 1–10080 dakika; boş = varsayılan | Tüm modeller için enerji tasarrufu kapalıyken de bu boşta kalma süresinden sonra kaldırılır. *Asla kaldırma* ile devre dışı bırakılır. |
 | 5 | <span class="ci-ui" data-key="AiRtNeverUnloadLabel">Asla kaldırma</span> | açık / kapalı | Enerji tasarrufu veya yer açma amacıyla hiçbir zaman kaldırılmaz; yalnızca bir yöneticinin çıkarma işlemiyle kaldırılır. |
 | 6 | <span class="ci-ui" data-key="AiRtIgnoreSchedules">Zamanlamalarla kaldırılmaz</span> | açık / kapalı | Zamanlamalar bu modele dokunmaz; boşta kalma süresi yine uygulanır. |
@@ -517,9 +516,9 @@ günlüğüne de yazılır.
 
 | Mesaj | Çözüm |
 |---|---|
-| <span class="ci-ui" data-key="AiEventsNone">Bu dönemde olay yok.</span> | Daha uzun bir aralık veya <span class="ci-ui" data-key="AiEventsAllKinds">Tüm olaylar</span> seçeneğini seçin. |
-| <span class="ci-msg" data-key="AiEventsLoadFailed">Olaylar yüklenemedi.</span> | Yeniden deneyin; sunucu günlüğünü kontrol edin. |
-| <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span>, <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span>, <span class="ci-msg">Aralık en fazla … gün olabilir.</span>, <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seçin.</span> | Özel aralığı düzeltin. |
+| <span class="ci-ui" data-key="AiEventsNone">Bu dönemde olay yok.</span> | Daha uzun bir aralık veya <span class="ci-ui" data-key="AiEventsAllKinds">Tüm olaylar</span> seçeneğini seç. |
+| <span class="ci-msg" data-key="AiEventsLoadFailed">Olaylar yüklenemedi.</span> | Yeniden dene; sunucu günlüğünü kontrol et. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span>, <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span>, <span class="ci-msg">Aralık en fazla … gün olabilir.</span>, <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seç.</span> | Özel aralığı düzelt. |
 
 Olaylar bir sayfaya sığmayacak kadar çoksa listenin altındaki düğmeler sayfalar arasında gezinir.
 
@@ -547,7 +546,7 @@ vurgulanır.
 
 ### Bir modeli sohbet için etkinleştirme {#activate-for-chat}
 
-Sohbette kullanıcılar, varsayılan model ile sizin etkinleştirdiğiniz modeller arasından seçim yapar. Kurulu bir modelin kartında (ve
+Sohbette kullanıcılar, varsayılan model ile senin etkinleştirdiğin modeller arasından seçim yapar. Kurulu bir modelin kartında (ve
 <span class="ci-ui" data-key="AiOtherModels">Diğer yüklü modeller</span> altındaki satırında) <span class="ci-ui" data-key="AiActivate">Sohbet için etkinleştir</span> modeli bu seçime ekler, <span class="ci-ui" data-key="AiDeactivate">Sohbetten kaldır</span> ise çıkarır. İkisi de hemen kaydedilir ve
 <span class="ci-ui" data-key="AiActivated">… sohbette kullanılabilir.</span> veya <span class="ci-ui" data-key="AiDeactivated">… artık sohbette sunulmuyor.</span> ile onaylanır. Varsayılan model her zaman etkindir, bu yüzden bu iki düğmeden hiçbiri onda bulunmaz.
 Aynı liste ayarlarda <span class="ci-ui" data-key="AiActiveModels">Sohbetteki modeller</span> altındadır.
@@ -567,9 +566,9 @@ Aynı liste ayarlarda <span class="ci-ui" data-key="AiActiveModels">Sohbetteki m
 
 ### Bir indirmenin lisansını kabul etme {#license-step}
 
-Her indirmeden önce <span class="ci-ui" data-key="AiLicenseTitle">Lisansı inceleyin</span> gösterilir: depo, sabitlenmiş revizyon, dosya, boyutu, SHA-256 değeri ve metnine bağlantıyla lisans.
+Her indirmeden önce <span class="ci-ui" data-key="AiLicenseTitle">Lisansı incele</span> gösterilir: depo, sabitlenmiş revizyon, dosya, boyutu, SHA-256 değeri ve metnine bağlantıyla lisans.
 Lisansta alışılmış izin verici bir lisansın ötesinde koşullar varsa ve model seçilmiş listede değilse bir uyarı görünür. <span class="ci-ui" data-key="AiAcceptLicense">Lisansı (…) okudum ve bu kurulum için kabul ediyorum.</span>
-kutusunu işaretleyin; ancak o zaman <span class="ci-ui" data-key="AiAcceptAndDownload">Kabul et ve indir</span> seçilebilir.
+kutusunu işaretle; ancak o zaman <span class="ci-ui" data-key="AiAcceptAndDownload">Kabul et ve indir</span> seçilebilir.
 
 <Screenshot
   name="ai-models/license-dialog"
@@ -581,7 +580,7 @@ kutusunu işaretleyin; ancak o zaman <span class="ci-ui" data-key="AiAcceptAndDo
   ]}
 />
 
-1. Lisansı okuyup kabul ettiğinizi onaylayan kutu.
+1. Lisansı okuyup kabul ettiğini onaylayan kutu.
 2. <span class="ci-ui" data-key="AiAcceptAndDownload">Kabul et ve indir</span> indirmeyi başlatır.
 
 ### Görselleri okuyan modeller {#models-that-read-images}
@@ -617,8 +616,8 @@ bilinmez ve etiket gösterilmez.
 | OpenAI uyumlu uç nokta | Sunucu sağlıyorsa `/v1/models` model bilgileri (girdi kipleri, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Uç noktanın model bilgilerine göre görselleri kabul eder.</span> |
 
 Katalogdaki Qwen3-VL modelleri (küçük bilgisayarlar için 2B, büyükler için 8B) projektörleriyle birlikte indirilir ve görselleri hemen okur. Gemma 3 için katalog yalnızca model dosyasını indirir. Gemma 3, projektör dosyası modelin klasöründe olduğu anda görselleri okur:
-`mmproj-model-f16.gguf` dosyasını modelin Hugging Face deposundan (`ggml-org/gemma-3-4b-it-GGUF`) indirin ve model dosyasının yanına kopyalayın.
-O zamana kadar kart <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projektör eksik</span> gösterir: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Bu model görselleri yalnızca kurulu olmayan çok modlu projektör dosyasıyla (mmproj) okur: dosyayı modelin klasöründe model dosyasının yanına koyun.</span>
+`mmproj-model-f16.gguf` dosyasını modelin Hugging Face deposundan (`ggml-org/gemma-3-4b-it-GGUF`) indir ve model dosyasının yanına kopyala.
+O zamana kadar kart <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projektör eksik</span> gösterir: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Bu model görselleri yalnızca kurulu olmayan çok modlu projektör dosyasıyla (mmproj) okur: dosyayı modelin klasöründe model dosyasının yanına koy.</span>
 
 HTTP API'nin (`GET /api/v1/chat/status`, `GET /api/v1/admin/chat/models`) ve komut satırının (`contextindex chat status`, `contextindex chat
 models list`) model listeleri aynı bilgiyi döndürür: `vision` (`true`, `false` veya bilinmiyorsa `null`) ve `visionSource` (`projector`,
@@ -626,9 +625,9 @@ models list`) model listeleri aynı bilgiyi döndürür: `vision` (`true`, `fals
 
 ## Hugging Face'te model arama {#find-model}
 
-Seçilmiş listede size uygun bir model yoksa bu aramayı kullanın. <span class="ci-ui" data-key="AiModelsTabFind">Model bul</span> sekmesinde <span class="ci-ui" data-key="AiHfOpenSearch">Hugging Face'te model bul</span> büyük bir pencere açar: bir
-yanda arama sonuçları, diğer yanda seçilen depo. Ada göre arayın, önerilerden birini seçin veya <span class="ci-ui" data-key="AiRepositoryOrLink">Depo veya dosya bağlantısı</span> alanına bir depo ya da
-dosya bağlantısı girin. Orada başlattığınız indirmeler sekmede listelenir. Sunucunuz bir yansıdan indiriyorsa düğmenin yerine
+Seçilmiş listede sana uygun bir model yoksa bu aramayı kullan. <span class="ci-ui" data-key="AiModelsTabFind">Model bul</span> sekmesinde <span class="ci-ui" data-key="AiHfOpenSearch">Hugging Face'te model bul</span> büyük bir pencere açar: bir
+yanda arama sonuçları, diğer yanda seçilen depo. Ada göre ara, önerilerden birini seç veya <span class="ci-ui" data-key="AiRepositoryOrLink">Depo veya dosya bağlantısı</span> alanına bir depo ya da
+dosya bağlantısı gir. Orada başlattığın indirmeler sekmede listelenir. Sunucun bir yansıdan indiriyorsa düğmenin yerine
 <span class="ci-msg" data-key="Svc_ChatDownloadMirrorCatalogOnly">Bir indirme yansısı yapılandırılmış: yalnızca katalog modelleri indirilebilir (özel depolar Hugging Face API'sini gerektirir).</span> yazar.
 
 <Screenshot
@@ -642,12 +641,12 @@ dosya bağlantısı girin. Orada başlattığınız indirmeler sekmede listeleni
 />
 
 1. <span class="ci-ui" data-key="AiHfDownloadVariant">… indir · …</span>: tek tıklamayla sonucun önerilen dosyası, pencerenin ayrıntı tarafında açılan [lisans adımının](#license-step)
-   ardından indirilir. Filtrelediğiniz kuantizasyon (yoksa `Q4_K_M`) belleğe sığıyorsa o, sığmıyorsa sığan en küçük dosya önerilir. Bu depodan
+   ardından indirilir. Filtrelediğin kuantizasyon (yoksa `Q4_K_M`) belleğe sığıyorsa o, sığmıyorsa sığan en küçük dosya önerilir. Bu depodan
    bir indirme sürerken ve indirmelere izin verilmiyorken düğme devre dışıdır.
 2. Seçilen deponun dosyaları; her birinde boyut, tahmini bellek ve kendi <span class="ci-ui" data-key="AiDownload">İndir</span> düğmesi vardır. Bir sonuçtaki <span class="ci-ui" data-key="AiHfDetails">Dosyalar ve ayrıntılar</span> onları
    gösterir, <span class="ci-ui" data-key="AiHfOpenOnHub">Hugging Face'te aç</span> depoyu yeni sekmede açar.
 
-Dar bir ekranda ayrıntılar listenin yerini alır; <span class="ci-ui" data-key="AiHfBack">Sonuçlara dön</span> listeye döner ve geldiğiniz sonuç seçili olur.
+Dar bir ekranda ayrıntılar listenin yerini alır; <span class="ci-ui" data-key="AiHfBack">Sonuçlara dön</span> listeye döner ve geldiğin sonuç seçili olur.
 
 <Screenshot
   name="ai-models/hf-license"
@@ -659,12 +658,12 @@ Dar bir ekranda ayrıntılar listenin yerini alır; <span class="ci-ui" data-key
   ]}
 />
 
-1. Deponun lisansını kabul edin.
+1. Deponun lisansını kabul et.
 2. <span class="ci-ui" data-key="AiAcceptAndDownload">Kabul et ve indir</span> indirmeyi başlatır; <span class="ci-ui" data-key="Cancel">İptal</span> ayrıntılara döner.
 
 ### Arama filtreleri {#search-filters}
 
-Sonuçları daraltmak için arama alanının altındaki <span class="ci-ui" data-key="AiHfFilters">Filtreler</span> bölümünü açın.
+Sonuçları daraltmak için arama alanının altındaki <span class="ci-ui" data-key="AiHfFilters">Filtreler</span> bölümünü aç.
 
 <Screenshot
   name="ai-models/search-filters"
@@ -724,7 +723,7 @@ Sayfanın bu bölümünü etkileyen sunucu yapılandırması (`appsettings.json`
 
 ## Sohbet ayarları {#chat-settings}
 
-<span class="ci-ui" data-key="AiSettings">Ayarlar</span> sekmesinde sohbetin kendi ayarları da bulunur. Hepsi formu kaydettiğinizde geçerli olur; <span class="ci-ui" data-key="Reset">Sıfırla</span> kaydedilmemiş değişiklikleri
+<span class="ci-ui" data-key="AiSettings">Ayarlar</span> sekmesinde sohbetin kendi ayarları da bulunur. Hepsi formu kaydettiğinde geçerli olur; <span class="ci-ui" data-key="Reset">Sıfırla</span> kaydedilmemiş değişiklikleri
 atar.
 
 ### Yanıt kipleri ve kullanıcı sınırları {#answer-modes-and-limits}
@@ -787,13 +786,13 @@ ve sunucunun saat diliminde çalışır. <span class="ci-ui" data-key="AiRtAddNi
 | <span class="ci-ui" data-key="AiRtScheduleEnabled">Etkin</span> | Zamanlamayı silmeden kapatır. |
 | <span class="ci-ui" data-key="Remove">Kaldır</span> | Zamanlamayı formdan çıkarır; kaydedince kalıcı olur. |
 
-Her zamanlamanın altında bir satır onu özetler veya bir şey eksik olduğu sürece <span class="ci-msg" data-key="AiRtScheduleIncomplete">En az bir gün seçin ve saatleri HH:mm olarak girin.</span> yazar. Alttaki <span class="ci-ui" data-key="AiRtPerModel">Model başına</span>
-listesi sayfa başına 10 model gösterir; bunu <span class="ci-ui" data-key="RowsPerPage">Sayfa başına satır</span> ile değiştirin.
+Her zamanlamanın altında bir satır onu özetler veya bir şey eksik olduğu sürece <span class="ci-msg" data-key="AiRtScheduleIncomplete">En az bir gün seç ve saatleri HH:mm olarak gir.</span> yazar. Alttaki <span class="ci-ui" data-key="AiRtPerModel">Model başına</span>
+listesi sayfa başına 10 model gösterir; bunu <span class="ci-ui" data-key="RowsPerPage">Sayfa başına satır</span> ile değiştir.
 
 ### Proje başına model {#model-per-project}
 
 Bir proje başka bir modele ihtiyaç duyduğunda, örneğin büyük bir kod tabanı için daha büyük bir modele, bunu kullanın. <span class="ci-ui" data-key="AiProjectModels">Proje başına model</span>
-bölümünde bir <span class="ci-ui" data-key="Project">Proje</span> ve bir <span class="ci-ui" data-key="ChatModel">Model</span> seçip <span class="ci-ui" data-key="Add">Ekle</span> düğmesine basın. Model, yalnızca o projeyle ilgili olup kendi modeli bulunmayan
+bölümünde bir <span class="ci-ui" data-key="Project">Proje</span> ve bir <span class="ci-ui" data-key="ChatModel">Model</span> seçip <span class="ci-ui" data-key="Add">Ekle</span> düğmesine bas. Model, yalnızca o projeyle ilgili olup kendi modeli bulunmayan
 konuşmaları yanıtlar ve sohbette her zaman etkindir. Bir girişin yanındaki çarpı onu kaldırır.
 
 <Screenshot
@@ -805,8 +804,8 @@ konuşmaları yanıtlar ve sohbette her zaman etkindir. Bir girişin yanındaki 
 ### İsteğe bağlı model uç noktaları {#model-endpoints}
 
 Sohbet, yerel modellerin yanında Ollama'nın veya OpenAI uyumlu bir sunucunun (llama.cpp sunucusu, LM Studio, vLLM) modellerini de kullanabilir.
-İkisi de varsayılan olarak kapalıdır. Birini açın, adresini <span class="ci-ui" data-key="AiEndpointUrl">URL</span> alanına girin ve modellerini <span class="ci-ui" data-key="AiEndpointModels">Modeller</span> alanında
-virgülle ayırarak yazın. OpenAI uyumlu bir sunucunun API anahtarı <span class="ci-ui" data-key="AiSecrets">Erişim token'ları</span> altında saklanır.
+İkisi de varsayılan olarak kapalıdır. Birini aç, adresini <span class="ci-ui" data-key="AiEndpointUrl">URL</span> alanına gir ve modellerini <span class="ci-ui" data-key="AiEndpointModels">Modeller</span> alanında
+virgülle ayırarak yaz. OpenAI uyumlu bir sunucunun API anahtarı <span class="ci-ui" data-key="AiSecrets">Erişim token'ları</span> altında saklanır.
 
 <Screenshot
   name="ai-models/endpoints"
@@ -815,7 +814,7 @@ virgülle ayırarak yazın. OpenAI uyumlu bir sunucunun API anahtarı <span clas
 />
 
 <span class="ci-ui" data-key="AiAllowRemote">Diğer makinelerdeki uç noktalara izin ver</span> açılmadıkça uç nokta bu makinede çalışmalıdır. Anahtar <span class="ci-ui" data-key="AiRemoteConsentTitle">Uzak model uç noktalarına izin verilsin mi?</span> penceresini açar; <span class="ci-ui" data-key="AiRemoteConsentCheck">Kaynak alıntılarının bu sunucudan dışarı çıkacağını anlıyorum.</span>
-kutusunu işaretleyip <span class="ci-ui" data-key="AiAllowRemoteConfirm">İzin ver</span> ile onaylayın, aksi halde anahtar geri döner. Uzak uç noktalar HTTPS kullanmalıdır. Onay denetim
+kutusunu işaretleyip <span class="ci-ui" data-key="AiAllowRemoteConfirm">İzin ver</span> ile onayla, aksi halde anahtar geri döner. Uzak uç noktalar HTTPS kullanmalıdır. Onay denetim
 kaydına yazılır ve bölüm ardından <span class="ci-ui" data-key="AiRemoteConsentBy">Uzak uç noktalara … tarihinde … tarafından izin verildi.</span> gösterir.
 
 <Screenshot
@@ -826,16 +825,16 @@ kaydına yazılır ve bölüm ardından <span class="ci-ui" data-key="AiRemoteCo
 
 #### Özel ağda şifrelenmemiş HTTP {#private-network-http}
 
-Kendi ağınızdaki bir model sunucusunun çoğu zaman sertifikası yoktur. Böyle bir sunucu için <span class="ci-ui" data-key="AiAllowPrivateHttp">Özel ağda şifrelenmemiş HTTP'ye izin ver</span>
-seçeneğini açın (diğer makinelerdeki uç noktalara izin verildiği sürece kullanılabilir; onlar kapatılırsa bu da kapanır). Anahtar
+Kendi ağındaki bir model sunucusunun çoğu zaman sertifikası yoktur. Böyle bir sunucu için <span class="ci-ui" data-key="AiAllowPrivateHttp">Özel ağda şifrelenmemiş HTTP'ye izin ver</span>
+seçeneğini aç (diğer makinelerdeki uç noktalara izin verildiği sürece kullanılabilir; onlar kapatılırsa bu da kapanır). Anahtar
 <span class="ci-ui" data-key="AiPrivateHttpConsentTitle">Özel ağda şifrelenmemiş HTTP'ye izin verilsin mi?</span> penceresini açar;
-<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Metnin ve API anahtarının özel ağda şifrelenmeden iletildiğini anlıyorum.</span> seçeneğini işaretleyin ve
-<span class="ci-ui" data-key="AiAllowRemoteConfirm">İzin ver</span> ile onaylayın; aksi halde anahtar eski konumuna döner. Onay denetim kaydına alınır
+<span class="ci-ui" data-key="AiPrivateHttpConsentCheck">Metnin ve API anahtarının özel ağda şifrelenmeden iletildiğini anlıyorum.</span> seçeneğini işaretle ve
+<span class="ci-ui" data-key="AiAllowRemoteConfirm">İzin ver</span> ile onayla; aksi halde anahtar eski konumuna döner. Onay denetim kaydına alınır
 (`chat.private-network-http-consented`; değişikliğin kendisi de eski ve yeni değeriyle `chat.settings-changed` olarak), ardından bölümde
 <span class="ci-ui" data-key="AiPrivateHttpConsentBy">Özel ağda şifrelenmemiş HTTP'ye … tarihinde … tarafından izin verildi.</span> gösterilir.
 
 Sorular, kaynak alıntıları, yanıtlar ve API anahtarı bundan sonra şifrelenmeden iletilir: ağ yolundaki herkes bunları okuyabilir ve
-değiştirebilir. Yalnızca denetiminizdeki bir ağda kullanın; HTTPS daha güvenli seçenek olmaya devam eder. ContextIndex gerisini sınırlar:
+değiştirebilir. Yalnızca denetimindeki bir ağda kullan; HTTPS daha güvenli seçenek olmaya devam eder. ContextIndex gerisini sınırlar:
 
 - Bir `http://` uç noktası yalnızca adının çözümlendiği **her** adres özel bir ağdaysa kullanılır: `10.0.0.0/8`, `172.16.0.0/12`,
   `192.168.0.0/16` veya `fc00::/7` (benzersiz yerel IPv6 adresleri; IPv4 eşlemeli IPv6 adresleri olarak yazılmış hâlleri de) ya da bu makine
@@ -869,7 +868,7 @@ HTTP API üzerinden `allowPrivateNetworkHttp=true`, `privateNetworkHttpConsent=t
 ### Web araması {#web-search}
 
 Web araması, kullanıcıların bir yanıta internetten sonuç eklemesini sağlar. İsteğe bağlıdır ve varsayılan olarak kapalıdır; JSON biçimi açık
-olan kendi [SearXNG](https://docs.searxng.org/) örneğinizi gerektirir. Bölümdeki <span class="ci-ui" data-key="AiWebGuideTitle">Yerel bir SearXNG örneği kur</span> kılavuzu bunun nasıl çalıştırılacağını
+olan kendi [SearXNG](https://docs.searxng.org/) örneğini gerektirir. Bölümdeki <span class="ci-ui" data-key="AiWebGuideTitle">Yerel bir SearXNG örneği kur</span> kılavuzu bunun nasıl çalıştırılacağını
 gösterir. Arama sağlayıcısına yalnızca kullanıcının sorusu gönderilir, proje içeriği asla gönderilmez.
 
 <Screenshot
@@ -879,7 +878,7 @@ gösterir. Arama sağlayıcısına yalnızca kullanıcının sorusu gönderilir,
 />
 
 <span class="ci-ui" data-key="AiWebSearchEnable">Web aramasını etkinleştir</span> anahtarını açmak <span class="ci-ui" data-key="AiWebConsentTitle">Sorular bir web araması sağlayıcısına gönderilsin mi?</span> penceresini açar: <span class="ci-ui" data-key="AiWebConsentCheck">Kullanıcılar web aramasını açtığında soruların bu sunucudan dışarı çıktığını anlıyorum.</span> kutusunu işaretleyip
-<span class="ci-ui" data-key="AiWebConsentConfirm">Web aramasını etkinleştir</span> düğmesini seçin, aksi halde anahtar geri döner. Ardından formu kaydedin. Onay denetim kaydına yazılır ve bölüm
+<span class="ci-ui" data-key="AiWebConsentConfirm">Web aramasını etkinleştir</span> düğmesini seç, aksi halde anahtar geri döner. Ardından formu kaydet. Onay denetim kaydına yazılır ve bölüm
 <span class="ci-ui" data-key="AiWebConsentBy">… tarihinde … tarafından etkinleştirildi.</span> gösterir. Sunucu yapılandırması web aramasını yasaklayabilir (`ContextIndex:Chat:WebSearchAllowed=false`).
 
 <Screenshot
@@ -891,7 +890,7 @@ gösterir. Arama sağlayıcısına yalnızca kullanıcının sorusu gönderilir,
 | Ayar | Varsayılan | Etkisi |
 |---|---|---|
 | <span class="ci-ui" data-key="AiWebProvider">Arama sağlayıcısı</span> | SearXNG | Şimdilik tek sağlayıcı. |
-| <span class="ci-ui" data-key="AiWebEndpoint">SearXNG URL'si</span> | boş | Örneğinizin adresi, örneğin `http://127.0.0.1:8888`: kimlik bilgisi, sorgu veya parça içermeyen bir HTTP ya da HTTPS adresi. |
+| <span class="ci-ui" data-key="AiWebEndpoint">SearXNG URL'si</span> | boş | Örneğinin adresi, örneğin `http://127.0.0.1:8888`: kimlik bilgisi, sorgu veya parça içermeyen bir HTTP ya da HTTPS adresi. |
 | <span class="ci-ui" data-key="AiWebMaxResults">Soru başına sonuç</span> | 5 | Modele verilen arama sonucu sayısı, 1 ile 10 arası. |
 | <span class="ci-ui" data-key="AiWebFetchPages">Soru başına okunan sayfa</span> | 3 | Sayfaları okunan ilk sonuçlar, 0 ile 5 arası; diğerleri özet metinleriyle katkı verir. |
 | <span class="ci-ui" data-key="AiWebTimeout">Sayfa başına süre sınırı</span> | 8 saniye | Sayfa başına, 2 ile 30 arası. |
@@ -902,16 +901,16 @@ gösterir. Arama sağlayıcısına yalnızca kullanıcının sorusu gönderilir,
 | <span class="ci-ui" data-key="AiWebAllowHttp">Şifrelenmemiş HTTP sayfalarını da oku</span> | kapalı | Kapalı: yalnızca HTTPS sayfaları okunur; HTTP sonuçları özet metinleriyle katkı verir. |
 
 <span class="ci-ui" data-key="AiWebTest">SearXNG'yi test et</span>, kaydetmeden önce bile formdaki adrese bir test sorgusu gönderir ve yanıt verip vermediğini gösterir. Örnek JSON biçimini
-reddederse sonuca şu eklenir: <span class="ci-ui" data-key="AiWebTestJsonHint">Çoğu genel örnek JSON biçimini engeller; yerel bir örnek çalıştırın (yukarıdaki kılavuza bakın).</span>
+reddederse sonuca şu eklenir: <span class="ci-ui" data-key="AiWebTestJsonHint">Çoğu genel örnek JSON biçimini engeller; yerel bir örnek çalıştır (yukarıdaki kılavuza bak).</span>
 
 ## Çevrimdışı kurulum {#offline-installation}
 
-İnternet erişimi olmayan bir sunucuda bir modeli dosyasını kopyalayarak kurun. <span class="ci-ui" data-key="AiSettings">Ayarlar</span> sekmesinin sonundaki <span class="ci-ui" data-key="AiOffline">Çevrimdışı kurulum</span> bölümü
-kurulumunuzun tam klasörünü gösterir:
+İnternet erişimi olmayan bir sunucuda bir modeli dosyasını kopyalayarak kur. <span class="ci-ui" data-key="AiSettings">Ayarlar</span> sekmesinin sonundaki <span class="ci-ui" data-key="AiOffline">Çevrimdışı kurulum</span> bölümü
+kurulumunun tam klasörünü gösterir:
 
 1. GGUF dosyasını model klasörünün altında kendi klasörüne kopyalayın (`<model klasörü>/<model kimliği>/<dosya>.gguf`).
-2. Sayfayı yeniden yükleyin: model <span class="ci-ui" data-key="AiOtherModels">Diğer yüklü modeller</span> altında veya seçilmiş listede görünür.
-3. SHA-256 değerini hesaplamak için <span class="ci-ui" data-key="AiVerify">Doğrula</span> seçin. Seçilmiş bir modelle eşleşen dosya, doğrulanmış kurulum olur.
+2. Sayfayı yeniden yükle: model <span class="ci-ui" data-key="AiOtherModels">Diğer yüklü modeller</span> altında veya seçilmiş listede görünür.
+3. SHA-256 değerini hesaplamak için <span class="ci-ui" data-key="AiVerify">Doğrula</span> seç. Seçilmiş bir modelle eşleşen dosya, doğrulanmış kurulum olur.
 
 <Screenshot
   name="ai-models/offline"
@@ -921,14 +920,14 @@ kurulumunuzun tam klasörünü gösterir:
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Bir dizüstü bilgisayar.** Enerji tasarrufunu açık tutun ve gece zamanlamasını ekleyin: çalışmayı bıraktığınızda model belleği boşaltır ve enerji tüketimini azaltır;
+- **Bir dizüstü bilgisayar.** Enerji tasarrufunu açık tut ve gece zamanlamasını ekle: çalışmayı bıraktığında model belleği boşaltır ve enerji tüketimini azaltır;
   ilk soruyla yeniden yüklenir.
-- **Her zaman hazır bir model.** Modelin ayarlarını açın ve *Asla kaldırma* seçeneğini seçin: günün ilk sorusunda bekleme olmaz.
-- **Aynı anda birden fazla kullanıcı.** Varsayılan modelin *Paralel sohbetler* değerini 2 veya 3 olarak artırın ve *Modeller için bellek* değerini izleyin: her sohbet,
+- **Her zaman hazır bir model.** Modelin ayarlarını aç ve *Asla kaldırma* seçeneğini seç: günün ilk sorusunda bekleme olmaz.
+- **Aynı anda birden fazla kullanıcı.** Varsayılan modelin *Paralel sohbetler* değerini 2 veya 3 olarak artır ve *Modeller için bellek* değerini izle: her sohbet,
   *Paralel sohbet başına* alanında gösterilen miktarda bellek kullanır.
-- **İki GPU.** Büyük varsayılan modeli harici GPU'da bırakın ve küçük bir modeli tümleşik GPU'ya sabitleyin. Tümleşik GPU
+- **İki GPU.** Büyük varsayılan modeli harici GPU'da bırak ve küçük bir modeli tümleşik GPU'ya sabitle. Tümleşik GPU
   boş sistem belleği gerektirir: bellek yetersizse model başka bir cihazda çalışır ve yukarıdaki ekran görüntüsünde olduğu gibi kart bunu belirtir.
-- **Yavaş bir yanıt.** *Saniyede token* değerini GPU panelindeki öz test sonucuyla karşılaştırın; CPU'da çalışan veya
+- **Yavaş bir yanıt.** *Saniyede token* değerini GPU panelindeki öz test sonucuyla karşılaştır; CPU'da çalışan veya
   katmanlarının yalnızca bir kısmı GPU'da olan bir model çok daha yavaş yazar.
 
 ## İlgili sayfalar {#related-pages}
@@ -958,7 +957,7 @@ GPU'ları için.
 
 1. <span class="ci-ui" data-key="AccelerationRefresh">Yeniden algıla</span>: GPU'ları ve paketlerin bileşenlerini yeniden algılar.
 2. Paket olmadan: <span class="ci-ui" data-key="AccelerationNoPack">Hiçbir hızlandırma paketi seçili değil. Eklenti kataloğundan bir
-   paket kurun, onaylayın ve Genişletme noktaları altında (donanım hızlandırma) seçin.</span> ve
+   paket kur, onayla ve Genişletme noktaları altında (donanım hızlandırma) seç.</span> ve
    <span class="ci-ui" data-key="AccelerationOpenCatalog">Kataloğu aç</span>.
 3. GPU başına <span class="ci-ui" data-key="AccelerationProvider">Yürütme sağlayıcısı</span>:
    <span class="ci-ui" data-key="AccelerationAuto">Otomatik (onu kullanabilen ilk paket)</span>, yerleşik sağlayıcı veya bir paketin
@@ -983,7 +982,7 @@ bitmiştir; seçim yine de saklanır. Başlığın yanındaki sayı kullanılan 
 
 - <span class="ci-ui" data-key="DevicePoolAllDevices">Tüm uygun cihazları kullan</span> (varsayılan olarak açık): modeli çalıştırabilen ve aynı vektörleri üreten her cihaz kullanılır; sonradan eklenenler
   de buna dahildir.
-- Kapatıldığında cihazları onay kutularıyla siz seçersiniz, en az birini (<span class="ci-msg" data-key="DevicePoolChooseOne">En az bir cihaz seçin.</span>). Kullanılamayan cihazlar seçilemez ve
+- Kapatıldığında cihazları onay kutularıyla sen seçersin, en az birini (<span class="ci-msg" data-key="DevicePoolChooseOne">En az bir cihaz seç.</span>). Kullanılamayan cihazlar seçilemez ve
   nedenini belirtir.
 
 <Screenshot

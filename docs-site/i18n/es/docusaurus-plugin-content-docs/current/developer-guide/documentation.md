@@ -260,8 +260,8 @@ las traducciones existentes y añade las claves nuevas con el texto en inglés).
 Convenciones:
 
 - **Todos los idiomas tratan al lector de manera informal**, como el producto (consulta [Localización](./localization.md#translation-rules)):
-  alemán «du» y ortografía suiza (sin «ß»), italiano «tu», español «tú», francés «tu», griego «εσύ», portugués «tu»; el turco mantiene su registro
-  formal actual hasta su conversión. **Árabe**: árabe estándar moderno.
+  alemán «du» y ortografía suiza (sin «ß»), italiano «tu», español «tú», francés «tu», griego «εσύ», portugués «tu» y turco «sen».
+  **Árabe**: árabe estándar moderno.
 - **Etiquetas de la interfaz**: se escriben exactamente como las muestra el producto en ese idioma; tómalas de
   `SharedResource.<lang>.resx`, para que la documentación coincida con la pantalla.
 - Mantén sin cambios el código, los comandos, los identificadores, las claves de configuración, los nombres de archivo, las URL, las claves de los metadatos iniciales, las propiedades de los componentes (`name`, `region`),

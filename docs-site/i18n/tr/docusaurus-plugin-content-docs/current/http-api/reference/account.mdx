@@ -10,15 +10,15 @@ toc_max_heading_level: 2
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Bir dönemdeki kendi token kullanımınız: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar. | Okuma |
+| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Bir dönemdeki kendi token kullanımın: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar. | Okuma |
 | [`PUT /api/v1/account/language`](#put-account-language) | Çağıranın arayüz ve bildirim dilini ayarla (denetim kaydına alınır). Tarayıcı kendi dil çerezini korur. | Oturum |
 | [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | Çağıranın bir aralıktaki kendi MCP kullanımı (araçlar, istemciler, hatalar, gecikme); Kullanımım sayfasındaki gibi (API anahtarları ve OAuth token'ları sahiplerine sayılır). | Oturum |
 
 ## `GET /api/v1/account/usage/tokens` {#get-account-usage-tokens}
 
-Bir dönemdeki kendi token kullanımınız: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.
+Bir dönemdeki kendi token kullanımın: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.
 
-range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to verin (yyyy-MM-dd, UTC günleri, ikisi de dahil); projectId sonucu tek bir projeyle sınırlar. Yalnızca kendi çağrılarınız sayılır. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.
+range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to ver (yyyy-MM-dd, UTC günleri, ikisi de dahil); projectId sonucu tek bir projeyle sınırlar. Yalnızca kendi çağrıların sayılır. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.
 
 | | |
 |---|---|

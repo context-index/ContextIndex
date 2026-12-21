@@ -23,7 +23,7 @@ ContextIndex'in kaynak kodu, ContextIndex Source Available License (CISAL) 1.1 (
 | Scalar.AspNetCore | MIT | etkileşimli API belgeleri |
 | OpenIddict (AspNetCore, EntityFrameworkCore) | Apache-2.0 | uzak MCP istemcileri için OAuth 2.1 yetkilendirme sunucusu, kimlik veri modeli |
 | Markdig | BSD-2-Clause | Markdown ayrıştırma |
-| ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | *ContextIndex'i destekleyin* sayfasındaki bağış bağlantılarının yerel olarak kodlanan QR kodları |
+| ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | *ContextIndex'i destekle* sayfasındaki bağış bağlantılarının yerel olarak kodlanan QR kodları |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | kimlik doğrulayıcı uygulamalarının yerel olarak hesaplanan zamana dayalı tek kullanımlık kodları (RFC 6238) |
 | YamlDotNet | MIT | ön bilgi |
 | AngleSharp | MIT | HTML/SVG ayrıştırma |
@@ -34,7 +34,7 @@ ContextIndex'in kaynak kodu, ContextIndex Source Available License (CISAL) 1.1 (
 | Microsoft.ML.OnnxRuntime | MIT | yerel embedding çıkarımı |
 | Microsoft.ML.OnnxRuntime.Gpu.Linux (Linux x64 sürüm arşivi, `linux/amd64` için kapsayıcı imajı ve Linux x64'teki derlemeler; `-p:ContextIndexOnnxGpuCore=false` ile yapılanlar hariç) | MIT | CUDA destekli derlemenin ONNX Runtime çekirdeği ve sağlayıcı köprüsü kitaplığı; böylece NVIDIA hızlandırma eklentisinin CUDA sağlayıcısı bunlarla eşleştirilebilir; paketin CUDA ve TensorRT sağlayıcıları dağıtılmaz (eklenti kendi sağlayıcısını indirir) |
 | Microsoft.ML.OnnxRuntime.DirectML (Windows sürüm arşivleri ve `-p:ContextIndexDirectML=false` ile yapılmadıkça Windows'taki derlemeler) | MIT | GPU ile embedding çıkarımı; Windows ile birlikte gelen `DirectML.dll` dosyasını kullanır. DirectML yeniden dağıtılabilir paketi (`Microsoft.AI.DirectML`, Microsoft Yazılımı Lisans Koşulları) geri yüklenir ancak çıktıya dahil edilmez ve dağıtılmaz; Windows 10'da bir yönetici, lisansını (paketten gösterilir) kabul ettikten sonra paketi çalışma zamanında nuget.org adresinden indirebilir; bu işlem `DirectML.dll` dosyasını ve lisansı veri dizininde tutar. |
-| PDFsharp / MigraDoc 6.2.x | MIT | PDF raporları (6.5 ve sonraki sürümler AGPL-3.0 veya ticari lisans kapsamındadır; lisans konusunda karar vermeden yükseltmeyin) |
+| PDFsharp / MigraDoc 6.2.x | MIT | PDF raporları (6.5 ve sonraki sürümler AGPL-3.0 veya ticari lisans kapsamındadır; lisans konusunda karar vermeden yükseltme) |
 | OpenTelemetry .NET | Apache-2.0 | telemetri (isteğe bağlı) |
 | MailKit 5.0.0 ve bağımlılığı MimeKit.Core 5.0.0 (Jeffrey Stedfast, https://github.com/jstedfast/MailKit; 5.0 sürümünden itibaren BouncyCastle olmadan) | MIT | SMTP üzerinden e-posta bildirimleri (STARTTLS / TLS) |
 | Noto Sans yazı tipleri (raporlara gömülü) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF oluşturma (Latin, Yunan, Kiril) |

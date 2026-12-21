@@ -193,16 +193,16 @@ Les autres écritures utilisent les polices du système en repli. Les textes qui
   - **Portugais** (européen) : « tu » (« Seleciona », « podes », « o teu projeto », « Tens a certeza? »), jamais « você », « o seu »
     au sens de « votre » ni l'impératif à la troisième personne (« Selecione »).
   - **Grec** : « εσύ » (« Επίλεξε », « μπορείς », « το έργο σου »), jamais « εσείς », « σας » ni « Επιλέξτε ».
-  - **Turc** (en cours de conversion) : « sen » (« Seç », « seçebilirsin », « projen »), jamais « siz », « -iniz » ni d'impératifs en « -in ». N'ajoute
+  - **Turc** : « sen » (« Seç », « seçebilirsin », « projen »), jamais « siz », « -iniz » ni d'impératifs en « -in ». N'ajoute
     jamais de suffixe de cas à un paramètre de substitution ; reformule.
   - **Arabe** : boutons sous forme de noms verbaux (حذف، حفظ). `pt` utilise le vocabulaire du portugais européen.
 
-  Une langue qui n'est pas encore convertie conserve son registre formel actuel dans tous les textes jusqu'à sa conversion, afin qu'aucune page ne
-  mélange les deux. `FormOfAddressTests` échoue en présence d'un marqueur formel dans tout texte de l'interface, tout texte de la référence de l'API
-  et de la CLI et toute page de documentation d'une langue convertie (la liste `FormOfAddressTests.Converted` ; pendant la conversion d'une autre
-  langue, `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` la vérifie aussi) et compte les marqueurs restants dans les autres (`Formal_markers_left_per_language`,
-  également écrit dans le fichier indiqué par `CONTEXTINDEX_ADDRESS_REPORT`). Les mots qui sont aussi des formes de la troisième personne (« puede »,
-  « su », « pode ») ne sont pas des marqueurs : convertis-les en lisant la phrase.
+  Toutes les langues sont converties et utilisent un seul registre dans tous les textes, afin qu'aucune page ne mélange les deux.
+  `FormOfAddressTests` échoue en présence d'un marqueur formel dans tout texte de l'interface, tout texte de la référence de l'API et de la CLI
+  et toute page de documentation de chaque langue de la liste `FormOfAddressTests.Converted` (de, it, es, fr, el, pt, tr ; une nouvelle langue
+  y entre avec sa conversion, et `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` la vérifie pendant sa conversion) et compte les marqueurs restants
+  par langue (`Formal_markers_left_per_language`, également écrit dans le fichier indiqué par `CONTEXTINDEX_ADDRESS_REPORT`). Les mots qui
+  sont aussi des formes de la troisième personne (« puede », « su », « pode ») ne sont pas des marqueurs : vérifie-les en lisant la phrase.
 - Les textes que l'utilisateur envoie à un assistant IA (suggestions de prompts de chat, prompt pgvector généré) peuvent s'adresser à l'assistant
   de manière informelle.
 - Respecte la ponctuation de la langue : espagnol `¿…?`, grec `;` comme point d'interrogation, arabe `؟ ؛ ،`, espace insécable en français avant

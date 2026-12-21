@@ -18,7 +18,7 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 | Seçenek | Etkisi |
 |---|---|
 | `status` (veya `--status`) | Şema durumunu gösterir; hiçbir şeyi değiştirmez. |
-| `--confirm-backup` | PostgreSQL: yönetim veritabanının ve her PostgreSQL proje veritabanının yedeklendiğini (`pg_dump -Fc`) onaylarsınız. Mevcut bir PostgreSQL veritabanını yükseltmek için gereklidir. |
+| `--confirm-backup` | PostgreSQL: yönetim veritabanının ve her PostgreSQL proje veritabanının yedeklendiğini (`pg_dump -Fc`) onaylarsın. Mevcut bir PostgreSQL veritabanını yükseltmek için gereklidir. |
 | `--skip-backup` | SQLite: yönetim veritabanını, yükseltme öncesinde doğrulanmış bir yedek **olmadan** yükseltir. Önerilmez. |
 
 ## Şemayı hangi süreçler değiştirir {#who-changes-the-schema}
@@ -32,7 +32,7 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 | Web uygulaması, `AutomaticUpgrade=Always` | oluşturulur | yükseltilir; PostgreSQL, ContextIndex tarafından yedek alınmadan yükseltilir (günlüğe kaydedilir) | reddedilir |
 | Web uygulaması, `AutomaticUpgrade=Never` | reddedilir | reddedilir | reddedilir |
 | `contextindex migrate` | oluşturulur | SQLite: doğrulanmış bir yedekten sonra yükseltilir (yedeklemeyi atlamak için `--skip-backup`). PostgreSQL: `--confirm-backup` gerektirir | reddedilir |
-| Diğer CLI komutları | oluşturulur | reddedilir: `contextindex migrate` komutunu çalıştırın | reddedilir |
+| Diğer CLI komutları | oluşturulur | reddedilir: `contextindex migrate` komutunu çalıştır | reddedilir |
 | `contextindex mcp` | reddedilir | reddedilir | reddedilir |
 
 Web uygulamasının kendi başına yükseltme yapmasına izin verilmeyen durumlarda `migrate` komutunu kullanın: varsayılan `Safe` ayarıyla
@@ -97,23 +97,23 @@ veritabanı reddedildiyse veya yükseltilemediyse `2`.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `--confirm-backup` olmadan PostgreSQL yükseltmesi. | Her veritabanını yedekleyin, ardından `contextindex migrate --confirm-backup` komutunu çalıştırın. |
-| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Daha eski bir sürüm, geçiş uygulanmış bir veritabanıyla çalışıyor. | Daha yeni sürümü kullanın veya yükseltme öncesi yedeği geri yükleyin ([Yedekleme ve geri yükleme](../installation/backup-and-restore.md)). |
-| <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Bağlantı başka bir uygulamanın veritabanını gösteriyor. | `ContextIndex__Database__ConnectionString` ayarını kontrol edin. |
-| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | SQLite yedeği için yeterli alan yok. | Alan açın veya `ContextIndex__Database__Migrations__BackupDirectory` ayarını başka bir diski gösterecek şekilde değiştirin. |
-| <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> ve <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Bir proje veritabanına erişilemiyor, veritabanı daha yeni bir sürüme ait, hasarlı veya PostgreSQL için `--confirm-backup` eksik. | Nedeni giderin (bağlantı, yedekleme onayı) ve `migrate` komutunu yeniden çalıştırın. Diğer projeler çalışır. |
+| <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `--confirm-backup` olmadan PostgreSQL yükseltmesi. | Her veritabanını yedekle, ardından `contextindex migrate --confirm-backup` komutunu çalıştır. |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Daha eski bir sürüm, geçiş uygulanmış bir veritabanıyla çalışıyor. | Daha yeni sürümü kullan veya yükseltme öncesi yedeği geri yükle ([Yedekleme ve geri yükleme](../installation/backup-and-restore.md)). |
+| <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Bağlantı başka bir uygulamanın veritabanını gösteriyor. | `ContextIndex__Database__ConnectionString` ayarını kontrol et. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | SQLite yedeği için yeterli alan yok. | Alan aç veya `ContextIndex__Database__Migrations__BackupDirectory` ayarını başka bir diski gösterecek şekilde değiştir. |
+| <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> ve <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Bir proje veritabanına erişilemiyor, veritabanı daha yeni bir sürüme ait, hasarlı veya PostgreSQL için `--confirm-backup` eksik. | Nedeni gider (bağlantı, yedekleme onayı) ve `migrate` komutunu yeniden çalıştır. Diğer projeler çalışır. |
 
 ## Tipik işlemler {#typical-procedures}
 
-**SQLite, doğrudan kurulum.** Web uygulaması başladığında kendiliğinden yükseltme yapar. Yükseltmeyi önceden yapmak için web uygulamasını durdurun, ardından:
+**SQLite, doğrudan kurulum.** Web uygulaması başladığında kendiliğinden yükseltme yapar. Yükseltmeyi önceden yapmak için web uygulamasını durdur, ardından:
 
 ```bash
 contextindex migrate status
 contextindex migrate
 ```
 
-**PostgreSQL.** Tüm ContextIndex süreçlerini durdurun, yönetim veritabanını ve her proje veritabanını yedekleyin, ardından yeni
-sürümün migrate komutunu çalıştırın:
+**PostgreSQL.** Tüm ContextIndex süreçlerini durdur, yönetim veritabanını ve her proje veritabanını yedekle, ardından yeni
+sürümün migrate komutunu çalıştır:
 
 ```bash
 pg_dump -Fc -f contextindex.dump contextindex
@@ -129,7 +129,7 @@ docker compose -f compose.release.yaml -f compose.release.postgres.yaml run --rm
 ```
 
 **Merkezi dağıtımlar**: `contextindex migrate --confirm-backup` komutunu ayrı bir adım olarak (bir Kubernetes Job, yeni görüntüyle çalışan bir dağıtım adımı)
-bir kez çalıştırın ve web sunucularında `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` ayarını yapın; böylece aşamalı güncelleme sırasında
+bir kez çalıştır ve web sunucularında `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` ayarını yap; böylece aşamalı güncelleme sırasında
 hiçbir örnek şemayı değiştirmez.
 
 İşlemlerin tamamı, geri alma ve kesintiye uğramış yükseltmelere ilişkin kurallar [Yükseltme](../installation/upgrading.md) sayfasındadır.

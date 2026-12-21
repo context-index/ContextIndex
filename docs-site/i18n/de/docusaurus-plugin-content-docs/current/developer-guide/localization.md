@@ -193,16 +193,16 @@ Andere Schriftsysteme greifen auf die Systemschriftarten zurück. Text, der wede
   - **Portugiesisch** (europäisch): „tu“ („Seleciona“, „podes“, „o teu projeto“, „Tens a certeza?“), niemals „você“, „o seu“
     im Sinn von „dein“ oder der Imperativ der dritten Person („Selecione“).
   - **Griechisch**: „εσύ“ („Επίλεξε“, „μπορείς“, „το έργο σου“), niemals „εσείς“, „σας“ oder „Επιλέξτε“.
-  - **Türkisch** (in Umstellung): „sen“ („Seç“, „seçebilirsin“, „projen“), niemals „siz“, „-iniz“ oder Imperative auf „-in“. Hänge niemals ein
+  - **Türkisch**: „sen“ („Seç“, „seçebilirsin“, „projen“), niemals „siz“, „-iniz“ oder Imperative auf „-in“. Hänge niemals ein
     Kasussuffix an einen Platzhalter an; formuliere stattdessen um.
   - **Arabisch**: Schaltflächen als Verbalsubstantive (حذف، حفظ). `pt` verwendet europäisch-portugiesischen Wortschatz.
 
-  Eine Sprache, die noch nicht umgestellt ist, behält ihre bisherige formelle Anrede in jedem Text bis zu ihrer Umstellung bei, damit keine Seite
-  beide mischt. `FormOfAddressTests` schlägt bei einem Merkmal der formellen Anrede in jedem UI-Text, jedem Text der API- und CLI-Referenz und jeder
-  Dokumentationsseite einer umgestellten Sprache fehl (die Liste `FormOfAddressTests.Converted`; während du eine weitere umstellst, prüft
-  `CONTEXTINDEX_ADDRESS_LANGUAGES=fr` auch diese) und zählt die verbleibenden Merkmale in den anderen (`Formal_markers_left_per_language`, zusätzlich
-  in die Datei geschrieben, die `CONTEXTINDEX_ADDRESS_REPORT` angibt). Wörter, die auch die dritte Person sind („puede“, „su“, „pode“), sind keine
-  Merkmale: Stelle sie um, indem du den Satz liest.
+  Alle Sprachen sind umgestellt und verwenden in jedem Text dieselbe Anrede, damit keine Seite beide mischt. `FormOfAddressTests` schlägt bei
+  einem Merkmal der formellen Anrede in jedem UI-Text, jedem Text der API- und CLI-Referenz und jeder Dokumentationsseite jeder Sprache in
+  `FormOfAddressTests.Converted` fehl (de, it, es, fr, el, pt, tr; eine neue Sprache kommt mit ihrer Umstellung in die Liste, und
+  `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` prüft sie schon während der Umstellung) und zählt die verbleibenden Merkmale pro Sprache
+  (`Formal_markers_left_per_language`, zusätzlich in die Datei geschrieben, die `CONTEXTINDEX_ADDRESS_REPORT` angibt). Wörter, die auch die
+  dritte Person sind („puede“, „su“, „pode“), sind keine Merkmale: Prüfe sie, indem du den Satz liest.
 - Texte, die der Benutzer an einen KI-Assistenten sendet (vorgeschlagene Chat-Prompts, der generierte pgvector-Prompt), dürfen den Assistenten
   informell ansprechen.
 - Sprachspezifische Zeichensetzung: Spanisch `¿…?`, Griechisch `;` als Fragezeichen, Arabisch `؟ ؛ ،`, Französisch mit geschütztem Leerzeichen vor

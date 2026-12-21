@@ -54,7 +54,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`projects storage show`](#projects-storage-show) | Yerel veya uzak | Projenin veritabanı: sağlayıcı, sağlık durumu, boyut, geçiş. |
 | [`projects storage check`](#projects-storage-check) | Yerel veya uzak | Projenin veritabanı bağlantısını denetler. |
 | [`projects storage plan`](#projects-storage-plan) | Yerel veya uzak | Projenin başka bir veritabanına taşınmasını planlar (hedefi denetler; hiçbir şeyi değiştirmez). |
-| [`projects storage change`](#projects-storage-change) | Yerel veya uzak | Projeyi başka bir veritabanına taşır (kopyalama veya yeniden dizinleme); onaylamak için proje kimliğini yazarsınız. |
+| [`projects storage change`](#projects-storage-change) | Yerel veya uzak | Projeyi başka bir veritabanına taşır (kopyalama veya yeniden dizinleme); onaylamak için proje kimliğini yazarsın. |
 | [`projects storage revert`](#projects-storage-revert) | Yerel veya uzak | Projeyi önceki veritabanına geri döndürür. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Yerel veya uzak | Projenin paylaşılan veritabanındaki kopyasını kaldırır. |
 | [`indexing status`](#indexing-status) | Uzak | Projelerin dizinleme durumu; süren çalışmaların canlı ilerlemesiyle birlikte. |
@@ -67,7 +67,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`runs retry-failed`](#runs-retry-failed) | Uzak | Bir çalışmada başarısız olan dosyaları yeniden okuyan bir çalışmayı kuyruğa alır. |
 | [`runs log`](#runs-log) | Uzak | Bir çalışmanın günlüğü (düzey, aşama, dosya, metin), en eskisi önce. |
 | [`runs log-export`](#runs-log-export) | Uzak | Bir çalışmanın günlüğünü JSON veya CSV olarak dışa aktarır. |
-| [`runs diagnostics`](#runs-diagnostics) | Uzak | Yönetebildiğiniz projelerin dizinleme tanılama verileri (dosya ve aşama başına). |
+| [`runs diagnostics`](#runs-diagnostics) | Uzak | Yönetebildiğin projelerin dizinleme tanılama verileri (dosya ve aşama başına). |
 | [`documents show`](#documents-show) | Uzak | Dizinlenmiş bir belgeyi kimliğiyle okur (uzun belgeler için satır aralıkları). |
 | [`documents get`](#documents-get) | Uzak | Dizinlenmiş bir belgeyi proje ve yola göre okur. |
 | [`documents json`](#documents-json) | Uzak | Dosyanın tamamını okumadan, dizinlenmiş bir JSON belgesinin JSON Pointer ile bir değeri (ör. /cases/12/result). |
@@ -85,26 +85,26 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`graph mermaid`](#graph-mermaid) | Uzak | Bir varlığın ilişkilerinin Mermaid diyagramı. |
 | [`graph explore`](#graph-explore) | Uzak | Graf gezgininin bir görünümü: dosyalar, mimari, bilgi veya projeler arası. |
 | [`graph explore-mermaid`](#graph-explore-mermaid) | Uzak | Mermaid diyagramı olarak bir graf gezgini görünümü. |
-| [`reports statistics`](#reports-statistics) | Uzak | Projelerinizin dizin ve kullanım istatistikleri (Raporlar sayfası). |
+| [`reports statistics`](#reports-statistics) | Uzak | Projelerinin dizin ve kullanım istatistikleri (Raporlar sayfası). |
 | [`reports summary`](#reports-summary) | Uzak | Özet raporu HTML veya PDF olarak indirir. |
-| [`api-keys list`](#api-keys-list) | Yerel veya uzak | API anahtarlarını listeler (yerel: tüm anahtarlar; uzak: sizinkiler, yöneticiler için --all ile tüm kullanıcılarınkiler). |
+| [`api-keys list`](#api-keys-list) | Yerel veya uzak | API anahtarlarını listeler (yerel: tüm anahtarlar; uzak: seninkiler, yöneticiler için --all ile tüm kullanıcılarınkiler). |
 | [`api-keys create`](#api-keys-create) | Yerel veya uzak | Bir API anahtarı oluşturur ve gizli değerini bir kez yazdırır. |
 | [`api-keys revoke`](#api-keys-revoke) | Yerel veya uzak | Bir API anahtarını hemen iptal eder. |
-| [`account notifications show`](#account-notifications-show) | Uzak | Bildirim abonelikleriniz, kanallarınız ve ayarlarınız. |
+| [`account notifications show`](#account-notifications-show) | Uzak | Bildirim aboneliklerin, kanalların ve ayarların. |
 | [`account notifications preferences`](#account-notifications-preferences) | Uzak | Kanal başına bildirim türlerine abone olur veya aboneliği iptal eder (type:channel). |
-| [`account notifications reset`](#account-notifications-reset) | Uzak | Aboneliklerinizi varsayılanlara sıfırlar. |
-| [`account notifications settings`](#account-notifications-settings) | Uzak | Sessiz saatlerinizi, saat diliminizi ve bildirim dilinizi değiştirir (--set veya --file). |
-| [`account notifications telegram-code`](#account-notifications-telegram-code) | Uzak | Telegram sohbetinizi bağlayan bir kod oluşturur (kodu bota gönderin). |
-| [`account notifications telegram-verify`](#account-notifications-telegram-verify) | Uzak | Botun kodunuzu aldığını denetler ve sohbeti bağlar. |
-| [`account notifications telegram-disconnect`](#account-notifications-telegram-disconnect) | Uzak | Telegram sohbetinizin bağlantısını keser. |
-| [`account notifications webhook`](#account-notifications-webhook) | Uzak | Kişisel webhook'unuzu oluşturur veya değiştirir (--file webhook.json veya seçenekler). |
-| [`account notifications webhook-remove`](#account-notifications-webhook-remove) | Uzak | Kişisel webhook'unuzu siler. |
-| [`account notifications test`](#account-notifications-test) | Uzak | Kendinize bir test bildirimi gönderir (email, telegram, webhook veya inapp). |
-| [`account language`](#account-language) | Uzak | Arayüzün ve bildirimlerinizin dilini ayarlar (en, de, fr, es, it, pt, tr, el, ar). |
-| [`account usage`](#account-usage) | Uzak | Sohbet kullanımınız (Kullanımım sayfası). |
-| [`account usage-export`](#account-usage-export) | Uzak | Sohbet kullanımınızı CSV olarak dışa aktarır. |
-| [`account mcp-usage`](#account-mcp-usage) | Uzak | Kendi MCP kullanımınız: araçlar, istemciler, hatalar ve gecikme (Kullanımım sayfası). |
-| [`alerts list`](#alerts-list) | Uzak | Zil simgesindeki bildirimler (projelerinizin ve sistemin uyarıları). |
+| [`account notifications reset`](#account-notifications-reset) | Uzak | Aboneliklerini varsayılanlara sıfırlar. |
+| [`account notifications settings`](#account-notifications-settings) | Uzak | Sessiz saatlerini, saat dilimini ve bildirim dilini değiştirir (--set veya --file). |
+| [`account notifications telegram-code`](#account-notifications-telegram-code) | Uzak | Telegram sohbetini bağlayan bir kod oluşturur (kodu bota gönder). |
+| [`account notifications telegram-verify`](#account-notifications-telegram-verify) | Uzak | Botun kodunu aldığını denetler ve sohbeti bağlar. |
+| [`account notifications telegram-disconnect`](#account-notifications-telegram-disconnect) | Uzak | Telegram sohbetinin bağlantısını keser. |
+| [`account notifications webhook`](#account-notifications-webhook) | Uzak | Kişisel webhook'unu oluşturur veya değiştirir (--file webhook.json veya seçenekler). |
+| [`account notifications webhook-remove`](#account-notifications-webhook-remove) | Uzak | Kişisel webhook'unu siler. |
+| [`account notifications test`](#account-notifications-test) | Uzak | Kendine bir test bildirimi gönderir (email, telegram, webhook veya inapp). |
+| [`account language`](#account-language) | Uzak | Arayüzün ve bildirimlerinin dilini ayarlar (en, de, fr, es, it, pt, tr, el, ar). |
+| [`account usage`](#account-usage) | Uzak | Sohbet kullanımın (Kullanımım sayfası). |
+| [`account usage-export`](#account-usage-export) | Uzak | Sohbet kullanımını CSV olarak dışa aktarır. |
+| [`account mcp-usage`](#account-mcp-usage) | Uzak | Kendi MCP kullanımın: araçlar, istemciler, hatalar ve gecikme (Kullanımım sayfası). |
+| [`alerts list`](#alerts-list) | Uzak | Zil simgesindeki bildirimler (projelerinin ve sistemin uyarıları). |
 | [`alerts ack`](#alerts-ack) | Uzak | Bir bildirimi onaylar. |
 | [`users list`](#users-list) | Yerel veya uzak | Kullanıcıları rolleri, durumları ve kurtarma kodlarıyla listeler. |
 | [`users show`](#users-show) | Yerel veya uzak | Tek bir kullanıcı (kimlik veya kullanıcı adı); oturum açma yöntemlerinin sayılarıyla birlikte. |
@@ -134,7 +134,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`oauth-clients delete`](#oauth-clients-delete) | Uzak | Bir OAuth istemcisini siler (token'ları çalışmayı durdurur). |
 | [`agents codes create`](#agents-codes-create) | Yerel | Bir kullanıcının istemci aracı için tek kullanımlık bir kayıt kodu oluşturur (sunucuda; kodu bir kez yazdırır). |
 | [`agents codes revoke`](#agents-codes-revoke) | Uzak | Kullanılmamış bir kayıt kodunu süresi dolmadan geri çeker. |
-| [`agents devices list`](#agents-devices-list) | Uzak | İstemci aracı cihazlarını listeler (sizinkileri; --all ile yöneticiler için tüm kullanıcılarınkini). |
+| [`agents devices list`](#agents-devices-list) | Uzak | İstemci aracı cihazlarını listeler (seninkileri; --all ile yöneticiler için tüm kullanıcılarınkini). |
 | [`agents devices rename`](#agents-devices-rename) | Uzak | Bir istemci aracı cihazının adını değiştirir. |
 | [`agents devices revoke`](#agents-devices-revoke) | Uzak | Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı). |
 | [`agents policy show`](#agents-policy-show) | Uzak | İstemci aracı ilkesini gösterir (yöneticiler). |
@@ -197,21 +197,21 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`embedding device-pool devices`](#embedding-device-pool-devices) | Uzak | Embedding cihaz havuzlarının kullanabileceği cihazları ayarla (all: tüm uygun cihazlar; aksi halde cpu,gpu:pci:... gibi cihaz kimlikleri). |
 | [`chat status`](#chat-status) | Uzak | Sohbetin kullanılabilir olup olmadığı ve modelleri. |
 | [`chat model-states`](#chat-model-states) | Uzak | Sohbet modelleri ve durumları (yüklü, yükleniyor, kuyruk). |
-| [`chat list`](#chat-list) | Uzak | Konuşmalarınız. |
+| [`chat list`](#chat-list) | Uzak | Konuşmaların. |
 | [`chat show`](#chat-show) | Uzak | Mesajlarıyla birlikte bir konuşma. |
 | [`chat create`](#chat-create) | Uzak | Bir konuşma oluşturur. |
 | [`chat update`](#chat-update) | Uzak | Bir konuşmayı yeniden adlandırır veya modelini, projelerini ve modlarını değiştirir. |
 | [`chat delete`](#chat-delete) | Uzak | Bir konuşmayı siler. |
-| [`chat delete-all`](#chat-delete-all) | Uzak | Tüm konuşmalarınızı siler. |
+| [`chat delete-all`](#chat-delete-all) | Uzak | Tüm konuşmalarını siler. |
 | [`chat ask`](#chat-ask) | Uzak | Bir soru sorar ve yanıtı akış hâlinde geldikçe yazdırır (--regenerate son soruyu yeniden yanıtlar). |
 | [`chat attachments list`](#chat-attachments-list) | Uzak | Bir konuşmanın bekleyen ve gönderilmiş görselleri ve dosyaları (içerikleri asla verilmez). |
-| [`chat attachments add`](#chat-attachments-add) | Uzak | Sonraki soruya bir görsel veya dosya ekleyin (türüne uygun eklentiyi gerektirir). |
-| [`chat attachments remove`](#chat-attachments-remove) | Uzak | Henüz gönderilmemiş bir eki kaldırın. |
+| [`chat attachments add`](#chat-attachments-add) | Uzak | Sonraki soruya bir görsel veya dosya ekle (türüne uygun eklentiyi gerektirir). |
+| [`chat attachments remove`](#chat-attachments-remove) | Uzak | Henüz gönderilmemiş bir eki kaldır. |
 | [`chat stop`](#chat-stop) | Uzak | Süren yanıtı durdurur. |
 | [`chat feedback`](#chat-feedback) | Uzak | Bir yanıtı değerlendirir. |
 | [`chat consent`](#chat-consent) | Uzak | Sohbetin bir proje erişim isteğini yanıtlar (--allow veya --decline). |
 | [`chat memory-proposal`](#chat-memory-proposal) | Uzak | Önerilen bir bellek kaydını kabul eder veya reddeder. |
-| [`chat memory show`](#chat-memory-show) | Uzak | Bir konuşmanın belleği (--conversation) veya kendi belleğiniz. |
+| [`chat memory show`](#chat-memory-show) | Uzak | Bir konuşmanın belleği (--conversation) veya kendi belleğin. |
 | [`chat memory set`](#chat-memory-set) | Uzak | Bir belleği değiştirir veya temizler (--text, --file, --clear; --enabled). |
 | [`chat memory export`](#chat-memory-export) | Uzak | Bir belleği Markdown olarak dışa aktarır. |
 | [`chat models list`](#chat-models-list) | Uzak | Sohbet modeli yönetimi: katalog, kurulu modeller, indirmeler, sağlık durumu, ayarlar, GPU. |
@@ -242,9 +242,9 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`chat analytics`](#chat-analytics) | Uzak | Tüm kullanıcıların sohbet analizi (sorular, modeller, gecikme, geri bildirim). |
 | [`chat analytics-export`](#chat-analytics-export) | Uzak | Sohbet analizini CSV olarak dışa aktarır. |
 | [`token-analytics summary`](#token-analytics-summary) | Uzak | Bir dönemin token analizi: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar. |
-| [`token-analytics export`](#token-analytics-export) | Uzak | Bir dönemin ham kayıtlarını veya günlük toplamlarını CSV ya da JSON olarak dışa aktarın (denetlenir). |
-| [`token-analytics delete`](#token-analytics-delete) | Uzak | Bir dönemin ham kayıtlarını ve günlük toplamlarını (--from ve --to) veya her şeyi (--all) silin. |
-| [`account token-usage`](#account-token-usage) | Uzak | Bir dönemdeki kendi token kullanımınız: çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar (Kullanımım sayfası). |
+| [`token-analytics export`](#token-analytics-export) | Uzak | Bir dönemin ham kayıtlarını veya günlük toplamlarını CSV ya da JSON olarak dışa aktar (denetlenir). |
+| [`token-analytics delete`](#token-analytics-delete) | Uzak | Bir dönemin ham kayıtlarını ve günlük toplamlarını (--from ve --to) veya her şeyi (--all) sil. |
+| [`account token-usage`](#account-token-usage) | Uzak | Bir dönemdeki kendi token kullanımın: çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar (Kullanımım sayfası). |
 | [`monitoring dashboard`](#monitoring-dashboard) | Uzak | Operasyon panosu: projeler, dizin sağlığı, API/MCP etkinliği, kaynaklar, depolama, açık uyarılar. |
 | [`monitoring resources`](#monitoring-resources) | Uzak | Geçerli CPU, bellek, diskler, GPU'lar, ağ ve işlem (Sistem izleyicisi). |
 | [`monitoring gpus`](#monitoring-gpus) | Uzak | Sunucudaki tüm GPU ve NPU'lar (her üretici): tür, üretici, sürücü, kullanım, bellek, sıcaklık ve bir pencere boyunca ortalama kullanım. |
@@ -349,15 +349,15 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`storage defaults`](#storage-defaults) | Yerel veya uzak | Yeni projelerin varsayılan veritabanı. |
 | [`storage set-default`](#storage-set-default) | Yerel veya uzak | Yeni projelerin varsayılan veritabanını ayarlar (sqlite, postgresql veya shared). |
 | [`storage databases`](#storage-databases) | Yerel veya uzak | Proje veritabanları (etkin, kullanımdan kaldırılmış, başarısız). |
-| [`storage database-delete`](#storage-database-delete) | Yerel veya uzak | Kullanımdan kaldırılmış veya başarısız bir proje veritabanını siler (proje kimliğini yazarsınız). |
+| [`storage database-delete`](#storage-database-delete) | Yerel veya uzak | Kullanımdan kaldırılmış veya başarısız bir proje veritabanını siler (proje kimliğini yazarsın). |
 | [`storage orphans`](#storage-orphans) | Yerel veya uzak | Sahipsiz proje veritabanları (projesi olmayan satırlar, satırı olmayan dosyalar ve PostgreSQL veritabanları) ve tamamlanmamış silme işlemleri. |
-| [`storage orphans-remove`](#storage-orphans-remove) | Yerel veya uzak | Sahipsiz proje veritabanlarını kaldır ('storage orphans' anahtarları veya --all; REMOVE yazarsınız). |
+| [`storage orphans-remove`](#storage-orphans-remove) | Yerel veya uzak | Sahipsiz proje veritabanlarını kaldır ('storage orphans' anahtarları veya --all; REMOVE yazarsın). |
 | [`storage jobs`](#storage-jobs) | Yerel veya uzak | Veritabanı değişiklik işleri. |
 | [`storage job`](#storage-job) | Yerel veya uzak | İlerlemesiyle birlikte tek bir veritabanı değişiklik işi. |
 | [`storage connections`](#storage-connections) | Yerel veya uzak | Veritabanı bağlantı havuzları ve bütçeleri. |
 | [`source-policy show`](#source-policy-show) | Uzak | Kaynak klasör politikası (izin verilen kökler, uzak ana bilgisayarlar) ve politikayı ihlal eden klasörler. |
 | [`source-policy check`](#source-policy-check) | Uzak | Bir klasör yolunu (veya --remote url) kaydetmeden kaynak politikasına göre denetler. |
-| [`source-policy folders`](#source-policy-folders) | Uzak | Kaynak klasör olarak seçebileceğiniz klasörleri listeler (yol olmadan: başlangıç klasörleri). |
+| [`source-policy folders`](#source-policy-folders) | Uzak | Kaynak klasör olarak seçebileceğin klasörleri listeler (yol olmadan: başlangıç klasörleri). |
 | [`support`](#support) | Yerel | Bu kurulumun destek bağlantıları (Yardım ve destek sayfası). |
 | [`plugins licenses`](#plugins-licenses) | Yerel veya uzak | Durumlarıyla birlikte yüklü eklenti lisansları (geçerli, yakında sona eriyor, ek süre, koltuk etkinleştirilmedi, donanım değişti, …). |
 | [`plugins license`](#plugins-license) | Yerel veya uzak | Tek bir lisans: durum, müşteri, süre, koltuklar, hesap eşleşmesi ve donanım bağlaması. |
@@ -374,9 +374,9 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`plugins data`](#plugins-data) | Yerel veya uzak | Her eklentinin veri deposu: kayıtlar, boyut, projeler, kota ve yazıp yazamayacağı (lisansı sona erdikten sonra salt okunur). |
 | [`plugins data-show`](#plugins-data-show) | Yerel veya uzak | Bir eklentinin proje ve koleksiyon başına verileri (saklama süresiyle birlikte) ve kotası. |
 | [`plugins data-entries`](#plugins-data-entries) | Yerel veya uzak | Bir eklentinin veri deposundaki kayıtlar (yalnızca meta veriler, değerler asla), sayfalar halinde. |
-| [`plugins data-export`](#plugins-data-export) | Yerel veya uzak | Bir eklentinin verilerini (tamamını veya bir projeninkini) JSON Lines olarak dışa aktarın, lisansı sona erdikten sonra da. |
-| [`plugins data-delete`](#plugins-data-delete) | Yerel veya uzak | Bir eklentinin verilerini silin: tamamını veya --project ile bir projeninkini. Geri alınamaz; önce dışa aktarın. |
-| [`plugins data-quota`](#plugins-data-quota) | Yerel veya uzak | Bir eklentinin veri deposu kotasını belirleyin veya --default ile varsayılanlara dönün. |
+| [`plugins data-export`](#plugins-data-export) | Yerel veya uzak | Bir eklentinin verilerini (tamamını veya bir projeninkini) JSON Lines olarak dışa aktar, lisansı sona erdikten sonra da. |
+| [`plugins data-delete`](#plugins-data-delete) | Yerel veya uzak | Bir eklentinin verilerini sil: tamamını veya --project ile bir projeninkini. Geri alınamaz; önce dışa aktar. |
+| [`plugins data-quota`](#plugins-data-quota) | Yerel veya uzak | Bir eklentinin veri deposu kotasını belirle veya --default ile varsayılanlara dön. |
 | [`plugins permissions`](#plugins-permissions) | Yerel veya uzak | Bildirilen eklenti izinleri (ağ ana bilgisayarları ve uç noktaları, kimlik bilgileri, hassas yetenekler) ve kararlar. |
 | [`plugins permission-grant`](#plugins-permission-grant) | Yerel veya uzak | Bildirilen izinleri ver (birden fazla kimlik virgülle ayrılır; all: bildirilen her izin). |
 | [`plugins permission-deny`](#plugins-permission-deny) | Yerel veya uzak | Bildirilen izinleri reddet (reddedilen zorunlu bir izin eklentiyi devre dışı tutar). |
@@ -398,7 +398,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`extensions acceleration`](#extensions-acceleration) | Uzak | GPU'lar, seçili her hızlandırma paketi, her birinin GPU başına kullanabildikleri, GPU başına seçilen sağlayıcı ve kurulumlar. |
 | [`extensions acceleration-device`](#extensions-acceleration-device) | Uzak | Bir GPU'nun yürütme sağlayıcısını seç: auto, built-in veya bir paketin sağlayıcısı (&lt;plugin id>/&lt;extension id>#&lt;provider>). |
 | [`extensions acceleration-install`](#extensions-acceleration-install) | Uzak | Bir hızlandırma paketinin listelediği bir bileşeni kur (üreticiden bir çalışma zamanı indirmesi, bir Windows ML sağlayıcısı); arka planda çalışır. |
-| [`extensions acceleration-suggestions`](#extensions-acceleration-suggestions) | Uzak | Bu makinenin GPU ve NPU'ları için önerilen hızlandırma paketleri, gizleme durumunuzla birlikte. |
+| [`extensions acceleration-suggestions`](#extensions-acceleration-suggestions) | Uzak | Bu makinenin GPU ve NPU'ları için önerilen hızlandırma paketleri, gizleme durumunla birlikte. |
 | [`extensions acceleration-suggestion-dismiss`](#extensions-acceleration-suggestion-dismiss) | Uzak | Bir aygıt için hızlandırma paketi önerisini gizler: bir hafta boyunca ya da kalıcı olarak. |
 | [`extensions acceleration-suggestions-reset`](#extensions-acceleration-suggestions-reset) | Uzak | Gizlenen her hızlandırma paketi önerisini yeniden gösterir. |
 | [`extensions branding`](#extensions-branding) | Uzak | Kullanımdaki marka ve doğrulamanın bıraktıkları. |
@@ -407,19 +407,19 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`plugins catalog-set`](#plugins-catalog-set) | Uzak | İmzalı eklenti kataloğunu aç (https adresiyle) veya kapat. |
 | [`plugins catalog-refresh`](#plugins-catalog-refresh) | Uzak | Kataloğu indir ve imzasını güvenilen yayıncı anahtarlarıyla doğrula (hiçbir şey kurulmaz). |
 | [`plugins catalog-plugins`](#plugins-catalog-plugins) | Uzak | Katalogdaki eklentiler, bu bilgisayar için değerlendirmeleriyle (uyumlu olup olmadıkları ve nedeni) ve her birinin kurulup kurulamayacağıyla birlikte. |
-| [`plugins catalog-install`](#plugins-catalog-install) | Uzak | Doğrulanmış katalogdaki bir eklentiyi indir, SHA-256 değerini denetle ve kur (ardından onaylayın). |
-| [`plugins favorites`](#plugins-favorites) | Uzak | Eklenti mağazasındaki favori eklentileriniz ve bunların bağlı ContextIndex Cloud hesabıyla eşitlenip eşitlenmediği. |
-| [`plugins favorite-add`](#plugins-favorite-add) | Uzak | Mağazadaki bir eklentiyi favorilerinizden biri olarak işaretler. |
-| [`plugins favorite-remove`](#plugins-favorite-remove) | Uzak | Bir eklentiyi mağazadaki favorilerinizden kaldırır. |
+| [`plugins catalog-install`](#plugins-catalog-install) | Uzak | Doğrulanmış katalogdaki bir eklentiyi indir, SHA-256 değerini denetle ve kur (ardından onayla). |
+| [`plugins favorites`](#plugins-favorites) | Uzak | Eklenti mağazasındaki favori eklentilerin ve bunların bağlı ContextIndex Cloud hesabıyla eşitlenip eşitlenmediği. |
+| [`plugins favorite-add`](#plugins-favorite-add) | Uzak | Mağazadaki bir eklentiyi favorilerinden biri olarak işaretler. |
+| [`plugins favorite-remove`](#plugins-favorite-remove) | Uzak | Bir eklentiyi mağazadaki favorilerinden kaldırır. |
 | [`plugins host-version`](#plugins-host-version) | Uzak | Birinci taraf eklentiler ve bu ContextIndex sürümü: test edilmiş, test edilmemiş veya uyumsuz ve mağazanın sunduğu sürüm. |
 | [`plugins host-version-acknowledge`](#plugins-host-version-acknowledge) | Uzak | Bu ContextIndex sürümüyle test edilmemiş kurulu birinci taraf eklentilerin çalışmaya devam ettiğini onayla. |
-| [`plugins host-version-update`](#plugins-host-version-update) | Uzak | Bu ContextIndex ile yayımlanan eklenti sürümlerini bulut mağazasından indir ve kur (ardından onaylayın). |
+| [`plugins host-version-update`](#plugins-host-version-update) | Uzak | Bu ContextIndex ile yayımlanan eklenti sürümlerini bulut mağazasından indir ve kur (ardından onayla). |
 | [`projects features`](#projects-features) | Uzak | feature-map eklentisinden bir projenin özellik haritası. |
 | [`projects feature-search`](#projects-feature-search) | Uzak | Bir projenin özelliklerinde ara (feature-map eklentisi). |
-| [`top-bar figures`](#top-bar-figures) | Uzak | Eklentilerin sizin için üst çubuğa eklediği göstergeler (örneğin her GPU'nun kullanımı). |
-| [`top-bar settings`](#top-bar-settings) | Uzak | Bir üst çubuk katkısı için ayarlarınız: alanları, seçenekleri ve geçerli değerleri. |
-| [`top-bar set`](#top-bar-set) | Uzak | Bir üst çubuk katkısı için ayarlarınızı değiştir (yalnızca formunun sunduğu değerler). |
-| [`ui-contributions list`](#ui-contributions-list) | Uzak | Şu anda gördüğünüz eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayarlar, temalar). |
+| [`top-bar figures`](#top-bar-figures) | Uzak | Eklentilerin senin için üst çubuğa eklediği göstergeler (örneğin her GPU'nun kullanımı). |
+| [`top-bar settings`](#top-bar-settings) | Uzak | Bir üst çubuk katkısı için ayarların: alanları, seçenekleri ve geçerli değerleri. |
+| [`top-bar set`](#top-bar-set) | Uzak | Bir üst çubuk katkısı için ayarlarını değiştir (yalnızca formunun sunduğu değerler). |
+| [`ui-contributions list`](#ui-contributions-list) | Uzak | Şu anda gördüğün eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayarlar, temalar). |
 | [`ui-contributions all`](#ui-contributions-all) | Uzak | Seçili eklentilerin tüm arayüz katkıları; gizlenenler ve kullanılamayanlar dahil (yöneticiler). |
 | [`ui-contributions show`](#ui-contributions-show) | Uzak | Bir sayfanın, bölümün, kartın veya üst çubuk öğesinin içeriği. |
 | [`ui-contributions action`](#ui-contributions-action) | Uzak | Bir katkının içeriğindeki bir düğmeye basar. |
@@ -439,13 +439,13 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`cloud free-license`](#cloud-free-license) | Uzak | Bir eklentinin ücretsiz Personal lisansını ister (yalnızca ticari olmayan kullanım) ve koltuğunu çevrimiçi etkinleştirir. |
 | [`cloud free-plugin-license`](#cloud-free-plugin-license) | Uzak | Yüklü bir ücretsiz eklentinin ücretsiz lisansını şimdi ister (ticari kullanım dahil, onay gerekmez) ve koltuğunu çevrimiçi etkinleştirir. |
 | [`cloud free-license-declaration`](#cloud-free-license-declaration) | Uzak | Bu kurulumun ücretsiz lisans beyanı (ContextIndex'i kimin kullandığı) ve yeniden yapılması gerekip gerekmediği. |
-| [`cloud free-license-declare`](#cloud-free-license-declare) | Uzak | Ücretsiz lisans beyanını yapın veya değiştirin: ContextIndex'i kim kullanıyor (ücretsiz lisanslarla birlikte kaydedilir; izin verdikleri hiçbir şeyi değiştirmez). |
+| [`cloud free-license-declare`](#cloud-free-license-declare) | Uzak | Ücretsiz lisans beyanını yap veya değiştir: ContextIndex'i kim kullanıyor (ücretsiz lisanslarla birlikte kaydedilir; izin verdikleri hiçbir şeyi değiştirmez). |
 | [`cloud artifacts`](#cloud-artifacts) | Uzak | Bir eklentinin indirmeleri: bu ContextIndex sürümüne ait paketi, dizin paketleri, modeller ve diğer dosyalar. |
 | [`cloud downloads`](#cloud-downloads) | Uzak | Sunucunun indirmeleri ilerlemeleriyle birlikte. |
 | [`cloud download`](#cloud-download) | Uzak | Bir indirme başlatır; sunucu parçaları arka planda indirir ve doğrular. |
 | [`cloud download-cancel`](#cloud-download-cancel) | Uzak | Bir indirmeyi iptal eder veya tamamlanmış bir indirmeyi listeden kaldırır (dosyaları silinir). |
 | [`cloud download-install`](#cloud-download-install) | Uzak | İndirilmiş bir eklenti paketini kurar (karşıya yüklemedeki denetimlerin aynısı). |
-| [`cloud install`](#cloud-install) | Uzak | Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onaylayın). |
+| [`cloud install`](#cloud-install) | Uzak | Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onayla). |
 | [`cloud licenses-sync`](#cloud-licenses-sync) | Uzak | Bağlı hesabın lisanslarını getirir, yeni ve yenilenmiş olanları kurar ve koltuklarını çevrimiçi etkinleştirir. |
 | [`cloud seats`](#cloud-seats) | Uzak | Koltuk seçici için bir eklentinin kurulu bulut lisansının koltukları (boş, kullanımda, bu kurulum). |
 
@@ -857,7 +857,7 @@ contextindex projects remove <id> [--no-wait] [--timeout <minutes>]
 
 | Seçenek | Açıklama |
 |---|---|
-| `--no-wait` | Uzak: sunucu silme işlemini başlatır başlatmaz dön ('projects deletion' ile denetleyin). |
+| `--no-wait` | Uzak: sunucu silme işlemini başlatır başlatmaz dön ('projects deletion' ile denetle). |
 | `--timeout <minutes>` | Uzak: silme işleminin ne kadar bekleneceği (varsayılan 30); sonrasında sunucuda devam eder. |
 
 ### `contextindex projects deletion` {#projects-deletion}
@@ -939,7 +939,7 @@ contextindex projects folders update <id> <folder> [--path <path>] [--kind <kind
 
 Son çalışmanın (veya --run) atladığı ya da sınırla dizinlediği dosyalar ve her klasörün maksimum dosya boyutu.
 
-Nedenler: size (sınırdan büyük: 'projects file-size-limit' ile yükseltin), binary, generated, encoding, analyzer (yapı kısmen kaydedildi) ve embedding (dosya başına embedding sınırını aşan parçalar yalnızca anahtar kelimeyle aranabilir kalır). Uzak modda --run ile: GET /api/v1/monitoring/indexing/runs/\{runId\}/file-limits.
+Nedenler: size (sınırdan büyük: 'projects file-size-limit' ile yükselt), binary, generated, encoding, analyzer (yapı kısmen kaydedildi) ve embedding (dosya başına embedding sınırını aşan parçalar yalnızca anahtar kelimeyle aranabilir kalır). Uzak modda --run ile: GET /api/v1/monitoring/indexing/runs/\{runId\}/file-limits.
 
 ```text
 contextindex projects file-limits <id> [--run <run-id>]
@@ -959,7 +959,7 @@ contextindex projects file-limits <id> [--run <run-id>]
 
 Projenin veya tek bir klasörün (--folder) maksimum dosya boyutunu ayarla.
 
-Boyutlar: 512KB, 256MB, 2GB veya KB cinsinden bir sayı, 1 KB ile 4 GB arası; inherit: bir klasör projenin sınırını, proje ise sunucu varsayılanını kullanır (değiştirilmedikçe 256 MB). 50 MB üzerinde bir uyarı yazdırılır: dizinleme süresi, disk alanı ve embedding maliyeti boyutla birlikte artar. Değişiklik, eski sınırın atladığı dosyaları dizinleyen bir çalışmayı (sunucuda) kuyruğa alır; yerelde 'contextindex index &lt;id>' komutunu çalıştırın.
+Boyutlar: 512KB, 256MB, 2GB veya KB cinsinden bir sayı, 1 KB ile 4 GB arası; inherit: bir klasör projenin sınırını, proje ise sunucu varsayılanını kullanır (değiştirilmedikçe 256 MB). 50 MB üzerinde bir uyarı yazdırılır: dizinleme süresi, disk alanı ve embedding maliyeti boyutla birlikte artar. Değişiklik, eski sınırın atladığı dosyaları dizinleyen bir çalışmayı (sunucuda) kuyruğa alır; yerelde 'contextindex index &lt;id>' komutunu çalıştır.
 
 ```text
 contextindex projects file-size-limit <id> <size|inherit> [--folder <name>]
@@ -1190,7 +1190,7 @@ contextindex projects storage plan <id> [--target <provider>] [--method <method>
 
 ### `contextindex projects storage change` {#projects-storage-change}
 
-Projeyi başka bir veritabanına taşır (kopyalama veya yeniden dizinleme); onaylamak için proje kimliğini yazarsınız.
+Projeyi başka bir veritabanına taşır (kopyalama veya yeniden dizinleme); onaylamak için proje kimliğini yazarsın.
 
 Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir.
 
@@ -1463,7 +1463,7 @@ contextindex runs log-export <run> [--format <format>] [--output <file>]
 
 ### `contextindex runs diagnostics` {#runs-diagnostics}
 
-Yönetebildiğiniz projelerin dizinleme tanılama verileri (dosya ve aşama başına).
+Yönetebildiğin projelerin dizinleme tanılama verileri (dosya ve aşama başına).
 
 ```text
 contextindex runs diagnostics [--project <id>] [--run <id>] [--severity <severity>] [--offset <n>] [--limit <n>]
@@ -1855,7 +1855,7 @@ contextindex graph explore-mermaid <view> [--project <id>] [--expand <node>] [--
 
 ### `contextindex reports statistics` {#reports-statistics}
 
-Projelerinizin dizin ve kullanım istatistikleri (Raporlar sayfası).
+Projelerinin dizin ve kullanım istatistikleri (Raporlar sayfası).
 
 ```text
 contextindex reports statistics [--project <id>] [--days <n>]
@@ -1897,7 +1897,7 @@ contextindex reports summary [--format <format>] [--project <id>] [--days <n>] [
 
 ### `contextindex api-keys list` {#api-keys-list}
 
-API anahtarlarını listeler (yerel: tüm anahtarlar; uzak: sizinkiler, yöneticiler için --all ile tüm kullanıcılarınkiler).
+API anahtarlarını listeler (yerel: tüm anahtarlar; uzak: seninkiler, yöneticiler için --all ile tüm kullanıcılarınkiler).
 
 ```text
 contextindex api-keys list [--all] [--user <user>] [--inactive]
@@ -1919,7 +1919,7 @@ contextindex api-keys list [--all] [--user <user>] [--inactive]
 
 Bir API anahtarı oluşturur ve gizli değerini bir kez yazdırır.
 
-Kapsamlar: read (her zaman) bilgiyi okur; write, sahibin HTTP API üzerinden yaptığı yönetimsel olmayan eylemleri ekler (proje yönetimi, dizinleme, sohbet, kendi bildirimleri); admin sistem yönetimini ekler (sahip bir yönetici olmalıdır; proje listesi olmaz). Yükseltilmiş kapsamlar MCP'de hiçbir zaman geçerli olmaz ve sahibin yapabileceklerini asla aşmaz. Yerel mod, veri dizininin güven sınırıdır (reset-password gibi): kullanıcıyı, kapsamları ve geçerlilik süresini belirtin. Gizli değer bir kez yazdırılır (standart çıktıya; --json onu JSON içinde yazdırır).
+Kapsamlar: read (her zaman) bilgiyi okur; write, sahibin HTTP API üzerinden yaptığı yönetimsel olmayan eylemleri ekler (proje yönetimi, dizinleme, sohbet, kendi bildirimleri); admin sistem yönetimini ekler (sahip bir yönetici olmalıdır; proje listesi olmaz). Yükseltilmiş kapsamlar MCP'de hiçbir zaman geçerli olmaz ve sahibin yapabileceklerini asla aşmaz. Yerel mod, veri dizininin güven sınırıdır (reset-password gibi): kullanıcıyı, kapsamları ve geçerlilik süresini belirt. Gizli değer bir kez yazdırılır (standart çıktıya; --json onu JSON içinde yazdırır).
 
 ```text
 contextindex api-keys create [--name <text>] [--user <user>] [--scope <scope>] [--expires-in-days <n>] [--no-expiry] [--project <id>]
@@ -1934,7 +1934,7 @@ contextindex api-keys create [--name <text>] [--user <user>] [--scope <scope>] [
 | Seçenek | Açıklama |
 |---|---|
 | `--name <text>` | Anahtarın adı (1-100 karakter). |
-| `--user <user>` | Sahip (kimlik veya kullanıcı adı). Yerel modda zorunludur; uzak: varsayılan olarak siz (diğer kullanıcılar: yöneticiler). |
+| `--user <user>` | Sahip (kimlik veya kullanıcı adı). Yerel modda zorunludur; uzak: varsayılan olarak sen (diğer kullanıcılar: yöneticiler). |
 | `--scope <scope>` | read, write, admin veya mcp:write (tekrarlanabilir veya virgülle ayrılmış). Yerel modda zorunludur. (tekrarlanabilir) |
 | `--expires-in-days <n>` | 1-3650 gün. Yerel mod bunu veya --no-expiry seçeneğini gerektirir. |
 | `--no-expiry` | Anahtarın süresi hiçbir zaman dolmaz. |
@@ -1958,7 +1958,7 @@ contextindex api-keys revoke <id|prefix>
 
 ### `contextindex account notifications show` {#account-notifications-show}
 
-Bildirim abonelikleriniz, kanallarınız ve ayarlarınız.
+Bildirim aboneliklerin, kanalların ve ayarların.
 
 ```text
 contextindex account notifications show
@@ -1991,7 +1991,7 @@ contextindex account notifications preferences [--subscribe <type:channel>] [--u
 
 ### `contextindex account notifications reset` {#account-notifications-reset}
 
-Aboneliklerinizi varsayılanlara sıfırlar.
+Aboneliklerini varsayılanlara sıfırlar.
 
 ```text
 contextindex account notifications reset
@@ -2005,7 +2005,7 @@ contextindex account notifications reset
 
 ### `contextindex account notifications settings` {#account-notifications-settings}
 
-Sessiz saatlerinizi, saat diliminizi ve bildirim dilinizi değiştirir (--set veya --file).
+Sessiz saatlerini, saat dilimini ve bildirim dilini değiştirir (--set veya --file).
 
 ```text
 contextindex account notifications settings [--set <name=value>] [--file <settings.json>]
@@ -2024,7 +2024,7 @@ contextindex account notifications settings [--set <name=value>] [--file <settin
 
 ### `contextindex account notifications telegram-code` {#account-notifications-telegram-code}
 
-Telegram sohbetinizi bağlayan bir kod oluşturur (kodu bota gönderin).
+Telegram sohbetini bağlayan bir kod oluşturur (kodu bota gönder).
 
 ```text
 contextindex account notifications telegram-code
@@ -2038,7 +2038,7 @@ contextindex account notifications telegram-code
 
 ### `contextindex account notifications telegram-verify` {#account-notifications-telegram-verify}
 
-Botun kodunuzu aldığını denetler ve sohbeti bağlar.
+Botun kodunu aldığını denetler ve sohbeti bağlar.
 
 ```text
 contextindex account notifications telegram-verify
@@ -2052,7 +2052,7 @@ contextindex account notifications telegram-verify
 
 ### `contextindex account notifications telegram-disconnect` {#account-notifications-telegram-disconnect}
 
-Telegram sohbetinizin bağlantısını keser.
+Telegram sohbetinin bağlantısını keser.
 
 ```text
 contextindex account notifications telegram-disconnect
@@ -2066,7 +2066,7 @@ contextindex account notifications telegram-disconnect
 
 ### `contextindex account notifications webhook` {#account-notifications-webhook}
 
-Kişisel webhook'unuzu oluşturur veya değiştirir (--file webhook.json veya seçenekler).
+Kişisel webhook'unu oluşturur veya değiştirir (--file webhook.json veya seçenekler).
 
 ```text
 contextindex account notifications webhook [--file <webhook.json>] [--name <text>] [--url <url>] [--format <format>] [--event <type>] [--min-severity <severity>] [--language <code>] [--enabled <true|false>]
@@ -2091,7 +2091,7 @@ contextindex account notifications webhook [--file <webhook.json>] [--name <text
 
 ### `contextindex account notifications webhook-remove` {#account-notifications-webhook-remove}
 
-Kişisel webhook'unuzu siler.
+Kişisel webhook'unu siler.
 
 ```text
 contextindex account notifications webhook-remove
@@ -2105,7 +2105,7 @@ contextindex account notifications webhook-remove
 
 ### `contextindex account notifications test` {#account-notifications-test}
 
-Kendinize bir test bildirimi gönderir (email, telegram, webhook veya inapp).
+Kendine bir test bildirimi gönderir (email, telegram, webhook veya inapp).
 
 ```text
 contextindex account notifications test [channel]
@@ -2119,7 +2119,7 @@ contextindex account notifications test [channel]
 
 ### `contextindex account language` {#account-language}
 
-Arayüzün ve bildirimlerinizin dilini ayarlar (en, de, fr, es, it, pt, tr, el, ar).
+Arayüzün ve bildirimlerinin dilini ayarlar (en, de, fr, es, it, pt, tr, el, ar).
 
 ```text
 contextindex account language <code>
@@ -2133,7 +2133,7 @@ contextindex account language <code>
 
 ### `contextindex account usage` {#account-usage}
 
-Sohbet kullanımınız (Kullanımım sayfası).
+Sohbet kullanımın (Kullanımım sayfası).
 
 ```text
 contextindex account usage [--from <time>] [--to <time>]
@@ -2152,7 +2152,7 @@ contextindex account usage [--from <time>] [--to <time>]
 
 ### `contextindex account usage-export` {#account-usage-export}
 
-Sohbet kullanımınızı CSV olarak dışa aktarır.
+Sohbet kullanımını CSV olarak dışa aktarır.
 
 ```text
 contextindex account usage-export [--from <time>] [--to <time>] [--output <file>]
@@ -2172,7 +2172,7 @@ contextindex account usage-export [--from <time>] [--to <time>] [--output <file>
 
 ### `contextindex account mcp-usage` {#account-mcp-usage}
 
-Kendi MCP kullanımınız: araçlar, istemciler, hatalar ve gecikme (Kullanımım sayfası).
+Kendi MCP kullanımın: araçlar, istemciler, hatalar ve gecikme (Kullanımım sayfası).
 
 ```text
 contextindex account mcp-usage [--range <range>] [--from <time>] [--to <time>]
@@ -2192,7 +2192,7 @@ contextindex account mcp-usage [--range <range>] [--from <time>] [--to <time>]
 
 ### `contextindex account token-usage` {#account-token-usage}
 
-Bir dönemdeki kendi token kullanımınız: çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar (Kullanımım sayfası).
+Bir dönemdeki kendi token kullanımın: çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar (Kullanımım sayfası).
 
 ```text
 contextindex account token-usage [--range <range>] [--from <day>] [--to <day>] [--project <id>]
@@ -2215,7 +2215,7 @@ contextindex account token-usage [--range <range>] [--from <day>] [--to <day>] [
 
 ### `contextindex alerts list` {#alerts-list}
 
-Zil simgesindeki bildirimler (projelerinizin ve sistemin uyarıları).
+Zil simgesindeki bildirimler (projelerinin ve sistemin uyarıları).
 
 ```text
 contextindex alerts list [--resolved] [--project <id>] [--limit <n>]
@@ -2706,7 +2706,7 @@ contextindex agents codes revoke <id>
 
 ### `contextindex agents devices list` {#agents-devices-list}
 
-İstemci aracı cihazlarını listeler (sizinkileri; --all ile yöneticiler için tüm kullanıcılarınkini).
+İstemci aracı cihazlarını listeler (seninkileri; --all ile yöneticiler için tüm kullanıcılarınkini).
 
 ```text
 contextindex agents devices list [--all] [--user <user>] [--revoked]
@@ -2835,13 +2835,13 @@ contextindex agents packages fetch [--no-wait]
 
 | Seçenek | Açıklama |
 |---|---|
-| `--no-wait` | Getirmeyi başlatır ve hemen döner; ilerlemeyi agents packages list ile izleyin. |
+| `--no-wait` | Getirmeyi başlatır ve hemen döner; ilerlemeyi agents packages list ile izle. |
 
 ### `contextindex agents packages import` {#agents-packages-import}
 
 İstemci aracısı paketlerini bu sunucuya içe aktarır (çevrimdışı siteler; yöneticiler).
 
-Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyasını ve sunucunun sürümüne ait contextindex-agent paketlerini (veya bunları içeren bir klasörü) verin. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
+Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyasını ve sunucunun sürümüne ait contextindex-agent paketlerini (veya bunları içeren bir klasörü) ver. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
 
 ```text
 contextindex agents packages import <file...>
@@ -3732,7 +3732,7 @@ contextindex chat model-states
 
 ### `contextindex chat list` {#chat-list}
 
-Konuşmalarınız.
+Konuşmaların.
 
 ```text
 contextindex chat list
@@ -3824,7 +3824,7 @@ contextindex chat delete <conversation>
 
 ### `contextindex chat delete-all` {#chat-delete-all}
 
-Tüm konuşmalarınızı siler.
+Tüm konuşmalarını siler.
 
 ```text
 contextindex chat delete-all
@@ -3871,7 +3871,7 @@ contextindex chat attachments list <conversation>
 
 ### `contextindex chat attachments add` {#chat-attachments-add}
 
-Sonraki soruya bir görsel veya dosya ekleyin (türüne uygun eklentiyi gerektirir).
+Sonraki soruya bir görsel veya dosya ekle (türüne uygun eklentiyi gerektirir).
 
 ```text
 contextindex chat attachments add <conversation> <file>
@@ -3885,7 +3885,7 @@ contextindex chat attachments add <conversation> <file>
 
 ### `contextindex chat attachments remove` {#chat-attachments-remove}
 
-Henüz gönderilmemiş bir eki kaldırın.
+Henüz gönderilmemiş bir eki kaldır.
 
 ```text
 contextindex chat attachments remove <conversation> <attachment>
@@ -3962,7 +3962,7 @@ contextindex chat memory-proposal <conversation> <message> <accept|dismiss>
 
 ### `contextindex chat memory show` {#chat-memory-show}
 
-Bir konuşmanın belleği (--conversation) veya kendi belleğiniz.
+Bir konuşmanın belleği (--conversation) veya kendi belleğin.
 
 ```text
 contextindex chat memory show [--conversation <id>]
@@ -3976,7 +3976,7 @@ contextindex chat memory show [--conversation <id>]
 
 | Seçenek | Açıklama |
 |---|---|
-| `--conversation <id>` | Bu konuşmanın belleği (varsayılan: kendi belleğiniz). |
+| `--conversation <id>` | Bu konuşmanın belleği (varsayılan: kendi belleğin). |
 
 ### `contextindex chat memory set` {#chat-memory-set}
 
@@ -3994,7 +3994,7 @@ contextindex chat memory set [--conversation <id>] [--text <text>] [--file <file
 
 | Seçenek | Açıklama |
 |---|---|
-| `--conversation <id>` | Bu konuşmanın belleği (varsayılan: kendi belleğiniz). |
+| `--conversation <id>` | Bu konuşmanın belleği (varsayılan: kendi belleğin). |
 | `--text <text>` | Yeni bellek. |
 | `--file <file>` | Bir dosyadan yeni bellek. |
 | `--clear` | Belleği temizler. |
@@ -4016,7 +4016,7 @@ contextindex chat memory export [--conversation <id>] [--output <file>]
 
 | Seçenek | Açıklama |
 |---|---|
-| `--conversation <id>` | Bu konuşmanın belleği (varsayılan: kendi belleğiniz). |
+| `--conversation <id>` | Bu konuşmanın belleği (varsayılan: kendi belleğin). |
 | `--output <file>` | Dosyanın kaydedileceği yer (bir dosya veya klasör; varsayılan: geçerli klasörde, sunucunun verdiği dosya adıyla). |
 
 ### `contextindex chat models list` {#chat-models-list}
@@ -4494,7 +4494,7 @@ contextindex token-analytics summary [--range <range>] [--from <day>] [--to <day
 
 ### `contextindex token-analytics export` {#token-analytics-export}
 
-Bir dönemin ham kayıtlarını veya günlük toplamlarını CSV ya da JSON olarak dışa aktarın (denetlenir).
+Bir dönemin ham kayıtlarını veya günlük toplamlarını CSV ya da JSON olarak dışa aktar (denetlenir).
 
 ```text
 contextindex token-analytics export [--kind <kind>] [--format <format>] [--range <range>] [--from <day>] [--to <day>] [--project <id>] [--user <id>] [--client-kind <kind>] [--client <id>] [--channel <channel>] [--output <file>]
@@ -4522,7 +4522,7 @@ contextindex token-analytics export [--kind <kind>] [--format <format>] [--range
 
 ### `contextindex token-analytics delete` {#token-analytics-delete}
 
-Bir dönemin ham kayıtlarını ve günlük toplamlarını (--from ve --to) veya her şeyi (--all) silin.
+Bir dönemin ham kayıtlarını ve günlük toplamlarını (--from ve --to) veya her şeyi (--all) sil.
 
 ```text
 contextindex token-analytics delete [--from <day>] [--to <day>] [--all]
@@ -4538,7 +4538,7 @@ contextindex token-analytics delete [--from <day>] [--to <day>] [--all]
 |---|---|
 | `--from <day>` | Silinecek ilk UTC günü (yyyy-MM-dd, dahil). |
 | `--to <day>` | Silinecek son UTC günü (yyyy-MM-dd, dahil). |
-| `--all` | Toplanan her şeyi silin. |
+| `--all` | Toplanan her şeyi sil. |
 
 ## `monitoring` {#monitoring}
 
@@ -4592,7 +4592,7 @@ contextindex monitoring gpus [--window <n>]
 
 Özellik ve cihaz başına CPU ve GPU kaynak sınırları; ölçülen kullanım, ContextIndex'in payı, sınır nedeniyle beklenen süre ve %80'in üzerindeki uyarılarla.
 
-Sınırları 'settings set --set gpuLimitPercent=70' (sistem ve özellik sınırları, gpuDeviceLimits) ve 'projects update &lt;id> --gpu-limit 60' ile değiştirin.
+Sınırları 'settings set --set gpuLimitPercent=70' (sistem ve özellik sınırları, gpuDeviceLimits) ve 'projects update &lt;id> --gpu-limit 60' ile değiştir.
 
 ```text
 contextindex monitoring limits
@@ -6020,7 +6020,7 @@ contextindex plugins list
 
 Bir eklenti paketini kurar veya günceller (yükleme gibi doğrulanır ve imzası denetlenir; yalnızca onaydan sonra çalışır).
 
-ContextIndex ücretsiz bir lisans istemeden önce onu kimin kullandığını bilmesi gerekir: bir bireysel kişi (özel amaçlarla veya bir proje için) ya da bir şirket veya kuruluş. Bu, lisans koşullarının her sürümü için bir kez sorulur; yalnızca ücretsiz lisanslarla birlikte kaydedilir ve onların izin verdiği hiçbir şeyi değiştirmez. Terminal yoksa --use verin; aksi halde komut durur (çıkış kodu 2) ve hiçbir lisans istenmez.
+ContextIndex ücretsiz bir lisans istemeden önce onu kimin kullandığını bilmesi gerekir: bir bireysel kişi (özel amaçlarla veya bir proje için) ya da bir şirket veya kuruluş. Bu, lisans koşullarının her sürümü için bir kez sorulur; yalnızca ücretsiz lisanslarla birlikte kaydedilir ve onların izin verdiği hiçbir şeyi değiştirmez. Terminal yoksa --use ver; aksi halde komut durur (çıkış kodu 2) ve hiçbir lisans istenmez.
 
 ```text
 contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6034,7 +6034,7 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 | Seçenek | Açıklama |
 |---|---|
-| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et (bu koşulları olan ücretsiz bir eklenti için gerekir): Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et (bu koşulları olan ücretsiz bir eklenti için gerekir): Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığın sürece bu lisansı otomatik olarak ister ve yeniler. |
 | `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
@@ -6069,7 +6069,7 @@ contextindex plugins approve <plugin-id> [--reviewed] [--note <text>] [--grant <
 
 | Seçenek | Açıklama |
 |---|---|
-| `--reviewed` | ContextIndex tarafından imzalanmış paketi incelediğinizi onaylayın. |
+| `--reviewed` | ContextIndex tarafından imzalanmış paketi incelediğini onayla. |
 | `--note <text>` | Onayla birlikte kaydedilen bir not. |
 | `--grant <ids>` | Bu bildirilen izinleri onayla birlikte ver (virgülle ayrılmış veya all; eklenti API'si 1.6). |
 | `--deny <ids>` | Bu bildirilen izinleri reddet (virgülle ayrılmış; reddedilen zorunlu bir izin eklentiyi devre dışı tutar). |
@@ -6309,7 +6309,7 @@ contextindex plugins seat-deactivate <plugin-id> [--out <file>] [--certificate <
 | `--certificate <id>` | Belirli bir koltuk sertifikası (örneğin eski donanıma bağlı olan). |
 | `--reason <text>` | Koltuğun neden serbest bırakıldığı (en fazla 500 karakter). |
 | `--online` | Serbest bırakmayı lisans hizmetine bildir (lisans bir hizmet belirtiyorsa varsayılan). |
-| `--no-online` | Serbest bırakmayı çevrimiçi bildirme (makbuzu kendiniz gönderin). |
+| `--no-online` | Serbest bırakmayı çevrimiçi bildirme (makbuzu kendin gönder). |
 
 ### `contextindex plugins seat-receipt` {#plugins-seat-receipt}
 
@@ -6383,7 +6383,7 @@ contextindex plugins data-entries <plugin-id> [--project <id>] [--plugin-wide] [
 
 ### `contextindex plugins data-export` {#plugins-data-export}
 
-Bir eklentinin verilerini (tamamını veya bir projeninkini) JSON Lines olarak dışa aktarın, lisansı sona erdikten sonra da.
+Bir eklentinin verilerini (tamamını veya bir projeninkini) JSON Lines olarak dışa aktar, lisansı sona erdikten sonra da.
 
 İlk satır başlıktır (biçim contextindex.plugin-data, sürüm 1); sonraki her satır meta verileri ve değeriyle bir kayıttır (JSON değerleri için json, ikili değerler için base64). Dışa aktarma denetlenir.
 
@@ -6404,7 +6404,7 @@ contextindex plugins data-export <plugin-id> [--project <id>] [--output <file>]
 
 ### `contextindex plugins data-delete` {#plugins-data-delete}
 
-Bir eklentinin verilerini silin: tamamını veya --project ile bir projeninkini. Geri alınamaz; önce dışa aktarın.
+Bir eklentinin verilerini sil: tamamını veya --project ile bir projeninkini. Geri alınamaz; önce dışa aktar.
 
 ```text
 contextindex plugins data-delete <plugin-id> [--project <id>]
@@ -6422,7 +6422,7 @@ contextindex plugins data-delete <plugin-id> [--project <id>]
 
 ### `contextindex plugins data-quota` {#plugins-data-quota}
 
-Bir eklentinin veri deposu kotasını belirleyin veya --default ile varsayılanlara dönün.
+Bir eklentinin veri deposu kotasını belirle veya --default ile varsayılanlara dön.
 
 ```text
 contextindex plugins data-quota <plugin-id> [--max-mb <n>] [--max-entries <n>] [--default]
@@ -6438,7 +6438,7 @@ contextindex plugins data-quota <plugin-id> [--max-mb <n>] [--max-entries <n>] [
 |---|---|
 | `--max-mb <n>` | Megabayt cinsinden en büyük boyut (1-1048576). |
 | `--max-entries <n>` | En fazla kayıt sayısı (1-100000000). |
-| `--default` | Sunucunun varsayılanlarını kullanın (ContextIndex:Plugins:DataStore). |
+| `--default` | Sunucunun varsayılanlarını kullan (ContextIndex:Plugins:DataStore). |
 
 ### `contextindex plugins permissions` {#plugins-permissions}
 
@@ -6460,7 +6460,7 @@ contextindex plugins permissions [plugin-id]
 
 Bildirilen izinleri ver (birden fazla kimlik virgülle ayrılır; all: bildirilen her izin).
 
-İzin kimlikleri: network:&lt;host>, network:@&lt;endpoint>, credential:&lt;name>, capability:&lt;name> (contextindex plugins permissions &lt;plugin-id>). Bir ağ uç noktası (network:@&lt;name>) --address ile verdiğiniz adres için izinlendirilir; değiştirmek için komutu başka bir --address ile yeniden çalıştırın. Tüm zorunlu izinleri verilen bir eklenti, onaylandığında etkinleştirilir.
+İzin kimlikleri: network:&lt;host>, network:@&lt;endpoint>, credential:&lt;name>, capability:&lt;name> (contextindex plugins permissions &lt;plugin-id>). Bir ağ uç noktası (network:@&lt;name>) --address ile verdiğin adres için izinlendirilir; değiştirmek için komutu başka bir --address ile yeniden çalıştır. Tüm zorunlu izinleri verilen bir eklenti, onaylandığında etkinleştirilir.
 
 ```text
 contextindex plugins permission-grant <plugin-id> <permission-id|all> [--address <url>]
@@ -6584,9 +6584,9 @@ contextindex plugins catalog-plugins
 
 ### `contextindex plugins catalog-install` {#plugins-catalog-install}
 
-Doğrulanmış katalogdaki bir eklentiyi indir, SHA-256 değerini denetle ve kur (ardından onaylayın).
+Doğrulanmış katalogdaki bir eklentiyi indir, SHA-256 değerini denetle ve kur (ardından onayla).
 
-Ücretsiz eklenti koşulları olan ücretsiz bir eklenti yalnızca --accept-free-terms ile kurulur. Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler.
+Ücretsiz eklenti koşulları olan ücretsiz bir eklenti yalnızca --accept-free-terms ile kurulur. Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığın sürece bu lisansı otomatik olarak ister ve yeniler.
 
 ```text
 contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6600,12 +6600,12 @@ contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <p
 
 | Seçenek | Açıklama |
 |---|---|
-| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığın sürece bu lisansı otomatik olarak ister ve yeniler. |
 | `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex plugins favorites` {#plugins-favorites}
 
-Eklenti mağazasındaki favori eklentileriniz ve bunların bağlı ContextIndex Cloud hesabıyla eşitlenip eşitlenmediği.
+Eklenti mağazasındaki favori eklentilerin ve bunların bağlı ContextIndex Cloud hesabıyla eşitlenip eşitlenmediği.
 
 ```text
 contextindex plugins favorites
@@ -6619,7 +6619,7 @@ contextindex plugins favorites
 
 ### `contextindex plugins favorite-add` {#plugins-favorite-add}
 
-Mağazadaki bir eklentiyi favorilerinizden biri olarak işaretler.
+Mağazadaki bir eklentiyi favorilerinden biri olarak işaretler.
 
 ```text
 contextindex plugins favorite-add <plugin-id>
@@ -6633,7 +6633,7 @@ contextindex plugins favorite-add <plugin-id>
 
 ### `contextindex plugins favorite-remove` {#plugins-favorite-remove}
 
-Bir eklentiyi mağazadaki favorilerinizden kaldırır.
+Bir eklentiyi mağazadaki favorilerinden kaldırır.
 
 ```text
 contextindex plugins favorite-remove <plugin-id>
@@ -6649,7 +6649,7 @@ contextindex plugins favorite-remove <plugin-id>
 
 Birinci taraf eklentiler ve bu ContextIndex sürümü: test edilmiş, test edilmemiş veya uyumsuz ve mağazanın sunduğu sürüm.
 
-Her eklenti durumunu gösterir (compatibility.state: tested, untested veya code ve message ile incompatible). Test edilmemiş eklentiler çalışmaya devam eder; sunulan sürümleri 'contextindex plugins host-version-update --consent' ile indirin veya çalışmaya devam ettiklerini 'contextindex plugins host-version-acknowledge' ile onaylayın.
+Her eklenti durumunu gösterir (compatibility.state: tested, untested veya code ve message ile incompatible). Test edilmemiş eklentiler çalışmaya devam eder; sunulan sürümleri 'contextindex plugins host-version-update --consent' ile indir veya çalışmaya devam ettiklerini 'contextindex plugins host-version-acknowledge' ile onayla.
 
 ```text
 contextindex plugins host-version
@@ -6683,7 +6683,7 @@ contextindex plugins host-version-acknowledge [--plugin <id>]
 
 ### `contextindex plugins host-version-update` {#plugins-host-version-update}
 
-Bu ContextIndex ile yayımlanan eklenti sürümlerini bulut mağazasından indir ve kur (ardından onaylayın).
+Bu ContextIndex ile yayımlanan eklenti sürümlerini bulut mağazasından indir ve kur (ardından onayla).
 
 Paketler bu sürümün imzalı bulut kataloğuyla karşılaştırılarak denetlenir ve yüklemeler gibi kurulur; yenilerini onaylayana kadar çalışan sürümler etkin kalır.
 
@@ -6701,7 +6701,7 @@ contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-f
 |---|---|
 | `--consent` | Eşleşen eklenti paketlerinin ContextIndex Cloud'dan indirilmesini kabul ediyorum. |
 | `--plugin <id>` | Yalnızca bu eklenti (tekrarlanabilir; varsayılan: bu sürümle test edilmemiş ve mağazanın bir sürüm sunduğu tüm eklentiler). (tekrarlanabilir) |
-| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığın sürece bu lisansı otomatik olarak ister ve yeniler. |
 | `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ## `database` {#database}
@@ -6930,7 +6930,7 @@ contextindex storage databases [--project <id>]
 
 ### `contextindex storage database-delete` {#storage-database-delete}
 
-Kullanımdan kaldırılmış veya başarısız bir proje veritabanını siler (proje kimliğini yazarsınız).
+Kullanımdan kaldırılmış veya başarısız bir proje veritabanını siler (proje kimliğini yazarsın).
 
 Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir.
 
@@ -6948,7 +6948,7 @@ contextindex storage database-delete <id> <project>
 
 Sahipsiz proje veritabanları (projesi olmayan satırlar, satırı olmayan dosyalar ve PostgreSQL veritabanları) ve tamamlanmamış silme işlemleri.
 
-Yalnızca bu kurulumun ürettiği adlar listelenir (addaki karma, kurulum kimliğini içerir); diğer dosya ve veritabanları asla listelenmez veya dokunulmaz. Bunları 'contextindex storage orphans-remove' ile kaldırın. Yerel mod veri dizininde çalışır (sunucu çalışırken de); uzak mod kaldırma için ContextIndex:Api:AllowInfrastructureWithApiKeys gerektirir.
+Yalnızca bu kurulumun ürettiği adlar listelenir (addaki karma, kurulum kimliğini içerir); diğer dosya ve veritabanları asla listelenmez veya dokunulmaz. Bunları 'contextindex storage orphans-remove' ile kaldır. Yerel mod veri dizininde çalışır (sunucu çalışırken de); uzak mod kaldırma için ContextIndex:Api:AllowInfrastructureWithApiKeys gerektirir.
 
 ```text
 contextindex storage orphans
@@ -6962,7 +6962,7 @@ contextindex storage orphans
 
 ### `contextindex storage orphans-remove` {#storage-orphans-remove}
 
-Sahipsiz proje veritabanlarını kaldır ('storage orphans' anahtarları veya --all; REMOVE yazarsınız).
+Sahipsiz proje veritabanlarını kaldır ('storage orphans' anahtarları veya --all; REMOVE yazarsın).
 
 Her kaldırma denetim kaydına yazılır (project.storage.orphan-removed). Her anahtar yeniden denetlenir; bu kuruluma ait olduğu kanıtlanamayan bir ad reddedilir.
 
@@ -7068,7 +7068,7 @@ contextindex source-policy check <path> [--remote <url>]
 
 ### `contextindex source-policy folders` {#source-policy-folders}
 
-Kaynak klasör olarak seçebileceğiniz klasörleri listeler (yol olmadan: başlangıç klasörleri).
+Kaynak klasör olarak seçebileceğin klasörleri listeler (yol olmadan: başlangıç klasörleri).
 
 ```text
 contextindex source-policy folders [<path>]
@@ -7342,11 +7342,11 @@ contextindex extensions acceleration-install <key> <component> [--accept-license
 
 | Seçenek | Açıklama |
 |---|---|
-| `--accept-licenses` | Bileşenin listelediği üretici lisanslarını kabul et (bileşen lisans listeliyorsa gereklidir; önce okuyun). |
+| `--accept-licenses` | Bileşenin listelediği üretici lisanslarını kabul et (bileşen lisans listeliyorsa gereklidir; önce oku). |
 
 ### `contextindex extensions acceleration-suggestions` {#extensions-acceleration-suggestions}
 
-Bu makinenin GPU ve NPU'ları için önerilen hızlandırma paketleri, gizleme durumunuzla birlikte.
+Bu makinenin GPU ve NPU'ları için önerilen hızlandırma paketleri, gizleme durumunla birlikte.
 
 Bir GPU veya NPU'yu destekleyen paket kurulu ya da etkin olmadığı sürece bir öneri görünür. Anahtar, acceleration-suggestion-dismiss komutunun aldığı değerdir.
 
@@ -7364,7 +7364,7 @@ contextindex extensions acceleration-suggestions
 
 Bir aygıt için hızlandırma paketi önerisini gizler: bir hafta boyunca ya da kalıcı olarak.
 
-Anahtarlar: contextindex extensions acceleration-suggestions. Gizlemeler size aittir; acceleration-suggestions-reset bunları geri getirir.
+Anahtarlar: contextindex extensions acceleration-suggestions. Gizlemeler sana aittir; acceleration-suggestions-reset bunları geri getirir.
 
 ```text
 contextindex extensions acceleration-suggestion-dismiss <key> [--for-good]
@@ -7433,7 +7433,7 @@ contextindex extensions savings [--from <yyyy-MM-dd>] [--to <yyyy-MM-dd>] [--pro
 
 ### `contextindex top-bar figures` {#top-bar-figures}
 
-Eklentilerin sizin için üst çubuğa eklediği göstergeler (örneğin her GPU'nun kullanımı).
+Eklentilerin senin için üst çubuğa eklediği göstergeler (örneğin her GPU'nun kullanımı).
 
 ```text
 contextindex top-bar figures
@@ -7447,7 +7447,7 @@ contextindex top-bar figures
 
 ### `contextindex top-bar settings` {#top-bar-settings}
 
-Bir üst çubuk katkısı için ayarlarınız: alanları, seçenekleri ve geçerli değerleri.
+Bir üst çubuk katkısı için ayarların: alanları, seçenekleri ve geçerli değerleri.
 
 Anahtar &lt;plugin id>/&lt;extension id> biçimindedir (contextindex top-bar figures).
 
@@ -7463,7 +7463,7 @@ contextindex top-bar settings <key>
 
 ### `contextindex top-bar set` {#top-bar-set}
 
-Bir üst çubuk katkısı için ayarlarınızı değiştir (yalnızca formunun sunduğu değerler).
+Bir üst çubuk katkısı için ayarlarını değiştir (yalnızca formunun sunduğu değerler).
 
 Belirtilmeyen alanlar değerlerini korur; boş bir değer listesi (--field devices=) çoklu seçimi temizler.
 
@@ -7485,7 +7485,7 @@ contextindex top-bar set <key> [--field <name=value[,value...]>]
 
 ### `contextindex ui-contributions list` {#ui-contributions-list}
 
-Şu anda gördüğünüz eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayarlar, temalar).
+Şu anda gördüğün eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayarlar, temalar).
 
 ```text
 contextindex ui-contributions list
@@ -7535,7 +7535,7 @@ contextindex ui-contributions show <key> [--project <id>]
 
 Bir katkının içeriğindeki bir düğmeye basar.
 
-Yalnızca içeriğin şu anda sunduğu düğmeler (contextindex ui-contributions show &lt;key>). Dosya oluşturan bir düğme download.url ile yanıt verir: dosyayı 5 dakika içinde contextindex ui-contributions download &lt;url> ile kaydedin.
+Yalnızca içeriğin şu anda sunduğu düğmeler (contextindex ui-contributions show &lt;key>). Dosya oluşturan bir düğme download.url ile yanıt verir: dosyayı 5 dakika içinde contextindex ui-contributions download &lt;url> ile kaydet.
 
 ```text
 contextindex ui-contributions action <key> <action> [--project <id>]
@@ -7657,7 +7657,7 @@ contextindex cloud show [--refresh]
 
 Sunucuyu bir ContextIndex Cloud hesabına bağlar: tarayıcıda onaylanacak kodu gösterir (cihaz akışı).
 
-Gösterilen adresi açın, e-postanıza gelen kodla ContextIndex Cloud'da oturum açın, kodu ve sunucu adını denetleyin ve onaylayın. --wait olmadan, onayladıktan sonra 'contextindex cloud link-poll' komutunu çalıştırın.
+Gösterilen adresi aç, e-postana gelen kodla ContextIndex Cloud'da oturum aç, kodu ve sunucu adını denetle ve onayla. --wait olmadan, onayladıktan sonra 'contextindex cloud link-poll' komutunu çalıştır.
 
 ```text
 contextindex cloud link [--wait]
@@ -7717,7 +7717,7 @@ contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on
 
 | Seçenek | Açıklama |
 |---|---|
-| `--license-email <e-mail>` | Etkin bir hesabın e-postası; işlemi yapan yöneticininkini kullanmak için boş bırakın. |
+| `--license-email <e-mail>` | Etkin bir hesabın e-postası; işlemi yapan yöneticininkini kullanmak için boş bırak. |
 | `--catalog-auto-check <on\|off>` | İmzalı kataloğu mağaza açıldığında ve günde bir kez (on, varsayılan) ya da yalnızca istek üzerine (off) denetle; --license-email verilmedikçe lisans e-postası korunur. |
 
 ### `contextindex cloud store` {#cloud-store}
@@ -7781,7 +7781,7 @@ contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version 
 | Seçenek | Açıklama |
 |---|---|
 | `--non-commercial` | Eklentiyi yalnızca ticari olmayan amaçlarla kullanıyorum (bu lisans ticari kullanımı kapsamaz). |
-| `--terms-version <version>` | Okuduğunuz lisans koşullarının sürümü (contextindex cloud terms). |
+| `--terms-version <version>` | Okuduğun lisans koşullarının sürümü (contextindex cloud terms). |
 | `--email <e-mail>` | İsteğe bağlı: lisansın ait olduğu e-posta (gerekli değil). |
 | `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
@@ -7821,7 +7821,7 @@ contextindex cloud free-license-declaration
 
 ### `contextindex cloud free-license-declare` {#cloud-free-license-declare}
 
-Ücretsiz lisans beyanını yapın veya değiştirin: ContextIndex'i kim kullanıyor (ücretsiz lisanslarla birlikte kaydedilir; izin verdikleri hiçbir şeyi değiştirmez).
+Ücretsiz lisans beyanını yap veya değiştir: ContextIndex'i kim kullanıyor (ücretsiz lisanslarla birlikte kaydedilir; izin verdikleri hiçbir şeyi değiştirmez).
 
 ContextIndex beyanı kurulum başına bir kez, ilk ücretsiz lisanstan önce ve lisans koşulları değiştiğinde yeniden ister. Beyan, yenilemeler dahil her ücretsiz lisans isteğiyle gönderilir.
 
@@ -7838,7 +7838,7 @@ contextindex cloud free-license-declare [--use <person-private|person-project|or
 | Seçenek | Açıklama |
 |---|---|
 | `--use <person-private\|person-project\|organisation>` | Özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. |
-| `--terms-version <version>` | Okuduğunuz lisans koşullarının sürümü (contextindex cloud terms); varsayılan olarak geçerli sürüm. |
+| `--terms-version <version>` | Okuduğun lisans koşullarının sürümü (contextindex cloud terms); varsayılan olarak geçerli sürüm. |
 
 ### `contextindex cloud artifacts` {#cloud-artifacts}
 
@@ -7910,7 +7910,7 @@ contextindex cloud download-cancel <id>
 
 İndirilmiş bir eklenti paketini kurar (karşıya yüklemedeki denetimlerin aynısı).
 
-ContextIndex ücretsiz bir lisans istemeden önce onu kimin kullandığını bilmesi gerekir: bir bireysel kişi (özel amaçlarla veya bir proje için) ya da bir şirket veya kuruluş. Bu, lisans koşullarının her sürümü için bir kez sorulur; yalnızca ücretsiz lisanslarla birlikte kaydedilir ve onların izin verdiği hiçbir şeyi değiştirmez. Terminal yoksa --use verin; aksi halde komut durur (çıkış kodu 2) ve hiçbir lisans istenmez.
+ContextIndex ücretsiz bir lisans istemeden önce onu kimin kullandığını bilmesi gerekir: bir bireysel kişi (özel amaçlarla veya bir proje için) ya da bir şirket veya kuruluş. Bu, lisans koşullarının her sürümü için bir kez sorulur; yalnızca ücretsiz lisanslarla birlikte kaydedilir ve onların izin verdiği hiçbir şeyi değiştirmez. Terminal yoksa --use ver; aksi halde komut durur (çıkış kodu 2) ve hiçbir lisans istenmez.
 
 ```text
 contextindex cloud download-install <id> [--use <person-private|person-project|organisation>]
@@ -7928,9 +7928,9 @@ contextindex cloud download-install <id> [--use <person-private|person-project|o
 
 ### `contextindex cloud install` {#cloud-install}
 
-Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onaylayın).
+Eklentinin tam olarak bu ContextIndex sürümüne ait paketini bulut mağazasından indir ve kur (ardından onayla).
 
-Bağlı bir hesap gerektirir. Bu ContextIndex ile uyumlu olmayan bir eklenti, mağazanın gösterdiği nedenle reddedilir ("Bu eklenti uyumlu değil: ContextIndex sürümünüz X, eklenti Y sürümünü gerektiriyor" ve yapılması gereken).
+Bağlı bir hesap gerektirir. Bu ContextIndex ile uyumlu olmayan bir eklenti, mağazanın gösterdiği nedenle reddedilir ("Bu eklenti uyumlu değil: ContextIndex sürümün X, eklenti Y sürümünü gerektiriyor" ve yapılması gereken).
 
 ```text
 contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -7944,7 +7944,7 @@ contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-priv
 
 | Seçenek | Açıklama |
 |---|---|
-| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler. |
+| `--accept-free-terms` | Ücretsiz eklenti koşullarını kabul et: Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığın sürece bu lisansı otomatik olarak ister ve yeniler. |
 | `--use <person-private\|person-project\|organisation>` | ContextIndex'i kim kullanıyor (ücretsiz lisans beyanı; ücretsiz bir lisans istenmeden önce lisans koşullarının her sürümü için bir kez gereklidir): özel amaçlarla bireysel kişi, bir proje (iş, müşteri veya ticari faaliyet) için bireysel kişi ya da şirket veya kuruluş. Bu seçenek olmadan araç terminalde sorar. |
 
 ### `contextindex cloud licenses-sync` {#cloud-licenses-sync}
@@ -7965,7 +7965,7 @@ contextindex cloud licenses-sync
 
 Koltuk seçici için bir eklentinin kurulu bulut lisansının koltukları (boş, kullanımda, bu kurulum).
 
-Seçilen koltuğu 'contextindex plugins seat-activate-online &lt;plugin-id> --seat &lt;n>' ile etkinleştirin. Her cihaz yılda iki kez ücretsiz taşınabilir.
+Seçilen koltuğu 'contextindex plugins seat-activate-online &lt;plugin-id> --seat &lt;n>' ile etkinleştir. Her cihaz yılda iki kez ücretsiz taşınabilir.
 
 ```text
 contextindex cloud seats <plugin-id>

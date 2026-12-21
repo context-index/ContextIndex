@@ -57,7 +57,7 @@ dosyanın adına ve uzantısına bağlıdır; belge türü (arama, MCP ve API'de
 | Windows toplu iş (`batch`) | `.bat` `.cmd` | Metin | bölüm olarak etiketler | — |
 | YAML (`yaml`), JSON (`json`), TOML (`toml`), INI/properties (`ini`) | `.yml` `.yaml`, `.json` `.jsonc`, `.toml`, `.ini` `.cfg` `.conf` `.properties` `.editorconfig` | Yapılandırma | — | — |
 | .env şablonları (`dotenv`) | `.env.example`, `.env.sample`, `.env.template`, `.env.dist` | Yapılandırma | — | — |
-| Derleme bildirimleri (`msbuild`, `solution`, `gomod`, `maven`) | `.csproj` `.fsproj` `.vbproj` `.props` `.targets`, `.sln` `.slnx`, `go.mod` `go.work`, `pom.xml` | Yapılandırma + derleme bildirimleri | alt projeler (aşağıya bakın) | proje ve paket bağımlılıkları |
+| Derleme bildirimleri (`msbuild`, `solution`, `gomod`, `maven`) | `.csproj` `.fsproj` `.vbproj` `.props` `.targets`, `.sln` `.slnx`, `go.mod` `go.work`, `pom.xml` | Yapılandırma + derleme bildirimleri | alt projeler (aşağıya bak) | proje ve paket bağımlılıkları |
 | Markdown (`markdown`), metin (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | bkz. [Mimari](./architecture.md#the-indexing-pipeline) | dokümantasyon analizcileri | bölümler, belgelenmiş tablolar ve ilişkiler, diyagramlar, bağlantılar | bağlantılar |
 
 Algılama sırası: bilinen dosya adı (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), ardından uzantı, ardından —
@@ -156,7 +156,7 @@ Genellikle gizli bilgiler içeren dosyalar, uzantı ayarlarından veya klasörü
 `credentials.json`, `client_secret.json`, `local.settings.json`, `nuget.config`, `.yarnrc`, `pip.conf`, `credentials.toml`,
 `settings-security.xml`, Terraform durum ve değişken dosyaları (`.tfstate`, `.tfvars`),
 `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/` altındaki dosyalar ve gizli bilgi dosyaları gibi adlandırılmış yapılandırma dosyaları (`secrets.json`,
-`app.secrets.yaml`). `appsettings.json` veya `compose.yaml` gibi yapılandırma dosyaları dizinlenir; kimlik bilgilerini bu dosyalarda tutmayın
+`app.secrets.yaml`). `appsettings.json` veya `compose.yaml` gibi yapılandırma dosyaları dizinlenir; kimlik bilgilerini bu dosyalarda tutma
 (ortam değişkenleri veya bir gizli bilgi deposu kullanın). Sohbet, bir modele gönderdiği metin bölümlerindeki gizli bilgiye benzeyen değerleri maskeler ([Yapay zekâ sohbeti](../user-guide/ai-chat.mdx)).
 
 ## Yükseltmeden sonra yeniden analiz {#re-analysis-after-an-upgrade}
@@ -323,8 +323,8 @@ RID'ye özel CLI araç paketleri kurulu durumda 21 ila 22 MB, sıkıştırılmı
 
 `BuiltInAnalyzers` (`src/ContextIndex.Analyzers/BuiltInAnalyzers.cs`), yerleşik içerik, derlem ve bölüm analizcilerini ve
 diyagram ayrıştırıcılarını listeler; barındırıcılar bunları dizinleme modülünün `AnalyzerRegistry` bileşeni üzerinden eklentiler gibi kaydeder. Bir analizciyi
-değiştirdiğinizde, mevcut belgelerin yeniden analiz edilmesi için `Version` değerini artırın, varlık anahtarlarını sabit tutun ve
-`tests/ContextIndex.UnitTests/Analyzers` konumuna kesin satır numaraları ve kesinlik değerleri içeren testler ekleyin ([Testler](./testing.md)).
+değiştirdiğinde, mevcut belgelerin yeniden analiz edilmesi için `Version` değerini artır, varlık anahtarlarını sabit tut ve
+`tests/ContextIndex.UnitTests/Analyzers` konumuna kesin satır numaraları ve kesinlik değerleri içeren testler ekle ([Testler](./testing.md)).
 
 ## Eklentiden bağlantılı bir projeyi hedefleme {#linked-project-targets}
 

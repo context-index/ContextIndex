@@ -1,6 +1,6 @@
 ---
 title: "CLI'yi kurma"
-description: "contextindex komutunu Windows, Linux ve macOS'ta PATH ortam değişkenine ekleyin, Docker kapsayıcısında çalıştırın, kaynaktan .NET aracı olarak kurun ve \"not recognized\" ile \"command not found\" hatalarını giderin."
+description: "contextindex komutunu Windows, Linux ve macOS'ta PATH ortam değişkenine ekle, Docker kapsayıcısında çalıştır, kaynaktan .NET aracı olarak kur ve \"not recognized\" ile \"command not found\" hatalarını gider."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -22,20 +22,20 @@ Her ContextIndex kurulumu `contextindex` komut satırı aracını içerir; ancak
 
 | Kurulum | CLI | `PATH` üzerinde mi? |
 |---|---|---|
-| Windows sürüm arşivi (`contextindex-<version>-win-x64.zip`) | `web\` klasörünün yanındaki `cli\contextindex.exe` | Hayır: [klasörü ekleyin](#windows) |
-| Linux sürüm arşivi (`contextindex-<version>-linux-x64.tar.gz`, `linux-arm64`) | `web/` klasörünün yanındaki `cli/contextindex` | Hayır: [sembolik bağlantı oluşturun](#linux) |
-| macOS sürüm arşivi (`contextindex-<version>-osx-arm64.tar.gz`) | `web/` klasörünün yanındaki `cli/contextindex` | Hayır: [sembolik bağlantı oluşturun](#macos) |
+| Windows sürüm arşivi (`contextindex-<version>-win-x64.zip`) | `web\` klasörünün yanındaki `cli\contextindex.exe` | Hayır: [klasörü ekle](#windows) |
+| Linux sürüm arşivi (`contextindex-<version>-linux-x64.tar.gz`, `linux-arm64`) | `web/` klasörünün yanındaki `cli/contextindex` | Hayır: [sembolik bağlantı oluştur](#linux) |
+| macOS sürüm arşivi (`contextindex-<version>-osx-arm64.tar.gz`) | `web/` klasörünün yanındaki `cli/contextindex` | Hayır: [sembolik bağlantı oluştur](#macos) |
 | Docker görüntüsü | Kapsayıcının içinde `/usr/local/bin/contextindex` | Kapsayıcının içinde evet ([Docker](#docker)) |
 | .NET aracı (`dotnet tool install -g`) | `~/.dotnet/tools` (Windows'ta `%USERPROFILE%\.dotnet\tools`) | Evet, .NET SDK bu klasörü `PATH` ortam değişkenine eklediyse ([.NET aracı](#net-tool)) |
-| Kaynak kod çalışma kopyası | `src/ContextIndex.Cli` projesi | Hayır: [.NET aracı olarak kurun](#from-source) veya `dotnet run` kullanın |
+| Kaynak kod çalışma kopyası | `src/ContextIndex.Cli` projesi | Hayır: [.NET aracı olarak kur](#from-source) veya `dotnet run` kullan |
 
 Bir arşivin `cli` klasörü **kendi kendine yeterlidir**: kendi .NET çalışma zamanını içerir, bu nedenle .NET kurulumu gerekmez. Ancak
 tek bir dosya değildir: çalışma zamanı, veritabanı sürücüleri ve yerel kitaplıklar (ONNX Runtime, SQLite) yürütülebilir dosyanın
-yanında bulunur. `PATH` ortam değişkenine **klasörü** ekleyin veya yürütülebilir dosyaya sembolik bağlantı oluşturun; yürütülebilir
-dosyayı tek başına başka bir yere kopyalamayın.
+yanında bulunur. `PATH` ortam değişkenine **klasörü** ekle veya yürütülebilir dosyaya sembolik bağlantı oluştur; yürütülebilir
+dosyayı tek başına başka bir yere kopyalama.
 
-`PATH` üzerinde yaptığınız her değişiklikten sonra **yeni** bir terminal açın. Zaten çalışmakta olan terminaller, düzenleyiciler ve
-kodlama ajanları, siz onları yeniden başlatana kadar eski `PATH` değerini kullanmaya devam eder. Ardından denetleyin:
+`PATH` üzerinde yaptığın her değişiklikten sonra **yeni** bir terminal aç. Zaten çalışmakta olan terminaller, düzenleyiciler ve
+kodlama ajanları, sen onları yeniden başlatana kadar eski `PATH` değerini kullanmaya devam eder. Ardından denetle:
 
 ```bash
 contextindex --version   # the version, for example 0.9.0
@@ -47,17 +47,17 @@ contextindex info        # the version, the data directory and the database as J
 
 [Windows'ta kurulum](../installation/windows.md) sayfası arşivi
 `%LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64` konumuna açar; CLI bu klasörün `cli` alt klasöründedir. Bu klasörü
-**kullanıcı** `PATH` değişkeninize ekleyin (yönetici hakları gerekmez).
+**kullanıcı** `PATH` değişkenine ekle (yönetici hakları gerekmez).
 
 **Ayarlar üzerinden:**
 
-1. *Başlat* menüsünü açın, *ortam değişkenleri* yazın ve ***Edit environment variables for your account*** seçeneğini seçin. (Aynı
+1. *Başlat* menüsünü aç, *ortam değişkenleri* yaz ve ***Edit environment variables for your account*** seçeneğini seç. (Aynı
    iletişim kutusu: *Ayarlar → Sistem → Hakkında → Gelişmiş sistem ayarları → Ortam Değişkenleri…*; bu yol yönetici hakları isteyebilir.)
-2. *Kullanıcı değişkenleri* altında **Path** öğesini seçin ve **Düzenle…** düğmesine tıklayın (henüz `Path` yoksa: **Yeni…** ile `Path`
-   adında bir değişken oluşturun).
-3. **Yeni** düğmesine tıklayın, `cli` klasörünün tam yolunu yapıştırın, örneğin
-   `C:\Users\<you>\AppData\Local\Programs\ContextIndex\contextindex-<version>-win-x64\cli`, ve tüm iletişim kutularını **Tamam** ile onaylayın.
-4. Yeni bir terminal açın ve `contextindex --help` komutunu çalıştırın.
+2. *Kullanıcı değişkenleri* altında **Path** öğesini seç ve **Düzenle…** düğmesine tıkla (henüz `Path` yoksa: **Yeni…** ile `Path`
+   adında bir değişken oluştur).
+3. **Yeni** düğmesine tıkla, `cli` klasörünün tam yolunu yapıştır, örneğin
+   `C:\Users\<you>\AppData\Local\Programs\ContextIndex\contextindex-<version>-win-x64\cli`, ve tüm iletişim kutularını **Tamam** ile onayla.
+4. Yeni bir terminal aç ve `contextindex --help` komutunu çalıştır.
 
 **PowerShell'de** (iletişim kutusu olmadan aynı değişiklik; aynı klasör için mevcut bir girdi iki kez eklenmez):
 
@@ -73,19 +73,19 @@ contextindex --help
 `Get-Command contextindex` (PowerShell) veya `where.exe contextindex` (Komut İstemi), hangi dosyanın çalıştığını gösterir. Notlar:
 
 - **Yükseltmeler:** klasör adı sürümü içerir. Bir [yükseltmeden](../installation/upgrading.md) sonra girdiyi yeni klasöre göre
-  değiştirin; aksi takdirde eski CLI çalışmaya devam eder (`contextindex --version` bunu gösterir).
-- **Engellenen dosyalar:** arşivi açmadan **önce** indirme işaretini kaldırın (`Unblock-File .\contextindex-<version>-win-x64.zip`);
+  değiştir; aksi takdirde eski CLI çalışmaya devam eder (`contextindex --version` bunu gösterir).
+- **Engellenen dosyalar:** arşivi açmadan **önce** indirme işaretini kaldır (`Unblock-File .\contextindex-<version>-win-x64.zip`);
   aksi takdirde SmartScreen `contextindex.exe` dosyasını da engelleyebilir ([SmartScreen](../installation/windows.md#smartscreen)).
 - **winget, Scoop, Chocolatey:** ContextIndex'in bu kaynaklarda paketi yoktur. Sürüm arşivini veya .NET 11 SDK'nın kurulu olduğu
   yerlerde [.NET aracını](#net-tool) kullanın.
 - **Windows hizmeti:** hizmetin `PATH` değişkenine ihtiyacı yoktur (`web\ContextIndex.Web.exe` dosyasını tam yoluyla başlatır). Hizmetin
-  veri dizini sizinki değil, `C:\ProgramData\ContextIndex` dizinidir: bu dizin için CLI'yi yönetici olarak açılmış bir terminalde
-  `contextindex --data C:\ProgramData\ContextIndex info` biçiminde çalıştırın ([contextindex service](./service.md)).
+  veri dizini seninki değil, `C:\ProgramData\ContextIndex` dizinidir: bu dizin için CLI'yi yönetici olarak açılmış bir terminalde
+  `contextindex --data C:\ProgramData\ContextIndex info` biçiminde çalıştır ([contextindex service](./service.md)).
 
 ## Linux {#linux}
 
-Kendi hesabınız için ([Linux'ta kurulum](../installation/linux.md) sayfası arşivi `~/.local/opt` altına açar) yürütülebilir dosyaya
-`~/.local/bin` içinde bir sembolik bağlantı oluşturun:
+Kendi hesabın için ([Linux'ta kurulum](../installation/linux.md) sayfası arşivi `~/.local/opt` altına açar) yürütülebilir dosyaya
+`~/.local/bin` içinde bir sembolik bağlantı oluştur:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -94,7 +94,7 @@ contextindex --help
 ```
 
 Çoğu dağıtım, klasör mevcutsa `~/.local/bin` klasörünü oturum açıldığında `PATH` ortam değişkenine ekler (Debian ve Ubuntu bunu
-`~/.profile` üzerinden yapar). `contextindex` hâlâ bulunamıyorsa klasörü kendiniz ekleyin ve dosyayı yeniden yükleyin (zsh: `~/.zprofile`):
+`~/.profile` üzerinden yapar). `contextindex` hâlâ bulunamıyorsa klasörü kendin ekle ve dosyayı yeniden yükle (zsh: `~/.zprofile`):
 
 ```bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
@@ -102,7 +102,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 ```
 
 Tüm hesaplar için ve [systemd hizmeti](../installation/linux.md#3-install-as-a-server-systemd-system-service) olarak kurulmuş bir
-sunucu için sembolik bağlantıyı `/usr/local/bin` içinde oluşturun. Bu düzenin `current` bağlantısı sayesinde komut her yükseltmeyi
+sunucu için sembolik bağlantıyı `/usr/local/bin` içinde oluştur. Bu düzenin `current` bağlantısı sayesinde komut her yükseltmeyi
 otomatik olarak izler:
 
 ```bash
@@ -112,15 +112,15 @@ sudo -u contextindex contextindex --data /var/lib/contextindex info
 
 Notlar:
 
-- **Yürütülebilir yapın:** arşiv, yürütme iznini korur. Dosya bu izni kaybettiyse (örneğin Windows üzerinden kopyalandıktan sonra)
+- **Yürütülebilir yap:** arşiv, yürütme iznini korur. Dosya bu izni kaybettiyse (örneğin Windows üzerinden kopyalandıktan sonra)
   kabuk <span class="ci-msg">Permission denied</span> mesajını verir: `chmod +x <folder>/cli/contextindex`.
-- Yürütülebilir dosyayı **kopyalamayın, sembolik bağlantı oluşturun**: dosya, çalışma zamanını ve kitaplıkları kendi klasöründen yükler.
+- Yürütülebilir dosyayı **kopyalama, sembolik bağlantı oluştur**: dosya, çalışma zamanını ve kitaplıkları kendi klasöründen yükler.
 - **Hizmet kullanıcısı:** systemd hizmeti, `/var/lib/contextindex` veri diziniyle `contextindex` kullanıcısı olarak çalışır. Birim dosyası
   web barındırıcısını tam yoluyla başlatır ve `PATH` değişkenine ihtiyaç duymaz. CLI yalnızca ortam değişkenlerini ve `--data`
-  seçeneğini okur: yukarıdaki gibi, hizmet kullanıcısı olarak `--data /var/lib/contextindex` ile çalıştırın
-  ([CLI aracını hizmet kullanıcısı olarak çalıştırın](../installation/linux.md#3-install-as-a-server-systemd-system-service)).
+  seçeneğini okur: yukarıdaki gibi, hizmet kullanıcısı olarak `--data /var/lib/contextindex` ile çalıştır
+  ([CLI aracını hizmet kullanıcısı olarak çalıştır](../installation/linux.md#3-install-as-a-server-systemd-system-service)).
 - `ls -l "$(command -v contextindex)"` bağlantının nereyi gösterdiğini gösterir; `current` bağlantısı olmadan yapılan bir yükseltmeden
-  sonra yeni klasöre bağlantı oluşturun.
+  sonra yeni klasöre bağlantı oluştur.
 
 ## macOS {#macos}
 
@@ -129,41 +129,41 @@ de .NET aracı paketi vardır: ONNX Runtime'ın 1.23.2 sürümünden sonra Intel
 bilgisayarlar için derlenmez. Bir Intel Mac, başka bir bilgisayardaki sunucuyla [istemci aracını](../installation/client-agent.md)
 kullanabilir ([Sistem gereksinimleri](../getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
-1. **Karantinayı kaldırın.** Tarayıcı, indirilen dosyaları işaretler; Gatekeeper ardından CLI'yi ve yerel kitaplıklarını çalıştırmayı
+1. **Karantinayı kaldır.** Tarayıcı, indirilen dosyaları işaretler; Gatekeeper ardından CLI'yi ve yerel kitaplıklarını çalıştırmayı
    reddeder (ikili dosyalar ad-hoc olarak imzalanmıştır, noter onayından geçirilmemiştir). [İndirilen dosyayı doğruladıktan](../installation/verify-download.md)
-   sonra işareti tüm klasörden kaldırın:
+   sonra işareti tüm klasörden kaldır:
 
    ```bash
    xattr -dr com.apple.quarantine ~/Applications/ContextIndex/contextindex-<version>-osx-arm64
    ```
 
    `curl` veya `gh release download` ile indirilen arşivler bu işareti taşımaz ([Gatekeeper ve karantina](../installation/macos.md#gatekeeper-and-quarantine)).
-2. **Yürütülebilir dosyaya**, `PATH` üzerindeki bir klasörde **sembolik bağlantı oluşturun**:
+2. **Yürütülebilir dosyaya**, `PATH` üzerindeki bir klasörde **sembolik bağlantı oluştur**:
 
    ```bash
    mkdir -p ~/.local/bin
    ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contextindex ~/.local/bin/contextindex
    ```
 
-3. Henüz eklenmemişse **`~/.local/bin` klasörünü `PATH` ortam değişkenine ekleyin** (zsh, macOS'un varsayılan kabuğudur), yeni bir
-   terminal açın ve denetleyin:
+3. Henüz eklenmemişse **`~/.local/bin` klasörünü `PATH` ortam değişkenine ekle** (zsh, macOS'un varsayılan kabuğudur), yeni bir
+   terminal aç ve denetle:
 
    ```bash
    echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
    contextindex --help
    ```
 
-   Tüm hesaplar için bunun yerine bağlantıyı `/usr/local/bin` içinde oluşturun (`sudo mkdir -p /usr/local/bin`, ardından
+   Tüm hesaplar için bunun yerine bağlantıyı `/usr/local/bin` içinde oluştur (`sudo mkdir -p /usr/local/bin`, ardından
    `sudo ln -sf … /usr/local/bin/contextindex`); bu klasör her terminalin `PATH` değerinde bulunur.
 
 Dock'tan veya Finder'dan başlatılan uygulamalar (Claude Desktop, düzenleyiciler) `~/.zprofile` dosyasını okumaz. Böyle bir uygulama
-`contextindex` komutunu bulamıyorsa MCP yapılandırmasına yürütülebilir dosyanın tam yolunu verin.
+`contextindex` komutunu bulamıyorsa MCP yapılandırmasına yürütülebilir dosyanın tam yolunu ver.
 
 ## Docker {#docker}
 
 Kapsayıcı görüntüsünde CLI, `PATH` üzerinde bulunur: `/usr/local/bin/contextindex`, kapsayıcının ortamıyla
 `dotnet /app/cli/contextindex.dll` komutunu çalıştırır; bu nedenle web uygulamasıyla aynı veri dizinini (`/data`) ve aynı veritabanını
-kullanır. Komutu ana makinede değil, kapsayıcının içinde çalıştırın:
+kullanır. Komutu ana makinede değil, kapsayıcının içinde çalıştır:
 
 ```bash
 # in the folder of the Compose file (service name contextindex)
@@ -174,9 +174,9 @@ docker compose exec contextindex contextindex info
 docker exec -it <container> contextindex info
 ```
 
-`compose.release.yaml` kullanıyorsanız `docker compose` komutundan sonra `-f compose.release.yaml` ekleyin. Ana makinedeki bir kodlama
-ajanının stdio MCP sunucusu için terminali `-T` ile kapatın (`docker compose exec -T contextindex contextindex mcp`) veya ajanı uzaktan
-bağlayın ([Docker'da ContextIndex](../mcp/connect-a-client.md#docker)). Ana makinede kısa bir komut için bir takma ad tanımlayın:
+`compose.release.yaml` kullanıyorsan `docker compose` komutundan sonra `-f compose.release.yaml` ekle. Ana makinedeki bir kodlama
+ajanının stdio MCP sunucusu için terminali `-T` ile kapat (`docker compose exec -T contextindex contextindex mcp`) veya ajanı uzaktan
+bağla ([Docker'da ContextIndex](../mcp/connect-a-client.md#docker)). Ana makinede kısa bir komut için bir takma ad tanımla:
 
 ```bash
 alias contextindex='docker compose -f /path/to/compose.yaml exec contextindex contextindex'
@@ -192,15 +192,15 @@ dotnet tool install -g ContextIndex.Cli --version <version> --source <folder wit
 ```
 
 Genel araçlar `~/.dotnet/tools` klasöründe bulunur (Windows'ta `%USERPROFILE%\.dotnet\tools`). Windows için .NET SDK yükleyicisi bu
-klasörü `PATH` ortam değişkenine ekler; Linux ve macOS'ta klasör eksikse `dotnet tool install -g` komutu onu nasıl ekleyeceğinizi
-yazdırır. Gerekirse klasörü ekleyin (`~/.profile` veya `~/.zprofile` içinde `export PATH="$PATH:$HOME/.dotnet/tools"`) ve yeni bir
-terminal açın.
+klasörü `PATH` ortam değişkenine ekler; Linux ve macOS'ta klasör eksikse `dotnet tool install -g` komutu onu nasıl ekleyeceğini
+yazdırır. Gerekirse klasörü ekle (`~/.profile` veya `~/.zprofile` içinde `export PATH="$PATH:$HOME/.dotnet/tools"`) ve yeni bir
+terminal aç.
 
 ## Geliştiriciler: kaynaktan derleme {#from-source}
 
 Bir kaynak kod çalışma kopyasında `dotnet run --project src/ContextIndex.Cli -- <command>` komutu, CLI'yi kurmadan çalıştırır. Düz
-`contextindex` komutu için (ve `dotnet run` önce derleme yaptığında beklemekten vazgeçen kodlama ajanları için) projeyi paketleyin ve
-genel bir .NET aracı olarak kurun. Kaynaktan yapılan bir derleme `<next version>-dev` geliştirme sürümünü taşır (örneğin `0.9.0-dev`;
+`contextindex` komutu için (ve `dotnet run` önce derleme yaptığında beklemekten vazgeçen kodlama ajanları için) projeyi paketle ve
+genel bir .NET aracı olarak kur. Kaynaktan yapılan bir derleme `<next version>-dev` geliştirme sürümünü taşır (örneğin `0.9.0-dev`;
 `contextindex --version` buna commit'i ekler: `0.9.0-dev+<commit>`).
 
 **Windows:**
@@ -213,7 +213,7 @@ contextindex --help
 
 Windows'ta derleme, ONNX Runtime'ın yalnızca Windows için bulunan DirectML derlemesini (GPU ile embedding) kullanır. Bu nedenle
 `dotnet pack` yalnızca `ContextIndex.Cli.win-x64.<version>.nupkg` paketini yazar ve diğer platformlar (`win-arm64`, `linux-x64`,
-`linux-arm64`, `osx-arm64`) için hata bildirir; paket yine de kullanılabilir. Paketi kendi adıyla, `ContextIndex.Cli.win-x64` olarak kurun.
+`linux-arm64`, `osx-arm64`) için hata bildirir; paket yine de kullanılabilir. Paketi kendi adıyla, `ContextIndex.Cli.win-x64` olarak kur.
 `-p:ContextIndexDirectML=false` ile paketleme altı paketin tamamını (ONNX Runtime'ın CPU derlemesiyle) yazar ve
 `dotnet tool install -g ContextIndex.Cli …` komutu bir sürümdeki gibi çalışır.
 
@@ -229,7 +229,7 @@ Burada derleme, ONNX Runtime'ın CPU derlemesini kullanır ve paketleme, yönlen
 her platform için bir paket yazar; `dotnet tool install` bu bilgisayara uygun olanı seçer.
 
 **Yeniden derledikten sonra:** `dotnet tool update` yalnızca farklı bir sürümü kurar; aynı `-dev` sürümünde şu yanıtı verir:
-<span class="ci-msg">Tool 'contextindex.cli.win-x64' (version '0.9.0-dev') is already installed.</span> Aracı kaldırıp yeniden kurun:
+<span class="ci-msg">Tool 'contextindex.cli.win-x64' (version '0.9.0-dev') is already installed.</span> Aracı kaldırıp yeniden kur:
 
 ```bash
 dotnet tool uninstall -g ContextIndex.Cli.win-x64     # Linux and macOS: ContextIndex.Cli
@@ -239,16 +239,16 @@ dotnet tool install -g ContextIndex.Cli.win-x64 --source artifacts/cli-tool --ve
 Sürüm değiştiğinde (bir sürüm yayımı veya yeni bir sürüm öneki), `dotnet tool update -g <package> --source <folder> --version <version>`
 komutu aracı yenisiyle değiştirir. Komutu yalnızca tek bir paket sağlayabilir: `ContextIndex.Cli.win-x64` kuruluyken `ContextIndex.Cli`
 paketini kurmak <span class="ci-msg">Command 'contextindex' conflicts with an existing command from another tool.</span> hatasıyla
-başarısız olur. `dotnet tool list -g` neyin kurulu olduğunu gösterir. Aracı, birlikte kullandığınız web barındırıcısıyla aynı sürümde
-tutun ([Şema kuralları](./index.md#schema-rules)).
+başarısız olur. `dotnet tool list -g` neyin kurulu olduğunu gösterir. Aracı, birlikte kullandığın web barındırıcısıyla aynı sürümde
+tut ([Şema kuralları](./index.md#schema-rules)).
 
 ## Sorun giderme {#troubleshooting}
 
 | Sorun | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">'contextindex' is not recognized …</span> veya <span class="ci-msg">command not found</span> | CLI `PATH` üzerinde değildir veya terminal değişiklikten önce açılmıştır. | CLI'yi ekleyin ([Windows](#windows), [Linux](#linux), [macOS](#macos)) ve yeni bir terminal açın. Ya da tam yoluyla çağırın. |
-| Terminal komutu buluyor, kodlama ajanı bulamıyor (*command not found*, *ENOENT*, *failed to start*) | Ajan (veya içinde çalıştığı uygulama) değişiklikten önce başlatılmıştır ya da bir masaüstü uygulaması olarak kabuğun profil dosyasını okumaz. | Ajanı yeniden başlatın. Aksi takdirde MCP yapılandırmasına `contextindex(.exe)` dosyasının tam yolunu yazın ([Bir kodlama ajanını bağlama](../mcp/connect-a-client.md)). |
-| Eski bir sürüm çalışıyor | Eski bir `PATH` girdisi veya bağlantısı ya da iki kurulum (arşiv ve .NET aracı): `PATH` üzerinde ilk sırada olan kazanır. | `contextindex --version`; `Get-Command contextindex -All` (PowerShell), `where.exe contextindex` veya `type -a contextindex` tüm eşleşmeleri gösterir. Eskisini kaldırın. |
+| <span class="ci-msg">'contextindex' is not recognized …</span> veya <span class="ci-msg">command not found</span> | CLI `PATH` üzerinde değildir veya terminal değişiklikten önce açılmıştır. | CLI'yi ekle ([Windows](#windows), [Linux](#linux), [macOS](#macos)) ve yeni bir terminal aç. Ya da tam yoluyla çağır. |
+| Terminal komutu buluyor, kodlama ajanı bulamıyor (*command not found*, *ENOENT*, *failed to start*) | Ajan (veya içinde çalıştığı uygulama) değişiklikten önce başlatılmıştır ya da bir masaüstü uygulaması olarak kabuğun profil dosyasını okumaz. | Ajanı yeniden başlat. Aksi takdirde MCP yapılandırmasına `contextindex(.exe)` dosyasının tam yolunu yaz ([Bir kodlama ajanını bağlama](../mcp/connect-a-client.md)). |
+| Eski bir sürüm çalışıyor | Eski bir `PATH` girdisi veya bağlantısı ya da iki kurulum (arşiv ve .NET aracı): `PATH` üzerinde ilk sırada olan kazanır. | `contextindex --version`; `Get-Command contextindex -All` (PowerShell), `where.exe contextindex` veya `type -a contextindex` tüm eşleşmeleri gösterir. Eskisini kaldır. |
 | <span class="ci-msg">Permission denied</span> (Linux, macOS) | Yürütme izni eksik. | `chmod +x <folder>/cli/contextindex` |
 | macOS dosyayı açmayı reddediyor veya kitaplıkları yüklenemiyor | İndirilen dosyanın karantina işareti. | `xattr -dr com.apple.quarantine <folder>` ([macOS](#macos)) |
 | CLI, web uygulamasından farklı projeler görüyor veya hiç proje görmüyor | Başka bir veri dizini veya veritabanı kullanıyor. | `contextindex info`, `dataDirectory` ve `database` değerlerini gösterir; bkz. [Hangi veri klasörü](#data-directory). |
@@ -280,7 +280,7 @@ Ayrıntılar: [Uzak mod ve API anahtarları](./remote-mode.md).
 **Entegrasyonlar ve MCP** sayfasının gösterdiği MCP yapılandırmaları ve [Bir kodlama ajanını bağlama](../mcp/connect-a-client.md)
 sayfasındakiler `contextindex mcp` komutunu başlatır: ya sunucunun yanında bulunan CLI'nin tam yoluyla ya da düz `contextindex` komutu
 olarak. Düz komut yalnızca CLI, **ajanın** işleminin `PATH` değerinde bulunduğunda çalışır. CLI'yi ekledikten sonra ajanı (ve içinde
-çalıştığı düzenleyiciyi veya uygulamayı) yeniden başlatın. Bkz. [contextindex mcp](./mcp.md).
+çalıştığı düzenleyiciyi veya uygulamayı) yeniden başlat. Bkz. [contextindex mcp](./mcp.md).
 
 ## İlgili sayfalar {#related-pages}
 

@@ -204,7 +204,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Reset the password with a recovery code `account.recover.form` (section): 1 / 0 / 0 — **changed**
       - Recovery code `account.recover.form.code` (setting): 0 / 0 / 0
       - New password `account.recover.form.new-password` (setting): 0 / 0 / 0
-      - Set the new password `account.recover.form.submit` (action): 0 / 0 / 0
+      - Set the new password `account.recover.form.submit` (action): 0 / 0 / 0 — **changed**
       - User name `account.recover.form.user-name` (setting): 0 / 0 / 0
     - Recovery hints `account.recover.hints` (element): 0 / 0 / 0 — **changed**
   - Recovery codes `account.recovery-codes` (page): 2 / 0 / 0 — **changed**
@@ -226,7 +226,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Choose a new password `account.reset-password.form` (section): 1 / 0 / 0 — **changed**
       - Confirm password `account.reset-password.form.confirm-password` (setting): 0 / 0 / 0
       - New password `account.reset-password.form.new-password` (setting): 0 / 0 / 0
-      - Set the new password `account.reset-password.form.submit` (action): 0 / 0 / 0
+      - Set the new password `account.reset-password.form.submit` (action): 0 / 0 / 0 — **changed**
     - Link invalid `account.reset-password.invalid` (element): 0 / 0 / 0
   - Setup `account.setup` (page): 33 / 0 / 0 — **changed**
     - Administrator `account.setup.administrator` (section): 31 / 0 / 0 — **changed**
@@ -275,7 +275,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Embedding model `account.setup.models.embedding` (setting): 6 / 0 / 0 — **changed**
       - This server `account.setup.models.hardware` (element): 31 / 0 / 0
       - Licences of these models `account.setup.models.licenses` (element): 31 / 0 / 0
-    - Setup only while no administrator exists `account.setup.only-once` (behavior): 1 / 0 / 0
+    - Setup only while no administrator exists `account.setup.only-once` (behavior): 1 / 0 / 0 — **changed**
     - Setup steps `account.setup.steps` (element): 31 / 0 / 0 — **changed**
     - Setup token `account.setup.token` (section): 31 / 0 / 0 — **changed**
       - Continue `account.setup.token.continue` (action): 31 / 0 / 0 — **changed**
@@ -2725,7 +2725,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Node and edge styles `graph.canvas.node-styles` (element): 0 / 0 / 0
     - Mouse and touch `graph.canvas.pointer` (behavior): 0 / 0 / 0
     - Re-layout `graph.canvas.relayout` (action): 0 / 0 / 0
-    - The graph canvas could not be started in this browser; use the table view. `graph.canvas.unavailable` (element): 0 / 0 / 0 — **changed**
+    - The graph canvas could not be started in this browser; use the table view. `graph.canvas.unavailable` (element): 0 / 0 / 0
     - Zoom `graph.canvas.zoom` (action): 0 / 0 / 0
   - Graph completeness `graph.completeness` (element): 0 / 0 / 0 — **changed**
   - Cross-project map `graph.cross-project` (section): 1 / 0 / 0
@@ -2901,7 +2901,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Run counters `indexing.indexing-now.progress.counts` (element): 15 / 0 / 0 — **changed**
       - Details `indexing.indexing-now.progress.details` (action): 13 / 0 / 0 — **changed**
       - Current stage `indexing.indexing-now.progress.phase` (element): 15 / 0 / 0 — **changed**
-      - Run device `indexing.indexing-now.progress.resources` (element): 9 / 0 / 0
+      - Run device `indexing.indexing-now.progress.resources` (element): 9 / 0 / 0 — **changed**
       - Stage progress `indexing.indexing-now.progress.stage` (element): 15 / 0 / 0 — **changed**
         - Stage detail `indexing.indexing-now.progress.stage.detail` (element): 15 / 0 / 0 — **changed**
         - Embedding devices `indexing.indexing-now.progress.stage.devices` (element): 8 / 0 / 0 — **changed**
@@ -3831,9 +3831,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
 - Support ContextIndex `support` (page, /support): 1 / 0 / 0 — **changed**
   - Donation links will be published here soon. Thank you for your interest in supporting the project! `support.disabled` (element): 0 / 0 / 0 — **changed**
   - Other ways to help `support.other-ways` (element): 1 / 0 / 0 — **changed**
-  - Sponsors `support.sponsors` (section): 1 / 0 / 0
+  - Sponsors `support.sponsors` (section): 1 / 0 / 0 — **changed**
   - Ways to support `support.ways` (section): 1 / 0 / 0 — **changed**
-    - More ways to support `support.ways.direct-links` (element): 1 / 0 / 0
+    - More ways to support `support.ways.direct-links` (element): 1 / 0 / 0 — **changed**
     - The buttons open the provider's website in a new tab. ContextIndex sends nothing to these services. `support.ways.external-note` (element): 1 / 0 / 0 — **changed**
     - PayPal `support.ways.paypal-qr` (element): 1 / 0 / 0 — **changed**
     - Scan with your phone `support.ways.qr-cards` (element): 1 / 0 / 0 — **changed**

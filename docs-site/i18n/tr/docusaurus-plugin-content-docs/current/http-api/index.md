@@ -11,8 +11,8 @@ ContextIndex, **`/api/v1`** altında JSON tabanlı bir HTTP API sunar. Web aray�
 erişimi olan herkes için arama, belgeler, bilgi grafı, etki analizi, proje bilgileri ve dizinleme durumu; oturum açmış kullanıcılar için proje yönetimi, sohbet, izleme, bildirimler ve sistem yönetimi.
 
 Bu bölüm, API'nin nasıl kullanılacağını açıklar. Her uç noktanın, parametrenin ve yanıtın başvurusu iki yerde bulunur: bu sürümün OpenAPI
-belgesinden oluşturulan, bu sitedeki [API başvurusu](./http-api/reference) ve **kendi kurulumunuzda** `/api/docs` adresinde bulunan,
-çalıştırdığınız sürümün kodundan oluşturulan etkileşimli başvuru.
+belgesinden oluşturulan, bu sitedeki [API başvurusu](./http-api/reference) ve **kendi kurulumunda** `/api/docs` adresinde bulunan,
+çalıştırdığın sürümün kodundan oluşturulan etkileşimli başvuru.
 
 | Sayfa | İçerik |
 |---|---|
@@ -24,7 +24,7 @@ belgesinden oluşturulan, bu sitedeki [API başvurusu](./http-api/reference) ve 
 
 ## Etkileşimli başvuru: /api/docs {#the-interactive-reference-apidocs}
 
-Tarayıcıda **`http(s)://<your host>/api/docs`** adresini açın; örneğin yerel bir kurulumda `http://127.0.0.1:5184/api/docs`. Web
+Tarayıcıda **`http(s)://<your host>/api/docs`** adresini aç; örneğin yerel bir kurulumda `http://127.0.0.1:5184/api/docs`. Web
 arayüzünde, yan gezinme menüsündeki <span class="ci-ui" data-key="NavApiDocs">API belgeleri</span> öğesi ve
 <span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> sayfasındaki aynı adlı düğme, bu başvuruyu yeni bir sekmede açar.
 
@@ -32,13 +32,13 @@ arayüzünde, yan gezinme menüsündeki <span class="ci-ui" data-key="NavApiDocs
 |---|---|
 | Kimler açabilir | Yalnızca oturum açılmış tarayıcı oturumları. API anahtarı veya OAuth token'ı içeren bir istek `403` yanıtı alır. |
 | Neleri gösterir | `/api/v1` altındaki her işlemi etiketlerine göre gruplanmış olarak; açıklamalar, varsayılanlar, izin verilen değerler, sınırlar, sorun yanıtları ve parametreler ile JSON gövdeleri için adlandırılmış gerçekçi örneklerle birlikte gösterir (örnek seçici isteği doldurur). |
-| İstekleri deneme | İstekler doğrudan sayfadan gönderilir. Oturumunuz açıkken tarayıcı, oturum çerezinizi otomatik olarak ekler: *Cookie* şeması için herhangi bir giriş gerekmez. API anahtarıyla bir istek denemek için kimlik doğrulama panelinde **Bearer** seçeneğini seçin (önceden seçilidir) ve `cix_…` değerini yapıştırın; Bearer alanı boş bırakılırsa istek oturumunuzu kullanır. Girdiğiniz hiçbir şey tarayıcıda saklanmaz. |
+| İstekleri deneme | İstekler doğrudan sayfadan gönderilir. Oturumun açıkken tarayıcı, oturum çerezini otomatik olarak ekler: *Cookie* şeması için herhangi bir giriş gerekmez. API anahtarıyla bir istek denemek için kimlik doğrulama panelinde **Bearer** seçeneğini seç (önceden seçilidir) ve `cix_…` değerini yapıştır; Bearer alanı boş bırakılırsa istek oturumunu kullanır. Girdiğin hiçbir şey tarayıcıda saklanmaz. |
 | Durumu değiştiren işlemler | Gerekli `X-Requested-With: ContextIndex` üst bilgisini önceden doldurulmuş olarak listelerler (bkz. [CSRF üst bilgisi](./authentication.md#the-csrf-header)). |
-| Çevrimdışı | Sayfa, sunucunuzun dışından hiçbir şey yüklemez: telemetri, YZ ajanı, MCP entegrasyonu veya web yazı tipleri yoktur. |
+| Çevrimdışı | Sayfa, sunucunun dışından hiçbir şey yüklemez: telemetri, YZ ajanı, MCP entegrasyonu veya web yazı tipleri yoktur. |
 
 ### Başvurunun dili {#language-of-the-reference}
 
-Başvuru, ContextIndex'te seçtiğiniz **arayüz dilini** kullanır (dil seçici bu seçimi kültür çerezinde saklar):
+Başvuru, ContextIndex'te seçtiğin **arayüz dilini** kullanır (dil seçici bu seçimi kültür çerezinde saklar):
 
 - başvurunun kendi arayüzü (düğmeler, paneller) bu dilde, Arapça için sağdan sola gösterilir;
 - API açıklamaları (giriş, grup adları, özetler, parametre ve şema açıklamaları, örnek başlıkları) çevrilir:
@@ -65,7 +65,7 @@ aynı servis mesajlarını çevrilmiş olarak gösterir.
 | Kapsam | Yalnızca `/api/v1` altındaki HTTP API. `/account` ve `/culture` altındaki tarayıcı formu uç noktaları, `/mcp` MCP uç noktası ve `/connect` altındaki OAuth uç noktaları bunun parçası değildir. |
 
 <span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> sayfasındaki <span class="ci-ui">OpenAPI (JSON)</span> düğmesi, belgeyi tarayıcıda açar. Bir istemci
-üreticisi için belgeyi indirin:
+üreticisi için belgeyi indir:
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" -o contextindex-openapi.json http://127.0.0.1:5184/openapi/v1.json
@@ -95,11 +95,11 @@ anahtarı veya OAuth token'ı); "Oturum" ise oturum açılmış bir tarayıcı o
 | [Proje yönetimi](./http-api/reference/project-management) | `/api/v1/manage/projects…` | Oturum | Proje oluşturma, değiştirme ve silme, dizinleme çalışmalarını kuyruğa alma, klasörlerin Git durumu |
 | [Dizinleme](./http-api/reference/indexing) | `/api/v1/manage/runs…` | Oturum | Son çalışmalar, bir çalışmayı iptal etme, dizinleme tanılaması |
 | [Proje veritabanları](./http-api/reference/project-databases) | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Oturum | Bir projenin veritabanı: durum, bağlantı denetimi, başka bir veritabanına taşıma |
-| [API anahtarları](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Oturum | Kendi API anahtarlarınızı oluşturma, listeleme ve iptal etme |
+| [API anahtarları](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Oturum | Kendi API anahtarlarını oluşturma, listeleme ve iptal etme |
 | [Raporlar](./http-api/reference/reports) | `/api/v1/reports/statistics`, `/summary.html`, `/summary.pdf` | Oturum | İstatistikler ve özet raporu |
-| [Sohbet](./http-api/reference/chat) | `/api/v1/chat…` | Oturum | Yapay zekâ sohbeti konuşmaları (yanıtlar `text/event-stream` olarak akış hâlinde iletilir), bellek, kendi sohbet kullanımınız |
+| [Sohbet](./http-api/reference/chat) | `/api/v1/chat…` | Oturum | Yapay zekâ sohbeti konuşmaları (yanıtlar `text/event-stream` olarak akış hâlinde iletilir), bellek, kendi sohbet kullanımın |
 | [İzleme](./http-api/reference/monitoring) | `/api/v1/monitoring…` | Oturum | Uyarılar, dizinleme analizi, bilgi kalitesi, çalışma günlükleri |
-| [Bildirimlerim](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Oturum | Kendi bildirim tercihleriniz, Telegram ve kişisel webhook |
+| [Bildirimlerim](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Oturum | Kendi bildirim tercihlerin, Telegram ve kişisel webhook |
 | [Yönetim](./http-api/reference/administration) | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Yönetici oturumu | Sistem ayarları, kullanıcılar ve izinler, denetim günlüğü, embedding modelleri, eklentiler, güncellemeler, kullanım istatistikleri, OAuth istemcileri |
 | [Sohbet yönetimi](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Yönetici oturumu | Sohbet modelleri, indirmeler, çalışma zamanı, ayarlar, analiz |
 | [İzleme yönetimi](./http-api/reference/monitoring-administration) | `/api/v1/admin/monitoring…` | Yönetici oturumu | Pano, kaynaklar, istek ve MCP analizi, arama kalitesi, tanılama paketi, saklama |
@@ -114,15 +114,15 @@ istemcilerine hizmet verir; [HTTP üzerinden uzak MCP](../mcp/remote-mcp.md) say
 ## Kurallar {#conventions}
 
 - **JSON.** İstekler ve yanıtlar, `camelCase` adlandırması kullanan JSON biçimindedir; enum değerleri dizelerdir (`"Queued"`, `"keyword"`); değeri
-  `null` olan özellikler yanıtlara dahil edilmez. Gövdeleri `Content-Type: application/json` ile gönderin (aksi hâlde `415`).
+  `null` olan özellikler yanıtlara dahil edilmez. Gövdeleri `Content-Type: application/json` ile gönder (aksi hâlde `415`).
 - **Diğer biçimler:** `/api/v1/graph/mermaid` ve `/graph/explorer/{view}/mermaid`, `text/plain`; `/reports/summary.html`, HTML;
   `/reports/summary.pdf`, PDF; `*.csv` uç noktaları, CSV ve sohbet yanıtı, `text/event-stream` döndürür.
 - **Hatalar**, her ortamda RFC 9457 sorun ayrıntılarıdır (`application/problem+json`): bkz. [Hatalar](./errors.md).
 - **Önbelleğe alma yoktur.** `/api`, `/mcp` ve `/connect` yanıtları `Cache-Control: no-store` üst bilgisini taşır.
-- **Proje bazında yetkilendirme.** Her proje için ayrı yetkilendirme yapılır ve her proje kendi veritabanından okunur. Okuyamadığınız bir proje,
+- **Proje bazında yetkilendirme.** Her proje için ayrı yetkilendirme yapılır ve her proje kendi veritabanından okunur. Okuyamadığın bir proje,
   mevcut olmayan bir proje gibi davranır (`404`); birden fazla projede yapılan arama yalnızca okunabilir projelerin sonuçlarını döndürür.
 - **Uzun işlemler** (dizinleme, veritabanı taşıma, model indirme) bir arka plan işi başlatır ve `202 Accepted` yanıtını döndürür; işi,
-  durum uç noktası üzerinden takip edin.
+  durum uç noktası üzerinden takip et.
 - **Tekrarlanan parametreler.** `project` ve `kind` gibi parametreler tekrarlanabilir (`project=shop&project=erp`); her biri için en fazla 50 değer kullanılabilir.
 
 ### Sayfalama {#pagination}
@@ -141,7 +141,7 @@ Tüm varsayılanlar ve maksimumlar: [Sürümleme ve sınırlar](./versioning.md#
 ## Örnekler {#examples}
 
 Örneklerde, `CONTEXTINDEX_KEY` ortam değişkeninde bir API anahtarı ve `http://127.0.0.1:5184` adresinde yerel bir kurulum kullanılır.
-Anahtarı web arayüzündeki <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> altında oluşturun (bkz. [API Erişimi](../user-guide/api-access.mdx)); gizli değer
+Anahtarı web arayüzündeki <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> altında oluştur (bkz. [API Erişimi](../user-guide/api-access.mdx)); gizli değer
 bir kez gösterilir.
 
 ### Arama {#example-search}
@@ -196,7 +196,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects/sh
 ```
 
 `path` değeri, `<source folder name>/<relative path>` veya yalnızca göreli yoldur. Yanıt, `document` (meta veriler), `content` ve
-sayfalama alanlarını içerir; `truncated` değeri `true` olduğunda, sonraki bölümü `startLine=<nextStartLine>` ile isteyin. `outline=true`, belgenin
+sayfalama alanlarını içerir; `truncated` değeri `true` olduğunda, sonraki bölümü `startLine=<nextStartLine>` ile iste. `outline=true`, belgenin
 ana hatlarını döndürür.
 
 ### Etki analizi {#example-impact}
@@ -209,7 +209,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/graph/impac
 Invoke-RestMethod -Headers $headers "http://127.0.0.1:5184/api/v1/graph/impact?key=table:sales.orders&depth=3"
 ```
 
-`key` değeri, bir varlık anahtarı (`table:sales.orders`) veya bir addır; anahtarları `GET /api/v1/entities?name=orders` ile bulun. Birden fazla
+`key` değeri, bir varlık anahtarı (`table:sales.orders`) veya bir addır; anahtarları `GET /api/v1/entities?name=orders` ile bul. Birden fazla
 varlıkla eşleşen bir ad, aralarından seçim yapılabilecek `candidates` alanıyla birlikte `409` yanıtına yol açar (bkz. [Hatalar](./errors.md#ambiguous-entity)). Varsayılan olarak doğrulanmış ve belgelenmiş
 ilişkiler kullanılır; `minimumCertainty=inferred` (veya `includeInferred=true`), çıkarımsal ilişkileri ekler. `diagram=true`, bir Mermaid
 diyagramı ekler.
@@ -236,7 +236,7 @@ $run.status   # Queued
 
 Yanıt, çalışma bilgileriyle (`id`, `status` değeri `Queued`, `trigger` değeri `Api`) birlikte `202 Accepted` olur. `{"fullRebuild": true}`, tüm
 dizini yeniden oluşturur. Çalışmayı `GET /api/v1/indexing/status?projectId=shop-docs` (API anahtarıyla da kullanılabilir) veya
-`GET /api/v1/manage/runs?projectId=shop-docs` ile takip edin.
+`GET /api/v1/manage/runs?projectId=shop-docs` ile takip et.
 
 Yanıtın `Location` üst bilgisi, `GET /api/v1/monitoring/indexing/runs/{runId}` adresini gösterir: tarayıcı oturumuyla veya `write` kapsamlı bir anahtarla çalışmanın durumu, süreleri ve canlı
 ilerlemesi (*Başarısız dosyaları yeniden dene* gibi). Oluşturulan bir proje (`POST /api/v1/manage/projects`), `Location` olarak

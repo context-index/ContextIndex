@@ -36,7 +36,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 ```
 
 Geliştirme sunucusu aynı anda tek bir dil gösterir; derlenen site ise tüm dilleri içerir (Almanca `/de/`, Arapça `/ar/` konumunda …). Her
-commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği öncesinde ise tam derleme için `npm run build` komutunu çalıştırın.
+commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği öncesinde ise tam derleme için `npm run build` komutunu çalıştır.
 
 ### Yapılandırma {#configuration}
 
@@ -60,7 +60,7 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 | `src/components/` | `Screenshot` (numaralı işaretlerini denetleyen, temaya ve dile duyarlı ekran görüntüleri) ve `MadeInSwitzerland` (alt bilgi satırı) |
 | `src/theme/` | İki tema uzantısı: `Navbar` (web sitesinin üst çubuğu, sayfa kaydırılırken görünür kalan bölüm sekmeleri ve arama) ve `Footer` (web sitesinin alt bilgisi) |
 | `src/pages/` | Ana sayfa; `/docs` buraya yönlendirir |
-| `src/data/screenshots.json` | Ekran görüntüsü oluşturucusu tarafından yazılır: her ekran görüntüsünün boyutu, türü ve numaralı işaretleri. Asla elle düzenlemeyin. |
+| `src/data/screenshots.json` | Ekran görüntüsü oluşturucusu tarafından yazılır: her ekran görüntüsünün boyutu, türü ve numaralı işaretleri. Asla elle düzenleme. |
 | `screenshots/` | Git tarafından yok sayılır, yalnızca ekran görüntüleri üzerinde çalışmak içindir: oluşturucunun `docs-screenshots` dalından getirilen görselleri (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
 | `scripts/` | Diğerlerinin yanı sıra ekran görüntüsü denetimleri `check-screenshots.mjs` ve `check-built-images.mjs` ile `fetch-screenshots.mjs` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
 | `static/img/brand/` | `docs/brand` konumundaki logoların kopyaları |
@@ -75,10 +75,10 @@ kullanıcıların hem de yeni geliştiricilerin okuyabileceği biçimde açıkla
 - Kullanıcı kılavuzunda, ürünün gezinme sırasına göre **her ekran için bir sayfa**: ekranın ne işe yaradığı ve nerede bulunduğu,
   numaralı işaretler içeren bir ekran görüntüsü, her numarayı açıklayan numaralı bir liste, ardından ayrıntılar, ayarlar, mesajlar ve çözümler, kullanım
   örnekleri ve ilgili sayfalar. Başvuru sayfaları (CLI, MCP, HTTP API) kodu izler: her komut, seçenek, araç ve hata.
-- **Üründeki metni aynen alıntılayın.** Etiketler `src/ContextIndex.Web/Resources/SharedResource.resx` dosyasından (İngilizce metinler), mesajlar
+- **Üründeki metni aynen alıntıla.** Etiketler `src/ContextIndex.Web/Resources/SharedResource.resx` dosyasından (İngilizce metinler), mesajlar
   ise koddan (`ServiceMessages.cs`, kaynak dosyaları, özel durumlar) alınır. Arayüz etiketlerini `<span class="ci-ui">…</span>`
-  ve alıntılanan mesajları `<span class="ci-msg">…</span>` ile işaretleyin. Davranış, sınır, varsayılan değer veya mesaj uydurmayın: her birini
-  `src/` ve `tests/` içinde doğrulayın.
+  ve alıntılanan mesajları `<span class="ci-msg">…</span>` ile işaretle. Davranış, sınır, varsayılan değer veya mesaj uydurma: her birini
+  `src/` ve `tests/` içinde doğrula.
 - **Uyarı kutuları**: köşeli parantez içinde bir başlıkla `:::tip`, `:::info`, `:::note`, `:::warning`, `:::danger`: `:::warning[Choose now]`.
 - **Başlıklara** açık çapalar eklenir, `## The data directory {#the-data-directory}`; böylece bir başlık yeniden ifade edildiğinde
   veya çevrildiğinde bağlantılar çalışmaya devam eder.
@@ -87,7 +87,7 @@ kullanıcıların hem de yeni geliştiricilerin okuyabileceği biçimde açıkla
 - **Henüz yazılmamış sayfalarda** "Bu sayfa yazılıyor" bilgi kutusu ve ele alınacak konuların listesi korunur; böylece kenar çubuğu
   planın tamamını gösterir.
 - **MDX**: sayfalar MDX biçimindedir; bu nedenle kod dışındaki `{` ve `<` karakterleri JavaScript ifadeleri ve etiketler olarak okunur. `{0}`,
-  `<path>` veya `<plugin>` gibi yer tutucuları satır içi kod olarak yazın.
+  `<path>` veya `<plugin>` gibi yer tutucuları satır içi kod olarak yaz.
 
 ## Screenshot bileşeni {#the-screenshot-component}
 
@@ -153,8 +153,8 @@ Gerçek olanlar:
   yansıtılır.
 - Birden fazla oluşturucu işlemi aynı anda çalışabilir; her birinin kendi `--work` klasörü (dolayısıyla kendi veri dizinleri) ve kendi
   `--langs` değeri olur: sunucular kullanılmayan geri döngü bağlantı noktalarını alır, her işlemin kendi tarayıcısı vardır, model önbelleği paylaşılabilir, PostgreSQL
-  rolleri çalışma klasöründen türetilen bir sonek taşır (sonek olmadan gösterilir) ve `screenshots.json` bir kilit dosyası altında birleştirilir. Aracı bir kez derleyin
-  (`dotnet build tools/showcase -c Release`) ve işlemleri derleme çıktısından başlatın; böylece aynı anda derleme yapmazlar.
+  rolleri çalışma klasöründen türetilen bir sonek taşır (sonek olmadan gösterilir) ve `screenshots.json` bir kilit dosyası altında birleştirilir. Aracı bir kez derle
+  (`dotnet build tools/showcase -c Release`) ve işlemleri derleme çıktısından başlat; böylece aynı anda derleme yapmazlar.
 - Windows kullanıcı adını, kullanıcı profili yolunu veya çalışma klasörünü gösterecek ekran görüntüleri **reddedilir**
   (`Screenshot … would show '…' (a local path or the user name).`). Yönetici, kurulumun önerdiği gibi `admin` / *Administrator*
   olarak kullanılır; uydurma kişiler yer almaz.
@@ -176,7 +176,7 @@ içeren adres) ve `tags` (her sürümün etiketi; `current`, *Sonraki sürüm* d
 | `npm run check-built-images` | Tamamlanmış derlemenin biri Arapça ve koyu temalı olmak üzere beş sayfasını Chrome'da açar ve görsellerinin yüklendiğini denetler. |
 | `npm run check-screenshots` | Her üretim derlemesinden önce her sürümün gösterdiği ekran görüntülerini sayar. |
 | `npm run fetch-screenshots` | Yeni görüntülere yayımlanmadan önce bakmak için oluşturucunun görsellerinin (`docs-screenshots` dalının `img/docs` klasörü) `docs-site/screenshots/` içindeki bir kopyası: klasör var olduğu sürece geliştirme sunucusu bunları *Sonraki sürüm* içinde gösterir. Yerel dal daha ilerideyse yerel dalı kullanır. Seçenekler: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
-| `npm run fetch-screenshots -- --worktree` | Oluşturucu için dalın bir Git çalışma ağacı (worktree): yeni görselleri orada commit edin. |
+| `npm run fetch-screenshots -- --worktree` | Oluşturucu için dalın bir Git çalışma ağacı (worktree): yeni görselleri orada commit et. |
 
 `.github/workflows/docs-site.yml` iş akışı denetimleri çalıştırır, tüm dilleri derler ve depo herkese açık olduğu sürece GitHub Pages'e dağıtır.
 Bir çekme isteğinde yalnızca derler ve denetler.
@@ -194,17 +194,17 @@ listesidir; verilmezse tüm bölgeler belirtilen sırayla numaralandırılır.
 
 ### Ekran görüntüsü ekleme {#adding-a-screenshot}
 
-1. Çekim kodunu senaryoya ekleyin: `Docs/DocsScenario.cs` dosyasında bir adım metodu veya `tools/showcase/Docs/` içinde ayrı bir dosya
-   (her alan için bir dosya kullanmak paralel çalışmaları birbirinden ayırır) ve `RunAsync` içinde tek satırla adımı kaydedin:
+1. Çekim kodunu senaryoya ekle: `Docs/DocsScenario.cs` dosyasında bir adım metodu veya `tools/showcase/Docs/` içinde ayrı bir dosya
+   (her alan için bir dosya kullanmak paralel çalışmaları birbirinden ayırır) ve `RunAsync` içinde tek satırla adımı kaydet:
    `if (Runs("<step>")) await MyAreaAsync(browser);`.
-2. Adımda bir sunucu başlatın, `DocsVariant.All` üzerinde döngü kurun (çalıştırmanın dilleri, açık ve koyu), sayfayı açın ve
-   `<area>/<shot>` biçiminde bir ad, bölgeler ve işaretlerle `PageAsync` veya `DetailAsync` çağrısı yapın. Bölgeler için `data-testid`
+2. Adımda bir sunucu başlat, `DocsVariant.All` üzerinde döngü kur (çalıştırmanın dilleri, açık ve koyu), sayfayı aç ve
+   `<area>/<shot>` biçiminde bir ad, bölgeler ve işaretlerle `PageAsync` veya `DetailAsync` çağrısı yap. Bölgeler için `data-testid`
    özniteliklerini veya kararlı seçicileri kullanın.
-3. Yalnızca kendi adımınızı çalıştırın: `--docs-steps <step>`. Oluşturucu, adımın girdilerini `src/data/screenshots.json` dosyasına birleştirir ve diğerlerini
+3. Yalnızca kendi adımını çalıştır: `--docs-steps <step>`. Oluşturucu, adımın girdilerini `src/data/screenshots.json` dosyasına birleştirir ve diğerlerini
    olduğu gibi bırakır.
-4. Görseli `<Screenshot name="<area>/<shot>" marks={…} />` ile kullanın ve altındaki numaralı listede her numarayı açıklayın.
-5. Commit etmeden önce her görselin çeşitlerini (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) inceleyin: görseller
-   `docs-site/screenshots` içinde (`docs-screenshots` dalı), `screenshots.json` ise main dalında commit edilir; önce dalı push edin.
+4. Görseli `<Screenshot name="<area>/<shot>" marks={…} />` ile kullan ve altındaki numaralı listede her numarayı açıkla.
+5. Commit etmeden önce her görselin çeşitlerini (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) incele: görseller
+   `docs-site/screenshots` içinde (`docs-screenshots` dalı), `screenshots.json` ise main dalında commit edilir; önce dalı push et.
 
 Şablon çalışmaları için `--compose-only --only <area>/`, çekimlerden görselleri saniyeler içinde yeniden oluşturur. Kompozisyon şablonu
 `tools/showcase/templates/docs/shot.html` dosyasıdır; `Docs/DocsComposer.cs` tarafından işlenir ve WebP olarak kodlanır
@@ -253,36 +253,36 @@ docs-site/i18n/de/docusaurus-plugin-content-docs/current/getting-started/first-r
 | `i18n/<locale>/code.json` | React bileşenlerinin ve sayfalarının metinleri |
 
 Çevirisi olmayan bir sayfa, ilgili dilde İngilizce gösterilir; böylece bir dil sayfa sayfa tamamlanabilir. Bileşenlerin, gezinme çubuğunun
-veya alt bilginin metinlerini değiştirdikten sonra JSON dosyalarını `npm run write-translations -- --locale de` komutuyla yenileyin (mevcut
+veya alt bilginin metinlerini değiştirdikten sonra JSON dosyalarını `npm run write-translations -- --locale de` komutuyla yenile (mevcut
 çevirileri korur ve yeni anahtarları İngilizce metinle ekler).
 
 Kurallar:
 
 - **Tüm diller, ürünün yaptığı gibi okura samimi hitap eder** (bkz. [Yerelleştirme](./localization.md#translation-rules)):
-  Almanca "du" ve İsviçre yazımı ("ß" kullanılmaz), İtalyanca "tu", İspanyolca "tú", Fransızca "tu", Yunanca "εσύ", Portekizce "tu"; Türkçe, dönüştürülene
-  kadar mevcut resmî hitabını korur. **Arapça**: Modern Standart Arapça.
+  Almanca "du" ve İsviçre yazımı ("ß" kullanılmaz), İtalyanca "tu", İspanyolca "tú", Fransızca "tu", Yunanca "εσύ", Portekizce "tu" ve Türkçe "sen".
+  **Arapça**: Modern Standart Arapça.
 - **Arayüz etiketleri**, ürünün ilgili dilde gösterdiği biçimde aynen yazılır:
   `SharedResource.<lang>.resx` dosyasından alınır; böylece belgeler ekranla eşleşir.
 - Kodu, komutları, tanımlayıcıları, yapılandırma anahtarlarını, dosya adlarını, URL'leri, ön bilgi anahtarlarını, bileşen prop'larını (`name`, `region`),
-  başlık çapalarını, uyarı kutusu türlerini ve Markdown yapısını değiştirmeyin. `title`, `description`, `alt`, `caption` değerlerini,
-  uyarı kutusu başlıklarını ve metni çevirin.
-- Her çeviriyi gözden geçirin: yapı korunmuş, bağlantılar ve çapalar çalışıyor olmalı (`npm run build` bunları denetler), hiçbir şey eklenmemiş veya atlanmamış olmalıdır.
+  başlık çapalarını, uyarı kutusu türlerini ve Markdown yapısını değiştirme. `title`, `description`, `alt`, `caption` değerlerini,
+  uyarı kutusu başlıklarını ve metni çevir.
+- Her çeviriyi gözden geçir: yapı korunmuş, bağlantılar ve çapalar çalışıyor olmalı (`npm run build` bunları denetler), hiçbir şey eklenmemiş veya atlanmamış olmalıdır.
 
 ## Sürümler {#versions}
 
 Site, her alt sürüm için belgelerin bir sürümünü tutar (0.9, 0.10, …). `/docs/…` en son yayımlanan sürümdür, `/docs/0.9/…` daha eski bir sürümdür, `/docs/next/…` ise `main` dalındaki sayfalardır (*Sonraki sürüm*). Üst çubuğun altındaki sürüm menüsü bunlar arasında geçiş yapar ve her iki sürümde de bulunan sayfada kalır. Hiçbir sürüm oluşturulmadığı sürece sitede sürüm yoktur ve `/docs`, `main` dalıdır.
 
-- **Düzenlediğiniz yer** her zaman `main` dalıdır: `docs/` ve `i18n/<code>/docusaurus-plugin-content-docs/current/`. Oluşturulmuş bir sürüm dondurulmuş bir kopyadır; onu yalnızca yayımlanmış bir sürümdeki hatayı düzeltmek için değiştirin ve `main` dalını da değiştirin.
+- **Düzenlediğin yer** her zaman `main` dalıdır: `docs/` ve `i18n/<code>/docusaurus-plugin-content-docs/current/`. Oluşturulmuş bir sürüm dondurulmuş bir kopyadır; onu yalnızca yayımlanmış bir sürümdeki hatayı düzeltmek için değiştir ve `main` dalını da değiştir.
 - **Oluşturma** her yayımda bir kez, sürüm notlarının bulunduğu çekme isteğinde yapılır ([Belge sürümünü oluşturma](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` sayfaları, çevirileri, kenar çubuklarını ve sayfaların gösterdiği ekran görüntülerini kopyalar. Aynı alt sürümün sonraki bir yayımı (bir beta, kararlı sürüm, bir yama) bu kopyayı günceller.
-- **Bileşenler** (`src/components`, `src/theme`) tüm sürümler tarafından paylaşılır, çünkü oluşturulmuş bir sürüm kendi kaynağından derlenmez: özelliklerini geriye dönük uyumlu tutun.
+- **Bileşenler** (`src/components`, `src/theme`) tüm sürümler tarafından paylaşılır, çünkü oluşturulmuş bir sürüm kendi kaynağından derlenmez: özelliklerini geriye dönük uyumlu tut.
 - **Ekran görüntüleri** sitenin parçası değildir; bu nedenle bir sürüm yalnızca kendi sayfalarını ekler. `docs-images.config.json`, her sürümün gösterdiği görsel deposu etiketini belirtir; `main` dalının görselleri değiştiğinde sürüm kendi görsellerini korur.
-- **Boyut.** GitHub Pages en fazla 1 GB'lık bir siteyi kabul eder. Her derleme baytların nerede olduğunu gösterir ve 950 MB'ın üzerinde başarısız olur (`DOCS_MAX_SITE_MB`); bu durumda daha az sürüm derleyin (`DOCS_ONLY_VERSIONS`, virgülle ayrılmış liste; `current`, *Sonraki sürüm* demektir).
+- **Boyut.** GitHub Pages en fazla 1 GB'lık bir siteyi kabul eder. Her derleme baytların nerede olduğunu gösterir ve 950 MB'ın üzerinde başarısız olur (`DOCS_MAX_SITE_MB`); bu durumda daha az sürüm derle (`DOCS_ONLY_VERSIONS`, virgülle ayrılmış liste; `current`, *Sonraki sürüm* demektir).
 - **Uygulama** kendi sürümünün sayfalarını açar (`ContextIndex:Documentation:Version` bunu değiştirir; [Yapılandırma başvurusu](../administration/configuration-reference#documentation)).
 
 ## Docusaurus sürümünü yükseltme {#upgrading-docusaurus}
 
-Sürümü bilinçli olarak yükseltin: en az iki hafta önce yayımlanmış sürümleri seçin, `package.json` dosyasını değiştirin, `npm install` ve `npm run build` komutlarını çalıştırın ve
-sayfaları açık temada, koyu temada ve Arapça olarak denetleyin.
+Sürümü bilinçli olarak yükselt: en az iki hafta önce yayımlanmış sürümleri seç, `package.json` dosyasını değiştir, `npm install` ve `npm run build` komutlarını çalıştır ve
+sayfaları açık temada, koyu temada ve Arapça olarak denetle.
 
 ## İlgili sayfalar {#related-pages}
 

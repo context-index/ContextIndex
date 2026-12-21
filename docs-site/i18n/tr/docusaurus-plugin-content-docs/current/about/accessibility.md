@@ -53,12 +53,12 @@ Denetimin kontrol ettiği ve çalıştığını gördüğü noktalar:
 - **WCAG 2.2'nin eklediği ölçütler:**
   - *2.4.11 Odağın gizlenmemesi:* sabit üst çubuk ve sabit kaydetme çubuğu, odaktaki denetimi hiçbir zaman örtmez; sayfa ona
     kaydırırken ikisine de yer bırakır.
-  - *2.5.7 Sürükleme hareketleri:* hiçbir şey sürükleme gerektirmez. Grafik tuvali sürüklemeden de taşınabilir: bir düğüme tıklayın ve
+  - *2.5.7 Sürükleme hareketleri:* hiçbir şey sürükleme gerektirmez. Grafik tuvali sürüklemeden de taşınabilir: bir düğüme tıkla ve
     seçili düğümü ortaya getiren yakınlaştırma düğmelerini kullanın; <span class="ci-ui" data-key="FitToView">Görünüme sığdır</span> grafiğin tamamını gösterir.
   - *2.5.8 Hedef boyutu:* düğmeler ve alanlar en az 32 piksel yüksekliğindedir; daha küçük bağlantılar ve bir açıklamanın (i) simgesi en
     az 24 pikseldir ya da komşularına bu mesafeyi korur.
   - *3.2.6 Tutarlı yardım:* yardım ve belgeler her zaman aynı yerde, üst çubukta ve kullanıcı menüsündedir.
-  - *3.3.7 Yinelenen giriş:* ilk kurulum ve yeni proje adımları, geri döndüğünüzde girdiklerinizi korur; yalnızca yeni parola,
+  - *3.3.7 Yinelenen giriş:* ilk kurulum ve yeni proje adımları, geri döndüğünde girdiklerini korur; yalnızca yeni parola,
     doğrulamak için iki kez sorulur.
   - *3.3.8 Erişilebilir kimlik doğrulama:* oturum açmak bulmaca ya da hafıza testi gerektirmez. Parola yöneticileri kullanıcı adını,
     parolayı ve tek kullanımlık kodu doldurabilir, yapıştırmaya izin verilir; geçiş anahtarları ve e-postayla gönderilen oturum açma
@@ -96,21 +96,21 @@ sürümünde WCAG 2.2 ölçütlerini kapsayacak şekilde genişletildi. Tamamı 
 
 Bulgular deponun denetim belgesindedir (`docs/ACCESSIBILITY-AUDIT.md`).
 
-## Erişilebilirliği kendiniz denetleyin {#check-yourself}
+## Erişilebilirliği kendin denetle {#check-yourself}
 
 **WCAG** (W3C'nin Web Content Accessibility Guidelines yönergeleri), web yazılımını az gören kişiler, yalnızca klavye kullananlar, renk
 körü kişiler ve ekran okuyucu kullananlar için kullanılabilir kılan uluslararası standarttır. İsviçre standardı eCH-0059 buna dayanır.
-Engellerin çoğunu özel bir araç olmadan bulabilirsiniz:
+Engellerin çoğunu özel bir araç olmadan bulabilirsin:
 
-1. **Yalnızca klavye:** Fareyi bir kenara bırakın. <kbd>Tab</kbd> ve <kbd>Shift</kbd>+<kbd>Tab</kbd> denetimler arasında geçiş yapar,
+1. **Yalnızca klavye:** Fareyi bir kenara bırak. <kbd>Tab</kbd> ve <kbd>Shift</kbd>+<kbd>Tab</kbd> denetimler arasında geçiş yapar,
    <kbd>Enter</kbd> açar ya da etkinleştirir, <kbd>Esc</kbd> iletişim kutularını ve menüleri kapatır. Görünür bir odak çerçevesi her zaman
-   nerede olduğunuzu göstermeli ve hiçbir yerde takılıp kalmamalısınız.
+   nerede olduğunu göstermeli ve hiçbir yerde takılıp kalmamalısın.
 2. **Ekran okuyucu:** Windows'ta Ekran Okuyucu'yu <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Enter</kbd> ile, macOS'ta VoiceOver'ı
-   <kbd>Cmd</kbd>+<kbd>F5</kbd> ile başlatın; Linux'ta Orca'yı kullanın. Her düğme, alan ve ileti anlamlı bir adla okunmalıdır.
-3. **Yakınlaştırma ve dar pencereler:** %200'e yakınlaştırın (<kbd>Ctrl</kbd> ya da <kbd>Cmd</kbd> ve <kbd>+</kbd>) veya pencereyi çok
-   daraltın (320 piksel). Hiçbir şey kaybolmamalı, kesilmemeli ya da üst üste binmemelidir.
-4. **Otomatik tarama:** Ücretsiz tarayıcı uzantısı *axe DevTools*'u yükleyin, tarayıcının geliştirici araçlarında sekmesini açın ve
-   *Scan all of my page* seçeneğini seçin. Eksik adları, yetersiz kontrastı ve geçersiz ARIA'yı bulur.
+   <kbd>Cmd</kbd>+<kbd>F5</kbd> ile başlat; Linux'ta Orca'yı kullan. Her düğme, alan ve ileti anlamlı bir adla okunmalıdır.
+3. **Yakınlaştırma ve dar pencereler:** %200'e yakınlaştır (<kbd>Ctrl</kbd> ya da <kbd>Cmd</kbd> ve <kbd>+</kbd>) veya pencereyi çok
+   daralt (320 piksel). Hiçbir şey kaybolmamalı, kesilmemeli ya da üst üste binmemelidir.
+4. **Otomatik tarama:** Ücretsiz tarayıcı uzantısı *axe DevTools*'u yükle, tarayıcının geliştirici araçlarında sekmesini aç ve
+   *Scan all of my page* seçeneğini seç. Eksik adları, yetersiz kontrastı ve geçersiz ARIA'yı bulur.
 
 **Geliştiriciler için:** Otomatik denetim uçtan uca testlerle çalışır:
 
@@ -123,13 +123,13 @@ harekette hareket etmeyi sürdüren bir sayfa da öyle. İncelenip şimdilik kab
 `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json` dosyasında; her biri kural, sayfa, öğe, gerekçe ve planlanan düzeltmeyle
 listelenir. Birini düzelten değişiklik girdisini kaldırır, böylece liste yalnızca kısalır.
 
-Bir engel bulursanız [Geri bildirim ve iletişim](#feedback) bölümünde anlatıldığı gibi bildirin.
+Bir engel bulursan [Geri bildirim ve iletişim](#feedback) bölümünde anlatıldığı gibi bildir.
 
 ## Geri bildirim ve iletişim {#feedback}
 
-ContextIndex'te kullanması zor ya da imkânsız olan bir şey varsa bize bildirin. [ContextIndex deposunda](https://github.com/context-index/ContextIndex/issues)
-bir issue açın ve `accessibility` etiketini ekleyin. Sayfayı, ne yapmaya çalıştığınızı, ne olduğunu ve tarayıcınızla yardımcı
-teknolojinizi (örneğin *Firefox ile NVDA*) anlatın. Bir görevi engelleyen bir engel, bir görevi engelleyen diğer her hata gibi düzeltilir.
+ContextIndex'te kullanması zor ya da imkânsız olan bir şey varsa bize bildir. [ContextIndex deposunda](https://github.com/context-index/ContextIndex/issues)
+bir issue aç ve `accessibility` etiketini ekle. Sayfayı, ne yapmaya çalıştığını, ne olduğunu ve tarayıcınla yardımcı
+teknolojini (örneğin *Firefox ile NVDA*) anlat. Bir görevi engelleyen bir engel, bir görevi engelleyen diğer her hata gibi düzeltilir.
 
 ## İlgili sayfalar {#related}
 

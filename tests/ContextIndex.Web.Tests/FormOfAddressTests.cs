@@ -12,16 +12,15 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// Every language addresses the user informally (developer guide, Localization, "Translation rules"): du, tu, tú, εσύ, sen, and Arabic in
-/// the masculine singular second person. The languages are converted one by one: a language in <see cref="Converted"/> fails on every
-/// formal marker in its UI texts (<c>SharedResource</c>), API reference (<c>ApiDocs</c>), CLI reference texts and documentation pages; the
-/// others are counted (<see cref="Formal_markers_left_per_language"/>) and keep their current register (<see cref="TranslationStyleTests"/>)
-/// so that no page mixes both. German is checked in <see cref="LanguageTests"/>. While converting a language, set
-/// <c>CONTEXTINDEX_ADDRESS_LANGUAGES=fr,pt</c> to enforce it before it joins <see cref="Converted"/>.
+/// the masculine singular second person. Every language with formal markers is converted: a language in <see cref="Converted"/> fails on
+/// every formal marker in its UI texts (<c>SharedResource</c>), API reference (<c>ApiDocs</c>), CLI reference texts and documentation pages,
+/// and <see cref="Formal_markers_left_per_language"/> counts the markers per language. German is also checked in <see cref="LanguageTests"/>.
+/// While converting a new language, set <c>CONTEXTINDEX_ADDRESS_LANGUAGES=&lt;code&gt;</c> to enforce it before it joins <see cref="Converted"/>.
 /// </summary>
 public sealed partial class FormOfAddressTests
 {
     /// <summary>The languages whose texts are informal everywhere (German: <see cref="LanguageTests"/>).</summary>
-    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es", "fr", "el", "pt" };
+    public static readonly IReadOnlySet<string> Converted = new HashSet<string>(StringComparer.Ordinal) { "de", "it", "es", "fr", "el", "pt", "tr" };
 
     /// <summary>Environment variable with more languages to enforce (comma-separated) while they are being converted.</summary>
     public const string ExtraLanguagesVariable = "CONTEXTINDEX_ADDRESS_LANGUAGES";
@@ -110,6 +109,30 @@ public sealed partial class FormOfAddressTests
         "Inserisca", "Scelga", "Apra", "Esegua", "Aggiunga", "Attenda", "Definisca", "Scriva", "Faccia", "Chieda", "Prema", "Riavvii",
     ];
 
+    /// <summary>
+    /// Turkish formal imperatives (-In) of verbs whose stem ends in a consonant; the sen form is the stem (Seç, Aç, Kaydet, Git). They
+    /// are spelled like a genitive ("modelin"), so only verbs are listed, not words that are also nouns or adjectives ("sorun", "kesin",
+    /// "kalın", "satın"). The stems that end in a vowel take -yIn and are found by their ending (Tıklayın, Deneyin, Kullanmayın).
+    /// </summary>
+    private static readonly string[] TurkishImperatives =
+    [
+        "seçin", "açın", "edin", "girin", "çalıştırın", "bakın", "başlatın", "oluşturun", "verin", "kurun", "gönderin", "bırakın",
+        "kaldırın", "değiştirin", "kaydedin", "yapın", "tutun", "indirin", "düzeltin", "etkinleştirin", "aktarın", "silin", "yazın",
+        "yükseltin", "alın", "kapatın", "durdurun", "yapılandırın", "artırın", "belirtin", "başvurun", "basın", "karşılaştırın",
+        "yapıştırın", "geçin", "koyun", "çıkarın", "olun", "dağıtın", "bulun", "bildirin", "genişletin", "azaltın", "gösterin",
+        "yerleştirin", "getirin", "görün", "giderin", "yönlendirin", "geçirin", "boşaltın", "düşürün", "daraltın", "kısaltın", "yönetin",
+        "sayın", "sınırlandırın", "doldurun", "keşfedin", "bulundurun", "iletin", "gruplandırın", "paylaşın", "çağırın", "kılın",
+        "gevşetin", "önerin", "çekin", "çevirin", "değerlendirin", "anlatın", "gömün", "kaydolun", "birleştirin", "reddedin", "yazdırın",
+        "uzatın", "atın", "uzaklaştırın", "küçültün", "sürdürün", "gidin", "ayırın", "çizin", "dönüştürün", "sığdırın", "barındırın",
+        "dönün", "uyun", "yakınlaştırın", "eşleştirin", "türetin", "danışın", "döndürün",
+    ];
+
+    /// <summary>A Turkish word in lower case and with a capital first letter (İ for i, I for ı), without culture-dependent case folding.</summary>
+    private static string TurkishWords(string[] words) => string.Join("|", words.SelectMany(w => new[]
+    {
+        w, (w[0] switch { 'i' => "İ", 'ı' => "I", var c => char.ToUpperInvariant(c).ToString() }) + w[1..],
+    }).OrderByDescending(w => w.Length));
+
     private static string Imperatives(string[] words) =>
         SentenceStart + @"(?:(?-i:" + string.Join("|", words) + @")|(?-i:No|Não|Non|Nunca)\s+(?:(?:o|a|os|as|lo|la|los|las|le|les|lhe|lhes|se|me|nos|te|ti|ci|vi|gli|ne)\s+)?(?-i:" + string.Join("|", words.Select(w => w.ToLowerInvariant())) + @"))(?!\p{L})";
 
@@ -165,9 +188,16 @@ public sealed partial class FormOfAddressTests
         ],
         ["tr"] =
         [
-            new(@"(?<!\p{L})(?:siz|sizin|size|sizi|sizde|sizden|sizinle|kendiniz|kendinizi)(?!\p{L})", RegexOptions.IgnoreCase),
-            // Second person plural endings: projeniz, seçebilirsiniz, deneyiniz (not yalnız, yalnızca, deniz).
-            new(@"(?<!\p{L})(?!(?:yalnız|yalnızca|deniz|Deniz|Yalnız|Yalnızca)(?!\p{L}))\p{L}+(?:n[iıuü]z|s[iıuü]n[iıuü]z)\p{L}*(?!\p{L})"),
+            // The pronouns; not the English "size" of an anchor, a file name or a setting ("request-size-limits", "Maximum Pool Size").
+            new(@"(?<![\p{L}\-_.])(?<!Pool\s)(?:siz|sizin|size|sizi|sizde|sizden|sizinle|sizler|sizlere|sizce|sizinki)(?![\p{L}\-_=])", RegexOptions.IgnoreCase),
+            // Second person plural endings: projeniz, seçebilirsiniz, seçtiğiniz, deneyiniz (not yalnız, henüz, deniz, önizleme or
+            // English words such as tokenizer, organization; nor a suffix cited as a word: "-iniz").
+            new(@"(?<!\p{L})(?<!(?:^|[^\p{L}])-)(?!(?i:yalnız|henüz|deniz|önizle|mekaniz|senkroniz|organiz|recogniz|unrecogniz|tokeniz))\p{L}+(?:n[iıuü]z|s[iıuü]n[iıuü]z)\p{L}*(?!\p{L})"),
+            // -In imperatives of consonant stems: Seçin, Açın, Kaydedin, kontrol edin (not after an apostrophe: ContextIndex'in).
+            new(@"(?<![\p{L}'’])(?:" + TurkishWords(TurkishImperatives) + @")(?!\p{L})"),
+            // -yIn imperatives of vowel stems: Tıklayın, Deneyin, Bekleyin, Kullanmayın (not the genitives uzayın, düzeyin, olayın,
+            // onayın, adayın …; one-syllable words such as oyun, koyun, şeyin are too short to match).
+            new(@"(?<![\p{L}'’])\p{L}{2,}[aeıioöuü]y[ıiuü]n(?<!(?i:uzay|düzey|olay|onay|yüzey|aday|kolay|saray|alay|dikey|yatay|güney)[ıiuü]n)(?!\p{L})"),
         ],
         ["it"] =
         [
@@ -200,6 +230,13 @@ public sealed partial class FormOfAddressTests
         ("docs-site/i18n/pt/docusaurus-plugin-content-docs/current/cli/projects.md", "Use"),
         // GitHub's own English field "Use workflow from", quoted as it is shown.
         ("docs-site/i18n/pt/docusaurus-plugin-content-docs/current/developer-guide/contributing.md", "Use"),
+        // Windows' own Turkish wording, quoted as Windows shows it (a Control Panel link, the SmartScreen message).
+        ("docs-site/i18n/tr/docusaurus-plugin-content-docs/current/installation/uninstall.md", "Hesabınız"),
+        ("docs-site/i18n/tr/docusaurus-plugin-content-docs/current/installation/uninstall.md", "düzenleyin"),
+        ("docs-site/i18n/tr/docusaurus-plugin-content-docs/current/installation/windows.md", "bilgisayarınızı"),
+        // The English reason code "size" of the file limits (with binary, generated, encoding …), as the CLI prints it.
+        ("CLI 'Reasons: size (larger than the limit: raise it wit'", "size"),
+        ("docs-site/i18n/tr/docusaurus-plugin-content-docs/current/cli/reference.mdx", "size"),
     ];
 
     public static IEnumerable<string> EnforcedLanguages()
@@ -290,6 +327,19 @@ public sealed partial class FormOfAddressTests
     [InlineData("tr", "Projenizi seçin ve kaydedebilirsiniz.", true)]
     [InlineData("tr", "Size bir bağlantı gönderdik.", true)]
     [InlineData("tr", "Projeni seç; yalnızca yöneticiler görebilir.", false)]
+    [InlineData("tr", "Bir model seçin.", true)]
+    [InlineData("tr", "Ayarları kaydedin ve sunucuyu yeniden başlatın.", true)]
+    [InlineData("tr", "İndirin, ardından «Kaydet» düğmesine tıklayın.", true)]
+    [InlineData("tr", "Bu pencereyi kapatmayın.", true)]
+    [InlineData("tr", "Projeyi silmek istediğinizden emin misiniz?", true)]
+    [InlineData("tr", "Hoş geldiniz.", true)]
+    [InlineData("tr", "Bir model seç. Ayarları kaydet ve sunucuyu yeniden başlat. Bu pencereyi kapatma.", false)]
+    [InlineData("tr", "Projeyi silmek istediğinden emin misin? Hoş geldin.", false)]
+    [InlineData("tr", "Modelin adı, projenin sahibi ve sunucunun sürümü henüz görünmüyor; önizleme yalnızca yöneticilere açık.", false)]
+    [InlineData("tr", "Vektör uzayının boyutu, olayın düzeyi ve onayın durumu; ContextIndex'in sorun listesi.", false)]
+    [InlineData("tr", "`seçin` komutunu tokenizer ile çalıştır.", false)]
+    [InlineData("tr", "Asla \"siz\", \"-iniz\" veya \"-in\" emir kipleri kullanılmaz.", false)]
+    [InlineData("tr", "Kodu e-postanıza gönderdik.", true)]
     [InlineData("it", "Per continuare, scelga il Suo progetto.", true)]
     [InlineData("it", "Inserisca la chiave.", true)]
     [InlineData("it", "Seleziona il tuo progetto. Lei è qui. Confermi di nuovo l'uso. Attivi nelle ultime 24 ore.", false)]

@@ -9,9 +9,9 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// Style of the translations (docs/LOCALIZATION.md) in the UI texts (<c>SharedResource</c>), the API reference (<c>ApiDocs</c>) and
-/// the API reference viewer (<c>ScalarUi</c>): no English prose left untranslated, one form of address per language (with
-/// <see cref="FormOfAddressTests"/>), and the
-/// question marks and ellipsis of each language. <see cref="LanguageTests"/> checks keys, placeholders, plurals and German.
+/// the API reference viewer (<c>ScalarUi</c>): no English prose left untranslated and the
+/// question marks and ellipsis of each language. <see cref="LanguageTests"/> checks keys, placeholders, plurals and German;
+/// <see cref="FormOfAddressTests"/> checks the form of address.
 /// </summary>
 public sealed partial class TranslationStyleTests
 {
@@ -25,20 +25,7 @@ public sealed partial class TranslationStyleTests
         "cookie, api_key, oauth, anonymous", "4-bit K-quant", "you@example.com",
     };
 
-    /// <summary>
-    /// The informal form of address of the languages that are not converted yet (whole words): until its conversion, a language keeps
-    /// its current formal register in every text (the third person, εσείς, siz), so that no page mixes both. A converted language
-    /// (<see cref="FormOfAddressTests.Converted"/>) is checked the other way round by <see cref="FormOfAddressTests"/>.
-    /// </summary>
-    private static readonly Dictionary<string, Regex> OtherAddress = new(StringComparer.Ordinal)
-    {
-        ["tr"] = new(@"\b(?:sen|senin|sana|seni)\b", RegexOptions.IgnoreCase),
-    };
-
     public static TheoryData<string> Translations() => new(UiLanguages.All.Where(l => l.Code != UiLanguages.DefaultCode).Select(l => l.Code));
-
-    public static TheoryData<string> AddressLanguages() =>
-        new(OtherAddress.Keys.Where(code => !FormOfAddressTests.EnforcedLanguages().Contains(code, StringComparer.Ordinal)));
 
     private static Dictionary<string, string>? Load(string set, string code)
     {
@@ -94,16 +81,6 @@ public sealed partial class TranslationStyleTests
     public void The_untranslated_check_finds_english_sentences_but_not_names_and_code(string text, bool prose) =>
         Assert.Equal(prose, IsEnglishProse(text));
 
-    [Theory]
-    [MemberData(nameof(AddressLanguages))]
-    public void Each_language_addresses_the_user_in_one_way(string code)
-    {
-        var pattern = OtherAddress[code];
-        var findings = Values(code).Where(v => v.Set != "ScalarUi" && pattern.IsMatch(WithoutCode(v.Text)))
-            .Select(v => $"{v.Set} {v.Key}: '{pattern.Match(WithoutCode(v.Text)).Value}' in '{v.Text}'").ToList();
-        Assert.True(findings.Count == 0, $"{code}: other form of address:\n" + string.Join("\n", findings));
-    }
-
     [Fact]
     public void Spanish_questions_open_with_an_inverted_question_mark()
     {
@@ -150,8 +127,6 @@ public sealed partial class TranslationStyleTests
             .Select(v => $"{v.Set} {v.Key}: '{v.Text}'").ToList();
         Assert.True(findings.Count == 0, $"{code}: '...' instead of '…':\n" + string.Join("\n", findings));
     }
-
-    private static string WithoutCode(string text) => NotProse().Replace(text, "0");
 
     /// <summary>
     /// Never prose: code spans, URLs, &lt;tokens&gt;, placeholders ("{0}", "{1:N0}") and the syntax of plural arguments

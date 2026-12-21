@@ -46,7 +46,7 @@ Saklanan günlük kayıtlarında ara, en yenisi önce (next: sonraki sayfanın i
 | `traceId` | sorgu | dize | hayır |  | Yalnızca bu izin kayıtları (W3C iz kimliği): bir isteğin günlüğe yazdığı her şey. |
 | `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğinin kayıtları. |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcının kayıtları (kullanıcı kimliği; güvenlik günlüğünde aktörün adı da). |
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 | `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklerin kayıtları.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
 | `cursor` | sorgu | dize | hayır |  | Sayfalama imleci: imleci next olarak döndüren sayfadan sonraki daha eski kayıtlar. |
 | `pageSize` | sorgu | tam sayı (int32) | hayır | `100` | Sayfa başına kayıt.<br/>Aralık: 1 ile 500 arası. |
@@ -92,9 +92,9 @@ Canlı izleme: 'after' imlecinden sonraki kayıtlar (en yenisi önce) ve en yeni
 | `traceId` | sorgu | dize | hayır |  | Yalnızca bu izin kayıtları (W3C iz kimliği): bir isteğin günlüğe yazdığı her şey. |
 | `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğinin kayıtları. |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcının kayıtları (kullanıcı kimliği; güvenlik günlüğünde aktörün adı da). |
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 | `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklerin kayıtları.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
-| `after` | sorgu | dize | hayır |  | Zaten gösterilmiş en yeni kaydın imleci (önceki çağrının latest değeri); en yeni dosya için belirtmeyin. |
+| `after` | sorgu | dize | hayır |  | Zaten gösterilmiş en yeni kaydın imleci (önceki çağrının latest değeri); en yeni dosya için belirtme. |
 
 **Yanıtlar**
 
@@ -156,7 +156,7 @@ Bir klasörün (yerel, eşlenmiş sürücü veya UNC paylaşımı) yazılabilir 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `folder` | sorgu | dize | hayır |  | Mutlak klasör yolu (yerel, eşlenmiş sürücü veya UNC paylaşımı); varsayılan klasör için belirtmeyin. |
+| `folder` | sorgu | dize | hayır |  | Mutlak klasör yolu (yerel, eşlenmiş sürücü veya UNC paylaşımı); varsayılan klasör için belirtme. |
 
 **Yanıtlar**
 
@@ -199,7 +199,7 @@ Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için
 | `traceId` | sorgu | dize | hayır |  | Yalnızca bu izin kayıtları (W3C iz kimliği): bir isteğin günlüğe yazdığı her şey. |
 | `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğinin kayıtları. |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcının kayıtları (kullanıcı kimliği; güvenlik günlüğünde aktörün adı da). |
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 | `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklerin kayıtları.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
 | `format` | sorgu | dize, şu değerlerden biri: `jsonl`, `csv` | hayır | `jsonl` | Dışa aktarma biçimi.<br/>İzin verilen değerler:<br/>- `jsonl`: JSON Lines (satır başına bir kayıt)<br/>- `csv`: Elektronik tablolar için CSV |
 
