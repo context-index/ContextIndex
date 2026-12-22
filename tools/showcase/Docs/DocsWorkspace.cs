@@ -666,15 +666,34 @@ public sealed partial class DocsScenario
             }, pad: 20);
             await page.Keyboard.PressAsync("Escape");
             await page.Locator("[data-testid=folder-browse-dialog] [data-testid=folder-browse-location]").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+            // One question per step: the schedule, the database, the embedding model. Each step change scrolls the step to its top and
+            // focuses its heading (no outline after a click); the summary card names the choices kept so far.
             await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
-            await page.Locator("[data-testid=project-storage]").WaitForAsync();
+            await page.Locator("#wizard-step[data-step=schedule] [data-testid=project-schedule]").WaitForAsync();
             await SettleAsync(page);
-            await shots.PageAsync(page, variant, "projects/wizard-indexing", "/projects/new", new Regions
+            await shots.PageAsync(page, variant, "projects/wizard-schedule", "/projects/new", new Regions
             {
-                { "schedule", "#wizard-step > .ci-section:first-child" },
+                { "stepper", ".ci-stepper" },
+                { "schedule", "[data-testid=project-schedule]" },
+                { "choices", "[data-testid=wizard-summary-choices]" },
+                { "footer", ".ci-wizard-footer" },
+            });
+            await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
+            await page.Locator("#wizard-step[data-step=database] [data-testid=project-storage]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/wizard-database", "/projects/new", new Regions
+            {
                 { "database", "[data-testid=project-storage]" },
-                { "embedding", "[data-testid=project-embedding]" },
-            }, until: "[data-testid=project-storage]", below: 300, fade: true);
+                { "choices", "[data-testid=wizard-summary-choices]" },
+            });
+            await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
+            await page.Locator("#wizard-step[data-step=embedding] [data-testid=project-embedding]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/wizard-embedding", "/projects/new", new Regions
+            {
+                { "embedding", "[data-testid=project-embedding] [data-testid=embedding-default-group]" },
+                { "choices", "[data-testid=wizard-summary-choices]" },
+            }, until: "[data-testid=project-embedding] [data-testid=embedding-default-group]", below: 160, fade: true);
             await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
             await page.Locator("[data-testid=wizard-review]").WaitForAsync();
             await SettleAsync(page);

@@ -97,7 +97,11 @@ public sealed class ProjectDatabaseTests(ServerFixture fixture, PlaywrightFixtur
                 await Expect(remove).ToHaveCountAsync(count - 1);
             }
             await next.ClickAsync();
+            await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", "schedule");
+            await next.ClickAsync();
             await Page.GetByTestId("project-storage").GetByText("PostgreSQL", new() { Exact = true }).ClickAsync();
+            await next.ClickAsync();
+            await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", "embedding");
             await next.ClickAsync();
             await Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true }).ClickAsync();
 

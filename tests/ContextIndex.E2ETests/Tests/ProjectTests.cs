@@ -87,7 +87,67 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await AssertHealthyAsync();
     }
 
-    /// <summary>From the details step: removes the initial (empty) folder rows and walks through scheduling to the review step.</summary>
+    [Fact]
+    public async Task On_a_small_window_every_step_change_shows_the_new_question_from_its_top()
+    {
+        // Before: "Next" was pressed at the bottom of a long step and the page stayed scrolled down, so the schedule cards of the next
+        // step were out of view and their default was kept unnoticed. Reduced motion: the scroll is instant.
+        await Page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await Page.SetViewportSizeAsync(390, 700);
+        await GotoAsync("/projects/new");
+        await Page.EvaluateAsync("() => { window.__ciWizardShell = true; }");
+        await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Small Window");
+        var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
+        await next.ClickAsync();
+        await Expect(Page.GetByTestId("folders-code")).ToBeVisibleAsync();
+        var remove = Page.GetByRole(AriaRole.Button, new() { Name = "Remove folder" });
+        for (var count = await remove.CountAsync(); count > 0; count--)
+        {
+            await remove.First.ClickAsync();
+            await Expect(remove).ToHaveCountAsync(count - 1);
+        }
+        var step = Page.Locator("#wizard-step");
+
+        async Task ExpectQuestionAsync(string key, string question)
+        {
+            await Expect(step).ToHaveAttributeAsync("data-step", key);
+            var heading = step.GetByRole(AriaRole.Heading, new() { Name = question, Exact = true });
+            await Expect(heading).ToBeFocusedAsync();
+            await Expect(heading).ToBeInViewportAsync();
+            await Expect(step.Locator(".ci-radio-card").First).ToBeInViewportAsync(new() { Ratio = 1 });
+            // Not hidden under the sticky top bar.
+            var top = await heading.EvaluateAsync<double>("h => h.getBoundingClientRect().top");
+            var bar = await Page.Locator(".ci-shell-topbar").EvaluateAsync<double>("b => b.getBoundingClientRect().bottom");
+            Assert.True(top >= bar - 1, $"The heading starts at {top:0} px, under the top bar ending at {bar:0} px.");
+        }
+
+        async Task NextFromTheBottomAsync()
+        {
+            await Page.EvaluateAsync("() => window.scrollTo(0, document.documentElement.scrollHeight)");
+            Assert.True(await Page.EvaluateAsync<double>("() => window.scrollY") > 0, "The step is not longer than the window.");
+            await next.ClickAsync();
+        }
+
+        await NextFromTheBottomAsync();
+        await ExpectQuestionAsync("schedule", "When should this project be indexed?");
+        await NextFromTheBottomAsync();
+        await ExpectQuestionAsync("database", "Where should the knowledge of this project be stored?");
+        // Back and the stepper do the same.
+        await Page.EvaluateAsync("() => window.scrollTo(0, document.documentElement.scrollHeight)");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Back", Exact = true }).ClickAsync();
+        await ExpectQuestionAsync("schedule", "When should this project be indexed?");
+        await Page.Locator(".ci-step[data-ui-key=database] button").ClickAsync();
+        await ExpectQuestionAsync("database", "Where should the knowledge of this project be stored?");
+        // The summary card names the choices that are kept.
+        var summary = Page.GetByTestId("wizard-summary-choices");
+        await Expect(summary.Locator("[data-ui-key=schedule]")).ToHaveTextAsync("System default");
+        await Expect(summary.Locator("[data-ui-key=database]")).ToHaveTextAsync("SQLite");
+        // Only the page content changed: the shell was not loaded again.
+        Assert.True(await Page.EvaluateAsync<bool>("() => window.__ciWizardShell === true"));
+        await AssertHealthyAsync();
+    }
+
+    /// <summary>From the details step: removes the initial (empty) folder rows and walks through schedule, database and embedding model to the review step.</summary>
     private async Task WalkToReviewWithoutFoldersAsync()
     {
         var next = Page.GetByRole(AriaRole.Button, new() { Name = "Next", Exact = true });
@@ -99,8 +159,11 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
             await remove.First.ClickAsync();
             await Expect(remove).ToHaveCountAsync(count - 1);
         }
-        await next.ClickAsync();
-        await next.ClickAsync();
+        foreach (var step in new[] { "schedule", "database", "embedding", "review" })
+        {
+            await next.ClickAsync();
+            await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", step);
+        }
         await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true })).ToBeVisibleAsync();
     }
 

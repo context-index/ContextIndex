@@ -49,6 +49,12 @@
   <data name="StepReview" xml:space="preserve"><value>Review</value></data>
   <data name="StepRegisterServer" xml:space="preserve"><value>Register the server with your client</value></data>
   <data name="StepIndexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="StepSchedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="StepDatabase" xml:space="preserve"><value>Database</value></data>
+  <data name="StepEmbeddingModel" xml:space="preserve"><value>Embedding model</value></data>
+  <data name="WizardScheduleQuestion" xml:space="preserve"><value>When should this project be indexed?</value></data>
+  <data name="WizardDatabaseQuestion" xml:space="preserve"><value>Where should the knowledge of this project be stored?</value></data>
+  <data name="WizardEmbeddingQuestion" xml:space="preserve"><value>Which embedding model should this project use?</value></data>
   <data name="StepDetails" xml:space="preserve"><value>Details</value></data>
   <data name="StepCreateKey" xml:space="preserve"><value>Create an API key</value></data>
   <data name="SqliteProviderHint" xml:space="preserve"><value>Default, local, no server needed.</value></data>
