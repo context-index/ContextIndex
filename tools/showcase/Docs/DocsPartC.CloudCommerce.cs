@@ -55,6 +55,32 @@ public sealed partial class DocsPartC
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
                 await GotoAsync(page, "/admin/plugins/store");
+
+                // Not linked: the store entries show no download; the hint above the cloud store list and in the detail view says that
+                // downloads need the account link and offers it (owner order 2026-12-21).
+                await GuardAsync($"plugins/cloud-store-needs-link [{variant}]", async () =>
+                {
+                    const string hint = "[data-ui-id='admin.plugins.cloud.store.needs-link']";
+                    if (await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").CountAsync() == 0)
+                        await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
+                    await page.Locator($"{section} {hint}").WaitForAsync(new() { Timeout = 30_000 });
+                    await SettleAsync(page, 300);
+                    await DetailAsync(page, variant, "plugins/cloud-store-needs-link", $"{section} {hint}", new Regions
+                    {
+                        { "link", "[data-ui-id='admin.plugins.cloud.store.needs-link.link']" },
+                    }, pad: PanelPad);
+                    await page.Locator($"{StoreSection} [data-ui-id='admin.plugins.store.card'][data-ui-key='{DownloadsPlugin.Plugin.Id}'] [data-testid=plugin-store-card-open]").ClickAsync();
+                    const string detail = "dialog[data-testid=plugin-store-detail]";
+                    await page.Locator($"{detail} [data-ui-id='admin.plugins.store.detail.needs-link']").WaitForAsync(new() { Timeout = 30_000 });
+                    await SettleAsync(page, 300);
+                    await DetailAsync(page, variant, "plugins/store-detail-needs-link", detail, new Regions
+                    {
+                        { "hint", "[data-ui-id='admin.plugins.store.detail.needs-link']" },
+                    });
+                    await page.GetByTestId("plugin-store-detail-close").ClickAsync();
+                    await page.Locator(detail).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+                });
+
                 await page.Locator($"{section} [data-testid=plugin-cloud-link]").ClickAsync();
                 await page.Locator($"{section} [data-testid=plugin-cloud-pending]").WaitForAsync();
                 await SettleAsync(page, 300);

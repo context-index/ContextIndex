@@ -168,9 +168,11 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="UpdEnable">التحقق دوريًا</span> | مفعَّل (التثبيتات الجديدة) | | <span class="ci-ui" data-key="UpdEnableHint">مفعّل افتراضيًا. يتحقق الخادم من GitHub Releases بالفاصل الزمني المحدد، وعند إيقافه لا يُجري ContextIndex أي اتصال للتحديثات.</span> ويظل متوقفًا في التثبيت الذي رُقّي من إصدار كان التحقق فيه متوقفًا افتراضيًا. يكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق. |
 | 2 | <span class="ci-ui" data-key="UpdNotify">إشعار المسؤولين</span> | مفعَّل | | <span class="ci-ui" data-key="UpdNotifyHint">عند توفر إصدار أحدث: إشعار داخل التطبيق وعلامة في التنقل، إضافةً إلى رسائل البريد الإلكتروني وTelegram وwebhook وفق إعدادات الإشعارات. ويتيح الإشعار نفسه إيقاف ذلك.</span> للمسؤولين فقط، استنادًا إلى النتيجة المخزَّنة (دون اتصال بالشبكة). راجع [إيقاف إشعارات التحديثات](#turning-off-update-notifications). |
-| 3 | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span>، <span class="ci-ui" data-key="RnKindPrerelease">إصدار تجريبي</span> | <span class="ci-ui" data-key="UpdChannelHint">تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</span> |
+| 3 | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span>، <span class="ci-ui" data-key="RnKindPrerelease">إصدار تجريبي</span> | <span class="ci-ui" data-key="UpdChannelHint">تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط، لكنها تعرض أيضًا على التثبيت الذي يشغّل إصدارًا تجريبيًا الإصدارات التجريبية الأحدث إلى أن يُنشر إصدار نهائي أحدث. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">فاصل التحقق</span> | 24 ساعة | 6–168 ساعة | الفاصل الزمني بين عمليات التحقق الدوري. |
 | 5 | <span class="ci-ui" data-key="Save">حفظ</span> | | | في شريط الحفظ الذي يظهر بعد إجراء تغيير، بجانب <span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span>. يحفظ الإعدادات الأربعة جميعها: <span class="ci-ui" data-key="UpdSettingsSaved">حُفظت إعدادات التحديث.</span> |
+
+**التثبيت الذي يشغّل إصدارًا تجريبيًا** (مثل `0.9.0-beta.6`) تُعرض عليه أيضًا الإصدارات التجريبية الأحدث في القناة *مستقر*، ما دام لم يُنشر إصدار نهائي أحدث منه: فلا يظهر أبدًا على أنه محدَّث ما دام هناك إصدار بيتا أحدث (`0.9.0-beta.7`). ويتبع الإشعارُ ورسائلُ البريد الإلكتروني وTelegram وwebhook والتثبيتُ من التطبيق القاعدةَ نفسها. وبمجرد نشر إصدار نهائي أحدث، تعود القناة *مستقر* إلى عرض الإصدارات النهائية فقط.
 
 ## الترقية {#upgrading}
 
@@ -211,12 +213,14 @@ import Screenshot from '@site/src/components/Screenshot';
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. صفحة الإصدار التي تضم الحزمة الجديدة.
 2. الأوامر: نسخة احتياطية، ثم الحزمة الجديدة باستخدام مدير الحزم، مع زر للنسخ.
+3. <span class="ci-ui" data-key="UpdDocsLink">تعليمات الترقية</span>: قسم حزم التثبيت في صفحة [الترقية](../installation/upgrading#installer-packages)، في علامة تبويب جديدة.
 
 | الرسالة | السبب | الحل |
 |---|---|---|
@@ -328,18 +332,22 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-ui" data-key="UpdContainerDowngradeWarning">لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث.
 للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</span>
 
+فوق الأوامر تظهر العبارة <span class="ci-ui" data-key="UpdDocsHint">يتضمّن التوثيق التعليمات الكاملة، بما فيها النسخ الاحتياطي وطريقة الرجوع.</span> ويفتح الزر <span class="ci-ui" data-key="UpdDocsLink">تعليمات الترقية</span> القسم [الترقية: Docker](../installation/upgrading#docker) في علامة تبويب جديدة؛ أما مع حزم التثبيت فيفتح [الترقية: حزم التثبيت](../installation/upgrading#installer-packages). ولا يظهر أيٌّ منهما عندما يكون `ContextIndex:Documentation:BaseUrl` فارغًا.
+
 <Screenshot
   name="updates/container"
   alt="قسم الترقية داخل حاوية: أوامر Compose والتحذير من الرجوع إلى إصدار أقدم"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. أوامر Compose (وتليها أوامر Compose مع PostgreSQL وأمر docker run)، ولكل أمر زر للنسخ.
 2. التحذير من إعادة إنشاء الحاوية بوسم صورة أقدم في أي وقت.
+3. <span class="ci-ui" data-key="UpdDocsLink">تعليمات الترقية</span>: قسم Docker في صفحة [الترقية](../installation/upgrading#docker)، في علامة تبويب جديدة.
 
 ### الرسائل {#installation-messages}
 

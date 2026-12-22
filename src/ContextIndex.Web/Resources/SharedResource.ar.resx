@@ -333,7 +333,7 @@
   <data name="Item" xml:space="preserve"><value>العنصر</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>مثيل محلي</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>مركزي · مثيل الفريق</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>الملفات المتغيرة في كل تشغيل · آخر {0, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} · جميع المشاريع التي يمكنك قراءتها</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>الملفات المتغيرة في كل تشغيل · آخر {0, plural, zero {# تشغيل فيه تغييرات} one {تشغيل واحد فيه تغييرات} two {تشغيلين فيهما تغييرات} few {# تشغيلات فيها تغييرات} many {# تشغيلًا فيها تغييرات} other {# تشغيل فيها تغييرات}} · جميع المشاريع التي يمكنك قراءتها</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>إنتاجية الفهرسة</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>تقدم فهرسة {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>قيد التنفيذ</value></data>
@@ -2346,7 +2346,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>إيقاف إشعارات التحديثات</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>القناة</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط، لكنها تعرض أيضًا على التثبيت الذي يشغّل إصدارًا تجريبيًا الإصدارات التجريبية الأحدث إلى أن يُنشر إصدار نهائي أحدث. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>فاصل التحقق</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>س</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات التحديث.</value></data>
@@ -2357,6 +2357,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>الأوامر (ملفات Compose للإنتاج)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>لا يؤدي الرجوع إلى الإصدار السابق إلى التراجع عن ترحيلات قاعدة البيانات: استعد النسخة الاحتياطية المأخوذة قبل الترقية (راجع docs/UPGRADING.md). لا تحذف الترقية البيانات الدائمة أبدًا.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>لا تملك عملية الويب حق الوصول إلى مقبس Docker، لذا يعيد أحد المسؤولين إنشاء الحاوية.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>يتضمّن التوثيق التعليمات الكاملة، بما فيها النسخ الاحتياطي وطريقة الرجوع.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>تعليمات الترقية</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>لا يثبّت ContextIndex التحديثات داخل الحاوية: فالصورة للقراءة فقط، وملفات البرنامج التي تتغير داخل الحاوية تضيع عند إعادة إنشائها، فتعود الصورة القديمة إلى العمل دون أن يلاحظ أحد. غيّر وسم الصورة بدلًا من ذلك.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث. للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose مع PostgreSQL</value></data>
@@ -6994,6 +6996,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>ملفات Excel ‏(.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>الصور (.png، .jpg، .gif، .webp، .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>ملفات PDF</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>قراءة ملفات PDF في عملية منفصلة</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>عند التشغيل (الافتراضي): يقرأ قارئ PDF في ContextIndex Engine كل ملف PDF في عملية مستقلة بحدود للذاكرة والوقت والصفحات، فلا يستطيع ملف تالف أو ضار إيقاف ContextIndex. عند الإيقاف: يُستخدم القارئ السابق داخل ContextIndex، وهو بلا هذه الحماية، ويبقى متاحًا في هذا الإصدار فقط. أما الملفات المرفقة في المحادثة فتُقرأ دائمًا في عملية منفصلة. يؤدي التغيير إلى قراءة كل ملفات PDF المفهرسة من جديد.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>ملفات PowerPoint ‏(.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>ملفات Word ‏(.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>مصنف Excel</value></data>
@@ -7484,6 +7488,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>تم التأكيد: يواصل العمل دون اختبار</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>تواصل المكوّنات الإضافية غير المختبَرة عملها مع هذا الإصدار من ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>يتطلب تنزيل المكوّنات الإضافية من المتجر حسابًا في ContextIndex Cloud: اربط هذا الخادم بحساب أولًا.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>ربط الخادم بحساب قيد التنفيذ: وافق على الرمز المعروض ضمن ContextIndex Cloud لتنزيل المكوّنات الإضافية.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>شراء</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>تنزيل {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>يُنزَّل {0} {1} لإصدار ContextIndex {2} من ContextIndex Cloud، ويُتحقَّق منه وفق الكتالوج الموقَّع ثم يُثبَّت. ويحتاج إلى اعتمادك قبل أن يعمل.</value></data>

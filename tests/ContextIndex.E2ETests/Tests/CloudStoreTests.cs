@@ -101,13 +101,20 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
 
         var badge = Page.Locator("[data-ui-id='admin.plugins.store.card.test']");
         await Expect(badge).ToHaveCountAsync(0);
-        // Link: the code is shown; approving it in the cloud links the server without a reload.
-        await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();
+        // Not linked: the store entries show no download; one hint above the list says why and offers the same device-flow link.
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.refresh']").ClickAsync();
+        var linkHint = cloud.Locator("[data-ui-id='admin.plugins.cloud.store.needs-link']");
+        await Expect(linkHint).ToContainTextAsync("Downloading plugins from the store needs a ContextIndex Cloud account");
+        // Link from the hint: the code is shown (scrolled into view); approving it in the cloud links the server without a reload.
+        await linkHint.Locator("[data-ui-id='admin.plugins.cloud.store.needs-link.link']").ClickAsync();
         await Expect(cloud.GetByTestId("plugin-cloud-user-code")).ToHaveTextAsync("BCDF-GHJK");
+        await Expect(cloud.GetByTestId("plugin-cloud-pending")).ToBeInViewportAsync();
+        await Expect(linkHint).ToHaveAttributeAsync("data-state", "pending");
         await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.pending.approve']")).ToHaveAttributeAsync("href", FakeCloud.Origin + "/device?code=BCDF-GHJK");
         Fixture.Cloud.ApproveLink();
         await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Linked to owner@example.org", new() { Timeout = 15_000 });
         await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.sync']")).ToBeVisibleAsync();
+        await Expect(linkHint).ToHaveCountAsync(0);
         // An open switch shows its badge; a closed one shows none (sales are closed here).
         await Expect(cloud.GetByTestId("plugin-cloud-trials-open")).ToHaveTextAsync("Trials open");
         await Expect(cloud.GetByTestId("plugin-cloud-sales-open")).ToHaveCountAsync(0);

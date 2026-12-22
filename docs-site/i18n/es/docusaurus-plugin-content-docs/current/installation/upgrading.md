@@ -309,6 +309,21 @@ docker compose $F up -d
 
 Guarde los volcados fuera de los volúmenes de Docker.
 
+### Docker sin Compose {#docker-run}
+
+Un contenedor iniciado con `docker run` ([Inicio rápido](./docker#quick-start)) se vuelve a crear con la nueva etiqueta y las **mismas** opciones que antes (puertos, volúmenes, entorno); solo cambia la etiqueta:
+
+```bash
+docker pull ghcr.io/context-index/contextindex:<version>
+docker exec contextindex contextindex backup                # optional manual backup into the data volume
+docker stop contextindex && docker rm contextindex          # the volumes are kept
+# start it again with the SAME options as before (ports, volumes, environment), only the tag changes
+docker run -d --name contextindex --restart unless-stopped -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data -v contextindex-models:/data/models --read-only --tmpfs /tmp \
+  ghcr.io/context-index/contextindex:<version>
+docker logs -f contextindex                                 # shows the backup and the applied migrations
+```
+
 ### PostgreSQL en Docker: cambiar a un rol dedicado para la aplicación {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
 Los archivos complementarios actuales de Compose crean un **rol dedicado para la aplicación** cuando se inicializa un volumen de PostgreSQL (consulte

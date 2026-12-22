@@ -464,6 +464,10 @@ code `usage-statistics-not-sent`.
   `ContextIndex-UsageStatistics/1`. Le client n'envoie aucune localisation.
 - **Enregistrement** : lors du premier envoi, l'installation s'enregistre auprès du récepteur, qui lui attribue l'`installationId` et un secret ; chaque
   rapport est ensuite signé avec ce secret (HMAC-SHA-256). Lorsque le récepteur n'accepte plus la signature, ContextIndex se réenregistre.
+- **Preuve de travail** : lorsque le récepteur le demande, ContextIndex résout un petit calcul avant de s'enregistrer. Le récepteur envoie un
+  défi aléatoire ; ContextIndex cherche un nombre qui le résout et renvoie les deux. Il devient ainsi coûteux d'enregistrer des milliers
+  d'installations inventées ; un ordinateur courant y consacre moins d'une seconde, une seule fois. L'enregistrement contient uniquement le numéro de format (`schema`),
+  la version du produit (`productVersion`) et, lorsque le récepteur la demande, cette réponse (`pow`) : rien sur l'ordinateur ni sur l'utilisateur.
 - **Protection** : le hachage de chaque agrégat couvre ses compteurs et le hachage de l'agrégat précédent (une chaîne de hachage) ; un HMAC local utilisant une clé protégée
   par les clés Data Protection de l'installation détecte les modifications des agrégats enregistrés. Un client dont le code source est public ne peut pas être rendu
   totalement infalsifiable ; les vérifications du récepteur (signature par installation, identifiants de rapport comptés une seule fois, continuité de la chaîne, plausibilité et limites

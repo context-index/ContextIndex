@@ -16,10 +16,13 @@ namespace ContextIndex.UnitTests.Analyzers.Attachments;
 /// Right-to-left text of PDF files. The stored lines are what PdfPig returns for invented sentences that Microsoft Edge printed to PDF: visual order,
 /// Arabic in presentation forms (an editor shows them joined and reversed, as the PDF draws them). Every character is one glyph of the test file.
 /// </summary>
-public sealed class PdfRightToLeftTests
+public class PdfRightToLeftTests
 {
+    /// <summary>The previous in-process reader; <see cref="EnginePdfRightToLeftTests"/> runs the same cases with the engine's reader.</summary>
+    protected virtual AttachmentAnalyzerBase Analyzer { get; } = new PdfAttachmentAnalyzer();
+
     /// <summary>The text of a one-page PDF with these glyph lines, without the page header.</summary>
-    private static async Task<string[]> ExtractAsync(IReadOnlyList<IReadOnlyList<string>> lines, bool rightToLeft = false, double markOffset = 0)
+    private async Task<string[]> ExtractAsync(IReadOnlyList<IReadOnlyList<string>> lines, bool rightToLeft = false, double markOffset = 0)
     {
         var bytes = AttachmentFixtures.GlyphPdf(lines, rightToLeft, markOffset);
         var context = new AnalysisContext
@@ -32,7 +35,7 @@ public sealed class PdfRightToLeftTests
             RelativePath = "a.pdf", Extension = ".pdf", SizeBytes = bytes.Length, SourceKind = SourceKind.Documentation,
             OpenAsync = _ => Task.FromResult<Stream>(new MemoryStream(bytes, writable: false)),
         };
-        var result = await new PdfAttachmentAnalyzer().AnalyzeBinaryAsync(context, file, new BinaryAnalysisLimits(), TestContext.Current.CancellationToken);
+        var result = await Analyzer.AnalyzeBinaryAsync(context, file, new BinaryAnalysisLimits(), TestContext.Current.CancellationToken);
         Assert.False(result.Skipped);
         return result.Text.Split('\n').Skip(1).Where(l => l.Length > 0).ToArray();
     }

@@ -467,6 +467,10 @@ con el código `usage-statistics-not-sent`.
   `ContextIndex-UsageStatistics/1`. El cliente no envía la ubicación.
 - **Registro**: en el primer envío, la instalación se registra en el receptor, que emite el `installationId` y un secreto; a partir de entonces, cada
   informe se firma con ese secreto (HMAC-SHA-256). Cuando el receptor deja de aceptar la firma, ContextIndex se registra de nuevo.
+- **Prueba de trabajo**: cuando el receptor lo pide, ContextIndex resuelve un pequeño cálculo antes de registrarse. El receptor envía un
+  desafío aleatorio; ContextIndex busca un número que lo resuelva y devuelve ambos. Así resulta costoso registrar miles de instalaciones
+  inventadas; un ordenador habitual necesita menos de un segundo, una sola vez. El registro contiene únicamente el número de formato (`schema`),
+  la versión del producto (`productVersion`) y, cuando el receptor la pide, esta respuesta (`pow`): nada sobre el ordenador ni sobre el usuario.
 - **Protección**: el hash de cada grupo abarca sus contadores y el hash del grupo anterior (una cadena de hashes); un HMAC local con una clave protegida
   por las claves de Data Protection de la instalación detecta cambios en los grupos almacenados. Un cliente cuyo código fuente es público no puede hacerse
   completamente resistente a la manipulación; las comprobaciones del receptor (firma por instalación, id de informe contabilizados una sola vez, continuidad de la cadena, plausibilidad y límites
