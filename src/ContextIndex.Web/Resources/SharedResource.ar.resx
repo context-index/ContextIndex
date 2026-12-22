@@ -327,7 +327,7 @@
   <data name="Item" xml:space="preserve"><value>العنصر</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>مثيل محلي</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>مركزي · مثيل الفريق</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>الملفات المتغيرة في كل تشغيل · آخر {0, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلين} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}} · جميع المشاريع التي يمكنك قراءتها</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>الملفات المتغيرة في كل تشغيل · آخر {0, plural, zero {# تشغيل فيه تغييرات} one {تشغيل واحد فيه تغييرات} two {تشغيلين فيهما تغييرات} few {# تشغيلات فيها تغييرات} many {# تشغيلًا فيها تغييرات} other {# تشغيل فيها تغييرات}} · جميع المشاريع التي يمكنك قراءتها</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>إنتاجية الفهرسة</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>تقدم فهرسة {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>قيد التنفيذ</value></data>
@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>الأوامر (ملفات Compose للإنتاج)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>لا يؤدي الرجوع إلى الإصدار السابق إلى التراجع عن ترحيلات قاعدة البيانات: استعد النسخة الاحتياطية المأخوذة قبل الترقية (راجع docs/UPGRADING.md). لا تحذف الترقية البيانات الدائمة أبدًا.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>لا تملك عملية الويب حق الوصول إلى مقبس Docker، لذا يعيد أحد المسؤولين إنشاء الحاوية.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>يتضمّن التوثيق التعليمات الكاملة، بما فيها النسخ الاحتياطي وطريقة الرجوع.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>تعليمات الترقية</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>لا يثبّت ContextIndex التحديثات داخل الحاوية: فالصورة للقراءة فقط، وملفات البرنامج التي تتغير داخل الحاوية تضيع عند إعادة إنشائها، فتعود الصورة القديمة إلى العمل دون أن يلاحظ أحد. غيّر وسم الصورة بدلًا من ذلك.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث. للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose مع PostgreSQL</value></data>

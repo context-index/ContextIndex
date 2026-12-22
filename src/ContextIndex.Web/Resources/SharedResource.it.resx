@@ -327,7 +327,7 @@
   <data name="Item" xml:space="preserve"><value>Elemento</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Istanza locale</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Centralizzata · istanza di team</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>File modificati per esecuzione · {0, plural, one {ultima # esecuzione} other {ultime # esecuzioni}} · tutti i progetti leggibili</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>File modificati per esecuzione · {0, plural, one {ultima # esecuzione} other {ultime # esecuzioni}} con modifiche · tutti i progetti leggibili</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Throughput di indicizzazione</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Avanzamento dell'indicizzazione di {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>In corso</value></data>
@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandi (file Compose di produzione)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Il ritorno alla versione precedente non annulla le migrazioni del database: ripristinare il backup eseguito prima dell'aggiornamento (vedere docs/UPGRADING.md). I dati persistenti non vengono mai eliminati da un aggiornamento.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Il processo web non ha accesso al socket Docker; un amministratore ricrea il container.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>La documentazione contiene le istruzioni complete, con il backup e il modo per tornare indietro.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Istruzioni per l'aggiornamento</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex non installa aggiornamenti all'interno di un container: l'immagine è di sola lettura e i file del programma modificati in un container vanno persi quando il container viene ricreato, quindi verrebbe di nuovo eseguita, senza avviso, la vecchia immagine. Cambiare invece il tag dell'immagine.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Non ricreare mai il container con un tag dell'immagine precedente dopo un aggiornamento: la versione precedente rifiuta un database aggiornato da quella più recente. Per tornare indietro, ripristinare innanzitutto il backup eseguito prima dell'aggiornamento.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose con PostgreSQL</value></data>

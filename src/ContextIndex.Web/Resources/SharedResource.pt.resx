@@ -327,7 +327,7 @@
   <data name="Item" xml:space="preserve"><value>Item</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Instância local</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Central · instância de equipa</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Ficheiros alterados por execução · {0, plural, one {última # execução} other {últimas # execuções}} · todos os projetos que pode ler</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Ficheiros alterados por execução · {0, plural, one {última # execução} other {últimas # execuções}} com alterações · todos os projetos que pode ler</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Débito de indexação</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Progresso da indexação de {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>Em curso</value></data>
@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandos (ficheiros Compose de produção)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Reverter para a versão anterior não reverte as migrações da base de dados: restaure a cópia de segurança feita antes da atualização (consulte docs/UPGRADING.md). Os dados persistentes nunca são eliminados por uma atualização.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>O processo web não tem acesso ao socket do Docker; um administrador recria o contentor.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>A documentação contém as instruções completas, com a cópia de segurança e a forma de voltar atrás.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Instruções de atualização</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>O ContextIndex não instala atualizações dentro de um contentor: a imagem é só de leitura, e os ficheiros do programa alterados num contentor perdem-se quando este é recriado, pelo que a imagem antiga voltaria a ser executada sem aviso. Altere antes a etiqueta da imagem.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Nunca recrie o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de dados que a versão mais recente atualizou. Para voltar atrás, restaure primeiro a cópia de segurança feita antes da atualização.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose com PostgreSQL</value></data>
