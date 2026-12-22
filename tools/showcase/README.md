@@ -8,8 +8,8 @@
 
 The screenshots of the documentation site (`docs-site/`) come from the same real application, with real public example projects, real
 local chat models and real failure states. Every screenshot exists in the nine UI languages (en, de, fr, es, it, pt, tr, el, ar) and in
-the light and the dark theme (owner decision 2026-12-04), as `img/docs/<name>.<lang>.<theme>.webp` on the orphan branch
-`docs-screenshots`. ContextIndex's only theme is light; the dark theme is the Dark Mode plugin's, taken with the plugin's documentation
+the light and the dark theme (owner decision 2026-12-04), as `img/docs/<name>.<lang>.<theme>.webp` on the branch `work`
+of the images repository. ContextIndex's only theme is light; the dark theme is the Dark Mode plugin's, taken with the plugin's documentation
 stand-in `Docs/DocsDarkModePlugin.cs` (the same theme id, title and colour tokens). Every host of a run with dark variants offers the
 stand-in to the dark variants' browsers only (they carry the cookie `ci-docs-variant-theme=dark` and choose the dark theme before the
 first page, `ci-theme` in local storage), so the light variants show ContextIndex without a dark theme, exactly as before; the Dark Mode
@@ -17,7 +17,7 @@ page (`dark-mode/*`) offers it to every variant during its captures. The screens
 switch's "Dark theme" entry, its dialog and the one-time notice; `ScreenshotThemes.LightOnly` in `tools/media`) exist in light only, and
 the site shows their light image in both themes. The images are WebP quality 0.80, rendered at device scale
 factor 2; not in main), with its size and numbered marks in `docs-site/src/data/screenshots.json` on main. The generator writes the images
-into a worktree of that branch, `docs-site/screenshots` by default (`npm run fetch-screenshots -- --worktree` in `docs-site/`;
+into a clone of that branch, `docs-site/screenshots` by default (`npm run fetch-screenshots` in `docs-site/`;
 `--screenshots <dir>` for another one); commit them there, push the branch, then commit `screenshots.json` in main.
 
 **Prerequisites:** the .NET SDK of `global.json`; Playwright's Chromium (installed on the first capture run); a model cache for the

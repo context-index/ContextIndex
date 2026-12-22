@@ -563,8 +563,8 @@ Pour le propriétaire du dépôt, dans l'interface web de GitHub (*Paramètres* 
 une simulation.
 
 1. **Ensemble de règles de branches** `all-branches-pull-requests-only` (*Paramètres → Règles → Ensembles de règles → Nouvel ensemble de règles de branches*), *Actif*, liste de contournement
-   vide, cibles *Inclure toutes les branches* et *Exclure par motif* `dependabot/**`, `docs-screenshots` (les images du générateur de captures d'écran,
-   remplacées à chaque régénération) et `maintainer/**` (les branches de travail des mainteneurs ; elles n'atteignent tout de même `main`
+   vide, cibles *Inclure toutes les branches* et *Exclure par motif* `dependabot/**`
+   et `maintainer/**` (les branches de travail des mainteneurs ; elles n'atteignent tout de même `main`
    que par une pull request avec toutes les vérifications requises).
    Règles : *Restreindre les suppressions* ; *Exiger une pull request
    avant la fusion* avec *Approbations requises* à **0 tant qu'il n'y a qu'un seul mainteneur** (GitHub ne permet jamais aux auteurs d'approuver leur propre pull

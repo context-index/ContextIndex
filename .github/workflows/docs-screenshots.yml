@@ -7,8 +7,11 @@ name: Documentation screenshots
 # The documentation screenshots on GitHub-hosted Windows runners (tools/media/README.md, "Screenshots on GitHub Actions"): one job per
 # language and theme in parallel, each runs `media regenerate` for its own variants only, software rendering, as on the maintainers' PCs
 # (Windows: the published images were made on Windows; fonts and Arabic shaping stay the same). A final job merges the registry
-# fragments and pushes the images to the screenshot branch. The registry and the site metadata are never pushed: they are an artifact
-# for a pull request into main. Started by hand only; no stored secrets, only GITHUB_TOKEN, contents: write only in the merge job.
+# fragments. The images are in a repository of their own (context-index/contextindex-docs-screenshots, public): the jobs read the
+# generator's working set from its branch work, without a token. Nothing is pushed, neither to this repository nor to that one: the merge
+# job uploads the images the run changed (docs-screenshots-images; a maintainer publishes them with
+# scripts/docs-images/publish-run-images.mjs) and the registry with the site metadata (docs-screenshots-registry; for a pull request into
+# main). Started by hand only; no stored secrets, no write permission.
 on:
   workflow_dispatch:
     inputs:
@@ -33,16 +36,11 @@ on:
         type: choice
         options: [outdated, full]
         default: outdated
-      target:
-        description: "Screenshot branch the images are pushed to"
-        type: choice
-        options: [maintainer/docs-screenshots-trial, docs-screenshots]
-        default: maintainer/docs-screenshots-trial
 
 permissions:
   contents: read
 
-# One run at a time: two runs would push to the same branch.
+# One run at a time: two runs would start from the same images and overwrite each other's when they are published.
 concurrency:
   group: docs-screenshots
   cancel-in-progress: false
@@ -53,6 +51,9 @@ env:
   # No DPAPI logon session on a hosted runner: disposable keys for the fixture data, diagnostics in the log (tools/media/README.md).
   CONTEXTINDEX_SHOWCASE_EPHEMERAL_KEYS: "1"
   Logging__EventLog__LogLevel__Default: "None"
+  # The images repository and the branch with the generator's working set (tools/media MediaConfig.Screenshots).
+  IMAGES_URL: "https://github.com/context-index/contextindex-docs-screenshots.git"
+  IMAGES_BRANCH: "work"
 
 jobs:
   plan:
@@ -63,7 +64,6 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       ids: ${{ steps.plan.outputs.ids }}
       selection: ${{ steps.plan.outputs.selection }}
-      target: ${{ steps.plan.outputs.target }}
       seed: ${{ steps.plan.outputs.seed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,7 +78,6 @@ jobs:
           IN_IDS: ${{ inputs.ids }}
           IN_EXCLUDE: ${{ inputs.exclude }}
           IN_SELECTION: ${{ inputs.selection }}
-          IN_TARGET: ${{ inputs.target }}
         run: python3 scripts/ci/docs-screenshots-plan.py >> "$GITHUB_OUTPUT"
 
   # The admin, workspace and troubleshooting steps need the working installation of the models step (indexed example projects, the
@@ -200,25 +199,27 @@ jobs:
           Remove-Item "$env:RUNNER_TEMP\docs-work.tar", "$env:RUNNER_TEMP\docs-models.tar"
           git -C "$env:WORK\repos\eshop" rev-parse HEAD
           if ($LASTEXITCODE) { throw 'the cloned example projects are not usable' }
-      # The images of this language and theme from the screenshot branch: the previous images (comparison, preserved files) and the
-      # target of the run. Sparse: only *.<lang>.<theme>.webp is checked out.
-      - name: Check out this variant's images of the screenshot branch
+      # The images of this language and theme from the images repository: the previous images (comparison, preserved files) and the target
+      # of the run. Sparse and without the other blobs: only *.<lang>.<theme>.webp is downloaded (about 55 MB of 1 GB).
+      - name: Check out this variant's images of the images repository
         shell: pwsh
         env:
           LANG_CODE: ${{ matrix.lang }}
           THEME: ${{ matrix.theme }}
         run: |
-          # About 1 GB; a connection that hangs is given up after a minute and tried again (one of 18 jobs hit a timeout in the trial).
+          $images = 'docs-site/screenshots'
+          # A connection that hangs is given up after a minute and tried again (one of 18 jobs hit a timeout in the trial).
+          $slow = @('-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=60')
           foreach ($attempt in 1..4) {
-            git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch --no-tags --depth 1 origin +refs/heads/docs-screenshots:refs/heads/docs-screenshots
+            if (Test-Path $images) { Remove-Item -Recurse -Force $images }
+            git @slow clone --quiet --no-checkout --no-tags --depth 1 --single-branch --filter=blob:none --branch $env:IMAGES_BRANCH $env:IMAGES_URL $images
+            if (-not $LASTEXITCODE) { git -C $images sparse-checkout set --no-cone "/img/docs/**/*.$env:LANG_CODE.$env:THEME.webp" }
+            if (-not $LASTEXITCODE) { git @slow -C $images checkout --quiet $env:IMAGES_BRANCH }
             if (-not $LASTEXITCODE) { break }
-            if ($attempt -eq 4) { throw 'the screenshot branch could not be fetched' }
+            if ($attempt -eq 4) { throw "the branch $env:IMAGES_BRANCH of $env:IMAGES_URL could not be fetched (does it exist? tools/media/README.md, 'Screenshots on GitHub Actions')" }
             Start-Sleep -Seconds (20 * $attempt)
           }
-          git worktree add --no-checkout docs-site/screenshots docs-screenshots
-          git -C docs-site/screenshots sparse-checkout set --no-cone "/img/docs/**/*.$env:LANG_CODE.$env:THEME.webp"
-          git -C docs-site/screenshots checkout
-          "images of $env:LANG_CODE.$env:THEME on the branch: $((Get-ChildItem docs-site/screenshots/img -Recurse -File).Count)"
+          "images of $env:LANG_CODE.$env:THEME in the working set: $(@(Get-ChildItem "$images/img" -Recurse -File -ErrorAction SilentlyContinue).Count)"
       - name: Build the media tool and the screenshot generator
         run: |
           dotnet build tools/media/ContextIndex.Media -c Release
@@ -286,13 +287,11 @@ jobs:
           EXIT_CODE: ${{ steps.regenerate.outputs.exit }}
 
   merge:
-    name: Merge and push the images
+    name: Merge the results
     needs: [plan, shots]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.shots.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -306,7 +305,7 @@ jobs:
           pattern: shots-*
           path: ${{ runner.temp }}/fragments
       - name: Merge the registry and the site metadata, collect the images
-        run: python3 scripts/ci/docs-screenshots-merge.py --fragments "$RUNNER_TEMP/fragments" --images "$RUNNER_TEMP/branch" --lists "$RUNNER_TEMP/lists"
+        run: python3 scripts/ci/docs-screenshots-merge.py --fragments "$RUNNER_TEMP/fragments" --images "$RUNNER_TEMP/images"
       - name: Status of the merged registry
         continue-on-error: true
         run: |
@@ -324,40 +323,13 @@ jobs:
             tools/media/screenshots/SCREENSHOT_INDEX.md
             docs-site/src/data/screenshots.json
           retention-days: 30
-      # One commit per language on top of the target branch (or of docs-screenshots when the trial branch does not exist yet). Only the
-      # listed images are staged: the clone has no files checked out, its index is the branch's tree.
-      - name: Push the images
-        env:
-          TARGET: ${{ needs.plan.outputs.target }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          case "$TARGET" in
-            docs-screenshots) branch=docs-screenshots ;;
-            maintainer/docs-screenshots-trial) branch=maintainer/docs-screenshots-trial ;;
-            *) echo "unknown target branch"; exit 1 ;;
-          esac
-          repo="$RUNNER_TEMP/branch"
-          url="https://github.com/${GITHUB_REPOSITORY}.git"
-          base=docs-screenshots
-          if git ls-remote --exit-code --heads "$url" "refs/heads/$branch" > /dev/null; then base="$branch"; fi
-          git -C "$repo" init -q
-          git -C "$repo" fetch -q --no-tags --depth 1 --filter=blob:none "$url" "+refs/heads/$base:refs/remotes/origin/base"
-          git -C "$repo" reset -q --soft origin/base
-          git -C "$repo" read-tree origin/base
-          git -C "$repo" config user.name "github-actions[bot]"
-          git -C "$repo" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          commits=0
-          for list in "$RUNNER_TEMP"/lists/*.list; do
-            [ -e "$list" ] || continue
-            lang=$(basename "$list" .list)
-            GIT_LITERAL_PATHSPECS=1 git -C "$repo" add --pathspec-from-file="$list"
-            if git -C "$repo" diff --cached --quiet; then echo "$lang: no image changed"; continue; fi
-            echo "$lang: $(git -C "$repo" diff --cached --name-only | wc -l) images"
-            git -C "$repo" commit -q -m "Documentation screenshots ($lang) from run $GITHUB_RUN_ID of $GITHUB_SHA"
-            commits=$((commits + 1))
-          done
-          if [ "$commits" = 0 ]; then echo "nothing to push"; exit 0; fi
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          echo "::add-mask::$auth"
-          git -C "$repo" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push -q "$url" "HEAD:refs/heads/$branch"
-          echo "pushed $commits commit(s) to $branch (base $base): $(git -C "$repo" rev-parse HEAD)"
+      # Only the images this run changed, with a manifest (run, commit, files and checksums per language), never the whole set.
+      # scripts/docs-images/publish-run-images.mjs puts them into a clone of the images repository; a maintainer pushes.
+      - name: Upload the changed images
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-screenshots-images
+          path: ${{ runner.temp }}/images
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

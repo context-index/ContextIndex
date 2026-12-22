@@ -58,7 +58,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 | `src/theme/` | امتدادان للسمة: `Navbar` (الشريط العلوي للموقع، وتبويبات الأقسام التي تبقى ظاهرة أثناء تمرير الصفحة، والبحث) و`Footer` (تذييل الموقع) |
 | `src/pages/` | الصفحة الرئيسية؛ ويُعاد توجيه `/docs` إليها |
 | `src/data/screenshots.json` | يكتبه مولّد لقطات الشاشة: حجم كل لقطة شاشة ونوعها وعلاماتها المرقّمة. لا تعدّله يدويًا أبدًا. |
-| `screenshots/` | يتجاهله Git، ويلزم للعمل على لقطات الشاشة فقط: صور المولّد التي تُجلب من الفرع `docs-screenshots` (راجع [أين تُحفظ الصور](#where-the-images-live)) |
+| `screenshots/` | يتجاهله Git، ويلزم للعمل على لقطات الشاشة فقط: صور المولّد في نسخة من الفرع `work` في مستودع الصور (راجع [أين تُحفظ الصور](#where-the-images-live)) |
 | `scripts/` | يضم فيما يضم فحوص لقطات الشاشة `check-screenshots.mjs` و`check-built-images.mjs`، وكذلك `fetch-screenshots.mjs` (راجع [أين تُحفظ الصور](#where-the-images-live)) |
 | `static/img/brand/` | نسخ من الشعارات الموجودة في `docs/brand` |
 
@@ -116,7 +116,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | مجلد العمل: أدلة البيانات، ونسخ مستودعات المشاريع النموذجية، واللقطات الخام (`docs-captures`). القيمة الافتراضية `artifacts/docs-screenshots` (يتجاهلها Git). |
 | `--cache <dir>` | ذاكرة التخزين المؤقت للنماذج (نموذج التضمين ونماذج المحادثة، وتُحتفظ بها بين التشغيلات). القيمة الافتراضية `<work>/cache`. |
 | `--site <dir>` | موقع التوثيق. القيمة الافتراضية `docs-site`: تُكتب الأحجام والعلامات في `src/data/screenshots.json`. |
-| `--screenshots <dir>` | نسخة العمل المستخرجة من الفرع `docs-screenshots`، وفيها تُكتب الصور (`<dir>/img/docs`). القيمة الافتراضية `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--screenshots <dir>` | النسخة المحلية من مستودع الصور (الفرع `work`)، وفيها تُكتب الصور (`<dir>/img/docs`). القيمة الافتراضية `<site>/screenshots` (`npm run fetch-screenshots`). |
 | `--langs a,b` | تشغيل بعض لغات المنتج التسع فقط (`en`، `de`، `fr`، `es`، `it`، `pt`، `tr`، `el`، `ar`). يُحتفظ بصور اللغات الأخرى ومدخلاتها في JSON. دون هذا الخيار تُشغَّل كل اللغات. |
 | `--docs-steps a,b` | تشغيل بعض الخطوات فقط، بهذا الترتيب: `setup`، `models`، `admin` (بقية دليل المستخدم والإدارة، على نسخة من بيانات `models`)، `workspace` (جزء مساحة العمل من دليل المستخدم، على بيانات `models`)، `troubleshooting`. تحتاج `admin` و`workspace` إلى مجلد عمل سبق تشغيل `models` فيه. دون هذا الخيار تُشغَّل كل الخطوات. تُحتفظ بلقطات الخطوات الأخرى ومدخلاتها في JSON. |
 | `--reuse-data` | الاحتفاظ بالمشاريع النموذجية المفهرسة من التشغيل السابق بدلًا من فهرستها مجددًا (لأعمال الالتقاط والقوالب). |
@@ -153,8 +153,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `npm run check-images` | يتحقق من دون بناء أن كل صفحة لا تذكر إلا لقطات شاشة مسجّلة لها صور. يقارن `-- --images <dir>` مجلدًا بالبصمات الرقمية المسجّلة، ويبحث `-- --remote` عن الصور في وسوم مستودع الصور. |
 | `npm run check-built-images` | يفتح خمس صفحات من البناء المكتمل في Chrome، إحداها بالعربية وبالسمة الداكنة، ويتحقق من تحميل صورها. |
 | `npm run check-screenshots` | يحصي لقطات الشاشة التي يعرضها كل إصدار قبل كل بناء للنشر. |
-| `npm run fetch-screenshots` | نسخة من صور المولّد (`img/docs` في الفرع `docs-screenshots`) في `docs-site/screenshots/`، لمعاينة اللقطات الجديدة قبل نشرها: فما دام المجلد موجودًا يعرضها خادم التطوير في *الإصدار القادم*. ويستخدم الفرع المحلي إن كان متقدّمًا. الخيارات: `--remote`، `--branch`، `--depth 1`، `--ref <ref>`. |
-| `npm run fetch-screenshots -- --worktree` | شجرة عمل Git (worktree) للفرع، يستخدمها المولّد: ثبّت الصور الجديدة فيها. |
+| `npm run fetch-screenshots` | صور المولّد: ينسخ الأمر الفرع `work` من مستودع الصور إلى `docs-site/screenshots/`، أو يحدّث النسخة الموجودة، لمعاينة اللقطات الجديدة قبل نشرها: فما دام المجلد موجودًا يعرضها خادم التطوير في *الإصدار القادم*. ويكتب المولّد صوره في هذا المجلد؛ ثبّتها فيه. وتبقى تثبيتاتك المحلية محفوظة. الخيارات: `--branch`، `--repo <url>`، `--depth <n>`. |
 
 يشغّل سير العمل `.github/workflows/docs-site.yml` هذه الفحوص، ويبني جميع اللغات، وينشر الموقع على GitHub Pages ما دام المستودع عامًا.
 أما في طلب السحب فيكتفي بالبناء والفحص.
@@ -179,7 +178,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 3. شغّل خطوتك فقط: `--docs-steps <step>`. يدمج المولّد مدخلاتها في `src/data/screenshots.json` ويترك المدخلات الأخرى دون تغيير.
 4. استخدم الصورة عبر `<Screenshot name="<area>/<shot>" marks={…} />` واشرح كل رقم في قائمة مرقّمة أسفلها.
 5. افحص نسخ كل صورة (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) قبل تثبيت تغييراتها: تُثبَّت الصور في `docs-site/screenshots`
-   (الفرع `docs-screenshots`)، ويُثبَّت `screenshots.json` في main؛ وادفع الفرع أولًا.
+   (الفرع `work` في مستودع الصور)، ويُثبَّت `screenshots.json` في main؛ وادفع الفرع أولًا.
 
 عند العمل على القوالب، يعيد `--compose-only --only <area>/` تصيير الصور من اللقطات خلال ثوانٍ. قالب التركيب هو
 `tools/showcase/templates/docs/shot.html`، ويصيّره `Docs/DocsComposer.cs` ثم يُرمَّز بتنسيق WebP

@@ -11,8 +11,7 @@ from those constants (an input value never reaches the output as it was given):
   IN_IDS        comma list of screenshot ids; an entry ending in "/" or "-" is a prefix; empty: every screenshot
   IN_EXCLUDE    comma list like IN_IDS; the words "gpu" and "postgres" stand for the groups below
   IN_SELECTION  outdated (outdated, failed and missing variants) or full (every selected variant)
-  IN_TARGET     the screenshot branch the images go to (TARGETS)
-Writes key=value lines for $GITHUB_OUTPUT to stdout (matrix, ids, selection, target, seed, count) and a summary to stderr.
+Writes key=value lines for $GITHUB_OUTPUT to stdout (matrix, ids, selection, seed, count) and a summary to stderr.
 Usage: python3 scripts/ci/docs-screenshots-plan.py >> "$GITHUB_OUTPUT"
 """
 import json
@@ -24,8 +23,6 @@ import sys
 REGISTRY = pathlib.Path("tools/media/screenshots/screenshots.registry.json")
 THEMES = ("light", "dark")
 SELECTIONS = ("outdated", "full")
-# The real branch and the trial branch (the branch ruleset admits pushes without a pull request only to docs-screenshots and maintainer/**).
-TARGETS = ("maintainer/docs-screenshots-trial", "docs-screenshots")
 # Screenshots that show the GPU of the generating machine (the ai-models pages: accelerators, layers on the GPU, the GPU panel) or a chat
 # answer of a local model on the GPU with its accelerator and speed (tools/showcase/README.md, owner decision 2026-12-16). A hosted
 # runner has no GPU: these would show the CPU. Conservative: every chat screenshot is in the group.
@@ -95,11 +92,8 @@ def main():
     if not themes or len(themes) != len(set(items("IN_THEMES"))):
         fail("IN_THEMES: use light, dark or both")
     selection = next((s for s in SELECTIONS if s == os.environ.get("IN_SELECTION", "")), None)
-    target = next((t for t in TARGETS if t == os.environ.get("IN_TARGET", "")), None)
     if selection is None:
         fail("IN_SELECTION: use " + " or ".join(SELECTIONS))
-    if target is None:
-        fail("IN_TARGET: use " + " or ".join(TARGETS))
 
     include = filters("IN_IDS", shots, groups=False)
     exclude = filters("IN_EXCLUDE", shots, groups=True)
@@ -118,11 +112,10 @@ def main():
     print(f"matrix={json.dumps({'include': pairs}, separators=(',', ':'))}")
     print(f"ids={','.join(selected)}")
     print(f"selection={selection}")
-    print(f"target={target}")
     print(f"seed={'true' if seed else 'false'}")
     print(f"count={variants}")
     print(f"{len(selected)} of {len(shots)} screenshots ({len(shots) - len(selected)} excluded), {len(pairs)} jobs "
-          f"({','.join(languages)} x {','.join(themes)}), at most {variants} variants, selection {selection}, target {target}, "
+          f"({','.join(languages)} x {','.join(themes)}), at most {variants} variants, selection {selection}, "
           f"models step seed {'yes' if seed else 'no'}", file=sys.stderr)
 
 

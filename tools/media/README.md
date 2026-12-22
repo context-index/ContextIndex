@@ -53,7 +53,7 @@ Every command that writes something has `--dry-run`.
 
 `regenerate` options: `--work` is the generator's work folder (data directories, clones, raw captures; the workspace, admin and
 troubleshooting steps need the models step's installation in it), `--cache` the model cache (shared read-only), `--target` the checkout
-of the screenshot branch (default `docs-site/screenshots`, made by `npm run fetch-screenshots -- --worktree` in `docs-site/`), `--metadata`
+of the images repository (default `docs-site/screenshots`, made by `npm run fetch-screenshots` in `docs-site/`), `--metadata`
 the site metadata (default `docs-site/src/data/screenshots.json`), `--staging` the staging folder (default `<work>/media-staging`).
 
 ## Full regeneration
@@ -125,8 +125,10 @@ foreach ($shot in $registry.shots) {
 `.github/workflows/docs-screenshots.yml` generates the screenshots on GitHub-hosted runners instead of a maintainer's PC: one job per
 language and theme (nine languages × two themes = 18 jobs) runs `media regenerate` for its own variants, software rendering on
 `windows-latest` (the published images were made on Windows: fonts and Arabic shaping stay the same). It is started by hand only (*Actions* → *Documentation
-screenshots* → *Run workflow*, or `gh workflow run docs-screenshots.yml -f languages=ar -f themes=light`), uses no stored secrets, and
-never writes to `main`.
+screenshots* → *Run workflow*, or `gh workflow run docs-screenshots.yml -f languages=ar -f themes=light`), uses no stored secrets, holds no write
+permission and pushes nothing: the images and the registry are artifacts of the run. The images live in the public repository
+`context-index/contextindex-docs-screenshots`, never on a branch of this one (a `git clone` would download them). Its branch `work` is
+the generator's working set and has to exist before the first run (`docs-site/README.md`, "Screenshots", "Creating the branch `work`").
 
 | Input | Meaning |
 |---|---|
@@ -134,18 +136,22 @@ never writes to `main`.
 | `ids` | only these screenshots; an entry ending in `/` or `-` is a prefix |
 | `exclude` | screenshots to leave out, same form; `gpu` and `postgres` are the groups a hosted runner cannot take (below) |
 | `selection` | `outdated` (outdated, failed and missing variants, the default) or `full` (every selected variant) |
-| `target` | the branch the images go to: `maintainer/docs-screenshots-trial` (default) or `docs-screenshots` |
 
 1. **plan** checks every input against the registry or an allow-list (`scripts/ci/docs-screenshots-plan.py`) and plans the jobs.
 2. **seed** runs the models step once (example projects cloned and indexed, embedding and chat models) and hands its work folder and
    the models (about 3 GB) to every job as artifacts kept for one day.
-3. **shots** (one job per language and theme): checks out only its images of the screenshot branch (sparse), runs `regenerate`, and uploads a
+3. **shots** (one job per language and theme): checks out only its images of the branch `work` of the images repository (sparse, no token), runs `regenerate`, and uploads a
    fragment (changed images, its registry and site metadata, `regenerate.log`, the run journal). A job with failed variants is red; its
    good images are still merged, a failed variant keeps its published image (status `failed`, or `valid` when that image still fits the
    sources, as in a `full` run).
 4. **merge** (`scripts/ci/docs-screenshots-merge.py`) takes the registry lines and site metadata of each fragment's language and theme,
-   prints `media status`, pushes one commit per language to the target branch and uploads the artifact `docs-screenshots-registry`
-   (registry, index, site metadata): **commit those three files in a pull request into `main`**, the workflow does not.
+   prints `media status` and uploads two artifacts:
+   - `docs-screenshots-images` (7 days): only the images the run changed, with `manifest.json` (run, commit, checksums per language).
+     Put them on the branch `work` and push it:
+     `node scripts/docs-images/publish-run-images.mjs --run <run id> --repo docs-site/screenshots`. It prints the `git push` command.
+   - `docs-screenshots-registry` (30 days: registry, index, site metadata): **commit those three files in a pull request into `main`**.
+
+   Publish both, or the registry and the working set disagree and the next run compares with the wrong images.
 
 **Not taken on hosted runners** (default `exclude`; take them on a PC with a GPU and a PostgreSQL 18 server with pgvector):
 
@@ -157,8 +163,7 @@ never writes to `main`.
   `projects/change-database`. The runner image has PostgreSQL 17 without pgvector; without a server the database pages show an empty form.
 
 **Limits** (GitHub documentation, December 2026): a standard Windows runner of a public repository has 4 CPUs, 16 GB of memory and 14 GB of
-guaranteed disk; at most 20 jobs run at the same time on the Free plan, and one job may run 6 hours. The trial branch is named
-`maintainer/…` because the branch rules admit direct pushes only to `docs-screenshots` and `maintainer/**`. The matrix runs at most 12 jobs
+guaranteed disk; at most 20 jobs run at the same time on the Free plan, and one job may run 6 hours. The matrix runs at most 12 jobs
 at a time (`max-parallel`), so that CI and releases keep runners.
 
 **Measured** (trial of 2026-12-19, `full`, 360 screenshots per pair): seed 26 to 41 minutes (the hosted machines differ in speed), each language and theme 21 to
@@ -237,8 +242,8 @@ regenerates every outdated asset once, when the features have settled.
 `media regenerate` plans the fewest generator runs that produce exactly the selected variants (grouped by capture step and action; a
 selection that is not a full language × theme product is split per language, so nothing outside the selection is generated) and runs
 `tools/showcase --scenario docs --docs-steps <step> --langs … --themes … --only <names>` for each. The generator writes into a
-**staging folder**, never into the published images, and compares every new image with the previous one (taken from the
-`docs-screenshots` branch) pixel by pixel in the browser (`--compare-with`; a channel difference above 10 of 255 counts, at most 0.05 % of
+**staging folder**, never into the published images, and compares every new image with the previous one (as committed in
+the clone of the images repository) pixel by pixel in the browser (`--compare-with`; a channel difference above 10 of 255 counts, at most 0.05 % of
 the pixels may differ). Then:
 
 - **no meaningful visual change**: the old file and its checksum stay (`preserved`); the fingerprint is updated;
@@ -248,10 +253,10 @@ the pixels may differ). Then:
   with the reason; the next `--outdated` run retries it, or `--retry-failed` repeats only the failures of the last run;
 - the rest is `skipped` (counted in the report).
 
-The site metadata (`docs-site/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
-screenshot branch and the registry, index and metadata on the working branch (see *Storage*).
+The site metadata (`docs-site/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images in the
+clone of the images repository (branch `work`) and the registry, index and metadata on the working branch (see *Storage*).
 
-The documentation site does not read that branch: its pages link the published images in their own repository, at the tag named in
+The documentation site does not read that branch: its pages link the published images of the same repository, at the tag named in
 `docs-site/docs-images.config.json`. Only variants that are `valid` in the registry are shown and published. Publishing a set:
 `docs-site/README.md`, "Screenshots" (`scripts/check-docs-images.mjs`, `scripts/docs-images/`).
 
@@ -440,10 +445,10 @@ else), and the long parts (feature details, flag reason chains, translation cont
 them. The data comes from the database; besides it the viewer reads the `data-ui-id` values in the markup and the resource files (the
 database keeps only hashes of the translations; `--no-strings` skips them, and with them the glossary findings).
 
-**Screenshot thumbnails** come from the `docs-screenshots` branch: `--images <dir>` (a checkout, as made by
-`npm run fetch-screenshots -- --worktree` in `docs-site/`; default `docs-site/screenshots` when it exists), `--images-ref <rev>`, or else the
-local or `origin/` branch `docs-screenshots`, read with Git without a checkout (served mode only; `--no-images` turns it off). A static
-report links the images relative to its own folder (`--images`), so keep it next to the checkout; without images the viewer shows a
+**Screenshot thumbnails** come from the images repository: `--images <dir>` (a clone, as made by
+`npm run fetch-screenshots` in `docs-site/`; default `docs-site/screenshots` when it exists), or `--images-ref <rev>`, a revision of that
+clone read with Git (served mode only; `--no-images` turns the images off). A static
+report links the images relative to its own folder (`--images`), so keep it next to the clone; without images the viewer shows a
 placeholder. The image picker in the header chooses the language and theme of the thumbnails (by default the page's theme).
 
 ## Translation catalog

@@ -204,6 +204,9 @@ public sealed class MemoryFiles(IDictionary<string, string>? files = null, strin
 
 public static class Git
 {
+    /// <summary>Whether the folder is the top of a clone or a worktree (Git itself would answer for the repository around the folder).</summary>
+    public static bool IsCheckout(string directory) => Path.Exists(Path.Combine(directory, ".git"));
+
     /// <summary>Runs git in the repository and returns its standard output; a non-zero exit code throws with its error output.</summary>
     public static string Run(string repository, params string[] arguments)
     {
