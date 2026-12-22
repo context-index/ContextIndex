@@ -44100,7 +44100,7 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (58)
+### Pages whose features changed since the page was last edited (56)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
@@ -44145,7 +44145,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/api-analytics` (3): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/chat-analytics` (2): admin.ai-models: sources, settings; chat: sources, settings
 - `user-guide/graph-explorer` (2): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings
-- `user-guide/indexing-jobs` (7): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; chat.log.answer.tool-calls: sources, strings; developers.credentials: strings; layout.top-bar.indexing: sources, strings; layout.top-bar.indexing.panel: sources, strings
+- `user-guide/indexing-jobs` (9): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; chat.log.answer.tool-calls: sources, strings; developers.credentials: strings; home.throughput: sources, strings; layout.top-bar.indexing: sources, strings; layout.top-bar.indexing.panel: sources, strings; operations.indexing: sources, strings
 - `user-guide/integrations` (1): admin.ai-models: sources, settings
 - `user-guide/interface` (10): account.setup.models: sources, strings; admin.ai-models: sources, settings; chat.composer.attachments.add-file: sources, strings; chat.composer.attachments.add-image: sources, strings; chat.log.answer.attribution: sources, strings; chat.log.answer.source-cards: sources, strings; config.documentation: sources, settings; config.documentation.base-url: sources, settings; layout.top-bar.help: sources, settings; layout.top-bar.help.page-map: sources, settings
 - `user-guide/knowledge-explorer` (2): admin.ai-models: sources, settings; chat.log.answer.source-cards: sources, strings
@@ -44154,8 +44154,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/models-and-embeddings` (11): account.setup.models: sources, strings; account.setup.models.embedding: sources, strings; admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.ai-models.download-row.limits: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.pipeline: sources, settings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; config.chat: sources, settings; config.models: sources, settings
 - `user-guide/my-notifications` (1): admin.users.accounts.delete: sources, strings
 - `user-guide/my-usage` (4): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings; chat: sources, settings
-- `user-guide/operations-dashboard` (1): admin.ai-models: sources, settings
-- `user-guide/overview` (3): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings; chat.log.answer.source-cards: sources, strings
 - `user-guide/projects` (10): account.setup.models: sources, strings; account.setup.models.embedding: sources, strings; admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.status: sources, strings; admin.database: sources, settings; chat.composer.attachments.add-file: sources, strings; chat.composer.attachments.add-image: sources, strings; chat.welcome.mode-cards: sources, strings
 - `user-guide/release-notes` (2): chat.log.answer.attribution: sources, strings; chat.log.answer.source-cards: sources, strings
 - `user-guide/search` (1): admin.ai-models: sources, settings
@@ -44174,7 +44172,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/deployment-modes`: 20 feature(s)
 - `administration/diagnostics`: 56 feature(s)
 - `administration/index`: 3 feature(s)
-- `administration/indexing-performance`: 39 feature(s)
+- `administration/indexing-performance`: 41 feature(s)
 - `administration/logs`: 30 feature(s)
 - `administration/monitoring`: 10 feature(s)
 - `administration/notifications`: 188 feature(s)
@@ -44191,7 +44189,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/settings`: 32 feature(s)
 - `administration/sign-in-methods`: 41 feature(s)
 - `administration/single-sign-on`: 22 feature(s)
-- `administration/updates`: 36 feature(s)
+- `administration/updates`: 37 feature(s)
 - `administration/usage-statistics`: 30 feature(s)
 - `administration/users-and-access`: 54 feature(s)
 - `cli/backup`: 2 feature(s)
@@ -44240,7 +44238,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `plugins/intel-acceleration`: 2 feature(s)
 - `plugins/nvidia-acceleration`: 2 feature(s)
 - `troubleshooting/gpu-not-used`: 25 feature(s)
-- `troubleshooting/indexing-problems`: 62 feature(s)
+- `troubleshooting/indexing-problems`: 64 feature(s)
 - `troubleshooting/mcp-connection`: 8 feature(s)
 - `troubleshooting/pgvector-not-available`: 1 feature(s)
 - `troubleshooting/postgresql-connection`: 20 feature(s)
@@ -44260,19 +44258,19 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 102 feature(s)
 - `user-guide/knowledge-explorer`: 23 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 215 feature(s)
+- `user-guide/local-ai-models`: 217 feature(s)
 - `user-guide/mcp-analytics`: 15 feature(s)
 - `user-guide/model-performance`: 28 feature(s)
 - `user-guide/models-and-embeddings`: 147 feature(s)
 - `user-guide/my-notifications`: 71 feature(s)
 - `user-guide/my-usage`: 28 feature(s)
-- `user-guide/operations-dashboard`: 70 feature(s)
-- `user-guide/overview`: 79 feature(s)
-- `user-guide/projects`: 190 feature(s)
+- `user-guide/operations-dashboard`: 1 feature(s)
+- `user-guide/overview`: 6 feature(s)
+- `user-guide/projects`: 194 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
-- `user-guide/reports`: 10 feature(s)
+- `user-guide/reports`: 11 feature(s)
 - `user-guide/search`: 21 feature(s)
-- `user-guide/search-quality`: 17 feature(s)
+- `user-guide/search-quality`: 18 feature(s)
 - `user-guide/signing-in`: 69 feature(s)
 - `user-guide/support`: 2 feature(s)
 - `user-guide/system-monitor`: 98 feature(s)
