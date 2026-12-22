@@ -14,6 +14,11 @@
 .ci-wizard-summary-title { font-size: var(--ci-text-xl); font-family: var(--ci-font-display); overflow-wrap: anywhere; }
 .ci-mini-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--ci-radius-md); border: 1px solid var(--ci-border); background: var(--ci-inset); }
 .ci-mini-value { font-family: var(--ci-font-display); font-size: var(--ci-text-2xl); font-weight: 600; color: var(--ci-text-strong); }
+/* The choices of the schedule, database and embedding steps in the summary card. */
+.ci-wizard-choices { margin: 0; display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--ci-border-subtle); }
+.ci-wizard-choices > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-wizard-choices dt { color: var(--ci-text-muted); font-size: var(--ci-text-sm); }
+.ci-wizard-choices dd { margin: 0; color: var(--ci-text-strong); overflow-wrap: anywhere; }
 .ci-review { margin: 0; display: grid; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); overflow: hidden; }
 .ci-review > div { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--ci-border-subtle); }
 .ci-review > div:last-child { border-bottom: 0; }
