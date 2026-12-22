@@ -132,6 +132,82 @@ public sealed class OverviewQueryTests
         }
     }
 
+    /// <summary>
+    /// A project is indexed, one of its files changes and is indexed, then the schedule runs 24 times without a change (12 hours with the
+    /// default interval): the runs the overview's chart reads are still the two that changed files. The newest 24 runs of any kind are not.
+    /// </summary>
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task Runs_that_changed_files_stay_readable_behind_scheduled_runs_without_changes(TestDatabase database)
+    {
+        await using var env = await TestEnvironment.CreateAsync(database: database);
+        var dir = Directory.CreateDirectory(Path.Combine(env.Root, "sources", "alpha")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(dir, "a.md"), "# A\n\nFirst text.\n", Ct);
+        await File.WriteAllTextAsync(Path.Combine(dir, "b.md"), "# B\n\nSecond text.\n", Ct);
+        await env.CreateProjectAsync("alpha", ("docs", dir, SourceKind.Documentation));
+        var first = await env.IndexAsync("alpha");
+        await File.WriteAllTextAsync(Path.Combine(dir, "a.md"), "# A\n\nChanged text, longer than before.\n", Ct);
+        var second = await env.IndexAsync("alpha");
+        for (var i = 0; i < 24; i++) await env.IndexAsync("alpha");
+        Assert.Equal((2, 0), (first.FilesAdded, first.FilesChanged));
+        Assert.Equal((0, 1), (second.FilesAdded, second.FilesChanged));
+
+        var (newest, changes, finished) = await env.WithScopeAsync(async sp =>
+        {
+            var status = sp.GetRequiredService<IndexStatusService>();
+            return (await status.GetRunsAsync(TestEnvironment.Admin, null, 24, Ct),
+                    await status.GetRunsAsync(TestEnvironment.Admin, null, 24, Ct, filter: IndexRunFilter.WithFileChanges),
+                    await status.GetRunsAsync(TestEnvironment.Admin, null, 6, Ct, filter: IndexRunFilter.Finished));
+        });
+        Assert.All(newest, r => Assert.Equal(0, r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed + r.FilesFailed));
+        Assert.Equal([second.Id, first.Id], changes.Select(r => r.Id));
+        Assert.Equal(newest.Take(6).Select(r => r.Id), finished.Select(r => r.Id));
+    }
+
+    /// <summary>What counts as a run with file changes: any changed or failed file, and a running run; never a queued one or one without a change.</summary>
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task Run_filters_read_the_runs_they_name(TestDatabase database)
+    {
+        await using var env = await TestEnvironment.CreateAsync(database: database);
+        foreach (var id in new[] { "alpha", "beta" })
+            await env.CreateProjectAsync(id, ("docs", Directory.CreateDirectory(Path.Combine(env.Root, "sources", id)).FullName, SourceKind.Documentation));
+        var minutes = 0;
+        IndexRun Run(IndexRunStatus status, string project = "alpha")
+        {
+            var queued = DateTimeOffset.UtcNow.AddMinutes(-++minutes);
+            var ended = status is not (IndexRunStatus.Queued or IndexRunStatus.Running or IndexRunStatus.Paused);
+            return new IndexRun { ProjectId = project, Status = status, QueuedAt = queued, FinishedAt = ended ? queued.AddSeconds(1) : null, FilesUnchanged = 9 };
+        }
+        IndexRun With(IndexRun run, Action<IndexRun> change) { change(run); return run; }
+        var queued = Run(IndexRunStatus.Queued);
+        var running = Run(IndexRunStatus.Running);
+        var added = With(Run(IndexRunStatus.Succeeded), r => r.FilesAdded = 1);
+        var changed = With(Run(IndexRunStatus.Succeeded), r => r.FilesChanged = 1);
+        var deleted = With(Run(IndexRunStatus.Succeeded), r => r.FilesDeleted = 1);
+        var renamed = With(Run(IndexRunStatus.Cancelled), r => r.FilesRenamed = 1);
+        var failedFile = With(Run(IndexRunStatus.CompletedWithErrors), r => r.FilesFailed = 1);
+        var nothing = Run(IndexRunStatus.Succeeded);
+        var failed = Run(IndexRunStatus.Failed);
+        var other = With(Run(IndexRunStatus.Succeeded, "beta"), r => r.FilesChanged = 4);
+        var reader = new AccessScope { IsAuthenticated = true, UserId = "user-1", DisplayName = "reader", ReadableProjects = new HashSet<string> { "alpha" } };
+        var (changes, finished, readable) = await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IIndexingDb>();
+            db.IndexRuns.AddRange(queued, running, added, changed, deleted, renamed, failedFile, nothing, failed, other);
+            await db.SaveChangesAsync(Ct);
+            var status = sp.GetRequiredService<IndexStatusService>();
+            return (await status.GetRunsAsync(TestEnvironment.Admin, null, 50, Ct, filter: IndexRunFilter.WithFileChanges),
+                    await status.GetRunsAsync(TestEnvironment.Admin, null, 50, Ct, filter: IndexRunFilter.Finished),
+                    await status.GetRunsAsync(reader, null, 50, Ct, filter: IndexRunFilter.WithFileChanges));
+        });
+        Assert.Equal(new[] { running, added, changed, deleted, renamed, failedFile, other }.Select(r => r.Id), changes.Select(r => r.Id));
+        Assert.Equal(new[] { added, changed, deleted, renamed, failedFile, nothing, failed, other }.Select(r => r.Id), finished.Select(r => r.Id));
+        Assert.Equal(new[] { running, added, changed, deleted, renamed, failedFile }.Select(r => r.Id), readable.Select(r => r.Id));
+    }
+
     [Theory]
     [InlineData(TestDatabase.Sqlite)]
     [InlineData(TestDatabase.PostgreSql)]
