@@ -28,7 +28,7 @@ O ContextIndex é disponibilizado com acesso ao código-fonte ao abrigo da Conte
 | ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | códigos QR das ligações de donativos na página *Apoiar o ContextIndex*, codificados localmente |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | códigos de utilização única baseados no tempo (RFC 6238) de aplicações de autenticação, calculados localmente |
 | YamlDotNet | MIT | front matter |
-| ContextIndex Engine 0.1.0-preview.1: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | texto dos anexos PDF, lido num processo separado com limites |
+| ContextIndex Engine 0.1.0-preview.2: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | texto dos anexos PDF, lido num processo separado com limites |
 | AngleSharp | MIT | análise sintática de HTML/SVG |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | análise de C# |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | análise sintática de T-SQL |

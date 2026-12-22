@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Diagnostics;
+using ContextIndex.Analyzers.Attachments;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
 using ContextIndex.Modules.Knowledge;
@@ -80,9 +81,10 @@ public sealed class AttachmentBenchmarkTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Throughput of the two PDF readers on a folder of PDF files (docs/design/ENGINE-ADOPTION.md, slice 1, risk 5): the engine's reader starts one
-    /// helper process per file (two at a time), the previous reader reads in this process. Each switch of the setting reads every file again, so the
-    /// runs after the first compare the readers on the same work. Opt-in (CONTEXTINDEX_ATTACHMENT_BENCH=1); CONTEXTINDEX_PDF_BENCH_FILES sets the
+    /// Throughput of the two PDF readers on a folder of PDF files (docs/design/ENGINE-ADOPTION.md, slice 1, risk 5): the engine's reader with a
+    /// helper process that reads up to 100 files (folder indexing) and with one helper process per file (as for chat uploads, measured inside
+    /// <see cref="PdfReaderSelection.UntrustedInput"/>); the previous reader reads in this process. Each switch of the reader reads every file again,
+    /// so the runs after the first compare the readers on the same work. Opt-in (CONTEXTINDEX_ATTACHMENT_BENCH=1); CONTEXTINDEX_PDF_BENCH_FILES sets the
     /// number of files (default 200). The numbers are also written to contextindex-pdf-throughput.txt in the temporary folder.
     /// </summary>
     [Fact]
@@ -101,7 +103,7 @@ public sealed class AttachmentBenchmarkTests(ITestOutputHelper output)
         await env.CreateProjectAsync("pdfs", ("pdfs", docs, SourceKind.Documentation));
         var lines = new List<string> { $"{count} PDF files of 5 pages, {Environment.ProcessorCount} logical processors" };
 
-        async Task MeasureAsync(string reader, bool previous)
+        async Task MeasureAsync(string reader, bool previous, bool helperPerFile = false)
         {
             await env.WithScopeAsync(async sp =>
             {
@@ -112,7 +114,8 @@ public sealed class AttachmentBenchmarkTests(ITestOutputHelper output)
                 return true;
             });
             var watch = Stopwatch.StartNew();
-            var run = await env.IndexAsync("pdfs");
+            IndexRun run;
+            using (helperPerFile ? PdfReaderSelection.UntrustedInput() : null) run = await env.IndexAsync("pdfs");
             watch.Stop();
             Assert.True(run.Status == IndexRunStatus.Succeeded, run.Summary + run.Error);
             Assert.Equal(count, run.FilesAdded + run.FilesChanged);
@@ -124,7 +127,9 @@ public sealed class AttachmentBenchmarkTests(ITestOutputHelper output)
         for (var round = 0; round < 2; round++)
         {
             await MeasureAsync("previous reader", previous: true);
-            await MeasureAsync("engine reader", previous: false);
+            await MeasureAsync($"engine reader, {EnginePdfAnalyzer.IndexedDocumentsPerHelper} files per helper", previous: false);
+            await MeasureAsync("previous reader", previous: true);
+            await MeasureAsync($"engine reader, {EnginePdfAnalyzer.UntrustedDocumentsPerHelper} file per helper", previous: false, helperPerFile: true);
         }
         foreach (var text in lines) output.WriteLine(text);
         await File.WriteAllLinesAsync(Path.Combine(Path.GetTempPath(), "contextindex-pdf-throughput.txt"), lines);

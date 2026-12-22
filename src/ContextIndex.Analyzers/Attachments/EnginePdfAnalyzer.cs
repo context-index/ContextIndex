@@ -17,7 +17,8 @@ namespace ContextIndex.Analyzers.Attachments;
 /// <summary>
 /// The PDF analyzer of the product (<c>attachment-pdf</c>): by default the PDF reader of ContextIndex Engine
 /// (<c>ContextIndex.Engine.Analyzers.Pdf</c>, docs/design/ENGINE-ADOPTION.md, slice 1), which reads every file in a short-lived helper process
-/// with limits for memory, time, pages and text, so a damaged or hostile file cannot end the host; its pages become parts with the anchor
+/// with limits for memory, time, pages and text, so a damaged or hostile file cannot end the host (a helper reads up to
+/// <see cref="IndexedDocumentsPerHelper"/> indexed files one after the other, a chat upload always gets a new one); its pages become parts with the anchor
 /// <c>page=N</c> like before. While <see cref="PdfReaderSelection.UseEngineReader"/> is off (settings, "Attachments") the previous in-process
 /// reader (<see cref="PdfAttachmentAnalyzer"/>) reads indexed files instead, for one release; inputs of lower trust
 /// (<see cref="PdfReaderSelection.UntrustedInput"/>: chat uploads) always use the engine's reader. The analyzer version follows the reader, so a
@@ -29,6 +30,20 @@ public sealed class EnginePdfAnalyzer(PdfReaderSelection? selection = null) : At
     /// <summary>The engine's limits: PDF files with more pages or text are refused, never read in part (the product's limits are lower).</summary>
     private const int MinPages = 10_000;
     private const int MinTextCharacters = 8_000_000;
+
+    /// <summary>
+    /// Files one helper process reads one after the other while indexing folders (<see cref="PdfAnalyzerOptions.MaxDocumentsPerHelper"/>): the
+    /// start of a process costs most of the time of a small file. The engine keeps its protections per file (a request number in every answer,
+    /// a helper whose pipe is not clean, that crashes, runs out of time or memory is ended and only its file is refused) and ends a helper after
+    /// <see cref="PdfAnalyzerOptions.MaxHelperLifetime"/> (5 minutes). The files of one folder index come from the same administrator.
+    /// </summary>
+    internal const int IndexedDocumentsPerHelper = 100;
+
+    /// <summary>Inputs of lower trust (<see cref="PdfReaderSelection.UntrustedInput"/>: chat uploads): a new helper per file, never shared between users.</summary>
+    internal const int UntrustedDocumentsPerHelper = 1;
+
+    /// <summary>The files a helper process started now may read: one inside <see cref="PdfReaderSelection.UntrustedInput"/>, else <see cref="IndexedDocumentsPerHelper"/>.</summary>
+    internal static int DocumentsPerHelper => PdfReaderSelection.InUntrustedInput ? UntrustedDocumentsPerHelper : IndexedDocumentsPerHelper;
 
     /// <summary>
     /// Set by <see cref="RunHelperIfRequested"/>: this executable, whose entry point reads a PDF file when it is started as the helper. Used only
@@ -131,8 +146,8 @@ public sealed class EnginePdfAnalyzer(PdfReaderSelection? selection = null) : At
             MaxTextCharacters = Math.Max(limits.MaxTextCharacters, MinTextCharacters),
             MaxReadTime = limits.Timeout,
             // Starting a helper process costs most of the time of a small file: more helpers on machines with more cores (engine default 2).
-            // ponytail: the engine starts one process per file; a helper that reads several files needs an engine change (reported in slice 1).
             MaxHelpers = Math.Clamp(Environment.ProcessorCount / 4, 2, 4),
+            MaxDocumentsPerHelper = DocumentsPerHelper,
         };
         return readers.GetOrAdd(options, o => new Lazy<IDocumentAnalyzer>(() =>
         {

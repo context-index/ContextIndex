@@ -175,4 +175,23 @@ public sealed class EnginePdfAnalyzerTests
         }
         Assert.Equal(new PdfAttachmentAnalyzer().Version, analyzer.Version);
     }
+
+    /// <summary>
+    /// Folder indexing lets one helper process read up to 100 files; input of lower trust (chat uploads) gets a new helper for every file, so a
+    /// helper never reads the uploads of two users. A hostile file between two files of a reused helper is refused, and the next file is read.
+    /// </summary>
+    [Fact]
+    public async Task Indexing_reuses_helpers_and_untrusted_input_gets_one_helper_per_file()
+    {
+        Assert.Equal(100, EnginePdfAnalyzer.DocumentsPerHelper);
+        using (PdfReaderSelection.UntrustedInput()) Assert.Equal(1, EnginePdfAnalyzer.DocumentsPerHelper);
+        Assert.Equal(100, EnginePdfAnalyzer.DocumentsPerHelper);
+
+        var analyzer = new EnginePdfAnalyzer();
+        for (var i = 0; i < 5; i++)
+            Assert.Contains($"File {i}", (await AnalyzeAsync(analyzer, $"f{i}.pdf", AttachmentFixtures.Pdf([$"File {i}"]))).Text, StringComparison.Ordinal);
+        Assert.Equal(BinarySkipReasons.Unreadable, (await AnalyzeAsync(analyzer, "nested.pdf", AttachmentFixtures.NestedPageTreePdf(5_000))).SkipReason);
+        Assert.Equal(BinarySkipReasons.Unreadable, (await AnalyzeAsync(analyzer, "broken.pdf", "not a pdf"u8.ToArray())).SkipReason);
+        Assert.Contains("After the refusal", (await AnalyzeAsync(analyzer, "next.pdf", AttachmentFixtures.Pdf(["After the refusal"]))).Text, StringComparison.Ordinal);
+    }
 }
