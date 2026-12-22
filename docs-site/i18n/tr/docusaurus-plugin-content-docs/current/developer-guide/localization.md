@@ -77,7 +77,7 @@ Sayı içeren bir metin, ICU tarzı bir çoğul argümanı kullanır; böylece "
   Portekizcesi ve Yunancada `one` (tam olarak 1) ve `other`; Fransızcada `one` (0 ve 1) ve `other`; Arapçada `zero`, `one`, `two`,
   `few` (3–10), `many` (11–99) ve `other` bulunur. `=0 {…}` gibi tam bir biçim, kategorilere göre önceliklidir.
 - `#`, iletildiği hâliyle sayıdır (`{0}` gibi biçimlendirilir); bir biçim başka yer tutucular (`{1}`) içerebilir. Sayılan her isim için
-  bir argüman kullanın: `{0, plural, …} · {1, plural, …}`. Argüman bir sayı veya önceden biçimlendirilmiş bir sayı ("1.234") olabilir.
+  bir argüman kullan: `{0, plural, …} · {1, plural, …}`. Argüman bir sayı veya önceden biçimlendirilmiş bir sayı ("1.234") olabilir.
 - Her dil tam olarak kendi kategorilerini sağlar ve her biçim `#` gösterir (Arapça sıfır, bir ve ikiyi sözcüklerle yazabilir: "مشروع واحد",
   "مشروعان"). Biçim içindeki fiil ve sıfatların uyumlu olmasını sağla ("1 dosya başarısız oldu" / "2 dosya başarısız oldu"). Asla "(s)" yazma.
 - Bildirimler, alıcının dilinde aynı kuralları kullanır (`ResxNotificationTextLocalizer`). Servis mesajları (`Svc_*`),
@@ -145,7 +145,7 @@ kullanıcıların günlükler, kod ve diğer araçlarla karşılaştırdığı b
   çekmeceler, menüler, geçici bildirimler ve açılır menüler aynalanmış taraftan açılır. Fiziksel değerler yalnızca geometrinin aynalanmaması
   gereken yerlerde korunur (kod satırı numaraları, graf sahnesi, grafik çizim alanları, ortalanmış bir araç ipucu).
 - **Yön belirten simgeler aynalanır.** `Icon`; oklara, köşeli oklara, daraltma/genişletme, gönderme ve oturumu kapatma simgelerine
-  `ci-icon-flip` ekler (`Icons.IsDirectional`), `css/rtl.css` ise bunları aynalar. "İleri" yönünü gösteren metin okları için `ci-flip-rtl` kullanın. İçerik haritası
+  `ci-icon-flip` ekler (`Icons.IsDirectional`), `css/rtl.css` ise bunları aynalar. "İleri" yönünü gösteren metin okları için `ci-flip-rtl` kullan. İçerik haritası
   ayırıcısı da aynalanır.
 - **Soldan sağa adalar.** Kod (`code`, `pre`, `kbd`, `samp`, kod blokları ve kaynak görüntüleyici), eş aralıklı değerler (`ci-mono`:
   yollar, tanımlayıcılar, anahtarlar, sürümler), tablolardaki sayılar (`ci-num`), kaynak göstergesi, graf tuvali ve grafik çizim alanları
@@ -171,7 +171,7 @@ yalnızca sayfada o alt kümenin karakterleri bulunduğunda indirir.
 | Space Grotesk | Latin, Genişletilmiş Latin | Yazı logosu ve vitrin metni (`--ci-font-display`) |
 
 Diğer yazı sistemleri için sistem yazı tipleri kullanılır. Kod veya tanımlayıcı olmayan metinler (sayılar, etiketler) arayüz yazı tipini kullanır; rakamların
-hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
+hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullan.
 
 ## Çeviri kuralları {#translation-rules}
 
@@ -247,7 +247,7 @@ Arapça arayüz, İngilizceden sözcük sözcük çevrilmiş gibi değil, Arapç
    fazladan anahtar, boş değer veya farklı yer tutucular olduğunda testler başarısız olur. Metni her dilde denetleyen bir test, daha eski bir
    anahtarın hâlâ beklediği dilleri atlar:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
-3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullanın (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
+3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullan (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
    İngilizce metin yazma: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
    bir çeviride İngilizce düz metin kaldığında, bir dilde hitap biçimleri karıştığında (`FormOfAddressTests`: dönüştürülmüş
    bir dil resmî bir biçim kullandığında) veya İspanyolca, Yunanca ya da Arapçada dile özgü

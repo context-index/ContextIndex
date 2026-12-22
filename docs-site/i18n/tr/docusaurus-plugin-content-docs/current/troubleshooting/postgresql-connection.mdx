@@ -66,7 +66,7 @@ Her denetimin dört durumdan biri vardır:
 Veritabanı bağlantıları altında <span class="ci-ui" data-key="SaveChanges">Değişiklikleri kaydet</span> yalnızca CREATEDB yetkisi olmayan bir hazırlık kullanıcısını reddeder; erişilemeyen bir sunucu
 kaydedilebilir (ve bu durum bildirilir).
 
-## Sorunları şu sırayla giderin {#fix-in-this-order}
+## Sorunları şu sırayla gider {#fix-in-this-order}
 
 Denetimler birbirine bağlıdır: bağlantı olmadan başka hiçbir şey test edilemez ve sonraki tüm denetimlerde
 <span class="ci-msg" data-key="Svc_PgNotTestedNoConnection">Test edilmedi (bağlantı yok).</span> yazısı görünür. İlk başarısız denetimdeki sorunu gider, yeniden test et ve devam et:

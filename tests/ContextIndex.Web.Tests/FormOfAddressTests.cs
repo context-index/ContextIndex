@@ -153,7 +153,7 @@ public sealed partial class FormOfAddressTests
             new(Imperatives(SpanishImperatives)),
             // After "y", "o" or a comma: "Abra la página y haga …", but not a subjunctive after "que" ("pide a un administrador que
             // instale y active …"), and not the words that are also nouns or English ("arrastre", "active").
-            new(@"(?<!\bque\b(?:[^.;:!?¿]|[.:](?!\s+\p{Lu}))*)(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
+            new(@"(?<=(?:\b[yo]|,)\s+)(?<!\bque\b(?:[^.;:!?¿]|[.:](?!\s+\p{Lu}))*)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
                 .Where(w => w is not ("cree" or "lea" or "use" or "siga" or "pase" or "complete" or "deje" or "suba" or "arrastre" or "active" or "configure"))) + @")(?!\p{L})"),
             // After a colon, a semicolon or an opening parenthesis: "No se detecta: elija …", "(consulte …)"; not the words that are also
             // English or a parameter name ("use = …", "active").
