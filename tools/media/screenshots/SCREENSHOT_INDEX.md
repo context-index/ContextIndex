@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-505 screenshots, 9036 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `4816fa6a`.
+505 screenshots, 9036 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `e417948a`.
 
 | Status | Variants |
 |---|---|
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 384 | 6500 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 384 | 6500 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 384 | 6500 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -233,7 +233,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 384 | 6500 | admin | 0/18 |  |
 
 ### explorer
 
@@ -613,7 +613,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 383 | 6498 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 384 | 6500 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -750,17 +750,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 0/18 | administration/updates.mdx |
-| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 0/18 | administration/updates.mdx |
+| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 21 | admin | 0/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 34 | 22 | admin | 0/18 | administration/updates.mdx |
 | `updates/notification-turn-off` | detail |  | NotificationBell | 15 | 64 | admin | 18/18 | administration/updates.mdx |
-| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 188 | admin | 0/18 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 82 | 203 | admin | 0/18 | administration/updates.mdx |
-| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 0/18 |  |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 82 | 209 | admin | 0/18 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 0/18 | administration/updates.mdx |
-| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 82 | 209 | admin | 0/18 |  |
-| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 82 | 203 | admin | 0/18 |  |
-| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 82 | 166 | admin | 0/18 |  |
+| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 191 | admin | 0/18 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 83 | 203 | admin | 0/18 | administration/updates.mdx |
+| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 7 | admin | 0/18 |  |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 83 | 209 | admin | 0/18 | administration/updates.mdx |
+| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 30 | admin | 0/18 | administration/updates.mdx |
+| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 83 | 209 | admin | 0/18 |  |
+| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 83 | 203 | admin | 0/18 |  |
+| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 83 | 166 | admin | 0/18 |  |
 
 ### usage-statistics
 
@@ -1230,6 +1230,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | TokenUsageSummaryView | 15 |
 | UpdateInstallPanel | 15 |
 | UpdatesPage | 15 |
+| UpgradeDocsLink | 15 |
 | FileLimitsPanel | 14 |
 | ChatUsageView | 13 |
 | ClientAgentPackagesPanel | 13 |
@@ -1310,9 +1311,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `release-notes/new-for-you` | all | outdated | changed: code |
 | `release-notes/page` | all | outdated | changed: code |
 | `search/reranked` | all | outdated | changed: code, text |
-| `updates/container` | all | outdated | changed: code |
+| `updates/container` | all | outdated | changed: code, capture |
 | `updates/install` | all | outdated | changed: code |
-| `updates/package` | all | outdated | changed: code, text |
+| `updates/package` | all | outdated | changed: code, text, capture |
 | `updates/page` | all | outdated | changed: code, text |
 | `updates/save-bar` | all | outdated | changed: code |
 | `updates/security-release` | all | outdated | changed: code |

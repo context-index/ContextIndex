@@ -21,14 +21,26 @@
 }
 
 @code {
-    /// <summary>The heading id of the section of <see cref="DocumentationLinks.UpgradingPage"/> (<see cref="DocumentationLinks.UpgradingDockerAnchor"/>, …).</summary>
+    /// <summary>
+    /// The docs page "Upgrading" (below <c>docs/</c>, without extension). Kept here, not in <see cref="DocumentationLinks"/>: every screen's
+    /// Help icon depends on that file, so a change there marks every screenshot outdated. UpgradeDocsLinkTests checks the page and its
+    /// sections in every language.
+    /// </summary>
+    public const string Page = "installation/upgrading";
+
+    /// <summary>The section of <see cref="Page"/> about Docker (its heading id in every language).</summary>
+    public const string DockerAnchor = "docker";
+
+    /// <summary>The section of <see cref="Page"/> about installer packages (its heading id in every language).</summary>
+    public const string PackagesAnchor = "installer-packages";
+
+    /// <summary>The heading id of the section of <see cref="Page"/> (<see cref="DockerAnchor"/> or <see cref="PackagesAnchor"/>).</summary>
     [Parameter, EditorRequired] public string Anchor { get; set; } = "";
 
     /// <summary>Attributes of the link (data-ui-id, data-testid).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private string? Href => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.UpgradingPage, CultureInfo.CurrentUICulture,
-        Options.Documentation.ResolveVersion()) is { } page
+    private string? Href => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, Page, CultureInfo.CurrentUICulture, Options.Documentation.ResolveVersion()) is { } page
         ? page + "#" + Anchor
         : null;
 }

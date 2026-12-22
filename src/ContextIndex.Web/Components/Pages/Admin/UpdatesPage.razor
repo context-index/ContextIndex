@@ -153,7 +153,7 @@
                             <div class="ci-stack" data-testid="update-container" data-ui-id="admin.updates.upgrade.container">
                                 <p>@L["UpdContainerIntro"]</p>
                                 <p class="ci-help">@L["UpdContainerWhy"]</p>
-                                <UpgradeDocsLink Anchor="@DocumentationLinks.UpgradingDockerAnchor" data-ui-id="admin.updates.upgrade.container.docs"
+                                <UpgradeDocsLink Anchor="@UpgradeDocsLink.DockerAnchor" data-ui-id="admin.updates.upgrade.container.docs"
                                                  data-testid="update-container-docs" />
                                 @foreach (var command in install?.ManualCommands ?? [])
                                 {
@@ -177,7 +177,7 @@
                                                 data-testid="update-package-release">@L["PluginReleasePage"]</Button>
                                     </div>
                                 }
-                                <UpgradeDocsLink Anchor="@DocumentationLinks.UpgradingPackagesAnchor" data-ui-id="admin.updates.upgrade.package.docs"
+                                <UpgradeDocsLink Anchor="@UpgradeDocsLink.PackagesAnchor" data-ui-id="admin.updates.upgrade.package.docs"
                                                  data-testid="update-package-docs" />
                                 @foreach (var command in install?.ManualCommands ?? [])
                                 {
