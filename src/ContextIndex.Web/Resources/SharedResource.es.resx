@@ -5358,7 +5358,7 @@
   <data name="LogsNoEntries" xml:space="preserve"><value>No hay entradas</value></data>
   <data name="LogsNoEntriesHint" xml:space="preserve"><value>Cambia los filtros o el periodo.</value></data>
   <data name="LogsShown" xml:space="preserve"><value>{0} entradas mostradas</value></data>
-  <data name="LogsTruncated" xml:space="preserve"><value>la búsqueda se detuvo antes de tiempo; cargue entradas más antiguas para continuar</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>la búsqueda se detuvo antes de tiempo; carga entradas más antiguas para continuar</value></data>
   <data name="LogsLoadOlder" xml:space="preserve"><value>Cargar entradas más antiguas</value></data>
   <data name="LogsLoadFailed" xml:space="preserve"><value>No se pudieron leer los registros.</value></data>
   <data name="LogsEntry" xml:space="preserve"><value>Entrada de registro</value></data>
@@ -5822,7 +5822,7 @@
   <data name="HfEmbChecking" xml:space="preserve"><value>Comprobando el repositorio y su archivo ONNX…</value></data>
   <data name="HfEmbChecksTitle" xml:space="preserve"><value>Compatibilidad en este servidor</value></data>
   <data name="HfEmbCompatible" xml:space="preserve"><value>Compatible: el proveedor integrado puede ejecutar este archivo.</value></data>
-  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Compatible, con advertencias: léalas antes de la descarga. Lo que aún se desconoce lo resuelve la inferencia de prueba tras la instalación.</value></data>
+  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Compatible, con advertencias: léelas antes de la descarga. Lo que aún se desconoce lo resuelve la inferencia de prueba tras la instalación.</value></data>
   <data name="HfEmbIncompatible" xml:space="preserve"><value>No compatible: este archivo no puede ejecutarse con el proveedor integrado (motivos abajo).</value></data>
   <data name="HfEmbEstimate" xml:space="preserve"><value>Descarga {0} · unos {1} de memoria al generar embeddings · ideal en: {2}</value></data>
   <data name="HfEmbDeviceCpu" xml:space="preserve"><value>CPU</value></data>
@@ -6370,7 +6370,7 @@
   <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>No hay conexión con el servicio de licencias {0}. Instalar y activar este plugin requiere una conexión a Internet: conecta este servidor a Internet e inténtalo de nuevo.</value></data>
   <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>El servicio de licencias {0} no está disponible en este momento ({1}); inténtalo de nuevo más tarde.</value></data>
   <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>El servicio de licencias {0} rechazó la activación ({1}): {2}</value></data>
-  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Todos los puestos de la licencia {0} están en uso: libera un puesto en otra instalación o compre más puestos.</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Todos los puestos de la licencia {0} están en uso: libera un puesto en otra instalación o compra más puestos.</value></data>
   <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Este puesto se ha transferido a otro hardware tantas veces como permite la licencia; la próxima transferencia será posible a partir del {0}.</value></data>
   <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>El servicio de licencias {0} ya no acepta la licencia {1} ({2}); ponte en contacto con el editor.</value></data>
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>El servicio de licencias {0} envió una respuesta que no corresponde a la solicitud; no se ha cambiado nada.</value></data>

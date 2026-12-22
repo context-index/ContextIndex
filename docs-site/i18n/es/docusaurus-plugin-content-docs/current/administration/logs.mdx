@@ -81,7 +81,7 @@ referencia; cada evento de auditoría corresponde a una entrada del registro de 
 
 La búsqueda nunca carga un registro en memoria: los archivos se leen del más reciente al más antiguo, se omiten los archivos de días fuera del periodo y las
 entradas se transmiten a medida que se leen. Una búsqueda se detiene al alcanzar un límite de lectura (unos tres millones de líneas u ocho segundos); el recuento muestra entonces
-<span class="ci-ui" data-key="LogsTruncated">la búsqueda se detuvo antes de tiempo; cargue entradas más antiguas para continuar</span>. Si no hay coincidencias: <span class="ci-ui" data-key="LogsNoEntries">No hay
+<span class="ci-ui" data-key="LogsTruncated">la búsqueda se detuvo antes de tiempo; carga entradas más antiguas para continuar</span>. Si no hay coincidencias: <span class="ci-ui" data-key="LogsNoEntries">No hay
 entradas</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Cambia los filtros o el periodo.</span> Cuando no se pueden leer los archivos:
 <span class="ci-msg" data-key="LogsLoadFailed">No se pudieron leer los registros.</span> con un botón para reintentar.
 
