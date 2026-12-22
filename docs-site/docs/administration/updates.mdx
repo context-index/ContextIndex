@@ -252,12 +252,14 @@ backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. The release page with the new package.
 2. The commands: a backup, then the new package with the package manager, with a copy button.
+3. <span class="ci-ui" data-key="UpdDocsLink">Upgrade instructions</span>: the section Installer packages of [Upgrading](../installation/upgrading#installer-packages), in a new tab.
 
 | Message | Cause | Solution |
 |---|---|---|
@@ -370,18 +372,22 @@ So the page shows the commands (pull the new tag, recreate the container) for Co
 <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Never recreate the container with an older image tag after an upgrade: the older version refuses a database that the
 newer one upgraded. To go back, restore the backup made before the upgrade first.</span>
 
+Above the commands it says <span class="ci-ui" data-key="UpdDocsHint">The documentation has the full instructions, with the backup and the way back.</span> The button <span class="ci-ui" data-key="UpdDocsLink">Upgrade instructions</span> opens [Upgrading: Docker](../installation/upgrading#docker) in a new tab; for installer packages it opens [Upgrading: Installer packages](../installation/upgrading#installer-packages). Both are hidden when `ContextIndex:Documentation:BaseUrl` is empty.
+
 <Screenshot
   name="updates/container"
   alt="The upgrade section in a container: the Compose commands and the downgrade warning"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. The commands for Compose (Compose with PostgreSQL and docker run follow below), each with a copy button.
 2. The warning never to recreate the container with an older image tag.
+3. <span class="ci-ui" data-key="UpdDocsLink">Upgrade instructions</span>: the section Docker of [Upgrading](../installation/upgrading#docker), in a new tab.
 
 ### Messages {#installation-messages}
 
