@@ -452,6 +452,10 @@ il codice `usage-statistics-not-sent`.
   `ContextIndex-UsageStatistics/1`. Il client non invia informazioni sulla posizione.
 - **Registrazione**: al primo invio, l'installazione si registra presso il ricevitore, che assegna l'`installationId` e un segreto; ogni
   report viene poi firmato con quel segreto (HMAC-SHA-256). Quando il ricevitore non accetta più la firma, ContextIndex si registra di nuovo.
+- **Prova di lavoro (proof of work)**: quando il ricevitore lo richiede, ContextIndex risolve un piccolo calcolo prima di registrarsi. Il ricevitore invia una
+  sfida casuale; ContextIndex cerca un numero che la risolva e rinvia entrambi. Così diventa costoso registrare migliaia di installazioni
+  inventate; un computer comune impiega meno di un secondo, una sola volta. La registrazione contiene solo il numero di formato (`schema`),
+  la versione del prodotto (`productVersion`) e, quando il ricevitore la richiede, questa risposta (`pow`): nulla sul computer o sull'utente.
 - **Protezione**: l'hash di ogni bucket comprende i suoi contatori e l'hash del bucket precedente (una catena di hash); un HMAC locale con una chiave protetta
   dalle chiavi Data Protection dell'installazione rileva le modifiche ai bucket memorizzati. Un client il cui codice sorgente è pubblico non può essere reso
   completamente immune alle manomissioni; la vera protezione è costituita dai controlli del ricevitore (firma per installazione, ID dei report conteggiati una sola volta, continuità della catena, plausibilità e limiti
