@@ -28,29 +28,85 @@ public enum UsageSendOutcome
 public sealed record UsageSendResult(UsageSendOutcome Outcome, int StatusCode, string? Code, bool Duplicate = false);
 
 /// <summary>
-/// HTTP client of the receiver: <c>POST {endpoint}/v1/register</c> and <c>POST {endpoint}/v1/report</c>. HTTPS to public addresses only
-/// (the update check's guarded handler), no redirects, no cookies, a fixed user agent, nothing but the report itself.
+/// HTTP client of the receiver: <c>GET {endpoint}/v1/pow-challenge</c>, <c>POST {endpoint}/v1/register</c> and
+/// <c>POST {endpoint}/v1/report</c>. HTTPS to public addresses only (the update check's guarded handler), no redirects, no cookies, a fixed user agent,
+/// nothing but the registration and the report itself.
 /// </summary>
 public sealed class UsageReceiverClient(IHttpClientFactory clients, TimeProvider time)
 {
     public const string HttpClientName = "usage-statistics";
     public const string UserAgent = "ContextIndex-UsageStatistics/1";
 
+    /// <summary>
+    /// Registers with a solved <see cref="ProofOfWork"/> when the receiver asks for one. A plain refusal (4xx, but not 429: the network's
+    /// registrations of the day are used up) is tried once more with a fresh challenge; every other failure waits for the next send.
+    /// </summary>
     public async Task<(string InstallationId, string Secret)?> RegisterAsync(Uri endpoint, string productVersion, CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var (known, proof) = await SolveChallengeAsync(endpoint, cancellationToken);
+            if (!known) return null;
+            var (registration, tryAgain) = await RegisterOnceAsync(endpoint, productVersion, proof, cancellationToken);
+            if (registration is not null || !tryAgain) return registration;
+        }
+        return null;
+    }
+
+    /// <summary>The <c>pow</c> value of a registration.</summary>
+    private sealed record RegistrationProof(string Challenge, long Counter);
+
+    /// <summary>
+    /// Gets a challenge and solves it. No proof is needed when the receiver asks for 0 bits or does not know the endpoint (404: a receiver
+    /// from before the proof of work). <c>Known</c> is false for every other answer and when the work took too long: no registration now.
+    /// </summary>
+    private async Task<(bool Known, RegistrationProof? Proof)> SolveChallengeAsync(Uri endpoint, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(endpoint, "v1/pow-challenge"));
+        request.Headers.UserAgent.ParseAdd(UserAgent);
+        using var response = await clients.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
+        if (response.StatusCode == HttpStatusCode.NotFound) return (true, null);
+        if (!response.IsSuccessStatusCode) return (false, null);
+        JsonElement body;
+        try
+        {
+            body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return (false, null);
+        }
+        if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("bits", out var bitsValue) || bitsValue.ValueKind != JsonValueKind.Number
+            || !bitsValue.TryGetInt32(out var bits) || bits is < 0 or > ProofOfWork.MaxBits)
+            return (false, null);
+        if (bits == 0) return (true, null);
+        if (!body.TryGetProperty("challenge", out var challengeValue) || challengeValue.ValueKind != JsonValueKind.String
+            || challengeValue.GetString() is not { } challenge || !ProofOfWork.IsChallenge(challenge))
+            return (false, null);
+        return await ProofOfWork.SolveAsync(challenge, bits, cancellationToken) is { } counter
+            ? (true, new RegistrationProof(challenge, counter))
+            : (false, null);
+    }
+
+    private async Task<((string InstallationId, string Secret)? Registration, bool TryAgain)> RegisterOnceAsync(Uri endpoint, string productVersion,
+        RegistrationProof? pow, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(endpoint, "v1/register"))
         {
-            // The registration is unchanged since schema 1 (receivers that know only schema 1 refuse any other value here).
-            Content = JsonContent.Create(new { schema = UsageReport.BasicSchema, productVersion }),
+            // The schema is unchanged since schema 1 (receivers that know only schema 1 refuse any other value here); they ignore "pow".
+            Content = pow is null
+                ? JsonContent.Create(new { schema = UsageReport.BasicSchema, productVersion })
+                : JsonContent.Create(new { schema = UsageReport.BasicSchema, productVersion, pow }),
         };
         request.Headers.UserAgent.ParseAdd(UserAgent);
         using var response = await clients.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
-        if (!response.IsSuccessStatusCode) return null;
+        if (!response.IsSuccessStatusCode)
+            return (null, (int)response.StatusCode is >= 400 and < 500 && response.StatusCode != HttpStatusCode.TooManyRequests);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
         if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("installationId", out var id) || !body.TryGetProperty("secret", out var secret)
             || id.GetString() is not { Length: > 0 and <= 64 } installationId || secret.GetString() is not { Length: >= 16 and <= 256 } value)
-            return null;
-        return (installationId, value);
+            return (null, false);
+        return ((installationId, value), false);
     }
 
     public async Task<UsageSendResult> SendAsync(Uri endpoint, string installationId, string secret, byte[] body, CancellationToken cancellationToken)

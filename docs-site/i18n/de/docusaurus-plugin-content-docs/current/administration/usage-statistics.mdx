@@ -470,6 +470,10 @@ Vor der ersten Sendung zeigt der Abschnitt <span class="ci-ui" data-key="UsageSt
   `ContextIndex-UsageStatistics/1`. Der Client sendet keinen Standort.
 - **Registrierung**: Beim ersten Versand registriert sich die Installation beim Empfänger, der die `installationId` und ein Geheimnis vergibt; jeder
   Bericht wird anschliessend mit diesem Geheimnis signiert (HMAC-SHA-256). Wenn der Empfänger die Signatur nicht mehr akzeptiert, registriert sich ContextIndex erneut.
+- **Arbeitsnachweis (Proof of Work)**: Wenn der Empfänger es verlangt, löst ContextIndex vor der Registrierung eine kleine Rechenaufgabe. Der Empfänger
+  sendet eine zufällige Aufgabe; ContextIndex sucht eine Zahl, die sie löst, und sendet beides zurück. So wird es teuer, Tausende erfundene
+  Installationen zu registrieren; ein üblicher Computer braucht dafür einmalig weniger als eine Sekunde. Die Registrierung enthält nur die Formatnummer (`schema`),
+  die Produktversion (`productVersion`) und, wenn der Empfänger es verlangt, diese Antwort (`pow`): nichts über den Computer oder den Benutzer.
 - **Schutz**: Der Hash jedes Blocks umfasst dessen Zähler und den Hash des vorherigen Blocks (eine Hash-Kette); ein lokaler HMAC mit einem Schlüssel, der
   durch die Data-Protection-Schlüssel der Installation geschützt ist, erkennt Änderungen an den gespeicherten Blöcken. Ein Client, dessen Quellcode öffentlich ist, lässt sich nicht
   vollständig manipulationssicher machen; den eigentlichen Schutz bieten die Prüfungen des Empfängers (Signatur pro Installation, Berichts-IDs nur einmal gezählt, lückenlose Kette, Plausibilitäts- und

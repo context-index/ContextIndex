@@ -2,7 +2,9 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Buffers.Binary;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ContextIndex.Infrastructure.UsageStatistics;
@@ -11,7 +13,7 @@ namespace ContextIndex.IntegrationTests.UsageStatistics;
 
 /// <summary>
 /// An in-memory receiver (no network): issues an installation id and secret on <c>/v1/register</c>, verifies the signature of
-/// <c>/v1/report</c> like the real receiver, answers duplicates of a batch id idempotently, and can fail on demand.
+/// <c>/v1/report</c> like the real receiver, asks for a proof of work when <see cref="PowBits"/> is set, answers duplicates of a batch id idempotently, and can fail on demand.
 /// </summary>
 public sealed class FakeUsageReceiver : HttpMessageHandler
 {
@@ -30,6 +32,48 @@ public sealed class FakeUsageReceiver : HttpMessageHandler
     /// <summary>Behaves like a receiver before schema 2: any other schema is refused with 400 <c>invalid-schema</c> (nothing stored).</summary>
     public bool SchemaOneOnly { get; set; }
 
+    /// <summary>The proof of work of a registration: null = a receiver from before it (404), 0 = off, else the zero bits it asks for.</summary>
+    public int? PowBits { get; set; }
+    /// <summary>Answers of <c>/v1/pow-challenge</c> other than a challenge.</summary>
+    public (HttpStatusCode Status, string Body)? ChallengeAnswer { get; set; }
+    /// <summary>Answers the next registrations with this status before they are checked (null: the registration is checked).</summary>
+    public Queue<HttpStatusCode?> RegistrationFailures { get; } = new();
+    /// <summary>The receiver's clock for challenges (Unix seconds).</summary>
+    public long Now { get; set; } = 1_795_000_000;
+    /// <summary>Called when a registration arrives, before it is checked (its number from 1).</summary>
+    public Action<int>? OnRegistration { get; set; }
+    /// <summary>Error codes of refused proofs of work.</summary>
+    public List<string> PowErrors { get; } = [];
+    private readonly HashSet<string> usedChallenges = [];
+
+    public string IssueChallenge()
+    {
+        var payload = new byte[24];
+        RandomNumberGenerator.Fill(payload.AsSpan(0, 16));
+        BinaryPrimitives.WriteInt64BigEndian(payload.AsSpan(16), Now + 600);
+        var text = Base64Url(payload);
+        return text + "." + Tag(text);
+    }
+
+    private static string Base64Url(ReadOnlySpan<byte> bytes) => System.Buffers.Text.Base64Url.EncodeToString(bytes);
+
+    private static string Tag(string payload) =>
+        Base64Url(HMACSHA256.HashData(HMACSHA256.HashData("master-key"u8, "pow-challenge-tag"u8), Encoding.ASCII.GetBytes(payload)));
+
+    /// <summary>The checks of the real receiver (contextindex-stats, receiver/src/pow.ts): form and tag, expiry, zero bits, reuse.</summary>
+    private string? PowProblem(byte[] body)
+    {
+        if (PowBits is not > 0) return null;
+        using var json = JsonDocument.Parse(body);
+        if (!json.RootElement.TryGetProperty("pow", out var pow)) return "pow-required";
+        var challenge = pow.GetProperty("challenge").GetString()!;
+        var parts = challenge.Split('.');
+        if (parts.Length != 2 || Tag(parts[0]) != parts[1]) return "pow-invalid";
+        if (Now >= BinaryPrimitives.ReadInt64BigEndian(System.Buffers.Text.Base64Url.DecodeFromChars(parts[0]).AsSpan(16))) return "pow-expired";
+        if (!ProofOfWork.IsSolution(challenge, pow.GetProperty("counter").GetInt64(), PowBits.Value)) return "pow-insufficient";
+        return usedChallenges.Add(challenge) ? null : "pow-used";
+    }
+
     public int Reports
     {
         get { lock (gate) return Requests.Count(r => r.Path == "/v1/report"); }
@@ -42,8 +86,22 @@ public sealed class FakeUsageReceiver : HttpMessageHandler
         lock (gate)
         {
             Requests.Add((request.RequestUri!.AbsolutePath, body, headers));
+            if (request.RequestUri.AbsolutePath == "/v1/pow-challenge" && (ChallengeAnswer is not null || PowBits is not null))
+            {
+                if (ChallengeAnswer is { } answer) return Raw(answer.Status, answer.Body);
+                return PowBits == 0
+                    ? Raw(HttpStatusCode.OK, """{"challenge":null,"bits":0,"expires":null}""")
+                    : Json(HttpStatusCode.OK, new { challenge = IssueChallenge(), bits = PowBits, expires = Now + 600 });
+            }
             if (request.RequestUri.AbsolutePath == "/v1/register")
             {
+                OnRegistration?.Invoke(Requests.Count(r => r.Path == "/v1/register"));
+                if (RegistrationFailures.TryDequeue(out var refused) && refused is { } status) return Json(status, new { error = "test-refusal" });
+                if (PowProblem(body) is { } problem)
+                {
+                    PowErrors.Add(problem);
+                    return Json(HttpStatusCode.BadRequest, new { error = problem });
+                }
                 Registrations++;
                 return Json(HttpStatusCode.Created, new { installationId = "00000000-0000-4000-8000-00000000000" + Registrations, secret = Secret });
             }
@@ -67,6 +125,8 @@ public sealed class FakeUsageReceiver : HttpMessageHandler
         }
     }
 
-    private static HttpResponseMessage Json(HttpStatusCode status, object body) =>
-        new(status) { Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json") };
+    private static HttpResponseMessage Json(HttpStatusCode status, object body) => Raw(status, JsonSerializer.Serialize(body));
+
+    private static HttpResponseMessage Raw(HttpStatusCode status, string json) =>
+        new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 }

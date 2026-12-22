@@ -327,6 +327,25 @@ public sealed class UsageStatisticsServiceTests
     }
 
     [Fact]
+    public async Task The_first_send_registers_with_the_proof_of_work_and_later_sends_need_none()
+    {
+        var (env, service, receiver, clock) = await CreateAsync();
+        await using var _ = env;
+        receiver.PowBits = 8;
+        clock.Set(Hour10.AddHours(3).AddMinutes(10));
+        Assert.Equal(UsageSendResults.Sent, (await service.SendAsync(manual: true, "admin", null, CancellationToken.None)).LastResult);
+        Assert.Equal(["/v1/pow-challenge", "/v1/register", "/v1/report"], receiver.Requests.Select(r => r.Path));
+        Assert.Empty(receiver.PowErrors);
+        Assert.Contains(await AuditActionsAsync(env), a => a == "usage-statistics.registered");
+
+        clock.Advance(TimeSpan.FromHours(2));
+        await service.SendAsync(manual: true, "admin", null, CancellationToken.None);
+        Assert.Equal(1, receiver.Registrations);
+        Assert.Equal("/v1/report", receiver.Requests[^1].Path);
+        Assert.Equal(4, receiver.Requests.Count);
+    }
+
+    [Fact]
     public async Task A_lost_answer_is_retried_with_the_same_batch_id_and_counted_once()
     {
         var (env, service, receiver, clock) = await CreateAsync();
