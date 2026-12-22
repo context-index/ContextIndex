@@ -68,8 +68,10 @@ vermesini iste.</span> metinlerini görür.
 
 ## Proje ekle {#add-a-project}
 
-<span class="ci-ui" data-key="NewProject">Yeni proje</span> (yöneticiler), dört adımlı bir sihirbaz olan <span class="ci-ui" data-key="AddAProject">Proje ekle</span> (`/projects/new`) sayfasını
-açar: **Ayrıntılar**, **Kaynaklar**, **Dizinleme** ve **İnceleme**. Son adımdan önce hiçbir şey kaydedilmez.
+<span class="ci-ui" data-key="NewProject">Yeni proje</span> (yöneticiler), altı adımlı bir sihirbaz olan <span class="ci-ui" data-key="AddAProject">Proje ekle</span> (`/projects/new`) sayfasını
+açar: **Ayrıntılar**, **Kaynaklar**, **Zamanlama**, **Veritabanı**, **Embedding modeli** ve **İnceleme**. Her adım tek bir soru sorar. Adım
+değiştiğinde (<span class="ci-ui" data-key="Next">İleri</span>, <span class="ci-ui" data-key="Back">Geri</span> veya adım göstergesindeki bir adım), yeni adım en üstünden gösterilir ve imleç adımın
+başlığında olur. Son adımdan önce hiçbir şey kaydedilmez.
 
 <Screenshot
   name="projects/wizard-details"
@@ -94,7 +96,8 @@ açar: **Ayrıntılar**, **Kaynaklar**, **Dizinleme** ve **İnceleme**. Son adı
    istemcilerinin projeleri birbirinden ayırt etmesine yardımcı olur.
 5. **Özet**: ad ve kimlik ile kaç klasörün <span class="ci-ui" data-key="FoldersAccepted">kabul edildi</span>, <span class="ci-ui" data-key="FoldersUnchecked">henüz denetlenmedi</span>
    veya <span class="ci-ui" data-key="FoldersRejected">reddedildi</span> durumunda olduğu. <span class="ci-ui" data-key="WizardSummaryHint">Her klasör, sen yazarken sunucunun kaynak politikasına göre
-   denetlenir.</span>
+   denetlenir.</span> Bunların altında <span class="ci-ui" data-key="StepSchedule">Zamanlama</span>, <span class="ci-ui" data-key="StepDatabase">Veritabanı</span> ve
+   <span class="ci-ui" data-key="StepEmbeddingModel">Embedding modeli</span> adımlarının seçimleri yer alır; sen değiştirene kadar önceden seçili olanlar gösterilir.
 6. <span class="ci-ui" data-key="Back">Geri</span> ve <span class="ci-ui" data-key="Next">İleri</span>; son adımda <span class="ci-ui" data-key="CreateOnly">Proje oluştur</span> ve
    <span class="ci-ui" data-key="CreateAndIndex">Oluştur ve dizinlemeyi başlat</span>.
 
@@ -238,19 +241,18 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
 
 <span class="ci-ui" data-key="Next">İleri</span> henüz denetlenmemiş tüm yolları denetler ve yalnızca hiçbir klasör reddedilmediğinde devam eder.
 
-### Adım 3 · Dizinleme {#step-indexing}
+### Adım 3 · Zamanlama {#step-schedule}
 
 <Screenshot
-  name="projects/wizard-indexing"
-  alt="Dizinleme adımı: zamanlama, bilgi veritabanı ve embedding modeli"
+  name="projects/wizard-schedule"
+  alt="Zamanlama adımı: projenin ne zaman dizinleneceği sorusu ve seçenekleri, ayrıca özette şu ana kadarki seçimler"
   marks={[
     {n: 1, region: 'schedule'},
-    {n: 2, region: 'database'},
-    {n: 3, region: 'embedding'},
+    {n: 2, region: 'choices'},
   ]}
 />
 
-1. <span class="ci-ui" data-key="IndexingSchedule">Dizinleme zamanlaması</span> — <span class="ci-ui">ContextIndex'in bu projenin dizinini ne zaman yenileyeceği.</span>
+1. <span class="ci-ui" data-key="WizardScheduleQuestion">Bu proje ne zaman dizinlensin?</span> — <span class="ci-ui">ContextIndex'in bu projenin dizinini ne zaman yenileyeceği.</span>
 
    | Seçenek | Anlamı |
    |---|---|
@@ -261,7 +263,20 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
    | <span class="ci-ui">5 dk'da bir</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Paylaşılan örnekler için önerilir</span> |
    | <span class="ci-ui" data-key="ScheduleCustom">Özel aralık</span> | <span class="ci-ui" data-key="ScheduleCustomHint">1 dakika ile bir hafta arasında herhangi bir aralık.</span> <span class="ci-ui" data-key="IntervalMinutes">Aralık (dakika)</span> alanı, 1 ile 10.080 arası. |
 
-2. <span class="ci-ui" data-key="KnowledgeDatabase">Bilgi veritabanı</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Her proje kendi veritabanını alır. PostgreSQL yapılandırılmış
+2. Özet, bu adımın ve sonraki iki adımın seçimini gösterir.
+
+### Adım 4 · Veritabanı {#step-database}
+
+<Screenshot
+  name="projects/wizard-database"
+  alt="Veritabanı adımı: bilginin nerede saklanacağı sorusu, SQLite ve PostgreSQL ile"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardDatabaseQuestion">Bu projenin bilgisi nerede saklansın?</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Her proje kendi veritabanını alır. PostgreSQL yapılandırılmış
    bağlantıyı kullanır; onayın olmadan hiçbir şey başka bir veritabanına geçmez.</span>
 
    | Seçenek | Anlamı |
@@ -271,11 +286,25 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
    | <span class="ci-ui" data-key="StorageShared">Paylaşılan veritabanı</span> | Yalnızca `ContextIndex:Storage:AllowSharedStorage` ayarıyla: <span class="ci-ui" data-key="NewProjectSharedHint">Uyumluluk modu: yönetim veritabanının paylaşılan tabloları.</span> |
 
    Önceden seçili seçenek, [Veritabanı bağlantıları](../administration/database-connections) sayfasındaki varsayılandır.
-3. <span class="ci-ui" data-key="EmbeddingModelOverride">Bu proje için embedding modeli</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Varsayılan seçeneği, sistemin varsayılan profilini izler. Başka
+2. Özet, seçilen veritabanını gösterir.
+
+### Adım 5 · Embedding modeli {#step-embedding}
+
+<Screenshot
+  name="projects/wizard-embedding"
+  alt="Embedding modeli adımı: projenin hangi embedding modelini kullanacağı sorusu, sistemin varsayılan modeliyle"
+  marks={[
+    {n: 1, region: 'embedding'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardEmbeddingQuestion">Bu proje hangi embedding modelini kullansın?</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Varsayılan seçeneği, sistemin varsayılan profilini izler. Başka
    bir model yalnızca bu proje için geçerlidir ve daha sonra değiştirilebilir.</span> Seçenekler [Modeller ve
    Embedding'ler](./models-and-embeddings) sayfasında açıklanır.
+2. Özet, seçilen modeli gösterir.
 
-### Adım 4 · İnceleme {#step-review}
+### Adım 6 · İnceleme {#step-review}
 
 <Screenshot
   name="projects/wizard-review"
@@ -287,8 +316,8 @@ Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya
   ]}
 />
 
-1. Seçtiğin her şey: ad ve kimlik, açıklama, kod ve dokümantasyon klasörleri (ad · yol), dizinleme modu, embedding modeli ve
-   veritabanı.
+1. Seçtiğin her şey: ad ve kimlik, açıklama, kod ve dokümantasyon klasörleri (ad · yol), dizinleme modu, veritabanı ve
+   embedding modeli.
 2. İki not: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex, kaydetmeden önce klasörleri taramaz: dosya sayıları, atlanan dosyalar ve hatalar ilk
    dizinleme çalışmasında raporlanır.</span> ve <span class="ci-ui" data-key="SourcesReadOnlyHint">Kaynaklar salt okunur kalır: ContextIndex bu klasörlerdeki dosyaları asla
    değiştirmez veya silmez.</span>

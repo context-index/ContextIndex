@@ -84,7 +84,7 @@ public sealed class FormValidationTests(ServerFixture fixture, PlaywrightFixture
         await Expect(documentation).Not.ToHaveAttributeAsync("data-invalid", "true");
         await Expect(Page.Locator(".ci-step").Nth(1)).Not.ToHaveAttributeAsync("data-invalid", "true");
         await Next.ClickAsync();
-        await Expect(Page.GetByTestId("project-storage")).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("project-schedule")).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
 

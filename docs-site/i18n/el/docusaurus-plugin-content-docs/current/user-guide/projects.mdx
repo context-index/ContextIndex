@@ -66,8 +66,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Προσθήκη έργου {#add-a-project}
 
-Το <span class="ci-ui" data-key="NewProject">Νέο έργο</span> (διαχειριστές) ανοίγει την <span class="ci-ui" data-key="AddAProject">Προσθήκη έργου</span> (`/projects/new`), έναν οδηγό τεσσάρων
-βημάτων: **Στοιχεία**, **Πηγές**, **Ευρετηρίαση** και **Έλεγχος**. Τίποτα δεν αποθηκεύεται πριν από το τελευταίο βήμα.
+Το <span class="ci-ui" data-key="NewProject">Νέο έργο</span> (διαχειριστές) ανοίγει την <span class="ci-ui" data-key="AddAProject">Προσθήκη έργου</span> (`/projects/new`), έναν οδηγό έξι
+βημάτων: **Στοιχεία**, **Πηγές**, **Χρονοδιάγραμμα**, **Βάση δεδομένων**, **Μοντέλο ενσωματώσεων** και **Έλεγχος**. Κάθε βήμα θέτει μία ερώτηση. Όταν
+αλλάζει το βήμα (<span class="ci-ui" data-key="Next">Επόμενο</span>, <span class="ci-ui" data-key="Back">Πίσω</span> ή ένα βήμα της ένδειξης βημάτων), το νέο βήμα εμφανίζεται από την αρχή του και ο
+δρομέας βρίσκεται στην επικεφαλίδα του. Τίποτα δεν αποθηκεύεται πριν από το τελευταίο βήμα.
 
 <Screenshot
   name="projects/wizard-details"
@@ -92,6 +94,8 @@ import Screenshot from '@site/src/components/Screenshot';
    να διακρίνουν τα έργα μεταξύ τους.
 5. Η **Σύνοψη**: το όνομα και το id, και πόσοι φάκελοι έχουν κατάσταση <span class="ci-ui" data-key="FoldersAccepted">έγινε δεκτός</span>, <span class="ci-ui" data-key="FoldersUnchecked">δεν έχει ελεγχθεί
    ακόμη</span> ή <span class="ci-ui" data-key="FoldersRejected">απορρίφθηκε</span>. <span class="ci-ui" data-key="WizardSummaryHint">Κάθε φάκελος ελέγχεται έναντι της πολιτικής πηγών του διακομιστή καθώς πληκτρολογείς.</span>
+   Κάτω από αυτά, οι επιλογές των βημάτων <span class="ci-ui" data-key="StepSchedule">Χρονοδιάγραμμα</span>, <span class="ci-ui" data-key="StepDatabase">Βάση δεδομένων</span> και
+   <span class="ci-ui" data-key="StepEmbeddingModel">Μοντέλο ενσωματώσεων</span>, οι προεπιλεγμένες μέχρι να τις αλλάξεις.
 6. <span class="ci-ui" data-key="Back">Πίσω</span> και <span class="ci-ui" data-key="Next">Επόμενο</span>· στο τελευταίο βήμα <span class="ci-ui" data-key="CreateOnly">Δημιουργία έργου</span> και
    <span class="ci-ui" data-key="CreateAndIndex">Δημιουργία και έναρξη ευρετηρίασης</span>.
 
@@ -231,19 +235,18 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Η επιλογή <span class="ci-ui" data-key="Next">Επόμενο</span> ελέγχει κάθε διαδρομή που δεν έχει ελεγχθεί ακόμη και συνεχίζει μόνο όταν δεν απορρίπτεται κανένας φάκελος.
 
-### Βήμα 3 · Ευρετηρίαση {#step-indexing}
+### Βήμα 3 · Χρονοδιάγραμμα {#step-schedule}
 
 <Screenshot
-  name="projects/wizard-indexing"
-  alt="Βήμα Ευρετηρίαση: το χρονοδιάγραμμα, η βάση δεδομένων γνώσης και το μοντέλο ενσωματώσεων"
+  name="projects/wizard-schedule"
+  alt="Βήμα Χρονοδιάγραμμα: η ερώτηση πότε γίνεται η ευρετηρίαση του έργου με τις επιλογές της, και οι μέχρι τώρα επιλογές στη σύνοψη"
   marks={[
     {n: 1, region: 'schedule'},
-    {n: 2, region: 'database'},
-    {n: 3, region: 'embedding'},
+    {n: 2, region: 'choices'},
   ]}
 />
 
-1. <span class="ci-ui" data-key="IndexingSchedule">Χρονοδιάγραμμα ευρετηρίασης</span> — <span class="ci-ui">Πότε το ContextIndex ανανεώνει το ευρετήριο αυτού του έργου.</span>
+1. <span class="ci-ui" data-key="WizardScheduleQuestion">Πότε να γίνεται η ευρετηρίαση αυτού του έργου;</span> — <span class="ci-ui">Πότε το ContextIndex ανανεώνει το ευρετήριο αυτού του έργου.</span>
 
    | Επιλογή | Σημασία |
    |---|---|
@@ -254,7 +257,20 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui">Κάθε 5 λεπ.</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Συνιστάται για κοινόχρηστες εγκαταστάσεις</span> |
    | <span class="ci-ui" data-key="ScheduleCustom">Προσαρμοσμένο διάστημα</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Οποιοδήποτε διάστημα από 1 λεπτό έως μία εβδομάδα.</span> Πεδίο <span class="ci-ui" data-key="IntervalMinutes">Διάστημα (λεπτά)</span>, 1 έως 10.080. |
 
-2. <span class="ci-ui" data-key="KnowledgeDatabase">Βάση δεδομένων γνώσης</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Κάθε έργο αποκτά τη δική του βάση δεδομένων. Το PostgreSQL χρησιμοποιεί τη διαμορφωμένη σύνδεση· τίποτα δεν μεταβαίνει σε άλλη βάση δεδομένων χωρίς την επιβεβαίωσή σου.</span>
+2. Η σύνοψη εμφανίζει την επιλογή αυτού του βήματος και των δύο επόμενων.
+
+### Βήμα 4 · Βάση δεδομένων {#step-database}
+
+<Screenshot
+  name="projects/wizard-database"
+  alt="Βήμα Βάση δεδομένων: η ερώτηση πού αποθηκεύεται η γνώση, με SQLite και PostgreSQL"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardDatabaseQuestion">Πού να αποθηκεύεται η γνώση αυτού του έργου;</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Κάθε έργο αποκτά τη δική του βάση δεδομένων. Το PostgreSQL χρησιμοποιεί τη διαμορφωμένη σύνδεση· τίποτα δεν μεταβαίνει σε άλλη βάση δεδομένων χωρίς την επιβεβαίωσή σου.</span>
 
    | Επιλογή | Σημασία |
    |---|---|
@@ -263,10 +279,24 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui" data-key="StorageShared">Κοινόχρηστη βάση δεδομένων</span> | Μόνο με `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">Λειτουργία συμβατότητας: οι κοινόχρηστοι πίνακες της βάσης δεδομένων διαχείρισης.</span> |
 
    Η προεπιλεγμένη επιλογή είναι η προεπιλογή στις [Συνδέσεις βάσεων δεδομένων](../administration/database-connections).
-3. <span class="ci-ui" data-key="EmbeddingModelOverride">Μοντέλο ενσωματώσεων για αυτό το έργο</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Η επιλογή «Προεπιλογή» ακολουθεί το προεπιλεγμένο προφίλ του συστήματος. Ένα άλλο μοντέλο ισχύει μόνο για αυτό το έργο και μπορεί να αλλάξει αργότερα.</span> Οι επιλογές εξηγούνται στη σελίδα [Μοντέλα &
-   ενσωματώσεις](./models-and-embeddings).
+2. Η σύνοψη εμφανίζει την επιλεγμένη βάση δεδομένων.
 
-### Βήμα 4 · Έλεγχος {#step-review}
+### Βήμα 5 · Μοντέλο ενσωματώσεων {#step-embedding}
+
+<Screenshot
+  name="projects/wizard-embedding"
+  alt="Βήμα Μοντέλο ενσωματώσεων: η ερώτηση ποιο μοντέλο ενσωματώσεων χρησιμοποιεί το έργο, με το προεπιλεγμένο μοντέλο του συστήματος"
+  marks={[
+    {n: 1, region: 'embedding'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardEmbeddingQuestion">Ποιο μοντέλο ενσωματώσεων να χρησιμοποιεί αυτό το έργο;</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Η επιλογή «Προεπιλογή» ακολουθεί το προεπιλεγμένο προφίλ του συστήματος. Ένα άλλο μοντέλο ισχύει μόνο για αυτό το έργο και μπορεί να αλλάξει αργότερα.</span> Οι επιλογές εξηγούνται στη σελίδα [Μοντέλα &
+   ενσωματώσεις](./models-and-embeddings).
+2. Η σύνοψη εμφανίζει το επιλεγμένο μοντέλο.
+
+### Βήμα 6 · Έλεγχος {#step-review}
 
 <Screenshot
   name="projects/wizard-review"
@@ -278,8 +308,8 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. Όλα όσα επέλεξες: όνομα και id, περιγραφή, φάκελοι κώδικα και τεκμηρίωσης (όνομα · διαδρομή), λειτουργία ευρετηρίασης, μοντέλο ενσωματώσεων και
-   βάση δεδομένων.
+1. Όλα όσα επέλεξες: όνομα και id, περιγραφή, φάκελοι κώδικα και τεκμηρίωσης (όνομα · διαδρομή), λειτουργία ευρετηρίασης, βάση δεδομένων και
+   μοντέλο ενσωματώσεων.
 2. Δύο σημειώσεις: <span class="ci-ui" data-key="NoDryRunHint">Το ContextIndex δεν σαρώνει τους φακέλους πριν από την αποθήκευση: το πλήθος αρχείων, τα αρχεία που παραλείφθηκαν και τα σφάλματα αναφέρονται από την πρώτη εκτέλεση ευρετηρίασης.</span> και <span class="ci-ui" data-key="SourcesReadOnlyHint">Οι πηγές παραμένουν μόνο για ανάγνωση: το ContextIndex δεν τροποποιεί ούτε διαγράφει ποτέ αρχεία σε
    αυτούς τους φακέλους.</span>
 3. Η <span class="ci-ui" data-key="CreateOnly">Δημιουργία έργου</span> το αποθηκεύει· η <span class="ci-ui" data-key="CreateAndIndex">Δημιουργία και έναρξη ευρετηρίασης</span> (απενεργοποιημένη χωρίς φακέλους)
