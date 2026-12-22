@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>È possibile riattivarle in Amministrazione → Aggiornamenti.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Disattiva le notifiche degli aggiornamenti</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canale</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Stabile (predefinito) propone solo le versioni finali. Pre-release propone anche release candidate e beta: per provare presto le nuove versioni, ad esempio su un server di staging.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stabile (predefinito) propone solo le versioni finali; a un'installazione che esegue una pre-release propone anche le pre-release più recenti, finché non viene pubblicata una versione finale più recente. Pre-release propone anche release candidate e beta: per provare presto le nuove versioni, ad esempio su un server di staging.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervallo di verifica</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Impostazioni di aggiornamento salvate.</value></data>
@@ -7478,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confermato: resta in esecuzione senza test</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>I plugin non testati restano in esecuzione con questa versione di ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Scarica</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Per scaricare plugin dallo store serve un account ContextIndex Cloud: collega prima questo server a un account.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Il collegamento a un account è in corso: approva il codice mostrato in ContextIndex Cloud per scaricare i plugin.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Acquista</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Scarica {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} per ContextIndex {2} viene scaricato da ContextIndex Cloud, verificato rispetto al catalogo firmato e installato. Richiede la tua approvazione prima di essere eseguito.</value></data>

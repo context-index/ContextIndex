@@ -139,6 +139,62 @@ jobs:
         run: docker logs --tail 300 "${{ job.services.postgres.id }}" 2>&1 || true
       - name: Blazor component tests
         run: dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
+      # A test process that crashed (scripts/ci/test-retry-failed.sh): its .NET crash report (every thread's frames with their modules) and mini dump.
+      - name: Upload crash reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crash-reports-${{ matrix.os }}
+          path: ${{ runner.temp }}/crash-reports/
+          if-no-files-found: ignore
+          retention-days: 7
+      # Windows builds use the DirectML build of ONNX Runtime by default (Directory.Build.props): the tests above ran with it, on the CPU of the
+      # runner. Compile-only check of the CPU-only build that a Windows archive gets with CONTEXTINDEX_DIRECTML=false (after the tests: it
+      # replaces the DirectML build's outputs), about two minutes on Windows only.
+      - name: Compile the CPU-only build (-p:ContextIndexDirectML=false)
+        if: matrix.os == 'windows-latest'
+        run: dotnet build src/ContextIndex.Web/ContextIndex.Web.csproj -c Release -p:ContextIndexDirectML=false
+
+  # The browser end-to-end tests (Playwright) were the slowest step of build-test (25 to 32 min on top of the integration tests); they run here in
+  # three parts per operating system, dealt out by scripts/ci/test-part.py, so build-test finishes after its integration tests. The job
+  # "Browser end-to-end tests (all parts)" below is the single required check for them.
+  e2e:
+    name: Browser end-to-end tests (${{ matrix.os }}, part ${{ matrix.part }} of 3)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '["ubuntu-latest","windows-latest","macos-latest","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
+        part: [1, 2, 3]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Free disk space
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Build
+        run: dotnet build ContextIndex.sln -c Release
+      - name: Cache the embedding model
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ci-model-data/models
+          key: embedding-model-${{ hashFiles('src/ContextIndex.Infrastructure/Embeddings/ModelCatalog.cs') }}
+      - name: Download the embedding model (as in build-test; SHA-256 verified by the CLI)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          export ContextIndex__DataDirectory="$RUNNER_TEMP/ci-model-data"
+          dotnet run --project src/ContextIndex.Cli -c Release --no-build -- models verify \
+            || dotnet run --project src/ContextIndex.Cli -c Release --no-build -- models download
+          echo "CONTEXTINDEX_TEST_MODEL_DIR=$RUNNER_TEMP/ci-model-data/models/multilingual-e5-small" >> "$GITHUB_ENV"
       # Chromium is cached per runner OS, architecture and Playwright version (playwright install skips a browser that is present; the
       # Linux system packages of --with-deps are installed every time). NuGet packages are deliberately not cached: the restore of this solution
       # is a few GB per OS (Playwright drivers, ONNX Runtime, llama.cpp and Tree-sitter natives), four of them would exceed the
@@ -170,34 +226,43 @@ jobs:
         with:
           path: ${{ runner.os == 'Linux' && '~/.cache/ms-playwright' || runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~\AppData\Local\ms-playwright' }}
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
-      - name: Browser end-to-end tests (Playwright)
-        if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
+      - name: Browser end-to-end tests (Playwright), part ${{ matrix.part }} of 3
         shell: bash
-        run: bash scripts/ci/test-retry-failed.sh tests/ContextIndex.E2ETests
+        run: |
+          classes=$(python scripts/ci/test-part.py tests/ContextIndex.E2ETests ${{ matrix.part }} 3 | tr -d '\r')
+          parts=()
+          while IFS= read -r class; do parts+=(--filter-class "$class"); done <<< "$classes"
+          bash scripts/ci/test-retry-failed.sh tests/ContextIndex.E2ETests "${parts[@]}"
       - name: Upload Playwright screenshots and traces
         # Also when the job passed: a test that failed once and passed on the retry keeps its trace (written only for a failed test).
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-artifacts-${{ matrix.os }}
+          name: playwright-artifacts-${{ matrix.os }}-${{ matrix.part }}
           path: tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright-artifacts/
           if-no-files-found: ignore
           retention-days: 7
-      # A test process that crashed (scripts/ci/test-retry-failed.sh): its .NET crash report (every thread's frames with their modules) and mini dump.
       - name: Upload crash reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: crash-reports-${{ matrix.os }}
+          name: crash-reports-e2e-${{ matrix.os }}-${{ matrix.part }}
           path: ${{ runner.temp }}/crash-reports/
           if-no-files-found: ignore
           retention-days: 7
-      # Windows builds use the DirectML build of ONNX Runtime by default (Directory.Build.props): the tests above ran with it, on the CPU of the
-      # runner. Compile-only check of the CPU-only build that a Windows archive gets with CONTEXTINDEX_DIRECTML=false (after the tests: it
-      # replaces the DirectML build's outputs), about two minutes on Windows only.
-      - name: Compile the CPU-only build (-p:ContextIndexDirectML=false)
-        if: matrix.os == 'windows-latest'
-        run: dotnet build src/ContextIndex.Web/ContextIndex.Web.csproj -c Release -p:ContextIndexDirectML=false
+
+  e2e-gate:
+    name: Browser end-to-end tests (all parts)
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All parts of the browser end-to-end tests passed
+        run: |
+          result="${{ needs.e2e.result }}"
+          echo "e2e: $result"
+          [ "$result" = "success" ]
 
   # Parts 2 and 3 of the Windows integration tests (part 1 runs in build-test), so the slowest runner finishes with the others.
   windows-integration:

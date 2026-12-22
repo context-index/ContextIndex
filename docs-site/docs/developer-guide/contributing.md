@@ -237,12 +237,11 @@ The documentation exists once per minor release (`0.9` for 0.9.0-beta.2, 0.9.0 a
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots
 npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
 npm run docs-version -- check
 ```
 
-Commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` and the `version-0.9` folders below `i18n/`. The command also prints two `git` commands for the images branch (a tag `docs-screenshots-0.9`); the owner runs them before the site is built, so that the images that change later stay available to this version. The Help icon of a release build opens `docs/0.9/…`, the one of a development build `docs/next/…`.
+Commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` and the `version-0.9` folders below `i18n/`. Also commit `docs-images.config.json`: the command enters the tag of the images repository the version shows (the one of *Next*, or `--images-tag <tag>`). That tag must exist before the site is built, and it is never moved, so that the images stay available to this version. The Help icon of a release build opens `docs/0.9/…`, the one of a development build `docs/next/…`.
 
 ### Publishing a beta {#publishing-a-beta}
 
@@ -562,7 +561,7 @@ For the repository owner, in the GitHub web UI (*Settings* needs the admin role)
 a dry run.
 
 1. **Branch ruleset** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, empty bypass
-   list, targets *Include all branches* and *Exclude by pattern* `dependabot/**`, `docs-screenshots` (the published images, replaced
+   list, targets *Include all branches* and *Exclude by pattern* `dependabot/**`, `docs-screenshots` (the screenshot generator's images, replaced
    at every regeneration) and `maintainer/**` (maintainers' working branches; they still reach `main` only through a pull request
    with every required check). Rules: *Restrict deletions*; *Require a pull request
    before merging* with *Required approvals* **0 while there is a single maintainer** (GitHub never lets authors approve their own pull

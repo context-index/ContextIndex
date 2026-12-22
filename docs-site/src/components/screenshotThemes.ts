@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // Which image a screenshot shows in each site theme (plain TypeScript without React, so `node --test` runs it: tests/screenshot-themes.test.mjs).
 
-/** A registered capture of one language and theme: its file, CSS size and the numbered regions drawn into it. */
+/** A registered capture of one language and theme: its path in the images repository (imageUrl.ts), CSS size and the numbered regions drawn into it. */
 export type ScreenshotVariant = {src: string; width: number; height: number; kind?: 'page' | 'detail'; marks?: string[]};
 
 /** What the figure renders: one block per site theme it differs in (`theme` null: the same block for both themes). */

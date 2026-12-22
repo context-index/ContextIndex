@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Bunları Yönetim → Güncellemeler altından yeniden açabilirsiniz.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Güncelleme bildirimlerini kapat</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Kanal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Kararlı (varsayılan) yalnızca nihai sürümleri sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Kararlı (varsayılan) yalnızca nihai sürümleri sunar; ön sürüm çalıştıran bir kuruluma ise daha yeni bir nihai sürüm yayımlanana kadar daha yeni ön sürümleri de sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Denetim aralığı</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>sa</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Güncelleme ayarları kaydedildi.</value></data>
@@ -7478,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Onaylandı: test edilmeden çalışmaya devam ediyor</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Test edilmemiş eklentiler bu ContextIndex sürümüyle çalışmaya devam ediyor.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>İndir</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Mağazadan eklenti indirmek için bir ContextIndex Cloud hesabı gerekir: önce bu sunucuyu bir hesaba bağlayın.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Bir hesaba bağlama işlemi sürüyor: eklenti indirmek için ContextIndex Cloud altında gösterilen kodu onaylayın.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Satın al</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>İndir: {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>ContextIndex {2} için {0} {1} ContextIndex Cloud'dan indirilir, imzalı katalogla karşılaştırılarak denetlenir ve kurulur. Çalışmadan önce onayınızı gerektirir.</value></data>

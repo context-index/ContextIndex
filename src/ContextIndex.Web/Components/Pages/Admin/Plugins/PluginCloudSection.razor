@@ -8,6 +8,7 @@
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Plugins
 @inject ContextIndexOptions ProductOptions
+@inject IJSRuntime JS
 
 @* The ContextIndex Cloud (release switch ContextIndex:Commerce:Enabled, off by default: then nothing is rendered and no request is made).
    Its store entries are also browsed in the plugin store (PluginStoreBrowse, merged with the catalog by plugin id): the section reports its
@@ -28,7 +29,7 @@
                     data-testid="plugin-cloud-check" data-ui-id="admin.plugins.cloud.check">@L["CloudCheck"]</Button>
         </Actions>
         <ChildContent>
-            <div class="ci-section-inset ci-stack" data-testid="plugin-cloud-connection" data-ui-id="admin.plugins.cloud.connection">
+            <div class="ci-section-inset ci-stack" id="plugin-cloud-connection" data-testid="plugin-cloud-connection" data-ui-id="admin.plugins.cloud.connection">
                 <p class="ci-help ci-m0">@L["CloudHint"]</p>
                 @if (overview is { } o)
                 {
@@ -59,7 +60,7 @@
                     }
                     @if (o.PendingLink is { } pending)
                     {
-                        <Callout Tone="Tone.Info" Live="true" data-testid="plugin-cloud-pending" data-ui-id="admin.plugins.cloud.pending">
+                        <Callout Tone="Tone.Info" Live="true" id="plugin-cloud-pending" data-testid="plugin-cloud-pending" data-ui-id="admin.plugins.cloud.pending">
                             <ChildContent>
                                 <span>@L["CloudPendingText", Ui.Date(pending.ExpiresAt)]</span>
                                 <span class="ci-mono ci-cloud-code" data-testid="plugin-cloud-user-code">@pending.UserCode</span>
@@ -323,6 +324,14 @@
             </div>
             @if (store is { Plugins.Count: > 0 } current)
             {
+                @* Not linked: the entries that could be downloaded once linked show no download button; one hint above the list says why and links. *@
+                @if (PluginStoreLinkHint.Needed(overview?.Linked == true, current.Plugins))
+                {
+                    <div class="ci-section-inset">
+                        <PluginStoreLinkHint Items="current.Plugins" Linked="@(overview?.Linked == true)" CanLink="CanLink" LinkPending="@(overview?.PendingLink is not null)"
+                                             Busy="busy" OnLink="LinkFromStoreAsync" UiId="admin.plugins.cloud.store.needs-link" TestId="plugin-cloud-store-needs-link" />
+                    </div>
+                }
                 <DataTable Items="current.Plugins" Caption="@L["CloudStoreTitle"]" MinWidth="760px">
                     <HeaderContent>
                         <th scope="col">@L["Plugin"]</th>
@@ -693,7 +702,11 @@
     /// <summary>What the browse view shows of the cloud: the store of this version, the link, a running purchase, and whether the cloud was unreachable.</summary>
     private PluginStoreCloudState? StoreState => overview is null && store is null ? null
         : new PluginStoreCloudState(store, overview?.Linked == true, overview?.PendingPurchase is not null,
-            overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError, ManagedPayments);
+            overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError, ManagedPayments,
+            CanLink, overview?.PendingLink is not null);
+
+    /// <summary>A link to an account can be started now: not linked, none waiting for its approval, linking offered by the cloud.</summary>
+    private bool CanLink => overview is { Linked: false, PendingLink: null, LinkingAvailable: true };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -717,6 +730,7 @@
             PluginStoreCloudActions.FreeLicense => Guarded(item, () => OpenFreeLicense(item.Id, item.Name)),
             PluginStoreCloudActions.Download => OpenInstall(item),
             PluginStoreCloudActions.Downloads => OpenArtifactsAsync(item),
+            PluginStoreCloudActions.Link => LinkFromStoreAsync(),
             _ => Task.CompletedTask,
         });
         StateHasChanged();
@@ -1008,6 +1022,21 @@
         buyEmailConfirmed = false;
         buyNonCommercial = false;
         buyOpen = true;
+    }
+
+    /// <summary>
+    /// "Link to an account" of the store's hint (the list or the detail view): the same device-flow link as the connection's button; then the
+    /// code to approve (or the error) is scrolled into view, since the hint sits further down the page. No reload of the page.
+    /// </summary>
+    private async Task LinkFromStoreAsync()
+    {
+        await LinkAsync();
+        StateHasChanged();
+        try { await JS.InvokeVoidAsync("ci.reveal", overview?.PendingLink is not null ? "plugin-cloud-pending" : "plugin-cloud-connection"); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+        catch (TaskCanceledException) { }
     }
 
     private async Task LinkFromBuyAsync()
