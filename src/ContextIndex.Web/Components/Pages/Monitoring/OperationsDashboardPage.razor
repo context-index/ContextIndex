@@ -203,9 +203,10 @@
             apiTrend = await requests.GetAsync(new RequestQuery { Channels = [RequestChannels.Api], Range = "24h", MaxGroups = 1 }, ct);
             mcpTrend = await requests.GetAsync(new RequestQuery { Channels = [RequestChannels.Mcp], Range = "24h", MaxGroups = 1 }, ct);
             var status = sp.Get<IndexStatusService>();
-            var runs = await status.GetRunsAsync(scope, null, 24, ct);
+            var changes = await status.GetRunsAsync(scope, null, 24, ct, filter: IndexRunFilter.WithFileChanges);
+            var finished = await status.GetRunsAsync(scope, null, 6, ct, filter: IndexRunFilter.Finished);
             errors = (await status.GetDiagnosticsAsync(scope, null, null, "error", 0, 8, ct)).Items;
-            Build(runs);
+            Build(changes, finished);
         });
         if (quiet)
         {
@@ -219,12 +220,12 @@
         loading = false;
     }
 
-    private void Build(IReadOnlyList<IndexRunSummary> runs)
+    private void Build(IReadOnlyList<IndexRunSummary> changes, IReadOnlyList<IndexRunSummary> finished)
     {
-        throughput = runs.Where(r => r.Status != "Queued").OrderBy(r => r.QueuedAt).Select(r => new ChartBar(
+        throughput = changes.OrderBy(r => r.QueuedAt).Select(r => new ChartBar(
             $"{r.ProjectId} · {Ui.Date(r.StartedAt ?? r.QueuedAt)}", r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed, r.FilesFailed,
             Highlight: r.Status == "Running")).ToList();
-        events = runs.Where(r => r.FinishedAt is not null).OrderByDescending(r => r.FinishedAt).Take(6).Select(r => new ActivityEntry(
+        events = finished.OrderByDescending(r => r.FinishedAt).Select(r => new ActivityEntry(
             Ui.Time(r.FinishedAt), L["ActivityRun", RunStatusText(r.Status), r.ProjectId],
             L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Durations.Format(L, r.DurationSeconds)],
             r.Status switch { "Succeeded" => Tone.Success, "CompletedWithErrors" => Tone.Warning, "Failed" or "Interrupted" => Tone.Error, _ => Tone.Neutral },

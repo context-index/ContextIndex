@@ -2787,7 +2787,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Projects `graph.workbench.project-filter` (element): 0 / 0 / 0
     - Show relationships `graph.workbench.show-relationships` (element): 0 / 0 / 0
 - Overview `home` (page, /): 34 / 0 / 0 — **changed**
-  - Add your first project `home.first-run` (element): 8 / 0 / 0
+  - Add your first project `home.first-run` (element): 8 / 0 / 0 — **changed**
   - Overview `home.header` (section): 8 / 0 / 0 — **changed**
     - Add project `home.header.add-project` (action): 8 / 0 / 0 — **changed**
     - Operations dashboard `home.header.operations` (action): 8 / 0 / 0 — **changed**
@@ -2795,19 +2795,19 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Indexed projects, health and recent activity. `home.header.summary` (element): 8 / 0 / 0 — **changed**
   - System health `home.health` (section): 14 / 0 / 0 — **changed**
     - Embedding backlog `home.health.embedding-backlog` (element): 9 / 0 / 0 — **changed**
-    - Embedding coverage `home.health.embedding-coverage` (element): 9 / 0 / 0
-    - Git `home.health.git` (element): 9 / 0 / 0
+    - Embedding coverage `home.health.embedding-coverage` (element): 9 / 0 / 0 — **changed**
+    - Git `home.health.git` (element): 9 / 0 / 0 — **changed**
     - Indexing runs `home.health.indexing-runs` (element): 9 / 0 / 0 — **changed**
     - Open operations dashboard `home.health.links` (action): 9 / 0 / 0 — **changed**
     - MCP requests `home.health.mcp-requests` (element): 9 / 0 / 0 — **changed**
     - Vector store `home.health.vector-store` (element): 9 / 0 / 0 — **changed**
   - Ask about your systems. Get answers cited to file and line. `home.hero` (section): 8 / 0 / 0 — **changed**
-    - Connect a coding agent (MCP) `home.hero.connect-agent` (action): 8 / 0 / 0
+    - Connect a coding agent (MCP) `home.hero.connect-agent` (action): 8 / 0 / 0 — **changed**
     - Explore entities and relationships `home.hero.explore` (action): 8 / 0 / 0 — **changed**
     - Analyze the impact of a change `home.hero.impact` (action): 8 / 0 / 0 — **changed**
     - Search `home.hero.search` (action): 8 / 0 / 0 — **changed**
   - Projects `home.kpis` (section): 8 / 0 / 0 — **changed**
-    - Chunks · embeddings `home.kpis.chunks-embeddings` (element): 8 / 0 / 0
+    - Chunks · embeddings `home.kpis.chunks-embeddings` (element): 8 / 0 / 0 — **changed**
     - Entities `home.kpis.entities` (element): 8 / 0 / 0 — **changed**
     - Files indexed `home.kpis.files-indexed` (element): 8 / 0 / 0 — **changed**
     - Projects `home.kpis.projects` (element): 8 / 0 / 0 — **changed**
@@ -2816,11 +2816,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Overview `home.live-updates` (behavior): 8 / 0 / 0 — **changed**
   - The overview could not be loaded. `home.load-error` (element): 3 / 0 / 0 — **changed**
   - Overview `home.loading` (element): 8 / 0 / 0 — **changed**
-  - Needs attention `home.needs-attention` (section): 8 / 0 / 0
-    - {0} chunks are waiting for embeddings `home.needs-attention.embedding-backlog` (element): 3 / 0 / 0
+  - Needs attention `home.needs-attention` (section): 8 / 0 / 0 — **changed**
+    - {0} chunks are waiting for embeddings `home.needs-attention.embedding-backlog` (element): 3 / 0 / 0 — **changed**
     - Last indexing run failed – {0} `home.needs-attention.failed-run` (element): 3 / 0 / 0 — **changed**
     - {0} has not been indexed yet `home.needs-attention.never-indexed` (element): 3 / 0 / 0 — **changed**
-    - {0} registered folders violate the source policy and are not indexed `home.needs-attention.source-policy` (element): 8 / 0 / 0
+    - {0} registered folders violate the source policy and are not indexed `home.needs-attention.source-policy` (element): 8 / 0 / 0 — **changed**
   - Overview `home.permissions` (behavior): 8 / 0 / 0 — **changed**
   - Plugin cards (Overview) `home.plugin-cards` (section): 1 / 0 / 0 — **changed**
   - Plugin sections (Overview) `home.plugin-sections` (section): 1 / 0 / 0
@@ -2831,7 +2831,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Status `home.projects.status` (element): 8 / 0 / 0 — **changed**
     - Updated `home.projects.updated` (element): 8 / 0 / 0 — **changed**
   - Recent activity `home.recent-activity` (section): 8 / 0 / 0 — **changed**
-  - Source folder policy `home.source-policy` (section): 8 / 0 / 0
+  - Source folder policy `home.source-policy` (section): 8 / 0 / 0 — **changed**
   - Indexing throughput `home.throughput` (section): 8 / 0 / 0 — **changed**
 - Impact Analysis `impact` (page, /impact): 2 / 0 / 0 — **changed**
   - Impact analysis for agents `impact.agent-equivalents` (behavior): 0 / 0 / 0
@@ -2843,7 +2843,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Impact header `impact.header` (section): 1 / 0 / 0
     - Copy Mermaid `impact.header.copy-mermaid` (action): 1 / 0 / 0 — **changed**
     - Download Mermaid `impact.header.download-mermaid` (action): 1 / 0 / 0 — **changed**
-  - Incomplete project warning `impact.incomplete-project` (element): 0 / 0 / 0
+  - Incomplete project warning `impact.incomplete-project` (element): 0 / 0 / 0 — **changed**
   - Analyzing `impact.loading` (element): 0 / 0 / 0
   - Not found `impact.not-found` (element): 0 / 0 / 0
   - Impact analysis parameters `impact.parameters` (section): 0 / 0 / 0
@@ -3229,13 +3229,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Status codes `monitoring.api.view.status-codes` (element): 2 / 0 / 0 — **changed**
       - Threshold warnings `monitoring.api.view.warnings` (element): 0 / 0 / 0
   - Charts and figures on the monitoring pages `monitoring.charts` (section): 1 / 0 / 0 — **changed**
-    - Bar chart `monitoring.charts.bar-chart` (element): 0 / 0 / 0
+    - Bar chart `monitoring.charts.bar-chart` (element): 0 / 0 / 0 — **changed**
     - Bar list `monitoring.charts.bar-list` (element): 33 / 0 / 0
     - Line chart `monitoring.charts.line-chart` (element): 0 / 0 / 0 — **changed**
     - Sparkline `monitoring.charts.sparkline` (element): 0 / 0 / 0
     - Stacked bar `monitoring.charts.stacked-bar` (element): 0 / 0 / 0
     - Stat tile `monitoring.charts.stat-tile` (element): 0 / 0 / 0 — **changed**
-    - Table alternative for charts `monitoring.charts.table-alternative` (behavior): 0 / 0 / 0
+    - Table alternative for charts `monitoring.charts.table-alternative` (behavior): 0 / 0 / 0 — **changed**
   - AI chat analytics `monitoring.chat` (page): 4 / 0 / 0
     - Analytics filters `monitoring.chat.filters` (section): 2 / 0 / 0 — **changed**
     - AI chat analytics `monitoring.chat.header` (section): 1 / 0 / 0
@@ -3420,7 +3420,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Recent events `operations.events` (section): 1 / 0 / 0 — **changed**
     - Run status colours `operations.events.run-status` (behavior): 3 / 0 / 0 — **changed**
   - Operations dashboard `operations.header` (section): 1 / 0 / 0 — **changed**
-    - Overview `operations.header.overview` (action): 1 / 0 / 0
+    - Overview `operations.header.overview` (action): 1 / 0 / 0 — **changed**
     - Refresh `operations.header.refresh` (action): 1 / 0 / 0 — **changed**
   - Service health `operations.health` (section): 2 / 0 / 0 — **changed**
     - Database `operations.health.database` (element): 2 / 0 / 0 — **changed**
@@ -3433,7 +3433,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Indexing activity `operations.indexing.chart` (element): 1 / 0 / 0 — **changed**
   - Key figures `operations.kpis` (section): 3 / 0 / 0 — **changed**
     - API requests (1 h) `operations.kpis.api` (element): 2 / 0 / 0 — **changed**
-    - CPU · RAM `operations.kpis.cpu-ram` (element): 2 / 0 / 0
+    - CPU · RAM `operations.kpis.cpu-ram` (element): 2 / 0 / 0 — **changed**
     - Documents `operations.kpis.documents` (element): 2 / 0 / 0 — **changed**
     - Index health (24 h) `operations.kpis.index-health` (element): 2 / 0 / 0 — **changed**
     - MCP calls (1 h) `operations.kpis.mcp` (element): 2 / 0 / 0 — **changed**
@@ -3444,7 +3444,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Monitoring is disabled `operations.monitoring-disabled` (element): 0 / 0 / 0 — **changed**
   - Plugin cards (Operations dashboard) `operations.plugin-cards` (section): 1 / 0 / 0
   - Plugin sections (Operations dashboard) `operations.plugin-sections` (section): 0 / 0 / 0
-  - Resource usage `operations.resources` (section): 1 / 0 / 0
+  - Resource usage `operations.resources` (section): 1 / 0 / 0 — **changed**
     - CPU usage `operations.resources.chart` (element): 1 / 0 / 0 — **changed**
   - Storage `operations.storage` (section): 1 / 0 / 0 — **changed**
   - API and MCP trends `operations.trends` (section): 1 / 0 / 0 — **changed**
@@ -44098,7 +44098,7 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (59)
+### Pages whose features changed since the page was last edited (57)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
@@ -44144,7 +44144,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/api-analytics` (3): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/chat-analytics` (2): admin.ai-models: sources, settings; chat: sources, settings
 - `user-guide/graph-explorer` (2): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings
-- `user-guide/indexing-jobs` (7): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; chat.log.answer.tool-calls: sources, strings; developers.credentials: strings; layout.top-bar.indexing: sources, strings; layout.top-bar.indexing.panel: sources, strings
+- `user-guide/indexing-jobs` (9): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; chat.log.answer.tool-calls: sources, strings; developers.credentials: strings; home.throughput: sources, strings; layout.top-bar.indexing: sources, strings; layout.top-bar.indexing.panel: sources, strings; operations.indexing: sources, strings
 - `user-guide/integrations` (1): admin.ai-models: sources, settings
 - `user-guide/interface` (10): account.setup.models: sources, strings; admin.ai-models: sources, settings; chat.composer.attachments.add-file: sources, strings; chat.composer.attachments.add-image: sources, strings; chat.log.answer.attribution: sources, strings; chat.log.answer.source-cards: sources, strings; config.documentation: sources, settings; config.documentation.base-url: sources, settings; layout.top-bar.help: sources, settings; layout.top-bar.help.page-map: sources, settings
 - `user-guide/knowledge-explorer` (2): admin.ai-models: sources, settings; chat.log.answer.source-cards: sources, strings
@@ -44153,8 +44153,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/models-and-embeddings` (11): account.setup.models: sources, strings; account.setup.models.embedding: sources, strings; admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.ai-models.download-row.limits: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.pipeline: sources, settings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; config.chat: sources, settings; config.models: sources, settings
 - `user-guide/my-notifications` (1): admin.users.accounts.delete: sources, strings
 - `user-guide/my-usage` (4): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings; chat: sources, settings
-- `user-guide/operations-dashboard` (1): admin.ai-models: sources, settings
-- `user-guide/overview` (3): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings; chat.log.answer.source-cards: sources, strings
 - `user-guide/projects` (10): account.setup.models: sources, strings; account.setup.models.embedding: sources, strings; admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.status: sources, strings; admin.database: sources, settings; chat.composer.attachments.add-file: sources, strings; chat.composer.attachments.add-image: sources, strings; chat.welcome.mode-cards: sources, strings
 - `user-guide/release-notes` (2): chat.log.answer.attribution: sources, strings; chat.log.answer.source-cards: sources, strings
 - `user-guide/search` (1): admin.ai-models: sources, settings
@@ -44162,7 +44160,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (2): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings
 - `user-guide/token-analytics` (4): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings; admin.client-agents.areas.delete: sources, strings; developers.credentials: strings
 
-### Pages with changed source files only (111)
+### Pages with changed source files only (110)
 
 - `about/accessibility`: 2 feature(s)
 - `administration/client-agents`: 6 feature(s)
@@ -44173,7 +44171,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/deployment-modes`: 20 feature(s)
 - `administration/diagnostics`: 56 feature(s)
 - `administration/index`: 3 feature(s)
-- `administration/indexing-performance`: 38 feature(s)
+- `administration/indexing-performance`: 41 feature(s)
 - `administration/logs`: 30 feature(s)
 - `administration/monitoring`: 10 feature(s)
 - `administration/notifications`: 188 feature(s)
@@ -44190,6 +44188,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/settings`: 32 feature(s)
 - `administration/sign-in-methods`: 41 feature(s)
 - `administration/single-sign-on`: 22 feature(s)
+- `administration/updates`: 1 feature(s)
 - `administration/usage-statistics`: 30 feature(s)
 - `administration/users-and-access`: 54 feature(s)
 - `cli/backup`: 2 feature(s)
@@ -44238,7 +44237,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `plugins/intel-acceleration`: 2 feature(s)
 - `plugins/nvidia-acceleration`: 2 feature(s)
 - `troubleshooting/gpu-not-used`: 25 feature(s)
-- `troubleshooting/indexing-problems`: 62 feature(s)
+- `troubleshooting/indexing-problems`: 64 feature(s)
 - `troubleshooting/mcp-connection`: 8 feature(s)
 - `troubleshooting/pgvector-not-available`: 1 feature(s)
 - `troubleshooting/postgresql-connection`: 20 feature(s)
@@ -44253,24 +44252,22 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/client-agent`: 2 feature(s)
 - `user-guide/graph-explorer`: 24 feature(s)
 - `user-guide/impact-analysis`: 9 feature(s)
-- `user-guide/indexing-jobs`: 100 feature(s)
+- `user-guide/indexing-jobs`: 101 feature(s)
 - `user-guide/integrations`: 11 feature(s)
 - `user-guide/interface`: 102 feature(s)
 - `user-guide/knowledge-explorer`: 23 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 215 feature(s)
+- `user-guide/local-ai-models`: 217 feature(s)
 - `user-guide/mcp-analytics`: 15 feature(s)
 - `user-guide/model-performance`: 28 feature(s)
 - `user-guide/models-and-embeddings`: 147 feature(s)
 - `user-guide/my-notifications`: 71 feature(s)
 - `user-guide/my-usage`: 28 feature(s)
-- `user-guide/operations-dashboard`: 70 feature(s)
-- `user-guide/overview`: 79 feature(s)
-- `user-guide/projects`: 190 feature(s)
+- `user-guide/projects`: 194 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
-- `user-guide/reports`: 10 feature(s)
+- `user-guide/reports`: 11 feature(s)
 - `user-guide/search`: 21 feature(s)
-- `user-guide/search-quality`: 17 feature(s)
+- `user-guide/search-quality`: 18 feature(s)
 - `user-guide/signing-in`: 69 feature(s)
 - `user-guide/support`: 2 feature(s)
 - `user-guide/system-monitor`: 98 feature(s)

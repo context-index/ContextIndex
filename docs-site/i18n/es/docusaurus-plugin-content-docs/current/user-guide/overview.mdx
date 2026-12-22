@@ -70,10 +70,10 @@ Los números grandes se abrevian (`12.4k`). El significado de *verificado* e *in
 
 ## Rendimiento de la indexación {#indexing-throughput}
 
-Una barra por ejecución de indexación de las últimas 24 ejecuciones de todos sus proyectos (<span class="ci-ui">Archivos modificados por ejecución · últimas … ejecuciones · todos los
+Una barra por ejecución de indexación de las últimas 24 ejecuciones de todos sus proyectos que modificaron archivos (<span class="ci-ui">Archivos modificados por ejecución · últimas … ejecuciones con cambios · todos los
 proyectos que puede leer</span>): la parte verde cuenta los archivos añadidos, modificados, eliminados o renombrados (<span
 class="ci-ui" data-key="FilesChangedShort">Modificados</span>), y la parte roja, los archivos que han fallado (<span class="ci-ui" data-key="AccelerationState_failed">Error</span>). Las ejecuciones en curso aparecen resaltadas.
-Pase el cursor sobre una barra para ver el proyecto, la hora y las cifras. Las ejecuciones en cola no se muestran.
+Pase el cursor sobre una barra para ver el proyecto, la hora y las cifras. Las ejecuciones en cola y las que no encontraron nada que cambiar (la mayoría de las programadas) no se muestran; [Trabajos de indexación](./indexing-jobs) incluye todas las ejecuciones.
 
 ## Estado del sistema {#system-health}
 
