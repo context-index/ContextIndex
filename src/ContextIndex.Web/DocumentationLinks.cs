@@ -128,8 +128,20 @@ public static class DocumentationLinks
     /// <summary>The docs page "First-run setup": linked from the "More help" of every step of the setup page (with the step's anchor).</summary>
     public const string FirstRunSetupPage = "getting-started/first-run-setup";
 
+    /// <summary>
+    /// The docs page "Upgrading": linked from the upgrade section of Administration → Updates for containers (anchor
+    /// <see cref="UpgradingDockerAnchor"/>) and installer packages (<see cref="UpgradingPackagesAnchor"/>).
+    /// </summary>
+    public const string UpgradingPage = "installation/upgrading";
+
+    /// <summary>The section of <see cref="UpgradingPage"/> about Docker (its heading id in every language).</summary>
+    public const string UpgradingDockerAnchor = "docker";
+
+    /// <summary>The section of <see cref="UpgradingPage"/> about installer packages (its heading id in every language).</summary>
+    public const string UpgradingPackagesAnchor = "installer-packages";
+
     /// <summary>Docs pages that screens link to inline (besides <see cref="Pages"/>); DocumentationLinksTests checks that each exists.</summary>
-    public static IReadOnlyList<string> Topics { get; } = [CliInstallPage, FirstRunSetupPage];
+    public static IReadOnlyList<string> Topics { get; } = [CliInstallPage, FirstRunSetupPage, UpgradingPage];
 
     /// <summary>
     /// The address of the docs page <paramref name="page"/> (below <c>docs/</c>, without extension) in the language of

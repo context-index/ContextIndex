@@ -310,6 +310,21 @@ docker compose $F up -d
 
 Stockez les fichiers de sauvegarde en dehors des volumes Docker.
 
+### Docker sans Compose {#docker-run}
+
+Un conteneur démarré avec `docker run` ([Démarrage rapide](./docker#quick-start)) est recréé avec le nouveau tag et les **mêmes** options qu'auparavant (ports, volumes, environnement) ; seul le tag change :
+
+```bash
+docker pull ghcr.io/context-index/contextindex:<version>
+docker exec contextindex contextindex backup                # optional manual backup into the data volume
+docker stop contextindex && docker rm contextindex          # the volumes are kept
+# start it again with the SAME options as before (ports, volumes, environment), only the tag changes
+docker run -d --name contextindex --restart unless-stopped -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data -v contextindex-models:/data/models --read-only --tmpfs /tmp \
+  ghcr.io/context-index/contextindex:<version>
+docker logs -f contextindex                                 # shows the backup and the applied migrations
+```
+
 ### PostgreSQL dans Docker : passage à un rôle dédié à l'application {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
 Les fichiers de surcouche Compose actuels créent un **rôle dédié à l'application** lors de l'initialisation d'un volume PostgreSQL (consultez
