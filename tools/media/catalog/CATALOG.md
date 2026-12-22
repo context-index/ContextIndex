@@ -44215,7 +44215,7 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (56)
+### Pages whose features changed since the page was last edited (55)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
@@ -44233,7 +44233,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/security-hardening` (6): admin.ai-models.download-row.limits: sources, settings; admin.ai-models.hugging-face.mirror-only: sources, settings; config.chat: sources, settings; config.chat.download-base-url: sources, settings; config.database: sources, settings; config.models: sources, settings
 - `administration/settings` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
 - `administration/sign-in-methods` (1): admin.ai-models: sources, settings
-- `administration/usage-statistics` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
 - `administration/users-and-access` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
 - `cli/backup` (1): config.database: sources, settings
 - `cli/index` (3): config.database: sources, settings; config.database.connection-string: sources, settings; config.models: sources, settings
@@ -44305,7 +44304,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods`: 41 feature(s)
 - `administration/single-sign-on`: 22 feature(s)
 - `administration/updates`: 39 feature(s)
-- `administration/usage-statistics`: 30 feature(s)
+- `administration/usage-statistics`: 4 feature(s)
 - `administration/users-and-access`: 54 feature(s)
 - `cli/backup`: 2 feature(s)
 - `cli/index`: 10 feature(s)
